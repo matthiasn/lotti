@@ -5,14 +5,52 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/classes/habit_completion_record.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Shared submission path for Today and the goal's logging sheet.
+/// Derive the date on tap and leave the current content on screen until
+/// the updated progress arrives.
+Future<GoalHabitWriteResult> markGoalHabitDoneToday(
+  WidgetRef ref, {
+  required String agentId,
+  required String habitId,
+}) async {
+  final context = ref.context;
+  GoalHabitWriteResult result;
+  try {
+    result = await ref
+        .read(goalHabitCompletionServiceProvider)
+        .markDoneIfOpen(
+          agentId: agentId,
+          habitId: habitId,
+          day: GoalWindow.dayUtc(clock.now()),
+        );
+  } on Object {
+    result = GoalHabitWriteResult.failed;
+  }
+  if (!context.mounted) return result;
+  if (result != GoalHabitWriteResult.failed) {
+    ref
+      ..invalidate(goalAgentProgressViewProvider(agentId))
+      ..invalidate(goalAgentProgressViewForSpanProvider);
+  } else {
+    ScaffoldMessenger.maybeOf(context)?.showDesignSystemToast(
+      tone: DesignSystemToastTone.error,
+      title: context.messages.saveFailedRetry,
+      replaceCurrent: true,
+    );
+  }
+  return result;
+}
 
 /// The banner CTA's capture surface: one row per loggable dimension of the
 /// goal, so "Log today" performs the verb it names instead of navigating.
@@ -25,24 +63,52 @@ class GoalLogTodaySheet extends ConsumerStatefulWidget {
   const new({
     required this.agentId,
     required this.progress,
+    this.recordedHabitIds = const {},
+    this.onMarkDone,
     super.key,
   });
 
   final String agentId;
   final GoalProgressView progress;
+  // The overview owns both live outcomes and pending saves when it
+  // presents the sheet. Detail follows the habits controller directly.
+  final Set<String> recordedHabitIds;
+  final Future<GoalHabitWriteResult> Function(String)? onMarkDone;
 
   @override
   ConsumerState<GoalLogTodaySheet> createState() => _GoalLogTodaySheetState();
 }
 
+enum _TodayStatus { open, recorded, done }
+
 class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
   final Set<String> _saving = {};
-  final Set<String> _recorded = {};
+  final _local = <String, _TodayStatus>{};
+  var _winners = <String, HabitCompletionRecord>{};
   Timer? _midnightTimer;
 
   @override
   void initState() {
     super.initState();
+    if (widget.onMarkDone == null) {
+      // The detail page already keeps this controller alive. Keep the
+      // initial progress until a winning edit (including a clear) arrives.
+      ref.listenManual(
+        habitsControllerProvider.select((state) => state.habitCompletions),
+        (_, records) {
+          final winners = {
+            for (final record in records)
+              if (GoalWindow.dayUtc(record.dateFrom) == widget.progress.today)
+                record.habitId: record,
+          };
+          setState(() {
+            _local.removeWhere((id, _) => _winners[id] != winners[id]);
+            _winners = winners;
+          });
+        },
+        fireImmediately: true,
+      );
+    }
     // The sheet is a snapshot of ONE day. When the local day rolls over,
     // its rows, date label and recorded set all describe yesterday — close
     // it rather than let a stale surface offer misleading state (the detail
@@ -60,46 +126,53 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
     super.dispose();
   }
 
-  bool _doneToday(GoalHabitProgressView habit) {
-    final today = widget.progress.today;
-    if (_recorded.contains(habit.habitId)) return true;
-    return habit.days.any(
-      (entry) => entry.day == today && entry.hasValue,
-    );
+  _TodayStatus _status(GoalHabitProgressView habit) {
+    final id = habit.habitId;
+    if (widget.recordedHabitIds.contains(id)) return _TodayStatus.recorded;
+    if (_local[id] case final status?) return status;
+    final winner = _winners[id];
+    final day = habit.days
+        .where((d) => d.day == widget.progress.today)
+        .firstOrNull;
+    if (winner == null && (day?.hasValue ?? false)) return _TodayStatus.done;
+    // A null outcome on a winning row explicitly reopens the day.
+    return switch (winner == null
+        ? day?.habitCompletionType
+        : winner.completionType) {
+      HabitCompletionType.success => _TodayStatus.done,
+      HabitCompletionType.skip ||
+      HabitCompletionType.fail => _TodayStatus.recorded,
+      HabitCompletionType.open || null => _TodayStatus.open,
+    };
   }
 
   Future<void> _markDone(GoalHabitProgressView habit) async {
+    if (_saving.contains(habit.habitId) ||
+        _status(habit) != _TodayStatus.open) {
+      return;
+    }
+    final before = _winners[habit.habitId];
     setState(() => _saving.add(habit.habitId));
-    var saved = false;
-    try {
-      // The day is derived at SUBMISSION time: a sheet opened before local
-      // midnight must not silently write yesterday's date after it.
-      saved = await ref
-          .read(goalHabitCompletionServiceProvider)
-          .record(
+    final onMarkDone = widget.onMarkDone;
+    final result = await (onMarkDone != null
+        ? onMarkDone(habit.habitId)
+        : markGoalHabitDoneToday(
+            ref,
             agentId: widget.agentId,
             habitId: habit.habitId,
-            day: GoalWindow.dayUtc(clock.now()),
-            outcome: HabitCompletionType.success,
-          );
-    } on Object {
-      saved = false;
-    } finally {
-      if (mounted) setState(() => _saving.remove(habit.habitId));
-    }
+          ));
     if (!mounted) return;
-    if (saved) {
-      setState(() => _recorded.add(habit.habitId));
-      ref
-        ..invalidate(goalAgentProgressViewProvider(widget.agentId))
-        ..invalidate(goalAgentProgressViewForSpanProvider);
-    } else {
-      ScaffoldMessenger.maybeOf(context)?.showDesignSystemToast(
-        tone: DesignSystemToastTone.error,
-        title: context.messages.saveFailedRetry,
-        replaceCurrent: true,
-      );
-    }
+    setState(() {
+      _saving.remove(habit.habitId);
+      if (onMarkDone == null && before == _winners[habit.habitId]) {
+        if (result == GoalHabitWriteResult.saved) {
+          _local[habit.habitId] = _TodayStatus.done;
+        }
+        if (result == GoalHabitWriteResult.alreadyRecorded) {
+          _local[habit.habitId] = _TodayStatus.recorded;
+        }
+      }
+    });
   }
 
   @override
@@ -142,7 +215,20 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
                     ),
                   ),
                   SizedBox(width: tokens.spacing.step3),
-                  if (_doneToday(habit))
+                  if (_status(habit) == _TodayStatus.recorded)
+                    Flexible(
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          context.messages.goalTodayRecorded,
+                          style: tokens.typography.styles.body.bodySmall
+                              .copyWith(
+                                color: tokens.colors.text.mediumEmphasis,
+                              ),
+                        ),
+                      ),
+                    )
+                  else if (_status(habit) == _TodayStatus.done)
                     Semantics(
                       label: context.messages.completeHabitSuccessButton,
                       child: Icon(

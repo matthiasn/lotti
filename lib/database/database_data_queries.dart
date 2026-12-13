@@ -51,9 +51,8 @@ mixin _JournalDbDataQueries on _$JournalDb, _JournalDbConfigFlags {
 
   /// [getHabitCompletionsByHabitId] with private completions included.
   ///
-  /// For the auto-completion engine's "anything already recorded wins"
-  /// guard, not for display: a private skip must still stop an automatic
-  /// success from being written over it while private entries are hidden.
+  /// Guards automatic and quick completions against overwriting a private
+  /// outcome even when private entries are hidden. Never display these rows.
   Future<List<JournalEntity>> getHabitCompletionsByHabitIdIncludingPrivate({
     required String habitId,
     required DateTime rangeStart,
@@ -68,7 +67,7 @@ mixin _JournalDbDataQueries on _$JournalDb, _JournalDbConfigFlags {
   }
 
   /// Latest habit completion per habit/day since [rangeStart], projected to
-  /// the five fields consumers actually read.
+  /// the outcome, its attribution, calendar time and winning edit instant.
   ///
   /// Returns one winning row per habit/day — the order of
   /// `compareHabitCompletionPrecedence`: a person's entry above an automatic
@@ -170,6 +169,7 @@ mixin _JournalDbDataQueries on _$JournalDb, _JournalDbConfigFlags {
         HabitCompletionRecord(
           habitId: habitId,
           dateFrom: dateFrom,
+          writtenAt: editInstant(precedence.updatedAt, precedence.utcOffset),
           completionType: _habitCompletionTypeFromDb(
             row.readNullable<String>('completion_type'),
           ),

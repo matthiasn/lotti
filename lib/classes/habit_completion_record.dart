@@ -15,13 +15,14 @@ import 'package:lotti/classes/entity_definitions.dart';
 /// JSON payload — crossing the isolate port, which the slow-query interceptor
 /// measures because it wraps the executor on the calling side.
 ///
-/// Projecting to these three fields in SQL removes that payload from the wire
+/// Projecting just the required fields in SQL removes that payload from the wire
 /// entirely. See `docs/perf/2026-08-01_slow-queries-investigation.md`.
 @immutable
 class HabitCompletionRecord {
   const new({
     required this.habitId,
     required this.dateFrom,
+    this.writtenAt,
     this.completionType,
     this.source = HabitCompletionSource.manual,
     this.autoCompleteReason,
@@ -38,6 +39,9 @@ class HabitCompletionRecord {
   /// as the next day in Auckland. The day this carries is the one it was
   /// recorded on, which is what every consumer means by "that day".
   final DateTime dateFrom;
+
+  /// Winning edit instant normalized with the writer's UTC offset.
+  final DateTime? writtenAt;
 
   /// `json_extract(serialized, '$.data.completionType')`.
   ///
@@ -65,6 +69,7 @@ class HabitCompletionRecord {
       other is HabitCompletionRecord &&
           other.habitId == habitId &&
           other.dateFrom == dateFrom &&
+          other.writtenAt == writtenAt &&
           other.completionType == completionType &&
           other.source == source &&
           other.autoCompleteReason == autoCompleteReason;
@@ -73,6 +78,7 @@ class HabitCompletionRecord {
   int get hashCode => Object.hash(
     habitId,
     dateFrom,
+    writtenAt,
     completionType,
     source,
     autoCompleteReason,
@@ -81,6 +87,6 @@ class HabitCompletionRecord {
   @override
   String toString() =>
       'HabitCompletionRecord(habitId: $habitId, dateFrom: $dateFrom, '
-      'completionType: $completionType, source: $source, '
+      'writtenAt: $writtenAt, completionType: $completionType, source: $source, '
       'autoCompleteReason: $autoCompleteReason)';
 }

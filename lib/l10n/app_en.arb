@@ -6544,6 +6544,7 @@
   "@goalTodayBriefingTitle": {
     "description": "Title of the Goals page card that rolls up each goal's daily briefing."
   },
+  "goalTodayRecorded": "Recorded today",
   "goalTryAgain": "Try again",
   "@goalTryAgain": {
     "description": "Button that repeats a failed read on the Goals surfaces."

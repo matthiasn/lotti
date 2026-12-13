@@ -1088,6 +1088,42 @@ void main() {
       verify(() => mockNotificationService.cancelNotification(any()));
     });
 
+    test('a refused habit insert leaves the previous outcome intact', () async {
+      final logic = getIt<PersistenceLogic>();
+      final db = getIt<JournalDb>();
+      final day = DateTime(2024, 3, 15);
+      final data = HabitCompletionData(
+        habitId: habitFlossing.id,
+        dateFrom: day,
+        dateTo: day,
+        completionType: HabitCompletionType.skip,
+      );
+      Future<List<JournalEntity>> outcomes() =>
+          db.getHabitCompletionsByHabitIdIncludingPrivate(
+            habitId: habitFlossing.id,
+            rangeStart: day,
+            rangeEnd: DateTime(2024, 3, 16),
+          );
+      await logic.createHabitCompletionEntry(
+        data: data,
+        habitDefinition: habitFlossing,
+      );
+      final attempt = await logic.createHabitCompletionEntry(
+        data: data.copyWith(completionType: HabitCompletionType.success),
+        habitDefinition: habitFlossing,
+        precondition: () async => (await outcomes()).isEmpty,
+      );
+      expect(attempt, isNull);
+      expect(
+        (await outcomes())
+            .whereType<HabitCompletionEntry>()
+            .single
+            .data
+            .completionType,
+        HabitCompletionType.skip,
+      );
+    });
+
     test('create and retrieve habit definition', () async {
       await getIt<PersistenceLogic>().upsertEntityDefinition(habitFlossing);
 

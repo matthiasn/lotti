@@ -1,23 +1,30 @@
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/habit_completion_record.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/habits/state/habits_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import '../../habits/test_utils.dart';
 
 void main() {
   final today = DateTime.utc(2026, 8, 13);
+  late FakeHabitsController habits;
   late MockGoalHabitCompletionService completionService;
 
   setUpAll(registerAllFallbackValues);
 
   setUp(() {
+    habits = FakeHabitsController(HabitsState.initial());
     completionService = MockGoalHabitCompletionService();
   });
 
@@ -73,6 +80,7 @@ void main() {
           ),
         ),
         overrides: [
+          habitsControllerProvider.overrideWith(() => habits),
           goalHabitCompletionServiceProvider.overrideWithValue(
             completionService,
           ),
@@ -111,13 +119,12 @@ void main() {
   testWidgets('Mark done records a success for TODAY through the shared '
       'completion path and flips the row to done', (tester) async {
     when(
-      () => completionService.record(
+      () => completionService.markDoneIfOpen(
         agentId: 'goal-1',
         habitId: 'measure',
         day: today,
-        outcome: HabitCompletionType.success,
       ),
-    ).thenAnswer((_) async => true);
+    ).thenAnswer((_) async => GoalHabitWriteResult.saved);
     await pumpSheet(tester);
 
     await withClock(Clock.fixed(DateTime.utc(2026, 8, 13, 14)), () async {
@@ -128,11 +135,10 @@ void main() {
     });
 
     verify(
-      () => completionService.record(
+      () => completionService.markDoneIfOpen(
         agentId: 'goal-1',
         habitId: 'measure',
         day: today,
-        outcome: HabitCompletionType.success,
       ),
     ).called(1);
     expect(
@@ -145,17 +151,95 @@ void main() {
     );
   });
 
+  testWidgets(
+    'a synced skip retires the action without claiming success or asking to retry',
+    (tester) async {
+      when(
+        () => completionService.markDoneIfOpen(
+          agentId: 'goal-1',
+          habitId: 'measure',
+          day: today,
+        ),
+      ).thenAnswer((_) async => GoalHabitWriteResult.alreadyRecorded);
+      await pumpSheet(tester);
+      final action = find.byKey(const ValueKey('goal-log-today-mark-measure'));
+      await withClock(Clock.fixed(today), () async {
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+      });
+      expect(find.textContaining('try again'), findsNothing);
+      expect(action, findsNothing);
+      expect(
+        find.byKey(const ValueKey('goal-log-today-done-measure')),
+        findsNothing,
+      );
+      expect(find.text('Recorded today'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a later clear reopens a synced skip in the same detail sheet', (
+    tester,
+  ) async {
+    when(
+      () => completionService.markDoneIfOpen(
+        agentId: 'goal-1',
+        habitId: 'measure',
+        day: today,
+      ),
+    ).thenAnswer((_) async => GoalHabitWriteResult.alreadyRecorded);
+    await pumpSheet(tester);
+    final action = find.byKey(const ValueKey('goal-log-today-mark-measure'));
+    await withClock(Clock.fixed(today), () async {
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+    });
+    // The detail page keeps the habits controller mounted behind the sheet.
+    final scope = ProviderScope.containerOf(
+      tester.element(find.byType(GoalLogTodaySheet)),
+      listen: false,
+    );
+    final subscription = scope.listen(habitsControllerProvider, (_, _) {});
+    addTearDown(subscription.close);
+    Future<void> sync(HabitCompletionType? type) async {
+      habits.emit(
+        HabitsState.initial().copyWith(
+          habitCompletions: [
+            HabitCompletionRecord(
+              habitId: 'measure',
+              dateFrom: today,
+              completionType: type,
+              writtenAt: today.add(Duration(hours: type == null ? 11 : 10)),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await sync(HabitCompletionType.skip);
+    expect(action, findsNothing);
+    expect(find.text('Recorded today'), findsOneWidget);
+    await sync(null);
+    expect(action, findsOneWidget);
+    expect(find.text('Recorded today'), findsNothing);
+    await sync(HabitCompletionType.success);
+    expect(action, findsNothing);
+    expect(
+      find.byKey(const ValueKey('goal-log-today-done-measure')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a failed save keeps the button and reports the failure', (
     tester,
   ) async {
     when(
-      () => completionService.record(
+      () => completionService.markDoneIfOpen(
         agentId: any(named: 'agentId'),
         habitId: any(named: 'habitId'),
         day: any(named: 'day'),
-        outcome: any(named: 'outcome'),
       ),
-    ).thenAnswer((_) async => false);
+    ).thenAnswer((_) async => GoalHabitWriteResult.failed);
     await pumpSheet(tester);
 
     await tester.tap(
@@ -174,13 +258,12 @@ void main() {
       'the stale constructor snapshot', (tester) async {
     final afterMidnight = DateTime.utc(2026, 8, 14, 0, 30);
     when(
-      () => completionService.record(
+      () => completionService.markDoneIfOpen(
         agentId: any(named: 'agentId'),
         habitId: any(named: 'habitId'),
         day: any(named: 'day'),
-        outcome: any(named: 'outcome'),
       ),
-    ).thenAnswer((_) async => true);
+    ).thenAnswer((_) async => GoalHabitWriteResult.saved);
     await pumpSheet(tester);
 
     await withClock(Clock.fixed(afterMidnight), () async {
@@ -191,11 +274,10 @@ void main() {
     });
 
     verify(
-      () => completionService.record(
+      () => completionService.markDoneIfOpen(
         agentId: 'goal-1',
         habitId: 'measure',
         day: DateTime.utc(2026, 8, 14),
-        outcome: HabitCompletionType.success,
       ),
     ).called(1);
   });
@@ -230,6 +312,7 @@ void main() {
           body: GoalLogTodaySheet(agentId: 'goal-1', progress: manyHabits),
         ),
         overrides: [
+          habitsControllerProvider.overrideWith(() => habits),
           goalHabitCompletionServiceProvider.overrideWithValue(
             completionService,
           ),
@@ -275,6 +358,7 @@ void main() {
           ),
         ),
         overrides: [
+          habitsControllerProvider.overrideWith(() => habits),
           goalHabitCompletionServiceProvider.overrideWithValue(
             completionService,
           ),
@@ -299,11 +383,10 @@ void main() {
       findsOneWidget,
     );
     verifyNever(
-      () => completionService.record(
+      () => completionService.markDoneIfOpen(
         agentId: any(named: 'agentId'),
         habitId: any(named: 'habitId'),
         day: any(named: 'day'),
-        outcome: any(named: 'outcome'),
       ),
     );
   });

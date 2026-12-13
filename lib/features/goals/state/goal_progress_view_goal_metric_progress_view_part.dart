@@ -250,7 +250,7 @@ class GoalProgressView {
     this.compositeCompactWindow,
     this.compositeRule,
     this.requiredSuccesses,
-    this.rootOnTrack = false,
+    this.rootSatisfied = false,
     int? compactWindowDays,
   }) : metrics = metric == null ? metrics : [metric, ...metrics],
        compactWindowDays = compactWindowDays ?? 7;
@@ -266,7 +266,10 @@ class GoalProgressView {
   final List<DayMarkState>? compositeCompactWindow;
   final GoalCompositeRuleKind? compositeRule;
   final int? requiredSuccesses;
-  final bool rootOnTrack;
+
+  /// The evaluator's verdict for the whole criteria tree. A favorable
+  /// projection can put a goal on track while its target remains unmet.
+  final bool rootSatisfied;
 
   int get dimensionCount => habits.length + metrics.length;
 

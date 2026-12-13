@@ -3899,6 +3899,7 @@
   "goalTimelineRowLabel": "{kind}, {time}. {text}",
   "goalTodayBriefingNext": "Næste: {step}",
   "goalTodayBriefingTitle": "I dag",
+  "goalTodayRecorded": "Registreret i dag",
   "goalTryAgain": "Prøv igen",
   "goalUnitHours": "h",
   "goalUnitMinutes": "min",

@@ -82,12 +82,17 @@ void main() {
     when(() => journalDb.getHabitById('walk')).thenAnswer((_) async => habit);
     when(
       () => persistenceLogic.createHabitCompletionEntry(
+        precondition: any(named: 'precondition'),
         data: any(named: 'data'),
         habitDefinition: any(named: 'habitDefinition'),
         comment: any(named: 'comment'),
       ),
     ).thenAnswer(
       (invocation) async {
+        final guard =
+            invocation.namedArguments[#precondition]
+                as Future<bool> Function()?;
+        if (guard != null && !await guard()) return null;
         final data = invocation.namedArguments[#data]! as HabitCompletionData;
         return HabitCompletionEntry(
           meta: Metadata(
@@ -103,6 +108,68 @@ void main() {
       },
     );
   });
+
+  for (final outcome in [
+    HabitCompletionType.skip,
+    HabitCompletionType.fail,
+    HabitCompletionType.success,
+    null,
+  ]) {
+    test(
+      'quick completion rechecks the winning outcome ($outcome) before writing',
+      () async {
+        final now = DateTime(2026, 8, 11, 14);
+        when(
+          () => journalDb.getHabitCompletionsByHabitIdIncludingPrivate(
+            habitId: 'walk',
+            rangeStart: any(named: 'rangeStart'),
+            rangeEnd: any(named: 'rangeEnd'),
+          ),
+        ).thenAnswer(
+          (_) async => [
+            HabitCompletionEntry(
+              meta: Metadata(
+                id: 'synced',
+                dateFrom: now,
+                dateTo: now,
+                createdAt: now,
+                updatedAt: now,
+              ),
+              data: HabitCompletionData(
+                habitId: 'walk',
+                dateFrom: now,
+                dateTo: now,
+                completionType: outcome,
+              ),
+              entryText: const EntryText(plainText: ''),
+            ),
+          ],
+        );
+        final result = await withClock(
+          Clock.fixed(now),
+          () => service.markDoneIfOpen(
+            agentId: 'goal-1',
+            habitId: 'walk',
+            day: DateTime.utc(2026, 8, 11),
+          ),
+        );
+        expect(
+          result,
+          outcome == null
+              ? GoalHabitWriteResult.saved
+              : GoalHabitWriteResult.alreadyRecorded,
+        );
+        verify(
+          () => persistenceLogic.createHabitCompletionEntry(
+            data: any(named: 'data'),
+            habitDefinition: habit,
+            comment: '',
+            precondition: any(named: 'precondition', that: isNotNull),
+          ),
+        ).called(1);
+      },
+    );
+  }
 
   test('records today at the current time with the selected outcome', () async {
     final now = DateTime(2026, 8, 11, 14, 30);

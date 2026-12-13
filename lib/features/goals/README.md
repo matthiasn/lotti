@@ -389,9 +389,10 @@ day at most, and only with automatic updates on). It keeps where things stand
 to a sentence or two and leads with what comes next — concrete steps grounded
 in the goal's evidence and the user's check-ins — following up on the steps
 it recommended the day before. The goal page shows those steps under *What's
-next*, and the Goals page opens with a **Today** card: every goal's one-line
-read and first next step, the goals that are behind first, composed from the
-briefings the agents already wrote rather than generated again.
+next*. The Goals page opens with **Today**, showing goals that are behind
+first. People can log an unfinished habit or answer an open question by
+voice or in writing. After logging, Today acknowledges the outcome and
+holds back older advice.
 
 **About this goal** is the goal's **charter**: what the user writes the goal
 is *for* and how its agent should coach — "this is my journal for the season",

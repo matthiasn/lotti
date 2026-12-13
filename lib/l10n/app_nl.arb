@@ -3898,6 +3898,7 @@
   "goalTimelineRowLabel": "{kind}, {time}. {text}",
   "goalTodayBriefingNext": "Volgende: {step}",
   "goalTodayBriefingTitle": "Vandaag",
+  "goalTodayRecorded": "Vandaag geregistreerd",
   "goalTryAgain": "Opnieuw proberen",
   "goalUnitHours": "h",
   "goalUnitMinutes": "min",

@@ -5,8 +5,8 @@ description: The eleven Drift/SQLite databases, attachment storage, how connecti
 resource: ../../lib/database
 tags: [architecture, persistence, drift, sqlite, migrations]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-03T12:00:00Z }
-stale_after: 2026-12-25
+generated: { by: codex/gpt-6, at: 2026-12-13T20:41:19Z }
+stale_after: 2027-04-03
 sources:
   - id: adr-0079
     resource: ../../docs/adr/0079-recovery-never-replaces-a-live-database.md
@@ -454,8 +454,13 @@ reservations inside agent and journal transactions wait on. Seeking
 
 # Conditional journal writes
 
-`PersistenceLogic.updateDbEntity` forwards an optional read-only `precondition`
-to `JournalDb.updateJournalEntity`. The callback runs inside the same journal
+`PersistenceLogic.updateDbEntity` and `createDbEntity` forward an optional
+read-only `precondition` to `JournalDb.updateJournalEntity`.
+`createHabitCompletionEntry` passes the condition through the creation path
+for [Goals quick actions](../features/goals.md). A refused conditional insert
+skips link creation, geolocation and reminder scheduling.
+
+For updates, the callback runs inside the same journal
 transaction as vector-clock comparison and the entity write. It may read this
 journal’s rows and links through direct queries, but must not perform external
 work or mutations. Shared/coalesced readers can join a wave outside the

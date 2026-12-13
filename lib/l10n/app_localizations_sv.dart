@@ -9175,6 +9175,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalTodayBriefingTitle => 'Idag';
 
   @override
+  String get goalTodayRecorded => 'Registrerat i dag';
+
+  @override
   String get goalTryAgain => 'Försök igen';
 
   @override

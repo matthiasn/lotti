@@ -9155,6 +9155,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get goalTodayBriefingTitle => 'I dag';
 
   @override
+  String get goalTodayRecorded => 'Registreret i dag';
+
+  @override
   String get goalTryAgain => 'Prøv igen';
 
   @override

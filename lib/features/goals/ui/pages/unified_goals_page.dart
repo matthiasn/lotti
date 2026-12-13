@@ -190,9 +190,13 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
     Set<String> visibleToday(Map<String, Set<String>> outcomes) =>
         outcomes[todayYmd]?.intersection(recordableIds) ?? const {};
     final successToday = visibleToday(state.successfulByDay);
-    final skipped = visibleToday(state.skippedByDay).length;
-    final missed = visibleToday(state.failedByDay).length;
-    final open = recordableIds.length - successToday.length - skipped - missed;
+    final skippedToday = visibleToday(state.skippedByDay);
+    final missedToday = visibleToday(state.failedByDay);
+    // A clear leaves a null row in allByDay, but reopens the goal habit.
+    final recordedToday = {...successToday, ...skippedToday, ...missedToday};
+    final skipped = skippedToday.length;
+    final missed = missedToday.length;
+    final open = recordableIds.length - recordedToday.length;
     final outcomeCaption = skipped + missed == 0
         ? null
         : [
@@ -354,7 +358,19 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
                             children: _paintedApart([
                               // The day's briefing across goals, above the habits
                               // to tick off: what each goal's agent says to do next.
-                              GoalTodayBriefingCard(identities: identities),
+                              GoalTodayBriefingCard(
+                                identities: identities,
+                                recordableHabitIds: recordableIds,
+                                recordedAt: {
+                                  for (final record in state.habitCompletions)
+                                    if (recordableIds.contains(
+                                          record.habitId,
+                                        ) &&
+                                        record.dateFrom.ymd == todayYmd)
+                                      record.habitId: ?record.writtenAt,
+                                },
+                                recordedHabitIds: recordedToday,
+                              ),
                               HabitsSummaryCard(
                                 visibleHabitIds: recordableIds,
                                 doneHabitIds: successToday,

@@ -5,13 +5,13 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: codex/gpt-6, at: 2026-12-13T01:04:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T20:41:19Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
     resource: ../../lib/features/goals
     title: Goals feature source
-    last_modified: 2026-09-15
+    last_modified: 2026-12-13
   - id: off-track-alert
     resource: ../../lib/features/goals/service/goal_off_track_alert_service.dart
     title: GoalOffTrackAlertService — the OS-alert projection of a slip
@@ -2538,6 +2538,32 @@ flowchart TD
   (`DesignSystemSectionCard.accentColor`) and the step itself in the heavier
   weight of its *Next:* line. A report for a superseded spec is left out, and
   with no briefings yet the block takes no room.
+- **Acting on Today.** A live question offers the linked voice and written
+  check-ins. Otherwise a single habit criterion with a current, visible,
+  recordable and unfinished habit names the habit beside *Mark done*. A
+  composite opens `GoalLogTodaySheet` filtered to those eligible habits.
+  Report prose never selects a write target. Linked data and ambiguous
+  suggestions retain navigation to the goal. The leading card carries
+  the primary action. A goal can be on track by trend while still needing
+  its next step. Today retires that advice on achievement or the evaluator's
+  actual `rootSatisfied` verdict for the current goal.
+- **Freshness.** A stale agent state suppresses the quote. A confirmed
+  write, the overview's outcomes or today's projection can establish that
+  a habit is recorded, including skips and misses. The row acknowledges
+  the outcome immediately and withholds the report until its creation
+  time follows the winning edit's `writtenAt` for every relevant outcome.
+  The overview also updates the open sheet. If it sees a newer edit while
+  a save is pending, that edit takes precedence when the save returns.
+  Quick actions recheck the day's winning outcome, including private
+  entries, inside the [journal insert transaction](../architecture/persistence.md#conditional-journal-writes).
+  A settled day refreshes progress and shows *Recorded today* without a
+  success check or retry error. In goal details, the open sheet follows
+  today's winning habit records. A new edit takes precedence over the
+  sheet's initial snapshot and any pending acknowledgement. Explicit
+  corrections in goal details can still replace an outcome. Only
+  successes, skips and misses count here. A clear
+  leaves a null row in the [habits](habits.md) heatmap's `allByDay` map
+  and reopens the action on Today.
 
 ## The briefing language
 

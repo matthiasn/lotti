@@ -103,7 +103,9 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
     required HabitDefinition? habitDefinition,
     String? linkedId,
     String? comment,
+    Future<bool> Function()? precondition,
   }) => logic.createHabitCompletionEntryImpl(
+    precondition: precondition,
     data: data,
     habitDefinition: habitDefinition,
     linkedId: linkedId,
@@ -260,6 +262,7 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
     bool enqueueSync = true,
     String? linkedId,
     bool linkCollapsed = false,
+    Future<bool> Function()? precondition,
   }) async {
     // Set once the entity write *and* any requested link have landed, so the
     // catch below can tell those failures from ancillary post-commit work
@@ -294,6 +297,7 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
           final res = await journalDb.updateJournalEntity(
             withContext,
             overwrite: false,
+            precondition: precondition,
           );
 
           final saved = res.applied;
@@ -348,6 +352,10 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
         // accepted the row, the VC is baked into persisted state.
         commitWhen: (saved) => saved ?? false,
       );
+
+      // A conditional creation refused by the journal has no link,
+      // notifications or geolocation to publish.
+      if (precondition != null && saved != true) return saved;
 
       // Keep link creation outside the entity VC scope. A link write claims a
       // separate counter and must be finalized by createLink's own scope even

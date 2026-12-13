@@ -3899,6 +3899,7 @@
   "goalTimelineRowLabel": "{kind}, {time}. {text}",
   "goalTodayBriefingNext": "Prossimo: {step}",
   "goalTodayBriefingTitle": "Oggi",
+  "goalTodayRecorded": "Registrato oggi",
   "goalTryAgain": "Riprova",
   "goalUnitHours": "h",
   "goalUnitMinutes": "min",

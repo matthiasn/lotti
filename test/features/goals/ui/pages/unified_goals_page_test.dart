@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,16 +8,21 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/classes/habit_completion_record.dart';
+import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/components/headers/ds_page_header_band.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
 import 'package:lotti/features/goals/service/goal_health_refresh_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
+import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/pages/unified_goals_page.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_row.dart';
@@ -43,6 +49,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/test_data/entity_factories.dart';
 import '../../../habits/habit_completion_record_fixtures.dart';
 import '../../../habits/test_utils.dart';
 import '../../../lockdown/lockdown_test_utils.dart';
@@ -849,6 +856,83 @@ void main() {
     expect(find.text('Due'), findsNothing);
     expect(find.text('Fitness'), findsOneWidget);
   });
+
+  testWidgets(
+    'a synced skip retires old advice and clearing it reopens the habit',
+    (tester) async {
+      await withClock(Clock.fixed(_now), () async {
+        const id = 'goal-1';
+        final controller = await pump(
+          tester,
+          baseState(),
+          progressOverride: () => buildGoalProgressView(
+            criteria: spec(id).criteria,
+            signals: const GoalSignalWindow(),
+            reference: _now,
+            habitNames: {habitFlossing.id: habitFlossing.name},
+          ),
+          extraOverrides: [
+            agentReportProvider(id).overrideWith(
+              (_) async => makeTestReport(
+                agentId: id,
+                oneLiner: 'Nothing logged yet.',
+                provenance: const {
+                  'periodKey': '2026-08-15',
+                  'specVersionId': 'goal-1:spec-v1',
+                },
+              ).copyWith(createdAt: _now.subtract(const Duration(hours: 1))),
+            ),
+            agentStateProvider(id)
+                .overrideWith((_) async => makeTestState(agentId: id)),
+            goalOpenQuestionProvider(id).overrideWithValue(null),
+          ],
+        );
+        final card = find.byKey(const ValueKey('goal-today-briefing-goal-1'));
+        final element = tester.element(card);
+        expect(find.text('Nothing logged yet.'), findsOneWidget);
+        controller.emit(
+          controller.state.copyWith(
+            habitCompletions: [
+              HabitCompletionRecord(
+                habitId: habitFlossing.id,
+                // The sheet opened before the report and saved after it.
+                dateFrom: _now.subtract(const Duration(hours: 2)),
+                writtenAt: _now.toUtc(),
+                completionType: HabitCompletionType.skip,
+              ),
+            ],
+            skippedByDay: {
+              '2026-08-15': {habitFlossing.id},
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.element(card), same(element));
+        expect(find.text('Nothing logged yet.'), findsNothing);
+        expect(find.text('Recorded today'), findsOneWidget);
+        expect(find.text('Mark done'), findsNothing);
+
+        // A clear wins the day with a null outcome. The legacy habits
+        // projection retains its row in allByDay.
+        controller.emit(
+          controller.state.copyWith(
+            habitCompletions: [
+              HabitCompletionRecord(habitId: habitFlossing.id, dateFrom: _now),
+            ],
+            skippedByDay: {},
+            allByDay: {
+              '2026-08-15': {habitFlossing.id},
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.element(card), same(element));
+        expect(find.text('Recorded today'), findsNothing);
+        expect(find.text('Mark done'), findsOneWidget);
+        expect(find.text('Nothing logged yet.'), findsOneWidget);
+      });
+    },
+  );
 
   testWidgets('a completion refetch invalidates the mounted goal progress '
       'projections, so window readings recompute in the same beat', (

@@ -132,7 +132,11 @@ class _ReplicaPersistence extends Fake implements PersistenceLogic {
     bool enqueueSync = true,
     String? linkedId,
     bool linkCollapsed = false,
-  }) => device.write(journalEntity);
+    Future<bool> Function()? precondition,
+  }) async {
+    if (precondition != null && !await precondition()) return false;
+    return device.write(journalEntity);
+  }
 
   @override
   Future<bool?> updateDbEntity(

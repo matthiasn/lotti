@@ -240,6 +240,7 @@ void main() {
               id: 'habit-created-earlier',
               createdAt: DateTime(2024, 4, 16, 21),
               updatedAt: updatedAt,
+              utcOffset: 120,
               dateFrom: day,
               dateTo: DateTime(2024, 4, 16, 21),
               private: false,
@@ -256,6 +257,7 @@ void main() {
               id: 'habit-created-later',
               createdAt: DateTime(2024, 4, 16, 22),
               updatedAt: updatedAt,
+              utcOffset: 120,
               dateFrom: day,
               dateTo: DateTime(2024, 4, 16, 21),
               private: false,
@@ -277,6 +279,8 @@ void main() {
 
           expect(result, hasLength(1));
           expect(result.single.habitId, habitId);
+          expect(result.single.dateFrom, day);
+          expect(result.single.writtenAt, DateTime.utc(2024, 4, 16, 21));
           expect(result.single.completionType, HabitCompletionType.fail);
         },
       );

@@ -53,6 +53,7 @@ part 'checklist_membership_model_conformance.dart';
 part 'checklist_replication_model_conformance.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final testDate = DateTime(2024, 3, 15, 10, 30);
 
   late ChecklistRepository repository;
