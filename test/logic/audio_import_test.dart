@@ -12,6 +12,8 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as path;
 
+import '../helpers/fallbacks.dart';
+import '../helpers/test_get_it.dart';
 import '../mocks/mocks.dart';
 
 void main() {
@@ -23,35 +25,17 @@ void main() {
   late AudioMetadataReader reader;
   late Directory tempDir;
 
-  setUpAll(() {
-    registerFallbackValue(StackTrace.current);
-    registerFallbackValue(FakeJournalAudio());
-    registerFallbackValue(FakeMetadata());
-    registerFallbackValue(DateTime(2024, 3, 15));
-  });
+  setUpAll(registerAllFallbackValues);
 
   setUp(() async {
     mockDomainLogger = MockDomainLogger();
     mockPersistenceLogic = MockPersistenceLogic();
-    mockJournalDb = MockJournalDb();
-
     tempDir = await Directory.systemTemp.createTemp('audio_import_test_');
-
-    if (getIt.isRegistered<Directory>()) {
-      await getIt.unregister<Directory>();
-    }
+    final mocks = await setUpTestGetIt(
+      additionalSetup: () => getIt.registerSingleton<Directory>(tempDir),
+    );
+    mockJournalDb = mocks.journalDb;
     reader = (_) async => Duration.zero;
-
-    getIt.registerSingleton<Directory>(tempDir);
-
-    when(
-      () => mockDomainLogger.error(
-        any<LogDomain>(),
-        any<Object>(),
-        stackTrace: any<StackTrace>(named: 'stackTrace'),
-        subDomain: any<String>(named: 'subDomain'),
-      ),
-    ).thenAnswer((_) async {});
 
     when(
       () => mockPersistenceLogic.createMetadata(
@@ -82,13 +66,8 @@ void main() {
   });
 
   tearDown(() async {
-    try {
-      await tempDir.delete(recursive: true);
-    } catch (_) {}
-
-    if (getIt.isRegistered<Directory>()) {
-      await getIt.unregister<Directory>();
-    }
+    await tearDownTestGetIt();
+    await tempDir.delete(recursive: true);
   });
 
   /// Imports [files] through the mocks, reading durations with [reader].
@@ -126,7 +105,22 @@ void main() {
     return file;
   }
 
-  List<XFile> createDropDetails(List<XFile> xfiles) => xfiles;
+  List<JournalAudio> capturedEntries() => verify(
+    () => mockPersistenceLogic.createDbEntity(
+      captureAny(that: isA<JournalAudio>()),
+      linkedId: any(named: 'linkedId'),
+      shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
+      enqueueSync: any(named: 'enqueueSync'),
+    ),
+  ).captured.cast<JournalAudio>();
+
+  File storedFileFor(JournalAudio entry) => File(
+    path.join(
+      tempDir.path,
+      entry.data.audioDirectory.replaceFirst('/', ''),
+      entry.data.audioFile,
+    ),
+  );
 
   group('AudioImportConstants', () {
     test('defines supported extensions', () {
@@ -140,48 +134,48 @@ void main() {
   });
 
   group('importDroppedAudio', () {
-    test('successfully imports valid M4A file', () async {
-      final testFile = await createTestAudioFile('test.m4a', 1024 * 100);
-      final xFile = XFile(testFile.path);
-      final dropDetails = createDropDetails([xFile]);
+    test('reads duration from the stored copy and preserves the recording interval', () async {
+      final source = await createTestAudioFile('Voice.M4A', 1024);
+      final recorded = DateTime(2025, 6, 12, 14, 30);
+      await source.setLastModified(recorded);
+      const duration = Duration(minutes: 2, milliseconds: 345);
+      final reads = <String>[];
+      reader = (filePath) async {
+        reads.add(filePath);
+        return duration;
+      };
 
-      // It answers how many recordings it filed, for a caller holding the
-      // only copy to know it may let go of it.
-      expect(await importAudio(dropDetails), 1);
+      expect(await importAudio([XFile(source.path)]), 1);
 
-      verify(
-        () => mockPersistenceLogic.createDbEntity(
-          any(that: isA<JournalAudio>()),
-          linkedId: any(named: 'linkedId'),
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
-        ),
-      ).called(1);
+      final entry = capturedEntries().single;
+      final copy = storedFileFor(entry);
+      expect(reads, [copy.path]);
+      expect(copy.path, isNot(source.path));
+      expect(
+        await copy.readAsBytes(),
+        orderedEquals(await source.readAsBytes()),
+      );
+      expect(entry.data.audioDirectory, '/audio/2025-06-12/');
+      expect(entry.data.audioFile, endsWith('.m4a'));
+      expect(entry.data.duration, duration);
+      expect(entry.data.dateFrom, recorded);
+      expect(entry.data.dateTo, recorded.add(duration));
     });
 
+    Future<void> expectSkipped(File source) async {
+      expect(await importAudio([XFile(source.path)]), 0);
+      verifyZeroInteractions(mockPersistenceLogic);
+      expect(tempDir.listSync().single.path, source.path);
+    }
+
     test('skips non-audio file silently', () async {
-      final testFile = await createTestAudioFile('test.txt', 1024);
-      final xFile = XFile(testFile.path);
-      final dropDetails = createDropDetails([xFile]);
-
-      expect(await importAudio(dropDetails), 0);
-
-      verifyNever(
-        () => mockPersistenceLogic.createDbEntity(
-          any(that: isA<JournalAudio>()),
-          linkedId: any(named: 'linkedId'),
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
-        ),
-      );
+      await expectSkipped(await createTestAudioFile('test.txt', 1024));
+      verifyZeroInteractions(mockDomainLogger);
     });
 
     test('logs error for file without extension', () async {
       final testFile = await createTestAudioFile('test', 1024);
-      final xFile = XFile(testFile.path);
-      final dropDetails = createDropDetails([xFile]);
-
-      await importAudio(dropDetails);
+      await expectSkipped(testFile);
 
       verify(
         () => mockDomainLogger.error(
@@ -195,10 +189,7 @@ void main() {
     test('logs error for file exceeding size limit', () async {
       const largeSize = AudioImportConstants.maxFileSizeBytes + 1;
       final testFile = await createTestAudioFile('large.m4a', largeSize);
-      final xFile = XFile(testFile.path);
-      final dropDetails = createDropDetails([xFile]);
-
-      await importAudio(dropDetails);
+      await expectSkipped(testFile);
 
       verify(
         () => mockDomainLogger.error(
@@ -209,26 +200,37 @@ void main() {
       ).called(1);
     });
 
-    test('passes linkedId and categoryId', () async {
-      final testFile = await createTestAudioFile('test.m4a', 1024);
-      final xFile = XFile(testFile.path);
-      final dropDetails = createDropDetails([xFile]);
+    test(
+      'forwards the parent link and imports in the specified category',
+      () async {
+        final source = await createTestAudioFile('test.m4a', 1024);
 
-      await importAudio(
-        dropDetails,
-        linkedId: 'parent-123',
-        categoryId: 'cat-456',
-      );
+        expect(
+          await importAudio(
+            [XFile(source.path)],
+            linkedId: 'parent-123',
+            categoryId: 'cat-456',
+          ),
+          1,
+        );
 
-      verify(
-        () => mockPersistenceLogic.createDbEntity(
-          any(that: isA<JournalAudio>()),
-          linkedId: 'parent-123',
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
-        ),
-      ).called(1);
-    });
+        verify(
+          () => mockPersistenceLogic.createMetadata(
+            dateFrom: any(named: 'dateFrom'),
+            dateTo: any(named: 'dateTo'),
+            uuidV5Input: any(named: 'uuidV5Input'),
+            flag: EntryFlag.import,
+            categoryId: 'cat-456',
+          ),
+        ).called(1);
+        verify(
+          () => mockPersistenceLogic.createDbEntity(
+            any(that: isA<JournalAudio>()),
+            linkedId: 'parent-123',
+          ),
+        ).called(1);
+      },
+    );
 
     test('cleans up copied file when entry creation fails', () async {
       // Override createDbEntity to throw (simulates creation failure),
@@ -241,11 +243,10 @@ void main() {
           shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
           enqueueSync: any(named: 'enqueueSync'),
         ),
-      ).thenThrow(Exception('DB creation failed'));
+      ).thenAnswer((_) async => throw Exception('DB creation failed'));
 
       final testFile = await createTestAudioFile('cleanup-test.m4a', 1024);
-      final xFile = XFile(testFile.path);
-      final dropDetails = createDropDetails([xFile]);
+      final dropDetails = [XFile(testFile.path)];
 
       // Nothing was filed, and it says so.
       expect(await importAudio(dropDetails), 0);
@@ -273,71 +274,48 @@ void main() {
       expect(path.basename(remainingFiles.first.path), 'cleanup-test.m4a');
     });
 
-    test('handles exception during import and continues', () async {
-      // Include both a bad file and a good file to verify continuation
-      final validFile = await createTestAudioFile('good.m4a', 1024);
-      final dropDetails = createDropDetails([
-        XFile('/nonexistent/path/bad.m4a'),
-        XFile(validFile.path),
-      ]);
+    test(
+      'skips a missing file and counts the recording that follows it',
+      () async {
+        final source = await createTestAudioFile('good.m4a', 1024);
+        final missing = path.join(tempDir.path, 'missing.m4a');
+        final count = await importAudio([XFile(missing), XFile(source.path)]);
 
-      // Should not throw
-      await importAudio(dropDetails);
-
-      // Should log the error for the bad file
-      verify(
-        () => mockDomainLogger.error(
-          LogDomain.speech,
-          any<Object>(),
-          stackTrace: any<StackTrace>(named: 'stackTrace'),
-          subDomain: 'importDroppedAudio',
-        ),
-      ).called(1);
-
-      // Should still create the entry for the good file
-      verify(
-        () => mockPersistenceLogic.createDbEntity(
-          any(that: isA<JournalAudio>()),
-          linkedId: any(named: 'linkedId'),
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
-        ),
-      ).called(1);
-    });
+        expect(count, 1);
+        verify(
+          () => mockDomainLogger.error(
+            LogDomain.speech,
+            any(that: isA<FileSystemException>()),
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
+            subDomain: 'importDroppedAudio',
+          ),
+        ).called(1);
+        final entry = capturedEntries().single;
+        expect(
+          await storedFileFor(entry).readAsBytes(),
+          orderedEquals(await source.readAsBytes()),
+        );
+      },
+    );
 
     test('logs duration error but still imports with zero duration', () async {
-      // Override the reader to throw; the import must swallow the error,
-      // log it under the duration subdomain, and proceed with zero duration.
-      reader = (_) async => throw Exception('duration extraction failed');
+      final failure = Exception('duration extraction failed');
+      reader = (_) async => throw failure;
+      final source = await createTestAudioFile('duration-fail.m4a', 1024);
 
-      final testFile = await createTestAudioFile('duration-fail.m4a', 1024);
-      final xFile = XFile(testFile.path);
-      final dropDetails = createDropDetails([xFile]);
-
-      await importAudio(dropDetails);
-
-      // The duration-extraction failure is logged under its own subdomain.
+      expect(await importAudio([XFile(source.path)]), 1);
       verify(
         () => mockDomainLogger.error(
           LogDomain.speech,
-          any<Object>(),
-          stackTrace: any<StackTrace>(named: 'stackTrace'),
+          failure,
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
           subDomain: 'importDroppedAudio_duration',
         ),
       ).called(1);
 
-      // Import still succeeds: an audio entry is created with zero duration.
-      final captured =
-          verify(
-                () => mockPersistenceLogic.createDbEntity(
-                  captureAny(that: isA<JournalAudio>()),
-                  linkedId: any(named: 'linkedId'),
-                  shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-                  enqueueSync: any(named: 'enqueueSync'),
-                ),
-              ).captured.single
-              as JournalAudio;
-      expect(captured.data.duration, Duration.zero);
+      final audio = capturedEntries().single.data;
+      expect(audio.duration, Duration.zero);
+      expect(audio.dateTo, audio.dateFrom);
     });
 
     group('when copying the source fails', () {
@@ -368,7 +346,7 @@ void main() {
           () => mockDomainLogger.error(
             LogDomain.speech,
             any<Object>(that: isA<FileSystemException>()),
-            stackTrace: any<StackTrace>(named: 'stackTrace'),
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
             subDomain: 'importDroppedAudio',
           ),
         ).called(1);
@@ -403,7 +381,7 @@ void main() {
           () => mockDomainLogger.error(
             LogDomain.speech,
             any<Object>(that: isA<FileSystemException>()),
-            stackTrace: any<StackTrace>(named: 'stackTrace'),
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
             subDomain: 'importDroppedAudio_cleanup',
           ),
         ).called(1);
@@ -419,7 +397,7 @@ void main() {
           shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
           enqueueSync: any(named: 'enqueueSync'),
         ),
-      ).thenThrow(Exception('DB creation failed'));
+      ).thenAnswer((_) async => throw Exception('DB creation failed'));
 
       // The reader runs after the copy and before the delete. Use it as a
       // seam: replace the just-copied file with a NON-EMPTY directory at the
@@ -433,17 +411,16 @@ void main() {
       };
 
       final testFile = await createTestAudioFile('cleanup-fail.m4a', 1024);
-      final xFile = XFile(testFile.path);
-      final dropDetails = createDropDetails([xFile]);
+      final dropDetails = [XFile(testFile.path)];
 
-      await importAudio(dropDetails);
+      expect(await importAudio(dropDetails), 0);
 
       // The failed delete is logged under the cleanup subdomain.
       verify(
         () => mockDomainLogger.error(
           LogDomain.speech,
           any<Object>(),
-          stackTrace: any<StackTrace>(named: 'stackTrace'),
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
           subDomain: 'importDroppedAudio_cleanup',
         ),
       ).called(1);
@@ -454,10 +431,9 @@ void main() {
         '2025-10-20_16-49-32-203.m4a',
         1024,
       );
-      final xFile = XFile(testFile.path);
-      final dropDetails = createDropDetails([xFile]);
+      final dropDetails = [XFile(testFile.path)];
 
-      await importAudio(dropDetails);
+      expect(await importAudio(dropDetails), 1);
 
       final captured =
           verify(
@@ -496,49 +472,51 @@ void main() {
       return XFile(file.path);
     }
 
-    List<JournalAudio> capturedEntries() => verify(
-      () => mockPersistenceLogic.createDbEntity(
-        captureAny(that: isA<JournalAudio>()),
-        linkedId: any(named: 'linkedId'),
-        shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-        enqueueSync: any(named: 'enqueueSync'),
-      ),
-    ).captured.cast<JournalAudio>();
-
-    File storedFileFor(JournalAudio entry) => File(
-      path.join(
-        tempDir.path,
-        entry.data.audioDirectory.replaceFirst('/', ''),
-        entry.data.audioFile,
-      ),
-    );
-
     const sharedName = '2025-10-20_16-49-32-203.m4a';
 
-    test('a second source with the same timestamp gets its own file', () async {
-      await importAudio([
-        await sourceNamed(
-          sourceDir: 'first',
-          name: sharedName,
-          content: 'audio-one',
-        ),
-      ]);
-      await importAudio([
-        await sourceNamed(
-          sourceDir: 'second',
-          name: sharedName,
-          content: 'audio-two',
-        ),
-      ]);
+    test(
+      'a rejected middle write removes only its copy and counts both successes',
+      () async {
+        final sources = [
+          for (final content in ['first', 'rejected', 'last'])
+            await sourceNamed(
+              sourceDir: content,
+              name: sharedName,
+              content: content,
+            ),
+        ];
+        final attempts = <String>[];
+        when(
+          () => mockPersistenceLogic.createDbEntity(
+            any(that: isA<JournalAudio>()),
+            linkedId: any(named: 'linkedId'),
+            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
+            enqueueSync: any(named: 'enqueueSync'),
+          ),
+        ).thenAnswer((call) async {
+          final entry = call.positionalArguments.single as JournalAudio;
+          final content = await storedFileFor(entry).readAsString();
+          attempts.add(content);
+          return content != 'rejected';
+        });
 
-      final entries = capturedEntries();
-      expect(entries, hasLength(2));
-      expect(
-        entries[1].data.audioFile,
-        isNot(entries[0].data.audioFile),
-        reason: "the second import must not reuse the first entry's path",
-      );
-    });
+        expect(await importAudio(sources), 2);
+        expect(attempts, ['first', 'rejected', 'last']);
+        final entries = capturedEntries();
+        final first = storedFileFor(entries.first);
+        final last = storedFileFor(entries.last);
+        expect(await first.readAsString(), 'first');
+        expect(await last.readAsString(), 'last');
+        expect(
+          first.parent.listSync().whereType<File>().map((file) => file.path),
+          unorderedEquals([first.path, last.path]),
+        );
+        expect(
+          await Future.wait(sources.map((file) => file.readAsString())),
+          attempts,
+        );
+      },
+    );
 
     test('the first recording survives a colliding second import', () async {
       await importAudio([
@@ -596,7 +574,7 @@ void main() {
           shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
           enqueueSync: any(named: 'enqueueSync'),
         ),
-      ).thenThrow(Exception('DB creation failed'));
+      ).thenAnswer((_) async => throw Exception('DB creation failed'));
 
       await importAudio([
         await sourceNamed(
