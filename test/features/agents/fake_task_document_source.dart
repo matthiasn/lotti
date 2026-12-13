@@ -13,6 +13,9 @@ typedef TaskDocumentApplyCall = ({
   String? changeEffectKey,
   String? summary,
   String? skillId,
+  String? oneLiner,
+  String? skillRevision,
+  List<String>? sources,
   bool firstDraft,
 });
 
@@ -73,6 +76,9 @@ class FakeTaskDocumentSource implements TaskDocumentSource {
     String? changeEffectKey,
     String? summary,
     String? skillId,
+    String? oneLiner,
+    String? skillRevision,
+    List<String>? sources,
     bool firstDraft = false,
   }) async {
     applied.add((
@@ -87,6 +93,9 @@ class FakeTaskDocumentSource implements TaskDocumentSource {
       changeEffectKey: changeEffectKey,
       summary: summary,
       skillId: skillId,
+      oneLiner: oneLiner,
+      skillRevision: skillRevision,
+      sources: sources,
       firstDraft: firstDraft,
     ));
     return applyOutcome;

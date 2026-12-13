@@ -6676,18 +6676,35 @@ class AppLocalizationsCs extends AppLocalizations {
       'Poslední pokus skončil dřív, než se jeho text uložil. Nové vytvoření může znovu stát peníze.';
 
   @override
+  String documentProposalRunsInCloud(String provider) {
+    return 'Odešle se k napsání do $provider';
+  }
+
+  @override
+  String documentProposalRunsLocally(String provider) {
+    return 'Běží na tomto zařízení s $provider';
+  }
+
+  @override
   String get documentProposalSkillLabel => 'Dovednost psaní';
 
   @override
-  String get documentProposalSources =>
-      'Tento úkol s jeho záznamem, propojenými úkoly a znalostmi kategorie';
+  String get documentProposalSourceCategoryKnowledge => 'Znalosti kategorie';
+
+  @override
+  String get documentProposalSourceLinkedTasks => 'Propojené úkoly';
+
+  @override
+  String get documentProposalSourcePullRequests => 'Pull requesty úkolu';
 
   @override
   String get documentProposalSourcesLabel => 'Zdroje';
 
   @override
-  String get documentProposalSourcesWithPullRequests =>
-      'Tento úkol s jeho záznamem, propojenými úkoly, znalostmi kategorie a jeho pull requesty';
+  String get documentProposalSourceTask => 'Tento úkol s jeho záznamem';
+
+  @override
+  String get documentProposalWritten => 'Dokument je napsaný';
 
   @override
   String get documentReviewAdded => 'Přidáno v této verzi';

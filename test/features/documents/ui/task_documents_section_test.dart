@@ -157,6 +157,24 @@ void main() {
   );
 
   testWidgets(
+    "a skill's one-liner says what the document is, in place of when it was "
+    'written',
+    (tester) async {
+      current = version3.copyWith(
+        data: version3.data.copyWith(
+          author: TaskDocumentAuthor.agent,
+          oneLiner: 'Who answered the roll-call.',
+        ),
+      );
+      await pump(tester);
+      await tester.pump();
+
+      expect(find.text('Who answered the roll-call.'), findsOneWidget);
+      expect(find.textContaining('Written by the agent'), findsNothing);
+    },
+  );
+
+  testWidgets(
     "Copy puts the current version's markdown on the clipboard and says so",
     (tester) async {
       final copied = <String>[];

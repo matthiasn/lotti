@@ -6550,18 +6550,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'The last attempt stopped before its text was saved. Generating again may cost money again.';
 
   @override
+  String documentProposalRunsInCloud(String provider) {
+    return 'Sent to $provider to write';
+  }
+
+  @override
+  String documentProposalRunsLocally(String provider) {
+    return 'Runs on this device with $provider';
+  }
+
+  @override
   String get documentProposalSkillLabel => 'Writing skill';
 
   @override
-  String get documentProposalSources =>
-      'This task with its log, its linked tasks and the category\'s knowledge';
+  String get documentProposalSourceCategoryKnowledge =>
+      'The category\'s knowledge';
+
+  @override
+  String get documentProposalSourceLinkedTasks => 'Its linked tasks';
+
+  @override
+  String get documentProposalSourcePullRequests => 'Its pull requests';
 
   @override
   String get documentProposalSourcesLabel => 'Sources';
 
   @override
-  String get documentProposalSourcesWithPullRequests =>
-      'This task with its log, its linked tasks, the category\'s knowledge and its pull requests';
+  String get documentProposalSourceTask => 'This task with its log';
+
+  @override
+  String get documentProposalWritten => 'Document written';
 
   @override
   String get documentReviewAdded => 'Added in this version';

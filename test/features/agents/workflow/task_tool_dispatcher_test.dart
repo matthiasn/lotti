@@ -902,6 +902,7 @@ void main() {
           (_) async => const TaskDocumentGenerated(
             markdown: 'Recount.',
             skillId: 'skill-prompt-gen',
+            skillRevision: 'rev-1',
           ),
         );
         when(

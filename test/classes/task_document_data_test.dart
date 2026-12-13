@@ -46,6 +46,36 @@ void main() {
     });
 
     test(
+      "a skill's version keeps its one-liner, revision and sources through "
+      'a round trip, and a version written before they existed reads '
+      'without them',
+      () {
+        const version = TaskDocumentVersionData(
+          documentId: 'task-document',
+          number: 1,
+          markdown: 'Every penguin answered.',
+          author: TaskDocumentAuthor.agent,
+          summary: 'Who answered.',
+          skillId: 'skill-doc-meeting-summary-001',
+          oneLiner: 'Notes from the roll-call.',
+          skillRevision: 'a1b2c3d4e5f6',
+          sources: ['linkedTasks', 'categoryKnowledge'],
+        );
+        expect(TaskDocumentVersionData.fromJson(roundTrip(version)), version);
+
+        final older = roundTrip(version)
+          ..remove('oneLiner')
+          ..remove('skillRevision')
+          ..remove('sources');
+        final read = TaskDocumentVersionData.fromJson(older);
+        expect(read.oneLiner, isNull);
+        expect(read.skillRevision, isNull);
+        expect(read.sources, isNull);
+        expect(read.summary, 'Who answered.');
+      },
+    );
+
+    test(
       'an author a newer build added reads as the user, so an older device '
       'still shows the version instead of failing to decode it',
       () {

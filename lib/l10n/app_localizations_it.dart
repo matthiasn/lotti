@@ -6670,18 +6670,37 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'ultimo tentativo si è interrotto prima di salvare il testo. Generare di nuovo può costare di nuovo denaro.';
 
   @override
+  String documentProposalRunsInCloud(String provider) {
+    return 'Inviato a $provider per scriverlo';
+  }
+
+  @override
+  String documentProposalRunsLocally(String provider) {
+    return 'Funziona su questo dispositivo con $provider';
+  }
+
+  @override
   String get documentProposalSkillLabel => 'Abilità di scrittura';
 
   @override
-  String get documentProposalSources =>
-      'Questa attività con il suo registro, le attività collegate e le conoscenze della categoria';
+  String get documentProposalSourceCategoryKnowledge =>
+      'Le conoscenze della categoria';
+
+  @override
+  String get documentProposalSourceLinkedTasks => 'Le attività collegate';
+
+  @override
+  String get documentProposalSourcePullRequests => 'Le sue pull request';
 
   @override
   String get documentProposalSourcesLabel => 'Fonti';
 
   @override
-  String get documentProposalSourcesWithPullRequests =>
-      'Questa attività con il suo registro, le attività collegate, le conoscenze della categoria e le sue pull request';
+  String get documentProposalSourceTask =>
+      'Questa attività con il suo registro';
+
+  @override
+  String get documentProposalWritten => 'Documento scritto';
 
   @override
   String get documentReviewAdded => 'Aggiunto in questa versione';

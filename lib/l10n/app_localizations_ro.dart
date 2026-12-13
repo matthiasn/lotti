@@ -6704,18 +6704,37 @@ class AppLocalizationsRo extends AppLocalizations {
       'Ultima încercare s-a oprit înainte ca textul să fie salvat. O nouă generare poate costa din nou bani.';
 
   @override
+  String documentProposalRunsInCloud(String provider) {
+    return 'Se trimite la $provider pentru scriere';
+  }
+
+  @override
+  String documentProposalRunsLocally(String provider) {
+    return 'Rulează pe acest dispozitiv cu $provider';
+  }
+
+  @override
   String get documentProposalSkillLabel => 'Abilitate de scriere';
 
   @override
-  String get documentProposalSources =>
-      'Această sarcină cu jurnalul ei, sarcinile legate și cunoștințele categoriei';
+  String get documentProposalSourceCategoryKnowledge =>
+      'Cunoștințele categoriei';
+
+  @override
+  String get documentProposalSourceLinkedTasks => 'Sarcinile legate';
+
+  @override
+  String get documentProposalSourcePullRequests =>
+      'Pull request-urile sarcinii';
 
   @override
   String get documentProposalSourcesLabel => 'Surse';
 
   @override
-  String get documentProposalSourcesWithPullRequests =>
-      'Această sarcină cu jurnalul ei, sarcinile legate, cunoștințele categoriei și pull request-urile ei';
+  String get documentProposalSourceTask => 'Această sarcină cu jurnalul ei';
+
+  @override
+  String get documentProposalWritten => 'Documentul a fost scris';
 
   @override
   String get documentReviewAdded => 'Adăugat în această versiune';

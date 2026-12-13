@@ -159,7 +159,8 @@ class TaskDocumentRepository {
   /// as given. [skillId] too; without one the version keeps its base's, so a
   /// document a skill wrote stays that skill's through every later edit, by
   /// hand or by the agent. The summary is not carried: it described the
-  /// text before.
+  /// text before — nor are [oneLiner], [skillRevision] and [sources], which
+  /// belong to the version a skill wrote.
   ///
   /// [uuidV5Input] derives the version's id, so a write from task chat applied
   /// twice — on two devices, or again after a crash — writes one version
@@ -181,6 +182,9 @@ class TaskDocumentRepository {
     String? restoredFromVersionId,
     String? summary,
     String? skillId,
+    String? oneLiner,
+    String? skillRevision,
+    List<String>? sources,
     String? uuidV5Input,
   }) async {
     TaskDocumentVersionEntry? existing;
@@ -227,6 +231,9 @@ class TaskDocumentRepository {
             restoredFromVersionId: restoredFromVersionId,
             summary: summary,
             skillId: inheritedSkillId,
+            oneLiner: oneLiner,
+            skillRevision: skillRevision,
+            sources: sources,
           ),
         );
     if (existing == null) {
@@ -363,6 +370,9 @@ class TaskDocumentRepository {
     String? changeEffectKey,
     String? summary,
     String? skillId,
+    String? oneLiner,
+    String? skillRevision,
+    List<String>? sources,
   }) async {
     final found = await _byDerivedId(uuidV5Input);
     if (found is TaskDocumentVersionEntry) {
@@ -384,6 +394,9 @@ class TaskDocumentRepository {
         changeEffectKey: changeEffectKey,
         summary: summary,
         skillId: skillId,
+        oneLiner: oneLiner,
+        skillRevision: skillRevision,
+        sources: sources,
       ),
     );
     final created = await _persistence.createDbEntity(

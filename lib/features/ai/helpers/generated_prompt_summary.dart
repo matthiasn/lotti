@@ -16,6 +16,23 @@ String generatedPromptSummary(String response) =>
     generatedPromptSummarySection.firstMatch(response)?.group(1)?.trim() ??
     response.split('\n').first.trim();
 
+/// The `## One-liner` section of a generated document, up to the next
+/// second-level heading.
+final RegExp _generatedDocumentOneLinerSection = RegExp(
+  r'(?<!#)##\s*One[- ]liner\s*\n+([\s\S]*?)(?=(?<!#)##\s|$)',
+  caseSensitive: false,
+);
+
+/// The one sentence a generated document gives of itself, or null when it
+/// gave none.
+String? generatedDocumentOneLiner(String response) {
+  final line = _generatedDocumentOneLinerSection
+      .firstMatch(response)
+      ?.group(1)
+      ?.trim();
+  return line == null || line.isEmpty ? null : line;
+}
+
 /// The `## Prompt` (or `## Document`) section of a generated text, to its end.
 final RegExp _generatedPromptBodySection = RegExp(
   r'(?<!#)##\s*(?:Prompt|Document)\s*\n+([\s\S]*)',

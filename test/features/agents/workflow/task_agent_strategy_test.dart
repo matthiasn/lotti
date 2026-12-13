@@ -3853,6 +3853,8 @@ void main() {
             (_) async => const SkillDocumentDraft(
               markdown: 'You are fixing the sync stall.',
               summary: 'Fix the sync stall.',
+              oneLiner: 'A prompt that fixes the sync stall.',
+              sources: {DocumentSource.pullRequests},
             ),
           );
         });
@@ -3902,8 +3904,9 @@ void main() {
 
         test(
           "writes with the user's version of the skill the agent chose and "
-          'stores it as a new document carrying the default skill id and the '
-          'summary, the cost attributed to that version',
+          'stores it as a new document carrying the default skill id, the '
+          "skill's revision, the summary, the one-liner and the sources it "
+          'read, the cost attributed to that version',
           () async {
             final strategy = bench(profile: highEnd);
 
@@ -3944,7 +3947,10 @@ void main() {
               'newTitle': 'Sync fix prompt',
               'markdown': 'You are fixing the sync stall.',
               'summary': 'Fix the sync stall.',
+              'oneLiner': 'A prompt that fixes the sync stall.',
               'skillId': skillPromptGenId,
+              'skillRevision': documentSkillRevision(coding.skill),
+              'sources': ['pullRequests'],
               'effectKey': effectKey,
             });
             expect(

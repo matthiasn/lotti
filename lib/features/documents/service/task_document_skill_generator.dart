@@ -3,6 +3,7 @@ import 'package:lotti/features/agents/model/task_document_generator.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 
 /// The documents feature's side of [TaskDocumentGenerator]: a proposed
@@ -32,6 +33,7 @@ class TaskDocumentSkillGenerator implements TaskDocumentGenerator {
     required String? profileId,
     required String request,
     required String versionId,
+    Set<DocumentSource>? sources,
   }) async {
     if (skillId == null) {
       return const TaskDocumentGenerationRefused('no writing skill is chosen');
@@ -63,6 +65,7 @@ class TaskDocumentSkillGenerator implements TaskDocumentGenerator {
           type: AiArtifactType.journalEntry,
           id: versionId,
         ),
+        sources: sources,
       );
     } on DocumentModelUnavailable {
       return const TaskDocumentGenerationRefused(
@@ -72,7 +75,10 @@ class TaskDocumentSkillGenerator implements TaskDocumentGenerator {
     return TaskDocumentGenerated(
       markdown: draft.markdown,
       summary: draft.summary,
+      oneLiner: draft.oneLiner,
       skillId: skill.id,
+      skillRevision: documentSkillRevision(skill.skill),
+      sources: [for (final source in draft.sources) source.name],
     );
   }
 }

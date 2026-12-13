@@ -97,4 +97,28 @@ void main() {
       expect(generatedPromptBody('No sections here.'), 'No sections here.');
     });
   });
+
+  group('generatedDocumentOneLiner', () {
+    const response =
+        '## One-liner\nNotes from the roll-call.\n\n'
+        '## Summary\nWho answered.\n\n## Document\nEvery penguin.';
+
+    test('reads the one-liner up to the next section, and leaves the '
+        'summary and the body as they were', () {
+      expect(generatedDocumentOneLiner(response), 'Notes from the roll-call.');
+      expect(generatedPromptSummary(response), 'Who answered.');
+      expect(generatedPromptBody(response), 'Every penguin.');
+    });
+
+    test('is null for a response without one, or with an empty one', () {
+      expect(
+        generatedDocumentOneLiner('## Summary\nS\n\n## Document\nD'),
+        isNull,
+      );
+      expect(
+        generatedDocumentOneLiner('## One-liner\n\n## Summary\nS'),
+        isNull,
+      );
+    });
+  });
 }

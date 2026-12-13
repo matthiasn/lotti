@@ -6688,18 +6688,36 @@ class AppLocalizationsFr extends AppLocalizations {
       'La dernière tentative s\'est arrêtée avant que son texte soit enregistré. Générer à nouveau peut de nouveau coûter de l\'argent.';
 
   @override
+  String documentProposalRunsInCloud(String provider) {
+    return 'Envoyé à $provider pour l\'écrire';
+  }
+
+  @override
+  String documentProposalRunsLocally(String provider) {
+    return 'S\'exécute sur cet appareil avec $provider';
+  }
+
+  @override
   String get documentProposalSkillLabel => 'Compétence d\'écriture';
 
   @override
-  String get documentProposalSources =>
-      'Cette tâche avec son journal, ses tâches liées et les connaissances de la catégorie';
+  String get documentProposalSourceCategoryKnowledge =>
+      'Les connaissances de la catégorie';
+
+  @override
+  String get documentProposalSourceLinkedTasks => 'Ses tâches liées';
+
+  @override
+  String get documentProposalSourcePullRequests => 'Ses pull requests';
 
   @override
   String get documentProposalSourcesLabel => 'Sources';
 
   @override
-  String get documentProposalSourcesWithPullRequests =>
-      'Cette tâche avec son journal, ses tâches liées, les connaissances de la catégorie et ses pull requests';
+  String get documentProposalSourceTask => 'Cette tâche avec son journal';
+
+  @override
+  String get documentProposalWritten => 'Document écrit';
 
   @override
   String get documentReviewAdded => 'Ajouté dans cette version';

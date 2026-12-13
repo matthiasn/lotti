@@ -59,8 +59,9 @@ Future<ToolExecutionResult> applyDocumentVersion({
   }
   final baseVersionId = args['baseVersionId'];
   final changeSummary = args['changeSummary'];
-  final summary = generated ? args['summary'] : null;
-  final skillId = generated ? args['skillId'] : null;
+  String? fromSkill(String key) =>
+      generated && args[key] is String ? args[key] as String : null;
+  final sources = generated ? args['sources'] : null;
   final ownKey = generated ? args['effectKey'] : null;
   final effectOrOwn =
       effect ??
@@ -76,8 +77,11 @@ Future<ToolExecutionResult> applyDocumentVersion({
     baseVersionId: baseVersionId is String ? baseVersionId : null,
     changeSummary: changeSummary is String ? changeSummary : null,
     changeEffectKey: effect?.key,
-    summary: summary is String ? summary : null,
-    skillId: skillId is String ? skillId : null,
+    summary: fromSkill('summary'),
+    skillId: fromSkill('skillId'),
+    oneLiner: fromSkill('oneLiner'),
+    skillRevision: fromSkill('skillRevision'),
+    sources: sources is List ? sources.whereType<String>().toList() : null,
     documentUuidV5Input: effectOrOwn.entityInput(taskDocumentEffectRole),
     versionUuidV5Input: effectOrOwn.entityInput(taskDocumentVersionEffectRole),
   );

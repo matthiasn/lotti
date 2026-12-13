@@ -132,10 +132,11 @@ class TaskDocumentRow extends ConsumerWidget {
           )),
         )
         .value;
-    final byAgent =
-        version != null &&
-        version.id == current?.id &&
-        version.data.author == TaskDocumentAuthor.agent;
+    final shown = version != null && version.id == current?.id ? version : null;
+    final byAgent = shown?.data.author == TaskDocumentAuthor.agent;
+    // What a skill said its text is, in a sentence: it describes the text
+    // better than when it was written.
+    final oneLiner = shown?.data.oneLiner;
 
     Future<void> copy() async {
       final version = await ref
@@ -156,10 +157,15 @@ class TaskDocumentRow extends ConsumerWidget {
       titleMaxLines: 2,
       subtitle: current == null
           ? messages.taskDocumentsNoText
-          : byAgent
-          ? taskDocumentVersionLine(messages, version, now: clock.now())
-          : '${messages.taskDocumentsVersion(current.number)} · '
-                '${relativeAgeOrDateLabel(messages, at: current.createdAt, now: clock.now())}',
+          : oneLiner ??
+                (byAgent
+                    ? taskDocumentVersionLine(
+                        messages,
+                        shown!,
+                        now: clock.now(),
+                      )
+                    : '${messages.taskDocumentsVersion(current.number)} · '
+                          '${relativeAgeOrDateLabel(messages, at: current.createdAt, now: clock.now())}'),
       subtitleEmphasis: tokens.colors.text.mediumEmphasis,
       size: DesignSystemListItemSize.small,
       leading: Icon(

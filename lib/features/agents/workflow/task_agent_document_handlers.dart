@@ -326,7 +326,10 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
       'newTitle': newTitle,
       'markdown': draft.markdown,
       'summary': ?draft.summary,
+      'oneLiner': ?draft.oneLiner,
       'skillId': skill.id,
+      'skillRevision': documentSkillRevision(skill.skill),
+      'sources': [for (final source in draft.sources) source.name],
       'effectKey': effectKey,
     };
     final result = await executor.execute(

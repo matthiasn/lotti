@@ -7,6 +7,7 @@ import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/workflow/proposed_document_handler.dart';
 import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart';
+import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -55,6 +56,7 @@ void main() {
           profileId: any(named: 'profileId'),
           request: any(named: 'request'),
           versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
         ),
       ).thenAnswer((invocation) async {
         generatedVersionIds.add(
@@ -81,7 +83,10 @@ void main() {
       const TaskDocumentGenerated(
         markdown: 'Count every penguin once.',
         summary: 'A recount.',
+        oneLiner: 'Count once.',
         skillId: 'skill-prompt-gen',
+        skillRevision: 'rev-1',
+        sources: ['pullRequests'],
       ),
     );
   });
@@ -99,6 +104,36 @@ void main() {
     taskId: 'task-1',
     args: withArgs,
     effect: withEffect,
+  );
+
+  test(
+    'the sources the user left on go to the writing call; without a choice '
+    'it reads them all',
+    () async {
+      await apply(
+        withArgs: {
+          ...args,
+          'sources': ['linkedTasks', 'nope'],
+        },
+      );
+      await apply(withEffect: const ChangeEffect(key: 'set-1:1'));
+
+      final sources = verify(
+        () => generator.generate(
+          taskId: any(named: 'taskId'),
+          skillId: any(named: 'skillId'),
+          modelId: any(named: 'modelId'),
+          profileId: any(named: 'profileId'),
+          request: any(named: 'request'),
+          versionId: any(named: 'versionId'),
+          sources: captureAny(named: 'sources'),
+        ),
+      ).captured;
+      expect(sources, [
+        {DocumentSource.linkedTasks},
+        null,
+      ]);
+    },
   );
 
   test(
@@ -124,6 +159,9 @@ void main() {
       expect(stored.markdown, 'Count every penguin once.');
       expect(stored.summary, 'A recount.');
       expect(stored.skillId, 'skill-prompt-gen');
+      expect(stored.oneLiner, 'Count once.');
+      expect(stored.skillRevision, 'rev-1');
+      expect(stored.sources, ['pullRequests']);
       expect(stored.changeEffectKey, effect.key);
       // Written over nothing, never over another device's draft.
       expect(stored.firstDraft, isTrue);

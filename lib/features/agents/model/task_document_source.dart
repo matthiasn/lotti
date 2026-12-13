@@ -107,8 +107,9 @@ abstract interface class TaskDocumentSource {
   /// The version is written over [baseVersionId], the one the agent read,
   /// and only while the document still shows it. The two inputs derive the
   /// ids of what this creates, so applying the same write twice writes once
-  /// ([TaskDocumentApplied] either way). [summary] and [skillId] are set on
-  /// a version a writing skill drafted.
+  /// ([TaskDocumentApplied] either way). [summary], [skillId], [oneLiner],
+  /// [skillRevision] and [sources] are set on a version a writing skill
+  /// drafted.
   ///
   /// [firstDraft] marks a proposed document's first draft (ADR 0187): it is
   /// written over nothing, never over what another device stored meanwhile.
@@ -128,6 +129,9 @@ abstract interface class TaskDocumentSource {
     String? changeEffectKey,
     String? summary,
     String? skillId,
+    String? oneLiner,
+    String? skillRevision,
+    List<String>? sources,
     bool firstDraft = false,
   });
 }

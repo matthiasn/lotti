@@ -71,7 +71,10 @@ void main() {
           'newTitle': 'Sync fix prompt',
           'markdown': 'You are fixing the sync stall.',
           'summary': 'Fix the sync stall.',
+          'oneLiner': 'A prompt for the sync fix.',
           'skillId': 'skill-prompt-gen-001',
+          'skillRevision': 'rev-1',
+          'sources': ['linkedTasks', 7],
           'effectKey': 'document-write:own',
         },
         effect: null,
@@ -82,6 +85,9 @@ void main() {
       final call = source.applied.single;
       expect(call.summary, 'Fix the sync stall.');
       expect(call.skillId, 'skill-prompt-gen-001');
+      expect(call.oneLiner, 'A prompt for the sync fix.');
+      expect(call.skillRevision, 'rev-1');
+      expect(call.sources, ['linkedTasks']);
       expect(call.changeEffectKey, isNull);
       const own = ChangeEffect(key: 'document-write:own');
       expect(call.documentUuidV5Input, own.entityInput(taskDocumentEffectRole));
@@ -93,19 +99,25 @@ void main() {
   );
 
   test(
-    'an ordinary write never takes a summary, skill or key from its args',
+    "an ordinary write never takes a skill's metadata or key from its args",
     () async {
       await apply({
         'newTitle': 'Notes',
         'markdown': '# Notes',
         'summary': 'smuggled',
         'skillId': 'smuggled',
+        'oneLiner': 'smuggled',
+        'skillRevision': 'smuggled',
+        'sources': ['linkedTasks'],
         'effectKey': 'smuggled',
       }, withEffect: null);
 
       final call = source.applied.single;
       expect(call.summary, isNull);
       expect(call.skillId, isNull);
+      expect(call.oneLiner, isNull);
+      expect(call.skillRevision, isNull);
+      expect(call.sources, isNull);
       expect(call.versionUuidV5Input, isNot(contains('smuggled')));
     },
   );

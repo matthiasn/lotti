@@ -457,20 +457,24 @@ class SkillInferenceRunner {
   /// the skill's instructions ([documentSkillOutputFormat]).
   ///
   /// [request] is what the user asked for, framed by the task's context.
-  /// Throws [DocumentModelUnavailable] before any call when that model is
-  /// missing, and a [StateError] when the model answers with nothing.
+  /// [sources] narrows what besides the task the call reads; null reads all
+  /// of it. The draft names the sources that held something. Throws
+  /// [DocumentModelUnavailable] before any call when that model is missing,
+  /// and a [StateError] when the model answers with nothing.
   Future<SkillDocumentDraft> generateTaskDocument({
     required AiConfigSkill skill,
     required ResolvedProfile profile,
     required String taskId,
     required String request,
     required AiArtifactReference output,
+    Set<DocumentSource>? sources,
   }) => _generateTaskDocument(
     skill: skill,
     profile: profile,
     taskId: taskId,
     request: request,
     output: output,
+    sources: sources,
   );
 
   /// Run skill-based image generation on a [JournalAudio] or [JournalEntry].

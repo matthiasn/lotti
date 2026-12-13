@@ -52,6 +52,9 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
     String? changeEffectKey,
     String? summary,
     String? skillId,
+    String? oneLiner,
+    String? skillRevision,
+    List<String>? sources,
     bool firstDraft = false,
   }) async {
     final String targetId;
@@ -106,6 +109,9 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
       changeEffectKey: changeEffectKey,
       summary: summary,
       skillId: skillId,
+      oneLiner: oneLiner,
+      skillRevision: skillRevision,
+      sources: sources,
       uuidV5Input: versionUuidV5Input,
     );
     if (firstDraft && result.status == TaskDocumentWriteStatus.stale) {
@@ -116,6 +122,9 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
         changeEffectKey: changeEffectKey,
         summary: summary,
         skillId: skillId,
+        oneLiner: oneLiner,
+        skillRevision: skillRevision,
+        sources: sources,
       );
       return kept == null
           ? const TaskDocumentApplyRefused(

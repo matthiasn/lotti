@@ -6601,18 +6601,37 @@ class AppLocalizationsNl extends AppLocalizations {
       'De laatste poging stopte voordat de tekst was opgeslagen. Opnieuw genereren kan opnieuw geld kosten.';
 
   @override
+  String documentProposalRunsInCloud(String provider) {
+    return 'Wordt naar $provider gestuurd om te schrijven';
+  }
+
+  @override
+  String documentProposalRunsLocally(String provider) {
+    return 'Draait op dit apparaat met $provider';
+  }
+
+  @override
   String get documentProposalSkillLabel => 'Schrijfvaardigheid';
 
   @override
-  String get documentProposalSources =>
-      'Deze taak met zijn logboek, de gekoppelde taken en de kennis van de categorie';
+  String get documentProposalSourceCategoryKnowledge =>
+      'De kennis van de categorie';
+
+  @override
+  String get documentProposalSourceLinkedTasks => 'De gekoppelde taken';
+
+  @override
+  String get documentProposalSourcePullRequests =>
+      'De pull requests van de taak';
 
   @override
   String get documentProposalSourcesLabel => 'Bronnen';
 
   @override
-  String get documentProposalSourcesWithPullRequests =>
-      'Deze taak met zijn logboek, de gekoppelde taken, de kennis van de categorie en zijn pull requests';
+  String get documentProposalSourceTask => 'Deze taak met zijn logboek';
+
+  @override
+  String get documentProposalWritten => 'Document geschreven';
 
   @override
   String get documentReviewAdded => 'Toegevoegd in deze versie';

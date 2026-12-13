@@ -6576,18 +6576,35 @@ class AppLocalizationsDa extends AppLocalizations {
       'Det sidste forsøg stoppede, før teksten blev gemt. At generere igen kan koste penge igen.';
 
   @override
+  String documentProposalRunsInCloud(String provider) {
+    return 'Sendes til $provider for at blive skrevet';
+  }
+
+  @override
+  String documentProposalRunsLocally(String provider) {
+    return 'Kører på denne enhed med $provider';
+  }
+
+  @override
   String get documentProposalSkillLabel => 'Skrivefærdighed';
 
   @override
-  String get documentProposalSources =>
-      'Denne opgave med dens log, de linkede opgaver og kategoriens viden';
+  String get documentProposalSourceCategoryKnowledge => 'Kategoriens viden';
+
+  @override
+  String get documentProposalSourceLinkedTasks => 'De linkede opgaver';
+
+  @override
+  String get documentProposalSourcePullRequests => 'Opgavens pull requests';
 
   @override
   String get documentProposalSourcesLabel => 'Kilder';
 
   @override
-  String get documentProposalSourcesWithPullRequests =>
-      'Denne opgave med dens log, de linkede opgaver, kategoriens viden og dens pull requests';
+  String get documentProposalSourceTask => 'Denne opgave med dens log';
+
+  @override
+  String get documentProposalWritten => 'Dokumentet er skrevet';
 
   @override
   String get documentReviewAdded => 'Tilføjet i denne version';

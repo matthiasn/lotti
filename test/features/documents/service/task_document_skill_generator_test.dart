@@ -49,10 +49,15 @@ void main() {
         taskId: any(named: 'taskId'),
         request: any(named: 'request'),
         output: any(named: 'output'),
+        sources: any(named: 'sources'),
       ),
     ).thenAnswer(
-      (_) async =>
-          const SkillDocumentDraft(markdown: 'Recount.', summary: 'Summary.'),
+      (_) async => const SkillDocumentDraft(
+        markdown: 'Recount.',
+        summary: 'Summary.',
+        oneLiner: 'A recount.',
+        sources: {DocumentSource.pullRequests},
+      ),
     );
   });
 
@@ -68,6 +73,7 @@ void main() {
   Future<TaskDocumentGeneration> generate({
     String? skillId = skillPromptGenId,
     String? modelId,
+    Set<DocumentSource>? sources,
   }) => generator().generate(
     taskId: 'task-1',
     skillId: skillId,
@@ -75,6 +81,7 @@ void main() {
     profileId: 'profile-penguin',
     request: 'Describe the bug.',
     versionId: 'version-9',
+    sources: sources,
   );
 
   AiConfigSkill writtenWith() =>
@@ -88,6 +95,7 @@ void main() {
                 type: AiArtifactType.journalEntry,
                 id: 'version-9',
               ),
+              sources: any(named: 'sources'),
             ),
           ).captured.single
           as AiConfigSkill;
@@ -103,10 +111,29 @@ void main() {
       expect(generated.markdown, 'Recount.');
       expect(generated.summary, 'Summary.');
       expect(generated.skillId, skillPromptGenId);
+      expect(generated.oneLiner, 'A recount.');
+      expect(generated.skillRevision, documentSkillRevision(coding.skill));
+      expect(generated.sources, ['pullRequests']);
       expect(writtenWith().preferredModelId, 'model-writer');
       expect(resolvedProfileIds, ['profile-penguin']);
     },
   );
+
+  test('the sources the user left on are the ones the call may read', () async {
+    await generate(sources: {DocumentSource.linkedTasks});
+
+    final sources = verify(
+      () => runner.generateTaskDocument(
+        skill: any(named: 'skill'),
+        profile: any(named: 'profile'),
+        taskId: any(named: 'taskId'),
+        request: any(named: 'request'),
+        output: any(named: 'output'),
+        sources: captureAny(named: 'sources'),
+      ),
+    ).captured.single;
+    expect(sources, {DocumentSource.linkedTasks});
+  });
 
   test(
     'a model chosen on the proposal writes this one document',

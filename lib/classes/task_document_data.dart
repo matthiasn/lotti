@@ -103,6 +103,22 @@ abstract class TaskDocumentVersionData with _$TaskDocumentVersionData {
     /// (`AiConfigSkill.id`): set on the version a skill wrote and carried to
     /// the agent's revisions of it, so they keep to the same instructions.
     String? skillId,
+
+    /// The text in one sentence, for the task's document row. Set when a
+    /// skill wrote the version; null otherwise, like [summary].
+    String? oneLiner,
+
+    /// Which text of the skill [skillId] wrote this version: a digest of its
+    /// instructions as they were then, so a version written before the user
+    /// changed the skill can be told from one written after. Set only on the
+    /// version a skill wrote.
+    String? skillRevision,
+
+    /// What the writing call read besides the task itself (`DocumentSource`
+    /// names: linked tasks, category knowledge, pull requests). Set only on
+    /// the version a skill wrote; an unknown name is one a newer client
+    /// stored.
+    List<String>? sources,
   }) = _TaskDocumentVersionData;
 
   factory fromJson(Map<String, dynamic> json) =>
