@@ -3690,6 +3690,45 @@ void main() {
           },
         );
 
+        test('a proposal already queued is not queued again', () async {
+          final builder = ChangeSetBuilder(
+            agentId: agentId,
+            taskId: taskId,
+            threadId: 'thread-001',
+            runKey: 'run-key-001',
+          );
+          const args = {
+            'newTitle': 'Notes',
+            'request': 'Notes from it.',
+            'profileId': 'profile-penguin',
+          };
+          await builder.addItem(
+            toolName: 'propose_document',
+            args: args,
+            humanSummary: 'Write document "Notes"',
+          );
+          final strategy = _createStrategy(
+            executor: mockExecutor,
+            syncService: mockSyncService,
+            builder: builder,
+            documentSkills: library,
+            profile: profile,
+          ).strategy;
+
+          await strategy.processToolCalls(
+            toolCalls: [
+              call('propose_document', {
+                'newTitle': 'Notes',
+                'request': 'Notes from it.',
+              }),
+            ],
+            manager: mockManager,
+          );
+
+          expect(builder.items, hasLength(1));
+          expect(responseTo('call-1'), startsWith('Skipped: '));
+        });
+
         test('without a skill leaves the choice to the user', () async {
           final builder = await propose({
             'newTitle': 'Notes',

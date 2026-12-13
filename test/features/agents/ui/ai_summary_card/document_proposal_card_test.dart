@@ -44,6 +44,7 @@ void main() {
     isReasoningModel: true,
   );
   final writer = model('m-writer', 'Writer Pro');
+  final poet = model('m-poet', 'Poet Max');
   final profile = AiConfig.inferenceProfile(
     id: 'profile-1',
     name: 'Penguin profile',
@@ -70,12 +71,13 @@ void main() {
       (invocation) async => switch (invocation.positionalArguments.first) {
         'profile-1' => profile,
         'm-writer' => writer,
+        'm-poet' => poet,
         _ => null,
       },
     );
     when(
       () => repository.watchConfigsByType(AiConfigType.model),
-    ).thenAnswer((_) => Stream.value([writer]));
+    ).thenAnswer((_) => Stream.value([writer, poet]));
     when(
       () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
     ).thenAnswer(
@@ -88,6 +90,7 @@ void main() {
   PendingSuggestion proposal({
     String? skillId = documentSkillMeetingSummaryId,
     String? profileId = 'profile-1',
+    String? modelId,
   }) {
     final item = ChangeItem(
       toolName: TaskAgentToolNames.proposeDocument,
@@ -96,6 +99,7 @@ void main() {
         'request': 'Sum up the roll-call and who is still missing.',
         'skillId': ?skillId,
         'profileId': ?profileId,
+        'modelId': ?modelId,
       },
       humanSummary: 'Write document "Colony roll-call notes"',
     );
@@ -342,4 +346,79 @@ void main() {
       verify(() => notifications.notify({changeSet.agentId})).called(1);
     },
   );
+
+  testWidgets(
+    'a model chosen on the card is the one Generate confirms with',
+    (tester) async {
+      await pump(tester, proposal());
+
+      await tester.tap(find.text('Writer Pro · default'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Poet Max').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+
+      final choices =
+          verify(
+                () => service.confirmItem(
+                  any(),
+                  0,
+                  choices: captureAny(named: 'choices'),
+                ),
+              ).captured.single
+              as Map<String, Object?>;
+      expect(choices['modelId'], 'm-poet');
+    },
+  );
+
+  testWidgets(
+    'with a draft saved, names the model the user chose when it was written',
+    (tester) async {
+      await pump(tester, proposal(modelId: 'm-poet'), draftSaved: true);
+
+      final model = tester
+          .widgetList<DesignSystemDropdown>(find.byType(DesignSystemDropdown))
+          .last;
+      expect(model.inputLabel, 'Poet Max');
+    },
+  );
+
+  testWidgets('a Generate that throws is logged and says it failed', (
+    tester,
+  ) async {
+    when(
+      () => service.confirmItem(any(), any(), choices: any(named: 'choices')),
+    ).thenThrow(StateError('database closed'));
+    await pump(tester, proposal());
+
+    await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(
+      find.textContaining('The document could not be written'),
+      findsOneWidget,
+    );
+    expect(generate(tester).onPressed, isNotNull);
+  });
+
+  for (final (name, answer) in [
+    ('refused', () async => false),
+    ('throws', () async => throw StateError('database closed')),
+  ]) {
+    testWidgets('a Dismiss that is $name says so and keeps the card', (
+      tester,
+    ) async {
+      when(() => service.rejectItem(any(), any())).thenAnswer((_) => answer());
+      await pump(tester, proposal());
+
+      await tester.tap(find.byKey(DocumentProposalCardKeys.dismiss));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Failed to apply change'), findsOneWidget);
+      expect(find.byKey(DocumentProposalCardKeys.dismiss), findsOneWidget);
+    });
+  }
 }

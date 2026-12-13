@@ -36,6 +36,7 @@ import 'package:lotti/features/daily_os_next/state/daily_os_onboarding_trigger_s
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/dashboards/state/dashboard_habit_chart_slot.dart';
 import 'package:lotti/features/documents/service/task_document_agent_source.dart';
+import 'package:lotti/features/documents/service/task_document_skill_generator.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/front_agent/runtime/front_runtime_maintenance.dart';
 import 'package:lotti/features/github/repository/github_account_sync.dart';
@@ -1073,6 +1074,38 @@ void main() {
       );
       expect(
         containerWith(enabled: false).read(taskDocumentSourceProvider),
+        isNull,
+      );
+    });
+
+    test('a proposed document is written by the documents feature while task '
+        'documents are switched on, and cannot be while they are off', () {
+      final generator = TaskDocumentSkillGenerator(
+        runner: MockSkillInferenceRunner(),
+        skills: MockDocumentSkillLibrary(),
+        resolveProfile: (_) async => null,
+      );
+      ProviderContainer containerWith({required bool enabled}) {
+        final container = ProviderContainer(
+          overrides: [
+            ...appFeatureWiringOverrides(),
+            taskDocumentSkillGeneratorProvider.overrideWithValue(generator),
+            taskDocumentsEnabledProvider.overrideWithValue(enabled),
+          ],
+        );
+        addTearDown(container.dispose);
+        return container;
+      }
+
+      expect(
+        identical(
+          containerWith(enabled: true).read(taskDocumentGeneratorProvider),
+          generator,
+        ),
+        isTrue,
+      );
+      expect(
+        containerWith(enabled: false).read(taskDocumentGeneratorProvider),
         isNull,
       );
     });

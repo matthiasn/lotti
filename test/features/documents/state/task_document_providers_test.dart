@@ -6,6 +6,11 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/model/task_document_generator.dart';
+import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/services/skill_inference_runner.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/service/task_document_agent_source.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
@@ -320,6 +325,59 @@ void main() {
       await container.read(taskDocumentVersionsProvider(key).future);
       verify(() => repository.versions('doc-1')).called(2);
     });
+  });
+
+  group('taskDocumentSkillGeneratorProvider', () {
+    test(
+      "resolves the proposal's profile, or the default one without it, "
+      'before any writing call',
+      () async {
+        final repository = MockAiConfigRepository();
+        final library = MockDocumentSkillLibrary();
+        final runner = MockSkillInferenceRunner();
+        final meeting = findDocumentSkillDefault(
+          documentSkillMeetingSummaryId,
+        )!;
+        when(() => library.find(any())).thenAnswer(
+          (_) async => DocumentSkill(skill: meeting, defaultSkill: meeting),
+        );
+        when(repository.getDefaultProfileId).thenAnswer((_) async => null);
+        when(() => repository.getConfigById(any()))
+            .thenAnswer((_) async => null);
+        final container = ProviderContainer(
+          overrides: [
+            aiConfigRepositoryProvider.overrideWithValue(repository),
+            domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+            skillInferenceRunnerProvider.overrideWithValue(runner),
+            documentSkillLibraryProvider.overrideWithValue(library),
+          ],
+        );
+        addTearDown(container.dispose);
+        final generator = container.read(taskDocumentSkillGeneratorProvider);
+
+        for (final profileId in [null, 'profile-penguin']) {
+          final generation = await generator.generate(
+            taskId: 'task-1',
+            skillId: documentSkillMeetingSummaryId,
+            modelId: null,
+            profileId: profileId,
+            request: 'Sum up the roll-call.',
+            versionId: 'version-1',
+          );
+          expect(
+            generation,
+            isA<TaskDocumentGenerationRefused>().having(
+              (r) => r.reason,
+              'reason',
+              contains('no inference profile'),
+            ),
+          );
+        }
+        verify(repository.getDefaultProfileId).called(1);
+        verify(() => repository.getConfigById('profile-penguin')).called(1);
+        verifyZeroInteractions(runner);
+      },
+    );
   });
 }
 

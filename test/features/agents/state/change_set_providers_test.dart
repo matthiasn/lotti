@@ -8,9 +8,11 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
+import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/service/change_set_confirmation_service.dart';
 import 'package:lotti/features/agents/service/project_proposal_service.dart';
 import 'package:lotti/features/agents/service/project_recommendation_service.dart';
+import 'package:lotti/features/agents/service/proposed_document_drafts.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
@@ -23,7 +25,7 @@ import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart'
-    show domainLoggerProvider, journalDbProvider;
+    show domainLoggerProvider, journalDbProvider, settingsDbProvider;
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -903,5 +905,57 @@ void main() {
         () => mockRepository.getPendingChangeSets(agentId, taskId: agentId),
       ).called(2);
     });
+  });
+
+  group('proposed document drafts (ADR 0187)', () {
+    test(
+      "tell a proposal's card whether its text is saved and whether an "
+      'earlier attempt died before it was',
+      () async {
+        final settingsDb = SettingsDb(inMemoryDatabase: true);
+        addTearDown(settingsDb.close);
+        final container = ProviderContainer(
+          overrides: [settingsDbProvider.overrideWithValue(settingsDb)],
+        );
+        addTearDown(container.dispose);
+        const key = 'cs-doc:0';
+        final drafts = container.read(proposedDocumentDraftsProvider);
+
+        expect(
+          await container.read(proposedDocumentDraftSavedProvider(key).future),
+          isFalse,
+        );
+        expect(
+          await container.read(
+            proposedDocumentOutcomeUnknownProvider(key).future,
+          ),
+          isFalse,
+        );
+
+        await drafts.save(
+          key,
+          const ProposedDocumentDraft(
+            draftId: 'draft-1',
+            markdown: 'Roll-call notes.',
+            skillId: 'skill-doc-meeting-summary-001',
+          ),
+        );
+        await drafts.markOutcomeUnknown('cs-doc:1');
+        container
+          ..invalidate(proposedDocumentDraftSavedProvider(key))
+          ..invalidate(proposedDocumentOutcomeUnknownProvider('cs-doc:1'));
+
+        expect(
+          await container.read(proposedDocumentDraftSavedProvider(key).future),
+          isTrue,
+        );
+        expect(
+          await container.read(
+            proposedDocumentOutcomeUnknownProvider('cs-doc:1').future,
+          ),
+          isTrue,
+        );
+      },
+    );
   });
 }

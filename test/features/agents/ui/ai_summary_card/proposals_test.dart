@@ -503,6 +503,40 @@ void main() {
         expect(card, findsOneWidget);
       });
 
+      testWidgets('a proposed document alone sits under the header with no '
+          'rail and no bulk rows', (tester) async {
+        final document = makeTestChangeSet(
+          id: 'cs-document',
+          items: const [
+            ChangeItem(
+              toolName: TaskAgentToolNames.proposeDocument,
+              args: {'newTitle': 'Roll-call notes', 'request': 'Sum it up.'},
+              humanSummary: 'Write document "Roll-call notes"',
+            ),
+          ],
+        );
+        await pumpCard(
+          tester,
+          const [],
+          status: document,
+          extraOverrides: [
+            documentSkillsProvider.overrideWith(
+              (ref) => Stream.value(const <DocumentSkill>[]),
+            ),
+            proposedDocumentOutcomeUnknownProvider.overrideWith(
+              (ref, key) async => false,
+            ),
+            proposedDocumentDraftSavedProvider.overrideWith(
+              (ref, key) async => false,
+            ),
+          ],
+        );
+
+        expect(find.byType(DocumentProposalCard), findsOneWidget);
+        expect(tester.widget<SizeFadeCollapse>(rail).collapsed, isTrue);
+        expect(find.byType(ProposalRow), findsNothing);
+      });
+
       testWidgets('the band sits one even step below what precedes it and '
           'insets its content evenly', (tester) async {
         Rect bandBox() => tester.getRect(

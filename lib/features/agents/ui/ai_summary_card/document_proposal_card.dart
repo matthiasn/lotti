@@ -170,7 +170,6 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
               inputLabel: modelName ?? messages.documentProposalChooseModel,
               items: const [],
               enabled: false,
-              onItemPressed: (_) {},
             )
           else
             ModelSlotField(
