@@ -199,7 +199,8 @@ draft is checked before it is written (`DayChatContext.checkDraft`, called by
 - Every unblocked task of `dueTasks` has a block, unless a turn of the user's
   names it (shares a word with its title, as below — "not the permit
   today"); otherwise the draft is refused and told to place it. Nothing is
-  asked of a day with no time left to plan (`availableMinutes` null).
+  asked of a day with no time left to plan: `availableMinutes` null, or 0
+  once its planning window has closed, when its plan must stay empty.
 - For `named`, every task block but a due one quotes in `userWords` the
   user's words that asked for it. The quote must occur in one of their chat turns and share a
   word (by its first four letters) with the task's own title, so "let's plan

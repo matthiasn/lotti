@@ -502,10 +502,12 @@ void main() {
     });
 
     test('a day with no time left to plan asks nothing of it', () {
-      expect(
-        context(availableMinutes: null).checkDraft(draft(const [])),
-        isNull,
-      );
+      // A closed day reports 0 minutes; its plan must stay empty.
+      for (final minutes in [null, 0]) {
+        final closed = context(availableMinutes: minutes);
+        expect(closed.checkDraft(draft(const [])), isNull, reason: '$minutes');
+        expect(closed.fitsAvailable, isEmpty, reason: '$minutes');
+      }
     });
   });
 

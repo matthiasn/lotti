@@ -92,8 +92,9 @@ class DayChatContext {
   /// day. Beyond the due work, a blocked or unsized task is skipped, since
   /// neither can be placed with confidence.
   List<String> get fitsAvailable {
+    // A closed day reports 0: its plan must stay empty, due work or not.
     final available = availableMinutes;
-    if (available == null) return const [];
+    if (available == null || available <= 0) return const [];
     var left = available;
     for (final appointment in appointments) {
       left -= appointment.end.difference(appointment.start).inMinutes;
@@ -190,7 +191,7 @@ class DayChatContext {
     final due = {for (final task in dueTasks) task['taskId']};
     final planned = {for (final block in blocks) block['taskId']};
     final missing = [
-      if (availableMinutes != null)
+      if ((availableMinutes ?? 0) > 0)
         for (final task in dueTasks)
           if (task['blockedBy'] == null &&
               !planned.contains(task['taskId']) &&
