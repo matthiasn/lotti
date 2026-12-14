@@ -115,6 +115,14 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
     _controller = TextEditingController(text: widget.draft)
       ..addListener(_onTyped);
     _wasSending = widget.isSending;
+    // A host that keeps replies where they start (query chat, which steps
+    // away to a cited source and back) has its conversation restored where
+    // it was left: what is already there is no new turn to bring down. A
+    // chat that follows its replies opens at its bottom instead.
+    if (widget.conversationId != null && !widget.scrollOnReplies) {
+      _lastMessageId = widget.history?.value?.lastOrNull?.id;
+      _followLatest = false;
+    }
     _recorderSubscription = ref.listenManual<ChatRecorderState>(
       chatRecorderControllerProvider,
       (previous, next) {

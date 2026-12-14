@@ -1509,6 +1509,52 @@ void main() {
       expect(position(tester).extentAfter, 0);
     });
 
+    testWidgets('a query chat restored on an unanswered question keeps '
+        'its place', (tester) async {
+      final question = AgentChatMessage(
+        id: 'q',
+        role: AgentChatRole.user,
+        text: 'Which feeder?',
+        createdAt: DateTime(2026, 8, 11, 10),
+      );
+      final thread = [
+        for (var index = 0; index < 30; index++)
+          AgentChatMessage(
+            id: '$index',
+            role: AgentChatRole.agent,
+            text: 'Message $index with enough text to occupy a row.',
+            createdAt: DateTime(2026, 8, 11, 9, index),
+          ),
+        question,
+      ];
+      // Back from a cited source: the view is mounted afresh on a thread
+      // that already ends in the reader's question.
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Scaffold(
+            body: SizedBox(
+              height: 420,
+              child: AgentChatView(
+                agentId: 'query',
+                agentName: 'Search',
+                draft: '',
+                isSending: false,
+                history: AsyncData(thread),
+                conversationId: 'query-chat',
+                scrollOnReplies: false,
+                onDraftChanged: (_) {},
+                onSend: () {},
+                onRetry: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(position(tester).pixels, 0);
+    });
+
     group('gliding to what arrives', () {
       Future<void> growWithoutSettling(
         WidgetTester tester, {

@@ -66,8 +66,11 @@ out, cards and answers that load after the first frame each land at once
 instead of gliding there at reading pace, which made opening a long thread
 crawl. The hold ends when the reader touches the thread or turns it up, when
 any scroll ends away from the end, or when a new message arrives — from then
-on growth glides as above. Earlier, a conversation reopened where it was
-left; it no longer does.
+on growth glides as above. A chat that follows its replies no longer
+reopens where it was left. A host that keeps replies where they start
+(`scrollOnReplies: false`, query chat, which steps away to a cited source
+and back) still restores its conversation's place: what is already there,
+even an unanswered question, is no new turn to bring down.
 
 ![Ownership and consumers](diagrams/chat-input-and-reasoning-1.svg)
 
