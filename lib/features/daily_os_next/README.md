@@ -37,7 +37,7 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   and a strip of the week's seven days under it picks another day; a swipe
   pages a week. Under them, on every tab, one sentence says what the day holds
   and what is next, over a thin line showing how full it is by category.
-- **Leads with the day's one thing.** The Agenda opens with the one task
+- **Leads with the day's focus.** The Agenda opens with the one task
   that must happen that day, picked from the tasks and stored as the must-do
   of the day's `evening_plan:<dayId>` register; it shows a check once done.
 - **Shows what each day had due, and its goals.** The Agenda lists every task
@@ -48,7 +48,7 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   the day's recorded time adds up per task, each row opening its task;
   Activity keeps the session-by-session list.
 - **Reads the day out.** The sentence over every tab, and the briefing the
-  companion speaks, name the one thing and count the due tasks done and the
+  companion speaks, name the focus and count the due tasks done and the
   goals met, for any day.
 - **Briefs the day aloud.** With the companion on, she sits in the Day header;
   tap her and she says how many blocks are planned, what is next, the longest

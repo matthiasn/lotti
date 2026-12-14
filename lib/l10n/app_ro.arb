@@ -2121,10 +2121,10 @@
     }
   },
   "dailyOsNextAgendaDue": "Scadente",
-  "dailyOsNextAgendaFocus": "Lucrul esențial",
-  "dailyOsNextAgendaFocusClear": "Eliminați lucrul esențial",
+  "dailyOsNextAgendaFocus": "Prioritate",
+  "dailyOsNextAgendaFocusClear": "Eliminați prioritatea",
   "dailyOsNextAgendaFocusDone": "Finalizat",
-  "dailyOsNextAgendaFocusPick": "Alegeți lucrul esențial pentru această zi",
+  "dailyOsNextAgendaFocusPick": "Alegeți prioritatea zilei",
   "dailyOsNextAgendaHideDone": "Ascundeți elementele finalizate",
   "dailyOsNextAgendaLeft": "{count, plural, one{Rămâne {count} · {duration}} few{Rămân {count} · {duration}} other{Rămân {count} · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2202,8 +2202,8 @@
     }
   },
   "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} din 1 sarcină scadentă finalizată.} other{{done} din {total} sarcini scadente finalizate.}}",
-  "dailyOsNextBriefingFocus": "Lucrul esențial: {title}.",
-  "dailyOsNextBriefingFocusDone": "Lucrul esențial este finalizat: {title}.",
+  "dailyOsNextBriefingFocus": "Prioritate: {title}.",
+  "dailyOsNextBriefingFocusDone": "Prioritate finalizată: {title}.",
   "dailyOsNextBriefingFree": "Mai aveți {duration} la dispoziție.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2283,7 +2283,7 @@
       }
     }
   },
-  "dailyOsNextBriefingNextFocus": "Urmează la {time}: lucrul esențial.",
+  "dailyOsNextBriefingNextFocus": "Urmează la {time}: prioritatea dumneavoastră.",
   "dailyOsNextBriefingNoPlan": "Încă nu există un plan pentru această zi. Un scurt check‑in va crea unul.",
   "dailyOsNextBriefingNothingLeft": "Pentru astăzi nu mai este nimic planificat.",
   "dailyOsNextBriefingOverCaption": "{duration} peste",

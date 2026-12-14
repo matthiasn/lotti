@@ -8411,16 +8411,16 @@ abstract class AppLocalizations {
   /// **'Due'**
   String get dailyOsNextAgendaDue;
 
-  /// Agenda section header over the day's one task that must happen.
+  /// Agenda section header over the day's focus: the one task that must happen that day.
   ///
   /// In en, this message translates to:
-  /// **'The one thing'**
+  /// **'Focus'**
   String get dailyOsNextAgendaFocus;
 
-  /// Tooltip of the button that clears the day's one thing.
+  /// Tooltip of the button that clears the day's focus task.
   ///
   /// In en, this message translates to:
-  /// **'Clear the one thing'**
+  /// **'Clear the focus'**
   String get dailyOsNextAgendaFocusClear;
 
   /// Caption under the day's one thing once its task is done.
@@ -8429,10 +8429,10 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get dailyOsNextAgendaFocusDone;
 
-  /// Agenda row that opens a task picker to choose the day's one task that must happen.
+  /// Agenda row that opens a task picker to choose the day's focus task.
   ///
   /// In en, this message translates to:
-  /// **'Pick the one thing for this day'**
+  /// **'Pick the day\'s focus'**
   String get dailyOsNextAgendaFocusPick;
 
   /// No description provided for @dailyOsNextAgendaHideDone.
@@ -8651,16 +8651,16 @@ abstract class AppLocalizations {
   /// **'{total, plural, =1{{done} of 1 due task done.} other{{done} of {total} due tasks done.}}'**
   String dailyOsNextBriefingDueTasks(int done, int total);
 
-  /// Day readout sentence naming the day's one thing.
+  /// Day readout sentence naming the day's focus task.
   ///
   /// In en, this message translates to:
-  /// **'The one thing: {title}.'**
+  /// **'Focus: {title}.'**
   String dailyOsNextBriefingFocus(String title);
 
-  /// Day readout sentence saying the day's one thing is done.
+  /// Day readout sentence saying the day's focus task is done.
   ///
   /// In en, this message translates to:
-  /// **'The one thing is done: {title}.'**
+  /// **'Focus done: {title}.'**
   String dailyOsNextBriefingFocusDone(String title);
 
   /// No description provided for @dailyOsNextBriefingFree.
@@ -8723,10 +8723,10 @@ abstract class AppLocalizations {
   /// **'Next up at {time}: {title}.'**
   String dailyOsNextBriefingNext(String time, String title);
 
-  /// Day readout sentence when the next planned block is the day's one thing, already named before it.
+  /// Day readout sentence when the next planned block is the day's focus task, already named before it.
   ///
   /// In en, this message translates to:
-  /// **'Next up at {time}: the one thing.'**
+  /// **'Next up at {time}: your focus.'**
   String dailyOsNextBriefingNextFocus(String time);
 
   /// No description provided for @dailyOsNextBriefingNoPlan.

@@ -70,7 +70,7 @@ void main() {
     expect((result.goalsDone, result.goalsTotal), (2, 3));
   });
 
-  test("names the one thing by its task's live title, done or not", () async {
+  test("names the focus by its task's live title, done or not", () async {
     const item = EveningPlanItem(id: 'i', title: 'Old name', taskId: 'c');
     final done = await tally(
       focus: (item: item, task: _task('c', done: true)),
@@ -84,7 +84,7 @@ void main() {
     expect(gone.focusTaskId, 'c');
   });
 
-  test('a one thing kept out of sight is left out of the readout', () async {
+  test('a focus kept out of sight is left out of the readout', () async {
     const item = EveningPlanItem(id: 'i', title: 'Secret', taskId: 'c');
     final task = _task('c');
     final hidden = await tally(

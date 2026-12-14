@@ -2358,10 +2358,10 @@
     }
   },
   "dailyOsNextAgendaDue": "Vervalt",
-  "dailyOsNextAgendaFocus": "Het ene ding",
-  "dailyOsNextAgendaFocusClear": "Het ene ding wissen",
+  "dailyOsNextAgendaFocus": "Focus",
+  "dailyOsNextAgendaFocusClear": "Focus wissen",
   "dailyOsNextAgendaFocusDone": "Klaar",
-  "dailyOsNextAgendaFocusPick": "Kies het ene ding voor deze dag",
+  "dailyOsNextAgendaFocusPick": "Kies de focus van de dag",
   "dailyOsNextAgendaHideDone": "Verberg afgeronde items",
   "dailyOsNextAgendaLeft": "{count} te gaan · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2439,8 +2439,8 @@
     }
   },
   "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} van 1 taak die vervalt klaar.} other{{done} van {total} taken die vervallen klaar.}}",
-  "dailyOsNextBriefingFocus": "Het ene ding: {title}.",
-  "dailyOsNextBriefingFocusDone": "Het ene ding is klaar: {title}.",
+  "dailyOsNextBriefingFocus": "Focus: {title}.",
+  "dailyOsNextBriefingFocusDone": "Focus klaar: {title}.",
   "dailyOsNextBriefingFree": "Er is nog {duration} van je dag vrij.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2520,7 +2520,7 @@
       }
     }
   },
-  "dailyOsNextBriefingNextFocus": "Hierna om {time}: het ene ding.",
+  "dailyOsNextBriefingNextFocus": "Hierna om {time}: je focus.",
   "dailyOsNextBriefingNoPlan": "Er is nog geen plan voor deze dag. Een korte check‑in maakt er een.",
   "dailyOsNextBriefingNothingLeft": "Voor vandaag staat er niets meer gepland.",
   "dailyOsNextBriefingOverCaption": "{duration} te veel",

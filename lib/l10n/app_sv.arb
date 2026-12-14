@@ -2359,10 +2359,10 @@
     }
   },
   "dailyOsNextAgendaDue": "Förfaller",
-  "dailyOsNextAgendaFocus": "Den enda saken",
-  "dailyOsNextAgendaFocusClear": "Ta bort den enda saken",
+  "dailyOsNextAgendaFocus": "Fokus",
+  "dailyOsNextAgendaFocusClear": "Ta bort fokus",
   "dailyOsNextAgendaFocusDone": "Klar",
-  "dailyOsNextAgendaFocusPick": "Välj den enda saken för den här dagen",
+  "dailyOsNextAgendaFocusPick": "Välj dagens fokus",
   "dailyOsNextAgendaHideDone": "Dölj klara punkter",
   "dailyOsNextAgendaLeft": "{count} kvar · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2440,8 +2440,8 @@
     }
   },
   "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} av 1 uppgift med förfallodag klar.} other{{done} av {total} uppgifter med förfallodag klara.}}",
-  "dailyOsNextBriefingFocus": "Den enda saken: {title}.",
-  "dailyOsNextBriefingFocusDone": "Den enda saken är klar: {title}.",
+  "dailyOsNextBriefingFocus": "Fokus: {title}.",
+  "dailyOsNextBriefingFocusDone": "Fokus klart: {title}.",
   "dailyOsNextBriefingFree": "Du har fortfarande {duration} ledigt under din dag.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2521,7 +2521,7 @@
       }
     }
   },
-  "dailyOsNextBriefingNextFocus": "Härnäst klockan {time}: den enda saken.",
+  "dailyOsNextBriefingNextFocus": "Härnäst klockan {time}: ditt fokus.",
   "dailyOsNextBriefingNoPlan": "Det finns ingen plan för den här dagen än. En kort incheckning gör en.",
   "dailyOsNextBriefingNothingLeft": "Inget mer är planerat för i dag.",
   "dailyOsNextBriefingOverCaption": "{duration} för mycket",

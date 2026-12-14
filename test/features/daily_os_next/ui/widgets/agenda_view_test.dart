@@ -815,7 +815,7 @@ void main() {
       expect(top(planned), lessThan(top(due)));
     });
 
-    testWidgets('the one thing leads, the goals follow the due tasks', (
+    testWidgets('the focus leads, the goals follow the due tasks', (
       tester,
     ) async {
       final asked = <String, DateTime>{};

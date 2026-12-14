@@ -12,11 +12,11 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamed;
 import 'package:material_ui/material_ui.dart';
 
-/// The day's one thing at the head of the agenda: the task that must happen
+/// The day's focus at the head of the agenda: the task that must happen
 /// on [date]. Set, it shows the task with its category dot, a check once it
 /// is done, opens the task on a tap and clears with its close button. Unset,
 /// today and the days ahead offer to pick it; a day gone by without one
-/// shows nothing. A hidden one thing (private, or outside a lockdown) shows
+/// shows nothing. A hidden focus (private, or outside a lockdown) shows
 /// nothing either, and offers no pick that would replace it.
 ///
 /// Renders nothing while it first loads, and keeps the shown row through a
@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 class DayFocusCard extends ConsumerWidget {
   const new({required this.date, super.key});
 
-  /// The local day whose one thing is shown.
+  /// The local day whose focus is shown.
   final DateTime date;
 
   @override
@@ -140,7 +140,7 @@ class _PickFocusRow extends ConsumerWidget {
       child: InkWell(
         key: const ValueKey('daily_os_agenda_focus_pick'),
         onTap: () async {
-          // Read before the picker opens: a one thing synced in meanwhile
+          // Read before the picker opens: a focus synced in meanwhile
           // replaces this row, and the pick must still be saved.
           final save = saveDayFocusWith(ref);
           final task = await ref.read(dayBlockTaskPickerProvider)(context);

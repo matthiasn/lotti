@@ -5,7 +5,7 @@ import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 
-/// Where one day stands, for its readout: its one thing (null when none is
+/// Where one day stands, for its readout: its focus (null when none is
 /// set, or when [dayFocusVisible] keeps it out of sight), its task's id and whether that is done, and
 /// how many of its due tasks and goals are done.
 typedef DayTally = ({
@@ -19,7 +19,7 @@ typedef DayTally = ({
 });
 
 /// The [DayTally] of the local day `date`, from the same providers the
-/// agenda's one thing, due tasks and goals show, so the readout and the
+/// agenda's focus, due tasks and goals show, so the readout and the
 /// agenda never disagree. A part still loading counts as empty.
 final ProviderFamily<DayTally, DateTime> dayTallyProvider = Provider.autoDispose
     .family<DayTally, DateTime>((ref, date) {

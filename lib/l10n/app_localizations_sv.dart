@@ -5020,17 +5020,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Förfaller';
 
   @override
-  String get dailyOsNextAgendaFocus => 'Den enda saken';
+  String get dailyOsNextAgendaFocus => 'Fokus';
 
   @override
-  String get dailyOsNextAgendaFocusClear => 'Ta bort den enda saken';
+  String get dailyOsNextAgendaFocusClear => 'Ta bort fokus';
 
   @override
   String get dailyOsNextAgendaFocusDone => 'Klar';
 
   @override
-  String get dailyOsNextAgendaFocusPick =>
-      'Välj den enda saken för den här dagen';
+  String get dailyOsNextAgendaFocusPick => 'Välj dagens fokus';
 
   @override
   String get dailyOsNextAgendaHideDone => 'Dölj klara punkter';
@@ -5173,12 +5172,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String dailyOsNextBriefingFocus(String title) {
-    return 'Den enda saken: $title.';
+    return 'Fokus: $title.';
   }
 
   @override
   String dailyOsNextBriefingFocusDone(String title) {
-    return 'Den enda saken är klar: $title.';
+    return 'Fokus klart: $title.';
   }
 
   @override
@@ -5249,7 +5248,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String dailyOsNextBriefingNextFocus(String time) {
-    return 'Härnäst klockan $time: den enda saken.';
+    return 'Härnäst klockan $time: ditt fokus.';
   }
 
   @override

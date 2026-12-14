@@ -5040,16 +5040,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Fällig';
 
   @override
-  String get dailyOsNextAgendaFocus => 'Das eine Ding';
+  String get dailyOsNextAgendaFocus => 'Fokus';
 
   @override
-  String get dailyOsNextAgendaFocusClear => 'Das eine Ding entfernen';
+  String get dailyOsNextAgendaFocusClear => 'Fokus entfernen';
 
   @override
   String get dailyOsNextAgendaFocusDone => 'Erledigt';
 
   @override
-  String get dailyOsNextAgendaFocusPick => 'Wähle das eine Ding für diesen Tag';
+  String get dailyOsNextAgendaFocusPick => 'Wähle den Fokus des Tages';
 
   @override
   String get dailyOsNextAgendaHideDone => 'Erledigte Punkte ausblenden';
@@ -5186,12 +5186,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String dailyOsNextBriefingFocus(String title) {
-    return 'Das eine Ding: $title.';
+    return 'Fokus: $title.';
   }
 
   @override
   String dailyOsNextBriefingFocusDone(String title) {
-    return 'Das eine Ding ist erledigt: $title.';
+    return 'Fokus erledigt: $title.';
   }
 
   @override
@@ -5262,7 +5262,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String dailyOsNextBriefingNextFocus(String time) {
-    return 'Als Nächstes um $time: das eine Ding.';
+    return 'Als Nächstes um $time: dein Fokus.';
   }
 
   @override

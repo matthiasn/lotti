@@ -26,7 +26,7 @@ sources:
     last_modified: 2026-12-13
   - id: day-focus
     resource: ../../../lib/features/daily_os_next/state/day_focus_provider.dart
-    title: The day's one thing, the must-do of its evening-plan register
+    title: The day's focus, the must-do of its evening-plan register
     last_modified: 2026-12-13
   - id: day-goals
     resource: ../../../lib/features/daily_os_next/state/day_goals_provider.dart
@@ -542,9 +542,9 @@ keyed by item id.
 - **The time column orders the list.** Each row leads with its item's first
   block start (dropped blocks hold no time); items are sorted by it, ties keep
   plan order, and items with no block sort last behind a dash.
-- **The day's one thing leads.** `DayFocusCard`
+- **The day's focus leads.** `DayFocusCard`
   ([day_focus_card.dart](../../../lib/features/daily_os_next/ui/widgets/day_focus_card.dart))
-  sits over the plan under "The one thing". `dayFocusProvider`
+  sits over the plan under "Focus". `dayFocusProvider`
   ([day_focus_provider.dart](../../../lib/features/daily_os_next/state/day_focus_provider.dart))
   reads it as the must-do (first item) of the day's `evening_plan:<dayId>`
   register — the type the retired evening planning wrote, already synced and
@@ -560,11 +560,11 @@ keyed by item id.
   the row is the task's category dot (a success check once the task is done,
   with "Done" under it), its live title, a tap that opens it and a close
   glyph in the chevron's slot that clears it. Unset, today and the days
-  ahead offer "Pick the one thing for this day" (the block task picker);
+  ahead offer "Pick the day's focus" (the block task picker);
   `setDayFocus` puts the task at the head of the register, keeping any
   further evening-plan items after it. Since the must-do is always the first
   item, clearing moves those further items to the register's `candidates`,
-  so none is promoted to the one thing and none is lost. A day gone by
+  so none is promoted to the focus and none is lost. A day gone by
   without one shows nothing. The planner chat cannot set it yet.
 - **Finished items at the head of the day fold.** Two or more leading done
   items (`AgendaView.foldDoneFrom`) become one `DayDoneFoldRow`
@@ -759,7 +759,7 @@ outline — inset as the rows below it are.
   companion never disagree. Both take the day's `DayTally`
   ([day_tally_provider.dart](../../../lib/features/daily_os_next/state/day_tally_provider.dart)),
   built from the same three providers the agenda shows: the sentence leads
-  with the one thing (or that it is done), says "the one thing" when the next
+  with the focus (or that it is done), says "your focus" when the next
   block is linked to the same task (by id, never by title) rather than
   naming it twice, and ends with the due tasks done
   and the goals met, each left out when the day has none. A tap after another block has become next reads

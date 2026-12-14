@@ -5075,17 +5075,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Vence';
 
   @override
-  String get dailyOsNextAgendaFocus => 'Lo imprescindible';
+  String get dailyOsNextAgendaFocus => 'Prioridad';
 
   @override
-  String get dailyOsNextAgendaFocusClear => 'Quitar lo imprescindible';
+  String get dailyOsNextAgendaFocusClear => 'Quitar la prioridad';
 
   @override
   String get dailyOsNextAgendaFocusDone => 'Hecho';
 
   @override
-  String get dailyOsNextAgendaFocusPick =>
-      'Elige lo imprescindible de este día';
+  String get dailyOsNextAgendaFocusPick => 'Elige la prioridad del día';
 
   @override
   String get dailyOsNextAgendaHideDone => 'Ocultar elementos hechos';
@@ -5234,12 +5233,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String dailyOsNextBriefingFocus(String title) {
-    return 'Lo imprescindible: $title.';
+    return 'Prioridad: $title.';
   }
 
   @override
   String dailyOsNextBriefingFocusDone(String title) {
-    return 'Lo imprescindible está hecho: $title.';
+    return 'Prioridad hecha: $title.';
   }
 
   @override
@@ -5310,7 +5309,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String dailyOsNextBriefingNextFocus(String time) {
-    return 'A continuación, a las $time: lo imprescindible.';
+    return 'A continuación, a las $time: tu prioridad.';
   }
 
   @override

@@ -2121,10 +2121,10 @@
     }
   },
   "dailyOsNextAgendaDue": "Vence",
-  "dailyOsNextAgendaFocus": "Lo imprescindible",
-  "dailyOsNextAgendaFocusClear": "Quitar lo imprescindible",
+  "dailyOsNextAgendaFocus": "Prioridad",
+  "dailyOsNextAgendaFocusClear": "Quitar la prioridad",
   "dailyOsNextAgendaFocusDone": "Hecho",
-  "dailyOsNextAgendaFocusPick": "Elige lo imprescindible de este día",
+  "dailyOsNextAgendaFocusPick": "Elige la prioridad del día",
   "dailyOsNextAgendaHideDone": "Ocultar elementos hechos",
   "dailyOsNextAgendaLeft": "{count, plural, one{Queda {count} · {duration}} other{Quedan {count} · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2202,8 +2202,8 @@
     }
   },
   "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} de 1 tarea que vence hecha.} other{{done} de {total} tareas que vencen hechas.}}",
-  "dailyOsNextBriefingFocus": "Lo imprescindible: {title}.",
-  "dailyOsNextBriefingFocusDone": "Lo imprescindible está hecho: {title}.",
+  "dailyOsNextBriefingFocus": "Prioridad: {title}.",
+  "dailyOsNextBriefingFocusDone": "Prioridad hecha: {title}.",
   "dailyOsNextBriefingFree": "Todavía tienes {duration} sin planificar.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2283,7 +2283,7 @@
       }
     }
   },
-  "dailyOsNextBriefingNextFocus": "A continuación, a las {time}: lo imprescindible.",
+  "dailyOsNextBriefingNextFocus": "A continuación, a las {time}: tu prioridad.",
   "dailyOsNextBriefingNoPlan": "Todavía no hay un plan para este día. Un breve check‑in creará uno.",
   "dailyOsNextBriefingNothingLeft": "No queda nada más planificado para hoy.",
   "dailyOsNextBriefingOverCaption": "{duration} de más",

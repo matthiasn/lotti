@@ -1045,7 +1045,7 @@ Future<void> _pumpDayPage(
             (ref, agentId) => Stream.value(false),
           ),
           capturesForDateProvider.overrideWith((ref, date) async => const []),
-          // The day's one thing: the penguin passenger task.
+          // The day's focus: the penguin passenger task.
           dayFocusProvider.overrideWith(
             (ref, date) async => switch (_manualWorld.entityById(
               manualPenguinPassengerTaskId,

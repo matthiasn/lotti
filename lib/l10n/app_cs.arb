@@ -2128,10 +2128,10 @@
     }
   },
   "dailyOsNextAgendaDue": "Splatné",
-  "dailyOsNextAgendaFocus": "Ta jedna věc",
-  "dailyOsNextAgendaFocusClear": "Odebrat tu jednu věc",
+  "dailyOsNextAgendaFocus": "Priorita",
+  "dailyOsNextAgendaFocusClear": "Odebrat prioritu",
   "dailyOsNextAgendaFocusDone": "Hotovo",
-  "dailyOsNextAgendaFocusPick": "Vyber tu jednu věc pro tento den",
+  "dailyOsNextAgendaFocusPick": "Vyber prioritu dne",
   "dailyOsNextAgendaHideDone": "Skrýt hotové položky",
   "dailyOsNextAgendaLeft": "{count, plural, one{Zbývá {count} · {duration}} few{Zbývají {count} · {duration}} other{Zbývá {count} · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2209,8 +2209,8 @@
     }
   },
   "dailyOsNextBriefingDueTasks": "{total, plural, =1{Hotovo {done} z 1 splatného úkolu.} other{Hotovo {done} z {total} splatných úkolů.}}",
-  "dailyOsNextBriefingFocus": "Ta jedna věc: {title}.",
-  "dailyOsNextBriefingFocusDone": "Ta jedna věc je hotová: {title}.",
+  "dailyOsNextBriefingFocus": "Priorita: {title}.",
+  "dailyOsNextBriefingFocusDone": "Priorita hotová: {title}.",
   "dailyOsNextBriefingFree": "Ve tvém dni zbývá ještě {duration} volného času.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2290,7 +2290,7 @@
       }
     }
   },
-  "dailyOsNextBriefingNextFocus": "Další v {time}: ta jedna věc.",
+  "dailyOsNextBriefingNextFocus": "Další v {time}: tvoje priorita.",
   "dailyOsNextBriefingNoPlan": "Pro tento den zatím nemáš plán. Krátký check‑in ho vytvoří.",
   "dailyOsNextBriefingNothingLeft": "Na dnešek už nemáš nic naplánováno.",
   "dailyOsNextBriefingOverCaption": "{duration} navíc",

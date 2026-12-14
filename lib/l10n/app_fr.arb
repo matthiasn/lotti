@@ -2121,10 +2121,10 @@
     }
   },
   "dailyOsNextAgendaDue": "À échéance",
-  "dailyOsNextAgendaFocus": "La chose essentielle",
-  "dailyOsNextAgendaFocusClear": "Retirer la chose essentielle",
+  "dailyOsNextAgendaFocus": "Priorité",
+  "dailyOsNextAgendaFocusClear": "Retirer la priorité",
   "dailyOsNextAgendaFocusDone": "Fait",
-  "dailyOsNextAgendaFocusPick": "Choisis la chose essentielle de ce jour",
+  "dailyOsNextAgendaFocusPick": "Choisis la priorité du jour",
   "dailyOsNextAgendaHideDone": "Masquer les éléments terminés",
   "dailyOsNextAgendaLeft": "{count, plural, one{{count} restant · {duration}} other{{count} restants · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2202,8 +2202,8 @@
     }
   },
   "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} tâche à échéance sur 1 faite.} other{{done} tâches à échéance sur {total} faites.}}",
-  "dailyOsNextBriefingFocus": "La chose essentielle : {title}.",
-  "dailyOsNextBriefingFocusDone": "La chose essentielle est faite : {title}.",
+  "dailyOsNextBriefingFocus": "Priorité : {title}.",
+  "dailyOsNextBriefingFocusDone": "Priorité faite : {title}.",
   "dailyOsNextBriefingFree": "Il te reste {duration} de libre dans ta journée.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2283,7 +2283,7 @@
       }
     }
   },
-  "dailyOsNextBriefingNextFocus": "Ensuite, à {time} : la chose essentielle.",
+  "dailyOsNextBriefingNextFocus": "Ensuite, à {time} : ta priorité.",
   "dailyOsNextBriefingNoPlan": "Il n'y a pas encore de plan pour cette journée. Un petit point rapide en créera un.",
   "dailyOsNextBriefingNothingLeft": "Plus rien n'est prévu pour aujourd'hui.",
   "dailyOsNextBriefingOverCaption": "{duration} de trop",

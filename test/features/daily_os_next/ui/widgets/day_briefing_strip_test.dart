@@ -172,7 +172,7 @@ void main() {
       );
     });
 
-    testWidgets("carries the day's tally: one thing, due tasks, goals", (
+    testWidgets("carries the day's tally: focus, due tasks, goals", (
       tester,
     ) async {
       await _at(
@@ -197,7 +197,7 @@ void main() {
 
       expect(
         find.text(
-          'The one thing: Ship the sardine cargo. You have 3 blocks '
+          'Focus: Ship the sardine cargo. You have 3 blocks '
           'planned. Next up at 1:00\u00A0PM: Write. 1 of 2 due tasks done. '
           '1 of 1 goal met.',
         ),

@@ -249,7 +249,7 @@ void main() {
         now: _day.add(const Duration(hours: 10)),
       );
 
-      test('leads with the one thing and ends with due tasks and goals', () {
+      test('leads with the focus and ends with due tasks and goals', () {
         expect(
           composeDayHeadline(
             _en,
@@ -263,13 +263,13 @@ void main() {
               goalsTotal: 1,
             ),
           ),
-          'The one thing: Ship the sardine cargo. '
+          'Focus: Ship the sardine cargo. '
           'You have one block planned. Next up at 13:00: Write. '
           '1 of 3 due tasks done. 0 of 1 goal met.',
         );
       });
 
-      test('when the next block is the one thing, names it once', () {
+      test('when the next block is the focus, names it once', () {
         expect(
           composeDayHeadline(
             _en,
@@ -277,12 +277,12 @@ void main() {
             _clock,
             tally: tally(focus: 'Write', focusTaskId: 'task-write'),
           ),
-          'The one thing: Write. You have one block planned. '
-          'Next up at 13:00: the one thing.',
+          'Focus: Write. You have one block planned. '
+          'Next up at 13:00: your focus.',
         );
       });
 
-      test('another task with the same title is not the one thing', () {
+      test('another task with the same title is not the focus', () {
         expect(
           composeDayHeadline(
             _en,
@@ -290,7 +290,7 @@ void main() {
             _clock,
             tally: tally(focus: 'Write', focusTaskId: 'task-other'),
           ),
-          'The one thing: Write. You have one block planned. '
+          'Focus: Write. You have one block planned. '
           'Next up at 13:00: Write.',
         );
         // Nor is a block linked to no task.
@@ -305,7 +305,7 @@ void main() {
         );
       });
 
-      test('says when the one thing is done', () {
+      test('says when the focus is done', () {
         expect(
           composeDayHeadline(
             _en,
@@ -313,7 +313,7 @@ void main() {
             _clock,
             tally: tally(focus: 'Count the penguins?', focusDone: true),
           ),
-          startsWith('The one thing is done: Count the penguins? You have'),
+          startsWith('Focus done: Count the penguins? You have'),
         );
       });
 
@@ -350,7 +350,7 @@ void main() {
             tally: tally(focus: 'Ship the sardine cargo', dueTotal: 1),
           ),
           allOf(
-            startsWith('The one thing: Ship the sardine cargo.'),
+            startsWith('Focus: Ship the sardine cargo.'),
             contains('0 of 1 due task done.'),
           ),
         );

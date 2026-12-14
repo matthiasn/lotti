@@ -2359,10 +2359,10 @@
     }
   },
   "dailyOsNextAgendaDue": "In scadenza",
-  "dailyOsNextAgendaFocus": "La cosa essenziale",
-  "dailyOsNextAgendaFocusClear": "Togli la cosa essenziale",
+  "dailyOsNextAgendaFocus": "Priorità",
+  "dailyOsNextAgendaFocusClear": "Togli la priorità",
   "dailyOsNextAgendaFocusDone": "Fatto",
-  "dailyOsNextAgendaFocusPick": "Scegli la cosa essenziale di questo giorno",
+  "dailyOsNextAgendaFocusPick": "Scegli la priorità del giorno",
   "dailyOsNextAgendaHideDone": "Nascondi gli elementi fatti",
   "dailyOsNextAgendaLeft": "{count} da fare · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2440,8 +2440,8 @@
     }
   },
   "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} di 1 attività in scadenza fatta.} other{{done} di {total} attività in scadenza fatte.}}",
-  "dailyOsNextBriefingFocus": "La cosa essenziale: {title}.",
-  "dailyOsNextBriefingFocusDone": "La cosa essenziale è fatta: {title}.",
+  "dailyOsNextBriefingFocus": "Priorità: {title}.",
+  "dailyOsNextBriefingFocusDone": "Priorità fatta: {title}.",
   "dailyOsNextBriefingFree": "Hai ancora {duration} a disposizione.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2521,7 +2521,7 @@
       }
     }
   },
-  "dailyOsNextBriefingNextFocus": "Il prossimo alle {time}: la cosa essenziale.",
+  "dailyOsNextBriefingNextFocus": "Il prossimo alle {time}: la tua priorità.",
   "dailyOsNextBriefingNoPlan": "Non c'è ancora un piano per questa giornata. Un breve check‑in ne creerà uno.",
   "dailyOsNextBriefingNothingLeft": "Per oggi non c'è più niente in programma.",
   "dailyOsNextBriefingOverCaption": "{duration} in eccesso",

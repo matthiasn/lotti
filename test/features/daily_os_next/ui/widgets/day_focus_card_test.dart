@@ -104,7 +104,7 @@ void main() {
     });
   }
 
-  testWidgets('shows the one thing and opens its task', (tester) async {
+  testWidgets('shows the focus and opens its task', (tester) async {
     String? opened;
     beamToNamedOverride = (path) => opened = path;
     await pump(tester, (item: _item, task: _task()));
@@ -119,7 +119,7 @@ void main() {
     expect(opened, '/tasks/task-1');
   });
 
-  testWidgets('a done one thing wears the check and says so', (tester) async {
+  testWidgets('a done focus wears the check and says so', (tester) async {
     await pump(tester, (item: _item, task: _task(done: true)));
     final messages = tester.element(find.byType(DayFocusCard)).messages;
 
@@ -169,7 +169,7 @@ void main() {
     expect(written.data.mustDo?.taskId, 'task-5');
   });
 
-  testWidgets('a pick still saves when a synced one thing replaced its row', (
+  testWidgets('a pick still saves when a synced focus replaced its row', (
     tester,
   ) async {
     final picking = Completer<Task?>();
@@ -197,7 +197,7 @@ void main() {
 
       await tester.tap(find.text(messages.dailyOsNextAgendaFocusPick));
       await tester.pump();
-      // While the picker is open, another device's one thing arrives.
+      // While the picker is open, another device's focus arrives.
       current = (item: _item, task: _task());
       ProviderScope.containerOf(
         tester.element(find.byType(DayFocusCard)),
@@ -227,7 +227,7 @@ void main() {
   });
 
   for (final shown in [false, true]) {
-    testWidgets('a private one thing shows only while private entries do '
+    testWidgets('a private focus shows only while private entries do '
         '(${shown ? 'shown' : 'hidden'})', (tester) async {
       final task = _task();
       final private = task.copyWith(meta: task.meta.copyWith(private: true));

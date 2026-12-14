@@ -30,7 +30,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// With no plan ([hasPlan] false) the body is a "No plan yet" row.
 ///
-/// Over the plan, the day's one thing ([DayFocusCard]). Under it, on every
+/// Over the plan, the day's focus ([DayFocusCard]). Under it, on every
 /// day: the tasks due that day from every category ([DayDueTasksSection])
 /// and the active goals as they stand on it ([DayGoalsSection]), each with
 /// its done part folded, and the day's recorded time as a total per task
@@ -124,7 +124,7 @@ class _AgendaViewState extends State<AgendaView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // The day's one thing leads, over the plan.
+                // The day's focus leads, over the plan.
                 DayFocusCard(date: draft.dayDate),
                 // Named like every group on the page. The fold above already
                 // says what is done, so the label says what is left.

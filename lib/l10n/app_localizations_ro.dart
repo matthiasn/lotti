@@ -5091,17 +5091,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Scadente';
 
   @override
-  String get dailyOsNextAgendaFocus => 'Lucrul esențial';
+  String get dailyOsNextAgendaFocus => 'Prioritate';
 
   @override
-  String get dailyOsNextAgendaFocusClear => 'Eliminați lucrul esențial';
+  String get dailyOsNextAgendaFocusClear => 'Eliminați prioritatea';
 
   @override
   String get dailyOsNextAgendaFocusDone => 'Finalizat';
 
   @override
-  String get dailyOsNextAgendaFocusPick =>
-      'Alegeți lucrul esențial pentru această zi';
+  String get dailyOsNextAgendaFocusPick => 'Alegeți prioritatea zilei';
 
   @override
   String get dailyOsNextAgendaHideDone => 'Ascundeți elementele finalizate';
@@ -5254,12 +5253,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String dailyOsNextBriefingFocus(String title) {
-    return 'Lucrul esențial: $title.';
+    return 'Prioritate: $title.';
   }
 
   @override
   String dailyOsNextBriefingFocusDone(String title) {
-    return 'Lucrul esențial este finalizat: $title.';
+    return 'Prioritate finalizată: $title.';
   }
 
   @override
@@ -5333,7 +5332,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String dailyOsNextBriefingNextFocus(String time) {
-    return 'Urmează la $time: lucrul esențial.';
+    return 'Urmează la $time: prioritatea dumneavoastră.';
   }
 
   @override

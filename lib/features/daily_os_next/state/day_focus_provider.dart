@@ -17,7 +17,7 @@ import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 
-/// The day's one thing: the task that must happen on it, and that task as
+/// The day's focus: the task that must happen on it, and that task as
 /// it stands now (null when it no longer resolves). Whether it may be shown
 /// is [dayFocusVisible]'s call, made where it is shown.
 typedef DayFocus = ({EveningPlanItem item, Task? task});
@@ -39,7 +39,7 @@ bool dayFocusVisible(
     (showPrivate || focus.task?.meta.private != true) &&
     lockdown.allows(focus.task?.meta.categoryId);
 
-/// The one thing for the local day `date`, or null when none is set.
+/// The focus for the local day `date`, or null when none is set.
 ///
 /// It is the must-do of the day's plan register `evening_plan:<dayId>` (the
 /// first of its items), so a must-do the evening planning set for a day
@@ -69,7 +69,7 @@ final FutureProviderFamily<DayFocus?, DateTime> dayFocusProvider =
       return (item: item, task: entity is Task ? entity : null);
     });
 
-/// Makes [task] the one thing of the local day [date], or with null clears
+/// Makes [task] the focus of the local day [date], or with null clears
 /// it. The task takes the must-do's place at the head of the day's plan
 /// register, after which any further items an evening plan left there stay.
 /// The must-do is always the first item, so clearing moves those further

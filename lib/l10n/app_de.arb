@@ -2121,10 +2121,10 @@
     }
   },
   "dailyOsNextAgendaDue": "Fällig",
-  "dailyOsNextAgendaFocus": "Das eine Ding",
-  "dailyOsNextAgendaFocusClear": "Das eine Ding entfernen",
+  "dailyOsNextAgendaFocus": "Fokus",
+  "dailyOsNextAgendaFocusClear": "Fokus entfernen",
   "dailyOsNextAgendaFocusDone": "Erledigt",
-  "dailyOsNextAgendaFocusPick": "Wähle das eine Ding für diesen Tag",
+  "dailyOsNextAgendaFocusPick": "Wähle den Fokus des Tages",
   "dailyOsNextAgendaHideDone": "Erledigte Punkte ausblenden",
   "dailyOsNextAgendaLeft": "{count} offen · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2202,8 +2202,8 @@
     }
   },
   "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} von 1 fälligen Aufgabe erledigt.} other{{done} von {total} fälligen Aufgaben erledigt.}}",
-  "dailyOsNextBriefingFocus": "Das eine Ding: {title}.",
-  "dailyOsNextBriefingFocusDone": "Das eine Ding ist erledigt: {title}.",
+  "dailyOsNextBriefingFocus": "Fokus: {title}.",
+  "dailyOsNextBriefingFocusDone": "Fokus erledigt: {title}.",
   "dailyOsNextBriefingFree": "Du hast noch {duration} frei.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2283,7 +2283,7 @@
       }
     }
   },
-  "dailyOsNextBriefingNextFocus": "Als Nächstes um {time}: das eine Ding.",
+  "dailyOsNextBriefingNextFocus": "Als Nächstes um {time}: dein Fokus.",
   "dailyOsNextBriefingNoPlan": "Für diesen Tag gibt es noch keinen Plan. Ein kurzes Check-in erstellt einen.",
   "dailyOsNextBriefingNothingLeft": "Für heute ist nichts mehr geplant.",
   "dailyOsNextBriefingOverCaption": "{duration} zu viel",

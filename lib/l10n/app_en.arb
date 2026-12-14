@@ -3453,21 +3453,21 @@
   "@dailyOsNextAgendaDue": {
     "description": "Agenda section header over the tasks due on the day, done or not."
   },
-  "dailyOsNextAgendaFocus": "The one thing",
+  "dailyOsNextAgendaFocus": "Focus",
   "@dailyOsNextAgendaFocus": {
-    "description": "Agenda section header over the day's one task that must happen."
+    "description": "Agenda section header over the day's focus: the one task that must happen that day."
   },
-  "dailyOsNextAgendaFocusClear": "Clear the one thing",
+  "dailyOsNextAgendaFocusClear": "Clear the focus",
   "@dailyOsNextAgendaFocusClear": {
-    "description": "Tooltip of the button that clears the day's one thing."
+    "description": "Tooltip of the button that clears the day's focus task."
   },
   "dailyOsNextAgendaFocusDone": "Done",
   "@dailyOsNextAgendaFocusDone": {
     "description": "Caption under the day's one thing once its task is done."
   },
-  "dailyOsNextAgendaFocusPick": "Pick the one thing for this day",
+  "dailyOsNextAgendaFocusPick": "Pick the day's focus",
   "@dailyOsNextAgendaFocusPick": {
-    "description": "Agenda row that opens a task picker to choose the day's one task that must happen."
+    "description": "Agenda row that opens a task picker to choose the day's focus task."
   },
   "dailyOsNextAgendaHideDone": "Hide finished items",
   "dailyOsNextAgendaLeft": "{count} left · {duration}",
@@ -3562,9 +3562,9 @@
       }
     }
   },
-  "dailyOsNextBriefingFocus": "The one thing: {title}.",
+  "dailyOsNextBriefingFocus": "Focus: {title}.",
   "@dailyOsNextBriefingFocus": {
-    "description": "Day readout sentence naming the day's one thing.",
+    "description": "Day readout sentence naming the day's focus task.",
     "placeholders": {
       "title": {
         "type": "String",
@@ -3572,9 +3572,9 @@
       }
     }
   },
-  "dailyOsNextBriefingFocusDone": "The one thing is done: {title}.",
+  "dailyOsNextBriefingFocusDone": "Focus done: {title}.",
   "@dailyOsNextBriefingFocusDone": {
-    "description": "Day readout sentence saying the day's one thing is done.",
+    "description": "Day readout sentence saying the day's focus task is done.",
     "placeholders": {
       "title": {
         "type": "String",
@@ -3674,9 +3674,9 @@
       }
     }
   },
-  "dailyOsNextBriefingNextFocus": "Next up at {time}: the one thing.",
+  "dailyOsNextBriefingNextFocus": "Next up at {time}: your focus.",
   "@dailyOsNextBriefingNextFocus": {
-    "description": "Day readout sentence when the next planned block is the day's one thing, already named before it.",
+    "description": "Day readout sentence when the next planned block is the day's focus task, already named before it.",
     "placeholders": {
       "time": {
         "type": "String",

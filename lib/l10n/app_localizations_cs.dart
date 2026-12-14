@@ -5077,16 +5077,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Splatné';
 
   @override
-  String get dailyOsNextAgendaFocus => 'Ta jedna věc';
+  String get dailyOsNextAgendaFocus => 'Priorita';
 
   @override
-  String get dailyOsNextAgendaFocusClear => 'Odebrat tu jednu věc';
+  String get dailyOsNextAgendaFocusClear => 'Odebrat prioritu';
 
   @override
   String get dailyOsNextAgendaFocusDone => 'Hotovo';
 
   @override
-  String get dailyOsNextAgendaFocusPick => 'Vyber tu jednu věc pro tento den';
+  String get dailyOsNextAgendaFocusPick => 'Vyber prioritu dne';
 
   @override
   String get dailyOsNextAgendaHideDone => 'Skrýt hotové položky';
@@ -5231,12 +5231,12 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String dailyOsNextBriefingFocus(String title) {
-    return 'Ta jedna věc: $title.';
+    return 'Priorita: $title.';
   }
 
   @override
   String dailyOsNextBriefingFocusDone(String title) {
-    return 'Ta jedna věc je hotová: $title.';
+    return 'Priorita hotová: $title.';
   }
 
   @override
@@ -5316,7 +5316,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String dailyOsNextBriefingNextFocus(String time) {
-    return 'Další v $time: ta jedna věc.';
+    return 'Další v $time: tvoje priorita.';
   }
 
   @override

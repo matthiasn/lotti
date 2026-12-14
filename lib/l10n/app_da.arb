@@ -2359,10 +2359,10 @@
     }
   },
   "dailyOsNextAgendaDue": "Forfalder",
-  "dailyOsNextAgendaFocus": "Den ene ting",
-  "dailyOsNextAgendaFocusClear": "Fjern den ene ting",
+  "dailyOsNextAgendaFocus": "Fokus",
+  "dailyOsNextAgendaFocusClear": "Fjern fokus",
   "dailyOsNextAgendaFocusDone": "Færdig",
-  "dailyOsNextAgendaFocusPick": "Vælg den ene ting for denne dag",
+  "dailyOsNextAgendaFocusPick": "Vælg dagens fokus",
   "dailyOsNextAgendaHideDone": "Skjul færdige punkter",
   "dailyOsNextAgendaLeft": "{count} tilbage · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2440,8 +2440,8 @@
     }
   },
   "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} af 1 opgave med forfaldsdato færdig.} other{{done} af {total} opgaver med forfaldsdato færdige.}}",
-  "dailyOsNextBriefingFocus": "Den ene ting: {title}.",
-  "dailyOsNextBriefingFocusDone": "Den ene ting er færdig: {title}.",
+  "dailyOsNextBriefingFocus": "Fokus: {title}.",
+  "dailyOsNextBriefingFocusDone": "Fokus færdigt: {title}.",
   "dailyOsNextBriefingFree": "Du har stadig {duration} fri i din dag.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2521,7 +2521,7 @@
       }
     }
   },
-  "dailyOsNextBriefingNextFocus": "Næste kl. {time}: den ene ting.",
+  "dailyOsNextBriefingNextFocus": "Næste kl. {time}: dit fokus.",
   "dailyOsNextBriefingNoPlan": "Der er ingen plan for denne dag endnu. Et kort check‑in laver en.",
   "dailyOsNextBriefingNothingLeft": "Der er ikke mere planlagt i dag.",
   "dailyOsNextBriefingOverCaption": "{duration} for meget",
