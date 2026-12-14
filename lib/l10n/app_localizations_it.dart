@@ -5580,6 +5580,34 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Pianificatore';
 
   @override
+  String get dailyOsPlannerOpenerAsk =>
+      'Hai appuntamenti fissi prima che pianifichi la giornata?';
+
+  @override
+  String get dailyOsPlannerOpenerAskWithDue =>
+      'Le pianifico per prime. Hai appuntamenti fissi?';
+
+  @override
+  String dailyOsPlannerOpenerDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attività scadono entro questo giorno:',
+      one: 'Un\'attività scade entro questo giorno:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerOpenerMore(int count) {
+    return 'e altre $count';
+  }
+
+  @override
+  String get dailyOsPlannerOpenerPlanIt =>
+      'Nessun appuntamento fisso, pianifica la mia giornata';
+
+  @override
   String get dailyOsPlannerTaskProposalCreate => 'Crea attività';
 
   @override

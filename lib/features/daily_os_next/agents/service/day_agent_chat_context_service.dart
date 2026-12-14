@@ -16,6 +16,10 @@ import 'package:lotti/utils/daily_os_preferences_keys.dart';
 /// answers.
 const dayChatDialogueLimit = 20;
 
+/// How long a due task with no estimate is planned for: due work goes in
+/// the plan sized or not, and half an hour is a block the user can stretch.
+const dueTaskDefaultMinutes = 30;
+
 /// What a planner wake answering the day's planning chat sees beyond the
 /// usual day context: the user's words, the conversation so far, the name
 /// to address them by, the day's fixed appointments, what the previous day
@@ -32,7 +36,27 @@ class DayChatContext {
     this.preferredName,
     this.plan,
     this.planLive = false,
+    this.planDate,
   });
+
+  /// The day this chat plans; with none, nothing counts as due.
+  final DateTime? planDate;
+
+  /// The open tasks of [openTasks] due on [planDate] or before it, in that
+  /// order: the day's non-negotiables, which go in every plan the chat
+  /// drafts without being asked for, unless the user set one aside.
+  List<Map<String, Object?>> get dueTasks {
+    final day = planDate;
+    if (day == null) return const [];
+    final end = localDay(day);
+    return [
+      for (final task in openTasks)
+        if (task['due'] case final String due)
+          if (DateTime.tryParse(due) case final parsed?
+              when !localDay(parsed.toLocal()).isAfter(end))
+            task,
+    ];
+  }
 
   /// The user's words this wake answers, oldest first.
   final List<String> pendingMessages;
@@ -59,20 +83,33 @@ class DayChatContext {
   /// the day has none left to plan.
   final int? availableMinutes;
 
-  /// The ids of [openTasks], in their order, whose estimates fit the time
-  /// [availableMinutes] leaves once [appointments] are taken out: what a
-  /// "plan my day" request drafts. Worked out here because the model, left
-  /// to add up estimates itself, overfills the day. A blocked or unsized
-  /// task is skipped, since neither can be placed with confidence.
+  /// What a "plan my day" request drafts: first every unblocked task of
+  /// [dueTasks], whether the day has room or not (an unsized one for
+  /// [dueTaskDefaultMinutes]), then the ids of the rest of [openTasks], in
+  /// their order, whose estimates fit the time [availableMinutes] leaves
+  /// once [appointments] and the due work are taken out. Worked out here
+  /// because the model, left to add up estimates itself, overfills the
+  /// day. Beyond the due work, a blocked or unsized task is skipped, since
+  /// neither can be placed with confidence.
   List<String> get fitsAvailable {
+    // A closed day reports 0: its plan must stay empty, due work or not.
     final available = availableMinutes;
-    if (available == null) return const [];
+    if (available == null || available <= 0) return const [];
     var left = available;
     for (final appointment in appointments) {
       left -= appointment.end.difference(appointment.start).inMinutes;
     }
     final fits = <String>[];
+    for (final task in dueTasks) {
+      if (task['blockedBy'] != null) continue;
+      fits.add(task['taskId']! as String);
+      left -= switch (task['estimateMinutes']) {
+        final int minutes => minutes,
+        _ => dueTaskDefaultMinutes,
+      };
+    }
     for (final task in openTasks) {
+      if (fits.contains(task['taskId'])) continue;
       if (task['blockedBy'] != null) continue;
       if (task['estimateMinutes'] case final int minutes when minutes <= left) {
         fits.add(task['taskId']! as String);
@@ -149,13 +186,34 @@ class DayChatContext {
       for (final message in dialogue)
         if (message.role == AgentChatRole.user) _words(message.text),
     ];
+    // Due work needs no asking: it goes in unless the user set it aside —
+    // named it in the chat ("not the tax return today") — or it is blocked.
+    final due = {for (final task in dueTasks) task['taskId']};
+    final planned = {for (final block in blocks) block['taskId']};
+    final missing = [
+      if ((availableMinutes ?? 0) > 0)
+        for (final task in dueTasks)
+          if (task['blockedBy'] == null &&
+              !planned.contains(task['taskId']) &&
+              !said.any((words) => _names(words, _words(task['title']))))
+            '"${task['title']}"',
+    ];
+    if (missing.isNotEmpty) {
+      return 'Error: ${missing.join(', ')} is due by this day and missing '
+          'from the draft. Due work goes in every plan unless the user set '
+          'it aside in this chat: place it — at its estimate, or '
+          '$dueTaskDefaultMinutes minutes when it has none — and call '
+          'draft_day_plan again. When the day cannot hold everything, keep '
+          'the due work and say in your reply what does not fit.';
+    }
     final fits = fitsAvailable.toSet();
     final unasked = [
       for (final block in blocks)
-        if (named
-            ? !_quotes(said, _words(block['userWords'])) ||
-                  !_names(_words(block['userWords']), _titleOf(block))
-            : !fits.contains(block['taskId']))
+        if (!due.contains(block['taskId']) &&
+            (named
+                ? !_quotes(said, _words(block['userWords'])) ||
+                      !_names(_words(block['userWords']), _titleOf(block))
+                : !fits.contains(block['taskId'])))
           '"${block['title'] ?? block['taskId']}"',
     ];
     if (unasked.isEmpty) return null;
@@ -246,6 +304,7 @@ class DayChatContext {
           {'taskId': leftover.taskId, 'title': leftover.title},
       ],
       'openTasks': openTasks,
+      'dueTasks': [for (final task in dueTasks) task['taskId']],
       'fitsAvailable': fitsAvailable,
       'categories': [
         for (final category in categories)
@@ -322,6 +381,7 @@ class DayAgentChatContextService {
       availableMinutes: availableMinutes,
       preferredName: await _preferredName(),
       plan: plan,
+      planDate: planDate,
       // Once its day has begun a plan is the one being lived, so the chat
       // proposes changes to it rather than redrafting it.
       planLive:

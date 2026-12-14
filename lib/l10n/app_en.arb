@@ -3868,6 +3868,36 @@
   "dailyOsPlannerChatReadAloud": "Read reply aloud",
   "dailyOsPlannerChatSending": "Planning…",
   "dailyOsPlannerChatTitle": "Planner",
+  "dailyOsPlannerOpenerAsk": "Any fixed appointments before I plan the day?",
+  "@dailyOsPlannerOpenerAsk": {
+    "description": "Day planner chat opener question when nothing is due: asks for fixed appointments before planning."
+  },
+  "dailyOsPlannerOpenerAskWithDue": "I'll plan those in first. Any fixed appointments?",
+  "@dailyOsPlannerOpenerAskWithDue": {
+    "description": "Day planner chat opener question when tasks are due: the planner puts them in first and asks for fixed appointments."
+  },
+  "dailyOsPlannerOpenerDue": "{count, plural, =1{One task is due by this day:} other{{count} tasks are due by this day:}}",
+  "@dailyOsPlannerOpenerDue": {
+    "description": "Day planner chat opener, over the list of open tasks due on the planned day or earlier.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlannerOpenerMore": "and {count} more",
+  "@dailyOsPlannerOpenerMore": {
+    "description": "Day planner chat opener, after the shown due tasks: how many more are due.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlannerOpenerPlanIt": "No fixed appointments, plan my day",
+  "@dailyOsPlannerOpenerPlanIt": {
+    "description": "Tappable reply in the day planner chat opener: the user has no fixed appointments and asks the planner to plan the day. Sent as the user's own message."
+  },
   "dailyOsPlannerTaskProposalCreate": "Create task",
   "dailyOsPlannerTaskProposalSkip": "Skip",
   "dailyOsSettingsChooseModelDescription": "Override only the planner's thinking model.",

@@ -1324,6 +1324,17 @@ void main() {
         _ => entity,
       };
     });
+    // What the planner's opener lists: the two due tasks still open.
+    when(() => mocks.journalDb.getTasksDueOnOrBefore(any())).thenAnswer(
+      (_) async => [
+        for (final id in [
+          manualPenguinPassengerTaskId,
+          manualSardineCargoTaskId,
+        ])
+          if (_manualWorld.entityById(id) case final Task task)
+            task.copyWith(data: task.data.copyWith(due: _day)),
+      ],
+    );
     // What the day had due, from three categories: two tasks still open,
     // one done.
     when(() => mocks.journalDb.getTasksDueOnAnyStatus(any())).thenAnswer(

@@ -160,6 +160,8 @@ void main() {
 
     expect(withWork.toJson()['openTasks'], openTasks);
     expect(without.toJson()['openTasks'], isEmpty);
+    // The day it plans, which decides what is due.
+    expect(withWork.planDate, _day);
   });
 
   test('names the categories a new task may go in: the live, active ones '
@@ -382,6 +384,130 @@ void main() {
       );
       expect(refusal, contains('"Security review"'));
       expect(refusal, isNot(contains('"Send the invoice"')));
+    });
+  });
+
+  group('due work', () {
+    const openTasks = [
+      {
+        'taskId': 'taxes',
+        'title': 'File the tax return',
+        'due': '2026-06-08T00:00:00.000',
+        'estimateMinutes': 60,
+      },
+      {
+        'taskId': 'permit',
+        'title': 'Renew the parking permit',
+        'due': '2026-06-01T00:00:00.000',
+      },
+      {
+        'taskId': 'stuck',
+        'title': 'Sign the lease',
+        'due': '2026-06-08T00:00:00.000',
+        'estimateMinutes': 15,
+        'blockedBy': [<String, Object?>{}],
+      },
+      {
+        'taskId': 'later',
+        'title': 'Book the flights',
+        'due': '2026-06-09T00:00:00.000',
+        'estimateMinutes': 20,
+      },
+      {'taskId': 'call', 'title': 'Client call', 'estimateMinutes': 30},
+    ];
+    DayChatContext context({
+      List<String> pending = const ['Plan the day for me.'],
+      int? availableMinutes = 120,
+      DateTime? planDate,
+    }) => DayChatContext(
+      pendingMessages: pending,
+      dialogue: const [],
+      appointments: const [],
+      leftovers: const [],
+      openTasks: openTasks,
+      availableMinutes: availableMinutes,
+      planDate: planDate ?? DateTime(2026, 6, 8),
+    );
+    Map<String, dynamic> draft(
+      List<Map<String, Object?>> blocks, {
+      String askedFor = 'dayPlanned',
+    }) => {'askedFor': askedFor, 'blocks': blocks};
+
+    test('is what falls due on the day or before it, blocked or not', () {
+      expect(
+        [for (final task in context().dueTasks) task['taskId']],
+        ['taxes', 'permit', 'stuck'],
+      );
+      expect(context().toJson()['dueTasks'], ['taxes', 'permit', 'stuck']);
+      // A day later, the flights are due too.
+      expect(
+        [
+          for (final task in context(planDate: DateTime(2026, 6, 9)).dueTasks)
+            task['taskId'],
+        ],
+        contains('later'),
+      );
+    });
+
+    test('leads the day when it is planned, sized or not, before what fits '
+        'the rest', () {
+      // 60 + 30 (the unsized permit) leave 30: the flights, due tomorrow,
+      // fit in it; the client call no longer does.
+      expect(context().fitsAvailable, ['taxes', 'permit', 'later']);
+      // Due work stays in even when the day cannot hold it.
+      expect(context(availableMinutes: 45).fitsAvailable, ['taxes', 'permit']);
+    });
+
+    test('goes in a named plan without being asked for', () {
+      expect(
+        context(pending: const ['Put the client call at 2.']).checkDraft(
+          draft(askedFor: 'named', [
+            {
+              'taskId': 'call',
+              'title': 'Client call',
+              'userWords': 'client call',
+            },
+            {'taskId': 'taxes', 'title': 'File the tax return'},
+            {'taskId': 'permit', 'title': 'Renew the parking permit'},
+          ]),
+        ),
+        isNull,
+      );
+    });
+
+    test('left out, the draft is refused and told to place it', () {
+      final refusal = context().checkDraft(
+        draft([
+          {'taskId': 'taxes', 'title': 'File the tax return'},
+          {'taskId': 'call', 'title': 'Client call'},
+        ]),
+      );
+      expect(refusal, contains('"Renew the parking permit"'));
+      expect(refusal, contains('$dueTaskDefaultMinutes minutes'));
+      // The blocked one is not asked for.
+      expect(refusal, isNot(contains('Sign the lease')));
+    });
+
+    test('the user can set it aside in the chat', () {
+      expect(
+        context(
+          pending: const ['Not the parking permit today, plan the rest.'],
+        ).checkDraft(
+          draft([
+            {'taskId': 'taxes', 'title': 'File the tax return'},
+          ]),
+        ),
+        isNull,
+      );
+    });
+
+    test('a day with no time left to plan asks nothing of it', () {
+      // A closed day reports 0 minutes; its plan must stay empty.
+      for (final minutes in [null, 0]) {
+        final closed = context(availableMinutes: minutes);
+        expect(closed.checkDraft(draft(const [])), isNull, reason: '$minutes');
+        expect(closed.fitsAvailable, isEmpty, reason: '$minutes');
+      }
     });
   });
 

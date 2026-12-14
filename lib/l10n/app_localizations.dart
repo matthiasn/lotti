@@ -9173,6 +9173,36 @@ abstract class AppLocalizations {
   /// **'Planner'**
   String get dailyOsPlannerChatTitle;
 
+  /// Day planner chat opener question when nothing is due: asks for fixed appointments before planning.
+  ///
+  /// In en, this message translates to:
+  /// **'Any fixed appointments before I plan the day?'**
+  String get dailyOsPlannerOpenerAsk;
+
+  /// Day planner chat opener question when tasks are due: the planner puts them in first and asks for fixed appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll plan those in first. Any fixed appointments?'**
+  String get dailyOsPlannerOpenerAskWithDue;
+
+  /// Day planner chat opener, over the list of open tasks due on the planned day or earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One task is due by this day:} other{{count} tasks are due by this day:}}'**
+  String dailyOsPlannerOpenerDue(int count);
+
+  /// Day planner chat opener, after the shown due tasks: how many more are due.
+  ///
+  /// In en, this message translates to:
+  /// **'and {count} more'**
+  String dailyOsPlannerOpenerMore(int count);
+
+  /// Tappable reply in the day planner chat opener: the user has no fixed appointments and asks the planner to plan the day. Sent as the user's own message.
+  ///
+  /// In en, this message translates to:
+  /// **'No fixed appointments, plan my day'**
+  String get dailyOsPlannerOpenerPlanIt;
+
   /// No description provided for @dailyOsPlannerTaskProposalCreate.
   ///
   /// In en, this message translates to:

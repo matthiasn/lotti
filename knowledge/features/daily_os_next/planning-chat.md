@@ -24,6 +24,10 @@ sources:
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart
     title: DayPlannerChatPane, DayPlannerChatPage and the proposals
     last_modified: 2026-12-07
+  - id: opener
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_opener.dart
+    title: DayPlannerOpener — the planner speaks first in an empty chat
+    last_modified: 2026-12-14
   - id: task-row
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_chat_task_row.dart
     title: DayChatTaskRow — a task the planner made, with its category selector
@@ -138,7 +142,8 @@ as the `<day_chat>` prompt section:
 | `appointments` | the day's events still on, by start |
 | `leftovers` | the previous day's carry-over, once that day has begun |
 | `openTasks` | the user's open work as the capture wake's corpus has it — overdue and due first, then in progress — with estimates and blockers (`buildTaskCorpusSnapshot`) |
-| `fitsAvailable` | the `openTasks` ids, in order, whose estimates fit the working minutes left once appointments are taken out; blocked and unsized tasks skipped |
+| `dueTasks` | the ids of the `openTasks` due on the plan day or before it (`planDate`): the day's non-negotiables |
+| `fitsAvailable` | first every unblocked due task, whether the day has room or not (an unsized one for `dueTaskDefaultMinutes`, 30), then the other `openTasks` ids, in order, whose estimates fit the working minutes left once appointments and the due work are taken out; beyond the due work, blocked and unsized tasks skipped |
 | `categories` | the live, active categories the agent may touch (`allowedCategoryIds`; all when empty), `{id, name}` by name; private ones follow the device's privacy toggle (`getAllCategories`) |
 | `planLive`, `plan` | the day plan as it stands; live once its day has begun, or when a legacy plan was committed |
 
@@ -162,9 +167,16 @@ Where they disagree with the general planning guidance, the chat rules win:
   or does not exist (deleted, or never synced to this device), so no task is
   proposed in a category nobody sees. A chat wake does not have
   `create_task_from_phrase`; capture triage keeps it.
-- **What the user names is the plan.** Other open work, even a task due that
-  day, goes in the reply's one question rather than in the plan. When they
-  name nothing, the planner plans exactly `fitsAvailable`.
+- **Due work comes first, unasked.** Every task of `dueTasks` goes in every
+  plan the chat drafts, named or not, at its estimate or 30 minutes. It is
+  left out only when the user set it aside in the chat, or when it is
+  blocked (the reply says by what); a day that cannot hold it keeps the due
+  work and says what does not fit. On a live plan, a due task the plan
+  lacks is added in the planner's proposed change.
+- **Otherwise, what the user names is the plan.** Other open work goes in
+  the reply's one question rather than in the plan. When they name nothing,
+  the planner plans exactly `fitsAvailable` — the due work, then what
+  fits.
 - **No invented times, no redrafting to fit.** A task has a fixed time only
   when the user gave one or an appointment carries it; a day over capacity is
   said in the reply, not redrafted.
@@ -179,13 +191,18 @@ Where they disagree with the general planning guidance, the chat rules win:
   what they did ([ADR 0183](../../../docs/adr/0183-any-hour-of-the-day-can-be-planned.md)).
   With no categories at all it proposes no task and asks the user to add one.
 
-The model broke the first three however plainly the prompt put them, so a chat
+The model broke these rules however plainly the prompt put them, so a chat
 draft is checked before it is written (`DayChatContext.checkDraft`, called by
 `DayAgentStrategy`, which refuses the call with the reason):
 
 - `askedFor` says which request the draft answers: `named` or `dayPlanned`.
-- For `named`, every task block quotes in `userWords` the user's words that
-  asked for it. The quote must occur in one of their chat turns and share a
+- Every unblocked task of `dueTasks` has a block, unless a turn of the user's
+  names it (shares a word with its title, as below — "not the permit
+  today"); otherwise the draft is refused and told to place it. Nothing is
+  asked of a day with no time left to plan: `availableMinutes` null, or 0
+  once its planning window has closed, when its plan must stay empty.
+- For `named`, every task block but a due one quotes in `userWords` the
+  user's words that asked for it. The quote must occur in one of their chat turns and share a
   word (by its first four letters) with the task's own title, so "let's plan
   tomorrow" carries nothing in.
 - For `dayPlanned`, every task block comes from `fitsAvailable`.
@@ -240,6 +257,15 @@ stateDiagram-v2
 ```
 
 </details>
+
+An empty chat for today or a day ahead opens with the planner speaking
+first, drawn at once from local data with no wake: `DayPlannerOpener`, the
+view's `emptyState`, names the open tasks due by the day
+(`dayDueByProvider`, earliest due first; five, then a count), says it plans
+those in first, and asks about fixed appointments. "No fixed appointments,
+plan my day" is one tap away as a suggested quick reply, sent as the user's
+own first turn — which the planner answers with a `dayPlanned` draft; typed
+appointments are the other answer. A past day keeps the plain empty line.
 
 `DayPlannerChatPane` is the shared `AgentChatView` over the day agent's turns
 (`voiceFirst`, so the composer is the recorder; its takes go through
