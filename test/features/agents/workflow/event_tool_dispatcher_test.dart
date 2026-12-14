@@ -205,6 +205,65 @@ void main() {
     ).called(1);
   });
 
+  test('an agent that cannot be started is logged, and the follow-up task '
+      'still made', () async {
+    final agents = MockTaskAgentService();
+    when(
+      () => agents.createTaskAgent(
+        taskId: any(named: 'taskId'),
+        allowedCategoryIds: any(named: 'allowedCategoryIds'),
+        templateId: any(named: 'templateId'),
+        profileId: any(named: 'profileId'),
+        setupOrigin: any(named: 'setupOrigin'),
+        setupOriginEntityId: any(named: 'setupOriginEntityId'),
+        awaitContent: any(named: 'awaitContent'),
+        automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+      ),
+    ).thenThrow(StateError('agents down'));
+    final logger = MockDomainLogger();
+    when(
+      () => mockCache.getCategoryById(categoryId),
+    ).thenReturn(category.copyWith(defaultTemplateId: 'template-1'));
+    when(
+      () => mockPersistenceLogic.createTaskEntry(
+        data: any(named: 'data'),
+        entryText: any(named: 'entryText'),
+        linkedId: any(named: 'linkedId'),
+        categoryId: any(named: 'categoryId'),
+      ),
+    ).thenAnswer(
+      (_) async => createdTask.copyWith(
+        meta: meta('task-9', categoryId: categoryId),
+      ),
+    );
+
+    final result =
+        await EventToolDispatcher(
+          journalDb: mockJournalDb,
+          journalRepository: mockJournalRepository,
+          persistenceLogic: mockPersistenceLogic,
+          entitiesCacheService: mockCache,
+          domainLogger: logger,
+          taskAgentService: agents,
+        ).dispatch(
+          EventAgentToolNames.suggestFollowUpTask,
+          {'title': 'Share the album'},
+          eventId,
+        );
+
+    expect(result.success, isTrue);
+    expect(result.mutatedEntityId, 'task-9');
+    verify(
+      () => logger.error(
+        LogDomain.agentWorkflow,
+        isA<StateError>(),
+        stackTrace: any(named: 'stackTrace'),
+        subDomain: 'event-followup',
+        message: 'Could not assign the category agent to a follow-up task',
+      ),
+    ).called(1);
+  });
+
   test(
     'logs the follow-up creation when a domain logger is configured',
     () async {
