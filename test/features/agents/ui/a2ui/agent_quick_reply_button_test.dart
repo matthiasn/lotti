@@ -160,4 +160,43 @@ void main() {
       lessThan(1),
     );
   });
+
+  testWidgets('a press shows the pressed fill, and the suggested reply keeps '
+      'its accent frame while pressed', (tester) async {
+    await pump(tester, suggested: true);
+    final tokens = tester
+        .element(find.byType(AgentQuickReplyButton))
+        .designTokens;
+
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byType(AgentQuickReplyButton)),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(box(tester).color, tokens.colors.surface.focusPressed);
+    expect(frame(tester), tokens.colors.interactive.hover);
+
+    await finger.up();
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets('a reply disabled while hovered comes back at rest, not '
+      'hovered', (tester) async {
+    await pump(tester);
+    final tokens = tester
+        .element(find.byType(AgentQuickReplyButton))
+        .designTokens;
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(find.byType(AgentQuickReplyButton)));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(box(tester).color, tokens.colors.surface.hover);
+
+    await pump(tester, enabled: false);
+    await mouse.moveTo(const Offset(1, 1));
+    await pump(tester);
+
+    expect(box(tester).color, tokens.colors.surface.enabled);
+  });
 }

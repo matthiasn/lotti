@@ -35,6 +35,8 @@ class _AgentQuickReplyButtonState extends State<AgentQuickReplyButton> {
   @override
   void didUpdateWidget(covariant AgentQuickReplyButton oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // A reply that was disabled while hovered or pressed gets no exit event
+    // from its inert ink, so it would come back stuck in that look.
     if ((oldWidget.onPressed == null) != (widget.onPressed == null)) {
       _hovered = false;
       _pressed = false;
