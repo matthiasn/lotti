@@ -1459,7 +1459,7 @@ void main() {
           verifyNoAgentCreated();
         });
 
-        test("moved from another category without an agent, starts the new "
+        test('moved from another category without an agent, starts the new '
             "category's default agent", () async {
           final notifier = await controllerFor(
             testTask.copyWith(
