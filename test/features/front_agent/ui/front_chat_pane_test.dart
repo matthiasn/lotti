@@ -12,6 +12,7 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_quick_reply_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
@@ -24,7 +25,6 @@ import 'package:lotti/features/companion/ui/companion_view.dart';
 import 'package:lotti/features/daily_os_next/state/selected_date_provider.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -745,9 +745,10 @@ void main() {
       ),
     );
 
-    DesignSystemChip chip(String label) => tester.widget<DesignSystemChip>(
-      find.widgetWithText(DesignSystemChip, label),
-    );
+    AgentQuickReplyButton chip(String label) =>
+        tester.widget<AgentQuickReplyButton>(
+          find.widgetWithText(AgentQuickReplyButton, label),
+        );
     expect(chip('An old offer').onPressed, isNull);
     expect(chip('Break it down').onPressed, isNotNull);
 

@@ -2,6 +2,7 @@ import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/model/agent_reply_surface.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_quick_reply_button.dart';
 import 'package:lotti/features/agents/ui/a2ui/agent_reply_catalog.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -72,6 +73,27 @@ void main() {
     await tester.pump();
 
     expect(sent, ['Keep it']);
+  });
+
+  testWidgets('quick replies stack full width in the order offered, the first '
+      'as the suggestion', (tester) async {
+    await pumpAgentReplies(tester, {
+      'r1': reply(options: ['Keep it', 'Move it to Work']),
+    });
+
+    final keep = tester.getRect(
+      find.byKey(const ValueKey('agent-quick-reply-Keep it')),
+    );
+    final move = tester.getRect(
+      find.byKey(const ValueKey('agent-quick-reply-Move it to Work')),
+    );
+    expect(keep.width, move.width);
+    expect(keep.left, move.left);
+    expect(keep.bottom, lessThan(move.top));
+    final buttons = tester
+        .widgetList<AgentQuickReplyButton>(find.byType(AgentQuickReplyButton))
+        .map((b) => b.suggested);
+    expect(buttons, [true, false]);
   });
 
   testWidgets('a quick reply cannot be tapped while the chat says no', (

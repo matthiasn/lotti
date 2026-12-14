@@ -2,8 +2,8 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_report_section.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_quick_reply_button.dart';
 import 'package:lotti/features/agents/ui/a2ui/agent_reply_surfaces.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/front_agent/model/front_cited_answer.dart';
 import 'package:lotti/features/front_agent/model/front_closed_task_card.dart';
@@ -129,10 +129,10 @@ void main() {
     );
     expect(
       tester
-          .widgetList<DesignSystemChip>(
+          .widgetList<AgentQuickReplyButton>(
             find.descendant(
               of: part('c5'),
-              matching: find.byType(DesignSystemChip),
+              matching: find.byType(AgentQuickReplyButton),
             ),
           )
           .map((chip) => chip.label),
@@ -295,8 +295,8 @@ void main() {
       canReply: false,
     );
 
-    final chips = tester.widgetList<DesignSystemChip>(
-      find.byType(DesignSystemChip),
+    final chips = tester.widgetList<AgentQuickReplyButton>(
+      find.byType(AgentQuickReplyButton),
     );
     expect(chips, hasLength(2));
     expect(chips.every((chip) => chip.onPressed == null), isTrue);
