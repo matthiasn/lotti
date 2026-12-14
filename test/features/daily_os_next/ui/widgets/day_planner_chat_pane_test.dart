@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:a2ui_flutter/a2ui_flutter.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
@@ -19,6 +20,7 @@ import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.da
     show dayPlannerChatServiceProvider;
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
@@ -34,6 +36,7 @@ import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/entity_factories.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../agents/test_data/ai_config_factories.dart';
 import '../../../tts/test_utils.dart';
@@ -445,6 +448,55 @@ void main() {
 
     await tester.tap(find.byKey(const Key('day_planner_chat_close')));
     expect(closed, isTrue);
+  });
+
+  testWidgets('an empty chat for today opens with the planner asking, and '
+      'a past day keeps the plain empty line', (tester) async {
+    final due = TestTaskFactory.create(id: 'feed', title: 'Feed the penguins');
+    for (final (now, opens) in [
+      (DateTime(2026, 6, 8, 8), true),
+      (DateTime(2026, 6, 9, 8), false),
+    ]) {
+      await withClock(Clock.fixed(now), () async {
+        await tester.pumpWidget(
+          wrapDayPage(
+            Material(child: DayPlannerChatPane(day: _day)),
+            size: const Size(480, 900),
+            overrides: [
+              ...overrides(),
+              dayDueByProvider.overrideWith(
+                (ref, date) async => [
+                  due.copyWith(data: due.data.copyWith(due: _day)),
+                ],
+              ),
+            ],
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+      });
+      final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+
+      expect(
+        find.byKey(const Key('day_planner_opener')),
+        opens ? findsOneWidget : findsNothing,
+        reason: '$now',
+      );
+      expect(
+        find.text(messages.dailyOsPlannerChatEmpty),
+        opens ? findsNothing : findsOneWidget,
+      );
+      if (opens) {
+        await tester.tap(find.byKey(const Key('day_planner_opener_plan_it')));
+        await tester.pump();
+        verify(
+          () => service.send(
+            day: _day,
+            text: messages.dailyOsPlannerOpenerPlanIt,
+          ),
+        ).called(1);
+      }
+    }
   });
 
   testWidgets('words typed and sent go to the day planner', (tester) async {

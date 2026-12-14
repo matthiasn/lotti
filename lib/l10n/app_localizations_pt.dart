@@ -5580,6 +5580,34 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Planejador';
 
   @override
+  String get dailyOsPlannerOpenerAsk =>
+      'Tens compromissos fixos antes de eu planear o dia?';
+
+  @override
+  String get dailyOsPlannerOpenerAskWithDue =>
+      'Vou planeá-las primeiro. Tens compromissos fixos?';
+
+  @override
+  String dailyOsPlannerOpenerDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tarefas vencem até este dia:',
+      one: 'Uma tarefa vence até este dia:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerOpenerMore(int count) {
+    return 'e mais $count';
+  }
+
+  @override
+  String get dailyOsPlannerOpenerPlanIt =>
+      'Sem compromissos fixos, planeia o meu dia';
+
+  @override
   String get dailyOsPlannerTaskProposalCreate => 'Criar tarefa';
 
   @override

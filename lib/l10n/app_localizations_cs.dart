@@ -5592,6 +5592,35 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Plánovač';
 
   @override
+  String get dailyOsPlannerOpenerAsk =>
+      'Máš nějaké pevné schůzky, než naplánuju den?';
+
+  @override
+  String get dailyOsPlannerOpenerAskWithDue =>
+      'Ty naplánuju jako první. Máš nějaké pevné schůzky?';
+
+  @override
+  String dailyOsPlannerOpenerDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count úkolů má termín nejpozději tento den:',
+      few: '$count úkoly mají termín nejpozději tento den:',
+      one: 'Jeden úkol má termín nejpozději tento den:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerOpenerMore(int count) {
+    return 'a $count další';
+  }
+
+  @override
+  String get dailyOsPlannerOpenerPlanIt =>
+      'Žádné pevné schůzky, naplánuj můj den';
+
+  @override
   String get dailyOsPlannerTaskProposalCreate => 'Vytvořit úkol';
 
   @override

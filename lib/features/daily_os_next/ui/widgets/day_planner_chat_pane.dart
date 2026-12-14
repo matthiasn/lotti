@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:a2ui_flutter/a2ui_flutter.dart';
+import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
@@ -20,6 +21,7 @@ import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_changes.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_opener.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -179,6 +181,14 @@ class DayPlannerChatPane extends ConsumerWidget {
               onSend: () => controller.send().ignore(),
               onRetry: () => controller.retry().ignore(),
               emptyMessage: messages.dailyOsPlannerChatEmpty,
+              // Today and the days ahead open with the planner speaking
+              // first: what is due, and whether anything is fixed.
+              emptyState: localDay(day).isBefore(localDay(clock.now()))
+                  ? null
+                  : DayPlannerOpener(
+                      day: day,
+                      onReply: (text) => controller.sendText(text).ignore(),
+                    ),
               composerHint: messages.dailyOsPlannerChatHint,
               sendingLabel: messages.dailyOsPlannerChatSending,
               footer: _ProposedChanges(

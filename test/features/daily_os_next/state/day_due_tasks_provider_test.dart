@@ -77,4 +77,63 @@ void main() {
       verify(() => mocks.journalDb.getTasksDueOnAnyStatus(_day)).called(2);
     });
   });
+
+  group('dayDueByProvider', () {
+    late StreamController<Set<String>> updates;
+    late TestGetItMocks mocks;
+    late ProviderContainer container;
+
+    Task task(String id, String title, DateTime due) {
+      final task = TestTaskFactory.create(id: id, title: title);
+      return task.copyWith(data: task.data.copyWith(due: due));
+    }
+
+    setUp(() async {
+      updates = StreamController<Set<String>>.broadcast();
+      mocks = await setUpTestGetIt();
+      when(
+        () => mocks.updateNotifications.updateStream,
+      ).thenAnswer((_) => updates.stream);
+      when(() => mocks.journalDb.getTasksDueOnOrBefore(_day)).thenAnswer(
+        (_) async => [
+          task('b', 'Water plants', _day),
+          task('a', 'File taxes', _day),
+          task('old', 'Renew permit', DateTime(2026, 6)),
+        ],
+      );
+      container = ProviderContainer(overrides: getItServiceOverrides());
+    });
+
+    tearDown(() async {
+      container.dispose();
+      await updates.close();
+      await tearDownTestGetIt();
+    });
+
+    test(
+      'lists what is due by the day, earliest first, then by title',
+      () async {
+        final due = await container.read(dayDueByProvider(_day).future);
+
+        expect(due.map((t) => t.meta.id), ['old', 'a', 'b']);
+      },
+    );
+
+    test('reloads on a task change', () async {
+      final provider = dayDueByProvider(_day);
+      final subscription = container.listen(provider, (_, _) {});
+      addTearDown(subscription.close);
+      await container.read(provider.future);
+
+      updates.add({'some-image', imageNotification});
+      await Future<void>.value();
+      await container.read(provider.future);
+      verify(() => mocks.journalDb.getTasksDueOnOrBefore(_day)).called(1);
+
+      updates.add({'task-1', taskNotification});
+      await Future<void>.value();
+      await container.read(provider.future);
+      verify(() => mocks.journalDb.getTasksDueOnOrBefore(_day)).called(1);
+    });
+  });
 }

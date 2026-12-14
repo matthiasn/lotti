@@ -5535,6 +5535,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Planer';
 
   @override
+  String get dailyOsPlannerOpenerAsk =>
+      'Hast du feste Termine, bevor ich den Tag plane?';
+
+  @override
+  String get dailyOsPlannerOpenerAskWithDue =>
+      'Die plane ich zuerst ein. Hast du feste Termine?';
+
+  @override
+  String dailyOsPlannerOpenerDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aufgaben sind bis zu diesem Tag fällig:',
+      one: 'Eine Aufgabe ist bis zu diesem Tag fällig:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerOpenerMore(int count) {
+    return 'und $count weitere';
+  }
+
+  @override
+  String get dailyOsPlannerOpenerPlanIt =>
+      'Keine festen Termine, plan meinen Tag';
+
+  @override
   String get dailyOsPlannerTaskProposalCreate => 'Aufgabe anlegen';
 
   @override

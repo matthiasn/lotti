@@ -5614,6 +5614,35 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Planificator';
 
   @override
+  String get dailyOsPlannerOpenerAsk =>
+      'Aveți întâlniri fixe înainte să planific ziua?';
+
+  @override
+  String get dailyOsPlannerOpenerAskWithDue =>
+      'Le voi planifica mai întâi. Aveți întâlniri fixe?';
+
+  @override
+  String dailyOsPlannerOpenerDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de sarcini au termen cel târziu în această zi:',
+      few: '$count sarcini au termen cel târziu în această zi:',
+      one: 'O sarcină are termen cel târziu în această zi:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerOpenerMore(int count) {
+    return 'și încă $count';
+  }
+
+  @override
+  String get dailyOsPlannerOpenerPlanIt =>
+      'Fără întâlniri fixe, planificați-mi ziua';
+
+  @override
   String get dailyOsPlannerTaskProposalCreate => 'Creați sarcina';
 
   @override

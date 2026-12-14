@@ -23,6 +23,12 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   change right there; a question with a few likely answers offers them to
   tap. Each day keeps its own conversation; a check-in later in the day is
   one more message in it.
+- **Plans what is due without being asked.** An empty chat for today or a
+  day ahead opens with the planner speaking: the tasks due by that day,
+  overdue ones included, and one question, any fixed appointments? "No fixed
+  appointments, plan my day" is one tap. Every plan it drafts carries the due
+  work unless you set a task aside in the chat
+  ([ADR 0192](../../../docs/adr/0192-due-work-goes-in-the-day-plan-unasked.md)).
 - **Changes a day under way only with your say.** A day still ahead is
   redrafted as you talk; once it has begun, what you ask for comes back as
   proposed changes under the chat, each with Accept and Reject. A plan

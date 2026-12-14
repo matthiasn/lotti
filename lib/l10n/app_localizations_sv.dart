@@ -5519,6 +5519,33 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Planerare';
 
   @override
+  String get dailyOsPlannerOpenerAsk =>
+      'Har du några fasta tider innan jag planerar dagen?';
+
+  @override
+  String get dailyOsPlannerOpenerAskWithDue =>
+      'Dem planerar jag in först. Har du några fasta tider?';
+
+  @override
+  String dailyOsPlannerOpenerDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uppgifter ska vara klara senast den här dagen:',
+      one: 'En uppgift ska vara klar senast den här dagen:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerOpenerMore(int count) {
+    return 'och $count till';
+  }
+
+  @override
+  String get dailyOsPlannerOpenerPlanIt => 'Inga fasta tider, planera min dag';
+
+  @override
   String get dailyOsPlannerTaskProposalCreate => 'Skapa uppgift';
 
   @override
