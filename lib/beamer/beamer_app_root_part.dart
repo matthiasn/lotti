@@ -267,10 +267,19 @@ class _MyBeamerAppState extends ConsumerState<MyBeamerApp> {
       ),
       AppCommandId.createTask: AppCommandHandler(
         invoke: (_) async {
-          final create =
-              widget.createTaskAction ??
-              ref.read(taskCreatorProvider).createTask;
-          await create(linkedId: await widget.linkedIdResolver());
+          final linkedId = await widget.linkedIdResolver();
+          final create = widget.createTaskAction;
+          if (create != null) {
+            await create(linkedId: linkedId);
+            return;
+          }
+          await createTaskWithCategoryAgent(
+            creator: ref.read(taskCreatorProvider),
+            agents: ref.read(taskAgentServiceProvider),
+            journalDb: ref.read(journalDbProvider),
+            domainLogger: ref.read(domainLoggerProvider),
+            linkedId: linkedId,
+          );
         },
       ),
       AppCommandId.captureScreenshot: AppCommandHandler(

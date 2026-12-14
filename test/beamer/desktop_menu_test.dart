@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/beamer/desktop_menu.dart';
+import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/domain/app_command_handler.dart';
@@ -168,6 +169,9 @@ void main() {
                   projectRepositoryProvider.overrideWithValue(
                     MockProjectRepository(),
                   ),
+                  taskAgentServiceProvider.overrideWithValue(
+                    MockTaskAgentService(),
+                  ),
                 ],
               ),
             );
@@ -218,10 +222,15 @@ void main() {
               ..registerSingleton<EntitiesCacheService>(cache),
           );
           addTearDown(tearDownTestGetIt);
-          // Linked to an entry in the crew's category, the task lands there.
-          final task = testTask.copyWith(
-            meta: testTask.meta.copyWith(categoryId: 'cat-crew'),
-          );
+          // Linked to an entry in the crew's category, the task lands there —
+          // in the stored copy; creation hands back the task as built.
+          final task = testTask;
+          when(() => getIt<JournalDb>().journalEntityById(task.meta.id))
+              .thenAnswer(
+                (_) async => task.copyWith(
+                  meta: task.meta.copyWith(categoryId: 'cat-crew'),
+                ),
+              );
           final persistence = MockPersistenceLogic();
           when(
             () => persistence.createTaskEntry(
@@ -231,6 +240,9 @@ void main() {
             ),
           ).thenAnswer((_) async => task);
           final agents = MockTaskAgentService();
+          when(
+            () => agents.getTaskAgentForTask(any()),
+          ).thenAnswer((_) async => null);
           when(
             () => agents.createTaskAgent(
               taskId: any(named: 'taskId'),
