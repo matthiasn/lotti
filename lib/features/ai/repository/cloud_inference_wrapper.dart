@@ -1,5 +1,6 @@
 import 'package:lotti/classes/ai/ai_call_impact.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/conversation/context_budget.dart';
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
@@ -14,13 +15,18 @@ import 'package:openai_dart/openai_dart.dart';
 /// - Native multi-turn API with proper conversation history
 /// - Thought signatures for multi-turn function calling
 /// - Signature collection from responses
-class CloudInferenceWrapper implements InferenceRepositoryInterface {
+class CloudInferenceWrapper
+    implements InferenceRepositoryInterface, ConversationOutputLimit {
   new({
     required this.cloudRepository,
     this.geminiThinkingMode,
     this.reasoningEffort,
     this.promptCacheKey,
+    this.completionLimit,
   });
+
+  @override
+  final int? completionLimit;
 
   final CloudInferenceRepository cloudRepository;
   final GeminiThinkingMode? geminiThinkingMode;

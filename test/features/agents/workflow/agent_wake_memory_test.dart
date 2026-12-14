@@ -7,6 +7,7 @@ import 'package:lotti/features/agents/projection/input_capture.dart';
 import 'package:lotti/features/agents/projection/input_events.dart';
 import 'package:lotti/features/agents/sync/agent_input_capture_service.dart';
 import 'package:lotti/features/agents/workflow/agent_wake_memory.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -58,6 +59,46 @@ void main() {
     at: DateTime(2024, 3, 15),
     threadId: 'thread-1',
     runKey: 'run-1',
+  );
+
+  test(
+    'a verified small model scales both tail limits down together',
+    () async {
+      when(() => syncService.repository).thenReturn(agentRepository);
+      when(() => agentRepository.getMessagesByKind(any(), any()))
+          .thenAnswer((_) async => []);
+      when(() => agentRepository.getLinksFrom(any()))
+          .thenAnswer((_) async => []);
+      when(() => agentRepository.getEntitiesByIds(any()))
+          .thenAnswer((_) async => {});
+      final logger = MockDomainLogger();
+      final memory = AgentWakeMemory(
+        domainLogger: logger,
+        syncService: syncService,
+        logSummarizer: MockAgentLogLlmSummarizer(),
+      );
+      await memory.compactAndAssemble(
+        agentId: 'agent-1',
+        captureSucceeded: true,
+        model: 'ministral-3b-2512',
+        provider: _provider.copyWith(
+          inferenceProviderType: InferenceProviderType.mistral,
+          baseUrl: 'https://api.mistral.ai/v1',
+        ),
+        at: DateTime.utc(2026),
+        threadId: 'thread',
+        runKey: 'run',
+        budget: 80000,
+        retainTokens: 32000,
+      );
+      verify(
+        () => logger.log(
+          LogDomain.agentWorkflow,
+          any(that: contains('budgetTokens=50790 retainTokens=20316')),
+          subDomain: 'compaction',
+        ),
+      ).called(1);
+    },
   );
 
   test(

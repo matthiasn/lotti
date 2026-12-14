@@ -202,6 +202,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
     final memoryView = await memory.compactAndAssemble(
       agentId: agentId,
       captureSucceeded: captureSucceeded,
+      completionLimit: resolvedProfile.thinkingModel?.maxCompletionTokens,
       model: modelId,
       provider: provider,
       at: now,
@@ -462,6 +463,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
 
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: this.cloudInferenceRepository,
+        completionLimit: resolvedProfile.thinkingModel?.maxCompletionTokens,
         geminiThinkingMode: resolvedProfile.thinkingModel?.geminiThinkingMode,
         // Every wake of this agent shares a prompt prefix; the agent id is a
         // random UUID, so it routes requests together without carrying content.

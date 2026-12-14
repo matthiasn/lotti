@@ -219,6 +219,10 @@ class ConversationRepository extends Notifier<void> {
   /// turn; any tool call it leaves unanswered is answered with
   /// [unansweredToolCallResult].
   ///
+  /// Verified routes reserve output and framing space before each dispatch.
+  /// [ContextBudgetExceeded] follows the inference error contract without
+  /// sending a partial request or charging for a skipped attempt.
+  ///
   /// When [toolChoice] is supplied it overrides the provider default (`auto`)
   /// for every inference call this `sendMessage` makes. This is the hook the
   /// Task Agent uses to force a terminal `update_report` call when a weaker
@@ -288,7 +292,7 @@ class ConversationRepository extends Notifier<void> {
         ? getIt<AiInteractionCapture>()
         : null;
     AiAttributionSession? attributionSession;
-    if (capture != null) {
+    Future<void> startAttribution(AiInteractionCapture capture) async {
       final agentId = consumptionAgentId;
       final initiator = agentId == null
           ? null
@@ -316,6 +320,16 @@ class ConversationRepository extends Notifier<void> {
       );
     }
 
+    final completionLimit = switch (inferenceRepo) {
+      ConversationOutputLimit(:final completionLimit) => completionLimit,
+      _ => null,
+    };
+    final budget = ContextBudget.resolve(
+      model: model,
+      provider: provider,
+      completionLimit: completionLimit,
+    );
+
     // OpenAI GPT-5 models only accept temperature=1.0 (the default).
     // Other providers support custom temperature values.
     final effectiveTemperature =
@@ -326,6 +340,7 @@ class ConversationRepository extends Notifier<void> {
     // Start conversation loop
     var shouldContinue = true;
     var nonAgentStreamFailed = false;
+    (ContextBudgetExceeded, StackTrace)? refusal;
     final calls = <InferenceUsage?>[];
 
     while (shouldContinue) {
@@ -374,10 +389,11 @@ class ConversationRepository extends Notifier<void> {
                   )) ??
             tools;
 
-        // Observation only. Keep the extra serialization off the normal path.
+        // A new tool surface or result can exhaust the window even when
+        // the opening request fit. Never cut a tool pair or rewrite history.
         int? estimatedInput;
         try {
-          if (_logger.enabledDomains.contains(LogDomain.ai)) {
+          if (budget != null || _logger.enabledDomains.contains(LogDomain.ai)) {
             estimatedInput = estimateConversationInput(
               messages: messages,
               tools: turnTools,
@@ -386,7 +402,18 @@ class ConversationRepository extends Notifier<void> {
             );
           }
         } catch (_) {
-          // A provider-specific payload that cannot be measured must still run.
+          // Unknown adapters can carry non-JSON data. On a verified route
+          // fail before dispatch if even the logical request cannot serialize.
+          if (budget != null) rethrow;
+        }
+        final remaining = estimatedInput == null
+            ? null
+            : budget?.remainingAfter(estimatedInput);
+        // A refused opening must not start a billable interaction or leave
+        // an attribution session open. Later turns reuse the first session.
+        if (capture != null && attributionSession == null) {
+          await startAttribution(capture);
+          if (isAgentWakeAborted) break;
         }
 
         // Collect response
@@ -413,6 +440,14 @@ class ConversationRepository extends Notifier<void> {
                   tools: turnTools,
                   toolChoice: toolChoice,
                   temperature: effectiveTemperature,
+                  // Respect explicit model limits on verified routes. The
+                  // fallback reserve is headroom, not a new output ceiling.
+                  maxCompletionTokens:
+                      budget != null &&
+                          completionLimit != null &&
+                          completionLimit > 0
+                      ? completionLimit
+                      : null,
                   thoughtSignatures: manager.thoughtSignatures,
                   signatureCollector: signatureCollector,
                   turnIndex: turnIndex,
@@ -529,7 +564,10 @@ class ConversationRepository extends Notifier<void> {
             LogDomain.ai,
             'turn=$turnIndex estimatedInput=$estimatedInput '
             'reportedInput=${turnUsage?.inputTokens ?? 'unknown'} '
-            'capacity=unknown reserve=unknown',
+            'capacity=${budget?.window ?? 'unknown'} '
+            'reserve=${budget?.reserve ?? 'unknown'} '
+            'margin=${budget?.margin ?? 'unknown'} '
+            'remaining=${remaining ?? 'unknown'}',
             subDomain: _subDomain,
           );
         }
@@ -588,10 +626,17 @@ class ConversationRepository extends Notifier<void> {
             'Processing ${toolCalls.length} tool calls with strategy',
             subDomain: _subDomain,
           );
-          final action = await strategy.processToolCalls(
+          Future<ConversationAction> process() => strategy.processToolCalls(
             toolCalls: toolCalls,
             manager: manager,
           );
+          final action = remaining == null
+              ? await process()
+              : await withToolResultBudget(
+                  remaining: remaining,
+                  round: () => manager.messages.skip(messages.length),
+                  process: process,
+                );
 
           switch (action) {
             case ConversationAction.continueConversation:
@@ -624,6 +669,7 @@ class ConversationRepository extends Notifier<void> {
           Error.throwWithStackTrace(e.error, e.stackTrace);
         }
         _storeTurnError(manager, e, stackTrace);
+        if (e is ContextBudgetExceeded) refusal = (e, stackTrace);
         shouldContinue = false;
       }
     }
@@ -637,13 +683,20 @@ class ConversationRepository extends Notifier<void> {
         (consumptionAgentId == null || consumptionWakeRunKey == null) &&
         !nonAgentStreamFailed) {
       await capture!.completeSession(
-        session: attributionSession,
+        session: attributionSession!,
         outputs: const [],
         status: AiWorkStatus.partial,
-        errorCode: 'output_carrier_unavailable',
+        errorCode: refusal == null
+            ? 'output_carrier_unavailable'
+            : 'context_budget_exceeded',
       );
     }
 
+    // A later refusal may follow paid turns. Close standalone attribution
+    // and finish any pending tool pairs before propagating it.
+    if (rethrowInferenceErrors && refusal != null) {
+      Error.throwWithStackTrace(refusal.$1, refusal.$2);
+    }
     return calls.isEmpty
         ? const InferenceUsage.skipped()
         : InferenceUsage.sumCalls(calls);

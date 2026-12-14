@@ -5,7 +5,7 @@ description: The append-only input event log, LLM-distilled summary checkpoints,
 resource: ../../../lib/features/agents/projection
 tags: [agents, memory, compaction, event-log, prefix-cache]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-11-30T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-14T15:59:37Z }
 stale_after: 2026-12-24
 sources:
   - id: projection
@@ -258,7 +258,11 @@ in the summary prose and are never reloaded.
   prose with a one-shot generation call, using the **wake's resolved
   model/provider** — the agent summarizes its own memory with the brain it thinks
   with. Oversized fold sets are distilled in chronological chunks, rolling the
-  summary through each call. The call may spend 8,000 completion tokens — a
+  summary through each call. On measured routes each call checks the full
+  running summary, system instructions and new entries against the
+  [request budget](../ai/conversations-and-tools.md#context-budgets).
+  A refusal aborts the fold before any partial checkpoint is published.
+  The call may spend 8,000 completion tokens — a
   model that reasons first is charged for the reasoning — and three results
   are refused rather than stored, since the summary is all that is left of
   what it folds (ADR 0172): a completion the provider cut at the cap, a
@@ -330,16 +334,19 @@ stateDiagram-v2
 | `compactionTailBudgetTokens` (trigger) | 50 000 | No summarization while the uncovered tail fits it |
 | `compactionTailRetainTokens` (retain) | 20 000 | Once triggered, the fold goes deep, keeping only this much recent verbatim content |
 
-So the summarizer runs roughly once per `trigger − retain` (~30k) tokens of *new*
-activity — most tasks never reach the trigger at all — and between folds every
-wake is a pure read.
+On measured routes, `AgentWakeMemory` limits the trigger to half of the
+available input to leave room for the summary, tools and current facts.
+When this lowers the trigger, it scales the retain target by the same
+ratio. The compactor estimates dense IDs and mixed scripts in serialized
+entries using the same heuristic as the conversation. Other routes keep
+the existing word estimate and configured watermarks. The day agent
+resolves wake kind after assembling memory, so its fold uses the default
+reserve and its conversation uses the actual output limit.
 
-The trigger is sized generously **because the append-only tail is
-prefix-cached**. Warm wakes pay cache-read rates for the history (local inference
-with a persistent KV cache: nearly nothing). What remains is the cold prefill on
-a session's first wake, and attention quality on very long raw logs — which is
-why folding exists at all. Small-context or local deployments can pass tighter
-values through the workflow constructor.
+At the defaults, roughly 30,000 new tokens can accumulate between folds.
+A stable prefix can let a provider reuse earlier computation. Reuse depends
+on the provider and cache residency. Folding also limits cold prefill and
+the amount of raw history the model must consider.
 
 **Compaction is never destructive.** Every entry stays in the journal and in the
 content-addressed captured payloads; only the *prompt* sees the summary.

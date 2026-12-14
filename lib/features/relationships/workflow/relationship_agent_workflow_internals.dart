@@ -7,6 +7,7 @@ extension _RelationshipAgentWorkflowInternals on RelationshipAgentWorkflow {
     String agentId,
   ) async => CloudInferenceWrapper(
     cloudRepository: _cloudInferenceRepository,
+    completionLimit: resolved.setup.profile?.thinkingModel?.maxCompletionTokens,
     geminiThinkingMode: resolved.geminiThinkingMode,
     promptCacheKey: await agentPromptCacheKey(
       localHost: _syncService.localHost,

@@ -23,11 +23,15 @@ class ToolResultPager {
     int tokenBudget = 3000,
   }) {
     const refused = (text: unavailable, complete: false);
+    final remaining = remainingToolTokens;
+    bool fits(String value) =>
+        estimateInputTokens(value) <= tokenBudget &&
+        (remaining == null || estimateToolContent(value) <= remaining);
     final key = ContentDigest.of(scope);
     final pending = _next[key];
     if (cursor == null) {
       _next.remove(key);
-      if (estimateInputTokens(text) <= tokenBudget) {
+      if (fits(text)) {
         return (text: text, complete: true);
       }
     } else if (pending == null || cursor != pending.cursor) {
@@ -48,7 +52,7 @@ class ToolResultPager {
     var low = start;
     var high = min(text.length, start + tokenBudget * 4);
     // A final page has no continuation overhead. Check it separately.
-    if (high == text.length && estimateInputTokens(page(high)) <= tokenBudget) {
+    if (high == text.length && fits(page(high))) {
       low = high;
     }
     while (low < high) {
@@ -61,7 +65,7 @@ class ToolResultPager {
               (text.codeUnitAt(mid) & 0xfc00) == 0xdc00
           ? mid + 1
           : mid;
-      if (estimateInputTokens(page(end)) <= tokenBudget) {
+      if (fits(page(end))) {
         low = end;
       } else {
         high = mid - 1;

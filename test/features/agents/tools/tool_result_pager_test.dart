@@ -3,8 +3,43 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/tools/tool_result_pager.dart';
 import 'package:lotti/features/ai/conversation/context_budget.dart';
+import 'package:openai_dart/openai_dart.dart';
 
 void main() {
+  test(
+    'a tool round accounts for escaping, earlier results and isolation',
+    () async {
+      final pager = ToolResultPager();
+      final round = [ChatMessage.assistant(content: 'read')];
+      final text = r'a"\雪' * 500;
+      await withToolResultBudget(
+        remaining: 500,
+        round: () => round,
+        process: () async {
+          final before = remainingToolTokens!;
+          final first = pager.read(scope: 'read', text: text, cursor: null);
+          expect(first.complete, isFalse);
+          final data = jsonDecode(first.text) as Map<String, dynamic>;
+          expect(estimateToolContent(first.text), lessThanOrEqualTo(before));
+          expect(text, startsWith(data['userData'] as String));
+          round.add(ChatMessage.tool(toolCallId: 'id', content: first.text));
+          expect(remainingToolTokens, lessThan(before));
+          final next = pager.read(
+            scope: 'read',
+            text: text,
+            cursor: data['next'],
+          );
+          expect(next.text, ToolResultPager.unavailable);
+        },
+      );
+      expect(remainingToolTokens, isNull);
+      expect(
+        pager.read(scope: 'other', text: text, cursor: null).complete,
+        isTrue,
+      );
+    },
+  );
+
   test('pages include framing, preserve Unicode and reject stale or unrelated cursors', () {
     final pager = ToolResultPager();
     final body = '🥝雪"\n' * 500;

@@ -145,6 +145,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
     final memoryView = await memory.compactAndAssemble(
       agentId: agentId,
       captureSucceeded: captureSucceeded,
+      completionLimit: resolvedProfile.thinkingModel?.maxCompletionTokens,
       model: modelId,
       provider: provider,
       at: now,
@@ -269,6 +270,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       );
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: this.cloudInferenceRepository,
+        completionLimit: resolvedProfile.thinkingModel?.maxCompletionTokens,
         geminiThinkingMode: resolvedProfile.thinkingModel?.geminiThinkingMode,
         promptCacheKey: await agentPromptCacheKey(
           localHost: syncService.localHost,

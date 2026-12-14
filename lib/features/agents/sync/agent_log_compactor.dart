@@ -46,9 +46,15 @@ class AgentLogCompactor {
     required AgentSyncService syncService,
     this.inlineEvents = const [],
     this.resolveInlineContent,
-  }) : _sync = syncService;
+    int Function(String)? estimateTailTokens,
+  }) : _sync = syncService,
+       _estimateTailTokens = estimateTailTokens ?? TextChunker.estimateTokens;
 
   final AgentSyncService _sync;
+
+  /// Size a serialized entry for this wake without changing synced payloads,
+  /// checkpoint identity or how later readers select an active checkpoint.
+  final int Function(String) _estimateTailTokens;
 
   /// Events whose content is carried inline rather than payload-backed.
   final List<InputEvent> inlineEvents;
@@ -577,7 +583,7 @@ class AgentLogCompactor {
       for (final loaded in loadedTail)
         TailEntry(
           id: loaded.event.position.key,
-          tokens: TextChunker.estimateTokens(jsonEncode(loaded.content)),
+          tokens: _estimateTailTokens(jsonEncode(loaded.content)),
         ),
     ];
     final plan = planCompaction(tail: tail, budget: budget);

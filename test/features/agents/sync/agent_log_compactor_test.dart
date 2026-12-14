@@ -18,6 +18,7 @@ import 'package:lotti/features/agents/projection/summary_sections.dart';
 import 'package:lotti/features/agents/sync/agent_input_capture_service.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
+import 'package:lotti/features/ai/conversation/context_budget.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart' show ChatMessage;
@@ -249,6 +250,30 @@ void main() {
       final context = await compactor.assembleContext(_agentId);
       expect(context.indexOf('alpha'), lessThan(context.indexOf('bravo')));
       expect(context.indexOf('bravo'), lessThan(context.indexOf('charlie')));
+    },
+  );
+
+  test(
+    'a dense payload folds before the newest correction on a measured route',
+    () async {
+      final ids = 'a4d621ad-4384-41c5-91ed-d6edd12b214e' * 20;
+      await captureAll([
+        src('e1', 'references: $ids', day: 1),
+        src('e2', 'Keep the appointment on Friday', day: 2),
+      ], 10);
+      expect(await compact(budget: 300), isNull);
+      compactor = AgentLogCompactor(
+        syncService: sync,
+        estimateTailTokens: estimateStructuredTokens,
+      );
+      expect(await compact(budget: 300), isNotNull);
+      final view = await activeView();
+      expect(view.checkpoint!.coveredSources.keys, ['e1']);
+      expect(view.tailEntryIds, ['e2']);
+      expect(
+        await compactor.assembleContext(_agentId),
+        contains('Keep the appointment on Friday'),
+      );
     },
   );
 

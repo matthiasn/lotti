@@ -507,6 +507,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
     );
     final inferenceRepo = CloudInferenceWrapper(
       cloudRepository: _cloudInferenceRepository,
+      completionLimit: resolved.thinkingModel?.maxCompletionTokens,
       geminiThinkingMode: resolved.thinkingModel?.geminiThinkingMode,
       promptCacheKey: await agentPromptCacheKey(
         localHost: _syncService.localHost,

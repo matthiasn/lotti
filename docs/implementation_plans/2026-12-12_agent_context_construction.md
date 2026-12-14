@@ -98,11 +98,11 @@ skipped wake. Revert individual reuse sites that change semantics.
 
 ## 4. Budget the full request and each continuation
 
-Introduce a pure budgeting policy near the shared inference boundary. Supply
-the resolved model window and completion reserve from the route. Record
-unknown capacity explicitly. Avoid assigning an arbitrary window to every
-local model. Start with estimates only and compare with actual reported
-input, including JSON, UUID-heavy rows, CJK text and tool schemas.
+**14 December 2026 · First four measured Mistral routes implemented.**
+See the [live token comparison](../research/2026-12-14_mistral_context_budgets.md)
+and [request policy](../../knowledge/features/ai/conversations-and-tools.md#context-budgets).
+The first version budgets history before opening assembly and limits optional
+tool pages during the conversation. Once assembled, a request is indivisible.
 
 ```text
 available input = model window − output reserve − safety margin
@@ -116,20 +116,20 @@ remains. If mandatory content alone cannot fit, use the existing controlled
 failure path with an actionable diagnostic. Never silently omit approvals or
 switch to a remote model.
 
-- [ ] Derive trigger and retain targets for [`AgentWakeMemory`](../../lib/features/agents/workflow/agent_wake_memory.dart)
+- [x] Derive trigger and retain targets for [`AgentWakeMemory`](../../lib/features/agents/workflow/agent_wake_memory.dart)
   from the available history allowance, preserving hysteresis. Keep the
   [compactor](../../lib/features/agents/sync/agent_log_compactor.dart) responsible for
   checkpoint coverage and late-sync handling. Avoid rewriting synced history
   merely because a different device has a smaller window.
-- [ ] Handle a single oversized event in [summary batching](../../lib/features/agents/projection/summary_sections.dart)
+- [x] Handle a single oversized event in [summary batching](../../lib/features/agents/projection/summary_sections.dart)
   and [the summarizer](../../lib/features/agents/service/agent_log_llm_summarizer.dart).
   Preserve source identity and stable chunk order. Advance coverage only
   after every part succeeds. Reject incomplete or collapsed summaries.
-- [ ] Recompute remaining capacity before each provider request in
+- [x] Recompute remaining capacity before each provider request in
   [`ConversationRepository.sendMessage`](../../lib/features/ai/conversation/conversation_repository.dart).
   Reserve space for the next answer. Avoid splitting assistant tool calls
   from their results or stripping Gemini signatures.
-- [ ] Bound [document reads](../../lib/features/agents/workflow/task_document_context.dart),
+- [x] Bound [document reads](../../lib/features/agents/workflow/task_document_context.dart),
   [related reports](../../lib/features/agents/workflow/related_task_lookup.dart) and
   [memory results](../../lib/features/agents/memory/memory_search.dart). Pass a per-call
   allowance, return versioned continuation information and invalidate stale
@@ -142,9 +142,14 @@ middle chunk, missing sync payloads, fallback assembly, repeated tool reads
 and a user correction near a fold. Reconstruct the persisted prompt after a
 later append. A partial fold must leave the prior checkpoint usable.
 
-Run the policy in observation mode first, then enforce it on a measured route
-with well-defined capacity. Compare provider overflows, preparation time,
-cost per successful wake and preservation of commitments, deadlines and
-rejected actions. If the policy regresses these, return to observation mode
-on that route and keep valid checkpoints intact. Use the [provider plan](./2026-12-12_agent_cache_providers.md)
-to investigate remaining misses when the reusable content is already stable.
+- [ ] Compare provider overflows, preparation time, cost per successful
+  wake and preservation of commitments, deadlines and rejected actions
+  on longer histories. Include tasks with several linked reports and
+  conversations that change the advertised tools between turns.
+- [ ] Measure how often an opening is refused because optional sections
+  consume space needed by mandatory evidence. Evaluate finer allocations
+  before rendering, keeping stored prompt reconstruction exact.
+- [ ] Verify endpoint-specific limits and calibrate in observation mode
+  before enforcing additional routes. Preserve unknown local capacity
+  until the serving runtime supplies its actual window. If measurements
+  regress, return that route to observation and retain valid checkpoints.
