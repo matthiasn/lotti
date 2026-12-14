@@ -39,6 +39,7 @@ import 'package:lotti/database/title_search.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/state/agent_pending_wake_providers.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/ui/sidebar_wake_queue.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart'
     as ai_config;
@@ -68,6 +69,7 @@ import 'package:lotti/features/front_agent/ui/front_chat_pane.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/history/state/history_providers.dart';
 import 'package:lotti/features/history/ui/history_page.dart';
+import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/features/journal/state/journal_page_controller.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/ui/app_command_controller.dart';
@@ -125,12 +127,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uuid/uuid.dart';
 
+import '../features/agents/test_data/entity_factories.dart';
+import '../features/categories/test_utils.dart';
 import '../features/recent_searches/test_utils.dart';
 import '../helpers/fallbacks.dart';
 import '../helpers/service_overrides.dart';
 import '../helpers/stub_audio_recorder_controller.dart';
 import '../mocks/mocks.dart';
 import '../mocks/sync_config_test_mocks.dart';
+import '../test_data/test_data.dart';
 import '../test_utils/fake_journal_page_controller.dart';
 import '../test_utils/screenshot_harness.dart' show loadAppFonts;
 import '../widget_test_utils.dart';
@@ -7151,6 +7156,7 @@ void main() {
         extraOverrides: [
           persistenceLogicProvider.overrideWithValue(persistence),
           projectRepositoryProvider.overrideWithValue(MockProjectRepository()),
+          taskAgentServiceProvider.overrideWithValue(MockTaskAgentService()),
         ],
       );
 
@@ -7568,6 +7574,92 @@ void main() {
     );
   });
 
+  testWidgets('File → New → Task in the app starts the agent of the category '
+      'the stored task took from the entry it is linked to', (tester) async {
+    final nav = MockNavService();
+    await _stubNavService(
+      nav,
+      indexStream: const Stream<int>.empty(),
+      isProjectsEnabled: () => false,
+      isDailyOsEnabled: () => false,
+      isHabitsEnabled: () => false,
+      isDashboardsEnabled: () => false,
+    );
+    await _registerAppScreenGetIt(nav);
+    addTearDown(tearDownTestGetIt);
+    final cache = MockEntitiesCacheService();
+    when(() => cache.getCategoryById(any())).thenReturn(
+      CategoryTestUtils.createTestCategory(
+        id: 'cat-crew',
+        defaultTemplateId: 'template-crew',
+      ),
+    );
+    getIt.registerSingleton<EntitiesCacheService>(cache);
+    // Creation hands back the task as built, in no category; only the
+    // stored copy carries the linked entry's.
+    final creator = _MockTaskCreator();
+    when(
+      () => creator.createTask(linkedId: 'linked-entry'),
+    ).thenAnswer((_) async => testTask);
+    when(() => getIt<JournalDb>().journalEntityById(testTask.meta.id))
+        .thenAnswer(
+          (_) async => testTask.copyWith(
+            meta: testTask.meta.copyWith(categoryId: 'cat-crew'),
+          ),
+        );
+    final agents = MockTaskAgentService();
+    when(() => agents.getTaskAgentForTask(any())).thenAnswer((_) async => null);
+    when(
+      () => agents.createTaskAgent(
+        taskId: any(named: 'taskId'),
+        allowedCategoryIds: any(named: 'allowedCategoryIds'),
+        templateId: any(named: 'templateId'),
+        profileId: any(named: 'profileId'),
+        setupOrigin: any(named: 'setupOrigin'),
+        setupOriginEntityId: any(named: 'setupOriginEntityId'),
+        awaitContent: any(named: 'awaitContent'),
+        automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+      ),
+    ).thenAnswer((_) async => makeTestIdentity());
+    final userActivityService = _SpyUserActivityService();
+    addTearDown(userActivityService.dispose);
+    await _pumpReadyMyBeamerApp(
+      tester,
+      app: MyBeamerApp(
+        navService: nav,
+        userActivityService: userActivityService,
+        linkedIdResolver: () async => 'linked-entry',
+        createTextEntryAction: ({String? linkedId}) async => null,
+        captureScreenshotAction: ({String? linkedId}) async => null,
+      ),
+      extraOverrides: [
+        taskCreatorProvider.overrideWithValue(creator),
+        taskAgentServiceProvider.overrideWithValue(agents),
+      ],
+    );
+
+    final commandContext = tester.element(find.byType(ZoomWrapper));
+    expect(
+      await AppCommandControllerProvider.of(
+        commandContext,
+      ).invoke(commandContext, AppCommandId.createTask),
+      isTrue,
+    );
+    verify(
+      () => agents.createTaskAgent(
+        taskId: testTask.meta.id,
+        allowedCategoryIds: {'cat-crew'},
+        templateId: 'template-crew',
+        profileId: any(named: 'profileId'),
+        setupOrigin: any(named: 'setupOrigin'),
+        setupOriginEntityId: 'cat-crew',
+        awaitContent: any(named: 'awaitContent'),
+        automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+      ),
+    ).called(1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   group('the history command', () {
     Future<void> pumpShell(
       WidgetTester tester, {
@@ -7593,7 +7685,6 @@ void main() {
           userActivityService: userActivityService,
           linkedIdResolver: () async => null,
           createTextEntryAction: ({String? linkedId}) async => null,
-          createTaskAction: ({String? linkedId}) async => null,
           captureScreenshotAction: ({String? linkedId}) async => null,
         ),
         extraOverrides: overrides,
@@ -7776,7 +7867,6 @@ void main() {
           userActivityService: userActivityService,
           linkedIdResolver: () async => null,
           createTextEntryAction: ({String? linkedId}) async => null,
-          createTaskAction: ({String? linkedId}) async => null,
           captureScreenshotAction: ({String? linkedId}) async => null,
         ),
         extraOverrides: [
@@ -8106,3 +8196,5 @@ class _StableUnseenWhatsNewController extends WhatsNewController {
   Future<WhatsNewState> build() async =>
       WhatsNewState(unseenContent: [_unseenWhatsNewContent]);
 }
+
+class _MockTaskCreator extends Mock implements TaskCreator;

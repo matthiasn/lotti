@@ -56,7 +56,7 @@ class DayChatTaskRow extends ConsumerWidget {
                 }
                 if (categoryId == null) return;
                 // Reports its own failure: the move has landed.
-                await assignMovedTaskCategoryAgent(
+                await assignStoredTaskCategoryAgent(
                   container.read(taskAgentServiceProvider),
                   container.read(journalDbProvider),
                   taskId,

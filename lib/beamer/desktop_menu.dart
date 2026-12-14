@@ -105,17 +105,13 @@ class DesktopMenuWrapper extends StatelessWidget {
               context,
               listen: false,
             );
-            final creator = container.read(taskCreatorProvider);
-            final linkedId = await getIdFromSavedRoute();
-            final task = await creator.createTask(linkedId: linkedId);
-            // In a category already when linked to an entry in one.
-            if (task != null) {
-              await autoAssignCategoryAgentWith(
-                container.read(taskAgentServiceProvider),
-                task,
-                domainLogger: container.read(domainLoggerProvider),
-              );
-            }
+            await createTaskWithCategoryAgent(
+              creator: container.read(taskCreatorProvider),
+              agents: container.read(taskAgentServiceProvider),
+              journalDb: container.read(journalDbProvider),
+              domainLogger: container.read(domainLoggerProvider),
+              linkedId: await getIdFromSavedRoute(),
+            );
           },
           AppCommandId.captureScreenshot => () async {
             final linkedId = await getIdFromSavedRoute();

@@ -257,7 +257,7 @@ void main() {
       () => logger.error(
         LogDomain.agentWorkflow,
         isA<StateError>(),
-        stackTrace: any(named: 'stackTrace'),
+        stackTrace: any(named: 'stackTrace', that: isNotNull),
         subDomain: 'event-followup',
         message: 'Could not assign the category agent to a follow-up task',
       ),
@@ -934,6 +934,128 @@ void main() {
         expect(lookups, 2);
       },
     );
+
+    // The app can also have stopped between the task and its agent: a run
+    // again starts the category's agent for a task still without one.
+    for (final hasAgent in [false, true]) {
+      test(
+        'a task found from an earlier run '
+        '${hasAgent ? 'that has an agent keeps it' : 'gets its category agent'}',
+        () async {
+          final stored = createdTask.copyWith(
+            meta: meta(derivedId, categoryId: categoryId),
+          );
+          when(
+            () => mockJournalDb.journalEntityMapForIdsIncludingDeleted([
+              derivedId,
+            ]),
+          ).thenAnswer((_) async => {derivedId: stored});
+          when(
+            () => mockJournalDb.journalEntityById(derivedId),
+          ).thenAnswer((_) async => stored);
+          when(
+            () => mockPersistenceLogic.createLink(
+              fromId: eventId,
+              toId: derivedId,
+            ),
+          ).thenAnswer((_) async => true);
+          when(
+            () => mockCache.getCategoryById(categoryId),
+          ).thenReturn(category.copyWith(defaultTemplateId: 'template-1'));
+          final agents = MockTaskAgentService();
+          when(
+            () => agents.getTaskAgentForTask(derivedId),
+          ).thenAnswer((_) async => hasAgent ? makeTestIdentity() : null);
+          when(
+            () => agents.createTaskAgent(
+              taskId: any(named: 'taskId'),
+              allowedCategoryIds: any(named: 'allowedCategoryIds'),
+              templateId: any(named: 'templateId'),
+              profileId: any(named: 'profileId'),
+              setupOrigin: any(named: 'setupOrigin'),
+              setupOriginEntityId: any(named: 'setupOriginEntityId'),
+              awaitContent: any(named: 'awaitContent'),
+              automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+            ),
+          ).thenAnswer((_) async => makeTestIdentity());
+
+          final result =
+              await EventToolDispatcher(
+                journalDb: mockJournalDb,
+                journalRepository: mockJournalRepository,
+                persistenceLogic: mockPersistenceLogic,
+                entitiesCacheService: mockCache,
+                taskAgentService: agents,
+              ).dispatch(
+                EventAgentToolNames.suggestFollowUpTask,
+                effect.addTo({'title': 'Share the album'}),
+                eventId,
+              );
+
+          expect(result.success, isTrue);
+          expect(result.mutatedEntityId, derivedId);
+          Future<Object?> start() => agents.createTaskAgent(
+            taskId: derivedId,
+            allowedCategoryIds: {categoryId},
+            templateId: 'template-1',
+            profileId: any(named: 'profileId'),
+            setupOrigin: any(named: 'setupOrigin'),
+            setupOriginEntityId: categoryId,
+            awaitContent: any(named: 'awaitContent'),
+            automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+          );
+          if (hasAgent) {
+            verifyNever(start);
+          } else {
+            verify(start).called(1);
+          }
+        },
+      );
+    }
+
+    test('a task found from an earlier run whose agent cannot be looked up '
+        'is still reported made, and the lookup failure logged', () async {
+      when(
+        () => mockJournalDb.journalEntityMapForIdsIncludingDeleted([derivedId]),
+      ).thenAnswer((_) async => {derivedId: createdTask});
+      when(
+        () => mockJournalDb.journalEntityById(derivedId),
+      ).thenAnswer((_) async => createdTask);
+      when(
+        () => mockPersistenceLogic.createLink(fromId: eventId, toId: derivedId),
+      ).thenAnswer((_) async => true);
+      final agents = MockTaskAgentService();
+      when(
+        () => agents.getTaskAgentForTask(derivedId),
+      ).thenThrow(StateError('agents down'));
+      final logger = MockDomainLogger();
+
+      final result =
+          await EventToolDispatcher(
+            journalDb: mockJournalDb,
+            journalRepository: mockJournalRepository,
+            persistenceLogic: mockPersistenceLogic,
+            entitiesCacheService: mockCache,
+            domainLogger: logger,
+            taskAgentService: agents,
+          ).dispatch(
+            EventAgentToolNames.suggestFollowUpTask,
+            effect.addTo({'title': 'Share the album'}),
+            eventId,
+          );
+
+      expect(result.success, isTrue);
+      expect(result.mutatedEntityId, derivedId);
+      verify(
+        () => logger.error(
+          LogDomain.agentWorkflow,
+          isA<StateError>(),
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
+          subDomain: 'event-followup',
+          message: 'Could not check the agent of a follow-up task made before',
+        ),
+      ).called(1);
+    });
 
     // An earlier application can have stopped between the task and its
     // link to the event — the app died — so a run again links a live task

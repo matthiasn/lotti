@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
@@ -234,6 +236,44 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('a move that lands after the crumb is gone still reports '
+      'where the entry is now', (tester) async {
+    final landing = Completer<bool>();
+    when(() => move.move(any(), any())).thenAnswer((_) => landing.future);
+    final moved = <String?>[];
+    final overrides = [
+      entryCategoryMoveProvider.overrideWithValue(move),
+      entitiesCacheServiceProvider.overrideWithValue(cache),
+    ];
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        CategoryCrumb(
+          entryId: 'person-pip',
+          categoryId: 'cat-ops',
+          onMoved: moved.add,
+        ),
+        overrides: overrides,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await openPicker(tester);
+    await tester.tap(find.text('Launch crew'));
+    await tester.pumpAndSettle();
+    // The user closes the page while the move is still being written.
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        const SizedBox.shrink(),
+        overrides: overrides,
+      ),
+    );
+    landing.complete(true);
+    await tester.pumpAndSettle();
+
+    expect(moved, ['cat-crew']);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'clearing the category moves the entry out of it and says so',

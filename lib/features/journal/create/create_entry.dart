@@ -385,23 +385,27 @@ Future<void> autoAssignCategoryAgentWith(
   }
 }
 
-/// The default agent of the category task [taskId] has just been moved to,
-/// so a task moved into a category ends up as if it had been created there
-/// — whether it had no category before or one without an agent. Nothing
-/// happens when the task has an agent already, is no longer a task, or a
-/// later move has taken it out of [categoryId] meanwhile. A failure is
-/// reported to [domainLogger]: the move itself has landed.
-Future<void> assignMovedTaskCategoryAgent(
+/// The default agent of the category task [taskId] is stored in, read back
+/// from the journal, so a task ends up with the agent it would have had,
+/// had it been made there: after a move into a category — from none, or
+/// from one without an agent — and after a task linked to an entry took
+/// that entry's category, which only the stored copy carries. With
+/// [categoryId] nothing happens once a later move has taken the task out of
+/// that category meanwhile. Nothing happens either when the task has an
+/// agent already or is no longer a task. A failure is reported to
+/// [domainLogger]: the task itself has landed.
+Future<void> assignStoredTaskCategoryAgent(
   TaskAgentService service,
   JournalDb journalDb,
   String taskId, {
-  required String categoryId,
   required DomainLogger domainLogger,
+  String? categoryId,
 }) async {
   try {
     if (await service.getTaskAgentForTask(taskId) != null) return;
     final task = await journalDb.journalEntityById(taskId);
-    if (task is! Task || task.meta.categoryId != categoryId) return;
+    if (task is! Task) return;
+    if (categoryId != null && task.meta.categoryId != categoryId) return;
     await autoAssignCategoryAgentWith(
       service,
       task,
@@ -412,10 +416,32 @@ Future<void> assignMovedTaskCategoryAgent(
       LogDomain.agentWorkflow,
       error,
       stackTrace: stackTrace,
-      subDomain: 'assignMovedTaskCategoryAgent',
-      message: 'Failed to assign the agent of a task moved into a category',
+      subDomain: 'assignStoredTaskCategoryAgent',
+      message: 'Failed to assign the category agent of a stored task',
     );
   }
+}
+
+/// File → New → Task, from the menu bar or its shortcut: a task linked to
+/// [linkedId] — in that entry's category, when it has one — with the
+/// category's default agent started ([assignStoredTaskCategoryAgent]).
+Future<Task?> createTaskWithCategoryAgent({
+  required TaskCreator creator,
+  required TaskAgentService agents,
+  required JournalDb journalDb,
+  required DomainLogger domainLogger,
+  String? linkedId,
+}) async {
+  final task = await creator.createTask(linkedId: linkedId);
+  if (task != null) {
+    await assignStoredTaskCategoryAgent(
+      agents,
+      journalDb,
+      task.meta.id,
+      domainLogger: domainLogger,
+    );
+  }
+  return task;
 }
 
 /// Auto-creates an event agent for [event] if the event's category has a
