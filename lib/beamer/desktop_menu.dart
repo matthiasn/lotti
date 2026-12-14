@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/domain/app_command_catalog.dart';
 import 'package:lotti/features/keyboard/domain/app_command_text.dart';
 import 'package:lotti/features/keyboard/ui/app_command_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,12 +101,21 @@ class DesktopMenuWrapper extends StatelessWidget {
             await createTextEntry(linkedId: linkedId);
           },
           AppCommandId.createTask => () async {
-            final creator = ProviderScope.containerOf(
+            final container = ProviderScope.containerOf(
               context,
               listen: false,
-            ).read(taskCreatorProvider);
+            );
+            final creator = container.read(taskCreatorProvider);
             final linkedId = await getIdFromSavedRoute();
-            await creator.createTask(linkedId: linkedId);
+            final task = await creator.createTask(linkedId: linkedId);
+            // In a category already when linked to an entry in one.
+            if (task != null) {
+              await autoAssignCategoryAgentWith(
+                container.read(taskAgentServiceProvider),
+                task,
+                domainLogger: container.read(domainLoggerProvider),
+              );
+            }
           },
           AppCommandId.captureScreenshot => () async {
             final linkedId = await getIdFromSavedRoute();

@@ -38,9 +38,11 @@ class CategoryCrumb extends ConsumerStatefulWidget {
   final String? entryId;
   final String? categoryId;
 
-  /// Runs once a move has landed, for a host whose category read does not
-  /// follow the entry by itself.
-  final VoidCallback? onMoved;
+  /// Runs once a move — or its Undo — has landed, with the category the entry
+  /// is in now (null for none): for a host whose category read does not
+  /// follow the entry by itself, or that starts what the new category
+  /// brings.
+  final ValueChanged<String?>? onMoved;
 
   @override
   ConsumerState<CategoryCrumb> createState() => _CategoryCrumbState();
@@ -76,7 +78,7 @@ class _CategoryCrumbState extends ConsumerState<CategoryCrumb> {
       );
       return;
     }
-    widget.onMoved?.call();
+    widget.onMoved?.call(picked?.id);
     // Everything the undo needs is taken now, while the page is here: the
     // toast can outlive it — the user may leave before tapping Undo.
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -114,7 +116,7 @@ class _CategoryCrumbState extends ConsumerState<CategoryCrumb> {
     required String? previousId,
     required ScaffoldMessengerState? messenger,
     required String failedTitle,
-    required VoidCallback? onMoved,
+    required ValueChanged<String?>? onMoved,
   }) async {
     if (_moving) return;
     if (mounted) setState(() => _moving = true);
@@ -126,7 +128,7 @@ class _CategoryCrumbState extends ConsumerState<CategoryCrumb> {
     }
     if (mounted) setState(() => _moving = false);
     if (moved) {
-      onMoved?.call();
+      onMoved?.call(previousId);
       return;
     }
     // In place of the *Moved to* toast whose Undo this was.

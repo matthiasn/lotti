@@ -793,6 +793,7 @@ void main() {
           journalRepositoryProvider.overrideWithValue(MockJournalRepository()),
           labelsRepositoryProvider.overrideWithValue(MockLabelsRepository()),
           domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+          taskAgentServiceProvider.overrideWithValue(MockTaskAgentService()),
         ]),
       );
       addTearDown(container.dispose);
@@ -836,6 +837,7 @@ void main() {
             ),
             labelsRepositoryProvider.overrideWithValue(MockLabelsRepository()),
             domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+            taskAgentServiceProvider.overrideWithValue(MockTaskAgentService()),
           ]),
         );
         addTearDown(container.dispose);

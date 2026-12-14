@@ -1344,7 +1344,7 @@ void main() {
         });
       }
 
-      group("a task's first category", () {
+      group('a task moved into a category', () {
         final taskId = testTask.meta.id;
         late MockEntryCategoryMove categoryMove;
         late MockTaskAgentService agents;
@@ -1459,7 +1459,8 @@ void main() {
           verifyNoAgentCreated();
         });
 
-        test('starts nothing when the task moves between categories', () async {
+        test('moved from another category without an agent, starts the new '
+            "category's default agent", () async {
           final notifier = await controllerFor(
             testTask.copyWith(
               meta: testTask.meta.copyWith(categoryId: 'cat_before'),
@@ -1467,7 +1468,7 @@ void main() {
           );
 
           expect(await notifier.updateCategoryId('cat_agent'), isTrue);
-          verifyNever(() => agents.getTaskAgentForTask(any()));
+          verifyAgentCreated();
         });
 
         test('starts nothing when a later move took the task elsewhere '

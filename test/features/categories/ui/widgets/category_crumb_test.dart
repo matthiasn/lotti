@@ -135,17 +135,18 @@ void main() {
     },
   );
 
-  testWidgets('Undo on the toast moves the entry back where it was', (
+  testWidgets('Undo on the toast moves the entry back where it was; each '
+      'landed move reports the category the entry is in now', (
     tester,
   ) async {
     when(() => move.move(any(), any())).thenAnswer((_) async => true);
-    var moved = 0;
+    final moved = <String?>[];
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         CategoryCrumb(
           entryId: 'person-pip',
           categoryId: 'cat-ops',
-          onMoved: () => moved++,
+          onMoved: moved.add,
         ),
         overrides: [
           entryCategoryMoveProvider.overrideWithValue(move),
@@ -165,7 +166,7 @@ void main() {
       () => move.move('person-pip', 'cat-crew'),
       () => move.move('person-pip', 'cat-ops'),
     ]);
-    expect(moved, 2);
+    expect(moved, ['cat-crew', 'cat-ops']);
   });
 
   testWidgets('picking the category the entry is already in writes nothing', (

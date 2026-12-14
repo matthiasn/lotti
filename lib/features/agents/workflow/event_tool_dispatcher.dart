@@ -4,6 +4,8 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/agents/service/task_agent_assignment.dart';
+import 'package:lotti/features/agents/service/task_agent_service.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/tools/ensure_link.dart';
@@ -40,6 +42,7 @@ class EventToolDispatcher {
     required this.persistenceLogic,
     required this.entitiesCacheService,
     this.domainLogger,
+    this.taskAgentService,
   });
 
   final JournalDb journalDb;
@@ -47,6 +50,10 @@ class EventToolDispatcher {
   final PersistenceLogic persistenceLogic;
   final EntitiesCacheService entitiesCacheService;
   final DomainLogger? domainLogger;
+
+  /// Starts a follow-up task's category default agent, as every other way of
+  /// making a task does; without it the task is made without one.
+  final TaskAgentService? taskAgentService;
 
   static const _uuid = Uuid();
 
@@ -152,6 +159,24 @@ class EventToolDispatcher {
       'for event ${DomainLogger.sanitizeId(eventId)}',
       subDomain: 'event-followup',
     );
+
+    final service = taskAgentService;
+    if (service != null) {
+      final assignment = await assignCategoryDefaultTaskAgent(
+        service: service,
+        task: task,
+        category: category,
+      );
+      if (assignment.status == TaskAgentAssignmentStatus.failed) {
+        domainLogger?.error(
+          LogDomain.agentWorkflow,
+          assignment.error ?? 'category agent assignment failed',
+          stackTrace: assignment.stackTrace,
+          subDomain: 'event-followup',
+          message: 'Could not assign the category agent to a follow-up task',
+        );
+      }
+    }
 
     return ToolExecutionResult(
       success: true,
