@@ -40,6 +40,16 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.134" date="2026-12-14">
+      <description>
+        <p>Added: the day's focus. Pick the one task that must happen that day from the Daily OS page's menu (the three dots); its rows on the agenda say "Focus", and the day's readout names it. Clear it from the same menu. A must-do set in an evening plan counts as the focus too.</p>
+        <p>Added: your goals on the agenda. Under the due tasks, the Agenda lists your active goals as they stand on the shown day: the ones still open first, the ones whose part for the day is done folded into one row. Each opens its goal.</p>
+        <p>Added: a readout of the day. The sentence over every Day tab, and the briefing the companion speaks, now name the day's focus and say how many of its due tasks are done and how many goals are met, for any day you pick.</p>
+        <p>Added: tasks show who they are with. With People on, a task's header names the people it is with beside its status and labels, and its details have a People row to add or remove them. It is the same link as the person's timeline, so a task created from a relationship suggestion already shows its person, and the task agent now reads each person's briefing summary.</p>
+        <p>Changed: done due tasks fold away. The Agenda's due tasks are one group again, the open ones first; the ones already done fold into one row that opens on a tap, so a morning look leads with what is left.</p>
+        <p>Changed: tidier alignment on the Daily OS page. Section names start on the same line as the date above them, and rows with no time of day (due tasks, goals, time per task) no longer leave an empty gap on their left.</p>
+      </description>
+    </release>
     <release version="1.1.133" date="2026-12-13">
       <description>
         <p>Added: the Daily OS agenda shows what each day had due. Pick any day and the Agenda lists every task due on it, from every category, in two groups - not done and done - each with the most urgent first. On a past day, a task that is still open says it is overdue; on a day ahead you see what falls due then. Each row carries its category's colour and opens the task.</p>
