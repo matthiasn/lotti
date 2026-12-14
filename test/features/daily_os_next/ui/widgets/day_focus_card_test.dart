@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
@@ -159,6 +162,53 @@ void main() {
 
     await tester.tap(find.text(messages.dailyOsNextAgendaFocusPick));
     await tester.pump();
+
+    final written =
+        verify(() => sync.upsertEntity(captureAny())).captured.single
+            as EveningPlanEntity;
+    expect(written.data.mustDo?.taskId, 'task-5');
+  });
+
+  testWidgets('a pick still saves when a synced one thing replaced its row', (
+    tester,
+  ) async {
+    final picking = Completer<Task?>();
+    DayFocus? current;
+    await withClock(Clock.fixed(DateTime(2026, 6, 8, 7)), () async {
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          SingleChildScrollView(child: DayFocusCard(date: _day)),
+          overrides: [
+            dayFocusProvider.overrideWith((ref, date) async => current),
+            configFlagProvider.overrideWith((ref, name) => Stream.value(false)),
+            agentRepositoryProvider.overrideWithValue(repository),
+            agentSyncServiceProvider.overrideWithValue(sync),
+            updateNotificationsProvider.overrideWithValue(notifications),
+            dayBlockTaskPickerProvider.overrideWithValue(
+              (context) => picking.future,
+            ),
+          ],
+          mediaQueryData: const MediaQueryData(size: Size(1280, 900)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      final messages = tester.element(find.byType(DayFocusCard)).messages;
+
+      await tester.tap(find.text(messages.dailyOsNextAgendaFocusPick));
+      await tester.pump();
+      // While the picker is open, another device's one thing arrives.
+      current = (item: _item, task: _task());
+      ProviderScope.containerOf(
+        tester.element(find.byType(DayFocusCard)),
+      ).invalidate(dayFocusProvider(_day));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(messages.dailyOsNextAgendaFocusPick), findsNothing);
+
+      picking.complete(TestTaskFactory.create(id: 'task-5'));
+      await tester.pump();
+    });
 
     final written =
         verify(() => sync.upsertEntity(captureAny())).captured.single

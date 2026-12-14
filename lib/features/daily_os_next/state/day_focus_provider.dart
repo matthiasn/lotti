@@ -125,13 +125,25 @@ Future<void> setDayFocus({
 
 /// [setDayFocus] with the app's own repository, sync and notifications.
 Future<void> setDayFocusFor(WidgetRef ref, DateTime date, Task? task) =>
-    setDayFocus(
-      repository: ref.read(agentRepositoryProvider),
-      syncService: ref.read(agentSyncServiceProvider),
-      notifications: ref.read(updateNotificationsProvider),
-      date: date,
-      task: task,
-    );
+    saveDayFocusWith(ref)(date, task);
+
+/// [setDayFocus] bound to the app's repository, sync and notifications,
+/// read now: the returned function keeps working after the widget that
+/// made it is gone (a pick that resolves after its row was replaced).
+Future<void> Function(DateTime date, Task? task) saveDayFocusWith(
+  WidgetRef ref,
+) {
+  final repository = ref.read(agentRepositoryProvider);
+  final syncService = ref.read(agentSyncServiceProvider);
+  final notifications = ref.read(updateNotificationsProvider);
+  return (date, task) => setDayFocus(
+    repository: repository,
+    syncService: syncService,
+    notifications: notifications,
+    date: date,
+    task: task,
+  );
+}
 
 /// [dayFocusVisible] under the scope [watch] reads now: the lockdown, and
 /// the private setting (hidden until it has loaded).

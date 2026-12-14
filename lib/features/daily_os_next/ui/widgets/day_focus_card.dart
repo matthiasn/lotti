@@ -140,8 +140,11 @@ class _PickFocusRow extends ConsumerWidget {
       child: InkWell(
         key: const ValueKey('daily_os_agenda_focus_pick'),
         onTap: () async {
+          // Read before the picker opens: a one thing synced in meanwhile
+          // replaces this row, and the pick must still be saved.
+          final save = saveDayFocusWith(ref);
           final task = await ref.read(dayBlockTaskPickerProvider)(context);
-          if (task != null) await setDayFocusFor(ref, date, task);
+          if (task != null) await save(date, task);
         },
         child: DayRowScaffold(
           time: '',
