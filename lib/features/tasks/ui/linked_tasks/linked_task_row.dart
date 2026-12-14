@@ -9,11 +9,19 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The trailing rail every row on the linked-tasks card reserves.
+/// The trailing rail a browse-mode row on the linked-tasks card carries: just
+/// the chevron's own slot, as tall as the row's content needs.
 ///
-/// Both axes, not just the width: manage mode occupies two action boxes of the
-/// same height, so reserving only the width would let rows grow taller on
-/// toggle and the card jump with them.
+/// Narrow on purpose. It used to reserve the width of manage mode's two action
+/// boxes (2 x step9) so that toggling Manage never re-wrapped a title; but in
+/// the everyday browse view that left ~96pt of empty column right of a lone
+/// chevron, which on a phone broke titles and one-liners at about two thirds of
+/// the card. Browse mode now gives the text the full width, and manage mode —
+/// where the two actions really are there — takes its own wider rail, so
+/// entering Manage re-wraps the text once, deliberately.
+///
+/// The height is shared with the manage-mode actions (step7), so rows still do
+/// not change height on toggle: that is what keeps the card from jumping.
 ///
 /// step7 tall, not step9. A step9 rail is the list item's whole content box,
 /// and the item's own step3 padding then lands *outside* it — putting every row
@@ -23,35 +31,18 @@ import 'package:material_ui/material_ui.dart';
 /// 52pt: content 32, plus the item's 2x step3 padding and its 2x step1 focus
 /// border.
 ///
-/// [child] is boxed like an action rather than pinned to the edge, so a chevron
-/// lands on the same vertical line the unlink button occupies. Shared with the
-/// empty card so its rail cannot drift from the populated one.
+/// The slot is step6, less the focus border DesignSystemListItem adds on this
+/// side. That border pushes the rail's right edge 2pt further in than the
+/// card's own padding, which is exactly the residual that kept this glyph off
+/// the checklist card's trailing axis. [child] is centred in it, so a chevron
+/// lands on the card header's trailing axis. Shared with the empty card so its
+/// rail cannot drift from the populated one.
 Widget linkedRowTrailingRail(BuildContext context, {required Widget child}) {
   final tokens = context.designTokens;
   return SizedBox(
-    width: tokens.spacing.step9 * 2,
+    width: tokens.spacing.step6 - tokens.spacing.step1 * 2,
     height: tokens.spacing.step7,
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        SizedBox(
-          // step6, not step9. The outer reserved width is unchanged, so the
-          // row still does not reflow when manage mode opens — but the glyph
-          // now lands on the card header's trailing axis instead of 14pt
-          // inboard of it, which is where the old 48pt slot put it. The cost
-          // is that the chevron no longer shares a centre with manage mode's
-          // unlink button; the two are never on screen together, and the
-          // everyday browse view was carrying 39pt of dead right margin to
-          // preserve that.
-          // step6, less the focus border DesignSystemListItem adds on this
-          // side. That border pushes the rail's right edge 2pt further in than
-          // the card's own padding, which is exactly the residual that kept
-          // this glyph off the checklist card's trailing axis.
-          width: tokens.spacing.step6 - tokens.spacing.step1 * 2,
-          child: Center(child: child),
-        ),
-      ],
-    ),
+    child: Center(child: child),
   );
 }
 
@@ -151,9 +142,11 @@ class LinkedTaskRow extends StatelessWidget {
       subtitleEmphasis: tokens.colors.text.lowEmphasis,
       trailingExtra: showActions
           ? SizedBox(
-              // Pinned to the same width the browse chevron reserves, so a
-              // row that offers only one action still leaves the title the
-              // same space as one that offers two.
+              // Pinned to the width of two actions, so a row that offers only
+              // one still leaves the title the same space as one that offers
+              // two. Wider than the browse chevron's slot: the text re-wraps
+              // once on entering Manage, in exchange for using the full width
+              // everywhere else.
               width: tokens.spacing.step9 * 2,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -241,8 +234,8 @@ class LinkedTaskRow extends StatelessWidget {
   }
 }
 
-/// One manage-mode action on a [LinkedTaskRow]. `step9` wide, so the trailing
-/// rail keeps one width whether the row shows actions or a chevron, and `step7`
+/// One manage-mode action on a [LinkedTaskRow]. `step9` wide, so two sit in a
+/// rail of the same width on every row, and `step7`
 /// tall to match [linkedRowTrailingRail] — rows must not change height when the
 /// mode is toggled.
 ///
