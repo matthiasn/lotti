@@ -866,7 +866,10 @@ void main() {
           await settleFrames(tester, 6);
           expect(find.text(_clipPromptTitle), findsOneWidget);
           // The writing skill the agent chose, by the name its field shows.
-          expect(find.text('Coding prompt'), findsOneWidget);
+          expect(
+            find.text(messages.documentSkillDefaultCodingName),
+            findsOneWidget,
+          );
           expect(find.textContaining(_clipPromptModel.name), findsOneWidget);
           expect(generate, findsOneWidget);
           await captureScreenshot(

@@ -171,9 +171,6 @@ drops out of the story without a warning, so look at the captures.
 - The screens are stills. Moving UI (recorder bars, a tap, a checklist ticking
   off) needs frames captured from widget tests, as the walk-in-the-park script
   plans; a beat would then name a frame sequence in `ui`.
-- The pull request with its before and after pictures, and the finished
-  coding prompt with its copy button, have no capture yet; the walk in the
-  park shows the agent's report and the AI menu in their place.
 - The scenes are drawings in `stage.html`, lit from the upper left with
   shared gradients and contact shadows, not painted or photographed; trees
   pass on `walk`, clouds, ducks and the kettle's steam move, and the screen

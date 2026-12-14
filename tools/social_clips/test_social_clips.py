@@ -260,6 +260,14 @@ class StageConfigTest(unittest.TestCase):
             self.assertTrue(clips.analysed(folder, brief, "rhubarb"))
             self.assertFalse(clips.analysed(folder, brief, "loudness"))
             self.assertFalse(clips.analysed(folder, {"id": "clip", "beats": [BEAT]}, "rhubarb"))
+            for lips, timing in (('{"source": "rhubarb", "visemes": []}', "{}"),
+                                 ("[]", '{"cues": []}'),
+                                 ('{"source": "rhubarb"}', '{"cues": [{"step": "a"}, {"step": "b"}]}'),
+                                 ('{"source": "rhubarb", "visemes": []}', '{"cues": [{"t": 0}]}'),
+                                 ("not json", "{}")):
+                (folder / "clip.lipsync.json").write_text(lips)
+                (folder / "clip.timing.json").write_text(timing)
+                self.assertFalse(clips.analysed(folder, brief, "rhubarb"), (lips, timing))
 
     def test_without_rhubarb_a_render_stops_and_never_guesses_the_mouth(self):
         for missing in (None, "", "/no/such/rhubarb"):

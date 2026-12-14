@@ -315,9 +315,11 @@ def analysed(folder: Path, brief: dict, method: str) -> bool:
     try:
         lips = json.loads((folder / f"{brief['id']}.lipsync.json").read_text())
         timing = json.loads((folder / f"{brief['id']}.timing.json").read_text())
-    except (OSError, ValueError):
+        steps = [cue["step"] for cue in timing["cues"]]
+        usable = lips["source"] == method and isinstance(lips["visemes"], list)
+    except (OSError, ValueError, KeyError, TypeError):      # missing, or not what the analysis writes
         return False
-    return lips.get("source") == method and [c["step"] for c in timing["cues"]] == [b["id"] for b in brief["beats"]]
+    return usable and steps == [b["id"] for b in brief["beats"]]
 
 
 def lip_method(placeholder: bool, rhubarb: str | None) -> str:
