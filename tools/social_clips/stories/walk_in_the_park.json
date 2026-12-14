@@ -18,5 +18,11 @@
   "Draft launch-review prompt": "Coding prompt",
   "Prepare a complete AI prompt for the next Mission Control review.": "Turn this task into complete instructions for a coding agent.",
   "New task created from audio dictation about making task agent auto-wake optional to reduce token consumption. Eight checklist items cover the redesign workflow from implementation to PR merge. Active phase: Planning and design.": "The sign-up sheet needs a name, a choice of Thursdays and a thank-you message. What is still open is how it looks on a phone.",
-  "Task Laura": "Club helper"
+  "Task Laura": "Club helper",
+  "Coding prompt: Habitat roll-call export": "Coding prompt: Sign-up sheet",
+  "Write a coding prompt for exporting the morning roll-call as a CSV the ground crew can open, with one row per penguin.": "Write a coding prompt for the sign-up sheet on the club website: a name, a choice of Thursdays and a thank-you message.",
+  "Instructions for a coding agent: export the morning roll-call as a CSV, one row per penguin, and leave the radio summary as it is.": "Instructions for a coding agent: a sign-up sheet on the club website, with a name, a choice of Thursdays and a thank-you message.",
+  "Recalibrate the zero-gravity fish feeder": "Print the list of names",
+  "Feeder calibration blocks the habitat demo": "A list the club secretary can print",
+  "Seal walk complete: A–F held at 101.3 kPa overnight. Roll call confirmed all 37 penguins, including the one asleep in the cargo netting.": "Dictated on the walk: a sign-up sheet for the Thursday circle, on the club website."
 }

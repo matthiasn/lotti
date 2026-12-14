@@ -306,6 +306,25 @@ def pictures_of(run: dict, ui: Path, story: str) -> list[str]:
     return [f.resolve().as_uri() for f in found]
 
 
+def analysed(folder: Path, brief: dict, method: str) -> bool:
+    """Whether a kept voice already has its mouth shapes and timings, made the same way for these beats.
+
+    Rhubarb does not give the same shapes twice for one recording. Reading a kept voice again would
+    change what a moving screen is asked to show, and so throw away the pictures the app drew for it.
+    """
+    try:
+        lips = json.loads((folder / f"{brief['id']}.lipsync.json").read_text())
+        timing = json.loads((folder / f"{brief['id']}.timing.json").read_text())
+        steps = [cue["step"] for cue in timing["cues"]]
+        times = [cue["t"] for cue in timing["cues"]] + [timing["duration"]] + [v["t"] for v in lips["visemes"]]
+        usable = (lips["source"] == method and (folder / timing["audio"]).is_file()
+                  and all(isinstance(t, (int, float)) for t in times)
+                  and all(isinstance(v["shape"], str) for v in lips["visemes"]))
+    except (OSError, ValueError, KeyError, TypeError):      # missing, or not what the analysis writes
+        return False
+    return usable and steps == [b["id"] for b in brief["beats"]]
+
+
 def lip_method(placeholder: bool, rhubarb: str | None) -> str:
     """How the mouth shapes are made: by Rhubarb Lip Sync from the voice, or not at all.
 
@@ -422,8 +441,12 @@ def main() -> int:
     key = None if args.placeholder else narrate.api_key()
     if not args.placeholder and not key:
         sys.exit(f"{KEY} is not set (environment or .env); --placeholder needs none")
-    print(f"voice: {narrate.narrate(seg, voice, folder, key)} ({voice['name']})")
-    print(f"lip sync: {analyse.analyse(seg, folder, method, brief.get('language', 'en'))}")
+    spoken = narrate.narrate(seg, voice, folder, key)
+    print(f"voice: {spoken} ({voice['name']})")
+    if spoken == "kept" and analysed(folder, brief, method):
+        print("lip sync: kept")
+    else:
+        print(f"lip sync: {analyse.analyse(seg, folder, method, brief.get('language', 'en'))}")
 
     timing = json.loads((folder / f"{brief['id']}.timing.json").read_text())
     lips = json.loads((folder / f"{brief['id']}.lipsync.json").read_text())

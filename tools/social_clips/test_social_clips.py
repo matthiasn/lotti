@@ -250,6 +250,37 @@ class StageConfigTest(unittest.TestCase):
         self.assertIn("beat 3 (c): frames `stage` is already a run", found[0])
         self.assertEqual(clips.problems({"id": "clip", "beats": [beats[0], beats[2]]}, MOODS, GESTURES), [])
 
+    def test_a_kept_voice_keeps_its_mouth_shapes_unless_the_beats_or_the_method_changed(self):
+        brief = {"id": "clip", "beats": [BEAT, {**BEAT, "id": "b"}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            self.assertFalse(clips.analysed(folder, brief, "rhubarb"))
+            good_lips = {"source": "rhubarb", "visemes": [{"t": 0.0, "shape": "X"}]}
+            good_timing = {"audio": "clip.mp3", "duration": 2.0, "cues": [{"step": "a", "t": 0}, {"step": "b", "t": 1}]}
+            (folder / "clip.lipsync.json").write_text(json.dumps(good_lips))
+            (folder / "clip.timing.json").write_text(json.dumps(good_timing))
+            self.assertFalse(clips.analysed(folder, brief, "rhubarb"), "the recording itself is missing")
+            (folder / "clip.mp3").write_bytes(b"")
+            self.assertTrue(clips.analysed(folder, brief, "rhubarb"))
+            self.assertFalse(clips.analysed(folder, brief, "loudness"))
+            self.assertFalse(clips.analysed(folder, {"id": "clip", "beats": [BEAT]}, "rhubarb"))
+            without = lambda d, key: {k: v for k, v in d.items() if k != key}
+            for lips, timing in ((good_lips, {}),
+                                 ([], good_timing),
+                                 (without(good_lips, "visemes"), good_timing),
+                                 ({**good_lips, "visemes": [{"t": 0.0}]}, good_timing),
+                                 ({**good_lips, "visemes": [{"shape": "X"}]}, good_timing),
+                                 (good_lips, without(good_timing, "duration")),
+                                 (good_lips, without(good_timing, "audio")),
+                                 (good_lips, {**good_timing, "cues": [{"step": "a"}, {"step": "b"}]}),
+                                 (good_lips, {**good_timing, "cues": [{"t": 0}, {"t": 1}]}),
+                                 (good_lips, {**good_timing, "cues": [{"step": "a", "t": "0"}, {"step": "b", "t": 1}]})):
+                (folder / "clip.lipsync.json").write_text(json.dumps(lips))
+                (folder / "clip.timing.json").write_text(json.dumps(timing))
+                self.assertFalse(clips.analysed(folder, brief, "rhubarb"), (lips, timing))
+            (folder / "clip.lipsync.json").write_text("not json")
+            self.assertFalse(clips.analysed(folder, brief, "rhubarb"))
+
     def test_without_rhubarb_a_render_stops_and_never_guesses_the_mouth(self):
         for missing in (None, "", "/no/such/rhubarb"):
             with self.assertRaises(SystemExit) as stop:

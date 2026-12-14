@@ -9,7 +9,7 @@
   "Habitat stable; zero-gravity sardine feeder blocks sign-off.": "Writing and updating built; going back a version is left.",
   "Run zero-gravity sardine feeder test": "Go back to an earlier version",
   "Add: \"Run zero-gravity sardine feeder test\"": "Add: \"Go back to an earlier version\"",
-  "Pre-launch checks": "Documents",
+  "Pre-launch checks": "To build",
   "Walk pressure seals A–F": "Lotti writes a document",
   "Count all 37 emperor penguins": "Lotti updates it when asked",
   "Route the sardine cargo pods": "Keep every version",
@@ -26,5 +26,8 @@
   "No project": "Documents",
   "Recalibrate the zero-gravity fish feeder": "Compare two versions of a document",
   "Feeder calibration blocks the habitat demo": "Side by side, with what changed marked",
-  "Seal walk complete: A–F held at 101.3 kPa overnight. Roll call confirmed all 37 penguins, including the one asleep in the cargo netting.": "Dictated at the duck pond: documents on a task, written and updated by Lotti, every version kept."
+  "Seal walk complete: A–F held at 101.3 kPa overnight. Roll call confirmed all 37 penguins, including the one asleep in the cargo netting.": "Dictated at the duck pond: documents on a task, written and updated by Lotti, every version kept.",
+  "Coding prompt: Habitat roll-call export": "Coding prompt: Task documents",
+  "Write a coding prompt for exporting the morning roll-call as a CSV the ground crew can open, with one row per penguin.": "Write a coding prompt for documents on a task: Lotti writes them, updates them when asked and keeps every version.",
+  "Instructions for a coding agent: export the morning roll-call as a CSV, one row per penguin, and leave the radio summary as it is.": "Instructions for a coding agent: documents on a task that Lotti writes, updates when asked and keeps in every version."
 }
