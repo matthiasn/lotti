@@ -129,17 +129,20 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    var taps = 0;
-    await pump(tester, onPressed: () => taps++);
+    try {
+      var taps = 0;
+      await pump(tester, onPressed: () => taps++);
 
-    final node = tester.getSemantics(find.byType(AgentQuickReplyButton));
-    expect(node.label, 'Move it to 15:00');
-    expect(node.flagsCollection.isButton, isTrue);
-    expect(node.flagsCollection.isEnabled, Tristate.isTrue);
+      final node = tester.getSemantics(find.byType(AgentQuickReplyButton));
+      expect(node.label, 'Move it to 15:00');
+      expect(node.flagsCollection.isButton, isTrue);
+      expect(node.flagsCollection.isEnabled, Tristate.isTrue);
 
-    tester.semantics.tap(find.semantics.byLabel('Move it to 15:00'));
-    expect(taps, 1);
-    handle.dispose();
+      tester.semantics.tap(find.semantics.byLabel('Move it to 15:00'));
+      expect(taps, 1);
+    } finally {
+      handle.dispose();
+    }
   });
 
   testWidgets('a disabled reply is dimmed', (tester) async {
