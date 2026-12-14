@@ -312,7 +312,9 @@ void main() {
       await growing.done;
       await pumpEventQueue();
       expect(player.playCount, 2);
-      h.container.read(ttsSettingsControllerProvider.notifier).setSpeed(1.75);
+      await h.container
+          .read(ttsSettingsControllerProvider.notifier)
+          .setSpeed(1.75);
       player.opening!.complete();
       await pumpEventQueue();
 
@@ -493,7 +495,7 @@ void main() {
     addTearDown(player.dispose);
     final h = harness(engine: engine, player: player, repo: repo, cloud: cloud);
     final controller = controllerOf(h.container);
-    h.container
+    await h.container
         .read(ttsSettingsControllerProvider.notifier)
         .setCloudVoice(_mistral, 'de', 'v-de-2');
     var asked = false;
@@ -540,11 +542,11 @@ void main() {
       cloudRoute: cloudRoute,
     );
     expect(player.lastSpeed, 1);
-    settings.setSpeed(1.25);
+    await settings.setSpeed(1.25);
     expect(player.speedChanges, [1.25]);
 
     await controller.stop();
-    settings.setSpeed(2);
+    await settings.setSpeed(2);
     expect(player.speedChanges, [1.25]);
   });
 
@@ -553,18 +555,22 @@ void main() {
     final player = FakeTtsAudioPlayer();
     addTearDown(player.dispose);
     late ProviderContainer container;
+    late Future<void> saving;
     final h = harness(
       player: player,
       engine: FakeTtsEngine(
         output: preparedFile(),
-        onSynthesize: () => container
-            .read(ttsSettingsControllerProvider.notifier)
-            .setSpeed(1.5),
+        onSynthesize: () {
+          saving = container
+              .read(ttsSettingsControllerProvider.notifier)
+              .setSpeed(1.5);
+        },
       ),
     );
     container = h.container;
 
     await controllerOf(h.container).speak(sourceId: 'chat', text: 'Answer');
+    await saving;
 
     expect(player.lastSpeed, 1.5);
     expect(player.rate, 1.5);
@@ -586,7 +592,9 @@ void main() {
     );
     await pumpEventQueue();
     expect(player.playCount, 1);
-    h.container.read(ttsSettingsControllerProvider.notifier).setSpeed(1.75);
+    await h.container
+        .read(ttsSettingsControllerProvider.notifier)
+        .setSpeed(1.75);
     player.opening!.complete();
     await speaking;
 
@@ -996,8 +1004,8 @@ void main() {
         canPrepare: () async => true,
       );
       final settings = h.container.read(ttsSettingsControllerProvider.notifier);
-      if (change == 'voice') settings.setVoice('M2');
-      if (change == 'model') settings.setModel('other');
+      if (change == 'voice') await settings.setVoice('M2');
+      if (change == 'model') await settings.setModel('other');
       await controller.speak(
         sourceId: change == 'source' ? 'other' : 'chat',
         text: change == 'text' ? 'Second' : 'First',
@@ -1060,7 +1068,9 @@ void main() {
           canPrepare: () async => true,
         ),
       ]);
-      h.container.read(ttsSettingsControllerProvider.notifier).setSpeed(1.5);
+      await h.container
+          .read(ttsSettingsControllerProvider.notifier)
+          .setSpeed(1.5);
       await controller.speak(sourceId: 'chat', text: 'Answer');
       expect(engine.calls, hasLength(1));
       expect(player.lastSpeed, 1.5);
@@ -1529,7 +1539,7 @@ void main() {
       // A different voice for the language is a different clip.
       player.complete();
       await pumpEventQueue();
-      h.container
+      await h.container
           .read(ttsSettingsControllerProvider.notifier)
           .setCloudVoice(_mistral, 'de', 'v-de-2');
       await speak();

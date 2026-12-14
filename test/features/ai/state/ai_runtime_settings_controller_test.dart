@@ -135,6 +135,20 @@ void main() {
     },
   );
 
+  test('a failed cadence read leaves the stored concurrency usable', () async {
+    when(() => mocks.settingsDb.itemByKey(agentWakeConcurrencySettingsKey))
+        .thenAnswer((_) async => '6');
+    when(() => mocks.settingsDb.itemByKey(defaultAgentWakeCadenceSettingsKey))
+        .thenAnswer((_) async => throw StateError('unavailable'));
+    final container = makeContainer()
+      ..read(aiRuntimeSettingsControllerProvider);
+    await pumpEventQueue();
+    expect(
+      container.read(aiRuntimeSettingsControllerProvider),
+      const AiRuntimeSettings(agentWakeConcurrency: 6),
+    );
+  });
+
   test('loads persisted wake concurrency', () async {
     when(
       () => mocks.settingsDb.itemByKey(agentWakeConcurrencySettingsKey),
@@ -153,10 +167,10 @@ void main() {
     );
   });
 
-  test('updates state and persists a normalized wake concurrency', () {
+  test('updates state and persists a normalized wake concurrency', () async {
     final container = makeContainer();
 
-    container
+    await container
         .read(aiRuntimeSettingsControllerProvider.notifier)
         .setAgentWakeConcurrency(99);
 
@@ -179,7 +193,7 @@ void main() {
     ).thenAnswer((_) => stored.future);
 
     final container = makeContainer();
-    container
+    await container
         .read(aiRuntimeSettingsControllerProvider.notifier)
         .setAgentWakeConcurrency(2);
     stored.complete('4');
@@ -207,10 +221,10 @@ void main() {
     );
   });
 
-  test('updates state and persists the default wake cadence by name', () {
+  test('updates state and persists the default wake cadence by name', () async {
     final container = makeContainer();
 
-    container
+    await container
         .read(aiRuntimeSettingsControllerProvider.notifier)
         .setDefaultWakeCadence(AgentWakeCadence.recordingsOnly);
 
@@ -238,7 +252,7 @@ void main() {
       ).thenAnswer((_) async => 'live');
 
       final container = makeContainer();
-      container
+      await container
           .read(aiRuntimeSettingsControllerProvider.notifier)
           .setAgentWakeConcurrency(2);
       concurrency.complete('4');
@@ -261,7 +275,7 @@ void main() {
     ).thenAnswer((_) => cadence.future);
 
     final container = makeContainer();
-    container
+    await container
         .read(aiRuntimeSettingsControllerProvider.notifier)
         .setDefaultWakeCadence(AgentWakeCadence.recordingsOnly);
     cadence.complete('live');

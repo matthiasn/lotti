@@ -199,6 +199,36 @@ void main() {
     },
   );
 
+  test(
+    'close waits for cold reads even after a write fills the cache',
+    () async {
+      final pending = Completer<SettingsItem?>();
+      await db.close();
+      db = _TestSettingsDb(loader: (_) => pending.future);
+      final read = db.itemByKey('key');
+      await db.saveSettingsItem('key', 'latest');
+      var closed = false;
+      final closing = db.close().then((_) => closed = true);
+      await pumpEventQueue();
+      final closedEarly = closed;
+      pending.complete(null);
+      await closing;
+      expect(await read, 'latest');
+      expect(closedEarly, isFalse);
+    },
+  );
+
+  test('close drains a scheduled read and rejects new cold reads', () async {
+    await db.close();
+    db = _TestSettingsDb(loader: (_) async => null);
+    final accepted = db.itemByKey('first');
+    final closing = db.close();
+    await expectLater(db.itemByKey('late'), throwsStateError);
+    await closing;
+    expect(await accepted, isNull);
+    expect(await db.itemByKey('first'), isNull);
+  });
+
   test('close rejects new writes while draining accepted work', () async {
     final accepted = db.saveSettingsItem('first', 'one');
     final closing = db.close();

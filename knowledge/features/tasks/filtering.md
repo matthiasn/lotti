@@ -5,9 +5,13 @@ description: The browse page's shared query stack, the adaptive filter modal, th
 resource: ../../../lib/features/tasks/state/saved_filters
 tags: [tasks, filters, saved-filters, due-dates, keyboard]
 status: stable
-generated: { by: claude-code/sonnet-5.5, at: 2026-12-08T14:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
 stale_after: 2027-03-02
 sources:
+  - id: density
+    resource: ../../../lib/features/tasks/state/task_list_density_controller.dart
+    title: Task list density
+    last_modified: 2026-12-14
   - id: saved-filters
     resource: ../../../lib/features/tasks/state/saved_filters
     title: Saved-filter model, persistence, controller
@@ -119,6 +123,10 @@ saved filter synced from a newer build stays readable.
 Persistence uses `TASKS_CATEGORY_FILTERS`, keeping tasks-tab filter state
 **separate from the journal tab** while sharing semantics and controller methods
 via `JournalPageController`.
+
+`TaskListDensityController` keeps compact mode in its own local key,
+`TASK_LIST_COMPACT_MODE`, so switching saved filters preserves the layout.
+A toggle wins over a pending read and remains visible if its save fails.
 
 Active status, category, label and project clauses are shown only by the removable
 filter-chip row. **Empty category or label ids render as the localized

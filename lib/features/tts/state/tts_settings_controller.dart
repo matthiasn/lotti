@@ -6,7 +6,9 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/tts/model/tts_settings.dart';
 import 'package:lotti/features/tts/model/tts_voice.dart';
+import 'package:lotti/providers/local_preferences.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
 
 /// Holds the user's TTS preferences — selected voice, model, and playback
 /// speed and automatic chat audio preparation — persisted locally via [SettingsDb].
@@ -21,22 +23,15 @@ final ttsSettingsControllerProvider =
     );
 
 class TtsSettingsController extends Notifier<TtsSettings> {
-  /// Set once the user changes any setting, so a late-resolving [_load] never
-  /// clobbers an interaction made before storage finished loading.
-  bool _userChanged = false;
+  // Keep edits separate while the initial read is pending. A speed change
+  // must not suppress the stored model, voice, or audio preparation choice.
+  final _edited = <String>{};
+  final _cloudEdits = <String, String?>{};
 
-  /// Whether the voice itself was picked before storage finished loading:
-  /// only then does the stored voice give way to the state's.
-  bool _voiceChanged = false;
-
-  /// Whether storage was read, so the voice in the state is the stored one
-  /// and not a default standing in for it. [matchVoice] moves no voice it
-  /// does not know.
-  bool _voiceKnown = false;
-
-  /// Settles once storage was read, or could not be: what [matchVoice]
-  /// waits for, so it never judges a voice by the defaults.
-  Future<void> _loaded = Future<void>.value();
+  /// The original cloud choices, or null if storage could not be read.
+  /// Matching and whole-map writes both need the original preferences.
+  late Future<Map<String, String>?> _loaded;
+  bool _loadFailed = false;
 
   @override
   TtsSettings build() {
@@ -45,7 +40,9 @@ class TtsSettingsController extends Notifier<TtsSettings> {
     return const TtsSettings();
   }
 
-  Future<void> _load() async {
+  Future<Map<String, String>?> _load() async {
+    _loadFailed = false;
+    final logger = ref.read(domainLoggerProvider);
     try {
       final stored = await ref.read(settingsDbProvider).itemsByKeys({
         ttsVoiceIdKey,
@@ -65,62 +62,71 @@ class TtsSettingsController extends Notifier<TtsSettings> {
       final voicePicked =
           stored[ttsVoicePickedKey] == 'true' ||
           (stored[ttsVoicePickedKey] == null && storedVoice != null);
-      _voiceKnown = true;
-      if (_userChanged) {
-        // What was changed meanwhile stands; a voice left alone is still
-        // the stored one, with its pick.
-        if (!_voiceChanged) {
-          state = state.copyWith(voiceId: voiceId, voicePicked: voicePicked);
-        }
-        return;
-      }
+      final cloud = _decodeVoices(stored[ttsCloudVoicesKey]);
+      if (!ref.mounted) return cloud;
       final storedSpeed = double.tryParse(stored[ttsSpeedKey] ?? '');
-      state = TtsSettings(
-        autoPrepareChatAudio: stored[ttsAutoPrepareChatAudioKey] == 'true',
-        cloudVoiceByLanguage: _decodeVoices(stored[ttsCloudVoicesKey]),
-        voiceId: voiceId,
-        voicePicked: voicePicked,
-        modelId: stored[ttsModelIdKey] ?? defaults.modelId,
-        speed: storedSpeed == null
-            ? defaults.speed
-            : TtsSettings.clampSpeed(storedSpeed),
+      final picked = _edited.contains(ttsVoiceIdKey);
+      state = state.copyWith(
+        autoPrepareChatAudio: _edited.contains(ttsAutoPrepareChatAudioKey)
+            ? null
+            : stored[ttsAutoPrepareChatAudioKey] == 'true',
+        cloudVoiceByLanguage: _mergeVoices(cloud, _cloudEdits),
+        voiceId: picked ? null : voiceId,
+        voicePicked: picked ? null : voicePicked,
+        modelId: _edited.contains(ttsModelIdKey) ? null : stored[ttsModelIdKey],
+        speed: _edited.contains(ttsSpeedKey) ? null : storedSpeed,
       );
-    } on Object {
-      // Settings storage unavailable — keep the default preferences rather
-      // than failing the card that reads them.
+      return cloud;
+    } catch (error, stackTrace) {
+      // An unread voice pick or cloud map must not be overwritten.
+      _loadFailed = true;
+      logger.error(
+        LogDomain.settings,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'ttsSettings.load',
+      );
+      return null;
     }
   }
 
   /// Enables device-local preparation without enabling automatic playback.
-  void setAutoPrepareChatAudio({required bool enabled}) {
-    _userChanged = true;
+  Future<void> setAutoPrepareChatAudio({required bool enabled}) {
+    _edited.add(ttsAutoPrepareChatAudioKey);
     state = state.copyWith(autoPrepareChatAudio: enabled);
-    unawaited(
-      ref
-          .read(settingsDbProvider)
-          .saveSettingsItem(
-            ttsAutoPrepareChatAudioKey,
-            enabled.toString(),
-          ),
+    return ref.savePreference(
+      ttsAutoPrepareChatAudioKey,
+      enabled.toString(),
+      source: 'ttsAutoPrepare',
     );
   }
 
   /// Selects [voiceId] as the user's own pick and persists it: from now on
   /// the voice no longer follows the companion's character ([matchVoice]).
-  void setVoice(String voiceId) {
-    _userChanged = true;
-    _voiceChanged = true;
+  Future<void> setVoice(String voiceId) {
+    _edited.add(ttsVoiceIdKey);
     state = state.copyWith(voiceId: voiceId, voicePicked: true);
-    unawaited(_saveVoice(voiceId, picked: true));
+    return _saveVoice(voiceId, picked: true);
   }
 
   /// Stores the voice and whether it is the user's own pick as one: a
   /// voice is never stored under another voice's pick.
-  Future<void> _saveVoice(String voiceId, {required bool picked}) =>
-      ref.read(settingsDbProvider).saveSettingsItems({
+  Future<void> _saveVoice(String voiceId, {required bool picked}) async {
+    final logger = ref.read(domainLoggerProvider);
+    try {
+      await ref.read(settingsDbProvider).saveSettingsItems({
         ttsVoiceIdKey: voiceId,
         ttsVoicePickedKey: picked.toString(),
       });
+    } catch (error, stackTrace) {
+      logger.error(
+        LogDomain.settings,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'ttsVoice.persist',
+      );
+    }
+  }
 
   /// Has the voice follow a companion of [gender] — the grandpa speaks with
   /// a male voice, Lotti with a female one — keeping the voice's number.
@@ -132,53 +138,75 @@ class TtsSettingsController extends Notifier<TtsSettings> {
   /// not be read, nothing is matched. The match is stored as not picked, so
   /// after a restart the voice goes on following.
   Future<void> matchVoice(TtsVoiceGender gender) async {
-    await _loaded;
-    if (!ref.mounted || !_voiceKnown || state.voicePicked) return;
+    if (await _loaded == null || !ref.mounted || state.voicePicked) return;
     final matched = ttsVoiceOfGender(state.voiceId, gender).id;
     if (matched == state.voiceId) return;
-    _userChanged = true;
     state = state.copyWith(voiceId: matched);
     await _saveVoice(matched, picked: false);
   }
 
   /// Selects [modelId] and persists it.
-  void setModel(String modelId) {
-    _userChanged = true;
+  Future<void> setModel(String modelId) {
+    _edited.add(ttsModelIdKey);
     state = state.copyWith(modelId: modelId);
-    unawaited(
-      ref.read(settingsDbProvider).saveSettingsItem(ttsModelIdKey, modelId),
-    );
+    return ref.savePreference(ttsModelIdKey, modelId, source: 'ttsModel');
   }
 
   /// Chooses [voiceId] as the cloud voice for [languageCode] on [provider],
   /// or clears the choice when it is `null` so the language's default voice
   /// speaks again. Another provider's choice for the language is left as it
   /// is.
-  void setCloudVoice(
+  Future<void> setCloudVoice(
     AiConfigInferenceProvider provider,
     String languageCode,
     String? voiceId,
-  ) {
-    _userChanged = true;
-    final voices = Map<String, String>.of(state.cloudVoiceByLanguage);
+  ) async {
     final key = cloudVoiceChoiceKey(provider, languageCode);
-    if (voiceId == null) {
-      voices.remove(key);
-    } else {
-      voices[key] = voiceId;
+    _cloudEdits[key] = voiceId;
+    final edits = Map.of(_cloudEdits);
+    state = state.copyWith(
+      cloudVoiceByLanguage: _mergeVoices(state.cloudVoiceByLanguage, {
+        key: voiceId,
+      }),
+    );
+    // Snapshot each edit before waiting so rapid selections reach the
+    // SettingsDb write queue in order, even during startup.
+    final db = ref.read(settingsDbProvider);
+    final logger = ref.read(domainLoggerProvider);
+    // Retry an unavailable map on the next edit. Concurrent edits share
+    // that retry and keep their original submission order.
+    if (_loadFailed) _loaded = _load();
+    final stored = await _loaded;
+    if (stored == null) return;
+    try {
+      await db.saveSettingsItem(
+        ttsCloudVoicesKey,
+        jsonEncode(_mergeVoices(stored, edits)),
+      );
+    } catch (error, stackTrace) {
+      logger.error(
+        LogDomain.settings,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'ttsCloudVoices.persist',
+      );
     }
-    state = state.copyWith(cloudVoiceByLanguage: voices);
-    // Saves queue behind each other, so the last choice is the one stored.
-    final encoded = jsonEncode(voices);
-    final settingsDb = ref.read(settingsDbProvider);
-    _cloudVoicesSave = _cloudVoicesSave
-        .then((_) => settingsDb.saveSettingsItem(ttsCloudVoicesKey, encoded))
-        // Storage unavailable: the choice holds for this session, as when
-        // loading fails.
-        .then<void>((_) {}, onError: (Object _) {});
   }
 
-  Future<void> _cloudVoicesSave = Future<void>.value();
+  static Map<String, String> _mergeVoices(
+    Map<String, String> stored,
+    Map<String, String?> edits,
+  ) {
+    final voices = Map.of(stored);
+    for (final MapEntry(:key, value: voice) in edits.entries) {
+      if (voice == null) {
+        voices.remove(key);
+      } else {
+        voices[key] = voice;
+      }
+    }
+    return voices;
+  }
 
   static Map<String, String> _decodeVoices(String? stored) {
     if (stored == null) return const <String, String>{};
@@ -196,14 +224,14 @@ class TtsSettingsController extends Notifier<TtsSettings> {
 
   /// Sets the playback [speed] (clamped to the supported range) and persists
   /// it.
-  void setSpeed(double speed) {
-    _userChanged = true;
+  Future<void> setSpeed(double speed) {
+    _edited.add(ttsSpeedKey);
     final clamped = TtsSettings.clampSpeed(speed);
     state = state.copyWith(speed: clamped);
-    unawaited(
-      ref
-          .read(settingsDbProvider)
-          .saveSettingsItem(ttsSpeedKey, clamped.toString()),
+    return ref.savePreference(
+      ttsSpeedKey,
+      clamped.toString(),
+      source: 'ttsSpeed',
     );
   }
 }

@@ -1,11 +1,10 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/get_it.dart';
-import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/local_preferences.dart';
 
 /// SettingsDb key for the focus-category selection (JSON string list).
 const insightsFocusCategoryIdsSettingsKey = 'INSIGHTS_FOCUS_CATEGORY_IDS';
@@ -37,47 +36,31 @@ class InsightsPreferences {
 /// emit no `UpdateNotifications` token, so dependents must watch this
 /// provider — never re-read the database.
 class InsightsPreferencesController extends Notifier<InsightsPreferences> {
-  bool _edited = false;
+  InsightsPreferences? _choice;
 
   @override
   InsightsPreferences build() {
-    unawaited(_load());
-    return InsightsPreferences();
+    if (_choice case final choice?) return choice;
+    if (!getIt.isRegistered<SettingsDb>()) return InsightsPreferences();
+    final raw = ref.watchInitialSetting(
+      insightsFocusCategoryIdsSettingsKey,
+      source: 'insightsFocusCategories',
+    );
+    return InsightsPreferences(focusCategoryIds: _decode(raw));
   }
 
-  Future<void> _load() async {
-    if (!getIt.isRegistered<SettingsDb>()) return;
-    final raw = await ref
-        .read(settingsDbProvider)
-        .itemByKey(
-          insightsFocusCategoryIdsSettingsKey,
-        );
-    if (!ref.mounted || _edited) return;
-    state = InsightsPreferences(focusCategoryIds: _decode(raw));
-  }
-
-  /// Adds [categoryId] to the focus set if absent, removes it if present, then
-  /// persists the new set. Sets the `_edited` flag so a still-in-flight initial
-  /// [_load] never clobbers this user edit.
-  void toggleFocusCategory(String categoryId) {
-    _edited = true;
+  /// Updates the focus set immediately. An edit wins over a pending read.
+  Future<void> toggleFocusCategory(String categoryId) async {
     final next = {...state.focusCategoryIds};
-    if (!next.remove(categoryId)) {
-      next.add(categoryId);
-    }
-    state = InsightsPreferences(focusCategoryIds: next);
-    _save(next);
-  }
-
-  void _save(Set<String> ids) {
+    if (!next.remove(categoryId)) next.add(categoryId);
+    final choice = InsightsPreferences(focusCategoryIds: next);
+    _choice = choice;
+    state = choice;
     if (!getIt.isRegistered<SettingsDb>()) return;
-    unawaited(
-      ref
-          .read(settingsDbProvider)
-          .saveSettingsItem(
-            insightsFocusCategoryIdsSettingsKey,
-            jsonEncode(ids.toList()..sort()),
-          ),
+    await ref.savePreference(
+      insightsFocusCategoryIdsSettingsKey,
+      jsonEncode(next.toList()..sort()),
+      source: 'insightsFocusCategories',
     );
   }
 

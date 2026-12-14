@@ -5,7 +5,7 @@ description: Ten independent Beamer stacks behind one IndexedStack, how the acti
 resource: ../../lib/beamer
 tags: [architecture, navigation, beamer, routing, app-shell]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T17:33:55Z }
+generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
 stale_after: 2027-04-03
 sources:
   - id: route-mirror
@@ -59,7 +59,7 @@ sources:
   - id: nav-service
     resource: ../../lib/services/nav_service.dart
     title: NavService — tab index, delegate registry and persisted nav state
-    last_modified: 2026-11-24
+    last_modified: 2026-12-14
   - id: journal-root-page
     resource: ../../lib/features/journal/ui/pages/journal_root_page.dart
     title: JournalRootPage — the logbook split and its background auto-selection
@@ -292,9 +292,12 @@ picture to the settings row `NAV_STATE` as one `NavStateSnapshot` JSON blob:
 
 The active tab is stored as its **root path**, never as an index: indices are
 positional, so a stored `3` names a different tab as soon as a flag toggles.
-Every navigation writes the row fire-and-forget; `NAV_LAST_ROUTE` is the
-pre-JSON single-route key and is still read once as a migration fallback, never
-written.
+Tab changes and delegate notifications in the same turn share a single
+microtask that snapshots the final routes. Navigation stays responsive while
+`SettingsDb` writes them in order. `persistNamedRoute` and `dispose` flush any
+scheduled snapshot and wait for outstanding saves. Disposal takes its snapshot
+before releasing the delegates. The old `NAV_LAST_ROUTE` key is read only as a
+migration fallback.
 
 `registerSingletons` awaits `restoreNavigationState()` before `runApp`, so the
 first frame is already correct rather than flashing Tasks. Restore has to

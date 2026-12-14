@@ -5,7 +5,7 @@ description: The middle layer between categories and tasks — a denormalized me
 resource: ../../lib/features/projects
 tags: [projects, grouping, health, agents]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-04T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
 stale_after: 2027-03-01
 sources:
   - id: project-actions
@@ -15,7 +15,7 @@ sources:
   - id: src
     resource: ../../lib/features/projects
     title: Projects feature source
-    last_modified: 2026-08-16
+    last_modified: 2026-12-14
   - id: queries
     resource: ../../lib/database/database_project_queries.dart
     title: Project queries and the coalescing wave
@@ -704,12 +704,11 @@ folded by default), so a fold is a change the host persists like any other.
 
 The choice is remembered per project by `ProjectTaskListOptionsController`
 (`projectTaskListOptionsProvider(projectId)`) under one `SettingsDb` key per
-project, JSON-encoded and tolerant of unknown values; like the tasks-list
-density preference it loads once, holds state in memory and never lets an
-in-flight load clobber a fresh edit. Both database calls are fire-and-forget,
-so a failing read or write is logged under `LogDomain.settings` and swallowed:
-the read keeps the defaults, the write keeps the in-memory choice. The detail
-page watches it and hands the panel the controller's `update` as its single
+project, JSON-encoded and tolerant of unknown values. Riverpod owns the initial
+read. An edit takes effect immediately and wins over a late read. The future
+from `update` completes after the save attempt. A failed read leaves the defaults
+in place and a failed write preserves the session choice. The detail page
+watches it and hands the panel the controller's `update` as its single
 `onOptionsChanged`: every pick in the "Sort and group" control and every fold
 flows through it. The panel decides how the control opens — on a screen at
 `kDesktopBreakpoint` or wider as a `DesignSystemPopoverAnchor` beside the sort

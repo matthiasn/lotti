@@ -1,9 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/get_it.dart';
-import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/local_preferences.dart';
 
 /// SettingsDb key for the tasks-list density preference ('true' = compact).
 const taskListCompactModeSettingsKey = 'TASK_LIST_COMPACT_MODE';
@@ -19,39 +17,29 @@ const taskListCompactModeSettingsKey = 'TASK_LIST_COMPACT_MODE';
 /// emit no `UpdateNotifications` token, so dependents must watch this
 /// provider — never re-read the database.
 class TaskListDensityController extends Notifier<bool> {
-  bool _edited = false;
+  bool? _choice;
 
   @override
   bool build() {
-    unawaited(_load());
-    return false;
-  }
-
-  Future<void> _load() async {
-    if (!getIt.isRegistered<SettingsDb>()) return;
-    final raw = await ref
-        .read(settingsDbProvider)
-        .itemByKey(
+    if (_choice case final choice?) return choice;
+    if (!getIt.isRegistered<SettingsDb>()) return false;
+    return ref.watchInitialSetting(
           taskListCompactModeSettingsKey,
-        );
-    if (!ref.mounted || _edited) return;
-    state = raw == 'true';
+          source: 'taskListDensity',
+        ) ==
+        'true';
   }
 
-  /// Flips between compact and expanded and persists the new mode. Sets the
-  /// `_edited` flag so a still-in-flight initial [_load] never clobbers this
-  /// user edit.
-  void toggle() {
-    _edited = true;
-    state = !state;
+  /// Flips the mode immediately, then waits for the save attempt.
+  Future<void> toggle() async {
+    final next = !state;
+    _choice = next;
+    state = next;
     if (!getIt.isRegistered<SettingsDb>()) return;
-    unawaited(
-      ref
-          .read(settingsDbProvider)
-          .saveSettingsItem(
-            taskListCompactModeSettingsKey,
-            state.toString(),
-          ),
+    await ref.savePreference(
+      taskListCompactModeSettingsKey,
+      next.toString(),
+      source: 'taskListDensity',
     );
   }
 }

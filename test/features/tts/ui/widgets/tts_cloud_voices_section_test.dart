@@ -182,7 +182,7 @@ void main() {
     await tester.tap(find.text('French'));
     await tester.pumpAndSettle();
     expect(find.text('French voice'), findsOneWidget);
-    container
+    await container
         .read(ttsSettingsControllerProvider.notifier)
         .setCloudVoice(mistral, 'fr', 'v-fr-2');
     Navigator.of(tester.element(find.text('French voice'))).pop();
@@ -272,7 +272,7 @@ void main() {
 
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
-    container
+    await container
         .read(ttsSettingsControllerProvider.notifier)
         .setCloudVoice(mistral, 'en', 'v-en-m');
     Navigator.of(tester.element(find.text('English voice'))).pop();

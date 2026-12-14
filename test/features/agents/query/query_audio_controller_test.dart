@@ -66,7 +66,7 @@ void main() {
     await bench.close();
     await tearDownTestGetIt();
   });
-  void enablePreparation() => container
+  Future<void> enablePreparation() => container
       .read(ttsSettingsControllerProvider.notifier)
       .setAutoPrepareChatAudio(enabled: true);
 
@@ -75,7 +75,7 @@ void main() {
     () async {
       await pumpEventQueue();
       expect(bench.engine.calls, isEmpty);
-      enablePreparation();
+      await enablePreparation();
       await pumpEventQueue();
       expect(bench.engine.calls, hasLength(1));
       expect(bench.engine.calls.single.text, 'Keep the feeder latch.');
@@ -148,7 +148,7 @@ void main() {
 
   test('a cloud voice is never prepared ahead of a play', () async {
     bench.profile = cloudProfile();
-    enablePreparation();
+    await enablePreparation();
     await pumpEventQueue();
 
     expect(bench.engine.calls, isEmpty);
@@ -160,7 +160,7 @@ void main() {
     () async {
       bench.events.removeWhere((e) => e.data is QueryChatAnswer);
       bench.history.add(bench.snapshot());
-      enablePreparation();
+      await enablePreparation();
       await pumpEventQueue();
       expect(bench.engine.calls, isEmpty);
       bench.addEvent(
@@ -189,8 +189,9 @@ void main() {
   test(
     'stop invalidates automatic preparation queued for the next microtask',
     () async {
-      enablePreparation();
+      final saving = enablePreparation();
       await controller.stop();
+      await saving;
       await pumpEventQueue();
       expect(bench.engine.calls, isEmpty);
       expect(bench.speechPlayer.playCount, 0);
@@ -299,7 +300,7 @@ void main() {
   });
 
   test('stopping speech does not restart automatic preparation', () async {
-    enablePreparation();
+    await enablePreparation();
     await pumpEventQueue();
     await controller.speakAnswer(
       fallbackLanguageCode: 'en',
@@ -316,7 +317,7 @@ void main() {
   test(
     'a new reply deferred during playback is prepared after completion',
     () async {
-      enablePreparation();
+      await enablePreparation();
       await pumpEventQueue();
       await controller.speakAnswer(
         fallbackLanguageCode: 'en',
@@ -355,7 +356,7 @@ void main() {
       pendingSynthesis: pending.future,
       onSynthesize: started.complete,
     );
-    enablePreparation();
+    await enablePreparation();
     await started.future;
     final speaking = controller.speakAnswer(
       fallbackLanguageCode: 'en',
@@ -387,11 +388,11 @@ void main() {
         pendingSynthesis: pending.future,
         onSynthesize: started.complete,
       );
-      enablePreparation();
+      await enablePreparation();
       await started.future;
       switch (reason) {
         case 'opt-out':
-          container
+          await container
               .read(ttsSettingsControllerProvider.notifier)
               .setAutoPrepareChatAudio(enabled: false);
         case 'feature-disabled':
@@ -1007,7 +1008,7 @@ void main() {
     addTearDown(recording.dispose);
     final listener = recording.listen(provider, (_, _) {});
     addTearDown(listener.close);
-    recording
+    await recording
         .read(ttsSettingsControllerProvider.notifier)
         .setAutoPrepareChatAudio(enabled: true);
     await pumpEventQueue();
@@ -1040,10 +1041,11 @@ void main() {
     'a listener returning before disposal re-attaches and resumes '
     'automatic preparation',
     () async {
-      enablePreparation();
+      final saving = enablePreparation();
       // Losing the last listener detaches and discards queued preparation.
       subscription.close();
       subscription = container.listen(provider, (_, _) {});
+      await saving;
       await pumpEventQueue();
       expect(bench.engine.calls, hasLength(1));
       expect(bench.engine.calls.single.text, 'Keep the feeder latch.');

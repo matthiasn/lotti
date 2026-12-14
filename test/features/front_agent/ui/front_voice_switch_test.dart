@@ -54,7 +54,7 @@ class _Speed extends TtsSettingsController {
   TtsSettings build() => TtsSettings(speed: initial);
 
   @override
-  void setSpeed(double speed) {
+  Future<void> setSpeed(double speed) async {
     saved.add(speed);
     state = state.copyWith(speed: speed);
   }

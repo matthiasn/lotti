@@ -296,6 +296,33 @@ void main() {
       });
     });
 
+    test(
+      'a settled query after a clear cannot reload the forgotten history',
+      () {
+        fakeAsync((async) {
+          var reads = 0;
+          final clear = Completer<void>();
+          final bench = _Bench(
+            async,
+            load: () async {
+              if (++reads < 3) throw StateError('settings locked');
+              return [_search(_tasks, 'old')];
+            },
+            save: () => clear.future,
+          );
+          addTearDown(bench.container.dispose);
+          unawaited(bench.controller.clear());
+          async.flushMicrotasks();
+          bench.controller.noteQuery(_tasks, 'new');
+          async.elapse(_settle);
+          clear.complete();
+          async.flushMicrotasks();
+          expect(bench.state, [_search(_tasks, 'new')]);
+          expect(bench.saved, [<RecentSearch>[], bench.state]);
+        });
+      },
+    );
+
     test('a failed write does not hold up the next one', () {
       fakeAsync((async) {
         final bench = _Bench(async);

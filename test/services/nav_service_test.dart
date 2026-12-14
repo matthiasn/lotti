@@ -1784,6 +1784,62 @@ void main() {
         );
       });
 
+      test(
+        'dispose flushes the last delegate change and awaits the write',
+        () async {
+          final store = MockSettingsDb();
+          final write = Completer<int>();
+          final snapshots = <NavStateSnapshot?>[];
+          when(() => store.saveSettingsItem(navStateKey, any())).thenAnswer((
+            call,
+          ) {
+            snapshots.add(
+              NavStateSnapshot.decode(call.positionalArguments[1] as String),
+            );
+            return write.future;
+          });
+          final bench = _NavFlagBench(
+            settingsDb: store,
+            registerTeardown: false,
+          );
+          bench.navService.settingsDelegate.beamToReplacementNamed(
+            '/settings/advanced',
+          );
+          var stopped = false;
+          final stop = bench.dispose().then((_) => stopped = true);
+          await pumpEventQueue();
+          final stoppedEarly = stopped;
+          write.complete(1);
+          await stop;
+          expect(stoppedEarly, isFalse);
+          expect(snapshots.single?.routes['/settings'], '/settings/advanced');
+        },
+      );
+
+      test(
+        'a tab change and a direct beam persist only the final snapshot',
+        () async {
+          final store = MockSettingsDb();
+          when(() => store.saveSettingsItem(navStateKey, any()))
+              .thenAnswer((_) async => 1);
+          final bench = _NavFlagBench(settingsDb: store)
+            ..emitAll(enabled: true);
+          await pumpEventQueue();
+          clearInteractions(store);
+          bench.navService
+            ..setIndex(bench.navService.settingsIndex)
+            ..settingsDelegate.beamToReplacementNamed('/settings/advanced');
+          await pumpEventQueue();
+          final encoded = verify(
+            () => store.saveSettingsItem(navStateKey, captureAny()),
+          ).captured;
+          expect(
+            NavStateSnapshot.decode(encoded.single as String)?.activeRoute,
+            '/settings/advanced',
+          );
+        },
+      );
+
       test('a delegate beamed directly is still persisted', () async {
         final bench = _NavFlagBench()..emitAll(enabled: true);
         final navService = bench.navService;
