@@ -2346,6 +2346,7 @@
       }
     }
   },
+  "dailyOsNextAgendaDoneOf": "{done} van {total} klaar",
   "dailyOsNextAgendaDoneRun": "{count, plural, =1{1 item klaar} other{{count} items klaar}}",
   "@dailyOsNextAgendaDoneRun": {
     "description": "Agenda summary row standing in for the day's finished items, folded together.",
@@ -2356,8 +2357,11 @@
       }
     }
   },
-  "dailyOsNextAgendaDueDone": "Deadline, klaar",
-  "dailyOsNextAgendaDueNotDone": "Deadline, niet klaar",
+  "dailyOsNextAgendaDue": "Vervalt",
+  "dailyOsNextAgendaFocus": "Focus",
+  "dailyOsNextAgendaFocusClear": "Focus wissen",
+  "dailyOsNextAgendaFocusDone": "Klaar",
+  "dailyOsNextAgendaFocusPick": "Kies de focus van de dag",
   "dailyOsNextAgendaHideDone": "Verberg afgeronde items",
   "dailyOsNextAgendaLeft": "{count} te gaan · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2434,6 +2438,9 @@
       }
     }
   },
+  "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} van 1 taak die vervalt klaar.} other{{done} van {total} taken die vervallen klaar.}}",
+  "dailyOsNextBriefingFocus": "Focus: {title}.",
+  "dailyOsNextBriefingFocusDone": "Focus klaar: {title}.",
   "dailyOsNextBriefingFree": "Er is nog {duration} van je dag vrij.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2453,6 +2460,7 @@
     }
   },
   "dailyOsNextBriefingFullyBooked": "Je dag zit vol.",
+  "dailyOsNextBriefingGoals": "{total, plural, =1{{done} van 1 doel gehaald.} other{{done} van {total} doelen gehaald.}}",
   "dailyOsNextBriefingHours": "{count, plural, =1{1 uur} other{{count} uur}}",
   "@dailyOsNextBriefingHours": {
     "placeholders": {
@@ -2512,6 +2520,7 @@
       }
     }
   },
+  "dailyOsNextBriefingNextFocus": "Hierna om {time}: je focus.",
   "dailyOsNextBriefingNoPlan": "Er is nog geen plan voor deze dag. Een korte check‑in maakt er een.",
   "dailyOsNextBriefingNothingLeft": "Voor vandaag staat er niets meer gepland.",
   "dailyOsNextBriefingOverCaption": "{duration} te veel",

@@ -8,6 +8,7 @@ import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/state/day_tally_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_capacity_bar.dart';
@@ -167,6 +168,39 @@ void main() {
 
       expect(
         find.text('You have 3 blocks planned. Next up at 1:00\u00A0PM: Write.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets("carries the day's tally: focus, due tasks, goals", (
+      tester,
+    ) async {
+      await _at(
+        10,
+        () => bench.pump(
+          tester,
+          overrides: [
+            dayTallyProvider.overrideWith(
+              (ref, date) => (
+                focusTitle: 'Ship the sardine cargo',
+                focusTaskId: 'task-sardine',
+                focusDone: false,
+                dueDone: 1,
+                dueTotal: 2,
+                goalsDone: 1,
+                goalsTotal: 1,
+              ),
+            ),
+          ],
+        ),
+      );
+
+      expect(
+        find.text(
+          'Focus: Ship the sardine cargo. You have 3 blocks '
+          'planned. Next up at 1:00\u00A0PM: Write. 1 of 2 due tasks done. '
+          '1 of 1 goal met.',
+        ),
         findsOneWidget,
       );
     });

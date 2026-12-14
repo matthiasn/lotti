@@ -52,6 +52,26 @@ DsTokens _tokens(WidgetTester tester) =>
 
 void main() {
   group('DayRowScaffold', () {
+    testWidgets('a row with no time keeps no empty time column', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        time: '',
+        below: const Text('Meta', key: Key('meta')),
+      );
+      final tokens = _tokens(tester);
+      final markSlot = tokens.typography.size.caption;
+      final inset = tokens.spacing.step4;
+
+      expect(find.byKey(const Key('day_row_time')), findsNothing);
+      // The mark's slot starts on the row's inset, the words after it, and
+      // the line below under the words.
+      final words = inset + markSlot + tokens.spacing.step3;
+      expect(tester.getTopLeft(find.byKey(_child)).dx, words);
+      expect(tester.getTopLeft(find.byKey(const Key('meta'))).dx, words);
+    });
+
     testWidgets('is at least a tap target tall', (tester) async {
       await _pump(tester);
 

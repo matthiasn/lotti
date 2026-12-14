@@ -2346,6 +2346,7 @@
       }
     }
   },
+  "dailyOsNextAgendaDoneOf": "{done} de {total} feitas",
   "dailyOsNextAgendaDoneRun": "{count, plural, =1{1 item concluído} other{{count} itens concluídos}}",
   "@dailyOsNextAgendaDoneRun": {
     "description": "Agenda summary row standing in for the day's finished items, folded together.",
@@ -2356,8 +2357,11 @@
       }
     }
   },
-  "dailyOsNextAgendaDueDone": "Prazo, feito",
-  "dailyOsNextAgendaDueNotDone": "Prazo, por fazer",
+  "dailyOsNextAgendaDue": "Vence",
+  "dailyOsNextAgendaFocus": "Prioridade",
+  "dailyOsNextAgendaFocusClear": "Remover a prioridade",
+  "dailyOsNextAgendaFocusDone": "Feito",
+  "dailyOsNextAgendaFocusPick": "Escolhe a prioridade do dia",
   "dailyOsNextAgendaHideDone": "Ocultar itens concluídos",
   "dailyOsNextAgendaLeft": "{count, plural, =0{Faltam {count} · {duration}} one{Falta {count} · {duration}} other{Faltam {count} · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2434,6 +2438,9 @@
       }
     }
   },
+  "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} de 1 tarefa que vence feita.} other{{done} de {total} tarefas que vencem feitas.}}",
+  "dailyOsNextBriefingFocus": "Prioridade: {title}.",
+  "dailyOsNextBriefingFocusDone": "Prioridade feita: {title}.",
   "dailyOsNextBriefingFree": "Ainda tens {duration} por planear.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2453,6 +2460,7 @@
     }
   },
   "dailyOsNextBriefingFullyBooked": "O teu dia está cheio.",
+  "dailyOsNextBriefingGoals": "{total, plural, =1{{done} de 1 meta cumprida.} other{{done} de {total} metas cumpridas.}}",
   "dailyOsNextBriefingHours": "{count, plural, =1{1 hora} other{{count} horas}}",
   "@dailyOsNextBriefingHours": {
     "placeholders": {
@@ -2512,6 +2520,7 @@
       }
     }
   },
+  "dailyOsNextBriefingNextFocus": "A seguir, às {time}: a tua prioridade.",
   "dailyOsNextBriefingNoPlan": "Ainda não há um plano para este dia. Um check‑in rápido cria um.",
   "dailyOsNextBriefingNothingLeft": "Não há mais nada planeado para hoje.",
   "dailyOsNextBriefingOverCaption": "{duration} a mais",

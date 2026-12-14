@@ -2116,6 +2116,7 @@
       }
     }
   },
+  "dailyOsNextAgendaDoneOf": "{done} z {total} hotovo",
   "dailyOsNextAgendaDoneRun": "{count, plural, =1{1 položka hotová} few{{count} položky hotové} other{{count} položek hotových}}",
   "@dailyOsNextAgendaDoneRun": {
     "description": "Agenda summary row standing in for the day's finished items, folded together.",
@@ -2126,8 +2127,11 @@
       }
     }
   },
-  "dailyOsNextAgendaDueDone": "K termínu, hotové",
-  "dailyOsNextAgendaDueNotDone": "K termínu, nehotové",
+  "dailyOsNextAgendaDue": "Splatné",
+  "dailyOsNextAgendaFocus": "Priorita",
+  "dailyOsNextAgendaFocusClear": "Odebrat prioritu",
+  "dailyOsNextAgendaFocusDone": "Hotovo",
+  "dailyOsNextAgendaFocusPick": "Vyber prioritu dne",
   "dailyOsNextAgendaHideDone": "Skrýt hotové položky",
   "dailyOsNextAgendaLeft": "{count, plural, one{Zbývá {count} · {duration}} few{Zbývají {count} · {duration}} other{Zbývá {count} · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2204,6 +2208,9 @@
       }
     }
   },
+  "dailyOsNextBriefingDueTasks": "{total, plural, =1{Hotovo {done} z 1 splatného úkolu.} other{Hotovo {done} z {total} splatných úkolů.}}",
+  "dailyOsNextBriefingFocus": "Priorita: {title}.",
+  "dailyOsNextBriefingFocusDone": "Priorita hotová: {title}.",
   "dailyOsNextBriefingFree": "Ve tvém dni zbývá ještě {duration} volného času.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2223,6 +2230,7 @@
     }
   },
   "dailyOsNextBriefingFullyBooked": "Tvůj den je plně obsazený.",
+  "dailyOsNextBriefingGoals": "{total, plural, =1{Splněno {done} z 1 cíle.} other{Splněno {done} z {total} cílů.}}",
   "dailyOsNextBriefingHours": "{count, plural, =1{1 hodina} few{{count} hodiny} other{{count} hodin}}",
   "@dailyOsNextBriefingHours": {
     "placeholders": {
@@ -2282,6 +2290,7 @@
       }
     }
   },
+  "dailyOsNextBriefingNextFocus": "Další v {time}: tvoje priorita.",
   "dailyOsNextBriefingNoPlan": "Pro tento den zatím nemáš plán. Krátký check‑in ho vytvoří.",
   "dailyOsNextBriefingNothingLeft": "Na dnešek už nemáš nic naplánováno.",
   "dailyOsNextBriefingOverCaption": "{duration} navíc",

@@ -8,6 +8,7 @@ import 'package:lotti/features/companion/rig/companion_painter.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_plan_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_briefing.dart';
+import 'package:lotti/features/daily_os_next/state/day_tally_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/theme/sizing_tokens.dart';
@@ -136,6 +137,7 @@ class DayBriefingVoice {
       now: clock.now(),
     ).next;
     final upcomingTitle = watchLiveTaskMetadata(ref, upcoming?.taskId).title;
+    final tally = ref.watch(dayTallyProvider(draft.dayDate));
     final active = ref.watch(
       ttsPlaybackControllerProvider.select((s) => s.isActiveFor(sourceId)),
     );
@@ -163,6 +165,7 @@ class DayBriefingVoice {
         briefing,
         (moment) => formatClock(context, moment),
         nextTitle: nextTitle,
+        tally: tally,
       );
       if (ref.read(ttsPlaybackControllerProvider).isBusy) {
         await notifier.stop();
@@ -204,20 +207,40 @@ String composeDayHeadline(
   DayBriefing briefing,
   String Function(DateTime moment) clockLabel, {
   String? nextTitle,
+  DayTally? tally,
 }) {
-  if (!briefing.hasPlan) return messages.dailyOsNextBriefingNoPlan;
   final next = briefing.next;
   return [
-    messages.dailyOsNextBriefingBlockCount(briefing.blockCount),
-    if (next != null)
+    if (tally?.focusTitle case final focus?)
       _withoutDoubledStop(
-        messages.dailyOsNextBriefingNext(
-          clockLabel(next.start),
-          nextTitle ?? next.title,
-        ),
-      )
-    else if (briefing.nothingLeftToday)
-      messages.dailyOsNextBriefingNothingLeft,
+        tally!.focusDone
+            ? messages.dailyOsNextBriefingFocusDone(focus)
+            : messages.dailyOsNextBriefingFocus(focus),
+      ),
+    if (!briefing.hasPlan)
+      messages.dailyOsNextBriefingNoPlan
+    else ...[
+      messages.dailyOsNextBriefingBlockCount(briefing.blockCount),
+      if (next != null)
+        // The focus is already named above: say it is next, once.
+        if (next.taskId != null &&
+            tally?.focusTitle != null &&
+            next.taskId == tally?.focusTaskId)
+          messages.dailyOsNextBriefingNextFocus(clockLabel(next.start))
+        else
+          _withoutDoubledStop(
+            messages.dailyOsNextBriefingNext(
+              clockLabel(next.start),
+              nextTitle ?? next.title,
+            ),
+          )
+      else if (briefing.nothingLeftToday)
+        messages.dailyOsNextBriefingNothingLeft,
+    ],
+    if (tally != null && tally.dueTotal > 0)
+      messages.dailyOsNextBriefingDueTasks(tally.dueDone, tally.dueTotal),
+    if (tally != null && tally.goalsTotal > 0)
+      messages.dailyOsNextBriefingGoals(tally.goalsDone, tally.goalsTotal),
   ].join(' ');
 }
 
@@ -239,12 +262,14 @@ String composeDayBriefing(
   DayBriefing briefing,
   String Function(DateTime moment) clockLabel, {
   String? nextTitle,
+  DayTally? tally,
 }) {
   final headline = composeDayHeadline(
     messages,
     briefing,
     clockLabel,
     nextTitle: nextTitle,
+    tally: tally,
   );
   if (!briefing.hasPlan) return headline;
   final longest = briefing.longest;

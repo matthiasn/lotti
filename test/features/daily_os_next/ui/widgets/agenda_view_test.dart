@@ -2,11 +2,16 @@
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
@@ -804,11 +809,88 @@ void main() {
 
       expect(asked, DateTime(2026, 5, 26));
       final planned = find.text('Complete client animation');
-      final due = find.text(messages.dailyOsNextAgendaDueNotDone);
+      final due = find.text(messages.dailyOsNextAgendaDue);
       expect(due, findsOneWidget);
       expect(find.text('File taxes'), findsOneWidget);
       expect(top(planned), lessThan(top(due)));
     });
+
+    testWidgets(
+      'the focus marks its plan row; the goals follow the due tasks',
+      (
+        tester,
+      ) async {
+        final asked = <String, DateTime>{};
+        await withClock(Clock.fixed(DateTime(2026, 5, 26, 8)), () async {
+          await tester.pumpWidget(
+            _wrap(
+              AgendaView(draft: _draft(taskId: 't1')),
+              overrides: [
+                dayFocusProvider.overrideWith((ref, date) async {
+                  asked['focus'] = date;
+                  return (
+                    item: const EveningPlanItem(
+                      id: 'i',
+                      title: 'Complete client animation',
+                      taskId: 't1',
+                    ),
+                    task: null,
+                  );
+                }),
+                dayDueTasksProvider.overrideWith(
+                  (ref, date) async => (
+                    notDone: [
+                      TestTaskFactory.create(id: 'due-1', title: 'File taxes'),
+                    ],
+                    done: const <Task>[],
+                  ),
+                ),
+                dayGoalsProvider.overrideWith((ref, date) async {
+                  asked['goals'] = date;
+                  return (
+                    open: [
+                      (
+                        agentId: 'swim',
+                        title: 'Swim twice a week',
+                        measured: null,
+                        verdict: null,
+                      ),
+                    ],
+                    achieved: const <DayGoal>[],
+                  );
+                }),
+              ],
+            ),
+          );
+          await tester.pump();
+          await tester.pump();
+        });
+        double top(Finder f) => tester.getTopLeft(f).dy;
+
+        expect(asked, {
+          'focus': DateTime(2026, 5, 26),
+          'goals': DateTime(2026, 5, 26),
+        });
+        // No card of its own: the plan row names its task once and says
+        // "Focus" on its meta line; the due task without it does not.
+        final messages = tester.element(find.byType(AgendaView)).messages;
+        expect(
+          find.textContaining('Complete client animation'),
+          findsOneWidget,
+        );
+        final focusLabel = find.textContaining(
+          messages.dailyOsNextAgendaFocus,
+          findRichText: true,
+        );
+        expect(focusLabel, findsOneWidget);
+        final planned = find.text('Complete client animation');
+        final due = find.text('File taxes');
+        final goal = find.text('Swim twice a week');
+        expect(top(planned), lessThan(top(focusLabel)));
+        expect(top(focusLabel), lessThan(top(due)));
+        expect(top(due), lessThan(top(goal)));
+      },
+    );
 
     testWidgets('without a way to check in, the row is not a button', (
       tester,

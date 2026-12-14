@@ -2109,6 +2109,7 @@
       }
     }
   },
+  "dailyOsNextAgendaDoneOf": "{done} de {total} hechas",
   "dailyOsNextAgendaDoneRun": "{count, plural, =1{1 elemento hecho} other{{count} elementos hechos}}",
   "@dailyOsNextAgendaDoneRun": {
     "description": "Agenda summary row standing in for the day's finished items, folded together.",
@@ -2119,8 +2120,11 @@
       }
     }
   },
-  "dailyOsNextAgendaDueDone": "Vence, hecho",
-  "dailyOsNextAgendaDueNotDone": "Vence, sin hacer",
+  "dailyOsNextAgendaDue": "Vence",
+  "dailyOsNextAgendaFocus": "Prioridad",
+  "dailyOsNextAgendaFocusClear": "Quitar la prioridad",
+  "dailyOsNextAgendaFocusDone": "Hecho",
+  "dailyOsNextAgendaFocusPick": "Elige la prioridad del día",
   "dailyOsNextAgendaHideDone": "Ocultar elementos hechos",
   "dailyOsNextAgendaLeft": "{count, plural, one{Queda {count} · {duration}} other{Quedan {count} · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2197,6 +2201,9 @@
       }
     }
   },
+  "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} de 1 tarea que vence hecha.} other{{done} de {total} tareas que vencen hechas.}}",
+  "dailyOsNextBriefingFocus": "Prioridad: {title}.",
+  "dailyOsNextBriefingFocusDone": "Prioridad hecha: {title}.",
   "dailyOsNextBriefingFree": "Todavía tienes {duration} sin planificar.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2216,6 +2223,7 @@
     }
   },
   "dailyOsNextBriefingFullyBooked": "Tu día está completo.",
+  "dailyOsNextBriefingGoals": "{total, plural, =1{{done} de 1 meta cumplida.} other{{done} de {total} metas cumplidas.}}",
   "dailyOsNextBriefingHours": "{count, plural, =1{1 hora} other{{count} horas}}",
   "@dailyOsNextBriefingHours": {
     "placeholders": {
@@ -2275,6 +2283,7 @@
       }
     }
   },
+  "dailyOsNextBriefingNextFocus": "A continuación, a las {time}: tu prioridad.",
   "dailyOsNextBriefingNoPlan": "Todavía no hay un plan para este día. Un breve check‑in creará uno.",
   "dailyOsNextBriefingNothingLeft": "No queda nada más planificado para hoy.",
   "dailyOsNextBriefingOverCaption": "{duration} de más",

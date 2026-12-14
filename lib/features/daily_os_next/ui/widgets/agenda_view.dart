@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agenda_order.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_goals_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_task_totals_card.dart';
@@ -27,10 +30,11 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// With no plan ([hasPlan] false) the body is a "No plan yet" row.
 ///
-/// Under the plan, on every day: the tasks due that day from every category,
-/// done or not ([DayDueTasksSection]), and the day's recorded time as a total
-/// per task ([DayTaskTotalsCard]) — the Activity tab lists it session by
-/// session.
+/// The day's focus has no card of its own: its plan and due rows wear
+/// "Focus", and the readout names it. Under the plan, on every day: the tasks due that day from every category ([DayDueTasksSection])
+/// and the active goals as they stand on it ([DayGoalsSection]), each with
+/// its done part folded, and the day's recorded time as a total per task
+/// ([DayTaskTotalsCard]) — the Activity tab lists it session by session.
 class AgendaView extends StatefulWidget {
   const new({
     required this.draft,
@@ -91,6 +95,7 @@ class _AgendaViewState extends State<AgendaView> {
     Widget row(({AgendaItem item, DateTime? start}) entry) => _LiveAgendaRow(
       key: ValueKey(entry.item.id),
       item: entry.item,
+      date: draft.dayDate,
       start: entry.start,
       plannedMinutes: _plannedMinutesFor(entry.item),
       whyReason: _whyReasonFor(entry.item),
@@ -139,10 +144,13 @@ class _AgendaViewState extends State<AgendaView> {
                   DsRowsCard(
                     rows: [
                       if (folds) ...[
-                        _DoneRunRow(
+                        DayDoneFoldRow(
                           key: const ValueKey('daily_os_agenda_done_run'),
                           count: doneRun.length,
-                          first: doneRun.first.start,
+                          time: switch (doneRun.first.start) {
+                            final first? => formatClock(context, first),
+                            null => '—',
+                          },
                           expanded: _showDone,
                           onToggle: () =>
                               setState(() => _showDone = !_showDone),
@@ -165,6 +173,8 @@ class _AgendaViewState extends State<AgendaView> {
                 ],
                 // What the day had due, from every category, done or not.
                 DayDueTasksSection(date: draft.dayDate),
+                // The active goals as they stand on the day.
+                DayGoalsSection(date: draft.dayDate),
                 // Where the day's time went, a total per task; the Activity
                 // tab keeps the session-by-session list.
                 DayTaskTotalsCard(blocks: widget.actualBlocks),
@@ -208,67 +218,12 @@ class _AgendaViewState extends State<AgendaView> {
   }
 }
 
-/// The day's leading finished items, folded into one row: the first one's
-/// time, how many there are, and a chevron that unfolds them in place.
-class _DoneRunRow extends StatelessWidget {
-  const new({
-    required this.count,
-    required this.first,
-    required this.expanded,
-    required this.onToggle,
-    super.key,
-  });
-
-  final int count;
-  final DateTime? first;
-  final bool expanded;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final messages = context.messages;
-    final first = this.first;
-    return Semantics(
-      button: true,
-      expanded: expanded,
-      label: expanded
-          ? messages.dailyOsNextAgendaHideDone
-          : messages.dailyOsNextAgendaShowDone,
-      excludeSemantics: true,
-      onTap: onToggle,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onToggle,
-          child: DayRowScaffold(
-            time: first == null ? '—' : formatClock(context, first),
-            leading: Icon(
-              LottiIcons.confirm,
-              size: tokens.typography.size.caption,
-              color: tokens.colors.text.mediumEmphasis,
-            ),
-            trailing: DayRowTrailing(
-              icon: expanded ? LottiIcons.chevronUp : LottiIcons.chevronDown,
-            ),
-            child: Text(
-              messages.dailyOsNextAgendaDoneRun(count),
-              style: tokens.typography.styles.body.bodySmall.copyWith(
-                color: tokens.colors.text.mediumEmphasis,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// An agenda row that follows its linked task: the task's live category and
 /// title, or a visible fallback once the task is gone.
 class _LiveAgendaRow extends ConsumerWidget {
   const new({
     required this.item,
+    required this.date,
     required this.start,
     required this.plannedMinutes,
     required this.whyReason,
@@ -278,6 +233,7 @@ class _LiveAgendaRow extends ConsumerWidget {
   });
 
   final AgendaItem item;
+  final DateTime date;
   final DateTime? start;
   final int? plannedMinutes;
   final String? whyReason;
@@ -297,6 +253,9 @@ class _LiveAgendaRow extends ConsumerWidget {
       whyReason: whyReason,
       onTap: onTap,
       onRename: onRename,
+      focus:
+          item.taskId != null &&
+          watchDayFocusTaskId(ref.watch, date) == item.taskId,
     );
   }
 }

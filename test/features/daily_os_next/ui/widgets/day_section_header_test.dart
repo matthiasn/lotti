@@ -55,14 +55,11 @@ void main() {
       );
     });
 
-    testWidgets("the label starts on the rows' inset", (tester) async {
+    testWidgets("the label starts on the card's left edge", (tester) async {
       await _pump(tester);
-      final tokens = tester.element(find.byType(DaySectionHeader)).designTokens;
 
-      expect(
-        tester.getTopLeft(find.text('Needs you')).dx,
-        tokens.spacing.step4,
-      );
+      // Not between the edge and the rows' right-aligned times.
+      expect(tester.getTopLeft(find.text('Needs you')).dx, 0);
     });
 
     testWidgets('the label and the summary share a baseline', (tester) async {

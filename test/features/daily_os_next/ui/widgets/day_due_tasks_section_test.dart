@@ -1,9 +1,12 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_due_tasks.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
@@ -42,6 +45,7 @@ Future<void> _pump(
   WidgetTester tester,
   DayDueTasks due, {
   DateTime? now,
+  String? focusTaskId,
 }) async {
   await withClock(Clock.fixed(now ?? DateTime(2026, 6, 8, 12)), () async {
     await tester.pumpWidget(
@@ -49,10 +53,24 @@ Future<void> _pump(
         SingleChildScrollView(child: DayDueTasksSection(date: _day)),
         overrides: [
           dayDueTasksProvider.overrideWith((ref, date) async => due),
+          dayFocusProvider.overrideWith(
+            (ref, date) async => focusTaskId == null
+                ? null
+                : (
+                    item: EveningPlanItem(
+                      id: 'i',
+                      title: 'Focus',
+                      taskId: focusTaskId,
+                    ),
+                    task: null,
+                  ),
+          ),
+          configFlagProvider.overrideWith((ref, name) => Stream.value(false)),
         ],
         mediaQueryData: const MediaQueryData(size: Size(1280, 900)),
       ),
     );
+    await tester.pump();
     await tester.pump();
   });
 }
@@ -61,7 +79,7 @@ void main() {
   tearDown(() => beamToNamedOverride = null);
 
   group('DayDueTasksSection', () {
-    testWidgets('shows not done over done, each in the order given', (
+    testWidgets('leads with what is not done and folds what is done', (
       tester,
     ) async {
       await _pump(tester, (
@@ -74,31 +92,57 @@ void main() {
       final messages = tester.element(find.byType(DayDueTasksSection)).messages;
       double top(Finder f) => tester.getTopLeft(f).dy;
 
-      final notDone = find.text(messages.dailyOsNextAgendaDueNotDone);
-      final done = find.text(messages.dailyOsNextAgendaDueDone);
-      expect(notDone, findsOneWidget);
-      expect(done, findsOneWidget);
-      expect(top(notDone), lessThan(top(find.text('File taxes'))));
+      // One group, its tally beside its name.
+      final header = find.text(messages.dailyOsNextAgendaDue);
+      expect(header, findsOneWidget);
+      expect(find.text(messages.dailyOsNextAgendaDoneOf(1, 3)), findsOneWidget);
+      expect(top(header), lessThan(top(find.text('File taxes'))));
       expect(
         top(find.text('File taxes')),
         lessThan(top(find.text('Water plants'))),
       );
-      expect(top(find.text('Water plants')), lessThan(top(done)));
-      expect(top(done), lessThan(top(find.text('Book flights'))));
       // Each row says its priority.
       expect(find.text(messages.taskPriorityUrgent), findsOneWidget);
       expect(find.text(messages.taskPriorityLow), findsOneWidget);
+
+      // The done task is folded into one row until it is asked for.
+      final fold = find.text(messages.dailyOsNextAgendaDoneRun(1));
+      expect(fold, findsOneWidget);
+      expect(top(find.text('Water plants')), lessThan(top(fold)));
+      expect(find.text('Book flights'), findsNothing);
+
+      await tester.tap(fold);
+      await tester.pump();
+      expect(find.text('Book flights'), findsOneWidget);
+      expect(top(fold), lessThan(top(find.text('Book flights'))));
+
+      await tester.tap(fold);
+      await tester.pump();
+      expect(find.text('Book flights'), findsNothing);
     });
 
-    testWidgets('a group with nothing in it is left out', (tester) async {
+    testWidgets('with everything done, only the fold shows', (tester) async {
       await _pump(tester, (
         notDone: const <Task>[],
         done: [_task('c', 'Book flights', done: true)],
       ));
       final messages = tester.element(find.byType(DayDueTasksSection)).messages;
 
-      expect(find.text(messages.dailyOsNextAgendaDueNotDone), findsNothing);
-      expect(find.text(messages.dailyOsNextAgendaDueDone), findsOneWidget);
+      expect(find.text(messages.dailyOsNextAgendaDoneOf(1, 1)), findsOneWidget);
+      expect(find.text(messages.dailyOsNextAgendaDoneRun(1)), findsOneWidget);
+      expect(find.text('Book flights'), findsNothing);
+    });
+
+    testWidgets('with nothing done, there is no fold', (tester) async {
+      await _pump(tester, (
+        notDone: [_task('a', 'File taxes')],
+        done: const <Task>[],
+      ));
+
+      expect(
+        find.byKey(const ValueKey('daily_os_agenda_done_fold')),
+        findsNothing,
+      );
     });
 
     testWidgets('nothing due renders nothing', (tester) async {
@@ -149,6 +193,32 @@ void main() {
           findsNothing,
         );
       }
+    });
+
+    testWidgets("the day's focus says so on its row", (tester) async {
+      await _pump(
+        tester,
+        (
+          notDone: [
+            _task('a', 'File taxes'),
+            _task('b', 'Feed the penguins'),
+          ],
+          done: const <Task>[],
+        ),
+        focusTaskId: 'b',
+      );
+      final messages = tester.element(find.byType(DayDueTasksSection)).messages;
+
+      final label = find.textContaining(
+        '${messages.dailyOsNextAgendaFocus} · ',
+        findRichText: true,
+      );
+      expect(label, findsOneWidget);
+      // On the focus task's row, under its name.
+      expect(
+        tester.getTopLeft(label).dy,
+        greaterThan(tester.getTopLeft(find.text('Feed the penguins')).dy),
+      );
     });
 
     testWidgets('a row opens its task', (tester) async {

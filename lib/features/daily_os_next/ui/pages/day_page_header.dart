@@ -60,6 +60,8 @@ class DayHeader extends StatelessWidget {
     required this.onInspectAgent,
     required this.onDeletePlan,
     this.onSettings,
+    this.onPickFocus,
+    this.onClearFocus,
     this.companion,
     super.key,
   });
@@ -79,6 +81,13 @@ class DayHeader extends StatelessWidget {
   final VoidCallback onInspectAgent;
   final VoidCallback? onSettings;
   final VoidCallback onDeletePlan;
+
+  /// Picks the day's focus task; null where none can be picked (a day gone
+  /// by).
+  final Future<void> Function()? onPickFocus;
+
+  /// Clears the day's focus; null while it has none in sight.
+  final Future<void> Function()? onClearFocus;
 
   /// The companion who briefs the day, leading the actions; it takes no room
   /// when she is off.
@@ -177,6 +186,18 @@ class DayHeader extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (onPickFocus != null)
+                  DesignSystemContextMenuItem(
+                    icon: LottiIcons.focus,
+                    label: context.messages.dailyOsNextAgendaFocusPick,
+                    onTap: onPickFocus,
+                  ),
+                if (onClearFocus != null)
+                  DesignSystemContextMenuItem(
+                    icon: LottiIcons.close,
+                    label: context.messages.dailyOsNextAgendaFocusClear,
+                    onTap: onClearFocus,
+                  ),
                 DesignSystemContextMenuItem(
                   icon: LottiIcons.aiSpark,
                   label: context.messages.agentKnowledgeTitle,

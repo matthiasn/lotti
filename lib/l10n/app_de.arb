@@ -2109,6 +2109,7 @@
       }
     }
   },
+  "dailyOsNextAgendaDoneOf": "{done} von {total} erledigt",
   "dailyOsNextAgendaDoneRun": "{count, plural, =1{1 Punkt erledigt} other{{count} Punkte erledigt}}",
   "@dailyOsNextAgendaDoneRun": {
     "description": "Agenda summary row standing in for the day's finished items, folded together.",
@@ -2119,8 +2120,11 @@
       }
     }
   },
-  "dailyOsNextAgendaDueDone": "Fällig, erledigt",
-  "dailyOsNextAgendaDueNotDone": "Fällig, offen",
+  "dailyOsNextAgendaDue": "Fällig",
+  "dailyOsNextAgendaFocus": "Fokus",
+  "dailyOsNextAgendaFocusClear": "Fokus entfernen",
+  "dailyOsNextAgendaFocusDone": "Erledigt",
+  "dailyOsNextAgendaFocusPick": "Wähle den Fokus des Tages",
   "dailyOsNextAgendaHideDone": "Erledigte Punkte ausblenden",
   "dailyOsNextAgendaLeft": "{count} offen · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2197,6 +2201,9 @@
       }
     }
   },
+  "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} von 1 fälligen Aufgabe erledigt.} other{{done} von {total} fälligen Aufgaben erledigt.}}",
+  "dailyOsNextBriefingFocus": "Fokus: {title}.",
+  "dailyOsNextBriefingFocusDone": "Fokus erledigt: {title}.",
   "dailyOsNextBriefingFree": "Du hast noch {duration} frei.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2216,6 +2223,7 @@
     }
   },
   "dailyOsNextBriefingFullyBooked": "Dein Tag ist voll verplant.",
+  "dailyOsNextBriefingGoals": "{total, plural, =1{{done} von 1 Ziel erreicht.} other{{done} von {total} Zielen erreicht.}}",
   "dailyOsNextBriefingHours": "{count, plural, =1{1 Stunde} other{{count} Stunden}}",
   "@dailyOsNextBriefingHours": {
     "placeholders": {
@@ -2275,6 +2283,7 @@
       }
     }
   },
+  "dailyOsNextBriefingNextFocus": "Als Nächstes um {time}: dein Fokus.",
   "dailyOsNextBriefingNoPlan": "Für diesen Tag gibt es noch keinen Plan. Ein kurzes Check-in erstellt einen.",
   "dailyOsNextBriefingNothingLeft": "Für heute ist nichts mehr geplant.",
   "dailyOsNextBriefingOverCaption": "{duration} zu viel",

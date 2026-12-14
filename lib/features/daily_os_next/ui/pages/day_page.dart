@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
@@ -12,6 +13,7 @@ import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.d
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/state/plan_view_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page_header.dart';
@@ -122,6 +124,33 @@ class _DayPageState extends ConsumerState<DayPage> {
   /// route-level root watches `currentDraftPlanProvider`, which
   /// auto-invalidates on the agent's update stream, so the screen
   /// flips back to Capture for this date without a manual navigate.
+  /// Whether the day is over: its focus can no longer be picked.
+  bool get _dayGoneBy {
+    final now = clock.now();
+    return widget.draft.dayDate.isBefore(
+      DateTime(now.year, now.month, now.day),
+    );
+  }
+
+  /// Whether the day has a focus the user may see, which the menu offers to
+  /// clear.
+  bool get _focusInSight {
+    final focus = ref.watch(dayFocusProvider(widget.draft.dayDate)).value;
+    return focus != null && watchDayFocusVisible(ref.watch, focus);
+  }
+
+  /// Opens the task picker and makes the picked task the day's focus. The
+  /// save is bound first, so a pick still lands if the page rebuilt while
+  /// the picker was open.
+  Future<void> _pickFocus() async {
+    final save = saveDayFocusWith(ref);
+    final date = widget.draft.dayDate;
+    final task = await ref.read(dayBlockTaskPickerProvider)(context);
+    if (task != null) await save(date, task);
+  }
+
+  Future<void> _clearFocus() => setDayFocusFor(ref, widget.draft.dayDate, null);
+
   Future<void> _confirmDeletePlan() async {
     final messages = context.messages;
     final confirmed = await showConfirmationModal(
@@ -330,6 +359,8 @@ class _DayPageState extends ConsumerState<DayPage> {
                 onInspectAgent: () => unawaited(_openAgentInternals()),
                 onSettings: () => nav_service.beamToNamed('/settings/daily-os'),
                 onDeletePlan: () => unawaited(_confirmDeletePlan()),
+                onPickFocus: _dayGoneBy ? null : _pickFocus,
+                onClearFocus: _focusInSight ? _clearFocus : null,
                 companion: DayBriefingCompanion(
                   draft: widget.draft,
                   hasPlan: widget.hasPlan,
