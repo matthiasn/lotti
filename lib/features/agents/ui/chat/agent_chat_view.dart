@@ -271,7 +271,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
               when widget.scrollOnReplies &&
                   _pinnedToEnd &&
                   metrics.extentAfter > 0:
-            _jumpToEnd();
+            _jumpToEnd(whilePinned: true);
           case ScrollMetricsNotification(depth: 0, :final metrics)
               when widget.scrollOnReplies &&
                   _followLatest &&
@@ -350,12 +350,17 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
 
   /// Lands on the end without motion. From far up, the end is the list's
   /// estimate; the jump's own layout reaches the real one, so a landing
-  /// that this shows short is jumped once more.
-  void _jumpToEnd() {
+  /// that this shows short is jumped once more — for the opening's hold
+  /// ([whilePinned]) only while it still holds, so a reader who took over
+  /// in between is not pulled back down.
+  void _jumpToEnd({bool whilePinned = false}) {
     final target = _scrollController.position.maxScrollExtent;
     _scrollController.jumpTo(target);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients || _pointersDown > 0) {
+      if (!mounted ||
+          !_scrollController.hasClients ||
+          _pointersDown > 0 ||
+          (whilePinned && !_pinnedToEnd)) {
         return;
       }
       final position = _scrollController.position;
@@ -375,7 +380,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
       if (instant) {
-        _jumpToEnd();
+        if (_pinnedToEnd) _jumpToEnd(whilePinned: true);
       } else {
         _glideToLatest(catchUp: true);
       }

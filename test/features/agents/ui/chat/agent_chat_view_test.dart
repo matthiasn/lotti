@@ -1255,6 +1255,7 @@ void main() {
     Future<void> pumpThread(
       WidgetTester tester, {
       bool scrollOnReplies = true,
+      bool settle = true,
     }) async {
       cardHeight = 10;
       reduceMotion = false;
@@ -1310,7 +1311,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      if (settle) await tester.pumpAndSettle();
     }
 
     ScrollPosition position(WidgetTester tester) => tester
@@ -1478,6 +1479,19 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(position(tester).extentAfter, 0);
+    });
+
+    testWidgets("a reader who takes over in the opening's first frames is "
+        'not pulled back down', (tester) async {
+      // One frame: the opening jumps, and queues its check of the end.
+      await pumpThread(tester, settle: false);
+
+      // Before that check, the reader goes up and a late card lands.
+      position(tester).jumpTo(0);
+      updateHost(() => cardHeight = 600);
+      await tester.pumpAndSettle();
+
+      expect(position(tester).pixels, 0);
     });
 
     testWidgets('another conversation in the same view opens at its end at '
