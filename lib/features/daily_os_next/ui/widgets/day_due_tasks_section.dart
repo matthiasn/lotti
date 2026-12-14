@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
@@ -35,11 +37,21 @@ class DayDueTasksSection extends ConsumerWidget {
       label: context.messages.dailyOsNextAgendaDue,
       open: [
         for (final task in due.notDone)
-          _DueTaskRow(key: ValueKey(task.meta.id), task: task, overdue: past),
+          _DueTaskRow(
+            key: ValueKey(task.meta.id),
+            task: task,
+            date: date,
+            overdue: past,
+          ),
       ],
       done: [
         for (final task in due.done)
-          _DueTaskRow(key: ValueKey(task.meta.id), task: task, overdue: false),
+          _DueTaskRow(
+            key: ValueKey(task.meta.id),
+            task: task,
+            date: date,
+            overdue: false,
+          ),
       ],
     );
   }
@@ -50,9 +62,17 @@ class DayDueTasksSection extends ConsumerWidget {
 /// that opens it. Due dates carry no time of day, so the time column stays
 /// empty.
 class _DueTaskRow extends ConsumerWidget {
-  const new({required this.task, required this.overdue, super.key});
+  const new({
+    required this.task,
+    required this.date,
+    required this.overdue,
+    super.key,
+  });
 
   final Task task;
+
+  /// The agenda's day, whose focus this task may be.
+  final DateTime date;
   final bool overdue;
 
   @override
@@ -62,6 +82,7 @@ class _DueTaskRow extends ConsumerWidget {
     final live = watchLiveTaskMetadata(ref, task.meta.id);
     final caption = tokens.typography.styles.others.caption;
     final taskId = task.meta.id;
+    final focus = watchDayFocusTaskId(ref.watch, date) == taskId;
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -76,6 +97,10 @@ class _DueTaskRow extends ConsumerWidget {
           below: Text.rich(
             TextSpan(
               children: [
+                if (focus) ...[
+                  dayFocusLabel(context),
+                  const TextSpan(text: ' · '),
+                ],
                 TextSpan(text: task.data.priority.localizedLabel(context)),
                 if (overdue) ...[
                   const TextSpan(text: ' · '),

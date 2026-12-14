@@ -516,13 +516,19 @@ circle in the category's colour, named by its tooltip.
   time. The row under way (`active`) has a `step1` teal edge.
 - Rows are at least `TapTargets.minimum` tall, inset by `cardPadding`
   (`step4` on a phone, `DayRowScaffold.inset`).
+- **No empty time column.** A row with neither a time nor a `timeOverline`
+  (`time: ''`) belongs to a card with no times at all — due tasks, goals,
+  time per task, the no-plan row — and drops the column and its gutter, so
+  its mark starts on the inset. Timed rows without a time pass "—".
 
 Groups are named by `DaySectionHeader`
 ([day_section_header.dart](../../../lib/features/daily_os_next/ui/widgets/day_section_header.dart)),
 one tier above the rows' names: a subtitle1 label and a baseline-aligned,
-worded caption summary ("3 left · 2h 45m", "2 waiting", "4 handled"), inset as
-the rows are and short of their chevron slot (`DayRowTrailing.slotWidth`), so
-every summary ends on the figures' edge, `step2` above its card.
+worded caption summary ("3 left · 2h 45m", "2 waiting", "4 handled"). The
+label starts on the card's left edge — the line the page's title and tabs
+stand on, never between it and the rows' right-aligned times; the summary
+ends short of the rows' inset and chevron slot (`DayRowTrailing.slotWidth`),
+on the figures' edge, `step2` above its card.
 
 The briefing, every tab's content and the footer share one reading column,
 capped at `kDetailContentMaxWidth` and aligned to the start. Vertically: `step4`
@@ -542,9 +548,8 @@ keyed by item id.
 - **The time column orders the list.** Each row leads with its item's first
   block start (dropped blocks hold no time); items are sorted by it, ties keep
   plan order, and items with no block sort last behind a dash.
-- **The day's focus leads.** `DayFocusCard`
-  ([day_focus_card.dart](../../../lib/features/daily_os_next/ui/widgets/day_focus_card.dart))
-  sits over the plan under "Focus". `dayFocusProvider`
+- **The day's focus marks its rows, with no card of its own.**
+  `dayFocusProvider`
   ([day_focus_provider.dart](../../../lib/features/daily_os_next/state/day_focus_provider.dart))
   reads it as the must-do (first item) of the day's `evening_plan:<dayId>`
   register — the type the retired evening planning wrote, already synced and
@@ -555,17 +560,17 @@ keyed by item id.
   config flag, hidden until loaded) — never carried in the provider's
   value, which a reload keeps on screen after the scope changed. It is out
   of sight while its task is private and private entries are hidden, or
-  while a lockdown does not allow its category; then the card shows nothing
-  (and no pick that would replace it) and the readout leaves it out. Set,
-  the row is the task's category dot (a success check once the task is done,
-  with "Done" under it), its live title, a tap that opens it and a close
-  glyph in the chevron's slot that clears it. Unset, today and the days
-  ahead offer "Pick the day's focus" (the block task picker);
-  `setDayFocus` puts the task at the head of the register, keeping any
-  further evening-plan items after it. Since the must-do is always the first
-  item, clearing moves those further items to the register's `candidates`,
-  so none is promoted to the focus and none is lost. A day gone by
-  without one shows nothing. The planner chat cannot set it yet.
+  while a lockdown does not allow its category. In sight, the plan row and
+  the due row of its task (`watchDayFocusTaskId`) lead their meta line with
+  "Focus" in semibold `interactive.enabled` ink (`dayFocusLabel`), and the
+  readout names it; nothing else repeats it. The page's ⋮ menu picks it
+  ("Pick the day's focus", the block task picker, today and the days
+  ahead; the save is bound before the picker opens) and clears it ("Clear
+  the focus", while one is in sight). `setDayFocus` puts the task at the
+  head of the register, keeping any further evening-plan items after it.
+  Since the must-do is always the first item, clearing moves those further
+  items to the register's `candidates`, so none is promoted to the focus and
+  none is lost. The planner chat cannot set it yet.
 - **Finished items at the head of the day fold.** Two or more leading done
   items (`AgendaView.foldDoneFrom`) become one `DayDoneFoldRow`
   ([day_done_fold_row.dart](../../../lib/features/daily_os_next/ui/widgets/day_done_fold_row.dart))
@@ -594,8 +599,8 @@ keyed by item id.
   ones folded behind a `DayDoneFoldRow` until it is tapped (the fold is the
   group's state, kept through reloads). A row is the task's category dot, its live title, its
   priority under it — with "Overdue" in error ink on a day gone by while it is
-  still not done — and a chevron that opens it. The time column stays empty:
-  a due date has no time of day. A future day shows what falls due on it. The
+  still not done — and a chevron that opens it. A due date has no time of
+  day, so the row has no time column. A future day shows what falls due on it. The
   provider reloads on any task change or private flip and keeps the shown
   rows meanwhile; with nothing due, the section is absent.
 - **The goals follow.** `DayGoalsSection`

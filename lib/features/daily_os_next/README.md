@@ -37,9 +37,10 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   and a strip of the week's seven days under it picks another day; a swipe
   pages a week. Under them, on every tab, one sentence says what the day holds
   and what is next, over a thin line showing how full it is by category.
-- **Leads with the day's focus.** The Agenda opens with the one task
-  that must happen that day, picked from the tasks and stored as the must-do
-  of the day's `evening_plan:<dayId>` register; it shows a check once done.
+- **Marks the day's focus.** The one task that must happen that day,
+  picked or cleared from the page's ⋮ menu and stored as the must-do of the
+  day's `evening_plan:<dayId>` register, says "Focus" on its plan and due
+  rows; the readout names it.
 - **Shows what each day had due, and its goals.** The Agenda lists every task
   due on the shown day, from every category, by priority — the done ones
   folded into one row. On a day gone by the ones still open say they are

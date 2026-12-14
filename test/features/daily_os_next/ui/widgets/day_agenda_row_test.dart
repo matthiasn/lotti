@@ -5,6 +5,7 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/editable_title.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
@@ -45,6 +46,7 @@ Future<void> _pump(
   VoidCallback? onTap,
   ValueChanged<String>? onRename,
   double textScale = 1,
+  bool focus = false,
 }) async {
   await tester.pumpWidget(
     makeTestableWidgetNoScroll(
@@ -58,6 +60,7 @@ Future<void> _pump(
             whyReason: whyReason,
             onTap: onTap,
             onRename: onRename,
+            focus: focus,
           ),
         ),
       ),
@@ -325,6 +328,45 @@ void main() {
       await _pump(tester, _item(), displayTitle: 'Something else');
 
       expect(find.text('Something else'), findsNothing);
+    });
+
+    testWidgets("the day's focus leads the meta line in interactive ink", (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _item(taskId: 'task-1', outcome: 'Schema shipped'),
+        focus: true,
+      );
+      final tokens = _tokens(tester);
+      final messages = tester.element(find.byType(DayAgendaRow)).messages;
+
+      final line = tester.widget<RichText>(
+        find.textContaining('Schema shipped', findRichText: true),
+      );
+      final spans = <TextSpan>[];
+      line.text.visitChildren((span) {
+        if (span is TextSpan && span.text != null) spans.add(span);
+        return true;
+      });
+      expect(spans.first.text, messages.dailyOsNextAgendaFocus);
+      expect(spans.first.style!.color, tokens.colors.interactive.enabled);
+      expect(
+        line.text.toPlainText(),
+        '${messages.dailyOsNextAgendaFocus} · Schema shipped',
+      );
+    });
+
+    testWidgets('a focus with nothing else to say still gets its line', (
+      tester,
+    ) async {
+      await _pump(tester, _item(), focus: true);
+      final messages = tester.element(find.byType(DayAgendaRow)).messages;
+
+      expect(
+        find.text(messages.dailyOsNextAgendaFocus, findRichText: true),
+        findsOneWidget,
+      );
     });
 
     testWidgets('overdue joins the meta line in error ink', (tester) async {

@@ -8,8 +8,9 @@ import 'package:material_ui/material_ui.dart';
 /// an optional
 /// [summary] right-aligned in caption figures ("4h 35m · 3 done"). Every
 /// group on the page is named the same way, a `step2` above its card and
-/// inset as its rows are; the summary ends where the rows' figures do, short
-/// of the chevron slot they keep.
+/// starting on the card's left edge — the line the page's title and tabs
+/// stand on; the summary ends where the rows' figures do, short of the
+/// chevron slot they keep.
 class DaySectionHeader extends StatelessWidget {
   const new({required this.label, this.summary, super.key});
 
@@ -20,14 +21,12 @@ class DaySectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final summary = this.summary;
-    // Inset like the rows under it, so the label starts over their times
-    // and the summary, short of the chevron slot every row keeps, ends on
-    // the same right edge as their figures.
-    final inset = DayRowScaffold.inset(context);
+    // The label on the card's edge, never between it and the rows' times
+    // (right-aligned, so they start at no fixed line); the summary, short of
+    // the chevron slot every row keeps, ends on the rows' figures' edge.
     return Padding(
       padding: EdgeInsets.only(
-        left: inset,
-        right: inset + DayRowTrailing.slotWidth(tokens),
+        right: DayRowScaffold.inset(context) + DayRowTrailing.slotWidth(tokens),
         bottom: tokens.spacing.step2,
       ),
       child: Row(

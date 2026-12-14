@@ -155,3 +155,15 @@ bool watchDayFocusVisible(
   lockdown: watch(lockdownControllerProvider),
   showPrivate: watch(configFlagProvider('private')).value ?? false,
 );
+
+/// The task id of [date]'s focus while [dayFocusVisible] lets it be seen,
+/// else null: what marks its rows on the agenda.
+String? watchDayFocusTaskId(
+  T Function<T>(ProviderListenable<T> provider) watch,
+  DateTime date,
+) {
+  final focus = watch(dayFocusProvider(date)).value;
+  return focus != null && watchDayFocusVisible(watch, focus)
+      ? focus.item.taskId
+      : null;
+}

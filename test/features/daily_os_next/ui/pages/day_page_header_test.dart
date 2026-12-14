@@ -5,27 +5,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/evening_plan.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/agents/ui/knowledge/agent_knowledge_panel.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_persona_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agent_status_chip.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_block_task_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/plan_view_toggle.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/agent_repository_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/entity_factories.dart';
+import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
@@ -454,6 +465,106 @@ void main() {
       });
 
       expect(routes, ['/calendar/plan/2026-05-27']);
+    });
+  });
+
+  group('DayHeader focus menu', () {
+    late MockAgentRepository repository;
+    late MockAgentSyncService sync;
+    late MockUpdateNotifications notifications;
+
+    setUpAll(registerAllFallbackValues);
+
+    setUp(() {
+      repository = MockAgentRepository();
+      sync = MockAgentSyncService();
+      notifications = MockUpdateNotifications();
+      when(() => repository.getEntity(any())).thenAnswer((_) async => null);
+      when(() => sync.upsertEntity(any())).thenAnswer((_) async {});
+    });
+
+    /// The page on 2026-05-26 at [now], with [focus] as the day's focus and
+    /// [picked] what the task picker returns.
+    Future<AppLocalizations> pumpPage(
+      WidgetTester tester, {
+      required DateTime now,
+      DayFocus? focus,
+      Future<Task?> Function()? picked,
+    }) async {
+      setTestSurfaceSize(tester, const Size(1024, 900));
+      await withClock(Clock.fixed(now), () async {
+        await tester.pumpWidget(
+          wrapDayPage(
+            DayPage(draft: draftedPlan()),
+            mediaQueryData: phoneMediaQueryData.copyWith(
+              size: const Size(1024, 900),
+            ),
+            overrides: [
+              dayFocusProvider.overrideWith((ref, date) async => focus),
+              configFlagProvider.overrideWith(
+                (ref, name) => Stream.value(false),
+              ),
+              agentRepositoryProvider.overrideWithValue(repository),
+              agentSyncServiceProvider.overrideWithValue(sync),
+              updateNotificationsProvider.overrideWithValue(notifications),
+              dayBlockTaskPickerProvider.overrideWithValue(
+                (context) => picked?.call() ?? Future.value(),
+              ),
+            ],
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        await tester.tap(find.byIcon(LottiIcons.moreVertical));
+        await tester.pumpAndSettle();
+      });
+      return tester.element(find.byType(DayPage)).messages;
+    }
+
+    EveningPlanEntity written() =>
+        verify(() => sync.upsertEntity(captureAny())).captured.single
+            as EveningPlanEntity;
+
+    testWidgets('picks the focus from the task picker', (tester) async {
+      final messages = await pumpPage(
+        tester,
+        now: DateTime(2026, 5, 26, 8),
+        picked: () async => TestTaskFactory.create(id: 'task-5'),
+      );
+      // Nothing to clear while the day has no focus.
+      expect(find.text(messages.dailyOsNextAgendaFocusClear), findsNothing);
+
+      await withClock(Clock.fixed(DateTime(2026, 5, 26, 8)), () async {
+        await tester.tap(find.text(messages.dailyOsNextAgendaFocusPick));
+        await tester.pumpAndSettle();
+      });
+
+      expect(written().data.mustDo?.taskId, 'task-5');
+    });
+
+    testWidgets('clears the focus it has', (tester) async {
+      final messages = await pumpPage(
+        tester,
+        now: DateTime(2026, 5, 26, 8),
+        focus: (
+          item: const EveningPlanItem(id: 'i', title: 'Ship', taskId: 't1'),
+          task: null,
+        ),
+      );
+
+      await withClock(Clock.fixed(DateTime(2026, 5, 26, 8)), () async {
+        await tester.tap(find.text(messages.dailyOsNextAgendaFocusClear));
+        await tester.pumpAndSettle();
+      });
+
+      expect(written().data.mustDo, isNull);
+    });
+
+    testWidgets('a day gone by offers no pick', (tester) async {
+      final messages = await pumpPage(tester, now: DateTime(2026, 5, 27, 8));
+
+      expect(find.text(messages.dailyOsNextAgendaFocusPick), findsNothing);
+      expect(find.text(messages.dailyOsNextAgendaFocusClear), findsNothing);
     });
   });
 

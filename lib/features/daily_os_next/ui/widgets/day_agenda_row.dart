@@ -32,10 +32,15 @@ class DayAgendaRow extends StatelessWidget {
     this.whyReason,
     this.onTap,
     this.onRename,
+    this.focus = false,
     super.key,
   });
 
   final AgendaItem item;
+
+  /// Whether the item's task is the day's focus: "Focus" leads its meta
+  /// line, the one place the agenda says so.
+  final bool focus;
 
   /// When the item's first block starts; null when it has no block.
   final DateTime? start;
@@ -111,7 +116,7 @@ class DayAgendaRow extends StatelessWidget {
 
     // Under the name, full width beneath the figure too: one meta line,
     // then the agent's reason.
-    final hasMeta = meta.isNotEmpty || overdue;
+    final hasMeta = focus || meta.isNotEmpty || overdue;
     final below = !hasMeta && reason == null
         ? null
         : Column(
@@ -123,6 +128,11 @@ class DayAgendaRow extends StatelessWidget {
                 Text.rich(
                   TextSpan(
                     children: [
+                      if (focus) ...[
+                        dayFocusLabel(context),
+                        if (meta.isNotEmpty || overdue)
+                          const TextSpan(text: ' · '),
+                      ],
                       TextSpan(text: meta.join(' · ')),
                       if (overdue) ...[
                         if (meta.isNotEmpty) const TextSpan(text: ' · '),
@@ -229,4 +239,18 @@ bool _restates(String wording, String name) {
   };
   final meaning = words(wording);
   return meaning.isNotEmpty && words(name).containsAll(meaning);
+}
+
+/// "Focus" on the meta line of the row whose task is the day's focus, in
+/// the interactive ink of the page's "Now" edge, so it reads as a mark and
+/// not as one more fact about the task.
+TextSpan dayFocusLabel(BuildContext context) {
+  final tokens = context.designTokens;
+  return TextSpan(
+    text: context.messages.dailyOsNextAgendaFocus,
+    style: tokens.typography.styles.others.caption.copyWith(
+      color: tokens.colors.interactive.enabled,
+      fontWeight: tokens.typography.weight.semiBold,
+    ),
+  );
 }

@@ -24,6 +24,12 @@ const List<FontFeature> dayFigures = [FontFeature.tabularFigures()];
 /// widest time the device's clock writes ([timeColumnWidth]), so every row
 /// on the page shares it and no width is spent on a fixed guess.
 ///
+/// A row with no [time] and no [timeOverline] — one in a card whose rows
+/// have no time at all, such as the agenda's focus, due tasks and goals —
+/// drops the time column and its gutter, so its mark starts at the row's
+/// inset instead of after an empty column. Timed rows without a time pass
+/// "—" and keep the column.
+///
 /// [below] — the row's meta, reason or actions — starts under [child] and
 /// runs under [trailing] too: only the first line gives up width to the
 /// figure.
@@ -141,6 +147,8 @@ class DayRowScaffold extends StatelessWidget {
     final captionLine = scaler.scale(tokens.typography.lineHeight.caption);
     final trailing = this.trailing;
     final below = this.below;
+    final timed = time.isNotEmpty || timeOverline != null;
+    final timeColumn = timed ? timeColumnWidth(context) : 0.0;
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: TapTargets.minimum),
       child: Align(
@@ -158,20 +166,22 @@ class DayRowScaffold extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    key: const Key('day_row_time'),
-                    width: timeColumnWidth(context),
-                    alignment: AlignmentDirectional.topEnd,
-                    padding: EdgeInsets.only(top: centred(captionLine)),
-                    child: Text(
-                      time,
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: _timeStyle(tokens),
+                  if (timed) ...[
+                    Container(
+                      key: const Key('day_row_time'),
+                      width: timeColumn,
+                      alignment: AlignmentDirectional.topEnd,
+                      padding: EdgeInsets.only(top: centred(captionLine)),
+                      child: Text(
+                        time,
+                        textAlign: TextAlign.end,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _timeStyle(tokens),
+                      ),
                     ),
-                  ),
-                  SizedBox(width: tokens.spacing.step2),
+                    SizedBox(width: tokens.spacing.step2),
+                  ],
                   Padding(
                     padding: EdgeInsets.only(top: centred(markSlot)),
                     child: SizedBox.square(
@@ -197,7 +207,7 @@ class DayRowScaffold extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
-                      width: timeColumnWidth(context),
+                      width: timeColumn,
                       child: switch (timeOverline) {
                         final overline? => Padding(
                           // Level with the first line beneath the name.
@@ -220,7 +230,10 @@ class DayRowScaffold extends StatelessWidget {
                       },
                     ),
                     SizedBox(
-                      width: wordsInset(context) - timeColumnWidth(context),
+                      width:
+                          (timed ? tokens.spacing.step2 : 0) +
+                          markSlot +
+                          tokens.spacing.step3,
                     ),
                     Expanded(child: below ?? const SizedBox.shrink()),
                   ],

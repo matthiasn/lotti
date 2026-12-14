@@ -1,9 +1,12 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_due_tasks.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
@@ -42,6 +45,7 @@ Future<void> _pump(
   WidgetTester tester,
   DayDueTasks due, {
   DateTime? now,
+  String? focusTaskId,
 }) async {
   await withClock(Clock.fixed(now ?? DateTime(2026, 6, 8, 12)), () async {
     await tester.pumpWidget(
@@ -49,10 +53,24 @@ Future<void> _pump(
         SingleChildScrollView(child: DayDueTasksSection(date: _day)),
         overrides: [
           dayDueTasksProvider.overrideWith((ref, date) async => due),
+          dayFocusProvider.overrideWith(
+            (ref, date) async => focusTaskId == null
+                ? null
+                : (
+                    item: EveningPlanItem(
+                      id: 'i',
+                      title: 'Focus',
+                      taskId: focusTaskId,
+                    ),
+                    task: null,
+                  ),
+          ),
+          configFlagProvider.overrideWith((ref, name) => Stream.value(false)),
         ],
         mediaQueryData: const MediaQueryData(size: Size(1280, 900)),
       ),
     );
+    await tester.pump();
     await tester.pump();
   });
 }
@@ -175,6 +193,32 @@ void main() {
           findsNothing,
         );
       }
+    });
+
+    testWidgets("the day's focus says so on its row", (tester) async {
+      await _pump(
+        tester,
+        (
+          notDone: [
+            _task('a', 'File taxes'),
+            _task('b', 'Feed the penguins'),
+          ],
+          done: const <Task>[],
+        ),
+        focusTaskId: 'b',
+      );
+      final messages = tester.element(find.byType(DayDueTasksSection)).messages;
+
+      final label = find.textContaining(
+        '${messages.dailyOsNextAgendaFocus} · ',
+        findRichText: true,
+      );
+      expect(label, findsOneWidget);
+      // On the focus task's row, under its name.
+      expect(
+        tester.getTopLeft(label).dy,
+        greaterThan(tester.getTopLeft(find.text('Feed the penguins')).dy),
+      );
     });
 
     testWidgets('a row opens its task', (tester) async {

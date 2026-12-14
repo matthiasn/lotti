@@ -1,8 +1,8 @@
 ### Added
-- **The day's focus.** The Daily OS agenda opens with the one task that
-  must happen that day. Pick it from your tasks; it shows a check once the
-  task is done, opens the task on a tap, and can be cleared. A must-do set in
-  an evening plan shows here too.
+- **The day's focus.** Pick the one task that must happen that day from
+  the Daily OS page's ⋮ menu; its rows on the agenda say "Focus", and the
+  day's readout names it. Clear it from the same menu. A must-do set in an
+  evening plan counts as the focus too.
 - **Your goals on the agenda.** Under the due tasks, the Agenda lists your
   active goals as they stand on the shown day: the ones still open first, the
   ones whose part for the day is done folded into one row. Each opens its
@@ -15,3 +15,6 @@
 - **Done due tasks fold away.** The Agenda's due tasks are one group again,
   the open ones first; the ones already done fold into one row that opens on
   a tap, so a morning look leads with what is left.
+- **Tidier alignment on the Daily OS page.** Section names start on the
+  same line as the date above them, and rows with no time of day (due tasks,
+  goals, time per task) no longer leave an empty gap on their left.
