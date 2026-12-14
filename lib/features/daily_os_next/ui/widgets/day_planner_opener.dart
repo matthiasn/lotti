@@ -30,7 +30,12 @@ class DayPlannerOpener extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final due = ref.watch(dayDueByProvider(day)).value;
+    // A read that failed still asks, without the list.
+    final due = switch (ref.watch(dayDueByProvider(day))) {
+      AsyncValue(:final value?) => value,
+      AsyncError() => const <Task>[],
+      _ => null,
+    };
     if (due == null) return const SizedBox.shrink();
     final words = tokens.typography.styles.body.bodyMedium.copyWith(
       color: tokens.colors.text.highEmphasis,

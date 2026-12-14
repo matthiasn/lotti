@@ -19,7 +19,11 @@ Task _task(String id, String title) {
 void main() {
   late List<String> replies;
 
-  Future<void> pump(WidgetTester tester, List<Task> due) async {
+  Future<void> pump(
+    WidgetTester tester,
+    List<Task> due, {
+    bool fails = false,
+  }) async {
     replies = [];
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -27,7 +31,10 @@ void main() {
           child: DayPlannerOpener(day: _day, onReply: replies.add),
         ),
         overrides: [
-          dayDueByProvider.overrideWith((ref, date) async => due),
+          dayDueByProvider.overrideWith(
+            (ref, date) async =>
+                fails ? throw StateError('no tasks today') : due,
+          ),
           liveTaskMetadataProvider.overrideWith(
             (ref, id) async => const LiveTaskMetadata(),
           ),
@@ -82,6 +89,17 @@ void main() {
 
     expect(find.text(messages.dailyOsPlannerOpenerAsk), findsOneWidget);
     expect(find.text(messages.dailyOsPlannerOpenerDue(0)), findsNothing);
+    expect(
+      find.byKey(const Key('day_planner_opener_plan_it')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a failed read still asks, without the list', (tester) async {
+    await pump(tester, const [], fails: true);
+    final messages = tester.element(find.byType(DayPlannerOpener)).messages;
+
+    expect(find.text(messages.dailyOsPlannerOpenerAsk), findsOneWidget);
     expect(
       find.byKey(const Key('day_planner_opener_plan_it')),
       findsOneWidget,
