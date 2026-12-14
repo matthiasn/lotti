@@ -104,7 +104,7 @@ class _AgentQuickReplyButtonState extends State<AgentQuickReplyButton> {
                   ),
                   SizedBox(width: tokens.spacing.step3),
                   Icon(
-                    Icons.subdirectory_arrow_left_rounded,
+                    LottiIcons.forward,
                     size: tokens.typography.lineHeight.bodyMedium,
                     color: glyphColor,
                   ),
