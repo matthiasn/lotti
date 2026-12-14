@@ -1,5 +1,6 @@
 import 'package:lotti/classes/ai/ai_call_impact.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/conversation/context_budget.dart';
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_wake_trace.dart';
@@ -13,11 +14,15 @@ import 'package:openai_dart/openai_dart.dart';
 /// wake deadline or the output ceiling is recorded as failed with the time it
 /// actually ran. It forwards every chunk and error unchanged.
 class DayAgentTracingInferenceRepository
-    implements InferenceRepositoryInterface {
+    implements InferenceRepositoryInterface, ConversationOutputLimit {
   new({
     required this.delegate,
     required this.trace,
+    this.completionLimit,
   });
+
+  @override
+  final int? completionLimit;
 
   final InferenceRepositoryInterface delegate;
   final DayAgentWakeTrace trace;

@@ -3,8 +3,10 @@ import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/features/agents/projection/compaction_summary.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
 import 'package:lotti/features/agents/projection/summary_sections.dart';
+import 'package:lotti/features/ai/conversation/context_budget.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/one_shot_text_generation.dart';
+import 'package:openai_dart/openai_dart.dart' show ChatMessage;
 
 /// The LLM edge of input-log compaction (ADR 0017): distills folded
 /// [RenderedSource]s into rolling summary prose with a one-shot generation
@@ -125,6 +127,25 @@ class AgentLogLlmSummarizer {
         'New entries to fold in, oldest first:\n'
         '$lines\n\n'
         'Update the running summary to cover the new entries.';
+
+    // Batching caps new entries only. Recheck the running summary and
+    // framing on every chunk before paying for another generation.
+    final budget = ContextBudget.resolve(
+      model: model,
+      provider: provider,
+      completionLimit: maxSummaryTokens,
+    );
+    budget?.remainingAfter(
+      estimateConversationInput(
+        messages: [
+          ChatMessage.system(_systemMessage),
+          ChatMessage.user(prompt),
+        ],
+        tools: null,
+        toolChoice: null,
+        signatures: const {},
+      ),
+    );
 
     final (:text, :cutOff) = await _inference.generateTextChecked(
       prompt: prompt,

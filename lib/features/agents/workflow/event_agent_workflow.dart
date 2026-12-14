@@ -270,6 +270,7 @@ class EventAgentWorkflow with AgentErrorLogging {
       final tools = _contextBuilder.buildToolDefinitions();
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: cloudInferenceRepository,
+        completionLimit: resolvedProfile.thinkingModel?.maxCompletionTokens,
         geminiThinkingMode: resolvedProfile.thinkingModel?.geminiThinkingMode,
         promptCacheKey: await agentPromptCacheKey(
           localHost: syncService.localHost,

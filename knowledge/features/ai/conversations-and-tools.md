@@ -5,13 +5,13 @@ description: The reusable multi-turn loop behind every agent workflow — its tu
 resource: ../../../lib/features/ai/conversation
 tags: [ai, conversation, tool-calling, streaming, tla]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T19:47:55Z }
+generated: { by: codex/gpt-6, at: 2026-12-14T15:59:37Z }
 stale_after: 2027-03-13
 sources:
   - id: conversation
     resource: ../../../lib/features/ai/conversation
     title: ConversationRepository and ConversationManager
-    last_modified: 2026-12-13
+    last_modified: 2026-12-14
   - id: cache-key
     resource: ../../../lib/features/agents/workflow/agent_prompt_cache_key.dart
     title: Mistral prompt cache key scope
@@ -61,11 +61,31 @@ sequenceDiagram
 
 </details>
 
-When AI domain logging is enabled, each turn estimates the serialized
-messages, selected tools, tool choice and Gemini signatures. Diagnostics
-compare the estimate with reported input counts without logging content.
-Window and output reserve remain unknown at this boundary. Estimates do
-not trim messages or change routing.
+## Context budgets
+
+Before every opening, tool continuation and forced retry, the loop uses
+[`ContextBudget.resolve`](../../../lib/features/ai/conversation/context_budget.dart)
+to check whether the provider, endpoint and model have a measured window.
+The loop estimates the JSON for the actual turn, including system and user
+messages, tool pairs, the selected schemas, tool choice and thought signatures.
+The estimate accounts for UUIDs and CJK text embedded in prose. AI domain
+logging compares it with reported input and logs capacity, reserve, margin
+and remaining tokens without prompt content. Unknown routes, including
+local servers and moving aliases, only estimate when that log is enabled.
+
+Verified routes leave 10% of the window for estimation error and provider
+framing. An explicit positive completion limit also goes to the provider.
+Otherwise, the loop sets aside 16,384 tokens for reasoning and the answer
+without imposing a new output cap. The day agent supplies its effective
+per-mode cap through its outer tracing wrapper.
+
+A request that fits exactly can run. Above the limit,
+`ContextBudgetExceeded` stops dispatch before opening an attribution session
+or counting an attempt. The loop retains the assembled messages and the
+usage from earlier calls. It records a content-free diagnostic in
+`lastError` and propagates the error for workflows that own recovery.
+The budget check never removes an approval, splits a tool round or switches
+providers. The existing message-count limit still applies independently.
 
 Each provider turn contributes one usage snapshot. `sendMessage` retains
 the latest reported values within the stream for both the per-call
@@ -84,7 +104,11 @@ and retain the three-call limit. Short results keep their original format.
 Long results return a JSON `userData` fragment and, until the last page,
 a `next` value to pass as `cursor` on the same read. A wake keeps only the
 continuation digest and offset. A changed result invalidates the cursor.
-Earlier pages remain in the conversation and count toward the next estimate.
+On a verified route, the tool batch also shares the remaining allowance
+through a Dart zone. Each page accounts for JSON escaping, the assistant
+message and results already appended in the batch, leaving 256 tokens for
+framing and the continuation. Earlier pages remain in the conversation.
+The next request checks the actual tools and continuation again.
 
 `CloudInferenceWrapper` adapts `CloudInferenceRepository` to
 `InferenceRepositoryInterface`, so cloud and local providers participate in the

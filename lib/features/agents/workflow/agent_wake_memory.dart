@@ -5,6 +5,7 @@ import 'package:lotti/features/agents/service/agent_log_llm_summarizer.dart';
 import 'package:lotti/features/agents/sync/agent_input_capture_service.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
+import 'package:lotti/features/ai/conversation/context_budget.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 /// The read-flip outcome of one wake's memory pipeline
@@ -111,7 +112,9 @@ class AgentWakeMemory {
 
   /// Step 1b — fold past the [budget] watermark (down to [retainTokens]) with
   /// the wake's resolved [model]/[provider], assemble the compacted log, and
-  /// evaluate the read-flip gates.
+  /// evaluate the read-flip gates. Verified windows can tighten both
+  /// watermarks proportionally before a fold. Checkpoint coverage and
+  /// source order remain the compactor's responsibility.
   ///
   /// [inlineEvents] join the substrate (e.g. resolved proposal verdicts via
   /// `decisionEventsFromLedger`); [captureSucceeded] is [capture]'s result.
@@ -125,6 +128,7 @@ class AgentWakeMemory {
     required DateTime at,
     required String threadId,
     required String runKey,
+    int? completionLimit,
     int budget = 50000,
     int retainTokens = 20000,
     List<InputEvent> inlineEvents = const [],
@@ -142,7 +146,16 @@ class AgentWakeMemory {
       );
     }
 
+    final route = ContextBudget.resolve(
+      model: model,
+      provider: provider,
+      completionLimit: completionLimit,
+    );
+    final limits =
+        route?.historyLimits(budget, retainTokens) ??
+        (trigger: budget, retain: retainTokens);
     final compactor = AgentLogCompactor(
+      estimateTailTokens: route == null ? null : estimateStructuredTokens,
       syncService: syncService,
       inlineEvents: inlineEvents,
       resolveInlineContent: resolveInlineContent,
@@ -156,8 +169,8 @@ class AgentWakeMemory {
       try {
         final prepared = await compactor.compactAndAssemble(
           agentId: agentId,
-          budget: budget,
-          retainTokens: retainTokens,
+          budget: limits.trigger,
+          retainTokens: limits.retain,
           summarize: ({required sources, priorSummary}) =>
               summarizerService.summarize(
                 sources: sources,
@@ -196,7 +209,7 @@ class AgentWakeMemory {
     _log(
       'compaction read-flip: capture=$captureSucceeded '
       'elapsedMs=${preparation.elapsedMilliseconds} folded=$folded '
-      'budgetTokens=$budget retainTokens=$retainTokens '
+      'budgetTokens=${limits.trigger} retainTokens=${limits.retain} '
       'assembledChars=${compactedLog?.length ?? -1} '
       'useCompactedLog=$useCompactedLog',
     );

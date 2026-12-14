@@ -11,10 +11,12 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_enums.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_event.dart';
+import 'package:lotti/features/ai/conversation/context_budget.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
+import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -358,6 +360,308 @@ void main() {
           inferenceProviderType: InferenceProviderType.ollama,
         );
       });
+
+      const smallModel = 'ministral-3b-2512';
+      AiConfigInferenceProvider mistral() => provider.copyWith(
+        inferenceProviderType: InferenceProviderType.mistral,
+        baseUrl: 'https://api.mistral.ai/v1',
+      );
+
+      test('accepts the exact limit but rejects an extra token and a larger retry schema', () async {
+        const inputLimit = 131072 - 16384 - 13108;
+        String request(int delta) {
+          const prefix = 'Retain this correction. ';
+          final size = estimateConversationInput(
+            messages: [ChatMessage.user(prefix)],
+            tools: null,
+            toolChoice: null,
+            signatures: const {},
+          );
+          return prefix + 'x' * (4 * (inputLimit - size + delta));
+        }
+
+        var dispatched = 0;
+        _stubGenerateText(mockOllamaRepo).thenAnswer((_) {
+          dispatched++;
+          return Stream.value(_contentResponse('ok'));
+        });
+        for (final delta in [-1, 0, 1]) {
+          final id = repository.createConversation();
+          await repository.sendMessage(
+            conversationId: id,
+            message: request(delta),
+            model: smallModel,
+            provider: mistral(),
+            inferenceRepo: mockOllamaRepo,
+          );
+          expect(
+            repository.getConversation(id)!.lastError,
+            delta > 0 ? isNotNull : isNull,
+          );
+        }
+        expect(dispatched, 2);
+        await expectLater(
+          repository.sendMessage(
+            conversationId: conversationId,
+            message: request(-1),
+            model: smallModel,
+            provider: mistral(),
+            inferenceRepo: mockOllamaRepo,
+            turnBudget: 1,
+            rethrowInferenceErrors: true,
+            toolChoice: ToolChoice.function('write'),
+            tools: const [
+              Tool(
+                type: 'function',
+                function: FunctionDefinition(name: 'write'),
+              ),
+            ],
+          ),
+          throwsA(isA<ContextBudgetExceeded>()),
+        );
+        expect(dispatched, 2);
+      });
+
+      test('passes an explicit reserve only on verified routes', () async {
+        final cloud = MockCloudInferenceRepository();
+        final capped = CloudInferenceWrapper(
+          cloudRepository: cloud,
+          completionLimit: 3072,
+        );
+        final caps = <int?>[];
+        when(
+          () => cloud.generateWithMessages(
+            messages: any(named: 'messages'),
+            model: any(named: 'model'),
+            temperature: any(named: 'temperature'),
+            provider: any(named: 'provider'),
+            maxCompletionTokens: any(named: 'maxCompletionTokens'),
+            thoughtSignatures: any(named: 'thoughtSignatures'),
+            signatureCollector: any(named: 'signatureCollector'),
+            turnIndex: any(named: 'turnIndex'),
+            impactCollector: any(named: 'impactCollector'),
+          ),
+        ).thenAnswer((invocation) {
+          caps.add(invocation.namedArguments[#maxCompletionTokens] as int?);
+          return Stream.value(_contentResponse('ok'));
+        });
+        for (final route in [mistral(), provider]) {
+          await repository.sendMessage(
+            conversationId: conversationId,
+            message: 'check',
+            model: smallModel,
+            provider: route,
+            inferenceRepo: capped,
+          );
+        }
+        expect(caps, [3072, null]);
+      });
+
+      test('the resolved completion allowance changes admission', () async {
+        final cloud = MockCloudInferenceRepository();
+        final capped = CloudInferenceWrapper(
+          cloudRepository: cloud,
+          completionLimit: 120000,
+        );
+        final result = await repository.sendMessage(
+          conversationId: conversationId,
+          message: 'do not dispatch',
+          model: smallModel,
+          provider: mistral(),
+          inferenceRepo: capped,
+        );
+        expect(result, const InferenceUsage.skipped());
+        expect(
+          repository.getConversation(conversationId)!.lastError,
+          contains('reserve=120000'),
+        );
+        verifyZeroInteractions(cloud);
+      });
+
+      test(
+        'an unverified endpoint with the same model ID stays observation-only',
+        () async {
+          _stubGenerateText(mockOllamaRepo)
+              .thenAnswer((_) => Stream.value(_contentResponse('ok')));
+          await repository.sendMessage(
+            conversationId: conversationId,
+            message: 'x' * 530000,
+            model: smallModel,
+            provider: mistral().copyWith(baseUrl: 'http://localhost:9000'),
+            inferenceRepo: mockOllamaRepo,
+          );
+          expect(
+            repository.getConversation(conversationId)!.messages.last.text,
+            'ok',
+          );
+        },
+      );
+
+      test(
+        'refuses oversized input before dispatch even without logging',
+        () async {
+          when(() => mockLogger.enabledDomains).thenReturn({});
+          var dispatched = false;
+          _stubGenerateText(mockOllamaRepo).thenAnswer((_) {
+            dispatched = true;
+            return Stream.value(_contentResponse('unexpected'));
+          });
+          final usage = await repository.sendMessage(
+            conversationId: conversationId,
+            message: 'Keep approval pending. ${'x' * 530000}',
+            model: smallModel,
+            provider: mistral(),
+            inferenceRepo: mockOllamaRepo,
+          );
+          expect(dispatched, isFalse);
+          expect(usage, const InferenceUsage.skipped());
+          final manager = repository.getConversation(conversationId)!;
+          expect(manager.lastError, contains('131072'));
+          expect(manager.lastError, isNot(contains('approval')));
+          expect(
+            manager.messages.single.text,
+            startsWith('Keep approval pending.'),
+          );
+        },
+      );
+
+      test(
+        'a refused continuation closes standalone attribution before rethrow',
+        () async {
+          final bench = _registerInteractionCapture();
+          _stubGenerateText(mockOllamaRepo)
+              .thenAnswer((_) => Stream.value(_idlessToolCallsResponse(1)));
+          when(
+            () => mockStrategy.processToolCalls(
+              toolCalls: any(named: 'toolCalls'),
+              manager: any(named: 'manager'),
+            ),
+          ).thenAnswer((invocation) async {
+            final manager =
+                invocation.namedArguments[#manager] as ConversationManager;
+            final calls =
+                invocation.namedArguments[#toolCalls] as List<ToolCall>;
+            manager.addToolResponse(
+              toolCallId: calls.single.id,
+              response: 'ok',
+            );
+            return ConversationAction.continueConversation;
+          });
+          when(() => mockStrategy.getContinuationPrompt(any()))
+              .thenReturn('x' * 480000);
+          await expectLater(
+            repository.sendMessage(
+              conversationId: conversationId,
+              message: 'Keep my correction',
+              model: smallModel,
+              provider: mistral(),
+              inferenceRepo: mockOllamaRepo,
+              strategy: mockStrategy,
+              rethrowInferenceErrors: true,
+            ),
+            throwsA(isA<ContextBudgetExceeded>()),
+          );
+          expect(_capturedEvents(bench), hasLength(1));
+          verify(
+            () => bench.service.prepareCompletion(
+              attributionId: any(named: 'attributionId'),
+              outputs: const [],
+              status: AiWorkStatus.partial,
+              errorCode: 'context_budget_exceeded',
+            ),
+          ).called(1);
+          verify(() => bench.service.finalize(any())).called(1);
+        },
+      );
+
+      test(
+        'rechecks tool results, keeps pairs and counts only dispatched usage',
+        () async {
+          var requests = 0;
+          _stubGenerateText(mockOllamaRepo).thenAnswer((_) {
+            if (++requests > 1) {
+              return Stream.value(_contentResponse('unexpected'));
+            }
+            return Stream.value(
+              _idlessToolCallsResponse(1).copyWith(
+                usage: const Usage(
+                  promptTokens: 140,
+                  completionTokens: 12,
+                  totalTokens: 152,
+                ),
+              ),
+            );
+          });
+          when(
+            () => mockStrategy.processToolCalls(
+              toolCalls: any(named: 'toolCalls'),
+              manager: any(named: 'manager'),
+            ),
+          ).thenAnswer((invocation) async {
+            final manager =
+                invocation.namedArguments[#manager] as ConversationManager;
+            final calls =
+                invocation.namedArguments[#toolCalls] as List<ToolCall>;
+            expect(remainingToolTokens, greaterThan(90000));
+            manager.addToolResponse(
+              toolCallId: calls.single.id,
+              response: 'x' * 480000,
+            );
+            return ConversationAction.continueConversation;
+          });
+          when(() => mockStrategy.getContinuationPrompt(any()))
+              .thenReturn('Continue');
+          final usage = await repository.sendMessage(
+            conversationId: conversationId,
+            message: 'Keep the deadline',
+            model: smallModel,
+            provider: mistral(),
+            inferenceRepo: mockOllamaRepo,
+            strategy: mockStrategy,
+          );
+          expect(requests, 1);
+          expect(usage?.inputTokens, 140);
+          expect(usage?.outputTokens, 12);
+          final manager = repository.getConversation(conversationId)!;
+          expect(manager.lastError, contains('131072'));
+          expect(_protocolFaults(manager.messages), isEmpty);
+          expect(manager.messages.map((m) => m.role), [
+            'user',
+            'assistant',
+            'tool',
+            'user',
+          ]);
+        },
+      );
+
+      test(
+        'a known route logs numeric headroom without exposing content',
+        () async {
+          when(() => mockLogger.enabledDomains).thenReturn({LogDomain.ai});
+          _stubGenerateText(mockOllamaRepo)
+              .thenAnswer((_) => Stream.value(_contentResponse('ok')));
+          await repository.sendMessage(
+            conversationId: conversationId,
+            message: 'private correction',
+            model: smallModel,
+            provider: mistral(),
+            inferenceRepo: mockOllamaRepo,
+          );
+          final line =
+              verify(
+                    () => mockLogger.log(
+                      LogDomain.ai,
+                      captureAny(that: contains('estimatedInput=')),
+                      subDomain: any(named: 'subDomain'),
+                    ),
+                  ).captured.single
+                  as String;
+          expect(line, contains('capacity=131072'));
+          expect(line, contains('reserve=16384'));
+          expect(line, matches(RegExp(r'remaining=\d+')));
+          expect(line, isNot(contains('private correction')));
+        },
+      );
 
       test('throws error for non-existent conversation', () async {
         expect(

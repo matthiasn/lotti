@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_event.dart';
 import 'package:lotti/features/agents/projection/compaction_summary.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
 import 'package:lotti/features/agents/service/agent_log_llm_summarizer.dart';
+import 'package:lotti/features/ai/conversation/context_budget.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -112,6 +114,28 @@ void main() {
         sourceCreatedAt: DateTime.utc(2024, 3, day),
         content: {'entryType': 'text', 'text': text},
       );
+
+  test(
+    'a prior summary that cannot fit prevents a partial checkpoint',
+    () async {
+      scriptedOutputs = [
+        ['must not run'],
+      ];
+      await expectLater(
+        summarizer().summarize(
+          sources: [src('new', 'keep the deadline')],
+          priorSummary: 'x' * 500000,
+          model: 'ministral-3b-2512',
+          provider: provider.copyWith(
+            inferenceProviderType: InferenceProviderType.mistral,
+            baseUrl: 'https://api.mistral.ai/v1',
+          ),
+        ),
+        throwsA(isA<ContextBudgetExceeded>()),
+      );
+      expect(prompts, isEmpty);
+    },
+  );
 
   test(
     'distills sources with the wake model + provider, oldest first',

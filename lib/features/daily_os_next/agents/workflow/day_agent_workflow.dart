@@ -429,11 +429,9 @@ class DayAgentWorkflow with AgentErrorLogging {
     final provider = resolvedProfile.thinkingProvider;
     trace.recordModel(modelId);
 
-    // Memory substrate (ADR 0016/0017): the day agent's durable inputs —
-    // submitted capture transcripts and its own observations — are ALREADY
-    // synced log entities, so they join the event log as inline/projected
-    // events (no payload capture step). The pipeline folds them past the
-    // trigger watermark and assembles the compacted day log.
+    // Synced transcripts and observations enter the log as inline events
+    // without payload capture (ADR 0016/0017). Wake kind is resolved after
+    // assembly, so use the conservative default reserve until dispatch.
     final memory = AgentWakeMemory(
       syncService: syncService,
       logSummarizer: logSummarizer,
@@ -726,6 +724,7 @@ class DayAgentWorkflow with AgentErrorLogging {
       final tracedRepo = DayAgentTracingInferenceRepository(
         delegate: inferenceRepo,
         trace: trace,
+        completionLimit: outputBudgetRepo.maxCompletionTokens,
       );
       trace.recordPrompt(userMessage.length);
       var usage = await conversationRepository.sendMessage(
