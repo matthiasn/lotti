@@ -401,14 +401,25 @@ void main() {
     }
 
     testWidgets(
-      'the title keeps the same box when manage mode is toggled, so entering '
-      'manage mode never re-wraps every row',
+      'browsing gives the title the full width bar the chevron, and managing '
+      'takes the room two actions need — so no dead column sits right of a '
+      'lone chevron',
       (tester) async {
         final browsing = await titleBoxAt(tester, manageMode: false);
         final managing = await titleBoxAt(tester, manageMode: true);
 
-        expect(managing.width, browsing.width);
-        expect(managing.height, browsing.height);
+        final tokens = tester.element(find.byType(LinkedTaskRow)).designTokens;
+        final chevronSlot = tokens.spacing.step6 - tokens.spacing.step1 * 2;
+        final actionsRail = tokens.spacing.step9 * 2;
+        expect(
+          managing.width,
+          lessThan(browsing.width),
+          reason: 'manage mode reserves its two actions',
+        );
+        expect(
+          browsing.width - managing.width,
+          closeTo(actionsRail - chevronSlot, 0.5),
+        );
       },
     );
 
