@@ -4,6 +4,50 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.135]
+
+### Changed
+
+- **The day planner plans what is due without being asked.** Opening the
+  chat for today or a day ahead, the planner speaks first: it lists the
+  tasks due by that day, overdue ones included, says it plans those in
+  first, and asks whether you have fixed appointments. One tap answers
+  "No fixed appointments, plan my day". Every plan it drafts now includes
+  the due work, unless you set a task aside in the chat. When the day can't
+  hold everything, it keeps the due work and tells you what doesn't fit.
+- **The agent's suggested replies in the chat are easier to read and tap.**
+  They were thin pills that cut off longer answers and, on hover, grew taller
+  with different corners. Each reply is now a full-width button that shows its
+  whole text, and the agent's recommended reply is framed in the accent
+  colour. Hovering only changes colour.
+- **Agents leave room for a reply on supported Mistral models.** When a
+  conversation gets long, Lotti reads smaller portions of documents and
+  reports. If the essential context still looks too large, Lotti stops
+  before sending the next request.
+
+### Fixed
+
+- **A task moved into a category with an agent now gets that agent.**
+  Before, only a task that had no category at all got one; a task moved
+  from another category stayed without an agent. This applies in the
+  task's header and in the day chat. A task made from the desktop menu's
+  New task, or by the event agent as a follow-up, now gets its category's
+  agent too, as tasks made any other way already did.
+- **Chats open at the bottom straight away.** Opening a chat, such as the day
+  planner beside the Daily OS page, made it crawl down to the latest message
+  in slow motion while its cards loaded. It now opens at the latest message,
+  with nothing scrolling by, and so does switching to another day. Replies
+  that arrive while you read still glide into view.
+- **Linked tasks use the whole width of the card.** The title and the
+  one-liner of a linked task broke at about two thirds of the card, leaving an
+  empty column beside a single arrow. They now run up to the arrow. Turning on
+  Manage still makes room for the two buttons.
+- **Changing reading speed during startup could reset other speech settings.**
+  Lotti now keeps your saved voice, model and audio preferences when you
+  change one setting while the others are still loading.
+- **Cleared searches could reappear after a storage error.** New searches now
+  start with an empty history as soon as you clear the list.
+
 ## [1.1.134]
 
 ### Added
