@@ -17,6 +17,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../relationships/helpers/test_people.dart';
+import '../test_data/entity_factories.dart';
 
 void main() {
   late MockJournalDb mockJournalDb;
@@ -143,6 +144,65 @@ void main() {
     expect(entryText.plainText, 'Everyone asked.');
     expect(captured[2], eventId); // linkedId links the task to the event
     expect(captured[3], categoryId);
+  });
+
+  test("the follow-up task gets its category's default agent, as every "
+      'other way of making a task does', () async {
+    final agents = MockTaskAgentService();
+    when(
+      () => agents.createTaskAgent(
+        taskId: any(named: 'taskId'),
+        allowedCategoryIds: any(named: 'allowedCategoryIds'),
+        templateId: any(named: 'templateId'),
+        profileId: any(named: 'profileId'),
+        setupOrigin: any(named: 'setupOrigin'),
+        setupOriginEntityId: any(named: 'setupOriginEntityId'),
+        awaitContent: any(named: 'awaitContent'),
+        automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+      ),
+    ).thenAnswer((_) async => makeTestIdentity());
+    when(
+      () => mockCache.getCategoryById(categoryId),
+    ).thenReturn(category.copyWith(defaultTemplateId: 'template-1'));
+    when(
+      () => mockPersistenceLogic.createTaskEntry(
+        data: any(named: 'data'),
+        entryText: any(named: 'entryText'),
+        linkedId: any(named: 'linkedId'),
+        categoryId: any(named: 'categoryId'),
+      ),
+    ).thenAnswer(
+      (_) async => createdTask.copyWith(
+        meta: meta('task-9', categoryId: categoryId),
+      ),
+    );
+
+    final result =
+        await EventToolDispatcher(
+          journalDb: mockJournalDb,
+          journalRepository: mockJournalRepository,
+          persistenceLogic: mockPersistenceLogic,
+          entitiesCacheService: mockCache,
+          taskAgentService: agents,
+        ).dispatch(
+          EventAgentToolNames.suggestFollowUpTask,
+          {'title': 'Share the album'},
+          eventId,
+        );
+
+    expect(result.success, isTrue);
+    verify(
+      () => agents.createTaskAgent(
+        taskId: 'task-9',
+        allowedCategoryIds: {categoryId},
+        templateId: 'template-1',
+        profileId: 'profile-1',
+        setupOrigin: any(named: 'setupOrigin'),
+        setupOriginEntityId: categoryId,
+        awaitContent: any(named: 'awaitContent'),
+        automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+      ),
+    ).called(1);
   });
 
   test(

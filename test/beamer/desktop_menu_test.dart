@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/beamer/desktop_menu.dart';
+import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/domain/app_command_handler.dart';
 import 'package:lotti/features/keyboard/ui/app_command_host.dart';
@@ -10,13 +11,17 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../features/agents/test_data/entity_factories.dart';
+import '../features/categories/test_utils.dart';
 import '../helpers/fallbacks.dart';
 import '../mocks/mocks.dart';
+import '../test_data/test_data.dart';
 import '../widget_test_utils.dart';
 
 void main() {
@@ -183,6 +188,99 @@ void main() {
                 data: any(named: 'data'),
                 entryText: any(named: 'entryText'),
                 linkedId: id,
+              ),
+            ).called(1);
+          } finally {
+            debugDefaultTargetPlatformOverride = null;
+          }
+        },
+      );
+
+      testWidgets(
+        "File menu's new task gets the default agent of the category it "
+        'lands in',
+        (tester) async {
+          const id = '123e4567-e89b-12d3-a456-426614174000';
+          final nav = MockNavService();
+          when(() => nav.beamerDelegates).thenReturn([]);
+          when(() => nav.index).thenReturn(0);
+          when(nav.getSavedRoute).thenAnswer((_) async => '/journal/$id');
+          final cache = MockEntitiesCacheService();
+          when(() => cache.getCategoryById(any())).thenReturn(
+            CategoryTestUtils.createTestCategory(
+              id: 'cat-crew',
+              defaultTemplateId: 'template-crew',
+            ),
+          );
+          await setUpTestGetIt(
+            additionalSetup: () => getIt
+              ..registerSingleton<NavService>(nav)
+              ..registerSingleton<EntitiesCacheService>(cache),
+          );
+          addTearDown(tearDownTestGetIt);
+          // Linked to an entry in the crew's category, the task lands there.
+          final task = testTask.copyWith(
+            meta: testTask.meta.copyWith(categoryId: 'cat-crew'),
+          );
+          final persistence = MockPersistenceLogic();
+          when(
+            () => persistence.createTaskEntry(
+              data: any(named: 'data'),
+              entryText: any(named: 'entryText'),
+              linkedId: id,
+            ),
+          ).thenAnswer((_) async => task);
+          final agents = MockTaskAgentService();
+          when(
+            () => agents.createTaskAgent(
+              taskId: any(named: 'taskId'),
+              allowedCategoryIds: any(named: 'allowedCategoryIds'),
+              templateId: any(named: 'templateId'),
+              profileId: any(named: 'profileId'),
+              setupOrigin: any(named: 'setupOrigin'),
+              setupOriginEntityId: any(named: 'setupOriginEntityId'),
+              awaitContent: any(named: 'awaitContent'),
+              automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+            ),
+          ).thenAnswer((_) async => makeTestIdentity());
+          debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+          try {
+            await tester.pumpWidget(
+              makeTestableWidget(
+                const DesktopMenuWrapper(child: SizedBox.shrink()),
+                overrides: [
+                  persistenceLogicProvider.overrideWithValue(persistence),
+                  projectRepositoryProvider.overrideWithValue(
+                    MockProjectRepository(),
+                  ),
+                  taskAgentServiceProvider.overrideWithValue(agents),
+                ],
+              ),
+            );
+            await tester.pump();
+            final bar = tester.widget<PlatformMenuBar>(
+              find.byType(PlatformMenuBar),
+            );
+            final file = bar.menus.whereType<PlatformMenu>().singleWhere(
+              (menu) => menu.label == 'File',
+            );
+            final create = file.menus.whereType<PlatformMenu>().single;
+            create.menus
+                .singleWhere((item) => item.label == 'Task')
+                .onSelected!();
+            await tester.pump();
+            verify(
+              () => agents.createTaskAgent(
+                taskId: task.meta.id,
+                allowedCategoryIds: {'cat-crew'},
+                templateId: 'template-crew',
+                profileId: any(named: 'profileId'),
+                setupOrigin: any(named: 'setupOrigin'),
+                setupOriginEntityId: 'cat-crew',
+                awaitContent: any(named: 'awaitContent'),
+                automaticUpdatesEnabled: any(
+                  named: 'automaticUpdatesEnabled',
+                ),
               ),
             ).called(1);
           } finally {

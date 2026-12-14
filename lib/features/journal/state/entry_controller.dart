@@ -249,9 +249,10 @@ class EntryController extends AsyncNotifier<EntryState?> {
   /// checklists and their items, and the project link of a moved task whose
   /// project is not in the new category ([EntryCategoryMove]). The move is
   /// recorded first, so one the app dies in is finished at the next start.
-  /// A task given its first category gets that category's default task
-  /// agent, as it would have had it been created there, unless it has an
-  /// agent already. An event given a category gets that category's default
+  /// A task moved into a category — its first, or from one without an
+  /// agent — gets that category's default task agent, as it would have had
+  /// it been created there, unless it has an agent already
+  /// ([assignMovedTaskCategoryAgent]). An event given a category gets that category's default
   /// event agent the same way, and its media catch up
   /// ([_assignCategoryEventAgent]). Returns whether this entry's own write
   /// landed.
@@ -261,8 +262,14 @@ class EntryController extends AsyncNotifier<EntryState?> {
         .read(entryCategoryMoveProvider)
         .move(id, categoryId);
     if (landed && categoryId != null) {
-      if (before is Task && before.meta.categoryId == null) {
-        await _assignFirstCategoryAgent(categoryId);
+      if (before is Task) {
+        await assignMovedTaskCategoryAgent(
+          ref.read(taskAgentServiceProvider),
+          _journalDb,
+          id,
+          categoryId: categoryId,
+          domainLogger: ref.read(domainLoggerProvider),
+        );
       } else if (before is JournalEvent) {
         await _assignCategoryEventAgent(categoryId);
       }
@@ -301,28 +308,6 @@ class EntryController extends AsyncNotifier<EntryState?> {
         error,
         stackTrace: stackTrace,
         message: 'Failed to assign the agent of an event given a category',
-      );
-    }
-  }
-
-  /// [categoryId]'s default agent for this task, now that it has its first
-  /// category — unless a later move has taken the task elsewhere meanwhile,
-  /// since a move between categories starts nothing. A failure is logged:
-  /// the category itself has landed.
-  Future<void> _assignFirstCategoryAgent(String categoryId) async {
-    final service = ref.read(taskAgentServiceProvider);
-    final logger = ref.read(domainLoggerProvider);
-    try {
-      if (await service.getTaskAgentForTask(id) != null) return;
-      final task = await _fetch();
-      if (task is! Task || task.meta.categoryId != categoryId) return;
-      await autoAssignCategoryAgentWith(service, task, domainLogger: logger);
-    } catch (error, stackTrace) {
-      logger.error(
-        LogDomain.agentWorkflow,
-        error,
-        stackTrace: stackTrace,
-        message: 'Failed to assign the agent of a task first given a category',
       );
     }
   }

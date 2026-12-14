@@ -174,7 +174,7 @@ class _GoalHeader extends StatelessWidget {
               key: const ValueKey('goal-category-crumb'),
               entryId: ref.watch(goalEntryIdProvider(agentId)),
               categoryId: categoryAsync.value,
-              onMoved: () =>
+              onMoved: (_) =>
                   container.invalidate(goalCategoryIdProvider(agentId)),
             );
           },

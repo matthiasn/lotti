@@ -214,6 +214,7 @@ final eventChangeSetConfirmationServiceProvider =
           persistenceLogic: ref.read(persistenceLogicProvider),
           entitiesCacheService: getIt<EntitiesCacheService>(),
           domainLogger: logger,
+          taskAgentService: ref.watch(taskAgentServiceProvider),
         ).dispatch,
         labelsRepository: ref.watch(labelsRepositoryProvider),
         domainLogger: logger,

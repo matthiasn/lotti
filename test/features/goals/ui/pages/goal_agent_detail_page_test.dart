@@ -545,7 +545,7 @@ void main() {
           overrides: overrides,
         ),
       );
-      onMoved();
+      onMoved('cat-ops');
       await tester.pump();
 
       expect(tester.takeException(), isNull);

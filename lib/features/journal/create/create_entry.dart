@@ -385,6 +385,39 @@ Future<void> autoAssignCategoryAgentWith(
   }
 }
 
+/// The default agent of the category task [taskId] has just been moved to,
+/// so a task moved into a category ends up as if it had been created there
+/// — whether it had no category before or one without an agent. Nothing
+/// happens when the task has an agent already, is no longer a task, or a
+/// later move has taken it out of [categoryId] meanwhile. A failure is
+/// reported to [domainLogger]: the move itself has landed.
+Future<void> assignMovedTaskCategoryAgent(
+  TaskAgentService service,
+  JournalDb journalDb,
+  String taskId, {
+  required String categoryId,
+  required DomainLogger domainLogger,
+}) async {
+  try {
+    if (await service.getTaskAgentForTask(taskId) != null) return;
+    final task = await journalDb.journalEntityById(taskId);
+    if (task is! Task || task.meta.categoryId != categoryId) return;
+    await autoAssignCategoryAgentWith(
+      service,
+      task,
+      domainLogger: domainLogger,
+    );
+  } catch (error, stackTrace) {
+    domainLogger.error(
+      LogDomain.agentWorkflow,
+      error,
+      stackTrace: stackTrace,
+      subDomain: 'assignMovedTaskCategoryAgent',
+      message: 'Failed to assign the agent of a task moved into a category',
+    );
+  }
+}
+
 /// Auto-creates an event agent for [event] if the event's category has a
 /// `defaultEventTemplateId` set. The agent is created in content-awaiting mode
 /// so it won't narrate until the event has real content (a photo/note).

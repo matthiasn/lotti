@@ -258,7 +258,7 @@ projection) is drawn through the front chat's own pieces: one
 `AgentReplyScope`. A created task proposal, and an older reply's `MadeTasks`,
 draw as `DayChatTaskRow`s: the task's
 category as the shared `CategoryCrumb`, so a task filed in the wrong category
-moves right there (a move between categories, so it starts no agent), over the
+moves right there (and gets the new category's agent if it has none), over the
 task's `LinkedTaskRow`, which opens it; the row reads the task live and reads
 it again after a move; the pane keeps every made task's preview watched while
 it is open, so a row scrolled back draws at once instead of collapsing while it
