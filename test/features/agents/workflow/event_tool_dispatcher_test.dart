@@ -1013,6 +1013,50 @@ void main() {
       );
     }
 
+    test('a task found from an earlier run whose agent cannot be looked up '
+        'is still reported made, and the lookup failure logged', () async {
+      when(
+        () => mockJournalDb.journalEntityMapForIdsIncludingDeleted([derivedId]),
+      ).thenAnswer((_) async => {derivedId: createdTask});
+      when(
+        () => mockJournalDb.journalEntityById(derivedId),
+      ).thenAnswer((_) async => createdTask);
+      when(
+        () => mockPersistenceLogic.createLink(fromId: eventId, toId: derivedId),
+      ).thenAnswer((_) async => true);
+      final agents = MockTaskAgentService();
+      when(
+        () => agents.getTaskAgentForTask(derivedId),
+      ).thenThrow(StateError('agents down'));
+      final logger = MockDomainLogger();
+
+      final result =
+          await EventToolDispatcher(
+            journalDb: mockJournalDb,
+            journalRepository: mockJournalRepository,
+            persistenceLogic: mockPersistenceLogic,
+            entitiesCacheService: mockCache,
+            domainLogger: logger,
+            taskAgentService: agents,
+          ).dispatch(
+            EventAgentToolNames.suggestFollowUpTask,
+            effect.addTo({'title': 'Share the album'}),
+            eventId,
+          );
+
+      expect(result.success, isTrue);
+      expect(result.mutatedEntityId, derivedId);
+      verify(
+        () => logger.error(
+          LogDomain.agentWorkflow,
+          isA<StateError>(),
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
+          subDomain: 'event-followup',
+          message: 'Could not check the agent of a follow-up task made before',
+        ),
+      ).called(1);
+    });
+
     // An earlier application can have stopped between the task and its
     // link to the event — the app died — so a run again links a live task
     // and creates nothing (`specs/tla/ChangeDispatchRecovery.tla`,
