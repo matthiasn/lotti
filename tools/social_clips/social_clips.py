@@ -316,7 +316,10 @@ def analysed(folder: Path, brief: dict, method: str) -> bool:
         lips = json.loads((folder / f"{brief['id']}.lipsync.json").read_text())
         timing = json.loads((folder / f"{brief['id']}.timing.json").read_text())
         steps = [cue["step"] for cue in timing["cues"]]
-        usable = lips["source"] == method and isinstance(lips["visemes"], list)
+        times = [cue["t"] for cue in timing["cues"]] + [timing["duration"]] + [v["t"] for v in lips["visemes"]]
+        usable = (lips["source"] == method and (folder / timing["audio"]).is_file()
+                  and all(isinstance(t, (int, float)) for t in times)
+                  and all(isinstance(v["shape"], str) for v in lips["visemes"]))
     except (OSError, ValueError, KeyError, TypeError):      # missing, or not what the analysis writes
         return False
     return usable and steps == [b["id"] for b in brief["beats"]]
