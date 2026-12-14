@@ -7156,6 +7156,7 @@ void main() {
         extraOverrides: [
           persistenceLogicProvider.overrideWithValue(persistence),
           projectRepositoryProvider.overrideWithValue(MockProjectRepository()),
+          taskAgentServiceProvider.overrideWithValue(MockTaskAgentService()),
         ],
       );
 
@@ -7684,7 +7685,6 @@ void main() {
           userActivityService: userActivityService,
           linkedIdResolver: () async => null,
           createTextEntryAction: ({String? linkedId}) async => null,
-          createTaskAction: ({String? linkedId}) async => null,
           captureScreenshotAction: ({String? linkedId}) async => null,
         ),
         extraOverrides: overrides,
@@ -7867,7 +7867,6 @@ void main() {
           userActivityService: userActivityService,
           linkedIdResolver: () async => null,
           createTextEntryAction: ({String? linkedId}) async => null,
-          createTaskAction: ({String? linkedId}) async => null,
           captureScreenshotAction: ({String? linkedId}) async => null,
         ),
         extraOverrides: [

@@ -12,7 +12,6 @@ class MyBeamerApp extends ConsumerStatefulWidget {
     this.userActivityService,
     this.linkedIdResolver = getIdFromSavedRoute,
     this.createTextEntryAction = createTextEntry,
-    this.createTaskAction,
     this.captureScreenshotAction = createScreenshot,
   });
 
@@ -22,9 +21,6 @@ class MyBeamerApp extends ConsumerStatefulWidget {
   /// Testable boundary around route lookup and side-effectful creation.
   final GlobalCommandLinkedIdResolver linkedIdResolver;
   final GlobalCommandCreationAction createTextEntryAction;
-
-  /// Null creates the task with [TaskCreator.createTask], reporting to the app's logger.
-  final GlobalCommandCreationAction? createTaskAction;
   final GlobalCommandCreationAction captureScreenshotAction;
 
   @override
@@ -268,11 +264,6 @@ class _MyBeamerAppState extends ConsumerState<MyBeamerApp> {
       AppCommandId.createTask: AppCommandHandler(
         invoke: (_) async {
           final linkedId = await widget.linkedIdResolver();
-          final create = widget.createTaskAction;
-          if (create != null) {
-            await create(linkedId: linkedId);
-            return;
-          }
           await createTaskWithCategoryAgent(
             creator: ref.read(taskCreatorProvider),
             agents: ref.read(taskAgentServiceProvider),
