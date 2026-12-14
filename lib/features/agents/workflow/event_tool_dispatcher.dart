@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -108,7 +109,7 @@ class EventToolDispatcher {
 
     if (await _createdBefore(effect, _taskRole, eventId, 'Follow-up task')
         case final ToolExecutionResult existing) {
-      return existing;
+      return _withStoredTaskAgent(existing);
     }
 
     final categoryId = event.meta.categoryId;
@@ -144,7 +145,7 @@ class EventToolDispatcher {
       // have arrived between the check above and the write.
       if (await _createdBefore(effect, _taskRole, eventId, 'Follow-up task')
           case final ToolExecutionResult existing) {
-        return existing;
+        return _withStoredTaskAgent(existing);
       }
       return const ToolExecutionResult(
         success: false,
@@ -160,29 +161,72 @@ class EventToolDispatcher {
       subDomain: 'event-followup',
     );
 
-    final service = taskAgentService;
-    if (service != null) {
-      final assignment = await assignCategoryDefaultTaskAgent(
-        service: service,
-        task: task,
-        category: category,
-      );
-      if (assignment.status == TaskAgentAssignmentStatus.failed) {
-        domainLogger?.error(
-          LogDomain.agentWorkflow,
-          assignment.error ?? 'category agent assignment failed',
-          stackTrace: assignment.stackTrace,
-          subDomain: 'event-followup',
-          message: 'Could not assign the category agent to a follow-up task',
-        );
-      }
-    }
+    await _assignCategoryAgent(task, category);
 
     return ToolExecutionResult(
       success: true,
       output: 'Created follow-up task "$title" (${task.meta.id})',
       mutatedEntityId: task.meta.id,
     );
+  }
+
+  /// Starts [task]'s [category] default agent, as every other way of making
+  /// a task does. A failure is logged: the task itself has landed.
+  Future<void> _assignCategoryAgent(
+    Task task,
+    CategoryDefinition? category,
+  ) async {
+    final service = taskAgentService;
+    if (service == null) return;
+    final assignment = await assignCategoryDefaultTaskAgent(
+      service: service,
+      task: task,
+      category: category,
+    );
+    if (assignment.status == TaskAgentAssignmentStatus.failed) {
+      domainLogger?.error(
+        LogDomain.agentWorkflow,
+        assignment.error ?? 'category agent assignment failed',
+        stackTrace: assignment.stackTrace,
+        subDomain: 'event-followup',
+        message: 'Could not assign the category agent to a follow-up task',
+      );
+    }
+  }
+
+  /// A follow-up task found already made — a replay after the app stopped
+  /// between the task and its agent, or the other device's task — gets its
+  /// agent if it has none yet. A deleted task is left as it is.
+  Future<ToolExecutionResult> _withStoredTaskAgent(
+    ToolExecutionResult existing,
+  ) async {
+    final taskId = existing.mutatedEntityId;
+    final service = taskAgentService;
+    if (!existing.success || taskId == null || service == null) {
+      return existing;
+    }
+    try {
+      if (await service.getTaskAgentForTask(taskId) != null) return existing;
+      final task = await journalDb.journalEntityById(taskId);
+      if (task is Task && task.meta.deletedAt == null) {
+        final categoryId = task.meta.categoryId;
+        await _assignCategoryAgent(
+          task,
+          categoryId == null
+              ? null
+              : entitiesCacheService.getCategoryById(categoryId),
+        );
+      }
+    } catch (error, stackTrace) {
+      domainLogger?.error(
+        LogDomain.agentWorkflow,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'event-followup',
+        message: 'Could not check the agent of a follow-up task made before',
+      );
+    }
+    return existing;
   }
 
   /// Adds the suggested note to the event's timeline: a text entry linked

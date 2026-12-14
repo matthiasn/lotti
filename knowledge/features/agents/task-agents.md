@@ -299,12 +299,14 @@ from the first session.
 Three paths forward category defaults with `setupOrigin: categorySnapshot`
 and the category id. Update all three when adding a category default.
 
-- `assignCategoryDefaultTaskAgent()` serves UI task creation (the desktop
-  menu's New task included), onboarding, day agent captures and block
+- `assignCategoryDefaultTaskAgent()` serves UI task creation (File → New →
+  Task included, via `createTaskWithCategoryAgent`, which reads the stored
+  task back because a task linked to an entry takes the entry's category only
+  in the stored copy), onboarding, day agent captures and block
   actions, the relationship agent and the event agent's
   `suggest_follow_up_task`. A task without an agent that is moved into a
   category gets that category's agent the same way, whether it had no
-  category before or one without an agent (`assignMovedTaskCategoryAgent`,
+  category before or one without an agent (`assignStoredTaskCategoryAgent`,
   from the task header's `EntryController.updateCategoryId` and the day
   chat row's `CategoryCrumb`).
 - `ProjectToolDispatcher._tryAutoAssignTaskAgent()` handles project tasks.

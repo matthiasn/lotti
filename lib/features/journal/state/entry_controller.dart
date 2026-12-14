@@ -252,7 +252,7 @@ class EntryController extends AsyncNotifier<EntryState?> {
   /// A task moved into a category — its first, or from one without an
   /// agent — gets that category's default task agent, as it would have had
   /// it been created there, unless it has an agent already
-  /// ([assignMovedTaskCategoryAgent]). An event given a category gets that category's default
+  /// ([assignStoredTaskCategoryAgent]). An event given a category gets that category's default
   /// event agent the same way, and its media catch up
   /// ([_assignCategoryEventAgent]). Returns whether this entry's own write
   /// landed.
@@ -263,7 +263,7 @@ class EntryController extends AsyncNotifier<EntryState?> {
         .move(id, categoryId);
     if (landed && categoryId != null) {
       if (before is Task) {
-        await assignMovedTaskCategoryAgent(
+        await assignStoredTaskCategoryAgent(
           ref.read(taskAgentServiceProvider),
           _journalDb,
           id,

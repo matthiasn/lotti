@@ -67,8 +67,11 @@ class _CategoryCrumbState extends ConsumerState<CategoryCrumb> {
     final previousId = widget.categoryId;
     if (picked?.id == previousId) return;
     if (!mounted) return;
+    // Taken now: a move that lands after the page is gone still reports back.
+    final onMovedNow = widget.onMoved;
     setState(() => _moving = true);
     final moved = await move.move(entryId, picked?.id);
+    if (moved) onMovedNow?.call(picked?.id);
     if (!mounted) return;
     setState(() => _moving = false);
     if (!moved) {
@@ -78,7 +81,6 @@ class _CategoryCrumbState extends ConsumerState<CategoryCrumb> {
       );
       return;
     }
-    widget.onMoved?.call(picked?.id);
     // Everything the undo needs is taken now, while the page is here: the
     // toast can outlive it — the user may leave before tapping Undo.
     final messenger = ScaffoldMessenger.maybeOf(context);
