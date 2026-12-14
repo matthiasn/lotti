@@ -64,6 +64,14 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
   /// where a single jump landed short of it.
   bool _followLatest = true;
 
+  /// Whether the thread holds its end while it settles after opening:
+  /// rows laid out, cards and answers loaded — each growth lands at once,
+  /// never glides. Opening is no arrival to watch; a chat opens at its
+  /// bottom. Let go once the reader touches the thread or scrolls it up,
+  /// once any scroll ends away from the end, or once a new message
+  /// arrives, which is followed as usual.
+  bool _pinnedToEnd = false;
+
   /// The glide toward the latest, while one runs ([_glideToLatest]).
   ChatGlideScrollActivity? _glide;
 
@@ -107,12 +115,6 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
     _controller = TextEditingController(text: widget.draft)
       ..addListener(_onTyped);
     _wasSending = widget.isSending;
-    if (widget.conversationId != null) {
-      _lastMessageId = widget.history?.value?.lastOrNull?.id;
-      // A conversation restored where it was left keeps its place until
-      // something new arrives or the user returns to the bottom.
-      _followLatest = false;
-    }
     _recorderSubscription = ref.listenManual<ChatRecorderState>(
       chatRecorderControllerProvider,
       (previous, next) {
@@ -194,7 +196,10 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
   @override
   void didUpdateWidget(covariant AgentChatView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.agentId != widget.agentId) {
+    // Another thread in the same view (the day planner's next day) opens
+    // like a first one: at its end.
+    if (oldWidget.agentId != widget.agentId ||
+        oldWidget.conversationId != widget.conversationId) {
       _lastMessageId = null;
       _wasSending = widget.isSending;
     }
@@ -241,15 +246,24 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
             depth: 0,
             direction: ScrollDirection.forward,
           ):
+            _pinnedToEnd = false;
             _followLatest = false;
           // Where a scroll leaves the reader decides whether to follow
           // again: every scroll — a drag, a wheel, a fling, a jump to the
           // latest — where it ends. Content growing is no scroll.
           case ScrollEndNotification(depth: 0, :final metrics):
             _followLatest = metrics.extentAfter <= nearBottom;
+            // A scroll that leaves the thread away from its end — the
+            // reader's, or a host's jump — lets go of the opening's pin.
+            if (!_followLatest) _pinnedToEnd = false;
           // A host that keeps replies where they start (query chat, whose
           // reader reads an answer and its evidence from the top) is not
           // followed as they grow.
+          case ScrollMetricsNotification(depth: 0, :final metrics)
+              when widget.scrollOnReplies &&
+                  _pinnedToEnd &&
+                  metrics.extentAfter > 0:
+            _jumpToEnd();
           case ScrollMetricsNotification(depth: 0, :final metrics)
               when widget.scrollOnReplies &&
                   _followLatest &&
@@ -264,6 +278,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
       child: Listener(
         onPointerDown: (_) {
           _pointersDown++;
+          _pinnedToEnd = false;
           if (_glide?.isActive ?? false) {
             _scrollController.jumpTo(_scrollController.offset);
           }
@@ -348,10 +363,11 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
   /// catch-up glide for the reader's own turn.
   void _scrollToLatest({required bool instant}) {
     _followLatest = true;
+    _pinnedToEnd = instant;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
       if (instant) {
-        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+        _jumpToEnd();
       } else {
         _glideToLatest(catchUp: true);
       }
@@ -377,6 +393,8 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
         messages != null &&
         ((changed && messages.lastOrNull?.role == AgentChatRole.user) ||
             (!_wasSending && widget.isSending));
+    // What arrives after the opening is followed as an arrival again.
+    if (changed && !opened) _pinnedToEnd = false;
     _lastMessageId = latestMessageId;
     _wasSending = widget.isSending;
     if (ownTurn || (opened && widget.scrollOnReplies)) {
