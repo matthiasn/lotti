@@ -250,6 +250,17 @@ class StageConfigTest(unittest.TestCase):
         self.assertIn("beat 3 (c): frames `stage` is already a run", found[0])
         self.assertEqual(clips.problems({"id": "clip", "beats": [beats[0], beats[2]]}, MOODS, GESTURES), [])
 
+    def test_a_kept_voice_keeps_its_mouth_shapes_unless_the_beats_or_the_method_changed(self):
+        brief = {"id": "clip", "beats": [BEAT, {**BEAT, "id": "b"}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            self.assertFalse(clips.analysed(folder, brief, "rhubarb"))
+            (folder / "clip.lipsync.json").write_text(json.dumps({"source": "rhubarb", "visemes": []}))
+            (folder / "clip.timing.json").write_text(json.dumps({"cues": [{"step": "a", "t": 0}, {"step": "b", "t": 1}]}))
+            self.assertTrue(clips.analysed(folder, brief, "rhubarb"))
+            self.assertFalse(clips.analysed(folder, brief, "loudness"))
+            self.assertFalse(clips.analysed(folder, {"id": "clip", "beats": [BEAT]}, "rhubarb"))
+
     def test_without_rhubarb_a_render_stops_and_never_guesses_the_mouth(self):
         for missing in (None, "", "/no/such/rhubarb"):
             with self.assertRaises(SystemExit) as stop:

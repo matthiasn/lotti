@@ -24,16 +24,24 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/journal_page_state.dart';
 import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/model/agent_report_provenance.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
+import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
+import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
 import 'package:lotti/features/ai/ui/image_generation/cover_art_skill_modal.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
@@ -42,6 +50,8 @@ import 'package:lotti/features/demo/seed/demo_world_ai.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
+import 'package:lotti/features/documents/ui/task_documents_section.dart';
 import 'package:lotti/features/github/service/pull_request_service.dart';
 import 'package:lotti/features/github/state/github_providers.dart';
 import 'package:lotti/features/github/ui/pull_request_row.dart';
@@ -88,6 +98,7 @@ import 'package:lotti/utils/relative_age_label.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../classes/task_document_fixtures.dart';
 import '../../../../helpers/clip_story.dart';
 import '../../../../helpers/fake_entry_controller.dart';
 import '../../../../helpers/fallbacks.dart';
@@ -99,6 +110,8 @@ import '../../../../test_utils/fake_journal_page_controller.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/change_set_factories.dart';
 import '../../../agents/test_data/entity_factories.dart';
+import '../../../ai/test_utils.dart'
+    show AiTestDataFactory, aiConfigRepositoryProvider;
 import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
 import '../../../github/pull_request_fixtures.dart';
@@ -809,6 +822,113 @@ void main() {
         );
       });
 
+      // A clip asks for a coding prompt out loud: the agent proposes the
+      // document on its card, with the writing skill and the model to
+      // confirm, and the written prompt then sits among the task's documents.
+      if (clipStoryActive && device.isPhone) {
+        testWidgets('$viewport clip task document proposal — $theme', (
+          tester,
+        ) async {
+          await _pumpTaskSurface(
+            tester,
+            device: device,
+            brightness: brightness,
+            world: world,
+            pageController: pageController,
+            journalRepository: journalRepository,
+            suggestions: [_clipDocumentProposal()],
+            extraOverrides: _clipDocumentWritingOverrides(
+              world.orbitalHabitatTask.meta.id,
+            ),
+            surface: TaskDetailsPage(
+              taskId: world.orbitalHabitatTask.meta.id,
+            ),
+          );
+          final messages = AppLocalizations.of(
+            tester.element(find.byType(TaskDetailsPage)),
+          )!;
+          final generate = find.text(messages.documentProposalGenerate);
+          await tester.scrollUntilVisible(
+            generate,
+            240,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await settleFrames(tester, 6);
+          // The card whole, clear of the page's bottom bar.
+          final scrollable = find.byType(Scrollable).first;
+          final position = tester.state<ScrollableState>(scrollable).position;
+          position.jumpTo(
+            (position.pixels + tester.getTopLeft(generate).dy - 560).clamp(
+              position.minScrollExtent,
+              position.maxScrollExtent,
+            ),
+          );
+          await settleFrames(tester, 6);
+          expect(find.text(_clipPromptTitle), findsOneWidget);
+          // The writing skill the agent chose, by the name its field shows.
+          expect(find.text('Coding prompt'), findsOneWidget);
+          expect(find.textContaining(_clipPromptModel.name), findsOneWidget);
+          expect(generate, findsOneWidget);
+          await captureScreenshot(
+            tester,
+            'task_document_proposal_${viewport}_$theme',
+            subdir: 'manual',
+          );
+        });
+
+        testWidgets('$viewport clip task document written — $theme', (
+          tester,
+        ) async {
+          final taskId = world.orbitalHabitatTask.meta.id;
+          await _pumpTaskSurface(
+            tester,
+            device: device,
+            brightness: brightness,
+            world: world,
+            pageController: pageController,
+            journalRepository: journalRepository,
+            documents: true,
+            extraOverrides: _clipWrittenPromptOverrides(taskId),
+            surface: TaskDetailsPage(taskId: taskId),
+          );
+          final section = find.byType(TaskDocumentsSection);
+          final scrollable = find.byType(Scrollable).first;
+          await tester.scrollUntilVisible(section, 420, scrollable: scrollable);
+          await settleFrames(tester, 6);
+          final position = tester.state<ScrollableState>(scrollable).position;
+          position.jumpTo(
+            (position.pixels + tester.getTopLeft(section).dy - 440).clamp(
+              position.minScrollExtent,
+              position.maxScrollExtent,
+            ),
+          );
+          await settleFrames(tester, 6);
+          expect(
+            find.descendant(of: section, matching: find.text(_clipPromptTitle)),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: section,
+              matching: find.text(_clipPromptOneLiner),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: section,
+              matching: find.byIcon(LottiIcons.aiSpark),
+            ),
+            findsOneWidget,
+          );
+          await captureScreenshot(
+            tester,
+            'task_document_written_${viewport}_$theme',
+            subdir: 'manual',
+          );
+        });
+      }
+
       // A clip follows the pull request its coding agent opened: on the
       // task's own page, while its checks run, once they passed, and merged.
       if (clipStoryActive && device.isPhone) {
@@ -831,7 +951,11 @@ void main() {
               pageController: pageController,
               journalRepository: journalRepository,
               surface: TaskDetailsPage(taskId: taskId),
+              // The prompt its coding agent was given stays among the task's
+              // documents, below the pull request it led to.
+              documents: true,
               extraOverrides: [
+                ..._clipWrittenPromptOverrides(taskId),
                 taskPullRequestsProvider(taskId).overrideWithValue([
                   prEntry(clock: {'a': 1}, snapshot: snapshot),
                 ]),
@@ -1519,6 +1643,150 @@ TaskDueViewCounts _manualDueViewCounts(ManualDemoWorld world) {
 /// none when the story names no project.
 final String _clipProject = clipStoryText('No project');
 
+/// The coding prompt a clip asks for out loud: its title, what the agent was
+/// asked to write, and what the written prompt says of itself.
+final String _clipPromptTitle = clipStoryText(
+  'Coding prompt: Habitat roll-call export',
+);
+final String _clipPromptRequest = clipStoryText(
+  'Write a coding prompt for exporting the morning roll-call as a CSV the '
+  'ground crew can open, with one row per penguin.',
+);
+final String _clipPromptOneLiner = clipStoryText(
+  'Instructions for a coding agent: export the morning roll-call as a CSV, '
+  'one row per penguin, and leave the radio summary as it is.',
+);
+
+final AiConfigInferenceProvider _clipPromptProvider =
+    AiTestDataFactory.createTestProvider(
+      id: 'clip-provider',
+      name: 'Mistral',
+      type: InferenceProviderType.mistral,
+    );
+
+final AiConfigModel _clipPromptModel = AiConfig.model(
+  id: 'clip-model',
+  name: 'Mistral Large 4',
+  providerModelId: 'mistral-large-latest',
+  inferenceProviderId: 'clip-provider',
+  createdAt: manualDemoNow,
+  inputModalities: const [Modality.text],
+  outputModalities: const [Modality.text],
+  isReasoningModel: true,
+) as AiConfigModel;
+
+/// The agent's proposal of that document, as its card on the task shows it.
+PendingSuggestion _clipDocumentProposal() {
+  final item = ChangeItem(
+    toolName: TaskAgentToolNames.proposeDocument,
+    args: {
+      'newTitle': _clipPromptTitle,
+      'request': _clipPromptRequest,
+      'skillId': skillPromptGenId,
+      'profileId': 'clip-profile',
+    },
+    humanSummary: 'Write document "$_clipPromptTitle"',
+  );
+  final changeSet = makeTestChangeSet(
+    id: 'changes-clip-document',
+    agentId: _manualTaskAgentId,
+    taskId: manualOrbitalHabitatTaskId,
+    createdAt: manualDemoNow.subtract(const Duration(minutes: 1)),
+    items: [item],
+  );
+  return PendingSuggestion(
+    changeSet: changeSet,
+    itemIndex: 0,
+    item: item,
+    fingerprint: ChangeItem.fingerprint(item),
+  );
+}
+
+/// What the proposal's card reads: the writing skills, the model its profile
+/// names, no images, and no draft saved.
+List<Override> _clipDocumentWritingOverrides(String taskId) {
+  final profile = AiConfig.inferenceProfile(
+    id: 'clip-profile',
+    name: 'Clip profile',
+    createdAt: manualDemoNow,
+    thinkingModelId: _clipPromptModel.id,
+    thinkingHighEndModelId: _clipPromptModel.id,
+  );
+  final repository = MockAiConfigRepository();
+  when(() => repository.getConfigById(any())).thenAnswer(
+    (invocation) async => switch (invocation.positionalArguments.first) {
+      'clip-profile' => profile,
+      'clip-model' => _clipPromptModel,
+      'clip-provider' => _clipPromptProvider,
+      _ => null,
+    },
+  );
+  when(
+    () => repository.watchConfigsByType(AiConfigType.model),
+  ).thenAnswer((_) => Stream.value([_clipPromptModel]));
+  when(
+    () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
+  ).thenAnswer((_) => Stream.value([_clipPromptProvider]));
+  return [
+    taskDocumentImagesProvider(taskId).overrideWith((ref) async => const []),
+    documentSkillsProvider.overrideWith(
+      (ref) => Stream.value([
+        for (final id in [documentSkillGeneralId, skillPromptGenId])
+          if (findDocumentSkillDefault(id) case final skill?)
+            DocumentSkill(skill: skill, defaultSkill: skill),
+      ]),
+    ),
+    aiConfigRepositoryProvider.overrideWithValue(repository),
+    subjectProfileIdProvider.overrideWith((ref, id) async => 'clip-profile'),
+    taskDocumentSourceProvider.overrideWithValue(null),
+    proposedDocumentOutcomeUnknownProvider.overrideWith(
+      (ref, key) => Future.syncValue(false),
+    ),
+    proposedDocumentDraftSavedProvider.overrideWith(
+      (ref, key) => Future.syncValue(false),
+    ),
+  ];
+}
+
+/// The task's documents holding that prompt, written.
+List<Override> _clipWrittenPromptOverrides(String taskId) {
+  final written = _clipPromptVersion();
+  final document = taskDocumentEntry(
+    clock: {'a': 1},
+    id: written.data.documentId,
+    title: _clipPromptTitle,
+    current: TaskDocumentVersionRef(
+      id: written.meta.id,
+      number: written.data.number,
+      createdAt: written.meta.createdAt,
+    ),
+  );
+  return [
+    taskDocumentsProvider(taskId).overrideWith((ref) => [document]),
+    taskDocumentCurrentVersionProvider((
+      taskId: taskId,
+      documentId: document.id,
+    )).overrideWith((ref) async => written),
+  ];
+}
+
+/// The prompt as the Coding prompt skill wrote it, half an hour ago.
+TaskDocumentVersionEntry _clipPromptVersion() {
+  final version = taskDocumentVersionEntry(
+    documentId: 'clip-coding-prompt',
+    author: TaskDocumentAuthor.agent,
+    markdown: '# $_clipPromptTitle\n\n$_clipPromptRequest',
+  );
+  final at = manualDemoNow.subtract(const Duration(minutes: 30));
+  return version.copyWith(
+    meta: version.meta.copyWith(createdAt: at, updatedAt: at),
+    data: version.data.copyWith(
+      skillId: skillPromptGenId,
+      oneLiner: _clipPromptOneLiner,
+    ),
+  );
+}
+
 /// The pull request of a clip's story as GitHub showed it at each moment the
 /// clip looks at it, opened half an hour before the captures' fixed now.
 final Map<String, PullRequestSnapshot> _clipPullRequestStates = () {
@@ -1565,6 +1833,8 @@ Future<void> _pumpTaskSurface(
   bool showAgentSuggestions = false,
   bool clipboardHasImage = false,
   bool imageGenerationRunning = false,
+  List<PendingSuggestion>? suggestions,
+  bool documents = false,
   List<Override> extraOverrides = const [],
 }) async {
   applyScreenshotDevice(tester, device);
@@ -1642,7 +1912,8 @@ Future<void> _pumpTaskSurface(
               (ref, flagName) => Stream.value(
                 clipStoryActive &&
                     (flagName == enableCompanionFlag ||
-                        flagName == enableAiSummaryTtsFlag),
+                        flagName == enableAiSummaryTtsFlag ||
+                        (documents && flagName == enableTaskDocumentsFlag)),
               ),
             ),
             if (clipStoryActive) ...[
@@ -1722,9 +1993,11 @@ Future<void> _pumpTaskSurface(
             ),
             unifiedSuggestionListProvider.overrideWith(
               (ref, taskId) async => UnifiedSuggestionList(
-                open: showAgentSuggestions
-                    ? _manualTaskAgentSuggestions()
-                    : const [],
+                open:
+                    suggestions ??
+                    (showAgentSuggestions
+                        ? _manualTaskAgentSuggestions()
+                        : const []),
                 activity: const [],
                 agentName: _manualTaskAgentName,
               ),

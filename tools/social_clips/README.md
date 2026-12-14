@@ -102,7 +102,7 @@ words, into the clip's `ui` folder:
 export LOTTI_CLIP_STORY=$PWD/tools/social_clips/stories/walk_in_the_park.json
 export LOTTI_SCREENSHOT_DIR=$PWD/build/social_clips/walk_in_the_park/ui
 fvm flutter test test/features/tasks/ui/widgets/task_manual_screenshots_test.dart \
-  --name "mobile (task (agent suggestions|agent expanded|AI skills)|clip task pull request \w+) — dark"
+  --name "mobile (task (agent suggestions|agent expanded)|clip task pull request \w+|clip task document \w+) — dark"
 fvm flutter test \
   test/features/speech/ui/widgets/recording/audio_recording_manual_screenshots_test.dart --plain-name mobile
 fvm flutter test test/features/agents/ui/ai_summary_card/screenshots_test.dart \
@@ -120,6 +120,13 @@ What a story adds to the task's captures:
   behind the `enable_companion` flag in the app.
 - **A project.** A story that words `No project` puts the task in a project of
   that name, so the breadcrumb reads `Lotti / Documents`.
+- **A coding prompt, asked for out loud.** The agent's proposal of the
+  document on its card, with the writing skill and the model to confirm and
+  Generate (`task_document_proposal_mobile_dark.png`), and the written prompt
+  among the task's documents (`task_document_written_mobile_dark.png`). The
+  story words `Coding prompt: Habitat roll-call export`, its request and its
+  one-liner. Coding prompts are documents now; the entry AI menu no longer
+  offers one, so no clip shows it.
 - **A pull request on the task's page**, titled by the story's wording of
   `Track pull requests`: while its checks run, once they passed, and merged
   (`task_pull_request_<state>_mobile_dark.png`), the page held at one height.
@@ -144,7 +151,9 @@ because the pictures follow the voice:
 2. Run that command. `pro clip companion speaking dark` opens her stage, has
    the player speak with the playhead on each frame's moment and her mouth on
    Rhubarb's shapes, and writes `ui/<frames>/0001.png` onwards.
-3. Render again.
+3. Render again. A voice that was kept keeps its mouth shapes and timings
+   too (`lip sync: kept`): Rhubarb never gives the same shapes twice, and new
+   ones would make the pictures just drawn stale.
 
 A new take, or a changed `playback`, changes `ui/<frames>.json`: the render
 then removes that folder's pictures and stops until they are drawn again.
