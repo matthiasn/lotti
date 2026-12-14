@@ -2,8 +2,8 @@ import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
 import 'package:lotti/features/agents/model/agent_reply_surface.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_quick_reply_button.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -113,23 +113,28 @@ final _quickReplies = ComponentImplementation(
   builder: (context, node, props, _) {
     final scope = AgentReplyScope.of(context);
     final tokens = context.designTokens;
-    return Wrap(
+    final options = props.list('options').whereType<String>().toList();
+    // The agent lists the reply it recommends first; that one is highlighted.
+    return Column(
       key: agentReplyKey(context, node),
-      spacing: tokens.spacing.step2,
-      runSpacing: tokens.spacing.step2,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final option in props.list('options').whereType<String>())
-          DesignSystemChip(
-            key: ValueKey('agent-quick-reply-$option'),
-            label: option,
-            size: DesignSystemChipSize.compactPillTouch,
-            outlined: true,
-            onPressed: scope.canReply
-                ? () async => scope.surface.dispatchAction({
-                    'name': agentQuickReplyAction,
-                    'context': {'text': option},
-                  }, node.componentId)
-                : null,
+        for (final (index, option) in options.indexed)
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: index == options.length - 1 ? 0 : tokens.spacing.step3,
+            ),
+            child: AgentQuickReplyButton(
+              key: ValueKey('agent-quick-reply-$option'),
+              label: option,
+              suggested: index == 0,
+              onPressed: scope.canReply
+                  ? () async => scope.surface.dispatchAction({
+                      'name': agentQuickReplyAction,
+                      'context': {'text': option},
+                    }, node.componentId)
+                  : null,
+            ),
           ),
       ],
     );

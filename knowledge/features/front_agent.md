@@ -2490,8 +2490,8 @@ the task as its header, which opens it, over that task's own
 `PullRequestRow`s read live, a pull request the task no longer holds left
 out — `ReportSections` as `FrontReportSectionsCard`, the stored quote in
 the AI summary's violet card, the lookups' components as
-the closed-task card and the charts, and `QuickReplies` as design-system
-chips. What a tap does comes from the scope (a task opens on top of her, a
+the closed-task card and the charts, and `QuickReplies` as a stack of
+full-width `AgentQuickReplyButton`s, the first framed in the accent. What a tap does comes from the scope (a task opens on top of her, a
 project after closing her), so the catalog itself is static; a card a
 door's preview already shows is left out of her lists. A tapped quick
 reply goes out as an A2UI action (`quick_reply`) on the surface, arrives
