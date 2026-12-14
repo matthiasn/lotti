@@ -5,9 +5,13 @@ description: The eleven Drift/SQLite databases, attachment storage, how connecti
 resource: ../../lib/database
 tags: [architecture, persistence, drift, sqlite, migrations]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T20:41:19Z }
+generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
 stale_after: 2027-04-03
 sources:
+  - id: local-preferences
+    resource: ../../lib/providers/local_preferences.dart
+    title: Initial reads and immediate preference edits
+    last_modified: 2026-12-14
   - id: adr-0079
     resource: ../../docs/adr/0079-recovery-never-replaces-a-live-database.md
     title: ADR 0079 — recovery never replaces a live database
@@ -164,11 +168,18 @@ its transaction under the same restriction as the other group APIs.
 Single-key saves, removals and group saves share a write queue. Cache-based
 no-op checks run inside that queue, so a local save cannot skip against an old
 value while a group is still committing. Failed writes release the queue.
-Closing rejects new writes, drains accepted writes (including successors to a
-failed write), then closes the executor. Repeated close calls share that shutdown.
+Closing rejects new writes and uncached reads. It waits for accepted writes
+and every scheduled or running read batch before releasing the executor.
+Cached values remain readable. Repeated close calls share that shutdown.
 Cache generations advance at commit: a cold read racing a pending or failed
 write can still return the prior persisted value, while a read completing after
 commit resolves to the newly published cache.
+
+The `LocalPreferences` extension on Riverpod's `Ref` shares an initial read for
+each settings key and diagnostic source. Consumers show defaults until the
+value arrives and retain any newer edits. `savePreference` enters the write
+queue immediately and completes after the attempt. Failures are logged under
+a fixed label so a project identifier in the storage key stays out of the label.
 
 ![Settings groups](diagrams/persistence-1.svg)
 

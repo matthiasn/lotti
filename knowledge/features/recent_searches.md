@@ -5,13 +5,13 @@ description: The device-local list of searches run in Tasks, the Logbook, Projec
 resource: ../../lib/features/recent_searches
 tags: [recent-searches, search, navigation, mobile]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-09-29T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
 stale_after: 2027-03-21
 sources:
   - id: src
     resource: ../../lib/features/recent_searches
     title: Recent searches feature source
-    last_modified: 2026-09-29
+    last_modified: 2026-12-14
   - id: shell
     resource: ../../lib/beamer/beamer_app.dart
     title: App shell — hosts the Recents section in the mobile drawer
@@ -93,10 +93,10 @@ only the cap can trim the tail.
 The controller reads the stored list as soon as it is built — by whichever
 caller reaches it first, often the first keystroke of a session or the first
 time the drawer opens — so the Recents section has it by the time it is
-shown. `build` returns the empty list and starts the read unawaited.
+shown. `build` returns the empty list and retains the initial read.
 
-**The store is read once.** `_ensureLoaded` memoizes a single `load()`;
-`build` starts it, and `record` and `clear` await the same future. A record
+**The store is read once.** Explicit submissions, settled queries and clears
+share the same pending read. A record
 that beats the load therefore lands on top of the stored history instead of
 being overwritten by it.
 
@@ -107,7 +107,7 @@ under `RecentSearchesController` instead, and the controller degrades:
 
 | Failure | What happens |
 |---|---|
-| Reading the stored list | Only a *successful* read is memoized. The failed one is dropped, and the next caller reads again, so one bad read does not end Recents for the session. A `record` made while the list cannot be read is dropped — writing it would replace a history that was never read. A `clear` goes ahead: there is nothing it could bring back. |
+| Reading the stored list | A failed read drops that search and allows the next caller to retry. An explicit clear establishes an empty list even on failure. Subsequent searches use this list while the clear is being saved. |
 | Writing the list | The list in memory keeps what was recorded, and the next write carries it. |
 
 A failure that lands after the controller has been disposed is not reported:
@@ -178,13 +178,10 @@ what was looked for on *this* device. Surfaces are stored by
 orphan stored history.
 
 **Writes are applied one at a time, in the order they were asked for.** The
-controller chains every save behind the previous one rather than letting them
-overlap. `SettingsDb.saveSettingsItem` returns without writing when its cache
-already holds the value, so a *Clear* issued while a record's write was still
-in flight — against a cache still holding the empty list — would return at
-once, the record's write would land after it, and the search the user had just
-cleared would be stored after all. A write queued before the notifier was
-disposed still lands; a failed one is reported and does not hold up the next.
+controller updates the visible list as soon as the read completes. Its save
+queue includes timer submissions, so awaiting *Clear* also waits for earlier
+searches to finish saving. A snapshot already queued for storage survives
+disposal. A failed write does not hold up the next.
 
 `decodeRecentSearches` never throws. A missing, corrupt or unknown-version row
 is "nothing remembered"; a single malformed item, or one whose surface this

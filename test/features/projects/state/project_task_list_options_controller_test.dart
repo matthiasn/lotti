@@ -114,13 +114,12 @@ void main() {
       keepDoneInGroups: true,
     );
 
-    container
+    final save = container
         .read(projectTaskListOptionsProvider(projectId).notifier)
-        .update(
-          chosen,
-        );
+        .update(chosen);
 
     expect(read(), chosen);
+    await save;
     verify(
       () => mocks.settingsDb.saveSettingsItem(
         key,
@@ -135,11 +134,9 @@ void main() {
     const chosen = ProjectTaskListOptions(groupBy: ProjectTaskGroupBy.none);
 
     read();
-    container
+    await container
         .read(projectTaskListOptionsProvider(projectId).notifier)
-        .update(
-          chosen,
-        );
+        .update(chosen);
     load.complete(
       jsonEncode(
         const ProjectTaskListOptions(
@@ -182,10 +179,9 @@ void main() {
     ).thenAnswer((_) async => throw failure);
     const chosen = ProjectTaskListOptions(sortBy: ProjectTaskSortBy.priority);
 
-    container
+    await container
         .read(projectTaskListOptionsProvider(projectId).notifier)
         .update(chosen);
-    await awaitHydration();
 
     expect(read(), chosen);
     verify(
@@ -209,10 +205,9 @@ void main() {
     addTearDown(bare.dispose);
     const chosen = ProjectTaskListOptions(sortBy: ProjectTaskSortBy.estimate);
 
-    bare
+    await bare
         .read(projectTaskListOptionsProvider(projectId).notifier)
         .update(chosen);
-    await awaitHydration();
 
     expect(bare.read(projectTaskListOptionsProvider(projectId)), chosen);
   });

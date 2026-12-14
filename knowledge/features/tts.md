@@ -5,13 +5,13 @@ description: Speech for task summaries, generated coding prompts, goal reports a
 resource: ../../lib/features/tts
 tags: [tts, onnx, on-device, cloud, voxtral, elevenlabs, ios, macos]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-24T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
 stale_after: 2027-04-26
 sources:
   - id: src
     resource: ../../lib/features/tts
     title: Text-to-speech source
-    last_modified: 2026-11-14
+    last_modified: 2026-12-14
   - id: elevenlabs-v4-turbo-eval
     resource: ../../docs/evaluations/2026-11-14_elevenlabs_v4_turbo_tts.md
     title: ElevenLabs v4 Turbo against v3, v4, v2 and Voxtral — first audio, streaming both ways, expressiveness
@@ -92,9 +92,10 @@ judged by the defaults, and stores its match as not picked
 (`TTS_VOICE_PICKED` = `false`), so the voice goes on following after a
 restart. A voice stored before picks were noted counts as picked, the default
 included — only a pick ever stored one — so an earlier choice is never
-matched away. Where storage could not be read nothing is matched, and a
-setting changed before it loaded keeps its change beside the stored voice and
-its pick.
+matched away. Matching stops if storage cannot be read. An edit during startup
+takes precedence only for the setting it changes. The voice and its pick flag
+are saved together. Speed, model and automatic preparation load independently
+of which other preferences the user edited.
 
 **Where it is set.** Settings → Speech, and — while the companion is on,
 when Speech has no entry of its own — the Voice tab of Settings → Companion,
@@ -334,6 +335,12 @@ device has the on-device voice, which infers the language from the text,
 ends in the error. Each voice
 keeps the API's mood `tags` (cached with it) so voices of one language can
 be told apart before they are heard.
+
+The cloud choices share one stored map. Each edit, including a return to the
+default, applies immediately. Before saving, the controller merges edits with
+the initial map in submission order so a change to one language preserves the
+others. If the read fails, the choices stay in memory and the next edit retries
+the read before writing.
 
 **Speech settings → Cloud voices.** `cloudVoiceServicesProvider` names one
 service per catalog — per provider for Mistral, per provider and model for

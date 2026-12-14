@@ -5,13 +5,13 @@ description: A time-analysis dashboard over 10k+ entries with sub-200ms range sw
 resource: ../../lib/features/insights
 tags: [insights, time-analysis, charts, performance]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-07-26T03:30:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
 stale_after: 2027-03-01
 sources:
   - id: src
     resource: ../../lib/features/insights
     title: Insights feature source
-    last_modified: 2026-07-26
+    last_modified: 2026-12-14
   - id: queries
     resource: ../../lib/database/database_insights_queries.dart
     title: insightsTimeRows
@@ -74,6 +74,11 @@ These rules are where the numbers come from, and each has a reason:
 - **Midnight splitting** uses calendar-constructor arithmetic
   (`DateTime(y, m, d + 1)`), exact across 23h and 25h DST days. **Property tests
   assert duration conservation.**
+
+`InsightsPreferencesController` stores the focus categories on this device
+under `INSIGHTS_FOCUS_CATEGORY_IDS`. The selection starts empty. A toggle
+takes precedence over the pending read and keeps its effect in memory if
+the save fails.
 
 # Period navigation
 

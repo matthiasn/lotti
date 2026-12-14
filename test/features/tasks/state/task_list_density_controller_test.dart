@@ -24,7 +24,7 @@ void main() {
     await tearDownTestGetIt();
   });
 
-  /// Drains the pending microtasks of the controller's async `_load`.
+  /// Let the initial setting reach the controller.
   Future<void> awaitHydration() async {
     for (var i = 0; i < 16; i++) {
       await Future<void>.value();
@@ -59,7 +59,7 @@ void main() {
     });
 
     test('toggle flips the mode and persists it', () async {
-      container.read(taskListDensityControllerProvider.notifier).toggle();
+      await container.read(taskListDensityControllerProvider.notifier).toggle();
       expect(container.read(taskListDensityControllerProvider), isTrue);
       verify(
         () => getIt<SettingsDb>().saveSettingsItem(
@@ -68,7 +68,7 @@ void main() {
         ),
       ).called(1);
 
-      container.read(taskListDensityControllerProvider.notifier).toggle();
+      await container.read(taskListDensityControllerProvider.notifier).toggle();
       expect(container.read(taskListDensityControllerProvider), isFalse);
       verify(
         () => getIt<SettingsDb>().saveSettingsItem(
@@ -78,6 +78,35 @@ void main() {
       ).called(1);
     });
 
+    test(
+      'storage failures keep the session choice and allow another save',
+      () async {
+        when(() => mocks.settingsDb.itemByKey(taskListCompactModeSettingsKey))
+            .thenAnswer((_) async => throw StateError('read failed'));
+        when(
+          () => mocks.settingsDb.saveSettingsItem(
+            taskListCompactModeSettingsKey,
+            'true',
+          ),
+        ).thenAnswer((_) async => throw StateError('write failed'));
+        final controller = container.read(
+          taskListDensityControllerProvider.notifier,
+        );
+        await pumpEventQueue();
+        expect(container.read(taskListDensityControllerProvider), isFalse);
+        await controller.toggle();
+        await pumpEventQueue();
+        expect(container.read(taskListDensityControllerProvider), isTrue);
+        await controller.toggle();
+        verify(
+          () => mocks.settingsDb.saveSettingsItem(
+            taskListCompactModeSettingsKey,
+            'false',
+          ),
+        ).called(1);
+      },
+    );
+
     test('a late-arriving load never clobbers a user toggle', () async {
       // The stored value resolves only after the user has already toggled:
       // the load must be discarded, not applied over the fresher edit.
@@ -86,7 +115,7 @@ void main() {
         () => mocks.settingsDb.itemByKey(taskListCompactModeSettingsKey),
       ).thenAnswer((_) => storedValue.future);
 
-      container.read(taskListDensityControllerProvider.notifier).toggle();
+      await container.read(taskListDensityControllerProvider.notifier).toggle();
       expect(container.read(taskListDensityControllerProvider), isTrue);
 
       storedValue.complete('false');

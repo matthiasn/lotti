@@ -44,12 +44,12 @@ void main() {
     );
   });
 
-  test('a category without a cadence passes on the app default', () {
+  test('a category without a cadence passes on the app default', () async {
     when(() => cache.getCategoryById('cat-1')).thenReturn(
       CategoryTestUtils.createTestCategory(id: 'cat-1'),
     );
     final c = container();
-    c
+    await c
         .read(aiRuntimeSettingsControllerProvider.notifier)
         .setDefaultWakeCadence(AgentWakeCadence.recordingsOnly);
 

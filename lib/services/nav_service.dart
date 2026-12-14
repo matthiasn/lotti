@@ -132,6 +132,7 @@ class NavService with _DesktopTaskDocumentPane {
   /// Coalesces the saves triggered by delegate notifications, so one
   /// navigation (which can notify several delegates) costs one write.
   bool _persistScheduled = false;
+  final _writes = <Future<void>>{};
 
   /// Desktop split-pane task detail stack.
   ///
@@ -333,7 +334,7 @@ class NavService with _DesktopTaskDocumentPane {
     } finally {
       _restoreInFlight = false;
     }
-    unawaited(_persistState());
+    _schedulePersist();
   }
 
   Future<void> _restoreNavigationState() async {
@@ -579,7 +580,7 @@ class NavService with _DesktopTaskDocumentPane {
       currentPath = routeForTab(_activeRootPath);
     }
     delegateByIndex(index).update(rebuild: false);
-    unawaited(_persistState());
+    _schedulePersist();
     if (emit) {
       emitState();
     }
@@ -591,19 +592,21 @@ class NavService with _DesktopTaskDocumentPane {
   void _schedulePersist() {
     if (_persistScheduled || _disposed || _restoreInFlight) return;
     _persistScheduled = true;
-    scheduleMicrotask(() {
-      _persistScheduled = false;
-      unawaited(_persistState());
-    });
+    scheduleMicrotask(_flushScheduled);
   }
 
-  /// Writes the active tab and every tab's route to [navStateKey].
-  ///
-  /// Fire-and-forget from the navigation call sites, so a failure has to be
-  /// caught here to be non-fatal at all: uncaught, it would surface as an
-  /// unhandled async error on EVERY navigation for as long as the storage
-  /// problem lasts. Losing a write costs nothing more than the next cold
-  /// start landing on Tasks, and the next navigation writes again.
+  /// Capture the snapshot while the delegates are still available. SettingsDb
+  /// orders writes. Keep each one until it finishes so disposal can join them.
+  void _flushScheduled() {
+    if (!_persistScheduled) return;
+    _persistScheduled = false;
+    late final Future<void> write;
+    write = _persistState().whenComplete(() => _writes.remove(write));
+    _writes.add(write);
+  }
+
+  /// A failed save must not interrupt navigation. The next change retries
+  /// with a complete snapshot.
   Future<void> _persistState() async {
     if (_disposed || _restoreInFlight) return;
     try {
@@ -680,7 +683,7 @@ class NavService with _DesktopTaskDocumentPane {
 
     if (normalizedPath != previousPath) {
       delegateByIndex(index).beamToNamed(normalizedPath);
-      unawaited(persistNamedRoute(normalizedPath));
+      currentPath = normalizedPath;
     }
 
     emitState();
@@ -923,7 +926,9 @@ class NavService with _DesktopTaskDocumentPane {
   /// the service's view of where that tab stands to keep up.
   Future<void> persistNamedRoute(String route) async {
     currentPath = route;
-    await _persistState();
+    _schedulePersist();
+    _flushScheduled();
+    await Future.wait(_writes);
   }
 
   /// The active tab's route as persisted by the previous session.
@@ -958,6 +963,7 @@ class NavService with _DesktopTaskDocumentPane {
   }
 
   Future<void> dispose() async {
+    _flushScheduled();
     _disposed = true;
     for (final spec in _tabSpecs) {
       spec.delegate.removeListener(_schedulePersist);
@@ -978,5 +984,6 @@ class NavService with _DesktopTaskDocumentPane {
     _activeIndex.dispose();
     await _navigationFlagsSub.cancel();
     await indexStreamController.close();
+    await Future.wait(_writes);
   }
 }

@@ -42,7 +42,7 @@ void main() {
       container.read(insightsPreferencesControllerProvider).focusCategoryIds,
       isEmpty,
     );
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue();
 
     final prefs = container.read(insightsPreferencesControllerProvider);
     expect(prefs.focusCategoryIds, {'cat-a', 'cat-b'});
@@ -51,8 +51,9 @@ void main() {
   test('malformed or empty stored JSON degrades to unconfigured', () async {
     for (final stored in [null, '', 'not json', '{"a":1}']) {
       stubStored(stored);
-      final container = makeContainer();
-      await Future<void>.delayed(Duration.zero);
+      final container = makeContainer()
+        ..read(insightsPreferencesControllerProvider);
+      await pumpEventQueue();
       expect(
         container.read(insightsPreferencesControllerProvider).focusCategoryIds,
         isEmpty,
@@ -64,11 +65,11 @@ void main() {
   test('toggleFocusCategory adds, persists sorted JSON, and removes', () async {
     stubStored(null);
     final container = makeContainer();
-    await Future<void>.delayed(Duration.zero);
-    final notifier =
-        container.read(insightsPreferencesControllerProvider.notifier)
-          ..toggleFocusCategory('cat-b')
-          ..toggleFocusCategory('cat-a');
+    final notifier = container.read(
+      insightsPreferencesControllerProvider.notifier,
+    );
+    await notifier.toggleFocusCategory('cat-b');
+    await notifier.toggleFocusCategory('cat-a');
     expect(
       container.read(insightsPreferencesControllerProvider).focusCategoryIds,
       {'cat-a', 'cat-b'},
@@ -80,7 +81,7 @@ void main() {
       ),
     ).called(1);
 
-    notifier.toggleFocusCategory('cat-b');
+    await notifier.toggleFocusCategory('cat-b');
     expect(
       container.read(insightsPreferencesControllerProvider).focusCategoryIds,
       {'cat-a'},
@@ -93,15 +94,42 @@ void main() {
     ).called(1);
   });
 
+  test('a failed save keeps the selection for the next edit', () async {
+    stubStored(null);
+    when(
+      () => settingsDb.saveSettingsItem(
+        insightsFocusCategoryIdsSettingsKey,
+        '["a"]',
+      ),
+    ).thenAnswer((_) async => throw StateError('disk full'));
+    final container = makeContainer();
+    final controller = container.read(
+      insightsPreferencesControllerProvider.notifier,
+    );
+    await controller.toggleFocusCategory('a');
+    await pumpEventQueue();
+    expect(
+      container.read(insightsPreferencesControllerProvider).focusCategoryIds,
+      {'a'},
+    );
+    await controller.toggleFocusCategory('b');
+    verify(
+      () => settingsDb.saveSettingsItem(
+        insightsFocusCategoryIdsSettingsKey,
+        '["a","b"]',
+      ),
+    ).called(1);
+  });
+
   test('a slow load never clobbers an explicit user edit', () async {
     // Simulate a load that resolves after the user already toggled.
     stubStored('["stale-category"]');
     final container = makeContainer();
-    container
+    await container
         .read(insightsPreferencesControllerProvider.notifier)
         .toggleFocusCategory('fresh-category');
 
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue();
 
     expect(
       container.read(insightsPreferencesControllerProvider).focusCategoryIds,

@@ -5,13 +5,13 @@ description: "One CustomScrollView with a pinned title strip, scrolling header c
 resource: ../../../lib/features/ai/ui/settings
 tags: [ai, settings, ui, slivers]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
 stale_after: 2027-03-04
 sources:
   - id: runtime-settings
     resource: ../../../lib/features/ai/state/ai_runtime_settings_controller.dart
     title: Runtime and default profile settings controllers
-    last_modified: 2026-10-04
+    last_modified: 2026-12-14
   - id: src
     resource: ../../../lib/features/ai/ui/settings
     title: AI settings UI source
@@ -98,9 +98,9 @@ documents record; a library reload keeps the form and its typing on screen.
 Below the search field the header carries two device-local controls held by
 `AiRuntimeSettingsController`: the agent-wake concurrency (1–8, default 3,
 `AI_AGENT_WAKE_CONCURRENCY`) and the default wake cadence for task agents whose
-task and category set none (default hourly, `AI_DEFAULT_AGENT_WAKE_CADENCE`). A
-change the user makes before the stored values load is not overwritten by the
-load.
+task and category set none (default hourly, `AI_DEFAULT_AGENT_WAKE_CADENCE`). Each
+control loads independently, so a failed read leaves the other preference
+intact. An edit takes effect immediately and wins over a late read of its key.
 
 # Default inference profile
 

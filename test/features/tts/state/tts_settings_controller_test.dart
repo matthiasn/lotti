@@ -60,6 +60,71 @@ void main() {
     expect(settings.autoPrepareChatAudio, isTrue);
   });
 
+  test('a speed edit during loading preserves unrelated settings', () async {
+    when(() => mocks.settingsDb.itemsByKeys(any())).thenAnswer(
+      (_) async => {
+        ttsModelIdKey: 'saved-model',
+        ttsSpeedKey: '0.5',
+        ttsAutoPrepareChatAudioKey: 'true',
+        ttsCloudVoicesKey: '{"en":"voice"}',
+      },
+    );
+    final container = makeContainer();
+    await container.read(ttsSettingsControllerProvider.notifier).setSpeed(1.5);
+    await pumpEventQueue();
+    expect(
+      container.read(ttsSettingsControllerProvider),
+      const TtsSettings(
+        modelId: 'saved-model',
+        speed: 1.5,
+        autoPrepareChatAudio: true,
+        cloudVoiceByLanguage: {'en': 'voice'},
+      ),
+    );
+  });
+
+  test(
+    'an early cloud edit preserves stored languages and explicit clears',
+    () async {
+      when(() => mocks.settingsDb.itemsByKeys(any())).thenAnswer(
+        (_) async => {
+          ttsCloudVoicesKey: '{"fr":"keep","de":"remove"}',
+        },
+      );
+      final container = makeContainer();
+      final controller = container.read(ttsSettingsControllerProvider.notifier);
+      await Future.wait([
+        controller.setCloudVoice(_mistral, 'de', null),
+        controller.setCloudVoice(_mistral, 'en', 'new'),
+      ]);
+      await pumpEventQueue();
+      expect(
+        container.read(ttsSettingsControllerProvider).cloudVoiceByLanguage,
+        {'fr': 'keep', 'en': 'new'},
+      );
+      verify(
+        () => mocks.settingsDb.saveSettingsItem(
+          ttsCloudVoicesKey,
+          '{"fr":"keep","en":"new"}',
+        ),
+      ).called(1);
+    },
+  );
+
+  test(
+    'a failed voice write still protects the selection from matching',
+    () async {
+      when(() => mocks.settingsDb.saveSettingsItems(any()))
+          .thenAnswer((_) async => throw StateError('disk full'));
+      final container = makeContainer();
+      final controller = container.read(ttsSettingsControllerProvider.notifier);
+      await controller.setVoice('F4');
+      await controller.matchVoice(TtsVoiceGender.male);
+      expect(container.read(ttsSettingsControllerProvider).voiceId, 'F4');
+      expect(container.read(ttsSettingsControllerProvider).voicePicked, isTrue);
+    },
+  );
+
   test('clamps an out-of-range persisted speed on load', () async {
     when(
       () => mocks.settingsDb.itemsByKeys(any()),
@@ -83,7 +148,7 @@ void main() {
       container.read(ttsSettingsControllerProvider).autoPrepareChatAudio,
       isFalse,
     );
-    controller.setAutoPrepareChatAudio(enabled: true);
+    await controller.setAutoPrepareChatAudio(enabled: true);
     await pumpEventQueue();
     expect(
       container.read(ttsSettingsControllerProvider).autoPrepareChatAudio,
@@ -93,7 +158,7 @@ void main() {
       () =>
           mocks.settingsDb.saveSettingsItem(ttsAutoPrepareChatAudioKey, 'true'),
     ).called(1);
-    controller.setAutoPrepareChatAudio(enabled: false);
+    await controller.setAutoPrepareChatAudio(enabled: false);
     expect(
       container.read(ttsSettingsControllerProvider).autoPrepareChatAudio,
       isFalse,
@@ -135,19 +200,19 @@ void main() {
   test('setCloudVoice chooses and clears per language, persisting the last '
       'choice', () async {
     final container = makeContainer();
-    final controller = container.read(ttsSettingsControllerProvider.notifier)
-      ..setCloudVoice(_mistral, 'de', 'v-de-2')
-      ..setCloudVoice(_mistral, 'en', 'v-en-1');
+    final controller = container.read(ttsSettingsControllerProvider.notifier);
+    final first = controller.setCloudVoice(_mistral, 'de', 'v-de-2');
+    final second = controller.setCloudVoice(_mistral, 'en', 'v-en-1');
     expect(
       container.read(ttsSettingsControllerProvider).cloudVoiceByLanguage,
       {'de': 'v-de-2', 'en': 'v-en-1'},
     );
-    controller.setCloudVoice(_mistral, 'de', null);
+    final clear = controller.setCloudVoice(_mistral, 'de', null);
     expect(
       container.read(ttsSettingsControllerProvider).cloudVoiceByLanguage,
       {'en': 'v-en-1'},
     );
-    await pumpEventQueue();
+    await Future.wait([first, second, clear]);
     verifyInOrder([
       () => mocks.settingsDb.saveSettingsItem(
         ttsCloudVoicesKey,
@@ -165,11 +230,11 @@ void main() {
   });
 
   test("each provider type keeps its own choice: ElevenLabs' never "
-      "replaces Mistral's for the same language", () {
+      "replaces Mistral's for the same language", () async {
     final container = makeContainer();
-    final controller = container.read(ttsSettingsControllerProvider.notifier)
-      ..setCloudVoice(_mistral, 'de', 'mistral-voice')
-      ..setCloudVoice(_eleven, 'de', 'eleven-voice');
+    final controller = container.read(ttsSettingsControllerProvider.notifier);
+    await controller.setCloudVoice(_mistral, 'de', 'mistral-voice');
+    await controller.setCloudVoice(_eleven, 'de', 'eleven-voice');
     final settings = container.read(ttsSettingsControllerProvider);
     expect(settings.cloudVoiceByLanguage, {
       'de': 'mistral-voice',
@@ -184,27 +249,56 @@ void main() {
       'eleven-voice',
     );
 
-    controller.setCloudVoice(_eleven, 'de', null);
+    await controller.setCloudVoice(_eleven, 'de', null);
     expect(
       container.read(ttsSettingsControllerProvider).cloudVoiceByLanguage,
       {'de': 'mistral-voice'},
     );
   });
 
-  test('two accounts of one provider type keep their own choices', () {
+  test('two accounts of one provider type keep their own choices', () async {
     final work = testInferenceProvider(
       id: 'eleven-work',
       inferenceProviderType: InferenceProviderType.elevenLabs,
     );
     final container = makeContainer();
-    container.read(ttsSettingsControllerProvider.notifier)
-      ..setCloudVoice(_eleven, 'en', 'my-clone')
-      ..setCloudVoice(work, 'en', 'work-clone');
+    final controller = container.read(ttsSettingsControllerProvider.notifier);
+    await controller.setCloudVoice(_eleven, 'en', 'my-clone');
+    await controller.setCloudVoice(work, 'en', 'work-clone');
     final settings = container.read(ttsSettingsControllerProvider);
 
     expect(settings.cloudVoiceFor(_eleven, 'en'), 'my-clone');
     expect(settings.cloudVoiceFor(work, 'en'), 'work-clone');
   });
+
+  test(
+    'cloud edits wait for a readable map and survive a later retry',
+    () async {
+      var attempts = 0;
+      when(() => mocks.settingsDb.itemsByKeys(any())).thenAnswer((_) async {
+        if (++attempts < 3) throw StateError('unavailable');
+        return {ttsCloudVoicesKey: '{"fr":"keep"}'};
+      });
+      final container = makeContainer();
+      final controller = container.read(ttsSettingsControllerProvider.notifier);
+      await pumpEventQueue();
+      await controller.setCloudVoice(_mistral, 'de', 'first');
+      verifyNever(
+        () => mocks.settingsDb.saveSettingsItem(ttsCloudVoicesKey, any()),
+      );
+      await controller.setCloudVoice(_mistral, 'en', 'second');
+      expect(
+        container.read(ttsSettingsControllerProvider).cloudVoiceByLanguage,
+        {'fr': 'keep', 'de': 'first', 'en': 'second'},
+      );
+      verify(
+        () => mocks.settingsDb.saveSettingsItem(
+          ttsCloudVoicesKey,
+          '{"fr":"keep","de":"first","en":"second"}',
+        ),
+      ).called(1);
+    },
+  );
 
   test('a failed cloud-voice save keeps the choice and later saves', () async {
     var calls = 0;
@@ -215,9 +309,11 @@ void main() {
       return 1;
     });
     final container = makeContainer();
-    container.read(ttsSettingsControllerProvider.notifier)
-      ..setCloudVoice(_mistral, 'de', 'v-de-1')
-      ..setCloudVoice(_mistral, 'de', 'v-de-2');
+    final controller = container.read(ttsSettingsControllerProvider.notifier);
+    await Future.wait([
+      controller.setCloudVoice(_mistral, 'de', 'v-de-1'),
+      controller.setCloudVoice(_mistral, 'de', 'v-de-2'),
+    ]);
     await pumpEventQueue();
     expect(
       container.read(ttsSettingsControllerProvider).cloudVoiceByLanguage,
@@ -226,9 +322,9 @@ void main() {
     expect(calls, 2);
   });
 
-  test("setVoice updates state and persists, as the user's own pick", () {
+  test("setVoice updates state and persists, as the user's own pick", () async {
     final container = makeContainer();
-    container.read(ttsSettingsControllerProvider.notifier).setVoice('F4');
+    await container.read(ttsSettingsControllerProvider.notifier).setVoice('F4');
 
     final settings = container.read(ttsSettingsControllerProvider);
     expect(settings.voiceId, 'F4');
@@ -277,8 +373,8 @@ void main() {
 
     test("never moves the user's own pick", () async {
       final container = makeContainer();
-      final controller = container.read(ttsSettingsControllerProvider.notifier)
-        ..setVoice('F3');
+      final controller = container.read(ttsSettingsControllerProvider.notifier);
+      await controller.setVoice('F3');
       await controller.matchVoice(TtsVoiceGender.male);
 
       expect(container.read(ttsSettingsControllerProvider).voiceId, 'F3');
@@ -347,7 +443,8 @@ void main() {
         final container = makeContainer();
         final controller = container.read(
           ttsSettingsControllerProvider.notifier,
-        )..setSpeed(1.5);
+        );
+        await controller.setSpeed(1.5);
         await controller.matchVoice(TtsVoiceGender.male);
 
         final settings = container.read(ttsSettingsControllerProvider);
@@ -427,9 +524,9 @@ void main() {
     });
   });
 
-  test('setModel updates state and persists', () {
+  test('setModel updates state and persists', () async {
     final container = makeContainer();
-    container.read(ttsSettingsControllerProvider.notifier).setModel('m2');
+    await container.read(ttsSettingsControllerProvider.notifier).setModel('m2');
 
     expect(container.read(ttsSettingsControllerProvider).modelId, 'm2');
     verify(
@@ -437,18 +534,21 @@ void main() {
     ).called(1);
   });
 
-  test('setSpeed clamps, updates state, and persists the clamped value', () {
-    final container = makeContainer();
-    container.read(ttsSettingsControllerProvider.notifier).setSpeed(5);
+  test(
+    'setSpeed clamps, updates state, and persists the clamped value',
+    () async {
+      final container = makeContainer();
+      await container.read(ttsSettingsControllerProvider.notifier).setSpeed(5);
 
-    expect(container.read(ttsSettingsControllerProvider).speed, kMaxTtsSpeed);
-    verify(
-      () => mocks.settingsDb.saveSettingsItem(
-        ttsSpeedKey,
-        kMaxTtsSpeed.toString(),
-      ),
-    ).called(1);
-  });
+      expect(container.read(ttsSettingsControllerProvider).speed, kMaxTtsSpeed);
+      verify(
+        () => mocks.settingsDb.saveSettingsItem(
+          ttsSpeedKey,
+          kMaxTtsSpeed.toString(),
+        ),
+      ).called(1);
+    },
+  );
 
   test(
     'a change made before load completes is not clobbered by load',
@@ -459,7 +559,9 @@ void main() {
 
       final container = makeContainer();
       // Change the voice synchronously, before the async _load resolves.
-      container.read(ttsSettingsControllerProvider.notifier).setVoice('F5');
+      await container
+          .read(ttsSettingsControllerProvider.notifier)
+          .setVoice('F5');
       await pumpEventQueue();
 
       expect(container.read(ttsSettingsControllerProvider).voiceId, 'F5');

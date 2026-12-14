@@ -45,6 +45,7 @@ class SettingsDb extends _$SettingsDb implements SyncKeyValueStore {
   final Map<String, int> _pendingReadGenerations = <String, int>{};
   final Map<String, int> _cacheGenerations = <String, int>{};
   bool _isPendingReadFlushScheduled = false;
+  final _readBatches = <Future<void>>{};
   // Retain only outstanding work, not a completed future and its async zone.
   Future<void>? _writeTail;
   Future<void>? _closing;
@@ -123,11 +124,11 @@ class SettingsDb extends _$SettingsDb implements SyncKeyValueStore {
     })();
   }
 
-  /// Drains accepted writes before releasing the executor. New writes are
-  /// rejected once shutdown begins, so a queued preference cannot outlive it.
+  /// Drains accepted writes and cold reads before releasing the executor.
+  /// Cached values remain available without touching the executor.
   @override
   Future<void> close() => _closing ??= (() async {
-    await _writeTail;
+    await Future.wait<void>([?_writeTail, ..._readBatches]);
     await super.close();
   })();
 
@@ -136,7 +137,8 @@ class SettingsDb extends _$SettingsDb implements SyncKeyValueStore {
     // committed write invalidates their generation; a rollback invalidates none.
     _bumpGeneration(configKey);
     _cache[configKey] = value;
-    unawaited(_inFlightReads.remove(configKey));
+    // New reads hit the cache. The original read owns its cleanup, even
+    // when its SQL batch is still running at commit time.
     _resolveQueuedRead(configKey, value);
   }
 
@@ -347,9 +349,11 @@ class SettingsDb extends _$SettingsDb implements SyncKeyValueStore {
       return Future<String?>.syncValue(_cache[configKey]);
     }
 
-    // A queued read is always registered in [_inFlightReads] alongside its
-    // completer, and both are dropped together, so this also joins reads that
-    // are still waiting for the batched flush.
+    if (_closing != null) {
+      return Future<String?>.error(StateError('SettingsDb is closing'));
+    }
+
+    // Share reads both before the batched flush and while its SQL runs.
     final inFlightRead = _inFlightReads[configKey];
     if (inFlightRead != null) {
       return inFlightRead;
@@ -359,11 +363,8 @@ class SettingsDb extends _$SettingsDb implements SyncKeyValueStore {
     _pendingReadCompleters[configKey] = completer;
     _pendingReadGenerations[configKey] = _cacheGenerations[configKey] ?? 0;
 
-    late final Future<String?> future;
-    future = completer.future.whenComplete(() {
-      if (identical(_inFlightReads[configKey], future)) {
-        _inFlightReads.remove(configKey);
-      }
+    final future = completer.future.whenComplete(() {
+      _inFlightReads.remove(configKey);
     });
 
     _inFlightReads[configKey] = future;
@@ -376,7 +377,10 @@ class SettingsDb extends _$SettingsDb implements SyncKeyValueStore {
       return;
     }
     _isPendingReadFlushScheduled = true;
-    Future<void>.microtask(_flushPendingReads);
+    late final Future<void> batch;
+    batch = Future<void>.microtask(_flushPendingReads)
+        .whenComplete(() => _readBatches.remove(batch));
+    _readBatches.add(batch);
   }
 
   /// Resolves every queued read with one batched query. When the queue was

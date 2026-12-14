@@ -48,17 +48,18 @@ class RecentSearchesController extends Notifier<List<RecentSearch>> {
   @override
   List<RecentSearch> build() {
     ref.onDispose(_cancelPending);
-    unawaited(_ensureLoaded());
+    _startLoad();
     return const [];
   }
 
-  /// Whether the stored list is in [state], reading it if no read has
-  /// succeeded yet.
-  Future<bool> _ensureLoaded() async {
-    final loading = _loaded ??= _load();
-    final loaded = await loading;
-    if (!loaded && identical(_loaded, loading)) _loaded = null;
-    return loaded;
+  void _startLoad() {
+    if (_loaded != null) return;
+    late final Future<bool> loading;
+    loading = _load().then((loaded) {
+      if (!loaded && identical(_loaded, loading)) _loaded = null;
+      return loaded;
+    });
+    _loaded = loading;
   }
 
   Future<bool> _load() async {
@@ -72,32 +73,39 @@ class RecentSearchesController extends Notifier<List<RecentSearch>> {
     }
   }
 
-  /// The write most recently queued by [_save]; completes, never throws.
+  /// Includes timer submissions, so a clear waits for every older write.
   Future<void> _lastSave = Future<void>.value();
 
-  /// Writes [searches] as the stored list. A failed write keeps the list as
-  /// recorded here, and the next write carries it.
-  ///
-  /// Writes are applied one at a time, in the order they were asked for.
-  /// Overlapping writes are not safe to leave to the store: `SettingsDb`
-  /// returns at once, without writing, when its cache already holds the
-  /// value — so a Clear issued while a record's write is still in flight,
-  /// against a cache still holding the empty list, would return before that
-  /// write lands, and the search the user just cleared would be stored after
-  /// all.
-  Future<void> _save(List<RecentSearch> searches) {
-    // Read now, while the notifier is certainly alive; the write itself may
-    // run after it is gone.
+  void _queueRecord(RecentSearchSurface surface, String query) {
+    _startLoad();
+    _lastSave = _apply(
+      _loaded!,
+      _lastSave,
+      edit: (current) => recordRecentSearch(current, surface, query),
+    );
+  }
+
+  /// Apply edits as soon as the shared read finishes, even when a previous
+  /// write is still pending. Only the writes have to wait for each other.
+  /// A clear establishes an empty history even when storage was unreadable.
+  Future<void> _apply(
+    Future<bool> loading,
+    Future<void> previous, {
+    List<RecentSearch> Function(List<RecentSearch>)? edit,
+  }) async {
+    final loaded = await loading;
+    if (!ref.mounted) return previous;
+    if (edit != null && !loaded) return previous;
+    final next = edit == null ? const <RecentSearch>[] : edit(state);
+    if (edit != null && identical(next, state)) return previous;
     final repository = ref.read(recentSearchesRepositoryProvider);
-    final previous = _lastSave;
-    return _lastSave = () async {
-      await previous;
-      try {
-        await repository.save(searches);
-      } catch (error, stackTrace) {
-        _report(error, stackTrace, subDomain: 'save');
-      }
-    }();
+    state = next;
+    await previous;
+    try {
+      await repository.save(next);
+    } catch (error, stackTrace) {
+      _report(error, stackTrace, subDomain: 'save');
+    }
   }
 
   void _report(
@@ -129,31 +137,28 @@ class RecentSearchesController extends Notifier<List<RecentSearch>> {
     if (!isRecordableRecentSearchQuery(query)) return;
     _pending[surface] = Timer(settleWindow, () {
       _pending.remove(surface);
-      unawaited(record(surface, query));
+      _queueRecord(surface, query);
     });
   }
 
   /// Records [query] on [surface] now — the submit path, and what a settled
   /// [noteQuery] ends in. Supersedes anything still pending on [surface].
-  Future<void> record(RecentSearchSurface surface, String query) async {
+  Future<void> record(RecentSearchSurface surface, String query) {
     _pending.remove(surface)?.cancel();
-    if (!await _ensureLoaded() || !ref.mounted) return;
-    final next = recordRecentSearch(state, surface, query);
-    if (identical(next, state)) return;
-    state = next;
-    await _save(next);
+    _queueRecord(surface, query);
+    return _lastSave;
   }
 
   /// Forgets every recorded search, and anything still settling.
-  Future<void> clear() async {
+  Future<void> clear() {
     _cancelPending();
-    // Awaited so a read still in flight cannot land after the clear and
-    // bring the list back. A failed read leaves nothing to bring back, so
-    // the clear goes ahead either way.
-    await _ensureLoaded();
-    if (!ref.mounted) return;
-    state = const [];
-    await _save(const []);
+    _startLoad();
+    final loading = _loaded!;
+    _lastSave = _apply(loading, _lastSave);
+    // Later searches start from the cleared list, even if the read failed
+    // and the empty snapshot has not reached disk yet.
+    _loaded = loading.then((_) => true);
+    return _lastSave;
   }
 
   void _cancelPending() {

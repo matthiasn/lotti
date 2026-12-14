@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,8 +5,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/projects/ui/model/project_task_list_options.dart';
 import 'package:lotti/get_it.dart';
-import 'package:lotti/providers/service_providers.dart';
-import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/providers/local_preferences.dart';
 
 /// SettingsDb key prefix for a project's task-list grouping and ordering;
 /// the project id follows it.
@@ -29,73 +27,40 @@ class ProjectTaskListOptionsController
   new(this.projectId);
 
   final String projectId;
-  bool _edited = false;
-
-  late DomainLogger _logger;
+  ProjectTaskListOptions? _choice;
 
   @override
   ProjectTaskListOptions build() {
-    _logger = ref.watch(domainLoggerProvider);
-    unawaited(_load());
+    if (_choice case final choice?) return choice;
+    if (!getIt.isRegistered<SettingsDb>()) {
+      return ProjectTaskListOptions.defaults;
+    }
+    final raw = ref.watchInitialSetting(
+      projectTaskListOptionsSettingsKey(projectId),
+      source: 'projectTaskListOptions',
+    );
+    if (raw != null) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          return ProjectTaskListOptions.fromJson(decoded);
+        }
+      } on FormatException {
+        // A corrupt preference leaves the defaults in place.
+      }
+    }
     return ProjectTaskListOptions.defaults;
   }
 
-  Future<void> _load() async {
-    if (!getIt.isRegistered<SettingsDb>()) return;
-    final String? raw;
-    try {
-      raw = await ref
-          .read(settingsDbProvider)
-          .itemByKey(
-            projectTaskListOptionsSettingsKey(projectId),
-          );
-    } catch (error, stackTrace) {
-      _report('load', error, stackTrace);
-      return;
-    }
-    if (!ref.mounted || _edited || raw == null) return;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is Map<String, dynamic>) {
-        state = ProjectTaskListOptions.fromJson(decoded);
-      }
-    } on FormatException {
-      // A corrupt preference is not worth surfacing; the defaults stand.
-    }
-  }
-
-  /// Applies [options] at once and persists them in the background.
-  ///
-  /// A failed write is logged and swallowed: the in-memory choice stands for
-  /// this session, and the next edit tries again.
-  void update(ProjectTaskListOptions options) {
-    _edited = true;
+  /// Applies [options] immediately. A failed save keeps the session choice.
+  Future<void> update(ProjectTaskListOptions options) async {
+    _choice = options;
     state = options;
-    unawaited(_persist(options));
-  }
-
-  Future<void> _persist(ProjectTaskListOptions options) async {
     if (!getIt.isRegistered<SettingsDb>()) return;
-    try {
-      await ref
-          .read(settingsDbProvider)
-          .saveSettingsItem(
-            projectTaskListOptionsSettingsKey(projectId),
-            jsonEncode(options.toJson()),
-          );
-    } catch (error, stackTrace) {
-      _report('persist', error, stackTrace);
-    }
-  }
-
-  /// Both database paths run fire-and-forget, so a thrown error would surface
-  /// as an unhandled asynchronous error; it is logged instead.
-  void _report(String operation, Object error, StackTrace stackTrace) {
-    _logger.error(
-      LogDomain.settings,
-      error,
-      stackTrace: stackTrace,
-      subDomain: 'projectTaskListOptions.$operation',
+    await ref.savePreference(
+      projectTaskListOptionsSettingsKey(projectId),
+      jsonEncode(options.toJson()),
+      source: 'projectTaskListOptions',
     );
   }
 }

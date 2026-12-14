@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agent_wake_cadence.dart';
-import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/ai/model/ai_runtime_settings.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
-import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/local_preferences.dart';
 
 /// The explicit device-wide fallback for otherwise unconfigured inference.
 final defaultInferenceProfileControllerProvider =
@@ -52,67 +51,45 @@ final aiRuntimeSettingsControllerProvider =
 
 /// Loads, exposes, and persists the device-local AI runtime settings.
 class AiRuntimeSettingsController extends Notifier<AiRuntimeSettings> {
-  /// Settings the user changed before the stored values loaded; the load
-  /// must not overwrite them.
-  final _userChangedKeys = <String>{};
-
-  SettingsDb get _settingsDb => ref.read(settingsDbProvider);
+  int? _concurrency;
+  AgentWakeCadence? _cadence;
 
   @override
-  AiRuntimeSettings build() {
-    unawaited(_load());
-    return const AiRuntimeSettings();
-  }
-
-  Future<void> _load() async {
-    try {
-      final (concurrency, cadence) = await (
-        _settingsDb.itemByKey(agentWakeConcurrencySettingsKey),
-        _settingsDb.itemByKey(defaultAgentWakeCadenceSettingsKey),
-      ).wait;
-      if (!ref.mounted) return;
-      final stored = AiRuntimeSettings.fromStored(
-        agentWakeConcurrency: concurrency,
-        defaultWakeCadence: cadence,
-      );
-      state = state.copyWith(
-        agentWakeConcurrency:
-            _userChangedKeys.contains(agentWakeConcurrencySettingsKey)
-            ? null
-            : stored.agentWakeConcurrency,
-        defaultWakeCadence:
-            _userChangedKeys.contains(defaultAgentWakeCadenceSettingsKey)
-            ? null
-            : stored.defaultWakeCadence,
-      );
-    } on Object {
-      // Keep defaults when settings storage is unavailable. Agent wakes must
-      // remain functional even when a local preference read fails.
-    }
-  }
+  AiRuntimeSettings build() => AiRuntimeSettings.fromStored(
+    agentWakeConcurrency:
+        _concurrency?.toString() ??
+        ref.watchInitialSetting(
+          agentWakeConcurrencySettingsKey,
+          source: 'agentWakeConcurrency',
+        ),
+    defaultWakeCadence:
+        _cadence?.name ??
+        ref.watchInitialSetting(
+          defaultAgentWakeCadenceSettingsKey,
+          source: 'defaultWakeCadence',
+        ),
+  );
 
   /// Updates and persists the maximum number of concurrent agent wakes.
-  void setAgentWakeConcurrency(int value) {
-    _userChangedKeys.add(agentWakeConcurrencySettingsKey);
-    state = state.copyWith(agentWakeConcurrency: value);
-    unawaited(
-      _settingsDb.saveSettingsItem(
-        agentWakeConcurrencySettingsKey,
-        state.agentWakeConcurrency.toString(),
-      ),
+  Future<void> setAgentWakeConcurrency(int value) {
+    final next = state.copyWith(agentWakeConcurrency: value);
+    _concurrency = next.agentWakeConcurrency;
+    state = next;
+    return ref.savePreference(
+      agentWakeConcurrencySettingsKey,
+      next.agentWakeConcurrency.toString(),
+      source: 'agentWakeConcurrency',
     );
   }
 
-  /// Updates and persists the wake cadence of task agents whose task and
-  /// category set none.
-  void setDefaultWakeCadence(AgentWakeCadence cadence) {
-    _userChangedKeys.add(defaultAgentWakeCadenceSettingsKey);
+  /// Sets the wake cadence used when neither task nor category specifies one.
+  Future<void> setDefaultWakeCadence(AgentWakeCadence cadence) {
+    _cadence = cadence;
     state = state.copyWith(defaultWakeCadence: cadence);
-    unawaited(
-      _settingsDb.saveSettingsItem(
-        defaultAgentWakeCadenceSettingsKey,
-        cadence.name,
-      ),
+    return ref.savePreference(
+      defaultAgentWakeCadenceSettingsKey,
+      cadence.name,
+      source: 'defaultWakeCadence',
     );
   }
 }
