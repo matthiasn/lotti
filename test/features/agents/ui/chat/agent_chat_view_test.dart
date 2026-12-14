@@ -1249,15 +1249,19 @@ void main() {
     late double cardHeight;
     late bool reduceMotion;
     late bool sending;
+    late List<AgentChatMessage> history;
+    late String conversation;
 
     Future<void> pumpThread(
       WidgetTester tester, {
       bool scrollOnReplies = true,
+      bool settle = true,
     }) async {
       cardHeight = 10;
       reduceMotion = false;
       sending = false;
-      final history = [
+      conversation = 'day-1';
+      history = [
         for (var index = 0; index < 30; index++)
           AgentChatMessage(
             id: '$index',
@@ -1284,6 +1288,7 @@ void main() {
                       draft: '',
                       isSending: sending,
                       history: AsyncData(history),
+                      conversationId: conversation,
                       scrollOnReplies: scrollOnReplies,
                       onDraftChanged: (_) {},
                       onSend: () {},
@@ -1306,7 +1311,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      if (settle) await tester.pumpAndSettle();
     }
 
     ScrollPosition position(WidgetTester tester) => tester
@@ -1445,8 +1450,131 @@ void main() {
       expect(find.textContaining('Message 0'), findsOneWidget);
     });
 
+    /// A reply arrives after the thread opened, ending the opening's pin,
+    /// and is followed to the end.
+    Future<void> replyArrives(WidgetTester tester) async {
+      updateHost(
+        () => history = [
+          ...history,
+          AgentChatMessage(
+            id: '30',
+            role: AgentChatRole.agent,
+            text: 'A new reply.',
+            createdAt: DateTime(2026, 8, 11, 10),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opening, it holds the end at once while what loads late '
+        'lands — no glide', (tester) async {
+      await pumpThread(tester);
+      expect(position(tester).extentAfter, 0);
+
+      // The latest reply's card loads after the thread opened: the end is
+      // held the next frame, with nothing to watch scroll by.
+      updateHost(() => cardHeight = 600);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      expect(position(tester).extentAfter, 0);
+    });
+
+    testWidgets("a reader who takes over in the opening's first frames is "
+        'not pulled back down', (tester) async {
+      // One frame: the opening jumps, and queues its check of the end.
+      await pumpThread(tester, settle: false);
+
+      // Before that check, the reader goes up and a late card lands.
+      position(tester).jumpTo(0);
+      updateHost(() => cardHeight = 600);
+      await tester.pumpAndSettle();
+
+      expect(position(tester).pixels, 0);
+    });
+
+    testWidgets('another conversation in the same view opens at its end at '
+        'once', (tester) async {
+      await pumpThread(tester);
+      await replyArrives(tester);
+      // The reader went up in the old thread.
+      position(tester).jumpTo(0);
+      await tester.pumpAndSettle();
+
+      updateHost(
+        () => (
+          conversation = 'day-2',
+          history = [
+            for (var index = 0; index < 30; index++)
+              AgentChatMessage(
+                id: 'next-$index',
+                role: AgentChatRole.agent,
+                text: 'Tomorrow $index with enough text to occupy a row.',
+                createdAt: DateTime(2026, 8, 12, 9, index),
+              ),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(position(tester).extentAfter, 0);
+    });
+
+    testWidgets('a query chat restored on an unanswered question keeps '
+        'its place', (tester) async {
+      final question = AgentChatMessage(
+        id: 'q',
+        role: AgentChatRole.user,
+        text: 'Which feeder?',
+        createdAt: DateTime(2026, 8, 11, 10),
+      );
+      final thread = [
+        for (var index = 0; index < 30; index++)
+          AgentChatMessage(
+            id: '$index',
+            role: AgentChatRole.agent,
+            text: 'Message $index with enough text to occupy a row.',
+            createdAt: DateTime(2026, 8, 11, 9, index),
+          ),
+        question,
+      ];
+      // Back from a cited source: the view is mounted afresh on a thread
+      // that already ends in the reader's question.
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Scaffold(
+            body: SizedBox(
+              height: 420,
+              child: AgentChatView(
+                agentId: 'query',
+                agentName: 'Search',
+                draft: '',
+                isSending: false,
+                history: AsyncData(thread),
+                conversationId: 'query-chat',
+                scrollOnReplies: false,
+                onDraftChanged: (_) {},
+                onSend: () {},
+                onRetry: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(position(tester).pixels, 0);
+    });
+
     group('gliding to what arrives', () {
-      Future<void> growWithoutSettling(WidgetTester tester) async {
+      Future<void> growWithoutSettling(
+        WidgetTester tester, {
+        bool arrive = true,
+      }) async {
+        if (arrive) await replyArrives(tester);
         updateHost(() => cardHeight = 600);
         // The card lays out; the glide starts after that frame.
         await tester.pump();
@@ -1456,9 +1584,10 @@ void main() {
       testWidgets('the viewport stays put when the card lands, then glides '
           'down at reading pace to the end', (tester) async {
         await pumpThread(tester);
+        await replyArrives(tester);
         final before = position(tester).pixels;
 
-        await growWithoutSettling(tester);
+        await growWithoutSettling(tester, arrive: false);
         expect(position(tester).pixels, before);
         final distance = position(tester).maxScrollExtent - before;
         expect(distance, greaterThan(500));
