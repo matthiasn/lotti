@@ -240,7 +240,9 @@ class _BriefingBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final text = tokens.typography.styles.body.bodyMedium.copyWith(
+    // The sizes of the strip above it and of every agent report: body
+    // small, with the report's own subtitle for the headline.
+    final text = tokens.typography.styles.body.bodySmall.copyWith(
       color: tokens.colors.text.highEmphasis,
     );
     final label = tokens.typography.styles.others.caption.copyWith(
@@ -268,7 +270,7 @@ class _BriefingBody extends StatelessWidget {
         Text(
           report.headline,
           key: const ValueKey('day_briefing_headline'),
-          style: tokens.typography.styles.body.bodyLarge.copyWith(
+          style: tokens.typography.styles.subtitle.subtitle2.copyWith(
             color: tokens.colors.text.highEmphasis,
           ),
         ),
