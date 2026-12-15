@@ -60,6 +60,8 @@ class TtsSourcePlayButton extends ConsumerWidget {
         // this tap takes it over.
         if (ref.read(ttsPlaybackControllerProvider).isBusy) {
           await controller.stop();
+          // The surface may have closed while the voice was stopping.
+          if (!context.mounted) return;
         }
         onPlay(controller);
       },

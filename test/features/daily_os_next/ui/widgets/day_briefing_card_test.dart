@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -285,6 +286,40 @@ void main() {
     );
   });
 
+  testWidgets('a day whose only recorded time is still ahead has nothing '
+      'to brief', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 6, 8, 12, 5)), () async {
+      final start = DateTime(2026, 6, 8, 15);
+      await pump(
+        tester,
+        actual: [
+          TimeBlock(
+            id: 'later',
+            title: 'Meeting',
+            start: start,
+            end: start.add(const Duration(hours: 1)),
+            type: TimeBlockType.cal,
+            state: TimeBlockState.committed,
+            category: const DayAgentCategory(
+              id: 'ops',
+              name: 'Penguin Ops',
+              colorHex: '5ED4B7',
+            ),
+          ),
+        ],
+      );
+      final messages = tester.element(find.byType(DayBriefingCard)).messages;
+
+      expect(find.text(messages.dailyOsBriefingEmpty), findsOneWidget);
+      expect(
+        tester
+            .widget<AgentAutomationRow>(find.byType(AgentAutomationRow))
+            .onRunNow,
+        isNull,
+      );
+    });
+  });
+
   testWidgets('while recorded time loads, Update sends nothing', (
     tester,
   ) async {
@@ -351,6 +386,8 @@ void main() {
 
   testWidgets('written, she speaks the briefing, dressed as the header '
       'is, and a tap stands her up on her stage', (tester) async {
+    final player = FakeTtsAudioPlayer();
+    addTearDown(player.dispose);
     await pump(
       tester,
       due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
@@ -365,7 +402,7 @@ void main() {
         ttsPlaybackControllerProvider.overrideWith(
           () => TtsPlaybackController(logger: MockDomainLogger()),
         ),
-        ttsAudioPlayerProvider.overrideWithValue(FakeTtsAudioPlayer()),
+        ttsAudioPlayerProvider.overrideWithValue(player),
         ttsModelRepositoryProvider.overrideWithValue(FakeTtsModelRepository()),
         // Her mouth track never loads, so her ticker settles on rest.
         spokenTrackLoaderProvider.overrideWithValue(

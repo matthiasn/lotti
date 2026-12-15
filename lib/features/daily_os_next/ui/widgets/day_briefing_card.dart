@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
@@ -75,7 +76,8 @@ class DayBriefingCard extends ConsumerWidget {
         draft.agendaItems.isEmpty &&
         focusTaskId == null &&
         actual != null &&
-        actual.isEmpty;
+        // As the facts count it: time not yet begun is not recorded.
+        !actual.any((block) => block.start.isBefore(clock.now()));
 
     final setup = ref
         .watch(agentResolvedSetupProvider(dailyOsPlannerAgentId))
