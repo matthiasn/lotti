@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1064 616" width="1064" height="616" role="img" aria-labelledby="ui-surfaces-2-title ui-surfaces-2-desc" data-source-hash="d1d7e96f744c1d8b">
-<title id="ui-surfaces-2-title">Editing</title>
-<desc id="ui-surfaces-2-desc">Sequence diagram covering Day block / edit modal, DayPage, DayAgentInterface, DayAgentPlanService, DayPlanEntity.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 544 552" width="544" height="552" role="img" aria-labelledby="ui-surfaces-2-title ui-surfaces-2-desc" data-source-hash="edeefc3a8de591da">
+<title id="ui-surfaces-2-title">The written day briefing</title>
+<desc id="ui-surfaces-2-desc">State machine covering Unwritten, Empty, Writing, Written, Failed.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,24 +83,25 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="1064" height="616" rx="10"/>
-<rect class="node frag l1" x="16" y="428" width="840" height="140" rx="6"/><path class="tab" d="M16,448 L16,434 Q16,428 22,428 L56,428 L56,442 L50,448 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="24" y="442">alt</text><text class="guard" x="66" y="443">persistence rejects the edit</text>
-<line class="life" x1="120" y1="64" x2="120" y2="592"/>
-<line class="life" x1="340" y1="64" x2="340" y2="592"/>
-<line class="life" x1="536" y1="64" x2="536" y2="592"/>
-<line class="life" x1="752" y1="64" x2="752" y2="592"/>
-<line class="life" x1="968" y1="64" x2="968" y2="592"/>
-<rect class="node" x="24" y="24" width="192" height="40" rx="6"/><text class="name" x="120" y="47.3" text-anchor="middle">Day block / edit modal</text>
-<rect class="node" x="296" y="24" width="88" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="340" y="47.3" text-anchor="middle">DayPage</text>
-<rect class="node" x="448" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="536" y="47.3" text-anchor="middle">DayAgentInterface</text>
-<rect class="node" x="656" y="24" width="192" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="752" y="47.3" text-anchor="middle">DayAgentPlanService</text>
-<rect class="node" x="898" y="24" width="140" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="968" y="47.3" text-anchor="middle">DayPlanEntity</text>
-<rect class="mask" x="143.7" y="92" width="172.6" height="34" rx="3"/><text class="label" x="230" y="103.2" text-anchor="middle">title/category/range draft or</text><text class="label" x="230" y="119.2" text-anchor="middle">snapped drag</text><line class="edge" x1="125" y1="132" x2="334" y2="132" marker-end="url(#ah)"/>
-<rect class="mask" x="354.1" y="156" width="167.8" height="34" rx="3"/><text class="label" x="438" y="167.2" text-anchor="middle">editBlock(plan, blockId, all</text><text class="label" x="438" y="183.2" text-anchor="middle">fields)</text><line class="edge" x1="345" y1="196" x2="530" y2="196" marker-end="url(#ah)"/>
-<rect class="mask" x="553.1" y="220" width="181.8" height="34" rx="3"/><text class="label" x="644" y="231.2" text-anchor="middle">validate ownership, category,</text><text class="label" x="644" y="247.2" text-anchor="middle">day bounds</text><line class="edge" x1="541" y1="260" x2="746" y2="260" marker-end="url(#ah)"/>
-<rect class="mask" x="767.1" y="284" width="185.8" height="18" rx="3"/><text class="label" x="860" y="295.2" text-anchor="middle">persist one sorted plan update</text><line class="edge" x1="757" y1="308" x2="962" y2="308" marker-end="url(#ah)"/>
-<rect class="mask" x="594.9" y="332" width="118.2" height="18" rx="3"/><text class="label" x="654" y="343.2" text-anchor="middle">update notification</text><line class="edge dash" x1="963" y1="356" x2="346" y2="356" marker-end="url(#ah)"/>
-<rect class="mask" x="134.2" y="380" width="191.6" height="18" rx="3"/><text class="label" x="230" y="391.2" text-anchor="middle">refresh projection + Undo toast</text><line class="edge dash" x1="335" y1="404" x2="126" y2="404" marker-end="url(#ah)"/>
-<rect class="mask l1" x="527.8" y="468" width="36.3" height="18" rx="3"/><text class="label" x="546" y="479.2" text-anchor="middle">error</text><line class="edge dash" x1="747" y1="492" x2="346" y2="492" marker-end="url(#ah)"/>
-<rect class="mask l1" x="138.6" y="516" width="182.7" height="18" rx="3"/><text class="label" x="230" y="527.2" text-anchor="middle">rollback preview + error toast</text><line class="edge dash" x1="335" y1="540" x2="126" y2="540" marker-end="url(#ah)"/>
+<rect class="bg" x="0" y="0" width="544" height="552" rx="10"/>
+<path class="edge" d="M187,40 L187,164" marker-end="url(#ah)"/>
+<path class="edge" d="M193,40 L193,52 Q193,60 201,60 L295,60 Q303,60 303,68 L303,164" marker-end="url(#ah)"/>
+<path class="edge" d="M187,204 L187,312" marker-end="url(#ah)"/>
+<path class="edge" d="M162,352 L162,486" marker-end="url(#ah)"/>
+<path class="edge" d="M195,352 L195,378 Q195,386 203,386 L408,386 Q416,386 416,394 L416,456.5 Q416,462 410.5,462 L410.5,462 Q405,462 405,467.5 L405,486" marker-end="url(#ah)"/>
+<path class="edge" d="M192,486 L192,469.5 Q192,462 184.5,462 L184.5,462 Q177,462 177,454.5 L177,373 Q177,372 178,372 L178,372 Q179,372 179,371 L179,352" marker-end="url(#ah)"/>
+<path class="edge" d="M431,486 L431,380 Q431,372 423,372 L220,372 Q212,372 212,364 L212,352" marker-end="url(#ah)"/>
+<rect class="mask" x="53" y="92" width="128" height="20" rx="3"/><text class="label" x="117" y="105.2" text-anchor="middle">first look at the day</text>
+<rect class="mask" x="310" y="84" width="136" height="36" rx="3"/><text class="label" x="378" y="97.2" text-anchor="middle">nothing due, planned,</text><text class="label" x="378" y="113.2" text-anchor="middle">recorded or aimed at</text>
+<rect class="mask" x="101" y="248" width="80" height="20" rx="3"/><text class="label" x="141" y="261.2" text-anchor="middle">Update now</text>
+<rect class="mask" x="24" y="414" width="132" height="20" rx="3"/><text class="label" x="90" y="427.2" text-anchor="middle">the model answered</text>
+<rect class="mask" x="278" y="406" width="132" height="36" rx="3"/><text class="label" x="344" y="419.2" text-anchor="middle">no model, or the call</text><text class="label" x="344" y="435.2" text-anchor="middle">failed</text>
+<rect class="mask" x="184" y="414" width="80" height="20" rx="3"/><text class="label" x="224" y="427.2" text-anchor="middle">Update now</text>
+<rect class="mask" x="438" y="414" width="80" height="20" rx="3"/><text class="label" x="478" y="427.2" text-anchor="middle">Update now</text>
+<circle class="dot" cx="190" cy="32" r="7"/>
+<rect class="node" x="135" y="164" width="104" height="40" rx="6"/><text class="name" x="187" y="187.8" text-anchor="middle">Unwritten</text>
+<rect class="node" x="263" y="164" width="80" height="40" rx="6"/><text class="name" x="303" y="187.8" text-anchor="middle">Empty</text>
+<rect class="node" x="145" y="312" width="84" height="40" rx="6"/><text class="name" x="187" y="335.8" text-anchor="middle">Writing</text>
+<rect class="node focal" x="133" y="486" width="88" height="40" rx="6"/><text class="name" x="177" y="509.8" text-anchor="middle">Written</text>
+<rect class="node" x="378" y="486" width="80" height="40" rx="6"/><text class="name" x="418" y="509.8" text-anchor="middle">Failed</text>
 </svg>

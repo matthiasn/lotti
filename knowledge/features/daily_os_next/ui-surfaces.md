@@ -28,6 +28,14 @@ sources:
     resource: ../../../lib/features/daily_os_next/state/day_focus_provider.dart
     title: The day's focus, the must-do of its evening-plan register
     last_modified: 2026-12-13
+  - id: day-briefing-card
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_briefing_card.dart
+    title: The written day briefing at the head of the Agenda
+    last_modified: 2026-12-15
+  - id: day-briefing-facts
+    resource: ../../../lib/features/daily_os_next/logic/day_briefing_facts.dart
+    title: What the day briefing's model may know — the privacy boundary
+    last_modified: 2026-12-15
   - id: day-goals
     resource: ../../../lib/features/daily_os_next/state/day_goals_provider.dart
     title: The active goals as they stand on one day
@@ -218,6 +226,65 @@ header lays out exactly as before.
   leaves the on-device voice. A cloud voice needs no on-device engine, so she
   is shown where either voice exists. The words leave the device only on the
   tap, as every read-aloud does ([which voice speaks](../tts.md#which-voice-speaks)).
+
+## The written day briefing
+
+![The written day briefing](diagrams/ui-surfaces-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  %% draw: {"focal":["Written"]}
+    [*] --> Unwritten: first look at the day
+    [*] --> Empty: nothing due, planned, recorded or aimed at
+    Unwritten --> Writing: Update now
+    Writing --> Written: the model answered
+    Writing --> Failed: no model, or the call failed
+    Written --> Writing: Update now
+    Failed --> Writing: Update now
+```
+
+</details>
+
+`DayBriefingCard` (`ui/widgets/day_briefing_card.dart`) heads the Agenda, a
+`sectionGap` above "Plan": the planner's model says where the day stands and
+what remains, on request only — a morning briefing before any time is
+recorded, an update report after.
+
+- **Asked, never unasked.** The card's footer is `AgentAutomationRow.compact`:
+  *Update now* writes, and the leading model row
+  (`TaskAgentIdentityRegion`, `alwaysNameProvider`) names the planner
+  profile's thinking model and provider before the tap (ADR 0061); its tap
+  opens Daily OS settings. Gemini runs here when that profile names a Gemini
+  model. A day with nothing due, planned, recorded or aimed at says so and
+  offers no tap: nothing is sent for it.
+- **The facts are the boundary.** `DayBriefingController.write`
+  (`state/day_briefing_controller.dart`) gathers the agenda's due grouping
+  (`dayDueTasksProvider`, unchanged), the goals (`dayGoalsProvider`), the
+  planned and worked-on tasks, their checklist items and the day's recorded
+  sessions into `DayBriefingFacts` (`logic/day_briefing_facts.dart`). That
+  type holds titles, statuses, priorities, minutes, category names, checklist
+  item titles and whether each goal was met — nothing else, so no entry text,
+  transcript, recording or meeting note can reach the prompt. A session's own
+  title is never read: an untitled entry's is its first line
+  ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md)).
+- **One forced tool call.** `writeDayBriefing`
+  (`agents/service/day_briefing_writer.dart`) sends the facts as JSON with
+  `generateToolCalls`, the `write_day_briefing` tool pinned, in the app's
+  language; the answer is a headline, a sentence on the time, and up to five
+  lines each of progress and what remains. The card draws each section only
+  when it has something.
+- **Kept until written again.** `dayBriefingControllerProvider` is a
+  keep-alive family per day: the briefing stays through reloads and day
+  switches, and a failed write keeps it and says why in the provider's words.
+  It is not stored: a restart, or another device, starts unwritten.
+- **The companion briefs it.** With `enable_companion` on she stands beside it
+  at `ControlSizes.companionCard` on a wide card, or as a bust in its header
+  on a narrow one (`CompanionReportScaffold`), dressed as the header's bust
+  is for the day. With read-aloud on she speaks it through the planner's
+  voice, as `day-briefing-report:<yyyy-MM-dd>`.
 
 ## Tracked time
 
@@ -719,7 +786,7 @@ pane the summary stays pinned above the timeline.
 When the timeline itself receives less height than its toolbar requires, the
 toolbar yields and the scrollable timeline takes the available space.
 
-![Editing](diagrams/ui-surfaces-2.svg)
+![Editing](diagrams/ui-surfaces-3.svg)
 
 <details>
 <summary>Mermaid source</summary>

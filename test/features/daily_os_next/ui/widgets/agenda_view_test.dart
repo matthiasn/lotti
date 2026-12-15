@@ -14,6 +14,7 @@ import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/time_spent_card.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
@@ -722,7 +723,19 @@ void main() {
       );
       final messages = tester.element(find.byType(AgendaView)).messages;
 
-      expect(find.byIcon(LottiIcons.chevronRight), findsOneWidget);
+      // The briefing card's model row has a chevron of its own.
+      expect(
+        find
+            .descendant(
+              of: find.byType(AgendaView),
+              matching: find.byIcon(LottiIcons.chevronRight),
+            )
+            .evaluate()
+            .where(
+              (e) => e.findAncestorWidgetOfExactType<DayBriefingCard>() == null,
+            ),
+        hasLength(1),
+      );
       await tester.tap(find.text(messages.dailyOsNextAgendaNoPlanTitle));
       expect(started, 1);
     });
@@ -904,7 +917,18 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(LottiIcons.chevronRight), findsNothing);
+      expect(
+        find
+            .descendant(
+              of: find.byType(AgendaView),
+              matching: find.byIcon(LottiIcons.chevronRight),
+            )
+            .evaluate()
+            .where(
+              (e) => e.findAncestorWidgetOfExactType<DayBriefingCard>() == null,
+            ),
+        isEmpty,
+      );
       expect(
         find.byKey(const Key('daily_os_agenda_start_check_in')),
         findsNothing,

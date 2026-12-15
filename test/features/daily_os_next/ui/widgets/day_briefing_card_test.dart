@@ -1,0 +1,214 @@
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
+import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_briefing_facts.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
+import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
+import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/logic/repositories/checklist_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/entity_factories.dart';
+import '../../../../helpers/fallbacks.dart';
+import '../../../../mocks/mocks.dart';
+import '../../../../widget_test_utils.dart';
+import '../../../agents/test_data/ai_config_factories.dart';
+
+final _day = DateTime(2026, 6, 8);
+const DayGoals _noGoals = (open: [], achieved: []);
+
+final _draft = DraftPlan(
+  dayDate: _day,
+  blocks: const [],
+  bands: const [],
+  capacityMinutes: 480,
+  scheduledMinutes: 0,
+);
+
+final _gemini = ResolvedAgentSetup(
+  status: AgentSetupResolutionStatus.resolved,
+  profile: ResolvedProfile(
+    thinkingModelId: 'models/gemini-3-flash-preview',
+    thinkingProvider: testInferenceProvider(),
+    thinkingModel: testAiModel(),
+  ),
+);
+
+final DayBriefingReport _written = (
+  headline: 'Two due tasks are still open.',
+  time: 'The morning went to the fish feeder.',
+  progress: const ['The launch review is done.'],
+  remaining: const ['Confirm the sardine cargo pods.'],
+  writtenAt: DateTime(2026, 6, 8, 12),
+);
+
+void main() {
+  setUpAll(registerAllFallbackValues);
+
+  late List<DayBriefingFacts> briefed;
+  late Future<DayBriefingReport> Function() answer;
+  late MockChecklistRepository checklists;
+
+  setUp(() {
+    briefed = [];
+    answer = () async => _written;
+    checklists = MockChecklistRepository();
+    when(
+      () => checklists.getChecklistItemsForTask(task: any(named: 'task')),
+    ).thenAnswer((_) async => const []);
+  });
+
+  Future<void> pump(
+    WidgetTester tester, {
+    List<Task> due = const [],
+    ResolvedAgentSetup? setup,
+    List<Override> extra = const [],
+  }) async {
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        SingleChildScrollView(
+          child: DayBriefingCard(draft: _draft, actualBlocks: const []),
+        ),
+        overrides: [
+          dayDueTasksProvider(
+            _day,
+          ).overrideWith((ref) async => (notDone: due, done: const <Task>[])),
+          dayGoalsProvider(_day).overrideWith((ref) async => _noGoals),
+          agentResolvedSetupProvider(
+            dailyOsPlannerAgentId,
+          ).overrideWith((ref) async => setup ?? _gemini),
+          checklistRepositoryProvider.overrideWithValue(checklists),
+          journalDbProvider.overrideWithValue(MockJournalDb()),
+          dayBriefingWriterProvider.overrideWithValue((facts, languageCode) {
+            briefed.add(facts);
+            return answer();
+          }),
+          ...extra,
+        ],
+        mediaQueryData: const MediaQueryData(size: Size(1280, 900)),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
+  testWidgets('a day with nothing due, planned, recorded or aimed at says '
+      'so, and sends nothing', (tester) async {
+    await pump(tester);
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+
+    expect(find.text(messages.dailyOsBriefingEmpty), findsOneWidget);
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+    expect(briefed, isEmpty);
+  });
+
+  testWidgets('Update writes the briefing from the day as it stands, and the '
+      'card shows it section by section', (tester) async {
+    await pump(
+      tester,
+      due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
+    );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+
+    expect(find.text(messages.dailyOsBriefingIntro), findsOneWidget);
+    // The route the facts go to is named before they are sent.
+    expect(find.textContaining('Gemini'), findsOneWidget);
+
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+    await tester.pump();
+
+    expect(briefed.single.tasks.single.title, 'Confirm pods');
+    expect(find.text(_written.headline), findsOneWidget);
+    expect(find.text(messages.dailyOsBriefingTimeLabel), findsOneWidget);
+    expect(find.text(_written.time!), findsOneWidget);
+    expect(find.text(messages.dailyOsBriefingProgressLabel), findsOneWidget);
+    expect(find.text('The launch review is done.'), findsOneWidget);
+    expect(find.text(messages.dailyOsBriefingRemainingLabel), findsOneWidget);
+    expect(find.text('Confirm the sardine cargo pods.'), findsOneWidget);
+    expect(find.text(messages.dailyOsBriefingIntro), findsNothing);
+  });
+
+  testWidgets('a briefing with nothing done and no time shows only what it '
+      'has', (tester) async {
+    answer = () async => (
+      headline: 'Nothing recorded yet.',
+      time: null,
+      progress: const <String>[],
+      remaining: const ['Confirm the sardine cargo pods.'],
+      writtenAt: DateTime(2026, 6, 8, 8),
+    );
+    await pump(
+      tester,
+      due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
+    );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Nothing recorded yet.'), findsOneWidget);
+    expect(find.text(messages.dailyOsBriefingTimeLabel), findsNothing);
+    expect(find.text(messages.dailyOsBriefingProgressLabel), findsNothing);
+    expect(find.text(messages.dailyOsBriefingRemainingLabel), findsOneWidget);
+  });
+
+  testWidgets("a failure says the provider's words and keeps the briefing "
+      'shown', (tester) async {
+    await pump(
+      tester,
+      due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
+    );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+    await tester.pump();
+
+    answer = () async => throw Exception('quota exceeded');
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text(_written.headline), findsOneWidget);
+    expect(find.textContaining('quota exceeded'), findsOneWidget);
+  });
+
+  testWidgets('without a model for the planner, it says to set one up', (
+    tester,
+  ) async {
+    answer = () async => throw const DayBriefingNoModelException();
+    await pump(
+      tester,
+      due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
+    );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text(messages.dailyOsBriefingNoModel), findsOneWidget);
+  });
+
+  test('reads the briefing aloud in the order the card shows it', () {
+    expect(
+      spokenDayBriefing(_written),
+      'Two due tasks are still open.\n'
+      'The morning went to the fish feeder.\n'
+      'The launch review is done.\n'
+      'Confirm the sardine cargo pods.',
+    );
+  });
+}

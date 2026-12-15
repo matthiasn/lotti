@@ -1,0 +1,172 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
+import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_briefing_facts.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
+import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
+import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
+import 'package:lotti/logic/repositories/checklist_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/entity_factories.dart';
+import '../../../helpers/fallbacks.dart';
+import '../../../mocks/mocks.dart';
+
+final _day = DateTime(2026, 6, 8);
+const _ops = DayAgentCategory(
+  id: 'ops',
+  name: 'Penguin Ops',
+  colorHex: '5ED4B7',
+);
+
+/// What a recording said: words that must never reach the model.
+const _transcript = 'the colony vet said the chick has a cough';
+
+DayBriefingReport _report(String headline) => (
+  headline: headline,
+  time: null,
+  progress: const [],
+  remaining: const [],
+  writtenAt: DateTime(2026, 6, 8, 12),
+);
+
+const DayGoals _noGoals = (open: [], achieved: []);
+
+void main() {
+  setUpAll(registerAllFallbackValues);
+
+  late MockJournalDb db;
+  late MockChecklistRepository checklists;
+  late List<DayBriefingFacts> briefed;
+  late Future<DayBriefingReport> Function() answer;
+
+  final due = TestTaskFactory.create(id: 'feed', title: 'Feed the penguins');
+  // Worked on, not due: its text is what a recording said.
+  final worked = TestTaskFactory.create(
+    id: 'ice',
+    title: 'Order ice blocks',
+    plainText: _transcript,
+  );
+  final start = DateTime(2026, 6, 8, 9);
+  final draft = DraftPlan(
+    dayDate: _day,
+    blocks: const [],
+    bands: const [],
+    capacityMinutes: 480,
+    scheduledMinutes: 0,
+  );
+  final actual = [
+    TimeBlock(
+      id: 'ice-session',
+      title: _transcript,
+      start: start,
+      end: start.add(const Duration(minutes: 40)),
+      type: TimeBlockType.manual,
+      state: TimeBlockState.completed,
+      category: _ops,
+      taskId: 'ice',
+    ),
+  ];
+
+  ProviderContainer container({List<Override> extra = const []}) {
+    final container = ProviderContainer(
+      overrides: [
+        dayDueTasksProvider(
+          _day,
+        ).overrideWith((ref) async => (notDone: [due], done: const <Task>[])),
+        dayGoalsProvider(
+          _day,
+        ).overrideWith((ref) async => _noGoals),
+        journalDbProvider.overrideWithValue(db),
+        checklistRepositoryProvider.overrideWithValue(checklists),
+        dayBriefingWriterProvider.overrideWithValue((facts, languageCode) {
+          briefed.add(facts);
+          return answer();
+        }),
+        ...extra,
+      ],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  setUp(() {
+    db = MockJournalDb();
+    checklists = MockChecklistRepository();
+    briefed = [];
+    answer = () async => _report('Feeding is still open.');
+    when(() => db.journalEntityById('ice')).thenAnswer((_) async => worked);
+    when(
+      () => checklists.getChecklistItemsForTask(task: any(named: 'task')),
+    ).thenAnswer((_) async => const []);
+  });
+
+  test(
+    'briefs the due work and what was worked on, and keeps the briefing',
+    () async {
+      final c = container();
+      final notifier = c.read(dayBriefingControllerProvider(_day).notifier);
+
+      await notifier.write(draft: draft, actual: actual, languageCode: 'en');
+
+      final state = c.read(dayBriefingControllerProvider(_day));
+      expect(state.report?.headline, 'Feeding is still open.');
+      expect(state.writing, isFalse);
+      expect(state.error, isNull);
+      final facts = briefed.single;
+      expect(facts.tasks.map((t) => t.id), ['feed', 'ice']);
+      expect(facts.tasks.last.spentMinutes, 40);
+      // Nothing the recording said reaches the model.
+      expect(dayBriefingPrompt(facts), isNot(contains(_transcript)));
+    },
+  );
+
+  test('a failed briefing keeps the one shown and says why', () async {
+    final c = container();
+    final notifier = c.read(dayBriefingControllerProvider(_day).notifier);
+    await notifier.write(draft: draft, actual: actual, languageCode: 'en');
+
+    answer = () async => throw Exception('quota exceeded');
+    await notifier.write(draft: draft, actual: actual, languageCode: 'en');
+
+    final state = c.read(dayBriefingControllerProvider(_day));
+    expect(state.report?.headline, 'Feeding is still open.');
+    expect('${state.error}', contains('quota exceeded'));
+    expect(state.writing, isFalse);
+  });
+
+  test('without a model for the planner, nothing is sent', () async {
+    final c = ProviderContainer(
+      overrides: [
+        agentResolvedSetupProvider(
+          dailyOsPlannerAgentId,
+        ).overrideWith((ref) async => null),
+      ],
+    );
+    addTearDown(c.dispose);
+
+    await expectLater(
+      c.read(dayBriefingWriterProvider)(
+        DayBriefingFacts.of(
+          day: _day,
+          now: _day,
+          due: (notDone: const [], done: const []),
+          otherTasks: const [],
+          draft: draft,
+          actual: const [],
+          goals: (open: const [], achieved: const []),
+          checklists: const {},
+        ),
+        'en',
+      ),
+      throwsA(isA<DayBriefingNoModelException>()),
+    );
+  });
+}

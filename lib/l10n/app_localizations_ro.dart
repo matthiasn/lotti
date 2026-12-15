@@ -4871,6 +4871,35 @@ class AppLocalizationsRo extends AppLocalizations {
   String get customColor => 'Culoare personalizată';
 
   @override
+  String get dailyOsBriefingEmpty =>
+      'Pentru această zi nu este încă nimic scadent, planificat sau înregistrat.';
+
+  @override
+  String dailyOsBriefingFailed(String reason) {
+    return 'Briefingul nu a putut fi scris: $reason';
+  }
+
+  @override
+  String get dailyOsBriefingIntro =>
+      'Unde se află ziua și ce mai rămâne, scris când cereți.';
+
+  @override
+  String get dailyOsBriefingNoModel =>
+      'Configurați un model pentru Daily OS ca să scrie briefingul.';
+
+  @override
+  String get dailyOsBriefingProgressLabel => 'Realizat până acum';
+
+  @override
+  String get dailyOsBriefingRemainingLabel => 'Încă deschis';
+
+  @override
+  String get dailyOsBriefingTimeLabel => 'Timp';
+
+  @override
+  String get dailyOsBriefingTitle => 'Briefingul zilei';
+
+  @override
   String get dailyOsDayPlan => 'Planul zilei';
 
   @override

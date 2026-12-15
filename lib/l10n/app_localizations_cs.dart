@@ -4854,6 +4854,35 @@ class AppLocalizationsCs extends AppLocalizations {
   String get customColor => 'Vlastní barva';
 
   @override
+  String get dailyOsBriefingEmpty =>
+      'Pro tento den zatím nic není splatné, naplánované ani zaznamenané.';
+
+  @override
+  String dailyOsBriefingFailed(String reason) {
+    return 'Přehled se nepodařilo napsat: $reason';
+  }
+
+  @override
+  String get dailyOsBriefingIntro =>
+      'Jak si den stojí a co zbývá, napsané, když o to požádáš.';
+
+  @override
+  String get dailyOsBriefingNoModel =>
+      'Nastav model pro Daily OS, aby mohl přehled napsat.';
+
+  @override
+  String get dailyOsBriefingProgressLabel => 'Zatím hotovo';
+
+  @override
+  String get dailyOsBriefingRemainingLabel => 'Stále otevřené';
+
+  @override
+  String get dailyOsBriefingTimeLabel => 'Čas';
+
+  @override
+  String get dailyOsBriefingTitle => 'Denní přehled';
+
+  @override
   String get dailyOsDayPlan => 'Plán dne';
 
   @override

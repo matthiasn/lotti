@@ -8069,6 +8069,54 @@ abstract class AppLocalizations {
   /// **'Custom Color'**
   String get customColor;
 
+  /// Day briefing card when the day has no due tasks, no plan, no recorded time and no goals: nothing to brief.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due, planned or recorded for this day yet.'**
+  String get dailyOsBriefingEmpty;
+
+  /// Day briefing card when writing the briefing failed; reason is the provider's own error text.
+  ///
+  /// In en, this message translates to:
+  /// **'The briefing couldn\'t be written: {reason}'**
+  String dailyOsBriefingFailed(String reason);
+
+  /// Day briefing card before any briefing was written: what the card does when asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the day stands and what remains, written when you ask.'**
+  String get dailyOsBriefingIntro;
+
+  /// Day briefing card when no model is set up for Daily OS to write with.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a model for Daily OS to write the briefing.'**
+  String get dailyOsBriefingNoModel;
+
+  /// Day briefing section label: what got done or moved this day.
+  ///
+  /// In en, this message translates to:
+  /// **'Done so far'**
+  String get dailyOsBriefingProgressLabel;
+
+  /// Day briefing section label: what is still open for the day.
+  ///
+  /// In en, this message translates to:
+  /// **'Still open'**
+  String get dailyOsBriefingRemainingLabel;
+
+  /// Day briefing section label: where the day's recorded time went.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get dailyOsBriefingTimeLabel;
+
+  /// Title of the Daily OS day briefing card, written by the planner's model on request.
+  ///
+  /// In en, this message translates to:
+  /// **'Day briefing'**
+  String get dailyOsBriefingTitle;
+
   /// No description provided for @dailyOsDayPlan.
   ///
   /// In en, this message translates to:
