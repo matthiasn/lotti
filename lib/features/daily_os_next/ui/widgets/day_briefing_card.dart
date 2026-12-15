@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
@@ -40,7 +43,7 @@ import 'package:material_ui/material_ui.dart';
 /// it stays on the card until written again. The footer names the model
 /// and provider it is sent to before the tap (ADR 0061). A day with nothing
 /// due, planned, recorded or aimed at has nothing to brief, and says so.
-class DayBriefingCard extends ConsumerWidget {
+class DayBriefingCard extends ConsumerStatefulWidget {
   const new({
     required this.draft,
     super.key,
@@ -53,7 +56,31 @@ class DayBriefingCard extends ConsumerWidget {
       'day-briefing-report:${DateFormat('yyyy-MM-dd').format(day)}';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DayBriefingCard> createState() => _DayBriefingCardState();
+}
+
+class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
+  Timer? _timeBegins;
+
+  @override
+  void dispose() {
+    _timeBegins?.cancel();
+    super.dispose();
+  }
+
+  /// Rebuilds at [at], when recorded time still ahead begins to count.
+  void _rebuildAt(DateTime? at, DateTime now) {
+    _timeBegins?.cancel();
+    _timeBegins = at == null
+        ? null
+        : Timer(at.difference(now), () {
+            if (mounted) setState(() {});
+          });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final draft = widget.draft;
     final tokens = context.designTokens;
     final messages = context.messages;
     final day = draft.dayDate;
@@ -64,6 +91,7 @@ class DayBriefingCard extends ConsumerWidget {
     final focusTaskId = watchDayFocusTaskId(ref.watch, day);
     // Recorded time is part of the facts: no briefing before it has loaded.
     final actual = ref.watch(dailyOsActualTimeBlocksProvider(day)).value;
+    final now = clock.now();
     // Only once all have loaded: a load in flight is not an empty day. A
     // briefing already written stays shown, but an emptied day sends nothing.
     final empty =
@@ -77,7 +105,14 @@ class DayBriefingCard extends ConsumerWidget {
         focusTaskId == null &&
         actual != null &&
         // As the facts count it: time not yet begun is not recorded.
-        !actual.any((block) => block.start.isBefore(clock.now()));
+        !actual.any((block) => block.start.isBefore(now));
+    // A day whose only time is ahead turns briefable once that time begins.
+    _rebuildAt(
+      actual == null || actual.any((block) => block.start.isBefore(now))
+          ? null
+          : actual.map((block) => block.start).minOrNull,
+      now,
+    );
 
     final setup = ref
         .watch(agentResolvedSetupProvider(dailyOsPlannerAgentId))
@@ -93,7 +128,7 @@ class DayBriefingCard extends ConsumerWidget {
         identityData.presentation != TaskAgentIdentityPresentation.broken;
     final languageCode = Localizations.localeOf(context).languageCode;
 
-    final sourceId = sourceIdFor(day);
+    final sourceId = DayBriefingCard.sourceIdFor(day);
     final spokenText = report == null ? '' : spokenDayBriefing(report);
     final cloudRoute = SummaryReadAloudButton.taskVoice(
       ref,

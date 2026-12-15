@@ -287,8 +287,9 @@ void main() {
   });
 
   testWidgets('a day whose only recorded time is still ahead has nothing '
-      'to brief', (tester) async {
-    await withClock(Clock.fixed(DateTime(2026, 6, 8, 12, 5)), () async {
+      'to brief, until it begins', (tester) async {
+    var now = DateTime(2026, 6, 8, 12, 5);
+    await withClock(Clock(() => now), () async {
       final start = DateTime(2026, 6, 8, 15);
       await pump(
         tester,
@@ -316,6 +317,17 @@ void main() {
             .widget<AgentAutomationRow>(find.byType(AgentAutomationRow))
             .onRunNow,
         isNull,
+      );
+
+      // Once the meeting begins it counts, and Update turns on unprompted.
+      now = DateTime(2026, 6, 8, 15, 1);
+      await tester.pump(const Duration(hours: 3));
+      expect(find.text(messages.dailyOsBriefingIntro), findsOneWidget);
+      expect(
+        tester
+            .widget<AgentAutomationRow>(find.byType(AgentAutomationRow))
+            .onRunNow,
+        isNotNull,
       );
     });
   });
