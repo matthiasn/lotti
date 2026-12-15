@@ -19,10 +19,10 @@ the device for a briefing.
 1. **The briefing is asked for.** An Update tap on the card at the head of
    the Agenda writes it; nothing is written unasked, and a day with nothing
    due, planned, recorded or aimed at sends nothing.
-2. **It runs on the planner profile's thinking model.** As every agent does,
-   it uses the model the user chose (Gemini when the profile names one),
-   one forced tool call, and the card names model and provider before the
-   tap (ADR 0061).
+2. **It runs on the planner profile's thinking model**, whichever model and
+   provider the user chose there, as configured, with no provider of its
+   own: one forced tool call, and the card names model and provider before
+   the tap (ADR 0061).
 3. **The prompt is built only from `DayBriefingFacts`.** That type can hold
    titles, statuses, priorities, minutes, category names, checklist item
    titles and goal outcomes, and nothing else. The type is the boundary, as

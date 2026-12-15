@@ -9,11 +9,12 @@ AiConfigInferenceProvider testInferenceProvider({
   String id = 'provider-1',
   String apiKey = 'test-key',
   InferenceProviderType inferenceProviderType = InferenceProviderType.gemini,
+  String name = 'Gemini',
 }) {
   return AiConfig.inferenceProvider(
     id: id,
     baseUrl: 'https://generativelanguage.googleapis.com',
-    name: 'Gemini',
+    name: name,
     inferenceProviderType: inferenceProviderType,
     apiKey: apiKey,
     createdAt: DateTime(2024),
@@ -73,10 +74,11 @@ AiConfigModel testAiModel({
   String id = 'model-1',
   String providerModelId = 'models/gemini-3-flash-preview',
   String inferenceProviderId = 'provider-1',
+  String name = 'Test Model',
 }) {
   return AiConfig.model(
     id: id,
-    name: 'Test Model',
+    name: name,
     providerModelId: providerModelId,
     inferenceProviderId: inferenceProviderId,
     createdAt: DateTime(2024),

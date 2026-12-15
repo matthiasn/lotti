@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
@@ -35,12 +36,18 @@ final _draft = DraftPlan(
   scheduledMinutes: 0,
 );
 
-final _gemini = ResolvedAgentSetup(
+final _plannerSetup = ResolvedAgentSetup(
   status: AgentSetupResolutionStatus.resolved,
   profile: ResolvedProfile(
-    thinkingModelId: 'models/gemini-3-flash-preview',
-    thinkingProvider: testInferenceProvider(),
-    thinkingModel: testAiModel(),
+    thinkingModelId: 'deepseek-v4.1-flash-1017',
+    thinkingProvider: testInferenceProvider(
+      name: 'Melious',
+      inferenceProviderType: InferenceProviderType.melious,
+    ),
+    thinkingModel: testAiModel(
+      name: 'DeepSeek V4.1 Flash',
+      providerModelId: 'deepseek-v4.1-flash-1017',
+    ),
   ),
 );
 
@@ -86,7 +93,7 @@ void main() {
           dayGoalsProvider(_day).overrideWith((ref) async => _noGoals),
           agentResolvedSetupProvider(
             dailyOsPlannerAgentId,
-          ).overrideWith((ref) async => setup ?? _gemini),
+          ).overrideWith((ref) async => setup ?? _plannerSetup),
           checklistRepositoryProvider.overrideWithValue(checklists),
           journalDbProvider.overrideWithValue(MockJournalDb()),
           dayBriefingWriterProvider.overrideWithValue((facts, languageCode) {
@@ -123,7 +130,8 @@ void main() {
 
     expect(find.text(messages.dailyOsBriefingIntro), findsOneWidget);
     // The route the facts go to is named before they are sent.
-    expect(find.textContaining('Gemini'), findsOneWidget);
+    expect(find.textContaining('DeepSeek V4.1 Flash'), findsOneWidget);
+    expect(find.textContaining('Melious'), findsOneWidget);
 
     await tester.tap(find.text(messages.taskAgentUpdateNow));
     await tester.pump();

@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -96,7 +95,8 @@ String dayBriefingPrompt(DayBriefingFacts facts) =>
     'The day, as it stands:\n'
     '${const JsonEncoder.withIndent('  ').convert(facts.toJson())}';
 
-/// Writes [facts]' briefing with [profile]'s thinking model.
+/// Writes [facts]' briefing with [profile]'s thinking model, as that model
+/// is configured: whichever model and provider the planner's profile names.
 ///
 /// Only [facts] reach the model: see [DayBriefingFacts] for what they can
 /// hold.
@@ -114,8 +114,6 @@ Future<DayBriefingReport> writeDayBriefing({
     provider: profile.thinkingProvider,
     temperature: 0.3,
     maxCompletionTokens: 1200,
-    geminiThinkingMode: GeminiThinkingMode.minimal,
-    reasoningEffort: ReasoningEffort.minimal,
     tools: const [dayBriefingTool],
     toolChoice: forcedToolChoiceFor(
       modelId: profile.thinkingModelId,

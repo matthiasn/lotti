@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
@@ -187,8 +188,11 @@ void main() {
       final report = await writeDayBriefing(
         repository: inference,
         profile: ResolvedProfile(
-          thinkingModelId: 'models/gemini-3-flash-preview',
-          thinkingProvider: testInferenceProvider(),
+          thinkingModelId: 'deepseek-v4.1-flash-1017',
+          thinkingProvider: testInferenceProvider(
+            name: 'Melious',
+            inferenceProviderType: InferenceProviderType.melious,
+          ),
         ),
         facts: facts,
         languageCode: 'de',
@@ -200,7 +204,7 @@ void main() {
       final sent = verify(
         () => inference.generate(
           captureAny(),
-          model: 'models/gemini-3-flash-preview',
+          model: 'deepseek-v4.1-flash-1017',
           temperature: any(named: 'temperature'),
           baseUrl: any(named: 'baseUrl'),
           apiKey: any(named: 'apiKey'),

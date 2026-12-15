@@ -257,8 +257,8 @@ recorded, an update report after.
   *Update now* writes, and the leading model row
   (`TaskAgentIdentityRegion`, `alwaysNameProvider`) names the planner
   profile's thinking model and provider before the tap (ADR 0061); its tap
-  opens Daily OS settings. Gemini runs here when that profile names a Gemini
-  model. A day with nothing due, planned, recorded or aimed at says so and
+  opens Daily OS settings. The briefing has no model or provider of its own:
+  it runs as the planner's profile does. A day with nothing due, planned, recorded or aimed at says so and
   offers no tap: nothing is sent for it.
 - **The facts are the boundary.** `DayBriefingController.write`
   (`state/day_briefing_controller.dart`) gathers the agenda's due grouping

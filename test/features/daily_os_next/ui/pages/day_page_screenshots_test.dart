@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -868,13 +869,19 @@ String get _changeReply => _t(
 );
 
 /// The day's planning chat, open from the first frame.
-/// The planner briefs with a Gemini model, so the briefing card names it.
+/// The planner's profile model, which the briefing card names.
 final _plannerSetup = ResolvedAgentSetup(
   status: AgentSetupResolutionStatus.resolved,
   profile: ResolvedProfile(
-    thinkingModelId: 'models/gemini-3-flash-preview',
-    thinkingProvider: testInferenceProvider(),
-    thinkingModel: testAiModel(),
+    thinkingModelId: 'deepseek-v4.1-flash-1017',
+    thinkingProvider: testInferenceProvider(
+      name: 'Melious',
+      inferenceProviderType: InferenceProviderType.melious,
+    ),
+    thinkingModel: testAiModel(
+      name: 'DeepSeek V4.1 Flash',
+      providerModelId: 'deepseek-v4.1-flash-1017',
+    ),
   ),
 );
 
