@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -9,6 +8,7 @@ import 'package:lotti/features/design_system/components/search/design_system_sea
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Whether the picker assigns a single entity or edits a set of entities.
@@ -389,8 +389,14 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
     final showCreate = resolved.showCreate;
     final showEmptyState = entries.isEmpty && !showCreate;
 
-    final screenHeight = MediaQuery.of(context).size.height;
-    final maxHeight = math.min(screenHeight * 0.9, 640).toDouble();
+    // What the modal leaves for the sheet: its own limit less the title bar it
+    // puts on top. Anything taller and the modal's page scrolls beneath the
+    // sheet, so the list's last rows end up behind the modal's edge, out of
+    // reach of any scrolling (a short window, with many rows).
+    final maxHeight =
+        (ModalUtils.maxModalHeight(context) - tokens.spacing.step10)
+            .clamp(0, 640)
+            .toDouble();
 
     // Cap at maxHeight for long lists (which then scroll internally via the
     // shrink-wrapped ListView below) without forcing short lists to claim

@@ -1362,6 +1362,42 @@ void main() {
       });
     });
 
+    group('maxModalHeight', () {
+      Future<double> maxAt(WidgetTester tester, Size size) async {
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        return _buildInContext(tester, ModalUtils.maxModalHeight);
+      }
+
+      testWidgets('a bottom sheet takes 90% of a phone-width window', (
+        tester,
+      ) async {
+        expect(await maxAt(tester, const Size(390, 800)), closeTo(720, 0.01));
+      });
+
+      testWidgets('a dialog takes 80% of a desktop-width window', (
+        tester,
+      ) async {
+        expect(await maxAt(tester, const Size(1280, 900)), closeTo(720, 0.01));
+        expect(await maxAt(tester, const Size(1280, 500)), closeTo(400, 0.01));
+      });
+
+      testWidgets('a dialog keeps its 360pt floor while the window can spare '
+          'the margin around it', (tester) async {
+        expect(await maxAt(tester, const Size(1280, 420)), closeTo(360, 0.01));
+        expect(await maxAt(tester, const Size(1280, 408)), closeTo(360, 0.01));
+      });
+
+      testWidgets('a window too short for that margin gets 80% of itself', (
+        tester,
+      ) async {
+        expect(await maxAt(tester, const Size(1280, 400)), closeTo(320, 0.01));
+      });
+    });
+
     group('defaultPadding', () {
       testWidgets('maps the standard inset to spacing tokens', (tester) async {
         final padding = await _buildInContext(
