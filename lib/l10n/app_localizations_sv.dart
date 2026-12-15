@@ -4805,6 +4805,39 @@ class AppLocalizationsSv extends AppLocalizations {
   String get customColor => 'Specialfärg';
 
   @override
+  String get dailyOsBriefingEmpty =>
+      'Inget har förfallodag, är planerat eller registrerat för den här dagen än.';
+
+  @override
+  String dailyOsBriefingFailed(String reason) {
+    return 'Genomgången kunde inte skrivas: $reason';
+  }
+
+  @override
+  String get dailyOsBriefingIntro =>
+      'Var dagen står och vad som återstår, skrivet när du ber om det.';
+
+  @override
+  String get dailyOsBriefingNoModel =>
+      'Ställ in en modell för Daily OS så att den kan skriva genomgången.';
+
+  @override
+  String get dailyOsBriefingProgressLabel => 'Klart hittills';
+
+  @override
+  String get dailyOsBriefingRemainingLabel => 'Fortfarande öppet';
+
+  @override
+  String get dailyOsBriefingTimeLabel => 'Tid';
+
+  @override
+  String get dailyOsBriefingTitle => 'Dagsgenomgång';
+
+  @override
+  String get dailyOsBriefingUnreadable =>
+      'Modellens svar innehöll ingen genomgång. Försök igen.';
+
+  @override
   String get dailyOsDayPlan => 'Dagsplan';
 
   @override

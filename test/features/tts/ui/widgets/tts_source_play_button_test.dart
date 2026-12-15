@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tts/model/tts_playback_state.dart';
@@ -14,11 +16,17 @@ class _Playback extends TtsPlaybackController {
   final TtsPlaybackState initial;
   int stops = 0;
 
+  /// Holds a stop open until completed, when set.
+  Completer<void>? stopGate;
+
   @override
   TtsPlaybackState build() => initial;
 
   @override
-  Future<void> stop({String? sourceId}) async => stops++;
+  Future<void> stop({String? sourceId}) async {
+    stops++;
+    await stopGate?.future;
+  }
 }
 
 void main() {
@@ -58,6 +66,7 @@ void main() {
     expect(button.playLabel, isNull);
     button.onPlay();
     expect(played, [playback]);
+    expect(playback.stops, 0);
   });
 
   testWidgets("passes the host's play label on", (tester) async {
@@ -106,6 +115,44 @@ void main() {
     );
     expect(button.mode, TtsButtonMode.idle);
     expect(button.progress, isNull);
+  });
+
+  testWidgets('a tap takes the voice over from another source', (
+    tester,
+  ) async {
+    final button = await pump(
+      tester,
+      const TtsPlaybackState(
+        status: TtsPlaybackStatus.playing,
+        sourceId: 'theirs',
+      ),
+    );
+    button.onPlay();
+    await tester.pump();
+
+    expect(playback.stops, 1);
+    expect(played, [playback]);
+  });
+
+  testWidgets('a surface closed while the voice stops plays nothing', (
+    tester,
+  ) async {
+    final button = await pump(
+      tester,
+      const TtsPlaybackState(
+        status: TtsPlaybackStatus.playing,
+        sourceId: 'theirs',
+      ),
+    );
+    final gate = playback.stopGate = Completer<void>();
+    button.onPlay();
+    await tester.pumpWidget(const SizedBox());
+
+    gate.complete();
+    await tester.pump();
+
+    expect(playback.stops, 1);
+    expect(played, isEmpty);
   });
 
   testWidgets('preparing its own utterance has no progress yet', (

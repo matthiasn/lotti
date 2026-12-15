@@ -3309,6 +3309,44 @@
     "description": "Modal title. Same wording as the control that opens it, without the trailing ellipsis — the modal is the further UI the ellipsis promises, so it must not promise it again."
   },
   "customColor": "Custom Color",
+  "dailyOsBriefingEmpty": "Nothing is due, planned or recorded for this day yet.",
+  "@dailyOsBriefingEmpty": {
+    "description": "Day briefing card when the day has no due tasks, no plan, no recorded time and no goals: nothing to brief."
+  },
+  "dailyOsBriefingFailed": "The briefing couldn't be written: {reason}",
+  "@dailyOsBriefingFailed": {
+    "description": "Day briefing card when writing the briefing failed; reason is the provider's own error text.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsBriefingIntro": "Where the day stands and what remains, written when you ask.",
+  "@dailyOsBriefingIntro": {
+    "description": "Day briefing card before any briefing was written: what the card does when asked."
+  },
+  "dailyOsBriefingNoModel": "Set up a model for Daily OS to write the briefing.",
+  "@dailyOsBriefingNoModel": {
+    "description": "Day briefing card when no model is set up for Daily OS to write with."
+  },
+  "dailyOsBriefingProgressLabel": "Done so far",
+  "@dailyOsBriefingProgressLabel": {
+    "description": "Day briefing section label: what got done or moved this day."
+  },
+  "dailyOsBriefingRemainingLabel": "Still open",
+  "@dailyOsBriefingRemainingLabel": {
+    "description": "Day briefing section label: what is still open for the day."
+  },
+  "dailyOsBriefingTimeLabel": "Time",
+  "@dailyOsBriefingTimeLabel": {
+    "description": "Day briefing section label: where the day's recorded time went."
+  },
+  "dailyOsBriefingTitle": "Day briefing",
+  "@dailyOsBriefingTitle": {
+    "description": "Title of the Daily OS day briefing card, written by the planner's model on request."
+  },
+  "dailyOsBriefingUnreadable": "The model's answer held no briefing. Try again.",
   "dailyOsDayPlan": "Day Plan",
   "dailyOsDayViewPanelHide": "Hide day view",
   "dailyOsDayViewPanelShow": "Show day view",

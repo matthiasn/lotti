@@ -4799,6 +4799,39 @@ class AppLocalizationsDa extends AppLocalizations {
   String get customColor => 'Specialfarve';
 
   @override
+  String get dailyOsBriefingEmpty =>
+      'Intet er forfaldent, planlagt eller registreret for denne dag endnu.';
+
+  @override
+  String dailyOsBriefingFailed(String reason) {
+    return 'Briefingen kunne ikke skrives: $reason';
+  }
+
+  @override
+  String get dailyOsBriefingIntro =>
+      'Hvor dagen står, og hvad der mangler, skrevet når du beder om det.';
+
+  @override
+  String get dailyOsBriefingNoModel =>
+      'Opsæt en model til Daily OS, så den kan skrive briefingen.';
+
+  @override
+  String get dailyOsBriefingProgressLabel => 'Gjort indtil nu';
+
+  @override
+  String get dailyOsBriefingRemainingLabel => 'Stadig åbent';
+
+  @override
+  String get dailyOsBriefingTimeLabel => 'Tid';
+
+  @override
+  String get dailyOsBriefingTitle => 'Dagsbriefing';
+
+  @override
+  String get dailyOsBriefingUnreadable =>
+      'Modellens svar indeholdt ingen briefing. Prøv igen.';
+
+  @override
   String get dailyOsDayPlan => 'Dagsplan';
 
   @override

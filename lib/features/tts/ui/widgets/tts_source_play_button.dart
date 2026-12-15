@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 /// A [TtsPlayButton] bound to the app-wide [TtsPlaybackController] for one
 /// [sourceId]: it shows preparing or playing, with progress, only while that
 /// source holds the utterance, so controls for other content never animate
-/// for it. A tap while idle calls [onPlay]; any other tap stops.
+/// for it. A tap while idle calls [onPlay], first stopping whatever other
+/// source holds the voice; any other tap stops.
 ///
 /// It watches the playback itself, so the progress ring repaints this button
 /// rather than whatever hosts it.
@@ -54,7 +55,16 @@ class TtsSourcePlayButton extends ConsumerWidget {
       progress: progress,
       playLabel: playLabel,
       idleIcon: idleIcon,
-      onPlay: () => onPlay(controller),
+      onPlay: () async {
+        // `speak` ignores a request while another source holds the voice:
+        // this tap takes it over.
+        if (ref.read(ttsPlaybackControllerProvider).isBusy) {
+          await controller.stop();
+          // The surface may have closed while the voice was stopping.
+          if (!context.mounted) return;
+        }
+        onPlay(controller);
+      },
       onStop: controller.stop,
     );
   }

@@ -4833,6 +4833,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String get customColor => 'Benutzerdefinierte Farbe';
 
   @override
+  String get dailyOsBriefingEmpty =>
+      'Für diesen Tag ist noch nichts fällig, geplant oder erfasst.';
+
+  @override
+  String dailyOsBriefingFailed(String reason) {
+    return 'Das Briefing konnte nicht geschrieben werden: $reason';
+  }
+
+  @override
+  String get dailyOsBriefingIntro =>
+      'Wo der Tag steht und was noch bleibt, geschrieben, wenn du fragst.';
+
+  @override
+  String get dailyOsBriefingNoModel =>
+      'Richte ein Modell für Daily OS ein, damit es das Briefing schreiben kann.';
+
+  @override
+  String get dailyOsBriefingProgressLabel => 'Bisher erledigt';
+
+  @override
+  String get dailyOsBriefingRemainingLabel => 'Noch offen';
+
+  @override
+  String get dailyOsBriefingTimeLabel => 'Zeit';
+
+  @override
+  String get dailyOsBriefingTitle => 'Tagesbriefing';
+
+  @override
+  String get dailyOsBriefingUnreadable =>
+      'Die Antwort des Modells enthielt kein Briefing. Versuch es noch einmal.';
+
+  @override
   String get dailyOsDayPlan => 'Tagesplan';
 
   @override

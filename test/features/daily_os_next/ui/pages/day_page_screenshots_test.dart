@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -36,6 +37,9 @@ import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
 import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
+import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
@@ -44,6 +48,7 @@ import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
@@ -53,6 +58,7 @@ import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
@@ -88,6 +94,7 @@ import '../../../../helpers/manual_demo_world.dart';
 import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/test_data/ai_config_factories.dart';
 import '../../../tts/test_utils.dart';
 import '../../screenshot_harness.dart';
 import '../../test_doubles/mock_day_agent.dart';
@@ -862,6 +869,68 @@ String get _changeReply => _t(
 );
 
 /// The day's planning chat, open from the first frame.
+/// The planner's profile model, which the briefing card names.
+final _plannerSetup = ResolvedAgentSetup(
+  status: AgentSetupResolutionStatus.resolved,
+  profile: ResolvedProfile(
+    thinkingModelId: 'deepseek-v4.1-flash-1017',
+    thinkingProvider: testInferenceProvider(
+      name: 'Melious',
+      inferenceProviderType: InferenceProviderType.melious,
+    ),
+    thinkingModel: testAiModel(
+      name: 'DeepSeek V4.1 Flash',
+      providerModelId: 'deepseek-v4.1-flash-1017',
+    ),
+  ),
+);
+
+/// A day briefing the planner wrote at noon: where the day stands, where
+/// its time went, what got done and what is still open.
+DayBriefingReport get _writtenBriefing => (
+  headline: _t(
+    'Two of the three due tasks are still open, and asking Legal whether a '
+        'penguin is a passenger is your focus at 4:15 PM.',
+    'Zwei der drei fälligen Aufgaben sind noch offen, und die Frage an die '
+        'Rechtsabteilung, ob ein Pinguin ein Passagier ist, ist um 16:15 '
+        'Uhr dein Fokus.',
+  ),
+  time: _t(
+    'The morning went to Penguin Operations and the fish feeder, as '
+        'planned; nothing has gone to the sardine cargo pods yet.',
+    'Der Vormittag ging an Penguin Operations und den Fischfutterautomaten, '
+        'wie geplant; in die Sardinen-Frachtkapseln ist noch nichts geflossen.',
+  ),
+  progress: [
+    _t('The launch review is done.', 'Das Launch-Review ist erledigt.'),
+    _t(
+      'Checked off: the feeder calibration notes.',
+      'Abgehakt: die Kalibriernotizen des Futterautomaten.',
+    ),
+  ],
+  remaining: [
+    _t(
+      'Ask Legal about the penguin passenger; the manifest item is still '
+          'open.',
+      'Die Rechtsabteilung zum Pinguin-Passagier fragen; der Punkt zum '
+          'Manifest ist noch offen.',
+    ),
+    _t(
+      'Confirm the interplanetary sardine cargo pods before the day ends.',
+      'Die interplanetaren Sardinen-Frachtkapseln vor Tagesende bestätigen.',
+    ),
+  ],
+  writtenAt: _at(12),
+);
+
+class _WrittenBriefing extends DayBriefingController {
+  new() : super(_day);
+
+  @override
+  DayBriefingState build() =>
+      (report: _writtenBriefing, writing: false, error: null);
+}
+
 class _OpenPlannerChat extends DayPlannerChatOpen {
   @override
   bool? build() => true;
@@ -998,6 +1067,7 @@ Future<void> _pumpDayPage(
   List<DayActivityEntry> activityEntries = const [],
   List<TimeBlock>? actualBlocks,
   bool companion = false,
+  bool briefing = false,
   bool hasPlan = true,
   List<AgentChatMessage>? chat,
 }) async {
@@ -1127,6 +1197,12 @@ Future<void> _pumpDayPage(
           ),
           for (final coverImage in _manualWorld.coverImages)
             createEntryControllerOverride(coverImage),
+          agentResolvedSetupProvider(
+            dailyOsPlannerAgentId,
+          ).overrideWith((ref) async => _plannerSetup),
+          if (briefing)
+            dayBriefingControllerProvider(_day)
+                .overrideWith(_WrittenBriefing.new),
           // The companion in the header, with her flag and read-aloud on
           // and a device voice; idle, so the capture shows her at rest. The
           // planning chat's captures have read-aloud on for its replies.
@@ -1432,6 +1508,40 @@ void main() {
   });
 
   // The companion who briefs the day, in the header's actions.
+  // The day briefing the planner wrote on request, the companion beside it.
+  for (final (device, brightness) in [
+    (desktopDevice, Brightness.dark),
+    (desktopDevice, Brightness.light),
+    (proDevice, Brightness.dark),
+  ]) {
+    testWidgets('${device.name} day briefing — ${brightness.name}', (
+      tester,
+    ) async {
+      await _pumpDayPage(
+        tester,
+        device: device,
+        brightness: brightness,
+        companion: true,
+        briefing: true,
+      );
+      await _switchToAgendaView(tester);
+      expect(find.byType(DayBriefingCard), findsOneWidget);
+      // The written briefing, not the hint an unwritten card shows.
+      expect(
+        find.descendant(
+          of: find.byType(DayBriefingCard),
+          matching: find.text(_writtenBriefing.headline),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('day_briefing_hint')), findsNothing);
+      await captureScreenshot(
+        tester,
+        'day_${device.name}_briefing_${brightness.name}',
+      );
+    });
+  }
+
   for (final (device, brightness) in [
     (proDevice, Brightness.dark),
     (miniDevice, Brightness.light),

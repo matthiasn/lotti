@@ -4851,6 +4851,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String get customColor => 'Color personalizado';
 
   @override
+  String get dailyOsBriefingEmpty =>
+      'Todavía no hay nada pendiente, planificado ni registrado para este día.';
+
+  @override
+  String dailyOsBriefingFailed(String reason) {
+    return 'No se pudo escribir el resumen: $reason';
+  }
+
+  @override
+  String get dailyOsBriefingIntro =>
+      'Cómo va el día y lo que queda, escrito cuando lo pides.';
+
+  @override
+  String get dailyOsBriefingNoModel =>
+      'Configura un modelo para Daily OS para que escriba el resumen.';
+
+  @override
+  String get dailyOsBriefingProgressLabel => 'Hecho hasta ahora';
+
+  @override
+  String get dailyOsBriefingRemainingLabel => 'Todavía pendiente';
+
+  @override
+  String get dailyOsBriefingTimeLabel => 'Tiempo';
+
+  @override
+  String get dailyOsBriefingTitle => 'Resumen del día';
+
+  @override
+  String get dailyOsBriefingUnreadable =>
+      'La respuesta del modelo no contenía ningún resumen. Inténtalo de nuevo.';
+
+  @override
   String get dailyOsDayPlan => 'Plan del día';
 
   @override

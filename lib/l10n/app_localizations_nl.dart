@@ -4824,6 +4824,39 @@ class AppLocalizationsNl extends AppLocalizations {
   String get customColor => 'Aangepaste kleur';
 
   @override
+  String get dailyOsBriefingEmpty =>
+      'Voor deze dag heeft nog niets een deadline, is niets gepland of vastgelegd.';
+
+  @override
+  String dailyOsBriefingFailed(String reason) {
+    return 'De briefing kon niet worden geschreven: $reason';
+  }
+
+  @override
+  String get dailyOsBriefingIntro =>
+      'Hoe de dag ervoor staat en wat er nog over is, geschreven wanneer je erom vraagt.';
+
+  @override
+  String get dailyOsBriefingNoModel =>
+      'Stel een model in voor Daily OS om de briefing te schrijven.';
+
+  @override
+  String get dailyOsBriefingProgressLabel => 'Tot nu toe gedaan';
+
+  @override
+  String get dailyOsBriefingRemainingLabel => 'Nog open';
+
+  @override
+  String get dailyOsBriefingTimeLabel => 'Tijd';
+
+  @override
+  String get dailyOsBriefingTitle => 'Dagbriefing';
+
+  @override
+  String get dailyOsBriefingUnreadable =>
+      'Het antwoord van het model bevatte geen briefing. Probeer het opnieuw.';
+
+  @override
   String get dailyOsDayPlan => 'Dagplan';
 
   @override

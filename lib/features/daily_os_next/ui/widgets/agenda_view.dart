@@ -4,6 +4,7 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_goals_section.dart';
@@ -125,6 +126,12 @@ class _AgendaViewState extends State<AgendaView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // The planner's own word on the day, when asked: first, so
+                // the morning opens on it.
+                Padding(
+                  padding: EdgeInsets.only(bottom: tokens.spacing.sectionGap),
+                  child: DayBriefingCard(draft: draft),
+                ),
                 // Named like every group on the page. The fold above already
                 // says what is done, so the label says what is left.
                 if (draft.agendaItems.isNotEmpty)
