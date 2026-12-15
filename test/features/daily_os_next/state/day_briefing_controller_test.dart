@@ -132,6 +132,24 @@ void main() {
     },
   );
 
+  test('a focus picked apart from the plan is briefed too', () async {
+    final shed = TestTaskFactory.create(id: 'shed', title: 'Paint the shed');
+    when(() => db.journalEntityById('shed')).thenAnswer((_) async => shed);
+    final c = container();
+    final notifier = c.read(dayBriefingControllerProvider(_day).notifier);
+
+    await notifier.write(
+      draft: draft,
+      actual: const [],
+      languageCode: 'en',
+      focusTaskId: 'shed',
+    );
+
+    final focus = briefed.single.tasks.first;
+    expect(focus.id, 'shed');
+    expect(focus.focus, isTrue);
+  });
+
   test('a failed briefing keeps the one shown and says why', () async {
     final c = container();
     final notifier = c.read(dayBriefingControllerProvider(_day).notifier);

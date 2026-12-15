@@ -5,7 +5,7 @@ description: The Day page — its masthead and week strip — the planning chat 
 resource: ../../../lib/features/daily_os_next/ui
 tags: [daily-os, ui, voice, timeline, onboarding]
 status: stable
-generated: { by: claude-code/sonnet-5.5, at: 2026-12-04T17:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-15T12:00:00Z }
 stale_after: 2027-03-06
 sources:
   - id: ui

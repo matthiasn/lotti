@@ -73,6 +73,7 @@ class DayBriefingCard extends ConsumerWidget {
         goals.open.isEmpty &&
         goals.achieved.isEmpty &&
         draft.agendaItems.isEmpty &&
+        focusTaskId == null &&
         actual != null &&
         actual.isEmpty;
 

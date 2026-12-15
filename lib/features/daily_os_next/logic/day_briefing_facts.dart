@@ -65,7 +65,9 @@ class DayBriefingFacts {
     final spentByTask = <String, int>{};
     final minutesByCategory = <String, int>{};
     for (final block in actual) {
-      final minutes = block.end.difference(block.start).inMinutes;
+      // Only time already spent: a meeting later today is not recorded yet.
+      final end = block.end.isAfter(now) ? now : block.end;
+      final minutes = end.difference(block.start).inMinutes;
       if (minutes <= 0) continue;
       minutesByCategory.update(
         block.category.name,
@@ -95,6 +97,11 @@ class DayBriefingFacts {
       for (final task in [...due.notDone, ...due.done, ...otherTasks])
         task.meta.id: task,
     };
+    final briefed = relevantTasks(
+      due: due,
+      otherTasks: otherTasks,
+      focusTaskId: focusTaskId,
+    );
     bool sameDay(DateTime? at) =>
         at != null &&
         at.year == day.year &&
@@ -104,7 +111,7 @@ class DayBriefingFacts {
       day: day,
       now: now,
       tasks: [
-        for (final task in relevant.values.take(dayBriefingMaxTasks))
+        for (final task in briefed)
           (
             id: task.meta.id,
             title: task.data.title,
@@ -144,6 +151,21 @@ class DayBriefingFacts {
           (title: goal.title, met: dayGoalAchieved(goal)),
       ],
     );
+  }
+
+  /// The tasks a briefing names, at most [dayBriefingMaxTasks]: the focus
+  /// first, so the cap never drops it, then what is due, then the rest.
+  static List<Task> relevantTasks({
+    required DayDueTasks due,
+    required List<Task> otherTasks,
+    String? focusTaskId,
+  }) {
+    final all = <String, Task>{
+      for (final task in [...due.notDone, ...due.done, ...otherTasks])
+        task.meta.id: task,
+    };
+    final focus = all.remove(focusTaskId);
+    return [?focus, ...all.values].take(dayBriefingMaxTasks).toList();
   }
 
   final DateTime day;

@@ -125,6 +125,50 @@ void main() {
     expect(briefed.toJson()['minutesRecordedTotal'], 60);
   });
 
+  test(
+    'time later today is not recorded yet: only the elapsed part counts',
+    () {
+      TimeBlock block(String id, int startHour, int startMinute) {
+        final start = DateTime(2026, 6, 8, startHour, startMinute);
+        return TimeBlock(
+          id: id,
+          title: 'Meeting',
+          start: start,
+          end: start.add(const Duration(hours: 1)),
+          type: TimeBlockType.cal,
+          state: TimeBlockState.committed,
+          category: _ops,
+          taskId: 'feed',
+        );
+      }
+
+      // At 12:05: a meeting since 11:35 has run 30 minutes, one at 15:00 none.
+      final briefed = facts(
+        actual: [block('now', 11, 35), block('later', 15, 0)],
+      );
+
+      expect(briefed.minutesByCategory, {'Penguin Ops': 30});
+      expect(briefed.tasks.first.spentMinutes, 30);
+      expect(briefed.toJson()['minutesRecordedTotal'], 30);
+    },
+  );
+
+  test('the focus leads the tasks, so the cap never drops it', () {
+    final many = [
+      for (var i = 0; i < dayBriefingMaxTasks; i++)
+        TestTaskFactory.create(id: 'due-$i', title: 'Due $i'),
+    ];
+
+    final briefed = DayBriefingFacts.relevantTasks(
+      due: (notDone: many, done: const []),
+      otherTasks: [shed],
+      focusTaskId: 'shed',
+    );
+
+    expect(briefed, hasLength(dayBriefingMaxTasks));
+    expect(briefed.first.meta.id, 'shed');
+  });
+
   test('a day with nothing due, planned, recorded or aimed at is empty', () {
     final empty = DayBriefingFacts.of(
       day: _day,

@@ -123,6 +123,8 @@ class DayBriefingController extends Notifier<DayBriefingState> {
     final otherIds = {
       for (final item in draft.agendaItems) ?item.taskId,
       for (final block in actual) ?block.taskId,
+      // The focus can be picked apart from the plan; its facts still count.
+      ?focusTaskId,
     }.difference(dueIds);
     final db = ref.read(journalDbProvider);
     final otherTasks = [
@@ -130,8 +132,10 @@ class DayBriefingController extends Notifier<DayBriefingState> {
         if (await db.journalEntityById(id) case final Task task) task,
     ];
     final checklists = ref.read(checklistRepositoryProvider);
-    final relevant = [...due.notDone, ...due.done, ...otherTasks].take(
-      dayBriefingMaxTasks,
+    final relevant = DayBriefingFacts.relevantTasks(
+      due: due,
+      otherTasks: otherTasks,
+      focusTaskId: focusTaskId,
     );
     return DayBriefingFacts.of(
       day: _day,

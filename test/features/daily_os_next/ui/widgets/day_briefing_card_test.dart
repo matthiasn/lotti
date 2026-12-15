@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/ui/agent_automation_row.dart';
@@ -16,6 +17,7 @@ import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -87,6 +89,7 @@ void main() {
     List<Task> due = const [],
     // Null: recorded time is still loading.
     List<TimeBlock>? actual = const [],
+    String? focusTaskId,
     ResolvedAgentSetup? setup,
     List<Override> extra = const [],
   }) async {
@@ -101,6 +104,18 @@ void main() {
             _day,
           ).overrideWith(
             (ref) async => (notDone: dueTasks, done: const <Task>[]),
+          ),
+          dayFocusProvider(_day).overrideWith(
+            (ref) async => focusTaskId == null
+                ? null
+                : (
+                    item: EveningPlanItem(
+                      id: 'i',
+                      title: 'Focus',
+                      taskId: focusTaskId,
+                    ),
+                    task: null,
+                  ),
           ),
           dailyOsActualTimeBlocksProvider(_day).overrideWith(
             (ref) => actual == null
@@ -239,6 +254,21 @@ void main() {
 
     expect(briefed, hasLength(1));
     expect(find.text(_written.headline), findsOneWidget);
+  });
+
+  testWidgets('a day whose only content is its focus can be briefed', (
+    tester,
+  ) async {
+    await pump(tester, focusTaskId: 'shed');
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+
+    expect(find.text(messages.dailyOsBriefingIntro), findsOneWidget);
+    expect(
+      tester
+          .widget<AgentAutomationRow>(find.byType(AgentAutomationRow))
+          .onRunNow,
+      isNotNull,
+    );
   });
 
   testWidgets('while recorded time loads, Update sends nothing', (
