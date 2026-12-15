@@ -2041,6 +2041,7 @@
   "dailyOsBriefingRemainingLabel": "Stále otevřené",
   "dailyOsBriefingTimeLabel": "Čas",
   "dailyOsBriefingTitle": "Denní přehled",
+  "dailyOsBriefingUnreadable": "Odpověď modelu neobsahovala žádný přehled. Zkus to znovu.",
   "dailyOsDayPlan": "Plán dne",
   "dailyOsDayViewPanelHide": "Skrýt denní přehled",
   "dailyOsDayViewPanelShow": "Zobrazit denní přehled",

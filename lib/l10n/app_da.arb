@@ -2272,6 +2272,7 @@
   "dailyOsBriefingRemainingLabel": "Stadig åbent",
   "dailyOsBriefingTimeLabel": "Tid",
   "dailyOsBriefingTitle": "Dagsbriefing",
+  "dailyOsBriefingUnreadable": "Modellens svar indeholdt ingen briefing. Prøv igen.",
   "dailyOsDayPlan": "Dagsplan",
   "dailyOsDayViewPanelHide": "Skjul dagsvisningen",
   "dailyOsDayViewPanelShow": "Vis dagsvisningen",

@@ -4883,6 +4883,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsBriefingTitle => 'Denní přehled';
 
   @override
+  String get dailyOsBriefingUnreadable =>
+      'Odpověď modelu neobsahovala žádný přehled. Zkus to znovu.';
+
+  @override
   String get dailyOsDayPlan => 'Plán dne';
 
   @override

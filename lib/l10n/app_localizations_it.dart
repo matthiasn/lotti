@@ -4884,6 +4884,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsBriefingTitle => 'Briefing del giorno';
 
   @override
+  String get dailyOsBriefingUnreadable =>
+      'La risposta del modello non conteneva alcun riepilogo. Riprova.';
+
+  @override
   String get dailyOsDayPlan => 'Piano giornaliero';
 
   @override

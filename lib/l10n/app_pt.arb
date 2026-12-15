@@ -2271,6 +2271,7 @@
   "dailyOsBriefingRemainingLabel": "Ainda em aberto",
   "dailyOsBriefingTimeLabel": "Tempo",
   "dailyOsBriefingTitle": "Resumo do dia",
+  "dailyOsBriefingUnreadable": "A resposta do modelo não trazia nenhum resumo. Tenta de novo.",
   "dailyOsDayPlan": "Plano do dia",
   "dailyOsDayViewPanelHide": "Ocultar a vista do dia",
   "dailyOsDayViewPanelShow": "Mostrar a vista do dia",

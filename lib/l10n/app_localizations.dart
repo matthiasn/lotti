@@ -8117,6 +8117,12 @@ abstract class AppLocalizations {
   /// **'Day briefing'**
   String get dailyOsBriefingTitle;
 
+  /// No description provided for @dailyOsBriefingUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The model\'s answer held no briefing. Try again.'**
+  String get dailyOsBriefingUnreadable;
+
   /// No description provided for @dailyOsDayPlan.
   ///
   /// In en, this message translates to:

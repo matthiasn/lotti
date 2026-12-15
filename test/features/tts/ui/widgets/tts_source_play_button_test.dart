@@ -58,6 +58,7 @@ void main() {
     expect(button.playLabel, isNull);
     button.onPlay();
     expect(played, [playback]);
+    expect(playback.stops, 0);
   });
 
   testWidgets("passes the host's play label on", (tester) async {
@@ -106,6 +107,23 @@ void main() {
     );
     expect(button.mode, TtsButtonMode.idle);
     expect(button.progress, isNull);
+  });
+
+  testWidgets('a tap takes the voice over from another source', (
+    tester,
+  ) async {
+    final button = await pump(
+      tester,
+      const TtsPlaybackState(
+        status: TtsPlaybackStatus.playing,
+        sourceId: 'theirs',
+      ),
+    );
+    button.onPlay();
+    await tester.pump();
+
+    expect(playback.stops, 1);
+    expect(played, [playback]);
   });
 
   testWidgets('preparing its own utterance has no progress yet', (

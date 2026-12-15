@@ -2034,6 +2034,7 @@
   "dailyOsBriefingRemainingLabel": "Encore ouvert",
   "dailyOsBriefingTimeLabel": "Temps",
   "dailyOsBriefingTitle": "Briefing du jour",
+  "dailyOsBriefingUnreadable": "La réponse du modèle ne contenait aucun briefing. Réessaie.",
   "dailyOsDayPlan": "Plan du jour",
   "dailyOsDayViewPanelHide": "Masquer la vue du jour",
   "dailyOsDayViewPanelShow": "Afficher la vue du jour",

@@ -4900,6 +4900,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsBriefingTitle => 'Briefingul zilei';
 
   @override
+  String get dailyOsBriefingUnreadable =>
+      'Răspunsul modelului nu a conținut niciun rezumat. Vă rugăm să încercați din nou.';
+
+  @override
   String get dailyOsDayPlan => 'Planul zilei';
 
   @override

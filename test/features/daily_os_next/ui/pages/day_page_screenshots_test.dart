@@ -1526,6 +1526,15 @@ void main() {
       );
       await _switchToAgendaView(tester);
       expect(find.byType(DayBriefingCard), findsOneWidget);
+      // The written briefing, not the hint an unwritten card shows.
+      expect(
+        find.descendant(
+          of: find.byType(DayBriefingCard),
+          matching: find.text(_writtenBriefing.headline),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('day_briefing_hint')), findsNothing);
       await captureScreenshot(
         tester,
         'day_${device.name}_briefing_${brightness.name}',

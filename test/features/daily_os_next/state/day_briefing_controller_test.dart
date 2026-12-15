@@ -46,6 +46,7 @@ void main() {
   late MockChecklistRepository checklists;
   late List<DayBriefingFacts> briefed;
   late Future<DayBriefingReport> Function() answer;
+  late List<Task> dueTasks;
 
   final due = TestTaskFactory.create(id: 'feed', title: 'Feed the penguins');
   // Worked on, not due: its text is what a recording said.
@@ -80,7 +81,9 @@ void main() {
       overrides: [
         dayDueTasksProvider(
           _day,
-        ).overrideWith((ref) async => (notDone: [due], done: const <Task>[])),
+        ).overrideWith(
+          (ref) async => (notDone: dueTasks, done: const <Task>[]),
+        ),
         dayGoalsProvider(
           _day,
         ).overrideWith((ref) async => _noGoals),
@@ -101,6 +104,7 @@ void main() {
     db = MockJournalDb();
     checklists = MockChecklistRepository();
     briefed = [];
+    dueTasks = [due];
     answer = () async => _report('Feeding is still open.');
     when(() => db.journalEntityById('ice')).thenAnswer((_) async => worked);
     when(
@@ -141,6 +145,25 @@ void main() {
     expect('${state.error}', contains('quota exceeded'));
     expect(state.writing, isFalse);
   });
+
+  test(
+    'a day emptied since the tap sends nothing and keeps the briefing',
+    () async {
+      final c = container();
+      final notifier = c.read(dayBriefingControllerProvider(_day).notifier);
+      await notifier.write(draft: draft, actual: actual, languageCode: 'en');
+
+      dueTasks = [];
+      c.invalidate(dayDueTasksProvider(_day));
+      await notifier.write(draft: draft, actual: const [], languageCode: 'en');
+
+      expect(briefed, hasLength(1));
+      final state = c.read(dayBriefingControllerProvider(_day));
+      expect(state.report?.headline, 'Feeding is still open.');
+      expect(state.writing, isFalse);
+      expect(state.error, isNull);
+    },
+  );
 
   test('without a model for the planner, nothing is sent', () async {
     final c = ProviderContainer(

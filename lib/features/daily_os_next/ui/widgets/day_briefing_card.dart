@@ -14,7 +14,7 @@ import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_plan_models.dart';
-import 'package:lotti/features/daily_os_next/logic/day_agent_timeline_models.dart';
+import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
@@ -42,12 +42,10 @@ import 'package:material_ui/material_ui.dart';
 class DayBriefingCard extends ConsumerWidget {
   const new({
     required this.draft,
-    required this.actualBlocks,
     super.key,
   });
 
   final DraftPlan draft;
-  final List<TimeBlock> actualBlocks;
 
   /// The read-aloud utterance id of [day]'s written briefing.
   static String sourceIdFor(DateTime day) =>
@@ -63,9 +61,11 @@ class DayBriefingCard extends ConsumerWidget {
     final due = ref.watch(dayDueTasksProvider(day)).value;
     final goals = ref.watch(dayGoalsProvider(day)).value;
     final focusTaskId = watchDayFocusTaskId(ref.watch, day);
-    // Only once both have loaded: a load in flight is not an empty day.
+    // Recorded time is part of the facts: no briefing before it has loaded.
+    final actual = ref.watch(dailyOsActualTimeBlocksProvider(day)).value;
+    // Only once all have loaded: a load in flight is not an empty day. A
+    // briefing already written stays shown, but an emptied day sends nothing.
     final empty =
-        report == null &&
         due != null &&
         goals != null &&
         due.notDone.isEmpty &&
@@ -73,7 +73,8 @@ class DayBriefingCard extends ConsumerWidget {
         goals.open.isEmpty &&
         goals.achieved.isEmpty &&
         draft.agendaItems.isEmpty &&
-        actualBlocks.isEmpty;
+        actual != null &&
+        actual.isEmpty;
 
     final setup = ref
         .watch(agentResolvedSetupProvider(dailyOsPlannerAgentId))
@@ -114,6 +115,8 @@ class DayBriefingCard extends ConsumerWidget {
     final failure = switch (briefing.error) {
       null => null,
       DayBriefingNoModelException() => messages.dailyOsBriefingNoModel,
+      // The model answered, but without a briefing: no internal words shown.
+      DayBriefingException() => messages.dailyOsBriefingUnreadable,
       final error => messages.dailyOsBriefingFailed('$error'),
     };
 
@@ -197,12 +200,12 @@ class DayBriefingCard extends ConsumerWidget {
               isStale: false,
               reportUpdatedAt: report?.writtenAt,
               // An empty day has nothing to brief: no model call for it.
-              onRunNow: inferenceAvailable && !empty
+              onRunNow: inferenceAvailable && !empty && actual != null
                   ? () => ref
                         .read(dayBriefingControllerProvider(day).notifier)
                         .write(
                           draft: draft,
-                          actual: actualBlocks,
+                          actual: actual,
                           languageCode: languageCode,
                           focusTaskId: focusTaskId,
                         )

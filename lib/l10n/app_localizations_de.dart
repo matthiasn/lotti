@@ -4862,6 +4862,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dailyOsBriefingTitle => 'Tagesbriefing';
 
   @override
+  String get dailyOsBriefingUnreadable =>
+      'Die Antwort des Modells enthielt kein Briefing. Versuch es noch einmal.';
+
+  @override
   String get dailyOsDayPlan => 'Tagesplan';
 
   @override

@@ -4828,6 +4828,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsBriefingTitle => 'Dagsbriefing';
 
   @override
+  String get dailyOsBriefingUnreadable =>
+      'Modellens svar indeholdt ingen briefing. Prøv igen.';
+
+  @override
   String get dailyOsDayPlan => 'Dagsplan';
 
   @override

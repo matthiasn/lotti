@@ -4825,7 +4825,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dailyOsBriefingEmpty =>
-      'Voor deze dag is nog niets verschuldigd, gepland of vastgelegd.';
+      'Voor deze dag heeft nog niets een deadline, is niets gepland of vastgelegd.';
 
   @override
   String dailyOsBriefingFailed(String reason) {
@@ -4851,6 +4851,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dailyOsBriefingTitle => 'Dagbriefing';
+
+  @override
+  String get dailyOsBriefingUnreadable =>
+      'Het antwoord van het model bevatte geen briefing. Probeer het opnieuw.';
 
   @override
   String get dailyOsDayPlan => 'Dagplan';

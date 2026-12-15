@@ -91,6 +91,13 @@ class DayBriefingController extends Notifier<DayBriefingState> {
         actual: actual,
         focusTaskId: focusTaskId,
       );
+      // The day emptied since the tap: nothing to brief, nothing sent.
+      if (facts.isEmpty) {
+        if (ref.mounted) {
+          state = (report: state.report, writing: false, error: null);
+        }
+        return;
+      }
       final report = await ref.read(dayBriefingWriterProvider)(
         facts,
         languageCode,

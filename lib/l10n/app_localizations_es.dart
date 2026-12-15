@@ -4880,6 +4880,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsBriefingTitle => 'Resumen del día';
 
   @override
+  String get dailyOsBriefingUnreadable =>
+      'La respuesta del modelo no contenía ningún resumen. Inténtalo de nuevo.';
+
+  @override
   String get dailyOsDayPlan => 'Plan del día';
 
   @override

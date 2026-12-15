@@ -1,14 +1,19 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/agents/ui/agent_automation_row.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_briefing_facts.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
+import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
@@ -65,9 +70,11 @@ void main() {
   late List<DayBriefingFacts> briefed;
   late Future<DayBriefingReport> Function() answer;
   late MockChecklistRepository checklists;
+  late List<Task> dueTasks;
 
   setUp(() {
     briefed = [];
+    dueTasks = const [];
     answer = () async => _written;
     checklists = MockChecklistRepository();
     when(
@@ -78,18 +85,28 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     List<Task> due = const [],
+    // Null: recorded time is still loading.
+    List<TimeBlock>? actual = const [],
     ResolvedAgentSetup? setup,
     List<Override> extra = const [],
   }) async {
+    dueTasks = due;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         SingleChildScrollView(
-          child: DayBriefingCard(draft: _draft, actualBlocks: const []),
+          child: DayBriefingCard(draft: _draft),
         ),
         overrides: [
           dayDueTasksProvider(
             _day,
-          ).overrideWith((ref) async => (notDone: due, done: const <Task>[])),
+          ).overrideWith(
+            (ref) async => (notDone: dueTasks, done: const <Task>[]),
+          ),
+          dailyOsActualTimeBlocksProvider(_day).overrideWith(
+            (ref) => actual == null
+                ? Completer<List<TimeBlock>>().future
+                : Future.syncValue(actual),
+          ),
           dayGoalsProvider(_day).overrideWith((ref) async => _noGoals),
           agentResolvedSetupProvider(
             dailyOsPlannerAgentId,
@@ -191,6 +208,72 @@ void main() {
 
     expect(find.text(_written.headline), findsOneWidget);
     expect(find.textContaining('quota exceeded'), findsOneWidget);
+  });
+
+  testWidgets('a day emptied after its briefing keeps it shown and sends '
+      'nothing more', (tester) async {
+    await pump(
+      tester,
+      due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
+    );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+    await tester.pump();
+
+    dueTasks = const [];
+    ProviderScope.containerOf(
+      tester.element(find.byType(DayBriefingCard)),
+    ).invalidate(dayDueTasksProvider(_day));
+    await tester.pump();
+    await tester.pump();
+    // Nothing to brief: Update is off, not merely ignored downstream.
+    expect(
+      tester
+          .widget<AgentAutomationRow>(find.byType(AgentAutomationRow))
+          .onRunNow,
+      isNull,
+    );
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+
+    expect(briefed, hasLength(1));
+    expect(find.text(_written.headline), findsOneWidget);
+  });
+
+  testWidgets('while recorded time loads, Update sends nothing', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
+      actual: null,
+    );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+
+    expect(briefed, isEmpty);
+  });
+
+  testWidgets('an answer without a briefing says so in words of its own', (
+    tester,
+  ) async {
+    answer = () async =>
+        throw const DayBriefingException('no write_day_briefing call');
+    await pump(
+      tester,
+      due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
+    );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text(messages.dailyOsBriefingUnreadable), findsOneWidget);
+    expect(find.textContaining('DayBriefingException'), findsNothing);
   });
 
   testWidgets('without a model for the planner, it says to set one up', (

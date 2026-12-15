@@ -4877,6 +4877,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsBriefingTitle => 'Resumo do dia';
 
   @override
+  String get dailyOsBriefingUnreadable =>
+      'A resposta do modelo não trazia nenhum resumo. Tenta de novo.';
+
+  @override
   String get dailyOsDayPlan => 'Plano do dia';
 
   @override

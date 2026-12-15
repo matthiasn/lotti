@@ -3346,6 +3346,7 @@
   "@dailyOsBriefingTitle": {
     "description": "Title of the Daily OS day briefing card, written by the planner's model on request."
   },
+  "dailyOsBriefingUnreadable": "The model's answer held no briefing. Try again.",
   "dailyOsDayPlan": "Day Plan",
   "dailyOsDayViewPanelHide": "Hide day view",
   "dailyOsDayViewPanelShow": "Show day view",

@@ -258,8 +258,11 @@ recorded, an update report after.
   (`TaskAgentIdentityRegion`, `alwaysNameProvider`) names the planner
   profile's thinking model and provider before the tap (ADR 0061); its tap
   opens Daily OS settings. The briefing has no model or provider of its own:
-  it runs as the planner's profile does. A day with nothing due, planned, recorded or aimed at says so and
-  offers no tap: nothing is sent for it.
+  it runs as the planner's profile does. A day with nothing due, planned,
+  recorded or aimed at says so and offers no tap; a briefing already written
+  stays shown, and the controller checks the gathered facts again, so a day
+  emptied since the tap sends nothing either. The tap also waits for the
+  recorded sessions to load, so a briefing never omits them for being early.
 - **The facts are the boundary.** `DayBriefingController.write`
   (`state/day_briefing_controller.dart`) gathers the agenda's due grouping
   (`dayDueTasksProvider`, unchanged), the goals (`dayGoalsProvider`), the

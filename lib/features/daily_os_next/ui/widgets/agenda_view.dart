@@ -130,10 +130,7 @@ class _AgendaViewState extends State<AgendaView> {
                 // the morning opens on it.
                 Padding(
                   padding: EdgeInsets.only(bottom: tokens.spacing.sectionGap),
-                  child: DayBriefingCard(
-                    draft: draft,
-                    actualBlocks: widget.actualBlocks,
-                  ),
+                  child: DayBriefingCard(draft: draft),
                 ),
                 // Named like every group on the page. The fold above already
                 // says what is done, so the label says what is left.

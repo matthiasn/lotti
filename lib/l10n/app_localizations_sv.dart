@@ -4806,7 +4806,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsBriefingEmpty =>
-      'Inget är förfallet, planerat eller registrerat för den här dagen än.';
+      'Inget har förfallodag, är planerat eller registrerat för den här dagen än.';
 
   @override
   String dailyOsBriefingFailed(String reason) {
@@ -4832,6 +4832,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsBriefingTitle => 'Dagsgenomgång';
+
+  @override
+  String get dailyOsBriefingUnreadable =>
+      'Modellens svar innehöll ingen genomgång. Försök igen.';
 
   @override
   String get dailyOsDayPlan => 'Dagsplan';
