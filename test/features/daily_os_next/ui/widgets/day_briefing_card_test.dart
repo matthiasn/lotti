@@ -7,9 +7,15 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/ui/agent_automation_row.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/companion/animation/mouth_track.dart';
+import 'package:lotti/features/companion/state/spoken_track.dart';
+import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_briefing_facts.dart';
@@ -20,9 +26,16 @@ import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
+import 'package:lotti/features/tts/state/tts_audio_player.dart';
+import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/features/tts/state/tts_model_repository.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -31,6 +44,7 @@ import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/ai_config_factories.dart';
+import '../../../tts/test_utils.dart';
 
 final _day = DateTime(2026, 6, 8);
 const DayGoals _noGoals = (open: [], achieved: []);
@@ -321,6 +335,72 @@ void main() {
     await tester.pump();
 
     expect(find.text(messages.dailyOsBriefingNoModel), findsOneWidget);
+  });
+
+  testWidgets('the model row opens Daily OS settings', (tester) async {
+    final beamed = <String>[];
+    beamToNamedOverride = beamed.add;
+    addTearDown(() => beamToNamedOverride = null);
+    await pump(tester);
+
+    await tester.tap(find.textContaining('DeepSeek V4.1 Flash'));
+    await tester.pump();
+
+    expect(beamed, ['/settings/daily-os']);
+  });
+
+  testWidgets('written, she speaks the briefing, dressed as the header '
+      'is, and a tap stands her up on her stage', (tester) async {
+    await pump(
+      tester,
+      due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
+      extra: [
+        configFlagProvider.overrideWith(
+          (ref, flagName) => Stream.value(switch (flagName) {
+            enableAiSummaryTtsFlag || enableCompanionFlag => true,
+            _ => false,
+          }),
+        ),
+        ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+        ttsPlaybackControllerProvider.overrideWith(
+          () => TtsPlaybackController(logger: MockDomainLogger()),
+        ),
+        ttsAudioPlayerProvider.overrideWithValue(FakeTtsAudioPlayer()),
+        ttsModelRepositoryProvider.overrideWithValue(FakeTtsModelRepository()),
+        // Her mouth track never loads, so her ticker settles on rest.
+        spokenTrackLoaderProvider.overrideWithValue(
+          (clip, text) => Completer<MouthTrack>().future,
+        ),
+      ],
+    );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    final sourceId = DayBriefingCard.sourceIdFor(_day);
+    final control = tester.widget<SummaryReadAloudButton>(
+      find.byType(SummaryReadAloudButton),
+    );
+    expect(control.sourceId, sourceId);
+    expect(control.text, spokenDayBriefing(_written));
+    final speaker = tester.widget<CompanionSpeaker>(
+      find.byType(CompanionSpeaker),
+    );
+    expect(speaker.sourceId, sourceId);
+    expect(speaker.dressedFor, DayBriefingCompanion.sourceIdFor(_day));
+
+    await tester.tap(find.byType(CompanionSpeaker));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    final stage = tester.widget<CompanionStagePage>(
+      find.byType(CompanionStagePage),
+    );
+    expect(stage.sourceId, sourceId);
+    expect(stage.spokenText, spokenDayBriefing(_written));
   });
 
   test('reads the briefing aloud in the order the card shows it', () {

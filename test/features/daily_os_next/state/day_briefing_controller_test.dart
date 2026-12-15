@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_briefing_facts.dart';
@@ -18,6 +20,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/entity_factories.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../agents/test_data/ai_config_factories.dart';
 
 final _day = DateTime(2026, 6, 8);
 const _ops = DayAgentCategory(
@@ -182,6 +185,80 @@ void main() {
       expect(state.error, isNull);
     },
   );
+
+  test("the writer sends the facts to the planner profile's model", () async {
+    final inference = MockCloudInferenceRepository();
+    when(
+      () => inference.generate(
+        any(),
+        model: any(named: 'model'),
+        temperature: any(named: 'temperature'),
+        baseUrl: any(named: 'baseUrl'),
+        apiKey: any(named: 'apiKey'),
+        systemMessage: any(named: 'systemMessage'),
+        maxCompletionTokens: any(named: 'maxCompletionTokens'),
+        provider: any(named: 'provider'),
+        tools: any(named: 'tools'),
+        toolChoice: any(named: 'toolChoice'),
+        geminiThinkingMode: any(named: 'geminiThinkingMode'),
+        reasoningEffort: any(named: 'reasoningEffort'),
+        impactCollector: any(named: 'impactCollector'),
+      ),
+    ).thenThrow(Exception('provider down'));
+    final c = ProviderContainer(
+      overrides: [
+        agentResolvedSetupProvider(dailyOsPlannerAgentId).overrideWith(
+          (ref) async => ResolvedAgentSetup(
+            status: AgentSetupResolutionStatus.resolved,
+            profile: ResolvedProfile(
+              thinkingModelId: 'deepseek-v4.1-flash-1017',
+              thinkingProvider: testInferenceProvider(),
+              thinkingModel: testAiModel(),
+            ),
+          ),
+        ),
+        cloudInferenceRepositoryProvider.overrideWithValue(inference),
+      ],
+    );
+    addTearDown(c.dispose);
+
+    await expectLater(
+      c.read(dayBriefingWriterProvider)(
+        DayBriefingFacts.of(
+          day: _day,
+          now: _day,
+          due: (notDone: [due], done: const []),
+          otherTasks: const [],
+          draft: draft,
+          actual: const [],
+          goals: _noGoals,
+          checklists: const {},
+        ),
+        'en',
+      ),
+      throwsA(isA<Exception>()),
+    );
+    final prompt =
+        verify(
+              () => inference.generate(
+                captureAny(),
+                model: any(named: 'model'),
+                temperature: any(named: 'temperature'),
+                baseUrl: any(named: 'baseUrl'),
+                apiKey: any(named: 'apiKey'),
+                systemMessage: any(named: 'systemMessage'),
+                maxCompletionTokens: any(named: 'maxCompletionTokens'),
+                provider: any(named: 'provider'),
+                tools: any(named: 'tools'),
+                toolChoice: any(named: 'toolChoice'),
+                geminiThinkingMode: any(named: 'geminiThinkingMode'),
+                reasoningEffort: any(named: 'reasoningEffort'),
+                impactCollector: any(named: 'impactCollector'),
+              ),
+            ).captured.single
+            as String;
+    expect(prompt, contains('Feed the penguins'));
+  });
 
   test('without a model for the planner, nothing is sent', () async {
     final c = ProviderContainer(

@@ -142,14 +142,19 @@ void main() {
         );
       }
 
-      // At 12:05: a meeting since 11:35 has run 30 minutes, one at 15:00 none.
+      // At 12:05: an hour from 10:00 is spent, a meeting since 11:35 has
+      // run 30 minutes, one at 15:00 none.
       final briefed = facts(
-        actual: [block('now', 11, 35), block('later', 15, 0)],
+        actual: [
+          block('done', 10, 0),
+          block('now', 11, 35),
+          block('later', 15, 0),
+        ],
       );
 
-      expect(briefed.minutesByCategory, {'Penguin Ops': 30});
-      expect(briefed.tasks.first.spentMinutes, 30);
-      expect(briefed.toJson()['minutesRecordedTotal'], 30);
+      expect(briefed.minutesByCategory, {'Penguin Ops': 90});
+      expect(briefed.tasks.first.spentMinutes, 90);
+      expect(briefed.toJson()['minutesRecordedTotal'], 90);
     },
   );
 

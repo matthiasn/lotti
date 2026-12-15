@@ -229,4 +229,11 @@ void main() {
       expect(system, contains('"de"'));
     });
   });
+
+  test('an unreadable answer says what was missing', () {
+    expect(
+      '${const DayBriefingException('no write_day_briefing call')}',
+      'DayBriefingException: no write_day_briefing call',
+    );
+  });
 }
