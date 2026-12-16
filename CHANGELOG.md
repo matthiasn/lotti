@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.137]
+
+### Added
+
+- **A goal now has a next step, and a task can say which goals it is for.**
+  Goals were measured but had no tie to the work that moves them. A task's
+  details have a new Goals row where you pick one or more goals, and the goal
+  page shows the next step: the open task due soonest, with how many more are
+  open and done, and a button to add one. The goal's agent sees those tasks
+  and, when a goal has no open step, may suggest one small task; it is only
+  created once you accept it. Needs Goals switched on.
+
+### Fixed
+
+- **The project picker on a task now scrolls to its last project.** In a
+  window that was not very tall, the bottom of a long list sat out of reach
+  below the edge of the dialog. The list now fits the dialog, and the same
+  goes for the other pickers (category, labels, people).
+
 ## [1.1.136]
 
 ### Added
