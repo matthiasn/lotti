@@ -166,18 +166,23 @@ class TaskMetaSection extends ConsumerWidget {
     final edit = ref.watch(taskGoalEditorProvider);
     if (edit == null) return const [];
     // `.value` keeps the names in the row while a link write re-reads them.
-    final goals =
-        ref.watch(taskGoalsProvider(taskId)).value ?? const <GoalEntry>[];
+    final loaded = ref.watch(taskGoalsProvider(taskId)).value;
+    final goals = loaded ?? const <GoalEntry>[];
     return [
       TaskMetaFieldRow(
         density: density,
         label: context.messages.taskMetaGoalsLabel,
         value: _NamesValue(names: [for (final goal in goals) goal.data.title]),
-        onTap: () => edit(
-          context,
-          taskId: taskId,
-          currentIds: {for (final goal in goals) goal.meta.id},
-        ),
+        // The picker starts from this selection and writes the difference:
+        // opened before the goals are read it would start empty, and Apply
+        // would then leave the task's real goals in place.
+        onTap: loaded == null
+            ? null
+            : () => edit(
+                context,
+                taskId: taskId,
+                currentIds: {for (final goal in goals) goal.meta.id},
+              ),
       ),
     ];
   }

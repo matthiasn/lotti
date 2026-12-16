@@ -9,27 +9,30 @@ import 'package:lotti/services/db_notification.dart';
 /// The tasks serving a goal agent's goal (ADR 0194), in no particular order.
 ///
 /// Re-read when a link on the goal is written or removed (both notify the
-/// goal's id), when one of the tasks shown changes — a finished task moves
-/// the next step — and when private entries are shown or hidden.
+/// goal's id), when one of the linked tasks changes — a finished task moves
+/// the next step, and a private one made public has to appear — and when
+/// private entries are shown or hidden.
 final FutureProviderFamily<List<Task>, String> goalTasksProvider =
     FutureProvider.autoDispose.family<List<Task>, String>((ref, agentId) async {
       final goalId = ref.watch(goalEntryIdProvider(agentId));
       if (goalId == null) return const [];
-      var shownIds = <String>{};
+      var linkedIds = <String>{};
       final subscription = ref
           .read(updateNotificationsProvider)
           .updateStream
           .listen((affectedIds) {
             if (affectedIds.contains(goalId) ||
                 affectedIds.contains(privateToggleNotification) ||
-                affectedIds.any(shownIds.contains)) {
+                affectedIds.any(linkedIds.contains)) {
               ref.invalidateSelf();
             }
           });
       ref.onDispose(subscription.cancel);
-      final tasks = await ref.watch(goalTaskRepositoryProvider).tasksOf(goalId);
-      shownIds = {for (final task in tasks) task.meta.id};
-      return tasks;
+      final repository = ref.watch(goalTaskRepositoryProvider);
+      // Every linked id, not only the tasks shown: one the private filter
+      // hides now is still the one to watch.
+      linkedIds = await repository.linkedIds(goalId);
+      return repository.tasksOf(goalId);
     }, name: 'goalTasksProvider');
 
 /// The goals a task serves, by title.

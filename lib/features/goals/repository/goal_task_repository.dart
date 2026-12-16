@@ -3,6 +3,7 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/logic/entry_link_creation.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -23,6 +24,12 @@ class GoalTaskRepository {
   final JournalDb _journalDb;
   final JournalRepository _journalRepository;
   final PersistenceLogic _persistenceLogic;
+
+  /// The ids the goal with journal id [goalId] is linked to, whatever they
+  /// are and whether or not [tasksOf] shows them: a private task is linked
+  /// while it is hidden, and has to be watched to be seen turning public.
+  Future<Set<String>> linkedIds(String goalId) =>
+      _journalDb.goalLinkTargets(goalId);
 
   /// The live tasks serving the goal with journal id [goalId], in no
   /// particular order. Respects the private-entry filter: a display read.
@@ -51,11 +58,14 @@ class GoalTaskRepository {
   /// already there is left alone. Whether it stands.
   Future<bool> link({required String goalId, required String taskId}) async {
     try {
-      return await _persistenceLogic.createLink(
+      final written = await _persistenceLogic.createLink(
         fromId: goalId,
         toId: taskId,
         linkType: EntryLinkType.goal,
       );
+      // No write also means "already live" — synced in since the caller
+      // last looked — which is the link standing, not a failure.
+      return written || await _isLinked(goalId: goalId, taskId: taskId);
     } catch (_) {
       // A link write that throws is as refused as one that answers false.
       return false;
@@ -66,16 +76,43 @@ class GoalTaskRepository {
   /// no live link is left.
   Future<bool> unlink({required String goalId, required String taskId}) async {
     try {
+      final goalType = entryLinkTypeDbName(EntryLinkType.goal);
       await _journalRepository.removeTypedLink(
         fromId: goalId,
         toId: taskId,
-        linkType: entryLinkTypeDbName(EntryLinkType.goal),
+        linkType: goalType,
       );
-      return true;
+      // A goal link an older build stored as a basic one is read as a goal
+      // link by its derived id (`JournalDb.goalLinkTargets`), so it is
+      // removed by that id too. Other basic links between the two stay.
+      final foldedId = entryLinkId(
+        fromId: goalId,
+        toId: taskId,
+        type: goalType,
+      );
+      final basics = await _journalDb.linksBetween(
+        goalId,
+        taskId,
+        type: entryLinkTypeDbName(EntryLinkType.basic),
+      );
+      for (final link in basics) {
+        if (link.id != foldedId || link.deletedAt != null) continue;
+        await _journalRepository.updateLink(
+          link.copyWith(deletedAt: DateTime.now(), hidden: true),
+        );
+      }
+      // A removal that was refused — a newer version landed first — leaves
+      // the link live, and that is not a success.
+      return !await _isLinked(goalId: goalId, taskId: taskId);
     } catch (_) {
       return false;
     }
   }
+
+  Future<bool> _isLinked({
+    required String goalId,
+    required String taskId,
+  }) async => (await _journalDb.goalLinkTargets(goalId)).contains(taskId);
 
   /// Makes [goalIds] the goals [taskId] serves, writing only the difference
   /// from [currentIds]. Whether every write landed; a failed one leaves the

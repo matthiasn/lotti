@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -866,6 +868,38 @@ void main() {
       expect(calls, hasLength(1));
       expect(calls.single.$1, task.id);
       expect(calls.single.$2, {'g-run', 'g-sleep'});
+    });
+
+    testWidgets('a tap before the goals are read opens nothing: the editor '
+        'would start from an empty selection', (tester) async {
+      final task = buildTask();
+      final read = Completer<List<GoalEntry>>();
+      final calls = <Set<String>>[];
+      await tester.pumpWidget(
+        pumpSection(
+          task: task,
+          extraOverrides: [
+            taskGoalsProvider(task.id).overrideWith((ref) => read.future),
+            taskGoalEditorProvider.overrideWithValue(
+              (_, {required taskId, required currentIds}) async =>
+                  calls.add(currentIds),
+            ),
+          ],
+        ),
+      );
+      await settle(tester);
+
+      await tester.tap(find.text('Goals'));
+      await settle(tester);
+      expect(calls, isEmpty);
+
+      read.complete([run]);
+      await settle(tester);
+      await tester.tap(find.text('Goals'));
+      await settle(tester);
+      expect(calls, [
+        {'g-run'},
+      ]);
     });
   });
 

@@ -2990,7 +2990,9 @@ question is still asked; only its banner is withheld.
 A goal is tied to the tasks that move it by `GoalLink`s from the goal's
 journal row to each task (ADR 0194). `GoalTaskRepository` reads and writes
 them: `tasksOf(goalId)`, `goalsOf(taskId)`, `link`, `unlink` and `setGoals`,
-which writes only the difference to a chosen set. A task may serve several
+which writes only the difference to a chosen set. `link` and `unlink` answer
+for the outcome, not the write: a link that is already live stands, and a
+removal that left the link live did not land. A task may serve several
 goals. The task page's *Goals* row reaches it through two ports the
 composition root fills
 ([task detail](tasks/detail-composition.md#one-section-two-hosts)), and
@@ -3015,7 +3017,8 @@ wake.
 **The agent may propose one.** `propose_goal_next_step` (`title`, optional
 `due`) is on the wire only while `work.nextStep` is null and no earlier
 proposal waits (`goalNextStepAllowed`), and the strategy takes it once per
-wake. Its rules live in the tool description, because the system prompt is at
+wake. The same check runs again before the proposal is stored, so a step the
+user added while the model ran drops it. Its rules live in the tool description, because the system prompt is at
 its size cap.
 
 ![Tasks that serve a goal](diagrams/goals-15.svg)
@@ -3043,8 +3046,11 @@ task, a second acceptance only writes a missing link again, and a task the
 user deleted since is neither brought back nor relinked.
 
 **A task's edit does not wake the goal.** `parentLinkedEntityIds` leaves
-`GoalLink` rows out, so editing a linked task never notifies the goal's row,
-which the agent reads as a check-in. `GoalCheckInNotifier` keeps each watched
+`GoalLink` rows out, and `updateDbEntity` drops the goals of a link an older
+build stored as a `BasicLink` (ADR 0194), so editing a linked task never
+notifies the goal's row, which the agent reads as a check-in.
+`goalTasksProvider` watches every linked task id for the same reason, the
+ones the private filter hides included. `GoalCheckInNotifier` keeps each watched
 goal's task ids instead, re-read when the goal's row is written, and marks
 the goal's report out of date when one of them changes. Linking or unlinking
 still notifies both ends once.

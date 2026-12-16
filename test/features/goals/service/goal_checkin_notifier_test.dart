@@ -190,6 +190,36 @@ void main() {
       },
     );
 
+    test(
+      'an older read finishing last does not replace the newer one',
+      () async {
+        final answers = <Completer<Set<String>>>[];
+        notifier = GoalCheckInNotifier(
+          goalRepository: goals,
+          agentService: agents,
+          updateNotifications: notifications,
+          goalTaskIds: (_) {
+            answers.add(Completer<Set<String>>());
+            return answers.last.future;
+          },
+        )..start(['agent-1']);
+        // A link is written while the first read is still out.
+        await emit({'goal-1'});
+        clearInteractions(agents);
+        expect(answers, hasLength(2));
+
+        // The read that saw the link answers first, the older one last.
+        answers[1].complete({'race'});
+        await emit(const {});
+        answers[0].complete(const {});
+        await emit(const {});
+
+        await emit({'race'});
+
+        verify(() => agents.markReportStale('agent-1')).called(1);
+      },
+    );
+
     test('a goal watched mid-session has its tasks read', () async {
       notifier
         ..start(['agent-1'])

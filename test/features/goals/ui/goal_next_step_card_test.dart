@@ -51,6 +51,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Lets a toast leave, so no timer outlives the test: it counts its time
+  /// from the end of its entrance.
+  Future<void> leaveToast(WidgetTester tester) async {
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+  }
+
   final shoes = goalTestTask(
     'shoes',
     title: 'Buy running shoes',
@@ -175,11 +183,26 @@ void main() {
 
         expect(find.text('Could not add the next step.'), findsOneWidget);
         expect(opened, isEmpty);
-        // Let the toast leave, so no timer outlives the test.
-        await tester.pumpAndSettle(const Duration(seconds: 10));
+        await leaveToast(tester);
+        expect(find.text('Could not add the next step.'), findsNothing);
       },
     );
   }
+
+  testWidgets('an add that throws says so too', (tester) async {
+    when(
+      () => service.add(agentId: _agentId),
+    ).thenThrow(StateError('the goal could not be read'));
+    await pump(tester, tasks: (_) => const []);
+
+    await tester.tap(find.byKey(const ValueKey('goal-next-step-empty-cta')));
+    await tester.pump();
+
+    expect(find.text('Could not add the next step.'), findsOneWidget);
+    expect(opened, isEmpty);
+    expect(tester.takeException(), isNull);
+    await leaveToast(tester);
+  });
 
   group('a dormant goal', () {
     testWidgets('still shows and opens its tasks, but adds none', (

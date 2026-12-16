@@ -2149,6 +2149,33 @@ void main() {
       expect(item.humanSummary, 'Next step: Buy running shoes');
     });
 
+    test('a step the user added while the model ran drops the proposal: '
+        'the goal no longer lacks one', () async {
+      stubPending(const []);
+      var reads = 0;
+
+      await wake(
+        (_) async => reads++ == 0
+            ? noNextStep
+            : {
+                ...noNextStep,
+                'nextStep': {'title': 'Sign up for the race'},
+                'openTaskCount': 1,
+              },
+        onFirst: (strategy) => strategy.processToolCalls(
+          toolCalls: [
+            toolCall(GoalAgentToolNames.proposeGoalNextStep, {
+              'title': 'Buy running shoes',
+            }),
+          ],
+          manager: conversationManager,
+        ),
+      );
+
+      expect(reads, 2);
+      expect(upserts.whereType<ChangeSetEntity>(), isEmpty);
+    });
+
     test('a goal that has a next step is not offered the tool', () async {
       stubPending(const []);
 

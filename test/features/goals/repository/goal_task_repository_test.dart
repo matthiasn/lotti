@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/database/conversions.dart';
 import 'package:lotti/features/goals/repository/goal_task_repository.dart';
+import 'package:lotti/logic/entry_link_creation.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -39,6 +40,29 @@ void main() {
         linkType: any(named: 'linkType'),
       ),
     ).thenAnswer((_) async => 1);
+    when(() => journal.updateLink(any())).thenAnswer((_) async => true);
+    when(() => db.goalLinkTargets(any())).thenAnswer((_) async => {});
+    when(
+      () => db.linksBetween(any(), any(), type: any(named: 'type')),
+    ).thenAnswer((_) async => []);
+  });
+
+  EntryLink basicLink(String id, {DateTime? deletedAt}) => EntryLink.basic(
+    id: id,
+    fromId: 'goal',
+    toId: 'task',
+    createdAt: DateTime(2027),
+    updatedAt: DateTime(2027),
+    vectorClock: null,
+    deletedAt: deletedAt,
+  );
+
+  test('linkedIds reads every id the goal links to', () async {
+    when(() => db.goalLinkTargets('goal')).thenAnswer(
+      (_) async => {'shown', 'private'},
+    );
+
+    expect(await repository.linkedIds('goal'), {'shown', 'private'});
   });
 
   test('tasksOf reads the live tasks the goal links to', () async {
@@ -103,6 +127,67 @@ void main() {
 
     expect(await repository.link(goalId: 'goal', taskId: 'refused'), isFalse);
     expect(await repository.link(goalId: 'goal', taskId: 'throws'), isFalse);
+  });
+
+  test(
+    'a link that is already live stands, though nothing was written',
+    () async {
+      when(
+        () => persistence.createLink(
+          fromId: 'goal',
+          toId: 'synced',
+          linkType: EntryLinkType.goal,
+        ),
+      ).thenAnswer((_) async => false);
+      when(() => db.goalLinkTargets('goal'))
+          .thenAnswer((_) async => {'synced'});
+
+      expect(await repository.link(goalId: 'goal', taskId: 'synced'), isTrue);
+    },
+  );
+
+  test('unlink also removes a goal link an older build stored as a basic '
+      'one, and leaves every other basic link alone', () async {
+    final folded = basicLink(
+      entryLinkId(fromId: 'goal', toId: 'task', type: 'GoalLink'),
+    );
+    final removedBefore = basicLink(folded.id, deletedAt: DateTime(2027, 2));
+    final unrelated = basicLink('some-other-basic-link');
+    when(
+      () => db.linksBetween('goal', 'task', type: 'BasicLink'),
+    ).thenAnswer((_) async => [unrelated, folded]);
+
+    expect(await repository.unlink(goalId: 'goal', taskId: 'task'), isTrue);
+
+    final written = verify(
+      () => journal.updateLink(captureAny()),
+    ).captured.cast<EntryLink>();
+    expect(written, hasLength(1));
+    expect(written.single.id, folded.id);
+    expect(written.single.deletedAt, isNotNull);
+    expect(written.single.hidden, isTrue);
+
+    // One removed earlier is not written again.
+    clearInteractions(journal);
+    when(
+      () => db.linksBetween('goal', 'task', type: 'BasicLink'),
+    ).thenAnswer((_) async => [removedBefore]);
+    expect(await repository.unlink(goalId: 'goal', taskId: 'task'), isTrue);
+    verifyNever(() => journal.updateLink(any()));
+  });
+
+  test('unlink answers false while the link is still live', () async {
+    // The removal was refused: a newer version of the link landed first.
+    when(
+      () => journal.removeTypedLink(
+        fromId: 'goal',
+        toId: 'task',
+        linkType: 'GoalLink',
+      ),
+    ).thenAnswer((_) async => 0);
+    when(() => db.goalLinkTargets('goal')).thenAnswer((_) async => {'task'});
+
+    expect(await repository.unlink(goalId: 'goal', taskId: 'task'), isFalse);
   });
 
   test('unlink removes only the goal link, and reports a failure', () async {

@@ -64,10 +64,13 @@ class GoalNextStepService {
       final taskId = effect.entityId(_taskRole);
       final existing = await _journalDb.journalEntityById(taskId);
       if (existing is Task && !existing.isDeleted) {
-        await _goalTasks.link(
+        final linked = await _goalTasks.link(
           goalId: _goals.goalIdForAgent(agentId),
           taskId: taskId,
         );
+        // Without its link the task is outside the goal's next step, and a
+        // success here would leave nothing to accept again.
+        if (!linked) return null;
       }
       return taskId;
     }

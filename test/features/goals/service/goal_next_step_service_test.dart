@@ -157,6 +157,27 @@ void main() {
       },
     );
 
+    test('a second acceptance whose link does not stand answers null, so '
+        'accepting can be tried again', () async {
+      final existing = goalTestTask(derivedId);
+      stubCreated({derivedId: existing});
+      when(
+        () => db.journalEntityById(derivedId),
+      ).thenAnswer((_) async => existing);
+      when(
+        () => goalTasks.link(goalId: goalId, taskId: derivedId),
+      ).thenAnswer((_) async => false);
+
+      final taskId = await service.accept(
+        agentId: agentId,
+        proposal: proposal,
+        effect: effect,
+      );
+
+      expect(taskId, isNull);
+      verifyZeroInteractions(creator);
+    });
+
     test(
       'a task the user deleted since is not brought back or relinked',
       () async {

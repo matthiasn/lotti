@@ -47,6 +47,9 @@ class GoalCheckInNotifier {
 
   final _taskIdsByGoalId = <String, Set<String>>{};
 
+  /// How many task reads were issued per goal ([_readTasks]).
+  final _readsIssued = <String, int>{};
+
   /// Watches [agentIds] — the active goals — for check-in activity.
   ///
   /// Resolving each goal's id up front keeps the hot path a set lookup: the
@@ -90,9 +93,15 @@ class GoalCheckInNotifier {
   Future<void> _readTasks(String goalId) async {
     final read = _goalTaskIds;
     if (read == null) return;
+    // Reads for one goal can finish out of order: only the one issued last
+    // may store, or an older answer would bring back a removed task or
+    // drop a new one.
+    final issued = _readsIssued[goalId] = (_readsIssued[goalId] ?? 0) + 1;
     try {
       final taskIds = await read(goalId);
-      if (_byGoalId.containsKey(goalId)) _taskIdsByGoalId[goalId] = taskIds;
+      if (_byGoalId.containsKey(goalId) && _readsIssued[goalId] == issued) {
+        _taskIdsByGoalId[goalId] = taskIds;
+      }
     } on Object {
       return;
     }

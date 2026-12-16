@@ -389,7 +389,12 @@ void main() {
         first!.meta.id,
       );
       expect((stored! as Task).data.title, 'Buy running shoes');
-      expect(other?.meta.id, isNot(first.meta.id));
+      expect(other, isNotNull);
+      expect(other!.meta.id, isNot(first.meta.id));
+      final otherStored = await getIt<JournalDb>().journalEntityById(
+        other.meta.id,
+      );
+      expect((otherStored! as Task).data.title, 'Buy running shoes');
     });
 
     test('createTask persists inherited task filters', () async {

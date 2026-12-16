@@ -68,7 +68,9 @@ Three constraints shaped the tie:
   so its agent's report goes out of date more often. Reads on current
   builds recover the tie: `JournalDb.goalLinkTargets` and
   `goalLinkSources` also accept a `BasicLink` whose id is the one a goal
-  link between those two entries would have.
+  link between those two entries would have. The same id is how a current
+  build removes such a row when the task stops serving the goal, and how it
+  keeps the task's edits from reaching the goal's row.
 - Linking a task still notifies the goal's row once, and the agent reads
   that as activity. Accepted: it is one event per link, not one per edit.
 - The task's *Linked from* list leaves goals out, as it does projects and

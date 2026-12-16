@@ -12,6 +12,8 @@ import 'package:lotti/features/goals/logic/goal_next_step.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_task_providers.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,9 +57,23 @@ class GoalNextStepCard extends ConsumerWidget {
     );
 
     Future<void> add() async {
-      final task = await ref
-          .read(goalNextStepServiceProvider)
-          ?.add(agentId: agentId);
+      Task? task;
+      try {
+        task = await ref
+            .read(goalNextStepServiceProvider)
+            ?.add(agentId: agentId);
+      } on Object catch (error, stackTrace) {
+        // Nobody awaits a button's callback: a read that throws would
+        // otherwise leave the tap without any answer.
+        ref
+            .read(domainLoggerProvider)
+            .error(
+              LogDomain.general,
+              error,
+              stackTrace: stackTrace,
+              subDomain: 'GoalNextStepCard.add',
+            );
+      }
       if (!context.mounted) return;
       if (task == null) {
         context.showToast(

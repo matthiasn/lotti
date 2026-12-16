@@ -205,9 +205,21 @@ class PersistenceUpdates extends PersistenceCollaboratorBase {
           // parent was edited" (propagated match → defer to next 06:00).
           // UI providers continue to react to either form via the parent
           // ID matching helpers.
-          final parentIds = await journalDb
+          var parentIds = await journalDb
               .parentLinkedEntityIds(journalEntity.id)
               .get();
+          if (parentIds.isNotEmpty) {
+            // The query leaves goal links out by their type (ADR 0194).
+            // One an older build stored as a basic link is known only by
+            // its derived id, so it is left out here.
+            final goalIds = await journalDb.goalLinkSources(journalEntity.id);
+            if (goalIds.isNotEmpty) {
+              parentIds = [
+                for (final id in parentIds)
+                  if (!goalIds.contains(id)) id,
+              ];
+            }
+          }
 
           // When running inside an agent execution zone, route the
           // notification through notifyUiOnly so the wake orchestrator

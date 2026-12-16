@@ -673,7 +673,13 @@ extension _GoalOutputPersistence on GoalAgentWorkflow {
       // The next step (ADR 0194): a task only once the user accepts it.
       // Not bound to the spec — a step toward the goal outlives a change
       // to how the goal is measured.
-      if (strategy.nextStepProposal case final proposal?) {
+      //
+      // Asked again here: the tool was offered against the goal's work as
+      // the wake began, and the user may have added a step, or a proposal
+      // may have synced in, while the model ran.
+      final proposal = strategy.nextStepProposal;
+      if (proposal != null &&
+          await _nextStepAllowed(agentId, await _workFacts(agentId))) {
         await _syncService.upsertEntity(
           AgentDomainEntity.changeSet(
             id: GoalAgentWorkflow._uuid.v4(),

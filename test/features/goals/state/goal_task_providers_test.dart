@@ -58,6 +58,9 @@ void main() {
         reads++;
         return stored;
       });
+      when(() => goalTasks.linkedIds('goal-1')).thenAnswer(
+        (_) async => {for (final task in stored) task.meta.id},
+      );
     });
 
     Future<ProviderContainer> listening() async {
@@ -99,6 +102,21 @@ void main() {
 
       await emit({privateToggleNotification});
       expect(reads, 4);
+    });
+
+    test('re-reads when a linked task the private filter hides is written, '
+        'so one made public appears', () async {
+      when(() => goalTasks.linkedIds('goal-1')).thenAnswer(
+        (_) async => {'shoes', 'private-task'},
+      );
+      final c = await listening();
+      expect(reads, 1);
+
+      stored = [goalTestTask('shoes'), goalTestTask('private-task')];
+      await emit({'private-task'});
+
+      expect(reads, 2);
+      expect(c.read(goalTasksProvider('agent-1')).value, hasLength(2));
     });
 
     test('ignores writes to other entries', () async {
