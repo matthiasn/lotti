@@ -144,6 +144,18 @@ class GoalAgentEvalScenario {
     return newCheckIns is int && newCheckIns > 0;
   }
 
+  /// Whether this wake is handed `propose_goal_next_step`.
+  ///
+  /// Mirrors `goalNextStepAllowed`: only a wake whose FACTS carry a `work`
+  /// section with no open next step. Scenarios assume no earlier proposal
+  /// still waits. Restraint scenarios keep the whole surface, as with the
+  /// other rationed tools.
+  bool get nextStepToolOffered {
+    if (expectsNoToolCalls) return true;
+    final work = _decodedFacts?['work'];
+    return work is Map && work['nextStep'] == null;
+  }
+
   /// Whether the authored FACTS carry a message awaiting an answer.
   bool get hasPendingUserMessage => pendingUserMessages.isNotEmpty;
 
@@ -264,6 +276,7 @@ const List<String> _allGoalToolNames = [
   GoalAgentToolNames.searchGoalMemory,
   GoalAgentToolNames.rememberGoalFact,
   GoalAgentToolNames.askGoalQuestion,
+  GoalAgentToolNames.proposeGoalNextStep,
 ];
 
 /// Ad-capable tools, forbidden wherever the policy says "no ad".

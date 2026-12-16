@@ -638,11 +638,13 @@ class GoalCompactionEvalRunner {
         // answer the probes around it.
         //
         // Every wake here answers a pending message, and the runtime never
-        // offers its own question on a chat turn.
+        // offers its own question on a chat turn. No probe carries a `work`
+        // section, so the runtime would not offer a next step either.
         if (tool.name != GoalAgentToolNames.createGoalAd &&
             tool.name != GoalAgentToolNames.rerunGoalAd &&
             tool.name != GoalAgentToolNames.searchGoalMemory &&
-            tool.name != GoalAgentToolNames.askGoalQuestion)
+            tool.name != GoalAgentToolNames.askGoalQuestion &&
+            tool.name != GoalAgentToolNames.proposeGoalNextStep)
           Tool(
             type: 'function',
             function: FunctionDefinition(
