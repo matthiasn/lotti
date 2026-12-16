@@ -67,6 +67,7 @@ import 'package:lotti/features/goals/ui/knowledge/goal_knowledge_section.dart';
 import 'package:lotti/features/goals/ui/pages/goal_page_state.dart';
 import 'package:lotti/features/goals/ui/pages/goal_report_sections.dart';
 import 'package:lotti/features/goals/ui/unified/goal_companion.dart';
+import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';

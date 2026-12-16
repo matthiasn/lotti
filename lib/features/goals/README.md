@@ -210,16 +210,19 @@ A **unified Goals page** is landing behind `enable_unified_goals` (Phase 1 of
 the Habits + Goal Agents merge; `ui/pages/unified_goals_page.dart`, `/goals`
 route in the Habits nav slot): the title and the Due/Later/Done/All filter
 tabs stay put above the list, and under them one centered column carries the
-day's briefing (a card per goal, edged in its status), the reused Done-today
-card, the goals as rows of one
-card (`ui/unified/unified_goal_row.dart` — the goal's face, the title leading,
-the status as a glyph and a word under it with the recovery hint folded in,
-a deterministic templated summary and the 7-day strip), a "not in a goal"
+coach's card (her one line about today, and *Play aloud*), the goals grouped
+under *Today*, *Any day this week* and *Not today*
+(`ui/unified/unified_goal_row.dart` — the title, one slot per time the goal
+asks for with the count in words, what today asks for beside *Mark done* or
+*Undo*, and the next step with its day; placement in `logic/goal_home.dart`),
+the reused Done-today card, a "not in a goal"
 group for unclaimed habits with their one-tap quick-complete, and the
 aggregate consistency heatmap and completion-rate chart (whose dashed line is
 now labeled *Target*, never "Goal", to avoid colliding with this entity). The
 four-status vocabulary and the criterion→habit-id join live in
-`ui/unified/unified_goal_status.dart`. A goal page that cannot show its goal
+`ui/unified/unified_goal_status.dart`. A goal's own page opens with the same
+count and *Mark done* (`ui/unified/goal_today_block.dart`). A goal page that
+cannot show its goal
 says why — loading, a failed read with Try again, or a goal that is gone —
 and the check-in rail never calls a history empty before it has read it.
 Habit completions count only real successes for goals (goal criteria ignore

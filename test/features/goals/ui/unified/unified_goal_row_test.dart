@@ -8,17 +8,17 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
-import 'package:lotti/database/state/config_flag_provider.dart';
-import 'package:lotti/features/companion/model/companion_gesture.dart';
-import 'package:lotti/features/companion/model/companion_mood.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/companion/ui/companion_view.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/lists/grouped_card_row_surface.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
-import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_health_direction.dart';
-import 'package:lotti/features/goals/ui/unified/goal_companion.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_row.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
 import 'package:lotti/features/habits/ui/widgets/habit_action_row.dart';
@@ -26,19 +26,24 @@ import 'package:lotti/features/nudges/ui/nudge_banner_widgets.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/day_indicators/day_mark_strip.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
+import '../../helpers/goal_task_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final mockEntitiesCacheService = MockEntitiesCacheService();
+  final today = DateTime.utc(2026, 8, 15);
+  late MockGoalHabitCompletionService service;
+
+  setUpAll(registerAllFallbackValues);
 
   AgentIdentityEntity identity(String id, String name) =>
       AgentDomainEntity.agent(
@@ -135,6 +140,7 @@ void main() {
       () => mockEntitiesCacheService.getHabitById(habitFlossingDueLater.id),
     ).thenAnswer((_) => habitFlossingDueLater);
     getIt.registerSingleton<EntitiesCacheService>(mockEntitiesCacheService);
+    service = MockGoalHabitCompletionService();
   });
 
   tearDown(getIt.reset);
@@ -146,45 +152,55 @@ void main() {
     bool progressFails = false,
     bool healthFails = false,
     ThemeData? theme,
-    bool companion = false,
+    GoalHomeRow? home,
+    bool primary = false,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
-        UnifiedGoalRow(identity: identity('goal-1', 'Fitness')),
+        UnifiedGoalRow(
+          identity: identity('goal-1', 'Fitness'),
+          home: home,
+          today: home == null ? null : today,
+          primary: primary,
+        ),
         theme: theme,
         overrides: [
-          if (companion)
-            configFlagProvider.overrideWith(
-              (ref, flagName) => Stream.value(flagName == enableCompanionFlag),
-            ),
+          goalHabitCompletionServiceProvider.overrideWithValue(service),
           goalAgentHealthProvider('goal-1').overrideWith(
             (ref) async => healthFails
                 ? throw StateError('health read failed')
                 : agentHealth,
           ),
-          if (progressFails)
-            goalAgentProgressViewProvider('goal-1').overrideWith(
-              (ref) async => throw StateError('progress read failed'),
-            )
-          else
-            goalAgentProgressViewProvider(
-              'goal-1',
-            ).overrideWith((ref) async => progressView),
-          goalAssessmentHistoryProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          goalAgentProgressViewForSpanProvider(
+            goalHomeProgressRequest('goal-1'),
+          ).overrideWith(
+            (ref) async => progressFails
+                ? throw StateError('progress read failed')
+                : progressView,
+          ),
         ],
       ),
     );
-    if (companion) {
-      // She ticks for as long as she is mounted: pump frames, never settle.
-      for (var i = 0; i < 6; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-    } else {
-      await tester.pumpAndSettle();
-    }
+    await tester.pumpAndSettle();
   }
+
+  // A single-habit goal's place on the page, as the page hands it over.
+  final run = GoalHabitProgressView(
+    habitId: 'run',
+    name: 'Easy 5 km run',
+    targetCount: 3,
+    days: [GoalProgressDay(day: today, value: 0)],
+    successfulWeeks: null,
+  );
+  const week = GoalWindow.calendarWeek();
+  GoalHomeRow openRow({Task? nextStep, bool nextStepDue = false}) =>
+      GoalHomeRow(
+        group: GoalHomeGroup.today,
+        count: (done: 1, target: 3, window: week),
+        openHabits: [run],
+        nextStep: nextStep,
+        nextStepDue: nextStepDue,
+      );
 
   for (final theme in [DesignSystemTheme.light(), DesignSystemTheme.dark()]) {
     testWidgets('draws no frame of its own in ${theme.brightness.name} mode '
@@ -249,8 +265,9 @@ void main() {
       progressView: progress(),
     );
 
-    final node = tester.getSemantics(find.byType(GroupedCardRowSurface));
-    final data = node.getSemanticsData();
+    final data = tester
+        .getSemantics(find.bySemanticsLabel(RegExp('^Fitness')))
+        .getSemanticsData();
     expect(data.flagsCollection.isButton, isTrue);
     expect(data.hasAction(SemanticsAction.tap), isTrue);
     expect(
@@ -276,7 +293,7 @@ void main() {
     );
 
     final label = tester
-        .getSemantics(find.byType(GroupedCardRowSurface))
+        .getSemantics(find.bySemanticsLabel(RegExp('^Fitness')))
         .getSemanticsData()
         .label;
     expect(label, contains('Trending down'));
@@ -302,86 +319,20 @@ void main() {
     expect(find.byType(UnifiedGoalStatusMark), findsNothing);
   });
 
-  group('the companion', () {
-    testWidgets('stands in for the persona chip, wearing its status wash, '
-        'while her flag is on', (tester) async {
-      await pump(
-        tester,
-        agentHealth: health(
-          agentId: 'goal-1',
-          trackStatus: GoalTrackStatus.onTrack,
-        ),
-        progressView: progress(),
-        companion: true,
-      );
-
-      expect(find.byType(NudgeBannerPersonaChip), findsNothing);
-      final bust = tester.widget<GoalCompanionBust>(
-        find.byType(GoalCompanionBust),
-      );
-      expect(
-        bust.pose,
-        (mood: CompanionMood.bright, gesture: GestureName.thumbs),
-      );
-      // Dressed for the goal's own agent, as on its page.
-      expect(bust.agentId, 'goal-1');
-      final tokens = tester
-          .element(find.byType(GoalCompanionBust))
-          .designTokens;
-      expect(
-        bust.fill,
-        unifiedGoalStatusColor(
-          UnifiedGoalStatus.onTrack,
-          tokens.colors,
-        ).withValues(alpha: SurfaceAlphas.washChip),
-      );
-      // She leads the header, before the goal's name.
-      expect(
-        tester.getRect(find.byType(GoalCompanionBust)).right,
-        lessThan(tester.getRect(find.text('Fitness')).left),
-      );
-    });
-
-    for (final (status, mood, gesture) in [
-      (GoalTrackStatus.atRisk, CompanionMood.busy, GestureName.think),
-      (GoalTrackStatus.offTrack, CompanionMood.frazzled, GestureName.palmsDown),
-      (
-        GoalTrackStatus.insufficientData,
-        CompanionMood.sleepy,
-        GestureName.listen,
+  testWidgets('carries no figure of its own: the coach is one, in her card '
+      'above the rows', (tester) async {
+    await pump(
+      tester,
+      agentHealth: health(
+        agentId: 'goal-1',
+        trackStatus: GoalTrackStatus.onTrack,
       ),
-    ]) {
-      testWidgets('holds ${gesture.name}, ${mood.name}, on a goal that is '
-          '${status.name}', (
-        tester,
-      ) async {
-        await pump(
-          tester,
-          agentHealth: health(agentId: 'goal-1', trackStatus: status),
-          progressView: progress(),
-          companion: true,
-        );
+      progressView: progress(),
+    );
 
-        expect(
-          tester.widget<GoalCompanionBust>(find.byType(GoalCompanionBust)).pose,
-          (mood: mood, gesture: gesture),
-        );
-      });
-    }
-
-    testWidgets('is not shown while her flag is off', (tester) async {
-      await pump(
-        tester,
-        agentHealth: health(
-          agentId: 'goal-1',
-          trackStatus: GoalTrackStatus.onTrack,
-        ),
-        progressView: progress(),
-      );
-
-      expect(find.byType(GoalCompanionBust), findsNothing);
-      expect(find.byType(NudgeBannerPersonaChip), findsOneWidget);
-    });
+    expect(find.byType(CompanionView), findsNothing);
+    expect(find.byType(NudgeBannerPersonaChip), findsNothing);
+    expect(find.byIcon(LottiIcons.chevronRight), findsOneWidget);
   });
 
   testWidgets('renders the pill with the folded recovery hint and the '
@@ -526,28 +477,170 @@ void main() {
     expect(find.text('Proposal awaiting review'), findsNothing);
   });
 
-  testWidgets('a narrow card stacks the strip below the identity block', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await pump(
-      tester,
-      agentHealth: health(
-        agentId: 'goal-1',
-        trackStatus: GoalTrackStatus.onTrack,
-      ),
-      progressView: progress(),
-    );
+  group('a goal the page has placed', () {
+    testWidgets('shows its slots and count under the title, and what today '
+        'asks for beside Done', (tester) async {
+      await pump(
+        tester,
+        agentHealth: health(
+          agentId: 'goal-1',
+          trackStatus: GoalTrackStatus.onTrack,
+        ),
+        home: openRow(),
+        primary: true,
+      );
 
-    // Phone branch: the goal-level strip starts below the title instead of
-    // trailing it on the same row.
-    final titleRect = tester.getRect(find.text('Fitness'));
-    final stripRect = tester.getRect(
-      find.byType(DayMarkStrip).first,
-    );
-    expect(stripRect.top, greaterThan(titleRect.bottom - 1));
+      final title = tester.getRect(
+        find.byKey(const ValueKey('unified-goal-row-title')),
+      );
+      final slots = tester.getRect(find.byType(DayMarkStrip));
+      final count = tester.getRect(find.text('1 of 3 this week'));
+      final item = tester.getRect(find.text('Today: Easy 5 km run'));
+      expect(slots.top, greaterThanOrEqualTo(title.bottom));
+      // Slots and count share their line.
+      expect(count.left, greaterThanOrEqualTo(slots.right));
+      expect(count.center.dy, closeTo(slots.center.dy, 4));
+      expect(item.top, greaterThanOrEqualTo(count.bottom));
+      expect(
+        tester
+            .widget<DesignSystemButton>(
+              find.byKey(const ValueKey('goal-today-done')),
+            )
+            .variant,
+        DesignSystemButtonVariant.primary,
+      );
+      // The count stands in for the templated summary and for "On track".
+      expect(find.byType(UnifiedGoalStatusMark), findsNothing);
+      expect(find.textContaining('habits on track'), findsNothing);
+    });
+
+    testWidgets('Done marks today without opening the goal; the rest of the '
+        'row still opens it', (tester) async {
+      final navigated = <String>[];
+      beamToNamedOverride = navigated.add;
+      addTearDown(() => beamToNamedOverride = null);
+      when(
+        () => service.markDoneIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) async => GoalHabitWriteResult.saved);
+      await pump(
+        tester,
+        agentHealth: health(
+          agentId: 'goal-1',
+          trackStatus: GoalTrackStatus.onTrack,
+        ),
+        home: openRow(),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('goal-today-done')));
+      await tester.pump();
+      verify(
+        () => service.markDoneIfOpen(
+          agentId: 'goal-1',
+          habitId: 'run',
+          day: any(named: 'day'),
+        ),
+      ).called(1);
+      expect(navigated, isEmpty);
+
+      await tester.tap(find.text('Today: Easy 5 km run'));
+      await tester.pump();
+      expect(navigated, ['/goals/details/goal-1']);
+    });
+
+    testWidgets('a goal that is behind says so beside its count, without the '
+        'recovery arithmetic the slots already show', (tester) async {
+      await pump(
+        tester,
+        agentHealth: health(
+          agentId: 'goal-1',
+          trackStatus: GoalTrackStatus.offTrack,
+          deficit: 2,
+        ),
+        home: openRow(),
+      );
+
+      expect(find.text('Behind'), findsOneWidget);
+      expect(find.textContaining('needed to recover'), findsNothing);
+      final count = tester.getRect(find.text('1 of 3 this week'));
+      final mark = tester.getRect(find.byType(UnifiedGoalStatusMark));
+      expect(mark.left, greaterThanOrEqualTo(count.right));
+    });
+
+    testWidgets('shows its next step whole, with the day it is due', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const long =
+          'Glaze the two bowls and the large serving plate before the kiln '
+          'is loaded for the weekend firing';
+      await pump(
+        tester,
+        agentHealth: health(
+          agentId: 'goal-1',
+          trackStatus: GoalTrackStatus.onTrack,
+        ),
+        home: GoalHomeRow(
+          group: GoalHomeGroup.notToday,
+          count: (done: 3, target: 3, window: week),
+          nextStep: goalTestTask(
+            'glaze',
+            title: long,
+            due: DateTime(2026, 8, 18),
+          ),
+        ),
+      );
+
+      final step = tester.widget<Text>(
+        find.byKey(const ValueKey('unified-goal-row-step')),
+      );
+      expect(step.data, 'Tue: $long');
+      // Wraps rather than being cut: it is the one thing to do next.
+      expect(step.maxLines, isNull);
+      expect(step.overflow, isNull);
+      expect(find.byType(DesignSystemButton), findsNothing);
+    });
+
+    testWidgets('reads as one button to assistive tech: title, count, status '
+        "and next step, then today's item, said once", (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(
+        tester,
+        agentHealth: health(
+          agentId: 'goal-1',
+          trackStatus: GoalTrackStatus.offTrack,
+        ),
+        home: openRow(
+          nextStep: goalTestTask(
+            'shoes',
+            title: 'Buy shoes',
+            due: DateTime(2026, 8, 15),
+          ),
+          nextStepDue: true,
+        ),
+      );
+
+      final data = tester
+          .getSemantics(find.bySemanticsLabel(RegExp('^Fitness')))
+          .getSemanticsData();
+      expect(
+        data.label,
+        'Fitness, 1 of 3 this week, Behind, Today, next step: Buy shoes\n'
+        'Today: Easy 5 km run',
+      );
+      expect(data.flagsCollection.isButton, isTrue);
+      // Done is a button of its own, named for what it marks.
+      expect(
+        find.bySemanticsLabel('Mark done: Easy 5 km run'),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
   });
 
   testWidgets('a FAILED first progress read still renders the goal, header '

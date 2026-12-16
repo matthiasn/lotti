@@ -41,6 +41,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
+import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/state/goal_task_providers.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_detail_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_timeline_page.dart';
@@ -57,6 +58,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
+import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/entity_factories.dart';
 import '../../../companion/companion_overrides.dart';
@@ -71,7 +73,7 @@ final _now = DateTime(2026, 8, 16, 18);
 const _agentId = 'goal-1';
 
 const _tldr =
-    'Two of four stretching sessions this week, and the weekend is still '
+    'Two of three stretching sessions this week, and the weekend is still '
     'open. One more session by Sunday keeps the goal on its feet.';
 
 final _identity = AgentDomainEntity.agent(
@@ -106,6 +108,33 @@ final _spec = AgentDomainEntity.goalSpecVersion(
   createdAt: DateTime(2026),
   vectorClock: null,
 ) as GoalSpecVersionEntity;
+
+/// The habit the goal counts, and its last seven days: done on two of them.
+final HabitDefinition _stretch = habitFlossing.copyWith(
+  id: 'habit-stretch',
+  name: 'Stretch on the ice shelf',
+);
+
+final GoalProgressView _week = GoalProgressView(
+  today: DateTime.utc(2026, 8, 16),
+  habits: [
+    GoalHabitProgressView(
+      habitId: 'habit-stretch',
+      criterionId: 'c1',
+      name: 'Stretch on the ice shelf',
+      targetCount: 3,
+      days: [
+        for (var ago = 6; ago >= 0; ago--)
+          GoalProgressDay(
+            day: DateTime.utc(2026, 8, 16).subtract(Duration(days: ago)),
+            value: ago == 2 || ago == 4 ? 1 : 0,
+            targetSatisfied: ago == 2 || ago == 4,
+          ),
+      ],
+      successfulWeeks: 0,
+    ),
+  ],
+);
 
 /// A goal measured by the time spent checking in — a journal — and the
 /// report a wake writes once it has read what the check-ins said.
@@ -296,9 +325,18 @@ Future<void> _capture(
             ...companionLookOverrides(),
             habitsControllerProvider.overrideWith(
               () => FakeHabitsController(
-                HabitsState.initial(now: DateTime(2026, 8, 16)),
+                HabitsState.initial(now: DateTime(2026, 8, 16)).copyWith(
+                  habitDefinitions: [_stretch],
+                ),
               ),
             ),
+            habitsNowProvider.overrideWithValue(() => DateTime(2026, 8, 16, 9)),
+            // The goal's week as its today block counts it: two of three,
+            // today still open.
+            if (!journal)
+              goalAgentProgressViewForSpanProvider(
+                (agentId: _agentId, historyDays: 7),
+              ).overrideWith((ref) async => _week),
             agentIdentityProvider(_agentId).overrideWith(
               (ref) async => loadFailed
                   ? throw StateError('agent database unavailable')

@@ -8430,6 +8430,34 @@ class AppLocalizationsDa extends AppLocalizations {
   String get goalCheckInWritePlaceholder => 'Hvad sker der?';
 
   @override
+  String goalCoachBehind(String title, int done, int target) {
+    return '$title er bagud: $done af $target.';
+  }
+
+  @override
+  String goalCoachNeedYou(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mål har brug for dig i dag.',
+      one: 'Ét mål har brug for dig i dag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalCoachNothingToday => 'Intet har brug for dig i dag.';
+
+  @override
+  String get goalCoachPlayAloud => 'Afspil højt';
+
+  @override
+  String get goalCoachTitle => 'Din coach';
+
+  @override
+  String get goalCoachTodayDone => 'Så er i dag klaret.';
+
+  @override
   String get goalCoarseHealthBehind => 'Bagud';
 
   @override
@@ -9065,6 +9093,68 @@ class AppLocalizationsDa extends AppLocalizations {
   String get goalHealthTrendUp => 'Stiger';
 
   @override
+  String goalHomeCatchUp(String name) {
+    return 'Indhent i dag: $name';
+  }
+
+  @override
+  String goalHomeCountDays(int done, int target, int days) {
+    return '$done af $target på $days dage';
+  }
+
+  @override
+  String goalHomeCountMonth(int done, int target) {
+    return '$done af $target i denne måned';
+  }
+
+  @override
+  String goalHomeCountWeek(int done, int target) {
+    return '$done af $target i denne uge';
+  }
+
+  @override
+  String get goalHomeGroupAnyDay => 'En hvilken som helst dag i denne uge';
+
+  @override
+  String get goalHomeGroupNotToday => 'Ikke i dag';
+
+  @override
+  String goalHomeMarkedDone(String name) {
+    return 'Markeret som gjort: $name';
+  }
+
+  @override
+  String goalHomeNextStepOn(String day, String title) {
+    return '$day: $title';
+  }
+
+  @override
+  String goalHomeNextStepSince(String day, String title) {
+    return 'Siden $day, næste skridt: $title';
+  }
+
+  @override
+  String goalHomeNextStepToday(String title) {
+    return 'I dag, næste skridt: $title';
+  }
+
+  @override
+  String goalHomeTodayItem(String name) {
+    return 'I dag: $name';
+  }
+
+  @override
+  String goalHomeToLog(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'I dag: $count vaner at registrere',
+      one: 'I dag: 1 vane at registrere',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get goalLogTodayLinkedHint => 'Opdateres fra sin tilknyttede kilde';
 
   @override
@@ -9335,11 +9425,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {
     return '$kind, $time. $text';
-  }
-
-  @override
-  String goalTodayBriefingNext(String step) {
-    return 'Næste: $step';
   }
 
   @override

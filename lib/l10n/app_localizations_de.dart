@@ -8485,6 +8485,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String get goalCheckInWritePlaceholder => 'Was ist gerade los?';
 
   @override
+  String goalCoachBehind(String title, int done, int target) {
+    return '$title liegt zurück: $done von $target.';
+  }
+
+  @override
+  String goalCoachNeedYou(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Ziele brauchen dich heute.',
+      one: 'Ein Ziel braucht dich heute.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalCoachNothingToday => 'Heute braucht dich nichts.';
+
+  @override
+  String get goalCoachPlayAloud => 'Vorlesen';
+
+  @override
+  String get goalCoachTitle => 'Dein Coach';
+
+  @override
+  String get goalCoachTodayDone => 'Damit ist heute geschafft.';
+
+  @override
   String get goalCoarseHealthBehind => 'Im Rückstand';
 
   @override
@@ -9124,6 +9152,68 @@ class AppLocalizationsDe extends AppLocalizations {
   String get goalHealthTrendUp => 'Steigt';
 
   @override
+  String goalHomeCatchUp(String name) {
+    return 'Heute nachholen: $name';
+  }
+
+  @override
+  String goalHomeCountDays(int done, int target, int days) {
+    return '$done von $target in $days Tagen';
+  }
+
+  @override
+  String goalHomeCountMonth(int done, int target) {
+    return '$done von $target diesen Monat';
+  }
+
+  @override
+  String goalHomeCountWeek(int done, int target) {
+    return '$done von $target diese Woche';
+  }
+
+  @override
+  String get goalHomeGroupAnyDay => 'Irgendwann diese Woche';
+
+  @override
+  String get goalHomeGroupNotToday => 'Nicht heute';
+
+  @override
+  String goalHomeMarkedDone(String name) {
+    return 'Als erledigt markiert: $name';
+  }
+
+  @override
+  String goalHomeNextStepOn(String day, String title) {
+    return '$day: $title';
+  }
+
+  @override
+  String goalHomeNextStepSince(String day, String title) {
+    return 'Seit $day, nächster Schritt: $title';
+  }
+
+  @override
+  String goalHomeNextStepToday(String title) {
+    return 'Heute, nächster Schritt: $title';
+  }
+
+  @override
+  String goalHomeTodayItem(String name) {
+    return 'Heute: $name';
+  }
+
+  @override
+  String goalHomeToLog(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Heute: $count Gewohnheiten einzutragen',
+      one: 'Heute: 1 Gewohnheit einzutragen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get goalLogTodayLinkedHint =>
       'Aktualisiert sich aus der verknüpften Quelle';
 
@@ -9398,11 +9488,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {
     return '$kind, $time. $text';
-  }
-
-  @override
-  String goalTodayBriefingNext(String step) {
-    return 'Als Nächstes: $step';
   }
 
   @override

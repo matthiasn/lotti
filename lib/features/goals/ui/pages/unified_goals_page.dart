@@ -4,21 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
 import 'package:lotti/features/design_system/components/headers/ds_page_header_band.dart';
-import 'package:lotti/features/design_system/components/motion/on_screen_ticker_mode.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/design_system/theme/typography_helpers.dart';
-import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/service/goal_health_refresh_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
-import 'package:lotti/features/goals/ui/unified/goal_today_briefing_card.dart';
+import 'package:lotti/features/goals/ui/unified/goal_coach_card.dart';
+import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_row.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
@@ -99,6 +101,7 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
         unawaited(
           ref.read(habitHeatmapControllerProvider.notifier).refreshNow(),
         );
+        ref.invalidate(goalRecordableHabitIdsProvider);
         setState(() {});
         _scheduleMidnightRebuild();
       },
@@ -145,19 +148,15 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
     // persistence path; the habits controller refetches on the completion
     // notification, but the mounted per-goal progress projections would keep
     // serving their cached pre-completion read. Invalidate them whenever the
-    // controller's completion data changes, so "N of M this window", the
-    // attention words and the templated summaries recompute deterministically
-    // in the same beat as the row's done flip. (The PILL deliberately stays
+    // controller's completion data changes, so each row's count, its place
+    // under Today and the coach's line recompute in the same beat — also for
+    // a completion that arrived by sync. (The status mark deliberately stays
     // on the evaluator's persisted register until the agent runtime ticks.)
     ref.listen(habitsControllerProvider, (previous, next) {
       if (identical(previous?.habitCompletions, next.habitCompletions)) {
         return;
       }
-      for (final identity in identities) {
-        ref
-          ..invalidate(goalAgentProgressViewProvider(identity.agentId))
-          ..invalidate(goalAgentProgressViewForSpanProvider);
-      }
+      ref.invalidate(goalAgentProgressViewForSpanProvider);
     });
 
     // The due/later/done tabs select habit ROWS; `all` shows every habit
@@ -174,16 +173,7 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
     // outside the locked category is not recordable here, which keeps it out
     // of the orphan group and out of every goal card's rows alike.
     final gatingNow = ref.watch(habitsNowProvider)();
-    final recordableIds = {
-      for (final habit in state.habitDefinitions)
-        if (lockdown.allows(habit.categoryId) &&
-            GoalHabitCompletionService.isRecordableDay(
-              habit,
-              day: gatingNow,
-              now: gatingNow,
-            ))
-          habit.id,
-    };
+    final recordableIds = ref.watch(goalRecordableHabitIdsProvider);
     // A skip or miss settles today's decision without earning progress.
     // The three maps resolve corrections to the last outcome for each id.
     final todayYmd = gatingNow.ymd;
@@ -234,6 +224,31 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
     refreshHealthSignals([
       for (final health in healths) ?health.value?.spec?.criteria,
     ]);
+
+    // Where each goal sits today: under Today, any day of its period, or not
+    // today. Computed here, once, so the rows, their groups and the coach's
+    // line are one reading of the same progress.
+    final today = GoalWindow.dayUtc(gatingNow);
+    final homes = [
+      for (final identity in identities)
+        ref.watch(goalHomeRowProvider(identity.agentId)),
+    ];
+    final entries = <GoalHomeEntry>[
+      for (final (index, identity) in identities.indexed)
+        (
+          agentId: identity.agentId,
+          title: healths[index].value?.spec?.title ?? identity.displayName,
+          row: homes[index].row,
+          behind: homes[index].behind,
+        ),
+    ];
+    // Her line counts goals, so it waits for every goal's first read rather
+    // than counting up as they arrive.
+    final entriesResolved =
+        agents.hasValue && homes.every((home) => home.resolved);
+
+    // The page has one filled button: on the first goal that waits.
+    final firstWaiting = entries.indexWhere((entry) => entry.row.needsYou);
 
     // Keep filters reachable when a selection has zero matches.
     final hasUngrouped =
@@ -356,41 +371,12 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: _paintedApart([
-                              // The day's briefing across goals, above the habits
-                              // to tick off: what each goal's agent says to do next.
-                              GoalTodayBriefingCard(
-                                identities: identities,
-                                recordableHabitIds: recordableIds,
-                                recordedAt: {
-                                  for (final record in state.habitCompletions)
-                                    if (recordableIds.contains(
-                                          record.habitId,
-                                        ) &&
-                                        record.dateFrom.ymd == todayYmd)
-                                      record.habitId: ?record.writtenAt,
-                                },
-                                recordedHabitIds: recordedToday,
-                              ),
-                              HabitsSummaryCard(
-                                visibleHabitIds: recordableIds,
-                                doneHabitIds: successToday,
-                                outcomeCaption: outcomeCaption,
-                                // Scoped to the recordable set, from the SAME
-                                // per-habit streaks the visible row chains render —
-                                // a hidden out-of-window habit's streak must not be
-                                // advertised here.
-                                streakCounts: (
-                                  short: recordableIds
-                                      .where((id) => (streaks[id] ?? 0) >= 3)
-                                      .length,
-                                  long: recordableIds
-                                      .where((id) => (streaks[id] ?? 0) >= 7)
-                                      .length,
-                                ),
-                              ),
-                              // The gap every block on this page keeps from the
-                              // next.
-                              SizedBox(height: tokens.spacing.sectionGap),
+                              // Her one line about today, above the goals it
+                              // counts.
+                              if (entriesResolved && entries.isNotEmpty) ...[
+                                GoalCoachCard(entries: entries, today: today),
+                                SizedBox(height: tokens.spacing.sectionGap),
+                              ],
                               // A first load that failed says so and offers the
                               // read again; a failed background reload keeps the
                               // goals it has.
@@ -428,34 +414,60 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
                                   archivedIdentities.isEmpty &&
                                   !failedFirstLoad)
                                 const _NoGoalsYet(),
-                              // One rows card, as the People and task lists group
-                              // their rows: a divider between goals, no border, no
-                              // box per goal.
-                              if (identities.isNotEmpty) ...[
-                                DsRowsCard(
-                                  key: const ValueKey('unified-goals-rows'),
-                                  // The page is `dsPageSurface`; the card one step
-                                  // lighter in both themes.
-                                  color: dsCardSurface(context),
-                                  rows: [
-                                    for (final identity in identities)
-                                      OnScreenTickerMode(
-                                        key: ValueKey(
-                                          'unified-goal-slot-${identity.agentId}',
-                                        ),
-                                        child: UnifiedGoalRow(
-                                          key: Key(
-                                            'unified-goal-card-${identity.agentId}',
+                              // One rows card per group, as the People and task
+                              // lists group their rows: a divider between goals,
+                              // no border, no box per goal.
+                              for (final group in GoalHomeGroup.values)
+                                if (entries.any(
+                                  (entry) => entry.row.group == group,
+                                )) ...[
+                                  _GroupHeading(group: group),
+                                  DsRowsCard(
+                                    key: ValueKey(
+                                      'unified-goals-rows-${group.name}',
+                                    ),
+                                    // The page is `dsPageSurface`; the card one
+                                    // step lighter in both themes.
+                                    color: dsCardSurface(context),
+                                    rows: [
+                                      for (final (index, entry)
+                                          in entries.indexed)
+                                        if (entry.row.group == group)
+                                          UnifiedGoalRow(
+                                            key: Key(
+                                              'unified-goal-card-${entry.agentId}',
+                                            ),
+                                            identity: identities[index],
+                                            home: entry.row,
+                                            today: today,
+                                            primary: index == firstWaiting,
                                           ),
-                                          identity: identity,
-                                        ),
-                                      ),
-                                  ],
+                                    ],
+                                  ),
+                                  SizedBox(
+                                    height: tokens.spacing.cardItemSpacing,
+                                  ),
+                                ],
+                              // What is ticked off today across every habit,
+                              // under the goals it belongs to.
+                              HabitsSummaryCard(
+                                visibleHabitIds: recordableIds,
+                                doneHabitIds: successToday,
+                                outcomeCaption: outcomeCaption,
+                                // Scoped to the recordable set, from the SAME
+                                // per-habit streaks the visible row chains render —
+                                // a hidden out-of-window habit's streak must not be
+                                // advertised here.
+                                streakCounts: (
+                                  short: recordableIds
+                                      .where((id) => (streaks[id] ?? 0) >= 3)
+                                      .length,
+                                  long: recordableIds
+                                      .where((id) => (streaks[id] ?? 0) >= 7)
+                                      .length,
                                 ),
-                                SizedBox(
-                                  height: tokens.spacing.cardItemSpacing,
-                                ),
-                              ],
+                              ),
+                              SizedBox(height: tokens.spacing.sectionGap),
                               if (archivedIdentities.isNotEmpty) ...[
                                 SizedBox(height: tokens.spacing.step3),
                                 _ArchivedGoalsSection(
@@ -525,6 +537,40 @@ List<Widget> _paintedApart(List<Widget> children) => [
       ),
 ];
 
+/// "Today", "Any day this week", "Not today": the heading over one group of
+/// goals, in the section-heading style the page's other groups use.
+class _GroupHeading extends StatelessWidget {
+  const new({required this.group});
+
+  final GoalHomeGroup group;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    return Padding(
+      padding: EdgeInsets.only(
+        left: tokens.spacing.step2,
+        bottom: tokens.spacing.step3,
+      ),
+      child: Semantics(
+        header: true,
+        child: Text(
+          switch (group) {
+            GoalHomeGroup.today => messages.goalTodayBriefingTitle,
+            GoalHomeGroup.anyDay => messages.goalHomeGroupAnyDay,
+            GoalHomeGroup.notToday => messages.goalHomeGroupNotToday,
+          },
+          key: ValueKey('unified-goals-heading-${group.name}'),
+          style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+            color: tokens.colors.text.mediumEmphasis,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// An invitation, not an apology (the check-in rail's own empty-state
 /// pattern): says what a goal is for and offers the one action that starts
 /// one, in the design system's one empty-state grammar.
@@ -582,14 +628,9 @@ class _ArchivedGoalsSection extends StatelessWidget {
             color: dsCardSurface(context),
             rows: [
               for (final identity in identities)
-                OnScreenTickerMode(
-                  key: ValueKey(
-                    'unified-archived-goal-slot-${identity.agentId}',
-                  ),
-                  child: UnifiedGoalRow(
-                    key: Key('unified-archived-goal-card-${identity.agentId}'),
-                    identity: identity,
-                  ),
+                UnifiedGoalRow(
+                  key: Key('unified-archived-goal-card-${identity.agentId}'),
+                  identity: identity,
                 ),
             ],
           ),

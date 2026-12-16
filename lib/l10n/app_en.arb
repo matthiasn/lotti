@@ -5890,6 +5890,46 @@
     "description": "A goal check-in that took only a few seconds."
   },
   "goalCheckInWritePlaceholder": "What is going on?",
+  "goalCoachBehind": "{title} is behind: {done} of {target}.",
+  "@goalCoachBehind": {
+    "description": "Second clause of the coach's line: one goal that is behind, with its count.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "goalCoachNeedYou": "{count, plural, =1{One goal needs you today.} other{{count} goals need you today.}}",
+  "@goalCoachNeedYou": {
+    "description": "The coach's line on the Goals page: how many goals still wait for the user today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalCoachNothingToday": "Nothing needs you today.",
+  "@goalCoachNothingToday": {
+    "description": "The coach's line when no goal is due today."
+  },
+  "goalCoachPlayAloud": "Play aloud",
+  "@goalCoachPlayAloud": {
+    "description": "Control on the coach's card that reads her line and today's rows aloud."
+  },
+  "goalCoachTitle": "Your coach",
+  "@goalCoachTitle": {
+    "description": "Heading of the coach's card on the Goals page and a goal's page."
+  },
+  "goalCoachTodayDone": "That is today done.",
+  "@goalCoachTodayDone": {
+    "description": "The coach's line once everything due today is marked done."
+  },
   "goalCoarseHealthBehind": "Behind",
   "@goalCoarseHealthBehind": {
     "description": "Coarse goal-health chip label: behind and every remaining day matters"
@@ -6507,6 +6547,122 @@
   "@goalHealthTrendUp": {
     "description": "Screen-reader label for the rising trend arrow on a goal-agent list row."
   },
+  "goalHomeCatchUp": "Catch-up today: {name}",
+  "@goalHomeCatchUp": {
+    "description": "What a goal that is behind asks for today.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalHomeCountDays": "{done} of {target} in {days} days",
+  "@goalHomeCountDays": {
+    "description": "How much of a goal's rolling window is done.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "goalHomeCountMonth": "{done} of {target} this month",
+  "@goalHomeCountMonth": {
+    "description": "How much of a goal's month is done.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "goalHomeCountWeek": "{done} of {target} this week",
+  "@goalHomeCountWeek": {
+    "description": "How much of a goal's week is done.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "goalHomeGroupAnyDay": "Any day this week",
+  "@goalHomeGroupAnyDay": {
+    "description": "Group heading on the Goals page: goals that can still be done on another day."
+  },
+  "goalHomeGroupNotToday": "Not today",
+  "@goalHomeGroupNotToday": {
+    "description": "Group heading on the Goals page: goals with nothing open today."
+  },
+  "goalHomeMarkedDone": "Marked done: {name}",
+  "@goalHomeMarkedDone": {
+    "description": "Today's item after Done, beside Undo.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalHomeNextStepOn": "{day}: {title}",
+  "@goalHomeNextStepOn": {
+    "description": "A goal's next step with the short weekday it is due.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "goalHomeNextStepSince": "Since {day}, next step: {title}",
+  "@goalHomeNextStepSince": {
+    "description": "A goal's next step that is overdue; day is a weekday name.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "goalHomeNextStepToday": "Today, next step: {title}",
+  "@goalHomeNextStepToday": {
+    "description": "A goal's next step that is due today.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "goalHomeTodayItem": "Today: {name}",
+  "@goalHomeTodayItem": {
+    "description": "What a goal asks for today, beside its Done button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalHomeToLog": "{count, plural, =1{Today: 1 habit to log} other{Today: {count} habits to log}}",
+  "@goalHomeToLog": {
+    "description": "A goal with several habits open today, beside the Log today button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "goalLogTodayLinkedHint": "Updates from its linked source",
   "@goalLogTodayLinkedHint": {
     "description": "Read-only note on data dimensions in the logging sheet."
@@ -6779,15 +6935,6 @@
         "type": "String"
       },
       "text": {
-        "type": "String"
-      }
-    }
-  },
-  "goalTodayBriefingNext": "Next: {step}",
-  "@goalTodayBriefingNext": {
-    "description": "A goal's first next step in the Today card.",
-    "placeholders": {
-      "step": {
         "type": "String"
       }
     }

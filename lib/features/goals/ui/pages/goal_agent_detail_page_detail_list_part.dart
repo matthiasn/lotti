@@ -133,6 +133,9 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
           // The read LEADS: the agent's judgement is the page's answer to
           // "how is this going", and the deterministic day strip is its
           // first piece of evidence beneath.
+          // First what the goal asks for today, with the button that
+          // records it: the page's one thing to do before anything to read.
+          if (isActive) GoalTodayCard(agentId: agentId),
           agentRead,
           if (thisWeek != null) ...[
             SizedBox(height: tokens.spacing.cardItemSpacing),

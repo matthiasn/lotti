@@ -509,7 +509,7 @@ She has six hosts, each with its own framing:
 | AI summary card (`agents/ui/ai_summary_card.dart`, placed by `agents/ui/ai_summary_card/companion_report_layout.dart`) | `full` beside the summary on a card body at least `CompanionPlacement.besideMinWidth` wide; `bust` in the header's badge tile below that | `ControlSizes.companionCard` high in a `CompanionSlot` as wide as the `bust` window, the rest of the `full` frame overhanging into the gutters; the badge tile at `ControlSizes.avatar`; a tap on the bust or on the wide card's figure opens her `full` framing on the stage (`agents/ui/ai_summary_card/companion_stage_page.dart`) — full screen on a phone, a dialog beside the summary she speaks on a wider window | the task id |
 | Day page header ([Daily OS](daily_os_next/ui-surfaces.md#the-day-briefing)) | `bust` | `ControlSizes.avatar` square | `day-briefing:<yyyy-MM-dd>` |
 | Onboarding welcome and first task ([onboarding](onboarding.md#the-companion)) | `full` in the welcome hero, `bust` on the first task | the hero frame's height; `ControlSizes.avatarHero` square | `onboarding-companion` |
-| Goal row on the Goals list (`goals/ui/unified/unified_goal_row.dart`, via `goals/ui/unified/goal_companion.dart`) | `bust`, silent `CompanionView` | `ControlSizes.avatarCompact` tile on the goal's status wash, in place of the persona monogram | none — goals have no read-aloud |
+| Coach's card on the Goals list (`goals/ui/unified/goal_coach_card.dart`) | `bust` | `ControlSizes.avatar` tile; a tap on her opens her stage, saying her line and the rows that wait | `goals-coach` (`goalsCoachSpeechSourceId`) |
 | Goal agent's read card (`goals/ui/pages/goal_agent_detail_page_cards_part.dart`, placed by the shared `CompanionReportScaffold`) | as the AI summary card: `full` beside the read on a wide card, `bust` in the header's badge tile below that, in the goal's pose | as the AI summary card; a tap on her opens her stage | `goal-report:<agentId>` (`goalReportSpeechSourceId`) |
 | Event agent's recap card (`events/ui/widgets/event_ai_summary_card.dart`, placed by the shared `CompanionReportScaffold`) | as the AI summary card | as the AI summary card; a tap on her opens her stage | the event id |
 | [Front agent](front_agent.md#her-voice)'s surface (`front_agent/ui/front_companion_figure.dart`) | `bust` | a `ControlSizes.avatarCompact` rounded tile in the header, whose tap shows her `full` framing in a `CompanionFloatingCard` over the thread, in place, moved and resized by the user — or, beside a desktop's list, docked under it, collapsed to her `bust` until expanded — the tile hidden while the card is out, Hide in the card's menu putting it away ([front agent](front_agent.md#her-voice)) | `front-chat:<conversation>` (`frontVoiceSourceId`), her spoken reply in the voice of her own profile |
@@ -552,7 +552,7 @@ flowchart LR
   R[companionOutfitSeedProvider<br/>once per session] --> Roll
   C --> Roll[companionLookRollProvider<br/>customization · pick · seed]
   P --> Roll
-  Roll -->|"draw(subject) in each host's build"| Hosts[CompanionSpeaker · GoalCompanionBust · front agent's bust · settings preview]
+  Roll -->|"draw(subject) in each host's build"| Hosts[CompanionSpeaker · front agent's bust · settings preview]
   Roll -.->|"outfitFor(subject): next steps from"| P
   C -->|sass| Speaker[CompanionSpeaker]
 ```

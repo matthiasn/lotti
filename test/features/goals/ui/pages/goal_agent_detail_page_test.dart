@@ -48,6 +48,7 @@ import 'package:lotti/features/design_system/components/dividers/design_system_d
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
@@ -55,6 +56,7 @@ import 'package:lotti/features/goals/service/goal_health_refresh_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_charter_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_card.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
@@ -5504,6 +5506,104 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+  });
+
+  group("today's block at the top of the page", () {
+    const run = GoalHabitProgressView(
+      habitId: 'run',
+      name: 'Easy 5 km run',
+      targetCount: 3,
+      days: [],
+      successfulWeeks: null,
+    );
+
+    Future<void> pumpPage(
+      WidgetTester tester, {
+      AgentLifecycle lifecycle = AgentLifecycle.active,
+    }) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          const GoalAgentDetailPage(agentId: 'goal-1'),
+          overrides: [
+            habitsControllerProvider.overrideWith(
+              () => FakeHabitsController(
+                HabitsState.initial(now: DateTime(2026, 8, 11)),
+              ),
+            ),
+            agentIdentityProvider('goal-1').overrideWith(
+              (ref) async => goalIdentity.copyWith(lifecycle: lifecycle),
+            ),
+            goalAgentHealthProvider('goal-1').overrideWith(
+              (ref) async => (
+                trackStatus: GoalTrackStatus.onTrack,
+                attainment: null,
+                reportOneLiner: null,
+                pendingProposals: 0,
+                spec: null,
+                direction: null,
+                deficit: null,
+                buffer: null,
+              ),
+            ),
+            goalHomeRowProvider('goal-1').overrideWithValue((
+              row: const GoalHomeRow(
+                group: GoalHomeGroup.today,
+                count: (done: 1, target: 3, window: GoalWindow.calendarWeek()),
+                openHabits: [run],
+              ),
+              behind: false,
+              resolved: true,
+            )),
+            selfTargetedPendingChangeSetsProvider(
+              'goal-1',
+            ).overrideWith((ref) async => []),
+            agentMessagesByThreadProvider(
+              'goal-1',
+            ).overrideWith((ref) async => {}),
+            agentReportProvider('goal-1').overrideWith((ref) async => null),
+            goalHabitCompletionServiceProvider.overrideWithValue(
+              MockGoalHabitCompletionService(),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('an active goal opens with its count and what today asks for, '
+        "above the agent's read", (tester) async {
+      await pumpPage(tester);
+
+      final card = find.byKey(const ValueKey('goal-today-card'));
+      expect(
+        find.descendant(of: card, matching: find.text('1 of 3 this week')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('Today: Easy 5 km run')),
+        findsOneWidget,
+      );
+      expect(
+        tester.getRect(card).bottom,
+        lessThanOrEqualTo(
+          tester
+              .getRect(find.byKey(const ValueKey('goal-agent-read-card')))
+              .top,
+        ),
+      );
+    });
+
+    testWidgets('a goal that is put away offers nothing to record', (
+      tester,
+    ) async {
+      await pumpPage(tester, lifecycle: AgentLifecycle.dormant);
+
+      expect(find.byKey(const ValueKey('goal-today-card')), findsNothing);
+      expect(find.byKey(const ValueKey('goal-today-done')), findsNothing);
     });
   });
 }
