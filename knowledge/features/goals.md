@@ -1927,7 +1927,8 @@ handler would retract it; that wiring is a follow-up.
   wait, still open beside one already done under *Today*, is shown by its
   bare name and is not counted as waiting (`openCanWait`); one that cannot
   wait keeps its *Today:* label and counts. A goal that today's entry
-  completed stays where it was. A tap after midnight on a row not yet read
+  completed stays where it was; an entry that leaves its own habit short
+  cannot have completed the goal and does not hold it under *Today*. A tap after midnight on a row not yet read
   again writes nothing. Each row keeps one `GlobalKey`,
   so a goal that changes group keeps its element, state and focus.
 

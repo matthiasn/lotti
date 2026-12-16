@@ -320,13 +320,26 @@ void main() {
         'where its daily habit had put it, and offers that one no more', () {
       final row = rowOfAll([
         habit(id: 'read', window: const GoalWindow.day(), target: 1),
-        habit(doneDaysAgo: {0: 1}),
+        // Today's run is the third of three.
+        habit(doneDaysAgo: {0: 1, 1: 1, 2: 1}),
       ], met: true);
 
       expect(row.group, GoalHomeGroup.today);
       expect(row.openHabits, isEmpty);
       expect(row.doneToday?.habitId, 'run');
       expect(row.needsYou, isFalse);
+    });
+
+    test('already reached before today stays out of Today when an entry '
+        'that completes nothing is added', () {
+      final row = rowOfAll([
+        habit(id: 'read', window: const GoalWindow.day(), target: 1),
+        // One of three, today: two still owed with four days left.
+        habit(doneDaysAgo: {0: 1}),
+      ], met: true);
+
+      expect(row.group, GoalHomeGroup.anyDay);
+      expect(row.openHabits, isEmpty);
     });
 
     test('stays under Today once its daily habit is done, with what can '

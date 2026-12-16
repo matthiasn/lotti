@@ -115,7 +115,8 @@ GoalHomeRow goalHomeRow({
     final pressing = _pressing(habit, today);
     if (met) {
       // Reached, so nothing more is offered; but a goal today's entry
-      // completed stays where the habit it no longer asks for had put it.
+      // completed stays where the habit it no longer asks for had put it
+      // (see `reachedToday` below).
       metFromToday = metFromToday || pressing || behind;
       continue;
     }
@@ -124,12 +125,14 @@ GoalHomeRow goalHomeRow({
     needsToday = needsToday || pressing || behind;
   }
 
+  // The view does not say whether the goal was already reached this
+  // morning. An entry that completed its own habit can have reached it; one
+  // that left its habit short cannot.
+  final reachedToday =
+      metFromToday && done.any((habit) => _remaining(habit, today) <= 0);
+
   return GoalHomeRow(
-    group:
-        needsToday ||
-            nextStepDue ||
-            doneFromToday ||
-            (metFromToday && done.isNotEmpty)
+    group: needsToday || nextStepDue || doneFromToday || reachedToday
         ? GoalHomeGroup.today
         : open.isNotEmpty || done.isNotEmpty
         ? GoalHomeGroup.anyDay
