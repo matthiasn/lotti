@@ -1919,8 +1919,14 @@ handler would retract it; that wiring is a follow-up.
   exceed what is still to do, under *Today* as a catch-up when only the
   goal being behind makes today the day, and under *Any day this week*
   when it can still wait; a next step due today or overdue puts it under
-  *Today*; a goal marked done today stays in the group it was done from,
-  with Undo; everything else is *Not today*.
+  *Today*; a habit done today keeps counting toward the group as it did
+  this morning, so marking one never moves the row; everything else is
+  *Not today*. Undo is offered when exactly one habit was done today and
+  none is open: with several done, one Undo could not say which it takes
+  back, and each habit's record is on the goal's page. A habit still open
+  beside one already done under *Today* is shown by its bare name and is
+  not counted as waiting (`openCanWait`). Each row keeps one `GlobalKey`,
+  so a goal that changes group keeps its element, state and focus.
 
   A daily habit is counted over its calendar week ("3 of 7"); every other
   window counts as the evaluator does. A skip or a miss settles the day
