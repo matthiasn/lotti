@@ -5,10 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:lotti/widgets/picker/entity_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../test_helper.dart';
+import '../../widget_test_utils.dart';
 
 /// Direct tests for the feature-agnostic [EntityPickerSheet]. The category and
 /// label adapters cover their own wiring; this file exercises the generic body
@@ -629,6 +631,114 @@ void main() {
         );
       },
     );
+  });
+
+  group('inside a modal', () {
+    /// Opens the sheet in the app's own single-page modal with 25 rows, at a
+    /// window [height] tall, and returns the modal's scrolling page.
+    Future<Finder> openInModal(
+      WidgetTester tester,
+      double height, {
+      double width = 1280,
+    }) async {
+      tester.view
+        ..physicalSize = Size(width, height)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => ModalUtils.showSinglePageModal<void>(
+                  context: context,
+                  title: 'Pick',
+                  padding: EdgeInsets.zero,
+                  builder: (_) => EntityPickerSheet(
+                    mode: PickerMode.single,
+                    entriesBuilder: (_) => [
+                      for (var i = 0; i < 25; i++) item('row-$i'),
+                    ],
+                    searchHintText: 'Search',
+                    emptyMessage: 'Nothing here',
+                    onPick: (_) {},
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return find.byType(CustomScrollView);
+    }
+
+    for (final height in [700.0, 500.0, 400.0]) {
+      testWidgets(
+        'the list ends inside the modal at a ${height.round()}pt window, so '
+        'its last row can be scrolled into view',
+        (tester) async {
+          final page = await openInModal(tester, height);
+          final pageBottom = tester.getRect(page).bottom;
+
+          expect(
+            tester.getRect(find.byType(ListView)).bottom,
+            lessThanOrEqualTo(pageBottom),
+            reason: 'a taller list leaves the modal scrolling beneath it',
+          );
+
+          await tester.drag(find.byType(ListView), const Offset(0, -20000));
+          await tester.pumpAndSettle();
+
+          expect(
+            tester.getRect(find.text('row-24')).bottom,
+            lessThanOrEqualTo(pageBottom),
+          );
+        },
+      );
+    }
+
+    // A phone-width window opens a bottom sheet, which the modal limits to 90%
+    // of the window rather than a dialog's 80%.
+    for (final height in [800.0, 600.0]) {
+      testWidgets(
+        'the list ends inside a bottom sheet at a ${height.round()}pt phone '
+        'window, so its last row can be scrolled into view',
+        (tester) async {
+          final page = await openInModal(tester, height, width: 390);
+          final pageBottom = tester.getRect(page).bottom;
+
+          expect(
+            tester.getRect(find.byType(ListView)).bottom,
+            lessThanOrEqualTo(pageBottom),
+          );
+
+          await tester.drag(find.byType(ListView), const Offset(0, -20000));
+          await tester.pumpAndSettle();
+
+          expect(
+            tester.getRect(find.text('row-24')).bottom,
+            lessThanOrEqualTo(pageBottom),
+          );
+        },
+      );
+    }
+
+    testWidgets('a tall window still caps the list at 640pt', (tester) async {
+      final page = await openInModal(tester, 1400);
+
+      expect(
+        tester.getSize(find.byType(EntityPickerSheet)).height,
+        lessThanOrEqualTo(640),
+      );
+      expect(
+        tester.getRect(find.byType(ListView)).bottom,
+        lessThanOrEqualTo(tester.getRect(page).bottom),
+      );
+    });
   });
 
   group('construction contracts', () {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:lotti/themes/theme.dart';
@@ -25,6 +27,26 @@ class ModalUtils {
     } else {
       return WoltModalType.dialog();
     }
+  }
+
+  /// The tallest the modal [modalTypeBuilder] picks may be at this window
+  /// size, title bar included.
+  ///
+  /// Mirrors the limits `wolt_modal_sheet` applies to the type it is given: a
+  /// bottom sheet takes 90% of the window, a dialog 80% — but never less than
+  /// 360pt, except in a window too short (under 408pt) to leave that margin.
+  /// Content that sizes itself to the window must stay inside this less the
+  /// title bar, or the page scrolls underneath it and the last rows sit out of
+  /// reach.
+  static double maxModalHeight(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    if (size.width < WoltModalConfig.pageBreakpoint) return size.height * 0.9;
+    const dialogMinHeight = 360.0;
+    const dialogMargin = 48.0;
+    final dialogHeight = size.height * 0.8;
+    return size.height >= dialogMinHeight + dialogMargin
+        ? math.max(dialogMinHeight, dialogHeight)
+        : dialogHeight;
   }
 
   static Color getModalBarrierColor({
