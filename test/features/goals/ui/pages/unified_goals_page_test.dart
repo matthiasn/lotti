@@ -1336,6 +1336,37 @@ void main() {
       expect(find.text('2 goals need you today.'), findsOneWidget);
     });
 
+    testWidgets('a goal that changes group moves with its row instead of '
+        'being built anew in the other card', (tester) async {
+      // A Saturday, two days left: one more of two can wait, two more of
+      // three cannot.
+      var target = 2;
+      await pump(
+        tester,
+        baseState(),
+        activeAgents: [identity('goal-a', 'Running')],
+        extraOverrides: goal(
+          'goal-a',
+          () => week(habitFlossing, target: target, done: 1),
+        ),
+      );
+      Finder rowIn(String group) => find.descendant(
+        of: find.byKey(ValueKey('unified-goals-rows-$group')),
+        matching: find.byType(UnifiedGoalRow),
+      );
+      expect(rowIn('anyDay'), findsOneWidget);
+      final row = tester.element(find.byType(UnifiedGoalRow));
+
+      target = 3;
+      ProviderScope.containerOf(
+        row,
+      ).invalidate(goalAgentProgressViewForSpanProvider);
+      await tester.pumpAndSettle();
+
+      expect(rowIn('today'), findsOneWidget);
+      expect(tester.element(find.byType(UnifiedGoalRow)), same(row));
+    });
+
     testWidgets('Done on a row records today, keeps the row on screen while '
         'its progress is read again, then answers in the row and in her '
         'line', (tester) async {

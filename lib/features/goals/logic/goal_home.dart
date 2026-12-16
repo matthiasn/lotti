@@ -25,6 +25,7 @@ class GoalHomeRow {
     this.openHabits = const [],
     this.doneToday,
     this.catchUp = false,
+    this.openCanWait = false,
     this.nextStep,
     this.nextStepDue = false,
   });
@@ -41,12 +42,17 @@ class GoalHomeRow {
   /// The habits a tap on Done can still record today.
   final List<GoalHabitProgressView> openHabits;
 
-  /// The habit marked done today, while the goal has nothing else open: the
-  /// row keeps its place and offers Undo.
+  /// The one habit marked done today, while the goal has nothing else open:
+  /// the row offers Undo for it. Null when several were done today, because
+  /// one Undo could not say which it takes back.
   final GoalHabitProgressView? doneToday;
 
   /// Whether today is offered only because the goal is behind.
   final bool catchUp;
+
+  /// Whether what is still open can wait for another day although the row
+  /// sits under Today, where another habit of the goal was done today.
+  final bool openCanWait;
 
   /// The open task that leads the goal's steps (`goalOpenTasks`).
   final Task? nextStep;
@@ -57,7 +63,8 @@ class GoalHomeRow {
   /// Whether the goal still waits for the user today: what the coach's line
   /// counts. A row marked done stays under Today without counting.
   bool get needsYou =>
-      group == GoalHomeGroup.today && (openHabits.isNotEmpty || nextStepDue);
+      group == GoalHomeGroup.today &&
+      ((openHabits.isNotEmpty && !openCanWait) || nextStepDue);
 }
 
 /// Places one goal on the Goals page.
@@ -88,40 +95,41 @@ GoalHomeRow goalHomeRow({
       : null;
 
   final open = <GoalHabitProgressView>[];
+  final done = <GoalHabitProgressView>[];
   var needsToday = false;
   var onlyBehind = true;
+  var doneFromToday = false;
   for (final habit in habits) {
-    if (met || !recordable.contains(habit.habitId)) continue;
-    if (_settledOn(habit, today) || _remaining(habit, today) <= 0) continue;
+    // Undo goes through the same recording path, so the same gate applies.
+    if (!recordable.contains(habit.habitId)) continue;
+    if (_doneOn(habit, today)) {
+      done.add(habit);
+      // A goal stays in the group it was in this morning: what counted as
+      // pressing before today's entry still does.
+      doneFromToday =
+          doneFromToday || behind || _pressing(habit, today, owed: 1);
+      continue;
+    }
+    if (met || _settledOn(habit, today) || _remaining(habit, today) <= 0) {
+      continue;
+    }
     open.add(habit);
     final pressing = _pressing(habit, today);
     if (pressing) onlyBehind = false;
     needsToday = needsToday || pressing || behind;
   }
-  // Undo goes through the same recording path, so the same gate applies.
-  final doneToday = open.isEmpty
-      ? habits
-            .where(
-              (habit) =>
-                  recordable.contains(habit.habitId) && _doneOn(habit, today),
-            )
-            .firstOrNull
-      : null;
-  // A row marked done stays in the group it was done from: what counted as
-  // pressing before today's entry still does.
-  final doneFromToday =
-      doneToday != null && (behind || _pressing(doneToday, today, owed: 1));
 
   return GoalHomeRow(
     group: needsToday || nextStepDue || doneFromToday
         ? GoalHomeGroup.today
-        : open.isNotEmpty || doneToday != null
+        : open.isNotEmpty || done.isNotEmpty
         ? GoalHomeGroup.anyDay
         : GoalHomeGroup.notToday,
     count: single == null ? null : goalHomeCount(single, today),
     openHabits: open,
-    doneToday: doneToday,
+    doneToday: open.isEmpty ? done.singleOrNull : null,
     catchUp: needsToday && onlyBehind,
+    openCanWait: open.isNotEmpty && !needsToday,
     nextStep: nextStep,
     nextStepDue: nextStepDue,
   );

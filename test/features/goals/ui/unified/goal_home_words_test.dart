@@ -64,6 +64,15 @@ void main() {
       expect(goalHomeHabitLine(messages, row), 'Catch-up today: Easy 5 km run');
     });
 
+    test('is the bare name under Today when what is open can wait', () {
+      final row = GoalHomeRow(
+        group: GoalHomeGroup.today,
+        openHabits: open.openHabits,
+        openCanWait: true,
+      );
+      expect(goalHomeHabitLine(messages, row), 'Easy 5 km run');
+    });
+
     test('is the bare name when any day will do', () {
       final row = GoalHomeRow(
         group: GoalHomeGroup.anyDay,

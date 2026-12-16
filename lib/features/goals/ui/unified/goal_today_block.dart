@@ -188,6 +188,8 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
     // each other once the text is large.
     return Flex(
       direction: largeText ? Axis.vertical : Axis.horizontal,
+      // Stacked, it sits in a scrolling column: it takes its own height.
+      mainAxisSize: largeText ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: largeText
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,

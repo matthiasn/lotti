@@ -40,7 +40,7 @@ String? goalHomeHabitLine(AppLocalizations messages, GoalHomeRow row) {
   return switch (row.openHabits) {
     [] => null,
     [final habit] when row.catchUp => messages.goalHomeCatchUp(habit.name),
-    [final habit] when row.group == GoalHomeGroup.today =>
+    [final habit] when row.group == GoalHomeGroup.today && !row.openCanWait =>
       messages.goalHomeTodayItem(habit.name),
     [final habit] => habit.name,
     final habits => messages.goalHomeToLog(habits.length),

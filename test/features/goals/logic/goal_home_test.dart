@@ -297,4 +297,49 @@ void main() {
       }
     });
   });
+
+  group('a goal with several habits', () {
+    final daily = habit(
+      id: 'read',
+      window: const GoalWindow.day(),
+      target: 1,
+      doneDaysAgo: {0: 1},
+    );
+
+    GoalHomeRow rowOfAll(List<GoalHabitProgressView> habits) => goalHomeRow(
+      progress: GoalProgressView(today: today, habits: habits),
+      today: today,
+      recordable: const {'run', 'read'},
+    );
+
+    test('stays under Today once its daily habit is done, with what can '
+        'wait still open and no longer counted as waiting', () {
+      // The weekly run has one of three done and four days for the rest.
+      final row = rowOfAll([
+        daily,
+        habit(doneDaysAgo: {2: 1}),
+      ]);
+
+      expect(row.group, GoalHomeGroup.today);
+      expect(row.openHabits.single.habitId, 'run');
+      expect(row.openCanWait, isTrue);
+      expect(row.needsYou, isFalse);
+      expect(row.doneToday, isNull);
+    });
+
+    test('with two habits done today stays under Today whichever is listed '
+        'first, and offers no Undo that could take back the other one', () {
+      final weekly = habit(doneDaysAgo: {0: 1});
+
+      for (final habits in [
+        [weekly, daily],
+        [daily, weekly],
+      ]) {
+        final row = rowOfAll(habits);
+        expect(row.group, GoalHomeGroup.today);
+        expect(row.openHabits, isEmpty);
+        expect(row.doneToday, isNull);
+      }
+    });
+  });
 }

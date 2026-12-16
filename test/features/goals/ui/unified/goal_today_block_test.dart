@@ -268,6 +268,40 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('lays out stacked at large text inside a scrolling column, '
+        'as its row on the Goals page holds it', (tester) async {
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                GoalTodayAction(
+                  agentId: 'goal-1',
+                  home: openRow(),
+                  today: today,
+                  primary: true,
+                ),
+              ],
+            ),
+          ),
+          mediaQueryData: const MediaQueryData(
+            size: Size(390, 800),
+            textScaler: TextScaler.linear(2),
+          ),
+          overrides: overrides(),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('goal-today-done'))).top,
+        greaterThanOrEqualTo(
+          tester.getRect(find.byKey(const ValueKey('goal-today-item'))).bottom,
+        ),
+      );
+    });
+
     testWidgets('renders nothing for a goal with nothing to record', (
       tester,
     ) async {

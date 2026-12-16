@@ -73,6 +73,10 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
   /// the next day. Rescheduled after each fire.
   Timer? _midnightTimer;
 
+  /// One per goal, so a row that changes group moves with its state and
+  /// focus instead of being built anew in the other card.
+  final _rowKeys = <String, GlobalKey>{};
+
   @override
   void initState() {
     _scrollController.addListener(getIt<UserActivityService>().updateActivity);
@@ -433,14 +437,20 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
                                       for (final (index, entry)
                                           in entries.indexed)
                                         if (entry.row.group == group)
-                                          UnifiedGoalRow(
-                                            key: Key(
-                                              'unified-goal-card-${entry.agentId}',
+                                          KeyedSubtree(
+                                            key: _rowKeys.putIfAbsent(
+                                              entry.agentId,
+                                              GlobalKey.new,
                                             ),
-                                            identity: identities[index],
-                                            home: entry.row,
-                                            today: today,
-                                            primary: index == firstWaiting,
+                                            child: UnifiedGoalRow(
+                                              key: Key(
+                                                'unified-goal-card-${entry.agentId}',
+                                              ),
+                                              identity: identities[index],
+                                              home: entry.row,
+                                              today: today,
+                                              primary: index == firstWaiting,
+                                            ),
                                           ),
                                     ],
                                   ),
