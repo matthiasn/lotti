@@ -671,6 +671,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -679,7 +680,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       # The Pages tree is composed from the R2 site-snapshot store, not from
       # this run's build alone — that is what keeps every published manual
@@ -738,9 +739,41 @@ jobs:
           name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/lotti-manual-pages
 
+      # deploy-pages reads the run's artifact listing the instant it starts,
+      # and the listing lags the upload by a moment: three runs on 2026-12-15
+      # died with `No artifacts named "github-pages-1" were found` less than a
+      # second after that artifact had finalized. Wait until it is listed.
+      - name: Wait until the Pages artifact is listed
+        if: steps.mirror.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          lotti/docs-site/scripts/wait-for-run-artifact.sh
+          "github-pages-${{ github.run_attempt }}"
+
+      # deploy-pages reads the artifact through the Actions results service,
+      # not the REST listing waited on above, and the two can settle at
+      # different times. The lookup failure we have seen happens before any
+      # deployment exists, so asking once more is safe there. The retry runs
+      # after any failure of the first try, though, and a second failure, from
+      # whatever cause, still fails the job.
       - name: Deploy artifact to GitHub Pages
         if: steps.mirror.outputs.ready == 'true'
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Wait before deploying again
+        if: steps.mirror.outputs.ready == 'true' && steps.deployment.outcome == 'failure'
+        run: |
+          echo "::warning::The first Pages deploy failed; trying once more."
+          sleep 30
+
+      - name: Deploy artifact to GitHub Pages (second try)
+        if: steps.mirror.outputs.ready == 'true' && steps.deployment.outcome == 'failure'
+        id: deployment_retry
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
@@ -788,6 +821,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -796,7 +830,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout Lotti
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -850,9 +884,41 @@ jobs:
           name: github-pages-${{ github.run_attempt }}
           path: ${{ runner.temp }}/lotti-manual-pages
 
+      # deploy-pages reads the run's artifact listing the instant it starts,
+      # and the listing lags the upload by a moment: three runs on 2026-12-15
+      # died with `No artifacts named "github-pages-1" were found` less than a
+      # second after that artifact had finalized. Wait until it is listed.
+      - name: Wait until the Pages artifact is listed
+        if: steps.mirror.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          lotti/docs-site/scripts/wait-for-run-artifact.sh
+          "github-pages-${{ github.run_attempt }}"
+
+      # deploy-pages reads the artifact through the Actions results service,
+      # not the REST listing waited on above, and the two can settle at
+      # different times. The lookup failure we have seen happens before any
+      # deployment exists, so asking once more is safe there. The retry runs
+      # after any failure of the first try, though, and a second failure, from
+      # whatever cause, still fails the job.
       - name: Deploy artifact to GitHub Pages
         if: steps.mirror.outputs.ready == 'true'
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Wait before deploying again
+        if: steps.mirror.outputs.ready == 'true' && steps.deployment.outcome == 'failure'
+        run: |
+          echo "::warning::The first Pages deploy failed; trying once more."
+          sleep 30
+
+      - name: Deploy artifact to GitHub Pages (second try)
+        if: steps.mirror.outputs.ready == 'true' && steps.deployment.outcome == 'failure'
+        id: deployment_retry
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
