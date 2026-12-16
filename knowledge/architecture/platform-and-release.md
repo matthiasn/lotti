@@ -5,13 +5,13 @@ description: Five platform targets from one codebase, the checks every branch ru
 resource: ../..
 tags: [architecture, ci, release, platforms, build]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-03T12:00:00Z }
+generated: { by: claude-code/sonnet-5.5, at: 2026-12-16T12:00:00Z }
 stale_after: 2027-03-01
 sources:
   - id: workflows
     resource: ../../.github/workflows
     title: GitHub Actions workflows
-    last_modified: 2026-10-03
+    last_modified: 2026-12-16
   - id: makefile
     resource: ../../Makefile
     title: Developer and build entry points
@@ -201,7 +201,23 @@ commit from the tag's run reports success and leaves the old site in place
 — the 1.1.120 run went green that way with its manual still answering 404. So
 `deploy_release_tag` dispatches a `development` deploy on `main`, which mirrors
 every kept snapshot, and fails unless the release URL answers 200 within the
-hour.
+hour. If that dispatched deploy dies, the tag job only notices an hour later,
+as a 404 — so a red "Publish GitHub Pages (release tag)" usually means the
+dispatched run failed first; look at it, not at the tag run.
+
+Both deploy jobs wait, between the Pages upload and `actions/deploy-pages`, for
+the run's artifact listing to name the artifact
+(`docs-site/scripts/wait-for-run-artifact.sh`). The listing lags the upload:
+on 2026-12-15 three deploys died with `No artifacts named "github-pages-1" were
+found` under a second after a 195 MB upload had finalized, which is what had
+been opening the recurring "CI red: Manual" issues. The job therefore needs
+`actions: read`. The wait polls the REST listing, while deploy-pages reads the
+artifact through the Actions results service, and the two can settle at
+different times — so the deploy step is also tried a second time, 30 seconds
+later, if the first attempt fails. The lookup failure seen so far happens before
+any deployment exists; a first attempt that failed later, while polling a
+deployment it had created, is retried the same way, and a second failure fails
+the job.
 
 "Manual sources" are `docs-site/`, the `*screenshots_test.dart` harnesses, the
 manual demo-world helpers and `lib/features/demo/seed`; app UI outside them
