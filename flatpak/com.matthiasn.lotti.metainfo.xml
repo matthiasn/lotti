@@ -40,6 +40,12 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.137" date="2026-12-16">
+      <description>
+        <p>Added: a goal now has a next step, and a task can say which goals it is for. Goals were measured but had no tie to the work that moves them. A task's details have a new Goals row where you pick one or more goals, and the goal page shows the next step: the open task due soonest, with how many more are open and done, and a button to add one. The goal's agent sees those tasks and, when a goal has no open step, may suggest one small task; it is only created once you accept it. Needs Goals switched on.</p>
+        <p>Fixed: the project picker on a task now scrolls to its last project. In a window that was not very tall, the bottom of a long list sat out of reach below the edge of the dialog. The list now fits the dialog, and the same goes for the other pickers (category, labels, people).</p>
+      </description>
+    </release>
     <release version="1.1.136" date="2026-12-15">
       <description>
         <p>Added: a day briefing on the Daily OS Agenda. A card at the top of the Agenda, with the companion beside it, says where your day stands and what remains. In the morning it reads as a briefing; later it's an update on time spent, what got done and what's still open, checklist items included. Tap Update now to write it again at any time. It's written by the model set in the planner's profile, and the card names that model before you tap. Only titles, statuses, minutes, checklist items and goals are sent, never recordings, transcripts or notes.</p>
