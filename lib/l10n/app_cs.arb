@@ -3592,6 +3592,7 @@
   "goalHomeNextStepToday": "Dnes, další krok: {title}",
   "goalHomeTodayItem": "Dnes: {name}",
   "goalHomeToLog": "{count, plural, =1{Dnes: 1 návyk k zapsání} few{Dnes: {count} návyky k zapsání} other{Dnes: {count} návyků k zapsání}}",
+  "goalHomeToLogAnyDay": "{count, plural, =1{1 návyk k zapsání} few{{count} návyky k zapsání} other{{count} návyků k zapsání}}",
   "goalLogTodayLinkedHint": "Aktualizuje se z propojeného zdroje",
   "goalLogTodayTitle": "Zaznamenat dnešek",
   "goalMetricBarSemantics": "{status, select, missing{{date}: bez hodnoty; cíl {target}} met{{date}: {value}; cíl {target}; splněno} other{{date}: {value}; cíl {target}; nesplněno}}",

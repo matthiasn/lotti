@@ -99,6 +99,7 @@ GoalHomeRow goalHomeRow({
   var needsToday = false;
   var onlyBehind = true;
   var doneFromToday = false;
+  var metFromToday = false;
   for (final habit in habits) {
     // Undo goes through the same recording path, so the same gate applies.
     if (!recordable.contains(habit.habitId)) continue;
@@ -110,17 +111,25 @@ GoalHomeRow goalHomeRow({
           doneFromToday || behind || _pressing(habit, today, owed: 1);
       continue;
     }
-    if (met || _settledOn(habit, today) || _remaining(habit, today) <= 0) {
+    if (_settledOn(habit, today) || _remaining(habit, today) <= 0) continue;
+    final pressing = _pressing(habit, today);
+    if (met) {
+      // Reached, so nothing more is offered; but a goal today's entry
+      // completed stays where the habit it no longer asks for had put it.
+      metFromToday = metFromToday || pressing || behind;
       continue;
     }
     open.add(habit);
-    final pressing = _pressing(habit, today);
     if (pressing) onlyBehind = false;
     needsToday = needsToday || pressing || behind;
   }
 
   return GoalHomeRow(
-    group: needsToday || nextStepDue || doneFromToday
+    group:
+        needsToday ||
+            nextStepDue ||
+            doneFromToday ||
+            (metFromToday && done.isNotEmpty)
         ? GoalHomeGroup.today
         : open.isNotEmpty || done.isNotEmpty
         ? GoalHomeGroup.anyDay

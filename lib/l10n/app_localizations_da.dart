@@ -9155,6 +9155,17 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String goalHomeToLogAnyDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vaner at registrere',
+      one: '1 vane at registrere',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get goalLogTodayLinkedHint => 'Opdateres fra sin tilknyttede kilde';
 
   @override

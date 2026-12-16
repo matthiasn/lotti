@@ -3878,6 +3878,7 @@
   "goalHomeNextStepToday": "Vandaag, volgende stap: {title}",
   "goalHomeTodayItem": "Vandaag: {name}",
   "goalHomeToLog": "{count, plural, =1{Vandaag: 1 gewoonte te noteren} other{Vandaag: {count} gewoontes te noteren}}",
+  "goalHomeToLogAnyDay": "{count, plural, =1{1 gewoonte te noteren} other{{count} gewoontes te noteren}}",
   "goalLogTodayLinkedHint": "Wordt bijgewerkt vanuit de gekoppelde bron",
   "goalLogTodayTitle": "Vandaag vastleggen",
   "goalMetricBarSemantics": "{status, select, missing{{date}: geen waarde; doel {target}} met{{date}: {value}; doel {target}; behaald} other{{date}: {value}; doel {target}; niet behaald}}",

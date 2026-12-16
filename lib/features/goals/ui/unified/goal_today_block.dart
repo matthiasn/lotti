@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -105,6 +106,9 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
   );
 
   Future<void> _write(Future<bool> Function() write) async {
+    // Past midnight the row shows yesterday until it is read again, and a
+    // write would land on the new day.
+    if (GoalWindow.dayUtc(clock.now()) != widget.today) return;
     final before = _signature(widget.home);
     setState(() => _saving = true);
     final saved = await write();

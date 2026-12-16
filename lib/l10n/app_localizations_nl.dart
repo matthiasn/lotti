@@ -9179,6 +9179,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String goalHomeToLogAnyDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gewoontes te noteren',
+      one: '1 gewoonte te noteren',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get goalLogTodayLinkedHint =>
       'Wordt bijgewerkt vanuit de gekoppelde bron';
 

@@ -3879,6 +3879,7 @@
   "goalHomeNextStepToday": "I dag, næste skridt: {title}",
   "goalHomeTodayItem": "I dag: {name}",
   "goalHomeToLog": "{count, plural, =1{I dag: 1 vane at registrere} other{I dag: {count} vaner at registrere}}",
+  "goalHomeToLogAnyDay": "{count, plural, =1{1 vane at registrere} other{{count} vaner at registrere}}",
   "goalLogTodayLinkedHint": "Opdateres fra sin tilknyttede kilde",
   "goalLogTodayTitle": "Registrér i dag",
   "goalMetricBarSemantics": "{status, select, missing{{date}: ingen værdi; mål {target}} met{{date}: {value}; mål {target}; nået} other{{date}: {value}; mål {target}; ikke nået}}",

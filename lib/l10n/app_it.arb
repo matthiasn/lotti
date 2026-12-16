@@ -3879,6 +3879,7 @@
   "goalHomeNextStepToday": "Oggi, prossimo passo: {title}",
   "goalHomeTodayItem": "Oggi: {name}",
   "goalHomeToLog": "{count, plural, =1{Oggi: 1 abitudine da registrare} other{Oggi: {count} abitudini da registrare}}",
+  "goalHomeToLogAnyDay": "{count, plural, =1{1 abitudine da registrare} other{{count} abitudini da registrare}}",
   "goalLogTodayLinkedHint": "Si aggiorna dalla fonte collegata",
   "goalLogTodayTitle": "Registra oggi",
   "goalMetricBarSemantics": "{status, select, missing{{date}: nessun valore; obiettivo {target}} met{{date}: {value}; obiettivo {target}; raggiunto} other{{date}: {value}; obiettivo {target}; non raggiunto}}",

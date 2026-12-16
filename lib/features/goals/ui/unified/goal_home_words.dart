@@ -43,7 +43,9 @@ String? goalHomeHabitLine(AppLocalizations messages, GoalHomeRow row) {
     [final habit] when row.group == GoalHomeGroup.today && !row.openCanWait =>
       messages.goalHomeTodayItem(habit.name),
     [final habit] => habit.name,
-    final habits => messages.goalHomeToLog(habits.length),
+    final habits when row.group == GoalHomeGroup.today && !row.openCanWait =>
+      messages.goalHomeToLog(habits.length),
+    final habits => messages.goalHomeToLogAnyDay(habits.length),
   };
 }
 

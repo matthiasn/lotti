@@ -3585,6 +3585,7 @@
   "goalHomeNextStepToday": "Heute, nächster Schritt: {title}",
   "goalHomeTodayItem": "Heute: {name}",
   "goalHomeToLog": "{count, plural, =1{Heute: 1 Gewohnheit einzutragen} other{Heute: {count} Gewohnheiten einzutragen}}",
+  "goalHomeToLogAnyDay": "{count, plural, =1{1 Gewohnheit einzutragen} other{{count} Gewohnheiten einzutragen}}",
   "goalLogTodayLinkedHint": "Aktualisiert sich aus der verknüpften Quelle",
   "goalLogTodayTitle": "Heute erfassen",
   "goalMetricBarSemantics": "{status, select, missing{{date}: kein Wert; Ziel {target}} met{{date}: {value}; Ziel {target}; erreicht} other{{date}: {value}; Ziel {target}; nicht erreicht}}",

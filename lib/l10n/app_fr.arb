@@ -3585,6 +3585,7 @@
   "goalHomeNextStepToday": "Aujourd'hui, prochaine étape : {title}",
   "goalHomeTodayItem": "Aujourd'hui : {name}",
   "goalHomeToLog": "{count, plural, =1{Aujourd'hui : 1 habitude à noter} other{Aujourd'hui : {count} habitudes à noter}}",
+  "goalHomeToLogAnyDay": "{count, plural, =1{1 habitude à noter} other{{count} habitudes à noter}}",
   "goalLogTodayLinkedHint": "Se met à jour depuis sa source liée",
   "goalLogTodayTitle": "Consigner aujourd'hui",
   "goalMetricBarSemantics": "{status, select, missing{{date} : aucune valeur ; objectif {target}} met{{date} : {value} ; objectif {target} ; atteint} other{{date} : {value} ; objectif {target} ; non atteint}}",

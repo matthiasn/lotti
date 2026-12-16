@@ -3879,6 +3879,7 @@
   "goalHomeNextStepToday": "Idag, nästa steg: {title}",
   "goalHomeTodayItem": "Idag: {name}",
   "goalHomeToLog": "{count, plural, =1{Idag: 1 vana att logga} other{Idag: {count} vanor att logga}}",
+  "goalHomeToLogAnyDay": "{count, plural, =1{1 vana att logga} other{{count} vanor att logga}}",
   "goalLogTodayLinkedHint": "Uppdateras från sin länkade källa",
   "goalLogTodayTitle": "Logga i dag",
   "goalMetricBarSemantics": "{status, select, missing{{date}: inget värde; mål {target}} met{{date}: {value}; mål {target}; uppnått} other{{date}: {value}; mål {target}; inte uppnått}}",

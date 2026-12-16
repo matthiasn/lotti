@@ -90,6 +90,18 @@ void main() {
         ],
       );
       expect(goalHomeHabitLine(messages, row), 'Today: 2 habits to log');
+      // Under any day, or under Today beside one already done, they can
+      // wait: no "Today".
+      for (final waiting in [
+        GoalHomeRow(group: GoalHomeGroup.anyDay, openHabits: row.openHabits),
+        GoalHomeRow(
+          group: GoalHomeGroup.today,
+          openHabits: row.openHabits,
+          openCanWait: true,
+        ),
+      ]) {
+        expect(goalHomeHabitLine(messages, waiting), '2 habits to log');
+      }
     });
 
     test('turns into "Marked done" once today is recorded', () {

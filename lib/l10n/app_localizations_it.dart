@@ -9270,6 +9270,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String goalHomeToLogAnyDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count abitudini da registrare',
+      one: '1 abitudine da registrare',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get goalLogTodayLinkedHint => 'Si aggiorna dalla fonte collegata';
 
   @override

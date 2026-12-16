@@ -9275,6 +9275,18 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String goalHomeToLogAnyDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count návyků k zapsání',
+      few: '$count návyky k zapsání',
+      one: '1 návyk k zapsání',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get goalLogTodayLinkedHint => 'Aktualizuje se z propojeného zdroje';
 
   @override

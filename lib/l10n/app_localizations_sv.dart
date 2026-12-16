@@ -9173,6 +9173,17 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String goalHomeToLogAnyDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vanor att logga',
+      one: '1 vana att logga',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get goalLogTodayLinkedHint => 'Uppdateras från sin länkade källa';
 
   @override

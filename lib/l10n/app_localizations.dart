@@ -15289,6 +15289,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Today: 1 habit to log} other{Today: {count} habits to log}}'**
   String goalHomeToLog(int count);
 
+  /// A goal with several habits open that can wait for another day, beside the Log today button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 habit to log} other{{count} habits to log}}'**
+  String goalHomeToLogAnyDay(int count);
+
   /// Read-only note on data dimensions in the logging sheet.
   ///
   /// In en, this message translates to:

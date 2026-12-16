@@ -1923,9 +1923,12 @@ handler would retract it; that wiring is a follow-up.
   this morning, so marking one never moves the row; everything else is
   *Not today*. Undo is offered when exactly one habit was done today and
   none is open: with several done, one Undo could not say which it takes
-  back, and each habit's record is on the goal's page. A habit still open
-  beside one already done under *Today* is shown by its bare name and is
-  not counted as waiting (`openCanWait`). Each row keeps one `GlobalKey`,
+  back, and each habit's record is on the goal's page. A habit that can
+  wait, still open beside one already done under *Today*, is shown by its
+  bare name and is not counted as waiting (`openCanWait`); one that cannot
+  wait keeps its *Today:* label and counts. A goal that today's entry
+  completed stays where it was. A tap after midnight on a row not yet read
+  again writes nothing. Each row keeps one `GlobalKey`,
   so a goal that changes group keeps its element, state and focus.
 
   A daily habit is counted over its calendar week ("3 of 7"); every other

@@ -306,11 +306,28 @@ void main() {
       doneDaysAgo: {0: 1},
     );
 
-    GoalHomeRow rowOfAll(List<GoalHabitProgressView> habits) => goalHomeRow(
+    GoalHomeRow rowOfAll(
+      List<GoalHabitProgressView> habits, {
+      bool met = false,
+    }) => goalHomeRow(
       progress: GoalProgressView(today: today, habits: habits),
       today: today,
       recordable: const {'run', 'read'},
+      met: met,
     );
+
+    test('reached by a habit that could have waited stays under Today, '
+        'where its daily habit had put it, and offers that one no more', () {
+      final row = rowOfAll([
+        habit(id: 'read', window: const GoalWindow.day(), target: 1),
+        habit(doneDaysAgo: {0: 1}),
+      ], met: true);
+
+      expect(row.group, GoalHomeGroup.today);
+      expect(row.openHabits, isEmpty);
+      expect(row.doneToday?.habitId, 'run');
+      expect(row.needsYou, isFalse);
+    });
 
     test('stays under Today once its daily habit is done, with what can '
         'wait still open and no longer counted as waiting', () {

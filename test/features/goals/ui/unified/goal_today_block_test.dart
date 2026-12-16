@@ -152,9 +152,11 @@ void main() {
       ).thenAnswer((_) async => GoalHabitWriteResult.failed);
       await pumpAction(tester, openRow());
 
-      await tester.tap(find.byKey(const ValueKey('goal-today-done')));
-      await tester.pump();
-      await tester.pump();
+      await withClock(Clock.fixed(now), () async {
+        await tester.tap(find.byKey(const ValueKey('goal-today-done')));
+        await tester.pump();
+        await tester.pump();
+      });
 
       expect(find.text("That didn't save — please try again."), findsOneWidget);
       expect(button(tester, 'goal-today-done').onPressed, isNotNull);
@@ -196,6 +198,21 @@ void main() {
       expect(button(tester, 'goal-today-done').onPressed, isNotNull);
     });
 
+    testWidgets('a tap after midnight, on a row still showing yesterday, '
+        'writes nothing', (tester) async {
+      await withClock(Clock.fixed(now.add(const Duration(days: 1))), () async {
+        final swap = await pumpAction(tester, doneRow());
+        await tester.tap(find.byKey(const ValueKey('goal-today-undo')));
+        await tester.pump();
+        swap(openRow());
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('goal-today-done')));
+        await tester.pump();
+      });
+
+      verifyZeroInteractions(service);
+    });
+
     testWidgets('an Undo the service refuses says so and stays offered', (
       tester,
     ) async {
@@ -209,9 +226,11 @@ void main() {
       ).thenThrow(StateError('database closed'));
       await pumpAction(tester, doneRow());
 
-      await tester.tap(find.byKey(const ValueKey('goal-today-undo')));
-      await tester.pump();
-      await tester.pump();
+      await withClock(Clock.fixed(now), () async {
+        await tester.tap(find.byKey(const ValueKey('goal-today-undo')));
+        await tester.pump();
+        await tester.pump();
+      });
 
       expect(find.text("That didn't save — please try again."), findsOneWidget);
       expect(button(tester, 'goal-today-undo').onPressed, isNotNull);

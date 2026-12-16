@@ -3585,6 +3585,7 @@
   "goalHomeNextStepToday": "Astăzi, pasul următor: {title}",
   "goalHomeTodayItem": "Astăzi: {name}",
   "goalHomeToLog": "{count, plural, =1{Astăzi: 1 obicei de înregistrat} few{Astăzi: {count} obiceiuri de înregistrat} other{Astăzi: {count} de obiceiuri de înregistrat}}",
+  "goalHomeToLogAnyDay": "{count, plural, =1{1 obicei de înregistrat} few{{count} obiceiuri de înregistrat} other{{count} de obiceiuri de înregistrat}}",
   "goalLogTodayLinkedHint": "Se actualizează din sursa asociată",
   "goalLogTodayTitle": "Înregistrați astăzi",
   "goalMetricBarSemantics": "{status, select, missing{{date}: nicio valoare; țintă {target}} met{{date}: {value}; țintă {target}; atinsă} other{{date}: {value}; țintă {target}; neatinsă}}",

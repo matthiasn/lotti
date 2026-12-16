@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -535,8 +536,10 @@ void main() {
         home: openRow(),
       );
 
-      await tester.tap(find.byKey(const ValueKey('goal-today-done')));
-      await tester.pump();
+      await withClock(Clock.fixed(DateTime(2026, 8, 15, 9)), () async {
+        await tester.tap(find.byKey(const ValueKey('goal-today-done')));
+        await tester.pump();
+      });
       verify(
         () => service.markDoneIfOpen(
           agentId: 'goal-1',
