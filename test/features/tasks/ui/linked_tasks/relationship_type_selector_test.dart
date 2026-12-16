@@ -50,8 +50,8 @@ void main() {
     });
 
     testWidgets(
-      'returns null for basic/rating/project/relationship/charter — no '
-      'phrasing choice',
+      'returns null for basic/rating/project/relationship/charter/goal — '
+      'no phrasing choice',
       (tester) async {
         final context = await pumpContext(tester);
 
@@ -66,6 +66,7 @@ void main() {
           relationshipPhrasePair(context, EntryLinkType.charter),
           isNull,
         );
+        expect(relationshipPhrasePair(context, EntryLinkType.goal), isNull);
       },
     );
   });

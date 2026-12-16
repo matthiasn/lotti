@@ -9095,6 +9095,58 @@ class AppLocalizationsDa extends AppLocalizations {
   String get goalMetricLegendOnTarget => 'På målet';
 
   @override
+  String get goalNextStepAdd => 'Tilføj næste skridt';
+
+  @override
+  String get goalNextStepAddFailed => 'Næste skridt kunne ikke tilføjes.';
+
+  @override
+  String get goalNextStepAllDone =>
+      'Alle skridt indtil nu er klaret. Hvad kommer så?';
+
+  @override
+  String goalNextStepDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count klaret',
+      one: '1 klaret',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepDue(String date) {
+    return 'Senest $date';
+  }
+
+  @override
+  String get goalNextStepEmpty =>
+      'Intet næste skridt endnu. Én lille ting, du kan gøre i denne uge, holder et mål i gang.';
+
+  @override
+  String goalNextStepMoreOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mere tilbage',
+      one: '1 mere tilbage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepProposalSummary(String title) {
+    return 'Næste skridt: $title';
+  }
+
+  @override
+  String get goalNextStepTitle => 'Næste skridt';
+
+  @override
+  String get goalNextStepUntitled => 'Opgave uden titel';
+
+  @override
   String get goalNudgeStatusDismissed => 'Afvist';
 
   @override
@@ -9128,6 +9180,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get goalPendingProposalBadge => 'Forslag afventer';
+
+  @override
+  String get goalPickerSearchHint => 'Søg i mål';
 
   @override
   String get goalProgressAgesOut => 'udløber i aften';
@@ -17945,6 +18000,13 @@ class AppLocalizationsDa extends AppLocalizations {
       'Tilføjer en tilknyttet note til detaljer og tanker.';
 
   @override
+  String get taskGoalsPickerTitle => 'Mål, som denne opgave er til';
+
+  @override
+  String get taskGoalsSaveFailed =>
+      'Målene for denne opgave kunne ikke opdateres.';
+
+  @override
   String get taskHistoryTitle => 'Historik';
 
   @override
@@ -18115,6 +18177,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get taskMetaEstimateLabel => 'Estimat';
+
+  @override
+  String get taskMetaGoalsLabel => 'Mål';
 
   @override
   String get taskMetaLabelsLabel => 'Labels';

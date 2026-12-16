@@ -15216,6 +15216,66 @@ abstract class AppLocalizations {
   /// **'On target'**
   String get goalMetricLegendOnTarget;
 
+  /// Button and tooltip that add a new task as the goal's next step.
+  ///
+  /// In en, this message translates to:
+  /// **'Add next step'**
+  String get goalNextStepAdd;
+
+  /// Error toast when the next-step task could not be created.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the next step.'**
+  String get goalNextStepAddFailed;
+
+  /// Shown on the goal page's Next step card when every task serving the goal is finished.
+  ///
+  /// In en, this message translates to:
+  /// **'Every step so far is done. What comes next?'**
+  String get goalNextStepAllDone;
+
+  /// How many finished tasks serve the goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 done} other{{count} done}}'**
+  String goalNextStepDone(int count);
+
+  /// When the next step is due, under its title.
+  ///
+  /// In en, this message translates to:
+  /// **'By {date}'**
+  String goalNextStepDue(String date);
+
+  /// Shown on the goal page's Next step card when no task serves the goal yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No next step yet. One small thing you can do this week keeps a goal moving.'**
+  String get goalNextStepEmpty;
+
+  /// How many open tasks serve the goal besides the next step.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more to do} other{{count} more to do}}'**
+  String goalNextStepMoreOpen(int count);
+
+  /// Row text of the goal agent's proposed next step, awaiting the user's decision.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step: {title}'**
+  String goalNextStepProposalSummary(String title);
+
+  /// Title of the goal page card showing the one task to do next toward the goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get goalNextStepTitle;
+
+  /// Stands in for the title of a next-step task that has none yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Task without a title'**
+  String get goalNextStepUntitled;
+
   /// No description provided for @goalNudgeStatusDismissed.
   ///
   /// In en, this message translates to:
@@ -15275,6 +15335,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Proposal awaiting review'**
   String get goalPendingProposalBadge;
+
+  /// Search field hint in the goal picker sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Search goals'**
+  String get goalPickerSearchHint;
 
   /// No description provided for @goalProgressAgesOut.
   ///
@@ -29729,6 +29795,18 @@ abstract class AppLocalizations {
   /// **'Adds a linked note for details and thoughts.'**
   String get taskFirstRunWriteNoteHint;
 
+  /// Title of the sheet for choosing which goals a task serves.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals this task is for'**
+  String get taskGoalsPickerTitle;
+
+  /// Error toast when changing a task's goals could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the goals of this task.'**
+  String get taskGoalsSaveFailed;
+
   /// No description provided for @taskHistoryTitle.
   ///
   /// In en, this message translates to:
@@ -30052,6 +30130,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Estimate'**
   String get taskMetaEstimateLabel;
+
+  /// Label of the task details row naming the goals the task serves.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get taskMetaGoalsLabel;
 
   /// No description provided for @taskMetaLabelsLabel.
   ///

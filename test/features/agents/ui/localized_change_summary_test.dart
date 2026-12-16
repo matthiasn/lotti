@@ -1055,6 +1055,23 @@ void main() {
     });
   });
 
+  test("a proposed next step is named as one, in the reader's language", () {
+    const args = {'title': 'Buy running shoes', 'due': '2027-01-09'};
+    expect(
+      localizedChangeSummary(en, 'propose_goal_next_step', args),
+      'Next step: Buy running shoes',
+    );
+    expect(
+      localizedChangeSummary(de, 'propose_goal_next_step', args),
+      'Nächster Schritt: Buy running shoes',
+    );
+    // A malformed item still renders a row the user can decline.
+    expect(
+      localizedChangeSummary(en, 'propose_goal_next_step', const {}),
+      'Next step: ?',
+    );
+  });
+
   group('goal revision proposals', () {
     test('the structured changes render localized, joined and in order', () {
       final args = {

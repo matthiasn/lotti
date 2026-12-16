@@ -776,6 +776,19 @@ void main() {
       expect(scheduled.adToolsOffered, isFalse);
     });
 
+    test('a next step is offered only to a wake that shows the work', () {
+      // No scenario's FACTS carry a `work` section yet, so outside the
+      // restraint scenarios, which keep the whole surface, none is handed
+      // the tool. Production withholds it the same way.
+      for (final scenario in goalAgentEvalScenarios) {
+        expect(
+          scenario.nextStepToolOffered,
+          scenario.expectsNoToolCalls,
+          reason: scenario.id,
+        );
+      }
+    });
+
     test('every no-op scenario forbids the entire tool surface', () {
       final noops = goalAgentEvalScenarios.where((s) => s.expectsNoToolCalls);
       final allNames = goalAgentTools.map((t) => t.name).toSet();

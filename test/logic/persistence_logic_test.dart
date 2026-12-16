@@ -2933,6 +2933,9 @@ void main() {
         () => journalDb.parentLinkedEntityIds(any<String>()),
       ).thenReturn(MockSelectable<String>([]));
       when(
+        () => journalDb.goalLinkSources(any<String>()),
+      ).thenAnswer((_) async => {});
+      when(
         () => journalDb.updateTaskPriorityColumn(
           id: any(named: 'id'),
           priority: any(named: 'priority'),
@@ -3174,6 +3177,32 @@ void main() {
       },
       tags: 'glados',
     );
+
+    test('a write to a task does not notify the goals it serves, also '
+        'through a goal link an older build stored as a basic one', () async {
+      clearInteractions(updateNotifications);
+      stubUpdateResult(JournalUpdateResult.applied());
+      // The query drops goal links by type; a folded one is still a basic
+      // row to it, and only the goal read knows it by its derived id.
+      when(
+        () => journalDb.parentLinkedEntityIds('entry-id'),
+      ).thenReturn(MockSelectable<String>(['goal-row', 'parent-task']));
+      when(
+        () => journalDb.goalLinkSources('entry-id'),
+      ).thenAnswer((_) async => {'goal-row'});
+
+      await logic.updateDbEntity(buildEntry());
+
+      final ids =
+          verify(
+                () => updateNotifications.notify(captureAny<Set<String>>()),
+              ).captured.single
+              as Set<String>;
+      expect(ids, contains('parent-task'));
+      expect(ids, contains(propagatedNotification('parent-task')));
+      expect(ids, isNot(contains('goal-row')));
+      expect(ids, isNot(contains(propagatedNotification('goal-row'))));
+    });
 
     test('createDbEntity skips addLabeled when update skipped', () async {
       stubUpdateResult(

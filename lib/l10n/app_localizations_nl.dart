@@ -9120,6 +9120,59 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalMetricLegendOnTarget => 'Op doel';
 
   @override
+  String get goalNextStepAdd => 'Volgende stap toevoegen';
+
+  @override
+  String get goalNextStepAddFailed =>
+      'De volgende stap kon niet worden toegevoegd.';
+
+  @override
+  String get goalNextStepAllDone =>
+      'Alle stappen tot nu toe zijn gedaan. Wat komt hierna?';
+
+  @override
+  String goalNextStepDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gedaan',
+      one: '1 gedaan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepDue(String date) {
+    return 'Uiterlijk $date';
+  }
+
+  @override
+  String get goalNextStepEmpty =>
+      'Nog geen volgende stap. Eén klein ding dat je deze week kunt doen, houdt een doel in beweging.';
+
+  @override
+  String goalNextStepMoreOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'nog $count te doen',
+      one: 'nog 1 te doen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepProposalSummary(String title) {
+    return 'Volgende stap: $title';
+  }
+
+  @override
+  String get goalNextStepTitle => 'Volgende stap';
+
+  @override
+  String get goalNextStepUntitled => 'Taak zonder titel';
+
+  @override
   String get goalNudgeStatusDismissed => 'Weggeveegd';
 
   @override
@@ -9153,6 +9206,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalPendingProposalBadge => 'Voorstel wacht op beoordeling';
+
+  @override
+  String get goalPickerSearchHint => 'Doelen zoeken';
 
   @override
   String get goalProgressAgesOut => 'valt vanavond weg';
@@ -18007,6 +18063,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voegt een gekoppelde notitie toe voor details en gedachten.';
 
   @override
+  String get taskGoalsPickerTitle => 'Doelen waar deze taak voor is';
+
+  @override
+  String get taskGoalsSaveFailed =>
+      'De doelen van deze taak konden niet worden bijgewerkt.';
+
+  @override
   String get taskHistoryTitle => 'Geschiedenis';
 
   @override
@@ -18177,6 +18240,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get taskMetaEstimateLabel => 'Schatting';
+
+  @override
+  String get taskMetaGoalsLabel => 'Doelen';
 
   @override
   String get taskMetaLabelsLabel => 'Labels';

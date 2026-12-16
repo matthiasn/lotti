@@ -205,6 +205,37 @@ void main() {
     );
   });
 
+  test('the work section follows knowledge, and is left out when a wake '
+      'has none (ADR 0194)', () {
+    String render({Map<String, Object?>? work}) => withClock(
+      Clock.fixed(now),
+      () => renderer.render(
+        version: version(),
+        facts: facts(),
+        priorRegisters: const [],
+        nudges: const [],
+        evaluationReference: now,
+        knowledge: const {'route': 'North'},
+        work: work,
+      ),
+    );
+
+    final withWork = render(
+      work: const {
+        'nextStep': null,
+        'openTaskCount': 0,
+      },
+    );
+    expect(withWork, contains('"work": {'));
+    // "No next step" is a fact the agent acts on, so the null is spelled out.
+    expect(withWork, contains('"nextStep": null'));
+    expect(
+      withWork.indexOf('"knowledge"'),
+      lessThan(withWork.indexOf('"work"')),
+    );
+    expect(render(), isNot(contains('"work"')));
+  });
+
   test('clock-only changes preserve the complete non-clock prefix', () {
     String renderAt(DateTime at) => withClock(
       Clock.fixed(at),

@@ -537,6 +537,8 @@ GoalAgentEvalFailureCategory classifyGoalAgentResult({
     if (scenario.hasPendingUserMessage) GoalAgentToolNames.replyToUser,
     // A question is the agent's to ask wherever the runtime offers it.
     if (scenario.questionToolOffered) GoalAgentToolNames.askGoalQuestion,
+    // A next step is the agent's to propose wherever the runtime offers it.
+    if (scenario.nextStepToolOffered) GoalAgentToolNames.proposeGoalNextStep,
   }..removeAll(scenario.forbiddenToolNames);
   if (toolCalls.any((call) => !allowedNames.contains(call.name))) {
     return GoalAgentEvalFailureCategory.unexpectedToolCall;
@@ -883,7 +885,9 @@ class GoalAgentInferenceEvalRunner {
                   (scenario.replyToolOffered ||
                       tool.name != GoalAgentToolNames.replyToUser) &&
                   (scenario.questionToolOffered ||
-                      tool.name != GoalAgentToolNames.askGoalQuestion))
+                      tool.name != GoalAgentToolNames.askGoalQuestion) &&
+                  (scenario.nextStepToolOffered ||
+                      tool.name != GoalAgentToolNames.proposeGoalNextStep))
                 Tool(
                   type: 'function',
                   function: FunctionDefinition(

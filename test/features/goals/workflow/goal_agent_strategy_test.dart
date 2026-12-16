@@ -2174,6 +2174,45 @@ void main() {
     );
   });
 
+  group('propose_goal_next_step (ADR 0194)', () {
+    Future<void> propose(Map<String, dynamic> args, {String id = 'call-n'}) =>
+        strategy.processToolCalls(
+          toolCalls: [
+            _call(
+              name: GoalAgentToolNames.proposeGoalNextStep,
+              args: args,
+              id: id,
+            ),
+          ],
+          manager: manager,
+        );
+
+    test(
+      'keeps one validated proposal per wake and refuses a second',
+      () async {
+        await propose({'title': ' Buy running shoes ', 'due': '2027-01-09'});
+        expect(strategy.nextStepProposal, (
+          title: 'Buy running shoes',
+          due: DateTime(2027, 1, 9),
+        ));
+
+        await propose({'title': 'Sign up for the race'}, id: 'call-n2');
+        expect(strategy.nextStepProposal?.title, 'Buy running shoes');
+        expect(rejection(), contains('at most once per wake'));
+      },
+    );
+
+    test('refuses a malformed proposal without keeping it', () async {
+      await propose({'title': 'Buy running shoes', 'due': 'next week'});
+      expect(strategy.nextStepProposal, isNull);
+      expect(rejection(), contains('"due"'));
+
+      await propose({'title': ''}, id: 'call-n2');
+      expect(strategy.nextStepProposal, isNull);
+      expect(rejection(), contains('"title"'));
+    });
+  });
+
   group('ask_goal_question (ADR 0146)', () {
     Future<void> ask(Map<String, dynamic> args, {String id = 'call-q'}) =>
         strategy.processToolCalls(

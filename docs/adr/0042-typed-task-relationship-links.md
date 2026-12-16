@@ -208,6 +208,9 @@ user disposes).
   architecture).
 - ADR 0043 — dependency-aware planning (the ready frontier consuming these
   edges).
+- ADR 0194 — a later `goal` variant on the same table, from a goal to the
+  tasks that serve it. It is not a task-to-task verb and leaves the closed
+  vocabulary above as it is.
 - Implementation plan:
   `docs/implementation_plans/2026-07-23_task_dependency_links.md`.
 - Prior art: Jira link types, Linear relations, Beads

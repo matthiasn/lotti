@@ -13,6 +13,7 @@ import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
+import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_question.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -125,6 +126,9 @@ class GoalAgentStrategy extends ConversationStrategy
   final _retireRequests = <GoalAdAction>[];
   final _snoozeRequests = <GoalAdSnooze>[];
   final _revisionProposals = <GoalRevisionProposal>[];
+
+  /// The next step this wake proposed (ADR 0194), if any.
+  GoalNextStepProposal? nextStepProposal;
   final _observations = <ObservationRecord>[];
   final _unresolvedRejectedTools = <String>{};
   final _rejectedToolBatchByName = <String, int>{};
@@ -260,6 +264,8 @@ class GoalAgentStrategy extends ConversationStrategy
           await _handleRememberFact(call, args, manager);
         case GoalAgentToolNames.askGoalQuestion:
           await _handleQuestion(call, args, manager);
+        case GoalAgentToolNames.proposeGoalNextStep:
+          await _handleNextStep(call, args, manager);
         default:
           await _reject(
             call: call,
@@ -640,6 +646,24 @@ class GoalAgentStrategy extends ConversationStrategy
       manager,
       'Question posted to the goal chat; the user answers when they choose.',
     );
+  }
+
+  Future<void> _handleNextStep(
+    ToolCall call,
+    Map<String, dynamic> args,
+    ConversationManager manager,
+  ) async {
+    final (:proposal, :error) = parseGoalNextStep(args);
+    if (proposal == null || nextStepProposal != null) {
+      await _reject(
+        call: call,
+        manager: manager,
+        error: error ?? 'Error: propose_goal_next_step at most once per wake.',
+      );
+      return;
+    }
+    nextStepProposal = proposal;
+    await _accept(call, manager, 'Next step queued for the user to accept.');
   }
 
   Future<void> _handleAdAction(

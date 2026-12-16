@@ -6,8 +6,10 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/goals/service/goal_spec_revision_service.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
+import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_tool_dispatcher.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -15,7 +17,11 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
 void main() {
-  setUpAll(registerAllFallbackValues);
+  setUpAll(() {
+    registerAllFallbackValues();
+    const GoalNextStepProposal proposal = (title: '', due: null);
+    registerFallbackValue(proposal);
+  });
 
   const agentId = 'goal-1';
   late MockAgentRepository repository;
@@ -142,6 +148,112 @@ void main() {
     expect(result.errorMessage, contains('unrecognized period'));
     expect(result.nonRetryable, isTrue);
     expect(upserts, isEmpty);
+  });
+
+  group('propose_goal_next_step (ADR 0194)', () {
+    late MockGoalNextStepService nextSteps;
+
+    setUp(() {
+      nextSteps = MockGoalNextStepService();
+      dispatcher = GoalToolDispatcher(
+        revisionService: GoalSpecRevisionService(
+          repository: repository,
+          syncService: syncService,
+        ),
+        nextStepService: nextSteps,
+      );
+      when(
+        () => nextSteps.accept(
+          agentId: any(named: 'agentId'),
+          proposal: any(named: 'proposal'),
+          effect: any(named: 'effect'),
+        ),
+      ).thenAnswer((_) async => 'task-1');
+    });
+
+    test(
+      "accepting creates the task under the change item's effect",
+      () async {
+        final result = await dispatcher.dispatch(
+          GoalAgentToolNames.proposeGoalNextStep,
+          const ChangeEffect(key: 'set-1:0').addTo({
+            'title': ' Buy running shoes ',
+            'due': '2027-01-09',
+          }),
+          agentId,
+        );
+
+        expect(result.success, isTrue);
+        expect(result.mutatedEntityId, 'task-1');
+        expect(result.output, 'Next step added as a task: Buy running shoes');
+        final call = verify(
+          () => nextSteps.accept(
+            agentId: agentId,
+            proposal: captureAny(named: 'proposal'),
+            effect: captureAny(named: 'effect'),
+          ),
+        )..called(1);
+        expect(call.captured.first, (
+          title: 'Buy running shoes',
+          due: DateTime(2027, 1, 9),
+        ));
+        expect((call.captured.last as ChangeEffect).key, 'set-1:0');
+      },
+    );
+
+    test('a malformed item is refused for good, and nothing is made', () async {
+      final result = await dispatcher.dispatch(
+        GoalAgentToolNames.proposeGoalNextStep,
+        {'title': '  '},
+        agentId,
+      );
+
+      expect(result.success, isFalse);
+      expect(result.nonRetryable, isTrue);
+      expect(result.errorMessage, 'Invalid next step');
+      verifyZeroInteractions(nextSteps);
+    });
+
+    test(
+      'a task that could not be made leaves the proposal retryable',
+      () async {
+        when(
+          () => nextSteps.accept(
+            agentId: any(named: 'agentId'),
+            proposal: any(named: 'proposal'),
+            effect: any(named: 'effect'),
+          ),
+        ).thenAnswer((_) async => null);
+
+        final result = await dispatcher.dispatch(
+          GoalAgentToolNames.proposeGoalNextStep,
+          {'title': 'Buy running shoes'},
+          agentId,
+        );
+
+        expect(result.success, isFalse);
+        expect(result.nonRetryable, isFalse);
+        expect(result.errorMessage, 'Next step task creation failed');
+      },
+    );
+
+    test('without a journal stack accepting stays retryable', () async {
+      final bare = GoalToolDispatcher(
+        revisionService: GoalSpecRevisionService(
+          repository: repository,
+          syncService: syncService,
+        ),
+      );
+
+      final result = await bare.dispatch(
+        GoalAgentToolNames.proposeGoalNextStep,
+        {'title': 'Buy running shoes'},
+        agentId,
+      );
+
+      expect(result.success, isFalse);
+      expect(result.nonRetryable, isFalse);
+    });
   });
 
   test(

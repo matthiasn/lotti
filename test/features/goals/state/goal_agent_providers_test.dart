@@ -27,6 +27,7 @@ import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_reader.dart';
+import 'package:lotti/features/goals/repository/goal_task_repository.dart';
 import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
 import 'package:lotti/features/goals/runtime/goal_runtime_maintenance.dart';
 import 'package:lotti/features/goals/service/goal_agent_service.dart';
@@ -37,6 +38,7 @@ import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/sync/goal_signal_sync_dispatcher.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_question.dart';
+import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/features/notifications/repository/notification_repository.dart';
 import 'package:lotti/features/nudges/model/nudge_banner_entry.dart';
@@ -59,6 +61,7 @@ import '../../../helpers/future_provider_probe.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import '../helpers/goal_task_fixtures.dart';
 
 void main() {
   setUpAll(registerAllFallbackValues);
@@ -219,6 +222,90 @@ void main() {
     final reader = withJournal.read(goalJournalLanguageReaderProvider);
     expect(await reader!('goal-1'), 'de');
     expect(withoutJournal.read(goalJournalLanguageReaderProvider), isNull);
+  });
+
+  test("the work reader gives a wake the tasks serving the agent's goal, "
+      'and is absent without a journal stack', () async {
+    final goals = MockGoalRepository();
+    final goalTasks = MockGoalTaskRepository();
+    when(() => goals.goalIdForAgent('agent-1')).thenReturn('goal-1');
+    when(() => goalTasks.tasksOf('goal-1')).thenAnswer(
+      (_) async => [
+        goalTestTask('shoes', title: 'Buy running shoes'),
+        goalTestTask('race', doneAt: DateTime(2027, 1, 2)),
+      ],
+    );
+    final withJournal = ProviderContainer(
+      overrides: [
+        goalRepositoryProvider.overrideWithValue(goals),
+        goalTaskRepositoryProvider.overrideWithValue(goalTasks),
+      ],
+    );
+    addTearDown(withJournal.dispose);
+    final withoutJournal = ProviderContainer(
+      overrides: [goalRepositoryProvider.overrideWithValue(null)],
+    );
+    addTearDown(withoutJournal.dispose);
+
+    final work = await withJournal.read(goalWorkReaderProvider)!('agent-1');
+    expect((work['nextStep']! as Map)['title'], 'Buy running shoes');
+    expect(work['openTaskCount'], 1);
+    expect(work['doneTaskCount'], 1);
+    expect(withoutJournal.read(goalWorkReaderProvider), isNull);
+  });
+
+  test('the next-step service files a new task under the goal and links '
+      'it, and is absent without a journal stack', () async {
+    final goals = MockGoalRepository();
+    final goalTasks = MockGoalTaskRepository();
+    final creator = MockTaskCreator();
+    final goal = goalTestEntry('goal-1', categoryId: 'health');
+    final task = goalTestTask('task-new');
+    when(() => goals.getGoalForAgent('agent-1')).thenAnswer((_) async => goal);
+    when(
+      () => creator.createTask(
+        categoryId: any(named: 'categoryId'),
+        inheritContextFrom: any(named: 'inheritContextFrom'),
+        title: any(named: 'title'),
+        due: any(named: 'due'),
+        uuidV5Input: any(named: 'uuidV5Input'),
+      ),
+    ).thenAnswer((_) async => task);
+    when(
+      () => goalTasks.link(
+        goalId: any(named: 'goalId'),
+        taskId: any(named: 'taskId'),
+      ),
+    ).thenAnswer((_) async => true);
+    final withJournal = ProviderContainer(
+      overrides: [
+        goalRepositoryProvider.overrideWithValue(goals),
+        goalTaskRepositoryProvider.overrideWithValue(goalTasks),
+        taskCreatorProvider.overrideWithValue(creator),
+        journalDbProvider.overrideWithValue(journalDb),
+      ],
+    );
+    addTearDown(withJournal.dispose);
+    final withoutJournal = ProviderContainer(
+      overrides: [goalRepositoryProvider.overrideWithValue(null)],
+    );
+    addTearDown(withoutJournal.dispose);
+
+    final added = await withJournal
+        .read(goalNextStepServiceProvider)!
+        .add(agentId: 'agent-1');
+
+    expect(added, task);
+    verify(
+      () => creator.createTask(
+        categoryId: 'health',
+        inheritContextFrom: 'goal-1',
+      ),
+    ).called(1);
+    verify(
+      () => goalTasks.link(goalId: 'goal-1', taskId: 'task-new'),
+    ).called(1);
+    expect(withoutJournal.read(goalNextStepServiceProvider), isNull);
   });
 
   test('the runner map routes goal_agent wakes through Phase A', () async {

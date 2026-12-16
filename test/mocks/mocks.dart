@@ -153,6 +153,7 @@ import 'package:lotti/features/github/service/pull_request_image_fetcher.dart';
 import 'package:lotti/features/github/service/pull_request_service.dart';
 import 'package:lotti/features/github/service/pull_request_summarizer.dart';
 import 'package:lotti/features/goals/repository/goal_repository.dart';
+import 'package:lotti/features/goals/repository/goal_task_repository.dart';
 import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
 import 'package:lotti/features/goals/service/goal_agent_service.dart';
 import 'package:lotti/features/goals/service/goal_chat_service.dart';
@@ -162,11 +163,13 @@ import 'package:lotti/features/goals/service/goal_checkin_notifier.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/service/goal_mirror_service.dart';
+import 'package:lotti/features/goals/service/goal_next_step_service.dart';
 import 'package:lotti/features/habits/repository/habits_repository.dart';
 import 'package:lotti/features/habits/service/habit_auto_completion_notifier.dart';
 import 'package:lotti/features/habits/service/habit_auto_completion_service.dart';
 import 'package:lotti/features/history/state/history_recorder.dart';
 import 'package:lotti/features/insights/repository/insights_repository.dart';
+import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/features/journal/service/image_path_migration_service.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/state/linked_from_entries_controller.dart';
@@ -1124,6 +1127,12 @@ class FakeJournalImage extends Fake implements JournalImage;
 // --- Repository mocks (frequently duplicated inline) ---
 
 class MockGoalRepository extends Mock implements GoalRepository;
+
+class MockGoalTaskRepository extends Mock implements GoalTaskRepository;
+
+class MockGoalNextStepService extends Mock implements GoalNextStepService;
+
+class MockTaskCreator extends Mock implements TaskCreator;
 
 class MockGoalMirrorService extends Mock implements GoalMirrorService;
 

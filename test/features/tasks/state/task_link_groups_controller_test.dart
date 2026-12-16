@@ -266,6 +266,18 @@ void main() {
             ),
           ),
           (
+            'goal',
+            'GoalLink',
+            () => EntryLink.goal(
+              id: 'link-goal',
+              fromId: currentTaskId,
+              toId: 'related',
+              createdAt: baseDate,
+              updatedAt: baseDate,
+              vectorClock: null,
+            ),
+          ),
+          (
             'rating',
             'RatingLink',
             () => EntryLink.rating(

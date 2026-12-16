@@ -33,12 +33,15 @@ class LinkedFromEntriesWidget extends ConsumerWidget {
     final provider = linkedFromEntriesControllerProvider(item.id);
     var items = ref.watch(provider).value ?? [];
 
-    // Projects and relationships link many tasks but are never useful
-    // surfacing as "linked from" context on a task-detail view, so they are
-    // filtered out unconditionally. A relationship additionally has its own
-    // page (`/people/<id>`), which the generic card here cannot route to.
+    // Projects, relationships and goals link many tasks but are never
+    // useful surfacing as "linked from" context on a task-detail view, so
+    // they are filtered out unconditionally. A relationship and a goal each
+    // have their own page, which the generic card here cannot route to.
     items = items
-        .where((e) => e is! ProjectEntry && e is! RelationshipEntry)
+        .where(
+          (e) =>
+              e is! ProjectEntry && e is! RelationshipEntry && e is! GoalEntry,
+        )
         .toList();
 
     if (hideTaskEntries) {

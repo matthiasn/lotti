@@ -41,6 +41,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
+import 'package:lotti/features/goals/state/goal_task_providers.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_detail_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_timeline_page.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
@@ -63,6 +64,7 @@ import '../../../daily_os_next/screenshot_harness.dart';
 import '../../../habits/test_utils.dart';
 import '../../../relationships/helpers/check_in_speech_fakes.dart';
 import '../../../tts/test_utils.dart';
+import '../../helpers/goal_task_fixtures.dart';
 
 const _subdir = 'goal_agent_detail';
 final _now = DateTime(2026, 8, 16, 18);
@@ -353,6 +355,22 @@ Future<void> _capture(
                     ),
             ),
             goalEntryIdProvider(_agentId).overrideWithValue('goal-row-1'),
+            // The tasks serving the goal: one due, one more open, one done.
+            goalTasksProvider(_agentId).overrideWith(
+              (ref) async => [
+                goalTestTask(
+                  'task-class',
+                  title: 'Book the Saturday mobility class',
+                  due: DateTime(2026, 8, 22),
+                ),
+                goalTestTask('task-routine', title: 'Pick a morning routine'),
+                goalTestTask(
+                  'task-mat',
+                  title: 'Buy a yoga mat',
+                  doneAt: DateTime(2026, 8, 12),
+                ),
+              ],
+            ),
             // At rest, or a check-in recording in the bar's own row.
             audioRecorderControllerProvider.overrideWith(
               () => FakeAudioRecorderController(

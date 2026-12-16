@@ -8270,7 +8270,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
 
   Selectable<String> parentLinkedEntityIds(String toId) {
     return customSelect(
-      'SELECT from_id FROM linked_entries WHERE to_id = ?1 AND json_extract(serialized, \'\$.deletedAt\') IS NULL',
+      'SELECT from_id FROM linked_entries WHERE to_id = ?1 AND type != \'GoalLink\' AND json_extract(serialized, \'\$.deletedAt\') IS NULL',
       variables: [Variable<String>(toId)],
       readsFrom: {this.linkedEntries},
     ).map((QueryRow row) => row.read<String>('from_id'));

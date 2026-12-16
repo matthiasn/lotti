@@ -407,6 +407,14 @@ check-ins: they do not count toward check-in time and are not summarized away,
 and the page says when a charter has grown longer than the agent can read in
 one go.
 
+**Tasks serve goals.** A task's details name the goals it is for, and any
+task can be tied to one or more goals there. The goal page shows the **next
+step**: the open task due soonest, with how many more are open and done, and
+a button to add one. The agent sees those tasks, judges effort from them, and
+when a goal has no open step it may propose one small task; nothing is
+created until the user accepts it. Editing a linked task marks the agent's
+read out of date but never wakes it.
+
 The agent can also **recall**: asked about something said months ago, or
 writing a briefing that needs it, it searches every check-in in the user's
 own words, the whole chat and its own notes — not only the recent slice each
@@ -428,6 +436,7 @@ Decisions: ADRs
 [0057](../../../docs/adr/0057-decade-scale-agent-memory.md),
 [0058](../../../docs/adr/0058-procedural-text-banners-no-generative-imagery.md),
 [0140](../../../docs/adr/0140-a-goal-is-constituted-by-its-charter-entries.md),
-[0141](../../../docs/adr/0141-a-goal-agent-keeps-a-fact-only-from-the-users-own-turn.md).
+[0141](../../../docs/adr/0141-a-goal-agent-keeps-a-fact-only-from-the-users-own-turn.md),
+[0194](../../../docs/adr/0194-a-goal-link-ties-a-task-to-the-goal-it-serves.md).
 The runtime's knowledge concept is
 [knowledge/features/goals.md](../../../knowledge/features/goals.md).

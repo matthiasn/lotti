@@ -65,6 +65,7 @@ import 'package:lotti/features/goals/workflow/goal_daily_briefing.dart';
 import 'package:lotti/features/goals/workflow/goal_facts_renderer.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
+import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_observation_recall.dart';
 import 'package:lotti/features/goals/workflow/goal_question.dart';
 import 'package:lotti/features/goals/workflow/goal_report_instructions.dart';
@@ -135,6 +136,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
     this._criterionNameReader,
     this._alertCopy,
     this._charterReader,
+    this._workReader,
     this._journalLanguageReader,
     this._categoryProfileLookup,
     AppLocalizations Function()? messages,
@@ -202,6 +204,9 @@ class GoalAgentWorkflow with AgentErrorLogging {
   /// injected like [_checkInSourceReader]: without it a wake carries no
   /// charter, which is where every goal stood before charters existed.
   final GoalCharterReader? _charterReader;
+
+  /// The `work` FACTS section (ADR 0194); without it a wake carries none.
+  final Future<Map<String, Object?>> Function(String agentId)? _workReader;
 
   /// The goal's journal language, for a goal nobody picked one for (ADR
   /// 0158). Optional like [_charterReader]: without it such a goal writes in
@@ -451,6 +456,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
       reportRefresh: reportRefresh,
       escalationPeriod: escalationPeriod,
     );
+    final work = await _workFacts(agentId);
     final factsBlock = await _composeFactsBlock(
       version: version,
       facts: facts,
@@ -459,6 +465,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
       previousBriefing: previousBriefing,
       charter: await _charterFacts(agentId),
       knowledge: await _knowledgeFacts(agentId),
+      work: work,
       language: await _briefingLanguage(agentIdentity),
       derivation: derivation,
       nudges: nudges,
@@ -504,6 +511,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
         interactive: pendingUserMessage != null,
         newCheckIns: unreflected,
       ),
+      nextStepAllowed: await _nextStepAllowed(agentId, work),
     );
     final inferenceRepo = CloudInferenceWrapper(
       cloudRepository: _cloudInferenceRepository,

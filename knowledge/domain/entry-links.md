@@ -1,7 +1,7 @@
 ---
 type: Domain Model
 title: Entry links
-description: One row per relationship, ten variants sharing one shape, and why the type column is what keeps old consumers working.
+description: One row per relationship, eleven variants sharing one shape, and why the type column is what keeps old consumers working.
 resource: ../../lib/classes/entry_link.dart
 tags: [domain, links, relationships]
 status: stable
@@ -24,6 +24,10 @@ sources:
     resource: ../../docs/adr/0140-a-goal-is-constituted-by-its-charter-entries.md
     title: ADR 0140 — the charter link, pointing from the entry into its goal
     last_modified: 2026-10-18
+  - id: adr-0194
+    resource: ../../docs/adr/0194-a-goal-link-ties-a-task-to-the-goal-it-serves.md
+    title: ADR 0194 — the goal link, from a goal to the tasks that serve it
+    last_modified: 2026-12-16
   - id: link-upsert
     resource: ../../lib/database/database_links_ratings.dart
     title: JournalDb.upsertEntryLink, linksBetween and the live-link reads
@@ -50,10 +54,11 @@ sources:
     last_modified: 2026-09-27
 ---
 
-# Ten variants, one shape
+# Eleven variants, one shape
 
 `EntryLink` is a union of `basic`, `rating`, `project`, `relationship`,
-`charter`, `blocks`, `followsUp`, `duplicates`, `fixes`, `supersedes` —
+`charter`, `goal`, `blocks`, `followsUp`, `duplicates`, `fixes`,
+`supersedes` —
 mirrored by `EntryLinkType`.
 
 **Every variant has the same shape**: id, `fromId`, `toId`, timestamps, vector
@@ -64,7 +69,7 @@ existing `type = 'BasicLink'` consumer — recorded-time attribution, capture
 attachment, the generic linked-entries list — stays **structurally blind** to
 typed edges. Typed relationships were added without migrating a single consumer.
 
-![Ten variants, one shape](diagrams/entry-links-1.svg)
+![Eleven variants, one shape](diagrams/entry-links-1.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -104,6 +109,15 @@ Every check-in reader walks the goal's outgoing links, so a charter entry can
 never be read as a check-in — and an older build, which folds the unknown
 variant into a `BasicLink`, keeps the direction and so keeps that guarantee.
 `JournalDb.charterLinksToGoal` reads them by `(to_id, type)`.
+
+**A type can opt out of propagation.** Writing an entity notifies the
+entries that link to it, read by `parentLinkedEntityIds`. That query leaves
+`GoalLink` rows out (ADR 0194): a goal's row is what its agent watches for
+check-ins, and a task that serves the goal is edited far more often than the
+goal is checked in on. `JournalDb.goalLinkTargets` and `goalLinkSources` read
+the tie in each direction, and also accept the `BasicLink` an older build
+folded it into, recognised by its derived id (`entryLinkId` with type
+`'GoalLink'`).
 
 **Only these columns are queryable.** Everything else an `EntryLink` carries —
 `vectorClock`, `collapsed`, `deletedAt` — lives inside `serialized`.

@@ -313,6 +313,57 @@ mixin _JournalDbLinksRatings
     };
   }
 
+  /// The ids of what [goalId]'s live goal links point at: the tasks that
+  /// serve the goal (ADR 0194). The targets are not checked to be tasks, or
+  /// live — the caller resolves them.
+  Future<Set<String>> goalLinkTargets(String goalId) async => {
+    for (final link in await _goalLinks(fromId: goalId)) link.toId,
+  };
+
+  /// The journal ids of the goals [taskId] serves: the sources of the live
+  /// goal links into it (ADR 0194).
+  Future<Set<String>> goalLinkSources(String taskId) async => {
+    for (final link in await _goalLinks(toId: taskId)) link.fromId,
+  };
+
+  /// The live goal links from [fromId] or into [toId] — exactly one of the
+  /// two is given. Hidden links are left out: this app never hides a goal
+  /// link, so a hidden one is a removal in flight.
+  ///
+  /// Also a goal link an OLDER build received before this device upgraded
+  /// and stored as a `BasicLink`: its id is still the one derived from the
+  /// goal type and the pair, which no real basic link can carry, so it is
+  /// read as the goal link it is (the [charterLinksToGoal] rule).
+  Future<List<EntryLink>> _goalLinks({String? fromId, String? toId}) async {
+    assert((fromId == null) != (toId == null), 'give one end, not both');
+    final goalType = entryLinkTypeDbName(EntryLinkType.goal);
+    final rows =
+        await (select(linkedEntries)..where(
+              (t) =>
+                  (fromId != null
+                      ? t.fromId.equals(fromId)
+                      : t.toId.equals(toId!)) &
+                  t.type.isIn([
+                    goalType,
+                    entryLinkTypeDbName(EntryLinkType.basic),
+                  ]) &
+                  (t.hidden.isNull() | t.hidden.equals(false)) &
+                  _linkIsLive,
+            ))
+            .get();
+    return [
+      for (final row in rows)
+        if (row.type == goalType ||
+            row.id ==
+                entryLinkId(
+                  fromId: row.fromId,
+                  toId: row.toId,
+                  type: goalType,
+                ))
+          entryLinkFromLinkedDbEntry(row),
+    ];
+  }
+
   /// The live charter links into [goalId]: one per charter entry, each
   /// pointing from the entry to the goal (ADR 0140). Served by the
   /// `(to_id, type)` index. Hidden links are left out — a charter link is

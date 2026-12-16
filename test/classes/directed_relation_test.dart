@@ -85,6 +85,10 @@ void main() {
         () => const DirectedRelation(EntryLinkType.charter).wireName,
         throwsStateError,
       );
+      expect(
+        () => const DirectedRelation(EntryLinkType.goal).wireName,
+        throwsStateError,
+      );
     });
   });
 
@@ -127,6 +131,10 @@ void main() {
       );
       expect(
         () => const DirectedRelation(EntryLinkType.charter).englishPhrase,
+        throwsStateError,
+      );
+      expect(
+        () => const DirectedRelation(EntryLinkType.goal).englishPhrase,
         throwsStateError,
       );
     });

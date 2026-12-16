@@ -3,6 +3,7 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
+import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 
 void main() {
   test('prose is written in the FACTS language, never a guessed one', () {
@@ -95,8 +96,8 @@ void main() {
     );
   });
 
-  test('the tool surface includes the shared reply carrier and ten goal '
-      'tools', () {
+  test('the tool surface includes the shared reply carrier and eleven '
+      'goal tools', () {
     expect(
       [for (final tool in goalAgentTools) tool.name],
       [
@@ -110,6 +111,7 @@ void main() {
         GoalAgentToolNames.recordGoalObservation,
         GoalAgentToolNames.searchGoalMemory,
         GoalAgentToolNames.askGoalQuestion,
+        GoalAgentToolNames.proposeGoalNextStep,
         GoalAgentToolNames.rememberGoalFact,
       ],
     );
@@ -187,6 +189,31 @@ void main() {
               as Map<String, dynamic>)['items']
           as Map<String, dynamic>)['required'],
       ['criterionId', 'action'],
+    );
+  });
+
+  test('the next-step tool asks for one titled action with an optional '
+      'day, and carries its own rules: the prompt has no room (ADR 0194)', () {
+    final tool = goalAgentTools.singleWhere(
+      (tool) => tool.name == GoalAgentToolNames.proposeGoalNextStep,
+    );
+    expect(tool.name, 'propose_goal_next_step');
+    expect(
+      tool.description,
+      allOf(
+        contains('ONE next step'),
+        contains('work.nextStep is null'),
+        contains('one small, concrete action'),
+        contains('only once the user accepts it'),
+      ),
+    );
+    expect(tool.parameters['required'], ['title']);
+    expect(tool.parameters['additionalProperties'], isFalse);
+    final properties = tool.parameters['properties'] as Map<String, dynamic>;
+    expect(properties.keys, ['title', 'due']);
+    expect(
+      (properties['title'] as Map<String, dynamic>)['maxLength'],
+      goalNextStepTitleLimit,
     );
   });
 

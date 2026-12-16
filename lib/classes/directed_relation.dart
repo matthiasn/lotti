@@ -58,7 +58,7 @@ class DirectedRelation {
   ///
   /// This is the value agent tool schemas enumerate and LLM tool calls carry;
   /// it must stay stable because persisted change-set proposals reference it.
-  /// Throws [StateError] for `rating`/`project`/`relationship`/`charter`,
+  /// Throws [StateError] for `rating`/`project`/`relationship`/`charter`/`goal`,
   /// which are not task relationships and never appear in
   /// [relationshipDirectedOptions].
   String get wireName {
@@ -79,6 +79,7 @@ class DirectedRelation {
       case EntryLinkType.project:
       case EntryLinkType.relationship:
       case EntryLinkType.charter:
+      case EntryLinkType.goal:
         throw StateError('$type is not a task relationship');
     }
   }
@@ -108,6 +109,7 @@ class DirectedRelation {
       case EntryLinkType.project:
       case EntryLinkType.relationship:
       case EntryLinkType.charter:
+      case EntryLinkType.goal:
         throw StateError('$type is not a task relationship');
     }
   }

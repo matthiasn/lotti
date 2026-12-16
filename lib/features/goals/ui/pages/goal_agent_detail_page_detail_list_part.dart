@@ -140,10 +140,13 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
           ],
         ],
       ),
+      // What to do next, and the tasks behind it (ADR 0194) — right under
+      // the read, since it is the one thing on the page to act on. Like the
+      // charter card it carries its own leading gap and renders nothing
+      // while it has nothing to show.
+      GoalNextStepCard(agentId: agentId, editable: isActive),
       // What the goal is FOR, in the user's words (ADR 0140) — under the
-      // read it shapes, so the agent's answer still leads the page. The card
-      // carries its own leading gap and renders nothing while it has nothing
-      // to show.
+      // read it shapes, so the agent's answer still leads the page.
       GoalCharterCard(agentId: agentId, editable: isActive),
       // What the agent learned from the user (ADR 0057) — beside what the
       // user wrote the goal is for, and only once there is something.

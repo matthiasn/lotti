@@ -135,6 +135,133 @@ void main() {
     verify(() => agents.markReportStale('agent-2')).called(1);
   });
 
+  group('tasks serving a goal (ADR 0194)', () {
+    late Map<String, Set<String>> taskIds;
+    late List<String> reads;
+
+    setUp(() {
+      taskIds = {
+        'goal-1': {'shoes'},
+        'goal-2': {'bedtime'},
+      };
+      reads = [];
+      notifier = GoalCheckInNotifier(
+        goalRepository: goals,
+        agentService: agents,
+        updateNotifications: notifications,
+        goalTaskIds: (goalId) async {
+          reads.add(goalId);
+          return taskIds[goalId] ?? const {};
+        },
+      );
+    });
+
+    test(
+      'a change to a linked task marks only its goal stale, never a wake',
+      () async {
+        notifier.start(['agent-1', 'agent-2']);
+        await emit(const {});
+
+        await emit({'shoes', 'TASK'});
+
+        verify(() => agents.markReportStale('agent-1')).called(1);
+        verifyNever(() => agents.markReportStale('agent-2'));
+      },
+    );
+
+    test(
+      'a task linked later is watched once the goal row is written',
+      () async {
+        notifier.start(['agent-1']);
+        await emit(const {});
+        await emit({'race'});
+        verifyNever(() => agents.markReportStale(any()));
+
+        // Linking notifies both ends; the goal's id makes the notifier read
+        // its tasks again.
+        taskIds['goal-1'] = {'shoes', 'race'};
+        await emit({'goal-1', 'race'});
+        clearInteractions(agents);
+
+        await emit({'race'});
+
+        verify(() => agents.markReportStale('agent-1')).called(1);
+        expect(reads, ['goal-1', 'goal-1']);
+      },
+    );
+
+    test(
+      'an older read finishing last does not replace the newer one',
+      () async {
+        final answers = <Completer<Set<String>>>[];
+        notifier = GoalCheckInNotifier(
+          goalRepository: goals,
+          agentService: agents,
+          updateNotifications: notifications,
+          goalTaskIds: (_) {
+            answers.add(Completer<Set<String>>());
+            return answers.last.future;
+          },
+        )..start(['agent-1']);
+        // A link is written while the first read is still out.
+        await emit({'goal-1'});
+        clearInteractions(agents);
+        expect(answers, hasLength(2));
+
+        // The read that saw the link answers first, the older one last.
+        answers[1].complete({'race'});
+        await emit(const {});
+        answers[0].complete(const {});
+        await emit(const {});
+
+        await emit({'race'});
+
+        verify(() => agents.markReportStale('agent-1')).called(1);
+      },
+    );
+
+    test('a goal watched mid-session has its tasks read', () async {
+      notifier
+        ..start(['agent-1'])
+        ..watch('agent-2');
+      await emit(const {});
+
+      await emit({'bedtime'});
+
+      verify(() => agents.markReportStale('agent-2')).called(1);
+    });
+
+    test('a goal that went dormant no longer answers for its tasks', () async {
+      notifier
+        ..start(['agent-1', 'agent-2'])
+        ..unwatch('agent-1');
+      await emit(const {});
+
+      await emit({'shoes'});
+
+      verifyNever(() => agents.markReportStale(any()));
+    });
+
+    test('a failed read keeps the tasks it had', () async {
+      var failing = false;
+      notifier = GoalCheckInNotifier(
+        goalRepository: goals,
+        agentService: agents,
+        updateNotifications: notifications,
+        goalTaskIds: (_) async =>
+            failing ? throw StateError('db') : const {'shoes'},
+      )..start(['agent-1']);
+      await emit(const {});
+      failing = true;
+      await emit({'goal-1'});
+      clearInteractions(agents);
+
+      await emit({'shoes'});
+
+      verify(() => agents.markReportStale('agent-1')).called(1);
+    });
+  });
+
   test('stopping ends the watch', () async {
     notifier
       ..start(['agent-1'])
