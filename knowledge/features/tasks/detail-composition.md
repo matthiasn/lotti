@@ -442,7 +442,8 @@ stay on the Details trigger and the editable read-outs.
 
 `TaskMetaSection` lists every attribute as a descriptive **label + value**
 row — Status, Priority, Category, Project (once a category exists), Due date,
-**Estimate**, Labels, People (while `enable_relationships` is on), and an AI
+**Estimate**, Labels, Goals (while `enable_unified_goals` is on), People (while
+`enable_relationships` is on), and an AI
 spend row for tasks with recorded AI calls. People are the relationships
 feature's `RelationshipLink`s to the task — the rows that put it on each
 person's timeline — read through `taskPeopleProvider` and changed through
@@ -450,7 +451,13 @@ person's timeline — read through `taskPeopleProvider` and changed through
 [`task_people_ports.dart`](../../../lib/features/tasks/state/task_people_ports.dart)
 the composition root fills, since tasks rank below relationships. There is no
 people field on `TaskData`: the link is the one record, so the task and the
-person's page cannot disagree. Each editable row opens its existing modal picker through the shared
+person's page cannot disagree. Goals are the goals feature's `GoalLink`s to
+the task (ADR 0194), behind the same kind of seam
+([`task_goal_ports.dart`](../../../lib/features/tasks/state/task_goal_ports.dart),
+filled by
+[`task_goal_wiring.dart`](../../../lib/beamer/task_goal_wiring.dart)): the row
+names the goals the task serves and opens the goal picker, and the task's
+*Linked from* list leaves goals out. Each editable row opens its existing modal picker through the shared
 `TaskMetaPickers` (also used by the crumb), and the section watches the task
 so a persisted edit updates the open host immediately. The Estimate row keeps
 the `{tracked} of {estimate}` read (`1h 30m of 2h`, never a clock-like

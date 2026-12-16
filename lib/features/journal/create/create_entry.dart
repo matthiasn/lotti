@@ -113,6 +113,10 @@ class TaskCreator {
   /// own linking (the link picker writes one typed edge) would otherwise have to
   /// unpick a plain link to get the context across.
   ///
+  /// A [uuidV5Input] derives the task's id from it, so a caller that may run
+  /// twice for one intent — a confirmed agent proposal — creates one task:
+  /// the second write is refused and null is returned.
+  ///
   /// Failures along the way (project lookup, project link, title indexing) are
   /// reported to the profile logger.
   Future<Task?> createTask({
@@ -124,6 +128,7 @@ class TaskCreator {
     DateTime? due,
     String title = '',
     String? inheritContextFrom,
+    String? uuidV5Input,
   }) async {
     final now = DateTime.now();
     var effectiveCategoryId = categoryId;
@@ -205,6 +210,7 @@ class TaskCreator {
       labelIds: nonEmptyLabelIds == null || nonEmptyLabelIds.isEmpty
           ? null
           : nonEmptyLabelIds,
+      uuidV5Input: uuidV5Input,
     );
 
     if (task != null && projectId != null) {

@@ -272,6 +272,18 @@ sources:
     resource: ../../lib/features/goals/service/goal_follow_service.dart
     title: GoalFollowService — one goal's done day wakes the goals that follow it
     last_modified: 2026-12-04
+  - id: goal-tasks
+    resource: ../../lib/features/goals/repository/goal_task_repository.dart
+    title: GoalTaskRepository — the tasks serving a goal, and the goals a task serves
+    last_modified: 2026-12-16
+  - id: goal-next-step
+    resource: ../../lib/features/goals/service/goal_next_step_service.dart
+    title: GoalNextStepService — the task added on the goal page, and the accepted proposal
+    last_modified: 2026-12-16
+  - id: adr-0194
+    resource: ../../docs/adr/0194-a-goal-link-ties-a-task-to-the-goal-it-serves.md
+    title: ADR 0194 — A goal link ties a task to the goal it serves
+    last_modified: 2026-12-16
 ---
 
 # Goal Agents — Runtime
@@ -2973,6 +2985,70 @@ rerun may name — so it never stands in for the status banner an off-track
 goal needs. With a dismissal cooldown running, the
 question is still asked; only its banner is withheld.
 
+## Tasks that serve a goal
+
+A goal is tied to the tasks that move it by `GoalLink`s from the goal's
+journal row to each task (ADR 0194). `GoalTaskRepository` reads and writes
+them: `tasksOf(goalId)`, `goalsOf(taskId)`, `link`, `unlink` and `setGoals`,
+which writes only the difference to a chosen set. A task may serve several
+goals. The task page's *Goals* row reaches it through two ports the
+composition root fills
+([task detail](tasks/detail-composition.md#one-section-two-hosts)), and
+`showGoalPicker` in
+[`goal_picker_sheet.dart`](../../lib/features/goals/ui/goal_picker_sheet.dart)
+is the multi-select over the active goals; a goal the task serves that is no
+longer active stays selected through Apply.
+
+**The next step is derived.** `goalOpenTasks` orders a goal's open tasks by
+due date, then newest first, and its first element is the next step. Nothing
+stores it, so finishing the task promotes the next one. `GoalNextStepCard`
+shows it on the goal page above the charter, with how many more are open and
+done; *Add next step* makes a task in the goal's category, as private as the
+goal, linked before it opens.
+
+**The agent reads the work.** `goalWorkFacts` renders the FACTS section
+`work`: `nextStep`, up to five `otherOpenTasks`, `openTaskCount`, up to five
+`recentlyDone` and `doneTaskCount`, titles cut at 120 characters. A read that
+fails costs the wake its `work` section and is logged; it never fails the
+wake.
+
+**The agent may propose one.** `propose_goal_next_step` (`title`, optional
+`due`) is on the wire only while `work.nextStep` is null and no earlier
+proposal waits (`goalNextStepAllowed`), and the strategy takes it once per
+wake. Its rules live in the tool description, because the system prompt is at
+its size cap.
+
+![Tasks that serve a goal](diagrams/goals-15.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  %% draw: {"focal":["pending"]}
+    [*] --> offered: no open task serves the goal\nand no proposal waits
+    offered --> pending: a wake calls\npropose_goal_next_step
+    pending --> offered: the user rejects it
+    pending --> open: the user confirms it\n(task made and linked)
+    open --> offered: the task is done or rejected
+```
+
+</details>
+
+A proposal is a self-targeted pending change set, shown in the goal page's
+pending changes. Confirming it runs `GoalToolDispatcher` →
+`GoalNextStepService.accept`, which derives the task's id from the change
+item's `ChangeEffect`: the same proposal accepted on two devices makes one
+task, a second acceptance only writes a missing link again, and a task the
+user deleted since is neither brought back nor relinked.
+
+**A task's edit does not wake the goal.** `parentLinkedEntityIds` leaves
+`GoalLink` rows out, so editing a linked task never notifies the goal's row,
+which the agent reads as a check-in. `GoalCheckInNotifier` keeps each watched
+goal's task ids instead, re-read when the goal's row is written, and marks
+the goal's report out of date when one of them changes. Linking or unlinking
+still notifies both ends once.
+
 ## Unknown criterion kinds
 
 A criterion kind this build does not know decodes as
@@ -3021,7 +3097,7 @@ for the follower's agent, which then decides what that means for it.
   [planning chat](daily_os_next/planning-chat.md)'s evening prompt, which
   offers to plan tomorrow.
 
-![Goals that follow goals](diagrams/goals-15.svg)
+![Goals that follow goals](diagrams/goals-16.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3094,3 +3170,5 @@ succeed. Their conditions differ:
 - [Agents](agents/) — the shared runtime this plugs into.
 - [Daily OS](daily_os_next/) — the reference plug-in implementation.
 - ADRs 0053–0058 in `docs/adr/` — the decision record for this feature.
+- [Entry links](../domain/entry-links.md) — the `goal` variant and why it
+  does not propagate a task's edits.

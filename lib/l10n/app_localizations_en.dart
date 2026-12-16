@@ -9061,6 +9061,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalMetricLegendOnTarget => 'On target';
 
   @override
+  String get goalNextStepAdd => 'Add next step';
+
+  @override
+  String get goalNextStepAddFailed => 'Could not add the next step.';
+
+  @override
+  String get goalNextStepAllDone =>
+      'Every step so far is done. What comes next?';
+
+  @override
+  String goalNextStepDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count done',
+      one: '1 done',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepDue(String date) {
+    return 'By $date';
+  }
+
+  @override
+  String get goalNextStepEmpty =>
+      'No next step yet. One small thing you can do this week keeps a goal moving.';
+
+  @override
+  String goalNextStepMoreOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more to do',
+      one: '1 more to do',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepProposalSummary(String title) {
+    return 'Next step: $title';
+  }
+
+  @override
+  String get goalNextStepTitle => 'Next step';
+
+  @override
+  String get goalNextStepUntitled => 'Task without a title';
+
+  @override
   String get goalNudgeStatusDismissed => 'Dismissed';
 
   @override
@@ -9093,6 +9145,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalPendingProposalBadge => 'Proposal awaiting review';
+
+  @override
+  String get goalPickerSearchHint => 'Search goals';
 
   @override
   String get goalProgressAgesOut => 'ages out tonight';
@@ -17846,6 +17901,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adds a linked note for details and thoughts.';
 
   @override
+  String get taskGoalsPickerTitle => 'Goals this task is for';
+
+  @override
+  String get taskGoalsSaveFailed => 'Could not update the goals of this task.';
+
+  @override
   String get taskHistoryTitle => 'History';
 
   @override
@@ -18016,6 +18077,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskMetaEstimateLabel => 'Estimate';
+
+  @override
+  String get taskMetaGoalsLabel => 'Goals';
 
   @override
   String get taskMetaLabelsLabel => 'Labels';

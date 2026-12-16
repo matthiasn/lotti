@@ -9213,6 +9213,60 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalMetricLegendOnTarget => 'V cíli';
 
   @override
+  String get goalNextStepAdd => 'Přidat další krok';
+
+  @override
+  String get goalNextStepAddFailed => 'Další krok se nepodařilo přidat.';
+
+  @override
+  String get goalNextStepAllDone =>
+      'Všechny dosavadní kroky jsou hotové. Co bude dál?';
+
+  @override
+  String goalNextStepDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hotových',
+      few: '$count hotové',
+      one: '1 hotový',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepDue(String date) {
+    return 'Do $date';
+  }
+
+  @override
+  String get goalNextStepEmpty =>
+      'Zatím žádný další krok. Jedna malá věc, kterou můžeš tento týden udělat, udrží cíl v pohybu.';
+
+  @override
+  String goalNextStepMoreOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'zbývá $count dalších',
+      few: 'zbývají $count další',
+      one: 'zbývá 1 další',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepProposalSummary(String title) {
+    return 'Další krok: $title';
+  }
+
+  @override
+  String get goalNextStepTitle => 'Další krok';
+
+  @override
+  String get goalNextStepUntitled => 'Úkol bez názvu';
+
+  @override
   String get goalNudgeStatusDismissed => 'Odmítnuto';
 
   @override
@@ -9245,6 +9299,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalPendingProposalBadge => 'Návrh čeká na posouzení';
+
+  @override
+  String get goalPickerSearchHint => 'Hledat cíle';
 
   @override
   String get goalProgressAgesOut => 'dnes vypadne';
@@ -18185,6 +18242,13 @@ class AppLocalizationsCs extends AppLocalizations {
       'Přidá propojenou poznámku na podrobnosti a myšlenky.';
 
   @override
+  String get taskGoalsPickerTitle => 'Cíle, kterým tento úkol slouží';
+
+  @override
+  String get taskGoalsSaveFailed =>
+      'Cíle tohoto úkolu se nepodařilo aktualizovat.';
+
+  @override
   String get taskHistoryTitle => 'Historie';
 
   @override
@@ -18356,6 +18420,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get taskMetaEstimateLabel => 'Odhad';
+
+  @override
+  String get taskMetaGoalsLabel => 'Cíle';
 
   @override
   String get taskMetaLabelsLabel => 'Štítky';

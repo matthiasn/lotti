@@ -26,6 +26,7 @@ import '../../../../helpers/path_provider.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../goals/helpers/goal_task_fixtures.dart';
 
 JournalDbEntity _journalDbEntity(JournalEntity entity) {
   String type;
@@ -41,6 +42,8 @@ JournalDbEntity _journalDbEntity(JournalEntity entity) {
     type = 'ProjectEntry';
   } else if (entity is RelationshipEntry) {
     type = 'Relationship';
+  } else if (entity is GoalEntry) {
+    type = 'Goal';
   } else {
     type = 'JournalEntry';
   }
@@ -295,5 +298,38 @@ void main() {
         expect(find.byKey(ValueKey(testTextEntry.meta.id)), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'hides GoalEntry but keeps other linked entries — a goal links the '
+      'tasks that serve it and owns a page this card cannot route to',
+      (tester) async {
+        mockLinkedFromEntries([
+          goalTestEntry('goal-mixed', title: 'Run 10 km'),
+          testTextEntry,
+        ]);
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            LinkedFromEntriesWidget(testTask),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Linked from:'), findsOneWidget);
+        expect(find.text('Run 10 km'), findsNothing);
+        expect(find.byKey(ValueKey(testTextEntry.meta.id)), findsOneWidget);
+      },
+    );
+
+    testWidgets('hides the card when a goal is the only linked entry', (
+      tester,
+    ) async {
+      mockLinkedFromEntries([goalTestEntry('goal-only', title: 'Run 10 km')]);
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          LinkedFromEntriesWidget(testTask),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Linked from:'), findsNothing);
+    });
   });
 }

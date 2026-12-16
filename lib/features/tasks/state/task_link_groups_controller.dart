@@ -208,6 +208,9 @@ class TaskLinkGroupsController extends AsyncNotifier<TaskLinkGroups> {
         charter: (_) => throw StateError(
           'unexpected CharterLink from a task-relationship link query',
         ),
+        goal: (_) => throw StateError(
+          'unexpected GoalLink from a task-relationship link query',
+        ),
         blocks: (_) => TaskLinkKind.blocks,
         followsUp: (_) => TaskLinkKind.followsUp,
         duplicates: (_) => TaskLinkKind.duplicates,

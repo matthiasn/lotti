@@ -45,6 +45,7 @@ export 'package:lotti/classes/directed_relation.dart';
     case EntryLinkType.project:
     case EntryLinkType.relationship:
     case EntryLinkType.charter:
+    case EntryLinkType.goal:
       return null;
   }
 }

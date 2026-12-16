@@ -146,12 +146,30 @@ abstract class EntryLink with _$EntryLink {
     DateTime? deletedAt,
   }) = CharterLink;
 
+  /// `fromId` is a goal's journal row; `toId` is a task that serves the
+  /// goal — a step toward it, such as the next step a coaching session
+  /// ends on — mirroring [ProjectLink]'s direction. A goal's other outgoing
+  /// links are its check-ins, which are notes and recordings, so readers
+  /// tell the two apart by the target's journal `type`, on this build and
+  /// on an older one that reads this link as a basic link. See ADR 0194.
+  const factory goal({
+    required String id,
+    required String fromId,
+    required String toId,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required VectorClock? vectorClock,
+    bool? hidden,
+    bool? collapsed,
+    DateTime? deletedAt,
+  }) = GoalLink;
+
   factory fromJson(Map<String, dynamic> json) => _$EntryLinkFromJson(json);
 }
 
 /// The closed vocabulary of task-relationship semantics an [EntryLink] can
-/// carry, plus the pre-existing untyped variants and the goal charter role
-/// (ADR 0140). Growing this enum requires an ADR 0042 amendment (see "the
+/// carry, plus the pre-existing untyped variants, the goal charter role
+/// (ADR 0140) and the goal's tasks (ADR 0194). Growing this enum requires an ADR 0042 amendment (see "the
 /// typed vocabulary is closed by design").
 enum EntryLinkType {
   basic,
@@ -164,6 +182,7 @@ enum EntryLinkType {
   supersedes,
   relationship,
   charter,
+  goal,
 }
 
 /// Builds the [EntryLink] union member matching this [EntryLinkType], so
@@ -302,6 +321,18 @@ extension EntryLinkTypeFactory on EntryLinkType {
           collapsed: collapsed,
           deletedAt: deletedAt,
         );
+      case EntryLinkType.goal:
+        return EntryLink.goal(
+          id: id,
+          fromId: fromId,
+          toId: toId,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          vectorClock: vectorClock,
+          hidden: hidden,
+          collapsed: collapsed,
+          deletedAt: deletedAt,
+        );
     }
   }
 }
@@ -321,6 +352,7 @@ String entryLinkTypeDbName(EntryLinkType type) => switch (type) {
   EntryLinkType.supersedes => 'SupersedesLink',
   EntryLinkType.relationship => 'RelationshipLink',
   EntryLinkType.charter => 'CharterLink',
+  EntryLinkType.goal => 'GoalLink',
 };
 
 /// The [EntryLinkType] of [link]'s union variant — the inverse of
@@ -338,6 +370,7 @@ EntryLinkType entryLinkTypeOf(EntryLink link) => link.map(
   supersedes: (_) => EntryLinkType.supersedes,
   relationship: (_) => EntryLinkType.relationship,
   charter: (_) => EntryLinkType.charter,
+  goal: (_) => EntryLinkType.goal,
 );
 
 /// The `linked_entries.type` column value for [link]'s union variant. Shared
@@ -354,6 +387,7 @@ String entryLinkTypeName(EntryLink link) => link.map(
   supersedes: (_) => 'SupersedesLink',
   relationship: (_) => 'RelationshipLink',
   charter: (_) => 'CharterLink',
+  goal: (_) => 'GoalLink',
 );
 
 /// The `updatedAt` for a local edit of a link whose stored version is

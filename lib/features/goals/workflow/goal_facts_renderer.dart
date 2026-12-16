@@ -85,6 +85,7 @@ class GoalFactsRenderer {
     Map<String, Object?>? previousBriefing,
     Map<String, Object?>? charter,
     Map<String, Object?>? knowledge,
+    Map<String, Object?>? work,
     GoalBriefingLanguage? language,
   }) {
     final now = clock.now();
@@ -163,6 +164,8 @@ class GoalFactsRenderer {
       'charter': ?charter,
       // Facts the user confirmed about themselves and the goal (ADR 0057).
       'knowledge': ?knowledge,
+      // The tasks serving the goal, its next step first (ADR 0194).
+      'work': ?work,
       'evaluation': {
         'referenceIsCurrentDay': _isToday(evaluationReference, now),
         'todayGuidance': _todayGuidanceJson(

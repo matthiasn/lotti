@@ -367,6 +367,31 @@ void main() {
       },
     );
 
+    test('createTask derives the id from a uuidV5Input, so a repeated '
+        'create makes no second task', () async {
+      final first = await creator.createTask(
+        title: 'Buy running shoes',
+        uuidV5Input: 'goal-agent:item-1:task',
+      );
+      final again = await creator.createTask(
+        title: 'Buy running shoes, again',
+        uuidV5Input: 'goal-agent:item-1:task',
+      );
+      final other = await creator.createTask(
+        title: 'Buy running shoes',
+        uuidV5Input: 'goal-agent:item-2:task',
+      );
+
+      // The id is taken, so the repeat creates nothing and the first task
+      // keeps its title; another input is another task.
+      expect(again, isNull);
+      final stored = await getIt<JournalDb>().journalEntityById(
+        first!.meta.id,
+      );
+      expect((stored! as Task).data.title, 'Buy running shoes');
+      expect(other?.meta.id, isNot(first.meta.id));
+    });
+
     test('createTask persists inherited task filters', () async {
       const categoryId = 'filtered-category';
       const projectId = 'filtered-project';

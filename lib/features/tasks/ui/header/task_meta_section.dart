@@ -10,6 +10,7 @@ import 'package:lotti/features/design_system/components/task_filters/design_syst
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
+import 'package:lotti/features/tasks/state/task_goal_ports.dart';
 import 'package:lotti/features/tasks/state/task_people_ports.dart';
 import 'package:lotti/features/tasks/ui/header/task_meta_pickers.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_ai_cost_indicator.dart';
@@ -152,10 +153,33 @@ class TaskMetaSection extends ConsumerWidget {
           value: _LabelsValue(task: task),
           onTap: () => TaskMetaPickers.openLabelSelector(context, task),
         ),
+        ..._goalsRow(context, ref),
         ..._peopleRow(context, ref),
         ..._aiSpendRow(context, ref),
       ],
     );
+  }
+
+  /// The goals the task serves, changed through the goal picker. Left out
+  /// where no editor is wired — the Goals feature is off.
+  List<Widget> _goalsRow(BuildContext context, WidgetRef ref) {
+    final edit = ref.watch(taskGoalEditorProvider);
+    if (edit == null) return const [];
+    // `.value` keeps the names in the row while a link write re-reads them.
+    final goals =
+        ref.watch(taskGoalsProvider(taskId)).value ?? const <GoalEntry>[];
+    return [
+      TaskMetaFieldRow(
+        density: density,
+        label: context.messages.taskMetaGoalsLabel,
+        value: _NamesValue(names: [for (final goal in goals) goal.data.title]),
+        onTap: () => edit(
+          context,
+          taskId: taskId,
+          currentIds: {for (final goal in goals) goal.meta.id},
+        ),
+      ),
+    ];
   }
 
   /// Who the task is with, changed through the person picker. Left out

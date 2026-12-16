@@ -6533,6 +6533,68 @@
   "@goalMetricLegendOnTarget": {
     "description": "Legend entry for a day whose measured value met the goal target."
   },
+  "goalNextStepAdd": "Add next step",
+  "@goalNextStepAdd": {
+    "description": "Button and tooltip that add a new task as the goal's next step."
+  },
+  "goalNextStepAddFailed": "Could not add the next step.",
+  "@goalNextStepAddFailed": {
+    "description": "Error toast when the next-step task could not be created."
+  },
+  "goalNextStepAllDone": "Every step so far is done. What comes next?",
+  "@goalNextStepAllDone": {
+    "description": "Shown on the goal page's Next step card when every task serving the goal is finished."
+  },
+  "goalNextStepDone": "{count, plural, =1{1 done} other{{count} done}}",
+  "@goalNextStepDone": {
+    "description": "How many finished tasks serve the goal.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalNextStepDue": "By {date}",
+  "@goalNextStepDue": {
+    "description": "When the next step is due, under its title.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Sat, Jan 2"
+      }
+    }
+  },
+  "goalNextStepEmpty": "No next step yet. One small thing you can do this week keeps a goal moving.",
+  "@goalNextStepEmpty": {
+    "description": "Shown on the goal page's Next step card when no task serves the goal yet."
+  },
+  "goalNextStepMoreOpen": "{count, plural, =1{1 more to do} other{{count} more to do}}",
+  "@goalNextStepMoreOpen": {
+    "description": "How many open tasks serve the goal besides the next step.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalNextStepProposalSummary": "Next step: {title}",
+  "@goalNextStepProposalSummary": {
+    "description": "Row text of the goal agent's proposed next step, awaiting the user's decision.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Buy running shoes"
+      }
+    }
+  },
+  "goalNextStepTitle": "Next step",
+  "@goalNextStepTitle": {
+    "description": "Title of the goal page card showing the one task to do next toward the goal."
+  },
+  "goalNextStepUntitled": "Task without a title",
+  "@goalNextStepUntitled": {
+    "description": "Stands in for the title of a next-step task that has none yet."
+  },
   "goalNudgeStatusDismissed": "Dismissed",
   "goalNudgeStatusExpired": "Expired",
   "goalNudgeStatusRetired": "Retired",
@@ -6562,6 +6624,10 @@
   "goalPendingProposalBadge": "Proposal awaiting review",
   "@goalPendingProposalBadge": {
     "description": "Badge on an agent card when a revision proposal is pending."
+  },
+  "goalPickerSearchHint": "Search goals",
+  "@goalPickerSearchHint": {
+    "description": "Search field hint in the goal picker sheet."
   },
   "goalProgressAgesOut": "ages out tonight",
   "goalProgressCompactSemantics": "{count, plural, =0{No successful days in the trailing seven-day window} =1{1 successful day in the trailing seven-day window} other{{count} successful days in the trailing seven-day window}}",
@@ -11967,6 +12033,14 @@
   "taskFirstRunRecordAudioHint": "Opens the recorder without starting to record.",
   "taskFirstRunWriteNote": "Write a note",
   "taskFirstRunWriteNoteHint": "Adds a linked note for details and thoughts.",
+  "taskGoalsPickerTitle": "Goals this task is for",
+  "@taskGoalsPickerTitle": {
+    "description": "Title of the sheet for choosing which goals a task serves."
+  },
+  "taskGoalsSaveFailed": "Could not update the goals of this task.",
+  "@taskGoalsSaveFailed": {
+    "description": "Error toast when changing a task's goals could not be saved."
+  },
   "taskHistoryTitle": "History",
   "taskLabelsCount": "{count, plural, =1{1 label} other{{count} labels}}",
   "@taskLabelsCount": {
@@ -12042,6 +12116,10 @@
   "taskMetaDetailsButton": "Details",
   "taskMetaDueDateLabel": "Due date",
   "taskMetaEstimateLabel": "Estimate",
+  "taskMetaGoalsLabel": "Goals",
+  "@taskMetaGoalsLabel": {
+    "description": "Label of the task details row naming the goals the task serves."
+  },
   "taskMetaLabelsLabel": "Labels",
   "taskMetaPeopleLabel": "People",
   "@taskMetaPeopleLabel": {

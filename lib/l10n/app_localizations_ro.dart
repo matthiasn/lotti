@@ -9266,6 +9266,60 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalMetricLegendOnTarget => 'În țintă';
 
   @override
+  String get goalNextStepAdd => 'Adăugați pasul următor';
+
+  @override
+  String get goalNextStepAddFailed => 'Pasul următor nu a putut fi adăugat.';
+
+  @override
+  String get goalNextStepAllDone =>
+      'Toți pașii de până acum sunt finalizați. Ce urmează?';
+
+  @override
+  String goalNextStepDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count finalizate',
+      few: '$count finalizate',
+      one: '1 finalizat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepDue(String date) {
+    return 'Până pe $date';
+  }
+
+  @override
+  String get goalNextStepEmpty =>
+      'Încă nu există un pas următor. Un lucru mic pe care îl puteți face săptămâna aceasta menține un obiectiv în mișcare.';
+
+  @override
+  String goalNextStepMoreOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'încă $count de făcut',
+      few: 'încă $count de făcut',
+      one: 'încă 1 de făcut',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepProposalSummary(String title) {
+    return 'Pasul următor: $title';
+  }
+
+  @override
+  String get goalNextStepTitle => 'Pasul următor';
+
+  @override
+  String get goalNextStepUntitled => 'Sarcină fără titlu';
+
+  @override
   String get goalNudgeStatusDismissed => 'Respins';
 
   @override
@@ -9299,6 +9353,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalPendingProposalBadge => 'Propunere în așteptarea evaluării';
+
+  @override
+  String get goalPickerSearchHint => 'Căutați obiective';
 
   @override
   String get goalProgressAgesOut => 'iese în această seară';
@@ -18297,6 +18354,14 @@ class AppLocalizationsRo extends AppLocalizations {
       'Adaugă o notă legată pentru detalii și gânduri.';
 
   @override
+  String get taskGoalsPickerTitle =>
+      'Obiectivele pe care le servește această sarcină';
+
+  @override
+  String get taskGoalsSaveFailed =>
+      'Obiectivele acestei sarcini nu au putut fi actualizate.';
+
+  @override
   String get taskHistoryTitle => 'Istoric';
 
   @override
@@ -18468,6 +18533,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get taskMetaEstimateLabel => 'Estimare';
+
+  @override
+  String get taskMetaGoalsLabel => 'Obiective';
 
   @override
   String get taskMetaLabelsLabel => 'Etichete';

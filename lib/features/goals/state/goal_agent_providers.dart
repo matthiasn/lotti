@@ -28,8 +28,10 @@ import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_reader.dart';
 import 'package:lotti/features/goals/logic/goal_briefing_language.dart';
 import 'package:lotti/features/goals/logic/goal_charter.dart';
+import 'package:lotti/features/goals/logic/goal_work_facts.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/repository/goal_repository.dart';
+import 'package:lotti/features/goals/repository/goal_task_repository.dart';
 import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
 import 'package:lotti/features/goals/runtime/goal_runtime_maintenance.dart';
 import 'package:lotti/features/goals/service/goal_agent_service.dart';
@@ -40,6 +42,7 @@ import 'package:lotti/features/goals/service/goal_checkin_digest_service.dart';
 import 'package:lotti/features/goals/service/goal_checkin_notifier.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/goals/service/goal_mirror_service.dart';
+import 'package:lotti/features/goals/service/goal_next_step_service.dart';
 import 'package:lotti/features/goals/service/goal_off_track_alert_service.dart';
 import 'package:lotti/features/goals/service/goal_spec_revision_service.dart';
 import 'package:lotti/features/goals/sync/goal_signal_sync_dispatcher.dart';
@@ -48,6 +51,7 @@ import 'package:lotti/features/goals/workflow/goal_agent_workflow.dart';
 import 'package:lotti/features/goals/workflow/goal_criterion_names.dart';
 import 'package:lotti/features/goals/workflow/goal_question.dart';
 import 'package:lotti/features/goals/workflow/goal_tool_dispatcher.dart';
+import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/features/notifications/producer/agent_alert_copy.dart';
 import 'package:lotti/features/notifications/repository/notification_repository.dart';
@@ -278,6 +282,32 @@ final Provider<GoalJournalLanguageReader?> goalJournalLanguageReaderProvider =
       return repository.journalLanguage;
     }, name: 'goalJournalLanguageReaderProvider');
 
+/// Makes the tasks that serve a goal (ADR 0194) — null without a journal
+/// stack.
+final Provider<GoalNextStepService?> goalNextStepServiceProvider =
+    Provider<GoalNextStepService?>((ref) {
+      final repository = ref.watch(goalRepositoryProvider);
+      if (repository == null) return null;
+      return GoalNextStepService(
+        goals: repository,
+        goalTasks: ref.watch(goalTaskRepositoryProvider),
+        taskCreator: ref.watch(taskCreatorProvider),
+        journalDb: ref.read(journalDbProvider),
+      );
+    }, name: 'goalNextStepServiceProvider');
+
+/// Reads the `work` section of a goal's FACTS — the tasks serving it (ADR
+/// 0194) — for the headless workflow. Null without a journal stack, in which
+/// case wakes carry no `work` section rather than failing.
+final Provider<Future<Map<String, Object?>> Function(String agentId)?>
+goalWorkReaderProvider = Provider((ref) {
+  final repository = ref.watch(goalRepositoryProvider);
+  if (repository == null) return null;
+  final tasks = ref.watch(goalTaskRepositoryProvider);
+  return (agentId) async =>
+      goalWorkFacts(await tasks.tasksOf(repository.goalIdForAgent(agentId)));
+}, name: 'goalWorkReaderProvider');
+
 final goalAgentWorkflowProvider = Provider<GoalAgentWorkflow>(
   (ref) => GoalAgentWorkflow(
     repository: ref.watch(agentRepositoryProvider),
@@ -292,6 +322,7 @@ final goalAgentWorkflowProvider = Provider<GoalAgentWorkflow>(
     checkInDigestService: ref.watch(goalCheckInDigestServiceProvider),
     criterionNameReader: ref.watch(goalCriterionNameReaderProvider),
     charterReader: ref.watch(goalCharterReaderProvider),
+    workReader: ref.watch(goalWorkReaderProvider),
     journalLanguageReader: ref.watch(goalJournalLanguageReaderProvider),
     categoryProfileLookup: ref.watch(categoryProfileLookupProvider),
     domainLogger: ref.watch(domainLoggerProvider),
@@ -379,6 +410,7 @@ final Provider<GoalCheckInNotifier?> goalCheckInNotifierProvider =
         goalRepository: repository,
         agentService: ref.watch(agentServiceProvider),
         updateNotifications: ref.read(updateNotificationsProvider),
+        goalTaskIds: ref.read(journalDbProvider).goalLinkTargets,
       );
     }, name: 'goalCheckInNotifierProvider');
 
@@ -460,6 +492,7 @@ final goalChangeSetConfirmationServiceProvider =
         syncService: ref.watch(agentSyncServiceProvider),
         toolDispatcher: GoalToolDispatcher(
           revisionService: ref.watch(goalSpecRevisionServiceProvider),
+          nextStepService: ref.watch(goalNextStepServiceProvider),
         ).dispatch,
         labelsRepository: ref.watch(labelsRepositoryProvider),
         domainLogger: ref.watch(domainLoggerProvider),

@@ -390,6 +390,9 @@ List<CategoryDefinition> categoryDefinitionsStreamMapper(
 /// The `type` column of a task's journal row.
 const taskEntityTypeName = 'Task';
 
+/// The `type` column of a goal's journal row (and of its spec snapshots).
+const goalEntityTypeName = 'Goal';
+
 /// The journal row's `type` column for [entity], which the search index
 /// stores too so the two filter by the same names.
 String entityTypeName(JournalEntity entity) => entity.map(
@@ -411,7 +414,7 @@ String entityTypeName(JournalEntity entity) => entity.map(
   project: (_) => 'Project',
   relationship: (_) => 'Relationship',
   checkIn: (_) => 'CheckIn',
-  goal: (_) => 'Goal',
+  goal: (_) => goalEntityTypeName,
   pullRequest: (_) => 'PullRequest',
   taskDocument: (_) => 'TaskDocument',
   taskDocumentVersion: (_) => 'TaskDocumentVersion',

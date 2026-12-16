@@ -6,6 +6,7 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/goal_criterion.dart';
@@ -1340,7 +1341,12 @@ void main() {
     expect(handedOver, contains(GoalAgentToolNames.retireGoalAd));
     // ...and nothing new was said, so there is no question to offer.
     expect(handedOver, isNot(contains(GoalAgentToolNames.askGoalQuestion)));
-    expect(handedOver, hasLength(goalAgentTools.length - 4));
+    // ...and no tasks were read, so no next step is proposed blind.
+    expect(
+      handedOver,
+      isNot(contains(GoalAgentToolNames.proposeGoalNextStep)),
+    );
+    expect(handedOver, hasLength(goalAgentTools.length - 5));
   });
 
   test('a wake compacts pending check-ins and carries the user voice into '
@@ -2022,6 +2028,222 @@ void main() {
           stackTrace: any(named: 'stackTrace', that: isNotNull),
         ),
       ).called(1);
+    });
+  });
+
+  group('the tasks serving the goal (ADR 0194)', () {
+    const noNextStep = <String, Object?>{
+      'nextStep': null,
+      'otherOpenTasks': <Object?>[],
+      'openTaskCount': 0,
+      'recentlyDone': <Object?>[],
+      'doneTaskCount': 0,
+    };
+    late MockDomainLogger logger;
+
+    /// Runs one wake with [reader] wired, answering its first turn with
+    /// [onFirst]. Answers the FACTS sent and the tools offered.
+    Future<({String? facts, List<String> offered})> wake(
+      Future<Map<String, Object?>> Function(String agentId)? reader, {
+      Future<void> Function(GoalAgentStrategy strategy)? onFirst,
+    }) async {
+      stubSpec();
+      stubGlmResolution();
+      _stubBadPrior(repository, agentId, now);
+      logger = MockDomainLogger();
+      workflow = GoalAgentWorkflow(
+        domainLogger: logger,
+        repository: repository,
+        syncService: syncService,
+        phaseA: GoalAgentPhaseA(
+          repository: repository,
+          syncService: syncService,
+          signalReader: _FakeReader(),
+        ),
+        conversationRepository: conversationRepository,
+        cloudInferenceRepository: cloudInferenceRepository,
+        aiConfigRepository: aiConfigRepository,
+        workReader: reader,
+      );
+      String? facts;
+      List<String>? offered;
+      conversationRepository.sendMessageDelegate =
+          ({
+            required conversationId,
+            required message,
+            required model,
+            required provider,
+            required inferenceRepo,
+            tools,
+            toolChoice,
+            temperature = 0.7,
+            strategy,
+          }) async {
+            if (facts == null) {
+              facts = message;
+              offered = [for (final tool in tools!) tool.function.name];
+              await onFirst?.call(strategy! as GoalAgentStrategy);
+            }
+            return const InferenceUsage(inputTokens: 10, outputTokens: 5);
+          };
+      final result = await run();
+      expect(result.success, isTrue);
+      return (facts: facts, offered: offered ?? const <String>[]);
+    }
+
+    void stubPending(List<ChangeSetEntity> sets) => when(
+      () => repository.getPendingChangeSets(agentId, taskId: agentId),
+    ).thenAnswer((_) async => sets);
+
+    test(
+      'reach the model as the work section, read for this goal, and a '
+      'goal without a next step is offered the tool to propose one',
+      () async {
+        stubPending(const []);
+        String? askedFor;
+
+        final sent = await wake((id) async {
+          askedFor = id;
+          return {
+            ...noNextStep,
+            'recentlyDone': [
+              {'title': 'Plan three routes', 'doneOnLocal': '2026-08-07'},
+            ],
+            'doneTaskCount': 1,
+          };
+        });
+
+        expect(askedFor, agentId);
+        expect(sent.facts, contains('"work": {'));
+        expect(sent.facts, contains('"nextStep": null'));
+        expect(sent.facts, contains('Plan three routes'));
+        expect(sent.offered, contains(GoalAgentToolNames.proposeGoalNextStep));
+      },
+    );
+
+    test('the proposal waits for the user as a pending change on the goal '
+        'itself, and no task is made by the wake', () async {
+      stubPending(const []);
+
+      await wake(
+        (_) async => noNextStep,
+        onFirst: (strategy) => strategy.processToolCalls(
+          toolCalls: [
+            toolCall(GoalAgentToolNames.proposeGoalNextStep, {
+              'title': 'Buy running shoes',
+              'due': '2026-08-15',
+            }),
+          ],
+          manager: conversationManager,
+        ),
+      );
+
+      final proposed = upserts.whereType<ChangeSetEntity>().single;
+      expect(proposed.status, ChangeSetStatus.pending);
+      // Self-targeted: the goal page lists it among the goal's proposals.
+      expect(proposed.taskId, agentId);
+      final item = proposed.items.single;
+      expect(item.toolName, GoalAgentToolNames.proposeGoalNextStep);
+      expect(item.args, {'title': 'Buy running shoes', 'due': '2026-08-15'});
+      expect(item.status, ChangeItemStatus.pending);
+      expect(item.humanSummary, 'Next step: Buy running shoes');
+    });
+
+    test('a goal that has a next step is not offered the tool', () async {
+      stubPending(const []);
+
+      final sent = await wake(
+        (_) async => {
+          ...noNextStep,
+          'nextStep': {'title': 'Buy running shoes'},
+          'openTaskCount': 1,
+        },
+      );
+
+      expect(sent.facts, contains('Buy running shoes'));
+      expect(
+        sent.offered,
+        isNot(contains(GoalAgentToolNames.proposeGoalNextStep)),
+      );
+    });
+
+    test(
+      'a proposal the user has not decided keeps the tool off the wire',
+      () async {
+        stubPending([
+          AgentDomainEntity.changeSet(
+            id: 'earlier',
+            agentId: agentId,
+            taskId: agentId,
+            threadId: 'thread-0',
+            runKey: 'run-0',
+            status: ChangeSetStatus.pending,
+            items: const [
+              ChangeItem(
+                toolName: GoalAgentToolNames.proposeGoalNextStep,
+                args: {'title': 'Buy running shoes'},
+                humanSummary: 'Next step: Buy running shoes',
+              ),
+            ],
+            createdAt: now,
+            vectorClock: null,
+          ) as ChangeSetEntity,
+        ]);
+
+        final sent = await wake((_) async => noNextStep);
+
+        expect(
+          sent.offered,
+          isNot(contains(GoalAgentToolNames.proposeGoalNextStep)),
+        );
+      },
+    );
+
+    test('tasks that cannot be read cost the wake its work section and the '
+        'tool, are logged, and never fail the wake', () async {
+      stubPending(const []);
+
+      final sent = await wake((_) async => throw StateError('db gone'));
+
+      expect(sent.facts, isNotNull);
+      expect(sent.facts, isNot(contains('"work"')));
+      expect(
+        sent.offered,
+        isNot(contains(GoalAgentToolNames.proposeGoalNextStep)),
+      );
+      verify(
+        () => logger.error(
+          LogDomain.agentWorkflow,
+          any(that: isA<StateError>()),
+          message: 'goal tasks unavailable for this wake',
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
+        ),
+      ).called(1);
+    });
+
+    test('proposals that cannot be read keep the tool off rather than risk '
+        'a second proposal', () async {
+      when(
+        () => repository.getPendingChangeSets(agentId, taskId: agentId),
+      ).thenThrow(StateError('db gone'));
+
+      final sent = await wake((_) async => noNextStep);
+
+      expect(sent.facts, contains('"work": {'));
+      expect(
+        sent.offered,
+        isNot(contains(GoalAgentToolNames.proposeGoalNextStep)),
+      );
+    });
+
+    test('without a reader a wake carries no work section', () async {
+      final sent = await wake(null);
+
+      expect(sent.facts, isNot(contains('"work"')));
+      expect(
+        sent.offered,
+        isNot(contains(GoalAgentToolNames.proposeGoalNextStep)),
+      );
     });
   });
 
@@ -3591,8 +3813,9 @@ void main() {
           expect(message, startsWith('FACTS (deterministic'));
           // A scheduled wake has no message waiting, so the reply tool —
           // whose output persistence would discard — is withheld; with no
-          // new check-in there is nothing to ask about either (ADR 0146).
-          expect(tools, hasLength(goalAgentTools.length - 2));
+          // new check-in there is nothing to ask about either (ADR 0146),
+          // and with no tasks read no next step to propose (ADR 0194).
+          expect(tools, hasLength(goalAgentTools.length - 3));
           expect(
             [for (final tool in tools!) tool.function.name],
             isNot(

@@ -1016,6 +1016,82 @@ void main() {
       });
     });
 
+    group('goal links (ADR 0194) -', () {
+      final at = DateTime(2024, 10, 9);
+      const clock = VectorClock({'db': 1});
+
+      EntryLink serves(
+        String goalId,
+        String taskId, {
+        bool hidden = false,
+        DateTime? deletedAt,
+      }) => EntryLink.goal(
+        id: '$goalId>$taskId',
+        fromId: goalId,
+        toId: taskId,
+        createdAt: at,
+        updatedAt: at,
+        vectorClock: clock,
+        hidden: hidden,
+        deletedAt: deletedAt,
+      );
+
+      setUp(() async {
+        for (final link in [
+          serves('goal', 'shoes'),
+          serves('goal', 'race'),
+          serves('other-goal', 'shoes'),
+          serves('goal', 'hidden-task', hidden: true),
+          serves('goal', 'removed-task', hidden: true, deletedAt: at),
+          // A check-in: a plain link from the goal, as `createDbEntity`
+          // writes one. It is no task serving the goal.
+          buildEntryLink(
+            id: 'check-in',
+            fromId: 'goal',
+            toId: 'check-in-entry',
+            timestamp: at,
+          ),
+          // A build older than this link kind wrote the goal link back as a
+          // basic one. The id derived from the goal link's type still marks
+          // it.
+          EntryLink.basic(
+            id: entryLinkId(fromId: 'goal', toId: 'folded', type: 'GoalLink'),
+            fromId: 'goal',
+            toId: 'folded',
+            createdAt: at,
+            updatedAt: at,
+            vectorClock: clock,
+          ),
+        ]) {
+          expect(await db!.upsertEntryLink(link), isNot(0));
+        }
+      });
+
+      test('goalLinkTargets answers the tasks serving a goal, and neither '
+          'its check-ins nor hidden or removed links', () async {
+        expect(await db!.goalLinkTargets('goal'), {'shoes', 'race', 'folded'});
+        expect(await db!.goalLinkTargets('other-goal'), {'shoes'});
+        expect(await db!.goalLinkTargets('no-goal'), isEmpty);
+      });
+
+      test('goalLinkSources answers every goal a task serves', () async {
+        expect(await db!.goalLinkSources('shoes'), {'goal', 'other-goal'});
+        expect(await db!.goalLinkSources('folded'), {'goal'});
+        // A check-in is linked from its goal and serves none.
+        expect(await db!.goalLinkSources('check-in-entry'), isEmpty);
+        expect(await db!.goalLinkSources('removed-task'), isEmpty);
+      });
+
+      test('a task edit does not reach the goal it serves: the goal row is '
+          'what its agent watches for check-ins', () async {
+        expect(await db!.parentLinkedEntityIds('shoes').get(), isEmpty);
+        // The check-in still reaches its goal.
+        expect(await db!.parentLinkedEntityIds('check-in-entry').get(), [
+          'goal',
+        ]);
+      });
+    });
+
     group('charterLinksToGoal -', () {
       final at = DateTime(2024, 10, 9);
 

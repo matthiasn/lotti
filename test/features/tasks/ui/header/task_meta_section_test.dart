@@ -14,6 +14,7 @@ import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/components/time_pickers/design_system_picker_wheels.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
+import 'package:lotti/features/tasks/state/task_goal_ports.dart';
 import 'package:lotti/features/tasks/state/task_people_ports.dart';
 import 'package:lotti/features/tasks/ui/header/project_selection_modal_content.dart';
 import 'package:lotti/features/tasks/ui/header/task_meta_section.dart';
@@ -36,6 +37,7 @@ import '../../../../helpers/fake_entry_controller.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../ai_consumption/test_utils.dart';
+import '../../../goals/helpers/goal_task_fixtures.dart';
 import '../../../relationships/helpers/test_people.dart';
 
 class _FakeTaskProgressController extends TaskProgressController {
@@ -768,6 +770,102 @@ void main() {
       await settle(tester);
 
       expect(find.text('Status'), findsNothing);
+    });
+  });
+
+  group('TaskMetaSection — goals', () {
+    final run = goalTestEntry('g-run', title: 'Run 10 km');
+    final sleep = goalTestEntry('g-sleep', title: 'Sleep by eleven');
+
+    List<Override> goalOverrides(
+      Task task,
+      List<GoalEntry> goals, {
+      required TaskGoalEditor? editor,
+    }) => [
+      taskGoalsProvider(task.id).overrideWith((ref) async => goals),
+      taskGoalEditorProvider.overrideWithValue(editor),
+    ];
+
+    testWidgets('without a goal editor the row is left out', (tester) async {
+      final task = buildTask();
+      await tester.pumpWidget(
+        pumpSection(
+          task: task,
+          extraOverrides: goalOverrides(task, [run], editor: null),
+        ),
+      );
+      await settle(tester);
+
+      expect(find.text('Goals'), findsNothing);
+      expect(find.text('Run 10 km'), findsNothing);
+    });
+
+    testWidgets('names the goals the task serves', (tester) async {
+      final task = buildTask();
+      await tester.pumpWidget(
+        pumpSection(
+          task: task,
+          extraOverrides: goalOverrides(
+            task,
+            [run, sleep],
+            editor: (_, {required taskId, required currentIds}) async {},
+          ),
+        ),
+      );
+      await settle(tester);
+
+      expect(find.text('Goals'), findsOneWidget);
+      expect(find.text('Run 10 km, Sleep by eleven'), findsOneWidget);
+    });
+
+    testWidgets('says Not set for a task that serves no goal', (tester) async {
+      final task = buildTask();
+      await tester.pumpWidget(
+        pumpSection(
+          task: task,
+          extraOverrides: goalOverrides(
+            task,
+            const [],
+            editor: (_, {required taskId, required currentIds}) async {},
+          ),
+        ),
+      );
+      await settle(tester);
+
+      final row = find.ancestor(
+        of: find.text('Goals'),
+        matching: find.byType(TaskMetaFieldRow),
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('Not set')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a tap opens the editor on the task and the goals it serves', (
+      tester,
+    ) async {
+      final task = buildTask();
+      final calls = <(String, Set<String>)>[];
+      await tester.pumpWidget(
+        pumpSection(
+          task: task,
+          extraOverrides: goalOverrides(
+            task,
+            [run, sleep],
+            editor: (_, {required taskId, required currentIds}) async =>
+                calls.add((taskId, currentIds)),
+          ),
+        ),
+      );
+      await settle(tester);
+
+      await tester.tap(find.text('Goals'));
+      await settle(tester);
+
+      expect(calls, hasLength(1));
+      expect(calls.single.$1, task.id);
+      expect(calls.single.$2, {'g-run', 'g-sleep'});
     });
   });
 

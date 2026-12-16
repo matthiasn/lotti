@@ -539,6 +539,27 @@ void main() {
             dbType: 'CharterLink',
             linkType: EntryLinkType.charter,
           ),
+          (
+            label: 'goal',
+            build:
+                ({
+                  required id,
+                  required fromId,
+                  required toId,
+                  required createdAt,
+                  required updatedAt,
+                  required vectorClock,
+                }) => EntryLink.goal(
+                  id: id,
+                  fromId: fromId,
+                  toId: toId,
+                  createdAt: createdAt,
+                  updatedAt: updatedAt,
+                  vectorClock: vectorClock,
+                ),
+            dbType: 'GoalLink',
+            linkType: EntryLinkType.goal,
+          ),
         ];
 
     for (final variant in variants) {
@@ -703,6 +724,7 @@ void main() {
         EntryLinkType.supersedes: 'SupersedesLink',
         EntryLinkType.relationship: 'RelationshipLink',
         EntryLinkType.charter: 'CharterLink',
+        EntryLinkType.goal: 'GoalLink',
       };
       expect(expected.keys, containsAll(EntryLinkType.values));
       for (final entry in expected.entries) {

@@ -9113,6 +9113,59 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalMetricLegendOnTarget => 'På målet';
 
   @override
+  String get goalNextStepAdd => 'Lägg till nästa steg';
+
+  @override
+  String get goalNextStepAddFailed =>
+      'Det gick inte att lägga till nästa steg.';
+
+  @override
+  String get goalNextStepAllDone =>
+      'Alla steg hittills är klara. Vad kommer sedan?';
+
+  @override
+  String goalNextStepDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count klara',
+      one: '1 klart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepDue(String date) {
+    return 'Senast $date';
+  }
+
+  @override
+  String get goalNextStepEmpty =>
+      'Inget nästa steg ännu. En liten sak du kan göra den här veckan håller ett mål i rörelse.';
+
+  @override
+  String goalNextStepMoreOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count till att göra',
+      one: '1 till att göra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalNextStepProposalSummary(String title) {
+    return 'Nästa steg: $title';
+  }
+
+  @override
+  String get goalNextStepTitle => 'Nästa steg';
+
+  @override
+  String get goalNextStepUntitled => 'Uppgift utan titel';
+
+  @override
   String get goalNudgeStatusDismissed => 'Avfärdad';
 
   @override
@@ -9146,6 +9199,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalPendingProposalBadge => 'Förslag väntar';
+
+  @override
+  String get goalPickerSearchHint => 'Sök mål';
 
   @override
   String get goalProgressAgesOut => 'faller bort i kväll';
@@ -17973,6 +18029,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Lägger till en länkad anteckning för detaljer och tankar.';
 
   @override
+  String get taskGoalsPickerTitle => 'Mål som den här uppgiften är till för';
+
+  @override
+  String get taskGoalsSaveFailed =>
+      'Det gick inte att uppdatera målen för den här uppgiften.';
+
+  @override
   String get taskHistoryTitle => 'Historik';
 
   @override
@@ -18143,6 +18206,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get taskMetaEstimateLabel => 'Uppskattning';
+
+  @override
+  String get taskMetaGoalsLabel => 'Mål';
 
   @override
   String get taskMetaLabelsLabel => 'Etiketter';

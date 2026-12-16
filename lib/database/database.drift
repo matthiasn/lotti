@@ -1240,9 +1240,13 @@ SELECT * FROM journal
   WHERE deleted = false
   AND id IN :ids;
 
+-- A goal is not a parent of the tasks that serve it (ADR 0194): an edit to
+-- such a task must not reach the goal's row, which its agent watches for
+-- check-ins and answers with a paid report refresh.
 parentLinkedEntityIds:
 SELECT from_id FROM linked_entries
   WHERE to_id = :to_id
+  AND type != 'GoalLink'
   AND json_extract(serialized, '$.deletedAt') IS NULL;
 
 linksFromId:

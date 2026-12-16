@@ -17,11 +17,18 @@ import 'package:lotti/services/db_notification.dart';
 /// Listens to the journal's update stream rather than owning a poll: a
 /// recording arrives, and later its transcript lands as a second update to the
 /// same id, and both should refresh the goal.
+///
+/// The same goes for the tasks that serve a goal (ADR 0194): one finished,
+/// renamed or given a date makes the report's words about the work out of
+/// date. A task edit does not notify its goal's row — a goal is not a
+/// parent of its tasks — so the notifier keeps each goal's task ids itself,
+/// re-read whenever the goal's row is notified, which a link write does.
 class GoalCheckInNotifier {
   new({
     required GoalRepository goalRepository,
     required AgentService agentService,
     required UpdateNotifications updateNotifications,
+    this._goalTaskIds,
   }) : _goals = goalRepository,
        _agents = agentService,
        _updates = updateNotifications;
@@ -30,9 +37,15 @@ class GoalCheckInNotifier {
   final AgentService _agents;
   final UpdateNotifications _updates;
 
+  /// The ids of the tasks serving a goal, by the goal's journal id. Null
+  /// leaves tasks unwatched.
+  final Future<Set<String>> Function(String goalId)? _goalTaskIds;
+
   StreamSubscription<Set<String>>? _subscription;
 
   final _byGoalId = <String, String>{};
+
+  final _taskIdsByGoalId = <String, Set<String>>{};
 
   /// Watches [agentIds] — the active goals — for check-in activity.
   ///
@@ -47,6 +60,8 @@ class GoalCheckInNotifier {
           (agentId) => MapEntry(_goals.goalIdForAgent(agentId), agentId),
         ),
       );
+    _taskIdsByGoalId.clear();
+    _byGoalId.keys.forEach(_readTasks);
     _listen();
   }
 
@@ -57,13 +72,30 @@ class GoalCheckInNotifier {
   /// app stayed open produced check-ins that never marked its report stale
   /// until the next launch.
   void watch(String agentId) {
-    _byGoalId[_goals.goalIdForAgent(agentId)] = agentId;
+    final goalId = _goals.goalIdForAgent(agentId);
+    _byGoalId[goalId] = agentId;
+    _readTasks(goalId);
     _listen();
   }
 
   /// Stops watching a goal that is no longer active.
   void unwatch(String agentId) {
-    _byGoalId.remove(_goals.goalIdForAgent(agentId));
+    final goalId = _goals.goalIdForAgent(agentId);
+    _byGoalId.remove(goalId);
+    _taskIdsByGoalId.remove(goalId);
+  }
+
+  /// Reads which tasks serve [goalId], off the hot path. A failed read keeps
+  /// the ids it had; the next write to the goal's row reads them again.
+  Future<void> _readTasks(String goalId) async {
+    final read = _goalTaskIds;
+    if (read == null) return;
+    try {
+      final taskIds = await read(goalId);
+      if (_byGoalId.containsKey(goalId)) _taskIdsByGoalId[goalId] = taskIds;
+    } on Object {
+      return;
+    }
   }
 
   void _listen() {
@@ -72,7 +104,16 @@ class GoalCheckInNotifier {
     _subscription = _updates.updateStream.listen((affectedIds) async {
       // A goal's own id is emitted for its check-ins because the entries are
       // linked to it; a linked write notifies both ends.
-      for (final goalId in affectedIds.intersection(byGoalId.keys.toSet())) {
+      final written = affectedIds.intersection(byGoalId.keys.toSet())
+        // A link to or from the goal may be what was written.
+        ..forEach(_readTasks);
+      final stale = {
+        ...written,
+        for (final MapEntry(key: goalId, value: taskIds)
+            in _taskIdsByGoalId.entries)
+          if (taskIds.any(affectedIds.contains)) goalId,
+      };
+      for (final goalId in stale) {
         final agentId = byGoalId[goalId];
         if (agentId == null) continue;
         try {

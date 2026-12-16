@@ -14,6 +14,7 @@ import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge.dart';
 import 'package:lotti/features/agents/memory/memory_search.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_question.dart';
 
 /// Tool names of the goal-agent surface, `<verb>_goal_<noun>` throughout —
@@ -46,6 +47,10 @@ class GoalAgentToolNames {
   /// The agent's own question in the goal chat, with an optional banner
   /// pointing at it (ADR 0146). Offered only when a question is allowed.
   static const askGoalQuestion = 'ask_goal_question';
+
+  /// The one next step toward the goal, proposed as a task the user
+  /// accepts (ADR 0194). Offered only while the goal has none.
+  static const String proposeGoalNextStep = goalNextStepToolName;
 
   static bool isGoalRevisionProposal(String toolName) =>
       toolName == proposeGoalRevision || toolName == legacyProposeGoalRevision;
@@ -841,6 +846,39 @@ final List<AgentToolDefinition> goalAgentTools = [
         },
       },
       'required': ['question'],
+    },
+  ),
+  const AgentToolDefinition(
+    name: GoalAgentToolNames.proposeGoalNextStep,
+    // The system prompt is at its size cap, so the rules live here, as the
+    // question tool's do.
+    description:
+        'Propose the ONE next step toward this goal. Offered only while '
+        'FACTS work.nextStep is null: `work` lists the tasks the user tied '
+        'to this goal, and none of them is open. Propose one small, '
+        'concrete action the user can finish within a few days, in their '
+        'own words where they said what they intend. Never restate the '
+        'goal, and never a habit that is already counted. It becomes a '
+        'task only once the user accepts it on the goal page. At most once '
+        'per wake.',
+    parameters: {
+      'type': 'object',
+      'additionalProperties': false,
+      'properties': {
+        'title': {
+          'type': 'string',
+          'maxLength': goalNextStepTitleLimit,
+          'description':
+              'The action in the FACTS language, starting with a verb.',
+        },
+        'due': {
+          'type': 'string',
+          'description':
+              'Optional YYYY-MM-DD day it should be done by, only when the '
+              'user named one or the step is tied to a date.',
+        },
+      },
+      'required': ['title'],
     },
   ),
   const AgentToolDefinition(

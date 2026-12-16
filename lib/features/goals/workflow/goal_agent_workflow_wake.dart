@@ -305,6 +305,50 @@ extension _GoalWakePhases on GoalAgentWorkflow {
     }
   }
 
+  /// The `work` FACTS section: the tasks serving the goal (ADR 0194), or
+  /// null without a reader. Contained like the charter: tasks that cannot
+  /// be read cost this wake its `work` section — and with it the offer to
+  /// propose a next step — and are logged, never the wake.
+  Future<Map<String, Object?>?> _workFacts(String agentId) async {
+    final reader = _workReader;
+    if (reader == null) return null;
+    try {
+      return await reader(agentId);
+    } catch (error, stackTrace) {
+      logError(
+        'goal tasks unavailable for this wake',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
+
+  /// Whether this wake may propose a next step ([goalNextStepAllowed]).
+  /// Contained: a proposal is optional, the wake is not.
+  Future<bool> _nextStepAllowed(
+    String agentId,
+    Map<String, Object?>? work,
+  ) async {
+    if (work == null || work['nextStep'] != null) return false;
+    try {
+      return goalNextStepAllowed(
+        work: work,
+        pending: await _repository.getPendingChangeSets(
+          agentId,
+          taskId: agentId,
+        ),
+      );
+    } on Object catch (error, stackTrace) {
+      logError(
+        'goal next-step allowance unavailable',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
+
   Future<String> _composeFactsBlock({
     required GoalSpecVersionEntity version,
     required GoalWakeFacts facts,
@@ -324,6 +368,7 @@ extension _GoalWakePhases on GoalAgentWorkflow {
     Map<String, Object?>? previousBriefing,
     Map<String, Object?>? charter,
     Map<String, Object?>? knowledge,
+    Map<String, Object?>? work,
     GoalBriefingLanguage? language,
   }) async {
     final renderedFacts = _factsRenderer.render(
@@ -348,6 +393,7 @@ extension _GoalWakePhases on GoalAgentWorkflow {
       previousBriefing: previousBriefing,
       charter: charter,
       knowledge: knowledge,
+      work: work,
       language: language,
     );
     var factsBlock = pendingUserMessage == null
@@ -440,6 +486,7 @@ extension _GoalWakePhases on GoalAgentWorkflow {
     required bool userRequestedAd,
     required String? pendingUserMessage,
     bool questionAllowed = false,
+    bool nextStepAllowed = false,
   }) {
     // A tool that is not on the wire cannot be called. The deterministic tier
     // already decides whether a banner is permitted (`automaticGoalAdEligible`
@@ -480,7 +527,11 @@ extension _GoalWakePhases on GoalAgentWorkflow {
             // Rationed like the ad tools: offered only when a question is
             // allowed at all (`goalQuestionAllowed`), never merely forbidden.
             (questionAllowed ||
-                tool.function.name != GoalAgentToolNames.askGoalQuestion))
+                tool.function.name != GoalAgentToolNames.askGoalQuestion) &&
+            // Offered only while the goal has no next step and none waits
+            // for the user (`goalNextStepAllowed`).
+            (nextStepAllowed ||
+                tool.function.name != GoalAgentToolNames.proposeGoalNextStep))
           tool,
     ];
   }
