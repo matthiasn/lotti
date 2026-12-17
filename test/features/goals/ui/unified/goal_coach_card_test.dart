@@ -10,7 +10,9 @@ import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_butt
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/logic/goal_today_session.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/ui/pages/goal_today_session_page.dart';
 import 'package:lotti/features/goals/ui/unified/goal_coach_card.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
@@ -89,6 +91,24 @@ void main() {
     }
     return (List<GoalHomeEntry> next) => shown.value = next;
   }
+
+  testWidgets('offers Go through today from Goals while a goal waits, and '
+      'no longer once it is marked done', (tester) async {
+    final entries = [running()];
+    final show = await pumpCard(tester, entries);
+    await tester.pump();
+
+    final button = tester.widget<GoalTodaySessionButton>(
+      find.byType(GoalTodaySessionButton),
+    );
+    expect(button.door, GoalTodayDoor.goals);
+    expect(button.entries, entries);
+    expect(find.text('Go through today'), findsOneWidget);
+
+    show([running(done: true)]);
+    await tester.pump();
+    expect(find.text('Go through today'), findsNothing);
+  });
 
   testWidgets('says how many goals wait today, and answers a row marked '
       'done in the same frame, announced', (tester) async {

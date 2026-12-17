@@ -1083,8 +1083,14 @@ final _stretchGoal = AgentDomainEntity.agent(
   vectorClock: null,
 ) as AgentIdentityEntity;
 
-/// One stretch of three done this week, today's still open.
+/// One stretch of three done this week, today's still open, and the goal's
+/// next step is one of the day's due tasks.
 final _stretchToday = GoalHomeRow(
+  nextStep: switch (_manualWorld.entityById(manualSardineCargoTaskId)) {
+    final Task task => task.copyWith(data: task.data.copyWith(due: _day)),
+    _ => null,
+  },
+  nextStepDue: true,
   group: GoalHomeGroup.today,
   count: (done: 1, target: 3, window: const GoalWindow.calendarWeek()),
   openHabits: [

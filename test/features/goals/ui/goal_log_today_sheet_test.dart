@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/habit_completion_record.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -15,6 +17,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 import '../../habits/test_utils.dart';
+import '../helpers/goal_task_fixtures.dart';
 
 void main() {
   final today = DateTime.utc(2026, 8, 13);
@@ -70,6 +73,7 @@ void main() {
   Future<void> pumpSheet(
     WidgetTester tester, {
     int measureValueToday = 0,
+    GoalRowWrite? onWrite,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -77,6 +81,7 @@ void main() {
           body: GoalLogTodaySheet(
             agentId: 'goal-1',
             progress: progress(measureValueToday: measureValueToday),
+            onWrite: onWrite,
           ),
         ),
         overrides: [
@@ -389,5 +394,246 @@ void main() {
         day: any(named: 'day'),
       ),
     );
+  });
+
+  testWidgets('a page that follows the writes runs each one, and the sheet '
+      'still writes and flips its own row', (tester) async {
+    when(
+      () => completionService.markDoneIfOpen(
+        agentId: 'goal-1',
+        habitId: 'measure',
+        day: today,
+      ),
+    ).thenAnswer((_) async => GoalHabitWriteResult.saved);
+    final handed = <bool>[];
+    await pumpSheet(
+      tester,
+      onWrite: (write, {required completes}) {
+        handed.add(completes);
+        return write();
+      },
+    );
+
+    await withClock(Clock.fixed(DateTime.utc(2026, 8, 13, 14)), () async {
+      await tester.tap(
+        find.byKey(const ValueKey('goal-log-today-mark-measure')),
+      );
+      await tester.pumpAndSettle();
+    });
+
+    expect(handed, [true]);
+    verify(
+      () => completionService.markDoneIfOpen(
+        agentId: 'goal-1',
+        habitId: 'measure',
+        day: today,
+      ),
+    ).called(1);
+    expect(
+      find.byKey(const ValueKey('goal-log-today-done-measure')),
+      findsOneWidget,
+    );
+  });
+
+  group('writes beside the sheet', () {
+    late MockJournalRepository journal;
+
+    setUp(() => journal = MockJournalRepository());
+
+    /// A button that runs [write] with the page's ref, as a row does.
+    Future<void> pumpWrite<T>(
+      WidgetTester tester,
+      Future<T> Function(WidgetRef ref) write,
+      void Function(T) onResult,
+    ) async {
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          Consumer(
+            builder: (context, ref, _) => TextButton(
+              onPressed: () async => onResult(await write(ref)),
+              child: const Text('write'),
+            ),
+          ),
+          overrides: [
+            habitsControllerProvider.overrideWith(() => habits),
+            goalHabitCompletionServiceProvider.overrideWithValue(
+              completionService,
+            ),
+            journalRepositoryProvider.overrideWithValue(journal),
+          ],
+        ),
+      );
+      await tester.tap(find.text('write'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets("skipGoalHabitToday skips today's open day, which settles "
+        'it without counting it', (tester) async {
+      when(
+        () => completionService.skipIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) async => GoalHabitWriteResult.saved);
+      GoalHabitWriteResult? result;
+      await withClock(Clock.fixed(DateTime(2026, 8, 13, 9)), () async {
+        await pumpWrite(tester, (ref) async {
+          result = await skipGoalHabitToday(
+            ref,
+            agentId: 'goal-1',
+            habitId: 'meds',
+          );
+          return true;
+        }, (_) {});
+      });
+
+      expect(result, GoalHabitWriteResult.saved);
+      verify(
+        () => completionService.skipIfOpen(
+          agentId: 'goal-1',
+          habitId: 'meds',
+          day: today,
+        ),
+      ).called(1);
+      // Only an open day: never the write that replaces an outcome.
+      verifyNever(
+        () => completionService.record(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+          outcome: any(named: 'outcome'),
+        ),
+      );
+      expect(find.text("That didn't save — please try again."), findsNothing);
+    });
+
+    testWidgets('a skip on a day that already has an outcome leaves it and '
+        'is not reported as a failure', (tester) async {
+      when(
+        () => completionService.skipIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) async => GoalHabitWriteResult.alreadyRecorded);
+      GoalHabitWriteResult? result;
+      await pumpWrite(tester, (ref) async {
+        result = await skipGoalHabitToday(
+          ref,
+          agentId: 'goal-1',
+          habitId: 'meds',
+        );
+        return true;
+      }, (_) {});
+
+      expect(result, GoalHabitWriteResult.alreadyRecorded);
+      expect(find.text("That didn't save — please try again."), findsNothing);
+    });
+
+    testWidgets('a skip that throws is reported and answered as failed', (
+      tester,
+    ) async {
+      when(
+        () => completionService.skipIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenThrow(StateError('database closed'));
+      GoalHabitWriteResult? result;
+      await pumpWrite(tester, (ref) async {
+        result = await skipGoalHabitToday(
+          ref,
+          agentId: 'goal-1',
+          habitId: 'meds',
+        );
+        return true;
+      }, (_) {});
+
+      expect(result, GoalHabitWriteResult.failed);
+      expect(find.text("That didn't save — please try again."), findsOneWidget);
+    });
+
+    testWidgets('markGoalNextStepDone sets the stored task to done and keeps '
+        'its other fields', (tester) async {
+      final step = goalTestTask('task-1', title: 'Book the eye test');
+      late TaskData stored;
+      when(() => journal.updateTask(any(), any())).thenAnswer((call) async {
+        final change =
+            call.positionalArguments[1] as TaskData Function(TaskData);
+        stored = change(step.data);
+        return step.copyWith(data: stored);
+      });
+      GoalHabitWriteResult? result;
+      await pumpWrite(
+        tester,
+        (ref) => markGoalNextStepDone(ref, step),
+        (written) => result = written,
+      );
+
+      expect(result, GoalHabitWriteResult.saved);
+      verify(() => journal.updateTask('task-1', any())).called(1);
+      expect(stored.status, isA<TaskDone>());
+      expect(stored.title, 'Book the eye test');
+      expect(find.text("That didn't save — please try again."), findsNothing);
+    });
+
+    testWidgets('a step that was done before this write reached it is '
+        'answered as already recorded, without a failure', (tester) async {
+      final step = goalTestTask('task-1');
+      final done = step.copyWith(
+        data: step.data.withStatus(taskStatusFromString('DONE')),
+      );
+      when(() => journal.updateTask(any(), any())).thenAnswer((call) async {
+        (call.positionalArguments[1] as TaskData Function(TaskData))(
+          done.data,
+        );
+        // Nothing changed: the stored task comes back as it was.
+        return done;
+      });
+      GoalHabitWriteResult? result;
+      await pumpWrite(
+        tester,
+        (ref) => markGoalNextStepDone(ref, step),
+        (written) => result = written,
+      );
+
+      expect(result, GoalHabitWriteResult.alreadyRecorded);
+      expect(find.text("That didn't save — please try again."), findsNothing);
+    });
+
+    testWidgets('a step that did not save is reported and answered as '
+        'failed', (tester) async {
+      final step = goalTestTask('task-1');
+      when(
+        () => journal.updateTask(any(), any()),
+      ).thenAnswer((_) async => null);
+      GoalHabitWriteResult? result;
+      await pumpWrite(
+        tester,
+        (ref) => markGoalNextStepDone(ref, step),
+        (written) => result = written,
+      );
+
+      expect(result, GoalHabitWriteResult.failed);
+      expect(find.text("That didn't save — please try again."), findsOneWidget);
+    });
+
+    testWidgets('a step write that throws is reported and answered as '
+        'failed', (tester) async {
+      when(
+        () => journal.updateTask(any(), any()),
+      ).thenThrow(StateError('database closed'));
+      GoalHabitWriteResult? result;
+      await pumpWrite(
+        tester,
+        (ref) => markGoalNextStepDone(ref, goalTestTask('task-1')),
+        (written) => result = written,
+      );
+
+      expect(result, GoalHabitWriteResult.failed);
+      expect(find.text("That didn't save — please try again."), findsOneWidget);
+    });
   });
 }

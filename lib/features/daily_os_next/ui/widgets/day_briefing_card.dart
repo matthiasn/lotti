@@ -22,11 +22,14 @@ import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.d
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goal_steps_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_today_session.dart';
 import 'package:lotti/features/goals/ui/a2ui/goal_block_catalog.dart';
+import 'package:lotti/features/goals/ui/pages/goal_today_session_page.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:lotti/utils/consts.dart';
@@ -223,6 +226,16 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
                       surface: surface,
                     ),
                   ],
+                  // The same session as on Goals; gone once gone through.
+                  Padding(
+                    padding: EdgeInsets.only(top: tokens.spacing.step3),
+                    child: GoalTodaySessionButton(
+                      key: const ValueKey('day_briefing_go_through'),
+                      door: GoalTodayDoor.day,
+                      entries: leading.entries,
+                      dueTasks: dayOpenDueCountProvider(day),
+                    ),
+                  ),
                   SizedBox(height: tokens.spacing.step4),
                 ],
                 if (report != null)

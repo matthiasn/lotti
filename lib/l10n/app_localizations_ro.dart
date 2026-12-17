@@ -9841,6 +9841,57 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalTodayRecorded => 'Înregistrat astăzi';
 
   @override
+  String get goalTodaySessionAnswerDone => 'Gata';
+
+  @override
+  String get goalTodaySessionAnswerSkipped => 'Sărit azi';
+
+  @override
+  String get goalTodaySessionBackDay => 'Înapoi la ziua dumneavoastră';
+
+  @override
+  String get goalTodaySessionBackGoals => 'Înapoi la obiectivele dumneavoastră';
+
+  @override
+  String goalTodaySessionCaption(int number, int total) {
+    return 'Azi. Obiectivul $number din $total';
+  }
+
+  @override
+  String get goalTodaySessionCaptionEnd => 'Azi. Gata';
+
+  @override
+  String get goalTodaySessionEnd => 'Aceasta este ziua de azi.';
+
+  @override
+  String goalTodaySessionEndTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de sarcini așteaptă în ziua dumneavoastră.',
+      few: '$count sarcini așteaptă în ziua dumneavoastră.',
+      one: 'O sarcină așteaptă în ziua dumneavoastră.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalTodaySessionLater => 'Mai târziu azi';
+
+  @override
+  String get goalTodaySessionOpen => 'Parcurgeți ziua de azi';
+
+  @override
+  String get goalTodaySessionQuestion =>
+      'Este gata sau îl faceți mai târziu azi?';
+
+  @override
+  String get goalTodaySessionSavedTitle => 'Salvat';
+
+  @override
+  String get goalTodaySessionSkipToday => 'Săriți peste ziua de azi';
+
+  @override
   String get goalTryAgain => 'Încercați din nou';
 
   @override

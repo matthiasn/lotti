@@ -67,6 +67,32 @@ class GoalHabitCompletionService {
     required String agentId,
     required String habitId,
     required DateTime day,
+  }) => _recordIfOpen(
+    agentId: agentId,
+    habitId: habitId,
+    day: day,
+    outcome: HabitCompletionType.success,
+  );
+
+  /// Skips an open day, under the rule of [markDoneIfOpen]: a day that
+  /// already has an outcome keeps it, so a skip never replaces a success
+  /// that was recorded first.
+  Future<GoalHabitWriteResult> skipIfOpen({
+    required String agentId,
+    required String habitId,
+    required DateTime day,
+  }) => _recordIfOpen(
+    agentId: agentId,
+    habitId: habitId,
+    day: day,
+    outcome: HabitCompletionType.skip,
+  );
+
+  Future<GoalHabitWriteResult> _recordIfOpen({
+    required String agentId,
+    required String habitId,
+    required DateTime day,
+    required HabitCompletionType outcome,
   }) async {
     var alreadyRecorded = false;
     Future<bool> stillOpen() async {
@@ -91,7 +117,7 @@ class GoalHabitCompletionService {
       agentId: agentId,
       habitId: habitId,
       day: day,
-      outcome: HabitCompletionType.success,
+      outcome: outcome,
       precondition: stillOpen,
     );
     if (alreadyRecorded) return GoalHabitWriteResult.alreadyRecorded;

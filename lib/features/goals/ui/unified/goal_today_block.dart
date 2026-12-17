@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -72,6 +73,8 @@ class GoalTodayAction extends ConsumerStatefulWidget {
     required this.home,
     required this.today,
     this.primary = false,
+    this.enabled = true,
+    this.onWrite,
     super.key,
   });
 
@@ -81,6 +84,13 @@ class GoalTodayAction extends ConsumerStatefulWidget {
 
   /// Whether Done is its surface's one filled button.
   final bool primary;
+
+  /// Whether the buttons may be pressed. A page that offers other answers
+  /// to the same question holds them while one of its writes is under way.
+  final bool enabled;
+
+  /// Runs each write when set, in place of calling it directly.
+  final GoalRowWrite? onWrite;
 
   @override
   ConsumerState<GoalTodayAction> createState() => _GoalTodayActionState();
@@ -105,17 +115,22 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
     home.doneToday?.habitId,
   );
 
-  Future<void> _write(Future<bool> Function() write) async {
+  Future<void> _write(
+    Future<GoalHabitWriteResult> Function() write, {
+    bool completes = true,
+  }) async {
     // Past midnight the row shows yesterday until it is read again, and a
     // write would land on the new day.
     if (GoalWindow.dayUtc(clock.now()) != widget.today) return;
     final before = _signature(widget.home);
     setState(() => _saving = true);
-    final saved = await write();
+    final result =
+        await (widget.onWrite?.call(write, completes: completes) ?? write());
     if (!mounted) return;
     // Nothing will arrive to end the wait after a failed write, and nothing
     // is left to wait for when the answer came in first.
-    if (!saved || _signature(widget.home) != before) {
+    if (result == GoalHabitWriteResult.failed ||
+        _signature(widget.home) != before) {
       setState(() => _saving = false);
     }
   }
@@ -130,6 +145,7 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
         today: widget.today,
         habits: widget.home.openHabits,
       ),
+      onWrite: widget.onWrite,
     ),
   );
 
@@ -140,20 +156,25 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
     final home = widget.home;
     final agentId = widget.agentId;
     final line = goalHomeHabitLine(messages, home);
+    final held = _saving || !widget.enabled;
     final action = switch ((home.doneToday, home.openHabits)) {
       (final done?, _) => DesignSystemButton(
         key: const ValueKey('goal-today-undo'),
         label: messages.designSystemUndoLabel,
         variant: DesignSystemButtonVariant.tertiary,
         isLoading: _saving,
-        onPressed: _saving
+        onPressed: held
             ? null
             : () => _write(
-                () => clearGoalHabitToday(
-                  ref,
-                  agentId: agentId,
-                  habitId: done.habitId,
-                ),
+                () async =>
+                    await clearGoalHabitToday(
+                      ref,
+                      agentId: agentId,
+                      habitId: done.habitId,
+                    )
+                    ? GoalHabitWriteResult.saved
+                    : GoalHabitWriteResult.failed,
+                completes: false,
               ),
       ),
       (_, [final habit]) => DesignSystemButton(
@@ -165,16 +186,14 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
             : DesignSystemButtonVariant.secondary,
         leadingIcon: LottiIcons.confirm,
         isLoading: _saving,
-        onPressed: _saving
+        onPressed: held
             ? null
             : () => _write(
-                () async =>
-                    await markGoalHabitDoneToday(
-                      ref,
-                      agentId: agentId,
-                      habitId: habit.habitId,
-                    ) !=
-                    GoalHabitWriteResult.failed,
+                () => markGoalHabitDoneToday(
+                  ref,
+                  agentId: agentId,
+                  habitId: habit.habitId,
+                ),
               ),
       ),
       (_, []) => null,
@@ -182,7 +201,7 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
         key: const ValueKey('goal-today-log'),
         label: messages.goalLogTodayTitle,
         variant: DesignSystemButtonVariant.secondary,
-        onPressed: _logSeveral,
+        onPressed: widget.enabled ? _logSeveral : null,
       ),
     };
     if (line == null && action == null) return const SizedBox.shrink();
@@ -215,6 +234,122 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
             ),
           ),
         ?action,
+      ],
+    );
+  }
+}
+
+/// A goal's due next step with the button that marks the task done: the one
+/// place it is marked done on the pages that show it as the goal's row. The
+/// task then leaves the goal's open work, and the row reads the step after
+/// it.
+class GoalStepDue extends ConsumerStatefulWidget {
+  const new({
+    required this.step,
+    required this.line,
+    this.primary = false,
+    this.enabled = true,
+    this.onWrite,
+    super.key,
+  });
+
+  final Task step;
+
+  /// The step in words, as the row already says it.
+  final String line;
+  final bool primary;
+
+  /// As [GoalTodayAction.enabled].
+  final bool enabled;
+
+  /// As [GoalTodayAction.onWrite].
+  final GoalRowWrite? onWrite;
+
+  @override
+  ConsumerState<GoalStepDue> createState() => _GoalStepDueState();
+}
+
+class _GoalStepDueState extends ConsumerState<GoalStepDue> {
+  bool _saving = false;
+
+  /// Whether the write went through, so only the row reading again is
+  /// still awaited.
+  bool _written = false;
+
+  /// The step as it stood at the tap.
+  Task? _marked;
+
+  @override
+  void didUpdateWidget(GoalStepDue oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Another step, or this one read again after the write and still here
+    // (reopened elsewhere meanwhile): it can be marked again.
+    if (widget.step.meta.id != oldWidget.step.meta.id ||
+        (_written && widget.step != oldWidget.step)) {
+      _saving = false;
+      _written = false;
+    }
+  }
+
+  Future<void> _done() async {
+    final marked = widget.step;
+    setState(() {
+      _saving = true;
+      _marked = marked;
+    });
+    Future<GoalHabitWriteResult> write() => markGoalNextStepDone(ref, marked);
+    final result =
+        await (widget.onWrite?.call(write, completes: true) ?? write());
+    if (!mounted) return;
+    // Written, the row reads again and this step goes. Nothing else ends
+    // the wait after a failed write, and nothing is left to wait for when
+    // the step was already read again meanwhile.
+    final waits =
+        result != GoalHabitWriteResult.failed && widget.step == _marked;
+    setState(() {
+      _written = waits;
+      if (!waits) _saving = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    final largeText =
+        MediaQuery.textScalerOf(context).scale(1) >= TextScales.large;
+    return Flex(
+      direction: largeText ? Axis.vertical : Axis.horizontal,
+      mainAxisSize: largeText ? MainAxisSize.min : MainAxisSize.max,
+      crossAxisAlignment: largeText
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      spacing: tokens.spacing.step3,
+      children: [
+        Flexible(
+          fit: largeText ? FlexFit.loose : FlexFit.tight,
+          // Whole, never cut: it is the one thing to do next.
+          child: Text(
+            widget.line,
+            key: const ValueKey('unified-goal-row-step'),
+            style: tokens.typography.styles.body.bodySmall.copyWith(
+              color: tokens.colors.text.highEmphasis,
+            ),
+          ),
+        ),
+        DesignSystemButton(
+          key: const ValueKey('goal-step-done'),
+          label: messages.goalHabitCheckOffAction,
+          semanticsLabel:
+              '${messages.goalHabitCheckOffAction}: '
+              '${widget.step.data.title}',
+          variant: widget.primary
+              ? DesignSystemButtonVariant.primary
+              : DesignSystemButtonVariant.secondary,
+          leadingIcon: LottiIcons.confirm,
+          isLoading: _saving,
+          onPressed: _saving || !widget.enabled ? null : _done,
+        ),
       ],
     );
   }

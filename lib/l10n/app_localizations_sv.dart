@@ -9677,6 +9677,56 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalTodayRecorded => 'Registrerat i dag';
 
   @override
+  String get goalTodaySessionAnswerDone => 'Gjort';
+
+  @override
+  String get goalTodaySessionAnswerSkipped => 'Överhoppat idag';
+
+  @override
+  String get goalTodaySessionBackDay => 'Tillbaka till din dag';
+
+  @override
+  String get goalTodaySessionBackGoals => 'Tillbaka till dina mål';
+
+  @override
+  String goalTodaySessionCaption(int number, int total) {
+    return 'Idag. Mål $number av $total';
+  }
+
+  @override
+  String get goalTodaySessionCaptionEnd => 'Idag. Klart';
+
+  @override
+  String get goalTodaySessionEnd => 'Det var idag.';
+
+  @override
+  String goalTodaySessionEndTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uppgifter väntar i din dag.',
+      one: 'En uppgift väntar i din dag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalTodaySessionLater => 'Senare idag';
+
+  @override
+  String get goalTodaySessionOpen => 'Gå igenom idag';
+
+  @override
+  String get goalTodaySessionQuestion =>
+      'Är det gjort, eller gör du det senare idag?';
+
+  @override
+  String get goalTodaySessionSavedTitle => 'Sparat';
+
+  @override
+  String get goalTodaySessionSkipToday => 'Hoppa över idag';
+
+  @override
   String get goalTryAgain => 'Försök igen';
 
   @override

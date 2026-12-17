@@ -22,12 +22,15 @@ const dayBriefingGoalSurfaceId = 'day-briefing-goals';
 /// is read again ([goalHomeSettledEntriesProvider]), so the card, the
 /// Agenda's Goals section and the header's voice show and say the same
 /// goals. `line` is empty when there is no active goal.
+///
+/// `entries` is every active goal, for "Go through today".
 typedef DayBriefingGoals = ({
   bool resolved,
   String line,
   AgentReplySurface? surface,
   String spoken,
   Set<String> shownIds,
+  List<GoalHomeEntry> entries,
 });
 
 /// The goals the briefing of [day] leads with, or null for a day that is
@@ -47,6 +50,7 @@ DayBriefingGoals? watchDayBriefingGoals(
       surface: null,
       spoken: '',
       shownIds: const {},
+      entries: const [],
     );
   }
   final messages = context.messages;
@@ -63,6 +67,7 @@ DayBriefingGoals? watchDayBriefingGoals(
     line: line,
     surface: surface,
     shownIds: shown.toSet(),
+    entries: home.entries,
     spoken: [
       line,
       if (surface != null)

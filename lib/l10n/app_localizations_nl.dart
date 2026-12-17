@@ -9684,6 +9684,56 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalTodayRecorded => 'Vandaag geregistreerd';
 
   @override
+  String get goalTodaySessionAnswerDone => 'Gedaan';
+
+  @override
+  String get goalTodaySessionAnswerSkipped => 'Vandaag overgeslagen';
+
+  @override
+  String get goalTodaySessionBackDay => 'Terug naar je dag';
+
+  @override
+  String get goalTodaySessionBackGoals => 'Terug naar je doelen';
+
+  @override
+  String goalTodaySessionCaption(int number, int total) {
+    return 'Vandaag. Doel $number van $total';
+  }
+
+  @override
+  String get goalTodaySessionCaptionEnd => 'Vandaag. Klaar';
+
+  @override
+  String get goalTodaySessionEnd => 'Dat is vandaag.';
+
+  @override
+  String goalTodaySessionEndTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count taken wachten in je dag.',
+      one: 'Eén taak wacht in je dag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalTodaySessionLater => 'Later vandaag';
+
+  @override
+  String get goalTodaySessionOpen => 'Vandaag doorlopen';
+
+  @override
+  String get goalTodaySessionQuestion =>
+      'Is het gedaan, of doe je het later vandaag?';
+
+  @override
+  String get goalTodaySessionSavedTitle => 'Opgeslagen';
+
+  @override
+  String get goalTodaySessionSkipToday => 'Vandaag overslaan';
+
+  @override
   String get goalTryAgain => 'Opnieuw proberen';
 
   @override

@@ -16002,6 +16002,84 @@ abstract class AppLocalizations {
   /// **'Recorded today'**
   String get goalTodayRecorded;
 
+  /// What was saved for a goal in the session going through today's goals: marked done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get goalTodaySessionAnswerDone;
+
+  /// What was saved for a goal in the session going through today's goals: skipped for today.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped today'**
+  String get goalTodaySessionAnswerSkipped;
+
+  /// Button that closes the session going through today's goals, opened from the day page.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to your day'**
+  String get goalTodaySessionBackDay;
+
+  /// Button that closes the session going through today's goals, opened from the Goals page.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to your goals'**
+  String get goalTodaySessionBackGoals;
+
+  /// Header of the session going through today's goals while a goal is asked about.
+  ///
+  /// In en, this message translates to:
+  /// **'Today. Goal {number} of {total}'**
+  String goalTodaySessionCaption(int number, int total);
+
+  /// Header of the session going through today's goals once every goal was asked about.
+  ///
+  /// In en, this message translates to:
+  /// **'Today. Finished'**
+  String get goalTodaySessionCaptionEnd;
+
+  /// The coach's closing line of the session going through today's goals.
+  ///
+  /// In en, this message translates to:
+  /// **'That is today.'**
+  String get goalTodaySessionEnd;
+
+  /// Added to the coach's closing line when the session was opened from the day page: how many tasks are due.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One task waits on your day.} other{{count} tasks wait on your day.}}'**
+  String goalTodaySessionEndTasks(int count);
+
+  /// Answer in the session going through today's goals: the user will do it later today.
+  ///
+  /// In en, this message translates to:
+  /// **'Later today'**
+  String get goalTodaySessionLater;
+
+  /// Button on the Goals coach card and the day briefing that opens the short session going through today's goals.
+  ///
+  /// In en, this message translates to:
+  /// **'Go through today'**
+  String get goalTodaySessionOpen;
+
+  /// The coach's question after she named what a goal asks for today.
+  ///
+  /// In en, this message translates to:
+  /// **'Is it done, or will you do it later today?'**
+  String get goalTodaySessionQuestion;
+
+  /// Title over the list of what was saved in the session going through today's goals.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get goalTodaySessionSavedTitle;
+
+  /// Answer in the session going through today's goals: today's habit is skipped without counting.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip today'**
+  String get goalTodaySessionSkipToday;
+
   /// Button that repeats a failed read on the Goals surfaces.
   ///
   /// In en, this message translates to:

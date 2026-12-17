@@ -111,6 +111,14 @@ class UnifiedGoalRow extends ConsumerWidget {
             today: today,
             locale: Localizations.localeOf(context).toLanguageTag(),
           );
+    // Due, the step is ticked here: it stands outside the row's one label
+    // so its button can be reached, and the day's list leaves it to this row.
+    final dueStep = switch (home) {
+      GoalHomeRow(nextStepDue: true, nextStep: final step?)
+          when stepLine != null =>
+        step,
+      _ => null,
+    };
     final pending = (health?.pendingProposals ?? 0) > 0;
 
     final caption = <Widget>[
@@ -149,7 +157,7 @@ class UnifiedGoalRow extends ConsumerWidget {
           goalHealthDirectionLabel(messages, direction),
       if (pending) messages.goalPendingProposalBadge,
       ?summary,
-      ?stepLine,
+      if (dueStep == null) ?stepLine,
     ].join(', ');
 
     final quiet = tokens.typography.styles.body.bodySmall.copyWith(
@@ -213,22 +221,22 @@ class UnifiedGoalRow extends ConsumerWidget {
                     style: quiet,
                   ),
                 ],
-                if (stepLine != null) ...[
+                if (stepLine != null && dueStep == null) ...[
                   SizedBox(height: tokens.spacing.step2),
                   // Whole, never cut: it is the one thing to do next.
                   Text(
                     stepLine,
                     key: const ValueKey('unified-goal-row-step'),
-                    style: quiet.copyWith(
-                      color: home!.nextStepDue
-                          ? tokens.colors.text.highEmphasis
-                          : null,
-                    ),
+                    style: quiet,
                   ),
                 ],
               ],
             ),
           ),
+          if (dueStep != null) ...[
+            SizedBox(height: tokens.spacing.step3),
+            GoalStepDue(step: dueStep, line: stepLine!),
+          ],
           if (home != null && today != null && habitLine != null) ...[
             SizedBox(height: tokens.spacing.step3),
             GoalTodayAction(

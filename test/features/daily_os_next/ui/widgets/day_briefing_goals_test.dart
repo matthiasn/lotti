@@ -112,7 +112,19 @@ void main() {
       surface: null,
       spoken: '',
       shownIds: const <String>{},
+      entries: const <GoalHomeEntry>[],
     ));
+  });
+
+  testWidgets('every goal is handed on for the session', (tester) async {
+    final entries = [
+      goalTestHomeEntry(swim, goalTestOpenRow('Morning swim', today: _today)),
+      goalTestHomeEntry(rest, GoalHomeRow.none),
+    ];
+
+    final goals = await read(tester, home: (resolved: true, entries: entries));
+
+    expect(goals!.entries, entries);
   });
 
   testWidgets('until every goal is read nothing is said: a count would '

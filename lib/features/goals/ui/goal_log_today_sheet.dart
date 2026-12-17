@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/habit_completion_record.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -14,6 +16,7 @@ import 'package:lotti/features/goals/service/goal_habit_completion_service.dart'
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared submission path for Today and the goal's logging sheet.
@@ -72,6 +75,79 @@ Future<bool> clearGoalHabitToday(
   return cleared;
 }
 
+/// Settles today for [habitId] without counting it: the day is skipped,
+/// the period's count stays as it is. Only an open day is skipped; one that
+/// already has an outcome keeps it and answers `alreadyRecorded`.
+Future<GoalHabitWriteResult> skipGoalHabitToday(
+  WidgetRef ref, {
+  required String agentId,
+  required String habitId,
+}) async {
+  final context = ref.context;
+  GoalHabitWriteResult result;
+  try {
+    result = await ref
+        .read(goalHabitCompletionServiceProvider)
+        .skipIfOpen(
+          agentId: agentId,
+          habitId: habitId,
+          day: GoalWindow.dayUtc(clock.now()),
+        );
+  } on Object {
+    result = GoalHabitWriteResult.failed;
+  }
+  if (!context.mounted) return result;
+  _afterTodayWrite(
+    ref,
+    agentId: agentId,
+    saved: result != GoalHabitWriteResult.failed,
+  );
+  return result;
+}
+
+/// How a page runs a write of a row's own button: it calls `write` itself,
+/// can hold its other answers meanwhile, and learns how it ended.
+/// `completes` is false for an Undo, which opens the day again.
+typedef GoalRowWrite = Future<GoalHabitWriteResult> Function(
+  Future<GoalHabitWriteResult> Function() write, {
+  required bool completes,
+});
+
+/// Sets [step], a goal's next step, to done, as its own page would. The
+/// goal's tasks are read again by the change itself. Answers
+/// `alreadyRecorded` for a task that was done before this write reached
+/// it, which wrote nothing; a failure says so.
+Future<GoalHabitWriteResult> markGoalNextStepDone(
+  WidgetRef ref,
+  Task step,
+) async {
+  final context = ref.context;
+  Task? stored;
+  var wasDone = false;
+  try {
+    stored = await ref.read(journalRepositoryProvider).updateTask(
+      step.meta.id,
+      (data) {
+        wasDone = data.status is TaskDone;
+        return data.withStatus(taskStatusFromString('DONE'));
+      },
+    );
+  } on Object {
+    stored = null;
+  }
+  if (stored == null && context.mounted) {
+    ScaffoldMessenger.maybeOf(context)?.showDesignSystemToast(
+      tone: DesignSystemToastTone.error,
+      title: context.messages.saveFailedRetry,
+      replaceCurrent: true,
+    );
+  }
+  if (stored == null) return GoalHabitWriteResult.failed;
+  return wasDone
+      ? GoalHabitWriteResult.alreadyRecorded
+      : GoalHabitWriteResult.saved;
+}
+
 /// Re-reads the goal's progress after a write that went through, and says so
 /// when it did not.
 void _afterTodayWrite(
@@ -106,6 +182,7 @@ class GoalLogTodaySheet extends ConsumerStatefulWidget {
     required this.progress,
     this.recordedHabitIds = const {},
     this.onMarkDone,
+    this.onWrite,
     super.key,
   });
 
@@ -115,6 +192,11 @@ class GoalLogTodaySheet extends ConsumerStatefulWidget {
   // presents the sheet. Detail follows the habits controller directly.
   final Set<String> recordedHabitIds;
   final Future<GoalHabitWriteResult> Function(String)? onMarkDone;
+
+  /// Runs the sheet's own write when set, for a page that follows what was
+  /// written from it. Unlike [onMarkDone] the sheet still writes and keeps
+  /// its own state.
+  final GoalRowWrite? onWrite;
 
   @override
   ConsumerState<GoalLogTodaySheet> createState() => _GoalLogTodaySheetState();
@@ -195,13 +277,14 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
     final before = _winners[habit.habitId];
     setState(() => _saving.add(habit.habitId));
     final onMarkDone = widget.onMarkDone;
+    Future<GoalHabitWriteResult> write() => markGoalHabitDoneToday(
+      ref,
+      agentId: widget.agentId,
+      habitId: habit.habitId,
+    );
     final result = await (onMarkDone != null
         ? onMarkDone(habit.habitId)
-        : markGoalHabitDoneToday(
-            ref,
-            agentId: widget.agentId,
-            habitId: habit.habitId,
-          ));
+        : widget.onWrite?.call(write, completes: true) ?? write());
     if (!mounted) return;
     setState(() {
       _saving.remove(habit.habitId);

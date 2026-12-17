@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
@@ -14,6 +15,7 @@ import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:lotti/widgets/day_indicators/day_mark_strip.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +25,7 @@ import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../habits/test_utils.dart';
+import '../../helpers/goal_task_fixtures.dart';
 
 void main() {
   final now = DateTime(2027, 1, 7, 9);
@@ -68,6 +71,8 @@ void main() {
     WidgetTester tester,
     GoalHomeRow home, {
     bool primary = false,
+    bool enabled = true,
+    GoalRowWrite? onWrite,
     double textScale = 1,
   }) async {
     final row = ValueNotifier(home);
@@ -81,6 +86,8 @@ void main() {
             home: home,
             today: today,
             primary: primary,
+            enabled: enabled,
+            onWrite: onWrite,
           ),
         ),
         mediaQueryData: MediaQueryData(
@@ -236,6 +243,79 @@ void main() {
       expect(button(tester, 'goal-today-undo').onPressed, isNotNull);
     });
 
+    testWidgets('a page can hold the buttons while another of its answers '
+        'is written', (tester) async {
+      await pumpAction(tester, openRow(), enabled: false);
+      expect(button(tester, 'goal-today-done').onPressed, isNull);
+      expect(button(tester, 'goal-today-done').isLoading, isFalse);
+
+      await pumpAction(tester, doneRow(), enabled: false);
+      expect(button(tester, 'goal-today-undo').onPressed, isNull);
+
+      final second = habit('stretch', 'Stretch');
+      await pumpAction(
+        tester,
+        GoalHomeRow(group: GoalHomeGroup.today, openHabits: [run, second]),
+        enabled: false,
+      );
+      expect(button(tester, 'goal-today-log').onPressed, isNull);
+    });
+
+    testWidgets('a page that runs the writes is handed each one, told '
+        'whether it completes the day or opens it again', (tester) async {
+      when(
+        () => service.markDoneIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) async => GoalHabitWriteResult.saved);
+      when(
+        () => service.record(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+          outcome: any(named: 'outcome'),
+        ),
+      ).thenAnswer((_) async => true);
+      final handed = <bool>[];
+      Future<GoalHabitWriteResult> run(
+        Future<GoalHabitWriteResult> Function() write, {
+        required bool completes,
+      }) {
+        handed.add(completes);
+        return write();
+      }
+
+      await withClock(Clock.fixed(now), () async {
+        final answer = await pumpAction(tester, openRow(), onWrite: run);
+        await tester.tap(find.byKey(const ValueKey('goal-today-done')));
+        await tester.pump();
+        answer(doneRow());
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('goal-today-undo')));
+        await tester.pump();
+      });
+
+      expect(handed, [true, false]);
+      // The page ran both: nothing was written past it.
+      verify(
+        () => service.markDoneIfOpen(
+          agentId: 'goal-1',
+          habitId: 'run',
+          day: today,
+        ),
+      ).called(1);
+      verify(
+        () => service.record(
+          agentId: 'goal-1',
+          habitId: 'run',
+          day: today,
+          outcome: HabitCompletionType.open,
+        ),
+      ).called(1);
+    });
+
     testWidgets('several open habits open the Log today sheet with exactly '
         'those habits, and write nothing by themselves', (tester) async {
       final stretch = habit('stretch', 'Stretch');
@@ -254,7 +334,35 @@ void main() {
       expect(sheet.agentId, 'goal-1');
       expect(sheet.progress.today, today);
       expect(sheet.progress.habits.map((h) => h.habitId), ['run', 'stretch']);
+      expect(sheet.onWrite, isNull);
       verifyZeroInteractions(service);
+    });
+
+    testWidgets("a page that runs the writes also runs the sheet's", (
+      tester,
+    ) async {
+      Future<GoalHabitWriteResult> page(
+        Future<GoalHabitWriteResult> Function() write, {
+        required bool completes,
+      }) => write();
+      await pumpAction(
+        tester,
+        GoalHomeRow(
+          group: GoalHomeGroup.today,
+          openHabits: [run, habit('stretch', 'Stretch')],
+        ),
+        onWrite: page,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('goal-today-log')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<GoalLogTodaySheet>(find.byType(GoalLogTodaySheet))
+            .onWrite,
+        same(page),
+      );
     });
 
     testWidgets("Done is filled only where it is the surface's one button", (
@@ -441,6 +549,198 @@ void main() {
 
       expect(find.byKey(const ValueKey('goal-today-card')), findsNothing);
       expect(tester.getSize(find.byType(GoalTodayCard)), Size.zero);
+    });
+  });
+
+  group('GoalStepDue', () {
+    late MockJournalRepository journal;
+    final step = goalTestTask('task-1', title: 'Book the eye test');
+
+    setUp(() => journal = MockJournalRepository());
+
+    Future<void Function(Task)> pumpStep(
+      WidgetTester tester, {
+      double textScale = 1,
+      bool primary = false,
+      bool enabled = true,
+      GoalRowWrite? onWrite,
+    }) async {
+      final shown = ValueNotifier(step);
+      addTearDown(shown.dispose);
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          ValueListenableBuilder<Task>(
+            valueListenable: shown,
+            builder: (_, task, _) => GoalStepDue(
+              step: task,
+              line: 'Today, next step: ${task.data.title}',
+              primary: primary,
+              enabled: enabled,
+              onWrite: onWrite,
+            ),
+          ),
+          mediaQueryData: MediaQueryData(
+            size: const Size(390, 800),
+            textScaler: TextScaler.linear(textScale),
+          ),
+          overrides: [journalRepositoryProvider.overrideWithValue(journal)],
+        ),
+      );
+      await tester.pump();
+      return (Task next) => shown.value = next;
+    }
+
+    testWidgets('Done marks the task done once and waits for the row to '
+        'read again', (tester) async {
+      final write = Completer<Task?>();
+      when(
+        () => journal.updateTask(any(), any()),
+      ).thenAnswer((_) => write.future);
+      final next = await pumpStep(tester);
+      expect(find.text('Today, next step: Book the eye test'), findsOneWidget);
+      expect(
+        button(tester, 'goal-step-done').semanticsLabel,
+        'Mark done: Book the eye test',
+      );
+
+      await tester.tap(find.byKey(const ValueKey('goal-step-done')));
+      await tester.pump();
+      expect(button(tester, 'goal-step-done').isLoading, isTrue);
+      expect(button(tester, 'goal-step-done').onPressed, isNull);
+
+      // Saved: still waiting, so a second tap cannot write again.
+      write.complete(step);
+      await tester.pump();
+      expect(button(tester, 'goal-step-done').onPressed, isNull);
+      verify(() => journal.updateTask('task-1', any())).called(1);
+
+      // The row reads again and shows the step after it, ready to mark.
+      next(goalTestTask('task-2', title: 'Order new glasses'));
+      await tester.pump();
+      expect(button(tester, 'goal-step-done').isLoading, isFalse);
+      expect(button(tester, 'goal-step-done').onPressed, isNotNull);
+    });
+
+    testWidgets('a task reopened elsewhere before the row read again can be '
+        'marked done again', (tester) async {
+      final write = Completer<Task?>();
+      when(
+        () => journal.updateTask(any(), any()),
+      ).thenAnswer((_) => write.future);
+      final next = await pumpStep(tester);
+      final reopened = step.copyWith(
+        meta: step.meta.copyWith(updatedAt: DateTime(2026, 8, 13, 10)),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('goal-step-done')));
+      await tester.pump();
+      write.complete(step);
+      await tester.pump();
+      // Written, and the row has not read again: still waiting.
+      expect(button(tester, 'goal-step-done').onPressed, isNull);
+
+      // The same task, open again after the write went through.
+      next(reopened);
+      await tester.pump();
+      expect(button(tester, 'goal-step-done').isLoading, isFalse);
+      expect(button(tester, 'goal-step-done').onPressed, isNotNull);
+    });
+
+    testWidgets('a task read again changed while its write was still under '
+        'way waits for the write only', (tester) async {
+      final write = Completer<Task?>();
+      when(
+        () => journal.updateTask(any(), any()),
+      ).thenAnswer((_) => write.future);
+      final next = await pumpStep(tester);
+
+      await tester.tap(find.byKey(const ValueKey('goal-step-done')));
+      await tester.pump();
+      next(
+        step.copyWith(
+          meta: step.meta.copyWith(updatedAt: DateTime(2026, 8, 13, 10)),
+        ),
+      );
+      await tester.pump();
+      // No second write while the first is under way.
+      expect(button(tester, 'goal-step-done').onPressed, isNull);
+
+      // No other reading is coming: the button is given back.
+      write.complete(step);
+      await tester.pump();
+      expect(button(tester, 'goal-step-done').isLoading, isFalse);
+      expect(button(tester, 'goal-step-done').onPressed, isNotNull);
+    });
+
+    testWidgets('a page can hold the button, and run the write itself', (
+      tester,
+    ) async {
+      when(
+        () => journal.updateTask(any(), any()),
+      ).thenAnswer((_) async => step);
+      await pumpStep(tester, enabled: false);
+      expect(button(tester, 'goal-step-done').onPressed, isNull);
+      expect(button(tester, 'goal-step-done').isLoading, isFalse);
+
+      final handed = <bool>[];
+      await pumpStep(
+        tester,
+        onWrite: (write, {required completes}) {
+          handed.add(completes);
+          return write();
+        },
+      );
+      await tester.tap(find.byKey(const ValueKey('goal-step-done')));
+      await tester.pump();
+
+      expect(handed, [true]);
+      verify(() => journal.updateTask('task-1', any())).called(1);
+    });
+
+    testWidgets('a failed write gives the button back', (tester) async {
+      when(
+        () => journal.updateTask(any(), any()),
+      ).thenAnswer((_) async => null);
+      await pumpStep(tester);
+
+      await tester.tap(find.byKey(const ValueKey('goal-step-done')));
+      await tester.pumpAndSettle();
+
+      expect(button(tester, 'goal-step-done').isLoading, isFalse);
+      expect(button(tester, 'goal-step-done').onPressed, isNotNull);
+      expect(find.text("That didn't save — please try again."), findsOneWidget);
+    });
+
+    testWidgets('is the primary button only where asked', (tester) async {
+      await pumpStep(tester);
+      expect(
+        button(tester, 'goal-step-done').variant,
+        DesignSystemButtonVariant.secondary,
+      );
+      await pumpStep(tester, primary: true);
+      expect(
+        button(tester, 'goal-step-done').variant,
+        DesignSystemButtonVariant.primary,
+      );
+    });
+
+    testWidgets('stacks the line over the button at large text', (
+      tester,
+    ) async {
+      await pumpStep(tester);
+      final line = find.byKey(const ValueKey('unified-goal-row-step'));
+      final done = find.byKey(const ValueKey('goal-step-done'));
+      expect(
+        tester.getTopLeft(done).dx,
+        greaterThan(tester.getTopRight(line).dx - 1),
+      );
+
+      await pumpStep(tester, textScale: 2);
+      expect(
+        tester.getTopLeft(done).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(line).dy),
+      );
+      expect(tester.takeException(), isNull);
     });
   });
 }

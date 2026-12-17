@@ -9622,6 +9622,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalTodayRecorded => 'Recorded today';
 
   @override
+  String get goalTodaySessionAnswerDone => 'Done';
+
+  @override
+  String get goalTodaySessionAnswerSkipped => 'Skipped today';
+
+  @override
+  String get goalTodaySessionBackDay => 'Back to your day';
+
+  @override
+  String get goalTodaySessionBackGoals => 'Back to your goals';
+
+  @override
+  String goalTodaySessionCaption(int number, int total) {
+    return 'Today. Goal $number of $total';
+  }
+
+  @override
+  String get goalTodaySessionCaptionEnd => 'Today. Finished';
+
+  @override
+  String get goalTodaySessionEnd => 'That is today.';
+
+  @override
+  String goalTodaySessionEndTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks wait on your day.',
+      one: 'One task waits on your day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalTodaySessionLater => 'Later today';
+
+  @override
+  String get goalTodaySessionOpen => 'Go through today';
+
+  @override
+  String get goalTodaySessionQuestion =>
+      'Is it done, or will you do it later today?';
+
+  @override
+  String get goalTodaySessionSavedTitle => 'Saved';
+
+  @override
+  String get goalTodaySessionSkipToday => 'Skip today';
+
+  @override
   String get goalTryAgain => 'Try again';
 
   @override
