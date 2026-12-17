@@ -266,15 +266,20 @@ class ProviderLatencyBenchTest(unittest.TestCase):
         cut_short = measure(sse({"choices": [{"delta": {"content": "hi"}}]}))
         failed_stream = measure(sse({"error": {"message": "inference failed"}}))
         failed_body = measure(body={"error": {"message": "overloaded"}}, stream=False)
+        error_reason = measure(body={"choices": [{"finish_reason": "error"}]}, stream=False)
+        # Hitting the token limit is a complete, measurable reply.
+        truncated = measure(body={"choices": [{"finish_reason": "length"}]}, stream=False)
 
         self.assertEqual(cut_short["error"], "reply ended without a finish reason")
         # The timing of the part that did arrive is kept.
         self.assertIn("firstTokenSeconds", cut_short)
         self.assertIn("inference failed", failed_stream["error"])
         self.assertIn("overloaded", failed_body["error"])
-        for row in (cut_short, failed_stream, failed_body):
+        self.assertEqual(error_reason["error"], "reply finished with the reason `error`")
+        for row in (cut_short, failed_stream, failed_body, error_reason):
             self.assertEqual(row["status"], 200)
             self.assertFalse(bench.succeeded(row))
+        self.assertTrue(bench.succeeded(truncated))
 
     def test_measure_reports_a_refusal_and_a_dead_connection_as_results(self):
         def refuse(request, timeout):

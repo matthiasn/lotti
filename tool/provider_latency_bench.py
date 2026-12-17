@@ -251,8 +251,11 @@ def measure(url, key, body, timeout=300.0, opener=urllib.request.urlopen, clock=
             else:
                 read_payload(json.load(response), result)
             # A reply cut short is quick, and must not pass for a fast one.
+            # Mistral also ends a failed generation with the reason `error`.
             if "finishReason" not in result:
                 result.setdefault("error", "reply ended without a finish reason")
+            elif result["finishReason"] == "error":
+                result.setdefault("error", "reply finished with the reason `error`")
     except urllib.error.HTTPError as error:
         result["status"] = error.code
         result["headers"] = kept_headers(error.headers)
