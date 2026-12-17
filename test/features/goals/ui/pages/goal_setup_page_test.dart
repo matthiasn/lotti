@@ -557,6 +557,23 @@ void main() {
       expect(recorder.clearResultCalls, 0);
     });
 
+    testWidgets('a take that ends with nothing heard is over: what another '
+        'surface records next does not land here', (tester) async {
+      await pumpPage(tester);
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+
+      // Silence, or the take was cancelled: back to idle without words.
+      await recorder.cancel();
+      await tester.pump();
+      recorder.emitTranscript('a note for somewhere else');
+      await tester.pump();
+      await tester.pump();
+
+      expect(answerField(tester).controller!.text, isEmpty);
+      expect(recorder.clearResultCalls, 0);
+    });
+
     testWidgets('leaving while recording cancels the take the page '
         'started', (tester) async {
       await pumpPage(tester);

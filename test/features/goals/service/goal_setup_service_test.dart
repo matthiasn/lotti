@@ -75,7 +75,7 @@ void main() {
         agentId: any(named: 'agentId'),
         text: any(named: 'text'),
       ),
-    ).thenAnswer((_) async => null);
+    ).thenAnswer((_) async => testTextEntry);
     when(() => promises.promiseOf(agentId)).thenAnswer((_) async => null);
     when(
       () => promises.save(
@@ -84,8 +84,11 @@ void main() {
         then: any(named: 'then'),
         id: any(named: 'id'),
       ),
-    ).thenAnswer((_) async => null);
+    ).thenAnswer((_) async => habitFlossing);
     when(() => goalTasks.tasksOf('goal-row')).thenAnswer((_) async => []);
+    when(
+      () => goalTasks.link(goalId: 'goal-row', taskId: 'step'),
+    ).thenAnswer((_) async => true);
     when(
       () => nextSteps.add(
         agentId: any(named: 'agentId'),
@@ -93,7 +96,7 @@ void main() {
         due: any(named: 'due'),
         uuidV5Input: any(named: 'uuidV5Input'),
       ),
-    ).thenAnswer((_) async => null);
+    ).thenAnswer((_) async => goalTestTask('step'));
   });
 
   Future<String> accept(
@@ -293,6 +296,97 @@ void main() {
         title: any(named: 'title'),
         due: any(named: 'due'),
         uuidV5Input: any(named: 'uuidV5Input'),
+      ),
+    );
+  });
+
+  test('words about the goal that were refused fail the accept, so it can '
+      'be tried again', () async {
+    when(
+      () => goals.createCharterEntry(
+        agentId: any(named: 'agentId'),
+        text: any(named: 'text'),
+      ),
+    ).thenAnswer((_) async => null);
+
+    await expectLater(
+      accept(_proposal),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('what the goal is for'),
+        ),
+      ),
+    );
+    verifyNever(() => promises.promiseOf(any()));
+  });
+
+  test('a promise that was refused fails the accept', () async {
+    when(
+      () => promises.save(
+        agentId: any(named: 'agentId'),
+        when: any(named: 'when'),
+        then: any(named: 'then'),
+        id: any(named: 'id'),
+      ),
+    ).thenAnswer((_) async => null);
+
+    await expectLater(
+      accept(_proposal),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('the promise'),
+        ),
+      ),
+    );
+    verifyNever(() => goalTasks.tasksOf(any()));
+  });
+
+  test('a next step that could not be made fails the accept', () async {
+    when(
+      () => nextSteps.add(
+        agentId: any(named: 'agentId'),
+        title: any(named: 'title'),
+        due: any(named: 'due'),
+        uuidV5Input: any(named: 'uuidV5Input'),
+      ),
+    ).thenAnswer((_) async => null);
+
+    await expectLater(
+      accept(_proposal),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('the next step was not saved'),
+        ),
+      ),
+    );
+    verifyNever(
+      () => goalTasks.link(
+        goalId: any(named: 'goalId'),
+        taskId: any(named: 'taskId'),
+      ),
+    );
+  });
+
+  test('a next step whose tie to the goal did not land fails the accept: '
+      'a task outside the goal is not its next step', () async {
+    when(
+      () => goalTasks.link(goalId: 'goal-row', taskId: 'step'),
+    ).thenAnswer((_) async => false);
+
+    await expectLater(
+      accept(_proposal),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('not linked'),
+        ),
       ),
     );
   });

@@ -30,7 +30,8 @@ class GoalSetupProposalView extends StatelessWidget {
   final GoalSetupProposal proposal;
   final bool saving;
 
-  /// The last *Yes, start* did not land; the button tries again.
+  /// The last *Yes, start* did not land; the button tries again. The parts
+  /// are fixed from then on, since some of them may already be written.
   final bool saveFailed;
   final VoidCallback onAccept;
   final ValueChanged<GoalSetupProposal> onChanged;
@@ -39,6 +40,7 @@ class GoalSetupProposalView extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
+    final locked = saving || saveFailed;
     final due = proposal.nextStepDue;
     final nextStep = [
       proposal.nextStep,
@@ -81,7 +83,7 @@ class GoalSetupProposalView extends StatelessWidget {
                 key: const ValueKey('goal-setup-part-goal'),
                 label: messages.goalSetupPartGoal,
                 text: proposal.title,
-                onTap: saving
+                onTap: locked
                     ? null
                     : () => _editText(
                         context,
@@ -96,7 +98,7 @@ class GoalSetupProposalView extends StatelessWidget {
                 key: const ValueKey('goal-setup-part-step'),
                 label: messages.goalNextStepTitle,
                 text: nextStep,
-                onTap: saving
+                onTap: locked
                     ? null
                     : () => _editText(
                         context,
@@ -113,7 +115,7 @@ class GoalSetupProposalView extends StatelessWidget {
                     ? '${proposal.routine} · '
                           '${messages.goalSetupTimesPerWeek(proposal.routinePerWeek)}'
                     : '',
-                onTap: saving ? null : () => _editRoutine(context),
+                onTap: locked ? null : () => _editRoutine(context),
               ),
               _Part(
                 key: const ValueKey('goal-setup-part-promise'),
@@ -122,17 +124,18 @@ class GoalSetupProposalView extends StatelessWidget {
                     ? '${proposal.promiseWhen}: ${proposal.promiseThen}'
                     : '',
                 last: true,
-                onTap: saving ? null : () => _editPromise(context),
+                onTap: locked ? null : () => _editPromise(context),
               ),
             ],
           ),
         ),
-        Text(
-          messages.goalSetupPartsHint,
-          style: tokens.typography.styles.body.bodySmall.copyWith(
-            color: tokens.colors.text.mediumEmphasis,
+        if (!saveFailed)
+          Text(
+            messages.goalSetupPartsHint,
+            style: tokens.typography.styles.body.bodySmall.copyWith(
+              color: tokens.colors.text.mediumEmphasis,
+            ),
           ),
-        ),
       ],
     );
   }
@@ -218,6 +221,7 @@ class _Part extends StatelessWidget {
     final shown = text.isEmpty ? messages.goalSetupNotSet : text;
     return Semantics(
       button: true,
+      enabled: onTap != null,
       excludeSemantics: true,
       label: messages.goalSetupChangePart(label, shown),
       onTap: onTap,

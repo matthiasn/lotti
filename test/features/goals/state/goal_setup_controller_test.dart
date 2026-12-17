@@ -1,17 +1,28 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/goals/repository/goal_task_repository.dart';
+import 'package:lotti/features/goals/service/goal_setup_service.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/state/goal_setup_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:openai_dart/openai_dart.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../agents/test_data/ai_config_factories.dart';
+import '../../agents/test_data/entity_factories.dart';
 
 const _proposal = GoalSetupProposal(
   title: 'Teach the chicks to dive',
@@ -314,6 +325,13 @@ void main() {
       expect(stateOf(container).goalAgentId, isNull);
       expect(stateOf(container).saving, isFalse);
 
+      // Parts of it may be written by now, so it can no longer be changed.
+      controllerOf(
+        container,
+      ).edit(_proposal.copyWith(title: 'Dive with the chicks'));
+      expect(stateOf(container).proposal, _proposal);
+      expect(stateOf(container).failure, GoalSetupFailure.save);
+
       await controllerOf(container).retry('en');
       expect(stateOf(container).goalAgentId, 'goal-1');
       expect(stateOf(container).failure, isNull);
@@ -369,6 +387,139 @@ void main() {
       );
       expect(await container.read(goalSetupProfileProvider.future), isNull);
     });
+
+    test('asks the default profile for the proposal', () async {
+      final resolver = MockProfileResolver();
+      final inference = MockCloudInferenceRepository();
+      final profile = ResolvedProfile(
+        thinkingModelId: 'deepseek-v4.1-flash-1017',
+        thinkingProvider: testInferenceProvider(
+          name: 'Melious',
+          inferenceProviderType: InferenceProviderType.melious,
+        ),
+      );
+      when(resolver.resolveDefaultProfile).thenAnswer((_) async => profile);
+      when(
+        () => inference.generate(
+          any(),
+          model: any(named: 'model'),
+          temperature: any(named: 'temperature'),
+          baseUrl: any(named: 'baseUrl'),
+          apiKey: any(named: 'apiKey'),
+          systemMessage: any(named: 'systemMessage'),
+          maxCompletionTokens: any(named: 'maxCompletionTokens'),
+          provider: any(named: 'provider'),
+          tools: any(named: 'tools'),
+          toolChoice: any(named: 'toolChoice'),
+          geminiThinkingMode: any(named: 'geminiThinkingMode'),
+          reasoningEffort: any(named: 'reasoningEffort'),
+          impactCollector: any(named: 'impactCollector'),
+        ),
+      ).thenAnswer(
+        (_) => Stream.value(
+          ChatStreamEvent(
+            id: 'chunk',
+            object: 'chat.completion.chunk',
+            created: 0,
+            choices: [
+              ChatStreamChoice(
+                index: 0,
+                delta: ChatDelta(
+                  toolCalls: [
+                    ToolCallDelta(
+                      index: 0,
+                      id: 'call-1',
+                      type: 'function',
+                      function: FunctionCallDelta(
+                        name: goalSetupToolName,
+                        arguments: jsonEncode({
+                          'goal_title': 'Teach the chicks to dive',
+                          'next_step': 'Take them to the shallow pool',
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          profileResolverProvider.overrideWithValue(resolver),
+          cloudInferenceRepositoryProvider.overrideWithValue(inference),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final proposal = await container.read(goalSetupWriterProvider)(
+        (want: 'a', best: 'b', firstStep: 'c', hardDays: 'd'),
+        'en',
+      );
+
+      expect(proposal.title, 'Teach the chicks to dive');
+      expect(proposal.nextStep, 'Take them to the shallow pool');
+      expect(proposal.hasRoutine, isFalse);
+      expect(await container.read(goalSetupProfileProvider.future), profile);
+      verify(
+        () => inference.generate(
+          any(),
+          model: 'deepseek-v4.1-flash-1017',
+          temperature: any(named: 'temperature'),
+          baseUrl: any(named: 'baseUrl'),
+          apiKey: any(named: 'apiKey'),
+          systemMessage: any(named: 'systemMessage'),
+          maxCompletionTokens: any(named: 'maxCompletionTokens'),
+          provider: any(named: 'provider'),
+          tools: any(named: 'tools'),
+          toolChoice: any(named: 'toolChoice'),
+          geminiThinkingMode: any(named: 'geminiThinkingMode'),
+          reasoningEffort: any(named: 'reasoningEffort'),
+          impactCollector: any(named: 'impactCollector'),
+        ),
+      ).called(1);
+    });
+  });
+
+  test('with the journal stack the accept service writes through it', () async {
+    final agents = MockAgentService();
+    final goals = MockGoalRepository();
+    final goalTasks = MockGoalTaskRepository();
+    final agentId = GoalSetupService.goalIdOf('session-1');
+    when(
+      () => agents.getAgent(agentId),
+    ).thenAnswer((_) async => makeTestIdentity(agentId: agentId));
+    when(() => goals.goalIdForAgent(agentId)).thenReturn('goal-row');
+    when(() => goals.charterEntries(agentId)).thenAnswer((_) async => []);
+    final container = ProviderContainer(
+      overrides: [
+        goalRepositoryProvider.overrideWithValue(goals),
+        goalNextStepServiceProvider.overrideWithValue(
+          MockGoalNextStepService(),
+        ),
+        goalPromiseServiceProvider.overrideWithValue(MockGoalPromiseService()),
+        agentServiceProvider.overrideWithValue(agents),
+        goalAgentServiceProvider.overrideWithValue(MockGoalAgentService()),
+        goalTaskRepositoryProvider.overrideWithValue(goalTasks),
+        persistenceLogicProvider.overrideWithValue(MockPersistenceLogic()),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    // A goal that is already there, with nothing left to attach.
+    final written = await container
+        .read(goalSetupServiceProvider)!
+        .accept(
+          sessionId: 'session-1',
+          proposal: const GoalSetupProposal(title: 'Teach the chicks to dive'),
+          statement: 'Teach the chicks to dive',
+          why: '',
+        );
+
+    expect(written, agentId);
+    verify(() => agents.getAgent(agentId)).called(1);
+    verifyNever(() => goalTasks.tasksOf(any()));
   });
 
   test('the accept service needs the journal stack', () {

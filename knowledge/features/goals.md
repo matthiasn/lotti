@@ -3277,6 +3277,14 @@ routine is counted by it (`GoalCriterion.habit`, calendar week); one without
 is counted by three minutes of check-ins a week with
 `checkInsAreSubstance`.
 
+A part the write layer refuses without an error of its own (a charter entry
+or promise that comes back null, a next step that was not made or whose link
+did not land) fails the acceptance with a `StateError`, so the session never
+opens a goal whose words or next step are missing. After a failed write the
+proposal is fixed: `edit` is refused and the rows no longer open, because
+parts of it may already be written and *Try again* finishes them, it does
+not rewrite them.
+
 **Seen and heard.** With the companion on, the coach figure stands beside
 the question. With *Sound* on she says each new line once
 (`goalSetupSpeechSourceId`); the switch is remembered

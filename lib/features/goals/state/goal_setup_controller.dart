@@ -212,9 +212,15 @@ class GoalSetupController extends Notifier<GoalSetupState> {
     );
   }
 
-  /// Replaces the proposal with the user's change to it.
+  /// Replaces the proposal with the user's change to it. Once a write was
+  /// tried and failed the proposal is fixed: parts of it may already be
+  /// written, and trying again finishes those, it does not rewrite them.
   void edit(GoalSetupProposal proposal) {
-    if (state.step != GoalSetupStep.proposal || state.saving) return;
+    if (state.step != GoalSetupStep.proposal ||
+        state.saving ||
+        state.failure == GoalSetupFailure.save) {
+      return;
+    }
     state = GoalSetupState(
       step: GoalSetupStep.proposal,
       answers: state.answers,

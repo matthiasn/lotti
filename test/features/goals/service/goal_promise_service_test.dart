@@ -77,6 +77,26 @@ void main() {
       expect(promise.createdAt, now);
     });
 
+    test('a promise made by hand gets an id of its own', () async {
+      when(
+        () => goals.getGoalForAgent('goal-1'),
+      ).thenAnswer((_) async => goalTestEntry('goal-row'));
+
+      final first = await service.save(
+        agentId: 'goal-1',
+        when: 'When it rains',
+        then: 'I walk indoors',
+      );
+      final second = await service.save(
+        agentId: 'goal-1',
+        when: 'When it rains',
+        then: 'I walk indoors',
+      );
+
+      expect(first!.id, isNotEmpty);
+      expect(second!.id, isNot(first.id));
+    });
+
     test('rewrites the promise the goal already has instead of making a '
         'second one', () async {
       when(

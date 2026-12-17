@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
@@ -114,6 +116,49 @@ void main() {
     expect(find.text('Yes, start'), findsNothing);
     await tester.tap(find.text('Try again'));
     expect(accepted, 1);
+  });
+
+  testWidgets('after a save that did not land the parts are fixed: none '
+      'opens, and nothing invites a change', (tester) async {
+    await pumpView(tester);
+    expect(find.text('Tap a part to change it.'), findsOneWidget);
+
+    await pumpView(tester, saveFailed: true);
+    expect(find.text('Tap a part to change it.'), findsNothing);
+    for (final name in ['goal', 'step', 'routine', 'promise']) {
+      await tester.tap(part(name), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('goal-setup-part-save')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('goal-setup-routine-save')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('goal-promise-save')), findsNothing);
+      expect(
+        tester.getSemantics(part(name)).flagsCollection.isEnabled,
+        Tristate.isFalse,
+      );
+    }
+    expect(changes, isEmpty);
+  });
+
+  testWidgets('Cancel closes a part unchanged', (tester) async {
+    await pumpView(tester);
+
+    await open(tester, 'goal');
+    await tester.enterText(fieldIn('goal-setup-part-text'), 'Something else');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('goal-setup-part-save')), findsNothing);
+
+    await open(tester, 'routine');
+    await tester.tap(find.byKey(const ValueKey('goal-setup-routine-more')));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('goal-setup-routine-save')), findsNothing);
+
+    expect(changes, isEmpty);
+    expect(find.text('Teach the chicks to dive'), findsOneWidget);
   });
 
   testWidgets('the goal can be reworded, but not emptied', (tester) async {

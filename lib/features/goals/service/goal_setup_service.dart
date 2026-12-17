@@ -53,6 +53,10 @@ class GoalSetupService {
   /// [sessionId] and each part is written only where it is missing, so
   /// calling this again after a failure finishes the same goal instead of
   /// starting a second one. [statement] is what the user said they want.
+  ///
+  /// Throws a [StateError] when a part was refused without an error of its
+  /// own, so the caller never reports a goal whose words or next step are
+  /// missing.
   Future<String> accept({
     required String sessionId,
     required GoalSetupProposal proposal,
@@ -102,25 +106,43 @@ class GoalSetupService {
     }
     if (why.trim().isNotEmpty &&
         (await _goals.charterEntries(agentId)).isEmpty) {
-      await _goals.createCharterEntry(agentId: agentId, text: why);
+      _landed(
+        await _goals.createCharterEntry(agentId: agentId, text: why),
+        'what the goal is for',
+      );
     }
     if (proposal.hasPromise && await _promises.promiseOf(agentId) == null) {
-      await _promises.save(
-        agentId: agentId,
-        when: proposal.promiseWhen,
-        then: proposal.promiseThen,
-        id: _id(sessionId, 'promise'),
+      _landed(
+        await _promises.save(
+          agentId: agentId,
+          when: proposal.promiseWhen,
+          then: proposal.promiseThen,
+          id: _id(sessionId, 'promise'),
+        ),
+        'the promise',
       );
     }
+    final goalId = _goals.goalIdForAgent(agentId);
     if (proposal.nextStep.isNotEmpty &&
-        (await _goalTasks.tasksOf(_goals.goalIdForAgent(agentId))).isEmpty) {
-      await _nextSteps.add(
-        agentId: agentId,
-        title: proposal.nextStep,
-        due: proposal.nextStepDue,
-        uuidV5Input: _id(sessionId, 'step'),
+        (await _goalTasks.tasksOf(goalId)).isEmpty) {
+      final task = _landed(
+        await _nextSteps.add(
+          agentId: agentId,
+          title: proposal.nextStep,
+          due: proposal.nextStepDue,
+          uuidV5Input: _id(sessionId, 'step'),
+        ),
+        'the next step',
       );
+      // `add` does not answer for the link, and a task without it is not
+      // the goal's next step. Writing a link that stands changes nothing.
+      if (!await _goalTasks.link(goalId: goalId, taskId: task.meta.id)) {
+        throw StateError('Goal setup: the next step was not linked');
+      }
     }
     return agentId;
   }
+
+  static T _landed<T extends Object>(T? written, String part) =>
+      written ?? (throw StateError('Goal setup: $part was not saved'));
 }
