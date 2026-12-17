@@ -3,6 +3,7 @@
 import argparse
 import base64
 import json
+import re
 import sys
 from pathlib import Path
 from urllib.parse import unquote
@@ -82,6 +83,65 @@ def tracking_transport():
         return synapse_handler(request)
 
     return httpx.MockTransport(handler), requests_seen
+
+
+class FakeMediaStore:
+    """In-memory model of Synapse's per-user media admin endpoints.
+
+    It answers the way Synapse does, which is the point of it: the listing is
+    paged by offset in upload order, and the per-user bulk DELETE takes no time
+    filter, so it ignores a ``before_ts`` and removes the oldest page whole. A
+    client that leans on that parameter deletes fresh uploads here as it would
+    on a real homeserver.
+    """
+
+    def __init__(self, media_by_user: dict[str, list[dict]], undeletable: set[str] = frozenset()):
+        self.media = media_by_user
+        # IDs Synapse answers 200 for without removing, as on a filesystem error.
+        self.undeletable = undeletable
+        self.requests: list[httpx.Request] = []
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        path = unquote(request.url.path)
+
+        user = re.fullmatch(r"/_synapse/admin/v1/users/([^/]+)/media", path)
+        if user:
+            rows = sorted(self.media.get(user[1], []), key=lambda row: row.get("created_ts", 0))
+            start = int(request.url.params.get("from", 0))
+            page = rows[start : start + int(request.url.params.get("limit", 100))]
+            if request.method == "DELETE":
+                gone = {row["media_id"] for row in page}
+                self.media[user[1]] = [r for r in rows if r["media_id"] not in gone]
+                return httpx.Response(200, json={"deleted_media": sorted(gone), "total": len(gone)})
+            body: dict = {"media": page, "total": len(rows)}
+            if start + len(page) < len(rows):
+                body["next_token"] = start + len(page)
+            return httpx.Response(200, json=body)
+
+        one = re.fullmatch(r"/_synapse/admin/v1/media/([^/]+)/([^/]+)", path)
+        if one and request.method == "DELETE":
+            if one[2] in self.undeletable:
+                return httpx.Response(200, json={"deleted_media": [], "total": 0})
+            for owner, rows in self.media.items():
+                if owner.split(":", 1)[1] == one[1] and any(r["media_id"] == one[2] for r in rows):
+                    self.media[owner] = [r for r in rows if r["media_id"] != one[2]]
+                    return httpx.Response(200, json={"deleted_media": [one[2]], "total": 1})
+            return httpx.Response(404, json={"errcode": "M_NOT_FOUND"})
+
+        return synapse_handler(request)
+
+    @property
+    def transport(self) -> httpx.MockTransport:
+        return httpx.MockTransport(self.handler)
+
+
+def media_rows(prefix: str, count: int, created_ts: int, length: int = 1000) -> list[dict]:
+    """``count`` media rows uploaded at ``created_ts``, as Synapse lists them."""
+    return [
+        {"media_id": f"{prefix}{i}", "created_ts": created_ts, "media_length": length}
+        for i in range(count)
+    ]
 
 
 def make_args(**overrides) -> argparse.Namespace:

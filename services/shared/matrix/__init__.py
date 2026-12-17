@@ -11,6 +11,7 @@ from .admin_client import (
     SynapseAdminClient,
     UserActivity,
     UserMediaUsage,
+    media_bytes,
 )
 from .bundle import (
     BUNDLE_SCHEMA_VERSION,
@@ -48,4 +49,5 @@ __all__ = [
     "UserMediaUsage",
     "encode_mxid_for_path",
     "encode_room_id_for_path",
+    "media_bytes",
 ]

@@ -1,8 +1,7 @@
-"""Read-only Synapse admin API queries.
+"""Synapse admin API calls behind the self-hosting tools.
 
-Used by the redemption poller (Phase 2) to infer whether a provisioned account
-has been signed into, and by the stats endpoints (Phase 3) to report per-user
-activity and media usage.
+Reports per-user activity and media usage, and deletes the media a sync user
+uploaded before the retention window.
 """
 
 from __future__ import annotations
@@ -12,6 +11,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from time import time_ns
+from urllib.parse import quote
 
 import httpx
 
@@ -24,9 +24,9 @@ from .core import (
 
 logger = logging.getLogger(__name__)
 
-#: Synapse's own page size for the per-user media endpoints. Both the listing
-#: and the delete cap out at this many rows per call regardless of what we ask
-#: for, so the only way to cover a real account is to follow the pages.
+#: Synapse's own page size for the per-user media listing. It caps out at this
+#: many rows per call regardless of what we ask for, so the only way to cover a
+#: real account is to follow the pages.
 MEDIA_PAGE_SIZE = 100
 
 #: Hard stop on media paging. At the page size above this covers a million
@@ -84,6 +84,12 @@ class MediaDeletion:
 
     user_mxid: str
     deleted_count: int
+    deleted_bytes: int
+
+
+def media_bytes(media: list[dict]) -> int:
+    """Total size of listed media; a reserved, never-uploaded ID has a null length."""
+    return sum(int(item.get("media_length") or 0) for item in media)
 
 
 @dataclass(frozen=True)
@@ -299,6 +305,57 @@ class SynapseAdminClient(SynapseClientBase):
             raise ProvisioningError(f"Synapse did not return a purge_id for room {room_id}")
         return PurgeHandle(purge_id=purge_id, room_id=room_id)
 
+    async def list_user_media_before(self, user_mxid: str, before_ts_ms: int) -> list[dict]:
+        """List the media a user uploaded strictly before a timestamp, oldest first.
+
+        Synapse's per-user media endpoints take no time filter, so the listing
+        is read in upload order and the walk stops at the first file at or past
+        the cutoff. A row without ``created_ts`` stops it too, rather than being
+        counted as old.
+
+        Args:
+            user_mxid: Owner of the media.
+            before_ts_ms: Unix epoch milliseconds; the cutoff.
+
+        Returns:
+            Synapse's own rows (``media_id``, ``created_ts``, ``media_length``…).
+
+        Raises:
+            httpx.HTTPStatusError: If Synapse rejects the request.
+        """
+        encoded = encode_mxid_for_path(user_mxid)
+        client = self._client()
+        headers = await self._auth_headers(client)
+
+        older: list[dict] = []
+        params: dict = {"limit": MEDIA_PAGE_SIZE, "order_by": "created_ts", "dir": "f"}
+        for _ in range(MAX_MEDIA_PAGES):
+            resp = await client.get(
+                f"/_synapse/admin/v1/users/{encoded}/media",
+                headers=headers,
+                params=params,
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+
+            media = payload.get("media", [])
+            for item in media:
+                if int(item.get("created_ts", before_ts_ms)) >= before_ts_ms:
+                    return older
+                older.append(item)
+
+            next_token = payload.get("next_token")
+            if next_token is None or not media:
+                return older
+            params = {**params, "from": next_token}
+
+        logger.warning(
+            "Stopped paging media for %s after %s pages; older files may remain",
+            user_mxid,
+            MAX_MEDIA_PAGES,
+        )
+        return older
+
     async def delete_user_media(self, user_mxid: str, before_ts_ms: int) -> MediaDeletion:
         """Delete media uploaded by a user before a timestamp.
 
@@ -313,48 +370,48 @@ class SynapseAdminClient(SynapseClientBase):
         can still recover it peer-to-peer through media repair, on the same
         terms as event backfill — any peer still holding the file may answer.
 
-        Synapse deletes at most :data:`MEDIA_PAGE_SIZE` files per call, so this
-        repeats until a call reports nothing left to delete. A single call would
-        cap the reclaim at 100 files however much the account is holding.
+        Each file is deleted by its ID. Synapse's bulk
+        ``DELETE /users/<id>/media`` takes no time filter: it ignores a
+        ``before_ts`` and deletes whatever the page holds, newest uploads
+        included, so it cannot express "older than the window".
 
         Args:
-            user_mxid: Owner of the media.
+            user_mxid: Owner of the media, a full MXID; its server name is the
+                one the media is stored under.
             before_ts_ms: Unix epoch milliseconds; media uploaded strictly
                 before this is deleted.
 
         Returns:
-            How many files were removed in total.
+            How many files, and bytes, were removed.
 
         Raises:
-            httpx.HTTPStatusError: If Synapse rejects the request.
+            httpx.HTTPStatusError: If Synapse rejects a request. Files deleted
+                before it stay deleted; a rerun picks up the rest. A file Synapse
+                answers for without removing is logged and left out of the count.
         """
-        encoded = encode_mxid_for_path(user_mxid)
+        media = await self.list_user_media_before(user_mxid, before_ts_ms)
+        server_name = quote(user_mxid.split(":", 1)[1], safe="")
         client = self._client()
         headers = await self._auth_headers(client)
 
-        deleted_total = 0
-        for _ in range(MAX_MEDIA_PAGES):
+        deleted: list[dict] = []
+        for item in media:
             resp = await client.delete(
-                f"/_synapse/admin/v1/users/{encoded}/media",
+                f"/_synapse/admin/v1/media/{server_name}/{quote(item['media_id'], safe='')}",
                 headers=headers,
-                params={"before_ts": before_ts_ms, "limit": MEDIA_PAGE_SIZE},
             )
             resp.raise_for_status()
-            payload = resp.json()
+            # Synapse answers 200 with an empty list when it could not remove the file.
+            if item["media_id"] in resp.json().get("deleted_media", []):
+                deleted.append(item)
+            else:
+                logger.warning("Synapse did not delete %s of %s", item["media_id"], user_mxid)
 
-            deleted = payload.get("deleted_media") or []
-            batch = int(payload.get("total", len(deleted)))
-            deleted_total += batch
-            if batch == 0:
-                break
-        else:
-            logger.warning(
-                "Stopped deleting media for %s after %s batches; some files may remain",
-                user_mxid,
-                MAX_MEDIA_PAGES,
-            )
-
-        return MediaDeletion(user_mxid=user_mxid, deleted_count=deleted_total)
+        return MediaDeletion(
+            user_mxid=user_mxid,
+            deleted_count=len(deleted),
+            deleted_bytes=media_bytes(deleted),
+        )
 
     async def get_purge_status(self, purge_id: str) -> PurgeStatus:
         """Poll the status of a previously started purge."""
