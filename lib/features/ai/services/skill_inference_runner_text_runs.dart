@@ -103,23 +103,13 @@ extension _SkillTextRuns on SkillInferenceRunner {
       taskId: taskId,
     );
     final impactCollector = InferenceImpactCollector();
-    final collected = await _collectStream(
-      _cloudRepository.generate(
-        userMessage,
-        model: modelId,
-        temperature: null,
-        baseUrl: provider.baseUrl,
-        apiKey: provider.apiKey,
-        provider: provider,
-        systemMessage: systemMessage,
-        geminiThinkingMode: _thinkingModeForTarget(
-          (provider: provider, modelId: modelId, model: profile.thinkingModel),
-          null,
-        ),
-        impactCollector: impactCollector,
-      ),
-    );
-    await _finalizeAttribution(
+    Future<void> account({
+      required String responseText,
+      Usage? usage,
+      AiWorkStatus status = AiWorkStatus.succeeded,
+      String? errorCode,
+      String? errorSummary,
+    }) async => _finalizeAttribution(
       await _recordAttributedConsumption(
         attribution: attribution,
         entryId: task.id,
@@ -129,14 +119,59 @@ extension _SkillTextRuns on SkillInferenceRunner {
         provider: provider,
         modelId: modelId,
         responseType: skill.skillType.toResponseType,
-        usage: collected.usage,
+        usage: usage,
         impact: impactCollector.impact,
         start: start,
         interactionKind: AiInteractionKind.textGeneration,
         requestText: '$systemMessage\n$userMessage',
-        responseText: collected.content,
+        responseText: responseText,
+        status: status,
+        errorCode: errorCode,
+        errorSummary: errorSummary,
       ),
     );
+    final collected =
+        await _collectStream(
+          _cloudRepository.generate(
+            userMessage,
+            model: modelId,
+            temperature: null,
+            baseUrl: provider.baseUrl,
+            apiKey: provider.apiKey,
+            provider: provider,
+            systemMessage: systemMessage,
+            geminiThinkingMode: _thinkingModeForTarget(
+              (
+                provider: provider,
+                modelId: modelId,
+                model: profile.thinkingModel,
+              ),
+              null,
+            ),
+            impactCollector: impactCollector,
+          ),
+        ).onError<Object>((error, stackTrace) async {
+          // The call is over, so its attribution is closed as failed: an
+          // open one would stay in memory for as long as the app runs. The
+          // caller is told of the call's own failure, whatever closing does.
+          try {
+            await account(
+              responseText: '',
+              status: AiWorkStatus.failed,
+              errorCode: 'document_summary_failed',
+              errorSummary: 'Describing a hand-written document failed.',
+            );
+          } catch (accountingError, accountingStackTrace) {
+            _loggingService.error(
+              LogDomain.ai,
+              accountingError,
+              stackTrace: accountingStackTrace,
+              subDomain: 'summarizeTaskDocument.accounting',
+            );
+          }
+          Error.throwWithStackTrace(error, stackTrace);
+        });
+    await account(responseText: collected.content, usage: collected.usage);
     final response = collected.content.trim();
     final summary = generatedPromptSummarySection
         .firstMatch(response)

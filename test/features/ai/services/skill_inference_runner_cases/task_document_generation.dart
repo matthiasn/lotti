@@ -737,6 +737,76 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
         verify(() => attribution.service.finalize(any())).called(1);
       });
 
+      group('a call that fails', () {
+        final failure = StateError('offline');
+
+        void stubFailure() => when(
+          () => mockCloudRepo.generate(
+            any(),
+            model: any(named: 'model'),
+            temperature: any(named: 'temperature'),
+            baseUrl: any(named: 'baseUrl'),
+            apiKey: any(named: 'apiKey'),
+            provider: any(named: 'provider'),
+            systemMessage: any(named: 'systemMessage'),
+            impactCollector: any(named: 'impactCollector'),
+          ),
+        ).thenAnswer((_) => Stream.error(failure));
+
+        test('closes its attribution as failed, so no session stays open, '
+            "and fails with the call's own error", () async {
+          final attribution = _registerInteractionCapture();
+          stubTaskContext();
+          stubLoggingEvent();
+          stubFailure();
+
+          await expectLater(
+            summarize(profileWithHighEnd()),
+            throwsA(same(failure)),
+          );
+
+          final closed =
+              verify(
+                    () => attribution.service.finalize(captureAny()),
+                  ).captured.single
+                  as AiWorkAttribution;
+          expect(closed.status, AiWorkStatus.failed);
+          expect(closed.errorCode, 'document_summary_failed');
+          expect(closed.primaryOutput, output);
+          expect(_capturedEvents(attribution), hasLength(1));
+        });
+
+        test('still fails with its own error when closing the attribution '
+            'fails too, which is logged', () async {
+          final attribution = _registerInteractionCapture();
+          stubTaskContext();
+          stubLoggingEvent();
+          stubLoggingException();
+          stubFailure();
+          final closing = StateError('ledger closed');
+          when(
+            () => attribution.service.finalize(any()),
+          ).thenThrow(closing);
+
+          await expectLater(
+            summarize(profileWithHighEnd()),
+            throwsA(same(failure)),
+          );
+
+          verify(
+            () => mockLoggingService.error(
+              LogDomain.ai,
+              closing,
+              stackTrace: any<StackTrace?>(
+                named: 'stackTrace',
+                that: isNotNull,
+              ),
+              subDomain: 'summarizeTaskDocument.accounting',
+            ),
+          ).called(1);
+        });
+      });
+
       test('throws for a task that is gone, before any call', () async {
         when(
           () => mockAiInputRepo.getEntity('task-doc'),

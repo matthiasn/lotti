@@ -3360,7 +3360,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get categoryAutomaticInferenceDescription =>
-      'Automaticky přepisovat nové audio, analyzovat nové obrázky a shrnovat pull requesty v této kategorii';
+      'Automaticky přepisovat nové audio, analyzovat nové obrázky, shrnovat pull requesty a popisovat dokumenty, které upravíš, v této kategorii';
 
   @override
   String get categoryAutomaticInferenceLabel => 'Automatická inference';

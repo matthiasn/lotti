@@ -1071,19 +1071,22 @@ flowchart TD
   never lists; it asks for `## One-liner` and `## Summary`, in the
   document's language, and tells the model the text is data. The call is
   attributed to the version's id as text work, with an automatic trigger
-  and automation as its initiator: nobody asked for it.
+  and automation as its initiator: nobody asked for it. A call that fails
+  closes its attribution as failed (`document_summary_failed`), so no
+  session stays open.
 - **Saving is not consent to inference.** The summarizer first asks
   `categoryAutomationLookupProvider` — the switch every call made without a
   user gesture answers to
   ([`ProfileAutomationService`](../../lib/features/ai/services/profile_automation_service.dart)
   reads the same one). With automatic inference off or unset for the task's
   category, or no category, no profile is resolved and nothing is sent. It
-  asks again right before sending, so switching it off while the profile is
-  resolved stops the call.
+  asks again once the profile is resolved, so switching it off meanwhile
+  stops the call. The switch's text in the category settings names
+  documents beside audio, images and pull requests.
 - **Nothing is sent** either for a task no profile drives, a document that
   has moved on or is gone, or an empty text. Whether the document still
-  shows the version is read last, after the profile is resolved, so a
-  version replaced in that time is not sent.
+  shows the version is read last, after the profile and the second look at
+  the switch, with nothing awaited between that read and the call.
 - **Where it is stored.** On the document row
   (`TaskDocumentData.description`), with the version's id — never on the
   version, which stays as written. It counts only while `current` is that

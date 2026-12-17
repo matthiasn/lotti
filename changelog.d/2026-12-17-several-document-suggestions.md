@@ -10,3 +10,4 @@
   first text you wrote yourself, or a restore, and it syncs to your other
   devices. It uses the model of the task's AI profile, and only in a category
   where automatic inference is switched on; other tasks are left as before.
+  The switch's description in the category settings now says so.

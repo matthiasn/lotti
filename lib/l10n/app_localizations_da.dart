@@ -3322,7 +3322,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get categoryAutomaticInferenceDescription =>
-      'Transskriber ny lyd, analysér nye billeder og opsummer pull requests i denne kategori automatisk';
+      'Transskriber ny lyd, analysér nye billeder, opsummer pull requests og beskriv dokumenter, du redigerer, i denne kategori automatisk';
 
   @override
   String get categoryAutomaticInferenceLabel => 'Automatisk inferens';

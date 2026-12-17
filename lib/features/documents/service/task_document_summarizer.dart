@@ -46,10 +46,12 @@ class TaskDocumentSummarizer {
   /// Describes [version] and stores the answer on its document. Returns
   /// whether the document carries a description of it afterwards. A document
   /// that has moved on is left alone: whether it still shows [version] is
-  /// read right before the text is sent, so a version replaced while the
-  /// profile was resolved is not sent, and again when the answer is stored.
-  /// The category's switch is asked twice: first, so nothing is resolved
-  /// without it, and last, so turning it off meanwhile stops the call.
+  /// the last thing read before the text is handed over, so a version
+  /// replaced while the profile was resolved or the switch asked is not
+  /// sent, and it is checked again when the answer is stored. The
+  /// category's switch is asked twice: first, so nothing is resolved
+  /// without it, and after the profile, so turning it off meanwhile stops
+  /// the call.
   Future<bool> summarize(TaskDocumentVersionEntry version) async {
     final documentId = version.data.documentId;
     try {
@@ -58,15 +60,16 @@ class TaskDocumentSummarizer {
       if (!await _allowsAutomaticInference(taskId)) return false;
       final profile = await _resolveProfile(taskId);
       if (profile == null) return false;
+      // Asked again: the switch may have been turned off while the profile
+      // was resolved, and it governs the sending, not the start.
+      if (!await _allowsAutomaticInference(taskId)) return false;
+      // Read last, with nothing awaited between it and the call.
       final document = await _repository.document(documentId);
       if (document == null ||
           document.isDeleted ||
           document.data.current?.id != version.id) {
         return false;
       }
-      // Asked again, last: the switch may have been turned off while the
-      // profile was resolved, and it governs the sending, not the start.
-      if (!await _allowsAutomaticInference(taskId)) return false;
       final described = await _runner.summarizeTaskDocument(
         profile: profile,
         taskId: taskId,

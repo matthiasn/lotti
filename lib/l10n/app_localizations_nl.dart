@@ -3339,7 +3339,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get categoryAutomaticInferenceDescription =>
-      'Nieuwe audio automatisch transcriberen, nieuwe afbeeldingen analyseren en pull requests in deze categorie samenvatten';
+      'Nieuwe audio automatisch transcriberen, nieuwe afbeeldingen analyseren, pull requests samenvatten en documenten die je bewerkt beschrijven in deze categorie';
 
   @override
   String get categoryAutomaticInferenceLabel => 'Automatische inferentie';

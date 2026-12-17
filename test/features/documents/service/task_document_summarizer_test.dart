@@ -237,6 +237,30 @@ void main() {
       verifyNothingStored();
     });
 
+    test('for a version replaced while the switch was asked the second '
+        'time: nothing is awaited between that read and the call', () async {
+      var current = 2;
+      var asked = 0;
+      when(
+        () => repository.document('task-document'),
+      ).thenAnswer((_) async => showing(current));
+      final summarizer = TaskDocumentSummarizer(
+        runner: runner,
+        repository: repository,
+        allowsAutomaticInference: (_) async {
+          if (++asked == 2) current = 3;
+          return true;
+        },
+        resolveProfile: (_) async => profile,
+        logger: logger,
+      );
+
+      expect(await summarizer.summarize(version), isFalse);
+      expect(asked, 2);
+      verifyNothingSent();
+      verifyNothingStored();
+    });
+
     test('for a document no task holds', () async {
       when(
         () => repository.taskIdOf('task-document'),

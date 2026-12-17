@@ -3348,7 +3348,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get categoryAutomaticInferenceDescription =>
-      'Neue Audioaufnahmen und Bilder in dieser Kategorie automatisch auswerten und Pull-Requests zusammenfassen';
+      'Neue Audioaufnahmen und Bilder in dieser Kategorie automatisch auswerten, Pull-Requests zusammenfassen und von dir bearbeitete Dokumente beschreiben';
 
   @override
   String get categoryAutomaticInferenceLabel => 'Automatische Inferenz';
