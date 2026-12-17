@@ -7762,12 +7762,13 @@
   "inactiveLabel": "Inactive",
   "inactiveSwitchDescription": "Can be chosen for new entries when on",
   "inferenceProfileAudioPostProcessing": "Audio post-processing",
-  "inferenceProfileAudioPostProcessingUsesThinking": "Uses thinking model when unset",
+  "inferenceProfileAudioPostProcessingUsesThinking": "Uses default model when unset",
   "inferenceProfileChat": "Chat model",
-  "inferenceProfileChatUsesThinking": "Uses thinking model when unset",
+  "inferenceProfileChatUsesThinking": "Uses default model when unset",
   "inferenceProfileChooseModelTitle": "Choose a model",
   "inferenceProfileChooseTitle": "Choose an inference profile",
   "inferenceProfileCreateTitle": "Create Profile",
+  "inferenceProfileDefaultModelHelper": "Agents wake on this model. Chat and audio post-processing use it when left empty.",
   "inferenceProfileDescriptionLabel": "Description",
   "inferenceProfileDesktopOnly": "Desktop Only",
   "inferenceProfileDesktopOnlyDescription": "Only available on desktop platforms (e.g. for local models)",
@@ -7832,7 +7833,7 @@
   "@inferenceProfileSkillTranscribeTaskContext": {
     "description": "Title of an automated-skill switch in the inference profile form."
   },
-  "inferenceProfileSkillUsesModel": "Uses {slotName} model",
+  "inferenceProfileSkillUsesModel": "Uses the {slotName} slot",
   "@inferenceProfileSkillUsesModel": {
     "placeholders": {
       "slotName": {
@@ -7843,10 +7844,10 @@
   "inferenceProfilesTitle": "Inference Profiles",
   "inferenceProfileThinkBeforeAnswering": "Think before answering",
   "inferenceProfileThinkBeforeAnsweringDescription": "The model works through the problem first: deeper answers, but slower and more tokens.",
-  "inferenceProfileThinking": "Thinking",
-  "inferenceProfileThinkingHighEnd": "Thinking (High-End)",
+  "inferenceProfileThinking": "Default model",
+  "inferenceProfileThinkingHighEnd": "High-end model",
   "inferenceProfileThinkingLevel": "Thinking level",
-  "inferenceProfileThinkingRequired": "A thinking model is required",
+  "inferenceProfileThinkingRequired": "A default model is required",
   "inferenceProfileTranscription": "Transcription",
   "inferenceProfileUnavailable": "Inference profile unavailable",
   "inputDataTypeAudioFilesDescription": "Use audio files as input",

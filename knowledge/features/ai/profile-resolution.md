@@ -295,6 +295,9 @@ Selected but unavailable, the step fails visibly instead of switching models —
 see [execution paths](execution-paths.md) for how a held transcript is still
 written.
 
+The profile form labels the thinking slot **Default model** and the high-end
+slot **High-end model**: the code's "thinking" names the slot agents wake on
+and the others fall back to, not whether its model thinks.
 `thinkingLevels` gives the thinking, chat, high-end, image-recognition and
 audio post-processing slots a thinking level of their own
 (`ProfileThinkingSlot` → `GeminiThinkingMode`), synced with the profile.

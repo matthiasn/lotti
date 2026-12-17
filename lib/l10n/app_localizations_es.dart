@@ -10512,14 +10512,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Si no se configura, usa el modelo de pensamiento';
+      'Si no se configura, usa el modelo predeterminado';
 
   @override
   String get inferenceProfileChat => 'Modelo de chat';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Si no se configura, usa el modelo de pensamiento';
+      'Si no se configura, usa el modelo predeterminado';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Elige un modelo';
@@ -10529,6 +10529,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Crear perfil';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Los agentes funcionan con este modelo. El chat y el posprocesado de audio lo usan si quedan vacíos.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Descripción';
@@ -10634,7 +10638,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Usa modelo de $slotName';
+    return 'Usa el espacio $slotName';
   }
 
   @override
@@ -10649,17 +10653,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'El modelo analiza primero el problema: respuestas más profundas, pero más lentas y con más tokens.';
 
   @override
-  String get inferenceProfileThinking => 'Pensamiento';
+  String get inferenceProfileThinking => 'Modelo predeterminado';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Pensamiento (alta gama)';
+  String get inferenceProfileThinkingHighEnd => 'Modelo de alta gama';
 
   @override
   String get inferenceProfileThinkingLevel => 'Nivel de pensamiento';
 
   @override
   String get inferenceProfileThinkingRequired =>
-      'Se requiere un modelo de pensamiento';
+      'Se requiere un modelo predeterminado';
 
   @override
   String get inferenceProfileTranscription => 'Transcripción';

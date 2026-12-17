@@ -10480,14 +10480,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Se não definido, usa o modelo de raciocínio';
+      'Se não definido, usa o modelo predefinido';
 
   @override
   String get inferenceProfileChat => 'Modelo de chat';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Se não definido, usa o modelo de raciocínio';
+      'Se não definido, usa o modelo predefinido';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Escolha um modelo';
@@ -10497,6 +10497,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Criar perfil';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Os agentes funcionam com este modelo. O chat e o pós-processamento de áudio usam-no se ficarem vazios.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Descrição';
@@ -10600,7 +10604,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Usa o modelo $slotName';
+    return 'Usa o espaço $slotName';
   }
 
   @override
@@ -10615,17 +10619,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'O modelo analisa primeiro o problema: respostas mais profundas, mas mais lentas e com mais tokens.';
 
   @override
-  String get inferenceProfileThinking => 'Pensando';
+  String get inferenceProfileThinking => 'Modelo predefinido';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Pensando (sofisticado)';
+  String get inferenceProfileThinkingHighEnd => 'Modelo topo de gama';
 
   @override
   String get inferenceProfileThinkingLevel => 'Nível de pensamento';
 
   @override
   String get inferenceProfileThinkingRequired =>
-      'É necessário um modelo de pensamento';
+      'É necessário um modelo predefinido';
 
   @override
   String get inferenceProfileTranscription => 'Transcrição';

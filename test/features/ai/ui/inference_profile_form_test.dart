@@ -12,6 +12,7 @@ import 'package:lotti/features/ai/state/inference_profile_controller.dart';
 import 'package:lotti/features/ai/state/paired_sync_nodes_provider.dart';
 import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
 import 'package:lotti/features/ai/ui/inference_profile_form.dart';
+import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
 import 'package:lotti/features/ai/ui/settings/form_bottom_bar.dart';
 import 'package:lotti/features/ai/ui/widgets/profile_pinning_selector.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -136,7 +137,7 @@ void main() {
               ),
             );
           } else {
-            expect(find.text('Uses thinking model when unset'), findsOneWidget);
+            expect(find.text('Uses default model when unset'), findsOneWidget);
             await tester.tap(_pickerTapTarget('Chat model'));
             await tester.pumpAndSettle();
             await tester.tap(find.text('Fast chat'));
@@ -203,7 +204,7 @@ void main() {
             expect(
               find.descendant(
                 of: _pickerField('Audio post-processing'),
-                matching: find.text('Uses thinking model when unset'),
+                matching: find.text('Uses default model when unset'),
               ),
               findsOneWidget,
             );
@@ -352,23 +353,28 @@ void main() {
       expect(switchTile.value, isTrue);
     });
 
-    testWidgets('shows all seven model slot fields', (tester) async {
+    testWidgets('shows all eight model slot fields', (tester) async {
+      // Tall enough that the lazy list builds every slot.
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(buildSubject());
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(
-        find.byType(SettingsPickerField, skipOffstage: false),
-        findsNWidgets(7),
+        find.byType(ModelSlotField, skipOffstage: false),
+        findsNWidgets(8),
       );
       for (final label in [
-        'Thinking *',
+        'Default model *',
         'Chat model',
-        'Thinking (High-End)',
+        'High-end model',
         'Image Recognition',
         'Transcription',
         'Audio post-processing',
         'Image Generation',
+        'Read aloud',
       ]) {
         expect(find.text(label, skipOffstage: false), findsOneWidget);
       }
@@ -591,9 +597,9 @@ void main() {
       // Verify each model slot label and its placeholder are present.
       // Use scrollUntilVisible since the ListView may not render all at once.
       for (final label in [
-        'Thinking *',
+        'Default model *',
         'Chat model',
-        'Thinking (High-End)',
+        'High-end model',
         'Image Recognition',
         'Transcription',
         'Audio post-processing',
@@ -632,7 +638,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(
-        find.text('A thinking model is required'),
+        find.text('A default model is required'),
         findsOneWidget,
       );
     });
@@ -819,7 +825,7 @@ void main() {
           findsOneWidget,
         );
         final field = tester.widget<SettingsPickerField>(
-          _pickerField('Thinking *'),
+          _pickerField('Default model *'),
         );
         expect(field.enabled, isTrue);
 
@@ -1255,13 +1261,13 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
 
           final thinkingField = tester.widget<SettingsPickerField>(
-            _pickerField('Thinking *'),
+            _pickerField('Default model *'),
           );
           expect(thinkingField.valueText, 'Claude Sonnet');
           expect(
             find
                 .descendant(
-                  of: _pickerField('Thinking *'),
+                  of: _pickerField('Default model *'),
                   matching: find.text('Choose a model…'),
                 )
                 .hitTestable(),
@@ -1771,7 +1777,7 @@ void main() {
 
         // Should show "Uses Transcription model".
         expect(
-          find.text('Uses Transcription model'),
+          find.text('Uses the Transcription slot'),
           findsAtLeastNWidgets(1),
         );
       });
@@ -1874,7 +1880,7 @@ void main() {
 
       // Scroll to the high-end slot and select a model.
       await tester.scrollUntilVisible(
-        find.text('Thinking (High-End)', skipOffstage: false),
+        find.text('High-end model', skipOffstage: false),
         200,
         scrollable: find.byType(Scrollable).first,
       );
@@ -1882,7 +1888,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       // Tap the high-end thinking slot (second InkWell).
-      await tester.tap(_pickerTapTarget('Thinking (High-End)').first);
+      await tester.tap(_pickerTapTarget('High-end model').first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -2275,7 +2281,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         expect(fakeProfileController.savedProfiles, isEmpty);
-        expect(find.text('A thinking model is required'), findsOneWidget);
+        expect(find.text('A default model is required'), findsOneWidget);
       },
     );
   });
@@ -2500,7 +2506,10 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(
-        find.descendant(of: tile, matching: find.text('Uses Thinking model')),
+        find.descendant(
+          of: tile,
+          matching: find.text('Uses the Default model slot'),
+        ),
         findsOneWidget,
       );
       expect(_toggleIn(tester, tile).value, isTrue);
@@ -2914,7 +2923,7 @@ void main() {
         isTrue,
       );
 
-      await tester.tap(_pickerTapTarget('Thinking *').first);
+      await tester.tap(_pickerTapTarget('Default model *').first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('GLM 5.2'));
       await tester.pumpAndSettle();
@@ -2983,7 +2992,7 @@ void main() {
       final row = find.widgetWithText(ListTile, 'Think before answering');
 
       // With one candidate the picker hands back that model without opening.
-      await tester.tap(_pickerTapTarget('Thinking *').first);
+      await tester.tap(_pickerTapTarget('Default model *').first);
       await tester.pumpAndSettle();
       expect(_toggleIn(tester, row).value, isTrue);
     });

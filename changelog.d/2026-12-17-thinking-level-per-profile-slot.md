@@ -6,6 +6,9 @@
   can now think in one profile and answer straight away in another, without a
   second copy of the model. The model's own settings now only say whether it is
   *Capable of thinking*; its thinking controls moved to the profile.
+- **The profile's "Thinking" slot is now called "Default model".** Agents wake
+  on it, and the chat and audio post-processing slots fall back to it, whether
+  it thinks or not. "Thinking (High-End)" is now "High-end model".
 
 ### Fixed
 - **Task agents on DeepSeek V4.1 Flash via Melious were several times slower

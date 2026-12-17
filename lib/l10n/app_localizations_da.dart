@@ -10370,14 +10370,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Bruger tænkemodellen, når der ikke er valgt en';
+      'Bruger standardmodellen, når der ikke er valgt en';
 
   @override
   String get inferenceProfileChat => 'Chatmodel';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Bruger tænkemodellen, når der ikke er valgt en';
+      'Bruger standardmodellen, når der ikke er valgt en';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Vælg en model';
@@ -10387,6 +10387,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Opret profil';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Agenter kører på denne model. Chat og efterbehandling af lyd bruger den, når de står tomme.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Beskrivelse';
@@ -10491,7 +10495,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Bruger $slotName-modellen';
+    return 'Bruger pladsen $slotName';
   }
 
   @override
@@ -10505,16 +10509,17 @@ class AppLocalizationsDa extends AppLocalizations {
       'Modellen tænker problemet igennem først: grundigere svar, men langsommere og flere tokens.';
 
   @override
-  String get inferenceProfileThinking => 'Tænkning';
+  String get inferenceProfileThinking => 'Standardmodel';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Tænkning (High-End)';
+  String get inferenceProfileThinkingHighEnd => 'Avanceret model';
 
   @override
   String get inferenceProfileThinkingLevel => 'Tænkeniveau';
 
   @override
-  String get inferenceProfileThinkingRequired => 'En tænkemodel er nødvendig';
+  String get inferenceProfileThinkingRequired =>
+      'En standardmodel er nødvendig';
 
   @override
   String get inferenceProfileTranscription => 'Udskrift';

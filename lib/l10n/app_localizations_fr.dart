@@ -10529,14 +10529,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Utilise le modèle de réflexion si aucun n’est choisi';
+      'Utilise le modèle par défaut si aucun n’est choisi';
 
   @override
   String get inferenceProfileChat => 'Modèle de chat';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Utilise le modèle de réflexion si aucun n’est choisi';
+      'Utilise le modèle par défaut si aucun n’est choisi';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Choisis un modèle';
@@ -10546,6 +10546,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Créer un profil';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Les agents tournent sur ce modèle. Le chat et le post-traitement audio l’utilisent s’ils restent vides.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Description';
@@ -10650,7 +10654,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Utilise le modèle $slotName';
+    return 'Utilise l’emplacement $slotName';
   }
 
   @override
@@ -10665,17 +10669,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le modèle réfléchit d\'abord au problème : des réponses plus approfondies, mais plus lentes et plus de jetons.';
 
   @override
-  String get inferenceProfileThinking => 'Réflexion';
+  String get inferenceProfileThinking => 'Modèle par défaut';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Réflexion (haut de gamme)';
+  String get inferenceProfileThinkingHighEnd => 'Modèle haut de gamme';
 
   @override
   String get inferenceProfileThinkingLevel => 'Niveau de réflexion';
 
   @override
   String get inferenceProfileThinkingRequired =>
-      'Un modèle de réflexion est requis';
+      'Un modèle par défaut est requis';
 
   @override
   String get inferenceProfileTranscription => 'Transcription';

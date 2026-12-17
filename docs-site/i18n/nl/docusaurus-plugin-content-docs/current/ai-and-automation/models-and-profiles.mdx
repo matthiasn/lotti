@@ -72,15 +72,17 @@ routeringsbeleid. Het overzicht toont welk model elk geconfigureerd slot bedient
 
 Bewerk een profiel om modellen toe te wijzen voor de mogelijkheden die je gebruikt:
 
-- **Denken** is het vereiste algemene tekstmodel.
-- **Chatmodel** antwoordt in chats; zonder instelling gebruikt het het denkmodel.
-- **Denken (High-End)** kan werk aan dat expliciet om het krachtigere
-  redeneerpad vraagt.
+- **Standaardmodel** is vereist: agents draaien erop, en het is het algemene
+  tekstmodel waarop andere plekken terugvallen.
+- **Chatmodel** antwoordt in chats; zonder instelling gebruikt het het
+  standaardmodel.
+- **High-end model** doet werk dat expliciet om het krachtigere model vraagt,
+  zoals documenten schrijven.
 - **Beeldherkenning** analyseert afbeeldingen.
 - **Transcriptie** (het transcriptieslot) zet audio om in tekst.
-- **Audio-nabewerking** corrigeert een transcript aan de hand van het spraakwoordenboek
-  en schrijft de samenvatting van de opname; zonder instelling gebruikt het het
-  denkmodel.
+- **Audio-nabewerking** corrigeert een transcript aan de hand van het
+  spraakwoordenboek en schrijft de samenvatting van de opname; zonder instelling
+  gebruikt het het standaardmodel.
 - **Afbeeldingsgeneratie** maakt taakillustraties en andere gegenereerde afbeeldingen. Het
   huidige ingebouwde pad voor afbeeldingsgeneratie gebruikt een geconfigureerde externe provider, dus
   kies die provider en de referenties die je meestuurt met dezelfde zorg als elke
@@ -102,7 +104,7 @@ vaardigheid gebruikt het model van haar slot, dus de schakelaar heeft dat slot g
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Project Waddle Command-profieleditor met naam, beschrijving en modelslots voor Denken, Chatmodel, Denken (High-End), Beeldherkenning, Omschrijving, Audio-nabewerking en Afbeeldingsgeneratie"
+  alt="Project Waddle Command-profieleditor met naam, beschrijving en modelslots voor Standaardmodel, Chatmodel, High-end model, Beeldherkenning, Omschrijving, Audio-nabewerking en Afbeeldingsgeneratie"
   caption="Eén profiel routeert elke Project Waddle-modaliteit zonder modelkeuzes per taak te herhalen."
 />
 

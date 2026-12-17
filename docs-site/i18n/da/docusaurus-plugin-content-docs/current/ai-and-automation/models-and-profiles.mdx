@@ -78,15 +78,16 @@ konfigureret slot.
 
 Rediger en profil for at tildele modeller til de kapaciteter, du bruger:
 
-- **Tænkning** er den påkrævede generelle tekstmodel.
-- **Chatmodel** svarer i chats; den bruger tænkemodellen, når den ikke er
+- **Standardmodel** er påkrævet: agenter kører på den, og den er den generelle
+  tekstmodel, som andre pladser falder tilbage på.
+- **Chatmodel** svarer i chats; den bruger standardmodellen, når den ikke er
   angivet.
-- **Tænkning (High-End)** kan håndtere arbejde, der eksplicit beder om den
-  mere kapable ræsonnementsvej.
+- **Avanceret model** håndterer arbejde, der udtrykkeligt beder om den mere
+  kapable model, som at skrive dokumenter.
 - **Billedgenkendelse** analyserer billeder.
 - **Udskrift** konverterer lyd til tekst.
 - **Efterbehandling af lyd** retter en transskription ud fra taleordbogen og
-  skriver optagelsens resumé; den bruger tænkemodellen, når den ikke er
+  skriver optagelsens resumé; den bruger standardmodellen, når den ikke er
   angivet.
 - **Billedgenerering** skaber opgavekunst og andre genererede billeder. Den
   nuværende indbyggede billedgenereringsvej bruger en konfigureret
@@ -109,7 +110,7 @@ slot er udfyldt.
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Profilredigering for Projekt Waddle-kommando med navn, beskrivelse og modelslots til Tænkning, Chatmodel, Tænkning (High-End), Billedgenkendelse, Udskrift, Efterbehandling af lyd og Billedgenerering"
+  alt="Profilredigering for Projekt Waddle-kommando med navn, beskrivelse og modelslots til Standardmodel, Chatmodel, Avanceret model, Billedgenkendelse, Udskrift, Efterbehandling af lyd og Billedgenerering"
   caption="Én profil ruter alle Project Waddle-modaliteter uden at gentage modelvalg på tværs af opgaver."
 />
 

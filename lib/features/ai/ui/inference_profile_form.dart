@@ -263,9 +263,10 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
           ),
           const SizedBox(height: 24),
 
-          // Thinking model (required)
+          // Default model (required): agent wakes, and the fallback slots.
           ModelSlotField(
             label: context.messages.inferenceProfileThinking,
+            helperText: messages.inferenceProfileDefaultModelHelper,
             modelId: _thinkingModelId,
             required: true,
             filter: (m) => m.supportsFunctionCalling,
@@ -297,7 +298,7 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
           _thinkingLevelField(ProfileThinkingSlot.chat, _chatModelId),
           SizedBox(height: tokens.spacing.step4),
 
-          // High-end thinking model (optional)
+          // High-end model (optional): writes documents for skills.
           ModelSlotField(
             label: context.messages.inferenceProfileThinkingHighEnd,
             modelId: _thinkingHighEndModelId,

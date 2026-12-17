@@ -76,16 +76,15 @@ modelo serve cada espaço configurado.
 
 Edita um perfil para atribuir modelos às capacidades que usas:
 
-- **Pensando** é o modelo de texto geral obrigatório.
-- **Modelo de chat** responde nos chats; sem ele, é usado o modelo de
-  pensamento.
-- **Pensando (sofisticado)** pode tratar trabalhos que pedem explicitamente o
-  caminho de raciocínio mais capaz.
+- **Modelo predefinido** é obrigatório: os agentes funcionam com ele e é o
+  modelo de texto geral a que recorrem os outros espaços.
+- **Modelo de chat** responde nos chats; sem ele, é usado o modelo predefinido.
+- **Modelo topo de gama** trata do trabalho que pede explicitamente o modelo
+  mais capaz, como escrever documentos.
 - **Reconhecimento de imagem** analisa imagens.
 - **Transcrição** converte áudio em texto.
-- **Pós-processamento de áudio** corrige uma transcrição com base no
-  dicionário de fala e escreve o resumo da gravação; sem ele, é usado o modelo
-  de pensamento.
+- **Pós-processamento de áudio** corrige uma transcrição com base no dicionário
+  de fala e escreve o resumo da gravação; sem ele, é usado o modelo predefinido.
 - **Geração de imagem** cria a arte das tarefas e outras imagens geradas. O
   caminho integrado atual de geração de imagens usa um fornecedor remoto
   configurado; por isso, escolhe esse fornecedor e as referências que envias
@@ -108,7 +107,7 @@ preenchido.
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Editor do perfil Project Waddle Command com nome, descrição e espaços de modelo para Pensando, Modelo de chat, Pensando (sofisticado), Reconhecimento de imagem, Transcrição, Pós-processamento de áudio e Geração de imagem"
+  alt="Editor do perfil Project Waddle Command com nome, descrição e espaços de modelo para Modelo predefinido, Modelo de chat, Modelo topo de gama, Reconhecimento de imagem, Transcrição, Pós-processamento de áudio e Geração de imagem"
   caption="Um perfil encaminha todas as modalidades do Project Waddle sem repetir escolhas de modelo entre tarefas."
 />
 

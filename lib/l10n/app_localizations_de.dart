@@ -10450,14 +10450,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Ohne Auswahl wird das Denkmodell verwendet';
+      'Ohne Auswahl wird das Standardmodell verwendet';
 
   @override
   String get inferenceProfileChat => 'Chat-Modell';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Ohne Auswahl wird das Denkmodell verwendet';
+      'Ohne Auswahl wird das Standardmodell verwendet';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Modell auswählen';
@@ -10467,6 +10467,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Profil erstellen';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Agenten laufen auf diesem Modell. Chat und Audio-Nachbearbeitung nutzen es, wenn sie leer bleiben.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Beschreibung';
@@ -10571,7 +10575,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Verwendet $slotName-Modell';
+    return 'Verwendet den Platz $slotName';
   }
 
   @override
@@ -10586,17 +10590,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Modell denkt das Problem zuerst durch: gründlichere Antworten, aber langsamer und mehr Tokens.';
 
   @override
-  String get inferenceProfileThinking => 'Denken';
+  String get inferenceProfileThinking => 'Standardmodell';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Denken (High-End)';
+  String get inferenceProfileThinkingHighEnd => 'High-End-Modell';
 
   @override
   String get inferenceProfileThinkingLevel => 'Denkstufe';
 
   @override
   String get inferenceProfileThinkingRequired =>
-      'Ein Denk-Modell ist erforderlich';
+      'Ein Standardmodell ist erforderlich';
 
   @override
   String get inferenceProfileTranscription => 'Transkription';

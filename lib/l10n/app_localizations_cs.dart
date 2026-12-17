@@ -10515,14 +10515,14 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Pokud není nastaven, použije se model pro uvažování';
+      'Pokud není nastaven, použije se výchozí model';
 
   @override
   String get inferenceProfileChat => 'Model pro chat';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Pokud není nastaven, použije se model pro uvažování';
+      'Pokud není nastaven, použije se výchozí model';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Vyber model';
@@ -10532,6 +10532,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Vytvořit profil';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Na tomto modelu běží agenti. Chat a následné zpracování zvuku ho použijí, když zůstanou prázdné.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Popis';
@@ -10635,7 +10639,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Používá model $slotName';
+    return 'Používá místo $slotName';
   }
 
   @override
@@ -10649,17 +10653,16 @@ class AppLocalizationsCs extends AppLocalizations {
       'Model nejdřív promyslí problém: důkladnější odpovědi, ale pomalejší a s více tokeny.';
 
   @override
-  String get inferenceProfileThinking => 'Uvažování';
+  String get inferenceProfileThinking => 'Výchozí model';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Uvažování (pokročilé)';
+  String get inferenceProfileThinkingHighEnd => 'Pokročilý model';
 
   @override
   String get inferenceProfileThinkingLevel => 'Úroveň přemýšlení';
 
   @override
-  String get inferenceProfileThinkingRequired =>
-      'Je potřeba model pro uvažování';
+  String get inferenceProfileThinkingRequired => 'Je potřeba výchozí model';
 
   @override
   String get inferenceProfileTranscription => 'Přepis';

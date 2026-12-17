@@ -72,15 +72,15 @@ routing policy. The overview shows which model serves each configured slot.
 
 Edit a profile to assign models for the capabilities you use:
 
-- **Thinking** is the required general text model.
-- **Chat model** answers in chats; it uses the thinking model when unset.
-- **Thinking (High-End)** can handle work that explicitly requests the more
-  capable reasoning path.
+- **Default model** is required: agents wake on it, and it is the general text
+  model other slots fall back to.
+- **Chat model** answers in chats; it uses the default model when unset.
+- **High-end model** handles work that explicitly asks for the more capable
+  model, such as writing documents.
 - **Image Recognition** analyzes images.
 - **Transcription** converts audio to text.
-- **Audio post-processing** corrects a transcript against the speech
-  dictionary and writes the recording's summary; it uses the thinking model
-  when unset.
+- **Audio post-processing** corrects a transcript against the speech dictionary
+  and writes the recording's summary; it uses the default model when unset.
 - **Image Generation** creates task artwork and other generated images. The
   current built-in image-generation path uses a configured remote provider, so
   choose that provider and the references you send with the same care as any
@@ -101,7 +101,7 @@ uses the model of its slot, so the switch needs that slot filled.
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Project Waddle Command profile editor with name, description, and model slots for Thinking, Chat model, Thinking (High-End), Image Recognition, Transcription, Audio post-processing, and Image Generation"
+  alt="Project Waddle Command profile editor with name, description, and model slots for Default model, Chat model, High-end model, Image Recognition, Transcription, Audio post-processing, and Image Generation"
   caption="One profile routes every Project Waddle modality without repeating model choices across tasks."
 />
 

@@ -10392,14 +10392,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Använder resonemangsmodellen om inget väljs';
+      'Använder standardmodellen om inget väljs';
 
   @override
   String get inferenceProfileChat => 'Chattmodell';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Använder resonemangsmodellen om inget väljs';
+      'Använder standardmodellen om inget väljs';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Välj en modell';
@@ -10409,6 +10409,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Skapa profil';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Agenter körs på den här modellen. Chatt och efterbearbetning av ljud använder den om de lämnas tomma.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Beskrivning';
@@ -10513,7 +10517,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Använder $slotName-modellen';
+    return 'Använder platsen $slotName';
   }
 
   @override
@@ -10527,16 +10531,16 @@ class AppLocalizationsSv extends AppLocalizations {
       'Modellen tänker igenom problemet först: grundligare svar, men långsammare och fler tokens.';
 
   @override
-  String get inferenceProfileThinking => 'Tänkande';
+  String get inferenceProfileThinking => 'Standardmodell';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Tänkande (avancerat)';
+  String get inferenceProfileThinkingHighEnd => 'Avancerad modell';
 
   @override
   String get inferenceProfileThinkingLevel => 'Tänkenivå';
 
   @override
-  String get inferenceProfileThinkingRequired => 'En tänkande modell krävs';
+  String get inferenceProfileThinkingRequired => 'En standardmodell krävs';
 
   @override
   String get inferenceProfileTranscription => 'Transkription';

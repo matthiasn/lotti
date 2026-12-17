@@ -37,12 +37,12 @@ Deschideți **Setări → Setări AI → Profiluri de inferență**. Fiecare pro
 
 Editați un profil pentru a atribui modele capabilităților utilizate:
 
-- **Gândire** este modelul general de text obligatoriu.
-- **Model de chat** răspunde în conversații; folosește modelul de gândire când nu este setat.
-- **Gândire (nivel înalt)** poate gestiona munca ce solicită explicit o cale de raționament mai capabilă.
+- **Model implicit** este obligatoriu: agenții rulează pe el și este modelul general de text la care revin celelalte locuri.
+- **Model de chat** răspunde în conversații; folosește modelul implicit când nu este setat.
+- **Model de nivel înalt** gestionează munca ce solicită explicit modelul mai capabil, de exemplu scrierea documentelor.
 - **Recunoaștere de imagini** analizează imagini.
 - **Transcriere** convertește audio în text.
-- **Postprocesare audio** corectează o transcriere pe baza dicționarului vocal și scrie rezumatul înregistrării; folosește modelul de gândire când nu este setat.
+- **Postprocesare audio** corectează o transcriere pe baza dicționarului vocal și scrie rezumatul înregistrării; folosește modelul implicit când nu este setat.
 - **Generare de imagini** creează ilustrații pentru sarcini și alte imagini generate. Ruta încorporată actuală folosește un furnizor la distanță; alegeți furnizorul și referințele trimise cu aceeași grijă ca pentru orice altă inferență cloud.
 - **Citire cu voce tare** este modelul vocal cloud care citește cu voce tare rezumatele și răspunsurile; folosește vocea de pe dispozitiv când nu este setat.
 
@@ -50,7 +50,7 @@ Sub un loc al cărui model poate gândi, alegeți cât gândește în acest prof
 
 Sub **Competențe automatizate**, la finalul formularului, activați competențele — transcrierea și analiza imaginilor — care rulează singure cu acest profil. Fiecare folosește modelul slotului său, așa că activarea necesită ca slotul respectiv să fie completat.
 
-<ManualScreenshot caseId="ai/profile-editor" alt="Editorul profilului Project Waddle Command, cu nume, descriere și sloturi de model pentru Gândire, Model de chat, Gândire (nivel înalt), Recunoaștere de imagini, Transcriere, Postprocesare audio și Generare de imagini" caption="Un profil direcționează fiecare modalitate Project Waddle fără repetarea alegerilor de modele între sarcini." />
+<ManualScreenshot caseId="ai/profile-editor" alt="Editorul profilului Project Waddle Command, cu nume, descriere și sloturi de model pentru Model implicit, Model de chat, Model de nivel înalt, Recunoaștere de imagini, Transcriere, Postprocesare audio și Generare de imagini" caption="Un profil direcționează fiecare modalitate Project Waddle fără repetarea alegerilor de modele între sarcini." />
 
 **Doar desktop** ascunde un profil pe platformele mobile, util când depinde de un model accesibil doar de pe o stație de lucru. Fixarea pe dispozitiv este pentru procesarea automată a materialului audio sincronizat: fixați numai când dispozitivul ales expune furnizorii necesari profilului. Fără dispozitiv fixat, materialul audio sincronizat nu este transcris automat de acel profil.
 

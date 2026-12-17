@@ -74,14 +74,16 @@ Modell.
 
 Ordne beim Bearbeiten benötigte Fähigkeiten zu:
 
-- **Gedanken**: erforderliches allgemeines Textmodell.
-- **Chat-Modell**: antwortet in Chats; ohne Auswahl nutzt es das Denkmodell.
-- **Denken (High-End)**: fähigerer Pfad für ausdrücklich angeforderte Aufgaben.
+- **Standardmodell**: erforderlich; Agenten laufen darauf, und es ist das
+  allgemeine Textmodell, auf das andere Plätze zurückfallen.
+- **Chat-Modell**: antwortet in Chats; ohne Auswahl nutzt es das Standardmodell.
+- **High-End-Modell**: fähigeres Modell für ausdrücklich angeforderte Aufgaben,
+  etwa das Schreiben von Dokumenten.
 - **Bilderkennung**: analysiert Bilder.
 - **Transkription**: wandelt Audio in Text.
 - **Audio-Nachbearbeitung**: korrigiert ein Transkript anhand des
-  Sprachwörterbuchs und schreibt die Zusammenfassung der Aufnahme; ohne
-  Auswahl nutzt es das Denkmodell.
+  Sprachwörterbuchs und schreibt die Zusammenfassung der Aufnahme; ohne Auswahl
+  nutzt es das Standardmodell.
 - **Bilderzeugung**: erstellt Aufgabengrafiken und andere Bilder. Der aktuelle
   integrierte Weg für Bilderzeugung verwendet einen eingerichteten entfernten
   Anbieter. Wähle ihn und die übermittelten Referenzen daher mit derselben
@@ -105,7 +107,7 @@ einen belegten Platz.
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Editor des Project-Waddle-Kommando-Profils mit Name, Beschreibung und Modellplätzen für Denken, Chat-Modell, Denken (High-End), Bilderkennung, Transkription, Audio-Nachbearbeitung und Bilderzeugung"
+  alt="Editor des Project-Waddle-Kommando-Profils mit Name, Beschreibung und Modellplätzen für Standardmodell, Chat-Modell, High-End-Modell, Bilderkennung, Transkription, Audio-Nachbearbeitung und Bilderzeugung"
   caption="Ein Profil routet jede Project-Waddle-Modalität, ohne Modellwahlen in Aufgaben zu wiederholen."
 />
 

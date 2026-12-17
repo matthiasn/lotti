@@ -10577,14 +10577,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Fără model selectat, se folosește modelul de gândire';
+      'Fără model selectat, se folosește modelul implicit';
 
   @override
   String get inferenceProfileChat => 'Model de chat';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Fără model de chat selectat, se folosește modelul de gândire';
+      'Fără model de chat selectat, se folosește modelul implicit';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Alegeți un model';
@@ -10594,6 +10594,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Creați un profil';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Agenții rulează pe acest model. Chatul și post-procesarea audio îl folosesc dacă rămân goale.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Descriere';
@@ -10699,7 +10703,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Utilizează modelul $slotName';
+    return 'Folosește locul $slotName';
   }
 
   @override
@@ -10714,17 +10718,17 @@ class AppLocalizationsRo extends AppLocalizations {
       'Modelul analizează mai întâi problema: răspunsuri mai temeinice, dar mai lente și cu mai mulți tokeni.';
 
   @override
-  String get inferenceProfileThinking => 'Gândire';
+  String get inferenceProfileThinking => 'Model implicit';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Gândire (nivel înalt)';
+  String get inferenceProfileThinkingHighEnd => 'Model de nivel înalt';
 
   @override
   String get inferenceProfileThinkingLevel => 'Nivel de gândire';
 
   @override
   String get inferenceProfileThinkingRequired =>
-      'Este necesar un model de gândire';
+      'Este necesar un model implicit';
 
   @override
   String get inferenceProfileTranscription => 'Transcriere';

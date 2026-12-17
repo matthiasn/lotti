@@ -10500,14 +10500,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Se non impostato, usa il modello di pensiero';
+      'Se non impostato, usa il modello predefinito';
 
   @override
   String get inferenceProfileChat => 'Modello di chat';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Se non impostato, usa il modello di pensiero';
+      'Se non impostato, usa il modello predefinito';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Scegli un modello';
@@ -10517,6 +10517,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Crea il profilo';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Gli agenti girano su questo modello. Chat e post-elaborazione audio lo usano se restano vuoti.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Descrizione';
@@ -10623,7 +10627,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Utilizza il modello $slotName';
+    return 'Usa lo spazio $slotName';
   }
 
   @override
@@ -10638,17 +10642,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il modello ragiona prima sul problema: risposte più approfondite, ma più lente e con più token.';
 
   @override
-  String get inferenceProfileThinking => 'Pensare';
+  String get inferenceProfileThinking => 'Modello predefinito';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Pensare (High-End)';
+  String get inferenceProfileThinkingHighEnd => 'Modello di fascia alta';
 
   @override
   String get inferenceProfileThinkingLevel => 'Livello di ragionamento';
 
   @override
-  String get inferenceProfileThinkingRequired =>
-      'Un modello di pensiero è richiesto';
+  String get inferenceProfileThinkingRequired => 'Serve un modello predefinito';
 
   @override
   String get inferenceProfileTranscription => 'Trascrizione';

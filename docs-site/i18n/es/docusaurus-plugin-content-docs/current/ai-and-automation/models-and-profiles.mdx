@@ -76,16 +76,17 @@ cada espacio configurado.
 
 Edita un perfil para asignar modelos a las capacidades que usas:
 
-- **Pensamiento** es el modelo general de texto obligatorio.
-- **Modelo de chat** responde en los chats; si no se asigna, usa el modelo de
-  pensamiento.
-- **Pensamiento (alta gama)** puede encargarse de trabajo que solicita
-  explícitamente la ruta de razonamiento más potente.
+- **Modelo predeterminado** es obligatorio: los agentes funcionan con él y es el
+  modelo general de texto al que recurren otros espacios.
+- **Modelo de chat** responde en los chats; si no se asigna, usa el modelo
+  predeterminado.
+- **Modelo de alta gama** se encarga del trabajo que pide explícitamente el
+  modelo más potente, como redactar documentos.
 - **Reconocimiento de imágenes** analiza imágenes.
 - **Transcripción** convierte audio en texto.
 - **Posprocesamiento de audio** corrige una transcripción con el diccionario de
-  voz y escribe el resumen de la grabación; si no se asigna, usa el modelo de
-  pensamiento.
+  voz y escribe el resumen de la grabación; si no se asigna, usa el modelo
+  predeterminado.
 - **Generación de imágenes** crea ilustraciones de tareas y otras imágenes
   generadas. La ruta integrada actual de generación de imágenes usa un
   proveedor remoto configurado, así que elige ese proveedor y las referencias
@@ -109,7 +110,7 @@ ese espacio asignado.
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Editor del perfil Project Waddle Command con nombre, descripción y espacios de modelo para pensamiento, modelo de chat, pensamiento de alta gama, reconocimiento de imágenes, transcripción, posprocesamiento de audio y generación de imágenes"
+  alt="Editor del perfil Project Waddle Command con nombre, descripción y espacios de modelo para modelo predeterminado, modelo de chat, modelo de alta gama, reconocimiento de imágenes, transcripción, posprocesamiento de audio y generación de imágenes"
   caption="Un perfil dirige todas las modalidades de Project Waddle sin repetir elecciones de modelo en cada tarea."
 />
 

@@ -17217,7 +17217,7 @@ abstract class AppLocalizations {
   /// No description provided for @inferenceProfileAudioPostProcessingUsesThinking.
   ///
   /// In en, this message translates to:
-  /// **'Uses thinking model when unset'**
+  /// **'Uses default model when unset'**
   String get inferenceProfileAudioPostProcessingUsesThinking;
 
   /// No description provided for @inferenceProfileChat.
@@ -17229,7 +17229,7 @@ abstract class AppLocalizations {
   /// No description provided for @inferenceProfileChatUsesThinking.
   ///
   /// In en, this message translates to:
-  /// **'Uses thinking model when unset'**
+  /// **'Uses default model when unset'**
   String get inferenceProfileChatUsesThinking;
 
   /// No description provided for @inferenceProfileChooseModelTitle.
@@ -17249,6 +17249,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create Profile'**
   String get inferenceProfileCreateTitle;
+
+  /// No description provided for @inferenceProfileDefaultModelHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents wake on this model. Chat and audio post-processing use it when left empty.'**
+  String get inferenceProfileDefaultModelHelper;
 
   /// No description provided for @inferenceProfileDescriptionLabel.
   ///
@@ -17427,7 +17433,7 @@ abstract class AppLocalizations {
   /// No description provided for @inferenceProfileSkillUsesModel.
   ///
   /// In en, this message translates to:
-  /// **'Uses {slotName} model'**
+  /// **'Uses the {slotName} slot'**
   String inferenceProfileSkillUsesModel(String slotName);
 
   /// No description provided for @inferenceProfilesTitle.
@@ -17451,13 +17457,13 @@ abstract class AppLocalizations {
   /// No description provided for @inferenceProfileThinking.
   ///
   /// In en, this message translates to:
-  /// **'Thinking'**
+  /// **'Default model'**
   String get inferenceProfileThinking;
 
   /// No description provided for @inferenceProfileThinkingHighEnd.
   ///
   /// In en, this message translates to:
-  /// **'Thinking (High-End)'**
+  /// **'High-end model'**
   String get inferenceProfileThinkingHighEnd;
 
   /// No description provided for @inferenceProfileThinkingLevel.
@@ -17469,7 +17475,7 @@ abstract class AppLocalizations {
   /// No description provided for @inferenceProfileThinkingRequired.
   ///
   /// In en, this message translates to:
-  /// **'A thinking model is required'**
+  /// **'A default model is required'**
   String get inferenceProfileThinkingRequired;
 
   /// No description provided for @inferenceProfileTranscription.
