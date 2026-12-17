@@ -9464,7 +9464,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Slib je to, co uděláš, když to začne být těžké. Udrží tě ve dnech, kdy se ti chce přestat.';
 
   @override
-  String get goalPromiseKeep => 'Dnes splněno';
+  String get goalPromiseKeep => 'Označit jako dodržené';
 
   @override
   String goalPromiseKeptCount(int count) {
@@ -9620,7 +9620,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalSetupFailed =>
-      'Teď se mi to nepodařilo dát dohromady. Tvoje odpovědi jsou uložené.';
+      'Teď se mi to nepodařilo dát dohromady. Tvoje odpovědi tu pořád jsou.';
 
   @override
   String get goalSetupHeardRight =>
@@ -9679,7 +9679,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String goalSetupSaved(String answer) {
-    return 'Uloženo: $answer';
+    return 'Zapsáno: $answer';
   }
 
   @override

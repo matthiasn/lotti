@@ -34,12 +34,19 @@ Two constraints shaped where it lives:
    through `GoalHabitCompletionService`, as a goal's routine is. *Undo*
    clears it. At most one a day; a day without one is not a miss.
 4. **One promise per goal.** `goalPromiseOf` takes the active, undeleted
-   definition changed last, so two devices that each wrote one converge on
-   a single promise. Saving rewrites the existing definition; removing sets
-   `deletedAt`.
+   definition changed last, and the greater id when two were changed at the
+   same instant, so two devices that each wrote one converge on a single
+   promise. Saving rewrites the existing definition; removing sets
+   `deletedAt` on every live copy of that goal, or the other device's copy
+   would take the removed one's place.
 5. **The goal's agent reads it in the `work` facts** (ADR 0194): the cue,
    the answer and on how many days of this calendar week it was kept. No
    prompt or tool changes.
+6. **A promise is as private as its goal, and its identity is read past
+   the private-entry gate.** A write that could not see a hidden promise
+   would make a second one. The card decides what is shown: while private
+   entries are hidden, a private promise and the invitation to add one are
+   both absent.
 
 ## Consequences
 

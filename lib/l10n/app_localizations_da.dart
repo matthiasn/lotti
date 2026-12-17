@@ -9497,7 +9497,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get goalSetupFailed =>
-      'Jeg kunne ikke sætte det sammen lige nu. Dine svar er gemt.';
+      'Jeg kunne ikke sætte det sammen lige nu. Dine svar er her stadig.';
 
   @override
   String get goalSetupHeardRight =>
@@ -9556,7 +9556,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String goalSetupSaved(String answer) {
-    return 'Gemt: $answer';
+    return 'Noteret: $answer';
   }
 
   @override

@@ -117,6 +117,7 @@ final Provider<GoalSetupService?> goalSetupServiceProvider =
         agents: ref.watch(agentServiceProvider),
         goalAgents: ref.watch(goalAgentServiceProvider),
         goals: goals,
+        mirror: ref.watch(goalMirrorServiceProvider),
         goalTasks: ref.watch(goalTaskRepositoryProvider),
         nextSteps: nextSteps,
         promises: promises,
@@ -191,6 +192,8 @@ class GoalSetupController extends Notifier<GoalSetupState> {
 
   Future<void> _propose(String languageCode) async {
     final request = ++_request;
+    // Read now: the page may be gone by the time a failure is logged.
+    final logger = ref.read(domainLoggerProvider);
     GoalSetupProposal? proposal;
     GoalSetupFailure? failure;
     try {
@@ -201,7 +204,7 @@ class GoalSetupController extends Notifier<GoalSetupState> {
       failure = GoalSetupFailure.noModel;
     } on Object catch (error, stackTrace) {
       failure = GoalSetupFailure.proposal;
-      _log(error, stackTrace, 'The goal proposal could not be written');
+      _log(logger, error, stackTrace, 'The goal proposal could not be written');
     }
     if (!ref.mounted || request != _request) return;
     state = GoalSetupState(
@@ -240,6 +243,7 @@ class GoalSetupController extends Notifier<GoalSetupState> {
       proposal: proposal,
       saving: true,
     );
+    final logger = ref.read(domainLoggerProvider);
     String? agentId;
     try {
       agentId = await ref
@@ -251,7 +255,7 @@ class GoalSetupController extends Notifier<GoalSetupState> {
             why: state.answers[1],
           );
     } on Object catch (error, stackTrace) {
-      _log(error, stackTrace, 'The new goal could not be saved');
+      _log(logger, error, stackTrace, 'The new goal could not be saved');
     }
     if (!ref.mounted) return;
     if (agentId != null) {
@@ -268,13 +272,16 @@ class GoalSetupController extends Notifier<GoalSetupState> {
     );
   }
 
-  void _log(Object error, StackTrace stackTrace, String message) => ref
-      .read(domainLoggerProvider)
-      .error(
-        LogDomain.general,
-        error,
-        stackTrace: stackTrace,
-        subDomain: 'GoalSetup',
-        message: message,
-      );
+  static void _log(
+    DomainLogger logger,
+    Object error,
+    StackTrace stackTrace,
+    String message,
+  ) => logger.error(
+    LogDomain.general,
+    error,
+    stackTrace: stackTrace,
+    subDomain: 'GoalSetup',
+    message: message,
+  );
 }

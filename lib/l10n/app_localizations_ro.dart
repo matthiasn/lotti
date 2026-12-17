@@ -9677,7 +9677,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalSetupFailed =>
-      'Nu am reușit acum. Răspunsurile dumneavoastră sunt salvate.';
+      'Nu am reușit acum. Răspunsurile dumneavoastră sunt încă aici.';
 
   @override
   String get goalSetupHeardRight =>
@@ -9737,7 +9737,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String goalSetupSaved(String answer) {
-    return 'Salvat: $answer';
+    return 'Notat: $answer';
   }
 
   @override

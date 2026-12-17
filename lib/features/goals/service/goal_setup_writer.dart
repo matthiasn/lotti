@@ -258,12 +258,24 @@ GoalSetupProposal parseGoalSetupToolCall(List<ToolCall> toolCalls) {
   return GoalSetupProposal(
     title: title,
     nextStep: nextStep,
-    nextStepDue: nextStep.isEmpty
-        ? null
-        : DateTime.tryParse(text('next_step_due')),
+    nextStepDue: nextStep.isEmpty ? null : _calendarDay(text('next_step_due')),
     routine: routine,
     routinePerWeek: routine.isEmpty ? 0 : perWeek,
     promiseWhen: hasPromise ? when : '',
     promiseThen: hasPromise ? then : '',
   );
+}
+
+/// The local day `YYYY-MM-DD` names, or null when it is no such day:
+/// `DateTime` would roll the 30th of February over into March.
+DateTime? _calendarDay(String value) {
+  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(value);
+  if (match == null) return null;
+  final year = int.parse(match[1]!);
+  final month = int.parse(match[2]!);
+  final day = int.parse(match[3]!);
+  final date = DateTime(year, month, day);
+  return date.year == year && date.month == month && date.day == day
+      ? date
+      : null;
 }

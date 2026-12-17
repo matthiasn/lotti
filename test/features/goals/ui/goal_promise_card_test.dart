@@ -4,10 +4,12 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/goals/logic/goal_promise.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/ui/goal_promise_card.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -47,6 +49,7 @@ void main() {
     GoalPromiseKept kept = (thisWeek: 0, today: false),
     FutureOr<GoalPromiseKept> Function()? readKept,
     bool editable = true,
+    bool privateShown = false,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -59,6 +62,10 @@ void main() {
             goalPromiseKeptProvider(
               shown,
             ).overrideWith((ref) async => readKept == null ? kept : readKept()),
+          configFlagProvider.overrideWith(
+            (ref, flagName) =>
+                Stream.value(privateShown && flagName == privateFlag),
+          ),
           goalHabitCompletionServiceProvider.overrideWithValue(completions),
           goalPromiseServiceProvider.overrideWithValue(
             MockGoalPromiseService(),
@@ -89,6 +96,28 @@ void main() {
       then.style!.fontWeight!.value,
       greaterThan(when.style!.fontWeight!.value),
     );
+  });
+
+  testWidgets('a private promise is hidden while private entries are, and '
+      'nothing invites a second one in its place', (tester) async {
+    final hidden = promise.copyWith(private: true);
+    await pumpCard(tester, shown: hidden);
+
+    expect(find.byKey(const ValueKey('goal-promise-card')), findsNothing);
+    expect(find.text('I walk for ten minutes'), findsNothing);
+    expect(find.byKey(const ValueKey('goal-promise-add')), findsNothing);
+  });
+
+  testWidgets('a private promise is shown once private entries are', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      shown: promise.copyWith(private: true),
+      privateShown: true,
+    );
+
+    expect(find.text('I walk for ten minutes'), findsOneWidget);
   });
 
   testWidgets('a promise not kept yet shows no count, and "I kept it today" '

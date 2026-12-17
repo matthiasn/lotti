@@ -7,6 +7,7 @@ import 'package:lotti/features/agents/service/agent_service.dart';
 import 'package:lotti/features/goals/repository/goal_repository.dart';
 import 'package:lotti/features/goals/repository/goal_task_repository.dart';
 import 'package:lotti/features/goals/service/goal_agent_service.dart';
+import 'package:lotti/features/goals/service/goal_mirror_service.dart';
 import 'package:lotti/features/goals/service/goal_next_step_service.dart';
 import 'package:lotti/features/goals/service/goal_promise_service.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
@@ -23,6 +24,7 @@ class GoalSetupService {
     required this._agents,
     required this._goalAgents,
     required this._goals,
+    required this._mirror,
     required this._goalTasks,
     required this._nextSteps,
     required this._promises,
@@ -32,6 +34,7 @@ class GoalSetupService {
   final AgentService _agents;
   final GoalAgentService _goalAgents;
   final GoalRepository _goals;
+  final GoalMirrorService? _mirror;
   final GoalTaskRepository _goalTasks;
   final GoalNextStepService _nextSteps;
   final GoalPromiseService _promises;
@@ -103,6 +106,12 @@ class GoalSetupService {
         criteria: criterion,
         checkInsAreSubstance: !proposal.hasRoutine,
       );
+    }
+    // The agent is written before its journal row, and that row can fail
+    // on its own. Everything below attaches to the row, so one that is
+    // missing is made now, on the first try and on every later one.
+    if (await _goals.getGoalForAgent(agentId) == null) {
+      await _mirror?.mirrorHead(agentId);
     }
     if (why.trim().isNotEmpty &&
         (await _goals.charterEntries(agentId)).isEmpty) {

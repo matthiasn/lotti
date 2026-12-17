@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
@@ -13,7 +14,7 @@ import 'package:lotti/features/goals/service/goal_habit_completion_service.dart'
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/ui/goal_promise_sheet.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// *Your promise*: what the user does when the goal gets hard (ADR 0195) —
@@ -39,6 +40,13 @@ class GoalPromiseCard extends ConsumerWidget {
     final loaded = ref.watch(goalPromiseProvider(agentId));
     final promise = loaded.value;
     if (!loaded.hasValue || (promise == null && !editable)) {
+      return const SizedBox.shrink();
+    }
+    // A private goal's promise is hidden with its other private entries,
+    // and the invitation with it: adding one would rewrite the hidden one.
+    if (promise != null &&
+        promise.private &&
+        !(ref.watch(configFlagProvider(privateFlag)).value ?? false)) {
       return const SizedBox.shrink();
     }
     void edit() => showGoalPromiseSheet(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
@@ -211,7 +213,7 @@ void main() {
     );
 
     expect(find.text('New goal. Question 2 of 4'), findsOneWidget);
-    expect(find.text('Saved: Teach the chicks to dive'), findsOneWidget);
+    expect(find.text('Noted: Teach the chicks to dive'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('goal-setup-undo')));
     expect(setup.calls, ['back']);
 
@@ -267,6 +269,34 @@ void main() {
     ]);
   });
 
+  testWidgets('on the first question Fill it in myself carries what is in '
+      'the field, sent or not', (tester) async {
+    await pumpPage(tester);
+    await type(tester, '  Swim more ');
+    await tester.tap(find.byKey(const ValueKey('goal-setup-by-hand')));
+    expect(navigated, [goalCreatePathWith(intention: 'Swim more')]);
+
+    // Back on the first question with an earlier answer rewritten: the
+    // field wins over what was sent before.
+    navigated.clear();
+    setup.show(
+      const GoalSetupState(
+        step: GoalSetupStep.best,
+        answers: ['Teach the chicks to dive', '', '', ''],
+      ),
+    );
+    await tester.pump();
+    setup.show(
+      const GoalSetupState(answers: ['Teach the chicks to dive', '', '', '']),
+    );
+    await tester.pump();
+    await type(tester, 'Teach the chicks to swim');
+    await tester.tap(find.byKey(const ValueKey('goal-setup-by-hand')));
+    expect(navigated, [
+      goalCreatePathWith(intention: 'Teach the chicks to swim'),
+    ]);
+  });
+
   testWidgets('Close returns to the Goals list', (tester) async {
     await pumpPage(tester);
     await tester.tap(find.byKey(const ValueKey('goal-setup-close')));
@@ -286,7 +316,7 @@ void main() {
     expect(find.text('New goal. Almost done'), findsOneWidget);
     expect(find.byKey(const ValueKey('goal-setup-thinking')), findsOneWidget);
     for (final answer in _answers) {
-      expect(find.text('Saved: $answer'), findsOneWidget);
+      expect(find.text('Noted: $answer'), findsOneWidget);
     }
     expect(find.byKey(const ValueKey('goal-setup-answer')), findsNothing);
     expect(find.byKey(const ValueKey('goal-setup-by-hand')), findsNothing);
@@ -452,10 +482,52 @@ void main() {
       setup.show(const GoalSetupState(step: GoalSetupStep.best));
       await tester.pump();
       await tester.pump();
+      // Not the first line either: she waited for the remembered choice.
+      expect(voice.spoken, isEmpty);
+    });
+
+    testWidgets('she waits for the remembered choice before her first line', (
+      tester,
+    ) async {
+      final stored = Completer<String?>();
+      when(
+        () => settings.itemByKey(goalSetupSoundSettingsKey),
+      ).thenAnswer((_) => stored.future);
+      await pumpPage(tester);
+      expect(voice.spoken, isEmpty);
+
+      stored.complete(null);
+      await tester.pump();
+      await tester.pump();
+      expect(voice.spoken, hasLength(1));
+    });
+
+    testWidgets('a choice that cannot be read leaves Sound on', (tester) async {
+      when(
+        () => settings.itemByKey(goalSetupSoundSettingsKey),
+      ).thenAnswer((_) async => throw StateError('no settings'));
+      await pumpPage(tester);
+
       expect(
-        voice.spoken.where((said) => said.contains('best thing')),
-        isEmpty,
+        tester
+            .widget<DesignSystemToggle>(
+              find.byKey(const ValueKey('goal-setup-sound')),
+            )
+            .value,
+        isTrue,
       );
+      expect(voice.spoken, hasLength(1));
+    });
+
+    testWidgets('a system back, which closes the page without Close, ends '
+        'her line too', (tester) async {
+      await pumpPage(tester);
+      final before = voice.stops;
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+
+      expect(voice.stops, before + 1);
     });
 
     testWidgets('with a screen reader she stays silent: the line is '
@@ -572,6 +644,32 @@ void main() {
 
       expect(answerField(tester).controller!.text, isEmpty);
       expect(recorder.clearResultCalls, 0);
+    });
+
+    testWidgets('a take belongs to its question: going back while it runs '
+        'cancels it, and its words do not land in the other field', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        state: const GoalSetupState(
+          step: GoalSetupStep.best,
+          answers: ['Teach the chicks to dive', '', '', ''],
+        ),
+      );
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+
+      setup.show(
+        const GoalSetupState(answers: ['Teach the chicks to dive', '', '', '']),
+      );
+      await tester.pump();
+      expect(recorder.cancelCalls, 1);
+
+      recorder.emitTranscript('seeing them catch krill');
+      await tester.pump();
+      await tester.pump();
+      expect(answerField(tester).controller!.text, 'Teach the chicks to dive');
     });
 
     testWidgets('leaving while recording cancels the take the page '

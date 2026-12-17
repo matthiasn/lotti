@@ -9462,7 +9462,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalSetupFailed =>
-      'I could not put it together just now. Your answers are saved.';
+      'I could not put it together just now. Your answers are still here.';
 
   @override
   String get goalSetupHeardRight =>
@@ -9521,7 +9521,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String goalSetupSaved(String answer) {
-    return 'Saved: $answer';
+    return 'Noted: $answer';
   }
 
   @override

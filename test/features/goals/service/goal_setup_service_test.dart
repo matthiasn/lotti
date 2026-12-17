@@ -28,6 +28,7 @@ void main() {
   late MockGoalAgentService goalAgents;
   late MockGoalRepository goals;
   late MockGoalTaskRepository goalTasks;
+  late MockGoalMirrorService mirror;
   late MockGoalNextStepService nextSteps;
   late MockGoalPromiseService promises;
   late MockPersistenceLogic persistence;
@@ -43,6 +44,7 @@ void main() {
     goalAgents = MockGoalAgentService();
     goals = MockGoalRepository();
     goalTasks = MockGoalTaskRepository();
+    mirror = MockGoalMirrorService();
     nextSteps = MockGoalNextStepService();
     promises = MockGoalPromiseService();
     persistence = MockPersistenceLogic();
@@ -50,6 +52,7 @@ void main() {
       agents: agents,
       goalAgents: goalAgents,
       goals: goals,
+      mirror: mirror,
       goalTasks: goalTasks,
       nextSteps: nextSteps,
       promises: promises,
@@ -69,6 +72,9 @@ void main() {
       ),
     ).thenAnswer((_) async => makeTestIdentity(agentId: agentId));
     when(() => goals.goalIdForAgent(agentId)).thenReturn('goal-row');
+    when(
+      () => goals.getGoalForAgent(agentId),
+    ).thenAnswer((_) async => goalTestEntry('goal-row'));
     when(() => goals.charterEntries(agentId)).thenAnswer((_) async => []);
     when(
       () => goals.createCharterEntry(
@@ -298,6 +304,34 @@ void main() {
         uuidV5Input: any(named: 'uuidV5Input'),
       ),
     );
+  });
+
+  test('a goal whose journal row did not land is given one before anything '
+      'is attached to it, on a later try as well', () async {
+    // An earlier try made the agent; its journal row failed.
+    when(
+      () => agents.getAgent(agentId),
+    ).thenAnswer((_) async => makeTestIdentity(agentId: agentId));
+    when(() => goals.getGoalForAgent(agentId)).thenAnswer((_) async => null);
+    when(
+      () => mirror.mirrorHead(agentId),
+    ).thenAnswer((_) async => goalTestEntry('goal-row'));
+
+    expect(await accept(_proposal), agentId);
+
+    verifyInOrder([
+      () => mirror.mirrorHead(agentId),
+      () => goals.createCharterEntry(
+        agentId: agentId,
+        text: 'Seeing them catch their own krill',
+      ),
+    ]);
+  });
+
+  test('a goal that has its journal row is not mirrored again', () async {
+    await accept(_proposal);
+
+    verifyZeroInteractions(mirror);
   });
 
   test('words about the goal that were refused fail the accept, so it can '

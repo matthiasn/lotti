@@ -9636,7 +9636,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get goalSetupFailed =>
-      'Je n\'ai pas réussi pour l\'instant. Tes réponses sont enregistrées.';
+      'Je n\'ai pas réussi pour l\'instant. Tes réponses sont toujours là.';
 
   @override
   String get goalSetupHeardRight =>
@@ -9696,7 +9696,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String goalSetupSaved(String answer) {
-    return 'Enregistré : $answer';
+    return 'Noté : $answer';
   }
 
   @override

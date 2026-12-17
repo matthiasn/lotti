@@ -82,6 +82,12 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
   String? _error;
   var _sound = true;
 
+  /// Whether the remembered Sound choice is known; she says nothing before.
+  var _soundLoaded = false;
+
+  /// The voice, held once it exists so that leaving can still silence it.
+  TtsPlaybackController? _voice;
+
   /// The line she last said by herself, so a rebuild does not repeat it.
   String? _said;
 
@@ -138,6 +144,12 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
           return;
         }
         if (previous?.step == next.step) return;
+        // A take belongs to the question it was started on; its words must
+        // not land in the next field.
+        if (_ownsRecording) {
+          _ownsRecording = false;
+          _recorder.cancel();
+        }
         // A question's field opens on what was answered to it before.
         final question = next.question;
         _text.text = question == null ? '' : next.answers[question];
@@ -147,15 +159,24 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
           _error = null;
         });
       });
-    // Not awaited: until the stored choice is read, Sound is on.
+    // Not awaited: she waits for the stored choice before her first line.
     _loadSound();
   }
 
   Future<void> _loadSound() async {
-    final stored = await ref
-        .read(settingsDbProvider)
-        .itemByKey(goalSetupSoundSettingsKey);
-    if (mounted && stored == 'false') setState(() => _sound = false);
+    String? stored;
+    try {
+      stored = await ref
+          .read(settingsDbProvider)
+          .itemByKey(goalSetupSoundSettingsKey);
+    } on Object {
+      // A choice that cannot be read leaves Sound on, as a new install has.
+    }
+    if (!mounted) return;
+    setState(() {
+      _sound = stored != 'false';
+      _soundLoaded = true;
+    });
   }
 
   @override
@@ -166,6 +187,10 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
     if (_ownsRecording) {
       _ownsRecording = false;
       Future.microtask(_recorder.cancel);
+    }
+    // A system back leaves without `_leave`; her line ends here too.
+    if (_voice case final voice?) {
+      Future.microtask(() => voice.stop(sourceId: goalSetupSpeechSourceId));
     }
     _text
       ..removeListener(_typed)
@@ -180,9 +205,6 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
   String get _languageCode => Localizations.localeOf(context).languageCode;
 
   /// Leaves for [path], her voice ending with the session.
-  ///
-  /// shortcut: a system back leaves her to finish the one line she is on;
-  /// stop it from a route observer if sessions get longer lines.
   void _leave(String path) {
     _stopVoice();
     beamToNamed(path);
@@ -267,7 +289,10 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
     final line = goalSetupLine(messages, state);
     // With a screen reader the line is announced; two voices would talk
     // over each other.
+    // Held from here: her own play control can start her without this page.
+    if (canSpeak) _voice = ref.read(ttsPlaybackControllerProvider.notifier);
     if (_sound &&
+        _soundLoaded &&
         canSpeak &&
         !profile.isLoading &&
         !MediaQuery.accessibleNavigationOf(context)) {
@@ -291,11 +316,15 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
       key: const ValueKey('goal-setup-by-hand'),
       label: messages.goalSetupByHand,
       variant: DesignSystemButtonVariant.quiet,
-      onPressed: () => _leave(
-        state.answers[0].isEmpty
-            ? goalCreatePath
-            : goalCreatePathWith(intention: state.answers[0]),
-      ),
+      onPressed: () {
+        // On the first question what is in the field is the wish, sent or
+        // not.
+        final wish = (state.question == 0 ? _text.text : state.answers[0])
+            .trim();
+        _leave(
+          wish.isEmpty ? goalCreatePath : goalCreatePathWith(intention: wish),
+        );
+      },
     );
 
     return Scaffold(

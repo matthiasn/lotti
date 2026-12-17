@@ -7,17 +7,34 @@ import 'package:lotti/classes/journal_entities.dart';
 /// missed, so the habit lists leave it to its goal's page.
 bool isGoalPromise(HabitDefinition habit) => habit.cue != null;
 
+/// Every live promise serving [agentId]'s goal among [habits]. More than
+/// one only when two devices each made one before they synced.
+Iterable<HabitDefinition> goalPromisesOf(
+  Iterable<HabitDefinition> habits,
+  String agentId,
+) => habits.where(
+  (habit) =>
+      habit.goalAgentId == agentId &&
+      isGoalPromise(habit) &&
+      habit.active &&
+      habit.deletedAt == null,
+);
+
 /// The promise that serves [agentId]'s goal among [habits]: the one last
-/// changed, when a sync left two.
+/// changed, when a sync left two. Two changed at the same instant are
+/// told apart by id, so every device picks the same one.
 HabitDefinition? goalPromiseOf(
   Iterable<HabitDefinition> habits,
   String agentId,
 ) {
   HabitDefinition? latest;
-  for (final habit in habits) {
-    if (habit.goalAgentId != agentId || !isGoalPromise(habit)) continue;
-    if (!habit.active || habit.deletedAt != null) continue;
-    if (latest == null || habit.updatedAt.isAfter(latest.updatedAt)) {
+  for (final habit in goalPromisesOf(habits, agentId)) {
+    if (latest == null) {
+      latest = habit;
+      continue;
+    }
+    final byTime = habit.updatedAt.compareTo(latest.updatedAt);
+    if (byTime > 0 || (byTime == 0 && habit.id.compareTo(latest.id) > 0)) {
       latest = habit;
     }
   }

@@ -35,7 +35,8 @@ void main() {
       journalDb: journalDb,
       persistence: persistence,
     );
-    when(journalDb.getAllHabitDefinitions).thenAnswer((_) async => []);
+    when(journalDb.getAllHabitDefinitionsAllPrivate)
+        .thenAnswer((_) async => []);
     when(
       () => persistence.upsertEntityDefinition(any()),
     ).thenAnswer((_) async => 1);
@@ -100,7 +101,7 @@ void main() {
     test('rewrites the promise the goal already has instead of making a '
         'second one', () async {
       when(
-        journalDb.getAllHabitDefinitions,
+        journalDb.getAllHabitDefinitionsAllPrivate,
       ).thenAnswer((_) async => [habitFlossing, existing]);
 
       await withClock(
@@ -134,6 +135,40 @@ void main() {
     });
   });
 
+  test('a private promise is found while private entries are hidden: the '
+      'read never goes through the filtered list', () async {
+    final hidden = existing.copyWith(private: true);
+    when(
+      journalDb.getAllHabitDefinitionsAllPrivate,
+    ).thenAnswer((_) async => [hidden]);
+
+    expect(await service.promiseOf('goal-1'), hidden);
+    verifyNever(journalDb.getAllHabitDefinitions);
+  });
+
+  test('remove takes every live promise of the goal with it, so one a '
+      "second device made does not take its place, and leaves other goals' "
+      'alone', () async {
+    final second = existing.copyWith(id: 'promise-2');
+    when(journalDb.getAllHabitDefinitionsAllPrivate).thenAnswer(
+      (_) async => [
+        existing,
+        second,
+        existing.copyWith(id: 'other-goal', goalAgentId: 'goal-2'),
+        existing.copyWith(id: 'gone', deletedAt: DateTime(2027)),
+        habitFlossing.copyWith(id: 'routine', goalAgentId: 'goal-1'),
+      ],
+    );
+
+    await withClock(Clock.fixed(now), () => service.remove(existing));
+
+    final removed = verify(
+      () => persistence.upsertEntityDefinition(captureAny()),
+    ).captured.cast<HabitDefinition>();
+    expect(removed.map((habit) => habit.id), ['promise-1', 'promise-2']);
+    expect(removed.every((habit) => habit.deletedAt == now), isTrue);
+  });
+
   test('remove marks the promise deleted and keeps it a promise', () async {
     await withClock(Clock.fixed(now), () => service.remove(existing));
 
@@ -151,10 +186,10 @@ void main() {
     test("carry the promise's two parts and the days it was kept since "
         'Monday', () async {
       when(
-        journalDb.getAllHabitDefinitions,
+        journalDb.getAllHabitDefinitionsAllPrivate,
       ).thenAnswer((_) async => [existing]);
       when(
-        () => journalDb.getHabitCompletionsByHabitId(
+        () => journalDb.getHabitCompletionsByHabitIdIncludingPrivate(
           habitId: any(named: 'habitId'),
           rangeStart: any(named: 'rangeStart'),
           rangeEnd: any(named: 'rangeEnd'),
@@ -183,7 +218,7 @@ void main() {
       });
       // The read starts on the week's Monday, local midnight, and ends now.
       verify(
-        () => journalDb.getHabitCompletionsByHabitId(
+        () => journalDb.getHabitCompletionsByHabitIdIncludingPrivate(
           habitId: 'promise-1',
           rangeStart: DateTime(2027, 1, 4),
           rangeEnd: now,

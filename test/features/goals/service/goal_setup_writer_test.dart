@@ -103,6 +103,24 @@ void main() {
         isNull,
       );
       expect(_parse({..._full, 'next_step_due': 7}).nextStepDue, isNull);
+      // No such day: it must not roll over into March.
+      expect(
+        _parse({..._full, 'next_step_due': '2027-02-30'}).nextStepDue,
+        isNull,
+      );
+      expect(
+        _parse({..._full, 'next_step_due': '2027-13-01'}).nextStepDue,
+        isNull,
+      );
+      // A day, not a moment.
+      expect(
+        _parse({..._full, 'next_step_due': '2027-01-09T10:00'}).nextStepDue,
+        isNull,
+      );
+      expect(
+        _parse({..._full, 'next_step_due': '2028-02-29'}).nextStepDue,
+        DateTime(2028, 2, 29),
+      );
     });
 
     for (final (name, calls) in [

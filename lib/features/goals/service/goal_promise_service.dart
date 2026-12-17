@@ -23,16 +23,23 @@ class GoalPromiseService {
   static const _uuid = Uuid();
 
   /// The promise serving [agentId]'s goal, or null without one.
-  Future<HabitDefinition?> promiseOf(String agentId) async =>
-      goalPromiseOf(await _journalDb.getAllHabitDefinitions(), agentId);
+  ///
+  /// Read past the private-entry gate: a private goal's promise is private,
+  /// and a write that could not see it would make a second one. Whether it
+  /// may be shown is the caller's question.
+  Future<HabitDefinition?> promiseOf(String agentId) async => goalPromiseOf(
+    await _journalDb.getAllHabitDefinitionsAllPrivate(),
+    agentId,
+  );
 
-  /// How often [promise] was kept in the week of now.
+  /// How often [promise] was kept in the week of now, private days
+  /// included, as [promiseOf] includes a private promise.
   Future<GoalPromiseKept> keptOf(HabitDefinition promise) async {
     final now = clock.now();
     final today = GoalWindow.dayUtc(now);
     final start = const GoalWindow.calendarWeek().periodRange(today).start;
     return goalPromiseKept(
-      await _journalDb.getHabitCompletionsByHabitId(
+      await _journalDb.getHabitCompletionsByHabitIdIncludingPrivate(
         habitId: promise.id,
         rangeStart: DateTime(start.year, start.month, start.day),
         rangeEnd: now,
@@ -81,9 +88,26 @@ class GoalPromiseService {
     return promise;
   }
 
-  /// Takes [promise] back. What was kept stays in the journal.
-  Future<void> remove(HabitDefinition promise) => _persistence
-      .upsertEntityDefinition(promise.copyWith(deletedAt: clock.now()));
+  /// Takes [promise] back, together with any other live promise of the same
+  /// goal: one a second device made would otherwise take its place. What
+  /// was kept stays in the journal.
+  Future<void> remove(HabitDefinition promise) async {
+    final now = clock.now();
+    final copies = {
+      promise.id: promise,
+      if (promise.goalAgentId case final agentId?)
+        for (final copy in goalPromisesOf(
+          await _journalDb.getAllHabitDefinitionsAllPrivate(),
+          agentId,
+        ))
+          copy.id: copy,
+    };
+    for (final copy in copies.values) {
+      await _persistence.upsertEntityDefinition(
+        copy.copyWith(deletedAt: now),
+      );
+    }
+  }
 
   /// The `promise` a wake's FACTS carry, or null without one.
   Future<Map<String, Object?>?> facts(String agentId) async {

@@ -7018,7 +7018,7 @@
       }
     }
   },
-  "goalSetupFailed": "I could not put it together just now. Your answers are saved.",
+  "goalSetupFailed": "I could not put it together just now. Your answers are still here.",
   "@goalSetupFailed": {
     "description": "The coach's line when the proposal could not be made."
   },
@@ -7091,7 +7091,7 @@
   "@goalSetupRoutineName": {
     "description": "Label of the routine's name field."
   },
-  "goalSetupSaved": "Saved: {answer}",
+  "goalSetupSaved": "Noted: {answer}",
   "@goalSetupSaved": {
     "description": "The answer to the question before, shown under the current one.",
     "placeholders": {

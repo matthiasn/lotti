@@ -9403,7 +9403,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Versprechen ist das, was du tust, wenn es schwer wird. Es hält dich an den Tagen, an denen du lieber aufhören würdest.';
 
   @override
-  String get goalPromiseKeep => 'Heute gehalten';
+  String get goalPromiseKeep => 'Ich habe es heute gehalten';
 
   @override
   String goalPromiseKeptCount(int count) {
@@ -9560,7 +9560,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get goalSetupFailed =>
-      'Das hat gerade nicht geklappt. Deine Antworten sind gespeichert.';
+      'Das hat gerade nicht geklappt. Deine Antworten sind noch da.';
 
   @override
   String get goalSetupHeardRight =>
@@ -9619,7 +9619,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String goalSetupSaved(String answer) {
-    return 'Gespeichert: $answer';
+    return 'Notiert: $answer';
   }
 
   @override

@@ -23,6 +23,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../agents/test_data/ai_config_factories.dart';
 import '../../agents/test_data/entity_factories.dart';
+import '../helpers/goal_task_fixtures.dart';
 
 const _proposal = GoalSetupProposal(
   title: 'Teach the chicks to dive',
@@ -368,6 +369,48 @@ void main() {
     });
   });
 
+  test('a failure that arrives after the session was closed is still '
+      'logged, and touches nothing', () async {
+    final writing = Completer<GoalSetupProposal>();
+    write = () => writing.future;
+    final saving = Completer<String>();
+    when(
+      () => service.accept(
+        sessionId: any(named: 'sessionId'),
+        proposal: any(named: 'proposal'),
+        statement: any(named: 'statement'),
+        why: any(named: 'why'),
+      ),
+    ).thenAnswer((_) => saving.future);
+
+    // Closed while the proposal is being written.
+    final first = makeContainer();
+    answerAll(first);
+    first.dispose();
+    writing.completeError(StateError('offline'));
+    await pumpEventQueue();
+
+    // Closed while the goal is being saved.
+    write = () async => _proposal;
+    final second = makeContainer();
+    answerAll(second);
+    await pumpEventQueue();
+    final accepting = controllerOf(second).accept();
+    second.dispose();
+    saving.completeError(StateError('disk full'));
+    await accepting;
+
+    verify(
+      () => logger.error(
+        any(),
+        any(),
+        stackTrace: any(named: 'stackTrace'),
+        subDomain: 'GoalSetup',
+        message: any(named: 'message'),
+      ),
+    ).called(2);
+  });
+
   group('the writer', () {
     test('refuses to guess a model: without a default profile it says no '
         'model is set up', () async {
@@ -492,9 +535,13 @@ void main() {
     ).thenAnswer((_) async => makeTestIdentity(agentId: agentId));
     when(() => goals.goalIdForAgent(agentId)).thenReturn('goal-row');
     when(() => goals.charterEntries(agentId)).thenAnswer((_) async => []);
+    when(
+      () => goals.getGoalForAgent(agentId),
+    ).thenAnswer((_) async => goalTestEntry('goal-row'));
     final container = ProviderContainer(
       overrides: [
         goalRepositoryProvider.overrideWithValue(goals),
+        goalMirrorServiceProvider.overrideWithValue(MockGoalMirrorService()),
         goalNextStepServiceProvider.overrideWithValue(
           MockGoalNextStepService(),
         ),

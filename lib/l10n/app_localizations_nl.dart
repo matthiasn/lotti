@@ -9367,7 +9367,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een belofte is wat je doet als het moeilijk wordt. Ze houdt je op gang op dagen dat je liever zou stoppen.';
 
   @override
-  String get goalPromiseKeep => 'Vandaag gehouden';
+  String get goalPromiseKeep => 'Ik heb me er vandaag aan gehouden';
 
   @override
   String goalPromiseKeptCount(int count) {
@@ -9524,7 +9524,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalSetupFailed =>
-      'Het lukte me nu even niet. Je antwoorden zijn bewaard.';
+      'Het lukte me nu even niet. Je antwoorden staan er nog.';
 
   @override
   String get goalSetupHeardRight =>
@@ -9583,7 +9583,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String goalSetupSaved(String answer) {
-    return 'Opgeslagen: $answer';
+    return 'Genoteerd: $answer';
   }
 
   @override

@@ -9517,7 +9517,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalSetupFailed =>
-      'Jag fick inte ihop det just nu. Dina svar är sparade.';
+      'Jag fick inte ihop det just nu. Dina svar finns kvar.';
 
   @override
   String get goalSetupHeardRight =>
@@ -9576,7 +9576,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String goalSetupSaved(String answer) {
-    return 'Sparat: $answer';
+    return 'Noterat: $answer';
   }
 
   @override

@@ -67,6 +67,19 @@ void main() {
       expect(goalPromiseOf(habits.reversed, 'goal-1')?.id, 'newer');
     });
 
+    test('two promises changed at the same instant are told apart by id, '
+        'whatever order they are read in', () {
+      final a = habitFlossing.copyWith(
+        id: 'a',
+        cue: 'When',
+        goalAgentId: 'goal-1',
+      );
+      final b = a.copyWith(id: 'b');
+
+      expect(goalPromiseOf([a, b], 'goal-1')?.id, 'b');
+      expect(goalPromiseOf([b, a], 'goal-1')?.id, 'b');
+    });
+
     test('a removed or switched-off promise is no promise', () {
       expect(
         goalPromiseOf([_promise('gone', deletedAt: DateTime(2027))], 'goal-1'),

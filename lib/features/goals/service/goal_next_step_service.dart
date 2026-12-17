@@ -5,6 +5,7 @@ import 'package:lotti/features/goals/repository/goal_repository.dart';
 import 'package:lotti/features/goals/repository/goal_task_repository.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 import 'package:lotti/features/journal/create/create_entry.dart';
+import 'package:lotti/logic/services/metadata_service.dart';
 
 /// Makes the tasks that serve a goal (ADR 0194): the one the user adds on
 /// the goal page, and the one the goal agent proposed and the user accepted.
@@ -36,6 +37,17 @@ class GoalNextStepService {
   }) async {
     final goal = await _goals.getGoalForAgent(agentId);
     if (goal == null) return null;
+    if (uuidV5Input != null) {
+      // An earlier try for the same intent made the task and may have
+      // failed on its link; a second insert under that id would be refused.
+      final existing = await _journalDb.journalEntityById(
+        MetadataService.deterministicId(uuidV5Input),
+      );
+      if (existing is Task && !existing.isDeleted) {
+        await _goalTasks.link(goalId: goal.meta.id, taskId: existing.meta.id);
+        return existing;
+      }
+    }
     final task = await _taskCreator.createTask(
       categoryId: goal.meta.categoryId,
       inheritContextFrom: goal.meta.id,

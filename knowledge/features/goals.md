@@ -3201,18 +3201,27 @@ and what the user does then. It is a `HabitDefinition` with a `cue` (the
 situation) and a `goalAgentId` (ADR 0195); the habit's name is the answer.
 [`goal_promise.dart`](../../lib/features/goals/logic/goal_promise.dart)
 holds the rules: `isGoalPromise` is "has a cue", `goalPromiseOf` picks the
-goal's active, undeleted promise changed last (one per goal), and
+goal's active, undeleted promise changed last (one per goal; the greater id
+when two were changed at the same instant, so devices agree), and
 `goalPromiseKept` counts the days of this calendar week, up to today, with a
 `success` completion.
 
 `GoalPromiseService` writes it. `save` rewrites the promise the goal has or
 creates a daily habit in the goal's category, as private as the goal, and
-writes nothing while either part is empty; `remove` sets `deletedAt`.
+writes nothing while either part is empty; `remove` sets `deletedAt` on
+every live promise of the goal, so a copy a second device made does not take
+its place. The service reads past the private-entry gate
+(`getAllHabitDefinitionsAllPrivate`): a private goal's promise is private,
+and a write that could not see it would make a second one.
 `GoalPromiseCard` sits under the next step on the goal page: the situation,
 the answer as the dominant line, the count, and *I kept it today* or *Undo*,
 which write through `GoalHabitCompletionService` for today's goal day. An
 active goal without a promise shows an invitation to add one; a dormant goal
-shows its promise without any control, and no card when it has none.
+shows its promise without any control, and no card when it has none. While
+private entries are hidden a private promise shows no card at all, not even
+the invitation, which would rewrite the hidden one. The count
+(`goalPromiseKeptProvider`) is read again when a habit is checked off and at
+midnight.
 
 A promise is not a criterion and never moves the verdict. The Habits
 surfaces leave it out ([Habits](habits.md#what-the-tab-controller-derives)).
@@ -3271,8 +3280,12 @@ step drops the day the model gave it.
 goal's agent id and the routine habit's id from the session id, and the
 session keeps its id across retries. Each part is written only while it is
 missing: the routine habit and the goal agent when no agent has that id, the
-user's "best thing" as a charter entry when the goal has none, the promise
-when it has none, the next step when no task serves the goal. A goal with a
+goal's journal row when the agent is there without it
+(`GoalMirrorService.mirrorHead`), the user's "best thing" as a charter entry
+when the goal has none, the promise when it has none, the next step when no
+task serves the goal. A next step made by an earlier try whose link failed is
+linked, not made again (`GoalNextStepService.add` looks the derived id up
+first). A goal with a
 routine is counted by it (`GoalCriterion.habit`, calendar week); one without
 is counted by three minutes of check-ins a week with
 `checkInsAreSubstance`.
@@ -3288,9 +3301,11 @@ not rewrite them.
 **Seen and heard.** With the companion on, the coach figure stands beside
 the question. With *Sound* on she says each new line once
 (`goalSetupSpeechSourceId`); the switch is remembered
-(`goalSetupSoundSettingsKey`) and shown only where a voice is set up. The
-microphone, sending an answer, skipping, going back and every exit stop her
-at once. With a screen reader the app's voice stays silent, since the line
+(`goalSetupSoundSettingsKey`) and shown only where a voice is set up. She waits for
+the remembered choice before her first line. The
+microphone, sending an answer, skipping, going back and every exit, a system
+back included, stop her at once. A take belongs to the question it was
+started on: moving to another question cancels it. With a screen reader the app's voice stays silent, since the line
 is a live region. Answers are typed or dictated into the shared chat input;
 dictated words land in the field for the user to check before sending.
 

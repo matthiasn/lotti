@@ -15765,7 +15765,7 @@ abstract class AppLocalizations {
   /// The coach's line when the proposal could not be made.
   ///
   /// In en, this message translates to:
-  /// **'I could not put it together just now. Your answers are saved.'**
+  /// **'I could not put it together just now. Your answers are still here.'**
   String get goalSetupFailed;
 
   /// Shown under the answer field after spoken words landed in it.
@@ -15867,7 +15867,7 @@ abstract class AppLocalizations {
   /// The answer to the question before, shown under the current one.
   ///
   /// In en, this message translates to:
-  /// **'Saved: {answer}'**
+  /// **'Noted: {answer}'**
   String goalSetupSaved(String answer);
 
   /// Shown when the accepted goal could not be saved.

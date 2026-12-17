@@ -9615,7 +9615,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalSetupFailed =>
-      'Ahora no he podido prepararlo. Tus respuestas están guardadas.';
+      'Ahora no he podido prepararlo. Tus respuestas siguen aquí.';
 
   @override
   String get goalSetupHeardRight =>
@@ -9674,7 +9674,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String goalSetupSaved(String answer) {
-    return 'Guardado: $answer';
+    return 'Anotado: $answer';
   }
 
   @override
