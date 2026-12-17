@@ -579,29 +579,35 @@ void main() {
       expect(find.text("That didn't save — please try again."), findsNothing);
     });
 
-    testWidgets('a step that was done before this write reached it is '
-        'answered as already recorded, without a failure', (tester) async {
-      final step = goalTestTask('task-1');
-      final done = step.copyWith(
-        data: step.data.withStatus(taskStatusFromString('DONE')),
-      );
-      when(() => journal.updateTask(any(), any())).thenAnswer((call) async {
-        (call.positionalArguments[1] as TaskData Function(TaskData))(
-          done.data,
+    for (final status in ['DONE', 'REJECTED']) {
+      testWidgets('a step that was $status before this write reached it is '
+          'left as it is and answered as already recorded, without a '
+          'failure', (tester) async {
+        final step = goalTestTask('task-1');
+        final settled = step.copyWith(
+          data: step.data.withStatus(taskStatusFromString(status)),
         );
-        // Nothing changed: the stored task comes back as it was.
-        return done;
-      });
-      GoalHabitWriteResult? result;
-      await pumpWrite(
-        tester,
-        (ref) => markGoalNextStepDone(ref, step),
-        (written) => result = written,
-      );
+        late TaskData kept;
+        when(() => journal.updateTask(any(), any())).thenAnswer((call) async {
+          kept = (call.positionalArguments[1] as TaskData Function(TaskData))(
+            settled.data,
+          );
+          // Nothing changed: the stored task comes back as it was.
+          return settled;
+        });
+        GoalHabitWriteResult? result;
+        await pumpWrite(
+          tester,
+          (ref) => markGoalNextStepDone(ref, step),
+          (written) => result = written,
+        );
 
-      expect(result, GoalHabitWriteResult.alreadyRecorded);
-      expect(find.text("That didn't save — please try again."), findsNothing);
-    });
+        expect(result, GoalHabitWriteResult.alreadyRecorded);
+        // A rejection made elsewhere is not turned into a completion.
+        expect(kept, settled.data);
+        expect(find.text("That didn't save — please try again."), findsNothing);
+      });
+    }
 
     testWidgets('a step that did not save is reported and answered as '
         'failed', (tester) async {

@@ -3417,10 +3417,13 @@ stateDiagram-v2
   went through until the row shows something else, every other answer is
   disabled. So a skip cannot land on a completion that is still being
   written, and nobody moves on past a write that then succeeds. The row is
-  compared by what a write changes (its habits and its step), because a
-  write first makes the row read again from the progress it had. The
-  answer buttons also check the hold when they are pressed: a second tap
-  in the frame of the first still reaches the button as it was drawn.
+  compared by what the write changes, because a write first makes the row
+  read again from the progress it had: a habit write waits for the habits
+  to change, a write to the step for the step, so an edit to the task does
+  not answer a habit write. The answer buttons also check the hold and
+  their own question when they are pressed: a second tap in the frame of
+  the first still reaches the button as it was drawn, and must not answer
+  the next goal unseen.
 - **Only an open day is skipped.** `GoalHabitCompletionService.skipIfOpen`
   checks the day inside the insert transaction, as `markDoneIfOpen` does. A
   day that already has an outcome keeps it; the session then saves nothing
@@ -3431,15 +3434,23 @@ stateDiagram-v2
   settled (`alreadyRecorded`) wrote nothing and saves nothing. A goal that
   stops asking for another reason (its step moved to another day or lost
   its link, a skip synced from another device) is passed over with nothing
-  saved, and so is a goal that settled before its turn came.
+  saved, and so is a goal that settled before its turn came. A completion
+  written here is kept when the rest of the goal is passed on with *Skip
+  this question*; *Later today* stays the answer the user gave. An Undo
+  takes back a habit marked done here, never a step that was marked done.
 - **The day it opened on.** The questions are about the day the session
   opened on. Past midnight any answer closes the session instead of
-  writing on the new day; the day is not marked as gone through.
+  writing on the new day; the day is not marked as gone through. The row's
+  own buttons leave their day check to the page when it runs their writes,
+  so the tap reaches the session.
 - **The end.** The last screen lists what was saved per goal. From the day
   door her last line also counts the tasks still listed under Due
   (`dayOpenDueCountProvider`, read when that screen is shown, so a task
   done during the session is not counted), and the button is named for its
-  door.
+  door. The count is null while the due tasks are being read, and she
+  waits with that line until the first one is known: a step just marked
+  done leaves its goal's row before the list of due tasks is read again.
+  A count the line has shown stays while a later change is read.
 - **Offered once a day.** `goalTodaySessionOffered` is true while a goal
   needs the user and the stored day is not today.
   `goalTodaySessionDayProvider`
@@ -3466,8 +3477,8 @@ stateDiagram-v2
 A task that is a goal's next step and due is shown as that goal's row and
 marked done there. `GoalStepDue` (`ui/unified/goal_today_block.dart`) is
 the step's line with *Mark done*, which sets the task to done through
-`markGoalNextStepDone`; a task that was already done answers
-`alreadyRecorded`. The button waits from the tap until the row shows
+`markGoalNextStepDone`; a task that was done or rejected before the write
+reached it is left as it is and answers `alreadyRecorded`. The button waits from the tap until the row shows
 another step. If the same task comes back changed (reopened elsewhere
 before the row was read again), it can be marked again: at once when the
 write had gone through, else as soon as the write ends. In `UnifiedGoalRow` it stands outside the row's one semantic

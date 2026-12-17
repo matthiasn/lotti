@@ -120,8 +120,12 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
     bool completes = true,
   }) async {
     // Past midnight the row shows yesterday until it is read again, and a
-    // write would land on the new day.
-    if (GoalWindow.dayUtc(clock.now()) != widget.today) return;
+    // write would land on the new day. A page that runs the writes checks
+    // the day itself, and can act on it.
+    if (widget.onWrite == null &&
+        GoalWindow.dayUtc(clock.now()) != widget.today) {
+      return;
+    }
     final before = _signature(widget.home);
     setState(() => _saving = true);
     final result =
@@ -300,7 +304,8 @@ class _GoalStepDueState extends ConsumerState<GoalStepDue> {
     Future<GoalHabitWriteResult> write() => markGoalNextStepDone(ref, marked);
     final result =
         await (widget.onWrite?.call(write, completes: true) ?? write());
-    if (!mounted) return;
+    // A step tapped since has its own write under way, and its own wait.
+    if (!mounted || !identical(_marked, marked)) return;
     // Written, the row reads again and this step goes. Nothing else ends
     // the wait after a failed write, and nothing is left to wait for when
     // the step was already read again meanwhile.
