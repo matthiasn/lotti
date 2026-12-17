@@ -417,19 +417,22 @@ class ProfileSeedingService {
     // agent scenarios cannot tell the models apart on quality, so cost and
     // latency are what is left to choose on, and this is the cheap end.
     //
-    // Thinking only. DeepSeek V4 Flash is text-in, text-out, so vision stays
-    // on Kimi K3 and the high-end slot keeps it too — a cheaper default is
-    // worth having precisely because the expensive model is still one slot
-    // away when a task needs it.
+    // That was DeepSeek V4 Flash 0731. The profile now seeds V4.1 Flash 1017
+    // for thinking and, since it takes images, vision too; new installs get
+    // it and existing profiles keep their models until switched by hand.
+    //
+    // The high-end slot stays on Kimi K3 — a cheaper default is worth having
+    // precisely because the expensive model is still one slot away when a
+    // task needs it.
     AiConfigInferenceProfile(
       id: profileMeliousFlashId,
       name: 'Melious.ai (Flash)',
       description:
-          'Fast, low-cost Melious profile: DeepSeek V4 Flash for everyday '
-          'thinking, Kimi K3 for high-end reasoning and vision.',
-      thinkingModelId: meliousDeepseekV4FlashModelId,
+          'Fast, low-cost Melious profile: DeepSeek V4.1 Flash for everyday '
+          'thinking and vision, Kimi K3 for high-end reasoning.',
+      thinkingModelId: meliousDeepseekV41Flash1017ModelId,
       thinkingHighEndModelId: meliousKimiK3ModelId,
-      imageRecognitionModelId: meliousKimiK3ModelId,
+      imageRecognitionModelId: meliousDeepseekV41Flash1017ModelId,
       transcriptionModelId: meliousWhisperLargeV3ModelId,
       imageGenerationModelId: meliousFlux2Klein9BModelId,
       skillAssignments: _defaultSkillAssignments,

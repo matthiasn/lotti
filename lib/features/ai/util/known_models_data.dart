@@ -115,6 +115,17 @@ const List<KnownModel> meliousModels = [
         'structured output.',
   ),
   KnownModel(
+    providerModelId: meliousDeepseekV41Flash1017ModelId,
+    name: 'DeepSeek V4.1 Flash 1017',
+    inputModalities: [Modality.text, Modality.image],
+    outputModalities: [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description:
+        'Default Melious Flash thinking model. Fast DeepSeek V4.1 Flash '
+        'snapshot with tool calling and image input.',
+  ),
+  KnownModel(
     providerModelId: meliousDeepseekV4FlashModelId,
     name: 'DeepSeek V4 Flash',
     inputModalities: [Modality.text],

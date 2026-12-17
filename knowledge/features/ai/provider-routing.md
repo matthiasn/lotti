@@ -244,8 +244,9 @@ flowchart TD
 Melious uses a self-contained provider repository because its OpenAI-compatible
 surface also exposes provider-specific model metadata. Settings fetch
 `GET /models?include_meta=true` and map `_meta.type`, `_meta.input_modalities`,
-`_meta.output_modalities` and `_meta.capabilities` into `KnownModel` rows at
-runtime, preserving chat, vision, reasoning, function-calling, audio-input,
+`_meta.output_modalities`, `_meta.capabilities` and `_meta.reasoning_type` into
+`KnownModel` rows at runtime (Melious marks reasoning only in `reasoning_type`:
+`reasoning` and `hybrid` set `isReasoningModel`, `non_reasoning` does not), preserving chat, vision, reasoning, function-calling, audio-input,
 image-generation, embedding and rerank models in the installable catalog rather
 than relying on a static list.
 

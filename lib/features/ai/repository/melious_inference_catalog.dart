@@ -179,6 +179,9 @@ extension _MeliousCatalog on MeliousInferenceRepository {
         knownModel?.isReasoningModel == true ||
         ModelCatalogMapping.truthy(capabilityMap['reasoning']) ||
         ModelCatalogMapping.truthy(capabilityMap['thinking']) ||
+        // Melious marks reasoning here, not in `capabilities`: `reasoning`
+        // always thinks, `hybrid` thinks unless told not to.
+        const {'reasoning', 'hybrid'}.contains(metaMap['reasoning_type']) ||
         MeliousInferenceRepository._looksLikeReasoningModel(providerModelId);
 
     return KnownModel(
