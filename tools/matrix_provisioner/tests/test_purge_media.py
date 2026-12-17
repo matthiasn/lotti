@@ -1,13 +1,18 @@
 """Tests for the sync media purge tool."""
 
 import argparse
+import asyncio
 from datetime import datetime, timedelta, timezone
 
 import httpx
 import pytest
 
+# Importing purge_media is what puts services/ on sys.path.
 from purge_media import _days, _mxid, purge_media
 from tests.conftest import FakeMediaStore, make_args, media_rows
+
+# isort: split
+from shared.matrix.admin_client import DELETE_CONCURRENCY
 
 USER = "@lotti_user:example.com"
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
@@ -166,6 +171,64 @@ async def test_a_reserved_upload_without_a_length_counts_as_zero_bytes(dry_run):
     [result] = await purge_media(purge_args(dry_run=dry_run), transport=store.transport, now=NOW)
 
     assert (result.deleted_count, result.deleted_bytes) == (2, 1000)
+
+
+@pytest.mark.anyio
+async def test_deletions_overlap_up_to_the_concurrency_limit():
+    """One round trip at a time takes hours for 100k+ files on a remote homeserver."""
+    store = FakeMediaStore({USER: media_rows("old", 25, OLD_MS)})
+    in_flight = peak = 0
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal in_flight, peak
+        if request.method != "DELETE":
+            return store.handler(request)
+        in_flight += 1
+        peak = max(peak, in_flight)
+        await asyncio.sleep(0)  # yield, so the rest of the batch can start
+        in_flight -= 1
+        return store.handler(request)
+
+    [result] = await purge_media(purge_args(), transport=httpx.MockTransport(handler), now=NOW)
+
+    assert result.deleted_count == 25
+    assert peak == DELETE_CONCURRENCY
+
+
+@pytest.mark.anyio
+async def test_progress_is_reported_every_thousand_files(capsys):
+    store = FakeMediaStore({USER: media_rows("old", 1205, OLD_MS)})
+
+    await purge_media(purge_args(), transport=store.transport, now=NOW)
+
+    err = capsys.readouterr().err
+    assert f"{USER}: 1000 file(s) processed" in err
+    assert "2000 file(s)" not in err
+
+
+@pytest.mark.anyio
+async def test_each_page_is_deleted_before_the_next_is_read():
+    """145k files are not listed up front: deletion starts after the first page."""
+    store = FakeMediaStore({USER: media_rows("old", 250, OLD_MS) + media_rows("new", 3, FRESH_MS)})
+
+    [result] = await purge_media(purge_args(), transport=store.transport, now=NOW)
+
+    methods = [r.method for r in store.requests if r.url.path != "/_matrix/client/v3/login"]
+    assert methods[:2] == ["GET", "DELETE"]
+    assert methods.count("GET") == 3
+    assert result.deleted_count == 250
+
+
+@pytest.mark.anyio
+async def test_a_file_synapse_keeps_does_not_stall_the_pages_behind_it():
+    """Refused files stay first in the listing; the next page must start past them."""
+    refused = {f"old{i}" for i in range(100)}
+    store = FakeMediaStore({USER: media_rows("old", 150, OLD_MS)}, undeletable=refused)
+
+    [result] = await purge_media(purge_args(), transport=store.transport, now=NOW)
+
+    assert result.deleted_count == 50
+    assert remaining_ids(store) == refused
 
 
 @pytest.mark.anyio

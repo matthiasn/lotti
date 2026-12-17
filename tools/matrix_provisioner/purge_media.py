@@ -64,6 +64,7 @@ async def purge_media(
             admin_password=args.admin_password,
         ),
         transport=transport,
+        log=lambda message: print(message, file=sys.stderr),
     )
 
     results = []
