@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,8 @@ import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/state/goal_task_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
+import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
+import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
 
 import '../../../test_data/test_data.dart';
 import '../../habits/test_utils.dart';
@@ -256,6 +260,131 @@ void main() {
         expect(place.row.openHabits, isEmpty);
       },
     );
+
+    test('is not resolved before its tasks are read: a due next step is '
+        'something it asks for, and a failed read still resolves', () async {
+      final tasks = Completer<List<Task>>();
+      final container = containerWith(
+        [habit('run')],
+        more: [
+          goalAgentHealthProvider('goal-1').overrideWith(
+            (ref) async => health(null, withSpec: false),
+          ),
+          goalTasksProvider('goal-1').overrideWith((ref) => tasks.future),
+        ],
+      );
+      final sub = container.listen(goalHomeRowProvider('goal-1'), (_, _) {});
+      addTearDown(sub.close);
+      await container.read(goalAgentHealthProvider('goal-1').future);
+      await container.pump();
+      expect(sub.read().resolved, isFalse);
+
+      tasks.complete([goalTestTask('shoes', due: DateTime(2027, 1, 7))]);
+      await container.read(goalTasksProvider('goal-1').future);
+      await container.pump();
+
+      expect(sub.read().resolved, isTrue);
+      expect(sub.read().row.nextStep?.meta.id, 'shoes');
+
+      final failing = containerWith(
+        [habit('run')],
+        more: [
+          goalAgentHealthProvider('goal-1').overrideWith(
+            (ref) async => health(null, withSpec: false),
+          ),
+          goalTasksProvider('goal-1').overrideWith(
+            (ref) async => throw StateError('no tasks'),
+          ),
+        ],
+      );
+      final failed = failing.listen(goalHomeRowProvider('goal-1'), (_, _) {});
+      addTearDown(failed.close);
+      await failing.read(goalAgentHealthProvider('goal-1').future);
+      await failing
+          .read(goalTasksProvider('goal-1').future)
+          .then((_) {}, onError: (_) {});
+      await failing.pump();
+
+      expect(failed.read().resolved, isTrue);
+      expect(failed.read().row.nextStep, isNull);
+    });
+  });
+
+  group('goalHomeSettledEntriesProvider', () {
+    final swim = goalTestIdentity('swim', 'Swim');
+    final whole = (
+      resolved: true,
+      entries: [
+        goalTestHomeEntry(swim, goalTestOpenRow('Morning swim', today: today)),
+      ],
+    );
+    // A second goal arrived and is still being read.
+    final half = (
+      resolved: false,
+      entries: [
+        ...whole.entries,
+        goalTestHomeEntry(goalTestIdentity('new', 'New'), GoalHomeRow.none),
+      ],
+    );
+
+    test('is not whole before the first whole reading, then keeps the last '
+        'whole one while a goal is read again', () async {
+      var home = half;
+      final container = containerWith(
+        const [],
+        more: [goalHomeEntriesProvider.overrideWith((ref) => home)],
+      );
+      final sub = container.listen(
+        goalHomeSettledEntriesProvider,
+        (_, _) {},
+      );
+      addTearDown(sub.close);
+      expect(sub.read(), half);
+
+      home = whole;
+      container.invalidate(goalHomeEntriesProvider);
+      await container.pump();
+      expect(sub.read(), whole);
+
+      home = half;
+      container.invalidate(goalHomeEntriesProvider);
+      await container.pump();
+      expect(sub.read(), whole);
+
+      final both = (resolved: true, entries: half.entries);
+      home = both;
+      container.invalidate(goalHomeEntriesProvider);
+      await container.pump();
+      expect(sub.read(), both);
+    });
+
+    test('drops the kept reading when the lockdown scope changes, so a goal '
+        'now hidden is not shown from it', () async {
+      var home = whole;
+      final lockdown = TestLockdownController();
+      final container = containerWith(
+        const [],
+        more: [
+          lockdownControllerProvider.overrideWith(() => lockdown),
+          goalHomeEntriesProvider.overrideWith((ref) => home),
+        ],
+      );
+      final sub = container.listen(
+        goalHomeSettledEntriesProvider,
+        (_, _) {},
+      );
+      addTearDown(sub.close);
+      expect(sub.read(), whole);
+
+      // Locked to another category, whose goal is still being read.
+      const pending = (resolved: false, entries: <GoalHomeEntry>[]);
+      home = pending;
+      lockdown.current = const LockdownState(categoryIds: {'health'});
+      container.invalidate(goalHomeEntriesProvider);
+      await container.pump();
+
+      expect(sub.read(), pending);
+    });
   });
 
   group('goalHomeEntriesProvider', () {

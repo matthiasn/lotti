@@ -68,10 +68,6 @@ class DayBriefingCard extends ConsumerStatefulWidget {
 class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
   Timer? _timeBegins;
 
-  /// The goals last read whole: kept while a goal is being read again, so
-  /// the blocks stay where they are.
-  DayBriefingGoals? _goals;
-
   @override
   void dispose() {
     _timeBegins?.cancel();
@@ -99,9 +95,7 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
     final due = ref.watch(dayDueTasksProvider(day)).value;
     final goals = ref.watch(dayGoalsProvider(day)).value;
     final focusTaskId = watchDayFocusTaskId(ref.watch, day);
-    final goalsRead = watchDayBriefingGoals(context, ref, day);
-    if (goalsRead == null || goalsRead.resolved) _goals = goalsRead;
-    final leading = _goals;
+    final leading = watchDayBriefingGoals(context, ref, day);
     // Recorded time is part of the facts: no briefing before it has loaded.
     final actual = ref.watch(dailyOsActualTimeBlocksProvider(day)).value;
     final now = clock.now();

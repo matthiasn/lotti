@@ -18,7 +18,10 @@ const dayBriefingGoalSurfaceId = 'day-briefing-goals';
 /// and both as words to speak.
 ///
 /// `resolved` is false until every goal has been read once; nothing else is
-/// set before that. `line` is empty when there is no active goal.
+/// set before that. Afterwards the last whole reading is kept while a goal
+/// is read again ([goalHomeSettledEntriesProvider]), so the card, the
+/// Agenda's Goals section and the header's voice show and say the same
+/// goals. `line` is empty when there is no active goal.
 typedef DayBriefingGoals = ({
   bool resolved,
   String line,
@@ -36,7 +39,7 @@ DayBriefingGoals? watchDayBriefingGoals(
 ) {
   final now = ref.watch(habitsNowProvider)();
   if (!DateUtils.isSameDay(day, now)) return null;
-  final home = ref.watch(goalHomeEntriesProvider);
+  final home = ref.watch(goalHomeSettledEntriesProvider);
   if (!home.resolved || home.entries.isEmpty) {
     return (
       resolved: home.resolved,

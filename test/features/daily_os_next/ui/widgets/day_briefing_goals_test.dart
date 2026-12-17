@@ -135,6 +135,44 @@ void main() {
     expect(goals.surface, isNull);
   });
 
+  testWidgets('once read whole, the goals stay as they were while a goal '
+      'is read again, for every surface that asks', (tester) async {
+    var home = (
+      resolved: true,
+      entries: [
+        goalTestHomeEntry(swim, goalTestOpenRow('Morning swim', today: _today)),
+      ],
+    );
+    DayBriefingGoals? goals;
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        Consumer(
+          builder: (context, ref, _) {
+            goals = watchDayBriefingGoals(context, ref, DateTime(2026, 6, 8));
+            return const SizedBox.shrink();
+          },
+        ),
+        overrides: [
+          habitsNowProvider.overrideWithValue(() => _now),
+          goalHomeEntriesProvider.overrideWith((ref) => home),
+        ],
+      ),
+    );
+    final whole = goals;
+    expect(whole!.shownIds, {swim.agentId});
+
+    home = (resolved: false, entries: home.entries);
+    ProviderScope.containerOf(
+      tester.element(find.byType(Consumer)),
+    ).invalidate(goalHomeEntriesProvider);
+    await tester.pump();
+
+    expect(goals!.resolved, isTrue);
+    expect(goals!.line, whole.line);
+    expect(goals!.spoken, whole.spoken);
+    expect(goals!.shownIds, whole.shownIds);
+  });
+
   testWidgets('another day has no goals to lead with: only today has '
       'something still asked for', (tester) async {
     final home = (

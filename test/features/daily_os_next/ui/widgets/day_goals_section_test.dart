@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/goal_window.dart';
@@ -116,6 +117,50 @@ void main() {
       await tester.pump();
 
       expect(find.text('Read nightly'), findsNothing);
+      expect(find.text('Swim twice a week'), findsNothing);
+    });
+
+    testWidgets('once shown, the rows and an opened fold stay while a goal '
+        'is read again', (tester) async {
+      var resolved = true;
+      final entries = [
+        goalTestHomeEntry(
+          swim,
+          goalTestOpenRow('Swim', today: GoalWindow.dayUtc(now)),
+        ),
+        goalTestHomeEntry(read, GoalHomeRow.none),
+      ];
+      await _pump(
+        tester,
+        (
+          open: goals.open,
+          achieved: [
+            _goal('walk', 'Walk every day', measured: DayMarkState.full),
+          ],
+        ),
+        extra: [
+          habitsNowProvider.overrideWithValue(() => now),
+          goalHomeEntriesProvider.overrideWith(
+            (ref) => (resolved: resolved, entries: entries),
+          ),
+        ],
+      );
+      await tester.pump();
+      final messages = tester.element(find.byType(DayGoalsSection)).messages;
+      await tester.tap(find.text(messages.dailyOsNextAgendaDoneRun(1)));
+      await tester.pump();
+      final row = tester.element(find.text('Read nightly'));
+      expect(find.text('Walk every day'), findsOneWidget);
+
+      // A new goal arrived: until it is read, the list is not whole.
+      resolved = false;
+      ProviderScope.containerOf(
+        tester.element(find.byType(DayGoalsSection)),
+      ).invalidate(goalHomeEntriesProvider);
+      await tester.pump();
+
+      expect(tester.element(find.text('Read nightly')), same(row));
+      expect(find.text('Walk every day'), findsOneWidget);
       expect(find.text('Swim twice a week'), findsNothing);
     });
 

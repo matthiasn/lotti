@@ -122,13 +122,14 @@ class DayBriefingController extends Notifier<DayBriefingState> {
     final goals = await ref.read(dayGoalsProvider(_day).future);
     // What the goals ask for is known for today only (the day the goals
     // themselves are read for), and only once every goal has been read:
-    // half a list would brief half the goals.
+    // half a list would brief half the goals. It is the reading the card
+    // shows above the briefing.
     final today = ref.read(habitsNowProvider)();
     final home =
         _day.year == today.year &&
             _day.month == today.month &&
             _day.day == today.day
-        ? ref.read(goalHomeEntriesProvider)
+        ? ref.read(goalHomeSettledEntriesProvider)
         : null;
     final goalsToday = home != null && home.resolved
         ? home.entries

@@ -269,9 +269,10 @@ recorded, an update report after.
   [ADR 0196](../../../docs/adr/0196-goal-blocks-are-one-catalog-seen-and-heard.md)):
   the goal's row as the Goals page draws it, *Mark done* included. The
   written briefing or its hint follows. Nothing is shown until every goal
-  was read once, and the card keeps the last whole reading while a goal is
-  read again, so the rows stay mounted. Another day has no goals at its
-  head. Read aloud, the goals' words come before the written briefing, and
+  was read once. After that the last whole reading is kept while a goal is
+  read again (`goalHomeSettledEntriesProvider`), so the rows stay mounted,
+  and the card, the Goals section below and the header's voice show and
+  say the same goals. Another day has no goals at its head. Read aloud, the goals' words come before the written briefing, and
   the play control is offered for them alone before anything is written.
 - **Asked, never unasked.** The card's footer is `AgentAutomationRow.compact`:
   *Update now* writes, and the leading model row
@@ -293,8 +294,8 @@ recorded, an update report after.
   transcript, recording or meeting note can reach the prompt. On today each
   goal also says what the card shows for it (`DayBriefingGoal`): whether it
   needs the user, whether it is behind, the habits open today by name, the
-  period's count and the next step. They are read only once every goal was
-  read, and the prompt tells the model the goals are already shown, so it
+  period's count and the next step. They are the whole reading the card
+  shows, never half a list, and the prompt tells the model the goals are already shown, so it
   weighs the day against them instead of listing them. A goal's promise is
   not sent. A session's own
   title is never read: an untitled entry's is its first line
@@ -717,9 +718,10 @@ keyed by item id.
   glyph, the title, the verdict or "done · target not met yet" under it, and
   a chevron to the goal's page. A habit completion invalidates the progress
   views, which do not watch it themselves. On today a goal the briefing
-  shows above is left out here, so it is on the day once, and the section
-  waits for the briefing's goals to be read so no row shows here first and
-  then moves up.
+  shows above is left out here, so it is on the day once. Before the
+  briefing's goals were first read the section waits, so no row shows here
+  first and then moves up; afterwards its rows and an opened fold stay
+  while a goal is read again.
 - **Then where the time went, per task.** `DayTaskTotalsCard`
   ([day_task_totals_card.dart](../../../lib/features/daily_os_next/ui/widgets/day_task_totals_card.dart))
   sums the day's recorded sessions per task (`recordedTaskTotalsFor`), most

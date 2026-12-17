@@ -10,6 +10,7 @@ import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/state/goal_task_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
 import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
 
 /// The habits a goal surface may record today: inside the locked category
@@ -44,9 +45,10 @@ typedef GoalHomePlace = ({GoalHomeRow row, bool behind, bool resolved});
 /// One goal's place today, as the Goals page and the goal's own page show
 /// it ([goalHomeRow]): one reading, so the two never disagree.
 ///
-/// `resolved` is false until the goal's health — and, for a goal with a
-/// spec, its progress — has been read once; `behind` is the status the row
-/// marks "Behind".
+/// `resolved` is false until the goal's health, its tasks — a due next
+/// step is something the goal asks for — and, for a goal with a spec, its
+/// progress have each been read once; `behind` is the status the row marks
+/// "Behind".
 final ProviderFamily<GoalHomePlace, String> goalHomeRowProvider = Provider
     .autoDispose
     .family<GoalHomePlace, String>((
@@ -63,11 +65,13 @@ final ProviderFamily<GoalHomePlace, String> goalHomeRowProvider = Provider
               ),
             );
       final progress = progressAsync?.value;
+      final tasksAsync = ref.watch(goalTasksProvider(agentId));
       final behind = health?.trackStatus == GoalTrackStatus.offTrack;
       return (
         behind: behind,
         resolved:
             (healthAsync.hasValue || healthAsync.hasError) &&
+            (tasksAsync.hasValue || tasksAsync.hasError) &&
             (progressAsync == null ||
                 progressAsync.hasValue ||
                 progressAsync.hasError),
@@ -80,7 +84,7 @@ final ProviderFamily<GoalHomePlace, String> goalHomeRowProvider = Provider
               health?.trackStatus == GoalTrackStatus.achieved ||
               (progress?.rootSatisfied ?? false),
           nextStep: goalOpenTasks(
-            ref.watch(goalTasksProvider(agentId)).value ?? const [],
+            tasksAsync.value ?? const [],
           ).firstOrNull,
         ),
       );
@@ -140,3 +144,37 @@ final Provider<GoalHomeEntries> goalHomeEntriesProvider =
       }
       return (entries: entries, resolved: resolved);
     }, name: 'goalHomeEntriesProvider');
+
+/// [goalHomeEntriesProvider] as last read whole, for a surface that shows
+/// the goals beside other content: while a goal is read again — a new one
+/// arrived, a sync landed — it keeps the last whole reading, so rows stay
+/// mounted and a spoken line does not go silent. `resolved` is false only
+/// before the first whole reading.
+///
+/// A reading belongs to the lockdown scope it was made in: when the locked
+/// categories change, the kept one is dropped, so a goal lockdown now hides
+/// is never shown or spoken from it.
+final NotifierProvider<GoalHomeSettledEntries, GoalHomeEntries>
+goalHomeSettledEntriesProvider =
+    NotifierProvider.autoDispose<GoalHomeSettledEntries, GoalHomeEntries>(
+      GoalHomeSettledEntries.new,
+      name: 'goalHomeSettledEntriesProvider',
+    );
+
+/// Holds the last whole reading behind [goalHomeSettledEntriesProvider].
+class GoalHomeSettledEntries extends Notifier<GoalHomeEntries> {
+  LockdownState? _scope;
+  GoalHomeEntries? _whole;
+
+  @override
+  GoalHomeEntries build() {
+    final scope = ref.watch(lockdownControllerProvider);
+    final next = ref.watch(goalHomeEntriesProvider);
+    if (scope != _scope) {
+      _scope = scope;
+      _whole = null;
+    }
+    if (next.resolved) _whole = next;
+    return _whole ?? next;
+  }
+}

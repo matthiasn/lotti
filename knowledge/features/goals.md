@@ -3347,11 +3347,19 @@ Both read the same thing through one catalog (ADR 0196).
 - **The goals for another surface.** `goalHomeEntriesProvider`
   (`state/goal_home_providers.dart`) lists the active goals in the page's
   order with each one's place today, hides those outside a locked category,
-  and reports `resolved` once every goal was read. Watching it also
+  and reports `resolved` once every goal was read: its health, its tasks
+  (a due next step is something it asks for) and, with a spec, its
+  progress. A failed read counts as read. Watching it also
   re-reads the goals' progress when a habit is recorded anywhere. That
   listener sits in a provider of its own that watches nothing: inside a
   provider that rebuilds, it is closed from the moment the provider is
   marked for its rebuild until the rebuild runs.
+- **The last whole reading is kept.** `goalHomeSettledEntriesProvider`
+  returns the entries as last read whole. While a goal is read again (a new
+  goal arrived, a sync landed) every surface on it keeps its rows and its
+  words. The kept reading belongs to the lockdown scope it was made in and
+  is dropped when the locked categories change, so a goal lockdown now
+  hides is never shown from it.
 - **The app arranges the surface.** An agent can compose the same message
   later; the catalog does not change for that.
 

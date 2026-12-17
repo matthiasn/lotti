@@ -689,6 +689,51 @@ void main() {
       );
     });
 
+    testWidgets('while a goal is read again she still says the goals the '
+        'card shows', (tester) async {
+      final swim = goalTestIdentity('goal-swim', 'Swim to the far floe');
+      final now = _day.add(const Duration(hours: 10));
+      var resolved = true;
+      await pump(
+        tester,
+        overrides: [
+          habitsNowProvider.overrideWithValue(() => now),
+          goalHomeEntriesProvider.overrideWith(
+            (ref) => (
+              resolved: resolved,
+              entries: [
+                goalTestHomeEntry(
+                  swim,
+                  goalTestOpenRow(
+                    'Morning swim',
+                    today: GoalWindow.dayUtc(now),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+      resolved = false;
+      ProviderScope.containerOf(
+        tester.element(find.byType(DayBriefingCompanion)),
+      ).invalidate(goalHomeEntriesProvider);
+      await tester.pump();
+
+      await withClock(Clock.fixed(now), () async {
+        await tester.tap(find.byType(CompanionSpeaker));
+        await _pumpFrames(tester);
+      });
+
+      expect(
+        engine.calls.single.text,
+        startsWith(
+          'One goal needs you today. '
+          'Swim to the far floe. Today: Morning swim. ',
+        ),
+      );
+    });
+
     testWidgets(
       "a block that became next since she last built is named by its task's "
       'live title when she speaks',
