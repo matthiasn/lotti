@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
@@ -675,6 +676,119 @@ void main() {
 
     expect(caption(tester), 'Today. Goal 2 of 2');
     expect(find.text('Noted: Teach the chicks to dive · Done'), findsOneWidget);
+  });
+
+  testWidgets('an Undo takes back a habit that was marked done here: passed '
+      'on with Skip this question, nothing is noted as done', (tester) async {
+    doneAnswers(Future.syncValue(GoalHabitWriteResult.saved));
+    when(
+      () => habits.record(
+        agentId: any(named: 'agentId'),
+        habitId: any(named: 'habitId'),
+        day: any(named: 'day'),
+        outcome: HabitCompletionType.open,
+      ),
+    ).thenAnswer((_) async => true);
+    final doneWithStep = GoalHomeRow(
+      group: GoalHomeGroup.today,
+      count: diveRow.count,
+      doneToday: diveRow.openHabits.single,
+      nextStep: step,
+      nextStepDue: true,
+    );
+    await withClock(Clock.fixed(now), () async {
+      await pumpPage(tester);
+      await tap(tester, 'goal-today-done');
+      // Done, and a due next step keeps the question open.
+      rows.put(dive.agentId, doneWithStep);
+      await tester.pump();
+      await tester.pump();
+      expect(caption(tester), 'Today. Goal 1 of 2');
+
+      await tap(tester, 'goal-today-undo');
+      rows.put(dive.agentId, diveRow);
+      await tester.pump();
+      await tester.pump();
+    });
+
+    await tap(tester, 'goal-today-session-skip-question');
+
+    expect(caption(tester), 'Today. Goal 2 of 2');
+    expect(
+      find.byKey(const ValueKey('goal-today-session-saved')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('an Undo of a habit that was done before the session leaves a '
+      'step marked done here as the answer', (tester) async {
+    when(() => journal.updateTask(any(), any())).thenAnswer((_) async => step);
+    when(
+      () => habits.record(
+        agentId: any(named: 'agentId'),
+        habitId: any(named: 'habitId'),
+        day: any(named: 'day'),
+        outcome: HabitCompletionType.open,
+      ),
+    ).thenAnswer((_) async => true);
+    GoalHomeRow doneWith(Task next) => GoalHomeRow(
+      group: GoalHomeGroup.today,
+      count: diveRow.count,
+      doneToday: diveRow.openHabits.single,
+      nextStep: next,
+      nextStepDue: true,
+    );
+    await pumpPage(tester);
+    // The habit was done before the session; a due step keeps it asked.
+    rows.put(dive.agentId, doneWith(step));
+    await tester.pump();
+    await tester.pump();
+
+    await tap(tester, 'goal-step-done');
+    // That step is done, and the goal's next one is due as well.
+    rows.put(
+      dive.agentId,
+      doneWith(goalTestTask('task-2', title: 'Line the nest', due: now)),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(caption(tester), 'Today. Goal 1 of 2');
+
+    await withClock(Clock.fixed(now), () async {
+      await tap(tester, 'goal-today-undo');
+    });
+    rows.put(dive.agentId, diveRow);
+    await tester.pump();
+    await tester.pump();
+    await tap(tester, 'goal-today-session-skip-question');
+
+    expect(caption(tester), 'Today. Goal 2 of 2');
+    expect(find.text('Noted: Teach the chicks to dive · Done'), findsOneWidget);
+  });
+
+  testWidgets("a count her last line has shown stays while the day's tasks "
+      'are read again, and is not said a second time', (tester) async {
+    await pumpPage(tester, door: GoalTodayDoor.day, dueTasks: 2);
+    await tap(tester, 'goal-today-session-skip-question');
+    await tap(tester, 'goal-today-session-skip-question');
+    const shown = 'That is today. 2 tasks wait on your day.';
+    expect(line(tester), shown);
+    expect(voice.spoken, hasLength(3));
+
+    // A task changed: the list of due tasks is being read again.
+    waiting = null;
+    rows.put(nest.agentId, GoalHomeRow.none);
+    await tester.pump();
+    await tester.pump();
+    expect(line(tester), shown);
+    expect(voice.spoken, hasLength(3));
+
+    waiting = 1;
+    rows.put(nest.agentId, diveRow);
+    await tester.pump();
+    await tester.pump();
+    expect(line(tester), 'That is today. One task waits on your day.');
+    expect(voice.spoken, hasLength(4));
   });
 
   testWidgets('from the day page she waits with her last line while the '

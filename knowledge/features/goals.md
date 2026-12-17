@@ -3437,7 +3437,7 @@ stateDiagram-v2
   saved, and so is a goal that settled before its turn came. A completion
   written here is kept when the rest of the goal is passed on with *Skip
   this question*; *Later today* stays the answer the user gave. An Undo
-  takes one completion back.
+  takes back a habit marked done here, never a step that was marked done.
 - **The day it opened on.** The questions are about the day the session
   opened on. Past midnight any answer closes the session instead of
   writing on the new day; the day is not marked as gone through. The row's
@@ -3447,9 +3447,10 @@ stateDiagram-v2
   door her last line also counts the tasks still listed under Due
   (`dayOpenDueCountProvider`, read when that screen is shown, so a task
   done during the session is not counted), and the button is named for its
-  door. The count is null while the due tasks are being read again, and
-  she waits with that line until it is known: a step just marked done
-  leaves its goal's row before the list of due tasks is read again.
+  door. The count is null while the due tasks are being read, and she
+  waits with that line until the first one is known: a step just marked
+  done leaves its goal's row before the list of due tasks is read again.
+  A count the line has shown stays while a later change is read.
 - **Offered once a day.** `goalTodaySessionOffered` is true while a goal
   needs the user and the stored day is not today.
   `goalTodaySessionDayProvider`

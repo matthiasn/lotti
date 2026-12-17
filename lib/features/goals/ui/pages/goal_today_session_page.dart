@@ -163,12 +163,19 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
   /// of its habits: the answers wait until it shows something else.
   ({bool step, Object shown})? _awaited;
 
-  /// How many completions written here stand for this question: one more
-  /// for each Mark done that went through, one less for an Undo.
-  var _completions = 0;
+  /// The completions written here that stand for this question. A habit's
+  /// is one more for each Mark done that went through and one less for an
+  /// Undo; a step's has no Undo.
+  var _habitsDone = 0;
+  var _stepsDone = 0;
+
+  /// The count of due tasks her last line showed, kept while the day's
+  /// tasks are read again.
+  int? _shownDue;
 
   /// What the writes made here recorded for this question, if any stands.
-  GoalTodayAnswer? get _wrote => _completions > 0 ? GoalTodayAnswer.done : null;
+  GoalTodayAnswer? get _wrote =>
+      _habitsDone + _stepsDone > 0 ? GoalTodayAnswer.done : null;
 
   /// The day the questions are about.
   late final DateTime _day;
@@ -230,7 +237,8 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
       _saving = false;
       _writes = 0;
       _awaited = null;
-      _completions = 0;
+      _habitsDone = 0;
+      _stepsDone = 0;
     });
     if (_ask == null) {
       // Not awaited: the button on both doors goes with the state change.
@@ -286,10 +294,14 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
     // such a write has a new reading of the row coming. A day or a task
     // that was settled elsewhere first is neither.
     if (result == GoalHabitWriteResult.saved) {
-      if (completes) {
-        _completions++;
-      } else if (_completions > 0) {
-        _completions--;
+      // An Undo opens the day's habit again, so it takes back a habit
+      // completion written here, never a step that was marked done.
+      if (step) {
+        _stepsDone++;
+      } else if (completes) {
+        _habitsDone++;
+      } else if (_habitsDone > 0) {
+        _habitsDone--;
       }
       _awaited = (step: step, shown: before);
     }
@@ -357,11 +369,12 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
       });
     }
     final dueCount = widget.dueTasks;
-    // Null while the day's tasks are being read again: her last line is
-    // not said from a count that still holds a task just marked done.
+    // Null while the day's tasks are first read: her last line is not said
+    // from a count that still holds a task just marked done.
+    // A count that was shown stays until the next one is read.
     final dueTasks =
         dueCount != null && ask == null && widget.door == GoalTodayDoor.day
-        ? ref.watch(dueCount)
+        ? _shownDue = ref.watch(dueCount) ?? _shownDue
         : 0;
     final index = _index;
 
