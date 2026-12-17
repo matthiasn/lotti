@@ -2796,6 +2796,135 @@ void main() {
   /// exercises ONE branch of the `aiConfigByIdProvider.when(...)` switch
   /// (loading / error / not-a-profile data / matching profile data) by
   /// driving the upstream Riverpod future via an override.
+
+  group('thinking level per slot', () {
+    final melious = AiTestDataFactory.createTestProvider(
+      id: 'melious',
+      type: InferenceProviderType.melious,
+    );
+    final mistral = AiTestDataFactory.createTestProvider(
+      id: 'mistral',
+      type: InferenceProviderType.mistral,
+    );
+    final deepseek = testAiModel(
+      id: 'deepseek-row',
+      providerModelId: 'deepseek-v4.1-flash-1017',
+      inferenceProviderId: 'melious',
+      name: 'DeepSeek V4.1 Flash',
+    ).copyWith(supportsFunctionCalling: true);
+    final glm = testAiModel(
+      id: 'glm-row',
+      providerModelId: 'glm-5.2',
+      inferenceProviderId: 'melious',
+      name: 'GLM 5.2',
+    ).copyWith(supportsFunctionCalling: true);
+    final large = testAiModel(
+      id: 'large-row',
+      providerModelId: 'mistral-large-4-0',
+      inferenceProviderId: 'mistral',
+      name: 'Mistral Large 4',
+    );
+
+    Future<AiConfigInferenceProfile> save(WidgetTester tester) async {
+      await tester.tap(
+        find.widgetWithIcon(DesignSystemButton, LottiIcons.save),
+      );
+      await tester.pumpAndSettle();
+      return fakeProfileController.savedProfiles.single;
+    }
+
+    testWidgets('DeepSeek on Melious gets a think switch, off until switched '
+        'on, and the profile saves its level', (tester) async {
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile: testInferenceProfile(thinkingModelId: deepseek.id),
+          models: [deepseek],
+          providers: [melious],
+        ),
+      );
+      await tester.pumpAndSettle();
+      final row = find.widgetWithText(ListTile, 'Think before answering');
+      expect(_toggleIn(tester, row).value, isFalse);
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(_toggleIn(tester, row).value, isTrue);
+
+      expect((await save(tester)).thinkingLevels, {
+        ProfileThinkingSlot.thinking: GeminiThinkingMode.high,
+      });
+    });
+
+    testWidgets('Mistral Large 4 offers only the levels it takes', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile: testInferenceProfile(
+            thinkingModelId: glm.id,
+          ).copyWith(thinkingHighEndModelId: large.id),
+          models: [glm, large],
+          providers: [melious, mistral],
+        ),
+      );
+      await tester.pumpAndSettle();
+      // GLM on Melious keeps the provider's own thinking: no control.
+      expect(find.text('Think before answering'), findsNothing);
+
+      await tester.scrollUntilVisible(
+        _pickerField('Thinking level'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(_pickerTapTarget('Thinking level').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Minimal'), findsNothing);
+      await tester.tap(find.text('High'));
+      await tester.pumpAndSettle();
+
+      expect((await save(tester)).thinkingLevels, {
+        ProfileThinkingSlot.thinkingHighEnd: GeminiThinkingMode.high,
+      });
+    });
+
+    testWidgets("choosing another model drops the slot's level", (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile:
+              testInferenceProfile(
+                thinkingModelId: deepseek.id,
+              ).copyWith(
+                thinkingLevels: const {
+                  ProfileThinkingSlot.thinking: GeminiThinkingMode.high,
+                },
+              ),
+          models: [deepseek, glm],
+          providers: [melious],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        _toggleIn(
+          tester,
+          find.widgetWithText(ListTile, 'Think before answering'),
+        ).value,
+        isTrue,
+      );
+
+      await tester.tap(_pickerTapTarget('Thinking *').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('GLM 5.2'));
+      await tester.pumpAndSettle();
+      expect(find.text('Think before answering'), findsNothing);
+
+      final saved = await save(tester);
+      expect(saved.thinkingModelId, glm.id);
+      expect(saved.thinkingLevels, isEmpty);
+    });
+  });
 }
 
 class _FakeInferenceProfileController extends InferenceProfileController {

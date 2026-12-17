@@ -10527,10 +10527,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get inferenceProfilesTitle => 'Inferentieprofielen';
 
   @override
+  String get inferenceProfileThinkBeforeAnswering =>
+      'Nadenken voor het antwoord';
+
+  @override
+  String get inferenceProfileThinkBeforeAnsweringDescription =>
+      'Het model denkt eerst over het probleem na: grondigere antwoorden, maar trager en meer tokens.';
+
+  @override
   String get inferenceProfileThinking => 'Denken';
 
   @override
   String get inferenceProfileThinkingHighEnd => 'Denken (High-End)';
+
+  @override
+  String get inferenceProfileThinkingLevel => 'Denkniveau';
 
   @override
   String get inferenceProfileThinkingRequired => 'Een denkmodel is vereist';
@@ -12132,13 +12143,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get modelEditMaxTokensLabel => 'Max. aanvultekens';
 
   @override
-  String get modelEditMistralThinkingDescription =>
-      'Mistral denkt eerst over het probleem na: grondigere antwoorden, maar trager en meer tokens.';
-
-  @override
-  String get modelEditMistralThinkingLabel => 'Nadenken voor het antwoord';
-
-  @override
   String get modelEditModalityNoneSelected => 'Geen geselecteerd';
 
   @override
@@ -12165,10 +12169,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Dit model maakt gebruik van uitgebreid denken / keten-van-denken.';
+      'Dit model kan nadenken voordat het antwoordt. Hoeveel stel je per model in het profiel in.';
 
   @override
-  String get modelEditReasoningLabel => 'Redeneringsmodel';
+  String get modelEditReasoningLabel => 'Kan nadenken';
 
   @override
   String get modelEditSectionCapabilities => 'Mogelijkheden';

@@ -288,11 +288,14 @@ extension _SkillInferenceRunnerInternals on SkillInferenceRunner {
   /// Resolves the effective thinking mode for [target], or null for a model
   /// whose reasoning cannot be adjusted.
   ///
-  /// - Gemini 3: the per-invocation [override], then the model row's saved
-  ///   mode, then [GeminiThinkingMode.low].
-  /// - Mistral adjustable-reasoning models: [override], then the row's
-  ///   *Think before answering* setting, which reads as off (low) until it
-  ///   is switched on. Null only for a target without a model row.
+  /// The model's level is its profile slot's, else the row's saved one
+  /// (`ProfileResolver` puts the slot's level on the model).
+  ///
+  /// - Gemini 3: the per-invocation [override], then the model's level, then
+  ///   [GeminiThinkingMode.low].
+  /// - Mistral adjustable-reasoning models and DeepSeek V4.1 Flash on
+  ///   Melious: [override], then the model's level, which reads as off (low)
+  ///   until it is raised. Null only for a target without a model row.
   GeminiThinkingMode? _thinkingModeForTarget(
     _InferenceTarget target,
     GeminiThinkingMode? override,
@@ -307,6 +310,9 @@ extension _SkillInferenceRunnerInternals on SkillInferenceRunner {
         override ?? target.model?.geminiThinkingMode ?? GeminiThinkingMode.low,
       InferenceProviderType.mistral
           when isMistralAdjustableReasoningModelId(modelId) =>
+        override ?? target.model?.geminiThinkingMode,
+      InferenceProviderType.melious
+          when isMeliousDeepseekV41FlashModelId(modelId) =>
         override ?? target.model?.geminiThinkingMode,
       _ => null,
     };

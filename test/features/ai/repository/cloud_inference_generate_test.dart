@@ -455,6 +455,37 @@ void main() {
       );
     });
 
+    test('turns Melious DeepSeek V4.1 Flash thinking off with none at a '
+        'low level', () async {
+      final fakeMeliousRepo = _FakeMeliousInferenceRepository();
+      generate = CloudInferenceGenerate(
+        ollamaRepository: ollamaRepo,
+        geminiRepository: geminiRepo,
+        meliousRepository: fakeMeliousRepo,
+        mistralRepository: mistralRepo,
+        mistralOcrRepository: mistralOcrRepo,
+        helpers: const CloudInferenceRequestHelpers(),
+        domainLogger: MockDomainLogger(),
+      );
+
+      await generate
+          .generate(
+            prompt,
+            model: 'deepseek-v4.1-flash-1017',
+            temperature: 0.2,
+            baseUrl: 'https://api.melious.ai/v1',
+            apiKey: 'sk-mel-test',
+            provider: providerOfType(InferenceProviderType.melious),
+            geminiThinkingMode: GeminiThinkingMode.low,
+          )
+          .toList();
+
+      expect(
+        fakeMeliousRepo.textCalls.single.reasoningEffort,
+        ReasoningEffort.none,
+      );
+    });
+
     test('routes reasoning effort and thinking mode to the Mistral '
         'repository', () async {
       final fakeMistralRepo = _FakeMistralInferenceRepository();

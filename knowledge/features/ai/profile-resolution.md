@@ -295,6 +295,18 @@ Selected but unavailable, the step fails visibly instead of switching models —
 see [execution paths](execution-paths.md) for how a held transcript is still
 written.
 
+`thinkingLevels` gives the thinking, chat, high-end, image-recognition and
+audio post-processing slots a thinking level of their own
+(`ProfileThinkingSlot` → `GeminiThinkingMode`), synced with the profile.
+`_buildResolvedProfile` copies each slot's level onto that slot's resolved
+`AiConfigModel` as `geminiThinkingMode`, so the agents and skills that already
+read the model's level get the profile's without changes. A slot without a
+level keeps its row's saved value; an unset Chat or Audio post-processing slot
+inherits the Thinking route and so its level; an agent's direct Thinking
+override is not a profile slot and keeps its row's value. See
+[provider routing](provider-routing.md#gemini-thinking-mode) for what each
+provider is sent.
+
 Like Chat, the slot participates in provider usage, pinning capabilities,
 locality checks — it reads the transcript of synced audio, so a cloud model
 here makes a profile non-local — and demo-copy reference pruning, and counts

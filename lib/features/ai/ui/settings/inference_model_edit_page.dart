@@ -11,8 +11,6 @@ import 'package:lotti/features/ai/ui/settings/widgets/form_components/form_compo
 import 'package:lotti/features/ai/ui/settings/widgets/form_components/form_error_extension.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/modality_selection_modal.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/provider_selection_modal.dart';
-import 'package:lotti/features/ai/ui/widgets/gemini_thinking_mode_picker_modal.dart';
-import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/domain/app_command_handler.dart';
@@ -267,23 +265,6 @@ class _InferenceModelEditPageState
                 keyboardType: TextInputType.number,
                 prefixIcon: LottiIcons.stepNumber,
               ),
-              if (ownerProvider?.inferenceProviderType ==
-                  InferenceProviderType.gemini) ...[
-                SizedBox(height: tokens.spacing.step4),
-                SelectorField(
-                  label: messages.modelEditGeminiThinkingModeLabel,
-                  value: _formatGeminiThinkingMode(
-                    context,
-                    formState.geminiThinkingMode,
-                  ),
-                  isEmpty: false,
-                  onTap: () => _showGeminiThinkingModeSelectionModal(
-                    context,
-                    formState.geminiThinkingMode,
-                    formController.geminiThinkingModeChanged,
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -323,30 +304,6 @@ class _InferenceModelEditPageState
                 onChanged: formController.isReasoningModelChanged,
                 icon: LottiIcons.reasoning,
               ),
-              if (ownerProvider?.inferenceProviderType ==
-                      InferenceProviderType.mistral &&
-                  isMistralAdjustableReasoningModelId(
-                    formState.providerModelId.value,
-                  )) ...[
-                SizedBox(height: tokens.spacing.step4),
-                UnifiedAiToggleField(
-                  label: messages.modelEditMistralThinkingLabel,
-                  description: messages.modelEditMistralThinkingDescription,
-                  value: switch (formState.geminiThinkingMode) {
-                    GeminiThinkingMode.minimal ||
-                    GeminiThinkingMode.low => false,
-                    GeminiThinkingMode.medium ||
-                    GeminiThinkingMode.high => true,
-                  },
-                  onChanged: (thinks) =>
-                      formController.geminiThinkingModeChanged(
-                        thinks
-                            ? GeminiThinkingMode.high
-                            : GeminiThinkingMode.low,
-                      ),
-                  icon: LottiIcons.reasoning,
-                ),
-              ],
               SizedBox(height: tokens.spacing.step4),
               UnifiedAiToggleField(
                 label: messages.modelEditFunctionCallingLabel,
@@ -393,32 +350,6 @@ class _InferenceModelEditPageState
       return context.messages.modelEditModalityNoneSelected;
     }
     return modalities.map((m) => m.displayName(context)).join(', ');
-  }
-
-  String _formatGeminiThinkingMode(
-    BuildContext context,
-    GeminiThinkingMode mode,
-  ) {
-    final messages = context.messages;
-    return switch (mode) {
-      GeminiThinkingMode.minimal => messages.geminiThinkingModeMinimalLabel,
-      GeminiThinkingMode.low => messages.geminiThinkingModeLowLabel,
-      GeminiThinkingMode.medium => messages.geminiThinkingModeMediumLabel,
-      GeminiThinkingMode.high => messages.geminiThinkingModeHighLabel,
-    };
-  }
-
-  Future<void> _showGeminiThinkingModeSelectionModal(
-    BuildContext context,
-    GeminiThinkingMode selectedMode,
-    ValueChanged<GeminiThinkingMode> onChanged,
-  ) async {
-    final mode = await GeminiThinkingModePickerModal.show(
-      context: context,
-      selectedMode: selectedMode,
-    );
-    if (mode == null || !context.mounted) return;
-    onChanged(mode);
   }
 
   Widget _buildErrorState(BuildContext context) {

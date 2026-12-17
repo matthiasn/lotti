@@ -10641,10 +10641,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inferenceProfilesTitle => 'Perfiles de inferencia';
 
   @override
+  String get inferenceProfileThinkBeforeAnswering =>
+      'Pensar antes de responder';
+
+  @override
+  String get inferenceProfileThinkBeforeAnsweringDescription =>
+      'El modelo analiza primero el problema: respuestas más profundas, pero más lentas y con más tokens.';
+
+  @override
   String get inferenceProfileThinking => 'Pensamiento';
 
   @override
   String get inferenceProfileThinkingHighEnd => 'Pensamiento (alta gama)';
+
+  @override
+  String get inferenceProfileThinkingLevel => 'Nivel de pensamiento';
 
   @override
   String get inferenceProfileThinkingRequired =>
@@ -12261,13 +12272,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get modelEditMaxTokensLabel => 'Tokens máximos de compleción';
 
   @override
-  String get modelEditMistralThinkingDescription =>
-      'Mistral analiza primero el problema: respuestas más profundas, pero más lentas y con más tokens.';
-
-  @override
-  String get modelEditMistralThinkingLabel => 'Pensar antes de responder';
-
-  @override
   String get modelEditModalityNoneSelected => 'Ninguno seleccionado';
 
   @override
@@ -12293,10 +12297,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Este modelo usa pensamiento extendido / cadena de razonamiento.';
+      'Este modelo puede pensar antes de responder. Cuánto piensa lo eliges para cada modelo en el perfil.';
 
   @override
-  String get modelEditReasoningLabel => 'Modelo de razonamiento';
+  String get modelEditReasoningLabel => 'Puede pensar';
 
   @override
   String get modelEditSectionCapabilities => 'Capacidades';

@@ -29,6 +29,29 @@ void main() {
     );
   });
 
+  test('thinking levels survive sync JSON and are empty for profiles '
+      'written before they existed', () {
+    final profile = AiConfig.inferenceProfile(
+      id: 'profile-levels',
+      name: 'Penguin colony planning',
+      createdAt: DateTime.utc(2026),
+      thinkingModelId: 'agent-row',
+      thinkingLevels: const {
+        ProfileThinkingSlot.thinking: GeminiThinkingMode.low,
+        ProfileThinkingSlot.thinkingHighEnd: GeminiThinkingMode.high,
+      },
+    ) as AiConfigInferenceProfile;
+    AiConfigInferenceProfile roundTrip(Map<String, dynamic> json) =>
+        AiConfig.fromJson(jsonDecode(jsonEncode(json)) as Map<String, dynamic>)
+            as AiConfigInferenceProfile;
+
+    expect(roundTrip(profile.toJson()).thinkingLevels, profile.thinkingLevels);
+    expect(
+      roundTrip(profile.toJson()..remove('thinkingLevels')).thinkingLevels,
+      isEmpty,
+    );
+  });
+
   test('speech model survives sync JSON, can be cleared, and is absent from '
       'profiles written before it existed', () {
     final profile = AiConfig.inferenceProfile(

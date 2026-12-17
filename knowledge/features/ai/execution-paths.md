@@ -900,8 +900,8 @@ corresponding `_resolveOverrideTarget` call on the runner.
 The choice threads through as the optional `overrideModelId` on
 `TriggerSkillParams`. Each per-slot resolver returns an `_InferenceTarget` record
 of `(provider, modelId, model)` — the `model` field carries the resolved
-`AiConfigModel` row so per-model settings such as Gemini thinking mode survive
-resolution — preferring the override when it resolves to a real model plus parent
+`AiConfigModel` row so per-model settings such as the thinking level survive
+resolution (a profile slot's model carries that slot's level) — preferring the override when it resolves to a real model plus parent
 provider, and falling back to the profile slot with a warning log otherwise.
 An image analysis needs no profile when a model was picked: an entry with no
 category resolves none, so the picker marks no default and every pick is an
@@ -910,9 +910,9 @@ override that then fails to resolve leaves the runner with no target, and it
 returns without running.
 The picker flow also carries an optional `geminiThinkingMode` on
 `TriggerSkillParams`: a Gemini 3 model opens a thinking-mode sheet after the
-model pick, and the chosen mode overrides the model row's saved default for
-that run only (`_geminiThinkingModeForTarget`: per-run choice, then the row's
-saved mode, then `GeminiThinkingMode.low`).
+model pick, and the chosen mode overrides the model's level for that run only
+(`_thinkingModeForTarget`: per-run choice, then the model's level — its profile
+slot's, else the row's saved one — then `GeminiThinkingMode.low`).
 
 Three short-circuits keep the common case one-tap:
 

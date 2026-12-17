@@ -425,27 +425,48 @@ class ProfileResolver {
             logTag: _logTag,
           );
 
+    // The profile's level for a slot wins over the model row's saved one. An
+    // agent's own thinking-model override is not the profile's model, so it
+    // keeps its row's level.
+    AiConfigModel? withLevel(AiConfigModel? model, ProfileThinkingSlot slot) {
+      final level = config.thinkingLevels[slot];
+      return model == null || level == null
+          ? model
+          : model.copyWith(geminiThinkingMode: level);
+    }
+
     return ResolvedProfile(
       thinkingModelId: thinkingSlot.model.providerModelId,
       thinkingProvider: thinkingSlot.provider,
-      thinkingModel: thinkingSlot.model,
+      thinkingModel: thinkingOverride == null
+          ? withLevel(thinkingSlot.model, ProfileThinkingSlot.thinking)
+          : thinkingSlot.model,
       chatModelId: chatSlot?.model.providerModelId,
       chatProvider: chatSlot?.provider,
-      chatModel: chatSlot?.model,
+      chatModel: withLevel(chatSlot?.model, ProfileThinkingSlot.chat),
       chatModelUnavailable: config.chatModelId != null && chatSlot == null,
       thinkingHighEndModelId: thinkingHighEndSlot?.model.providerModelId,
       thinkingHighEndProvider: thinkingHighEndSlot?.provider,
-      thinkingHighEndModel: thinkingHighEndSlot?.model,
+      thinkingHighEndModel: withLevel(
+        thinkingHighEndSlot?.model,
+        ProfileThinkingSlot.thinkingHighEnd,
+      ),
       imageRecognitionModelId: imageRecognitionSlot?.model.providerModelId,
       imageRecognitionProvider: imageRecognitionSlot?.provider,
-      imageRecognitionModel: imageRecognitionSlot?.model,
+      imageRecognitionModel: withLevel(
+        imageRecognitionSlot?.model,
+        ProfileThinkingSlot.imageRecognition,
+      ),
       transcriptionModelId: transcriptionSlot?.model.providerModelId,
       transcriptionProvider: transcriptionSlot?.provider,
       transcriptionModel: transcriptionSlot?.model,
       audioPostProcessingModelId:
           audioPostProcessingSlot?.model.providerModelId,
       audioPostProcessingProvider: audioPostProcessingSlot?.provider,
-      audioPostProcessingModel: audioPostProcessingSlot?.model,
+      audioPostProcessingModel: withLevel(
+        audioPostProcessingSlot?.model,
+        ProfileThinkingSlot.audioPostProcessing,
+      ),
       audioPostProcessingModelUnavailable:
           config.audioPostProcessingModelId != null &&
           audioPostProcessingSlot == null,

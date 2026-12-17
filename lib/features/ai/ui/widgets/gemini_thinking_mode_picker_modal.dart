@@ -5,16 +5,17 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Reusable Gemini thinking-mode picker.
+/// Reusable thinking-level picker.
 ///
-/// Model settings use this as the saved default for a model row. Invocation
-/// flows use the same content as a one-run override picker, preselected to the
-/// row default.
+/// Inference profiles use it for a slot's level, offering only the levels the
+/// slot's model takes. Invocation flows use the same content as a one-run
+/// override picker for Gemini 3, preselected to the model's saved level.
 abstract final class GeminiThinkingModePickerModal {
   static Future<GeminiThinkingMode?> show({
     required BuildContext context,
     required GeminiThinkingMode selectedMode,
     String? title,
+    List<GeminiThinkingMode> modes = GeminiThinkingMode.values,
   }) {
     return ModalUtils.showSinglePageModal<GeminiThinkingMode>(
       context: context,
@@ -22,6 +23,7 @@ abstract final class GeminiThinkingModePickerModal {
       padding: EdgeInsets.zero,
       builder: (modalContext) => GeminiThinkingModePickerContent(
         selectedMode: selectedMode,
+        modes: modes,
         onChanged: (mode) => Navigator.of(modalContext).pop(mode),
       ),
     );
@@ -32,15 +34,18 @@ class GeminiThinkingModePickerContent extends StatelessWidget {
   const new({
     required this.selectedMode,
     required this.onChanged,
+    this.modes = GeminiThinkingMode.values,
     super.key,
   });
 
   final GeminiThinkingMode selectedMode;
   final ValueChanged<GeminiThinkingMode> onChanged;
 
+  /// The levels to offer: a model takes only some of them.
+  final List<GeminiThinkingMode> modes;
+
   @override
   Widget build(BuildContext context) {
-    const modes = GeminiThinkingMode.values;
     final tokens = context.designTokens;
     return SingleChildScrollView(
       child: Column(

@@ -88,6 +88,12 @@ Edit a profile to assign models for the capabilities you use:
 - **Read aloud** is the cloud speech model that reads summaries and answers
   aloud; it uses the on-device voice when unset.
 
+Under a slot whose model can think, set how hard it thinks in this profile: a
+**Think before answering** switch for models that either think or not, such as
+DeepSeek V4.1 Flash, or a **Thinking level** for models with graded levels, such
+as Mistral Large 4 and Gemini 3. The same model can think in one profile and
+answer straight away in another.
+
 Under **Automated Skills** at the end of the form, switch on which skills —
 transcription and image analysis — run on their own with this profile. Each
 uses the model of its slot, so the switch needs that slot filled.

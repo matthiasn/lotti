@@ -8,6 +8,7 @@ import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai/state/inference_profile_controller.dart';
 import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
+import 'package:lotti/features/ai/ui/inference_profile_thinking_level_field.dart';
 import 'package:lotti/features/ai/ui/settings/form_bottom_bar.dart';
 import 'package:lotti/features/ai/ui/settings/util/ai_settings_back_nav.dart';
 import 'package:lotti/features/ai/ui/widgets/profile_pinning_selector.dart';
@@ -58,6 +59,7 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
   String? _imageGenerationModelId;
   String? _speechModelId;
   bool _desktopOnly = false;
+  late Map<ProfileThinkingSlot, GeminiThinkingMode> _thinkingLevels;
   String? _pinnedHostId;
   late List<SkillAssignment> _skillAssignments;
   bool _isSaving = false;
@@ -85,6 +87,7 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
           _imageGenerationModelId != null ||
           _speechModelId != null ||
           _desktopOnly ||
+          _thinkingLevels.isNotEmpty ||
           _pinnedHostId != null ||
           !listEquals(_skillAssignments, _newProfileSkillAssignments);
     }
@@ -99,6 +102,7 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
         _imageGenerationModelId != p.imageGenerationModelId ||
         _speechModelId != p.speechModelId ||
         _desktopOnly != p.desktopOnly ||
+        !mapEquals(_thinkingLevels, p.thinkingLevels) ||
         _pinnedHostId != p.pinnedHostId ||
         !listEquals(_skillAssignments, p.skillAssignments);
   }
@@ -119,12 +123,28 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
     _speechModelId = p?.speechModelId;
     _pinnedHostId = p?.pinnedHostId;
     _desktopOnly = p?.desktopOnly ?? false;
+    _thinkingLevels = Map.of(p?.thinkingLevels ?? const {});
     _skillAssignments = List.of(
       p?.skillAssignments ?? _newProfileSkillAssignments,
     );
     _nameController.addListener(_onFieldChanged);
     _descriptionController.addListener(_onFieldChanged);
   }
+
+  /// Sets a slot's model. The slot's thinking level goes with it: another
+  /// model takes other levels.
+  void _selectModel(ProfileThinkingSlot slot, VoidCallback assign) =>
+      setState(() {
+        assign();
+        _thinkingLevels.remove(slot);
+      });
+
+  Widget _thinkingLevelField(ProfileThinkingSlot slot, String? modelId) =>
+      ProfileThinkingLevelField(
+        modelId: modelId,
+        level: _thinkingLevels[slot],
+        onChanged: (level) => setState(() => _thinkingLevels[slot] = level),
+      );
 
   @override
   void dispose() {
@@ -233,8 +253,12 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
             modelId: _thinkingModelId,
             required: true,
             filter: (m) => m.supportsFunctionCalling,
-            onModelSelected: (id) => setState(() => _thinkingModelId = id),
+            onModelSelected: (id) => _selectModel(
+              ProfileThinkingSlot.thinking,
+              () => _thinkingModelId = id,
+            ),
           ),
+          _thinkingLevelField(ProfileThinkingSlot.thinking, _thinkingModelId),
           const SizedBox(height: 16),
 
           // Interactive chat can use a different model from agent work.
@@ -245,8 +269,12 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
             filter: (m) =>
                 m.inputModalities.contains(Modality.text) &&
                 m.outputModalities.contains(Modality.text),
-            onModelSelected: (id) => setState(() => _chatModelId = id),
+            onModelSelected: (id) => _selectModel(
+              ProfileThinkingSlot.chat,
+              () => _chatModelId = id,
+            ),
           ),
+          _thinkingLevelField(ProfileThinkingSlot.chat, _chatModelId),
           SizedBox(height: tokens.spacing.step4),
 
           // High-end thinking model (optional)
@@ -254,8 +282,14 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
             label: context.messages.inferenceProfileThinkingHighEnd,
             modelId: _thinkingHighEndModelId,
             filter: (m) => m.inputModalities.contains(Modality.text),
-            onModelSelected: (id) =>
-                setState(() => _thinkingHighEndModelId = id),
+            onModelSelected: (id) => _selectModel(
+              ProfileThinkingSlot.thinkingHighEnd,
+              () => _thinkingHighEndModelId = id,
+            ),
+          ),
+          _thinkingLevelField(
+            ProfileThinkingSlot.thinkingHighEnd,
+            _thinkingHighEndModelId,
           ),
           const SizedBox(height: 16),
 
@@ -264,8 +298,14 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
             label: context.messages.inferenceProfileImageRecognition,
             modelId: _imageRecognitionModelId,
             filter: (m) => m.inputModalities.contains(Modality.image),
-            onModelSelected: (id) =>
-                setState(() => _imageRecognitionModelId = id),
+            onModelSelected: (id) => _selectModel(
+              ProfileThinkingSlot.imageRecognition,
+              () => _imageRecognitionModelId = id,
+            ),
+          ),
+          _thinkingLevelField(
+            ProfileThinkingSlot.imageRecognition,
+            _imageRecognitionModelId,
           ),
           const SizedBox(height: 16),
 
@@ -289,8 +329,14 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
             filter: (m) =>
                 m.supportsFunctionCalling &&
                 m.inputModalities.contains(Modality.text),
-            onModelSelected: (id) =>
-                setState(() => _audioPostProcessingModelId = id),
+            onModelSelected: (id) => _selectModel(
+              ProfileThinkingSlot.audioPostProcessing,
+              () => _audioPostProcessingModelId = id,
+            ),
+          ),
+          _thinkingLevelField(
+            ProfileThinkingSlot.audioPostProcessing,
+            _audioPostProcessingModelId,
           ),
           const SizedBox(height: 16),
 
@@ -551,6 +597,7 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
         imageGenerationModelId: imageGenerationModelId,
         speechModelId: speechModelId,
         desktopOnly: _desktopOnly,
+        thinkingLevels: Map.of(_thinkingLevels),
         skillAssignments: _sanitizedSkillAssignments(
           thinkingModelId: thinkingModelId,
           transcriptionModelId: transcriptionModelId,

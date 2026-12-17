@@ -4094,6 +4094,51 @@ void main() {
     );
   });
 
+  group('thinkingSwitchEffort', () {
+    // Melious lets DeepSeek V4.1 Flash reason on every turn unless told
+    // `none`, which made a task-agent wake several times slower than on
+    // Mistral, where the same model does not reason unless asked.
+    test('turns DeepSeek V4.1 Flash thinking off with none', () {
+      for (final mode in [GeminiThinkingMode.minimal, GeminiThinkingMode.low]) {
+        expect(
+          MeliousInferenceRepository.thinkingSwitchEffort(
+            'deepseek-v4.1-flash-1017',
+            mode,
+          ),
+          ReasoningEffort.none,
+          reason: '$mode',
+        );
+      }
+    });
+
+    test("leaves thinking on to Melious' default", () {
+      for (final mode in [
+        GeminiThinkingMode.medium,
+        GeminiThinkingMode.high,
+        null,
+      ]) {
+        expect(
+          MeliousInferenceRepository.thinkingSwitchEffort(
+            'deepseek-v4.1-flash-1214',
+            mode,
+          ),
+          isNull,
+          reason: '$mode',
+        );
+      }
+    });
+
+    test('leaves every other model alone', () {
+      expect(
+        MeliousInferenceRepository.thinkingSwitchEffort(
+          'glm-5.2',
+          GeminiThinkingMode.low,
+        ),
+        isNull,
+      );
+    });
+  });
+
   group('reasoning_effort quirk for Qwen 3.8 models', () {
     // Melious rejects a chat request for these two models with
     // `400 invalid_request_error` unless `reasoning_effort` is present, and

@@ -210,11 +210,13 @@ bool isMistralOcrModelId(String providerModelId) =>
 /// Mistral models that take `reasoning_effort` on chat completions, as listed
 /// in Mistral's reasoning docs on 2026-10-28; other Mistral models are not
 /// documented to take the parameter. Each accepts only some values, see
-/// [mistralGradedReasoningModelIds].
+/// [mistralGradedReasoningModelIds]. DeepSeek V4.1 Flash takes `none` and
+/// `high` (probed 2026-12-17) and does not reason unless asked.
 const Set<String> mistralAdjustableReasoningModelIds = {
   'mistral-small-latest',
   'mistral-medium-3-5',
   mistralLarge4ModelId,
+  mistralDeepseekV41Flash1017ModelId,
 };
 
 /// The [mistralAdjustableReasoningModelIds] that take graded effort (`low`,
@@ -227,6 +229,15 @@ const Set<String> mistralGradedReasoningModelIds = {mistralLarge4ModelId};
 bool isMistralAdjustableReasoningModelId(String providerModelId) =>
     mistralAdjustableReasoningModelIds.contains(
       providerModelId.trim().toLowerCase(),
+    );
+
+/// Whether [providerModelId] is DeepSeek V4.1 Flash on Melious: the alias or
+/// a dated snapshot such as `deepseek-v4.1-flash-1017`. Melious lets it
+/// reason on every turn unless `reasoning_effort` says `none`, which made a
+/// task-agent wake three to five times slower than on Mistral.
+bool isMeliousDeepseekV41FlashModelId(String providerModelId) =>
+    providerModelId.trim().toLowerCase().startsWith(
+      meliousDeepseekV41FlashModelId,
     );
 
 /// Whether [providerModelId] takes graded `reasoning_effort`, see

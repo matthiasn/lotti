@@ -754,6 +754,33 @@ void main() {
       expect(call.maxCompletionTokens, 256);
       expect(call.reasoningEffort, ReasoningEffort.high);
     });
+
+    for (final (mode, requested, expected) in [
+      (GeminiThinkingMode.low, null, ReasoningEffort.none),
+      (GeminiThinkingMode.high, null, null),
+      (
+        GeminiThinkingMode.low,
+        ReasoningEffort.minimal,
+        ReasoningEffort.minimal,
+      ),
+    ]) {
+      test('sends Melious DeepSeek V4.1 Flash at level ${mode.name} with '
+          'requested $requested as $expected', () async {
+        final meliousRepository = _FakeMeliousInferenceRepository();
+        await createGenerateMore(meliousRepository: meliousRepository)
+            .generateWithMessages(
+              messages: const [UserMessage(content: UserTextContent('hi'))],
+              model: 'deepseek-v4.1-flash-1017',
+              temperature: 0.3,
+              provider: providerOfType(InferenceProviderType.melious),
+              reasoningEffort: requested,
+              geminiThinkingMode: mode,
+            )
+            .toList();
+
+        expect(meliousRepository.messageCalls.single.reasoningEffort, expected);
+      });
+    }
   });
 
   group('generateWithMessages concatenated tool-call arguments', () {

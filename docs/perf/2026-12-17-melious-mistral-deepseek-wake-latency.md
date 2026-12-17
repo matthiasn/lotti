@@ -23,9 +23,12 @@ benchmark and a trace of Lotti's two request paths found.
   against 2.5 s with `reasoning_effort: none`. A real wake has more turns than
   the two measured here, which scales both numbers.
 
-The 45 s figure itself was not reproduced with `-1017`. It is consistent with a
-four-to-five-turn wake on the alias or on `-1214`, which is a reading of the
-numbers and not something this run observed.
+In the app, wakes on `-1017` took 14–22 s on Melious against 4–5 s on Mistral.
+The production wake workflow, run below, reproduces the direction on a small
+demo task: the opening request on Melious reasons for 1,300–2,050 tokens, and
+`reasoning_effort: none` takes the whole wake to 1.4–3.5 s, faster than
+Mistral. The 45 s figure itself was not reproduced; it is consistent with a
+longer wake on the alias or on `-1214`.
 
 ## Method
 
@@ -126,6 +129,24 @@ task's real history into every turn; neither was measured here. The quality
 columns are one sample each and swing between runs; they show the direction,
 that reasoning helps, and no more.
 
+## The production wake workflow
+
+`test/features/ai/eval/penguin_wake_workflow_eval_live_test.dart` drives the
+real `TaskAgentWorkflow` (tools, persistence, memory assembly) on the penguin
+demo world. Run through the `record` proxy on the `requalification` and
+`materialChange` scenarios, every wake passed and every request was HTTP 200.
+Times are the sum of the wake's requests:
+
+| Target | Wakes | Wake, s | Opening request | Reasoning tokens |
+|---|---|---|---|---|
+| Mistral `-1017`, as Lotti sent it | 7 | 3.4–5.1 | 0.6–2.3 s | 0 on every request |
+| Melious `-1017`, as Lotti sent it | 14 | 4.7–8.3 | 3.4–6.5 s, 1,600–2,400 tokens | 1,290–2,050 on the opening request, 1–420 after |
+| Melious `-1017`, `reasoning_effort: none` injected | 6 | 1.4–3.5 | 0.4–1.4 s | 0 on every request |
+
+Eight of the Melious wakes alternated the model row's reasoning flag off and
+on: the opening request was the same 67,146 bytes either way and took as long.
+The flag is a label; it sends nothing (see the provider routing concept).
+
 ## What differs between the two providers
 
 | | Melious | Mistral |
@@ -173,12 +194,12 @@ Traced from `TaskAgentWorkflow` through `CloudInferenceRepository
 1. **On Melious, run task agents on the pinned `deepseek-v4.1-flash-1017`.** It
    was the fastest configuration measured with reasoning on, and the one with
    the best quality checks. Avoid the alias and `-1214` for now.
-2. **Give Melious models the thinking switch** (items 1 and 2 above): forward
-   the row's thinking mode to `MeliousInferenceRepository` as
-   `reasoning_effort`, and add DeepSeek to the Mistral set. That makes the two
-   providers comparable and turns the 2.5–4× cost of reasoning into a choice.
-   Which way the switch defaults per provider is a quality decision; the
-   numbers above say reasoning on is worth keeping where the snapshot is fast.
+2. **Give DeepSeek the thinking switch** (items 1 and 2 above). Done with this
+   note: each model slot of an inference profile now carries a thinking level,
+   sent to Melious as `none` when off and to Mistral as `none` or `high`. That
+   makes the two providers comparable and turns the cost of reasoning into a
+   choice. Off is the default, which is what Mistral did before; reasoning on
+   scored better on quality in the one sample above.
 3. **Tell Melious about `-1214` and the alias.** They run at roughly a quarter
    of `-1017`'s speed on the same host. The benchmark's JSON output carries the
    `x-request-id` of every request.
@@ -190,9 +211,8 @@ Traced from `TaskAgentWorkflow` through `CloudInferenceRepository
 - One afternoon, one location, one small wake. Provider speed varies by hour.
 - The wake has two turns and about 16,000 prompt tokens. A long task with
   recordings and linked work has more of both and was not measured.
-- The 45 s report was not reproduced, and `-1017` is reported slow in the
-  running app all the same. The fixture cannot rule that out: reasoning grows
-  with the task's real context, and Mistral spends none. The wake logs
-  `wake stages: … preparationMs=… modelToolsMs=… persistenceMs=…` under the
-  `timings` sub-domain, which says which stage holds the time; recording a real
-  wake as shown above says which requests do.
+- The 45 s report was not reproduced, and the demo task is smaller than a real
+  one: reasoning grows with the task's real context, and Mistral spends none.
+  The wake logs `wake stages: … preparationMs=… modelToolsMs=… persistenceMs=…`
+  under the `timings` sub-domain, which says which stage holds the time;
+  recording a real wake as shown above says which requests do.

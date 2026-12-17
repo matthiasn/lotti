@@ -10706,10 +10706,21 @@ class AppLocalizationsRo extends AppLocalizations {
   String get inferenceProfilesTitle => 'Profile de inferență';
 
   @override
+  String get inferenceProfileThinkBeforeAnswering =>
+      'Gândire înainte de răspuns';
+
+  @override
+  String get inferenceProfileThinkBeforeAnsweringDescription =>
+      'Modelul analizează mai întâi problema: răspunsuri mai temeinice, dar mai lente și cu mai mulți tokeni.';
+
+  @override
   String get inferenceProfileThinking => 'Gândire';
 
   @override
   String get inferenceProfileThinkingHighEnd => 'Gândire (nivel înalt)';
+
+  @override
+  String get inferenceProfileThinkingLevel => 'Nivel de gândire';
 
   @override
   String get inferenceProfileThinkingRequired =>
@@ -12345,13 +12356,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get modelEditMaxTokensLabel => 'Tokenuri maxime de completare';
 
   @override
-  String get modelEditMistralThinkingDescription =>
-      'Mistral analizează mai întâi problema: răspunsuri mai temeinice, dar mai lente și cu mai mulți tokeni.';
-
-  @override
-  String get modelEditMistralThinkingLabel => 'Gândire înainte de răspuns';
-
-  @override
   String get modelEditModalityNoneSelected => 'Niciunul selectat';
 
   @override
@@ -12377,10 +12381,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Acest model folosește gândire extinsă / lanț de raționament.';
+      'Acest model poate gândi înainte de a răspunde. Cât gândește alegeți pentru fiecare model din profil.';
 
   @override
-  String get modelEditReasoningLabel => 'Model cu raționament';
+  String get modelEditReasoningLabel => 'Poate gândi';
 
   @override
   String get modelEditSectionCapabilities => 'Capabilități';

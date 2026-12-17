@@ -1543,6 +1543,42 @@ void main() {
     });
   });
 
+  test(
+    "Mistral's DeepSeek V4.1 Flash takes a reasoning effort, ungraded",
+    () {
+      expect(
+        isMistralAdjustableReasoningModelId(' DeepSeek-V4-1-Flash-1017 '),
+        isTrue,
+      );
+      expect(
+        isMistralGradedReasoningModelId('deepseek-v4-1-flash-1017'),
+        isFalse,
+      );
+    },
+  );
+
+  group('isMeliousDeepseekV41FlashModelId', () {
+    test('matches the alias and every dated snapshot', () {
+      for (final id in [
+        'deepseek-v4.1-flash',
+        'deepseek-v4.1-flash-1017',
+        ' DeepSeek-V4.1-Flash-1214 ',
+      ]) {
+        expect(isMeliousDeepseekV41FlashModelId(id), isTrue, reason: id);
+      }
+    });
+
+    test('rejects other DeepSeek models', () {
+      for (final id in [
+        'deepseek-v4-flash-0731',
+        'deepseek-v4-pro',
+        'deepseek-v4-1-flash-1017',
+      ]) {
+        expect(isMeliousDeepseekV41FlashModelId(id), isFalse, reason: id);
+      }
+    });
+  });
+
   group('isMistralGradedReasoningModelId', () {
     test('holds only Large 4, ignoring case and spaces', () {
       expect(isMistralGradedReasoningModelId(' Mistral-Large-4-0 '), isTrue);

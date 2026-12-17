@@ -243,6 +243,14 @@ AiConfigInferenceProfile _$AiConfigInferenceProfileFromJson(
           ?.map((e) => SkillAssignment.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
+  thinkingLevels:
+      (json['thinkingLevels'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(
+          $enumDecode(_$ProfileThinkingSlotEnumMap, k),
+          $enumDecode(_$GeminiThinkingModeEnumMap, e),
+        ),
+      ) ??
+      const <ProfileThinkingSlot, GeminiThinkingMode>{},
   pinnedHostId: json['pinnedHostId'] as String?,
   updatedAt: json['updatedAt'] == null
       ? null
@@ -272,11 +280,25 @@ Map<String, dynamic> _$AiConfigInferenceProfileToJson(
   'desktopOnly': instance.desktopOnly,
   'seedGeneration': instance.seedGeneration,
   'skillAssignments': instance.skillAssignments,
+  'thinkingLevels': instance.thinkingLevels.map(
+    (k, e) => MapEntry(
+      _$ProfileThinkingSlotEnumMap[k]!,
+      _$GeminiThinkingModeEnumMap[e]!,
+    ),
+  ),
   'pinnedHostId': instance.pinnedHostId,
   'updatedAt': instance.updatedAt?.toIso8601String(),
   'description': instance.description,
   'deletedAt': instance.deletedAt?.toIso8601String(),
   'runtimeType': instance.$type,
+};
+
+const _$ProfileThinkingSlotEnumMap = {
+  ProfileThinkingSlot.thinking: 'thinking',
+  ProfileThinkingSlot.chat: 'chat',
+  ProfileThinkingSlot.thinkingHighEnd: 'thinkingHighEnd',
+  ProfileThinkingSlot.imageRecognition: 'imageRecognition',
+  ProfileThinkingSlot.audioPostProcessing: 'audioPostProcessing',
 };
 
 AiConfigSkill _$AiConfigSkillFromJson(Map<String, dynamic> json) =>

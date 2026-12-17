@@ -10498,10 +10498,20 @@ class AppLocalizationsDa extends AppLocalizations {
   String get inferenceProfilesTitle => 'Inferensprofiler';
 
   @override
+  String get inferenceProfileThinkBeforeAnswering => 'Tænk før svar';
+
+  @override
+  String get inferenceProfileThinkBeforeAnsweringDescription =>
+      'Modellen tænker problemet igennem først: grundigere svar, men langsommere og flere tokens.';
+
+  @override
   String get inferenceProfileThinking => 'Tænkning';
 
   @override
   String get inferenceProfileThinkingHighEnd => 'Tænkning (High-End)';
+
+  @override
+  String get inferenceProfileThinkingLevel => 'Tænkeniveau';
 
   @override
   String get inferenceProfileThinkingRequired => 'En tænkemodel er nødvendig';
@@ -12098,13 +12108,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get modelEditMaxTokensLabel => 'Maks fuldførelsestokens';
 
   @override
-  String get modelEditMistralThinkingDescription =>
-      'Mistral tænker problemet igennem først: grundigere svar, men langsommere og flere tokens.';
-
-  @override
-  String get modelEditMistralThinkingLabel => 'Tænk før svar';
-
-  @override
   String get modelEditModalityNoneSelected => 'Ingen udvalgt';
 
   @override
@@ -12130,10 +12133,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Denne model bruger udvidet tænkning / tankekæde.';
+      'Denne model kan tænke, før den svarer. Hvor meget, vælger du for hver model i profilen.';
 
   @override
-  String get modelEditReasoningLabel => 'Ræsonnementsmodel';
+  String get modelEditReasoningLabel => 'Kan tænke';
 
   @override
   String get modelEditSectionCapabilities => 'Kapaciteter';

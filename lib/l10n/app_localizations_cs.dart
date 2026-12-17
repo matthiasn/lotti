@@ -10642,10 +10642,20 @@ class AppLocalizationsCs extends AppLocalizations {
   String get inferenceProfilesTitle => 'Inferenční profily';
 
   @override
+  String get inferenceProfileThinkBeforeAnswering => 'Přemýšlet před odpovědí';
+
+  @override
+  String get inferenceProfileThinkBeforeAnsweringDescription =>
+      'Model nejdřív promyslí problém: důkladnější odpovědi, ale pomalejší a s více tokeny.';
+
+  @override
   String get inferenceProfileThinking => 'Uvažování';
 
   @override
   String get inferenceProfileThinkingHighEnd => 'Uvažování (pokročilé)';
+
+  @override
+  String get inferenceProfileThinkingLevel => 'Úroveň přemýšlení';
 
   @override
   String get inferenceProfileThinkingRequired =>
@@ -12276,13 +12286,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get modelEditMaxTokensLabel => 'Maximální počet completion tokenů';
 
   @override
-  String get modelEditMistralThinkingDescription =>
-      'Mistral nejdřív promyslí problém: důkladnější odpovědi, ale pomalejší a s více tokeny.';
-
-  @override
-  String get modelEditMistralThinkingLabel => 'Přemýšlet před odpovědí';
-
-  @override
   String get modelEditModalityNoneSelected => 'Nic nevybráno';
 
   @override
@@ -12308,10 +12311,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Tento model používá rozšířené myšlení / řetězec úvah.';
+      'Tento model umí před odpovědí přemýšlet. Jak moc, se nastavuje u každého modelu v profilu.';
 
   @override
-  String get modelEditReasoningLabel => 'Model pro uvažování';
+  String get modelEditReasoningLabel => 'Umí přemýšlet';
 
   @override
   String get modelEditSectionCapabilities => 'Schopnosti';
