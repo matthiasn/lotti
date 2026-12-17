@@ -1,0 +1,446 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
+import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/habits/state/habits_state.dart';
+import 'package:lotti/widgets/day_indicators/day_mark.dart';
+import 'package:lotti/widgets/day_indicators/day_mark_strip.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/fallbacks.dart';
+import '../../../../mocks/mocks.dart';
+import '../../../../widget_test_utils.dart';
+import '../../../habits/test_utils.dart';
+
+void main() {
+  final now = DateTime(2027, 1, 7, 9);
+  final today = DateTime.utc(2027, 1, 7);
+  late MockGoalHabitCompletionService service;
+
+  setUpAll(registerAllFallbackValues);
+  setUp(() => service = MockGoalHabitCompletionService());
+
+  GoalHabitProgressView habit(String id, String name) => GoalHabitProgressView(
+    habitId: id,
+    name: name,
+    targetCount: 3,
+    days: [GoalProgressDay(day: today, value: 0)],
+    successfulWeeks: null,
+  );
+  final run = habit('run', 'Easy 5 km run');
+
+  const week = GoalWindow.calendarWeek();
+  GoalHomeRow openRow({GoalHomeGroup group = GoalHomeGroup.today}) =>
+      GoalHomeRow(
+        group: group,
+        count: (done: 1, target: 3, window: week),
+        openHabits: [run],
+      );
+  GoalHomeRow doneRow() => GoalHomeRow(
+    group: GoalHomeGroup.today,
+    count: (done: 2, target: 3, window: week),
+    doneToday: run,
+  );
+
+  List<Override> overrides() => [
+    goalHabitCompletionServiceProvider.overrideWithValue(service),
+    habitsControllerProvider.overrideWith(
+      () => FakeHabitsController(HabitsState.initial()),
+    ),
+    habitsNowProvider.overrideWithValue(() => now),
+  ];
+
+  /// Pumps the action for [home]; the returned setter swaps the row the way
+  /// the page does once the progress has been read again.
+  Future<void Function(GoalHomeRow)> pumpAction(
+    WidgetTester tester,
+    GoalHomeRow home, {
+    bool primary = false,
+    double textScale = 1,
+  }) async {
+    final row = ValueNotifier(home);
+    addTearDown(row.dispose);
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        ValueListenableBuilder<GoalHomeRow>(
+          valueListenable: row,
+          builder: (_, home, _) => GoalTodayAction(
+            agentId: 'goal-1',
+            home: home,
+            today: today,
+            primary: primary,
+          ),
+        ),
+        mediaQueryData: MediaQueryData(
+          size: const Size(390, 800),
+          textScaler: TextScaler.linear(textScale),
+        ),
+        overrides: overrides(),
+      ),
+    );
+    await tester.pump();
+    return (GoalHomeRow next) => row.value = next;
+  }
+
+  DesignSystemButton button(WidgetTester tester, String key) =>
+      tester.widget<DesignSystemButton>(find.byKey(ValueKey(key)));
+
+  group('GoalTodayAction', () {
+    testWidgets('Done records today for the one open habit, and waits for '
+        'the row to answer before offering anything again', (tester) async {
+      final write = Completer<GoalHabitWriteResult>();
+      when(
+        () => service.markDoneIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) => write.future);
+      late void Function(GoalHomeRow) answer;
+      await withClock(Clock.fixed(now), () async {
+        answer = await pumpAction(tester, openRow());
+        expect(find.text('Today: Easy 5 km run'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('goal-today-done')));
+        await tester.pump();
+      });
+
+      verify(
+        () => service.markDoneIfOpen(
+          agentId: 'goal-1',
+          habitId: 'run',
+          day: today,
+        ),
+      ).called(1);
+      expect(button(tester, 'goal-today-done').isLoading, isTrue);
+      expect(button(tester, 'goal-today-done').onPressed, isNull);
+
+      // Saved, but the progress has not been read again yet: still waiting,
+      // so a second tap cannot record the same day twice.
+      write.complete(GoalHabitWriteResult.saved);
+      await tester.pump();
+      await tester.pump();
+      expect(button(tester, 'goal-today-done').onPressed, isNull);
+
+      answer(doneRow());
+      await tester.pump();
+      expect(find.text('Marked done: Easy 5 km run'), findsOneWidget);
+      expect(find.byKey(const ValueKey('goal-today-done')), findsNothing);
+      expect(button(tester, 'goal-today-undo').onPressed, isNotNull);
+    });
+
+    testWidgets('a failed save says so and gives the button back', (
+      tester,
+    ) async {
+      when(
+        () => service.markDoneIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) async => GoalHabitWriteResult.failed);
+      await pumpAction(tester, openRow());
+
+      await withClock(Clock.fixed(now), () async {
+        await tester.tap(find.byKey(const ValueKey('goal-today-done')));
+        await tester.pump();
+        await tester.pump();
+      });
+
+      expect(find.text("That didn't save — please try again."), findsOneWidget);
+      expect(button(tester, 'goal-today-done').onPressed, isNotNull);
+      expect(button(tester, 'goal-today-done').isLoading, isFalse);
+    });
+
+    testWidgets('Undo clears today for the habit that was marked', (
+      tester,
+    ) async {
+      when(
+        () => service.record(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+          outcome: any(named: 'outcome'),
+        ),
+      ).thenAnswer((_) async => true);
+      late void Function(GoalHomeRow) answer;
+      await withClock(Clock.fixed(now), () async {
+        answer = await pumpAction(tester, doneRow());
+        await tester.tap(find.byKey(const ValueKey('goal-today-undo')));
+        await tester.pump();
+        await tester.pump();
+      });
+
+      verify(
+        () => service.record(
+          agentId: 'goal-1',
+          habitId: 'run',
+          day: today,
+          outcome: HabitCompletionType.open,
+        ),
+      ).called(1);
+      expect(button(tester, 'goal-today-undo').onPressed, isNull);
+
+      answer(openRow());
+      await tester.pump();
+      expect(find.text('Today: Easy 5 km run'), findsOneWidget);
+      expect(button(tester, 'goal-today-done').onPressed, isNotNull);
+    });
+
+    testWidgets('a tap after midnight, on a row still showing yesterday, '
+        'writes nothing', (tester) async {
+      await withClock(Clock.fixed(now.add(const Duration(days: 1))), () async {
+        final swap = await pumpAction(tester, doneRow());
+        await tester.tap(find.byKey(const ValueKey('goal-today-undo')));
+        await tester.pump();
+        swap(openRow());
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('goal-today-done')));
+        await tester.pump();
+      });
+
+      verifyZeroInteractions(service);
+    });
+
+    testWidgets('an Undo the service refuses says so and stays offered', (
+      tester,
+    ) async {
+      when(
+        () => service.record(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+          outcome: any(named: 'outcome'),
+        ),
+      ).thenThrow(StateError('database closed'));
+      await pumpAction(tester, doneRow());
+
+      await withClock(Clock.fixed(now), () async {
+        await tester.tap(find.byKey(const ValueKey('goal-today-undo')));
+        await tester.pump();
+        await tester.pump();
+      });
+
+      expect(find.text("That didn't save — please try again."), findsOneWidget);
+      expect(button(tester, 'goal-today-undo').onPressed, isNotNull);
+    });
+
+    testWidgets('several open habits open the Log today sheet with exactly '
+        'those habits, and write nothing by themselves', (tester) async {
+      final stretch = habit('stretch', 'Stretch');
+      await pumpAction(
+        tester,
+        GoalHomeRow(group: GoalHomeGroup.today, openHabits: [run, stretch]),
+      );
+      expect(find.text('Today: 2 habits to log'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('goal-today-log')));
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<GoalLogTodaySheet>(
+        find.byType(GoalLogTodaySheet),
+      );
+      expect(sheet.agentId, 'goal-1');
+      expect(sheet.progress.today, today);
+      expect(sheet.progress.habits.map((h) => h.habitId), ['run', 'stretch']);
+      verifyZeroInteractions(service);
+    });
+
+    testWidgets("Done is filled only where it is the surface's one button", (
+      tester,
+    ) async {
+      await pumpAction(tester, openRow(), primary: true);
+      expect(
+        button(tester, 'goal-today-done').variant,
+        DesignSystemButtonVariant.primary,
+      );
+
+      await pumpAction(tester, openRow());
+      expect(
+        button(tester, 'goal-today-done').variant,
+        DesignSystemButtonVariant.secondary,
+      );
+    });
+
+    testWidgets('the item sits beside its button, and above it once the text '
+        'is large', (tester) async {
+      await pumpAction(tester, openRow());
+      var item = tester.getRect(find.byKey(const ValueKey('goal-today-item')));
+      var done = tester.getRect(find.byKey(const ValueKey('goal-today-done')));
+      expect(done.left, greaterThanOrEqualTo(item.right));
+
+      await pumpAction(tester, openRow(), textScale: 2);
+      item = tester.getRect(find.byKey(const ValueKey('goal-today-item')));
+      done = tester.getRect(find.byKey(const ValueKey('goal-today-done')));
+      expect(done.top, greaterThanOrEqualTo(item.bottom));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('lays out stacked at large text inside a scrolling column, '
+        'as its row on the Goals page holds it', (tester) async {
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                GoalTodayAction(
+                  agentId: 'goal-1',
+                  home: openRow(),
+                  today: today,
+                  primary: true,
+                ),
+              ],
+            ),
+          ),
+          mediaQueryData: const MediaQueryData(
+            size: Size(390, 800),
+            textScaler: TextScaler.linear(2),
+          ),
+          overrides: overrides(),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('goal-today-done'))).top,
+        greaterThanOrEqualTo(
+          tester.getRect(find.byKey(const ValueKey('goal-today-item'))).bottom,
+        ),
+      );
+    });
+
+    testWidgets('renders nothing for a goal with nothing to record', (
+      tester,
+    ) async {
+      await pumpAction(tester, GoalHomeRow.none);
+
+      expect(find.byType(DesignSystemButton), findsNothing);
+      expect(find.byKey(const ValueKey('goal-today-item')), findsNothing);
+    });
+  });
+
+  group('goalHomeSlots', () {
+    Future<void> pumpSlots(
+      WidgetTester tester, {
+      required GoalHomeCount count,
+      bool openToday = true,
+    }) => tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        Builder(
+          builder: (context) => Wrap(
+            children: goalHomeSlots(
+              context,
+              count: count,
+              openToday: openToday,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    List<DayMark> marks(WidgetTester tester) =>
+        tester.widget<DayMarkStrip>(find.byType(DayMarkStrip)).marks;
+
+    testWidgets('one slot per time asked for: the done ones filled, the one '
+        "today's entry would fill drawn as not yet", (tester) async {
+      await pumpSlots(tester, count: (done: 1, target: 3, window: week));
+
+      expect(marks(tester).map((mark) => mark.state), [
+        DayMarkState.full,
+        DayMarkState.none,
+        DayMarkState.none,
+      ]);
+      expect(marks(tester).map((mark) => mark.isToday), [false, true, false]);
+      expect(find.text('1 of 3 this week'), findsOneWidget);
+    });
+
+    testWidgets('no slot waits for today when nothing is open today', (
+      tester,
+    ) async {
+      await pumpSlots(
+        tester,
+        count: (done: 1, target: 3, window: week),
+        openToday: false,
+      );
+
+      expect(marks(tester).any((mark) => mark.isToday), isFalse);
+    });
+
+    testWidgets('a target beyond a week is told by its count alone', (
+      tester,
+    ) async {
+      await pumpSlots(
+        tester,
+        count: (done: 5, target: 20, window: const GoalWindow.calendarMonth()),
+      );
+
+      expect(find.byType(DayMarkStrip), findsNothing);
+      expect(find.text('5 of 20 this month'), findsOneWidget);
+    });
+  });
+
+  group('GoalTodayCard', () {
+    Future<void> pumpCard(WidgetTester tester, GoalHomeRow home) async {
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          const GoalTodayCard(agentId: 'goal-1'),
+          overrides: [
+            ...overrides(),
+            goalHomeRowProvider('goal-1').overrideWithValue(
+              (row: home, behind: false, resolved: true),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets("shows the period's slots and today's item with a filled "
+        'Done', (tester) async {
+      await pumpCard(tester, openRow());
+
+      expect(find.byKey(const ValueKey('goal-today-card')), findsOneWidget);
+      expect(find.text('1 of 3 this week'), findsOneWidget);
+      expect(find.text('Today: Easy 5 km run'), findsOneWidget);
+      expect(
+        button(tester, 'goal-today-done').variant,
+        DesignSystemButtonVariant.primary,
+      );
+    });
+
+    testWidgets('keeps the count on a day with nothing left to record', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        const GoalHomeRow(
+          group: GoalHomeGroup.notToday,
+          count: (done: 3, target: 3, window: week),
+        ),
+      );
+
+      expect(find.text('3 of 3 this week'), findsOneWidget);
+      expect(find.byType(DesignSystemButton), findsNothing);
+    });
+
+    testWidgets('takes no room for a goal with no count and nothing to '
+        'record', (tester) async {
+      await pumpCard(tester, GoalHomeRow.none);
+
+      expect(find.byKey(const ValueKey('goal-today-card')), findsNothing);
+      expect(tester.getSize(find.byType(GoalTodayCard)), Size.zero);
+    });
+  });
+}

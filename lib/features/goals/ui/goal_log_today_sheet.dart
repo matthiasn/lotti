@@ -38,18 +38,59 @@ Future<GoalHabitWriteResult> markGoalHabitDoneToday(
     result = GoalHabitWriteResult.failed;
   }
   if (!context.mounted) return result;
-  if (result != GoalHabitWriteResult.failed) {
+  _afterTodayWrite(
+    ref,
+    agentId: agentId,
+    saved: result != GoalHabitWriteResult.failed,
+  );
+  return result;
+}
+
+/// Takes back today's outcome of [habitId]: the Undo beside a row that was
+/// just marked done. Returns whether the day is open again.
+Future<bool> clearGoalHabitToday(
+  WidgetRef ref, {
+  required String agentId,
+  required String habitId,
+}) async {
+  final context = ref.context;
+  bool cleared;
+  try {
+    cleared = await ref
+        .read(goalHabitCompletionServiceProvider)
+        .record(
+          agentId: agentId,
+          habitId: habitId,
+          day: GoalWindow.dayUtc(clock.now()),
+          outcome: HabitCompletionType.open,
+        );
+  } on Object {
+    cleared = false;
+  }
+  if (!context.mounted) return cleared;
+  _afterTodayWrite(ref, agentId: agentId, saved: cleared);
+  return cleared;
+}
+
+/// Re-reads the goal's progress after a write that went through, and says so
+/// when it did not.
+void _afterTodayWrite(
+  WidgetRef ref, {
+  required String agentId,
+  required bool saved,
+}) {
+  if (saved) {
     ref
       ..invalidate(goalAgentProgressViewProvider(agentId))
       ..invalidate(goalAgentProgressViewForSpanProvider);
-  } else {
-    ScaffoldMessenger.maybeOf(context)?.showDesignSystemToast(
-      tone: DesignSystemToastTone.error,
-      title: context.messages.saveFailedRetry,
-      replaceCurrent: true,
-    );
+    return;
   }
-  return result;
+  final context = ref.context;
+  ScaffoldMessenger.maybeOf(context)?.showDesignSystemToast(
+    tone: DesignSystemToastTone.error,
+    title: context.messages.saveFailedRetry,
+    replaceCurrent: true,
+  );
 }
 
 /// The banner CTA's capture surface: one row per loggable dimension of the

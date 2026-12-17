@@ -8538,6 +8538,35 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalCheckInWritePlaceholder => 'Co se děje?';
 
   @override
+  String goalCoachBehind(String title, int done, int target) {
+    return '$title je pozadu: $done z $target.';
+  }
+
+  @override
+  String goalCoachNeedYou(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cílů tě dnes potřebuje.',
+      few: '$count cíle tě dnes potřebují.',
+      one: 'Jeden cíl tě dnes potřebuje.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalCoachNothingToday => 'Dnes tě nic nepotřebuje.';
+
+  @override
+  String get goalCoachPlayAloud => 'Přehrát nahlas';
+
+  @override
+  String get goalCoachTitle => 'Tvůj kouč';
+
+  @override
+  String get goalCoachTodayDone => 'Dnešek je hotový.';
+
+  @override
   String get goalCoarseHealthBehind => 'Pozadu';
 
   @override
@@ -9183,6 +9212,81 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalHealthTrendUp => 'Roste';
 
   @override
+  String goalHomeCatchUp(String name) {
+    return 'Dnes dohnat: $name';
+  }
+
+  @override
+  String goalHomeCountDays(int done, int target, int days) {
+    return '$done z $target za $days dní';
+  }
+
+  @override
+  String goalHomeCountMonth(int done, int target) {
+    return '$done z $target tento měsíc';
+  }
+
+  @override
+  String goalHomeCountWeek(int done, int target) {
+    return '$done z $target tento týden';
+  }
+
+  @override
+  String get goalHomeGroupAnyDay => 'Kterýkoli den tento týden';
+
+  @override
+  String get goalHomeGroupNotToday => 'Dnes ne';
+
+  @override
+  String goalHomeMarkedDone(String name) {
+    return 'Označeno jako hotové: $name';
+  }
+
+  @override
+  String goalHomeNextStepOn(String day, String title) {
+    return '$day: $title';
+  }
+
+  @override
+  String goalHomeNextStepSince(String day, String title) {
+    return 'Od $day, další krok: $title';
+  }
+
+  @override
+  String goalHomeNextStepToday(String title) {
+    return 'Dnes, další krok: $title';
+  }
+
+  @override
+  String goalHomeTodayItem(String name) {
+    return 'Dnes: $name';
+  }
+
+  @override
+  String goalHomeToLog(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dnes: $count návyků k zapsání',
+      few: 'Dnes: $count návyky k zapsání',
+      one: 'Dnes: 1 návyk k zapsání',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalHomeToLogAnyDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count návyků k zapsání',
+      few: '$count návyky k zapsání',
+      one: '1 návyk k zapsání',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get goalLogTodayLinkedHint => 'Aktualizuje se z propojeného zdroje';
 
   @override
@@ -9455,11 +9559,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {
     return '$kind, $time. $text';
-  }
-
-  @override
-  String goalTodayBriefingNext(String step) {
-    return 'Dál: $step';
   }
 
   @override

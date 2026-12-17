@@ -34,8 +34,12 @@ sources:
     last_modified: 2026-10-14
   - id: today-briefing
     resource: ../../lib/features/goals/logic/goal_today_briefing.dart
-    title: The Today card's roll-up and the stored next-steps reader
-    last_modified: 2026-10-14
+    title: The stored next-steps reader and the report-to-spec rule
+    last_modified: 2026-12-16
+  - id: goal-home
+    resource: ../../lib/features/goals/logic/goal_home.dart
+    title: Where a goal sits on the Goals page today, and its count
+    last_modified: 2026-12-16
   - id: charter
     resource: ../../lib/features/goals/logic/goal_charter.dart
     title: The charter — selection under budget, FACTS section, policy
@@ -1853,27 +1857,32 @@ handler would retract it; that wiring is a follow-up.
   All filter only habits outside goals. Their controls stay with that group
   even if a filter matches zero rows. The list uses the Habits page's visual language
   (Done-today card, consistency heatmap, completion-rate chart)
-  with the goals as one rows card (`DsRowsCard` on `dsCardSurface`, so it
-  sits a step lighter than the page in both themes, no border, a divider
-  between goals) of `UnifiedGoalRow`s (`ui/unified/unified_goal_row.dart`,
-  DESIGN.md *Goal Row*): the goal's face, the title alone on its line in
-  Subtitle 1, then one caption line — the status mark, the trend and a
-  pending proposal in a `Wrap` — the templated summary and the 7-day strip
-  (beside the words when wide, under them when narrow or at large text).
-  Each row is a `GroupedCardRowSurface`: one button whose label is the
-  title, the status and the summary as a sentence. A health read that
-  failed says so on the caption line instead of leaving the row blank.
-  Archived goals keep their own rows card inside the archive. With
-  `enable_companion` on, the companion's bust stands in for the persona
-  monogram on the same status wash, her held gesture and mood following
-  the goal's `GoalTrackStatus` (`ui/unified/goal_companion.dart`; the
-  mapping is in [the companion concept](companion.md)). The shared
+  under the goals themselves. The coach opens the page (`GoalCoachCard`):
+  her one line about today and a control that says it aloud. Under her the
+  goals are grouped by what they ask for today — *Today*, *Any day this
+  week*, *Not today* (`GoalHomeGroup`) — each group one rows card
+  (`DsRowsCard` on `dsCardSurface`, a step lighter than the page in both
+  themes, no border, a divider between goals) of `UnifiedGoalRow`s
+  (`ui/unified/unified_goal_row.dart`, DESIGN.md *Goal Row*): the title
+  alone on its line with a chevron, then one slot per time the goal asks
+  for with the count in words, the status mark only where it speaks up,
+  then what today asks for beside the button that records it, and the next
+  step with the day it is due. See *What needs you today* below for the
+  rules. Each row is a `GroupedCardRowSurface`: one button whose label is
+  the title, the count, the status and the next step, with Done and Undo as
+  buttons of their own. A health read that failed says so on the caption
+  line instead of leaving the row blank. Archived goals keep their own rows
+  card inside the archive and only name their goal. The rows carry no
+  figure: with `enable_companion` on the companion is one, in the coach's
+  card. The shared
   [status mark](../../lib/features/goals/ui/unified/unified_goal_status.dart)
   distinguishes a recent return to pace (upward arrow with remaining effort)
   from At risk (clock), and Goal reached (flag) from On track (check).
   Behind carries a warning glyph. Not enough data appears as text alone.
-  Habit-only rows summarize live progress. Other rows can show the standing
-  report's one-liner. The goal's detail page owns its habit records.
+  A goal measured by one habit shows its count; a goal with several
+  dimensions has no single number, so it keeps the status mark and the
+  templated summary (or the standing report's one-liner) in the count's
+  place. The goal's detail page owns its habit records.
   Only the "Not in a goal" group embeds `HabitActionRow`. The summary
   names the counted unit (for example, habits done today), the first-run state
   explains Goals and offers the sole creation CTA, and completed/dormant goals
@@ -1896,6 +1905,57 @@ handler would retract it; that wiring is a follow-up.
   A first load of the goals that failed says *Your goals didn't load.* with
   *Try again*, which reads the active and archived goals again; a failed
   background reload keeps the goals it has.
+- **What needs you today.** `goalHomeRow` (`logic/goal_home.dart`, pure)
+  places one goal from its week of progress
+  (`goalAgentProgressViewForSpanProvider` with `goalHomeProgressRequest`,
+  seven days so a daily habit's week can be counted), the habits the
+  recording path would accept today (`goalRecordableHabitIdsProvider`:
+  lockdown plus `GoalHabitCompletionService.isRecordableDay`) and the first
+  of `goalOpenTasks`. `goalHomeRowProvider` is the one reading behind the
+  Goals row and the goal page's own today block, so the two cannot disagree.
+
+  In order: a habit that is open and recordable today puts the goal under
+  *Today* when it is daily or when the days left in its period no longer
+  exceed what is still to do, under *Today* as a catch-up when only the
+  goal being behind makes today the day, and under *Any day this week*
+  when it can still wait; a next step due today or overdue puts it under
+  *Today*; a habit done today keeps counting toward the group as it did
+  this morning, so marking one never moves the row; everything else is
+  *Not today*. Undo is offered when exactly one habit was done today and
+  none is open: with several done, one Undo could not say which it takes
+  back, and each habit's record is on the goal's page. A habit that can
+  wait, still open beside one already done under *Today*, is shown by its
+  bare name and is not counted as waiting (`openCanWait`); one that cannot
+  wait keeps its *Today:* label and counts. A goal that today's entry
+  completed stays where it was; an entry that leaves its own habit short
+  cannot have completed the goal and does not hold it under *Today*. A tap after midnight on a row not yet read
+  again writes nothing. Each row keeps one `GlobalKey`,
+  so a goal that changes group keeps its element, state and focus.
+
+  A daily habit is counted over its calendar week ("3 of 7"); every other
+  window counts as the evaluator does. A skip or a miss settles the day
+  without filling a slot. A goal the evaluator already counts as met offers
+  nothing. Done records through `markGoalHabitDoneToday`, Undo clears the
+  day through the same service (`clearGoalHabitToday`); a tap waits for the
+  re-read progress before the button offers anything again, and the row
+  stays mounted meanwhile. Done on a next step is not offered here: the row
+  opens the goal, whose *Next step* card opens the task. *Behind* in the
+  coach's line is the status the row marks *Behind* (`offTrack`).
+- **Seen and heard from the same words.** `ui/unified/goal_home_words.dart`
+  words the count, today's item, the next step and the coach's line
+  (`goalCoachLine`: how many goals still wait, plus at most one clause
+  about a goal that is behind) and joins them into what *Play aloud* says
+  (`goalCoachSpokenText`: her line, then each waiting goal by name with
+  what it asks for). No model is asked, so the line changes in the frame a
+  row is marked. The page never speaks by itself; the control and a tap on
+  her figure (her stage) do, under the utterance `goals-coach`, with the
+  first goal agent's read-aloud voice, else the on-device one. Her line
+  waits for every goal's first read rather than counting up. The agents'
+  one-liners and their open questions are read on each goal's own page.
+- **A goal's page opens with the same block.** `GoalTodayCard`
+  (`ui/unified/goal_today_block.dart`) heads an active goal's page: its
+  slots and count, today's item and the filled Done, above the agent's
+  read. A goal with no single count and nothing to record takes no room.
 - **A goal page with nothing to show says which state it is in.** The detail,
   timeline and chat pages and the editor's load shell share `GoalPageState`
   (`ui/pages/goal_page_state.dart`): the page's own way back over the design
@@ -1910,17 +1970,14 @@ handler would retract it; that wiring is a follow-up.
   bounded stack of heavy cards, and the lazy list built the bottom ones (the
   multi-year heatmap, the chart) mid-scroll — a stall on a phone — while
   disposing the goal cards that scrolled off, whose card-only providers
-  (progress view, assessment history, the briefing's report, the companion
-  flag) are `autoDispose`, so every goal reloaded on the way back and the
-  briefing card collapsed until its report returned. Now everything builds
-  once when the page opens and stays until the page itself is disposed;
-  each card paints in its own `RepaintBoundary` (what the lazy list used to
-  give it), so a scroll frame only moves layers; and each goal card sits in
-  an `OnScreenTickerMode`, so a below-the-fold companion does not animate.
-  A hidden tab is paused by the app shell's `TickerMode`, never unloaded.
-  The phone-viewport tests in `unified_goals_page_test.dart` pin all three:
-  built at open, nothing disposed or reloaded across a full scroll, and
-  off-screen cards still.
+  (the progress view above all) are `autoDispose`, so every goal reloaded
+  on the way back. Now everything builds once when the page opens and stays
+  until the page itself is disposed, and each card paints in its own
+  `RepaintBoundary` (what the lazy list used to give it), so a scroll frame
+  only moves layers. The rows hold no animation of their own; a hidden tab
+  is paused by the app shell's `TickerMode`, never unloaded. The
+  phone-viewport tests in `unified_goals_page_test.dart` pin both: built at
+  open, and nothing disposed or reloaded across a full scroll.
 
 ## Health signals are only as fresh as the last import
 
@@ -2520,7 +2577,6 @@ flowchart TD
   REP -- yes --> OUTB["report: tldr + nextActions\n(later leads with concrete steps)"]
   RETRY --> OUTB
   OUTB --> PAGE["goal page: summary, then\n'What's next' and its steps"]
-  OUTB --> TODAY["Goals page Today card:\none-liner + first next step per goal,\ngoals behind first — no inference"]
 ```
 
 </details>
@@ -2543,13 +2599,8 @@ flowchart TD
 - **Chat is never the briefing.** A turn answering the user does not take the
   briefing instruction or its forced retry, even before the day has a report.
 - **Where it reads.** The goal page's summary is followed by a *What's next*
-  heading over the report's steps. `GoalTodayBriefingCard` on the Goals page
-  rolls every goal's one-liner and first step (`goalReportNextSteps`) into one
-  block, behind-first, from reports the agents already wrote: a card per
-  goal, its status as the card's coloured leading edge
-  (`DesignSystemSectionCard.accentColor`) and the step itself in the heavier
-  weight of its *Next:* line. A report for a superseded spec is left out, and
-  with no briefings yet the block takes no room.
+  heading over the report's steps. The Goals page does not quote the
+  reports: its rows are counted from progress (see *What needs you today*).
 - **Acting on Today.** A live question offers the linked voice and written
   check-ins. Otherwise a single habit criterion with a current, visible,
   recordable and unfinished habit names the habit beside *Mark done*. A

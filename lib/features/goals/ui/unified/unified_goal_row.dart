@@ -1,118 +1,126 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
-import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/design_system/components/lists/grouped_card_row_surface.dart';
-import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
-import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
-import 'package:lotti/features/goals/ui/goal_day_marks.dart';
 import 'package:lotti/features/goals/ui/goal_health_direction.dart';
-import 'package:lotti/features/goals/ui/unified/goal_companion.dart';
+import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
+import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
-import 'package:lotti/features/nudges/ui/nudge_banner_widgets.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/goal_routes.dart';
-import 'package:lotti/widgets/day_indicators/day_mark.dart';
-import 'package:lotti/widgets/day_indicators/day_mark_strip.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One goal on the Goals list, a row of the list's rows card (DESIGN.md,
-/// *Goal Row*): the goal's face (its monogram, or the companion whose pose
-/// follows the goal's track status), then two tiers so the title leads — the
-/// title in Subtitle 1 on a line of its own, and under it one caption line
-/// with the status as a glyph and a word ([UnifiedGoalStatusMark]), the trend
-/// and a pending proposal. The templated summary follows, and the 7-day strip
-/// sits beside the words when the row is wide, under them when it is narrow
-/// or the text is large.
+/// One goal on the Goals page, a row of its group's rows card: the title
+/// with a chevron, then how its period stands — one slot per time it asks
+/// for, filled as they are done, and the count in words ("2 of 3 this
+/// week") — then what it asks for today beside the one button that records
+/// it, and its next step with the day it is due.
 ///
-/// The status used to be a pill on the title's line, and Behind a solid
-/// amber block — the loudest thing on the page, outweighing the goal it
-/// belonged to. It now reads the way a People row carries *5 days overdue*.
+/// A goal with several dimensions has no single count: it keeps the status
+/// mark and the templated summary in the count's place, and its button opens
+/// the Log today sheet.
 ///
-/// The row is a [GroupedCardRowSurface]: one button to assistive tech with
-/// the title, the status and the summary as one sentence, and the shared
-/// hover and focus fill. A health read that failed says so on the caption
-/// line rather than leaving the row blank.
+/// [home] is the page's placement of the goal ([goalHomeRow]); without one —
+/// the archive — the row only names its goal. The page computes it so the
+/// row, its group and the coach's line never disagree.
 ///
-/// It used to embed the goal's habit rows as well, which spent several rows
-/// restating what the status says in two words. A habit's own record is read
-/// on the goal's page; the one-tap complete lives in the "not in a goal"
-/// group, which is the Habits-tab daily loop.
+/// The words are one button to assistive tech — title, count, status and
+/// next step as one sentence, then today's item — that opens the goal; Done
+/// and Undo are buttons of their own beside it, so marking today never opens
+/// the page.
 class UnifiedGoalRow extends ConsumerWidget {
   const new({
     required this.identity,
+    this.home,
+    this.today,
+    this.primary = false,
     super.key,
   });
 
   final AgentIdentityEntity identity;
+  final GoalHomeRow? home;
+
+  /// The page's day, for wording when the next step is due.
+  final DateTime? today;
+
+  /// Whether this row's Done is the page's one filled button.
+  final bool primary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final healthAsync = ref.watch(goalAgentHealthProvider(identity.agentId));
-    // Stale-while-revalidate mirror of the agents list row: only a RESOLVED
-    // health carries a verdict; while loading the card shows no pill rather
-    // than a false "No data".
+    final agentId = identity.agentId;
+    final home = this.home;
+    final today = this.today;
+    final healthAsync = ref.watch(goalAgentHealthProvider(agentId));
+    // Stale-while-revalidate: only a RESOLVED health carries a verdict;
+    // while loading the row shows no mark rather than a false "No data".
     final health = healthAsync.value;
-    final progressAsync = health?.spec == null
-        ? null
-        : ref.watch(goalAgentProgressViewProvider(identity.agentId));
-    final progress = progressAsync?.value;
+    final count = home?.count;
     final status = healthAsync.hasValue
         ? unifiedGoalStatusOf(health?.trackStatus)
         : null;
     final hasStanding = health?.reportOneLiner?.trim().isNotEmpty ?? false;
-    // The coarse-health chip's documented display rule, carried over: a
-    // "No data" pill must not sit beside a standing assessment that plainly
-    // contains data-driven judgement.
-    final showPill =
-        status != null && !(status == UnifiedGoalStatus.noData && hasStanding);
+    // Beside a count the mark only speaks up: on track and no data are what
+    // the slots already say. Without one it is the row's whole verdict, less
+    // a "No data" beside a standing read that plainly contains data.
+    final showMark =
+        status != null &&
+        (count != null
+            ? status != UnifiedGoalStatus.onTrack &&
+                  status != UnifiedGoalStatus.noData
+            : !(status == UnifiedGoalStatus.noData && hasStanding));
+    // Beside a count the slots already say what is left to do.
     final recoveryHint = switch (health?.deficit) {
-      final int deficit when deficit > 0 => messages.goalDaysToRecover(deficit),
+      final int deficit when deficit > 0 && count == null =>
+        messages.goalDaysToRecover(deficit),
       _ => null,
     };
-    final summary = status == null
+    final summary = status == null || count != null
         ? null
         : unifiedGoalSummary(
             messages,
             status: status,
-            progress: progress,
+            progress: health?.spec == null
+                ? null
+                : ref
+                      .watch(
+                        goalAgentProgressViewForSpanProvider(
+                          goalHomeProgressRequest(agentId),
+                        ),
+                      )
+                      .value,
             oneLiner: health?.reportOneLiner,
           );
-    final color = status == null
-        ? tokens.colors.text.lowEmphasis
-        : unifiedGoalStatusColor(status, tokens.colors);
-    final companionEnabled =
-        ref.watch(configFlagProvider(enableCompanionFlag)).value ?? false;
-
-    // Same placeholder contract as the agents list: an unresolved strip
-    // reserves its footprint with dashed cells, never the filled grey of a
-    // genuinely-empty week.
-    final resolvedDays = switch (progress?.compactWindow) {
-      final days? when days.isNotEmpty => days,
-      _ => null,
-    };
-    final days =
-        resolvedDays ?? List<DayMarkState>.filled(7, DayMarkState.none);
-    final ratingsByDay = health?.spec == null
-        ? const <DateTime, DayVerdict>{}
-        : latestRatingsByDay(
-            ref.watch(goalAssessmentHistoryProvider(identity.agentId)).value ??
-                const [],
-            specVersionId: health!.spec!.id,
-          );
-
     final title = health?.spec?.title ?? identity.displayName;
     final failed = !healthAsync.hasValue && healthAsync.hasError;
-    final largeText =
-        MediaQuery.textScalerOf(context).scale(1) >= TextScales.large;
+    final countLabel = count == null
+        ? null
+        : goalHomeCountLabel(messages, count);
+    final habitLine = home == null ? null : goalHomeHabitLine(messages, home);
+    final stepLine = home == null || today == null
+        ? null
+        : goalHomeStepLine(
+            messages,
+            home,
+            today: today,
+            locale: Localizations.localeOf(context).toLanguageTag(),
+          );
+    final pending = (health?.pendingProposals ?? 0) > 0;
+
     final caption = <Widget>[
-      if (showPill)
+      if (count != null)
+        ...goalHomeSlots(
+          context,
+          count: count,
+          openToday: home?.openHabits.isNotEmpty ?? false,
+        ),
+      if (showMark)
         UnifiedGoalStatusMark(status: status, recoveryHint: recoveryHint),
       if (failed)
         Text(
@@ -122,28 +130,31 @@ class UnifiedGoalRow extends ConsumerWidget {
             color: tokens.colors.text.mediumEmphasis,
           ),
         ),
-      if (health?.direction case final direction?)
-        GoalHealthDirectionChip(direction: direction),
-      // A pending revision proposal is only approvable from the detail
+      if (count == null)
+        if (health?.direction case final direction?)
+          GoalHealthDirectionChip(direction: direction),
+      // A pending revision proposal is only approvable from the goal's
       // page — without a list-level signal it stays undiscovered until the
       // user happens to open the goal.
-      if ((health?.pendingProposals ?? 0) > 0) const _PendingProposalChip(),
+      if (pending) const _PendingProposalChip(),
     ];
     final semanticsLabel = [
       title,
-      if (showPill)
+      ?countLabel,
+      if (showMark)
         unifiedGoalStatusText(messages, status, recoveryHint: recoveryHint),
       if (failed) messages.goalDetailHealthUnavailable,
-      // Everything the caption line shows, since the label replaces it: the
-      // trend and a proposal waiting for review are otherwise unseen by a
-      // screen reader until the goal is opened.
-      if (health?.direction case final direction?)
-        goalHealthDirectionLabel(messages, direction),
-      if ((health?.pendingProposals ?? 0) > 0)
-        messages.goalPendingProposalBadge,
+      if (count == null)
+        if (health?.direction case final direction?)
+          goalHealthDirectionLabel(messages, direction),
+      if (pending) messages.goalPendingProposalBadge,
       ?summary,
+      ?stepLine,
     ].join(', ');
 
+    final quiet = tokens.typography.styles.body.bodySmall.copyWith(
+      color: tokens.colors.text.mediumEmphasis,
+    );
     return GroupedCardRowSurface(
       rowKey: ValueKey('unified-goal-row-${identity.agentId}'),
       selected: false,
@@ -151,32 +162,43 @@ class UnifiedGoalRow extends ConsumerWidget {
       selectedColor: tokens.colors.surface.selected,
       padding: EdgeInsets.all(tokens.spacing.cardPadding),
       onTap: () => beamToNamed(goalDetailPath(identity.agentId)),
-      child: Semantics(
-        label: semanticsLabel,
-        excludeSemantics: true,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide =
-                constraints.maxWidth >= kActionListContentMaxWidth &&
-                !largeText;
-            final words = Column(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            label: semanticsLabel,
+            button: true,
+            excludeSemantics: true,
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  key: const ValueKey('unified-goal-row-title'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.styles.subtitle.subtitle1.copyWith(
-                    color: tokens.colors.text.highEmphasis,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: tokens.spacing.step3,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        key: const ValueKey('unified-goal-row-title'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: tokens.typography.styles.subtitle.subtitle1
+                            .copyWith(color: tokens.colors.text.highEmphasis),
+                      ),
+                    ),
+                    Icon(
+                      LottiIcons.chevronRight,
+                      size: IconSizes.s,
+                      color: tokens.colors.text.lowEmphasis,
+                    ),
+                  ],
                 ),
                 if (caption.isNotEmpty) ...[
                   SizedBox(height: tokens.spacing.step2),
                   // A Wrap, like the task and People rows' meta line: what
                   // does not share a line takes the next one whole.
                   Wrap(
-                    spacing: tokens.spacing.step4,
+                    spacing: tokens.spacing.step3,
                     runSpacing: tokens.spacing.step2,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: caption,
@@ -188,70 +210,35 @@ class UnifiedGoalRow extends ConsumerWidget {
                     summary,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.styles.body.bodySmall.copyWith(
-                      color: tokens.colors.text.mediumEmphasis,
+                    style: quiet,
+                  ),
+                ],
+                if (stepLine != null) ...[
+                  SizedBox(height: tokens.spacing.step2),
+                  // Whole, never cut: it is the one thing to do next.
+                  Text(
+                    stepLine,
+                    key: const ValueKey('unified-goal-row-step'),
+                    style: quiet.copyWith(
+                      color: home!.nextStepDue
+                          ? tokens.colors.text.highEmphasis
+                          : null,
                     ),
                   ),
                 ],
               ],
-            );
-            final strip = DayMarkStrip(
-              marks: goalDayMarks(
-                states: days,
-                lastDay: progress?.today,
-                verdictsByDay: ratingsByDay,
-              ),
-              placeholder: resolvedDays == null,
-            );
-            final fill = color.withValues(alpha: SurfaceAlphas.washChip);
-            // With the companion on, she is the goal's face in place of the
-            // monogram, and her pose follows its track status.
-            final leading = companionEnabled
-                ? GoalCompanionBust(
-                    key: const ValueKey('goalCompanion'),
-                    pose: goalCompanionPose(
-                      health?.trackStatus,
-                      resolved: healthAsync.hasValue,
-                    ),
-                    fill: fill,
-                    agentId: identity.agentId,
-                  )
-                : NudgeBannerPersonaChip(
-                    monogram: NudgeBannerPersonaChip.monogramFor(
-                      identity.displayName,
-                    ),
-                    fill: fill,
-                  );
-            if (wide) {
-              return Row(
-                children: [
-                  leading,
-                  SizedBox(width: tokens.spacing.step4),
-                  Expanded(child: words),
-                  SizedBox(width: tokens.spacing.step4),
-                  strip,
-                ],
-              );
-            }
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                leading,
-                SizedBox(width: tokens.spacing.step4),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      words,
-                      SizedBox(height: tokens.spacing.step3),
-                      strip,
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+            ),
+          ),
+          if (home != null && today != null && habitLine != null) ...[
+            SizedBox(height: tokens.spacing.step3),
+            GoalTodayAction(
+              agentId: agentId,
+              home: home,
+              today: today,
+              primary: primary,
+            ),
+          ],
+        ],
       ),
     );
   }

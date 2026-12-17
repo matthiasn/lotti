@@ -287,9 +287,8 @@ leading side (the right one in a right-to-left layout), clipped to the
 rounded corners, over the padding rather than beside it — a marked card lays
 its content out exactly as an unmarked one, so a stack of cards with and
 without a state keeps one text rail. The rail ignores pointers, so a tappable
-card is tappable on it. The Goals list's Today cards are the adopter: each
-goal's card takes `unifiedGoalStatusColor`, and a goal with no status takes
-none.
+card is tappable on it. No surface passes it at present: the Goals list's
+per-goal Today cards, its first adopter, became rows of grouped cards.
 
 The rail is `DsLeadingBand`, one geometry for any card that wants a band: it
 does not clip, so it goes inside the card's own clip, and a null colour draws

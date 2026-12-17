@@ -14207,6 +14207,42 @@ abstract class AppLocalizations {
   /// **'What is going on?'**
   String get goalCheckInWritePlaceholder;
 
+  /// Second clause of the coach's line: one goal that is behind, with its count.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is behind: {done} of {target}.'**
+  String goalCoachBehind(String title, int done, int target);
+
+  /// The coach's line on the Goals page: how many goals still wait for the user today.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One goal needs you today.} other{{count} goals need you today.}}'**
+  String goalCoachNeedYou(int count);
+
+  /// The coach's line when no goal is due today.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs you today.'**
+  String get goalCoachNothingToday;
+
+  /// Control on the coach's card that reads her line and today's rows aloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Play aloud'**
+  String get goalCoachPlayAloud;
+
+  /// Heading of the coach's card on the Goals page and a goal's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach'**
+  String get goalCoachTitle;
+
+  /// The coach's line once everything due today is marked done.
+  ///
+  /// In en, this message translates to:
+  /// **'That is today done.'**
+  String get goalCoachTodayDone;
+
   /// Coarse goal-health chip label: behind and every remaining day matters
   ///
   /// In en, this message translates to:
@@ -15181,6 +15217,84 @@ abstract class AppLocalizations {
   /// **'Trending up'**
   String get goalHealthTrendUp;
 
+  /// What a goal that is behind asks for today.
+  ///
+  /// In en, this message translates to:
+  /// **'Catch-up today: {name}'**
+  String goalHomeCatchUp(String name);
+
+  /// How much of a goal's rolling window is done.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} in {days} days'**
+  String goalHomeCountDays(int done, int target, int days);
+
+  /// How much of a goal's month is done.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} this month'**
+  String goalHomeCountMonth(int done, int target);
+
+  /// How much of a goal's week is done.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} this week'**
+  String goalHomeCountWeek(int done, int target);
+
+  /// Group heading on the Goals page: goals that can still be done on another day.
+  ///
+  /// In en, this message translates to:
+  /// **'Any day this week'**
+  String get goalHomeGroupAnyDay;
+
+  /// Group heading on the Goals page: goals with nothing open today.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get goalHomeGroupNotToday;
+
+  /// Today's item after Done, beside Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked done: {name}'**
+  String goalHomeMarkedDone(String name);
+
+  /// A goal's next step with the short weekday it is due.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: {title}'**
+  String goalHomeNextStepOn(String day, String title);
+
+  /// A goal's next step that is overdue; day is a weekday name.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {day}, next step: {title}'**
+  String goalHomeNextStepSince(String day, String title);
+
+  /// A goal's next step that is due today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, next step: {title}'**
+  String goalHomeNextStepToday(String title);
+
+  /// What a goal asks for today, beside its Done button.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {name}'**
+  String goalHomeTodayItem(String name);
+
+  /// A goal with several habits open today, beside the Log today button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Today: 1 habit to log} other{Today: {count} habits to log}}'**
+  String goalHomeToLog(int count);
+
+  /// A goal with several habits open that can wait for another day, beside the Log today button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 habit to log} other{{count} habits to log}}'**
+  String goalHomeToLogAnyDay(int count);
+
   /// Read-only note on data dimensions in the logging sheet.
   ///
   /// In en, this message translates to:
@@ -15557,12 +15671,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{kind}, {time}. {text}'**
   String goalTimelineRowLabel(String kind, String time, String text);
-
-  /// A goal's first next step in the Today card.
-  ///
-  /// In en, this message translates to:
-  /// **'Next: {step}'**
-  String goalTodayBriefingNext(String step);
 
   /// Title of the Goals page card that rolls up each goal's daily briefing.
   ///

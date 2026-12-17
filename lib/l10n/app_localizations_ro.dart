@@ -8576,6 +8576,36 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalCheckInWritePlaceholder => 'Ce se întâmplă?';
 
   @override
+  String goalCoachBehind(String title, int done, int target) {
+    return '$title este în urmă: $done din $target.';
+  }
+
+  @override
+  String goalCoachNeedYou(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de obiective au nevoie de dumneavoastră astăzi.',
+      few: '$count obiective au nevoie de dumneavoastră astăzi.',
+      one: 'Un obiectiv are nevoie de dumneavoastră astăzi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalCoachNothingToday =>
+      'Astăzi nimic nu are nevoie de dumneavoastră.';
+
+  @override
+  String get goalCoachPlayAloud => 'Redați cu voce tare';
+
+  @override
+  String get goalCoachTitle => 'Antrenorul dumneavoastră';
+
+  @override
+  String get goalCoachTodayDone => 'Cu aceasta, ziua de astăzi este încheiată.';
+
+  @override
   String get goalCoarseHealthBehind => 'În urmă';
 
   @override
@@ -9236,6 +9266,81 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalHealthTrendUp => 'În creștere';
 
   @override
+  String goalHomeCatchUp(String name) {
+    return 'De recuperat astăzi: $name';
+  }
+
+  @override
+  String goalHomeCountDays(int done, int target, int days) {
+    return '$done din $target în $days zile';
+  }
+
+  @override
+  String goalHomeCountMonth(int done, int target) {
+    return '$done din $target luna aceasta';
+  }
+
+  @override
+  String goalHomeCountWeek(int done, int target) {
+    return '$done din $target săptămâna aceasta';
+  }
+
+  @override
+  String get goalHomeGroupAnyDay => 'În orice zi din această săptămână';
+
+  @override
+  String get goalHomeGroupNotToday => 'Nu astăzi';
+
+  @override
+  String goalHomeMarkedDone(String name) {
+    return 'Marcat ca făcut: $name';
+  }
+
+  @override
+  String goalHomeNextStepOn(String day, String title) {
+    return '$day: $title';
+  }
+
+  @override
+  String goalHomeNextStepSince(String day, String title) {
+    return 'Din $day, pasul următor: $title';
+  }
+
+  @override
+  String goalHomeNextStepToday(String title) {
+    return 'Astăzi, pasul următor: $title';
+  }
+
+  @override
+  String goalHomeTodayItem(String name) {
+    return 'Astăzi: $name';
+  }
+
+  @override
+  String goalHomeToLog(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Astăzi: $count de obiceiuri de înregistrat',
+      few: 'Astăzi: $count obiceiuri de înregistrat',
+      one: 'Astăzi: 1 obicei de înregistrat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalHomeToLogAnyDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de obiceiuri de înregistrat',
+      few: '$count obiceiuri de înregistrat',
+      one: '1 obicei de înregistrat',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get goalLogTodayLinkedHint => 'Se actualizează din sursa asociată';
 
   @override
@@ -9511,11 +9616,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {
     return '$kind, $time. $text';
-  }
-
-  @override
-  String goalTodayBriefingNext(String step) {
-    return 'Următorul pas: $step';
   }
 
   @override

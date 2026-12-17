@@ -1,0 +1,273 @@
+import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
+import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/widgets/day_indicators/day_mark.dart';
+import 'package:lotti/widgets/day_indicators/day_mark_strip.dart';
+import 'package:lotti/widgets/day_indicators/day_track.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The most slots drawn; a larger target is told by its count alone.
+const int _maxSlots = DateTime.daysPerWeek;
+
+/// How a goal's period stands, drawn and in words: one slot per time the
+/// goal asks for, filled as they are done, the one today's entry would fill
+/// drawn as "not yet", then the count ("2 of 3 this week").
+///
+/// Returns its pieces rather than a widget so the Goals row can let them
+/// share a wrapping line with its status mark.
+List<Widget> goalHomeSlots(
+  BuildContext context, {
+  required GoalHomeCount count,
+  required bool openToday,
+}) {
+  final tokens = context.designTokens;
+  return [
+    if (count.target <= _maxSlots)
+      // The strip takes the width it is given; its slots take this much.
+      SizedBox(
+        width: dayTrackMetrics(context).pitch * count.target,
+        child: DayMarkStrip(
+          key: const ValueKey('goal-home-slots'),
+          marks: [
+            for (var slot = 0; slot < count.target; slot++)
+              DayMark(
+                state: slot < count.done
+                    ? DayMarkState.full
+                    : DayMarkState.none,
+                isToday: slot == count.done && openToday,
+              ),
+          ],
+        ),
+      ),
+    Text(
+      goalHomeCountLabel(context.messages, count),
+      key: const ValueKey('goal-home-count'),
+      style: tokens.typography.styles.body.bodySmall.copyWith(
+        color: tokens.colors.text.mediumEmphasis,
+      ),
+    ),
+  ];
+}
+
+/// What a goal asks for today beside the one button that records it: Done
+/// for a single open habit, Log today for several, and — once marked —
+/// "Marked done" with Undo. Renders nothing when [home] has neither.
+///
+/// The button never opens the goal: on the Goals page it sits beside the
+/// row's own tap target.
+class GoalTodayAction extends ConsumerStatefulWidget {
+  const new({
+    required this.agentId,
+    required this.home,
+    required this.today,
+    this.primary = false,
+    super.key,
+  });
+
+  final String agentId;
+  final GoalHomeRow home;
+  final DateTime today;
+
+  /// Whether Done is its surface's one filled button.
+  final bool primary;
+
+  @override
+  ConsumerState<GoalTodayAction> createState() => _GoalTodayActionState();
+}
+
+class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
+  /// Set from a tap until the surface hands this widget its answer: the
+  /// write is done before the progress it changed has been read again, and
+  /// the button must not offer the same entry twice in between.
+  bool _saving = false;
+
+  @override
+  void didUpdateWidget(GoalTodayAction oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_saving && _signature(widget.home) != _signature(oldWidget.home)) {
+      _saving = false;
+    }
+  }
+
+  static (String, String?) _signature(GoalHomeRow home) => (
+    home.openHabits.map((habit) => habit.habitId).join(','),
+    home.doneToday?.habitId,
+  );
+
+  Future<void> _write(Future<bool> Function() write) async {
+    // Past midnight the row shows yesterday until it is read again, and a
+    // write would land on the new day.
+    if (GoalWindow.dayUtc(clock.now()) != widget.today) return;
+    final before = _signature(widget.home);
+    setState(() => _saving = true);
+    final saved = await write();
+    if (!mounted) return;
+    // Nothing will arrive to end the wait after a failed write, and nothing
+    // is left to wait for when the answer came in first.
+    if (!saved || _signature(widget.home) != before) {
+      setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _logSeveral() => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => GoalLogTodaySheet(
+      agentId: widget.agentId,
+      progress: GoalProgressView(
+        today: widget.today,
+        habits: widget.home.openHabits,
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    final home = widget.home;
+    final agentId = widget.agentId;
+    final line = goalHomeHabitLine(messages, home);
+    final action = switch ((home.doneToday, home.openHabits)) {
+      (final done?, _) => DesignSystemButton(
+        key: const ValueKey('goal-today-undo'),
+        label: messages.designSystemUndoLabel,
+        variant: DesignSystemButtonVariant.tertiary,
+        isLoading: _saving,
+        onPressed: _saving
+            ? null
+            : () => _write(
+                () => clearGoalHabitToday(
+                  ref,
+                  agentId: agentId,
+                  habitId: done.habitId,
+                ),
+              ),
+      ),
+      (_, [final habit]) => DesignSystemButton(
+        key: const ValueKey('goal-today-done'),
+        label: messages.goalHabitCheckOffAction,
+        semanticsLabel: '${messages.goalHabitCheckOffAction}: ${habit.name}',
+        variant: widget.primary
+            ? DesignSystemButtonVariant.primary
+            : DesignSystemButtonVariant.secondary,
+        leadingIcon: LottiIcons.confirm,
+        isLoading: _saving,
+        onPressed: _saving
+            ? null
+            : () => _write(
+                () async =>
+                    await markGoalHabitDoneToday(
+                      ref,
+                      agentId: agentId,
+                      habitId: habit.habitId,
+                    ) !=
+                    GoalHabitWriteResult.failed,
+              ),
+      ),
+      (_, []) => null,
+      _ => DesignSystemButton(
+        key: const ValueKey('goal-today-log'),
+        label: messages.goalLogTodayTitle,
+        variant: DesignSystemButtonVariant.secondary,
+        onPressed: _logSeveral,
+      ),
+    };
+    if (line == null && action == null) return const SizedBox.shrink();
+    final largeText =
+        MediaQuery.textScalerOf(context).scale(1) >= TextScales.large;
+    // Beside each other, the item wrapping in what the button leaves; under
+    // each other once the text is large.
+    return Flex(
+      direction: largeText ? Axis.vertical : Axis.horizontal,
+      // Stacked, it sits in a scrolling column: it takes its own height.
+      mainAxisSize: largeText ? MainAxisSize.min : MainAxisSize.max,
+      crossAxisAlignment: largeText
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      spacing: tokens.spacing.step3,
+      children: [
+        if (line != null)
+          Flexible(
+            fit: largeText ? FlexFit.loose : FlexFit.tight,
+            // Announced when it turns into "Marked done".
+            child: Semantics(
+              liveRegion: home.doneToday != null,
+              child: Text(
+                line,
+                key: const ValueKey('goal-today-item'),
+                style: tokens.typography.styles.body.bodyMedium.copyWith(
+                  color: tokens.colors.text.highEmphasis,
+                ),
+              ),
+            ),
+          ),
+        ?action,
+      ],
+    );
+  }
+}
+
+/// The top of a goal's own page: how its period stands and what it asks for
+/// today, with the same Done and Undo as its row on the Goals page
+/// ([goalHomeRowProvider] is the one reading behind both).
+///
+/// Renders nothing — not even its gap — for a goal with no single count and
+/// nothing to record today.
+class GoalTodayCard extends ConsumerWidget {
+  const new({required this.agentId, super.key});
+
+  final String agentId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.designTokens;
+    final home = ref.watch(goalHomeRowProvider(agentId)).row;
+    final count = home.count;
+    final hasAction = home.doneToday != null || home.openHabits.isNotEmpty;
+    if (count == null && !hasAction) return const SizedBox.shrink();
+    return Padding(
+      // The gap below travels with the card: absent, it leaves no hole.
+      padding: EdgeInsets.only(bottom: tokens.spacing.cardItemSpacing),
+      child: DesignSystemSectionCard(
+        key: const ValueKey('goal-today-card'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: tokens.spacing.step3,
+          children: [
+            if (count != null)
+              Wrap(
+                spacing: tokens.spacing.step3,
+                runSpacing: tokens.spacing.step2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: goalHomeSlots(
+                  context,
+                  count: count,
+                  openToday: home.openHabits.isNotEmpty,
+                ),
+              ),
+            if (hasAction)
+              GoalTodayAction(
+                agentId: agentId,
+                home: home,
+                today: GoalWindow.dayUtc(ref.watch(habitsNowProvider)()),
+                primary: true,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

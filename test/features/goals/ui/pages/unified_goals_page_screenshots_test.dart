@@ -25,20 +25,27 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
+import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/state/goal_task_providers.dart';
 import 'package:lotti/features/goals/ui/pages/unified_goals_page.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
 import 'package:lotti/features/habits/state/heatmap/habit_heatmap_controller.dart';
 import 'package:lotti/features/habits/state/heatmap/habit_heatmap_data.dart';
+import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/entities_cache_service.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/device_region.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -47,8 +54,11 @@ import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/entity_factories.dart';
+import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
 import '../../../habits/test_utils.dart';
+import '../../../tts/test_utils.dart';
+import '../../helpers/goal_task_fixtures.dart';
 
 const _subdir = 'goals_list';
 
@@ -67,17 +77,79 @@ final HabitDefinition _stretch = _habit(
 final HabitDefinition _read = _habit('habit-read', 'Read to the chicks');
 final HabitDefinition _krill = _habit('habit-krill', 'Log the krill catch');
 
-/// The goals on the page: id, title, status, the habit it claims, its week.
-final _goals = <(String, String, GoalTrackStatus, HabitDefinition, int)>[
-  ('goal-swim', 'Swim before breakfast', GoalTrackStatus.onTrack, _swim, 5),
+final HabitDefinition _dive = _habit('habit-dive', 'Diving lesson');
+final HabitDefinition _scout = _habit('habit-scout', 'Scout the shelf edge');
+
+/// One goal on the page: what it counts, which of the last days were done
+/// (days ago, 0 = today) and the task that is its next step.
+typedef _Goal = ({
+  String id,
+  String title,
+  GoalTrackStatus status,
+  HabitDefinition habit,
+  GoalWindow window,
+  int target,
+  List<int> doneDaysAgo,
+  Task? step,
+});
+
+/// One goal per place on the page: done today, behind, due today, free for
+/// any day, and one whose week is done with a next step ahead.
+final _goals = <_Goal>[
   (
-    'goal-stretch',
-    'Stretch three times a week',
-    GoalTrackStatus.atRisk,
-    _stretch,
-    1,
+    id: 'goal-swim',
+    title: 'Swim before breakfast',
+    status: GoalTrackStatus.onTrack,
+    habit: _swim,
+    window: const GoalWindow.day(),
+    target: 1,
+    doneDaysAgo: [0, 1, 2, 3, 4],
+    step: null,
   ),
-  ('goal-read', 'Read every evening', GoalTrackStatus.offTrack, _read, 0),
+  (
+    id: 'goal-stretch',
+    title: 'Stretch three times a week',
+    status: GoalTrackStatus.atRisk,
+    habit: _stretch,
+    window: const GoalWindow.calendarWeek(),
+    target: 3,
+    doneDaysAgo: [3],
+    step: null,
+  ),
+  (
+    id: 'goal-read',
+    title: 'Read every evening',
+    status: GoalTrackStatus.offTrack,
+    habit: _read,
+    window: const GoalWindow.day(),
+    target: 1,
+    doneDaysAgo: [],
+    step: null,
+  ),
+  (
+    id: 'goal-dive',
+    title: 'Teach the chicks to dive',
+    status: GoalTrackStatus.onTrack,
+    habit: _dive,
+    window: const GoalWindow.rollingDays(count: 7),
+    target: 4,
+    doneDaysAgo: [1, 2, 5],
+    step: null,
+  ),
+  (
+    id: 'goal-map',
+    title: 'Map the krill grounds',
+    status: GoalTrackStatus.onTrack,
+    habit: _scout,
+    window: const GoalWindow.calendarWeek(),
+    target: 2,
+    doneDaysAgo: [1, 4],
+    step: goalTestTask(
+      'task-chart',
+      title: 'Chart the north shelf',
+      due: DateTime(2026, 8, 18),
+    ),
+  ),
 ];
 
 AgentIdentityEntity _identity(String id, String name) =>
@@ -125,46 +197,45 @@ AgentReportEntity? _briefing(String agentId) {
   );
 }
 
-GoalSpecVersionEntity _spec(String agentId, String title, String habitId) =>
-    AgentDomainEntity.goalSpecVersion(
-      id: '$agentId:spec-v1',
-      agentId: agentId,
-      version: 1,
-      status: GoalSpecVersionStatus.active,
-      authoredBy: 'user',
-      title: title,
-      statement: title,
-      criteria: GoalCriterion.habit(
-        criterionId: 'c1',
-        habitId: habitId,
-        window: const GoalWindow.rollingDays(count: 7),
-        targetCount: 4,
-      ),
-      createdAt: DateTime(2026),
-      vectorClock: null,
-    ) as GoalSpecVersionEntity;
+GoalSpecVersionEntity _spec(_Goal goal) => AgentDomainEntity.goalSpecVersion(
+  id: '${goal.id}:spec-v1',
+  agentId: goal.id,
+  version: 1,
+  status: GoalSpecVersionStatus.active,
+  authoredBy: 'user',
+  title: goal.title,
+  statement: goal.title,
+  criteria: GoalCriterion.habit(
+    criterionId: 'c1',
+    habitId: goal.habit.id,
+    window: goal.window,
+    targetCount: goal.target,
+  ),
+  createdAt: DateTime(2026),
+  vectorClock: null,
+) as GoalSpecVersionEntity;
 
-/// A week with [done] successful days, the most recent ones first.
-GoalProgressView _progress(HabitDefinition habit, int done) {
+/// The goal's last seven days.
+GoalProgressView _progress(_Goal goal) {
   final today = DateTime.utc(2026, 8, 15);
   return GoalProgressView(
     today: today,
     habits: [
       GoalHabitProgressView(
-        habitId: habit.id,
+        habitId: goal.habit.id,
         criterionId: 'c1',
-        name: habit.name,
-        targetCount: 4,
+        name: goal.habit.name,
+        targetCount: goal.target,
+        window: goal.window,
         days: [
-          for (var i = 0; i < 7; i++)
+          for (var ago = 6; ago >= 0; ago--)
             GoalProgressDay(
-              day: today.subtract(Duration(days: 6 - i)),
-              value: i >= 7 - done ? 1 : 0,
-              targetSatisfied: i >= 7 - done,
+              day: today.subtract(Duration(days: ago)),
+              value: goal.doneDaysAgo.contains(ago) ? 1 : 0,
+              targetSatisfied: goal.doneDaysAgo.contains(ago),
             ),
         ],
         successfulWeeks: 0,
-        evaluatedSuccesses: done,
       ),
     ],
   );
@@ -197,10 +268,10 @@ Future<void> _capture(
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump();
   applyScreenshotDevice(tester, device);
-  final habits = [_swim, _stretch, _read, _krill];
+  final habits = [_swim, _stretch, _read, _krill, _dive, _scout];
   final state = HabitsState.initial().copyWith(
     habitDefinitions: habits,
-    openNowAll: [_stretch, _read, _krill],
+    openNowAll: [_stretch, _read, _krill, _dive, _scout],
     completedAll: [_swim],
     successfulToday: {_swim.id},
     completedToday: {_swim.id},
@@ -208,14 +279,28 @@ Future<void> _capture(
       '2026-08-15': {_swim.id},
     },
   );
-  final goals = face == _Face.goals
-      ? _goals
-      : const <(String, String, GoalTrackStatus, HabitDefinition, int)>[];
+  final goals = face == _Face.goals ? _goals : const <_Goal>[];
   final overrides = <Override>[
     habitsControllerProvider.overrideWith(() => FakeHabitsController(state)),
     habitsNowProvider.overrideWithValue(() => _now),
     habitHeatmapControllerProvider.overrideWith(_FakeHeatmapController.new),
     firstDayOfWeekIndexProvider.overrideWith((ref) => 1),
+    // The coach as the page shows her: her figure and the play control.
+    configFlagProvider.overrideWith(
+      (ref, flagName) => Stream.value(
+        flagName == enableCompanionFlag || flagName == enableAiSummaryTtsFlag,
+      ),
+    ),
+    ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+    spokenTrackLoaderProvider.overrideWithValue(
+      (clip, text) async => throw StateError('no voice in captures'),
+    ),
+    // Her everyday outfit, not the session's random one.
+    ...companionLookOverrides(),
+    for (final goal in goals)
+      goalAgentResolvedSetupProvider(
+        goal.id,
+      ).overrideWith((ref) async => null),
     if (face == _Face.loadFailed)
       activeGoalAgentsProvider.overrideWith(
         (ref) async => throw StateError('agent database unavailable'),
@@ -223,28 +308,35 @@ Future<void> _capture(
     else
       activeGoalAgentsProvider.overrideWith(
         (ref) async => [
-          for (final (id, title, _, _, _) in goals) _identity(id, title),
+          for (final goal in goals) _identity(goal.id, goal.title),
         ],
       ),
     dormantGoalAgentsProvider.overrideWith((ref) async => []),
-    for (final (id, title, status, habit, done) in goals) ...[
-      goalAgentHealthProvider(id).overrideWith(
+    for (final goal in goals) ...[
+      goalAgentHealthProvider(goal.id).overrideWith(
         (ref) async => (
-          trackStatus: status,
+          trackStatus: goal.status,
           attainment: null,
           reportOneLiner: null,
           pendingProposals: 0,
-          spec: _spec(id, title, habit.id),
+          spec: _spec(goal),
           direction: null,
-          deficit: status == GoalTrackStatus.atRisk ? 2 : null,
+          deficit: goal.status == GoalTrackStatus.atRisk ? 2 : null,
           buffer: null,
         ),
       ),
       goalAgentProgressViewProvider(
-        id,
-      ).overrideWith((ref) async => _progress(habit, done)),
-      goalAssessmentHistoryProvider(id).overrideWith((ref) async => []),
-      agentReportProvider(id).overrideWith((ref) async => _briefing(id)),
+        goal.id,
+      ).overrideWith((ref) async => _progress(goal)),
+      goalAgentProgressViewForSpanProvider(
+        (agentId: goal.id, historyDays: 7),
+      ).overrideWith((ref) async => _progress(goal)),
+      goalTasksProvider(
+        goal.id,
+      ).overrideWith((ref) async => [?goal.step]),
+      goalAssessmentHistoryProvider(goal.id).overrideWith((ref) async => []),
+      agentReportProvider(goal.id)
+          .overrideWith((ref) async => _briefing(goal.id)),
     ],
   ];
 
@@ -285,7 +377,7 @@ void main() {
   final cache = MockEntitiesCacheService();
   setUpAll(loadScreenshotFonts);
   setUp(() {
-    for (final habit in [_swim, _stretch, _read, _krill]) {
+    for (final habit in [_swim, _stretch, _read, _krill, _dive, _scout]) {
       when(() => cache.getHabitById(habit.id)).thenReturn(habit);
     }
     getIt
