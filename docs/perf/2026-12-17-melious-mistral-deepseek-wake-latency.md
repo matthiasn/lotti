@@ -117,9 +117,14 @@ through the `record` proxy, one sample per row:
 | Melious `-1214`, effort `none` | off | 2.9 | 5.0 | 57 | 122/130 | 16/18 |
 | Mistral `-1017` | off, provider default | 3.4 | 5.6 | 58 | 120/130 | 12/18 |
 
-In-app and direct timings agree for every model, so nothing in the app adds
-to the provider's time. The quality columns are one sample each and swing
-between runs; they show the direction, that reasoning helps, and no more.
+In-app and direct timings agree for every model, so the request code adds
+nothing to the provider's time. That is narrower than "a wake in the app": the
+evaluation drives the chat loop on a small fixture task. A real wake also
+folds the agent's log with the same model before the loop once the log passes
+its token watermark (`AgentWakeMemory.compactAndAssemble`), and carries the
+task's real history into every turn; neither was measured here. The quality
+columns are one sample each and swing between runs; they show the direction,
+that reasoning helps, and no more.
 
 ## What differs between the two providers
 
@@ -185,5 +190,9 @@ Traced from `TaskAgentWorkflow` through `CloudInferenceRepository
 - One afternoon, one location, one small wake. Provider speed varies by hour.
 - The wake has two turns and about 16,000 prompt tokens. A long task with
   recordings and linked work has more of both and was not measured.
-- The 45 s report was not reproduced; record a real wake as shown above to
-  settle which model id and how many turns it had.
+- The 45 s report was not reproduced, and `-1017` is reported slow in the
+  running app all the same. The fixture cannot rule that out: reasoning grows
+  with the task's real context, and Mistral spends none. The wake logs
+  `wake stages: … preparationMs=… modelToolsMs=… persistenceMs=…` under the
+  `timings` sub-domain, which says which stage holds the time; recording a real
+  wake as shown above says which requests do.
