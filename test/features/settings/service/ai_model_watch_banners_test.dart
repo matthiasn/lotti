@@ -3,11 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/nudge_models.dart';
+import 'package:lotti/features/nudges/logic/nudge_banner_snooze.dart';
+import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/features/settings/service/ai_model_watch_banners.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+
+/// Quiets a banner the way the dock does.
+typedef _Quiet = AgentDomainEntity Function(NudgeEntityView nudge, DateTime at);
 
 /// The host `MockAgentSyncService` answers as.
 const _host = 'test-host';
@@ -148,6 +153,62 @@ void main() {
       expect(again.dismissedForDayAt, isNull);
       expect(again.createdAt, _raisedAt, reason: 'the same row, not a new one');
     });
+
+    for (final (quieted, quiet) in <(String, _Quiet)>[
+      (
+        'snoozed',
+        (nudge, at) => snoozeNudgeBannerEntity(
+          nudge: nudge,
+          now: at,
+          until: at.add(const Duration(hours: 8)),
+          eventId: 'snooze-1',
+        ),
+      ),
+      (
+        'dismissed for the day',
+        (nudge, at) => dismissNudgeBannerForDayEntity(
+          nudge: nudge,
+          now: at,
+          eventId: 'dismissal-1',
+        ),
+      ),
+    ]) {
+      test(
+        'a banner $quieted through the dock speaks again at once when '
+        'one more model appears — no quiet deadline is carried over',
+        () async {
+          await reconcile([
+            _announcement('mistral', ['flash']),
+          ]);
+          final first = row('mistral');
+          final quietedRow = quiet(NudgeEntityView.of(first)!, _raisedAt);
+          rows[first.id] = quietedRow;
+          now = _raisedAt.add(const Duration(hours: 1));
+          expect(
+            nudgeBannerIsSnoozed(NudgeEntityView.of(quietedRow)!, now) ||
+                nudgeBannerIsDismissedForDay(
+                  NudgeEntityView.of(quietedRow)!,
+                  now,
+                ),
+            isTrue,
+            reason: 'the banner is quiet before the new model appears',
+          );
+
+          await reconcile([
+            _announcement('mistral', ['flash', 'pixtral']),
+          ]);
+
+          final again = NudgeEntityView.of(row('mistral'))!;
+          expect(nudgeBannerSnoozedUntil(again), isNull);
+          expect(nudgeBannerIsSnoozed(again, now), isFalse);
+          expect(nudgeBannerIsDismissedForDay(again, now), isFalse);
+          expect(row('mistral').provenance, {
+            aiModelWatchProviderKey: 'mistral',
+            aiModelWatchHostKey: _host,
+          });
+        },
+      );
+    }
   });
 
   group('taking down', () {

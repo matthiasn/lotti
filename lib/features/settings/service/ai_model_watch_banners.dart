@@ -91,6 +91,13 @@ class AiModelWatchBanners {
         animation: NudgeBannerAnimation.steady,
       );
       final staleAt = now.add(aiModelWatchBannerLifetime);
+      // Written whole on every activation: a snooze or "not today" also
+      // leaves a quiet deadline in the provenance for older clients, and
+      // carrying it over would keep the new activation hidden until then.
+      final provenance = {
+        aiModelWatchProviderKey: announcement.providerId,
+        aiModelWatchHostKey: host,
+      };
       await _syncService.upsertEntity(
         row == null
             ? AgentDomainEntity.goalNudge(
@@ -104,10 +111,7 @@ class AiModelWatchBanners {
                 vectorClock: null,
                 staleAt: staleAt,
                 activatedAt: now,
-                provenance: {
-                  aiModelWatchProviderKey: announcement.providerId,
-                  aiModelWatchHostKey: host,
-                },
+                provenance: provenance,
               )
             : row.copyWith(
                 status: NudgeStatus.active,
@@ -120,6 +124,7 @@ class AiModelWatchBanners {
                 snoozedUntil: null,
                 dismissedForDayAt: null,
                 activationCount: row.activationCount + 1,
+                provenance: provenance,
               ),
       );
       changed = true;
