@@ -190,7 +190,8 @@ The rules that make the delta trustworthy:
 as the app runs. The shell (`AppScreen`) holds the schedule itself, so it
 runs whichever tab is open. A provider read successfully within the last hour
 is skipped. Turning the switch on checks at once, to take the baseline. A
-check is one model-list request per watched provider, through
+check is one catalog read per watched provider — a single request for most,
+several for Gemini when its list comes in pages — through
 `fetchProviderModelCatalog` — the same repositories the catalog on the page
 reads, held only for the length of the call.
 
@@ -207,8 +208,10 @@ belong:
   off and on again while the request was out, the answer — or its failure —
   is discarded and the provider asked again, so an old listing is never the
   new watch's baseline.
-- **An answer from another endpoint is dropped.** If the provider was moved
-  while the request was out it is asked again where it is now; if it was
+- **An answer from another endpoint is dropped.** The provider's
+  configuration is read again right before the answer is stored. If the
+  provider was moved while the request was out it is asked again where it is
+  now; if it was
   deleted nothing is recorded. A watch started anew while a check was
   finding its provider gone is not forgotten with the old one.
 

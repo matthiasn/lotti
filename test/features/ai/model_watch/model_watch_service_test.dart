@@ -578,11 +578,22 @@ void main() {
       final check = bench.at(bench.service.checkDue);
       await pumpEventQueue();
 
+      final announced = <ModelWatchState>[];
+      bench.service.changes.listen(announced.add);
       bench
         ..providers = [_provider('mistral', baseUrl: 'https://moved.test/v1')]
         ..catalogs['mistral'] = ['alpha'];
       bench.held.remove('mistral')!.complete();
       await check;
+
+      expect(
+        [
+          for (final state in announced)
+            for (final model in state['mistral']!.newModels) model.id,
+        ],
+        isEmpty,
+        reason: 'the old answer is never announced, not even in passing',
+      );
 
       expect(bench.fetched, ['mistral', 'mistral']);
       final watch = bench.storedState['mistral']!;
@@ -593,6 +604,30 @@ void main() {
         isEmpty,
         reason: "the old endpoint's new model is never shown under this one",
       );
+    });
+
+    test('tidying the URL is not a move: a trailing slash more or less keeps '
+        'the history and what is new', () async {
+      bench.providers = [
+        _provider('mistral', baseUrl: 'https://api.mistral.ai/v1/'),
+      ];
+      bench.catalogs['mistral'] = ['small'];
+      await bench.service.setWatched('mistral', watched: true);
+      await bench.at(bench.service.checkDue);
+      expect(
+        bench.storedState['mistral']!.source,
+        'mistral|https://api.mistral.ai/v1',
+      );
+      bench
+        ..providers = [_provider('mistral')]
+        ..catalogs['mistral'] = ['small', 'flash']
+        ..now = _start.add(ModelWatchService.minCheckInterval);
+
+      await bench.at(bench.service.checkDue);
+
+      final watch = bench.storedState['mistral']!;
+      expect(watch.newModels.map((model) => model.id), ['flash']);
+      expect(watch.models['small']!.firstSeenAt, _start);
     });
 
     test('an answer that arrives after the provider was deleted is dropped '

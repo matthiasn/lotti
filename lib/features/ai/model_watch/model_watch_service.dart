@@ -205,13 +205,14 @@ class ModelWatchService {
         for (final model in await _fetchCatalog(provider))
           (id: model.providerModelId, name: model.name),
       ];
-      final current = (await _providers())[id];
-      if (current == null) return false;
-      if (_source(current) != source) return true;
-      await _change((state) {
+      await _change((state) async {
         final watch = state[id];
         if (watch == null) return state;
-        if (_watchStarts[id] != watchStart) {
+        // Read here, inside the queue and right before the answer is
+        // stored, so nothing waits between this look and the write.
+        final current = (await _providers())[id];
+        if (current == null) return state;
+        if (_source(current) != source || _watchStarts[id] != watchStart) {
           again = true;
           return state;
         }
@@ -248,11 +249,15 @@ class ModelWatchService {
   };
 
   /// Which catalog a read of [provider] comes from: its kind and endpoint.
+  /// Trailing slashes are left out, as they are when the request is built:
+  /// tidying the URL is not a move to another server.
   static String _source(AiConfigInferenceProvider provider) {
     final type = provider.inferenceProviderType;
-    final baseUrl = provider.baseUrl.trim();
-    return '${type.name}|'
-        '${baseUrl.isEmpty ? ProviderConfig.getDefaultBaseUrl(type) : baseUrl}';
+    final typed = provider.baseUrl.trim();
+    final baseUrl = typed.isEmpty
+        ? ProviderConfig.getDefaultBaseUrl(type)
+        : typed;
+    return '${type.name}|${baseUrl.replaceAll(RegExp(r'/+$'), '')}';
   }
 
   /// Closes [changes]. Changes still queued finish without announcing.
@@ -262,12 +267,12 @@ class ModelWatchService {
   /// then stores and announces the result if it differs. A state that cannot
   /// be read or stored is logged and changes nothing.
   Future<void> _change(
-    ModelWatchState Function(ModelWatchState state) alter,
+    FutureOr<ModelWatchState> Function(ModelWatchState state) alter,
   ) {
     final done = _tail.then((_) async {
       try {
         final before = await load();
-        final after = alter(before);
+        final after = await alter(before);
         if (modelWatchStatesEqual(before, after)) return;
         // Stored before it is kept or announced: a write that fails leaves
         // everything as it was, so the same choice can simply be made again
