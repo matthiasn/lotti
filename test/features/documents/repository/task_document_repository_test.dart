@@ -82,6 +82,7 @@ void main() {
   final harness = RealJournalPersistence();
   late _RacingPersistenceLogic persistence;
   late TaskDocumentRepository repository;
+  late List<TaskDocumentVersionEntry> handWritten;
   final taskId = testTask.meta.id;
 
   setUp(() async {
@@ -92,6 +93,7 @@ void main() {
       journalDb: harness.journalDb,
       persistenceLogic: persistence,
       journalRepository: harness.journalRepository(),
+      onHandWritten: (handWritten = []).add,
     );
     await persistence.createDbEntity(
       testTask.copyWith(
@@ -727,6 +729,294 @@ void main() {
       );
 
       expect(result.status, TaskDocumentWriteStatus.missing);
+    });
+
+    test('carries what was said of the older text, which is the same text, '
+        'so nothing has to describe it again', () async {
+      final document = await created();
+      final skillVersion = (await repository.writeVersion(
+        documentId: document.id,
+        markdown: 'one',
+        author: TaskDocumentAuthor.agent,
+        baseVersionId: null,
+        summary: 'Feeding times for the colony.',
+        oneLiner: 'When the colony is fed.',
+      )).version!;
+      final v2 = await written(document, 'two', base: skillVersion.id);
+      handWritten.clear();
+
+      final restored = await repository.restore(
+        versionId: skillVersion.id,
+        baseVersionId: v2.id,
+      );
+
+      expect(restored.version?.data.oneLiner, 'When the colony is fed.');
+      expect(restored.version?.data.summary, 'Feeding times for the colony.');
+      expect(handWritten, isEmpty);
+    });
+
+    test(
+      'carries what was said of a hand-written version afterwards, while '
+      'the document still holds it, and asks for no new description',
+      () async {
+        final document = await created();
+        final v1 = await written(document, 'one');
+        await repository.describe(
+          documentId: document.id,
+          versionId: v1.id,
+          oneLiner: 'When the colony is fed.',
+          summary: 'Feeding times for the colony.',
+        );
+        // Nothing described v2, so the document still says what v1 is.
+        final v2 = await written(document, 'two', base: v1.id);
+        handWritten.clear();
+
+        final restored = await repository.restore(
+          versionId: v1.id,
+          baseVersionId: v2.id,
+        );
+
+        expect(restored.version?.data.oneLiner, 'When the colony is fed.');
+        expect(restored.version?.data.summary, 'Feeding times for the colony.');
+        expect(handWritten, isEmpty);
+        // The older version itself stays as it was written.
+        expect(await repository.version(v1.id), v1);
+      },
+    );
+
+    test('does not carry what the document says of another version', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+      final v2 = await written(document, 'two', base: v1.id);
+      await repository.describe(
+        documentId: document.id,
+        versionId: v2.id,
+        oneLiner: 'Said of the second text.',
+      );
+      handWritten.clear();
+
+      final restored = await repository.restore(
+        versionId: v1.id,
+        baseVersionId: v2.id,
+      );
+
+      expect(restored.version?.data.oneLiner, isNull);
+      expect(handWritten.single.id, restored.version!.id);
+    });
+
+    test('of a version nothing was said of hands the restored version on to '
+        'be described', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+      final v2 = await written(document, 'two', base: v1.id);
+      handWritten.clear();
+
+      final restored = await repository.restore(
+        versionId: v1.id,
+        baseVersionId: v2.id,
+      );
+
+      expect(handWritten.single.id, restored.version!.id);
+    });
+  });
+
+  group('onHandWritten', () {
+    test('is told of a version the user wrote, once the document shows '
+        'it', () async {
+      final document = await created();
+
+      final v1 = await written(document, 'Feed at noon.');
+
+      expect(handWritten.single.id, v1.id);
+      expect((await repository.document(document.id))!.data.current?.id, v1.id);
+    });
+
+    test("is not told of the agent's version", () async {
+      final document = await created();
+
+      await repository.writeVersion(
+        documentId: document.id,
+        markdown: 'Feed at noon.',
+        author: TaskDocumentAuthor.agent,
+        baseVersionId: null,
+      );
+
+      expect(handWritten, isEmpty);
+    });
+
+    test('is not told of a text with nothing in it', () async {
+      final document = await created();
+
+      await written(document, '  \n');
+
+      expect(handWritten, isEmpty);
+    });
+
+    test('is not told of a write the document refused as stale', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+      handWritten.clear();
+
+      final result = await repository.writeVersion(
+        documentId: document.id,
+        markdown: 'late',
+        author: TaskDocumentAuthor.user,
+        baseVersionId: null,
+      );
+
+      expect(result.status, TaskDocumentWriteStatus.stale);
+      expect(handWritten, isEmpty);
+      expect((await repository.document(document.id))!.data.current?.id, v1.id);
+    });
+
+    test('a repository nobody listens to writes as before', () async {
+      final silent = TaskDocumentRepository(
+        journalDb: harness.journalDb,
+        persistenceLogic: persistence,
+        journalRepository: harness.journalRepository(),
+      );
+      final document = await created();
+
+      final result = await silent.writeVersion(
+        documentId: document.id,
+        markdown: 'Feed at noon.',
+        author: TaskDocumentAuthor.user,
+        baseVersionId: null,
+      );
+
+      expect(result.status, TaskDocumentWriteStatus.written);
+    });
+  });
+
+  group('describe', () {
+    test('records what the shown version is on the document, and leaves the '
+        'version row as it was written', () async {
+      final document = await created();
+      final v1 = await written(document, 'Feed at noon.');
+
+      final described = await repository.describe(
+        documentId: document.id,
+        versionId: v1.id,
+        oneLiner: 'When the colony is fed.',
+        summary: 'The colony is fed at noon.',
+      );
+
+      expect(described, isTrue);
+      final stored = (await repository.document(document.id))!;
+      expect(
+        stored.data.description,
+        TaskDocumentDescription(
+          versionId: v1.id,
+          oneLiner: 'When the colony is fed.',
+          summary: 'The colony is fed at noon.',
+        ),
+      );
+      expect(stored.data.current?.id, v1.id);
+      expect(stored.data.title, 'Client one-pager');
+      expect(await repository.version(v1.id), v1);
+    });
+
+    test('keeps the edit instant of the row, under a clock that moved on: '
+        "a description is no edit of the user's, so it does not outrank a "
+        'rename made on another device meanwhile', () async {
+      final document = await created();
+      final v1 = await written(document, 'Feed at noon.');
+      final before = (await repository.document(document.id))!;
+
+      await repository.describe(
+        documentId: document.id,
+        versionId: v1.id,
+        oneLiner: 'When the colony is fed.',
+      );
+
+      final after = (await repository.document(document.id))!;
+      expect(after.meta.updatedAt, before.meta.updatedAt);
+      expect(after.meta.utcOffset, before.meta.utcOffset);
+      expect(after.meta.vectorClock, isNot(before.meta.vectorClock));
+    });
+
+    test('says nothing of a version the document no longer shows', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+      final v2 = await written(document, 'two', base: v1.id);
+
+      final described = await repository.describe(
+        documentId: document.id,
+        versionId: v1.id,
+        oneLiner: 'The first text.',
+      );
+
+      expect(described, isFalse);
+      final stored = (await repository.document(document.id))!;
+      expect(stored.data.description, isNull);
+      expect(stored.data.current?.id, v2.id);
+    });
+
+    test('the same description again is kept without another write', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+      await repository.describe(
+        documentId: document.id,
+        versionId: v1.id,
+        oneLiner: 'The first text.',
+      );
+      final before = (await repository.document(document.id))!;
+
+      final again = await repository.describe(
+        documentId: document.id,
+        versionId: v1.id,
+        oneLiner: 'The first text.',
+      );
+
+      expect(again, isTrue);
+      expect(
+        (await repository.document(document.id))!.meta.vectorClock,
+        before.meta.vectorClock,
+      );
+    });
+
+    test('is false for a document that does not exist', () async {
+      expect(
+        await repository.describe(
+          documentId: 'no-such-document',
+          versionId: 'v1',
+          oneLiner: 'Nothing.',
+        ),
+        isFalse,
+      );
+    });
+
+    test(
+      'is false when storing fails, and the document is unchanged',
+      () async {
+        final document = await created();
+        final v1 = await written(document, 'one');
+        persistence.refuseDocumentUpdates = true;
+
+        final described = await repository.describe(
+          documentId: document.id,
+          versionId: v1.id,
+          oneLiner: 'The first text.',
+        );
+
+        expect(described, isFalse);
+        expect(
+          (await repository.document(document.id))!.data.description,
+          isNull,
+        );
+      },
+    );
+  });
+
+  group('taskIdOf', () {
+    test('names the task that holds the document', () async {
+      final document = await created();
+
+      expect(await repository.taskIdOf(document.id), taskId);
+    });
+
+    test('is null for an entry no task links to', () async {
+      expect(await repository.taskIdOf('no-such-document'), isNull);
     });
   });
 

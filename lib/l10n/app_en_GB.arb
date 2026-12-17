@@ -8,7 +8,7 @@
   "aiRunningAnalyzingImage": "Analysing image",
   "aiRunningSummarizingRecording": "Summarising recording",
   "aiSetupWizardCreatesOptimized": "Creates optimised models, prompts, and a test category",
-  "categoryAutomaticInferenceDescription": "Transcribe new audio, analyse new images and summarise pull requests in this category automatically",
+  "categoryAutomaticInferenceDescription": "Transcribe new audio, analyse new images, summarise pull requests and describe documents you edit in this category automatically",
   "categoryCreationError": "Failed to create category. Please try again.",
   "categoryDeleteConfirmation": "This action cannot be undone. All entries in this category will remain but will no longer be categorised.",
   "categoryFavoriteDescription": "Mark this category as a favourite",

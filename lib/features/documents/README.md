@@ -34,7 +34,8 @@ companion's coding prompt and the agent's document tools are all hidden;
 documents already written stay stored and keep syncing.
 
 - **Shows a Documents section on the task** while the task holds a
-  document: each one's title, version and age — and that the agent wrote
+  document: each one's title, and a line on what it holds where there is
+  one, else its version and age — and that the agent wrote
   it, when it did — with a Copy action that puts
   the current markdown on the clipboard. The Add sheet's "Write a document"
   row and the section's + are the one way in: the New document sheet takes
@@ -69,6 +70,13 @@ documents already written stay stored and keep syncing.
   one. An edit or an agent version based on an older version comes back
   stale, with nothing changed — so the agent never replaces text the user
   changed after the agent read it.
+- **Says what a hand-written version holds.** After an edit by hand, the
+  thinking model of the task's profile reads the title and the new text and
+  writes the line shown under the title — only where automatic inference
+  is switched on for the task's category, since saving a document is not a
+  request for a model call. The save does not wait for it, a task no
+  profile drives sends nothing, and a failed call leaves the row saying who
+  wrote the version and when.
 - **Deletes a document with its versions**, so nothing is left that the app
   can no longer reach.
 
@@ -76,7 +84,9 @@ documents already written stay stored and keep syncing.
 
 It owns the document repository
 (`repository/task_document_repository.dart`): creating, writing versions,
-restoring, renaming and deleting. It owns the section
+restoring, renaming and deleting — and the summarizer
+(`service/task_document_summarizer.dart`) the repository hands each
+hand-written version to. It owns the section
 (`ui/task_documents_section.dart`), the editor for an existing document
 (`ui/task_document_editor.dart`), the Add sheet row (`ui/new_document_item.dart`),
 the New document sheet (`ui/new_document_sheet.dart`, on the writing

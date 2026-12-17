@@ -274,14 +274,17 @@ abstract final class AgentToolRegistry {
   /// call in the same wake, because smaller models otherwise burn their turns
   /// re-proposing one field (e.g. `set_task_title` four times). The tools
   /// here legitimately repeat — a batch adds to what an earlier call queued,
-  /// a wake may split off and link several tasks, and `update_time_entry`
+  /// a wake may split off and link several tasks, `update_time_entry`
   /// targets one entry per call (a repeat for the same entry replaces the
-  /// earlier proposal in the builder rather than piling up).
+  /// earlier proposal in the builder rather than piling up), and a request
+  /// for several documents is one `propose_document` per document (a repeat
+  /// under a title already proposed is dropped by the builder).
   static final repeatableDeferredTools = <String>{
     ...explodedBatchTools.keys,
     TaskAgentToolNames.createFollowUpTask,
     TaskAgentToolNames.linkTask,
     TaskAgentToolNames.updateTimeEntry,
+    TaskAgentToolNames.proposeDocument,
   };
 
   /// All tools available to the Task Agent.

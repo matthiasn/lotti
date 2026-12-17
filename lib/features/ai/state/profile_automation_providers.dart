@@ -128,6 +128,22 @@ Future<bool> categoryAutomationAvailable(Ref ref, String? profileId) async {
   return await profiles.resolveDefaultProfile() != null;
 }
 
+/// Whether the category owning an entry has automatic inference switched
+/// on: the consent every call made without a user gesture answers to.
+final categoryAutomationLookupProvider = Provider<CategoryAutomationLookup>(
+  (ref) => (subjectId) async {
+    final db = ref.read(journalDbProvider);
+    final entity = await db.journalEntityById(subjectId);
+    final categoryId = entity?.meta.categoryId;
+    // No entry or no category means nothing opted in — automation stays off
+    // rather than defaulting to "run it".
+    if (categoryId == null) return false;
+    final category = await db.getCategoryById(categoryId);
+    return category?.automaticInferenceEnabledEffective ?? false;
+  },
+  name: 'categoryAutomationLookupProvider',
+);
+
 final profileAutomationServiceProvider = Provider<ProfileAutomationService>(
   profileAutomationService,
   name: 'profileAutomationServiceProvider',
@@ -136,16 +152,7 @@ ProfileAutomationService profileAutomationService(Ref ref) {
   return ProfileAutomationService(
     resolver: ref.watch(profileAutomationResolverProvider),
     aiConfigRepository: ref.watch(aiConfigRepositoryProvider),
-    categoryAutomationLookup: (subjectId) async {
-      final db = ref.read(journalDbProvider);
-      final entity = await db.journalEntityById(subjectId);
-      final categoryId = entity?.meta.categoryId;
-      // No entry or no category means nothing opted in — automation stays off
-      // rather than defaulting to "run it".
-      if (categoryId == null) return false;
-      final category = await db.getCategoryById(categoryId);
-      return category?.automaticInferenceEnabledEffective ?? false;
-    },
+    categoryAutomationLookup: ref.watch(categoryAutomationLookupProvider),
     domainLogger: ref.watch(domainLoggerProvider),
   );
 }

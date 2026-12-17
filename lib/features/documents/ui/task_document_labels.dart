@@ -1,7 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_labels.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/utils/relative_age_label.dart';
 
@@ -56,18 +59,61 @@ String? _retiredSkillName(AppLocalizations messages, String id) => switch (id) {
   _ => null,
 };
 
-/// What a writing skill said [version]'s text is, for under [document]'s
-/// title — or null when it gave none, or gave the title back: a line that
-/// repeats the title says nothing.
+/// What [version]'s text is, for under [document]'s title: what the writing
+/// skill said of it, else what was said of a hand-written version after it
+/// was saved ([TaskDocumentData.description], only for the version it
+/// names) — or null when there is neither, or the line gives the title
+/// back: a line that repeats the title says nothing.
 String? taskDocumentOneLiner(
   TaskDocumentEntry document,
   TaskDocumentVersionEntry? version,
 ) {
-  final oneLiner = version?.data.oneLiner?.trim();
+  final description = document.data.description;
+  final oneLiner =
+      (version?.data.oneLiner ??
+              (version != null && description?.versionId == version.id
+                  ? description?.oneLiner
+                  : null))
+          ?.trim();
   if (oneLiner == null || oneLiner.isEmpty) return null;
   String words(String text) => text.toLowerCase().replaceAll(
     RegExp(r'[^\p{L}\p{N}]+', unicode: true),
     '',
   );
   return words(oneLiner) == words(document.data.title) ? null : oneLiner;
+}
+
+/// [taskDocumentOneLiner] of a document and the version it shows, read
+/// together: the line of the version read last stays while the next one
+/// loads.
+///
+/// A description sits on the document and names its version, so it can
+/// arrive before that version is read. Computed beside the version, the line
+/// of the earlier version would be gone for that moment — the description
+/// no longer names it — and the row would fall back to who wrote it and
+/// when. Being a future over the version's own, this keeps what it said
+/// until the next version is there.
+final FutureProviderFamily<String?, TaskDocumentKey>
+taskDocumentShownOneLinerProvider = FutureProvider.autoDispose
+    .family<String?, TaskDocumentKey>((ref, key) async {
+      final document = ref.watch(taskDocumentProvider(key));
+      final version = await ref.watch(
+        taskDocumentCurrentVersionProvider(key).future,
+      );
+      return document == null ? null : taskDocumentOneLiner(document, version);
+    }, name: 'taskDocumentShownOneLinerProvider');
+
+/// The line under [document]'s title for a widget that shows [version]:
+/// [taskDocumentShownOneLinerProvider] once it has said anything, so the
+/// line stays through a reload, and [taskDocumentOneLiner] of what the
+/// widget holds before that, so a first build shows the line with the
+/// version rather than a frame after it.
+String? watchTaskDocumentOneLiner(
+  WidgetRef ref, {
+  required TaskDocumentKey key,
+  required TaskDocumentEntry document,
+  required TaskDocumentVersionEntry? version,
+}) {
+  final shown = ref.watch(taskDocumentShownOneLinerProvider(key));
+  return shown.hasValue ? shown.value : taskDocumentOneLiner(document, version);
 }

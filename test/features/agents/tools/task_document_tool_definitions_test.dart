@@ -86,6 +86,10 @@ void main() {
         );
         expect(tool.description, contains('Every new document'));
         expect(
+          tool.description,
+          contains('call this once for each, each with its own title'),
+        );
+        expect(
           (tool.parameters['properties'] as Map)['skillId'].toString(),
           contains('general writing skill'),
         );

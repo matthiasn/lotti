@@ -3417,7 +3417,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get categoryAutomaticInferenceDescription =>
-      'Transcris les nouveaux audios, analyse les nouvelles images et résume les pull requests de cette catégorie automatiquement';
+      'Transcris les nouveaux audios, analyse les nouvelles images, résume les pull requests et décris les documents que tu modifies dans cette catégorie automatiquement';
 
   @override
   String get categoryAutomaticInferenceLabel => 'Inférence automatique';

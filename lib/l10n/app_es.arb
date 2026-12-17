@@ -1426,7 +1426,7 @@
   "categoryAiDefaultsTitle": "Valores predeterminados de IA",
   "categoryAutomaticAgentWakesDescription": "Deja que el asistente de esta categoría se actualice solo cuando cambie una tarea. Se aplica a las tareas nuevas; las existentes conservan su propio ajuste.",
   "categoryAutomaticAgentWakesLabel": "Despierta al asistente automáticamente",
-  "categoryAutomaticInferenceDescription": "Transcribe los audios nuevos, analiza las imágenes nuevas y resume las pull requests de esta categoría automáticamente",
+  "categoryAutomaticInferenceDescription": "Transcribe los audios nuevos, analiza las imágenes nuevas, resume las pull requests y describe los documentos que edites de esta categoría automáticamente",
   "categoryAutomaticInferenceLabel": "Inferencia automática",
   "categoryCreationError": "No se pudo crear la categoría. Por favor, inténtalo de nuevo.",
   "categoryCrumbMovedOut": "Sin categoría",

@@ -1426,7 +1426,7 @@
   "categoryAiDefaultsTitle": "KI-Standardwerte",
   "categoryAutomaticAgentWakesDescription": "Lass den Assistenten in dieser Kategorie sich selbst aktualisieren, wenn sich eine Aufgabe ändert. Gilt für neue Aufgaben; bestehende behalten ihre eigene Einstellung.",
   "categoryAutomaticAgentWakesLabel": "Assistent automatisch wecken",
-  "categoryAutomaticInferenceDescription": "Neue Audioaufnahmen und Bilder in dieser Kategorie automatisch auswerten und Pull-Requests zusammenfassen",
+  "categoryAutomaticInferenceDescription": "Neue Audioaufnahmen und Bilder in dieser Kategorie automatisch auswerten, Pull-Requests zusammenfassen und von dir bearbeitete Dokumente beschreiben",
   "categoryAutomaticInferenceLabel": "Automatische Inferenz",
   "categoryCreationError": "Kategorie konnte nicht erstellt werden. Bitte versuche es erneut.",
   "categoryCrumbMovedOut": "Ohne Kategorie",

@@ -3407,7 +3407,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get categoryAutomaticInferenceDescription =>
-      'Transcrever novo áudio, analisar novas imagens e resumir pull requests nesta categoria automaticamente';
+      'Transcrever novo áudio, analisar novas imagens, resumir pull requests e descrever os documentos que editas nesta categoria automaticamente';
 
   @override
   String get categoryAutomaticInferenceLabel => 'Inferência automática';

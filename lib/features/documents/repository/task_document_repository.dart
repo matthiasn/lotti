@@ -55,6 +55,7 @@ class TaskDocumentRepository {
     required JournalDb journalDb,
     required PersistenceLogic persistenceLogic,
     required JournalRepository journalRepository,
+    this.onHandWritten,
   }) : _db = journalDb,
        _persistence = persistenceLogic,
        _journal = journalRepository;
@@ -62,6 +63,23 @@ class TaskDocumentRepository {
   final JournalDb _db;
   final PersistenceLogic _persistence;
   final JournalRepository _journal;
+
+  /// Told of every version the user wrote by hand that the document now
+  /// shows and that says nothing yet of what its text is — an edit, a first
+  /// text, or a restore of a version that had no one-liner. Whoever listens
+  /// has the text described ([describe]); nothing here waits for it.
+  final void Function(TaskDocumentVersionEntry version)? onHandWritten;
+
+  /// The task that holds document [documentId], or null when no live task
+  /// links to it.
+  Future<String?> taskIdOf(String documentId) async {
+    final holders = await _journal.getLinkedToEntities(linkedTo: documentId);
+    return holders
+        .whereType<Task>()
+        .where((task) => !task.isDeleted)
+        .firstOrNull
+        ?.id;
+  }
 
   /// The live documents linked from task [taskId], oldest first, so a new
   /// document joins the end of the task's section and none moves.
@@ -160,7 +178,9 @@ class TaskDocumentRepository {
   /// document a skill wrote stays that skill's through every later edit, by
   /// hand or by the agent. The summary is not carried: it described the
   /// text before — nor are [oneLiner], [skillRevision] and [sources], which
-  /// belong to the version a skill wrote.
+  /// belong to the version a skill wrote. A version the user wrote that
+  /// comes without a one-liner is handed to [onHandWritten] once the
+  /// document shows it.
   ///
   /// [uuidV5Input] derives the version's id, so a write from task chat applied
   /// twice — on two devices, or again after a crash — writes one version
@@ -268,6 +288,12 @@ class TaskDocumentRepository {
     );
 
     if (pointed && !movedOn) {
+      if (existing == null &&
+          author == TaskDocumentAuthor.user &&
+          version.data.oneLiner == null &&
+          markdown.trim().isNotEmpty) {
+        onHandWritten?.call(version);
+      }
       return (status: TaskDocumentWriteStatus.written, version: version);
     }
     if (movedOn) return _result(TaskDocumentWriteStatus.stale);
@@ -303,13 +329,68 @@ class TaskDocumentRepository {
     if (older is! TaskDocumentVersionEntry) {
       return _result(TaskDocumentWriteStatus.missing);
     }
+    // The same text, so what was said of it still holds: by the skill that
+    // wrote it, on the version, or of a hand-written one afterwards, on the
+    // document while no later version was described in its place.
+    final said = (await document(older.data.documentId))?.data.description;
+    final described = said?.versionId == older.id ? said : null;
     return writeVersion(
       documentId: older.data.documentId,
       markdown: older.data.markdown,
       author: TaskDocumentAuthor.user,
       baseVersionId: baseVersionId,
       restoredFromVersionId: older.id,
+      summary: older.data.summary ?? described?.summary,
+      oneLiner: older.data.oneLiner ?? described?.oneLiner,
     );
+  }
+
+  /// Records what the text of version [versionId] is — [oneLiner] for the
+  /// task's document row, [summary] of the whole — on document [documentId],
+  /// while the document still shows that version; the version row is never
+  /// changed. Returns whether the document carries it afterwards: false when
+  /// the document moved on or is gone, or storing failed.
+  ///
+  /// The write keeps the row's edit instant. Two devices that changed the
+  /// document at once keep the title of the later edit, and a description
+  /// that arrives seconds after the save is no edit of the user's: it must
+  /// not outrank a rename made on another device in between.
+  Future<bool> describe({
+    required String documentId,
+    required String versionId,
+    String? oneLiner,
+    String? summary,
+  }) async {
+    final description = TaskDocumentDescription(
+      versionId: versionId,
+      oneLiner: oneLiner,
+      summary: summary,
+    );
+    var shown = false;
+    final stored = await writeOnStored(
+      journalDb: _db,
+      persistenceLogic: _persistence,
+      id: documentId,
+      build: (current) async {
+        shown =
+            current is TaskDocumentEntry &&
+            current.data.current?.id == versionId;
+        if (current is! TaskDocumentEntry ||
+            !shown ||
+            current.data.description == description) {
+          return null;
+        }
+        final meta = await _persistence.updateMetadata(current.meta);
+        return current.copyWith(
+          meta: meta.copyWith(
+            updatedAt: current.meta.updatedAt,
+            utcOffset: current.meta.utcOffset,
+          ),
+          data: current.data.copyWith(description: description),
+        );
+      },
+    );
+    return stored && shown;
   }
 
   /// Renames document [documentId] to [title]; returns whether the document

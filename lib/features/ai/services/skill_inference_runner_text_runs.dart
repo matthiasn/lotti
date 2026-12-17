@@ -66,6 +66,123 @@ extension _SkillTextRuns on SkillInferenceRunner {
     );
   }
 
+  /// See [SkillInferenceRunner.summarizeTaskDocument].
+  Future<DocumentTextSummary> _summarizeTaskDocument({
+    required ResolvedProfile profile,
+    required String taskId,
+    required String title,
+    required String markdown,
+    required AiArtifactReference output,
+  }) async {
+    final task = await _aiInputRepository.getEntity(taskId);
+    if (task == null) {
+      throw StateError('Task $taskId not found for a document summary');
+    }
+    final skill = documentSummarySkill;
+    final provider = profile.thinkingProvider;
+    final modelId = profile.thinkingModelId;
+    final systemMessage = skill.systemInstructions;
+    final userMessage =
+        '${skill.userInstructions}\n\nTitle: $title\n\n'
+        '<document>\n$markdown\n</document>';
+
+    final start = DateTime.now();
+    final attribution = await _beginAttribution(
+      workType: AiWorkType.textGeneration,
+      source: task,
+      output: output,
+      skill: skill,
+      // Nobody asked for this call: it follows a save, so it is recorded as
+      // automation's, not as the user's request.
+      automationResult: AutomationResult(
+        handled: true,
+        resolvedProfile: profile,
+        skill: skill,
+        skillAssignment: SkillAssignment(skillId: skill.id, automate: true),
+      ),
+      taskId: taskId,
+    );
+    final impactCollector = InferenceImpactCollector();
+    Future<void> account({
+      required String responseText,
+      Usage? usage,
+      AiWorkStatus status = AiWorkStatus.succeeded,
+      String? errorCode,
+      String? errorSummary,
+    }) async => _finalizeAttribution(
+      await _recordAttributedConsumption(
+        attribution: attribution,
+        entryId: task.id,
+        taskId: taskId,
+        categoryId: task.meta.categoryId,
+        skillId: skill.id,
+        provider: provider,
+        modelId: modelId,
+        responseType: skill.skillType.toResponseType,
+        usage: usage,
+        impact: impactCollector.impact,
+        start: start,
+        interactionKind: AiInteractionKind.textGeneration,
+        requestText: '$systemMessage\n$userMessage',
+        responseText: responseText,
+        status: status,
+        errorCode: errorCode,
+        errorSummary: errorSummary,
+      ),
+    );
+    final collected =
+        await _collectStream(
+          _cloudRepository.generate(
+            userMessage,
+            model: modelId,
+            temperature: null,
+            baseUrl: provider.baseUrl,
+            apiKey: provider.apiKey,
+            provider: provider,
+            systemMessage: systemMessage,
+            geminiThinkingMode: _thinkingModeForTarget(
+              (
+                provider: provider,
+                modelId: modelId,
+                model: profile.thinkingModel,
+              ),
+              null,
+            ),
+            impactCollector: impactCollector,
+          ),
+        ).onError<Object>((error, stackTrace) async {
+          // The call is over, so its attribution is closed as failed: an
+          // open one would stay in memory for as long as the app runs. The
+          // caller is told of the call's own failure, whatever closing does.
+          try {
+            await account(
+              responseText: '',
+              status: AiWorkStatus.failed,
+              errorCode: 'document_summary_failed',
+              errorSummary: 'Describing a hand-written document failed.',
+            );
+          } catch (accountingError, accountingStackTrace) {
+            _loggingService.error(
+              LogDomain.ai,
+              accountingError,
+              stackTrace: accountingStackTrace,
+              subDomain: 'summarizeTaskDocument.accounting',
+            );
+          }
+          Error.throwWithStackTrace(error, stackTrace);
+        });
+    await account(responseText: collected.content, usage: collected.usage);
+    final response = collected.content.trim();
+    final summary = generatedPromptSummarySection
+        .firstMatch(response)
+        ?.group(1)
+        ?.trim();
+    return (
+      oneLiner: generatedDocumentOneLiner(response),
+      summary: summary == null || summary.isEmpty ? null : summary,
+    );
+  }
+
   /// The model [skill] writes with: its own where it names one, else
   /// [profile]'s high-end thinking model. Neither falls back to another: a
   /// missing one throws [DocumentModelUnavailable] before any call.

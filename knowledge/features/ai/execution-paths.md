@@ -99,7 +99,10 @@ sequenceDiagram
 `AiResponseType.taskSummary` and `AiResponseType.checklistUpdates` are
 **deprecated**, kept only for persistence compatibility. A prompt is a task
 document now (ADR 0190), written by `SkillInferenceRunner.generateTaskDocument`;
-prompts older builds stored as AI responses keep their cards.
+prompts older builds stored as AI responses keep their cards. A document
+version the user wrote by hand is described afterwards by
+`SkillInferenceRunner.summarizeTaskDocument`, with the profile's thinking
+model, where the task's category has automatic inference on ([Task documents](../documents.md#describing-a-hand-written-version)).
 `UnifiedAiInferenceRepository.runInference` skips prompts of those types and of
 `AiResponseType.imageGeneration`, whose prompt path the cover-art skill replaced
 (`isLegacyType`).

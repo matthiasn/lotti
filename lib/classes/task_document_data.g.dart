@@ -14,10 +14,35 @@ _TaskDocumentData _$TaskDocumentDataFromJson(Map<String, dynamic> json) =>
           : TaskDocumentVersionRef.fromJson(
               json['current'] as Map<String, dynamic>,
             ),
+      description: json['description'] == null
+          ? null
+          : TaskDocumentDescription.fromJson(
+              json['description'] as Map<String, dynamic>,
+            ),
     );
 
 Map<String, dynamic> _$TaskDocumentDataToJson(_TaskDocumentData instance) =>
-    <String, dynamic>{'title': instance.title, 'current': instance.current};
+    <String, dynamic>{
+      'title': instance.title,
+      'current': instance.current,
+      'description': instance.description,
+    };
+
+_TaskDocumentDescription _$TaskDocumentDescriptionFromJson(
+  Map<String, dynamic> json,
+) => _TaskDocumentDescription(
+  versionId: json['versionId'] as String,
+  oneLiner: json['oneLiner'] as String?,
+  summary: json['summary'] as String?,
+);
+
+Map<String, dynamic> _$TaskDocumentDescriptionToJson(
+  _TaskDocumentDescription instance,
+) => <String, dynamic>{
+  'versionId': instance.versionId,
+  'oneLiner': instance.oneLiner,
+  'summary': instance.summary,
+};
 
 _TaskDocumentVersionRef _$TaskDocumentVersionRefFromJson(
   Map<String, dynamic> json,

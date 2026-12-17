@@ -19,7 +19,10 @@ mixin _$TaskDocumentData {
 /// What the document is called on the task, e.g. "Client one-pager".
  String get title;/// The version the document shows; null until its first version is
 /// written.
- TaskDocumentVersionRef? get current;
+ TaskDocumentVersionRef? get current;/// What a hand-written version's text is, said after it was written —
+/// the version row itself never changes. It counts only while [current]
+/// is the version it names.
+ TaskDocumentDescription? get description;
 /// Create a copy of TaskDocumentData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +36,20 @@ $TaskDocumentDataCopyWith<TaskDocumentData> get copyWith => _$TaskDocumentDataCo
 @override
 bool operator ==(Object other) {
   final _this = this as TaskDocumentData;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentData&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.current, _this.current) || other.current == _this.current));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentData&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.current, _this.current) || other.current == _this.current)&&(identical(other.description, _this.description) || other.description == _this.description));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TaskDocumentData;
-  return Object.hash(runtimeType,_this.title,_this.current);
+  return Object.hash(runtimeType,_this.title,_this.current,_this.description);
 }
 
 @override
 String toString() {
   final _this = this as TaskDocumentData;
-  return 'TaskDocumentData(title: ${_this.title}, current: ${_this.current})';
+  return 'TaskDocumentData(title: ${_this.title}, current: ${_this.current}, description: ${_this.description})';
 }
 
 
@@ -57,11 +60,11 @@ abstract mixin class $TaskDocumentDataCopyWith<$Res>  {
   factory $TaskDocumentDataCopyWith(TaskDocumentData value, $Res Function(TaskDocumentData) _then) = _$TaskDocumentDataCopyWithImpl;
 @useResult
 $Res call({
- String title, TaskDocumentVersionRef? current
+ String title, TaskDocumentVersionRef? current, TaskDocumentDescription? description
 });
 
 
-$TaskDocumentVersionRefCopyWith<$Res>? get current;
+$TaskDocumentVersionRefCopyWith<$Res>? get current;$TaskDocumentDescriptionCopyWith<$Res>? get description;
 
 }
 /// @nodoc
@@ -74,11 +77,12 @@ class _$TaskDocumentDataCopyWithImpl<$Res>
 
 /// Create a copy of TaskDocumentData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? current = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? current = freezed,Object? description = freezed,}) {
   return _then(TaskDocumentData(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,current: freezed == current ? _self.current : current // ignore: cast_nullable_to_non_nullable
-as TaskDocumentVersionRef?,
+as TaskDocumentVersionRef?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as TaskDocumentDescription?,
   ));
 }
 /// Create a copy of TaskDocumentData
@@ -92,6 +96,18 @@ $TaskDocumentVersionRefCopyWith<$Res>? get current {
 
   return $TaskDocumentVersionRefCopyWith<$Res>(_self.current!, (value) {
     return _then(_self.copyWith(current: value));
+  });
+}/// Create a copy of TaskDocumentData
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TaskDocumentDescriptionCopyWith<$Res>? get description {
+    if (_self.description == null) {
+    return null;
+  }
+
+  return $TaskDocumentDescriptionCopyWith<$Res>(_self.description!, (value) {
+    return _then(_self.copyWith(description: value));
   });
 }
 }
@@ -175,10 +191,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  TaskDocumentVersionRef? current)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  TaskDocumentVersionRef? current,  TaskDocumentDescription? description)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TaskDocumentData() when $default != null:
-return $default(_that.title,_that.current);case _:
+return $default(_that.title,_that.current,_that.description);case _:
   return orElse();
 
 }
@@ -196,10 +212,10 @@ return $default(_that.title,_that.current);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  TaskDocumentVersionRef? current)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  TaskDocumentVersionRef? current,  TaskDocumentDescription? description)  $default,) {final _that = this;
 switch (_that) {
 case _TaskDocumentData():
-return $default(_that.title,_that.current);case _:
+return $default(_that.title,_that.current,_that.description);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -216,10 +232,10 @@ return $default(_that.title,_that.current);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  TaskDocumentVersionRef? current)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  TaskDocumentVersionRef? current,  TaskDocumentDescription? description)?  $default,) {final _that = this;
 switch (_that) {
 case _TaskDocumentData() when $default != null:
-return $default(_that.title,_that.current);case _:
+return $default(_that.title,_that.current,_that.description);case _:
   return null;
 
 }
@@ -231,7 +247,7 @@ return $default(_that.title,_that.current);case _:
 @JsonSerializable()
 
 class _TaskDocumentData implements TaskDocumentData {
-  const _TaskDocumentData({required this.title, this.current});
+  const _TaskDocumentData({required this.title, this.current, this.description});
   factory _TaskDocumentData.fromJson(Map<String, dynamic> json) => _$TaskDocumentDataFromJson(json);
 
 /// What the document is called on the task, e.g. "Client one-pager".
@@ -239,6 +255,10 @@ class _TaskDocumentData implements TaskDocumentData {
 /// The version the document shows; null until its first version is
 /// written.
 @override final  TaskDocumentVersionRef? current;
+/// What a hand-written version's text is, said after it was written —
+/// the version row itself never changes. It counts only while [current]
+/// is the version it names.
+@override final  TaskDocumentDescription? description;
 
 /// Create a copy of TaskDocumentData
 /// with the given fields replaced by the non-null parameter values.
@@ -253,18 +273,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentData&&(identical(other.title, title) || other.title == title)&&(identical(other.current, current) || other.current == current));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentData&&(identical(other.title, title) || other.title == title)&&(identical(other.current, current) || other.current == current)&&(identical(other.description, description) || other.description == description));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,title,current);
+    return Object.hash(runtimeType,title,current,description);
 }
 
 @override
 String toString() {
-    return 'TaskDocumentData(title: $title, current: $current)';
+    return 'TaskDocumentData(title: $title, current: $current, description: $description)';
 }
 
 
@@ -275,11 +295,11 @@ abstract mixin class _$TaskDocumentDataCopyWith<$Res> implements $TaskDocumentDa
   factory _$TaskDocumentDataCopyWith(_TaskDocumentData value, $Res Function(_TaskDocumentData) _then) = __$TaskDocumentDataCopyWithImpl;
 @override @useResult
 $Res call({
- String title, TaskDocumentVersionRef? current
+ String title, TaskDocumentVersionRef? current, TaskDocumentDescription? description
 });
 
 
-@override $TaskDocumentVersionRefCopyWith<$Res>? get current;
+@override $TaskDocumentVersionRefCopyWith<$Res>? get current;@override $TaskDocumentDescriptionCopyWith<$Res>? get description;
 
 }
 /// @nodoc
@@ -292,11 +312,12 @@ class __$TaskDocumentDataCopyWithImpl<$Res>
 
 /// Create a copy of TaskDocumentData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? current = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? current = freezed,Object? description = freezed,}) {
   return _then(_TaskDocumentData(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,current: freezed == current ? _self.current : current // ignore: cast_nullable_to_non_nullable
-as TaskDocumentVersionRef?,
+as TaskDocumentVersionRef?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as TaskDocumentDescription?,
   ));
 }
 
@@ -312,7 +333,301 @@ $TaskDocumentVersionRefCopyWith<$Res>? get current {
   return $TaskDocumentVersionRefCopyWith<$Res>(_self.current!, (value) {
     return _then(_self.copyWith(current: value));
   });
+}/// Create a copy of TaskDocumentData
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TaskDocumentDescriptionCopyWith<$Res>? get description {
+    if (_self.description == null) {
+    return null;
+  }
+
+  return $TaskDocumentDescriptionCopyWith<$Res>(_self.description!, (value) {
+    return _then(_self.copyWith(description: value));
+  });
 }
+}
+
+
+/// @nodoc
+mixin _$TaskDocumentDescription {
+
+/// The version described.
+ String get versionId;/// The text in a sentence or two, for the task's document row.
+ String? get oneLiner;/// What the whole text says, in a sentence or two.
+ String? get summary;
+/// Create a copy of TaskDocumentDescription
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TaskDocumentDescriptionCopyWith<TaskDocumentDescription> get copyWith => _$TaskDocumentDescriptionCopyWithImpl<TaskDocumentDescription>(this as TaskDocumentDescription, _$identity);
+
+  /// Serializes this TaskDocumentDescription to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as TaskDocumentDescription;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentDescription&&(identical(other.versionId, _this.versionId) || other.versionId == _this.versionId)&&(identical(other.oneLiner, _this.oneLiner) || other.oneLiner == _this.oneLiner)&&(identical(other.summary, _this.summary) || other.summary == _this.summary));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as TaskDocumentDescription;
+  return Object.hash(runtimeType,_this.versionId,_this.oneLiner,_this.summary);
+}
+
+@override
+String toString() {
+  final _this = this as TaskDocumentDescription;
+  return 'TaskDocumentDescription(versionId: ${_this.versionId}, oneLiner: ${_this.oneLiner}, summary: ${_this.summary})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TaskDocumentDescriptionCopyWith<$Res>  {
+  factory $TaskDocumentDescriptionCopyWith(TaskDocumentDescription value, $Res Function(TaskDocumentDescription) _then) = _$TaskDocumentDescriptionCopyWithImpl;
+@useResult
+$Res call({
+ String versionId, String? oneLiner, String? summary
+});
+
+
+
+
+}
+/// @nodoc
+class _$TaskDocumentDescriptionCopyWithImpl<$Res>
+    implements $TaskDocumentDescriptionCopyWith<$Res> {
+  _$TaskDocumentDescriptionCopyWithImpl(this._self, this._then);
+
+  final TaskDocumentDescription _self;
+  final $Res Function(TaskDocumentDescription) _then;
+
+/// Create a copy of TaskDocumentDescription
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? versionId = null,Object? oneLiner = freezed,Object? summary = freezed,}) {
+  return _then(TaskDocumentDescription(
+versionId: null == versionId ? _self.versionId : versionId // ignore: cast_nullable_to_non_nullable
+as String,oneLiner: freezed == oneLiner ? _self.oneLiner : oneLiner // ignore: cast_nullable_to_non_nullable
+as String?,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TaskDocumentDescription].
+extension TaskDocumentDescriptionPatterns on TaskDocumentDescription {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TaskDocumentDescription value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TaskDocumentDescription() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TaskDocumentDescription value)  $default,){
+final _that = this;
+switch (_that) {
+case _TaskDocumentDescription():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TaskDocumentDescription value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TaskDocumentDescription() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String versionId,  String? oneLiner,  String? summary)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TaskDocumentDescription() when $default != null:
+return $default(_that.versionId,_that.oneLiner,_that.summary);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String versionId,  String? oneLiner,  String? summary)  $default,) {final _that = this;
+switch (_that) {
+case _TaskDocumentDescription():
+return $default(_that.versionId,_that.oneLiner,_that.summary);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String versionId,  String? oneLiner,  String? summary)?  $default,) {final _that = this;
+switch (_that) {
+case _TaskDocumentDescription() when $default != null:
+return $default(_that.versionId,_that.oneLiner,_that.summary);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TaskDocumentDescription implements TaskDocumentDescription {
+  const _TaskDocumentDescription({required this.versionId, this.oneLiner, this.summary});
+  factory _TaskDocumentDescription.fromJson(Map<String, dynamic> json) => _$TaskDocumentDescriptionFromJson(json);
+
+/// The version described.
+@override final  String versionId;
+/// The text in a sentence or two, for the task's document row.
+@override final  String? oneLiner;
+/// What the whole text says, in a sentence or two.
+@override final  String? summary;
+
+/// Create a copy of TaskDocumentDescription
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TaskDocumentDescriptionCopyWith<_TaskDocumentDescription> get copyWith => __$TaskDocumentDescriptionCopyWithImpl<_TaskDocumentDescription>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TaskDocumentDescriptionToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentDescription&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.oneLiner, oneLiner) || other.oneLiner == oneLiner)&&(identical(other.summary, summary) || other.summary == summary));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,versionId,oneLiner,summary);
+}
+
+@override
+String toString() {
+    return 'TaskDocumentDescription(versionId: $versionId, oneLiner: $oneLiner, summary: $summary)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TaskDocumentDescriptionCopyWith<$Res> implements $TaskDocumentDescriptionCopyWith<$Res> {
+  factory _$TaskDocumentDescriptionCopyWith(_TaskDocumentDescription value, $Res Function(_TaskDocumentDescription) _then) = __$TaskDocumentDescriptionCopyWithImpl;
+@override @useResult
+$Res call({
+ String versionId, String? oneLiner, String? summary
+});
+
+
+
+
+}
+/// @nodoc
+class __$TaskDocumentDescriptionCopyWithImpl<$Res>
+    implements _$TaskDocumentDescriptionCopyWith<$Res> {
+  __$TaskDocumentDescriptionCopyWithImpl(this._self, this._then);
+
+  final _TaskDocumentDescription _self;
+  final $Res Function(_TaskDocumentDescription) _then;
+
+/// Create a copy of TaskDocumentDescription
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? versionId = null,Object? oneLiner = freezed,Object? summary = freezed,}) {
+  return _then(_TaskDocumentDescription(
+versionId: null == versionId ? _self.versionId : versionId // ignore: cast_nullable_to_non_nullable
+as String,oneLiner: freezed == oneLiner ? _self.oneLiner : oneLiner // ignore: cast_nullable_to_non_nullable
+as String?,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
 }
 
 

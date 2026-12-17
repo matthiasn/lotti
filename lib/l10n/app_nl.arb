@@ -1647,7 +1647,7 @@
   "categoryAiDefaultsTitle": "AI standaard",
   "categoryAutomaticAgentWakesDescription": "Wanneer een taak verandert, wordt de assistent in deze categorie automatisch geactiveerd. Geldt voor nieuwe taken; bestaande houden hun eigen instelling.",
   "categoryAutomaticAgentWakesLabel": "De assistent automatisch activeren",
-  "categoryAutomaticInferenceDescription": "Nieuwe audio automatisch transcriberen, nieuwe afbeeldingen analyseren en pull requests in deze categorie samenvatten",
+  "categoryAutomaticInferenceDescription": "Nieuwe audio automatisch transcriberen, nieuwe afbeeldingen analyseren, pull requests samenvatten en documenten die je bewerkt beschrijven in deze categorie",
   "categoryAutomaticInferenceLabel": "Automatische inferentie",
   "categoryCreationError": "Aanmaken van categorie is mislukt. Probeer het opnieuw.",
   "categoryCrumbMovedOut": "Zonder categorie",

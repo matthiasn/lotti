@@ -5631,7 +5631,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryAutomaticInferenceDescription.
   ///
   /// In en, this message translates to:
-  /// **'Transcribe new audio, analyze new images and summarize pull requests in this category automatically'**
+  /// **'Transcribe new audio, analyze new images, summarize pull requests and describe documents you edit in this category automatically'**
   String get categoryAutomaticInferenceDescription;
 
   /// No description provided for @categoryAutomaticInferenceLabel.

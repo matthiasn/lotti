@@ -45,6 +45,10 @@ class SkillDocumentDraft {
   final Set<DocumentSource> sources;
 }
 
+/// What a model said a document's text is, for a version written by hand;
+/// either part is null when it gave none.
+typedef DocumentTextSummary = ({String? oneLiner, String? summary});
+
 /// Why no model can write a document skill's text.
 enum DocumentModelProblem {
   /// The skill names no model and the task's profile has no high-end model.

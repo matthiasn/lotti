@@ -635,5 +635,197 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
         });
       }
     });
+
+    group('summarizeTaskDocument', () {
+      Future<DocumentTextSummary> summarize(ResolvedProfile profile) =>
+          runner.summarizeTaskDocument(
+            profile: profile,
+            taskId: 'task-doc',
+            title: 'Feeding plan',
+            markdown: 'Feed the colony at noon.',
+            output: output,
+          );
+
+      test("reads the title and the text with the profile's thinking model — "
+          'not the high-end one, and nothing else of the task — and answers '
+          'with the one-liner and the summary', () async {
+        stubTaskContext();
+        stubLoggingEvent();
+        stubResponse(
+          '## One-liner\nWhen the colony is fed.\n\n'
+          '## Summary\nThe colony is fed at noon.',
+        );
+        final profile = profileWithHighEnd();
+
+        final described = await summarize(profile);
+
+        expect(described.oneLiner, 'When the colony is fed.');
+        expect(described.summary, 'The colony is fed at noon.');
+        final captured = verify(
+          () => mockCloudRepo.generate(
+            captureAny(),
+            model: captureAny(named: 'model'),
+            temperature: any(named: 'temperature'),
+            baseUrl: any(named: 'baseUrl'),
+            apiKey: any(named: 'apiKey'),
+            provider: captureAny(named: 'provider'),
+            systemMessage: captureAny(named: 'systemMessage'),
+            impactCollector: any(named: 'impactCollector'),
+          ),
+        ).captured;
+        final userMessage = captured[0] as String;
+        expect(userMessage, contains('Title: Feeding plan'));
+        expect(
+          userMessage,
+          contains('<document>\nFeed the colony at noon.\n</document>'),
+        );
+        expect(captured[1], profile.thinkingModelId);
+        expect(captured[1], isNot('models/high-end'));
+        expect(captured[2], profile.thinkingProvider);
+        expect(captured[3], documentSummarySkill.systemInstructions);
+        verifyNever(
+          () => mockAiInputRepo.buildTaskDetailsJson(id: any(named: 'id')),
+        );
+      });
+
+      test('answers with null for a part the model left out', () async {
+        stubTaskContext();
+        stubLoggingEvent();
+        stubResponse('## One-liner\nWhen the colony is fed.');
+
+        final described = await summarize(profileWithHighEnd());
+
+        expect(described.oneLiner, 'When the colony is fed.');
+        expect(described.summary, isNull);
+      });
+
+      test('answers with nothing for a response in no section, or with an '
+          'empty summary', () async {
+        stubTaskContext();
+        stubLoggingEvent();
+        stubResponse('It is a feeding plan.\n\n## Summary\n  ');
+
+        final described = await summarize(profileWithHighEnd());
+
+        expect(described.oneLiner, isNull);
+        expect(described.summary, isNull);
+      });
+
+      test('attributes the call to the version described, as text work the '
+          'summary skill did unasked — automation, not a request of the '
+          "user's — and finalizes it", () async {
+        final attribution = _registerInteractionCapture();
+        stubTaskContext();
+        stubLoggingEvent();
+        stubResponse('## One-liner\nO\n\n## Summary\nS');
+
+        await summarize(profileWithHighEnd());
+
+        final start =
+            verify(
+                  () => attribution.service.begin(captureAny()),
+                ).captured.single
+                as AiAttributionStart;
+        expect(start.intendedOutputs, [output]);
+        expect(start.taskId, 'task-doc');
+        expect(start.workType, AiWorkType.textGeneration);
+        expect(start.trigger.skillId, documentSummarySkillId);
+        expect(start.trigger.type, AiTriggerType.automatic);
+        expect(start.initiator.type, AiActorType.automation);
+        expect(start.initiator.id, 'automation:$documentSummarySkillId');
+        expect(_capturedEvents(attribution), hasLength(1));
+        verify(() => attribution.service.finalize(any())).called(1);
+      });
+
+      group('a call that fails', () {
+        final failure = StateError('offline');
+
+        void stubFailure() => when(
+          () => mockCloudRepo.generate(
+            any(),
+            model: any(named: 'model'),
+            temperature: any(named: 'temperature'),
+            baseUrl: any(named: 'baseUrl'),
+            apiKey: any(named: 'apiKey'),
+            provider: any(named: 'provider'),
+            systemMessage: any(named: 'systemMessage'),
+            impactCollector: any(named: 'impactCollector'),
+          ),
+        ).thenAnswer((_) => Stream.error(failure));
+
+        test('closes its attribution as failed, so no session stays open, '
+            "and fails with the call's own error", () async {
+          final attribution = _registerInteractionCapture();
+          stubTaskContext();
+          stubLoggingEvent();
+          stubFailure();
+
+          await expectLater(
+            summarize(profileWithHighEnd()),
+            throwsA(same(failure)),
+          );
+
+          final closed =
+              verify(
+                    () => attribution.service.finalize(captureAny()),
+                  ).captured.single
+                  as AiWorkAttribution;
+          expect(closed.status, AiWorkStatus.failed);
+          expect(closed.errorCode, 'document_summary_failed');
+          expect(closed.primaryOutput, output);
+          expect(_capturedEvents(attribution), hasLength(1));
+        });
+
+        test('still fails with its own error when closing the attribution '
+            'fails too, which is logged', () async {
+          final attribution = _registerInteractionCapture();
+          stubTaskContext();
+          stubLoggingEvent();
+          stubLoggingException();
+          stubFailure();
+          final closing = StateError('ledger closed');
+          when(
+            () => attribution.service.finalize(any()),
+          ).thenThrow(closing);
+
+          await expectLater(
+            summarize(profileWithHighEnd()),
+            throwsA(same(failure)),
+          );
+
+          verify(
+            () => mockLoggingService.error(
+              LogDomain.ai,
+              closing,
+              stackTrace: any<StackTrace?>(
+                named: 'stackTrace',
+                that: isNotNull,
+              ),
+              subDomain: 'summarizeTaskDocument.accounting',
+            ),
+          ).called(1);
+        });
+      });
+
+      test('throws for a task that is gone, before any call', () async {
+        when(
+          () => mockAiInputRepo.getEntity('task-doc'),
+        ).thenAnswer((_) async => null);
+
+        await expectLater(summarize(profileWithHighEnd()), throwsStateError);
+        verifyNever(
+          () => mockCloudRepo.generate(
+            any(),
+            model: any(named: 'model'),
+            temperature: any(named: 'temperature'),
+            baseUrl: any(named: 'baseUrl'),
+            apiKey: any(named: 'apiKey'),
+            provider: any(named: 'provider'),
+            systemMessage: any(named: 'systemMessage'),
+            impactCollector: any(named: 'impactCollector'),
+          ),
+        );
+      });
+    });
   }
 }
