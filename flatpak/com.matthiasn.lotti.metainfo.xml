@@ -40,6 +40,11 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.138" date="2026-12-17">
+      <description>
+        <p>Changed: Goals now opens on what needs you today. The page starts with your coach's one line ("2 goals need you today. Reading is behind: 0 of 7.") and a control that reads it aloud together with the goals that wait. Under it your goals are grouped under "Today", "Any day this week" and "Not today". Each goal shows one slot per time it asks for, the count in words ("2 of 3 this week"), what it asks for today with "Mark done" right on the row, and its next step with the day it is due. A goal you just marked stays where it was, with "Undo". A goal's own page opens with the same count and button. What each goal's agent wrote, and the question it asked, are on the goal's page.</p>
+      </description>
+    </release>
     <release version="1.1.137" date="2026-12-16">
       <description>
         <p>Added: a goal now has a next step, and a task can say which goals it is for. Goals were measured but had no tie to the work that moves them. A task's details have a new Goals row where you pick one or more goals, and the goal page shows the next step: the open task due soonest, with how many more are open and done, and a button to add one. The goal's agent sees those tasks and, when a goal has no open step, may suggest one small task; it is only created once you accept it. Needs Goals switched on.</p>
