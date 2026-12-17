@@ -3907,6 +3907,11 @@ void main() {
           goalsRouteHidesBottomNav(goalsLocationFor('/goals/create')),
           isTrue,
         );
+        // The guided setup pins its answer field to the bottom edge.
+        expect(
+          goalsRouteHidesBottomNav(goalsLocationFor('/goals/new')),
+          isTrue,
+        );
         expect(
           goalsRouteHidesBottomNav(goalsLocationFor('/goals/settings')),
           isFalse,

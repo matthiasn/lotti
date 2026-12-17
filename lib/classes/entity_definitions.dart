@@ -343,6 +343,16 @@ sealed class EntityDefinition with _$EntityDefinition {
     /// notification. Defaults to true so habits created before the field
     /// existed keep the documented behaviour.
     @Default(true) bool autoCompleteNotify,
+
+    /// The situation a promise answers ("when I want to skip a run"). A
+    /// habit with a cue is a promise: it has no schedule to be due on, it
+    /// is kept when its situation comes up, and it belongs to the goal in
+    /// `goalAgentId`. A build that does not know these two fields drops
+    /// them when it saves the habit (ADR 0195).
+    String? cue,
+
+    /// The goal agent a promise serves; set together with `cue`.
+    String? goalAgentId,
   }) = HabitDefinition;
 
   const factory dashboard({

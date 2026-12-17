@@ -77,7 +77,10 @@ class HabitHeatmapController extends Notifier<HabitHeatmapData> {
     _definitionsSubscription = _repository.watchHabitDefinitions().listen((
       definitions,
     ) async {
-      _habitDefinitions = definitions.where((h) => h.active).toList();
+      // A promise has no schedule to draw a day against.
+      _habitDefinitions = definitions
+          .where((h) => h.active && h.cue == null)
+          .toList();
       await _refreshAndRecompute();
     });
 

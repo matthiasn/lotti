@@ -166,6 +166,11 @@ auto-completions are both ordinary `success` records and maintain the streak.
 still exist in settings and storage, but the main tab derives only from active
 definitions.
 
+**A habit with a `cue` is a goal's promise and is left out too**
+([goals](goals.md#the-promise), ADR 0195). It has no schedule to be due or
+missed against, so `HabitsController` and `HabitHeatmapController` drop it
+before deriving anything: no list, count, streak, chart or heatmap row.
+
 ## Completion refresh lifecycle
 
 Completion notifications debounce the database query itself by 200 ms. Initial

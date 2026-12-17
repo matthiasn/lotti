@@ -301,7 +301,7 @@ void main() {
     );
 
     await tester.tap(find.byKey(const ValueKey('unified-goals-empty-cta')));
-    expect(navigated, [goalCreatePath]);
+    expect(navigated, [goalSetupPath]);
   });
 
   testWidgets('dormant goals remain reachable through the archive doorway', (
@@ -452,7 +452,7 @@ void main() {
 
     await tester.tap(find.byType(DesignSystemFloatingActionButton));
     await tester.pump();
-    expect(navigated, ['/goals/create']);
+    expect(navigated, [goalSetupPath]);
   });
 
   group('the mobile navigation launcher owns the create action', () {
@@ -550,7 +550,7 @@ void main() {
       );
 
       action!.onPressed();
-      expect(navigated, ['/goals/create']);
+      expect(navigated, [goalSetupPath]);
     });
   });
 

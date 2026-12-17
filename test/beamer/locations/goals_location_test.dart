@@ -4,6 +4,7 @@ import 'package:lotti/beamer/locations/goals_location.dart';
 import 'package:lotti/features/goals/ui/pages/create_goal_agent_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_chat_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_detail_page.dart';
+import 'package:lotti/features/goals/ui/pages/goal_setup_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_timeline_page.dart';
 import 'package:lotti/features/goals/ui/pages/unified_goals_page.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
@@ -51,6 +52,7 @@ void main() {
         expect(location.pathPatterns, [
           '/goals',
           '/goals/create',
+          '/goals/new',
           '/goals/details/:agentId',
           '/goals/details/:agentId/edit',
           '/goals/details/:agentId/chat',
@@ -78,6 +80,16 @@ void main() {
       expect(pages.length, 1);
       expect(pages.single.key, const ValueKey('goals'));
       expect(pages.single.child, isA<UnifiedGoalsPage>());
+    });
+
+    testWidgets('hosts the guided setup under /goals/new, over the list', (
+      tester,
+    ) async {
+      final pages = await pagesFor(tester, goalSetupPath);
+      expect(pages.length, 2);
+      expect(pages.first.child, isA<UnifiedGoalsPage>());
+      expect(pages.last.key, const ValueKey('goals-new'));
+      expect(pages.last.child, isA<GoalSetupPage>());
     });
 
     testWidgets('hosts the creation wizard under /goals/create', (

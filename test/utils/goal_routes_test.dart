@@ -11,6 +11,9 @@ void main() {
       expect(goalEditPath('g1'), startsWith(goalDetailPath('g1')));
       expect(goalTimelinePath('g1'), startsWith(goalDetailPath('g1')));
       expect(goalCreatePath, startsWith(goalsRootPath));
+      expect(goalSetupPath, startsWith(goalsRootPath));
+      // The guided setup and the form are two pages.
+      expect(goalSetupPath, isNot(goalCreatePath));
     });
 
     test('the creation route can carry an intention, encoded, and reads '

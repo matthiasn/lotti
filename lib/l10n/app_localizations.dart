@@ -15516,6 +15516,72 @@ abstract class AppLocalizations {
   /// **'today'**
   String get goalProgressToday;
 
+  /// Button that opens the sheet to write a goal's promise.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a promise'**
+  String get goalPromiseAdd;
+
+  /// Tooltip of the edit action on the promise card.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your promise'**
+  String get goalPromiseEdit;
+
+  /// Shown on a goal's page while the goal has no promise yet.
+  ///
+  /// In en, this message translates to:
+  /// **'A promise is what you do when it gets hard. It keeps you going on the days you would rather stop.'**
+  String get goalPromiseEmpty;
+
+  /// Button on the promise card: the promise was kept today.
+  ///
+  /// In en, this message translates to:
+  /// **'I kept it today'**
+  String get goalPromiseKeep;
+
+  /// How many days this week the promise was kept.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Kept once this week} other{Kept {count} times this week}}'**
+  String goalPromiseKeptCount(int count);
+
+  /// Said to a screen reader before Undo once the promise was kept today.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept today'**
+  String get goalPromiseKeptToday;
+
+  /// Example in the second promise field.
+  ///
+  /// In en, this message translates to:
+  /// **'I put on my shoes and walk for ten minutes'**
+  String get goalPromiseThenHint;
+
+  /// Label of the second promise field: what the user does then.
+  ///
+  /// In en, this message translates to:
+  /// **'What I do then'**
+  String get goalPromiseThenLabel;
+
+  /// Heading of the promise card on a goal's page, and of its sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your promise'**
+  String get goalPromiseTitle;
+
+  /// Example in the first promise field.
+  ///
+  /// In en, this message translates to:
+  /// **'When I want to skip a run'**
+  String get goalPromiseWhenHint;
+
+  /// Label of the first promise field: the hard situation.
+  ///
+  /// In en, this message translates to:
+  /// **'When it gets hard'**
+  String get goalPromiseWhenLabel;
+
   /// No description provided for @goalQuestionBannerCta.
   ///
   /// In en, this message translates to:
@@ -15659,6 +15725,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The wider window'**
   String get goalReportSectionWindow;
+
+  /// Button that leaves the guided goal setup for the form.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill it in myself'**
+  String get goalSetupByHand;
+
+  /// Header of the guided goal setup while a question is asked.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal. Question {number} of {total}'**
+  String goalSetupCaption(int number, int total);
+
+  /// Header of the guided goal setup on the proposal.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal. Last step'**
+  String get goalSetupCaptionProposal;
+
+  /// Header of the guided goal setup while the proposal is made.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal. Almost done'**
+  String get goalSetupCaptionThinking;
+
+  /// Goes back one question: the screen-reader label of Undo beside the saved answer, and a button after a failed proposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Change my last answer'**
+  String get goalSetupChangeAnswer;
+
+  /// Screen-reader label of a proposal row.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {label}: {text}'**
+  String goalSetupChangePart(String label, String text);
+
+  /// The coach's line when the proposal could not be made.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not put it together just now. Your answers are saved.'**
+  String get goalSetupFailed;
+
+  /// Shown under the answer field after spoken words landed in it.
+  ///
+  /// In en, this message translates to:
+  /// **'Did I hear you right? Change the words if not, then send.'**
+  String get goalSetupHeardRight;
+
+  /// Tooltip of the stepper's minus in the routine sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Less often'**
+  String get goalSetupLessOften;
+
+  /// Tooltip of the stepper's plus in the routine sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'More often'**
+  String get goalSetupMoreOften;
+
+  /// The coach's line when no model is set up for the proposal.
+  ///
+  /// In en, this message translates to:
+  /// **'I need a model to put your goal together. Choose one in Settings, or fill it in yourself.'**
+  String get goalSetupNoModel;
+
+  /// Value of a proposal row that has nothing yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get goalSetupNotSet;
+
+  /// Label of the goal row in the proposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get goalSetupPartGoal;
+
+  /// Label of the weekly routine row in the proposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Each week'**
+  String get goalSetupPartRoutine;
+
+  /// Hint under the proposal's rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a part to change it.'**
+  String get goalSetupPartsHint;
+
+  /// The coach's line above the proposal.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your goal: {title}. Shall we start?'**
+  String goalSetupProposalLine(String title);
+
+  /// Second question of the guided goal setup.
+  ///
+  /// In en, this message translates to:
+  /// **'What would be the best thing about it?'**
+  String get goalSetupQuestionBest;
+
+  /// Fourth question of the guided goal setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Some days it will be hard. What will you do then?'**
+  String get goalSetupQuestionHard;
+
+  /// Help under the fourth question of the guided goal setup.
+  ///
+  /// In en, this message translates to:
+  /// **'This becomes your promise.'**
+  String get goalSetupQuestionHardHelp;
+
+  /// Third question of the guided goal setup.
+  ///
+  /// In en, this message translates to:
+  /// **'What is one small step you can take this week?'**
+  String get goalSetupQuestionStep;
+
+  /// First question of the guided goal setup.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want this year?'**
+  String get goalSetupQuestionWant;
+
+  /// Help under the first question of the guided goal setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it or write it the way you would tell a friend.'**
+  String get goalSetupQuestionWantHelp;
+
+  /// Label of the routine's name field.
+  ///
+  /// In en, this message translates to:
+  /// **'What you do'**
+  String get goalSetupRoutineName;
+
+  /// The answer to the question before, shown under the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {answer}'**
+  String goalSetupSaved(String answer);
+
+  /// Shown when the accepted goal could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Nothing is lost.'**
+  String get goalSetupSaveFailed;
+
+  /// Button that skips the fourth question of the guided goal setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this question'**
+  String get goalSetupSkip;
+
+  /// Label of the switch that turns the coach's voice on or off in a session.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get goalSetupSound;
+
+  /// Button that accepts the proposal and creates the goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, start'**
+  String get goalSetupStart;
+
+  /// The coach's line while the proposal is made.
+  ///
+  /// In en, this message translates to:
+  /// **'I am putting your goal together.'**
+  String get goalSetupThinking;
+
+  /// How often a week a routine is done.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Once a week} other{{count} times a week}}'**
+  String goalSetupTimesPerWeek(int count);
+
+  /// Title of the guided goal setup session.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal'**
+  String get goalSetupTitle;
+
+  /// Button that retries the proposal or the save.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get goalSetupTryAgain;
+
+  /// Hint in the answer field of the guided goal setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Write here'**
+  String get goalSetupWriteHere;
 
   /// Goals list: the first load of the goals failed.
   ///

@@ -11,7 +11,12 @@ const goalWorkTitleLimit = 120;
 /// next step, the other open ones, the latest finished — so the agent
 /// judges effort from what was done rather than guessing, and knows when no
 /// next step is set. Always present, since "no tasks yet" is itself a fact.
-Map<String, Object?> goalWorkFacts(List<Task> tasks) {
+/// [promise] is the goal's promise (`goalPromiseFacts`), named only when
+/// the goal has one.
+Map<String, Object?> goalWorkFacts(
+  List<Task> tasks, {
+  Map<String, Object?>? promise,
+}) {
   final open = goalOpenTasks(tasks);
   final done = goalDoneTasks(tasks);
   final nextStep = open.firstOrNull;
@@ -29,6 +34,7 @@ Map<String, Object?> goalWorkFacts(List<Task> tasks) {
         },
     ],
     'doneTaskCount': done.length,
+    'promise': ?promise,
   };
 }
 

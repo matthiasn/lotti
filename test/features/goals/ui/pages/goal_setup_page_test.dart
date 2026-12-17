@@ -1,0 +1,572 @@
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
+import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
+import 'package:lotti/features/companion/state/spoken_track.dart';
+import 'package:lotti/features/companion/ui/companion_speaker.dart';
+import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
+import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
+import 'package:lotti/features/goals/service/goal_setup_writer.dart';
+import 'package:lotti/features/goals/state/goal_setup_controller.dart';
+import 'package:lotti/features/goals/ui/pages/goal_setup_page.dart';
+import 'package:lotti/features/goals/ui/setup/goal_setup_proposal.dart';
+import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
+import 'package:lotti/l10n/app_localizations_en.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/consts.dart';
+import 'package:lotti/utils/goal_routes.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/fallbacks.dart';
+import '../../../../mocks/mocks.dart';
+import '../../../../widget_test_utils.dart';
+import '../../../agents/ui/evolution/widgets/evolution_recorder_test_utils.dart';
+import '../../../companion/companion_overrides.dart';
+import '../../../tts/test_utils.dart';
+import '../../helpers/goal_setup_fixtures.dart';
+
+const _answers = [
+  'Teach the chicks to dive',
+  'Seeing them catch krill',
+  'The shallow pool on Saturday',
+  'I take them to the sheltered bay',
+];
+
+const _proposal = GoalSetupProposal(
+  title: 'Teach the chicks to dive',
+  nextStep: 'Take them to the shallow pool',
+);
+
+void main() {
+  late FixedGoalSetup setup;
+  late SilentGoalSetupVoice voice;
+  late StartableTranscriptController recorder;
+  late MockSettingsDb settings;
+  late List<String> navigated;
+
+  setUpAll(registerAllFallbackValues);
+
+  setUp(() {
+    voice = SilentGoalSetupVoice();
+    recorder = StartableTranscriptController();
+    settings = MockSettingsDb();
+    when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
+    when(
+      () => settings.saveSettingsItem(any(), any()),
+    ).thenAnswer((_) async => 1);
+    navigated = [];
+    beamToNamedOverride = navigated.add;
+  });
+
+  tearDown(() => beamToNamedOverride = null);
+
+  /// Pumps the session at [state]. [speech] switches read-aloud on for the
+  /// app; [figure] the companion.
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    GoalSetupState state = const GoalSetupState(),
+    bool speech = true,
+    bool figure = false,
+    bool screenReader = false,
+  }) async {
+    setup = FixedGoalSetup(state);
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        const GoalSetupPage(),
+        mediaQueryData: MediaQueryData(
+          size: const Size(800, 1400),
+          accessibleNavigation: screenReader,
+        ),
+        overrides: <Override>[
+          goalSetupControllerProvider.overrideWith(() => setup),
+          goalSetupProfileProvider.overrideWith((ref) async => null),
+          settingsDbProvider.overrideWithValue(settings),
+          chatRecorderControllerProvider.overrideWith(() => recorder),
+          settingsDefaultDictationTargetProvider.overrideWithValue(
+            () async => throw StateError('not resolved in tests'),
+          ),
+          configFlagProvider.overrideWith(
+            (ref, flagName) => Stream.value(
+              (speech && flagName == enableAiSummaryTtsFlag) ||
+                  (figure && flagName == enableCompanionFlag),
+            ),
+          ),
+          ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+          ttsPlaybackControllerProvider.overrideWith(() => voice),
+          spokenTrackLoaderProvider.overrideWithValue(
+            (clip, text) async => throw StateError('no voice in tests'),
+          ),
+          ...companionLookOverrides(),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+  }
+
+  String line(WidgetTester tester) =>
+      tester.widget<Text>(find.byKey(const ValueKey('goal-setup-line'))).data!;
+
+  TextField answerField(WidgetTester tester) => tester.widget(
+    find.descendant(
+      of: find.byKey(const ValueKey('goal-setup-answer')),
+      matching: find.byType(TextField),
+    ),
+  );
+
+  Future<void> type(WidgetTester tester, String text) async {
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('goal-setup-answer')),
+        matching: find.byType(TextField),
+      ),
+      text,
+    );
+    await tester.pump();
+  }
+
+  group("the coach's line", () {
+    final en = AppLocalizationsEn();
+    for (final (state, expected) in [
+      (const GoalSetupState(), en.goalSetupQuestionWant),
+      (
+        const GoalSetupState(step: GoalSetupStep.best),
+        en.goalSetupQuestionBest,
+      ),
+      (
+        const GoalSetupState(step: GoalSetupStep.firstStep),
+        en.goalSetupQuestionStep,
+      ),
+      (
+        const GoalSetupState(step: GoalSetupStep.hardDays),
+        en.goalSetupQuestionHard,
+      ),
+      (
+        const GoalSetupState(step: GoalSetupStep.thinking),
+        en.goalSetupThinking,
+      ),
+      (
+        const GoalSetupState(
+          step: GoalSetupStep.failed,
+          failure: GoalSetupFailure.proposal,
+        ),
+        en.goalSetupFailed,
+      ),
+      (
+        const GoalSetupState(
+          step: GoalSetupStep.failed,
+          failure: GoalSetupFailure.noModel,
+        ),
+        en.goalSetupNoModel,
+      ),
+      (
+        const GoalSetupState(step: GoalSetupStep.proposal, proposal: _proposal),
+        'This is your goal: Teach the chicks to dive. Shall we start?',
+      ),
+    ]) {
+      test('at ${state.step.name} (${state.failure?.name}) is "$expected"', () {
+        expect(goalSetupLine(en, state), expected);
+      });
+    }
+  });
+
+  testWidgets('opens on the first question with its help, and an answer '
+      "sent from the field reaches the session in the page's language", (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    expect(find.text('New goal. Question 1 of 4'), findsOneWidget);
+    expect(line(tester), 'What do you want this year?');
+    expect(
+      find.text('Say it or write it the way you would tell a friend.'),
+      findsOneWidget,
+    );
+    // Nothing was answered yet: no saved line, no skip.
+    expect(find.byKey(const ValueKey('goal-setup-saved')), findsNothing);
+    expect(find.byKey(const ValueKey('goal-setup-skip')), findsNothing);
+
+    await type(tester, 'Teach the chicks to dive');
+    await tester.tap(find.byKey(DesignSystemChatInputKeys.send));
+    await tester.pump();
+
+    expect(setup.calls, ['answer:Teach the chicks to dive:en']);
+  });
+
+  testWidgets('a later question shows the answer before it with Undo, '
+      'which goes back; its field opens on what was answered to it', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      state: const GoalSetupState(
+        step: GoalSetupStep.best,
+        answers: ['Teach the chicks to dive', '', '', ''],
+      ),
+    );
+
+    expect(find.text('New goal. Question 2 of 4'), findsOneWidget);
+    expect(find.text('Saved: Teach the chicks to dive'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('goal-setup-undo')));
+    expect(setup.calls, ['back']);
+
+    // Going back: the field holds the first answer again, to be changed.
+    setup.show(
+      const GoalSetupState(answers: ['Teach the chicks to dive', '', '', '']),
+    );
+    await tester.pump();
+    expect(answerField(tester).controller!.text, 'Teach the chicks to dive');
+
+    // Going on: the next question's field is empty.
+    setup.show(
+      const GoalSetupState(
+        step: GoalSetupStep.best,
+        answers: ['Teach the chicks to dive', '', '', ''],
+      ),
+    );
+    await tester.pump();
+    expect(answerField(tester).controller!.text, isEmpty);
+  });
+
+  testWidgets('only the last question can be skipped', (tester) async {
+    await pumpPage(
+      tester,
+      state: GoalSetupState(
+        step: GoalSetupStep.hardDays,
+        answers: [..._answers.take(3), ''],
+      ),
+    );
+
+    expect(find.text('This becomes your promise.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('goal-setup-skip')));
+    expect(setup.calls, ['answer::en']);
+  });
+
+  testWidgets('Fill it in myself opens the form, carrying what was said '
+      'first when there is something', (tester) async {
+    await pumpPage(tester);
+    await tester.tap(find.byKey(const ValueKey('goal-setup-by-hand')));
+    expect(navigated, [goalCreatePath]);
+
+    navigated.clear();
+    setup.show(
+      const GoalSetupState(
+        step: GoalSetupStep.best,
+        answers: ['Teach the chicks to dive', '', '', ''],
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('goal-setup-by-hand')));
+    expect(navigated, [
+      goalCreatePathWith(intention: 'Teach the chicks to dive'),
+    ]);
+  });
+
+  testWidgets('Close returns to the Goals list', (tester) async {
+    await pumpPage(tester);
+    await tester.tap(find.byKey(const ValueKey('goal-setup-close')));
+    expect(navigated, [goalsRootPath]);
+  });
+
+  testWidgets('while the proposal is made the answers are listed and '
+      'there is nothing to answer', (tester) async {
+    await pumpPage(
+      tester,
+      state: const GoalSetupState(
+        step: GoalSetupStep.thinking,
+        answers: _answers,
+      ),
+    );
+
+    expect(find.text('New goal. Almost done'), findsOneWidget);
+    expect(find.byKey(const ValueKey('goal-setup-thinking')), findsOneWidget);
+    for (final answer in _answers) {
+      expect(find.text('Saved: $answer'), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey('goal-setup-answer')), findsNothing);
+    expect(find.byKey(const ValueKey('goal-setup-by-hand')), findsNothing);
+  });
+
+  testWidgets('a failed proposal offers another try, a changed answer and '
+      'the form', (tester) async {
+    await pumpPage(
+      tester,
+      state: const GoalSetupState(
+        step: GoalSetupStep.failed,
+        answers: _answers,
+        failure: GoalSetupFailure.proposal,
+      ),
+    );
+
+    expect(line(tester), contains('I could not put it together'));
+    await tester.tap(find.byKey(const ValueKey('goal-setup-retry')));
+    await tester.tap(find.byKey(const ValueKey('goal-setup-change')));
+    expect(setup.calls, ['retry:en', 'back']);
+    expect(find.byKey(const ValueKey('goal-setup-by-hand')), findsOneWidget);
+  });
+
+  testWidgets('without a model there is nothing to try again: the form is '
+      'the way on', (tester) async {
+    await pumpPage(
+      tester,
+      state: const GoalSetupState(
+        step: GoalSetupStep.failed,
+        answers: _answers,
+        failure: GoalSetupFailure.noModel,
+      ),
+    );
+
+    expect(line(tester), contains('I need a model'));
+    expect(find.byKey(const ValueKey('goal-setup-retry')), findsNothing);
+    expect(find.byKey(const ValueKey('goal-setup-by-hand')), findsOneWidget);
+  });
+
+  testWidgets('the proposal is shown to accept, and the goal it makes '
+      'opens once it is saved', (tester) async {
+    const proposed = GoalSetupState(
+      step: GoalSetupStep.proposal,
+      answers: _answers,
+      proposal: _proposal,
+    );
+    await pumpPage(tester, state: proposed);
+
+    expect(find.text('New goal. Last step'), findsOneWidget);
+    expect(find.byType(GoalSetupProposalView), findsOneWidget);
+    expect(find.byKey(const ValueKey('goal-setup-answer')), findsNothing);
+    await tester.tap(find.text('Yes, start'));
+    expect(setup.calls, ['accept']);
+
+    setup.show(
+      const GoalSetupState(
+        step: GoalSetupStep.proposal,
+        answers: _answers,
+        proposal: _proposal,
+        goalAgentId: 'goal-1',
+      ),
+    );
+    await tester.pump();
+    expect(navigated, [goalDetailPath('goal-1')]);
+  });
+
+  testWidgets('a save that failed shows on the proposal', (tester) async {
+    await pumpPage(
+      tester,
+      state: const GoalSetupState(
+        step: GoalSetupStep.proposal,
+        answers: _answers,
+        proposal: _proposal,
+        failure: GoalSetupFailure.save,
+      ),
+    );
+    expect(find.text('That did not work. Nothing is lost.'), findsOneWidget);
+  });
+
+  group('her voice', () {
+    testWidgets('says each line once when it becomes the line, in the '
+        "page's language", (tester) async {
+      await pumpPage(tester);
+      expect(voice.spoken, ['goal-setup:en:What do you want this year?']);
+
+      // The page rebuilding on the same question does not repeat her.
+      setup.show(GoalSetupState(answers: List.filled(4, '')));
+      await tester.pump();
+      await tester.pump();
+      expect(voice.spoken, hasLength(1));
+
+      setup.show(const GoalSetupState(step: GoalSetupStep.best));
+      await tester.pump();
+      await tester.pump();
+      expect(voice.spoken.last, contains('What would be the best thing'));
+      expect(voice.spoken, hasLength(2));
+    });
+
+    testWidgets('an answer ends it at once', (tester) async {
+      await pumpPage(tester);
+      final before = voice.stops;
+
+      await type(tester, 'Teach the chicks to dive');
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.send));
+      await tester.pump();
+
+      expect(voice.stops, greaterThan(before));
+    });
+
+    testWidgets('Sound off stops her, is remembered, and the next line is '
+        'not said', (tester) async {
+      await pumpPage(tester);
+      final before = voice.stops;
+
+      await tester.tap(find.byKey(const ValueKey('goal-setup-sound')));
+      await tester.pump();
+
+      expect(voice.stops, greaterThan(before));
+      verify(
+        () => settings.saveSettingsItem(goalSetupSoundSettingsKey, 'false'),
+      ).called(1);
+      setup.show(const GoalSetupState(step: GoalSetupStep.best));
+      await tester.pump();
+      await tester.pump();
+      expect(voice.spoken, hasLength(1));
+
+      // Back on: remembered as on, and she speaks the line that is up.
+      await tester.tap(find.byKey(const ValueKey('goal-setup-sound')));
+      await tester.pump();
+      await tester.pump();
+      verify(
+        () => settings.saveSettingsItem(goalSetupSoundSettingsKey, 'true'),
+      ).called(1);
+      clearInteractions(settings);
+      expect(voice.spoken, hasLength(2));
+      expect(voice.spoken.last, contains('What would be the best thing'));
+
+      // Off and on again on the same line: she says it once more.
+      await tester.tap(find.byKey(const ValueKey('goal-setup-sound')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('goal-setup-sound')));
+      await tester.pump();
+      await tester.pump();
+      expect(voice.spoken, hasLength(3));
+      expect(voice.spoken.last, voice.spoken[1]);
+    });
+
+    testWidgets('a session opened with Sound remembered off shows the '
+        'switch off', (tester) async {
+      when(
+        () => settings.itemByKey(goalSetupSoundSettingsKey),
+      ).thenAnswer((_) async => 'false');
+      await pumpPage(tester);
+
+      expect(
+        tester
+            .widget<DesignSystemToggle>(
+              find.byKey(const ValueKey('goal-setup-sound')),
+            )
+            .value,
+        isFalse,
+      );
+      setup.show(const GoalSetupState(step: GoalSetupStep.best));
+      await tester.pump();
+      await tester.pump();
+      expect(
+        voice.spoken.where((said) => said.contains('best thing')),
+        isEmpty,
+      );
+    });
+
+    testWidgets('with a screen reader she stays silent: the line is '
+        'announced instead', (tester) async {
+      await pumpPage(tester, screenReader: true);
+      expect(voice.spoken, isEmpty);
+      expect(line(tester), 'What do you want this year?');
+    });
+
+    testWidgets('without read-aloud there is no Sound switch and nothing '
+        'is said', (tester) async {
+      await pumpPage(tester, speech: false);
+      expect(find.byKey(const ValueKey('goal-setup-sound')), findsNothing);
+      expect(voice.spoken, isEmpty);
+    });
+
+    testWidgets('her figure stands in the session when the companion is on, '
+        "under the session's own utterance", (tester) async {
+      await pumpPage(tester, figure: true);
+      expect(
+        tester.widget<CompanionSpeaker>(find.byType(CompanionSpeaker)).sourceId,
+        goalSetupSpeechSourceId,
+      );
+    });
+
+    testWidgets('and is absent while the companion is off', (tester) async {
+      await pumpPage(tester);
+      expect(find.byType(CompanionSpeaker), findsNothing);
+    });
+  });
+
+  group('speaking an answer', () {
+    testWidgets('the microphone ends her voice and starts a take; the '
+        'words land in the field to be read before they are sent', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      final before = voice.stops;
+
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+      expect(recorder.startCalls, 1);
+      expect(recorder.lastTranscriptionTargetResolver, isNotNull);
+      expect(voice.stops, greaterThan(before));
+
+      recorder.emitTranscript('  Teach the chicks to dive ');
+      await tester.pump();
+      await tester.pump();
+
+      expect(answerField(tester).controller!.text, 'Teach the chicks to dive');
+      expect(find.textContaining('Did I hear you right?'), findsOneWidget);
+      // Nothing is saved before the user sends it.
+      expect(setup.calls, isEmpty);
+      expect(recorder.clearResultCalls, 1);
+
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.send));
+      await tester.pump();
+      expect(setup.calls, ['answer:Teach the chicks to dive:en']);
+    });
+
+    testWidgets('more spoken words are added to what is written', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await type(tester, 'Teach the chicks');
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+      recorder.emitTranscript('to dive');
+      await tester.pump();
+      await tester.pump();
+
+      expect(answerField(tester).controller!.text, 'Teach the chicks to dive');
+    });
+
+    testWidgets('a take that fails says why under the field, until the '
+        'user types', (tester) async {
+      await pumpPage(tester);
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+      recorder.emitError('no microphone');
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byKey(DesignSystemChatInputKeys.error), findsOneWidget);
+
+      await type(tester, 'Teach');
+      expect(find.byKey(DesignSystemChatInputKeys.error), findsNothing);
+    });
+
+    testWidgets('words from a take another surface started do not land '
+        'here', (tester) async {
+      await pumpPage(tester);
+
+      recorder.emitTranscript('a note for somewhere else');
+      await tester.pump();
+      await tester.pump();
+
+      expect(answerField(tester).controller!.text, isEmpty);
+      expect(recorder.clearResultCalls, 0);
+    });
+
+    testWidgets('leaving while recording cancels the take the page '
+        'started', (tester) async {
+      await pumpPage(tester);
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+
+      expect(recorder.cancelCalls, 1);
+    });
+  });
+}

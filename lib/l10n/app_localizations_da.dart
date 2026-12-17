@@ -9331,6 +9331,49 @@ class AppLocalizationsDa extends AppLocalizations {
   String get goalProgressToday => 'i dag';
 
   @override
+  String get goalPromiseAdd => 'Tilføj et løfte';
+
+  @override
+  String get goalPromiseEdit => 'Ændr dit løfte';
+
+  @override
+  String get goalPromiseEmpty =>
+      'Et løfte er det, du gør, når det bliver svært. Det holder dig i gang de dage, hvor du helst ville stoppe.';
+
+  @override
+  String get goalPromiseKeep => 'Jeg holdt det i dag';
+
+  @override
+  String goalPromiseKeptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Holdt $count gange i denne uge',
+      one: 'Holdt én gang i denne uge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPromiseKeptToday => 'Holdt i dag';
+
+  @override
+  String get goalPromiseThenHint => 'Jeg tager skoene på og går i ti minutter';
+
+  @override
+  String get goalPromiseThenLabel => 'Hvad jeg gør så';
+
+  @override
+  String get goalPromiseTitle => 'Dit løfte';
+
+  @override
+  String get goalPromiseWhenHint =>
+      'Når jeg har lyst til at springe en løbetur over';
+
+  @override
+  String get goalPromiseWhenLabel => 'Når det bliver svært';
+
+  @override
   String get goalQuestionBannerCta => 'Svar i chatten';
 
   @override
@@ -9429,6 +9472,127 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get goalReportSectionWindow => 'Det bredere vindue';
+
+  @override
+  String get goalSetupByHand => 'Udfyld det selv';
+
+  @override
+  String goalSetupCaption(int number, int total) {
+    return 'Nyt mål. Spørgsmål $number af $total';
+  }
+
+  @override
+  String get goalSetupCaptionProposal => 'Nyt mål. Sidste trin';
+
+  @override
+  String get goalSetupCaptionThinking => 'Nyt mål. Næsten færdig';
+
+  @override
+  String get goalSetupChangeAnswer => 'Ændr det forrige svar';
+
+  @override
+  String goalSetupChangePart(String label, String text) {
+    return 'Ændr $label: $text';
+  }
+
+  @override
+  String get goalSetupFailed =>
+      'Jeg kunne ikke sætte det sammen lige nu. Dine svar er gemt.';
+
+  @override
+  String get goalSetupHeardRight =>
+      'Hørte jeg rigtigt? Ret ordene, hvis ikke, og send.';
+
+  @override
+  String get goalSetupLessOften => 'Sjældnere';
+
+  @override
+  String get goalSetupMoreOften => 'Oftere';
+
+  @override
+  String get goalSetupNoModel =>
+      'Jeg skal bruge en model for at sætte dit mål sammen. Vælg en i Indstillinger, eller udfyld det selv.';
+
+  @override
+  String get goalSetupNotSet => 'Ikke sat';
+
+  @override
+  String get goalSetupPartGoal => 'Mål';
+
+  @override
+  String get goalSetupPartRoutine => 'Hver uge';
+
+  @override
+  String get goalSetupPartsHint => 'Tryk på en del for at ændre den.';
+
+  @override
+  String goalSetupProposalLine(String title) {
+    return 'Det her er dit mål: $title. Skal vi begynde?';
+  }
+
+  @override
+  String get goalSetupQuestionBest => 'Hvad ville være det bedste ved det?';
+
+  @override
+  String get goalSetupQuestionHard =>
+      'Nogle dage bliver det svært. Hvad gør du så?';
+
+  @override
+  String get goalSetupQuestionHardHelp => 'Det bliver dit løfte.';
+
+  @override
+  String get goalSetupQuestionStep =>
+      'Hvad er ét lille skridt, du kan tage i denne uge?';
+
+  @override
+  String get goalSetupQuestionWant => 'Hvad ønsker du dig i år?';
+
+  @override
+  String get goalSetupQuestionWantHelp =>
+      'Sig eller skriv det, som du ville sige det til en ven.';
+
+  @override
+  String get goalSetupRoutineName => 'Hvad du gør';
+
+  @override
+  String goalSetupSaved(String answer) {
+    return 'Gemt: $answer';
+  }
+
+  @override
+  String get goalSetupSaveFailed => 'Det virkede ikke. Intet er gået tabt.';
+
+  @override
+  String get goalSetupSkip => 'Spring spørgsmålet over';
+
+  @override
+  String get goalSetupSound => 'Lyd';
+
+  @override
+  String get goalSetupStart => 'Ja, begynd';
+
+  @override
+  String get goalSetupThinking => 'Jeg sætter dit mål sammen.';
+
+  @override
+  String goalSetupTimesPerWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gange om ugen',
+      one: 'Én gang om ugen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalSetupTitle => 'Nyt mål';
+
+  @override
+  String get goalSetupTryAgain => 'Prøv igen';
+
+  @override
+  String get goalSetupWriteHere => 'Skriv her';
 
   @override
   String get goalsLoadFailed => 'Dine mål blev ikke indlæst.';

@@ -42,6 +42,7 @@ import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/state/goal_task_providers.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_detail_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_timeline_page.dart';
@@ -69,6 +70,14 @@ import '../../../tts/test_utils.dart';
 import '../../helpers/goal_task_fixtures.dart';
 
 const _subdir = 'goal_agent_detail';
+
+/// What the penguin does when a session is about to be skipped.
+final HabitDefinition _promise = habitFlossing.copyWith(
+  id: 'promise-mobility',
+  name: 'I stretch for five minutes on the ice shelf',
+  cue: 'When I want to skip a session',
+  goalAgentId: _agentId,
+);
 final _now = DateTime(2026, 8, 16, 18);
 const _agentId = 'goal-1';
 
@@ -242,6 +251,7 @@ Future<void> _capture(
   bool loadFailed = false,
   bool history = false,
   bool takeRunning = false,
+  bool cards = false,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump();
@@ -393,6 +403,13 @@ Future<void> _capture(
                     ),
             ),
             goalEntryIdProvider(_agentId).overrideWithValue('goal-row-1'),
+            // The goal's promise, kept twice this week.
+            goalPromiseProvider(
+              _agentId,
+            ).overrideWith((ref) => Stream.value(_promise)),
+            goalPromiseKeptProvider(
+              _promise,
+            ).overrideWith((ref) async => (thisWeek: 2, today: false)),
             // The tasks serving the goal: one due, one more open, one done.
             goalTasksProvider(_agentId).overrideWith(
               (ref) async => [
@@ -430,6 +447,15 @@ Future<void> _capture(
       await settleFrames(tester, 20);
     }
   });
+  if (cards) {
+    // Past the read: the next step, the promise and what the goal is for.
+    await tester.drag(
+      find.text('AI summary'),
+      const Offset(0, -620),
+      warnIfMissed: false,
+    );
+    await settleFrames(tester, 20);
+  }
   if (menuOpen) {
     // The overflow menu every agent surface shares with the person page.
     await tester.tap(find.byIcon(LottiIcons.moreVertical));
@@ -445,6 +471,8 @@ Future<void> _capture(
         ? 'check_in_history_${device.name}_$theme'
         : takeRunning
         ? 'take_running_${device.name}_$theme'
+        : cards
+        ? 'cards_${device.name}_$theme'
         : journal
         ? 'journal_report_${device.name}_$theme'
         : menuOpen
@@ -518,6 +546,16 @@ void main() {
           brightness: brightness,
           companion: false,
           takeRunning: true,
+        );
+      });
+      testWidgets('${device.name} cards under the read $theme', (tester) async {
+        await _capture(
+          tester,
+          device: device,
+          brightness: brightness,
+          companion: false,
+          journal: true,
+          cards: true,
         );
       });
       testWidgets('${device.name} journal report $theme', (tester) async {

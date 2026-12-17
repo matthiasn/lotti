@@ -309,6 +309,41 @@ void main() {
       },
     );
 
+    test('a promise is in no list and no count: it has no day to be due '
+        'on', () async {
+      // A success on the promise today must not read as a habit done today.
+      when(
+        () => mockRepository.getHabitCompletionsInRange(
+          rangeStart: any(named: 'rangeStart'),
+        ),
+      ).thenAnswer(
+        (_) async => habitCompletionRecordsFrom([
+          createCompletion(
+            id: 'kept',
+            habitId: 'promise-1',
+            date: controllerToday,
+            completionType: HabitCompletionType.success,
+          ),
+        ]),
+      );
+
+      container.read(habitsControllerProvider);
+      await pumpEventQueue();
+      definitionsController.add([
+        testHabit1,
+        testHabit2.copyWith(
+          id: 'promise-1',
+          cue: 'When I want to skip a swim',
+          goalAgentId: 'goal-1',
+        ),
+      ]);
+      await pumpEventQueue();
+
+      final state = container.read(habitsControllerProvider);
+      expect(state.habitDefinitions.map((habit) => habit.id), ['habit-1']);
+      expect(state.completedToday, isEmpty);
+    });
+
     test('processes completions and updates state fields', () async {
       // Setup completions
       final completions = [

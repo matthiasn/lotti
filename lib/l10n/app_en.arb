@@ -6847,6 +6847,55 @@
     "description": "Screen-reader label for a compact week strip whose data has not resolved yet — a loading state, never a health verdict."
   },
   "goalProgressToday": "today",
+  "goalPromiseAdd": "Add a promise",
+  "@goalPromiseAdd": {
+    "description": "Button that opens the sheet to write a goal's promise."
+  },
+  "goalPromiseEdit": "Change your promise",
+  "@goalPromiseEdit": {
+    "description": "Tooltip of the edit action on the promise card."
+  },
+  "goalPromiseEmpty": "A promise is what you do when it gets hard. It keeps you going on the days you would rather stop.",
+  "@goalPromiseEmpty": {
+    "description": "Shown on a goal's page while the goal has no promise yet."
+  },
+  "goalPromiseKeep": "I kept it today",
+  "@goalPromiseKeep": {
+    "description": "Button on the promise card: the promise was kept today."
+  },
+  "goalPromiseKeptCount": "{count, plural, =1{Kept once this week} other{Kept {count} times this week}}",
+  "@goalPromiseKeptCount": {
+    "description": "How many days this week the promise was kept.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalPromiseKeptToday": "Kept today",
+  "@goalPromiseKeptToday": {
+    "description": "Said to a screen reader before Undo once the promise was kept today."
+  },
+  "goalPromiseThenHint": "I put on my shoes and walk for ten minutes",
+  "@goalPromiseThenHint": {
+    "description": "Example in the second promise field."
+  },
+  "goalPromiseThenLabel": "What I do then",
+  "@goalPromiseThenLabel": {
+    "description": "Label of the second promise field: what the user does then."
+  },
+  "goalPromiseTitle": "Your promise",
+  "@goalPromiseTitle": {
+    "description": "Heading of the promise card on a goal's page, and of its sheet."
+  },
+  "goalPromiseWhenHint": "When I want to skip a run",
+  "@goalPromiseWhenHint": {
+    "description": "Example in the first promise field."
+  },
+  "goalPromiseWhenLabel": "When it gets hard",
+  "@goalPromiseWhenLabel": {
+    "description": "Label of the first promise field: the hard situation."
+  },
   "goalQuestionBannerCta": "Answer in chat",
   "goalQuestionBannerHeadline": "Your agent has a question",
   "goalQuestionDismiss": "Dismiss the question",
@@ -6929,6 +6978,169 @@
   },
   "goalReportSectionStanding": "Where things stand",
   "goalReportSectionWindow": "The wider window",
+  "goalSetupByHand": "Fill it in myself",
+  "@goalSetupByHand": {
+    "description": "Button that leaves the guided goal setup for the form."
+  },
+  "goalSetupCaption": "New goal. Question {number} of {total}",
+  "@goalSetupCaption": {
+    "description": "Header of the guided goal setup while a question is asked.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "goalSetupCaptionProposal": "New goal. Last step",
+  "@goalSetupCaptionProposal": {
+    "description": "Header of the guided goal setup on the proposal."
+  },
+  "goalSetupCaptionThinking": "New goal. Almost done",
+  "@goalSetupCaptionThinking": {
+    "description": "Header of the guided goal setup while the proposal is made."
+  },
+  "goalSetupChangeAnswer": "Change my last answer",
+  "@goalSetupChangeAnswer": {
+    "description": "Goes back one question: the screen-reader label of Undo beside the saved answer, and a button after a failed proposal."
+  },
+  "goalSetupChangePart": "Change {label}: {text}",
+  "@goalSetupChangePart": {
+    "description": "Screen-reader label of a proposal row.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSetupFailed": "I could not put it together just now. Your answers are saved.",
+  "@goalSetupFailed": {
+    "description": "The coach's line when the proposal could not be made."
+  },
+  "goalSetupHeardRight": "Did I hear you right? Change the words if not, then send.",
+  "@goalSetupHeardRight": {
+    "description": "Shown under the answer field after spoken words landed in it."
+  },
+  "goalSetupLessOften": "Less often",
+  "@goalSetupLessOften": {
+    "description": "Tooltip of the stepper's minus in the routine sheet."
+  },
+  "goalSetupMoreOften": "More often",
+  "@goalSetupMoreOften": {
+    "description": "Tooltip of the stepper's plus in the routine sheet."
+  },
+  "goalSetupNoModel": "I need a model to put your goal together. Choose one in Settings, or fill it in yourself.",
+  "@goalSetupNoModel": {
+    "description": "The coach's line when no model is set up for the proposal."
+  },
+  "goalSetupNotSet": "Not set",
+  "@goalSetupNotSet": {
+    "description": "Value of a proposal row that has nothing yet."
+  },
+  "goalSetupPartGoal": "Goal",
+  "@goalSetupPartGoal": {
+    "description": "Label of the goal row in the proposal."
+  },
+  "goalSetupPartRoutine": "Each week",
+  "@goalSetupPartRoutine": {
+    "description": "Label of the weekly routine row in the proposal."
+  },
+  "goalSetupPartsHint": "Tap a part to change it.",
+  "@goalSetupPartsHint": {
+    "description": "Hint under the proposal's rows."
+  },
+  "goalSetupProposalLine": "This is your goal: {title}. Shall we start?",
+  "@goalSetupProposalLine": {
+    "description": "The coach's line above the proposal.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSetupQuestionBest": "What would be the best thing about it?",
+  "@goalSetupQuestionBest": {
+    "description": "Second question of the guided goal setup."
+  },
+  "goalSetupQuestionHard": "Some days it will be hard. What will you do then?",
+  "@goalSetupQuestionHard": {
+    "description": "Fourth question of the guided goal setup."
+  },
+  "goalSetupQuestionHardHelp": "This becomes your promise.",
+  "@goalSetupQuestionHardHelp": {
+    "description": "Help under the fourth question of the guided goal setup."
+  },
+  "goalSetupQuestionStep": "What is one small step you can take this week?",
+  "@goalSetupQuestionStep": {
+    "description": "Third question of the guided goal setup."
+  },
+  "goalSetupQuestionWant": "What do you want this year?",
+  "@goalSetupQuestionWant": {
+    "description": "First question of the guided goal setup."
+  },
+  "goalSetupQuestionWantHelp": "Say it or write it the way you would tell a friend.",
+  "@goalSetupQuestionWantHelp": {
+    "description": "Help under the first question of the guided goal setup."
+  },
+  "goalSetupRoutineName": "What you do",
+  "@goalSetupRoutineName": {
+    "description": "Label of the routine's name field."
+  },
+  "goalSetupSaved": "Saved: {answer}",
+  "@goalSetupSaved": {
+    "description": "The answer to the question before, shown under the current one.",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSetupSaveFailed": "That did not work. Nothing is lost.",
+  "@goalSetupSaveFailed": {
+    "description": "Shown when the accepted goal could not be saved."
+  },
+  "goalSetupSkip": "Skip this question",
+  "@goalSetupSkip": {
+    "description": "Button that skips the fourth question of the guided goal setup."
+  },
+  "goalSetupSound": "Sound",
+  "@goalSetupSound": {
+    "description": "Label of the switch that turns the coach's voice on or off in a session."
+  },
+  "goalSetupStart": "Yes, start",
+  "@goalSetupStart": {
+    "description": "Button that accepts the proposal and creates the goal."
+  },
+  "goalSetupThinking": "I am putting your goal together.",
+  "@goalSetupThinking": {
+    "description": "The coach's line while the proposal is made."
+  },
+  "goalSetupTimesPerWeek": "{count, plural, =1{Once a week} other{{count} times a week}}",
+  "@goalSetupTimesPerWeek": {
+    "description": "How often a week a routine is done.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalSetupTitle": "New goal",
+  "@goalSetupTitle": {
+    "description": "Title of the guided goal setup session."
+  },
+  "goalSetupTryAgain": "Try again",
+  "@goalSetupTryAgain": {
+    "description": "Button that retries the proposal or the save."
+  },
+  "goalSetupWriteHere": "Write here",
+  "@goalSetupWriteHere": {
+    "description": "Hint in the answer field of the guided goal setup."
+  },
   "goalsLoadFailed": "Your goals didn't load.",
   "@goalsLoadFailed": {
     "description": "Goals list: the first load of the goals failed."

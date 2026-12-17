@@ -162,6 +162,26 @@ void main() {
     }, initialTime: fixedNow);
   });
 
+  test('a promise alone leaves the heatmap without habits: it has no '
+      'schedule to draw a day against', () {
+    fakeAsync((async) {
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      container.read(habitHeatmapControllerProvider);
+      async.flushMicrotasks();
+
+      definitionsController.add([
+        habit(id: 'p1', activeFrom: DateTime(2026)).copyWith(
+          cue: 'When the water is rough',
+          goalAgentId: 'goal-1',
+        ),
+      ]);
+      async.flushMicrotasks();
+
+      expect(container.read(habitHeatmapControllerProvider).hasHabits, isFalse);
+    }, initialTime: fixedNow);
+  });
+
   test('empty habit list → hasHabits false, neutral grid', () {
     fakeAsync((async) {
       final container = makeContainer();

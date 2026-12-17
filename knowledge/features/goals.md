@@ -3194,6 +3194,98 @@ succeed. Their conditions differ:
   each goal once and stops. The price: a goal whose own day becomes done in
   the very tick a followed goal woke announces it on its next tick instead.
 
+## The promise
+
+A promise is the goal's answer to the moment it usually fails: a situation
+and what the user does then. It is a `HabitDefinition` with a `cue` (the
+situation) and a `goalAgentId` (ADR 0195); the habit's name is the answer.
+[`goal_promise.dart`](../../lib/features/goals/logic/goal_promise.dart)
+holds the rules: `isGoalPromise` is "has a cue", `goalPromiseOf` picks the
+goal's active, undeleted promise changed last (one per goal), and
+`goalPromiseKept` counts the days of this calendar week, up to today, with a
+`success` completion.
+
+`GoalPromiseService` writes it. `save` rewrites the promise the goal has or
+creates a daily habit in the goal's category, as private as the goal, and
+writes nothing while either part is empty; `remove` sets `deletedAt`.
+`GoalPromiseCard` sits under the next step on the goal page: the situation,
+the answer as the dominant line, the count, and *I kept it today* or *Undo*,
+which write through `GoalHabitCompletionService` for today's goal day. An
+active goal without a promise shows an invitation to add one; a dormant goal
+shows its promise without any control, and no card when it has none.
+
+A promise is not a criterion and never moves the verdict. The Habits
+surfaces leave it out ([Habits](habits.md#what-the-tab-controller-derives)).
+The goal's agent reads it as `promise` inside the `work` facts: `when`,
+`then` and `keptDaysThisWeek`.
+
+## The guided setup
+
+`/goals/new` (`goalSetupPath`) is how a goal is made from the Goals list:
+four questions, one proposal, one acceptance. The form stays at
+`/goals/create` and is reached from the session with *Fill it in myself*,
+which carries the first answer along.
+
+![The guided setup](diagrams/goals-17.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> want
+  want --> best: answer
+  best --> firstStep: answer
+  firstStep --> hardDays: answer
+  hardDays --> thinking: answer or skip
+  thinking --> proposal: the model proposed
+  thinking --> failed: no model, error or 40 s
+  failed --> thinking: Try again
+  failed --> hardDays: Change my last answer
+  proposal --> proposal: a part changed, or the write failed
+  proposal --> [*]: accepted, the goal's page opens
+```
+
+</details>
+
+`GoalSetupController`
+([`goal_setup_controller.dart`](../../lib/features/goals/state/goal_setup_controller.dart))
+holds the step and the four answers. `back()` returns to the question
+before, with its answer in the field; a proposal that arrives after the user
+went back is dropped. Nothing is written before *Yes, start*.
+
+**One model call.** `writeGoalSetup`
+([`goal_setup_writer.dart`](../../lib/features/goals/service/goal_setup_writer.dart))
+sends the four answers and today's date with one forced tool,
+`propose_goal_setup`, on the profile `ProfileResolver.resolveDefaultProfile`
+returns. Without one the session says that no model is set up and offers the
+form; it never picks a model itself. `parseGoalSetupToolCall` refuses a
+proposal without a title and drops what is half there: a routine without a
+name or outside one to seven times a week, a promise missing either part.
+
+**The proposal** (`GoalSetupProposalView`) shows the goal, the next step,
+the routine and the promise as rows the user taps to change. Changing the
+step drops the day the model gave it.
+
+**Acceptance converges on one goal.** `GoalSetupService.accept` derives the
+goal's agent id and the routine habit's id from the session id, and the
+session keeps its id across retries. Each part is written only while it is
+missing: the routine habit and the goal agent when no agent has that id, the
+user's "best thing" as a charter entry when the goal has none, the promise
+when it has none, the next step when no task serves the goal. A goal with a
+routine is counted by it (`GoalCriterion.habit`, calendar week); one without
+is counted by three minutes of check-ins a week with
+`checkInsAreSubstance`.
+
+**Seen and heard.** With the companion on, the coach figure stands beside
+the question. With *Sound* on she says each new line once
+(`goalSetupSpeechSourceId`); the switch is remembered
+(`goalSetupSoundSettingsKey`) and shown only where a voice is set up. The
+microphone, sending an answer, skipping, going back and every exit stop her
+at once. With a screen reader the app's voice stays silent, since the line
+is a live region. Answers are typed or dictated into the shared chat input;
+dictated words land in the field for the user to check before sending.
+
 ## Gotchas
 
 - `agent_wiring.dart` silently routes unregistered kinds to the
@@ -3229,3 +3321,5 @@ succeed. Their conditions differ:
 - ADRs 0053–0058 in `docs/adr/` — the decision record for this feature.
 - [Entry links](../domain/entry-links.md) — the `goal` variant and why it
   does not propagate a task's edits.
+- [Habits](habits.md) — what a promise is stored as, and why no Habits
+  surface lists it.
