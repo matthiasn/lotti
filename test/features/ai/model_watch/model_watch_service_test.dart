@@ -76,8 +76,10 @@ class _TestBench {
     logger: logger,
     fetchCatalog: (provider) async {
       fetched.add(provider.id);
-      await held[provider.id]?.future;
+      // The answer is what the provider listed when it was asked, however
+      // long it then takes to arrive.
       final catalog = catalogs[provider.id];
+      await held[provider.id]?.future;
       if (catalog == null) throw StateError('no answer from ${provider.id}');
       return catalog.map(_model).toList();
     },
@@ -466,6 +468,33 @@ void main() {
       await bench.at(bench.service.checkDue);
 
       expect(bench.fetched, ['mistral', 'mistral']);
+    });
+
+    test('a catalog asked for before the watch was switched off and on again '
+        "is not the new watch's baseline: the provider is asked again, so a "
+        'model listed meanwhile is not called new later', () async {
+      bench.providers = [_provider('mistral')];
+      bench.catalogs['mistral'] = ['small'];
+      await bench.service.setWatched('mistral', watched: true);
+      bench.held['mistral'] = Completer<void>();
+      final early = bench.at(bench.service.checkDue);
+      await pumpEventQueue();
+
+      // The provider lists another model once it has been asked, and the
+      // user starts the watch anew while that first answer is still out.
+      bench.catalogs['mistral'] = ['small', 'flash'];
+      await bench.service.setWatched('mistral', watched: false);
+      await bench.service.setWatched('mistral', watched: true);
+      await bench.at(bench.service.checkDue);
+      expect(bench.fetched, ['mistral'], reason: 'the first is still out');
+
+      bench.held.remove('mistral')!.complete();
+      await early;
+
+      expect(bench.fetched, ['mistral', 'mistral']);
+      final watch = bench.storedState['mistral']!;
+      expect(watch.models.keys, ['small', 'flash']);
+      expect(watch.newModels, isEmpty);
     });
 
     test(

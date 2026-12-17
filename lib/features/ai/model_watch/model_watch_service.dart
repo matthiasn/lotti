@@ -63,6 +63,10 @@ class ModelWatchService {
   /// The providers whose catalog is being read right now, so two checks
   /// that overlap never ask one provider twice.
   final _reading = <String>{};
+
+  /// How many times each provider's watch was started in this session. A
+  /// catalog asked for under one watch is no baseline for the next.
+  final _watchStarts = <String, int>{};
   Future<void> _tail = Future<void>.value();
 
   /// The state after each change that altered it.
@@ -106,13 +110,17 @@ class ModelWatchService {
   /// Starting always begins from nothing recorded, so the next check is a
   /// baseline even for a provider watched before: what it listed back then is
   /// no measure of what is new now. Stopping forgets the provider's record.
-  Future<void> setWatched(String providerId, {required bool watched}) =>
-      _change((state) {
-        if (watched == state.containsKey(providerId)) return state;
-        return watched
-            ? {...state, providerId: const ProviderModelWatch()}
-            : (Map.of(state)..remove(providerId));
-      });
+  Future<void> setWatched(String providerId, {required bool watched}) {
+    if (watched) {
+      _watchStarts.update(providerId, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return _change((state) {
+      if (watched == state.containsKey(providerId)) return state;
+      return watched
+          ? {...state, providerId: const ProviderModelWatch()}
+          : (Map.of(state)..remove(providerId));
+    });
+  }
 
   /// Marks every new model of [providerId] as seen.
   Future<void> markSeen(String providerId) => _change((state) {
@@ -129,9 +137,13 @@ class ModelWatchService {
   /// The catalogs are read before the change is queued, and applied to the
   /// state as it is by then: a switch flipped while a provider answers is
   /// neither held up nor written over. A provider another check is already
-  /// reading is left to that check.
+  /// reading is left to that check. A catalog that was asked for before the
+  /// provider's watch was started anew is dropped — it may predate a model
+  /// the new watch must not call new — and the provider is asked again.
   Future<void> checkDue() async {
-    final catalogs = <String, ({List<CatalogModel> models, String source})>{};
+    final catalogs =
+        <String, ({List<CatalogModel> models, String source, int? watch})>{};
+    var outdated = false;
     final gone = <String>{};
     final now = clock.now();
     try {
@@ -154,6 +166,7 @@ class ModelWatchService {
           continue;
         }
         final baseUrl = provider.baseUrl.trim();
+        final watchStart = _watchStarts[provider.id];
         try {
           catalogs[provider.id] = (
             models: [
@@ -163,6 +176,7 @@ class ModelWatchService {
             source:
                 '${type.name}|'
                 '${baseUrl.isEmpty ? ProviderConfig.getDefaultBaseUrl(type) : baseUrl}',
+            watch: watchStart,
           );
         } catch (error, stackTrace) {
           _logger.error(
@@ -188,20 +202,27 @@ class ModelWatchService {
       );
     }
     if (catalogs.isEmpty && gone.isEmpty) return;
-    await _change(
-      (state) => {
+    await _change((state) {
+      outdated = false;
+      return {
         for (final MapEntry(:key, :value) in state.entries)
           if (!gone.contains(key))
             key: switch (catalogs[key]) {
-              final catalog? => value.recordCatalog(
-                catalog.models,
-                now,
-                source: catalog.source,
-              ),
+              final catalog? when catalog.watch == _watchStarts[key] =>
+                value.recordCatalog(
+                  catalog.models,
+                  now,
+                  source: catalog.source,
+                ),
+              final _? => () {
+                outdated = true;
+                return value;
+              }(),
               null => value,
             },
-      },
-    );
+      };
+    });
+    if (outdated) await checkDue();
   }
 
   /// Closes [changes]. Changes still queued finish without announcing.

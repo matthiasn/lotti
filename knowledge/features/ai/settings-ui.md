@@ -190,6 +190,9 @@ The rules that make the delta trustworthy:
 as the app runs. The shell (`AppScreen`) holds the schedule itself, so it
 runs whichever tab is open. A provider read successfully within the last hour
 is skipped, and one that a check is already reading is left to that check.
+A catalog asked for before the watch was switched off and on again is
+dropped and the provider asked again, so an old answer is never the new
+watch's baseline.
 Turning the switch on checks at once, to take the baseline. A check is one
 model-list request per watched provider, through `fetchProviderModelCatalog`
 — the same repositories the catalog on the page reads, held only for the
