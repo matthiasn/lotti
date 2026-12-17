@@ -1,9 +1,14 @@
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_goals_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamedOverride;
 import 'package:lotti/utils/goal_routes.dart';
@@ -11,6 +16,7 @@ import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
+import '../../../goals/helpers/goal_home_fixtures.dart';
 
 final _day = DateTime(2026, 6, 8);
 
@@ -21,13 +27,18 @@ DayGoal _goal(
   DayVerdict? verdict,
 }) => (agentId: id, title: title, measured: measured, verdict: verdict);
 
-Future<void> _pump(WidgetTester tester, DayGoals? goals) => tester.pumpWidget(
+Future<void> _pump(
+  WidgetTester tester,
+  DayGoals? goals, {
+  List<Override> extra = const [],
+}) => tester.pumpWidget(
   makeTestableWidgetNoScroll(
     SingleChildScrollView(child: DayGoalsSection(date: _day)),
     overrides: [
       dayGoalsProvider.overrideWith(
         (ref, date) async => goals ?? _never(),
       ),
+      ...extra,
     ],
     mediaQueryData: const MediaQueryData(size: Size(1280, 900)),
   ),
@@ -66,6 +77,64 @@ void main() {
     expect(find.text('Walk every day'), findsOneWidget);
     // A partial day says its target is still building.
     expect(find.text(messages.goalProgressPartial), findsOneWidget);
+  });
+
+  group('today', () {
+    final now = DateTime(2026, 6, 8, 9);
+    final swim = goalTestIdentity('swim', 'Swim twice a week');
+    final read = goalTestIdentity('read', 'Read nightly');
+    final goals = (
+      open: [_goal('read', 'Read nightly'), _goal('swim', 'Swim twice a week')],
+      achieved: const <DayGoal>[],
+    );
+    List<Override> today({required bool resolved}) => [
+      habitsNowProvider.overrideWithValue(() => now),
+      goalHomeEntriesProvider.overrideWithValue((
+        resolved: resolved,
+        entries: [
+          goalTestHomeEntry(
+            swim,
+            goalTestOpenRow('Swim', today: GoalWindow.dayUtc(now)),
+          ),
+          goalTestHomeEntry(read, GoalHomeRow.none),
+        ],
+      )),
+    ];
+
+    testWidgets('a goal the briefing shows above is left out here: it is on '
+        'the day once', (tester) async {
+      await _pump(tester, goals, extra: today(resolved: true));
+      await tester.pump();
+
+      expect(find.text('Read nightly'), findsOneWidget);
+      expect(find.text('Swim twice a week'), findsNothing);
+    });
+
+    testWidgets("nothing is listed until the briefing's goals are read, so "
+        'no row shows here first and then moves up', (tester) async {
+      await _pump(tester, goals, extra: today(resolved: false));
+      await tester.pump();
+
+      expect(find.text('Read nightly'), findsNothing);
+      expect(find.text('Swim twice a week'), findsNothing);
+    });
+
+    testWidgets('another day lists every goal, whatever today asks for', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        goals,
+        extra: [
+          habitsNowProvider.overrideWithValue(() => DateTime(2026, 6, 9, 9)),
+          ...today(resolved: true).skip(1),
+        ],
+      );
+      await tester.pump();
+
+      expect(find.text('Read nightly'), findsOneWidget);
+      expect(find.text('Swim twice a week'), findsOneWidget);
+    });
   });
 
   testWidgets('a goal opens its page', (tester) async {

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
@@ -84,3 +85,58 @@ final ProviderFamily<GoalHomePlace, String> goalHomeRowProvider = Provider
         ),
       );
     }, name: 'goalHomeRowProvider');
+
+/// The active goals as they stand today, in the Goals page's order, and
+/// whether every one of them has been read once: a line that counts goals
+/// waits for `resolved` rather than counting up as they arrive.
+typedef GoalHomeEntries = ({List<GoalHomeEntry> entries, bool resolved});
+
+/// Re-reads the goals' progress when a habit is recorded anywhere. A provider
+/// of its own, watching nothing: a listener inside a provider that rebuilds
+/// is closed from the moment the provider is marked for its rebuild until
+/// the rebuild runs, and a completion landing in that gap would be missed.
+final Provider<void> _goalProgressFreshProvider = Provider.autoDispose<void>((
+  ref,
+) {
+  ref.listen(
+    habitsControllerProvider.select((state) => state.habitCompletions),
+    (_, _) => ref.invalidate(goalAgentProgressViewForSpanProvider),
+  );
+}, name: '_goalProgressFreshProvider');
+
+/// Today's goals for a surface other than the Goals page — the day's
+/// briefing. Each goal's place is [goalHomeRowProvider]'s, so no two
+/// surfaces disagree about a goal. Lockdown hides goals outside the locked
+/// categories, as on the Goals page.
+///
+/// A habit ticked off anywhere re-reads the goals' progress, as the Goals
+/// page does for itself, so a count moves with the button that recorded it.
+final Provider<GoalHomeEntries> goalHomeEntriesProvider =
+    Provider.autoDispose<GoalHomeEntries>((ref) {
+      ref.watch(_goalProgressFreshProvider);
+      final agents = ref.watch(activeGoalAgentsProvider);
+      final lockdown = ref.watch(lockdownControllerProvider);
+      final entries = <GoalHomeEntry>[];
+      var resolved = agents.hasValue;
+      for (final identity in agents.value ?? const <AgentIdentityEntity>[]) {
+        if (lockdown.isActive &&
+            !identity.allowedCategoryIds.any(lockdown.allows)) {
+          continue;
+        }
+        final place = ref.watch(goalHomeRowProvider(identity.agentId));
+        resolved = resolved && place.resolved;
+        entries.add((
+          agentId: identity.agentId,
+          title:
+              ref
+                  .watch(goalAgentHealthProvider(identity.agentId))
+                  .value
+                  ?.spec
+                  ?.title ??
+              identity.displayName,
+          row: place.row,
+          behind: place.behind,
+        ));
+      }
+      return (entries: entries, resolved: resolved);
+    }, name: 'goalHomeEntriesProvider');

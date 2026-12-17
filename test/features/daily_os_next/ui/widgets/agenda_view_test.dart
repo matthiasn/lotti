@@ -19,6 +19,7 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/time_spent_card.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/tasks/ui/cover_art_thumbnail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/db_notification.dart';
@@ -858,6 +859,11 @@ void main() {
                     done: const <Task>[],
                   ),
                 ),
+                // No goal is in the briefing above, so all are listed.
+                goalHomeEntriesProvider.overrideWithValue((
+                  entries: const [],
+                  resolved: true,
+                )),
                 dayGoalsProvider.overrideWith((ref, date) async {
                   asked['goals'] = date;
                   return (

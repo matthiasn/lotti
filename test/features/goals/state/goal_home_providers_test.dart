@@ -6,6 +6,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/classes/habit_completion_record.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
@@ -18,6 +19,7 @@ import 'package:lotti/features/habits/state/habits_state.dart';
 import '../../../test_data/test_data.dart';
 import '../../habits/test_utils.dart';
 import '../../lockdown/lockdown_test_utils.dart';
+import '../helpers/goal_home_fixtures.dart';
 import '../helpers/goal_task_fixtures.dart';
 
 void main() {
@@ -254,5 +256,167 @@ void main() {
         expect(place.row.openHabits, isEmpty);
       },
     );
+  });
+
+  group('goalHomeEntriesProvider', () {
+    final swim = goalTestIdentity('swim', 'Swim', categories: {'health'});
+    final ship = goalTestIdentity('ship', 'Ship', categories: {'work'});
+    final row = goalTestOpenRow('Morning swim', today: today);
+
+    GoalAgentHealth health(String? title) => (
+      trackStatus: GoalTrackStatus.onTrack,
+      attainment: null,
+      reportOneLiner: null,
+      pendingProposals: 0,
+      spec: title == null
+          ? null
+          : AgentDomainEntity.goalSpecVersion(
+              id: 'spec',
+              agentId: 'swim',
+              version: 1,
+              status: GoalSpecVersionStatus.active,
+              authoredBy: 'user',
+              title: title,
+              statement: 'Swim.',
+              criteria: const GoalCriterion.habit(
+                criterionId: 'c1',
+                habitId: 'swim',
+                window: GoalWindow.calendarWeek(),
+                targetCount: 3,
+              ),
+              createdAt: DateTime(2026),
+              vectorClock: null,
+            ) as GoalSpecVersionEntity,
+      direction: null,
+      deficit: null,
+      buffer: null,
+    );
+
+    List<Override> goals({
+      bool shipResolved = true,
+      String? swimTitle = 'Swim to the far floe',
+    }) => [
+      activeGoalAgentsProvider.overrideWith((ref) async => [swim, ship]),
+      goalAgentHealthProvider('swim').overrideWith(
+        (ref) async => health(swimTitle),
+      ),
+      goalAgentHealthProvider('ship').overrideWith(
+        (ref) async => health(null),
+      ),
+      goalHomeRowProvider('swim').overrideWithValue((
+        row: row,
+        behind: true,
+        resolved: true,
+      )),
+      goalHomeRowProvider('ship').overrideWithValue((
+        row: GoalHomeRow.none,
+        behind: false,
+        resolved: shipResolved,
+      )),
+    ];
+
+    Future<GoalHomeEntries> entriesOf(ProviderContainer container) async {
+      final sub = container.listen(goalHomeEntriesProvider, (_, _) {});
+      addTearDown(sub.close);
+      // Nothing is whole before the goals themselves are known.
+      expect(sub.read().resolved, isFalse);
+      await container.read(activeGoalAgentsProvider.future);
+      await container.read(goalAgentHealthProvider('swim').future);
+      await Future<void>.value();
+      return sub.read();
+    }
+
+    test('lists every active goal in order with its place today, named by '
+        'its spec and else by its agent', () async {
+      final home = await entriesOf(containerWith(const [], more: goals()));
+
+      expect(home.resolved, isTrue);
+      expect(home.entries, [
+        (
+          agentId: 'swim',
+          title: 'Swim to the far floe',
+          row: row,
+          behind: true,
+        ),
+        (agentId: 'ship', title: 'Ship', row: GoalHomeRow.none, behind: false),
+      ]);
+    });
+
+    test('is not whole while one goal is still being read', () async {
+      final home = await entriesOf(
+        containerWith(const [], more: goals(shipResolved: false)),
+      );
+
+      expect(home.resolved, isFalse);
+      expect(home.entries, hasLength(2));
+    });
+
+    test(
+      'under lockdown lists only the goals of the locked category',
+      () async {
+        final home = await entriesOf(
+          containerWith(
+            const [],
+            more: [
+              ...goals(),
+              lockdownOverride({'health'}),
+            ],
+          ),
+        );
+
+        expect(home.entries.map((entry) => entry.agentId), ['swim']);
+        expect(home.resolved, isTrue);
+      },
+    );
+
+    // Recorded while the goals are still arriving: the provider is marked
+    // for a rebuild, and the completion must still be heard.
+    test("a habit recorded anywhere re-reads the goals' progress, also "
+        'while the list is being rebuilt', () async {
+      var reads = 0;
+      final request = goalHomeProgressRequest('swim');
+      final habits = FakeHabitsController(
+        HabitsState.initial().copyWith(habitDefinitions: [habit('swim')]),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          habitsControllerProvider.overrideWith(() => habits),
+          habitsNowProvider.overrideWithValue(() => now),
+          ...goals(),
+          goalAgentProgressViewForSpanProvider(request).overrideWith((
+            ref,
+          ) async {
+            reads++;
+            return null;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      final sub = container.listen(goalHomeEntriesProvider, (_, _) {});
+      addTearDown(sub.close);
+      // Built, as a page watching it builds it.
+      sub.read();
+      final progress = container.listen(
+        goalAgentProgressViewForSpanProvider(request),
+        (_, _) {},
+      );
+      addTearDown(progress.close);
+      await container.read(
+        goalAgentProgressViewForSpanProvider(request).future,
+      );
+      expect(reads, 1);
+
+      habits.state = habits.state.copyWith(
+        habitCompletions: [
+          HabitCompletionRecord(habitId: 'swim', dateFrom: now),
+        ],
+      );
+      await container.pump();
+      await container.read(
+        goalAgentProgressViewForSpanProvider(request).future,
+      );
+
+      expect(reads, 2);
+    });
   });
 }

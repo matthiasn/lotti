@@ -24,7 +24,9 @@ import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/ui/a2ui/goal_block_catalog.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:lotti/utils/consts.dart';
@@ -36,6 +38,10 @@ import 'package:material_ui/material_ui.dart';
 /// report after. The companion stands beside it, her card-sized figure on a
 /// wide card, her bust in the header on a narrow one, and speaks it while
 /// read-aloud is on.
+///
+/// Today's card leads with the goals, without a model: the coach's line
+/// about them and the goals that ask for something today, drawn from the
+/// goal block catalog ([watchDayBriefingGoals]). They are read aloud first.
 ///
 /// Nothing is written unasked. The briefing is gathered at the tap from the
 /// day's facts (`DayBriefingFacts`: titles, statuses, minutes, checklist
@@ -61,6 +67,10 @@ class DayBriefingCard extends ConsumerStatefulWidget {
 
 class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
   Timer? _timeBegins;
+
+  /// The goals last read whole: kept while a goal is being read again, so
+  /// the blocks stay where they are.
+  DayBriefingGoals? _goals;
 
   @override
   void dispose() {
@@ -89,6 +99,9 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
     final due = ref.watch(dayDueTasksProvider(day)).value;
     final goals = ref.watch(dayGoalsProvider(day)).value;
     final focusTaskId = watchDayFocusTaskId(ref.watch, day);
+    final goalsRead = watchDayBriefingGoals(context, ref, day);
+    if (goalsRead == null || goalsRead.resolved) _goals = goalsRead;
+    final leading = _goals;
     // Recorded time is part of the facts: no briefing before it has loaded.
     final actual = ref.watch(dailyOsActualTimeBlocksProvider(day)).value;
     final now = clock.now();
@@ -129,7 +142,11 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
     final languageCode = Localizations.localeOf(context).languageCode;
 
     final sourceId = DayBriefingCard.sourceIdFor(day);
-    final spokenText = report == null ? '' : spokenDayBriefing(report);
+    // The goals first, as on the card.
+    final spokenText = [
+      ?leading?.spoken,
+      if (report != null) spokenDayBriefing(report),
+    ].where((part) => part.isNotEmpty).join('\n');
     final cloudRoute = SummaryReadAloudButton.taskVoice(
       ref,
       context,
@@ -137,7 +154,8 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
       taskId: null,
     );
     final playbackControl =
-        report != null && SummaryReadAloudButton.canSpeak(ref, cloudRoute)
+        spokenText.isNotEmpty &&
+            SummaryReadAloudButton.canSpeak(ref, cloudRoute)
         ? SummaryReadAloudButton(
             sourceId: sourceId,
             text: spokenText,
@@ -196,6 +214,23 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (leading != null && leading.line.isNotEmpty) ...[
+                  Text(
+                    leading.line,
+                    key: const ValueKey('day_briefing_goal_line'),
+                    style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+                      color: tokens.colors.text.highEmphasis,
+                    ),
+                  ),
+                  if (leading.surface case final surface?) ...[
+                    SizedBox(height: tokens.spacing.step3),
+                    GoalSurfaceView(
+                      key: const ValueKey('day_briefing_goal_blocks'),
+                      surface: surface,
+                    ),
+                  ],
+                  SizedBox(height: tokens.spacing.step4),
+                ],
                 if (report != null)
                   _BriefingBody(report: report)
                 else

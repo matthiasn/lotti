@@ -3,15 +3,6 @@ import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 
-/// One goal as the Goals page lists it: what the coach's line and each row
-/// are worded from, so what is read aloud is what is on the page.
-typedef GoalHomeEntry = ({
-  String agentId,
-  String title,
-  GoalHomeRow row,
-  bool behind,
-});
-
 /// "2 of 3 this week": the count beside a row's slots.
 String goalHomeCountLabel(AppLocalizations messages, GoalHomeCount count) =>
     switch (count.window) {
@@ -118,15 +109,28 @@ String goalCoachSpokenText(
 }) => [
   goalCoachLine(messages, entries),
   for (final entry in entries)
-    if (entry.row.needsYou)
-      for (final part in [
-        entry.title,
-        goalHomeHabitLine(messages, entry.row),
-        if (entry.row.nextStepDue)
-          goalHomeStepLine(messages, entry.row, today: today, locale: locale),
-      ])
-        if (part != null && part.trim().isNotEmpty) _sentence(part),
+    ?goalTodaySpoken(messages, entry, today: today, locale: locale),
 ].join(' ');
+
+/// What one goal's row says aloud while it waits for the user today: its
+/// name, then what it asks for. Null for a goal that does not wait, so a
+/// voice names only what is still to do.
+String? goalTodaySpoken(
+  AppLocalizations messages,
+  GoalHomeEntry entry, {
+  required DateTime today,
+  required String locale,
+}) => !entry.row.needsYou
+    ? null
+    : [
+        for (final part in [
+          entry.title,
+          goalHomeHabitLine(messages, entry.row),
+          if (entry.row.nextStepDue)
+            goalHomeStepLine(messages, entry.row, today: today, locale: locale),
+        ])
+          if (part != null && part.trim().isNotEmpty) _sentence(part),
+      ].join(' ');
 
 /// [text] closed with a full stop, so a voice pauses between the parts.
 String _sentence(String text) {

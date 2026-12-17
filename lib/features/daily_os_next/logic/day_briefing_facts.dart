@@ -5,6 +5,8 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_plan_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_timeline_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_due_tasks.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/state/goal_progress_view.dart';
 
 /// How many tasks the briefing is told about: the due ones first.
 const dayBriefingMaxTasks = 12;
@@ -27,6 +29,20 @@ typedef DayBriefingTask = ({
   List<String> checkedToday,
 });
 
+/// One goal as the day briefing knows it: its title and whether the day met
+/// it, and — today only — what it still asks for: the habits open today by
+/// name, how far its period is ("1 of 3"), whether it is behind, and its
+/// next step.
+typedef DayBriefingGoal = ({
+  String title,
+  bool met,
+  bool needsYou,
+  bool behind,
+  List<String> openToday,
+  ({int done, int target})? count,
+  ({String title, bool dueToday})? nextStep,
+});
+
 /// What the day briefing's model may know about a day: titles, statuses,
 /// minutes and counts, nothing more.
 ///
@@ -35,7 +51,8 @@ typedef DayBriefingTask = ({
 /// built from it: tasks give only their title, status and priority, time
 /// only its minutes per task and category (never a block's title, which
 /// falls back to an entry's first line), checklists only their items'
-/// titles, goals only their title and whether the day met them.
+/// titles, goals only what [DayBriefingGoal] lists: titles, names and
+/// counts.
 class DayBriefingFacts {
   const new({
     required this.day,
@@ -50,7 +67,9 @@ class DayBriefingFacts {
   ///
   /// [due] is the agenda's grouping of the day's due tasks; [otherTasks]
   /// the planned and worked-on tasks loaded by id; [checklists] their
-  /// checklist items by task id.
+  /// checklist items by task id. [goalsToday] is what the goals ask for
+  /// today, as the Goals page places them: empty for a day that is not
+  /// today.
   factory of({
     required DateTime day,
     required DateTime now,
@@ -61,7 +80,9 @@ class DayBriefingFacts {
     required DayGoals goals,
     required Map<String, List<ChecklistItem>> checklists,
     String? focusTaskId,
+    List<GoalHomeEntry> goalsToday = const [],
   }) {
+    final today = {for (final entry in goalsToday) entry.agentId: entry};
     final spentByTask = <String, int>{};
     final minutesByCategory = <String, int>{};
     for (final block in actual) {
@@ -148,7 +169,29 @@ class DayBriefingFacts {
       minutesByCategory: minutesByCategory,
       goals: [
         for (final goal in [...goals.open, ...goals.achieved])
-          (title: goal.title, met: dayGoalAchieved(goal)),
+          (
+            title: goal.title,
+            met: dayGoalAchieved(goal),
+            needsYou: today[goal.agentId]?.row.needsYou ?? false,
+            behind: today[goal.agentId]?.behind ?? false,
+            openToday: [
+              for (final habit
+                  in today[goal.agentId]?.row.openHabits ??
+                      const <GoalHabitProgressView>[])
+                habit.name,
+            ],
+            count: switch (today[goal.agentId]?.row.count) {
+              null => null,
+              final count => (done: count.done, target: count.target),
+            },
+            nextStep: switch (today[goal.agentId]?.row) {
+              GoalHomeRow(:final nextStep?, :final nextStepDue) => (
+                title: nextStep.data.title,
+                dueToday: nextStepDue,
+              ),
+              _ => null,
+            },
+          ),
       ],
     );
   }
@@ -173,7 +216,7 @@ class DayBriefingFacts {
   final List<DayBriefingTask> tasks;
   final List<({String title, int? minutes, bool done})> plan;
   final Map<String, int> minutesByCategory;
-  final List<({String title, bool met})> goals;
+  final List<DayBriefingGoal> goals;
 
   /// Nothing due, planned, recorded or aimed at: nothing to brief.
   bool get isEmpty =>
@@ -208,7 +251,20 @@ class DayBriefingFacts {
     'minutesRecordedByCategory': minutesByCategory,
     'minutesRecordedTotal': minutesByCategory.values.sum,
     'goals': [
-      for (final goal in goals) {'title': goal.title, 'metToday': goal.met},
+      for (final goal in goals)
+        {
+          'title': goal.title,
+          'metToday': goal.met,
+          if (goal.needsYou) 'needsYouToday': true,
+          if (goal.behind) 'behind': true,
+          if (goal.openToday.isNotEmpty) 'openToday': goal.openToday,
+          if (goal.count case final count?) ...{
+            'doneThisPeriod': count.done,
+            'targetThisPeriod': count.target,
+          },
+          if (goal.nextStep case final step?)
+            'nextStep': {'title': step.title, 'dueToday': step.dueToday},
+        },
     ],
   };
 

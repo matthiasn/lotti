@@ -13,6 +13,8 @@ import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:mocktail/mocktail.dart';
@@ -21,6 +23,7 @@ import '../../../helpers/entity_factories.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../agents/test_data/ai_config_factories.dart';
+import '../../goals/helpers/goal_home_fixtures.dart';
 
 final _day = DateTime(2026, 6, 8);
 const _ops = DayAgentCategory(
@@ -79,7 +82,10 @@ void main() {
     ),
   ];
 
-  ProviderContainer container({List<Override> extra = const []}) {
+  ProviderContainer container({
+    List<Override> extra = const [],
+    DayGoals goals = _noGoals,
+  }) {
     final container = ProviderContainer(
       overrides: [
         dayDueTasksProvider(
@@ -89,7 +95,7 @@ void main() {
         ),
         dayGoalsProvider(
           _day,
-        ).overrideWith((ref) async => _noGoals),
+        ).overrideWith((ref) async => goals),
         journalDbProvider.overrideWithValue(db),
         checklistRepositoryProvider.overrideWithValue(checklists),
         dayBriefingWriterProvider.overrideWithValue((facts, languageCode) {
@@ -134,6 +140,73 @@ void main() {
       expect(dayBriefingPrompt(facts), isNot(contains(_transcript)));
     },
   );
+
+  group('what the goals ask for', () {
+    final swim = goalTestIdentity('swim', 'Swim to the far floe');
+    final goals = (
+      open: [
+        (agentId: 'swim', title: 'Swim', measured: null, verdict: null),
+      ],
+      achieved: const <DayGoal>[],
+    );
+
+    Future<DayBriefingGoal> briefedGoal({
+      required DateTime now,
+      bool resolved = true,
+    }) async {
+      final c = container(
+        goals: goals,
+        extra: [
+          habitsNowProvider.overrideWithValue(() => now),
+          goalHomeEntriesProvider.overrideWithValue((
+            resolved: resolved,
+            entries: [
+              goalTestHomeEntry(
+                swim,
+                goalTestOpenRow(
+                  'Morning swim',
+                  today: DateTime.utc(2026, 6, 8),
+                ),
+              ),
+            ],
+          )),
+        ],
+      );
+      await c
+          .read(dayBriefingControllerProvider(_day).notifier)
+          .write(draft: draft, actual: actual, languageCode: 'en');
+      return briefed.single.goals.single;
+    }
+
+    test('is told for today, as the Goals page places them', () async {
+      final goal = await briefedGoal(now: DateTime(2026, 6, 8, 9));
+
+      expect(goal.needsYou, isTrue);
+      expect(goal.openToday, ['Morning swim']);
+      expect(goal.count, (done: 1, target: 3));
+    });
+
+    test('is left out for a day that is not today: only its name and '
+        'whether the day met it remain', () async {
+      final goal = await briefedGoal(now: DateTime(2026, 6, 9, 9));
+
+      expect(goal.title, 'Swim');
+      expect(goal.needsYou, isFalse);
+      expect(goal.openToday, isEmpty);
+      expect(goal.count, isNull);
+    });
+
+    test('is left out until every goal is read, so half a list is never '
+        'briefed', () async {
+      final goal = await briefedGoal(
+        now: DateTime(2026, 6, 8, 9),
+        resolved: false,
+      );
+
+      expect(goal.needsYou, isFalse);
+      expect(goal.openToday, isEmpty);
+    });
+  });
 
   test('a focus picked apart from the plan is briefed too', () async {
     final shed = TestTaskFactory.create(id: 'shed', title: 'Paint the shed');

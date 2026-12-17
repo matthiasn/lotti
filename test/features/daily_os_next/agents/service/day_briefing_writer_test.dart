@@ -227,6 +227,10 @@ void main() {
         expect(payload, isNot(contains('cough')));
       }
       expect(system, contains('"de"'));
+      // The goals stand above her words on the card: she weighs the day
+      // against them instead of listing them a second time.
+      expect(system, contains('already shown'));
+      expect(system, contains('do not list it again'));
     });
   });
 
