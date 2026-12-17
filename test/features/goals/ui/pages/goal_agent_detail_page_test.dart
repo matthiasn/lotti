@@ -360,13 +360,24 @@ void main() {
       ),
       findsOneWidget,
     );
-    // It may take half the bar, which its label needs: the test font is far
-    // wider than the app's, so here it fills that half.
+    // It may take up to half the bar, which its label needs: more than the
+    // spacing step that used to cut it off, whichever font the run has.
     expect(
       tester
           .getSize(find.byKey(const ValueKey('goal-detail-chat-action')))
           .width,
-      tester.getSize(find.byType(GoalAgentDetailPage)).width / 2,
+      allOf(
+        greaterThan(
+          tester
+              .element(find.byType(GoalAgentDetailPage))
+              .designTokens
+              .spacing
+              .step13,
+        ),
+        lessThanOrEqualTo(
+          tester.getSize(find.byType(GoalAgentDetailPage)).width / 2,
+        ),
+      ),
     );
     await tester.tap(find.byKey(const ValueKey('goal-detail-chat-action')));
     await tester.pump();
