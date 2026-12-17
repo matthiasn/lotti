@@ -473,6 +473,8 @@ HabitDefinition _$HabitDefinitionFromJson(Map<String, dynamic> json) =>
       categoryId: json['categoryId'] as String?,
       priority: json['priority'] as bool?,
       autoCompleteNotify: json['autoCompleteNotify'] as bool? ?? true,
+      cue: json['cue'] as String?,
+      goalAgentId: json['goalAgentId'] as String?,
       $type: json['runtimeType'] as String?,
     );
 
@@ -496,6 +498,8 @@ Map<String, dynamic> _$HabitDefinitionToJson(HabitDefinition instance) =>
       'categoryId': instance.categoryId,
       'priority': instance.priority,
       'autoCompleteNotify': instance.autoCompleteNotify,
+      'cue': instance.cue,
+      'goalAgentId': instance.goalAgentId,
       'runtimeType': instance.$type,
     };
 

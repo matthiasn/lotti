@@ -35,6 +35,7 @@ import 'package:lotti/features/goals/service/goal_chat_service.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/goals/service/goal_off_track_alert_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/sync/goal_signal_sync_dispatcher.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_question.dart';
@@ -235,10 +236,15 @@ void main() {
         goalTestTask('race', doneAt: DateTime(2027, 1, 2)),
       ],
     );
+    final promises = MockGoalPromiseService();
+    when(() => promises.facts('agent-1')).thenAnswer(
+      (_) async => {'when': 'When it rains', 'then': 'I walk indoors'},
+    );
     final withJournal = ProviderContainer(
       overrides: [
         goalRepositoryProvider.overrideWithValue(goals),
         goalTaskRepositoryProvider.overrideWithValue(goalTasks),
+        goalPromiseServiceProvider.overrideWithValue(promises),
       ],
     );
     addTearDown(withJournal.dispose);
@@ -251,6 +257,11 @@ void main() {
     expect((work['nextStep']! as Map)['title'], 'Buy running shoes');
     expect(work['openTaskCount'], 1);
     expect(work['doneTaskCount'], 1);
+    // The goal's promise rides in the same section.
+    expect(work['promise'], {
+      'when': 'When it rains',
+      'then': 'I walk indoors',
+    });
     expect(withoutJournal.read(goalWorkReaderProvider), isNull);
   });
 

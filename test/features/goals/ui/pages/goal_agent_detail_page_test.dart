@@ -58,6 +58,8 @@ import 'package:lotti/features/goals/state/goal_charter_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/state/goal_promise_providers.dart';
+import 'package:lotti/features/goals/state/goal_task_providers.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_card.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
@@ -66,7 +68,9 @@ import 'package:lotti/features/goals/ui/goal_agent_chat_pane.dart';
 import 'package:lotti/features/goals/ui/goal_assessment_widgets.dart';
 import 'package:lotti/features/goals/ui/goal_banner_card.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
+import 'package:lotti/features/goals/ui/goal_next_step_card.dart';
 import 'package:lotti/features/goals/ui/goal_progress_card.dart';
+import 'package:lotti/features/goals/ui/goal_promise_card.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_detail_page.dart';
 import 'package:lotti/features/goals/ui/unified/goal_companion.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
@@ -5276,6 +5280,71 @@ void main() {
     );
     // An active goal's charter can be added to and edited from here.
     expect(find.byKey(const ValueKey('goal-charter-add')), findsOneWidget);
+  });
+
+  testWidgets("the goal's promise sits under its next step and above what "
+      'the goal is for', (tester) async {
+    final promise = habitFlossing.copyWith(
+      id: 'promise-1',
+      name: 'I take them to the sheltered bay',
+      cue: 'When the water is rough',
+      goalAgentId: 'goal-1',
+    );
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        const GoalAgentDetailPage(agentId: 'goal-1'),
+        overrides: [
+          habitsControllerProvider.overrideWith(
+            () => FakeHabitsController(
+              HabitsState.initial(now: DateTime(2026, 8, 11)),
+            ),
+          ),
+          agentIdentityProvider(
+            'goal-1',
+          ).overrideWith((ref) async => goalIdentity),
+          goalAgentHealthProvider('goal-1').overrideWith(
+            (ref) async => (
+              trackStatus: GoalTrackStatus.onTrack,
+              attainment: 1.0,
+              reportOneLiner: 'Seven for seven.',
+              pendingProposals: 0,
+              spec: null,
+              direction: null,
+              deficit: null,
+              buffer: null,
+            ),
+          ),
+          selfTargetedPendingChangeSetsProvider(
+            'goal-1',
+          ).overrideWith((ref) async => []),
+          agentMessagesByThreadProvider(
+            'goal-1',
+          ).overrideWith((ref) async => {}),
+          agentReportProvider('goal-1').overrideWith((ref) async => null),
+          goalCharterEntriesProvider('goal-1').overrideWith((ref) async => []),
+          goalTasksProvider('goal-1').overrideWith((ref) async => []),
+          goalPromiseProvider(
+            'goal-1',
+          ).overrideWith((ref) => Stream.value(promise)),
+          goalPromiseKeptProvider(
+            promise.id,
+          ).overrideWith((ref) async => (thisWeek: 2, today: false)),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('I take them to the sheltered bay'), findsOneWidget);
+    expect(find.text('Kept 2 times this week'), findsOneWidget);
+    final promiseTop = tester.getTopLeft(find.byType(GoalPromiseCard)).dy;
+    expect(
+      promiseTop,
+      greaterThan(tester.getTopLeft(find.byType(GoalNextStepCard)).dy),
+    );
+    expect(
+      promiseTop,
+      lessThan(tester.getTopLeft(find.byType(GoalCharterCard)).dy),
+    );
   });
 
   group('the companion on the read card', () {

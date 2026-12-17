@@ -14,6 +14,13 @@ void main() {
     });
   });
 
+  test("the goal's promise rides in the work section, and only when the "
+      'goal has one', () {
+    const promise = {'when': 'When it rains', 'then': 'I walk indoors'};
+    expect(goalWorkFacts(const [], promise: promise)['promise'], promise);
+    expect(goalWorkFacts(const []).containsKey('promise'), isFalse);
+  });
+
   test('names the next step, the other open tasks and the finished ones', () {
     final facts = goalWorkFacts([
       goalTestTask('later', title: 'Sign up', due: DateTime(2027, 2, 14)),

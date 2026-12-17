@@ -164,6 +164,8 @@ import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/service/goal_mirror_service.dart';
 import 'package:lotti/features/goals/service/goal_next_step_service.dart';
+import 'package:lotti/features/goals/service/goal_promise_service.dart';
+import 'package:lotti/features/goals/service/goal_setup_service.dart';
 import 'package:lotti/features/habits/repository/habits_repository.dart';
 import 'package:lotti/features/habits/service/habit_auto_completion_notifier.dart';
 import 'package:lotti/features/habits/service/habit_auto_completion_service.dart';
@@ -1131,6 +1133,10 @@ class MockGoalRepository extends Mock implements GoalRepository;
 class MockGoalTaskRepository extends Mock implements GoalTaskRepository;
 
 class MockGoalNextStepService extends Mock implements GoalNextStepService;
+
+class MockGoalPromiseService extends Mock implements GoalPromiseService;
+
+class MockGoalSetupService extends Mock implements GoalSetupService;
 
 class MockTaskCreator extends Mock implements TaskCreator;
 

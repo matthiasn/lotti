@@ -13,6 +13,10 @@ const String goalsRootPath = '/goals';
 /// The goal-creation wizard route.
 const String goalCreatePath = '$goalsRootPath/create';
 
+/// The guided setup: a new goal as a short talk with the coach. The form at
+/// [goalCreatePath] stays one tap away from it.
+const String goalSetupPath = '$goalsRootPath/new';
+
 /// The goal-creation wizard route, opening with [intention] as the
 /// intention statement — the user's own words, from wherever they said it.
 String goalCreatePathWith({required String intention}) => Uri(

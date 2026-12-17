@@ -45,6 +45,7 @@ import 'package:lotti/features/goals/service/goal_mirror_service.dart';
 import 'package:lotti/features/goals/service/goal_next_step_service.dart';
 import 'package:lotti/features/goals/service/goal_off_track_alert_service.dart';
 import 'package:lotti/features/goals/service/goal_spec_revision_service.dart';
+import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/sync/goal_signal_sync_dispatcher.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_workflow.dart';
@@ -304,8 +305,11 @@ goalWorkReaderProvider = Provider((ref) {
   final repository = ref.watch(goalRepositoryProvider);
   if (repository == null) return null;
   final tasks = ref.watch(goalTaskRepositoryProvider);
-  return (agentId) async =>
-      goalWorkFacts(await tasks.tasksOf(repository.goalIdForAgent(agentId)));
+  final promises = ref.watch(goalPromiseServiceProvider);
+  return (agentId) async => goalWorkFacts(
+    await tasks.tasksOf(repository.goalIdForAgent(agentId)),
+    promise: await promises?.facts(agentId),
+  );
 }, name: 'goalWorkReaderProvider');
 
 final goalAgentWorkflowProvider = Provider<GoalAgentWorkflow>(

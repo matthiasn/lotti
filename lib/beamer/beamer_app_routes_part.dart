@@ -128,7 +128,8 @@ bool projectsRouteHidesBottomNav(BeamLocation<dynamic>? location) {
 /// True when the GOALS beamer location points at a goal's own pages —
 /// the detail page, its chat, its check-in history, its edit wizard, a
 /// check-in opened from the goal or from that history
-/// (`/goals/details/{id}/...`) or the create wizard (`/goals/create`).
+/// (`/goals/details/{id}/...`), the create wizard (`/goals/create`) or the
+/// guided setup (`/goals/new`).
 ///
 /// Every one of them is a terminal page that owns its bottom edge: the detail
 /// page's day-assessment sheet docks its `Record for <day>` CTA there, and
@@ -148,7 +149,8 @@ bool goalsRouteHidesBottomNav(BeamLocation<dynamic>? location) {
   final segments = location.state.uri.pathSegments;
   if (segments.isEmpty || segments.first != 'goals') return false;
   return switch (segments.length) {
-    2 => segments[1] == 'create',
+    // The form and the guided setup: both pin their own bottom band.
+    2 => segments[1] == 'create' || segments[1] == 'new',
     3 => segments[1] == 'details' && segments[2].isNotEmpty,
     4 =>
       segments[1] == 'details' &&

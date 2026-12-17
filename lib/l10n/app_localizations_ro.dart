@@ -9509,6 +9509,49 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalProgressToday => 'astăzi';
 
   @override
+  String get goalPromiseAdd => 'Adăugați o promisiune';
+
+  @override
+  String get goalPromiseEdit => 'Modificați promisiunea';
+
+  @override
+  String get goalPromiseEmpty =>
+      'O promisiune este ceea ce faceți când devine greu. Vă ține în mișcare în zilele în care ați prefera să vă opriți.';
+
+  @override
+  String get goalPromiseKeep => 'Am respectat-o astăzi';
+
+  @override
+  String goalPromiseKeptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Respectată de $count de ori săptămâna aceasta',
+      few: 'Respectată de $count ori săptămâna aceasta',
+      one: 'Respectată o dată săptămâna aceasta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPromiseKeptToday => 'Respectată astăzi';
+
+  @override
+  String get goalPromiseThenHint => 'Îmi pun pantofii și merg zece minute';
+
+  @override
+  String get goalPromiseThenLabel => 'Ce fac atunci';
+
+  @override
+  String get goalPromiseTitle => 'Promisiunea dumneavoastră';
+
+  @override
+  String get goalPromiseWhenHint => 'Când vreau să sar peste o alergare';
+
+  @override
+  String get goalPromiseWhenLabel => 'Când devine greu';
+
+  @override
   String get goalQuestionBannerCta => 'Răspundeți în chat';
 
   @override
@@ -9609,6 +9652,129 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalReportSectionWindow => 'Fereastra mai largă';
+
+  @override
+  String get goalSetupByHand => 'Completez eu';
+
+  @override
+  String goalSetupCaption(int number, int total) {
+    return 'Obiectiv nou. Întrebarea $number din $total';
+  }
+
+  @override
+  String get goalSetupCaptionProposal => 'Obiectiv nou. Ultimul pas';
+
+  @override
+  String get goalSetupCaptionThinking => 'Obiectiv nou. Aproape gata';
+
+  @override
+  String get goalSetupChangeAnswer => 'Modificați răspunsul anterior';
+
+  @override
+  String goalSetupChangePart(String label, String text) {
+    return 'Modificați $label: $text';
+  }
+
+  @override
+  String get goalSetupFailed =>
+      'Nu am reușit acum. Răspunsurile dumneavoastră sunt încă aici.';
+
+  @override
+  String get goalSetupHeardRight =>
+      'Am auzit bine? Dacă nu, schimbați cuvintele și trimiteți.';
+
+  @override
+  String get goalSetupLessOften => 'Mai rar';
+
+  @override
+  String get goalSetupMoreOften => 'Mai des';
+
+  @override
+  String get goalSetupNoModel =>
+      'Am nevoie de un model pentru a vă pregăti obiectivul. Alegeți unul în Setări sau completați dumneavoastră.';
+
+  @override
+  String get goalSetupNotSet => 'Nesetat';
+
+  @override
+  String get goalSetupPartGoal => 'Obiectiv';
+
+  @override
+  String get goalSetupPartRoutine => 'În fiecare săptămână';
+
+  @override
+  String get goalSetupPartsHint => 'Atingeți o parte pentru a o schimba.';
+
+  @override
+  String goalSetupProposalLine(String title) {
+    return 'Acesta este obiectivul dumneavoastră: $title. Începem?';
+  }
+
+  @override
+  String get goalSetupQuestionBest => 'Care ar fi cel mai bun lucru?';
+
+  @override
+  String get goalSetupQuestionHard =>
+      'În unele zile va fi greu. Ce veți face atunci?';
+
+  @override
+  String get goalSetupQuestionHardHelp =>
+      'Aceasta devine promisiunea dumneavoastră.';
+
+  @override
+  String get goalSetupQuestionStep =>
+      'Ce pas mic puteți face săptămâna aceasta?';
+
+  @override
+  String get goalSetupQuestionWant => 'Ce vă doriți anul acesta?';
+
+  @override
+  String get goalSetupQuestionWantHelp =>
+      'Spuneți sau scrieți așa cum i-ați spune unui prieten.';
+
+  @override
+  String get goalSetupRoutineName => 'Ce faceți';
+
+  @override
+  String goalSetupSaved(String answer) {
+    return 'Notat: $answer';
+  }
+
+  @override
+  String get goalSetupSaveFailed => 'Nu a funcționat. Nu s-a pierdut nimic.';
+
+  @override
+  String get goalSetupSkip => 'Săriți peste întrebare';
+
+  @override
+  String get goalSetupSound => 'Sunet';
+
+  @override
+  String get goalSetupStart => 'Da, începem';
+
+  @override
+  String get goalSetupThinking => 'Vă pregătesc obiectivul.';
+
+  @override
+  String goalSetupTimesPerWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'De $count de ori pe săptămână',
+      few: 'De $count ori pe săptămână',
+      one: 'O dată pe săptămână',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalSetupTitle => 'Obiectiv nou';
+
+  @override
+  String get goalSetupTryAgain => 'Încercați din nou';
+
+  @override
+  String get goalSetupWriteHere => 'Scrieți aici';
 
   @override
   String get goalsLoadFailed => 'Obiectivele dumneavoastră nu s-au încărcat.';

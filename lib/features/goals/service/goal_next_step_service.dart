@@ -5,6 +5,7 @@ import 'package:lotti/features/goals/repository/goal_repository.dart';
 import 'package:lotti/features/goals/repository/goal_task_repository.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 import 'package:lotti/features/journal/create/create_entry.dart';
+import 'package:lotti/logic/services/metadata_service.dart';
 
 /// Makes the tasks that serve a goal (ADR 0194): the one the user adds on
 /// the goal page, and the one the goal agent proposed and the user accepted.
@@ -36,6 +37,17 @@ class GoalNextStepService {
   }) async {
     final goal = await _goals.getGoalForAgent(agentId);
     if (goal == null) return null;
+    if (uuidV5Input != null) {
+      // An earlier try for the same intent made the task and may have
+      // failed on its link; a second insert under that id would be refused.
+      final existing = await _journalDb.journalEntityById(
+        MetadataService.deterministicId(uuidV5Input),
+      );
+      if (existing is Task && !existing.isDeleted) {
+        await _goalTasks.link(goalId: goal.meta.id, taskId: existing.meta.id);
+        return existing;
+      }
+    }
     final task = await _taskCreator.createTask(
       categoryId: goal.meta.categoryId,
       inheritContextFrom: goal.meta.id,
@@ -49,7 +61,8 @@ class GoalNextStepService {
   }
 
   /// Applies an accepted [proposal]: the id of the task it became, or null
-  /// when it could not be made and accepting may be tried again.
+  /// when it could not be made, or was made under a change item without its
+  /// link, and accepting may be tried again.
   ///
   /// With an [effect] — a confirmed change item — the task's id is derived
   /// from the item, so the same proposal accepted on two devices makes one
@@ -80,6 +93,17 @@ class GoalNextStepService {
       due: proposal.due,
       uuidV5Input: effect?.entityInput(_taskRole),
     );
-    return task?.meta.id;
+    if (task == null) return null;
+    // `add` hands the task back whether or not its link landed. With a
+    // change item the task can be found again, so an accept without the
+    // link is not done; writing a link that stands changes nothing.
+    if (effect != null &&
+        !await _goalTasks.link(
+          goalId: _goals.goalIdForAgent(agentId),
+          taskId: task.meta.id,
+        )) {
+      return null;
+    }
+    return task.meta.id;
   }
 }

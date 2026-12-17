@@ -2,6 +2,7 @@ import 'package:beamer/beamer.dart';
 import 'package:lotti/features/goals/ui/pages/create_goal_agent_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_chat_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_detail_page.dart';
+import 'package:lotti/features/goals/ui/pages/goal_setup_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_timeline_page.dart';
 import 'package:lotti/features/goals/ui/pages/unified_goals_page.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
@@ -27,6 +28,7 @@ class GoalsLocation extends BeamLocation<BeamState> {
   List<String> get pathPatterns => [
     '/goals',
     '/goals/create',
+    '/goals/new',
     '/goals/details/:agentId',
     '/goals/details/:agentId/edit',
     '/goals/details/:agentId/chat',
@@ -59,6 +61,12 @@ class GoalsLocation extends BeamLocation<BeamState> {
         title: messages.navTabTitleGoals,
         child: const UnifiedGoalsPage(),
       ),
+      if (state.uri.path == goalSetupPath)
+        BeamPage(
+          key: const ValueKey('goals-new'),
+          title: messages.goalSetupTitle,
+          child: const GoalSetupPage(),
+        ),
       if (state.uri.path == '/goals/create')
         BeamPage(
           key: const ValueKey('goals-create'),

@@ -148,6 +148,9 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       // charter card it carries its own leading gap and renders nothing
       // while it has nothing to show.
       GoalNextStepCard(agentId: agentId, editable: isActive),
+      // What the user does when the goal gets hard (ADR 0195), under the
+      // step it protects.
+      GoalPromiseCard(agentId: agentId, editable: isActive),
       // What the goal is FOR, in the user's words (ADR 0140) — under the
       // read it shapes, so the agent's answer still leads the page.
       GoalCharterCard(agentId: agentId, editable: isActive),

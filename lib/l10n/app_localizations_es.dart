@@ -9448,6 +9448,49 @@ class AppLocalizationsEs extends AppLocalizations {
   String get goalProgressToday => 'hoy';
 
   @override
+  String get goalPromiseAdd => 'Añadir una promesa';
+
+  @override
+  String get goalPromiseEdit => 'Cambiar tu promesa';
+
+  @override
+  String get goalPromiseEmpty =>
+      'Una promesa es lo que haces cuando se pone difícil. Te mantiene en marcha los días en que preferirías parar.';
+
+  @override
+  String get goalPromiseKeep => 'Hoy la cumplí';
+
+  @override
+  String goalPromiseKeptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cumplida $count veces esta semana',
+      one: 'Cumplida una vez esta semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPromiseKeptToday => 'Cumplida hoy';
+
+  @override
+  String get goalPromiseThenHint =>
+      'Me pongo las zapatillas y camino diez minutos';
+
+  @override
+  String get goalPromiseThenLabel => 'Lo que hago entonces';
+
+  @override
+  String get goalPromiseTitle => 'Tu promesa';
+
+  @override
+  String get goalPromiseWhenHint => 'Cuando quiera saltarme una carrera';
+
+  @override
+  String get goalPromiseWhenLabel => 'Cuando se ponga difícil';
+
+  @override
   String get goalQuestionBannerCta => 'Responder en el chat';
 
   @override
@@ -9547,6 +9590,127 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalReportSectionWindow => 'La ventana más amplia';
+
+  @override
+  String get goalSetupByHand => 'Rellenarlo yo';
+
+  @override
+  String goalSetupCaption(int number, int total) {
+    return 'Nuevo objetivo. Pregunta $number de $total';
+  }
+
+  @override
+  String get goalSetupCaptionProposal => 'Nuevo objetivo. Último paso';
+
+  @override
+  String get goalSetupCaptionThinking => 'Nuevo objetivo. Casi listo';
+
+  @override
+  String get goalSetupChangeAnswer => 'Cambiar la respuesta anterior';
+
+  @override
+  String goalSetupChangePart(String label, String text) {
+    return 'Cambiar $label: $text';
+  }
+
+  @override
+  String get goalSetupFailed =>
+      'Ahora no he podido prepararlo. Tus respuestas siguen aquí.';
+
+  @override
+  String get goalSetupHeardRight =>
+      '¿Te he oído bien? Si no, cambia las palabras y envía.';
+
+  @override
+  String get goalSetupLessOften => 'Menos veces';
+
+  @override
+  String get goalSetupMoreOften => 'Más veces';
+
+  @override
+  String get goalSetupNoModel =>
+      'Necesito un modelo para preparar tu objetivo. Elige uno en Ajustes o rellénalo tú.';
+
+  @override
+  String get goalSetupNotSet => 'Sin definir';
+
+  @override
+  String get goalSetupPartGoal => 'Objetivo';
+
+  @override
+  String get goalSetupPartRoutine => 'Cada semana';
+
+  @override
+  String get goalSetupPartsHint => 'Toca una parte para cambiarla.';
+
+  @override
+  String goalSetupProposalLine(String title) {
+    return 'Este es tu objetivo: $title. ¿Empezamos?';
+  }
+
+  @override
+  String get goalSetupQuestionBest => '¿Qué sería lo mejor de ello?';
+
+  @override
+  String get goalSetupQuestionHard =>
+      'Algunos días será difícil. ¿Qué harás entonces?';
+
+  @override
+  String get goalSetupQuestionHardHelp => 'Esto será tu promesa.';
+
+  @override
+  String get goalSetupQuestionStep =>
+      '¿Qué pequeño paso puedes dar esta semana?';
+
+  @override
+  String get goalSetupQuestionWant => '¿Qué quieres este año?';
+
+  @override
+  String get goalSetupQuestionWantHelp =>
+      'Dilo o escríbelo como se lo contarías a un amigo.';
+
+  @override
+  String get goalSetupRoutineName => 'Lo que haces';
+
+  @override
+  String goalSetupSaved(String answer) {
+    return 'Anotado: $answer';
+  }
+
+  @override
+  String get goalSetupSaveFailed => 'No ha funcionado. No se ha perdido nada.';
+
+  @override
+  String get goalSetupSkip => 'Saltar esta pregunta';
+
+  @override
+  String get goalSetupSound => 'Sonido';
+
+  @override
+  String get goalSetupStart => 'Sí, empezar';
+
+  @override
+  String get goalSetupThinking => 'Estoy preparando tu objetivo.';
+
+  @override
+  String goalSetupTimesPerWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count veces por semana',
+      one: 'Una vez por semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalSetupTitle => 'Nuevo objetivo';
+
+  @override
+  String get goalSetupTryAgain => 'Intentar de nuevo';
+
+  @override
+  String get goalSetupWriteHere => 'Escribe aquí';
 
   @override
   String get goalsLoadFailed => 'Tus objetivos no se cargaron.';

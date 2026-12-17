@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/goals/service/goal_next_step_service.dart';
+import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -42,6 +43,7 @@ void main() {
       journalDb: db,
     );
     when(() => goals.goalIdForAgent(agentId)).thenReturn(goalId);
+    when(() => db.journalEntityById(any())).thenAnswer((_) async => null);
     when(() => goals.getGoalForAgent(agentId)).thenAnswer(
       (_) async => goalTestEntry(goalId, categoryId: 'health'),
     );
@@ -90,6 +92,48 @@ void main() {
       verifyZeroInteractions(goalTasks);
     });
 
+    test('with a derived id it ties the task an earlier try made to the '
+        'goal instead of making it again', () async {
+      final earlier = goalTestTask('earlier');
+      when(
+        () => db.journalEntityById(
+          MetadataService.deterministicId('setup:step'),
+        ),
+      ).thenAnswer((_) async => earlier);
+
+      final task = await service.add(
+        agentId: agentId,
+        title: 'Buy shoes',
+        uuidV5Input: 'setup:step',
+      );
+
+      expect(task, earlier);
+      verify(() => goalTasks.link(goalId: goalId, taskId: 'earlier')).called(1);
+      verifyZeroInteractions(creator);
+    });
+
+    test('a task of an earlier try that was deleted since is not tied to '
+        'the goal again', () async {
+      final earlier = goalTestTask('earlier');
+      when(
+        () => db.journalEntityById(
+          MetadataService.deterministicId('setup:step'),
+        ),
+      ).thenAnswer(
+        (_) async => earlier.copyWith(
+          meta: earlier.meta.copyWith(deletedAt: DateTime(2027, 1, 2)),
+        ),
+      );
+      // The insert under an id that is taken is refused.
+      stubCreate(null);
+
+      expect(
+        await service.add(agentId: agentId, uuidV5Input: 'setup:step'),
+        isNull,
+      );
+      verifyZeroInteractions(goalTasks);
+    });
+
     test('still hands back a task whose link did not land', () async {
       when(
         () => goalTasks.link(goalId: goalId, taskId: 'made'),
@@ -134,6 +178,28 @@ void main() {
         ).called(1);
       },
     );
+
+    test('a task made without its link is not an acceptance: it can be '
+        'accepted again, which finds the task and links it', () async {
+      stubCreated(const {});
+      when(
+        () => goalTasks.link(goalId: goalId, taskId: 'made'),
+      ).thenAnswer((_) async => false);
+
+      expect(
+        await service.accept(
+          agentId: agentId,
+          proposal: proposal,
+          effect: effect,
+        ),
+        isNull,
+      );
+      // By hand there is no second try to find the task again.
+      expect(
+        await service.accept(agentId: agentId, proposal: proposal),
+        'made',
+      );
+    });
 
     test(
       'a second acceptance makes no second task, and repairs the link',

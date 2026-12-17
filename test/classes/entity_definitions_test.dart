@@ -7,6 +7,7 @@ import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/category_icon/category_icon.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 
+import '../test_data/test_data.dart';
 import 'entity_definitions_test_helpers.dart';
 
 void main() {
@@ -127,6 +128,33 @@ void main() {
   // -------------------------------------------------------------------------
   // Habit ↔ signal association fields (B1 of the habits rework)
   // -------------------------------------------------------------------------
+  group('HabitDefinition promise fields (ADR 0195)', () {
+    final promise = habitFlossing.copyWith(
+      cue: 'When I want to skip a swim',
+      goalAgentId: 'goal-1',
+    );
+
+    test('a promise keeps its cue and its goal through JSON', () {
+      final decoded = EntityDefinition.fromJson(
+        jsonDecode(jsonEncode(promise)) as Map<String, dynamic>,
+      );
+      expect(decoded, promise);
+      expect((decoded as HabitDefinition).cue, 'When I want to skip a swim');
+      expect(decoded.goalAgentId, 'goal-1');
+    });
+
+    test('a habit written before the fields existed decodes as a habit '
+        'without a cue', () {
+      final json = jsonDecode(jsonEncode(promise)) as Map<String, dynamic>
+        ..remove('cue')
+        ..remove('goalAgentId');
+      final decoded = EntityDefinition.fromJson(json) as HabitDefinition;
+      expect(decoded.cue, isNull);
+      expect(decoded.goalAgentId, isNull);
+      expect(decoded.name, habitFlossing.name);
+    });
+  });
+
   group('AutoCompleteRule.workout valueType', () {
     test('round-trips a thresholded workout rule', () {
       const rule = AutoCompleteRule.workout(

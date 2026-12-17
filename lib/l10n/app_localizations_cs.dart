@@ -9454,6 +9454,49 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalProgressToday => 'dnes';
 
   @override
+  String get goalPromiseAdd => 'Přidat slib';
+
+  @override
+  String get goalPromiseEdit => 'Změnit slib';
+
+  @override
+  String get goalPromiseEmpty =>
+      'Slib je to, co uděláš, když to začne být těžké. Udrží tě ve dnech, kdy se ti chce přestat.';
+
+  @override
+  String get goalPromiseKeep => 'Označit jako dodržené';
+
+  @override
+  String goalPromiseKeptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tento týden dodrženo ${count}krát',
+      few: 'Tento týden dodrženo ${count}krát',
+      one: 'Tento týden dodrženo jednou',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPromiseKeptToday => 'Dnes dodrženo';
+
+  @override
+  String get goalPromiseThenHint => 'Obuju si boty a jdu deset minut pěšky';
+
+  @override
+  String get goalPromiseThenLabel => 'Co pak udělám';
+
+  @override
+  String get goalPromiseTitle => 'Tvůj slib';
+
+  @override
+  String get goalPromiseWhenHint => 'Když budu chtít vynechat běh';
+
+  @override
+  String get goalPromiseWhenLabel => 'Když to bude těžké';
+
+  @override
   String get goalQuestionBannerCta => 'Odpovědět v chatu';
 
   @override
@@ -9552,6 +9595,127 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalReportSectionWindow => 'Širší okno';
+
+  @override
+  String get goalSetupByHand => 'Vyplnit ručně';
+
+  @override
+  String goalSetupCaption(int number, int total) {
+    return 'Nový cíl. Otázka $number z $total';
+  }
+
+  @override
+  String get goalSetupCaptionProposal => 'Nový cíl. Poslední krok';
+
+  @override
+  String get goalSetupCaptionThinking => 'Nový cíl. Skoro hotovo';
+
+  @override
+  String get goalSetupChangeAnswer => 'Změnit předchozí odpověď';
+
+  @override
+  String goalSetupChangePart(String label, String text) {
+    return 'Změnit $label: $text';
+  }
+
+  @override
+  String get goalSetupFailed =>
+      'Teď se mi to nepodařilo dát dohromady. Tvoje odpovědi tu pořád jsou.';
+
+  @override
+  String get goalSetupHeardRight =>
+      'Je to tak správně? Když ne, uprav slova a odešli.';
+
+  @override
+  String get goalSetupLessOften => 'Méně často';
+
+  @override
+  String get goalSetupMoreOften => 'Častěji';
+
+  @override
+  String get goalSetupNoModel =>
+      'K sestavení cíle potřebuji model. Vyber ho v Nastavení, nebo cíl vyplň sám.';
+
+  @override
+  String get goalSetupNotSet => 'Nenastaveno';
+
+  @override
+  String get goalSetupPartGoal => 'Cíl';
+
+  @override
+  String get goalSetupPartRoutine => 'Každý týden';
+
+  @override
+  String get goalSetupPartsHint => 'Klepni na část a změň ji.';
+
+  @override
+  String goalSetupProposalLine(String title) {
+    return 'Tohle je tvůj cíl: $title. Začneme?';
+  }
+
+  @override
+  String get goalSetupQuestionBest => 'Co by na tom bylo nejlepší?';
+
+  @override
+  String get goalSetupQuestionHard =>
+      'Některé dny to bude těžké. Co pak uděláš?';
+
+  @override
+  String get goalSetupQuestionHardHelp => 'Tohle bude tvůj slib.';
+
+  @override
+  String get goalSetupQuestionStep =>
+      'Jaký malý krok můžeš udělat tento týden?';
+
+  @override
+  String get goalSetupQuestionWant => 'Co si letos přeješ?';
+
+  @override
+  String get goalSetupQuestionWantHelp =>
+      'Řekni nebo napiš to tak, jak to říkáš kamarádům.';
+
+  @override
+  String get goalSetupRoutineName => 'Co děláš';
+
+  @override
+  String goalSetupSaved(String answer) {
+    return 'Zapsáno: $answer';
+  }
+
+  @override
+  String get goalSetupSaveFailed => 'To se nepovedlo. Nic se neztratilo.';
+
+  @override
+  String get goalSetupSkip => 'Přeskočit otázku';
+
+  @override
+  String get goalSetupSound => 'Zvuk';
+
+  @override
+  String get goalSetupStart => 'Ano, začít';
+
+  @override
+  String get goalSetupThinking => 'Dávám tvůj cíl dohromady.';
+
+  @override
+  String goalSetupTimesPerWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '${count}krát týdně',
+      one: 'Jednou týdně',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalSetupTitle => 'Nový cíl';
+
+  @override
+  String get goalSetupTryAgain => 'Zkusit znovu';
+
+  @override
+  String get goalSetupWriteHere => 'Piš sem';
 
   @override
   String get goalsLoadFailed => 'Tvoje cíle se nenačetly.';

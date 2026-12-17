@@ -650,11 +650,11 @@ class _ArchivedGoalsSection extends StatelessWidget {
   }
 }
 
-/// Opens the goal creation route. The one entry point every create
+/// Opens the guided setup, which offers the form. The one entry point every create
 /// affordance on this page goes through — the floating button, the empty
 /// state's inline call to action, and the mobile navigation launcher's
 /// docked action — so none of them can drift from the others.
-void createGoalFromGoalsList() => beamToNamed(goalCreatePath);
+void createGoalFromGoalsList() => beamToNamed(goalSetupPath);
 
 /// The goals list's create action as the mobile navigation launcher shows it.
 ///

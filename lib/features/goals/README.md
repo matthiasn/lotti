@@ -221,7 +221,16 @@ aggregate consistency heatmap and completion-rate chart (whose dashed line is
 now labeled *Target*, never "Goal", to avoid colliding with this entity). The
 four-status vocabulary and the criterion→habit-id join live in
 `ui/unified/unified_goal_status.dart`. A goal's own page opens with the same
-count and *Mark done* (`ui/unified/goal_today_block.dart`). A goal page that
+count and *Mark done* (`ui/unified/goal_today_block.dart`). Under its next
+step the page shows the goal's **promise** (`ui/goal_promise_card.dart`): a
+situation and what the user does then, stored as a habit with a `cue`
+(`logic/goal_promise.dart`, `service/goal_promise_service.dart`), kept at most
+once a day and listed on no Habits surface. A new goal is made in the
+**guided setup** at `/goals/new` (`ui/pages/goal_setup_page.dart`): four
+questions typed or spoken, one proposal from one model call
+(`service/goal_setup_writer.dart`), and one acceptance that writes the goal,
+its routine, promise and next step (`service/goal_setup_service.dart`). The
+form stays at `/goals/create`. A goal page that
 cannot show its goal
 says why — loading, a failed read with Try again, or a goal that is gone —
 and the check-in rail never calls a history empty before it has read it.
@@ -440,6 +449,7 @@ Decisions: ADRs
 [0058](../../../docs/adr/0058-procedural-text-banners-no-generative-imagery.md),
 [0140](../../../docs/adr/0140-a-goal-is-constituted-by-its-charter-entries.md),
 [0141](../../../docs/adr/0141-a-goal-agent-keeps-a-fact-only-from-the-users-own-turn.md),
-[0194](../../../docs/adr/0194-a-goal-link-ties-a-task-to-the-goal-it-serves.md).
+[0194](../../../docs/adr/0194-a-goal-link-ties-a-task-to-the-goal-it-serves.md),
+[0195](../../../docs/adr/0195-a-promise-is-a-habit-with-a-cue.md).
 The runtime's knowledge concept is
 [knowledge/features/goals.md](../../../knowledge/features/goals.md).

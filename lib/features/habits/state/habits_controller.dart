@@ -96,8 +96,10 @@ class HabitsController extends Notifier<HabitsState> {
     _definitionsSubscription = _repository.watchHabitDefinitions().listen((
       habitDefinitions,
     ) {
+      // A promise (a habit with a cue) has no day to be due on: it is kept
+      // on its goal's page and stays out of every list and count here.
       _habitDefinitions = habitDefinitions
-          .where((habit) => habit.active)
+          .where((habit) => habit.active && habit.cue == null)
           .toList();
 
       _habitDefinitionsMap = <String, HabitDefinition>{};
