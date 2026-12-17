@@ -72,7 +72,8 @@ const taskDocumentTools = <AgentToolDefinition>[
         'created this way: the user sees the writing skill, the model and '
         'the sources on a card, can change them, and starts the writing '
         'themselves; nothing is written or charged until then. Never write '
-        'a new document yourself.',
+        'a new document yourself. When the user asks for several documents, '
+        'call this once for each, each with its own title.',
     parameters: {
       'type': 'object',
       'properties': {

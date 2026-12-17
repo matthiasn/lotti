@@ -3666,7 +3666,16 @@ void main() {
               'profileId': 'profile-penguin',
             });
             expect(item.humanSummary, 'Write document "Sync fix prompt"');
-            expect(responseTo('call-1'), contains('the document is proposed'));
+            expect(
+              responseTo('call-1'),
+              allOf(
+                contains('"Sync fix prompt" is proposed'),
+                // Told not to call the tool again, a model proposed the
+                // first of three documents and stopped.
+                contains('call propose_document once for each of the others'),
+                isNot(contains('Do NOT call propose_document again')),
+              ),
+            );
             verifyNever(
               () => mockExecutor.execute(
                 toolName: any(named: 'toolName'),
@@ -3717,6 +3726,82 @@ void main() {
 
           expect(builder.items, hasLength(1));
           expect(responseTo('call-1'), startsWith('Skipped: '));
+        });
+
+        test('a request for three documents queues three proposals, in one '
+            'turn or over several', () async {
+          final bench = _createStrategy(
+            executor: mockExecutor,
+            syncService: mockSyncService,
+            documentSkills: library,
+            profile: profile,
+          );
+          Map<String, dynamic> prompt(String title) => {
+            'skillId': skillPromptGenId,
+            'newTitle': title,
+            'request': 'A coding prompt for $title.',
+          };
+
+          await bench.strategy.processToolCalls(
+            toolCalls: [
+              call('propose_document', prompt('Sync fix')),
+              call('propose_document', prompt('Nest counter'), id: 'call-2'),
+            ],
+            manager: mockManager,
+          );
+          await bench.strategy.processToolCalls(
+            toolCalls: [
+              call(
+                'propose_document',
+                prompt('Roll-call export'),
+                id: 'call-3',
+              ),
+            ],
+            manager: mockManager,
+          );
+
+          expect(
+            [for (final item in bench.builder.items) item.args['newTitle']],
+            ['Sync fix', 'Nest counter', 'Roll-call export'],
+          );
+          for (final id in ['call-1', 'call-2', 'call-3']) {
+            expect(responseTo(id), startsWith('OK'));
+          }
+        });
+
+        test('a second proposal under a title already proposed in the wake '
+            'is dropped, and the agent is told a second document needs its '
+            'own title', () async {
+          final bench = _createStrategy(
+            executor: mockExecutor,
+            syncService: mockSyncService,
+            documentSkills: library,
+            profile: profile,
+          );
+
+          await bench.strategy.processToolCalls(
+            toolCalls: [
+              call(
+                'propose_document',
+                {'newTitle': 'Coding prompt', 'request': 'The sync stall.'},
+              ),
+              call(
+                'propose_document',
+                {'newTitle': 'Coding prompt', 'request': 'The nest counter.'},
+                id: 'call-2',
+              ),
+            ],
+            manager: mockManager,
+          );
+
+          expect(bench.builder.items.single.args['request'], 'The sync stall.');
+          expect(
+            responseTo('call-2'),
+            allOf(
+              startsWith('Skipped: '),
+              contains('A second document needs a title of its own.'),
+            ),
+          );
         });
 
         test('without a skill leaves the choice to the user', () async {

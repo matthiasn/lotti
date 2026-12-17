@@ -484,6 +484,15 @@ Use the task language and omit empty sections.
         contains('the general writing skill for a document no other'),
       );
       expect(rules, contains('nothing is written until then'));
+      // A request for several documents is one proposal each.
+      expect(
+        rules,
+        contains(
+          'asks for several documents at once — three coding prompts, say — '
+          'call\n`propose_document` once for each, in the same wake',
+        ),
+      );
+      expect(rules, contains('never\npropose only the first'));
       expect(rules, isNot(contains('write_document_with_skill')));
 
       for (final modelId in ['models/gemini-flash', 'qwen3.5-122b-a10b']) {

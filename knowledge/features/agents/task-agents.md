@@ -1196,9 +1196,10 @@ shows in the card's status band and never in Confirm all (see
 The one-call-per-wake rule stops a small model burning its turns on one tool.
 `AgentToolRegistry.repeatableDeferredTools` is its carve-out, and the strategy
 and its "consider using" hint both read that one set: the batch tools,
-`create_follow_up_task`, `link_task`, and `update_time_entry` — each of whose
+`create_follow_up_task`, `link_task`, `update_time_entry` — each of whose
 calls names one entry, so the running timer's text and a completed entry's
-correction are two calls.
+correction are two calls — and `propose_document`, since a request for
+several documents is one proposal each.
 
 `create_time_entry` is a batch tool. The model sends every session of one
 dictation as `{"entries": [...]}` in a single call, and the builder explodes the
@@ -1544,7 +1545,9 @@ themselves (ADR 0167).
   `_queueProposeDocumentProposal` refuses it without a title
   and a request, without a skill library, or for a `skillId` the library
   does not hold, and queues the canonical arguments with the wake's
-  `profileId`. Nothing is written or charged until the user presses
+  `profileId`. A wake may call it once per document asked for; its answer
+  says so, and a second call under a title already proposed is dropped as
+  a duplicate. Nothing is written or charged until the user presses
   Generate on the proposal's review card. It is in `individualConfirmTools`
   and its `skillId`, `modelId`, `profileId` and `sources` are
   `confirmTimeChoices`: `confirmItem`

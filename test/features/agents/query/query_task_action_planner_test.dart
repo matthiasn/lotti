@@ -1196,6 +1196,10 @@ void main() {
           (tool as Map)['name']: tool,
       };
       expect(tools.keys, contains('propose_document'));
+      expect(
+        tools['propose_document']!['description'],
+        contains('propose each as its own action with its own title'),
+      );
       final write = tools['write_document_version']!;
       final parameters = write['parameters'] as Map;
       expect(
@@ -1306,6 +1310,30 @@ void main() {
         'skillId': 'document-skill-follow-up-email',
       });
       expect(item.humanSummary, 'Write document "Follow-up email"');
+    });
+
+    test('proposes each of several documents asked for at once as its own '
+        'item, in the order asked', () async {
+      final result = await planWith([
+        for (final title in ['Sync fix', 'Nest counter', 'Roll-call export'])
+          {
+            'name': 'propose_document',
+            'arguments': {
+              'newTitle': title,
+              'request': 'A coding prompt for $title.',
+            },
+            'summary': 'New prompt',
+          },
+      ]);
+
+      expect(
+        [for (final item in result.items) item.humanSummary],
+        [
+          'Write document "Sync fix"',
+          'Write document "Nest counter"',
+          'Write document "Roll-call export"',
+        ],
+      );
     });
 
     test('never creates a document with its write: a write with a new '

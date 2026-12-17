@@ -216,7 +216,9 @@ class QueryTaskActionPlanner {
                       "user's words (request) and the writing skill that fits "
                       'it (skillId), when one is supplied. The user reviews '
                       'the skill, the model and the sources and starts the '
-                      'writing; never write the document yourself.',
+                      'writing; never write the document yourself. When the '
+                      'user asks for several documents, propose each as its '
+                      'own action with its own title.',
                 _ => tool.description,
               },
               'parameters': tool.parameters,

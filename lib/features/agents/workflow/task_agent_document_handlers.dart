@@ -187,7 +187,9 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
   /// Queues a document for the user to review before a writing skill writes
   /// it. A named skill must be one the library holds; none leaves the choice
   /// to the user. The wake's profile is stamped on the proposal, so Generate
-  /// defaults to the model this task's profile names (ADR 0187).
+  /// defaults to the model this task's profile names (ADR 0187). A wake may
+  /// queue several, one call each; the answer says so, since a model told
+  /// not to call the tool again proposed the first of three and stopped.
   Future<String> _queueProposeDocumentProposal(
     ChangeSetBuilder csBuilder,
     Map<String, dynamic> args,
@@ -243,7 +245,8 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
       ),
     );
     if (addRedundancy != null) {
-      return 'Skipped: $addRedundancy';
+      return 'Skipped: $addRedundancy A second document needs a title of '
+          'its own.';
     }
     _domainLogger.log(
       LogDomain.agentWorkflow,
@@ -251,8 +254,10 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
       '(${csBuilder.items.length} items total)',
       subDomain: 'TaskAgentStrategy',
     );
-    return 'OK — the document is proposed: the user reviews the skill and '
-        'model and starts the writing. Do NOT call $tool again, and do not '
-        'write the document yourself.${_remainingDeferredToolHint(tool)}';
+    return 'OK — "$newTitle" is proposed: the user reviews the skill and '
+        'model and starts the writing. Do not propose it again, and do not '
+        'write the document yourself. When the user asked for more '
+        'documents, call $tool once for each of the others, each under its '
+        'own title.${_remainingDeferredToolHint(tool)}';
   }
 }

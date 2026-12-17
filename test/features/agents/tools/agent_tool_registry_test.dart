@@ -85,7 +85,8 @@ void main() {
 
     test(
       'a proposed document is deferred and confirmed only on its own: its '
-      'Generate starts a writing call that can cost money',
+      'Generate starts a writing call that can cost money — and a wake may '
+      'propose several, one call each',
       () {
         expect(
           AgentToolRegistry.deferredTools,
@@ -97,7 +98,7 @@ void main() {
         );
         expect(
           AgentToolRegistry.repeatableDeferredTools,
-          isNot(contains(TaskAgentToolNames.proposeDocument)),
+          contains(TaskAgentToolNames.proposeDocument),
         );
       },
     );
@@ -331,6 +332,7 @@ void main() {
         TaskAgentToolNames.createFollowUpTask,
         TaskAgentToolNames.linkTask,
         TaskAgentToolNames.updateTimeEntry,
+        TaskAgentToolNames.proposeDocument,
       });
     });
 

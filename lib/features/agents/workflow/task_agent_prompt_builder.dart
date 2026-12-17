@@ -563,6 +563,10 @@ assistant such as Claude Code or Codex, a meeting summary, a status report, or
 the general writing skill for a document no other skill fits. Leave `skillId`
 out only when you cannot tell. The user reviews the skill, the model and the
 sources on a card and starts the writing; nothing is written until then. When
+the user asks for several documents at once — three coding prompts, say — call
+`propose_document` once for each, in the same wake, each with its own
+`newTitle` and its own `request`; never fold them into one proposal, and never
+propose only the first. When
 the tool refuses, tell the user why in your report. A change to a document the
 task already holds is a revision like any other: read it, then write its new
 version, keeping to the instructions the read returns.
