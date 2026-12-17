@@ -4326,18 +4326,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Streame KI-Antworten für aufgabenbezogene Aktionen. Deaktivieren, um Antworten zu puffern und die UI flüssiger zu halten.';
 
   @override
-  String get configFlagEnableAiSummaryTts => 'KI-Zusammenfassung vorlesen';
+  String get configFlagEnableAiSummaryTts => 'Vorlesen';
 
   @override
   String get configFlagEnableAiSummaryTtsDescription =>
-      'Zeigt die lokale Text-to-Speech-Schaltfläche in KI-Zusammenfassungen von Aufgaben. Erfordert ein installiertes Supertonic-TTS-Modell.';
+      'Zeigt die Lautsprecher-Schaltflächen bei Zusammenfassungen, Chat-Antworten und den Karten deines Coachs und lässt deinen Coach sprechen. Ausgeschaltet hat die App keine Stimme.';
 
   @override
   String get configFlagEnableCompanion => 'Begleitung';
 
   @override
   String get configFlagEnableCompanionDescription =>
-      'Zeigt neben der KI-Zusammenfassung eine Figur, die sie vorliest – ihr Mund folgt der Stimme. Braucht „KI-Zusammenfassung vorlesen“.';
+      'Zeigt neben der KI-Zusammenfassung eine Figur, die sie vorliest – ihr Mund folgt der Stimme. Braucht „Vorlesen“.';
 
   @override
   String get configFlagEnableDailyOs => 'DailyOS aktivieren';
@@ -17160,6 +17160,17 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speechSettingsCoachSoundDescription =>
+      'Bei den Fragen zu einem neuen Ziel und bei „Heute durchgehen“ stellt dein Coach jede Frage laut. Das ist der Schalter „Ton“ oben in einer Sitzung.';
+
+  @override
+  String get speechSettingsCoachSoundLabel => 'Coach-Sitzungen';
+
+  @override
+  String get speechSettingsCoachSoundTitle =>
+      'Fragen einer Sitzung laut stellen';
 
   @override
   String get speechSettingsModelDescription => 'Lokales Sprachmodell';

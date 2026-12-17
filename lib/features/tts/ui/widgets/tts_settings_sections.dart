@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tts/state/coach_sound_controller.dart';
 import 'package:lotti/features/tts/state/tts_settings_controller.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_speed_selector.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_voice_selector.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/settings/settings_form_section.dart';
+import 'package:lotti/widgets/settings/settings_switch_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The on-device voice, under its heading: one of the Supertonic voices,
@@ -101,6 +103,31 @@ class TtsAutoPrepareRow extends ConsumerWidget {
       onTap: () => ref
           .read(ttsSettingsControllerProvider.notifier)
           .setAutoPrepareChatAudio(enabled: !enabled),
+    );
+  }
+}
+
+/// The switch for the coach asking a session's questions aloud
+/// ([coachSoundProvider]): the Sound switch of a session, reachable without
+/// one. [described] where no section heading around it says what it means.
+class TtsCoachSoundRow extends ConsumerWidget {
+  const new({this.described = false, super.key});
+
+  /// Whether the row explains itself in a subtitle.
+  final bool described;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // On while the stored choice is read, as a session opens.
+    final on = ref.watch(coachSoundProvider).value ?? true;
+    final messages = context.messages;
+    return SettingsSwitchRow(
+      key: const ValueKey('tts-coach-sound'),
+      title: messages.speechSettingsCoachSoundTitle,
+      subtitle: described ? messages.speechSettingsCoachSoundDescription : null,
+      value: on,
+      onChanged: (value) =>
+          ref.read(coachSoundProvider.notifier).set(on: value),
     );
   }
 }

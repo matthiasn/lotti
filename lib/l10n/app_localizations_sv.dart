@@ -4295,18 +4295,18 @@ class AppLocalizationsSv extends AppLocalizations {
       'Strömma AI-svar för uppgiftsrelaterade åtgärder. Stäng av för att buffra svar och håll gränssnittet smidigare.';
 
   @override
-  String get configFlagEnableAiSummaryTts => 'AI-sammanfattningsuppspelning';
+  String get configFlagEnableAiSummaryTts => 'Uppläsning';
 
   @override
   String get configFlagEnableAiSummaryTtsDescription =>
-      'Visa den lokala text-till-tal-knappen på sammanfattningar av uppgift-AI. Kräver en installerad Supertonic TTS-modell.';
+      'Visar högtalarknapparna på sammanfattningar, chattsvar och din coachs kort och låter din coach tala. Avstängt har appen ingen röst.';
 
   @override
   String get configFlagEnableCompanion => 'Följeslagare';
 
   @override
   String get configFlagEnableCompanionDescription =>
-      'Visa en figur bredvid AI-sammanfattningen som läser upp den, med munnen i takt med rösten. Kräver AI-sammanfattningsuppspelning.';
+      'Visa en figur bredvid AI-sammanfattningen som läser upp den, med munnen i takt med rösten. Kräver ”Uppläsning”.';
 
   @override
   String get configFlagEnableDailyOs => 'Aktivera DailyOS';
@@ -17061,6 +17061,16 @@ class AppLocalizationsSv extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speechSettingsCoachSoundDescription =>
+      'I frågorna för ett nytt mål och i ”Gå igenom idag” ställer din coach varje fråga högt. Det är reglaget ”Ljud” högst upp i en session.';
+
+  @override
+  String get speechSettingsCoachSoundLabel => 'Sessioner med din coach';
+
+  @override
+  String get speechSettingsCoachSoundTitle => 'Ställ en sessions frågor högt';
 
   @override
   String get speechSettingsModelDescription => 'Talmodell på enheten';

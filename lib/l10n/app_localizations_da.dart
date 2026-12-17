@@ -4289,18 +4289,18 @@ class AppLocalizationsDa extends AppLocalizations {
       'Stream AI-svar for opgaverelaterede handlinger. Slå fra for at buffere svarene og hold brugerfladen mere jævn.';
 
   @override
-  String get configFlagEnableAiSummaryTts => 'AI-opsummering afspilning';
+  String get configFlagEnableAiSummaryTts => 'Oplæsning';
 
   @override
   String get configFlagEnableAiSummaryTtsDescription =>
-      'Vis den lokale tekst-til-tale-knap på opgave-AI-resuméer. Kræver en installeret Supertonic TTS-model.';
+      'Viser højttalerknapperne på resuméer, chatsvar og din coachs kort og lader din coach tale. Slået fra har appen ingen stemme.';
 
   @override
   String get configFlagEnableCompanion => 'Følgesvend';
 
   @override
   String get configFlagEnableCompanionDescription =>
-      'Vis en figur ved siden af AI-opsummeringen, som læser den højt med munden i takt med stemmen. Kræver AI-opsummering afspilning.';
+      'Vis en figur ved siden af AI-opsummeringen, som læser den højt med munden i takt med stemmen. Kræver »Oplæsning«.';
 
   @override
   String get configFlagEnableDailyOs => 'Aktivér DailyOS';
@@ -17035,6 +17035,16 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speechSettingsCoachSoundDescription =>
+      'I spørgsmålene til et nyt mål og i »Gennemgå i dag« stiller din coach hvert spørgsmål højt. Det er kontakten »Lyd« øverst i en session.';
+
+  @override
+  String get speechSettingsCoachSoundLabel => 'Sessioner med din coach';
+
+  @override
+  String get speechSettingsCoachSoundTitle => 'Stil en sessions spørgsmål højt';
 
   @override
   String get speechSettingsModelDescription => 'On-device talemodel';

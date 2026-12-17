@@ -4312,18 +4312,18 @@ class AppLocalizationsNl extends AppLocalizations {
       'Stream AI-responsen voor taakgerelateerde acties. Schakel de bufferresponsen uit en houd de UI soepeler.';
 
   @override
-  String get configFlagEnableAiSummaryTts => 'AI samenvatting afspelen';
+  String get configFlagEnableAiSummaryTts => 'Voorlezen';
 
   @override
   String get configFlagEnableAiSummaryTtsDescription =>
-      'Toon de lokale tekst-naar-spraak-knop op taak AI samenvattingen. Vereist een geïnstalleerd Supertonic TTS model.';
+      'Toont de luidsprekerknoppen bij samenvattingen, chatantwoorden en de kaarten van je coach, en laat je coach spreken. Uit heeft de app geen stem.';
 
   @override
   String get configFlagEnableCompanion => 'Metgezel';
 
   @override
   String get configFlagEnableCompanionDescription =>
-      'Toon naast de AI-samenvatting een personage dat de samenvatting voorleest, met lippen die synchroon met de stem bewegen. Vereist AI samenvatting afspelen.';
+      'Toon naast de AI-samenvatting een personage dat de samenvatting voorleest, met lippen die synchroon met de stem bewegen. Vereist ‘Voorlezen’.';
 
   @override
   String get configFlagEnableDailyOs => 'DailyOS inschakelen';
@@ -17088,6 +17088,17 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speechSettingsCoachSoundDescription =>
+      'Bij de vragen voor een nieuw doel en in ‘Vandaag doorlopen’ stelt je coach elke vraag hardop. Dit is de schakelaar ‘Geluid’ boven in een sessie.';
+
+  @override
+  String get speechSettingsCoachSoundLabel => 'Sessies met je coach';
+
+  @override
+  String get speechSettingsCoachSoundTitle =>
+      'Vragen van een sessie hardop stellen';
 
   @override
   String get speechSettingsModelDescription => 'Speechmodel voor het apparaat';

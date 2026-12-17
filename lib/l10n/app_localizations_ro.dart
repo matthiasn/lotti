@@ -4359,18 +4359,18 @@ class AppLocalizationsRo extends AppLocalizations {
       'Transmiteți răspunsurile AI în flux pentru acțiunile legate de sarcini. Dezactivați opțiunea pentru a păstra răspunsurile în memoria tampon și a menține interfața mai fluidă.';
 
   @override
-  String get configFlagEnableAiSummaryTts => 'Redare rezumate AI';
+  String get configFlagEnableAiSummaryTts => 'Citire cu voce tare';
 
   @override
   String get configFlagEnableAiSummaryTtsDescription =>
-      'Afișează butonul local text-to-speech pentru rezumatele AI ale sarcinilor. Necesită un model TTS Supertonic instalat.';
+      'Afișează butoanele de difuzor la rezumate, la răspunsurile din chat și pe cardurile antrenorului și îl lasă pe antrenor să vorbească. Dezactivată, aplicația nu are voce.';
 
   @override
   String get configFlagEnableCompanion => 'Însoțitor';
 
   @override
   String get configFlagEnableCompanionDescription =>
-      'Afișează lângă rezumatul AI un personaj care îl citește cu voce tare, cu gura în ritmul vocii. Necesită redarea rezumatelor AI.';
+      'Afișează lângă rezumatul AI un personaj care îl citește cu voce tare, cu gura în ritmul vocii. Necesită „Citire cu voce tare”.';
 
   @override
   String get configFlagEnableDailyOs => 'Activează DailyOS';
@@ -17372,6 +17372,17 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speechSettingsCoachSoundDescription =>
+      'La întrebările pentru un obiectiv nou și în „Parcurgeți ziua de azi”, antrenorul pune fiecare întrebare cu voce tare. Este comutatorul „Sunet” din partea de sus a unei sesiuni.';
+
+  @override
+  String get speechSettingsCoachSoundLabel => 'Sesiuni cu antrenorul';
+
+  @override
+  String get speechSettingsCoachSoundTitle =>
+      'Întrebările unei sesiuni, cu voce tare';
 
   @override
   String get speechSettingsModelDescription => 'Model de voce pe dispozitiv';

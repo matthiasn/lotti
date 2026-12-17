@@ -3465,7 +3465,11 @@ stateDiagram-v2
   ([`coach_session_voice.dart`](../../lib/features/goals/ui/coach_session_voice.dart))
   is shared with the guided setup: each new line is said once while Sound
   is on, an answer or leaving ends it, and one Sound choice
-  (`goal_setup_sound`) holds for both sessions. A line is new by its words
+  (`goal_setup_sound`) holds for both sessions. The choice is
+  `coachSoundProvider` in the speech feature, so the speech settings offer
+  the same switch (see [read-aloud](tts.md)). A session left open follows
+  a switch made there; switched on from there, she starts with the next
+  line. A line is new by its words
   and by the question it belongs to, so two goals with the same words are
   each asked aloud. A new line takes the voice from whatever is playing,
   such as a page that was reading aloud when the session opened; an answer

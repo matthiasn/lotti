@@ -4349,18 +4349,18 @@ class AppLocalizationsCs extends AppLocalizations {
       'Streamujte AI odpovědi pro akce související s úkoly. Vypněte, pokud chcete odpovědi bufferovat a udržet plynulejší rozhraní.';
 
   @override
-  String get configFlagEnableAiSummaryTts => 'Přehrávání AI souhrnů';
+  String get configFlagEnableAiSummaryTts => 'Čtení nahlas';
 
   @override
   String get configFlagEnableAiSummaryTtsDescription =>
-      'Zobrazí tlačítko místního převodu textu na řeč u AI souhrnů úkolů. Vyžaduje nainstalovaný model Supertonic TTS.';
+      'Zobrazí tlačítka reproduktoru u souhrnů, odpovědí v chatu a karet tvého kouče a nechá tvého kouče mluvit. Když je vypnuté, aplikace nemá hlas.';
 
   @override
   String get configFlagEnableCompanion => 'Společník';
 
   @override
   String get configFlagEnableCompanionDescription =>
-      'Zobrazí postavu vedle AI souhrnu, která ho předčítá a hýbe ústy podle hlasu. Vyžaduje přehrávání AI souhrnů.';
+      'Zobrazí postavu vedle AI souhrnu, která ho předčítá a hýbe ústy podle hlasu. Vyžaduje „Čtení nahlas“.';
 
   @override
   String get configFlagEnableDailyOs => 'Povolit DailyOS';
@@ -17283,6 +17283,16 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speechSettingsCoachSoundDescription =>
+      'V otázkách k novému cíli a v „Projít dnešek“ ti kouč každou otázku položí nahlas. Je to přepínač „Zvuk“ nahoře v sezení.';
+
+  @override
+  String get speechSettingsCoachSoundLabel => 'Sezení s koučem';
+
+  @override
+  String get speechSettingsCoachSoundTitle => 'Pokládat otázky sezení nahlas';
 
   @override
   String get speechSettingsModelDescription => 'Hlasový model v zařízení';

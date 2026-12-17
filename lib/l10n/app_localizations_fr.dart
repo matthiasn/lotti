@@ -4346,18 +4346,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Diffuser les réponses IA pour les actions liées aux tâches. Désactivez pour mettre les réponses en mémoire tampon et conserver une interface plus fluide.';
 
   @override
-  String get configFlagEnableAiSummaryTts => 'Lecture des résumés IA';
+  String get configFlagEnableAiSummaryTts => 'Lecture à voix haute';
 
   @override
   String get configFlagEnableAiSummaryTtsDescription =>
-      'Affiche le bouton local de synthèse vocale dans les résumés IA des tâches. Nécessite un modèle TTS Supertonic installé.';
+      'Affiche les boutons haut-parleur sur les résumés, les réponses du chat et les cartes de ton coach, et laisse ton coach parler. Désactivé, l\'application n\'a pas de voix.';
 
   @override
   String get configFlagEnableCompanion => 'Compagnon';
 
   @override
   String get configFlagEnableCompanionDescription =>
-      'Affiche à côté du résumé IA un personnage qui le lit à voix haute, la bouche calée sur la voix. Nécessite la lecture des résumés IA.';
+      'Affiche à côté du résumé IA un personnage qui le lit à voix haute, la bouche calée sur la voix. Nécessite « Lecture à voix haute ».';
 
   @override
   String get configFlagEnableDailyOs => 'Activer DailyOS';
@@ -17310,6 +17310,17 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speechSettingsCoachSoundDescription =>
+      'Dans les questions d\'un nouvel objectif et dans « Passer aujourd\'hui en revue », ton coach pose chaque question à voix haute. C\'est l\'interrupteur « Son » en haut d\'une séance.';
+
+  @override
+  String get speechSettingsCoachSoundLabel => 'Séances avec ton coach';
+
+  @override
+  String get speechSettingsCoachSoundTitle =>
+      'Poser les questions d\'une séance à voix haute';
 
   @override
   String get speechSettingsModelDescription => 'Modèle vocal sur l\'appareil';

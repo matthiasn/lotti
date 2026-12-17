@@ -221,9 +221,10 @@ beside her words.
   where its read-aloud slot names a cloud voice — Mistral's does, Voxtral —
   the bubble opens "There, now you can hear me too!" and she says the whole
   line in that voice, in the app's language (`OnboardingCompanion.cloudVoice`).
-  That line is spoken **whatever the read-aloud flag says**: it is fixed text,
-  sent to the provider the user has just connected, and the flag is off by
-  default, so otherwise no new user would ever hear her. Without such a voice,
+  That line needs no device voice or model: it is fixed text, sent to the
+  provider the user has just connected. It does need the read-aloud flag,
+  which is on by default (ADR 0197): switched off, she stays silent here
+  too, so the switch means no voice anywhere. Without such a voice,
   or when the profile does not resolve, the bubble opens with her being ready
   instead, and she speaks only by the rules every other line follows. While
   the profile is still being resolved the bubble shows that same line but she
@@ -257,9 +258,9 @@ installed** — and never starts the model download: on a true first run she is
 silent and the caption carries the words, the areas' line in a connected
 provider's cloud voice excepted. The line is `null` while a take is
 running, which stops her, so she never talks into the recording. Turning
-read-aloud off, here or by sync from another device, silences her at once —
-again except the areas' line in a cloud voice, which the flag neither starts
-nor stops. The welcome's
+read-aloud off, here or by sync from another device, silences her at once,
+the areas' line in a cloud voice included; switched on, the line that is up
+is said once. The welcome's
 promise is said once per modal: back on the welcome from the connect step, she
 waves but stays quiet.
 

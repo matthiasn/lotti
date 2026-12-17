@@ -4273,18 +4273,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stream AI responses for task-related actions. Turn off to buffer responses and keep the UI smoother.';
 
   @override
-  String get configFlagEnableAiSummaryTts => 'AI summary playback';
+  String get configFlagEnableAiSummaryTts => 'Read aloud';
 
   @override
   String get configFlagEnableAiSummaryTtsDescription =>
-      'Show the local text-to-speech button on task AI summaries. Requires an installed Supertonic TTS model.';
+      'Show the speaker buttons on summaries, chat answers and your coach\'s cards, and let your coach speak. Off, the app has no voice.';
 
   @override
   String get configFlagEnableCompanion => 'Companion';
 
   @override
   String get configFlagEnableCompanionDescription =>
-      'Show a character beside the AI summary who reads it aloud, lips moving with the voice. Needs AI summary playback.';
+      'Show a character beside the AI summary who reads it aloud, lips moving with the voice. Needs Read aloud to be on.';
 
   @override
   String get configFlagEnableDailyOs => 'Enable DailyOS';
@@ -16944,6 +16944,16 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speechSettingsCoachSoundDescription =>
+      'In the questions of a new goal and in Go through today, your coach asks each question aloud. This is the Sound switch at the top of a session.';
+
+  @override
+  String get speechSettingsCoachSoundLabel => 'Coach sessions';
+
+  @override
+  String get speechSettingsCoachSoundTitle => 'Ask session questions aloud';
 
   @override
   String get speechSettingsModelDescription => 'On-device speech model';

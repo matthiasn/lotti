@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/goals/ui/coach_session_voice.dart';
+import 'package:lotti/features/tts/state/coach_sound_controller.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -199,6 +200,77 @@ void main() {
     verify(
       () => settings.saveSettingsItem(coachSessionSoundSettingsKey, 'true'),
     ).called(1);
+  });
+
+  testWidgets("Sound switched in a session is the speech settings' choice "
+      'too', (tester) async {
+    await pumpSession(tester, 'First line');
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('sound on')),
+    );
+    expect(container.read(coachSoundProvider).value, isTrue);
+
+    await tester.tap(find.text('sound on'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(container.read(coachSoundProvider).value, isFalse);
+  });
+
+  testWidgets('a switch made in the speech settings reaches a session left '
+      'open: off ends her line, on starts her with the next one', (
+    tester,
+  ) async {
+    final show = await pumpSession(tester, 'First line');
+    final sound = ProviderScope.containerOf(
+      tester.element(find.text('sound on')),
+    ).read(coachSoundProvider.notifier);
+    final stops = voice.stops;
+
+    await sound.set(on: false);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('sound off'), findsOneWidget);
+    expect(voice.stops, greaterThan(stops));
+
+    show('Second line');
+    await tester.pump();
+    await tester.pump();
+    expect(voice.spoken, hasLength(1));
+
+    // The page may be behind another tab: the line that is up stays unsaid.
+    await sound.set(on: true);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('sound on'), findsOneWidget);
+    expect(voice.spoken, hasLength(1));
+
+    show('Third line');
+    await tester.pump();
+    await tester.pump();
+    expect(voice.spoken.last, 'test-session:en:Third line');
+  });
+
+  testWidgets('switched off and on in the speech settings over a line '
+      'already said, she still says the next one', (tester) async {
+    final show = await pumpSession(tester, 'First line');
+    final sound = ProviderScope.containerOf(
+      tester.element(find.text('sound on')),
+    ).read(coachSoundProvider.notifier);
+
+    await sound.set(on: false);
+    await tester.pump();
+    await tester.pump();
+    await sound.set(on: true);
+    await tester.pump();
+    await tester.pump();
+    // Not said again.
+    expect(voice.spoken, ['test-session:en:First line']);
+
+    show('Second line');
+    await tester.pump();
+    await tester.pump();
+    expect(voice.spoken.last, 'test-session:en:Second line');
   });
 
   testWidgets('opens silent when Sound was left off', (tester) async {

@@ -186,6 +186,8 @@ class CompanionVoiceTab extends ConsumerWidget {
           onChanged: (value) =>
               controller.set(custom.copyWith(speaksReplies: value)),
         ),
+        // Her other way of speaking unasked, beside the first.
+        if (readAloud) const TtsCoachSoundRow(described: true),
       ],
     );
     if (!readAloud) return speaks;

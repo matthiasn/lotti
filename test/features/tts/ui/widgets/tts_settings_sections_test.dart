@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/tts/model/tts_settings.dart';
+import 'package:lotti/features/tts/state/coach_sound_controller.dart';
 import 'package:lotti/features/tts/state/tts_settings_controller.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_settings_sections.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_speed_selector.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_voice_selector.dart';
+import 'package:lotti/widgets/settings/settings_switch_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -20,7 +22,8 @@ void main() {
   tearDown(tearDownTestGetIt);
 
   Future<void> pump(WidgetTester tester, Widget section) async {
-    await tester.pumpWidget(makeTestableWidget(section));
+    // The switch row draws ink, so it needs a Material under it.
+    await tester.pumpWidget(makeTestableWidget(Material(child: section)));
     await tester.pumpAndSettle();
   }
 
@@ -140,6 +143,47 @@ void main() {
         const Material(child: TtsAutoPrepareRow(described: true)),
       );
       expect(find.text(explanation), findsOneWidget);
+    });
+  });
+
+  group('TtsCoachSoundRow', () {
+    SettingsSwitchRow row(WidgetTester tester) =>
+        tester.widget<SettingsSwitchRow>(find.byType(SettingsSwitchRow));
+
+    testWidgets('is on until the stored choice says off, and explains itself '
+        'only where asked to', (tester) async {
+      await pump(tester, const TtsCoachSoundRow());
+      expect(row(tester).value, isTrue);
+      expect(row(tester).title, 'Ask session questions aloud');
+      expect(row(tester).subtitle, isNull);
+
+      when(
+        () => mocks.settingsDb.itemByKey(coachSoundSettingsKey),
+      ).thenAnswer((_) async => 'false');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pump(tester, const TtsCoachSoundRow(described: true));
+      expect(row(tester).value, isFalse);
+      expect(row(tester).subtitle, contains('Sound switch'));
+    });
+
+    testWidgets('a tap switches it and stores the choice a session reads', (
+      tester,
+    ) async {
+      await pump(tester, const TtsCoachSoundRow());
+
+      await tester.tap(find.byKey(const ValueKey('tts-coach-sound')));
+      await tester.pump();
+
+      expect(row(tester).value, isFalse);
+      verify(
+        () => mocks.settingsDb.saveSettingsItem(coachSoundSettingsKey, 'false'),
+      ).called(1);
+      expect(
+        ProviderScope.containerOf(
+          tester.element(find.byType(TtsCoachSoundRow)),
+        ).read(coachSoundProvider).value,
+        isFalse,
+      );
     });
   });
 }

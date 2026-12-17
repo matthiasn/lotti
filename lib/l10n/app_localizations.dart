@@ -7239,13 +7239,13 @@ abstract class AppLocalizations {
   /// No description provided for @configFlagEnableAiSummaryTts.
   ///
   /// In en, this message translates to:
-  /// **'AI summary playback'**
+  /// **'Read aloud'**
   String get configFlagEnableAiSummaryTts;
 
   /// No description provided for @configFlagEnableAiSummaryTtsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Show the local text-to-speech button on task AI summaries. Requires an installed Supertonic TTS model.'**
+  /// **'Show the speaker buttons on summaries, chat answers and your coach\'s cards, and let your coach speak. Off, the app has no voice.'**
   String get configFlagEnableAiSummaryTtsDescription;
 
   /// No description provided for @configFlagEnableCompanion.
@@ -7257,7 +7257,7 @@ abstract class AppLocalizations {
   /// No description provided for @configFlagEnableCompanionDescription.
   ///
   /// In en, this message translates to:
-  /// **'Show a character beside the AI summary who reads it aloud, lips moving with the voice. Needs AI summary playback.'**
+  /// **'Show a character beside the AI summary who reads it aloud, lips moving with the voice. Needs Read aloud to be on.'**
   String get configFlagEnableCompanionDescription;
 
   /// No description provided for @configFlagEnableDailyOs.
@@ -28096,6 +28096,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 has a choice of voices} other{{count} have a choice of voices}}'**
   String speechSettingsCloudVoicesWithChoice(int count);
+
+  /// No description provided for @speechSettingsCoachSoundDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'In the questions of a new goal and in Go through today, your coach asks each question aloud. This is the Sound switch at the top of a session.'**
+  String get speechSettingsCoachSoundDescription;
+
+  /// No description provided for @speechSettingsCoachSoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach sessions'**
+  String get speechSettingsCoachSoundLabel;
+
+  /// No description provided for @speechSettingsCoachSoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask session questions aloud'**
+  String get speechSettingsCoachSoundTitle;
 
   /// No description provided for @speechSettingsModelDescription.
   ///

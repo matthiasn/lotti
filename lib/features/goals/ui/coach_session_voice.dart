@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
+import 'package:lotti/features/tts/state/coach_sound_controller.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
-import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where a coach session's Sound switch is remembered; `false` when off.
-/// One choice for every session: the next one opens as the last was left.
-const coachSessionSoundSettingsKey = 'goal_setup_sound';
+/// One choice for every session and for the speech settings
+/// ([coachSoundProvider]): the next session opens as the last was left.
+const String coachSessionSoundSettingsKey = coachSoundSettingsKey;
 
 /// The coach's voice in a session page: she says each new line once while
 /// Sound is on, and anything that answers her, or leaving, ends her line.
@@ -37,6 +38,10 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// rebuild does not repeat it.
   (Object?, String)? _said;
 
+  /// Sound was switched on from the speech settings: the line that is up is
+  /// left unsaid, since this page may not be the one in view.
+  var _skipLineUp = false;
+
   @override
   void dispose() {
     // A system back leaves without a tap; her line ends here too.
@@ -49,18 +54,21 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Reads the remembered Sound choice. Not awaited by the page: she waits
   /// for it before her first line.
   Future<void> loadSound() async {
-    String? stored;
-    try {
-      stored = await ref
-          .read(settingsDbProvider)
-          .itemByKey(coachSessionSoundSettingsKey);
-    } on Object {
-      // A choice that cannot be read leaves Sound on, as a new install has.
-    }
+    // A session left open behind another tab follows the speech settings.
+    ref.listenManual(coachSoundProvider, (_, next) {
+      final on = next.value;
+      if (on == null || !mounted || !soundLoaded || on == sound) return;
+      setState(() {
+        sound = on;
+        _skipLineUp = on;
+      });
+      if (!on) stopVoice();
+    });
+    final on = await ref.read(coachSoundProvider.future);
     // A choice made while the stored one was read stands.
     if (!mounted || soundLoaded) return;
     setState(() {
-      sound = stored != 'false';
+      sound = on;
       soundLoaded = true;
     });
   }
@@ -84,25 +92,25 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     setState(() {
       sound = on;
       soundLoaded = true;
+      _skipLineUp = false;
       // Switched back on, she says the line that is up.
       if (!on) _said = null;
     });
     if (!on) stopVoice();
-    try {
-      await ref
-          .read(settingsDbProvider)
-          .saveSettingsItem(coachSessionSoundSettingsKey, '$on');
-    } on Object {
-      // The choice holds for this session; the next one opens as stored.
-    }
+    await ref.read(coachSoundProvider.notifier).set(on: on);
   }
 
   /// Says [line] once when it is new, after this frame. [about] names what
   /// it is said for (the question it belongs to), so two questions with the
   /// same words are each said.
   void sayWhenNew(String line, TtsCloudRoute? voice, {Object? about}) {
+    // Used up by the line that is up, said before or not: the next one is
+    // hers to say.
+    final skip = _skipLineUp;
+    _skipLineUp = false;
     if (_said == (about, line)) return;
     _said = (about, line);
+    if (skip) return;
     final turn = ++_voiceTurn;
     final language = Localizations.localeOf(context).languageCode;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
