@@ -279,8 +279,8 @@ void main() {
         ),
       ).thenAnswer((_) async => true);
       final handed = <bool>[];
-      Future<bool> run(
-        Future<bool> Function() write, {
+      Future<GoalHabitWriteResult> run(
+        Future<GoalHabitWriteResult> Function() write, {
         required bool completes,
       }) {
         handed.add(completes);
@@ -334,7 +334,35 @@ void main() {
       expect(sheet.agentId, 'goal-1');
       expect(sheet.progress.today, today);
       expect(sheet.progress.habits.map((h) => h.habitId), ['run', 'stretch']);
+      expect(sheet.onWrite, isNull);
       verifyZeroInteractions(service);
+    });
+
+    testWidgets("a page that runs the writes also runs the sheet's", (
+      tester,
+    ) async {
+      Future<GoalHabitWriteResult> page(
+        Future<GoalHabitWriteResult> Function() write, {
+        required bool completes,
+      }) => write();
+      await pumpAction(
+        tester,
+        GoalHomeRow(
+          group: GoalHomeGroup.today,
+          openHabits: [run, habit('stretch', 'Stretch')],
+        ),
+        onWrite: page,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('goal-today-log')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<GoalLogTodaySheet>(find.byType(GoalLogTodaySheet))
+            .onWrite,
+        same(page),
+      );
     });
 
     testWidgets("Done is filled only where it is the surface's one button", (
@@ -606,21 +634,39 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('goal-step-done')));
       await tester.pump();
-      // Read again while the write is still under way: no second write.
-      next(reopened);
-      await tester.pump();
-      expect(button(tester, 'goal-step-done').onPressed, isNull);
-
       write.complete(step);
       await tester.pump();
+      // Written, and the row has not read again: still waiting.
       expect(button(tester, 'goal-step-done').onPressed, isNull);
 
       // The same task, open again after the write went through.
+      next(reopened);
+      await tester.pump();
+      expect(button(tester, 'goal-step-done').isLoading, isFalse);
+      expect(button(tester, 'goal-step-done').onPressed, isNotNull);
+    });
+
+    testWidgets('a task read again changed while its write was still under '
+        'way waits for the write only', (tester) async {
+      final write = Completer<Task?>();
+      when(
+        () => journal.updateTask(any(), any()),
+      ).thenAnswer((_) => write.future);
+      final next = await pumpStep(tester);
+
+      await tester.tap(find.byKey(const ValueKey('goal-step-done')));
+      await tester.pump();
       next(
         step.copyWith(
-          meta: step.meta.copyWith(updatedAt: DateTime(2026, 8, 13, 11)),
+          meta: step.meta.copyWith(updatedAt: DateTime(2026, 8, 13, 10)),
         ),
       );
+      await tester.pump();
+      // No second write while the first is under way.
+      expect(button(tester, 'goal-step-done').onPressed, isNull);
+
+      // No other reading is coming: the button is given back.
+      write.complete(step);
       await tester.pump();
       expect(button(tester, 'goal-step-done').isLoading, isFalse);
       expect(button(tester, 'goal-step-done').onPressed, isNotNull);

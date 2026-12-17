@@ -61,14 +61,6 @@ List<Widget> goalHomeSlots(
   ];
 }
 
-/// How a page runs a write of a row's own button: it calls `write` itself,
-/// can hold its other answers meanwhile, and learns how it ended.
-/// `completes` is false for an Undo, which opens the day again.
-typedef GoalRowWrite = Future<bool> Function(
-  Future<bool> Function() write, {
-  required bool completes,
-});
-
 /// What a goal asks for today beside the one button that records it: Done
 /// for a single open habit, Log today for several, and — once marked —
 /// "Marked done" with Undo. Renders nothing when [home] has neither.
@@ -124,7 +116,7 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
   );
 
   Future<void> _write(
-    Future<bool> Function() write, {
+    Future<GoalHabitWriteResult> Function() write, {
     bool completes = true,
   }) async {
     // Past midnight the row shows yesterday until it is read again, and a
@@ -132,12 +124,13 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
     if (GoalWindow.dayUtc(clock.now()) != widget.today) return;
     final before = _signature(widget.home);
     setState(() => _saving = true);
-    final saved =
+    final result =
         await (widget.onWrite?.call(write, completes: completes) ?? write());
     if (!mounted) return;
     // Nothing will arrive to end the wait after a failed write, and nothing
     // is left to wait for when the answer came in first.
-    if (!saved || _signature(widget.home) != before) {
+    if (result == GoalHabitWriteResult.failed ||
+        _signature(widget.home) != before) {
       setState(() => _saving = false);
     }
   }
@@ -152,6 +145,7 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
         today: widget.today,
         habits: widget.home.openHabits,
       ),
+      onWrite: widget.onWrite,
     ),
   );
 
@@ -172,11 +166,14 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
         onPressed: held
             ? null
             : () => _write(
-                () => clearGoalHabitToday(
-                  ref,
-                  agentId: agentId,
-                  habitId: done.habitId,
-                ),
+                () async =>
+                    await clearGoalHabitToday(
+                      ref,
+                      agentId: agentId,
+                      habitId: done.habitId,
+                    )
+                    ? GoalHabitWriteResult.saved
+                    : GoalHabitWriteResult.failed,
                 completes: false,
               ),
       ),
@@ -192,13 +189,11 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
         onPressed: held
             ? null
             : () => _write(
-                () async =>
-                    await markGoalHabitDoneToday(
-                      ref,
-                      agentId: agentId,
-                      habitId: habit.habitId,
-                    ) !=
-                    GoalHabitWriteResult.failed,
+                () => markGoalHabitDoneToday(
+                  ref,
+                  agentId: agentId,
+                  habitId: habit.habitId,
+                ),
               ),
       ),
       (_, []) => null,
@@ -281,6 +276,9 @@ class _GoalStepDueState extends ConsumerState<GoalStepDue> {
   /// still awaited.
   bool _written = false;
 
+  /// The step as it stood at the tap.
+  Task? _marked;
+
   @override
   void didUpdateWidget(GoalStepDue oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -294,16 +292,23 @@ class _GoalStepDueState extends ConsumerState<GoalStepDue> {
   }
 
   Future<void> _done() async {
-    setState(() => _saving = true);
-    Future<bool> write() => markGoalNextStepDone(ref, widget.step);
-    final saved =
+    final marked = widget.step;
+    setState(() {
+      _saving = true;
+      _marked = marked;
+    });
+    Future<GoalHabitWriteResult> write() => markGoalNextStepDone(ref, marked);
+    final result =
         await (widget.onWrite?.call(write, completes: true) ?? write());
     if (!mounted) return;
-    // Saved, the row reads again and this step goes; nothing else ends the
-    // wait after a failed write.
+    // Written, the row reads again and this step goes. Nothing else ends
+    // the wait after a failed write, and nothing is left to wait for when
+    // the step was already read again meanwhile.
+    final waits =
+        result != GoalHabitWriteResult.failed && widget.step == _marked;
     setState(() {
-      _written = saved;
-      if (!saved) _saving = false;
+      _written = waits;
+      if (!waits) _saving = false;
     });
   }
 

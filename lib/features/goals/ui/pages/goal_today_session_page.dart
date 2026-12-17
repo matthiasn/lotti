@@ -155,8 +155,13 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
   /// through and the row has not been read again.
   var _saving = false;
 
-  /// Whether a write is under way right now.
-  var _writing = false;
+  /// How many writes are under way right now. The Log today sheet can
+  /// start a second one before the first has ended.
+  var _writes = 0;
+
+  /// What the row showed before a write that went through: the answers
+  /// wait until it shows something else.
+  Object? _awaited;
 
   /// What a write made here recorded for this question, if any did.
   GoalTodayAnswer? _wrote;
@@ -183,7 +188,24 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
     return true;
   }
 
-  /// Moves to the next goal, with [answer] saved for this one when given.
+  /// What a write changes in a row: its habits, its step, and the step's
+  /// stored version, which a task reopened elsewhere changes too.
+  static Object _shown(GoalHomeRow row) => (
+    row.openHabits.map((habit) => habit.habitId).join(','),
+    row.doneToday?.habitId,
+    row.nextStep?.meta.id,
+    row.nextStep?.meta.updatedAt,
+    row.nextStepDue,
+  );
+
+  /// An answer button. A second tap in the frame of the first still calls
+  /// the button it was drawn with, so the hold is checked here as well.
+  void _answer([GoalTodayAnswer? answer]) {
+    if (!_saving) _next(answer);
+  }
+
+  /// Moves to the next goal that still asks, with [answer] saved for this
+  /// one when given.
   void _next([GoalTodayAnswer? answer]) {
     final ask = _ask;
     if (ask == null || _dayOver()) return;
@@ -191,8 +213,16 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
     setState(() {
       if (answer != null) _answers[ask.agentId] = answer;
       _index++;
+      // A goal settled while an earlier one was asked about is passed
+      // over: nothing announces a row that changed before its turn.
+      for (var next = _ask; next != null; next = _ask) {
+        final live = ref.read(goalHomeRowProvider(next.agentId));
+        if (!live.resolved || live.row.needsYou) break;
+        _index++;
+      }
       _saving = false;
-      _writing = false;
+      _writes = 0;
+      _awaited = null;
       _wrote = null;
     });
     if (_ask == null) {
@@ -207,8 +237,13 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
   /// once the goal asks for nothing more, else gives the answers back.
   void _settle() {
     final ask = _ask;
-    if (ask == null || _writing) return;
-    if (!ref.read(goalHomeRowProvider(ask.agentId)).row.needsYou) {
+    if (ask == null || _writes > 0) return;
+    final row = ref.read(goalHomeRowProvider(ask.agentId)).row;
+    // Read again, but still from before the write: its progress is being
+    // fetched.
+    if (_awaited != null && _shown(row) == _awaited) return;
+    _awaited = null;
+    if (!row.needsYou) {
       // Done only when a write here recorded it.
       _next(_wrote);
     } else if (_saving) {
@@ -216,40 +251,48 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
     }
   }
 
-  /// Runs a write of the row's own buttons, holding the other answers.
-  Future<bool> _rowWrite(
-    Future<bool> Function() write, {
+  /// Runs a write of the row's own buttons, or of its Log today sheet,
+  /// holding the other answers.
+  Future<GoalHabitWriteResult> _rowWrite(
+    Future<GoalHabitWriteResult> Function() write, {
     required bool completes,
   }) async {
     final ask = _ask;
-    if (ask == null || _dayOver()) return false;
-    final before = ref.read(goalHomeRowProvider(ask.agentId)).row;
+    if (ask == null || _dayOver()) return GoalHabitWriteResult.failed;
+    final before = _shown(ref.read(goalHomeRowProvider(ask.agentId)).row);
     stopVoice();
-    setState(() => _saving = _writing = true);
-    final saved = await write();
-    if (!mounted || _ask?.agentId != ask.agentId) return saved;
-    _writing = false;
-    if (saved) _wrote = completes ? GoalTodayAnswer.done : null;
-    // Saved, the row read again ends the wait. A failed write has no such
-    // reading coming, and one that already came is not waited for.
-    if (!saved ||
-        !identical(ref.read(goalHomeRowProvider(ask.agentId)).row, before)) {
-      _settle();
+    setState(() {
+      _saving = true;
+      _writes++;
+    });
+    final result = await write();
+    if (!mounted || _ask?.agentId != ask.agentId) return result;
+    _writes--;
+    // Only a write that went through is this session's answer, and only
+    // such a write has a new reading of the row coming. A day or a task
+    // that was settled elsewhere first is neither.
+    if (result == GoalHabitWriteResult.saved) {
+      _wrote = completes ? GoalTodayAnswer.done : null;
+      _awaited = before;
     }
-    return saved;
+    _settle();
+    return result;
   }
 
   Future<void> _skipToday(GoalHomeEntry ask, String habitId) async {
-    if (_dayOver()) return;
+    if (_saving || _dayOver()) return;
     stopVoice();
-    setState(() => _saving = _writing = true);
+    setState(() {
+      _saving = true;
+      _writes++;
+    });
     final result = await skipGoalHabitToday(
       ref,
       agentId: ask.agentId,
       habitId: habitId,
     );
     if (!mounted || _ask?.agentId != ask.agentId) return;
-    _writing = false;
+    _writes--;
     if (result == GoalHabitWriteResult.saved) {
       _next(GoalTodayAnswer.skipped);
     } else {
@@ -523,7 +566,7 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
                                 variant: DesignSystemButtonVariant.secondary,
                                 onPressed: _saving
                                     ? null
-                                    : () => _next(GoalTodayAnswer.later),
+                                    : () => _answer(GoalTodayAnswer.later),
                               ),
                               // A habit's day can be skipped; a task is
                               // done later or not at all.
@@ -544,7 +587,7 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
                                 ),
                                 label: messages.goalSetupSkip,
                                 variant: DesignSystemButtonVariant.tertiary,
-                                onPressed: _saving ? null : _next,
+                                onPressed: _saving ? null : _answer,
                               ),
                             ],
                           ),

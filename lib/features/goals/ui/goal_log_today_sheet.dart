@@ -105,19 +105,33 @@ Future<GoalHabitWriteResult> skipGoalHabitToday(
   return result;
 }
 
+/// How a page runs a write of a row's own button: it calls `write` itself,
+/// can hold its other answers meanwhile, and learns how it ended.
+/// `completes` is false for an Undo, which opens the day again.
+typedef GoalRowWrite = Future<GoalHabitWriteResult> Function(
+  Future<GoalHabitWriteResult> Function() write, {
+  required bool completes,
+});
+
 /// Sets [step], a goal's next step, to done, as its own page would. The
-/// goal's tasks are read again by the change itself. Returns whether it was
-/// written; a failure says so.
-Future<bool> markGoalNextStepDone(WidgetRef ref, Task step) async {
+/// goal's tasks are read again by the change itself. Answers
+/// `alreadyRecorded` for a task that was done before this write reached
+/// it, which wrote nothing; a failure says so.
+Future<GoalHabitWriteResult> markGoalNextStepDone(
+  WidgetRef ref,
+  Task step,
+) async {
   final context = ref.context;
   Task? stored;
+  var wasDone = false;
   try {
-    stored = await ref
-        .read(journalRepositoryProvider)
-        .updateTask(
-          step.meta.id,
-          (data) => data.withStatus(taskStatusFromString('DONE')),
-        );
+    stored = await ref.read(journalRepositoryProvider).updateTask(
+      step.meta.id,
+      (data) {
+        wasDone = data.status is TaskDone;
+        return data.withStatus(taskStatusFromString('DONE'));
+      },
+    );
   } on Object {
     stored = null;
   }
@@ -128,7 +142,10 @@ Future<bool> markGoalNextStepDone(WidgetRef ref, Task step) async {
       replaceCurrent: true,
     );
   }
-  return stored != null;
+  if (stored == null) return GoalHabitWriteResult.failed;
+  return wasDone
+      ? GoalHabitWriteResult.alreadyRecorded
+      : GoalHabitWriteResult.saved;
 }
 
 /// Re-reads the goal's progress after a write that went through, and says so
@@ -165,6 +182,7 @@ class GoalLogTodaySheet extends ConsumerStatefulWidget {
     required this.progress,
     this.recordedHabitIds = const {},
     this.onMarkDone,
+    this.onWrite,
     super.key,
   });
 
@@ -174,6 +192,11 @@ class GoalLogTodaySheet extends ConsumerStatefulWidget {
   // presents the sheet. Detail follows the habits controller directly.
   final Set<String> recordedHabitIds;
   final Future<GoalHabitWriteResult> Function(String)? onMarkDone;
+
+  /// Runs the sheet's own write when set, for a page that follows what was
+  /// written from it. Unlike [onMarkDone] the sheet still writes and keeps
+  /// its own state.
+  final GoalRowWrite? onWrite;
 
   @override
   ConsumerState<GoalLogTodaySheet> createState() => _GoalLogTodaySheetState();
@@ -254,13 +277,14 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
     final before = _winners[habit.habitId];
     setState(() => _saving.add(habit.habitId));
     final onMarkDone = widget.onMarkDone;
+    Future<GoalHabitWriteResult> write() => markGoalHabitDoneToday(
+      ref,
+      agentId: widget.agentId,
+      habitId: habit.habitId,
+    );
     final result = await (onMarkDone != null
         ? onMarkDone(habit.habitId)
-        : markGoalHabitDoneToday(
-            ref,
-            agentId: widget.agentId,
-            habitId: habit.habitId,
-          ));
+        : widget.onWrite?.call(write, completes: true) ?? write());
     if (!mounted) return;
     setState(() {
       _saving.remove(habit.habitId);

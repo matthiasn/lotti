@@ -29,6 +29,7 @@ import 'package:lotti/features/goals/ui/pages/goal_today_session_page.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -142,6 +143,35 @@ Future<void> _capture(
   for (var i = 0; i < answers; i++) {
     await tester.tap(find.byKey(const ValueKey('goal-today-session-later')));
     await settleFrames(tester, 30);
+  }
+  // The capture is of the face that was asked for.
+  final ended = answers == goals.length;
+  expect(
+    find.byKey(ValueKey('goal-today-session-goal-$answers')),
+    ended ? findsNothing : findsOneWidget,
+  );
+  expect(
+    find.byKey(const ValueKey('goal-today-session-saved')),
+    answers == 1 ? findsOneWidget : findsNothing,
+  );
+  expect(
+    find.byKey(const ValueKey('goal-today-session-summary')),
+    ended ? findsOneWidget : findsNothing,
+  );
+  final messages = lookupAppLocalizations(locale ?? const Locale('en'));
+  final line = tester
+      .widget<Text>(find.byKey(const ValueKey('goal-today-session-line')))
+      .data!;
+  if (ended) {
+    expect(line, startsWith(messages.goalTodaySessionEnd));
+    // Only the day's door names the tasks that wait.
+    expect(
+      line.contains(messages.goalTodaySessionEndTasks(2)),
+      face == _Face.endDay,
+    );
+  } else {
+    expect(line, endsWith(messages.goalTodaySessionQuestion));
+    expect(line, startsWith(goals[answers].displayName));
   }
   await captureScreenshot(tester, name, subdir: _subdir);
 }

@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 
@@ -11,9 +13,10 @@ import 'package:lotti/features/habits/state/habits_controller.dart';
 ///
 /// Empty for any day but today, and until the goals were read whole. The
 /// goals are those under Today in the reading the briefing draws
-/// ([goalHomeSettledEntriesProvider]); each one's step is read from the row
-/// as it stands now ([goalHomeRowProvider]), which is what its block draws,
-/// so a task is only left out while a row offers it.
+/// ([goalHomeSettledEntriesProvider]) that are still active, which is when
+/// their block is drawn; each one's step is read from the row as it stands
+/// now ([goalHomeRowProvider]), which is what the block draws. So a task is
+/// only left out while a row offers it.
 final ProviderFamily<Set<String>, DateTime> dayGoalStepIdsProvider = Provider
     .autoDispose
     .family<Set<String>, DateTime>((ref, day) {
@@ -25,9 +28,17 @@ final ProviderFamily<Set<String>, DateTime> dayGoalStepIdsProvider = Provider
       }
       final home = ref.watch(goalHomeSettledEntriesProvider);
       if (!home.resolved) return const {};
+      // The settled reading can still hold a goal that was paused since.
+      final active = {
+        for (final goal
+            in ref.watch(activeGoalAgentsProvider).value ??
+                const <AgentIdentityEntity>[])
+          goal.agentId,
+      };
       return {
         for (final entry in home.entries)
-          if (entry.row.group == GoalHomeGroup.today)
+          if (entry.row.group == GoalHomeGroup.today &&
+              active.contains(entry.agentId))
             if (ref.watch(goalHomeRowProvider(entry.agentId)).row
                 case GoalHomeRow(nextStepDue: true, nextStep: final step?))
               step.meta.id,

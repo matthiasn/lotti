@@ -709,7 +709,8 @@ keyed by item id.
   day, so the row has no time column. On today a task that is the due next
   step of a goal shown in the briefing is left out, and out of the tally:
   it is one item, shown and marked done as that goal's row
-  (`dayGoalStepIdsProvider`, read from each goal's row as it stands now,
+  (`dayGoalStepIdsProvider`, read from each active goal's row as it stands
+  now,
   [goals](../goals.md#a-due-next-step-is-one-item)). A future day shows what falls due on it. The
   provider reloads on any task change or private flip and keeps the shown
   rows meanwhile; with nothing due, the section is absent.

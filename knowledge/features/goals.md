@@ -3410,21 +3410,28 @@ stateDiagram-v2
   and the count is untouched. A due next step has no skip. *Skip this
   question* moves on and saves nothing. A write that fails stays on the
   question.
-- **One answer at a time.** The row's buttons run their write through the
-  page (`GoalRowWrite`, the `onWrite` of `GoalTodayAction` and
-  `GoalStepDue`). While a write is under way, and after one that went
-  through until the row has been read again, every other answer is
+- **One answer at a time.** The row's buttons, and the *Log today* sheet
+  of a goal with several open habits, run their write through the page
+  (`GoalRowWrite`, the `onWrite` of `GoalTodayAction`, `GoalStepDue` and
+  `GoalLogTodaySheet`). While a write is under way, and after one that
+  went through until the row shows something else, every other answer is
   disabled. So a skip cannot land on a completion that is still being
-  written, and nobody moves on past a write that then succeeds.
+  written, and nobody moves on past a write that then succeeds. The row is
+  compared by what a write changes (its habits and its step), because a
+  write first makes the row read again from the progress it had. The
+  answer buttons also check the hold when they are pressed: a second tap
+  in the frame of the first still reaches the button as it was drawn.
 - **Only an open day is skipped.** `GoalHabitCompletionService.skipIfOpen`
   checks the day inside the insert transaction, as `markDoneIfOpen` does. A
   day that already has an outcome keeps it; the session then saves nothing
   and waits for the row.
 - **"Done" needs a write made here.** When the row stops needing the user
   the session moves on. It saves "Done" only if a *Mark done* in this
-  session went through. A goal that stops asking for another reason (its
-  step moved to another day or lost its link, a skip synced from another
-  device) is passed over with nothing saved.
+  session answered `saved`. One that found the day or the task already
+  settled (`alreadyRecorded`) wrote nothing and saves nothing. A goal that
+  stops asking for another reason (its step moved to another day or lost
+  its link, a skip synced from another device) is passed over with nothing
+  saved, and so is a goal that settled before its turn came.
 - **The day it opened on.** The questions are about the day the session
   opened on. Past midnight any answer closes the session instead of
   writing on the new day; the day is not marked as gone through.
@@ -3459,20 +3466,21 @@ stateDiagram-v2
 A task that is a goal's next step and due is shown as that goal's row and
 marked done there. `GoalStepDue` (`ui/unified/goal_today_block.dart`) is
 the step's line with *Mark done*, which sets the task to done through
-`markGoalNextStepDone`. The button waits from the tap until the row shows
-another step. If the same task comes back changed after the write went
-through (reopened elsewhere before the row was read again), it can be
-marked again. In `UnifiedGoalRow` it stands outside the row's one semantic
+`markGoalNextStepDone`; a task that was already done answers
+`alreadyRecorded`. The button waits from the tap until the row shows
+another step. If the same task comes back changed (reopened elsewhere
+before the row was read again), it can be marked again: at once when the
+write had gone through, else as soon as the write ends. In `UnifiedGoalRow` it stands outside the row's one semantic
 label, so the button can be reached with a screen reader; a step that is
 not due stays a line inside the label.
 
 On the Agenda, `dayGoalStepIdsProvider`
 (`daily_os_next/state/day_goal_steps_provider.dart`) names these tasks, and
 `DayDueTasksSection` leaves them out of "Due" and of its tally. The goals
-are those under Today in the reading the briefing draws; each one's step is
-read from `goalHomeRowProvider`, the row as it stands now, which is what
-the goal's block draws. A task is therefore left out only while a row
-offers it. On any other day, and for a goal that is not under Today, the
+are those under Today in the reading the briefing draws that are still
+active (a goal paused since has no block); each one's step is read from
+`goalHomeRowProvider`, the row as it stands now, which is what the goal's
+block draws. A task is therefore left out only while a row offers it. On any other day, and for a goal that is not under Today, the
 task stays in the list.
 
 ## Gotchas

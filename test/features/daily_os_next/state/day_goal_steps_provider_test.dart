@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:lotti/features/daily_os_next/logic/day_due_tasks.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goal_steps_provider.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 
@@ -36,6 +38,7 @@ void main() {
     Map<String, GoalHomeRow> live = const {},
     bool resolved = true,
     DateTime? now,
+    Set<String> paused = const {},
     List<Override> extra = const [],
   }) {
     final goals = {
@@ -44,6 +47,12 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         habitsNowProvider.overrideWithValue(() => now ?? _now),
+        activeGoalAgentsProvider.overrideWith(
+          (ref) => SynchronousFuture([
+            for (final goal in goals.values)
+              if (!paused.contains(goal.agentId)) goal,
+          ]),
+        ),
         goalHomeEntriesProvider.overrideWithValue((
           resolved: resolved,
           entries: [
@@ -106,6 +115,19 @@ void main() {
       ).read(dayGoalStepIdsProvider(_day));
 
       expect(ids, isEmpty);
+    });
+
+    test('a goal paused since the last whole reading has no block: its '
+        'step stays under Due', () {
+      final ids = container(
+        settled: {
+          swim.agentId: due('task-due'),
+          dive.agentId: due('task-paused'),
+        },
+        paused: {dive.agentId},
+      ).read(dayGoalStepIdsProvider(_day));
+
+      expect(ids, {'task-due'});
     });
 
     test('is empty on another day: no goal row shows the task there', () {
