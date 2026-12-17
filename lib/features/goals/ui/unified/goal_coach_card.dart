@@ -133,6 +133,7 @@ class CoachCard extends ConsumerWidget {
                   sourceId: sourceId,
                   spokenText: spoken,
                   cloudRoute: voice,
+                  dressedFor: dressedFor,
                 ),
                 child: Container(
                   width: ControlSizes.avatar,

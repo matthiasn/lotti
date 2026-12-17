@@ -8,7 +8,10 @@ import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
+import 'package:lotti/features/companion/animation/mouth_track.dart';
+import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goal_steps_provider.dart';
@@ -22,6 +25,8 @@ import 'package:lotti/features/goals/ui/pages/goal_today_session_page.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_row.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/features/tts/state/tts_model_repository.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,6 +105,14 @@ void main() {
       }),
     ),
     ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+    ttsPlaybackControllerProvider.overrideWith(
+      () => TtsPlaybackController(logger: MockDomainLogger()),
+    ),
+    ttsModelRepositoryProvider.overrideWithValue(FakeTtsModelRepository()),
+    // Her mouth track never loads, so her ticker settles on rest.
+    spokenTrackLoaderProvider.overrideWithValue(
+      (clip, text) => Completer<MouthTrack>().future,
+    ),
   ];
 
   testWidgets('her line counts the goals that need the user and the tasks '
@@ -208,6 +221,18 @@ void main() {
     );
     expect(speaker.sourceId, DayCoachSection.sourceIdFor(_day));
     expect(speaker.dressedFor, DayBriefingCompanion.sourceIdFor(_day));
+
+    // Stood up on her stage she wears what the card shows her in.
+    await tester.tap(find.byKey(const ValueKey('goal-coach-figure')));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    final stage = tester.widget<CompanionStagePage>(
+      find.byType(CompanionStagePage),
+    );
+    expect(stage.sourceId, DayCoachSection.sourceIdFor(_day));
+    expect(stage.dressedFor, DayBriefingCompanion.sourceIdFor(_day));
+    expect(stage.spokenText, control.text);
   });
 
   testWidgets('the goals and the tasks in her line stay while they are read '

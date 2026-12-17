@@ -43,6 +43,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
+import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/ai_config_factories.dart';
 import '../../../tts/test_utils.dart';
@@ -494,13 +495,13 @@ void main() {
     expect(find.byType(CompanionSpeaker), findsNothing);
     expect(find.byType(SummaryReadAloudButton), findsNothing);
 
-    await tester.tap(find.byTooltip(messages.aiCardReadMore));
+    await tester.tap(findMaterialTooltip(messages.aiCardReadMore));
     await tester.pump();
     expect(find.text(_written.headline), findsOneWidget);
     expect(find.byType(AgentAutomationRow), findsOneWidget);
     expect(find.byType(SummaryReadAloudButton), findsOneWidget);
 
-    await tester.tap(find.byTooltip(messages.aiCardShowLess));
+    await tester.tap(findMaterialTooltip(messages.aiCardShowLess));
     await tester.pump();
     expect(find.text(_written.headline), findsNothing);
     expect(find.byType(AgentAutomationRow), findsNothing);
