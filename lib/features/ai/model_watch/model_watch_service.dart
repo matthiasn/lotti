@@ -54,22 +54,35 @@ class ModelWatchService {
   final ProviderModelCatalogFetcher _fetchCatalog;
   final DomainLogger _logger;
 
-  final _changes = StreamController<ModelWatchState>.broadcast();
+  // Synchronous: a change is announced as the last step of storing it, so
+  // whoever awaited the change already sees its result.
+  final _changes = StreamController<ModelWatchState>.broadcast(sync: true);
   ModelWatchState? _state;
   var _readFailed = false;
+
+  /// The providers whose catalog is being read right now, so two checks
+  /// that overlap never ask one provider twice.
+  final _reading = <String>{};
   Future<void> _tail = Future<void>.value();
 
   /// The state after each change that altered it.
   Stream<ModelWatchState> get changes => _changes.stream;
 
-  /// The stored state, read once and kept. A read that fails answers with
-  /// nothing watched rather than failing whatever asked — for this call only:
-  /// the failure is not kept, so the next call reads again and no change is
-  /// ever built on a record that was never read.
+  /// The stored state, read once and kept.
+  ///
+  /// A read that fails is logged and thrown, and not kept: "could not read"
+  /// is not "nothing watched", so nothing is shown, raised, taken down or
+  /// written on the strength of it, and the next call reads again. The first
+  /// read to succeed after one that failed is announced on [changes], so
+  /// whoever saw the failure learns the state without asking again.
   Future<ModelWatchState> load() async {
+    final known = _state;
+    if (known != null) return known;
+    final String? stored;
     try {
-      return await _read();
+      stored = await _settingsDb.itemByKey(modelWatchSettingsKey);
     } catch (error, stackTrace) {
+      _readFailed = true;
       _logger.error(
         LogDomain.ai,
         error,
@@ -77,21 +90,6 @@ class ModelWatchService {
         subDomain: _subDomain,
         message: 'reading the watched providers failed',
       );
-      return const {};
-    }
-  }
-
-  /// The stored state, or the store's own failure. The first read to succeed
-  /// after one that failed is announced: whoever was told "nothing watched"
-  /// in between learns what is.
-  Future<ModelWatchState> _read() async {
-    final known = _state;
-    if (known != null) return known;
-    final String? stored;
-    try {
-      stored = await _settingsDb.itemByKey(modelWatchSettingsKey);
-    } catch (_) {
-      _readFailed = true;
       rethrow;
     }
     // A change that ran during the read has already set the state.
@@ -130,9 +128,10 @@ class ModelWatchService {
   ///
   /// The catalogs are read before the change is queued, and applied to the
   /// state as it is by then: a switch flipped while a provider answers is
-  /// neither held up nor written over.
+  /// neither held up nor written over. A provider another check is already
+  /// reading is left to that check.
   Future<void> checkDue() async {
-    final catalogs = <String, List<CatalogModel>>{};
+    final catalogs = <String, ({List<CatalogModel> models, String source})>{};
     final gone = <String>{};
     final now = clock.now();
     try {
@@ -147,18 +146,24 @@ class ModelWatchService {
       gone.addAll(state.keys.where((id) => !configured.contains(id)));
       for (final provider in providers) {
         final watch = state[provider.id];
+        final type = provider.inferenceProviderType;
         if (watch == null ||
             watch.checkedWithin(minCheckInterval, now) ||
-            !ProviderConfig.supportsDynamicCatalog(
-              provider.inferenceProviderType,
-            )) {
+            !ProviderConfig.supportsDynamicCatalog(type) ||
+            !_reading.add(provider.id)) {
           continue;
         }
+        final baseUrl = provider.baseUrl.trim();
         try {
-          catalogs[provider.id] = [
-            for (final model in await _fetchCatalog(provider))
-              (id: model.providerModelId, name: model.name),
-          ];
+          catalogs[provider.id] = (
+            models: [
+              for (final model in await _fetchCatalog(provider))
+                (id: model.providerModelId, name: model.name),
+            ],
+            source:
+                '${type.name}|'
+                '${baseUrl.isEmpty ? ProviderConfig.getDefaultBaseUrl(type) : baseUrl}',
+          );
         } catch (error, stackTrace) {
           _logger.error(
             LogDomain.ai,
@@ -167,8 +172,10 @@ class ModelWatchService {
             subDomain: _subDomain,
             message:
                 'reading the model catalog of a '
-                '${provider.inferenceProviderType.name} provider failed',
+                '${type.name} provider failed',
           );
+        } finally {
+          _reading.remove(provider.id);
         }
       }
     } catch (error, stackTrace) {
@@ -186,7 +193,11 @@ class ModelWatchService {
         for (final MapEntry(:key, :value) in state.entries)
           if (!gone.contains(key))
             key: switch (catalogs[key]) {
-              final catalog? => value.recordCatalog(catalog, now),
+              final catalog? => value.recordCatalog(
+                catalog.models,
+                now,
+                source: catalog.source,
+              ),
               null => value,
             },
       },
@@ -197,23 +208,26 @@ class ModelWatchService {
   Future<void> dispose() => _changes.close();
 
   /// Runs [alter] on the current state after every change queued before it,
-  /// then stores and announces the result if it differs.
+  /// then stores and announces the result if it differs. A state that cannot
+  /// be read or stored is logged and changes nothing.
   Future<void> _change(
     ModelWatchState Function(ModelWatchState state) alter,
   ) {
     final done = _tail.then((_) async {
       try {
-        final before = await _read();
+        final before = await load();
         final after = alter(before);
         if (modelWatchStatesEqual(before, after)) return;
-        // Kept before the write: a write that fails still leaves the session
-        // with the choice the user just made.
-        _state = after;
-        if (!_changes.isClosed) _changes.add(after);
+        // Stored before it is kept or announced: a write that fails leaves
+        // everything as it was, so the same choice can simply be made again
+        // — and a watch the user switched off is never shown as off while it
+        // is still stored as on.
         await _settingsDb.saveSettingsItem(
           modelWatchSettingsKey,
           encodeModelWatchState(after),
         );
+        _state = after;
+        if (!_changes.isClosed) _changes.add(after);
       } catch (error, stackTrace) {
         _logger.error(
           LogDomain.ai,

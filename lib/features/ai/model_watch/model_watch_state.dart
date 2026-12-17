@@ -62,6 +62,7 @@ typedef CatalogModel = ({String id, String name});
 class ProviderModelWatch extends Equatable {
   const new({
     this.lastCheckedAt,
+    this.source,
     this.models = const {},
   });
 
@@ -72,6 +73,10 @@ class ProviderModelWatch extends Equatable {
     final rawModels = json['models'];
     return ProviderModelWatch(
       lastCheckedAt: DateTime.tryParse('${json['lastCheckedAt']}'),
+      source: switch (json['source']) {
+        final String source => source,
+        _ => null,
+      },
       models: {
         if (rawModels is Map<String, dynamic>)
           for (final MapEntry(:key, :value) in rawModels.entries)
@@ -83,6 +88,11 @@ class ProviderModelWatch extends Equatable {
   /// When the provider's catalog was last read successfully. Null until the
   /// first look, which records what is there without calling any of it new.
   final DateTime? lastCheckedAt;
+
+  /// Which catalog [models] were read from — the provider's kind and
+  /// endpoint. The provider keeps its id when its endpoint is edited, and
+  /// what another server lists is no measure of what is new on this one.
+  final String? source;
 
   /// Every model the provider has listed since it was watched, by id. A model
   /// the provider stops listing stays, so its return is not announced.
@@ -103,17 +113,25 @@ class ProviderModelWatch extends Equatable {
     return last != null && now.difference(last) < minInterval;
   }
 
-  /// This record after reading [catalog] at [now].
+  /// This record after reading [catalog] at [now] from [source].
   ///
   /// The first catalog read is the baseline: everything in it is recorded and
   /// nothing is new. After that, a model with an id not recorded before is
-  /// new. An empty catalog says nothing — a provider that lists no models is
-  /// more likely failing than empty — so it changes nothing and is not a
-  /// baseline either, or the next full listing would be all new.
-  ProviderModelWatch recordCatalog(List<CatalogModel> catalog, DateTime now) {
+  /// new. A catalog read from another [source] than the one recorded is a
+  /// baseline again, and replaces what the old source listed. An empty
+  /// catalog says nothing — a provider that lists no models is more likely
+  /// failing than empty — so it changes nothing and is not a baseline either,
+  /// or the next full listing would be all new.
+  ProviderModelWatch recordCatalog(
+    List<CatalogModel> catalog,
+    DateTime now, {
+    String? source,
+  }) {
     if (catalog.isEmpty) return this;
-    final baseline = lastCheckedAt == null;
-    final next = Map.of(models);
+    final moved =
+        source != null && this.source != null && source != this.source;
+    final baseline = lastCheckedAt == null || moved;
+    final next = moved ? <String, WatchedModel>{} : Map.of(models);
     for (final model in catalog) {
       final known = next[model.id];
       next[model.id] =
@@ -125,12 +143,17 @@ class ProviderModelWatch extends Equatable {
             isNew: !baseline,
           );
     }
-    return ProviderModelWatch(lastCheckedAt: now, models: next);
+    return ProviderModelWatch(
+      lastCheckedAt: now,
+      source: source ?? this.source,
+      models: next,
+    );
   }
 
   /// This record with nothing new in it.
   ProviderModelWatch markSeen() => ProviderModelWatch(
     lastCheckedAt: lastCheckedAt,
+    source: source,
     models: {
       for (final model in models.values) model.id: model.copyWith(isNew: false),
     },
@@ -139,13 +162,14 @@ class ProviderModelWatch extends Equatable {
   Map<String, dynamic> toJson() => {
     if (lastCheckedAt != null)
       'lastCheckedAt': lastCheckedAt!.toIso8601String(),
+    'source': ?source,
     'models': {
       for (final model in models.values) model.id: model.toJson(),
     },
   };
 
   @override
-  List<Object?> get props => [lastCheckedAt, models];
+  List<Object?> get props => [lastCheckedAt, source, models];
 }
 
 /// The watched providers of this device, by provider id.

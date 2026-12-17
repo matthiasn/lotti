@@ -1057,7 +1057,7 @@
   "aiModelWatchMarkSeenButton": "Marcar como vistos",
   "aiModelWatchNewBadge": "Novo",
   "aiModelWatchNewModelsTitle": "{count, plural, =1{1 modelo novo} other{{count} modelos novos}}",
-  "aiModelWatchToggleSubtitle": "O Lotti olha a lista de modelos deste provedor a cada poucas horas e avisa você quando aparece um modelo que não estava lá antes.",
+  "aiModelWatchToggleSubtitle": "O Lotti consulta a lista de modelos deste fornecedor de poucas em poucas horas e avisa-te quando aparece um modelo que antes não estava lá.",
   "aiModelWatchToggleTitle": "Avisar sobre modelos novos",
   "aiOllamaInstallButton": "Instalar",
   "aiOllamaInstallCommandHint": "Para o instalar, executa este comando no terminal:",

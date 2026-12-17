@@ -93,6 +93,74 @@ void main() {
       );
     });
 
+    group('with the catalog it was read from', () {
+      const here = 'omlx|http://localhost:8000/v1';
+      const elsewhere = 'omlx|http://studio.local:8000/v1';
+
+      ProviderModelWatch baselineAt(String source) => const ProviderModelWatch()
+          .recordCatalog([_small, _large], _firstLook, source: source);
+
+      test('the baseline remembers its source, and marking seen keeps it', () {
+        expect(baselineAt(here).source, here);
+        expect(baselineAt(here).markSeen().source, here);
+      });
+
+      test('the same source again marks only the unrecorded model as new', () {
+        final watch = baselineAt(
+          here,
+        ).recordCatalog([_small, _large, _flash], _secondLook, source: here);
+
+        expect(watch.newModels.map((model) => model.id), [_flash.id]);
+        expect(watch.source, here);
+      });
+
+      test('another source is a baseline again: nothing is new, and what the '
+          'old one listed is gone', () {
+        final watch = baselineAt(
+          here,
+        ).recordCatalog([_flash], _secondLook, source: elsewhere);
+
+        expect(watch.source, elsewhere);
+        expect(watch.models.keys, [_flash.id]);
+        expect(watch.newModels, isEmpty);
+        expect(watch.lastCheckedAt, _secondLook);
+      });
+
+      test('an empty catalog from another source changes nothing', () {
+        final watch = baselineAt(here);
+
+        expect(
+          watch.recordCatalog(const [], _secondLook, source: elsewhere),
+          watch,
+        );
+      });
+
+      test('a read that names no source keeps the recorded one and its '
+          'models', () {
+        final watch = baselineAt(
+          here,
+        ).recordCatalog([_small, _large, _flash], _secondLook);
+
+        expect(watch.source, here);
+        expect(watch.newModels.map((model) => model.id), [_flash.id]);
+      });
+
+      test('the source survives being stored, and a stored source that is '
+          'not text reads as none', () {
+        final watch = baselineAt(here);
+
+        expect(ProviderModelWatch.fromJson(watch.toJson()), watch);
+        expect(
+          ProviderModelWatch.fromJson({...watch.toJson(), 'source': 7})!.source,
+          isNull,
+        );
+        expect(
+          const ProviderModelWatch().toJson().containsKey('source'),
+          isFalse,
+        );
+      });
+    });
+
     test('a model the provider stops listing is kept, so its return is not '
         'announced', () {
       final watch = _baseline([_small, _large])

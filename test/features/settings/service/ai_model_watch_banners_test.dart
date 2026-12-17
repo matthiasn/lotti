@@ -154,6 +154,77 @@ void main() {
       expect(again.createdAt, _raisedAt, reason: 'the same row, not a new one');
     });
 
+    test('a banner that was taken down is raised again for the same models: '
+        'a new watch found them anew', () async {
+      await reconcile([
+        _announcement('mistral', ['flash']),
+      ]);
+      await reconcile([]);
+      expect(row('mistral').status, NudgeStatus.retired);
+      now = _raisedAt.add(const Duration(days: 2));
+
+      await reconcile([
+        _announcement('mistral', ['flash']),
+      ]);
+
+      final again = row('mistral');
+      expect(again.status, NudgeStatus.active);
+      expect(again.retiredAt, isNull);
+      expect(again.activationCount, 2);
+      expect(again.activatedAt, now);
+    });
+
+    test('calls that overlap run one after another: the later one takes down '
+        'the banner as the earlier one left it', () async {
+      await reconcile([
+        _announcement('mistral', ['flash']),
+      ]);
+      written.clear();
+
+      final raising = reconcile([
+        _announcement('mistral', ['flash', 'pixtral']),
+      ]);
+      final takingDown = reconcile([]);
+      await Future.wait([raising, takingDown]);
+
+      expect(written.map((row) => (row as GoalNudgeEntity).status), [
+        NudgeStatus.active,
+        NudgeStatus.retired,
+      ]);
+      expect(
+        (written.last as GoalNudgeEntity).activationCount,
+        2,
+        reason: 'retired from the raised row, not from an older picture of it',
+      );
+      expect(row('mistral').status, NudgeStatus.retired);
+    });
+
+    test('a call that fails does not hold up the next', () async {
+      var fail = true;
+      when(
+        () => repository.getEntitiesByAgentId(
+          aiModelWatchAgentId,
+          type: AgentEntityTypes.goalNudge,
+        ),
+      ).thenAnswer((_) async {
+        if (fail) throw StateError('db closed');
+        return rows.values.toList();
+      });
+
+      await expectLater(
+        reconcile([
+          _announcement('mistral', ['flash']),
+        ]),
+        throwsStateError,
+      );
+      fail = false;
+      await reconcile([
+        _announcement('mistral', ['flash']),
+      ]);
+
+      expect(row('mistral').status, NudgeStatus.active);
+    });
+
     for (final (quieted, quiet) in <(String, _Quiet)>[
       (
         'snoozed',

@@ -72,72 +72,79 @@ AiModelWatchAnnouncement aiModelWatchAnnouncement(
 /// rows follow the watch state each time that changes. That is safe to
 /// repeat — the same unseen models write nothing.
 final FutureProvider<List<NudgeBannerEntry>> activeAiModelWatchNudgesProvider =
-    FutureProvider.autoDispose<List<NudgeBannerEntry>>((ref) async {
-      // onDispose also runs at invalidation: stop this generation even if an
-      // awaited read lands first.
-      var disposed = false;
-      ref
-        ..onDispose(() => disposed = true)
-        // Alive wherever banners can show, which is what keeps the checks
-        // running for as long as the app does.
-        ..watch(modelWatchSchedulerProvider);
-      final watches = await ref.watch(modelWatchControllerProvider.future);
-      final configs = await ref.watch(
-        aiConfigByTypeControllerProvider(
-          AiConfigType.inferenceProvider,
-        ).future,
-      );
-      if (disposed) return const [];
-      final messages = deviceMessages();
-      final providers = {
-        for (final provider in configs.whereType<AiConfigInferenceProvider>())
-          provider.id: provider,
-      };
-      final rows = await ref.watch(aiModelWatchBannersProvider).reconcile([
-        for (final provider in providers.values)
-          if (watches[provider.id]?.newModels case final newModels?
-              when newModels.isNotEmpty)
-            aiModelWatchAnnouncement(provider, newModels, messages),
-      ]);
-      if (disposed) return const [];
+    FutureProvider.autoDispose<List<NudgeBannerEntry>>(
+      (ref) async {
+        // onDispose also runs at invalidation: stop this generation even if an
+        // awaited read lands first.
+        var disposed = false;
+        ref.onDispose(() => disposed = true);
+        // While the watch state cannot be read this fails here, before any
+        // banner is touched: an unknown state takes nothing down.
+        final watches = await ref.watch(modelWatchControllerProvider.future);
+        final configs = await ref.watch(
+          aiConfigByTypeControllerProvider(
+            AiConfigType.inferenceProvider,
+          ).future,
+        );
+        if (disposed) return const [];
+        final messages = deviceMessages();
+        final providers = {
+          for (final provider in configs.whereType<AiConfigInferenceProvider>())
+            provider.id: provider,
+        };
+        final rows = await ref.watch(aiModelWatchBannersProvider).reconcile([
+          for (final provider in providers.values)
+            if (watches[provider.id]?.newModels case final newModels?
+                when newModels.isNotEmpty)
+              aiModelWatchAnnouncement(provider, newModels, messages),
+        ]);
+        if (disposed) return const [];
 
-      final now = clock.now();
-      final entries = <NudgeBannerEntry>[];
-      DateTime? nextDeadline;
-      void considerDeadline(DateTime? deadline) {
-        if (deadline == null || !deadline.isAfter(now)) return;
-        if (nextDeadline == null || deadline.isBefore(nextDeadline!)) {
-          nextDeadline = deadline;
+        final now = clock.now();
+        final entries = <NudgeBannerEntry>[];
+        DateTime? nextDeadline;
+        void considerDeadline(DateTime? deadline) {
+          if (deadline == null || !deadline.isAfter(now)) return;
+          if (nextDeadline == null || deadline.isBefore(nextDeadline!)) {
+            nextDeadline = deadline;
+          }
         }
-      }
 
-      for (final row in rows) {
-        final provider = providers[row.provenance[aiModelWatchProviderKey]];
-        if (row.status != NudgeStatus.active || provider == null) continue;
-        considerDeadline(row.staleAt);
-        if (row.staleAt != null && !now.isBefore(row.staleAt!)) continue;
-        final view = NudgeEntityView.of(row)!;
-        // Snoozes and "not today" only quiet the dock, which applies them
-        // itself; the deadlines refresh it when they pass.
-        considerDeadline(nudgeBannerSnoozedUntil(view));
-        if (nudgeBannerIsDismissedForDay(view, now)) {
-          considerDeadline(nudgeBannerNextLocalMidnight(now));
+        for (final row in rows) {
+          final provider = providers[row.provenance[aiModelWatchProviderKey]];
+          if (row.status != NudgeStatus.active || provider == null) continue;
+          considerDeadline(row.staleAt);
+          if (row.staleAt != null && !now.isBefore(row.staleAt!)) continue;
+          final view = NudgeEntityView.of(row)!;
+          // Snoozes and "not today" only quiet the dock, which applies them
+          // itself; the deadlines refresh it when they pass.
+          considerDeadline(nudgeBannerSnoozedUntil(view));
+          if (nudgeBannerIsDismissedForDay(view, now)) {
+            considerDeadline(nudgeBannerNextLocalMidnight(now));
+          }
+          entries.add((
+            nudge: view,
+            subjectTitle: aiModelWatchProviderName(provider, messages),
+            kind: NudgeBannerKind.aiModels,
+            tapRoute: '/settings/ai/provider/${provider.id}',
+          ));
         }
-        entries.add((
-          nudge: view,
-          subjectTitle: aiModelWatchProviderName(provider, messages),
-          kind: NudgeBannerKind.aiModels,
-          tapRoute: '/settings/ai/provider/${provider.id}',
-        ));
-      }
-      entries.sort(
-        (a, b) => (b.nudge.activatedAt ?? b.nudge.createdAt).compareTo(
-          a.nudge.activatedAt ?? a.nudge.createdAt,
-        ),
-      );
-      if (nextDeadline != null) {
-        final timer = Timer(nextDeadline!.difference(now), ref.invalidateSelf);
-        ref.onDispose(timer.cancel);
-      }
-      return entries;
-    }, name: 'activeAiModelWatchNudgesProvider');
+        entries.sort(
+          (a, b) => (b.nudge.activatedAt ?? b.nudge.createdAt).compareTo(
+            a.nudge.activatedAt ?? a.nudge.createdAt,
+          ),
+        );
+        if (nextDeadline != null) {
+          final timer = Timer(
+            nextDeadline!.difference(now),
+            ref.invalidateSelf,
+          );
+          ref.onDispose(timer.cancel);
+        }
+        return entries;
+      },
+      name: 'activeAiModelWatchNudgesProvider',
+      // It runs again when the watch state or the providers change; a timer
+      // of its own would only repeat the same failure.
+      retry: (_, _) => null,
+    );

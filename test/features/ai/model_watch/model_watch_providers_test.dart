@@ -85,6 +85,31 @@ void main() {
   }
 
   group('modelWatchControllerProvider', () {
+    test('is an error, not an empty state, while the stored state cannot be '
+        'read — and shows it once a later read succeeds', () async {
+      stored = encodeModelWatchState({'mistral': const ProviderModelWatch()});
+      var readable = false;
+      when(() => settingsDb.itemByKey(modelWatchSettingsKey)).thenAnswer(
+        (_) async => readable ? stored : throw StateError('disk'),
+      );
+      final container = world()
+        ..listen(modelWatchControllerProvider, (_, _) {});
+      await pumpEventQueue();
+
+      final failed = container.read(modelWatchControllerProvider);
+      expect(failed.hasError, isTrue);
+      expect(failed.hasValue, isFalse);
+      expect(container.read(providerModelWatchProvider('mistral')), isNull);
+
+      readable = true;
+      await container.read(modelWatchServiceProvider).load();
+
+      expect(
+        container.read(modelWatchControllerProvider).requireValue.keys,
+        ['mistral'],
+      );
+    });
+
     test('starts from the stored state', () async {
       stored = encodeModelWatchState({'gemini': const ProviderModelWatch()});
 
@@ -236,6 +261,20 @@ void main() {
   });
 
   group('modelWatchSchedulerProvider', () {
+    test('holding the schedule builds nothing until a check is due', () {
+      fakeAsync((async) {
+        final container = world()..read(modelWatchSchedulerProvider);
+
+        async.elapse(
+          ModelWatchService.startupDelay - const Duration(seconds: 1),
+        );
+        expect(container.read(modelWatchServiceProvider.exists), isFalse);
+
+        async.elapse(const Duration(seconds: 1));
+        expect(container.read(modelWatchServiceProvider.exists), isTrue);
+      });
+    });
+
     test('checks once shortly after start, then every few hours, and stops '
         'when disposed', () {
       fakeAsync((async) {

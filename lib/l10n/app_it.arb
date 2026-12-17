@@ -1053,7 +1053,7 @@
   },
   "aiModelWatchBannerCta": "Vedi i modelli",
   "aiModelWatchBannerHeadline": "{count, plural, =1{{provider} ha un nuovo modello} other{{provider} ha {count} nuovi modelli}}",
-  "aiModelWatchBannerMoreModels": "{models} e altri {count}",
+  "aiModelWatchBannerMoreModels": "{count, plural, =1{{models} e un altro} other{{models} e altri {count}}}",
   "aiModelWatchBannerSemanticLabel": "Banner dei nuovi modelli di {providerName}",
   "aiModelWatchMarkSeenButton": "Segna come visti",
   "aiModelWatchNewBadge": "Nuovo",

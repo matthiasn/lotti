@@ -416,17 +416,36 @@ void main() {
       }, initialTime: _start);
     });
 
-    test('reading the banners is what keeps the checks running', () {
-      fakeAsync((async) {
-        stored = encodeModelWatchState({'mistral': const ProviderModelWatch()});
-        entriesOf(world());
-        async.flushMicrotasks();
-        expect(mistral.calls, isEmpty);
+    test('a watch state that cannot be read takes no banner down, and the '
+        'banner is back once it can', () async {
+      stored = encodeModelWatchState({
+        'mistral': _watchWithNew(['flash']),
+      });
+      await entriesOf(world());
+      final raised = row('mistral');
+      clearInteractions(syncService);
 
-        async.elapse(ModelWatchService.startupDelay);
+      var readable = false;
+      when(() => settingsDb.itemByKey(modelWatchSettingsKey)).thenAnswer(
+        (_) async => readable ? stored : throw StateError('disk'),
+      );
+      final container = world()
+        ..listen(activeAiModelWatchNudgesProvider, (_, _) {});
+      await pumpEventQueue();
 
-        expect(mistral.calls, hasLength(1));
-      }, initialTime: _start);
+      expect(container.read(activeAiModelWatchNudgesProvider).hasError, isTrue);
+      verifyNever(() => syncService.upsertEntity(any()));
+      expect(row('mistral'), raised, reason: 'still active, untouched');
+
+      readable = true;
+      await container.read(modelWatchServiceProvider).load();
+      await pumpEventQueue();
+
+      final entries = container
+          .read(activeAiModelWatchNudgesProvider)
+          .requireValue;
+      expect(entries.single.nudge.id, raised.id);
+      verifyNever(() => syncService.upsertEntity(any()));
     });
 
     test('a read replaced while it waited for the providers raises '

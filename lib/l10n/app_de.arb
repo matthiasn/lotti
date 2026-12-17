@@ -839,7 +839,7 @@
   "aiModelPickerProviderModelCount": "{count, plural, =1{1 Modell} other{{count} Modelle}}",
   "aiModelWatchBannerCta": "Modelle ansehen",
   "aiModelWatchBannerHeadline": "{count, plural, =1{{provider} hat ein neues Modell} other{{provider} hat {count} neue Modelle}}",
-  "aiModelWatchBannerMoreModels": "{models} und {count} weitere",
+  "aiModelWatchBannerMoreModels": "{count, plural, =1{{models} und 1 weiteres} other{{models} und {count} weitere}}",
   "aiModelWatchBannerSemanticLabel": "Banner zu neuen Modellen von {providerName}",
   "aiModelWatchMarkSeenButton": "Als gesehen markieren",
   "aiModelWatchNewBadge": "Neu",

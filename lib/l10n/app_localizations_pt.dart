@@ -2194,7 +2194,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aiModelWatchToggleSubtitle =>
-      'O Lotti olha a lista de modelos deste provedor a cada poucas horas e avisa você quando aparece um modelo que não estava lá antes.';
+      'O Lotti consulta a lista de modelos deste fornecedor de poucas em poucas horas e avisa-te quando aparece um modelo que antes não estava lá.';
 
   @override
   String get aiModelWatchToggleTitle => 'Avisar sobre modelos novos';

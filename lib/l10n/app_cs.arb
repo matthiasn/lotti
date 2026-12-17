@@ -846,7 +846,7 @@
   "aiModelPickerProviderModelCount": "{count, plural, =1{1 model} few{{count} modely} other{{count} modelů}}",
   "aiModelWatchBannerCta": "Prohlédnout modely",
   "aiModelWatchBannerHeadline": "{count, plural, =1{{provider} má nový model} few{{provider} má {count} nové modely} many{{provider} má {count} nového modelu} other{{provider} má {count} nových modelů}}",
-  "aiModelWatchBannerMoreModels": "{models} a {count} dalších",
+  "aiModelWatchBannerMoreModels": "{count, plural, =1{{models} a 1 další} few{{models} a {count} další} many{{models} a {count} dalšího} other{{models} a {count} dalších}}",
   "aiModelWatchBannerSemanticLabel": "Banner s novými modely poskytovatele {providerName}",
   "aiModelWatchMarkSeenButton": "Označit jako zobrazené",
   "aiModelWatchNewBadge": "Nové",

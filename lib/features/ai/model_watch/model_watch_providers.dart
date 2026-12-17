@@ -21,17 +21,18 @@ final modelWatchServiceProvider = Provider<ModelWatchService>((ref) {
 }, name: 'modelWatchServiceProvider');
 
 /// Checks the watched providers shortly after the app starts and every few
-/// hours while it runs. Alive for as long as the app, once anything watches
-/// it — the banner dock's new-model source does, which the shell mounts on
-/// its main tabs. The settings pages do not: they only show what was found.
+/// hours while it runs. The app shell holds it for as long as it is mounted,
+/// whichever page is open; nothing else needs to.
 final modelWatchSchedulerProvider = Provider<void>((ref) {
-  final service = ref.watch(modelWatchServiceProvider);
-  // A check reports its own failures and never throws, so nothing is lost by
-  // a timer having no one to hand its future to.
-  final startup = Timer(ModelWatchService.startupDelay, service.checkDue);
+  // The service is asked for when a timer fires, not before: holding the
+  // schedule costs nothing until a check is due. A check reports its own
+  // failures and never throws, so nothing is lost by a timer having no one
+  // to hand its future to.
+  Future<void> check() => ref.read(modelWatchServiceProvider).checkDue();
+  final startup = Timer(ModelWatchService.startupDelay, check);
   final periodic = Timer.periodic(
     ModelWatchService.checkInterval,
-    (_) => service.checkDue(),
+    (_) => check(),
   );
   ref.onDispose(() {
     startup.cancel();
@@ -44,12 +45,15 @@ final modelWatchControllerProvider =
     AsyncNotifierProvider<ModelWatchController, ModelWatchState>(
       ModelWatchController.new,
       name: 'modelWatchControllerProvider',
-      // Loading reports its own failures and answers with nothing watched;
-      // what is left is a missing service, which trying again cannot mend.
+      // A read that failed is not tried again from here: the next check
+      // reads again, and the service announces what it finds.
       retry: (_, _) => null,
     );
 
 /// Shows the [ModelWatchService]'s state and takes the user's choices to it.
+///
+/// While the stored state cannot be read this is an error, not an empty
+/// state: nothing is watched, shown as new or taken down on a guess.
 class ModelWatchController extends AsyncNotifier<ModelWatchState> {
   late ModelWatchService _service;
 

@@ -52,15 +52,29 @@ class AiModelWatchBanners {
 
   final AgentRepository _repository;
   final AgentSyncService _syncService;
+  Future<void> _tail = Future<void>.value();
 
   /// Raises a banner for each of [announcements], takes down this device's
   /// banners for every other provider, and returns this device's banners as
   /// they are stored afterwards, whatever their state.
   ///
   /// A banner is raised anew only when its provider's set of unseen models
-  /// changed: the same set again leaves a snoozed, dismissed or faded banner
-  /// as it is. A changed set is a new activation, shown again at once.
+  /// changed, or when it had been taken down: the same set again leaves a
+  /// snoozed, dismissed or faded banner as it is. A new activation is shown
+  /// again at once.
+  ///
+  /// Calls run one after another, each reading what the one before stored:
+  /// two that overlapped would both work from the same rows, and the later
+  /// could take down an older picture of a banner the earlier just raised.
   Future<List<GoalNudgeEntity>> reconcile(
+    List<AiModelWatchAnnouncement> announcements,
+  ) {
+    final result = _tail.then((_) => _reconcile(announcements));
+    _tail = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
+
+  Future<List<GoalNudgeEntity>> _reconcile(
     List<AiModelWatchAnnouncement> announcements,
   ) async {
     final host = await _syncService.localHost();
@@ -82,7 +96,11 @@ class AiModelWatchBanners {
             ),
           )
           .toString();
-      if (row?.briefDigest == digest) continue;
+      if (row != null &&
+          row.briefDigest == digest &&
+          row.status != NudgeStatus.retired) {
+        continue;
+      }
       final brief = NudgeBrief(
         headline: announcement.headline,
         tagline: announcement.tagline,

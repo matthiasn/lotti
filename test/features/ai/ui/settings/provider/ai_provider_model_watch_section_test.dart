@@ -155,6 +155,21 @@ void main() {
       expect(switchRow(tester).value, isTrue);
     });
 
+    testWidgets('takes no taps and shows nothing new while the stored choice '
+        'cannot be read', (tester) async {
+      storeWatched([_watched('large', isNew: true)]);
+      readStored = () async => throw StateError('disk');
+
+      await pumpSection(tester);
+
+      expect(switchRow(tester).enabled, isFalse);
+      expect(switchRow(tester).value, isFalse);
+      expect(find.byKey(_noticeKey), findsNothing);
+      await tester.tap(find.byKey(_switchKey));
+      await tester.pump();
+      verifyNever(() => settingsDb.saveSettingsItem(any(), any()));
+    });
+
     testWidgets('turned on, watches the provider and takes what it lists '
         'now as the baseline — nothing is new', (tester) async {
       await pumpSection(tester);

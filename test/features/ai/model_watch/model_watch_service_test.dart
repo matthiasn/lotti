@@ -16,9 +16,10 @@ final _start = DateTime(2024, 3, 15, 9);
 AiConfigInferenceProvider _provider(
   String id, {
   InferenceProviderType type = InferenceProviderType.mistral,
+  String baseUrl = '',
 }) => AiConfig.inferenceProvider(
   id: id,
-  baseUrl: '',
+  baseUrl: baseUrl,
   apiKey: 'key',
   name: id,
   createdAt: _start,
@@ -133,20 +134,18 @@ void main() {
       ).called(1);
     });
 
-    test(
-      'a read that fails is logged and answers with nothing watched',
-      () async {
-        when(
-          () => bench.settingsDb.itemByKey(modelWatchSettingsKey),
-        ).thenAnswer((_) async => throw StateError('disk'));
+    test('a read that fails is logged and thrown — "could not read" is not '
+        '"nothing watched"', () async {
+      when(
+        () => bench.settingsDb.itemByKey(modelWatchSettingsKey),
+      ).thenAnswer((_) async => throw StateError('disk'));
 
-        expect(await bench.service.load(), isEmpty);
-        bench.verifyErrorLogged('reading the watched providers failed');
-      },
-    );
+      await expectLater(bench.service.load(), throwsStateError);
+      bench.verifyErrorLogged('reading the watched providers failed');
+    });
 
     test('a failed read is not kept: the next one reads again, and what it '
-        'finds is announced to whoever was told "nothing watched"', () async {
+        'finds is announced to whoever saw the failure', () async {
       bench.stored = encodeModelWatchState({
         'mistral': ProviderModelWatch(lastCheckedAt: _start),
       });
@@ -160,9 +159,8 @@ void main() {
         return bench.stored;
       });
 
-      expect(await bench.service.load(), isEmpty);
+      await expectLater(bench.service.load(), throwsStateError);
       final recovered = await bench.service.load();
-      await pumpEventQueue();
 
       expect(recovered.keys, ['mistral']);
       expect(announced, [recovered]);
@@ -249,16 +247,36 @@ void main() {
       verifyNever(() => bench.settingsDb.saveSettingsItem(any(), any()));
     });
 
-    test('a write that fails is logged and the choice still holds for the '
-        'session', () async {
+    test('a write that fails is logged and changes nothing, so the same '
+        'choice made again is stored', () async {
+      await bench.service.setWatched('mistral', watched: true);
+      final announced = <ModelWatchState>[];
+      bench.service.changes.listen(announced.add);
+      var fail = true;
       when(
         () => bench.settingsDb.saveSettingsItem(modelWatchSettingsKey, any()),
-      ).thenAnswer((_) async => throw StateError('disk full'));
+      ).thenAnswer((invocation) async {
+        if (fail) throw StateError('disk full');
+        bench.stored = invocation.positionalArguments.last as String;
+        return 1;
+      });
 
-      await bench.service.setWatched('mistral', watched: true);
+      await bench.service.setWatched('mistral', watched: false);
 
-      expect((await bench.service.load()).keys, ['mistral']);
+      expect(
+        (await bench.service.load()).keys,
+        ['mistral'],
+        reason: 'a watch is not shown as off while it is stored as on',
+      );
+      expect(announced, isEmpty);
+      expect(bench.storedState.keys, ['mistral']);
       bench.verifyErrorLogged('changing the watched providers failed');
+
+      fail = false;
+      await bench.service.setWatched('mistral', watched: false);
+
+      expect(bench.storedState, isEmpty);
+      expect(announced, [isEmpty]);
     });
 
     test(
@@ -426,6 +444,77 @@ void main() {
       await bench.at(bench.service.checkDue);
 
       expect(bench.storedState.keys, ['mistral']);
+    });
+
+    test('a check that overlaps another leaves the provider it is already '
+        'reading alone, and asks it again once that read is done', () async {
+      bench.providers = [_provider('mistral')];
+      bench.catalogs['mistral'] = ['small'];
+      await bench.service.setWatched('mistral', watched: true);
+      bench.held['mistral'] = Completer<void>();
+
+      final first = bench.at(bench.service.checkDue);
+      await pumpEventQueue();
+      await bench.at(bench.service.checkDue);
+      expect(bench.fetched, ['mistral'], reason: 'asked once, not twice');
+
+      bench.held['mistral']!.complete();
+      await first;
+      bench
+        ..held.clear()
+        ..now = _start.add(ModelWatchService.minCheckInterval);
+      await bench.at(bench.service.checkDue);
+
+      expect(bench.fetched, ['mistral', 'mistral']);
+    });
+
+    test(
+      'a provider that failed to answer is free to be asked again',
+      () async {
+        bench.providers = [_provider('mistral')];
+        await bench.service.setWatched('mistral', watched: true);
+
+        await bench.at(bench.service.checkDue);
+        bench.catalogs['mistral'] = ['small'];
+        await bench.at(bench.service.checkDue);
+
+        expect(bench.fetched, ['mistral', 'mistral']);
+        expect(bench.storedState['mistral']!.models.keys, ['small']);
+      },
+    );
+
+    test('a watched provider moved to another endpoint starts from a new '
+        'baseline there instead of calling its whole catalog new', () async {
+      await bench.watchWithBaseline('mistral', ['small']);
+      expect(
+        bench.storedState['mistral']!.source,
+        'mistral|https://api.mistral.ai/v1',
+      );
+      bench
+        ..providers = [_provider('mistral', baseUrl: ' https://other.test/v1 ')]
+        ..catalogs['mistral'] = ['alpha', 'beta']
+        ..now = _start.add(ModelWatchService.minCheckInterval);
+
+      await bench.at(bench.service.checkDue);
+
+      final watch = bench.storedState['mistral']!;
+      expect(watch.source, 'mistral|https://other.test/v1');
+      expect(watch.models.keys, ['alpha', 'beta']);
+      expect(watch.newModels, isEmpty);
+    });
+
+    test('a check while the record cannot be read asks nobody and is '
+        'logged', () async {
+      bench.providers = [_provider('mistral')];
+      bench.catalogs['mistral'] = ['small'];
+      when(
+        () => bench.settingsDb.itemByKey(modelWatchSettingsKey),
+      ).thenAnswer((_) async => throw StateError('disk'));
+
+      await expectLater(bench.at(bench.service.checkDue), completes);
+
+      expect(bench.fetched, isEmpty);
+      bench.verifyErrorLogged('checking the watched providers failed');
     });
 
     test('a provider unwatched while its catalog was being read stays '

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -205,26 +207,29 @@ void main() {
     test('the repository is held for the call and released after it', () async {
       var built = 0;
       var released = 0;
+      final answer = Completer<List<KnownModel>>();
       final container = containerWith([
         mistralInferenceRepositoryProvider.overrideWith((ref) {
           built++;
           ref.onDispose(() => released++);
-          return FakeMistralInferenceRepository([
-            () async {
-              expect(released, 0, reason: 'still held while it answers');
-              return [_listed];
-            },
-          ]);
+          return FakeMistralInferenceRepository([() => answer.future]);
         }),
       ]);
 
-      await fetchProviderModelCatalog(
+      final fetch = fetchProviderModelCatalog(
         container.read(_ref),
         _provider(InferenceProviderType.mistral),
       );
       await container.pump();
+      await pumpEventQueue();
 
       expect(built, 1);
+      expect(released, 0, reason: 'still held while the provider answers');
+
+      answer.complete([_listed]);
+      expect(await fetch, [_listed]);
+      await container.pump();
+
       expect(released, 1);
     });
 

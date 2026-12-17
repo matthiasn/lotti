@@ -2163,7 +2163,15 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String aiModelWatchBannerMoreModels(int count, String models) {
-    return '$models a $count dalších';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$models a $count dalších',
+      many: '$models a $count dalšího',
+      few: '$models a $count další',
+      one: '$models a 1 další',
+    );
+    return '$_temp0';
   }
 
   @override

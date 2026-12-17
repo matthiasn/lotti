@@ -173,19 +173,29 @@ The rules that make the delta trustworthy:
   baseline.
 - **A provider that is deleted is forgotten** at the next check that can read
   the provider list.
-- **A record that cannot be read is never written over.** A failed read shows
-  nothing watched for that moment and is tried again; a change made meanwhile
-  is refused and logged rather than stored on top of what is there.
+- **A provider moved to another endpoint starts over.** The record names the
+  catalog it was read from — the provider's kind and effective base URL — and
+  a catalog read from another one is a baseline again, not a list of new
+  models.
+- **"Could not read" is not "nothing watched".** While the stored record
+  cannot be read the state is an error: the switch takes no taps, no banner
+  is raised or taken down, and no change is written. The next check reads
+  again, and the first read that succeeds is announced.
+- **A change counts once it is stored.** The state is kept and announced
+  after the write, so a save that fails leaves everything as it was and the
+  same choice can simply be made again.
 
 **Checks are rare and cheap.** `modelWatchSchedulerProvider` runs `checkDue`
-30 seconds after the banner dock first reads its sources — in practice, after
-app start — and then every three hours for as long as the app runs; a provider
-checked within the last hour is skipped, whoever asks. Turning the switch on
-checks at once, to take the baseline. A check is one model-list request per
-watched provider, through `fetchProviderModelCatalog` — the same repositories
-the catalog on the page reads, held only for the length of the call. Catalogs
-are read outside the service's write queue and applied to the state as it is
-then, so a slow provider never blocks the switch.
+30 seconds after the app shell mounts and then every three hours for as long
+as the app runs. The shell (`AppScreen`) holds the schedule itself, so it
+runs whichever tab is open. A provider read successfully within the last hour
+is skipped, and one that a check is already reading is left to that check.
+Turning the switch on checks at once, to take the baseline. A check is one
+model-list request per watched provider, through `fetchProviderModelCatalog`
+— the same repositories the catalog on the page reads, held only for the
+length of the call. Catalogs are read outside the service's write queue and
+applied to the state as it is then, so a slow provider never blocks the
+switch.
 
 New models surface in three places, all from `providerModelWatchProvider`:
 
@@ -198,15 +208,18 @@ New models surface in three places, all from `providerModelWatchProvider`:
 The banner is produced outside this feature, because `ai` ranks below
 `agents` and `nudges` in the layer order: `activeAiModelWatchNudgesProvider`
 (`lib/features/settings/state/`) is the [banner dock](../nudges.md)'s fourth
-source and the thing that keeps the scheduler alive. On every change of the
+source. On every change of the
 watch state or the provider list it has `AiModelWatchBanners.reconcile` bring
 this device's rows in line: a `goalNudge` row per provider with new models,
 with the id `ai_model_watch_nudge:<host>:<providerId>` under the agent id
-`ai_model_watch`. A row is rewritten only when its digest — the provider and
-its sorted new model ids — changes, which re-activates a banner the user had
-snoozed or dismissed; the same set of models never raises it twice. It goes
-stale after seven days and is retired when the models are marked as seen or
-the provider is no longer watched. The rows travel with agent sync like any
+`ai_model_watch`. Calls to `reconcile` run one after another. A row is
+rewritten only when its digest — the provider and its sorted new model ids —
+changes, or when it had been retired; that re-activates a banner the user had
+snoozed or dismissed, and writes its provenance whole so no old quiet
+deadline hides it. The same set of models never raises a live banner twice.
+It goes stale seven days after it is raised — later if the user snoozes it,
+as for every banner in the dock — and is retired when the models are marked
+as seen or the provider is no longer watched. The rows travel with agent sync like any
 other, but the host in the id means a device only ever raises, rewrites or
 retires its own.
 
