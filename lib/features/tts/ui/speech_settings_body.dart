@@ -12,8 +12,9 @@ import 'package:material_ui/material_ui.dart';
 /// Headerless body for the Speech settings, shared by the mobile page and the
 /// desktop Settings-v2 detail panel (mirrors how ThemingBody / category bodies
 /// are reused). Reuses the entity-definition `SettingsFormSection` design
-/// language: Chat audio, Cloud voices, the on-device Voice and Model, and
-/// Reading speed, each wired to the persisted [TtsSettingsController]. The
+/// language: Coach sessions, Chat audio, Cloud voices, the on-device Voice and
+/// Model, and Reading speed, each wired to the persisted
+/// [TtsSettingsController] (Coach sessions to `coachSoundProvider`). The
 /// sections shared with the companion's Voice tab are the widgets of
 /// `tts_settings_sections.dart`.
 class SpeechSettingsBody extends ConsumerWidget {
@@ -38,6 +39,13 @@ class SpeechSettingsBody extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            SettingsFormSection(
+              title: messages.speechSettingsCoachSoundLabel,
+              description: messages.speechSettingsCoachSoundDescription,
+              children: const [
+                TtsCoachSoundRow(),
+              ],
+            ),
             SettingsFormSection(
               title: messages.speechSettingsChatAudioLabel,
               description: messages.speechSettingsChatAudioDescription,

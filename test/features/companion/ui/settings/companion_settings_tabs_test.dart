@@ -18,6 +18,7 @@ import 'package:lotti/features/tts/model/tts_settings.dart';
 import 'package:lotti/features/tts/state/tts_settings_controller.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_cloud_voices_section.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_model_selector.dart';
+import 'package:lotti/features/tts/ui/widgets/tts_settings_sections.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_speed_selector.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_voice_selector.dart';
 import 'package:material_ui/material_ui.dart';
@@ -495,6 +496,35 @@ void main() {
       expect(find.byType(TtsVoiceSelector), findsNothing);
       expect(find.byType(TtsSpeedSelector), findsNothing);
       expect(find.byType(TtsModelSelector), findsNothing);
+      // No voice, so nothing a session could say aloud either.
+      expect(find.byType(TtsCoachSoundRow), findsNothing);
+    });
+
+    testWidgets('with read-aloud offers the coach sessions switch right '
+        'under answering aloud, explained', (tester) async {
+      await pumpBody(tester, readAloud: true, tab: CompanionSettingsTab.voice);
+
+      final row = find.byKey(const ValueKey('tts-coach-sound'));
+      expect(
+        tester.getTopLeft(row).dy,
+        greaterThan(
+          tester
+              .getTopLeft(
+                find.byKey(const ValueKey('companion-speaks-replies')),
+              )
+              .dy,
+        ),
+      );
+      expect(
+        tester.getTopLeft(row).dy,
+        lessThan(tester.getTopLeft(find.byType(TtsVoiceSelector)).dy),
+      );
+      expect(
+        tester
+            .widget<TtsCoachSoundRow>(find.byType(TtsCoachSoundRow))
+            .described,
+        isTrue,
+      );
     });
 
     testWidgets('with read-aloud holds what the Speech page held: the '

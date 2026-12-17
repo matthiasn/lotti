@@ -4347,18 +4347,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Risposte dell\'intelligenza artificiale per le azioni correlate al compito. Spegnere le risposte del buffer e mantenere l\'interfaccia utente più fluida.';
 
   @override
-  String get configFlagEnableAiSummaryTts => 'Riproduzione di sintesi AI';
+  String get configFlagEnableAiSummaryTts => 'Lettura ad alta voce';
 
   @override
   String get configFlagEnableAiSummaryTtsDescription =>
-      'Mostra il pulsante di testo-to-speech locale sui riassunti dell\'intelligenza artificiale del compito. Richiede un modello Supertonic TTS installato.';
+      'Mostra i pulsanti dell\'altoparlante su riepiloghi, risposte della chat e schede del tuo coach, e lascia parlare il tuo coach. Se è disattivato, l\'app non ha voce.';
 
   @override
   String get configFlagEnableCompanion => 'Compagno';
 
   @override
   String get configFlagEnableCompanionDescription =>
-      'Mostra accanto al riassunto AI un personaggio che lo legge ad alta voce, con la bocca a tempo con la voce. Richiede la riproduzione di sintesi AI.';
+      'Mostra accanto al riassunto AI un personaggio che lo legge ad alta voce, con la bocca a tempo con la voce. Richiede «Lettura ad alta voce».';
 
   @override
   String get configFlagEnableDailyOs => 'Abilita DailyOS';
@@ -17254,6 +17254,17 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speechSettingsCoachSoundDescription =>
+      'Nelle domande di un nuovo obiettivo e in «Ripassa oggi», il tuo coach fa ogni domanda ad alta voce. È l\'interruttore «Audio» in alto in una sessione.';
+
+  @override
+  String get speechSettingsCoachSoundLabel => 'Sessioni con il coach';
+
+  @override
+  String get speechSettingsCoachSoundTitle =>
+      'Domande della sessione ad alta voce';
 
   @override
   String get speechSettingsModelDescription => 'Modello vocale on-device';

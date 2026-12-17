@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/goals/ui/coach_session_voice.dart';
+import 'package:lotti/features/tts/state/coach_sound_controller.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -199,6 +200,21 @@ void main() {
     verify(
       () => settings.saveSettingsItem(coachSessionSoundSettingsKey, 'true'),
     ).called(1);
+  });
+
+  testWidgets("Sound switched in a session is the speech settings' choice "
+      'too', (tester) async {
+    await pumpSession(tester, 'First line');
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('sound on')),
+    );
+    expect(container.read(coachSoundProvider).value, isTrue);
+
+    await tester.tap(find.text('sound on'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(container.read(coachSoundProvider).value, isFalse);
   });
 
   testWidgets('opens silent when Sound was left off', (tester) async {

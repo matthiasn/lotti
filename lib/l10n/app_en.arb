@@ -3060,10 +3060,10 @@
   "configFlagDailyOsOnboardingEnabledDescription": "Guide first-time Daily OS users through a real check-in that turns speech into a task and a day plan.",
   "configFlagEnableAiStreaming": "Enable AI streaming for task actions",
   "configFlagEnableAiStreamingDescription": "Stream AI responses for task-related actions. Turn off to buffer responses and keep the UI smoother.",
-  "configFlagEnableAiSummaryTts": "AI summary playback",
-  "configFlagEnableAiSummaryTtsDescription": "Show the local text-to-speech button on task AI summaries. Requires an installed Supertonic TTS model.",
+  "configFlagEnableAiSummaryTts": "Read aloud",
+  "configFlagEnableAiSummaryTtsDescription": "Show the speaker buttons on summaries, chat answers and your coach's cards, and let your coach speak. Off, the app has no voice.",
   "configFlagEnableCompanion": "Companion",
-  "configFlagEnableCompanionDescription": "Show a character beside the AI summary who reads it aloud, lips moving with the voice. Needs AI summary playback.",
+  "configFlagEnableCompanionDescription": "Show a character beside the AI summary who reads it aloud, lips moving with the voice. Needs Read aloud to be on.",
   "configFlagEnableDailyOs": "Enable DailyOS",
   "configFlagEnableDailyOsDescription": "Show the DailyOS page in the main navigation.",
   "configFlagEnableDashboardsPage": "Enable Dashboards page",
@@ -11728,6 +11728,9 @@
       }
     }
   },
+  "speechSettingsCoachSoundDescription": "In the questions of a new goal and in Go through today, your coach asks each question aloud. This is the Sound switch at the top of a session.",
+  "speechSettingsCoachSoundLabel": "Coach sessions",
+  "speechSettingsCoachSoundTitle": "Ask session questions aloud",
   "speechSettingsModelDescription": "On-device speech model",
   "speechSettingsModelDownloadSize": "{size} · downloads once, when you first read aloud",
   "@speechSettingsModelDownloadSize": {

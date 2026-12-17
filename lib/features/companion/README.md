@@ -7,8 +7,8 @@ in her place, and a cat and a red panda stand in for her in the widgetbook: the 
 species.
 
 **Status: on by default (ADR 0197).** With **Companion**
-(`enable_companion`, Settings › Advanced Settings › Config Flags) and **AI
-summary playback** on, she stands beside a task's AI summary and speaks it
+(`enable_companion`, Settings › Advanced Settings › Config Flags) and **Read
+aloud** (`enable_ai_summary_tts`) on, she stands beside a task's AI summary and speaks it
 when its read-aloud control is pressed, sits in the Day page header,
 briefing the day when tapped, and greets a new user in onboarding. Everywhere
 else she is in the widgetbook only. The plan she comes from, and the branches

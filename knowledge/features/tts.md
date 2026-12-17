@@ -56,6 +56,10 @@ sources:
     resource: ../../lib/features/tts/ui/widgets/tts_cloud_voice_picker.dart
     title: The per-language voice picker sheet and its previews
     last_modified: 2026-10-30
+  - id: coach-sound
+    resource: ../../lib/features/tts/state/coach_sound_controller.dart
+    title: coachSoundProvider, whether the coach asks session questions aloud
+    last_modified: 2026-12-17
   - id: audio-focus
     resource: ../../lib/features/tts/state/tts_audio_focus.dart
     title: TtsAudioFocus, the phone's audio session while the voice speaks
@@ -101,6 +105,18 @@ of which other preferences the user edited.
 when Speech has no entry of its own — the Voice tab of Settings → Companion,
 which composes the same sections (`TtsVoiceSection`, `TtsSpeedSection`,
 `TtsAutoPrepareRow`, `TtsCloudVoicesSection`, `TtsModelSelector`).
+
+**The coach's Sound choice is set there too.** Whether the coach asks a
+session's questions aloud is one device-local setting, `coachSoundProvider`
+([`coach_sound_controller.dart`](../../lib/features/tts/state/coach_sound_controller.dart),
+stored as `goal_setup_sound`, on until switched off). The Sound switch of
+a session on Goals and `TtsCoachSoundRow` (*Ask session questions aloud*)
+both write through it, so neither can show a stale value. The row leads
+the Speech page and sits under *Answer spoken questions aloud* on the
+companion's Voice tab, where it is shown only while read-aloud is on. It
+lives in this feature because goals may import speech, not the reverse. A
+switch made while the stored choice is still being read stands, and a
+choice that cannot be read or saved leaves the switch as shown.
 
 **Speed is one setting, and live.** `TtsSettings.speed` (persisted as
 `TTS_SPEED`) is set there and from the companion chat's drawer

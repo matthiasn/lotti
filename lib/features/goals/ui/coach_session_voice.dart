@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
+import 'package:lotti/features/tts/state/coach_sound_controller.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
-import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where a coach session's Sound switch is remembered; `false` when off.
-/// One choice for every session: the next one opens as the last was left.
-const coachSessionSoundSettingsKey = 'goal_setup_sound';
+/// One choice for every session and for the speech settings
+/// ([coachSoundProvider]): the next session opens as the last was left.
+const String coachSessionSoundSettingsKey = coachSoundSettingsKey;
 
 /// The coach's voice in a session page: she says each new line once while
 /// Sound is on, and anything that answers her, or leaving, ends her line.
@@ -49,18 +50,11 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Reads the remembered Sound choice. Not awaited by the page: she waits
   /// for it before her first line.
   Future<void> loadSound() async {
-    String? stored;
-    try {
-      stored = await ref
-          .read(settingsDbProvider)
-          .itemByKey(coachSessionSoundSettingsKey);
-    } on Object {
-      // A choice that cannot be read leaves Sound on, as a new install has.
-    }
+    final on = await ref.read(coachSoundProvider.future);
     // A choice made while the stored one was read stands.
     if (!mounted || soundLoaded) return;
     setState(() {
-      sound = stored != 'false';
+      sound = on;
       soundLoaded = true;
     });
   }
@@ -88,13 +82,7 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       if (!on) _said = null;
     });
     if (!on) stopVoice();
-    try {
-      await ref
-          .read(settingsDbProvider)
-          .saveSettingsItem(coachSessionSoundSettingsKey, '$on');
-    } on Object {
-      // The choice holds for this session; the next one opens as stored.
-    }
+    await ref.read(coachSoundProvider.notifier).set(on: on);
   }
 
   /// Says [line] once when it is new, after this frame. [about] names what

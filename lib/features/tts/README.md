@@ -8,7 +8,11 @@ goes to a provider only when the profile behind the surface names a
 read-aloud model, and only when the user presses play. The coach's two
 sessions on Goals (the guided setup and *Go through today*) are the
 exception: she says each line by herself while the session's Sound switch
-is on, with that same voice.
+is on, with that same voice. That switch is one setting
+(`coachSoundProvider`, `state/coach_sound_controller.dart`), also offered
+as *Ask session questions aloud* in the speech settings. The app-wide
+switch is **Read aloud** (`enable_ai_summary_tts`) under Settings ›
+Advanced Settings › Config Flags; off, the app has no voice.
 
 ## What it does for the user
 
