@@ -498,6 +498,67 @@ void main() {
     });
 
     test(
+      'a request that fails after the watch was switched off and on again '
+      'is followed by one for the new watch, which takes its baseline',
+      () async {
+        bench.providers = [_provider('mistral')];
+        await bench.service.setWatched('mistral', watched: true);
+        bench.held['mistral'] = Completer<void>();
+        // Nothing listed yet: the request that is out will fail.
+        final early = bench.at(bench.service.checkDue);
+        await pumpEventQueue();
+
+        await bench.service.setWatched('mistral', watched: false);
+        await bench.service.setWatched('mistral', watched: true);
+        await bench.at(bench.service.checkDue);
+        expect(bench.fetched, ['mistral'], reason: 'the first is still out');
+        bench.catalogs['mistral'] = ['small'];
+
+        bench.held.remove('mistral')!.complete();
+        await early;
+
+        expect(bench.fetched, ['mistral', 'mistral']);
+        final watch = bench.storedState['mistral']!;
+        expect(watch.models.keys, ['small']);
+        expect(watch.newModels, isEmpty);
+        bench.verifyErrorLogged(
+          'reading the model catalog of a mistral provider failed',
+        );
+      },
+    );
+
+    test('a failed request for a watch that was not restarted is left for '
+        'the next check', () async {
+      bench.providers = [_provider('mistral')];
+      await bench.service.setWatched('mistral', watched: true);
+
+      await bench.at(bench.service.checkDue);
+
+      expect(bench.fetched, ['mistral']);
+    });
+
+    test('a watch switched off while an earlier provider answers is not '
+        'asked by the check already under way', () async {
+      bench.providers = [_provider('first'), _provider('second')];
+      bench.catalogs.addAll({
+        'first': ['small'],
+        'second': ['flash'],
+      });
+      await bench.service.setWatched('first', watched: true);
+      await bench.service.setWatched('second', watched: true);
+      bench.held['first'] = Completer<void>();
+      final check = bench.at(bench.service.checkDue);
+      await pumpEventQueue();
+
+      await bench.service.setWatched('second', watched: false);
+      bench.held.remove('first')!.complete();
+      await check;
+
+      expect(bench.fetched, ['first']);
+      expect(bench.storedState.keys, ['first']);
+    });
+
+    test(
       'a provider that failed to answer is free to be asked again',
       () async {
         bench.providers = [_provider('mistral')];

@@ -139,11 +139,13 @@ class ModelWatchService {
   /// neither held up nor written over. A provider another check is already
   /// reading is left to that check. A catalog that was asked for before the
   /// provider's watch was started anew is dropped — it may predate a model
-  /// the new watch must not call new — and the provider is asked again.
+  /// the new watch must not call new — and the provider is asked again, as
+  /// it is when such a request fails.
   Future<void> checkDue() async {
     final catalogs =
         <String, ({List<CatalogModel> models, String source, int? watch})>{};
     var outdated = false;
+    var restarted = false;
     final gone = <String>{};
     final now = clock.now();
     try {
@@ -157,7 +159,9 @@ class ModelWatchService {
       final configured = {for (final provider in providers) provider.id};
       gone.addAll(state.keys.where((id) => !configured.contains(id)));
       for (final provider in providers) {
-        final watch = state[provider.id];
+        // Read as it is now, not as it was when this check began: a watch
+        // switched off while an earlier provider answered is not asked.
+        final watch = _state?[provider.id];
         final type = provider.inferenceProviderType;
         if (watch == null ||
             watch.checkedWithin(minCheckInterval, now) ||
@@ -188,6 +192,9 @@ class ModelWatchService {
                 'reading the model catalog of a '
                 '${type.name} provider failed',
           );
+          // A watch started anew while this request was out was skipped by
+          // its own first check; it still needs its baseline.
+          if (_watchStarts[provider.id] != watchStart) restarted = true;
         } finally {
           _reading.remove(provider.id);
         }
@@ -201,7 +208,10 @@ class ModelWatchService {
         message: 'checking the watched providers failed',
       );
     }
-    if (catalogs.isEmpty && gone.isEmpty) return;
+    if (catalogs.isEmpty && gone.isEmpty) {
+      if (restarted) await checkDue();
+      return;
+    }
     await _change((state) {
       outdated = false;
       return {
@@ -222,7 +232,7 @@ class ModelWatchService {
             },
       };
     });
-    if (outdated) await checkDue();
+    if (outdated || restarted) await checkDue();
   }
 
   /// Closes [changes]. Changes still queued finish without announcing.
