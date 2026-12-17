@@ -251,6 +251,28 @@ void main() {
     expect(voice.spoken.last, 'test-session:en:Third line');
   });
 
+  testWidgets('switched off and on in the speech settings over a line '
+      'already said, she still says the next one', (tester) async {
+    final show = await pumpSession(tester, 'First line');
+    final sound = ProviderScope.containerOf(
+      tester.element(find.text('sound on')),
+    ).read(coachSoundProvider.notifier);
+
+    await sound.set(on: false);
+    await tester.pump();
+    await tester.pump();
+    await sound.set(on: true);
+    await tester.pump();
+    await tester.pump();
+    // Not said again.
+    expect(voice.spoken, ['test-session:en:First line']);
+
+    show('Second line');
+    await tester.pump();
+    await tester.pump();
+    expect(voice.spoken.last, 'test-session:en:Second line');
+  });
+
   testWidgets('opens silent when Sound was left off', (tester) async {
     when(() => settings.itemByKey(any())).thenAnswer((_) async => 'false');
     await pumpSession(tester, 'First line');

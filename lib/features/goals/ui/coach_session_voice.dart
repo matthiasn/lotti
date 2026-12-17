@@ -104,12 +104,13 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// it is said for (the question it belongs to), so two questions with the
   /// same words are each said.
   void sayWhenNew(String line, TtsCloudRoute? voice, {Object? about}) {
+    // Used up by the line that is up, said before or not: the next one is
+    // hers to say.
+    final skip = _skipLineUp;
+    _skipLineUp = false;
     if (_said == (about, line)) return;
     _said = (about, line);
-    if (_skipLineUp) {
-      _skipLineUp = false;
-      return;
-    }
+    if (skip) return;
     final turn = ++_voiceTurn;
     final language = Localizations.localeOf(context).languageCode;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
