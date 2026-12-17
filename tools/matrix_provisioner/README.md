@@ -123,19 +123,24 @@ Lotti uploads every synced entry as an encrypted file. The room's 30-day
 retention policy lets Synapse purge old *events*, but never these files: unless
 the homeserver sets `media_retention.local_media_lifetime`, they pile up until
 the disk or the hosting quota is full. `purge_media.py` deletes, through the
-admin API, the files each sync user uploaded before the window, so it also
-works on a hosted homeserver whose config you cannot change.
+admin API, the files uploaded before the window by every account registered on
+the homeserver (deactivated and locked ones included), so it also works on a hosted
+homeserver whose config you cannot change. `--user` or `--match` narrows it
+down, e.g. on a server that also holds personal accounts.
 
 ```bash
 export MATRIX_ADMIN_PASSWORD='<secret>'
 
-# See what would go
-python purge_media.py --homeserver https://matrix.example.com --admin-user admin \
-  --user @lotti_sync_user:example.com --dry-run
+# See what would go, for every account on the server
+python purge_media.py --homeserver https://matrix.example.com --admin-user admin --dry-run
 
-# Delete it; repeat --user for several accounts
+# Delete it
+python purge_media.py --homeserver https://matrix.example.com --admin-user admin
+
+# Only accounts whose localpart starts with lotti_, or only named ones
+python purge_media.py --homeserver https://matrix.example.com --admin-user admin --match lotti_
 python purge_media.py --homeserver https://matrix.example.com --admin-user admin \
-  --user @lotti_sync_user:example.com
+  --user @lotti_sync_user:example.com --user @lotti_sync_other:example.com
 ```
 
 | Argument | Required | Description |
@@ -143,11 +148,12 @@ python purge_media.py --homeserver https://matrix.example.com --admin-user admin
 | `--homeserver` | Yes | Matrix homeserver URL |
 | `--admin-user` | Yes | Admin username |
 | `--admin-password` | No | Admin password (default: `MATRIX_ADMIN_PASSWORD`, then a prompt) |
-| `--user` | Yes | Sync user as a full MXID; repeatable |
+| `--user` | No | Only this user, as a full MXID; repeatable (default: every account) |
+| `--match` | No | Only users whose localpart starts with this, e.g. `lotti_` |
 | `--days` | No | Keep files uploaded in the last N days (default: 30, at least 1) |
 | `--dry-run` | No | Only report how many files and MB would be deleted |
 
-It prints one line per user to stderr. Devices that synced within the window
+It prints how many users it covers, then one line per user, to stderr. Devices that synced within the window
 lose nothing; a device offline for longer catches up from its peers, as it does
 for purged events. The files are deleted one by one, because Synapse's bulk
 `DELETE /users/<id>/media` has no time filter and would take the newest uploads

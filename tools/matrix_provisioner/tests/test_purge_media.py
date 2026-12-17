@@ -16,7 +16,7 @@ FRESH_MS = int((NOW - timedelta(days=2)).timestamp() * 1000)
 
 
 def purge_args(**overrides) -> argparse.Namespace:
-    return make_args(**{"users": [USER], "days": 30, "dry_run": False, **overrides})
+    return make_args(**{"users": [USER], "match": "", "days": 30, "dry_run": False, **overrides})
 
 
 def remaining_ids(store: FakeMediaStore, user: str = USER) -> set[str]:
@@ -79,6 +79,60 @@ async def test_each_user_is_purged_under_their_own_server():
     assert remaining_ids(store, other) == {"keep0"}
     deletes = {r.url.path for r in store.requests if r.method == "DELETE"}
     assert "/_synapse/admin/v1/media/example.org/b0" in deletes
+
+
+@pytest.mark.anyio
+async def test_without_users_every_local_account_is_purged():
+    """Deactivated and locked accounts included: their files still count against the disk."""
+    gone = "@gone_user:example.com"
+    locked = "@locked_user:example.com"
+    store = FakeMediaStore(
+        {
+            USER: media_rows("a", 2, OLD_MS) + media_rows("keep", 1, FRESH_MS),
+            gone: media_rows("b", 3, OLD_MS),
+            locked: media_rows("c", 1, OLD_MS),
+        },
+        deactivated={gone},
+        locked={locked},
+    )
+
+    results = await purge_media(purge_args(users=None), transport=store.transport, now=NOW)
+
+    assert {r.user_mxid: r.deleted_count for r in results} == {USER: 2, gone: 3, locked: 1}
+    assert remaining_ids(store) == {"keep0"}
+    assert remaining_ids(store, gone) == set()
+
+
+@pytest.mark.anyio
+async def test_match_keeps_only_localparts_starting_with_it():
+    personal = "@me:example.com"
+    store = FakeMediaStore(
+        {
+            USER: media_rows("a", 1, OLD_MS),
+            "@lotti_other:example.com": media_rows("b", 1, OLD_MS),
+            personal: media_rows("mine", 1, OLD_MS),
+        }
+    )
+
+    results = await purge_media(
+        purge_args(users=None, match="lotti_"), transport=store.transport, now=NOW
+    )
+
+    assert sorted(r.user_mxid for r in results) == ["@lotti_other:example.com", USER]
+    assert remaining_ids(store, personal) == {"mine0"}
+
+
+@pytest.mark.anyio
+async def test_the_user_listing_is_followed_to_the_last_page():
+    store = FakeMediaStore({f"@user{i:03}:example.com": [] for i in range(150)})
+
+    results = await purge_media(
+        purge_args(users=None, dry_run=True), transport=store.transport, now=NOW
+    )
+
+    assert len(results) == 150
+    listings = [r for r in store.requests if r.url.path == "/_synapse/admin/v2/users"]
+    assert len(listings) == 2
 
 
 @pytest.mark.anyio

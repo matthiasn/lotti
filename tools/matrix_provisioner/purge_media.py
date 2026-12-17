@@ -4,8 +4,8 @@
 Lotti uploads every synced entry as an encrypted file. A sync room's
 ``m.room.retention`` policy lets Synapse purge old *events*, but never these
 files: without ``media_retention`` in the homeserver config they pile up for
-good. This deletes the files each given sync user uploaded before the retention
-window, through the admin API, so it also works on a hosted homeserver where
+good. This deletes the files every local account (or the ones named, or those
+whose localpart starts with ``--match``) uploaded before the retention window, through the admin API, so it also works on a hosted homeserver where
 the config is out of reach.
 
 Devices that synced inside the window lose nothing; one offline for longer
@@ -42,14 +42,15 @@ async def purge_media(
 
     Args:
         args: CLI arguments (homeserver, admin_user, admin_password, users,
-              days, dry_run).
+              match, days, dry_run). With no ``users`` every local account
+              is purged; ``match`` keeps only localparts starting with it.
         transport: Optional HTTP transport for testing.
         now: The moment the window is measured back from; the current time
              when ``None``.
 
     Returns:
-        One result per user, in argument order. On a dry run it counts what
-        would be deleted.
+        One result per purged user. On a dry run it counts what would be
+        deleted.
 
     Raises:
         httpx.HTTPStatusError: If any Synapse call returns an error status.
@@ -67,7 +68,13 @@ async def purge_media(
 
     results = []
     try:
-        for user in args.users:
+        users = [
+            user
+            for user in args.users or await client.list_local_users()
+            if user[1:].startswith(args.match)
+        ]
+        print(f"{len(users)} user(s) to purge", file=sys.stderr)
+        for user in users:
             if args.dry_run:
                 media = await client.list_user_media_before(user, cutoff_ms)
                 result = MediaDeletion(
@@ -131,9 +138,13 @@ def main() -> None:
         "--user",
         dest="users",
         action="append",
-        required=True,
         type=_mxid,
-        help="Sync user whose media to purge, as a full MXID; repeat for several",
+        help="Only purge this user, as a full MXID; repeat for several (default: every local user)",
+    )
+    parser.add_argument(
+        "--match",
+        default="",
+        help="Only purge users whose localpart starts with this, e.g. lotti_",
     )
     parser.add_argument(
         "--days",

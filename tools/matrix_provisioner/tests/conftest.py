@@ -95,15 +95,39 @@ class FakeMediaStore:
     on a real homeserver.
     """
 
-    def __init__(self, media_by_user: dict[str, list[dict]], undeletable: set[str] = frozenset()):
+    def __init__(
+        self,
+        media_by_user: dict[str, list[dict]],
+        undeletable: set[str] = frozenset(),
+        deactivated: set[str] = frozenset(),
+        locked: set[str] = frozenset(),
+    ):
         self.media = media_by_user
         # IDs Synapse answers 200 for without removing, as on a filesystem error.
         self.undeletable = undeletable
+        # Accounts the user list only shows when asked for deactivated=true or locked=true.
+        self.hidden = {"deactivated": deactivated, "locked": locked}
         self.requests: list[httpx.Request] = []
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         path = unquote(request.url.path)
+
+        if path == "/_synapse/admin/v2/users" and request.method == "GET":
+            names = sorted(
+                user
+                for user in self.media
+                if all(
+                    request.url.params.get(flag) == "true" or user not in users
+                    for flag, users in self.hidden.items()
+                )
+            )
+            start = int(request.url.params.get("from", 0))
+            page = names[start : start + int(request.url.params.get("limit", 100))]
+            body = {"users": [{"name": name} for name in page], "total": len(names)}
+            if start + len(page) < len(names):
+                body["next_token"] = str(start + len(page))
+            return httpx.Response(200, json=body)
 
         user = re.fullmatch(r"/_synapse/admin/v1/users/([^/]+)/media", path)
         if user:
