@@ -329,15 +329,19 @@ class TaskDocumentRepository {
     if (older is! TaskDocumentVersionEntry) {
       return _result(TaskDocumentWriteStatus.missing);
     }
+    // The same text, so what was said of it still holds: by the skill that
+    // wrote it, on the version, or of a hand-written one afterwards, on the
+    // document while no later version was described in its place.
+    final said = (await document(older.data.documentId))?.data.description;
+    final described = said?.versionId == older.id ? said : null;
     return writeVersion(
       documentId: older.data.documentId,
       markdown: older.data.markdown,
       author: TaskDocumentAuthor.user,
       baseVersionId: baseVersionId,
       restoredFromVersionId: older.id,
-      // The same text, so what was said of it still holds.
-      summary: older.data.summary,
-      oneLiner: older.data.oneLiner,
+      summary: older.data.summary ?? described?.summary,
+      oneLiner: older.data.oneLiner ?? described?.oneLiner,
     );
   }
 

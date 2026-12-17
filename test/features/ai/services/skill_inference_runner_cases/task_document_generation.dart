@@ -711,8 +711,9 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
         expect(described.summary, isNull);
       });
 
-      test('attributes the call to the version described, as text work by '
-          'the summary skill, and finalizes it', () async {
+      test('attributes the call to the version described, as text work the '
+          'summary skill did unasked — automation, not a request of the '
+          "user's — and finalizes it", () async {
         final attribution = _registerInteractionCapture();
         stubTaskContext();
         stubLoggingEvent();
@@ -729,6 +730,9 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
         expect(start.taskId, 'task-doc');
         expect(start.workType, AiWorkType.textGeneration);
         expect(start.trigger.skillId, documentSummarySkillId);
+        expect(start.trigger.type, AiTriggerType.automatic);
+        expect(start.initiator.type, AiActorType.automation);
+        expect(start.initiator.id, 'automation:$documentSummarySkillId');
         expect(_capturedEvents(attribution), hasLength(1));
         verify(() => attribution.service.finalize(any())).called(1);
       });

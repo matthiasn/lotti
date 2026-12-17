@@ -111,7 +111,8 @@ void main() {
       'the text, and stores the answer on the document', () async {
     expect(await summarizer().summarize(version), isTrue);
 
-    expect(consentAskedFor, ['task-1']);
+    // Before anything is resolved, and again right before sending.
+    expect(consentAskedFor, ['task-1', 'task-1']);
     expect(resolvedFor, ['task-1']);
     verify(
       () => runner.summarizeTaskDocument(
@@ -214,6 +215,24 @@ void main() {
       expect(consentAskedFor, ['task-1']);
       // Not even a profile is looked up without that consent.
       expect(resolvedFor, isEmpty);
+      verifyNothingSent();
+      verifyNothingStored();
+    });
+
+    test('where automatic inference was switched off while the profile '
+        'was resolved: the switch governs the sending', () async {
+      final summarizer = TaskDocumentSummarizer(
+        runner: runner,
+        repository: repository,
+        allowsAutomaticInference: (_) async => automaticInference,
+        resolveProfile: (_) async {
+          automaticInference = false;
+          return profile;
+        },
+        logger: logger,
+      );
+
+      expect(await summarizer.summarize(version), isFalse);
       verifyNothingSent();
       verifyNothingStored();
     });

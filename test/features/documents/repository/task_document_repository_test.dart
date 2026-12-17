@@ -755,6 +755,55 @@ void main() {
       expect(handWritten, isEmpty);
     });
 
+    test(
+      'carries what was said of a hand-written version afterwards, while '
+      'the document still holds it, and asks for no new description',
+      () async {
+        final document = await created();
+        final v1 = await written(document, 'one');
+        await repository.describe(
+          documentId: document.id,
+          versionId: v1.id,
+          oneLiner: 'When the colony is fed.',
+          summary: 'Feeding times for the colony.',
+        );
+        // Nothing described v2, so the document still says what v1 is.
+        final v2 = await written(document, 'two', base: v1.id);
+        handWritten.clear();
+
+        final restored = await repository.restore(
+          versionId: v1.id,
+          baseVersionId: v2.id,
+        );
+
+        expect(restored.version?.data.oneLiner, 'When the colony is fed.');
+        expect(restored.version?.data.summary, 'Feeding times for the colony.');
+        expect(handWritten, isEmpty);
+        // The older version itself stays as it was written.
+        expect(await repository.version(v1.id), v1);
+      },
+    );
+
+    test('does not carry what the document says of another version', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+      final v2 = await written(document, 'two', base: v1.id);
+      await repository.describe(
+        documentId: document.id,
+        versionId: v2.id,
+        oneLiner: 'Said of the second text.',
+      );
+      handWritten.clear();
+
+      final restored = await repository.restore(
+        versionId: v1.id,
+        baseVersionId: v2.id,
+      );
+
+      expect(restored.version?.data.oneLiner, isNull);
+      expect(handWritten.single.id, restored.version!.id);
+    });
+
     test('of a version nothing was said of hands the restored version on to '
         'be described', () async {
       final document = await created();

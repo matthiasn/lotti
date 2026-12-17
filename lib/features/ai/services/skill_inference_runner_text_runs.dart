@@ -92,10 +92,13 @@ extension _SkillTextRuns on SkillInferenceRunner {
       source: task,
       output: output,
       skill: skill,
+      // Nobody asked for this call: it follows a save, so it is recorded as
+      // automation's, not as the user's request.
       automationResult: AutomationResult(
         handled: true,
         resolvedProfile: profile,
         skill: skill,
+        skillAssignment: SkillAssignment(skillId: skill.id, automate: true),
       ),
       taskId: taskId,
     );

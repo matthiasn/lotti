@@ -46,9 +46,10 @@ class TaskDocumentSummarizer {
   /// Describes [version] and stores the answer on its document. Returns
   /// whether the document carries a description of it afterwards. A document
   /// that has moved on is left alone: whether it still shows [version] is
-  /// read last, right before the text is sent, so a version replaced while
-  /// the profile was resolved is not sent, and again when the answer is
-  /// stored.
+  /// read right before the text is sent, so a version replaced while the
+  /// profile was resolved is not sent, and again when the answer is stored.
+  /// The category's switch is asked twice: first, so nothing is resolved
+  /// without it, and last, so turning it off meanwhile stops the call.
   Future<bool> summarize(TaskDocumentVersionEntry version) async {
     final documentId = version.data.documentId;
     try {
@@ -63,6 +64,9 @@ class TaskDocumentSummarizer {
           document.data.current?.id != version.id) {
         return false;
       }
+      // Asked again, last: the switch may have been turned off while the
+      // profile was resolved, and it governs the sending, not the start.
+      if (!await _allowsAutomaticInference(taskId)) return false;
       final described = await _runner.summarizeTaskDocument(
         profile: profile,
         taskId: taskId,

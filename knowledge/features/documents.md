@@ -314,8 +314,9 @@ recorded as such.
   already shows this very version is `written`. If the document was deleted,
   the row is deleted with it and the result is `missing`.
 - **`restore`** writes an older version's text as the next version, by the
-  user, with `restoredFromVersionId` and what the older version says its
-  text is.
+  user, with `restoredFromVersionId` and what was said of the older text:
+  by the version itself, else by the document's `description` while it
+  still names that version.
 - **`onHandWritten`** is told of every version the user wrote that the
   document now shows and that carries no one-liner — an edit, a first
   text, a restore of a version that had none. An empty text, the agent's
@@ -1069,13 +1070,16 @@ flowchart TD
   instructions are `documentSummarySkill`'s, a skill in code the library
   never lists; it asks for `## One-liner` and `## Summary`, in the
   document's language, and tells the model the text is data. The call is
-  attributed to the version's id as text work.
+  attributed to the version's id as text work, with an automatic trigger
+  and automation as its initiator: nobody asked for it.
 - **Saving is not consent to inference.** The summarizer first asks
   `categoryAutomationLookupProvider` — the switch every call made without a
   user gesture answers to
   ([`ProfileAutomationService`](../../lib/features/ai/services/profile_automation_service.dart)
   reads the same one). With automatic inference off or unset for the task's
-  category, or no category, no profile is resolved and nothing is sent.
+  category, or no category, no profile is resolved and nothing is sent. It
+  asks again right before sending, so switching it off while the profile is
+  resolved stops the call.
 - **Nothing is sent** either for a task no profile drives, a document that
   has moved on or is gone, or an empty text. Whether the document still
   shows the version is read last, after the profile is resolved, so a
