@@ -97,10 +97,13 @@ void main() {
   late Future<DayBriefingReport> Function() answer;
   late MockChecklistRepository checklists;
   late List<Task> dueTasks;
+  // Set: the next read of the due tasks waits for it.
+  Completer<void>? holdDue;
 
   setUp(() {
     briefed = [];
     dueTasks = const [];
+    holdDue = null;
     answer = () async => _written;
     checklists = MockChecklistRepository();
     when(
@@ -128,9 +131,10 @@ void main() {
         overrides: [
           dayDueTasksProvider(
             _day,
-          ).overrideWith(
-            (ref) async => (notDone: dueTasks, done: const <Task>[]),
-          ),
+          ).overrideWith((ref) async {
+            await holdDue?.future;
+            return (notDone: dueTasks, done: const <Task>[]);
+          }),
           dayFocusProvider(_day).overrideWith(
             (ref) async => focusTaskId == null
                 ? null
@@ -507,21 +511,33 @@ void main() {
     expect(find.byType(AgentAutomationRow), findsNothing);
   });
 
-  testWidgets('unfolded, it stays unfolded while the day is read again', (
-    tester,
-  ) async {
+  testWidgets('unfolded and written, it stays unfolded with its text mounted '
+      'while the day is read again', (tester) async {
     await pump(
       tester,
       due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
     );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+    await tester.pump();
+    final headline = tester.element(find.text(_written.headline));
     final row = tester.element(find.byType(AgentAutomationRow));
 
+    // The due tasks are read again and do not answer yet.
+    holdDue = Completer<void>();
     ProviderScope.containerOf(
       tester.element(find.byType(DayBriefingCard)),
     ).invalidate(dayDueTasksProvider(_day));
     await tester.pump();
 
+    expect(tester.element(find.text(_written.headline)), same(headline));
     expect(tester.element(find.byType(AgentAutomationRow)), same(row));
+
+    holdDue!.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(tester.element(find.text(_written.headline)), same(headline));
   });
 
   test('reads the briefing aloud in the order the card shows it', () {
