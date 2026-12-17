@@ -23,16 +23,13 @@ const dayBriefingGoalSurfaceId = 'day-briefing-goals';
 /// Agenda's Goals section and the header's voice show and say the same
 /// goals. `line` is empty when there is no active goal.
 ///
-/// `stepIds` are the tasks that are a shown goal's next step and due: each
-/// is one item, shown and ticked as that goal's row, so the day's due list
-/// leaves it out. `entries` is every active goal, for "Go through today".
+/// `entries` is every active goal, for "Go through today".
 typedef DayBriefingGoals = ({
   bool resolved,
   String line,
   AgentReplySurface? surface,
   String spoken,
   Set<String> shownIds,
-  Set<String> stepIds,
   List<GoalHomeEntry> entries,
 });
 
@@ -53,7 +50,6 @@ DayBriefingGoals? watchDayBriefingGoals(
       surface: null,
       spoken: '',
       shownIds: const {},
-      stepIds: const {},
       entries: const [],
     );
   }
@@ -71,15 +67,6 @@ DayBriefingGoals? watchDayBriefingGoals(
     line: line,
     surface: surface,
     shownIds: shown.toSet(),
-    stepIds: {
-      for (final entry in home.entries)
-        if (entry.row case GoalHomeRow(
-          group: GoalHomeGroup.today,
-          nextStepDue: true,
-          nextStep: final step?,
-        ))
-          step.meta.id,
-    },
     entries: home.entries,
     spoken: [
       line,

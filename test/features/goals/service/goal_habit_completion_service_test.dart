@@ -109,14 +109,20 @@ void main() {
     );
   });
 
-  for (final outcome in [
-    HabitCompletionType.skip,
-    HabitCompletionType.fail,
-    HabitCompletionType.success,
-    null,
+  // Both quick writes fill an open day only: a skip never replaces a
+  // success recorded first, nor a completion a skip.
+  for (final (quick, outcome) in [
+    for (final quick in [HabitCompletionType.success, HabitCompletionType.skip])
+      for (final outcome in [
+        HabitCompletionType.skip,
+        HabitCompletionType.fail,
+        HabitCompletionType.success,
+        null,
+      ])
+        (quick, outcome),
   ]) {
     test(
-      'quick completion rechecks the winning outcome ($outcome) before writing',
+      'a quick $quick rechecks the winning outcome ($outcome) before writing',
       () async {
         final now = DateTime(2026, 8, 11, 14);
         when(
@@ -147,11 +153,14 @@ void main() {
         );
         final result = await withClock(
           Clock.fixed(now),
-          () => service.markDoneIfOpen(
-            agentId: 'goal-1',
-            habitId: 'walk',
-            day: DateTime.utc(2026, 8, 11),
-          ),
+          () =>
+              (quick == HabitCompletionType.success
+              ? service.markDoneIfOpen
+              : service.skipIfOpen)(
+                agentId: 'goal-1',
+                habitId: 'walk',
+                day: DateTime.utc(2026, 8, 11),
+              ),
         );
         expect(
           result,
@@ -159,14 +168,17 @@ void main() {
               ? GoalHabitWriteResult.saved
               : GoalHabitWriteResult.alreadyRecorded,
         );
-        verify(
-          () => persistenceLogic.createHabitCompletionEntry(
-            data: any(named: 'data'),
-            habitDefinition: habit,
-            comment: '',
-            precondition: any(named: 'precondition', that: isNotNull),
-          ),
-        ).called(1);
+        final written =
+            verify(
+                  () => persistenceLogic.createHabitCompletionEntry(
+                    data: captureAny(named: 'data'),
+                    habitDefinition: habit,
+                    comment: '',
+                    precondition: any(named: 'precondition', that: isNotNull),
+                  ),
+                ).captured.single
+                as HabitCompletionData;
+        expect(written.completionType, quick);
       },
     );
   }

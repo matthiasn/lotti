@@ -61,6 +61,14 @@ List<Widget> goalHomeSlots(
   ];
 }
 
+/// How a page runs a write of a row's own button: it calls `write` itself,
+/// can hold its other answers meanwhile, and learns how it ended.
+/// `completes` is false for an Undo, which opens the day again.
+typedef GoalRowWrite = Future<bool> Function(
+  Future<bool> Function() write, {
+  required bool completes,
+});
+
 /// What a goal asks for today beside the one button that records it: Done
 /// for a single open habit, Log today for several, and — once marked —
 /// "Marked done" with Undo. Renders nothing when [home] has neither.
@@ -73,6 +81,8 @@ class GoalTodayAction extends ConsumerStatefulWidget {
     required this.home,
     required this.today,
     this.primary = false,
+    this.enabled = true,
+    this.onWrite,
     super.key,
   });
 
@@ -82,6 +92,13 @@ class GoalTodayAction extends ConsumerStatefulWidget {
 
   /// Whether Done is its surface's one filled button.
   final bool primary;
+
+  /// Whether the buttons may be pressed. A page that offers other answers
+  /// to the same question holds them while one of its writes is under way.
+  final bool enabled;
+
+  /// Runs each write when set, in place of calling it directly.
+  final GoalRowWrite? onWrite;
 
   @override
   ConsumerState<GoalTodayAction> createState() => _GoalTodayActionState();
@@ -106,13 +123,17 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
     home.doneToday?.habitId,
   );
 
-  Future<void> _write(Future<bool> Function() write) async {
+  Future<void> _write(
+    Future<bool> Function() write, {
+    bool completes = true,
+  }) async {
     // Past midnight the row shows yesterday until it is read again, and a
     // write would land on the new day.
     if (GoalWindow.dayUtc(clock.now()) != widget.today) return;
     final before = _signature(widget.home);
     setState(() => _saving = true);
-    final saved = await write();
+    final saved =
+        await (widget.onWrite?.call(write, completes: completes) ?? write());
     if (!mounted) return;
     // Nothing will arrive to end the wait after a failed write, and nothing
     // is left to wait for when the answer came in first.
@@ -141,13 +162,14 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
     final home = widget.home;
     final agentId = widget.agentId;
     final line = goalHomeHabitLine(messages, home);
+    final held = _saving || !widget.enabled;
     final action = switch ((home.doneToday, home.openHabits)) {
       (final done?, _) => DesignSystemButton(
         key: const ValueKey('goal-today-undo'),
         label: messages.designSystemUndoLabel,
         variant: DesignSystemButtonVariant.tertiary,
         isLoading: _saving,
-        onPressed: _saving
+        onPressed: held
             ? null
             : () => _write(
                 () => clearGoalHabitToday(
@@ -155,6 +177,7 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
                   agentId: agentId,
                   habitId: done.habitId,
                 ),
+                completes: false,
               ),
       ),
       (_, [final habit]) => DesignSystemButton(
@@ -166,7 +189,7 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
             : DesignSystemButtonVariant.secondary,
         leadingIcon: LottiIcons.confirm,
         isLoading: _saving,
-        onPressed: _saving
+        onPressed: held
             ? null
             : () => _write(
                 () async =>
@@ -183,7 +206,7 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
         key: const ValueKey('goal-today-log'),
         label: messages.goalLogTodayTitle,
         variant: DesignSystemButtonVariant.secondary,
-        onPressed: _logSeveral,
+        onPressed: widget.enabled ? _logSeveral : null,
       ),
     };
     if (line == null && action == null) return const SizedBox.shrink();
@@ -222,13 +245,16 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
 }
 
 /// A goal's due next step with the button that marks the task done: the one
-/// place it is ticked on the pages that show it as the goal's row. The task
-/// then leaves the goal's open work, and the row reads the step after it.
+/// place it is marked done on the pages that show it as the goal's row. The
+/// task then leaves the goal's open work, and the row reads the step after
+/// it.
 class GoalStepDue extends ConsumerStatefulWidget {
   const new({
     required this.step,
     required this.line,
     this.primary = false,
+    this.enabled = true,
+    this.onWrite,
     super.key,
   });
 
@@ -238,6 +264,12 @@ class GoalStepDue extends ConsumerStatefulWidget {
   final String line;
   final bool primary;
 
+  /// As [GoalTodayAction.enabled].
+  final bool enabled;
+
+  /// As [GoalTodayAction.onWrite].
+  final GoalRowWrite? onWrite;
+
   @override
   ConsumerState<GoalStepDue> createState() => _GoalStepDueState();
 }
@@ -245,18 +277,34 @@ class GoalStepDue extends ConsumerStatefulWidget {
 class _GoalStepDueState extends ConsumerState<GoalStepDue> {
   bool _saving = false;
 
+  /// Whether the write went through, so only the row reading again is
+  /// still awaited.
+  bool _written = false;
+
   @override
   void didUpdateWidget(GoalStepDue oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.step.meta.id != oldWidget.step.meta.id) _saving = false;
+    // Another step, or this one read again after the write and still here
+    // (reopened elsewhere meanwhile): it can be marked again.
+    if (widget.step.meta.id != oldWidget.step.meta.id ||
+        (_written && widget.step != oldWidget.step)) {
+      _saving = false;
+      _written = false;
+    }
   }
 
   Future<void> _done() async {
     setState(() => _saving = true);
-    final saved = await markGoalNextStepDone(ref, widget.step);
+    Future<bool> write() => markGoalNextStepDone(ref, widget.step);
+    final saved =
+        await (widget.onWrite?.call(write, completes: true) ?? write());
+    if (!mounted) return;
     // Saved, the row reads again and this step goes; nothing else ends the
     // wait after a failed write.
-    if (mounted && !saved) setState(() => _saving = false);
+    setState(() {
+      _written = saved;
+      if (!saved) _saving = false;
+    });
   }
 
   @override
@@ -295,7 +343,7 @@ class _GoalStepDueState extends ConsumerState<GoalStepDue> {
               : DesignSystemButtonVariant.secondary,
           leadingIcon: LottiIcons.confirm,
           isLoading: _saving,
-          onPressed: _saving ? null : _done,
+          onPressed: _saving || !widget.enabled ? null : _done,
         ),
       ],
     );

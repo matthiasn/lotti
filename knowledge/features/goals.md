@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: codex/gpt-6, at: 2026-12-13T20:41:19Z }
+generated: { by: codex/gpt-6, at: 2026-12-17T16:00:00Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -3404,16 +3404,35 @@ stateDiagram-v2
   the block's own sentence) and one question. Under it stands the goal as
   it is now, read through `goalHomeRowProvider`: its count, a due next step
   with its *Mark done* (`GoalStepDue`) and the habit's `GoalTodayAction`.
-- **The answers.** *Mark done* is the row's own write; once the row no
-  longer needs the user the session moves on and saves "Done". *Later
-  today* writes nothing. *Skip today* is offered for a goal with one open
-  habit and records a `skip` outcome (`skipGoalHabitToday`): the day is
-  settled and the count is untouched. A due next step has no skip. *Skip
-  this question* moves on and saves nothing. A write that fails stays on
-  the question.
+- **The answers.** *Mark done* is the row's own write. *Later today*
+  writes nothing. *Skip today* is offered for a goal with one open habit
+  and records a `skip` outcome (`skipGoalHabitToday`): the day is settled
+  and the count is untouched. A due next step has no skip. *Skip this
+  question* moves on and saves nothing. A write that fails stays on the
+  question.
+- **One answer at a time.** The row's buttons run their write through the
+  page (`GoalRowWrite`, the `onWrite` of `GoalTodayAction` and
+  `GoalStepDue`). While a write is under way, and after one that went
+  through until the row has been read again, every other answer is
+  disabled. So a skip cannot land on a completion that is still being
+  written, and nobody moves on past a write that then succeeds.
+- **Only an open day is skipped.** `GoalHabitCompletionService.skipIfOpen`
+  checks the day inside the insert transaction, as `markDoneIfOpen` does. A
+  day that already has an outcome keeps it; the session then saves nothing
+  and waits for the row.
+- **"Done" needs a write made here.** When the row stops needing the user
+  the session moves on. It saves "Done" only if a *Mark done* in this
+  session went through. A goal that stops asking for another reason (its
+  step moved to another day or lost its link, a skip synced from another
+  device) is passed over with nothing saved.
+- **The day it opened on.** The questions are about the day the session
+  opened on. Past midnight any answer closes the session instead of
+  writing on the new day; the day is not marked as gone through.
 - **The end.** The last screen lists what was saved per goal. From the day
-  door her last line also counts the tasks still listed under Due, and the
-  button is named for its door.
+  door her last line also counts the tasks still listed under Due
+  (`dayOpenDueCountProvider`, read when that screen is shown, so a task
+  done during the session is not counted), and the button is named for its
+  door.
 - **Offered once a day.** `goalTodaySessionOffered` is true while a goal
   needs the user and the stored day is not today.
   `goalTodaySessionDayProvider`
@@ -3427,20 +3446,33 @@ stateDiagram-v2
   ([`coach_session_voice.dart`](../../lib/features/goals/ui/coach_session_voice.dart))
   is shared with the guided setup: each new line is said once while Sound
   is on, an answer or leaving ends it, and one Sound choice
-  (`goal_setup_sound`) holds for both sessions. With a screen reader she
-  stays silent and the line is a live region.
+  (`goal_setup_sound`) holds for both sessions. A line is new by its words
+  and by the question it belongs to, so two goals with the same words are
+  each asked aloud. A new line takes the voice from whatever is playing,
+  such as a page that was reading aloud when the session opened; an answer
+  and leaving only end her own line. A Sound choice that cannot be saved
+  still holds for the session. With a screen reader she stays silent and
+  the line is a live region.
 
 ### A due next step is one item
 
-A task that is a goal's next step and due is shown and ticked as that
-goal's row. `GoalStepDue` (`ui/unified/goal_today_block.dart`) is the step's
-line with *Mark done*, which sets the task to done through
-`markGoalNextStepDone`. In `UnifiedGoalRow` it stands outside the row's one
-semantic label, so the button can be reached with a screen reader; a step
-that is not due stays a line inside the label. On the Agenda,
-`watchDayBriefingGoals` returns the ids of such tasks for the goals it
-shows (`stepIds`), and `DayDueTasksSection` leaves them out of "Due" and of
-its tally. On any other day, and for a goal that is not under Today, the
+A task that is a goal's next step and due is shown as that goal's row and
+marked done there. `GoalStepDue` (`ui/unified/goal_today_block.dart`) is
+the step's line with *Mark done*, which sets the task to done through
+`markGoalNextStepDone`. The button waits from the tap until the row shows
+another step. If the same task comes back changed after the write went
+through (reopened elsewhere before the row was read again), it can be
+marked again. In `UnifiedGoalRow` it stands outside the row's one semantic
+label, so the button can be reached with a screen reader; a step that is
+not due stays a line inside the label.
+
+On the Agenda, `dayGoalStepIdsProvider`
+(`daily_os_next/state/day_goal_steps_provider.dart`) names these tasks, and
+`DayDueTasksSection` leaves them out of "Due" and of its tally. The goals
+are those under Today in the reading the briefing draws; each one's step is
+read from `goalHomeRowProvider`, the row as it stands now, which is what
+the goal's block draws. A task is therefore left out only while a row
+offers it. On any other day, and for a goal that is not under Today, the
 task stays in the list.
 
 ## Gotchas

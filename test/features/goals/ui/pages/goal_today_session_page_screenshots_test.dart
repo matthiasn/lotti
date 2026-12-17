@@ -14,6 +14,7 @@
 /// ```
 library;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -121,7 +122,7 @@ Future<void> _capture(
             for (final goal in goals)
               goalTestHomeEntry(goal, _rows[goal.agentId]!),
           ],
-          dueTasks: 2,
+          dueTasks: Provider((ref) => 2),
         ),
         theme: brightness == Brightness.dark
             ? DesignSystemTheme.dark()

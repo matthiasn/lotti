@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
@@ -13,6 +14,7 @@ import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/logic/goal_today_session.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/state/goal_today_session_providers.dart';
 import 'package:lotti/features/goals/ui/coach_session_voice.dart';
@@ -35,7 +37,7 @@ Future<void> openGoalTodaySession(
   BuildContext context, {
   required GoalTodayDoor door,
   required List<GoalHomeEntry> entries,
-  int dueTasks = 0,
+  ProviderListenable<int>? dueTasks,
 }) => Navigator.of(context, rootNavigator: true).push(
   MaterialPageRoute<void>(
     fullscreenDialog: true,
@@ -54,15 +56,17 @@ class GoalTodaySessionButton extends ConsumerWidget {
   const new({
     required this.door,
     required this.entries,
-    this.dueTasks = 0,
+    this.dueTasks,
     super.key,
   });
 
   final GoalTodayDoor door;
   final List<GoalHomeEntry> entries;
 
-  /// The tasks due today, which her last line names on the day page.
-  final int dueTasks;
+  /// How many tasks are still due today, which her last line names on the
+  /// day page. Read when the last screen is shown, so tasks done during the
+  /// session are not counted.
+  final ProviderListenable<int>? dueTasks;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -108,6 +112,14 @@ String goalTodayAnswerLabel(
 /// counting it. The last screen lists what was said, and its button is
 /// named for the page the session was opened from.
 ///
+/// One answer at a time: while a write is under way, and until the row has
+/// been read again after one that went through, every other answer waits.
+/// "Done" is saved only for a write made here. A goal that stops asking for
+/// another reason (its step moved to another day, a skip synced from
+/// another device) is passed over with nothing saved. The questions are
+/// about the day the session opened on; past midnight it closes instead of
+/// writing.
+///
 /// [asks] is fixed when the session opens, so a goal marked done does not
 /// reshuffle the questions. She says each line aloud while Sound is on and
 /// a voice is set up; with a screen reader she stays silent and the line is
@@ -116,13 +128,13 @@ class GoalTodaySessionPage extends ConsumerStatefulWidget {
   const new({
     required this.door,
     required this.asks,
-    this.dueTasks = 0,
+    this.dueTasks,
     super.key,
   });
 
   final GoalTodayDoor door;
   final List<GoalHomeEntry> asks;
-  final int dueTasks;
+  final ProviderListenable<int>? dueTasks;
 
   @override
   ConsumerState<GoalTodaySessionPage> createState() =>
@@ -138,7 +150,19 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
 
   /// What was said, by goal, in the order it was said.
   final _answers = <String, GoalTodayAnswer>{};
+
+  /// Whether the answers are held: a write is under way, or one went
+  /// through and the row has not been read again.
   var _saving = false;
+
+  /// Whether a write is under way right now.
+  var _writing = false;
+
+  /// What a write made here recorded for this question, if any did.
+  GoalTodayAnswer? _wrote;
+
+  /// The day the questions are about.
+  late final DateTime _day;
 
   GoalHomeEntry? get _ask =>
       _index < widget.asks.length ? widget.asks[_index] : null;
@@ -146,19 +170,30 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
   @override
   void initState() {
     super.initState();
+    _day = GoalWindow.dayUtc(ref.read(habitsNowProvider)());
     // Not awaited: she waits for the stored choice before her first line.
     loadSound();
+  }
+
+  /// Whether the day has turned since the session opened. Its questions
+  /// are about the day before, so it closes without writing anything.
+  bool _dayOver() {
+    if (GoalWindow.dayUtc(ref.read(habitsNowProvider)()) == _day) return false;
+    _close();
+    return true;
   }
 
   /// Moves to the next goal, with [answer] saved for this one when given.
   void _next([GoalTodayAnswer? answer]) {
     final ask = _ask;
-    if (ask == null) return;
+    if (ask == null || _dayOver()) return;
     stopVoice();
     setState(() {
       if (answer != null) _answers[ask.agentId] = answer;
       _index++;
       _saving = false;
+      _writing = false;
+      _wrote = null;
     });
     if (_ask == null) {
       // Not awaited: the button on both doors goes with the state change.
@@ -168,19 +203,59 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
     }
   }
 
-  Future<void> _skipToday(GoalHomeEntry ask, String habitId) async {
+  /// Called when the row was read again or a write here ended: moves on
+  /// once the goal asks for nothing more, else gives the answers back.
+  void _settle() {
+    final ask = _ask;
+    if (ask == null || _writing) return;
+    if (!ref.read(goalHomeRowProvider(ask.agentId)).row.needsYou) {
+      // Done only when a write here recorded it.
+      _next(_wrote);
+    } else if (_saving) {
+      setState(() => _saving = false);
+    }
+  }
+
+  /// Runs a write of the row's own buttons, holding the other answers.
+  Future<bool> _rowWrite(
+    Future<bool> Function() write, {
+    required bool completes,
+  }) async {
+    final ask = _ask;
+    if (ask == null || _dayOver()) return false;
+    final before = ref.read(goalHomeRowProvider(ask.agentId)).row;
     stopVoice();
-    setState(() => _saving = true);
-    final skipped = await skipGoalHabitToday(
+    setState(() => _saving = _writing = true);
+    final saved = await write();
+    if (!mounted || _ask?.agentId != ask.agentId) return saved;
+    _writing = false;
+    if (saved) _wrote = completes ? GoalTodayAnswer.done : null;
+    // Saved, the row read again ends the wait. A failed write has no such
+    // reading coming, and one that already came is not waited for.
+    if (!saved ||
+        !identical(ref.read(goalHomeRowProvider(ask.agentId)).row, before)) {
+      _settle();
+    }
+    return saved;
+  }
+
+  Future<void> _skipToday(GoalHomeEntry ask, String habitId) async {
+    if (_dayOver()) return;
+    stopVoice();
+    setState(() => _saving = _writing = true);
+    final result = await skipGoalHabitToday(
       ref,
       agentId: ask.agentId,
       habitId: habitId,
     );
-    if (!mounted) return;
-    if (skipped && _ask?.agentId == ask.agentId) {
+    if (!mounted || _ask?.agentId != ask.agentId) return;
+    _writing = false;
+    if (result == GoalHabitWriteResult.saved) {
       _next(GoalTodayAnswer.skipped);
     } else {
-      setState(() => _saving = false);
+      // Failed, or the day already had an outcome, which the row shows
+      // once it is read again.
+      _settle();
     }
   }
 
@@ -194,7 +269,7 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
     final tokens = context.designTokens;
     final messages = context.messages;
     final locale = Localizations.localeOf(context);
-    final today = GoalWindow.dayUtc(ref.watch(habitsNowProvider)());
+    final today = _day;
     final ask = _ask;
     final asks = widget.asks;
     // The session has no profile of its own: she speaks with the voice of
@@ -211,28 +286,25 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
         ref.watch(configFlagProvider(enableCompanionFlag)).value ?? false;
     listenForPlaybackFailure(ref, context, goalTodaySessionSpeechSourceId);
 
-    // The row as it stands now: marking it done on its own button is the
-    // answer, and moves on.
+    // The row as it stands now, read again after every write.
     final live = ask == null
         ? null
         : ref.watch(goalHomeRowProvider(ask.agentId)).row;
     if (ask != null) {
-      ref.listen(goalHomeRowProvider(ask.agentId), (previous, next) {
-        if ((previous?.row.needsYou ?? true) &&
-            !next.row.needsYou &&
-            _ask?.agentId == ask.agentId &&
-            !_answers.containsKey(ask.agentId) &&
-            !_saving) {
-          _next(GoalTodayAnswer.done);
-        }
+      ref.listen(goalHomeRowProvider(ask.agentId), (_, _) {
+        if (_ask?.agentId == ask.agentId) _settle();
       });
     }
+    final dueCount = widget.dueTasks;
+    final dueTasks =
+        dueCount != null && ask == null && widget.door == GoalTodayDoor.day
+        ? ref.watch(dueCount)
+        : 0;
 
     final line = ask == null
         ? [
             messages.goalTodaySessionEnd,
-            if (widget.door == GoalTodayDoor.day && widget.dueTasks > 0)
-              messages.goalTodaySessionEndTasks(widget.dueTasks),
+            if (dueTasks > 0) messages.goalTodaySessionEndTasks(dueTasks),
           ].join(' ')
         : [
             // Worded from the goal as the session opened on it, so the
@@ -252,7 +324,8 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
         canSpeak &&
         !(setup?.isLoading ?? false) &&
         !MediaQuery.accessibleNavigationOf(context)) {
-      sayWhenNew(line, voice);
+      // Two goals can share their words: each question is said.
+      sayWhenNew(line, voice, about: _index);
     }
 
     final body = tokens.typography.styles.body;
@@ -424,6 +497,8 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
                                       step: step,
                                       line: stepLine,
                                       primary: live.openHabits.isEmpty,
+                                      enabled: !_saving,
+                                      onWrite: _rowWrite,
                                     )
                                   else
                                     Text(stepLine, style: quiet),
@@ -432,6 +507,8 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
                                   home: live,
                                   today: today,
                                   primary: true,
+                                  enabled: !_saving,
+                                  onWrite: _rowWrite,
                                 ),
                               ],
                             ),
@@ -457,7 +534,6 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
                                   ),
                                   label: messages.goalTodaySessionSkipToday,
                                   variant: DesignSystemButtonVariant.secondary,
-                                  isLoading: _saving,
                                   onPressed: _saving
                                       ? null
                                       : () => _skipToday(ask, single.habitId),

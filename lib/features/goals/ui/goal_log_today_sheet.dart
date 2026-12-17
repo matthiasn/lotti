@@ -55,52 +55,57 @@ Future<bool> clearGoalHabitToday(
   WidgetRef ref, {
   required String agentId,
   required String habitId,
-}) => _recordGoalHabitToday(
-  ref,
-  agentId: agentId,
-  habitId: habitId,
-  outcome: HabitCompletionType.open,
-);
-
-/// Settles today for [habitId] without counting it: the day is skipped,
-/// the period's count stays as it is. Returns whether it was written.
-Future<bool> skipGoalHabitToday(
-  WidgetRef ref, {
-  required String agentId,
-  required String habitId,
-}) => _recordGoalHabitToday(
-  ref,
-  agentId: agentId,
-  habitId: habitId,
-  outcome: HabitCompletionType.skip,
-);
-
-Future<bool> _recordGoalHabitToday(
-  WidgetRef ref, {
-  required String agentId,
-  required String habitId,
-  required HabitCompletionType outcome,
 }) async {
   final context = ref.context;
-  bool written;
+  bool cleared;
   try {
-    written = await ref
+    cleared = await ref
         .read(goalHabitCompletionServiceProvider)
         .record(
           agentId: agentId,
           habitId: habitId,
           day: GoalWindow.dayUtc(clock.now()),
-          outcome: outcome,
+          outcome: HabitCompletionType.open,
         );
   } on Object {
-    written = false;
+    cleared = false;
   }
-  if (!context.mounted) return written;
-  _afterTodayWrite(ref, agentId: agentId, saved: written);
-  return written;
+  if (!context.mounted) return cleared;
+  _afterTodayWrite(ref, agentId: agentId, saved: cleared);
+  return cleared;
 }
 
-/// Marks [step], a goal's next step, done, as its own page would. The
+/// Settles today for [habitId] without counting it: the day is skipped,
+/// the period's count stays as it is. Only an open day is skipped; one that
+/// already has an outcome keeps it and answers `alreadyRecorded`.
+Future<GoalHabitWriteResult> skipGoalHabitToday(
+  WidgetRef ref, {
+  required String agentId,
+  required String habitId,
+}) async {
+  final context = ref.context;
+  GoalHabitWriteResult result;
+  try {
+    result = await ref
+        .read(goalHabitCompletionServiceProvider)
+        .skipIfOpen(
+          agentId: agentId,
+          habitId: habitId,
+          day: GoalWindow.dayUtc(clock.now()),
+        );
+  } on Object {
+    result = GoalHabitWriteResult.failed;
+  }
+  if (!context.mounted) return result;
+  _afterTodayWrite(
+    ref,
+    agentId: agentId,
+    saved: result != GoalHabitWriteResult.failed,
+  );
+  return result;
+}
+
+/// Sets [step], a goal's next step, to done, as its own page would. The
 /// goal's tasks are read again by the change itself. Returns whether it was
 /// written; a failure says so.
 Future<bool> markGoalNextStepDone(WidgetRef ref, Task step) async {

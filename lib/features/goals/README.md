@@ -236,8 +236,9 @@ its routine, promise and next step (`service/goal_setup_service.dart`). The
 form stays at `/goals/create`. While a goal still needs the user today, the
 coach's card and the day's briefing offer **Go through today**
 (`ui/pages/goal_today_session_page.dart`): she asks about each such goal in
-turn, and the answers are *Mark done*, *Later today* and *Skip today*. It is
-offered once a day (`state/goal_today_session_providers.dart`). A goal page that
+turn, and the answers are *Mark done*, *Later today* and *Skip today*, one
+at a time. "Done" is saved only for something marked done in the session.
+It is offered once a day (`state/goal_today_session_providers.dart`). A goal page that
 cannot show its goal
 says why — loading, a failed read with Try again, or a goal that is gone —
 and the check-in rail never calls a history empty before it has read it.

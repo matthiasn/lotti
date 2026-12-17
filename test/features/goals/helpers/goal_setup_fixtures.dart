@@ -39,6 +39,9 @@ class SilentGoalSetupVoice extends TtsPlaybackController {
   final spoken = <String>[];
   int stops = 0;
 
+  /// The source each stop named, null for one that stops whatever plays.
+  final stopSources = <String?>[];
+
   @override
   TtsPlaybackState build() => const TtsPlaybackState();
 
@@ -53,5 +56,8 @@ class SilentGoalSetupVoice extends TtsPlaybackController {
   }) async => spoken.add('$sourceId:$language:$text');
 
   @override
-  Future<void> stop({String? sourceId}) async => stops++;
+  Future<void> stop({String? sourceId}) async {
+    stops++;
+    stopSources.add(sourceId);
+  }
 }

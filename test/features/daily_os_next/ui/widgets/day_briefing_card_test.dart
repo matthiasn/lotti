@@ -27,6 +27,7 @@ import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.d
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goal_steps_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
@@ -479,10 +480,10 @@ void main() {
       ),
     );
 
-    List<Override> goals({DateTime? at}) => [
+    List<Override> goals({DateTime? at, Map<String, GoalHomeRow>? live}) => [
       habitsNowProvider.overrideWithValue(() => at ?? now),
       goalHomeEntriesProvider.overrideWith((ref) => home),
-      ...goalHomeBlockOverrides([swim, rest], rows),
+      ...goalHomeBlockOverrides([swim, rest], live ?? rows),
       domainLoggerProvider.overrideWithValue(MockDomainLogger()),
     ];
 
@@ -530,18 +531,16 @@ void main() {
     testWidgets('offers the same Go through today as Goals, opened from the '
         "day, with the tasks that are not a goal's own row", (tester) async {
       final step = TestTaskFactory.create(id: 'step', title: 'Buy goggles');
+      final withStep = goalTestOpenRow(
+        'Morning swim',
+        today: today,
+        nextStep: step,
+        nextStepDue: true,
+      );
       home = (
         resolved: true,
         entries: [
-          goalTestHomeEntry(
-            swim,
-            goalTestOpenRow(
-              'Morning swim',
-              today: today,
-              nextStep: step,
-              nextStepDue: true,
-            ),
-          ),
+          goalTestHomeEntry(swim, withStep),
           goalTestHomeEntry(rest, GoalHomeRow.none),
         ],
       );
@@ -553,7 +552,10 @@ void main() {
           TestTaskFactory.create(id: 'pods', title: 'Confirm pods'),
           step,
         ],
-        extra: [...goals(), settingsDbProvider.overrideWithValue(settings)],
+        extra: [
+          ...goals(live: {swim.agentId: withStep}),
+          settingsDbProvider.overrideWithValue(settings),
+        ],
       );
       await tester.pump();
 
@@ -563,8 +565,13 @@ void main() {
       );
       expect(button.door, GoalTodayDoor.day);
       expect(button.entries, home.entries);
-      // Her last line counts the tasks still listed under Due.
-      expect(button.dueTasks, 1);
+      // Her last line counts the tasks still listed under Due, as they
+      // stand when she says it.
+      expect(button.dueTasks, dayOpenDueCountProvider(_day));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(DayBriefingCard)),
+      );
+      expect(container.read(button.dueTasks!), 1);
     });
 
     testWidgets('once gone through today the button is gone here too', (

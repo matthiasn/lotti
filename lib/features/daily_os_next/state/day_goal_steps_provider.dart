@@ -1,0 +1,49 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
+
+/// The tasks that are the due next step of a goal the briefing of `day`
+/// shows. Each is one item, shown and marked done as that goal's row, so
+/// the day's Due list leaves it out.
+///
+/// Empty for any day but today, and until the goals were read whole. The
+/// goals are those under Today in the reading the briefing draws
+/// ([goalHomeSettledEntriesProvider]); each one's step is read from the row
+/// as it stands now ([goalHomeRowProvider]), which is what its block draws,
+/// so a task is only left out while a row offers it.
+final ProviderFamily<Set<String>, DateTime> dayGoalStepIdsProvider = Provider
+    .autoDispose
+    .family<Set<String>, DateTime>((ref, day) {
+      final now = ref.watch(habitsNowProvider)();
+      if (day.year != now.year ||
+          day.month != now.month ||
+          day.day != now.day) {
+        return const {};
+      }
+      final home = ref.watch(goalHomeSettledEntriesProvider);
+      if (!home.resolved) return const {};
+      return {
+        for (final entry in home.entries)
+          if (entry.row.group == GoalHomeGroup.today)
+            if (ref.watch(goalHomeRowProvider(entry.agentId)).row
+                case GoalHomeRow(nextStepDue: true, nextStep: final step?))
+              step.meta.id,
+      };
+    }, name: 'dayGoalStepIdsProvider');
+
+/// How many tasks are still listed under Due on `day`: those not done, less
+/// the ones a goal's row shows ([dayGoalStepIdsProvider]). Zero until the
+/// due tasks were read.
+final ProviderFamily<int, DateTime> dayOpenDueCountProvider = Provider
+    .autoDispose
+    .family<int, DateTime>((ref, day) {
+      final due = ref.watch(dayDueTasksProvider(day)).value;
+      if (due == null) return 0;
+      final asGoalRows = ref.watch(dayGoalStepIdsProvider(day));
+      return due.notDone
+          .where((task) => !asGoalRows.contains(task.meta.id))
+          .length;
+    }, name: 'dayOpenDueCountProvider');

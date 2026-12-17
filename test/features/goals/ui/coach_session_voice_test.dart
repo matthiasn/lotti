@@ -12,9 +12,10 @@ import '../helpers/goal_setup_fixtures.dart';
 
 /// A session page reduced to its voice: it says [line] while Sound is on.
 class _Session extends ConsumerStatefulWidget {
-  const new(this.line);
+  const new(this.line, {this.about});
 
   final String line;
+  final Object? about;
 
   @override
   ConsumerState<_Session> createState() => _SessionState();
@@ -34,7 +35,9 @@ class _SessionState extends ConsumerState<_Session>
   @override
   Widget build(BuildContext context) {
     holdVoice();
-    if (sound && soundLoaded) sayWhenNew(widget.line, null);
+    if (sound && soundLoaded) {
+      sayWhenNew(widget.line, null, about: widget.about);
+    }
     return Column(
       children: [
         TextButton(onPressed: stopVoice, child: const Text('answer')),
@@ -104,6 +107,64 @@ void main() {
     await tester.pump();
     expect(voice.spoken.last, 'test-session:en:Second line');
     expect(voice.stops, greaterThan(stops));
+  });
+
+  testWidgets('the same words for another question are said again, and a '
+      'rebuild of one question is not', (tester) async {
+    final about = ValueNotifier(0);
+    addTearDown(about.dispose);
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        ValueListenableBuilder<int>(
+          valueListenable: about,
+          builder: (_, question, _) => _Session('Same words', about: question),
+        ),
+        overrides: [
+          settingsDbProvider.overrideWithValue(settings),
+          ttsPlaybackControllerProvider.overrideWith(() => voice),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.text('rebuild'));
+    await tester.pump();
+    await tester.pump();
+    expect(voice.spoken, ['test-session:en:Same words']);
+
+    about.value = 1;
+    await tester.pump();
+    await tester.pump();
+    expect(voice.spoken, [
+      'test-session:en:Same words',
+      'test-session:en:Same words',
+    ]);
+  });
+
+  testWidgets('a new line takes the voice from whatever is playing, while '
+      'an answer only ends her own line', (tester) async {
+    await pumpSession(tester, 'First line');
+    // `speak` does nothing while another page is still reading aloud.
+    expect(voice.stopSources, [null]);
+
+    await tester.tap(find.text('answer'));
+    await tester.pump();
+    expect(voice.stopSources.last, 'test-session');
+  });
+
+  testWidgets('a Sound choice that cannot be saved still holds for the '
+      'session', (tester) async {
+    when(
+      () => settings.saveSettingsItem(any(), any()),
+    ).thenThrow(StateError('database closed'));
+    await pumpSession(tester, 'First line');
+
+    await tester.tap(find.text('sound on'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('sound off'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('an answer ends her line', (tester) async {

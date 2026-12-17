@@ -5,7 +5,7 @@ description: The Day page — its masthead and week strip — the planning chat 
 resource: ../../../lib/features/daily_os_next/ui
 tags: [daily-os, ui, voice, timeline, onboarding]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-15T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-17T16:00:00Z }
 stale_after: 2027-03-06
 sources:
   - id: ui
@@ -24,6 +24,10 @@ sources:
     resource: ../../../lib/features/daily_os_next/state/day_due_tasks_provider.dart
     title: The tasks due on a day, done or not, for the Agenda
     last_modified: 2026-12-13
+  - id: day-goal-steps
+    resource: ../../../lib/features/daily_os_next/state/day_goal_steps_provider.dart
+    title: The due tasks a goal's row shows instead of the Due list
+    last_modified: 2026-12-17
   - id: day-focus
     resource: ../../../lib/features/daily_os_next/state/day_focus_provider.dart
     title: The day's focus, the must-do of its evening-plan register
@@ -275,7 +279,8 @@ recorded, an update report after.
   say the same goals. Under the blocks the card offers *Go through today*
   ([the session](../goals.md#go-through-today)) while a goal still needs
   the user and it was not gone through today; opened from here, its last
-  line counts the tasks still listed under Due. Another day has no goals at
+  line counts the tasks still listed under Due as they stand when she says
+  it (`dayOpenDueCountProvider`). Another day has no goals at
   its head. Read aloud, the goals' words come before the written briefing, and
   the play control is offered for them alone before anything is written.
 - **Asked, never unasked.** The card's footer is `AgentAutomationRow.compact`:
@@ -703,8 +708,8 @@ keyed by item id.
   still not done — and a chevron that opens it. A due date has no time of
   day, so the row has no time column. On today a task that is the due next
   step of a goal shown in the briefing is left out, and out of the tally:
-  it is one item, shown and ticked as that goal's row
-  (`watchDayBriefingGoals(...).stepIds`,
+  it is one item, shown and marked done as that goal's row
+  (`dayGoalStepIdsProvider`, read from each goal's row as it stands now,
   [goals](../goals.md#a-due-next-step-is-one-item)). A future day shows what falls due on it. The
   provider reloads on any task change or private flip and keeps the shown
   rows meanwhile; with nothing due, the section is absent.

@@ -33,8 +33,9 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// has silenced her since.
   var _voiceTurn = 0;
 
-  /// The line she last said by herself, so a rebuild does not repeat it.
-  String? _said;
+  /// The line she last said by herself, with what it was said for, so a
+  /// rebuild does not repeat it.
+  (Object?, String)? _said;
 
   @override
   void dispose() {
@@ -87,22 +88,29 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       if (!on) _said = null;
     });
     if (!on) stopVoice();
-    await ref
-        .read(settingsDbProvider)
-        .saveSettingsItem(coachSessionSoundSettingsKey, '$on');
+    try {
+      await ref
+          .read(settingsDbProvider)
+          .saveSettingsItem(coachSessionSoundSettingsKey, '$on');
+    } on Object {
+      // The choice holds for this session; the next one opens as stored.
+    }
   }
 
-  /// Says [line] once when it is new, after this frame.
-  void sayWhenNew(String line, TtsCloudRoute? voice) {
-    if (_said == line) return;
-    _said = line;
+  /// Says [line] once when it is new, after this frame. [about] names what
+  /// it is said for (the question it belongs to), so two questions with the
+  /// same words are each said.
+  void sayWhenNew(String line, TtsCloudRoute? voice, {Object? about}) {
+    if (_said == (about, line)) return;
+    _said = (about, line);
     final turn = ++_voiceTurn;
     final language = Localizations.localeOf(context).languageCode;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || turn != _voiceTurn) return;
       final tts = ref.read(ttsPlaybackControllerProvider.notifier);
-      // `speak` does nothing while the line before is still playing.
-      await tts.stop(sourceId: coachSpeechSourceId);
+      // `speak` does nothing while anything is still playing: her line
+      // before, or what another page was reading when this one opened.
+      await tts.stop();
       // An answer or a newer line may have come meanwhile.
       if (!mounted || turn != _voiceTurn) return;
       await tts.speak(

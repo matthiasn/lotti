@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
 import '../../../goals/helpers/goal_home_fixtures.dart';
-import '../../../goals/helpers/goal_task_fixtures.dart';
 
 final DateTime _now = DateTime(2026, 6, 8, 9);
 final DateTime _today = GoalWindow.dayUtc(_now);
@@ -113,47 +112,19 @@ void main() {
       surface: null,
       spoken: '',
       shownIds: const <String>{},
-      stepIds: const <String>{},
       entries: const <GoalHomeEntry>[],
     ));
   });
 
-  testWidgets("a shown goal's due next step is named as its row's item, and "
-      'every goal is handed on for the session', (tester) async {
+  testWidgets('every goal is handed on for the session', (tester) async {
     final entries = [
-      goalTestHomeEntry(
-        swim,
-        goalTestOpenRow(
-          'Morning swim',
-          today: _today,
-          nextStep: goalTestTask('task-due', due: _now),
-          nextStepDue: true,
-        ),
-      ),
-      // A next step that is not due yet stays a task of its own day.
-      goalTestHomeEntry(
-        dive,
-        goalTestOpenRow(
-          'Diving lesson',
-          today: _today,
-          nextStep: goalTestTask('task-later', due: DateTime(2026, 6, 12)),
-        ),
-      ),
-      // Not under Today: no row above the list to show it instead.
-      goalTestHomeEntry(
-        rest,
-        GoalHomeRow(
-          group: GoalHomeGroup.anyDay,
-          nextStep: goalTestTask('task-hidden', due: _now),
-          nextStepDue: true,
-        ),
-      ),
+      goalTestHomeEntry(swim, goalTestOpenRow('Morning swim', today: _today)),
+      goalTestHomeEntry(rest, GoalHomeRow.none),
     ];
 
     final goals = await read(tester, home: (resolved: true, entries: entries));
 
-    expect(goals!.stepIds, {'task-due'});
-    expect(goals.entries, entries);
+    expect(goals!.entries, entries);
   });
 
   testWidgets('until every goal is read nothing is said: a count would '

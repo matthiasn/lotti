@@ -1,13 +1,15 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/logic/goal_today_session.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
@@ -76,6 +78,8 @@ void main() {
   late MockGoalHabitCompletionService habits;
   late MockJournalRepository journal;
   late _Rows rows;
+  late DateTime at;
+  late int waiting;
   late NotifierProvider<_Rows, Map<String, GoalHomeRow>> rowsProvider;
 
   setUpAll(registerAllFallbackValues);
@@ -85,6 +89,8 @@ void main() {
     settings = MockSettingsDb();
     habits = MockGoalHabitCompletionService();
     journal = MockJournalRepository();
+    at = now;
+    waiting = 0;
     when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
     when(
       () => settings.saveSettingsItem(any(), any()),
@@ -107,7 +113,7 @@ void main() {
         goal.agentId,
       ).overrideWith((ref) async => null),
     ],
-    habitsNowProvider.overrideWithValue(() => now),
+    habitsNowProvider.overrideWithValue(() => at),
     habitsControllerProvider.overrideWith(
       () => FakeHabitsController(HabitsState.initial()),
     ),
@@ -136,9 +142,15 @@ void main() {
     bool figure = false,
     bool screenReader = false,
   }) async {
+    waiting = dueTasks;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
-        GoalTodaySessionPage(door: door, asks: asks, dueTasks: dueTasks),
+        GoalTodaySessionPage(
+          door: door,
+          asks: asks,
+          // Read when the last screen shows, not when the session opens.
+          dueTasks: Provider((ref) => waiting),
+        ),
         mediaQueryData: MediaQueryData(
           size: const Size(800, 1400),
           accessibleNavigation: screenReader,
@@ -168,19 +180,23 @@ void main() {
   testWidgets('asks about the first goal that needs the user, says it once '
       'and shows its row with the answers', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpPage(tester);
+    try {
+      await pumpPage(tester);
+      expect(
+        tester
+            .getSemantics(find.byKey(const ValueKey('goal-today-session-line')))
+            .getSemanticsData()
+            .flagsCollection
+            .isLiveRegion,
+        isTrue,
+      );
+    } finally {
+      handle.dispose();
+    }
 
     expect(caption(tester), 'Today. Goal 1 of 2');
     expect(line(tester), firstLine);
     expect(voice.spoken, ['$goalTodaySessionSpeechSourceId:en:$firstLine']);
-    expect(
-      tester
-          .getSemantics(find.byKey(const ValueKey('goal-today-session-line')))
-          .getSemanticsData()
-          .flagsCollection
-          .isLiveRegion,
-      isTrue,
-    );
     expect(find.text('1 of 3 this week'), findsOneWidget);
     expect(find.byKey(const ValueKey('goal-today-done')), findsOneWidget);
     expect(
@@ -192,8 +208,6 @@ void main() {
       findsNothing,
     );
     expect(find.byKey(const ValueKey('goal-today-session-back')), findsNothing);
-
-    handle.dispose();
   });
 
   testWidgets('Later today writes nothing, is shown as saved, and she asks '
@@ -227,16 +241,29 @@ void main() {
     expect(find.byKey(const ValueKey('goal-step-done')), findsOneWidget);
   });
 
-  testWidgets("Skip today records a skip for the goal's one open habit and "
+  void skipAnswers(GoalHabitWriteResult result) => when(
+    () => habits.skipIfOpen(
+      agentId: any(named: 'agentId'),
+      habitId: any(named: 'habitId'),
+      day: any(named: 'day'),
+    ),
+  ).thenAnswer((_) async => result);
+
+  void doneAnswers(Future<GoalHabitWriteResult> result) => when(
+    () => habits.markDoneIfOpen(
+      agentId: any(named: 'agentId'),
+      habitId: any(named: 'habitId'),
+      day: any(named: 'day'),
+    ),
+  ).thenAnswer((_) => result);
+
+  bool pressable(WidgetTester tester, String key) =>
+      tester.widget<DesignSystemButton>(find.byKey(ValueKey(key))).onPressed !=
+      null;
+
+  testWidgets("Skip today skips the open day of the goal's one habit and "
       'moves on', (tester) async {
-    when(
-      () => habits.record(
-        agentId: any(named: 'agentId'),
-        habitId: any(named: 'habitId'),
-        day: any(named: 'day'),
-        outcome: any(named: 'outcome'),
-      ),
-    ).thenAnswer((_) async => true);
+    skipAnswers(GoalHabitWriteResult.saved);
     await withClock(Clock.fixed(now), () async {
       await pumpPage(tester);
       await tap(tester, 'goal-today-session-skip-today');
@@ -244,11 +271,10 @@ void main() {
     });
 
     verify(
-      () => habits.record(
+      () => habits.skipIfOpen(
         agentId: dive.agentId,
         habitId: 'Diving lesson',
         day: today,
-        outcome: HabitCompletionType.skip,
       ),
     ).called(1);
     expect(caption(tester), 'Today. Goal 2 of 2');
@@ -261,14 +287,7 @@ void main() {
   testWidgets('a skip that did not save stays on the question and says so', (
     tester,
   ) async {
-    when(
-      () => habits.record(
-        agentId: any(named: 'agentId'),
-        habitId: any(named: 'habitId'),
-        day: any(named: 'day'),
-        outcome: any(named: 'outcome'),
-      ),
-    ).thenAnswer((_) async => false);
+    skipAnswers(GoalHabitWriteResult.failed);
     await pumpPage(tester);
 
     await tap(tester, 'goal-today-session-skip-today');
@@ -281,15 +300,194 @@ void main() {
     expect(caption(tester), 'Today. Goal 2 of 2');
   });
 
-  testWidgets('marking the row done on its own button is the answer: once '
-      'the row no longer needs the user she moves on', (tester) async {
+  testWidgets('a skip on a day that already has an outcome is not saved as '
+      'skipped: the outcome stands', (tester) async {
+    skipAnswers(GoalHabitWriteResult.alreadyRecorded);
+    await pumpPage(tester);
+
+    await tap(tester, 'goal-today-session-skip-today');
+    await tester.pump();
+
+    expect(caption(tester), 'Today. Goal 1 of 2');
+    expect(
+      find.byKey(const ValueKey('goal-today-session-saved')),
+      findsNothing,
+    );
+    expect(find.text("That didn't save — please try again."), findsNothing);
+    expect(pressable(tester, 'goal-today-session-later'), isTrue);
+  });
+
+  testWidgets('one answer at a time: while Skip today is being written the '
+      "row's Mark done and the other answers wait", (tester) async {
+    final write = Completer<GoalHabitWriteResult>();
     when(
-      () => habits.markDoneIfOpen(
+      () => habits.skipIfOpen(
         agentId: any(named: 'agentId'),
         habitId: any(named: 'habitId'),
         day: any(named: 'day'),
       ),
-    ).thenAnswer((_) async => GoalHabitWriteResult.saved);
+    ).thenAnswer((_) => write.future);
+    await pumpPage(tester);
+    expect(pressable(tester, 'goal-today-done'), isTrue);
+
+    await tap(tester, 'goal-today-session-skip-today');
+
+    for (final key in [
+      'goal-today-done',
+      'goal-today-session-later',
+      'goal-today-session-skip-today',
+      'goal-today-session-skip-question',
+    ]) {
+      expect(pressable(tester, key), isFalse, reason: key);
+    }
+
+    write.complete(GoalHabitWriteResult.failed);
+    await tester.pump();
+    await tester.pump();
+    expect(pressable(tester, 'goal-today-done'), isTrue);
+    expect(pressable(tester, 'goal-today-session-later'), isTrue);
+  });
+
+  testWidgets('while Mark done is being written, and until the row is read '
+      'again, the other answers wait', (tester) async {
+    final write = Completer<GoalHabitWriteResult>();
+    doneAnswers(write.future);
+    await withClock(Clock.fixed(now), () async {
+      await pumpPage(tester);
+      await tap(tester, 'goal-today-done');
+    });
+
+    const others = [
+      'goal-today-session-later',
+      'goal-today-session-skip-today',
+      'goal-today-session-skip-question',
+    ];
+    for (final key in others) {
+      expect(pressable(tester, key), isFalse, reason: key);
+    }
+
+    // Written: the answers still wait for the row.
+    write.complete(GoalHabitWriteResult.saved);
+    await tester.pump();
+    await tester.pump();
+    expect(caption(tester), 'Today. Goal 1 of 2');
+    for (final key in others) {
+      expect(pressable(tester, key), isFalse, reason: key);
+    }
+  });
+
+  testWidgets('a Mark done that did not save gives the answers back', (
+    tester,
+  ) async {
+    doneAnswers(Future.syncValue(GoalHabitWriteResult.failed));
+    await withClock(Clock.fixed(now), () async {
+      await pumpPage(tester);
+      await tap(tester, 'goal-today-done');
+      await tester.pump();
+    });
+
+    expect(caption(tester), 'Today. Goal 1 of 2');
+    expect(pressable(tester, 'goal-today-session-later'), isTrue);
+    expect(pressable(tester, 'goal-today-session-skip-today'), isTrue);
+  });
+
+  testWidgets('a goal that stops asking without a write here is passed over '
+      'with nothing saved: its step moved, or it was skipped on another '
+      'device', (tester) async {
+    await pumpPage(tester);
+
+    rows.put(dive.agentId, GoalHomeRow.none);
+    await tester.pump();
+    await tester.pump();
+
+    expect(caption(tester), 'Today. Goal 2 of 2');
+    expect(
+      find.byKey(const ValueKey('goal-today-session-saved')),
+      findsNothing,
+    );
+    expect(find.textContaining('Done'), findsNothing);
+  });
+
+  testWidgets('past midnight the session closes instead of writing on the '
+      'new day', (tester) async {
+    skipAnswers(GoalHabitWriteResult.saved);
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => openGoalTodaySession(
+              context,
+              door: GoalTodayDoor.goals,
+              entries: asks,
+            ),
+            child: const Text('open'),
+          ),
+        ),
+        mediaQueryData: const MediaQueryData(size: Size(800, 1400)),
+        overrides: overrides(),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(caption(tester), 'Today. Goal 1 of 2');
+
+    at = now.add(const Duration(days: 1));
+    await tester.tap(
+      find.byKey(const ValueKey('goal-today-session-skip-today')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GoalTodaySessionPage), findsNothing);
+    verifyNever(
+      () => habits.skipIfOpen(
+        agentId: any(named: 'agentId'),
+        habitId: any(named: 'habitId'),
+        day: any(named: 'day'),
+      ),
+    );
+    verifyNever(() => settings.saveSettingsItem(any(), any()));
+  });
+
+  testWidgets('two goals with the same words are each asked aloud', (
+    tester,
+  ) async {
+    final twin = goalTestIdentity('goal-twin', 'Teach the chicks to dive');
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        GoalTodaySessionPage(
+          door: GoalTodayDoor.goals,
+          asks: [
+            goalTestHomeEntry(dive, diveRow),
+            goalTestHomeEntry(twin, diveRow),
+          ],
+        ),
+        mediaQueryData: const MediaQueryData(size: Size(800, 1400)),
+        overrides: [
+          ...overrides(),
+          goalHomeRowProvider(twin.agentId).overrideWithValue((
+            row: diveRow,
+            behind: false,
+            resolved: true,
+          )),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    await tap(tester, 'goal-today-session-later');
+
+    expect(caption(tester), 'Today. Goal 2 of 2');
+    expect(voice.spoken, [
+      '$goalTodaySessionSpeechSourceId:en:$firstLine',
+      '$goalTodaySessionSpeechSourceId:en:$firstLine',
+    ]);
+  });
+
+  testWidgets('marking the row done on its own button is the answer: once '
+      'the row no longer needs the user she moves on', (tester) async {
+    doneAnswers(Future.syncValue(GoalHabitWriteResult.saved));
     await withClock(Clock.fixed(now), () async {
       await pumpPage(tester);
       await tap(tester, 'goal-today-done');
@@ -312,7 +510,7 @@ void main() {
     expect(find.text('Noted: Teach the chicks to dive · Done'), findsOneWidget);
   });
 
-  testWidgets('a due next step is ticked in the session, and the session '
+  testWidgets('a due next step is marked done in the session, and the session '
       'ends when it was the last goal', (tester) async {
     when(() => journal.updateTask(any(), any())).thenAnswer((_) async => step);
     await pumpPage(tester);
@@ -375,8 +573,10 @@ void main() {
 
   testWidgets('from the day page her last line names the tasks that wait '
       'and the button goes back to the day', (tester) async {
-    await pumpPage(tester, door: GoalTodayDoor.day, dueTasks: 2);
+    await pumpPage(tester, door: GoalTodayDoor.day, dueTasks: 3);
     await tap(tester, 'goal-today-session-skip-question');
+    // One of them was done while the session was open.
+    waiting = 2;
     await tap(tester, 'goal-today-session-skip-question');
 
     expect(line(tester), 'That is today. 2 tasks wait on your day.');

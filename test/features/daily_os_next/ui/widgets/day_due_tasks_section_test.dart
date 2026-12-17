@@ -92,22 +92,19 @@ void main() {
       notDone: [_task('a', 'File taxes'), pods],
       done: [_task('c', 'Book flights', done: true)],
     );
+    final row = goalTestOpenRow(
+      'Morning swim',
+      today: GoalWindow.dayUtc(_at),
+      nextStep: pods,
+      nextStepDue: true,
+    );
     List<Override> goals({required DateTime at}) => [
       habitsNowProvider.overrideWithValue(() => at),
       goalHomeEntriesProvider.overrideWithValue((
         resolved: true,
-        entries: [
-          goalTestHomeEntry(
-            swim,
-            goalTestOpenRow(
-              'Morning swim',
-              today: GoalWindow.dayUtc(_at),
-              nextStep: pods,
-              nextStepDue: true,
-            ),
-          ),
-        ],
+        entries: [goalTestHomeEntry(swim, row)],
       )),
+      ...goalHomeBlockOverrides([swim], {swim.agentId: row}),
     ];
 
     testWidgets("today it is left to the goal's row above, and not counted "

@@ -71,6 +71,8 @@ void main() {
     WidgetTester tester,
     GoalHomeRow home, {
     bool primary = false,
+    bool enabled = true,
+    GoalRowWrite? onWrite,
     double textScale = 1,
   }) async {
     final row = ValueNotifier(home);
@@ -84,6 +86,8 @@ void main() {
             home: home,
             today: today,
             primary: primary,
+            enabled: enabled,
+            onWrite: onWrite,
           ),
         ),
         mediaQueryData: MediaQueryData(
@@ -237,6 +241,79 @@ void main() {
 
       expect(find.text("That didn't save — please try again."), findsOneWidget);
       expect(button(tester, 'goal-today-undo').onPressed, isNotNull);
+    });
+
+    testWidgets('a page can hold the buttons while another of its answers '
+        'is written', (tester) async {
+      await pumpAction(tester, openRow(), enabled: false);
+      expect(button(tester, 'goal-today-done').onPressed, isNull);
+      expect(button(tester, 'goal-today-done').isLoading, isFalse);
+
+      await pumpAction(tester, doneRow(), enabled: false);
+      expect(button(tester, 'goal-today-undo').onPressed, isNull);
+
+      final second = habit('stretch', 'Stretch');
+      await pumpAction(
+        tester,
+        GoalHomeRow(group: GoalHomeGroup.today, openHabits: [run, second]),
+        enabled: false,
+      );
+      expect(button(tester, 'goal-today-log').onPressed, isNull);
+    });
+
+    testWidgets('a page that runs the writes is handed each one, told '
+        'whether it completes the day or opens it again', (tester) async {
+      when(
+        () => service.markDoneIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) async => GoalHabitWriteResult.saved);
+      when(
+        () => service.record(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+          outcome: any(named: 'outcome'),
+        ),
+      ).thenAnswer((_) async => true);
+      final handed = <bool>[];
+      Future<bool> run(
+        Future<bool> Function() write, {
+        required bool completes,
+      }) {
+        handed.add(completes);
+        return write();
+      }
+
+      await withClock(Clock.fixed(now), () async {
+        final answer = await pumpAction(tester, openRow(), onWrite: run);
+        await tester.tap(find.byKey(const ValueKey('goal-today-done')));
+        await tester.pump();
+        answer(doneRow());
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('goal-today-undo')));
+        await tester.pump();
+      });
+
+      expect(handed, [true, false]);
+      // The page ran both: nothing was written past it.
+      verify(
+        () => service.markDoneIfOpen(
+          agentId: 'goal-1',
+          habitId: 'run',
+          day: today,
+        ),
+      ).called(1);
+      verify(
+        () => service.record(
+          agentId: 'goal-1',
+          habitId: 'run',
+          day: today,
+          outcome: HabitCompletionType.open,
+        ),
+      ).called(1);
     });
 
     testWidgets('several open habits open the Log today sheet with exactly '
@@ -457,6 +534,8 @@ void main() {
       WidgetTester tester, {
       double textScale = 1,
       bool primary = false,
+      bool enabled = true,
+      GoalRowWrite? onWrite,
     }) async {
       final shown = ValueNotifier(step);
       addTearDown(shown.dispose);
@@ -468,6 +547,8 @@ void main() {
               step: task,
               line: 'Today, next step: ${task.data.title}',
               primary: primary,
+              enabled: enabled,
+              onWrite: onWrite,
             ),
           ),
           mediaQueryData: MediaQueryData(
@@ -505,11 +586,69 @@ void main() {
       expect(button(tester, 'goal-step-done').onPressed, isNull);
       verify(() => journal.updateTask('task-1', any())).called(1);
 
-      // The row reads again and shows the step after it, ready to tick.
+      // The row reads again and shows the step after it, ready to mark.
       next(goalTestTask('task-2', title: 'Order new glasses'));
       await tester.pump();
       expect(button(tester, 'goal-step-done').isLoading, isFalse);
       expect(button(tester, 'goal-step-done').onPressed, isNotNull);
+    });
+
+    testWidgets('a task reopened elsewhere before the row read again can be '
+        'marked done again', (tester) async {
+      final write = Completer<Task?>();
+      when(
+        () => journal.updateTask(any(), any()),
+      ).thenAnswer((_) => write.future);
+      final next = await pumpStep(tester);
+      final reopened = step.copyWith(
+        meta: step.meta.copyWith(updatedAt: DateTime(2026, 8, 13, 10)),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('goal-step-done')));
+      await tester.pump();
+      // Read again while the write is still under way: no second write.
+      next(reopened);
+      await tester.pump();
+      expect(button(tester, 'goal-step-done').onPressed, isNull);
+
+      write.complete(step);
+      await tester.pump();
+      expect(button(tester, 'goal-step-done').onPressed, isNull);
+
+      // The same task, open again after the write went through.
+      next(
+        step.copyWith(
+          meta: step.meta.copyWith(updatedAt: DateTime(2026, 8, 13, 11)),
+        ),
+      );
+      await tester.pump();
+      expect(button(tester, 'goal-step-done').isLoading, isFalse);
+      expect(button(tester, 'goal-step-done').onPressed, isNotNull);
+    });
+
+    testWidgets('a page can hold the button, and run the write itself', (
+      tester,
+    ) async {
+      when(
+        () => journal.updateTask(any(), any()),
+      ).thenAnswer((_) async => step);
+      await pumpStep(tester, enabled: false);
+      expect(button(tester, 'goal-step-done').onPressed, isNull);
+      expect(button(tester, 'goal-step-done').isLoading, isFalse);
+
+      final handed = <bool>[];
+      await pumpStep(
+        tester,
+        onWrite: (write, {required completes}) {
+          handed.add(completes);
+          return write();
+        },
+      );
+      await tester.tap(find.byKey(const ValueKey('goal-step-done')));
+      await tester.pump();
+
+      expect(handed, [true]);
+      verify(() => journal.updateTask('task-1', any())).called(1);
     });
 
     testWidgets('a failed write gives the button back', (tester) async {

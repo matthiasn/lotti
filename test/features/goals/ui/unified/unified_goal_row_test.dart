@@ -610,31 +610,34 @@ void main() {
       expect(find.byType(DesignSystemButton), findsNothing);
     });
 
-    testWidgets('a next step that is due is ticked on the row, beside the '
-        "habit's own button", (tester) async {
+    testWidgets('a next step that is due is marked done on the row, beside '
+        "the habit's own button", (tester) async {
       final handle = tester.ensureSemantics();
-      await pump(
-        tester,
-        agentHealth: health(
-          agentId: 'goal-1',
-          trackStatus: GoalTrackStatus.onTrack,
-        ),
-        home: openRow(
-          nextStep: goalTestTask(
-            'shoes',
-            title: 'Buy shoes',
-            due: DateTime(2026, 8, 15),
+      try {
+        await pump(
+          tester,
+          agentHealth: health(
+            agentId: 'goal-1',
+            trackStatus: GoalTrackStatus.onTrack,
           ),
-          nextStepDue: true,
-        ),
-      );
+          home: openRow(
+            nextStep: goalTestTask(
+              'shoes',
+              title: 'Buy shoes',
+              due: DateTime(2026, 8, 15),
+            ),
+            nextStepDue: true,
+          ),
+        );
 
-      final due = tester.widget<GoalStepDue>(find.byType(GoalStepDue));
-      expect(due.step.meta.id, 'shoes');
-      expect(due.line, 'Today, next step: Buy shoes');
-      expect(find.bySemanticsLabel('Mark done: Buy shoes'), findsOneWidget);
-      expect(find.byKey(const ValueKey('goal-today-done')), findsOneWidget);
-      handle.dispose();
+        final due = tester.widget<GoalStepDue>(find.byType(GoalStepDue));
+        expect(due.step.meta.id, 'shoes');
+        expect(due.line, 'Today, next step: Buy shoes');
+        expect(find.bySemanticsLabel('Mark done: Buy shoes'), findsOneWidget);
+        expect(find.byKey(const ValueKey('goal-today-done')), findsOneWidget);
+      } finally {
+        handle.dispose();
+      }
     });
 
     testWidgets('a next step that is not due yet is only named', (
@@ -671,41 +674,44 @@ void main() {
     testWidgets('reads as one button to assistive tech: title, count, status '
         "and next step, then today's item, said once", (tester) async {
       final handle = tester.ensureSemantics();
-      await pump(
-        tester,
-        agentHealth: health(
-          agentId: 'goal-1',
-          trackStatus: GoalTrackStatus.offTrack,
-        ),
-        home: openRow(
-          nextStep: goalTestTask(
-            'shoes',
-            title: 'Buy shoes',
-            due: DateTime(2026, 8, 15),
+      try {
+        await pump(
+          tester,
+          agentHealth: health(
+            agentId: 'goal-1',
+            trackStatus: GoalTrackStatus.offTrack,
           ),
-          nextStepDue: true,
-        ),
-      );
+          home: openRow(
+            nextStep: goalTestTask(
+              'shoes',
+              title: 'Buy shoes',
+              due: DateTime(2026, 8, 15),
+            ),
+            nextStepDue: true,
+          ),
+        );
 
-      final data = tester
-          .getSemantics(find.bySemanticsLabel(RegExp('^Fitness')))
-          .getSemanticsData();
-      expect(
-        data.label,
-        // The due step is said after the row's label, as the item its own
-        // button marks.
-        'Fitness, 1 of 3 this week, Behind\n'
-        'Today, next step: Buy shoes\n'
-        'Today: Easy 5 km run',
-      );
-      expect(data.flagsCollection.isButton, isTrue);
-      // Each Done is a button of its own, named for what it marks.
-      expect(
-        find.bySemanticsLabel('Mark done: Easy 5 km run'),
-        findsOneWidget,
-      );
-      expect(find.bySemanticsLabel('Mark done: Buy shoes'), findsOneWidget);
-      handle.dispose();
+        final data = tester
+            .getSemantics(find.bySemanticsLabel(RegExp('^Fitness')))
+            .getSemanticsData();
+        expect(
+          data.label,
+          // The due step is said after the row's label, as the item its own
+          // button marks.
+          'Fitness, 1 of 3 this week, Behind\n'
+          'Today, next step: Buy shoes\n'
+          'Today: Easy 5 km run',
+        );
+        expect(data.flagsCollection.isButton, isTrue);
+        // Each Done is a button of its own, named for what it marks.
+        expect(
+          find.bySemanticsLabel('Mark done: Easy 5 km run'),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel('Mark done: Buy shoes'), findsOneWidget);
+      } finally {
+        handle.dispose();
+      }
     });
   });
 

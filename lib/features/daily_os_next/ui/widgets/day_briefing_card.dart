@@ -5,7 +5,6 @@ import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
-import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/ui/agent_automation_row.dart';
@@ -23,6 +22,7 @@ import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.d
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goal_steps_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
@@ -233,10 +233,7 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
                       key: const ValueKey('day_briefing_go_through'),
                       door: GoalTodayDoor.day,
                       entries: leading.entries,
-                      dueTasks: [
-                        for (final task in due?.notDone ?? const <Task>[])
-                          if (!leading.stepIds.contains(task.meta.id)) task,
-                      ].length,
+                      dueTasks: dayOpenDueCountProvider(day),
                     ),
                   ),
                   SizedBox(height: tokens.spacing.step4),

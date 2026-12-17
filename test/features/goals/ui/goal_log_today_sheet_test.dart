@@ -426,56 +426,91 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('skipGoalHabitToday records a skip for today, which settles '
-        'the day without counting it', (tester) async {
+    testWidgets("skipGoalHabitToday skips today's open day, which settles "
+        'it without counting it', (tester) async {
       when(
-        () => completionService.record(
+        () => completionService.skipIfOpen(
           agentId: any(named: 'agentId'),
           habitId: any(named: 'habitId'),
           day: any(named: 'day'),
-          outcome: any(named: 'outcome'),
         ),
-      ).thenAnswer((_) async => true);
-      bool? result;
+      ).thenAnswer((_) async => GoalHabitWriteResult.saved);
+      GoalHabitWriteResult? result;
       await withClock(Clock.fixed(DateTime(2026, 8, 13, 9)), () async {
-        await pumpWrite(
-          tester,
-          (ref) => skipGoalHabitToday(ref, agentId: 'goal-1', habitId: 'meds'),
-          (written) => result = written,
-        );
+        await pumpWrite(tester, (ref) async {
+          result = await skipGoalHabitToday(
+            ref,
+            agentId: 'goal-1',
+            habitId: 'meds',
+          );
+          return true;
+        }, (_) {});
       });
 
-      expect(result, isTrue);
+      expect(result, GoalHabitWriteResult.saved);
       verify(
-        () => completionService.record(
+        () => completionService.skipIfOpen(
           agentId: 'goal-1',
           habitId: 'meds',
           day: today,
-          outcome: HabitCompletionType.skip,
         ),
       ).called(1);
-      expect(find.text("That didn't save — please try again."), findsNothing);
-    });
-
-    testWidgets('a skip that throws is reported and answered false', (
-      tester,
-    ) async {
-      when(
+      // Only an open day: never the write that replaces an outcome.
+      verifyNever(
         () => completionService.record(
           agentId: any(named: 'agentId'),
           habitId: any(named: 'habitId'),
           day: any(named: 'day'),
           outcome: any(named: 'outcome'),
         ),
-      ).thenThrow(StateError('database closed'));
-      bool? result;
-      await pumpWrite(
-        tester,
-        (ref) => skipGoalHabitToday(ref, agentId: 'goal-1', habitId: 'meds'),
-        (written) => result = written,
       );
+      expect(find.text("That didn't save — please try again."), findsNothing);
+    });
 
-      expect(result, isFalse);
+    testWidgets('a skip on a day that already has an outcome leaves it and '
+        'is not reported as a failure', (tester) async {
+      when(
+        () => completionService.skipIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) async => GoalHabitWriteResult.alreadyRecorded);
+      GoalHabitWriteResult? result;
+      await pumpWrite(tester, (ref) async {
+        result = await skipGoalHabitToday(
+          ref,
+          agentId: 'goal-1',
+          habitId: 'meds',
+        );
+        return true;
+      }, (_) {});
+
+      expect(result, GoalHabitWriteResult.alreadyRecorded);
+      expect(find.text("That didn't save — please try again."), findsNothing);
+    });
+
+    testWidgets('a skip that throws is reported and answered as failed', (
+      tester,
+    ) async {
+      when(
+        () => completionService.skipIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenThrow(StateError('database closed'));
+      GoalHabitWriteResult? result;
+      await pumpWrite(tester, (ref) async {
+        result = await skipGoalHabitToday(
+          ref,
+          agentId: 'goal-1',
+          habitId: 'meds',
+        );
+        return true;
+      }, (_) {});
+
+      expect(result, GoalHabitWriteResult.failed);
       expect(find.text("That didn't save — please try again."), findsOneWidget);
     });
 

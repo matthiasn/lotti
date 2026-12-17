@@ -4,8 +4,8 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goal_steps_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
@@ -33,10 +33,9 @@ class DayDueTasksSection extends ConsumerWidget {
     if (due == null) return const SizedBox.shrink();
     final now = clock.now();
     final past = date.isBefore(DateTime(now.year, now.month, now.day));
-    // A goal's due next step is one item: the briefing above shows and
-    // ticks it as that goal's row.
-    final asGoalRows =
-        watchDayBriefingGoals(context, ref, date)?.stepIds ?? const <String>{};
+    // A goal's due next step is one item: the briefing above shows it as
+    // that goal's row, with its own Mark done.
+    final asGoalRows = ref.watch(dayGoalStepIdsProvider(date));
     return DayOpenDoneGroup(
       key: const ValueKey('daily_os_agenda_due'),
       label: context.messages.dailyOsNextAgendaDue,
