@@ -9792,6 +9792,58 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalTodayRecorded => 'Dnes zaznamenáno';
 
   @override
+  String get goalTodaySessionAnswerDone => 'Hotovo';
+
+  @override
+  String get goalTodaySessionAnswerSkipped => 'Dnes vynecháno';
+
+  @override
+  String get goalTodaySessionBackDay => 'Zpět k tvému dni';
+
+  @override
+  String get goalTodaySessionBackGoals => 'Zpět k tvým cílům';
+
+  @override
+  String goalTodaySessionCaption(int number, int total) {
+    return 'Dnes. Cíl $number z $total';
+  }
+
+  @override
+  String get goalTodaySessionCaptionEnd => 'Dnes. Hotovo';
+
+  @override
+  String get goalTodaySessionEnd => 'To je dnešek.';
+
+  @override
+  String goalTodaySessionEndTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ve tvém dni čeká $count úkolů.',
+      many: 'Ve tvém dni čeká $count úkolu.',
+      few: 'Ve tvém dni čekají $count úkoly.',
+      one: 'Ve tvém dni čeká jeden úkol.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalTodaySessionLater => 'Později dnes';
+
+  @override
+  String get goalTodaySessionOpen => 'Projít dnešek';
+
+  @override
+  String get goalTodaySessionQuestion =>
+      'Je to hotové, nebo to uděláš později dnes?';
+
+  @override
+  String get goalTodaySessionSavedTitle => 'Uloženo';
+
+  @override
+  String get goalTodaySessionSkipToday => 'Dnes vynechat';
+
+  @override
   String get goalTryAgain => 'Zkusit znovu';
 
   @override

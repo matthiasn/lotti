@@ -147,7 +147,8 @@ final _goals = <_Goal>[
     step: goalTestTask(
       'task-chart',
       title: 'Chart the north shelf',
-      due: DateTime(2026, 8, 18),
+      // Due on the captured day: the row ticks it.
+      due: DateTime(2026, 8, 15),
     ),
   ),
 ];

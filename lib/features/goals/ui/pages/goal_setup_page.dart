@@ -16,13 +16,12 @@ import 'package:lotti/features/design_system/components/toggles/design_system_to
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/state/goal_setup_controller.dart';
+import 'package:lotti/features/goals/ui/coach_session_voice.dart';
 import 'package:lotti/features/goals/ui/setup/goal_setup_proposal.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
-import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/goal_routes.dart';
@@ -33,7 +32,7 @@ import 'package:material_ui/material_ui.dart';
 const goalSetupSpeechSourceId = 'goal-setup';
 
 /// Where the session's Sound switch is remembered; `false` when off.
-const goalSetupSoundSettingsKey = 'goal_setup_sound';
+const String goalSetupSoundSettingsKey = coachSessionSoundSettingsKey;
 
 /// What the coach says at [state]: the question, the wait, what went
 /// wrong, or the proposal's opening line.
@@ -67,7 +66,11 @@ class GoalSetupPage extends ConsumerStatefulWidget {
   ConsumerState<GoalSetupPage> createState() => _GoalSetupPageState();
 }
 
-class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
+class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
+    with CoachSessionVoice<GoalSetupPage> {
+  @override
+  String get coachSpeechSourceId => goalSetupSpeechSourceId;
+
   final _text = TextEditingController();
 
   /// The shared voice recorder, read once so [dispose] can still reach it.
@@ -80,23 +83,9 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
   /// The field holds spoken words the user has not confirmed yet.
   var _heard = false;
   String? _error;
-  var _sound = true;
-
-  /// Whether the remembered Sound choice is known; she says nothing before.
-  var _soundLoaded = false;
-
-  /// The voice, held once it exists so that leaving can still silence it.
-  TtsPlaybackController? _voice;
-
-  /// Counts her turns: a line waiting to be said is dropped once anything
-  /// has silenced her since.
-  var _voiceTurn = 0;
 
   /// A take being cancelled; the recorder ignores a start until it is gone.
   Future<void>? _cancelling;
-
-  /// The line she last said by herself, so a rebuild does not repeat it.
-  String? _said;
 
   @override
   void initState() {
@@ -158,7 +147,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
           _cancelling = _recorder.cancel();
         }
         // Her line belongs to the question it was said for.
-        _stopVoice();
+        stopVoice();
         // A question's field opens on what was answered to it before.
         final question = next.question;
         _text.text = question == null ? '' : next.answers[question];
@@ -169,24 +158,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
         });
       });
     // Not awaited: she waits for the stored choice before her first line.
-    _loadSound();
-  }
-
-  Future<void> _loadSound() async {
-    String? stored;
-    try {
-      stored = await ref
-          .read(settingsDbProvider)
-          .itemByKey(goalSetupSoundSettingsKey);
-    } on Object {
-      // A choice that cannot be read leaves Sound on, as a new install has.
-    }
-    // A choice made while the stored one was read stands.
-    if (!mounted || _soundLoaded) return;
-    setState(() {
-      _sound = stored != 'false';
-      _soundLoaded = true;
-    });
+    loadSound();
   }
 
   @override
@@ -197,10 +169,6 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
     if (_ownsRecording) {
       _ownsRecording = false;
       Future.microtask(_recorder.cancel);
-    }
-    // A system back leaves without `_leave`; her line ends here too.
-    if (_voice case final voice?) {
-      Future.microtask(() => voice.stop(sourceId: goalSetupSpeechSourceId));
     }
     _text
       ..removeListener(_typed)
@@ -216,62 +184,19 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
 
   /// Leaves for [path], her voice ending with the session.
   void _leave(String path) {
-    _stopVoice();
+    stopVoice();
     beamToNamed(path);
   }
 
-  void _stopVoice() {
-    _voiceTurn++;
-    if (!ref.read(ttsPlaybackControllerProvider.exists)) return;
-    // Not awaited: nothing here waits for her to fall silent.
-    ref
-        .read(ttsPlaybackControllerProvider.notifier)
-        .stop(sourceId: goalSetupSpeechSourceId);
-  }
-
-  Future<void> _setSound({required bool on}) async {
-    setState(() {
-      _sound = on;
-      _soundLoaded = true;
-      // Switched back on, she says the line that is up.
-      if (!on) _said = null;
-    });
-    if (!on) _stopVoice();
-    await ref
-        .read(settingsDbProvider)
-        .saveSettingsItem(goalSetupSoundSettingsKey, '$on');
-  }
-
-  /// Says [line] once when it is new, after this frame.
-  void _sayWhenNew(String line, TtsCloudRoute? voice) {
-    if (_said == line) return;
-    _said = line;
-    final turn = ++_voiceTurn;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted || turn != _voiceTurn) return;
-      final tts = ref.read(ttsPlaybackControllerProvider.notifier);
-      // `speak` does nothing while the line before is still playing.
-      await tts.stop(sourceId: goalSetupSpeechSourceId);
-      // The microphone, an answer or a newer line may have come meanwhile.
-      if (!mounted || turn != _voiceTurn) return;
-      await tts.speak(
-        sourceId: goalSetupSpeechSourceId,
-        text: line,
-        language: _languageCode,
-        cloudRoute: voice,
-      );
-    });
-  }
-
   void _send() {
-    _stopVoice();
+    stopVoice();
     ref
         .read(goalSetupControllerProvider.notifier)
         .answer(_text.text, languageCode: _languageCode);
   }
 
   Future<void> _startDictation() async {
-    _stopVoice();
+    stopVoice();
     final step = ref.read(goalSetupControllerProvider).step;
     await _cancelling;
     // A tap that had to wait belongs to the question it was made on.
@@ -307,13 +232,13 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
     // With a screen reader the line is announced; two voices would talk
     // over each other.
     // Held from here: her own play control can start her without this page.
-    if (canSpeak) _voice = ref.read(ttsPlaybackControllerProvider.notifier);
-    if (_sound &&
-        _soundLoaded &&
+    if (canSpeak) holdVoice();
+    if (sound &&
+        soundLoaded &&
         canSpeak &&
         !profile.isLoading &&
         !MediaQuery.accessibleNavigationOf(context)) {
-      _sayWhenNew(line, voice);
+      sayWhenNew(line, voice);
     }
 
     final question = state.question;
@@ -372,9 +297,9 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
                   if (canSpeak)
                     DesignSystemToggle(
                       key: const ValueKey('goal-setup-sound'),
-                      value: _sound,
+                      value: sound,
                       label: messages.goalSetupSound,
-                      onChanged: (on) => _setSound(on: on),
+                      onChanged: (on) => setSound(on: on),
                     ),
                   DesignSystemIconAction(
                     key: const ValueKey('goal-setup-close'),
@@ -530,7 +455,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
                                 label: messages.goalSetupSkip,
                                 variant: DesignSystemButtonVariant.tertiary,
                                 onPressed: () {
-                                  _stopVoice();
+                                  stopVoice();
                                   controller.answer(
                                     '',
                                     languageCode: _languageCode,

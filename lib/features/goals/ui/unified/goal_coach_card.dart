@@ -8,6 +8,8 @@ import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/logic/goal_today_session.dart';
+import 'package:lotti/features/goals/ui/pages/goal_today_session_page.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
@@ -124,6 +126,10 @@ class GoalCoachCard extends ConsumerWidget {
                       color: tokens.colors.text.highEmphasis,
                     ),
                   ),
+                ),
+                GoalTodaySessionButton(
+                  door: GoalTodayDoor.goals,
+                  entries: entries,
                 ),
               ],
             ),

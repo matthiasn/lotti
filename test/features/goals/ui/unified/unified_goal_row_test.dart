@@ -20,6 +20,7 @@ import 'package:lotti/features/goals/service/goal_habit_completion_service.dart'
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_health_direction.dart';
+import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_row.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
 import 'package:lotti/features/habits/ui/widgets/habit_action_row.dart';
@@ -609,6 +610,64 @@ void main() {
       expect(find.byType(DesignSystemButton), findsNothing);
     });
 
+    testWidgets('a next step that is due is ticked on the row, beside the '
+        "habit's own button", (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(
+        tester,
+        agentHealth: health(
+          agentId: 'goal-1',
+          trackStatus: GoalTrackStatus.onTrack,
+        ),
+        home: openRow(
+          nextStep: goalTestTask(
+            'shoes',
+            title: 'Buy shoes',
+            due: DateTime(2026, 8, 15),
+          ),
+          nextStepDue: true,
+        ),
+      );
+
+      final due = tester.widget<GoalStepDue>(find.byType(GoalStepDue));
+      expect(due.step.meta.id, 'shoes');
+      expect(due.line, 'Today, next step: Buy shoes');
+      expect(find.bySemanticsLabel('Mark done: Buy shoes'), findsOneWidget);
+      expect(find.byKey(const ValueKey('goal-today-done')), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('a next step that is not due yet is only named', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        agentHealth: health(
+          agentId: 'goal-1',
+          trackStatus: GoalTrackStatus.onTrack,
+        ),
+        home: openRow(
+          nextStep: goalTestTask(
+            'shoes',
+            title: 'Buy shoes',
+            due: DateTime(2026, 8, 18),
+          ),
+        ),
+      );
+
+      expect(find.byType(GoalStepDue), findsNothing);
+      expect(find.byKey(const ValueKey('goal-step-done')), findsNothing);
+      // Named in the row's one label instead.
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Fitness, .*, Tue: Buy shoes\n')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('unified-goal-row-step')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('reads as one button to assistive tech: title, count, status '
         "and next step, then today's item, said once", (tester) async {
       final handle = tester.ensureSemantics();
@@ -633,15 +692,19 @@ void main() {
           .getSemanticsData();
       expect(
         data.label,
-        'Fitness, 1 of 3 this week, Behind, Today, next step: Buy shoes\n'
+        // The due step is said after the row's label, as the item its own
+        // button marks.
+        'Fitness, 1 of 3 this week, Behind\n'
+        'Today, next step: Buy shoes\n'
         'Today: Easy 5 km run',
       );
       expect(data.flagsCollection.isButton, isTrue);
-      // Done is a button of its own, named for what it marks.
+      // Each Done is a button of its own, named for what it marks.
       expect(
         find.bySemanticsLabel('Mark done: Easy 5 km run'),
         findsOneWidget,
       );
+      expect(find.bySemanticsLabel('Mark done: Buy shoes'), findsOneWidget);
       handle.dispose();
     });
   });

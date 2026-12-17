@@ -7227,6 +7227,71 @@
     "description": "Title of the Goals page card that rolls up each goal's daily briefing."
   },
   "goalTodayRecorded": "Recorded today",
+  "goalTodaySessionAnswerDone": "Done",
+  "@goalTodaySessionAnswerDone": {
+    "description": "What was saved for a goal in the session going through today's goals: marked done."
+  },
+  "goalTodaySessionAnswerSkipped": "Skipped today",
+  "@goalTodaySessionAnswerSkipped": {
+    "description": "What was saved for a goal in the session going through today's goals: skipped for today."
+  },
+  "goalTodaySessionBackDay": "Back to your day",
+  "@goalTodaySessionBackDay": {
+    "description": "Button that closes the session going through today's goals, opened from the day page."
+  },
+  "goalTodaySessionBackGoals": "Back to your goals",
+  "@goalTodaySessionBackGoals": {
+    "description": "Button that closes the session going through today's goals, opened from the Goals page."
+  },
+  "goalTodaySessionCaption": "Today. Goal {number} of {total}",
+  "@goalTodaySessionCaption": {
+    "description": "Header of the session going through today's goals while a goal is asked about.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "goalTodaySessionCaptionEnd": "Today. Finished",
+  "@goalTodaySessionCaptionEnd": {
+    "description": "Header of the session going through today's goals once every goal was asked about."
+  },
+  "goalTodaySessionEnd": "That is today.",
+  "@goalTodaySessionEnd": {
+    "description": "The coach's closing line of the session going through today's goals."
+  },
+  "goalTodaySessionEndTasks": "{count, plural, =1{One task waits on your day.} other{{count} tasks wait on your day.}}",
+  "@goalTodaySessionEndTasks": {
+    "description": "Added to the coach's closing line when the session was opened from the day page: how many tasks are due.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalTodaySessionLater": "Later today",
+  "@goalTodaySessionLater": {
+    "description": "Answer in the session going through today's goals: the user will do it later today."
+  },
+  "goalTodaySessionOpen": "Go through today",
+  "@goalTodaySessionOpen": {
+    "description": "Button on the Goals coach card and the day briefing that opens the short session going through today's goals."
+  },
+  "goalTodaySessionQuestion": "Is it done, or will you do it later today?",
+  "@goalTodaySessionQuestion": {
+    "description": "The coach's question after she named what a goal asks for today."
+  },
+  "goalTodaySessionSavedTitle": "Saved",
+  "@goalTodaySessionSavedTitle": {
+    "description": "Title over the list of what was saved in the session going through today's goals."
+  },
+  "goalTodaySessionSkipToday": "Skip today",
+  "@goalTodaySessionSkipToday": {
+    "description": "Answer in the session going through today's goals: today's habit is skipped without counting."
+  },
   "goalTryAgain": "Try again",
   "@goalTryAgain": {
     "description": "Button that repeats a failed read on the Goals surfaces."

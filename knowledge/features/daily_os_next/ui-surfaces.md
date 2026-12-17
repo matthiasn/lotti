@@ -272,7 +272,11 @@ recorded, an update report after.
   was read once. After that the last whole reading is kept while a goal is
   read again (`goalHomeSettledEntriesProvider`), so the rows stay mounted,
   and the card, the Goals section below and the header's voice show and
-  say the same goals. Another day has no goals at its head. Read aloud, the goals' words come before the written briefing, and
+  say the same goals. Under the blocks the card offers *Go through today*
+  ([the session](../goals.md#go-through-today)) while a goal still needs
+  the user and it was not gone through today; opened from here, its last
+  line counts the tasks still listed under Due. Another day has no goals at
+  its head. Read aloud, the goals' words come before the written briefing, and
   the play control is offered for them alone before anything is written.
 - **Asked, never unasked.** The card's footer is `AgentAutomationRow.compact`:
   *Update now* writes, and the leading model row
@@ -697,7 +701,11 @@ keyed by item id.
   group's state, kept through reloads). A row is the task's category dot, its live title, its
   priority under it — with "Overdue" in error ink on a day gone by while it is
   still not done — and a chevron that opens it. A due date has no time of
-  day, so the row has no time column. A future day shows what falls due on it. The
+  day, so the row has no time column. On today a task that is the due next
+  step of a goal shown in the briefing is left out, and out of the tally:
+  it is one item, shown and ticked as that goal's row
+  (`watchDayBriefingGoals(...).stepIds`,
+  [goals](../goals.md#a-due-next-step-is-one-item)). A future day shows what falls due on it. The
   provider reloads on any task change or private flip and keeps the shown
   rows meanwhile; with nothing due, the section is absent.
 - **The goals follow.** `DayGoalsSection`

@@ -1,6 +1,8 @@
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/evening_plan.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
@@ -11,6 +13,8 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.da
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamedOverride;
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +23,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/entity_factories.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../categories/test_utils.dart';
+import '../../../goals/helpers/goal_home_fixtures.dart';
 
 final _day = DateTime(2026, 6, 8);
 final _at = DateTime(2026, 6, 8, 9);
@@ -46,6 +51,7 @@ Future<void> _pump(
   DayDueTasks due, {
   DateTime? now,
   String? focusTaskId,
+  List<Override> extra = const [],
 }) async {
   await withClock(Clock.fixed(now ?? DateTime(2026, 6, 8, 12)), () async {
     await tester.pumpWidget(
@@ -66,6 +72,7 @@ Future<void> _pump(
                   ),
           ),
           configFlagProvider.overrideWith((ref, name) => Stream.value(false)),
+          ...extra,
         ],
         mediaQueryData: const MediaQueryData(size: Size(1280, 900)),
       ),
@@ -77,6 +84,52 @@ Future<void> _pump(
 
 void main() {
   tearDown(() => beamToNamedOverride = null);
+
+  group("a goal's due next step is one item", () {
+    final swim = goalTestIdentity('goal-swim', 'Swim to the far floe');
+    final pods = _task('pods', 'Confirm the cargo pods');
+    final due = (
+      notDone: [_task('a', 'File taxes'), pods],
+      done: [_task('c', 'Book flights', done: true)],
+    );
+    List<Override> goals({required DateTime at}) => [
+      habitsNowProvider.overrideWithValue(() => at),
+      goalHomeEntriesProvider.overrideWithValue((
+        resolved: true,
+        entries: [
+          goalTestHomeEntry(
+            swim,
+            goalTestOpenRow(
+              'Morning swim',
+              today: GoalWindow.dayUtc(_at),
+              nextStep: pods,
+              nextStepDue: true,
+            ),
+          ),
+        ],
+      )),
+    ];
+
+    testWidgets("today it is left to the goal's row above, and not counted "
+        'here', (tester) async {
+      await _pump(tester, due, extra: goals(at: _at));
+      final messages = tester.element(find.byType(DayDueTasksSection)).messages;
+
+      expect(find.text('File taxes'), findsOneWidget);
+      expect(find.text('Confirm the cargo pods'), findsNothing);
+      expect(find.text(messages.dailyOsNextAgendaDoneOf(1, 2)), findsOneWidget);
+    });
+
+    testWidgets('on another day no goal row shows it, so the list does', (
+      tester,
+    ) async {
+      await _pump(tester, due, extra: goals(at: DateTime(2026, 6, 9, 9)));
+      final messages = tester.element(find.byType(DayDueTasksSection)).messages;
+
+      expect(find.text('Confirm the cargo pods'), findsOneWidget);
+      expect(find.text(messages.dailyOsNextAgendaDoneOf(1, 3)), findsOneWidget);
+    });
+  });
 
   group('DayDueTasksSection', () {
     testWidgets('leads with what is not done and folds what is done', (

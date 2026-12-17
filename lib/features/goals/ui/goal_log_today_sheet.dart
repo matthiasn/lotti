@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/habit_completion_record.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -14,6 +16,7 @@ import 'package:lotti/features/goals/service/goal_habit_completion_service.dart'
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared submission path for Today and the goal's logging sheet.
@@ -52,24 +55,75 @@ Future<bool> clearGoalHabitToday(
   WidgetRef ref, {
   required String agentId,
   required String habitId,
+}) => _recordGoalHabitToday(
+  ref,
+  agentId: agentId,
+  habitId: habitId,
+  outcome: HabitCompletionType.open,
+);
+
+/// Settles today for [habitId] without counting it: the day is skipped,
+/// the period's count stays as it is. Returns whether it was written.
+Future<bool> skipGoalHabitToday(
+  WidgetRef ref, {
+  required String agentId,
+  required String habitId,
+}) => _recordGoalHabitToday(
+  ref,
+  agentId: agentId,
+  habitId: habitId,
+  outcome: HabitCompletionType.skip,
+);
+
+Future<bool> _recordGoalHabitToday(
+  WidgetRef ref, {
+  required String agentId,
+  required String habitId,
+  required HabitCompletionType outcome,
 }) async {
   final context = ref.context;
-  bool cleared;
+  bool written;
   try {
-    cleared = await ref
+    written = await ref
         .read(goalHabitCompletionServiceProvider)
         .record(
           agentId: agentId,
           habitId: habitId,
           day: GoalWindow.dayUtc(clock.now()),
-          outcome: HabitCompletionType.open,
+          outcome: outcome,
         );
   } on Object {
-    cleared = false;
+    written = false;
   }
-  if (!context.mounted) return cleared;
-  _afterTodayWrite(ref, agentId: agentId, saved: cleared);
-  return cleared;
+  if (!context.mounted) return written;
+  _afterTodayWrite(ref, agentId: agentId, saved: written);
+  return written;
+}
+
+/// Marks [step], a goal's next step, done, as its own page would. The
+/// goal's tasks are read again by the change itself. Returns whether it was
+/// written; a failure says so.
+Future<bool> markGoalNextStepDone(WidgetRef ref, Task step) async {
+  final context = ref.context;
+  Task? stored;
+  try {
+    stored = await ref
+        .read(journalRepositoryProvider)
+        .updateTask(
+          step.meta.id,
+          (data) => data.withStatus(taskStatusFromString('DONE')),
+        );
+  } on Object {
+    stored = null;
+  }
+  if (stored == null && context.mounted) {
+    ScaffoldMessenger.maybeOf(context)?.showDesignSystemToast(
+      tone: DesignSystemToastTone.error,
+      title: context.messages.saveFailedRetry,
+      replaceCurrent: true,
+    );
+  }
+  return stored != null;
 }
 
 /// Re-reads the goal's progress after a write that went through, and says so

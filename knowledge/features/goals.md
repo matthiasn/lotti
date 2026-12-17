@@ -48,6 +48,14 @@ sources:
     resource: ../../lib/features/goals/ui/a2ui/goal_block_catalog.dart
     title: The goal blocks, each with a drawn and a spoken form
     last_modified: 2026-12-17
+  - id: goal-today-session
+    resource: ../../lib/features/goals/ui/pages/goal_today_session_page.dart
+    title: Go through today — one question per goal that needs the user
+    last_modified: 2026-12-17
+  - id: goal-today-session-rules
+    resource: ../../lib/features/goals/logic/goal_today_session.dart
+    title: Which goals the session asks about, and when it is offered
+    last_modified: 2026-12-17
   - id: charter
     resource: ../../lib/features/goals/logic/goal_charter.dart
     title: The charter — selection under budget, FACTS section, policy
@@ -3362,6 +3370,78 @@ Both read the same thing through one catalog (ADR 0196).
   hides is never shown from it.
 - **The app arranges the surface.** An agent can compose the same message
   later; the catalog does not change for that.
+
+## Go through today
+
+A short session in which the coach asks about each goal that still needs
+the user today, one at a time
+([`goal_today_session_page.dart`](../../lib/features/goals/ui/pages/goal_today_session_page.dart)).
+It has two doors: the coach's card on the Goals page and the day's briefing
+on the Agenda. Both draw the same `GoalTodaySessionButton`.
+
+![Go through today](diagrams/goals-18.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> asking: Go through today
+  asking --> asking: answered or skipped, another goal waits
+  asking --> finished: answered or skipped, it was the last
+  asking --> [*]: closed
+  finished --> [*]: Back to your goals or Back to your day
+```
+
+</details>
+
+- **Who is asked.** `goalTodayAsks`
+  ([`goal_today_session.dart`](../../lib/features/goals/logic/goal_today_session.dart))
+  keeps the entries whose row `needsYou`: a habit open today that cannot
+  wait, or a next step that is due. The list is fixed when the session
+  opens, so an answer does not reshuffle the questions.
+- **The question.** Her line is the goal's spoken form (`goalTodaySpoken`,
+  the block's own sentence) and one question. Under it stands the goal as
+  it is now, read through `goalHomeRowProvider`: its count, a due next step
+  with its *Mark done* (`GoalStepDue`) and the habit's `GoalTodayAction`.
+- **The answers.** *Mark done* is the row's own write; once the row no
+  longer needs the user the session moves on and saves "Done". *Later
+  today* writes nothing. *Skip today* is offered for a goal with one open
+  habit and records a `skip` outcome (`skipGoalHabitToday`): the day is
+  settled and the count is untouched. A due next step has no skip. *Skip
+  this question* moves on and saves nothing. A write that fails stays on
+  the question.
+- **The end.** The last screen lists what was saved per goal. From the day
+  door her last line also counts the tasks still listed under Due, and the
+  button is named for its door.
+- **Offered once a day.** `goalTodaySessionOffered` is true while a goal
+  needs the user and the stored day is not today.
+  `goalTodaySessionDayProvider`
+  ([`goal_today_session_providers.dart`](../../lib/features/goals/state/goal_today_session_providers.dart))
+  keeps that day in the settings database under `goal_today_session_day`
+  and sets it when the last screen is reached, so going through it from one
+  door takes the button away on the other. Closing early leaves it offered.
+  The day is stored per device and is not synced. Until it has been read
+  the button is not drawn.
+- **Her voice.** `CoachSessionVoice`
+  ([`coach_session_voice.dart`](../../lib/features/goals/ui/coach_session_voice.dart))
+  is shared with the guided setup: each new line is said once while Sound
+  is on, an answer or leaving ends it, and one Sound choice
+  (`goal_setup_sound`) holds for both sessions. With a screen reader she
+  stays silent and the line is a live region.
+
+### A due next step is one item
+
+A task that is a goal's next step and due is shown and ticked as that
+goal's row. `GoalStepDue` (`ui/unified/goal_today_block.dart`) is the step's
+line with *Mark done*, which sets the task to done through
+`markGoalNextStepDone`. In `UnifiedGoalRow` it stands outside the row's one
+semantic label, so the button can be reached with a screen reader; a step
+that is not due stays a line inside the label. On the Agenda,
+`watchDayBriefingGoals` returns the ids of such tasks for the goals it
+shows (`stepIds`), and `DayDueTasksSection` leaves them out of "Due" and of
+its tally. On any other day, and for a goal that is not under Today, the
+task stays in the list.
 
 ## Gotchas
 

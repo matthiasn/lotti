@@ -214,7 +214,8 @@ coach's card (her one line about today, and *Play aloud*), the goals grouped
 under *Today*, *Any day this week* and *Not today*
 (`ui/unified/unified_goal_row.dart` — the title, one slot per time the goal
 asks for with the count in words, what today asks for beside *Mark done* or
-*Undo*, and the next step with its day; placement in `logic/goal_home.dart`;
+*Undo*, and the next step with its day, ticked on the row once it is due;
+placement in `logic/goal_home.dart`;
 the same row heads the day's briefing on the Agenda as a goal block,
 `ui/a2ui/goal_block_catalog.dart`),
 the reused Done-today card, a "not in a goal"
@@ -232,7 +233,11 @@ once a day and listed on no Habits surface. A new goal is made in the
 questions typed or spoken, one proposal from one model call
 (`service/goal_setup_writer.dart`), and one acceptance that writes the goal,
 its routine, promise and next step (`service/goal_setup_service.dart`). The
-form stays at `/goals/create`. A goal page that
+form stays at `/goals/create`. While a goal still needs the user today, the
+coach's card and the day's briefing offer **Go through today**
+(`ui/pages/goal_today_session_page.dart`): she asks about each such goal in
+turn, and the answers are *Mark done*, *Later today* and *Skip today*. It is
+offered once a day (`state/goal_today_session_providers.dart`). A goal page that
 cannot show its goal
 says why — loading, a failed read with Try again, or a goal that is gone —
 and the check-in rail never calls a history empty before it has read it.

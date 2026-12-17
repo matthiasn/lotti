@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -215,6 +216,87 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
             ),
           ),
         ?action,
+      ],
+    );
+  }
+}
+
+/// A goal's due next step with the button that marks the task done: the one
+/// place it is ticked on the pages that show it as the goal's row. The task
+/// then leaves the goal's open work, and the row reads the step after it.
+class GoalStepDue extends ConsumerStatefulWidget {
+  const new({
+    required this.step,
+    required this.line,
+    this.primary = false,
+    super.key,
+  });
+
+  final Task step;
+
+  /// The step in words, as the row already says it.
+  final String line;
+  final bool primary;
+
+  @override
+  ConsumerState<GoalStepDue> createState() => _GoalStepDueState();
+}
+
+class _GoalStepDueState extends ConsumerState<GoalStepDue> {
+  bool _saving = false;
+
+  @override
+  void didUpdateWidget(GoalStepDue oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.step.meta.id != oldWidget.step.meta.id) _saving = false;
+  }
+
+  Future<void> _done() async {
+    setState(() => _saving = true);
+    final saved = await markGoalNextStepDone(ref, widget.step);
+    // Saved, the row reads again and this step goes; nothing else ends the
+    // wait after a failed write.
+    if (mounted && !saved) setState(() => _saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    final largeText =
+        MediaQuery.textScalerOf(context).scale(1) >= TextScales.large;
+    return Flex(
+      direction: largeText ? Axis.vertical : Axis.horizontal,
+      mainAxisSize: largeText ? MainAxisSize.min : MainAxisSize.max,
+      crossAxisAlignment: largeText
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      spacing: tokens.spacing.step3,
+      children: [
+        Flexible(
+          fit: largeText ? FlexFit.loose : FlexFit.tight,
+          // Whole, never cut: it is the one thing to do next.
+          child: Text(
+            widget.line,
+            key: const ValueKey('unified-goal-row-step'),
+            style: tokens.typography.styles.body.bodySmall.copyWith(
+              color: tokens.colors.text.highEmphasis,
+            ),
+          ),
+        ),
+        DesignSystemButton(
+          key: const ValueKey('goal-step-done'),
+          label: messages.goalHabitCheckOffAction,
+          semanticsLabel:
+              '${messages.goalHabitCheckOffAction}: '
+              '${widget.step.data.title}',
+          variant: widget.primary
+              ? DesignSystemButtonVariant.primary
+              : DesignSystemButtonVariant.secondary,
+          leadingIcon: LottiIcons.confirm,
+          isLoading: _saving,
+          onPressed: _saving ? null : _done,
+        ),
       ],
     );
   }

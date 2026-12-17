@@ -31,7 +31,9 @@ import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/logic/goal_today_session.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/goals/ui/pages/goal_today_session_page.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_row.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/tts/state/tts_audio_player.dart';
@@ -523,6 +525,63 @@ void main() {
       final written = top(find.byKey(const ValueKey('day_briefing_headline')));
       expect(line, lessThan(blocks));
       expect(blocks, lessThan(written));
+    });
+
+    testWidgets('offers the same Go through today as Goals, opened from the '
+        "day, with the tasks that are not a goal's own row", (tester) async {
+      final step = TestTaskFactory.create(id: 'step', title: 'Buy goggles');
+      home = (
+        resolved: true,
+        entries: [
+          goalTestHomeEntry(
+            swim,
+            goalTestOpenRow(
+              'Morning swim',
+              today: today,
+              nextStep: step,
+              nextStepDue: true,
+            ),
+          ),
+          goalTestHomeEntry(rest, GoalHomeRow.none),
+        ],
+      );
+      final settings = MockSettingsDb();
+      when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
+      await pump(
+        tester,
+        due: [
+          TestTaskFactory.create(id: 'pods', title: 'Confirm pods'),
+          step,
+        ],
+        extra: [...goals(), settingsDbProvider.overrideWithValue(settings)],
+      );
+      await tester.pump();
+
+      expect(find.text('Go through today'), findsOneWidget);
+      final button = tester.widget<GoalTodaySessionButton>(
+        find.byKey(const ValueKey('day_briefing_go_through')),
+      );
+      expect(button.door, GoalTodayDoor.day);
+      expect(button.entries, home.entries);
+      // Her last line counts the tasks still listed under Due.
+      expect(button.dueTasks, 1);
+    });
+
+    testWidgets('once gone through today the button is gone here too', (
+      tester,
+    ) async {
+      final settings = MockSettingsDb();
+      when(
+        () => settings.itemByKey(any()),
+      ).thenAnswer((_) async => '2026-06-08');
+      await pump(
+        tester,
+        extra: [...goals(), settingsDbProvider.overrideWithValue(settings)],
+      );
+      await tester.pump();
+
+      expect(find.text('One goal needs you today.'), findsOneWidget);
+      expect(find.text('Go through today'), findsNothing);
     });
 
     testWidgets('she reads the goals first, and can before any briefing is '

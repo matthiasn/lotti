@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/ui/agent_automation_row.dart';
@@ -26,7 +27,9 @@ import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_today_session.dart';
 import 'package:lotti/features/goals/ui/a2ui/goal_block_catalog.dart';
+import 'package:lotti/features/goals/ui/pages/goal_today_session_page.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:lotti/utils/consts.dart';
@@ -223,6 +226,19 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
                       surface: surface,
                     ),
                   ],
+                  // The same session as on Goals; gone once gone through.
+                  Padding(
+                    padding: EdgeInsets.only(top: tokens.spacing.step3),
+                    child: GoalTodaySessionButton(
+                      key: const ValueKey('day_briefing_go_through'),
+                      door: GoalTodayDoor.day,
+                      entries: leading.entries,
+                      dueTasks: [
+                        for (final task in due?.notDone ?? const <Task>[])
+                          if (!leading.stepIds.contains(task.meta.id)) task,
+                      ].length,
+                    ),
+                  ),
                   SizedBox(height: tokens.spacing.step4),
                 ],
                 if (report != null)
