@@ -138,6 +138,11 @@ const String meliousQwen35122BA10BModelId = 'qwen3.5-122b-a10b';
 
 /// Flash candidates with explicitly evaluated task-agent prompt profiles.
 const String meliousDeepseekV41FlashModelId = 'deepseek-v4.1-flash';
+
+/// The dated DeepSeek V4.1 Flash snapshot behind the `Melious.ai (Flash)`
+/// profile's thinking slot, pinned so the profile keeps the model it was
+/// seeded with.
+const String meliousDeepseekV41Flash1017ModelId = 'deepseek-v4.1-flash-1017';
 const String meliousGlm53FlashModelId = 'glm-5.3-flash';
 
 /// Qwen 3.8 flagships.

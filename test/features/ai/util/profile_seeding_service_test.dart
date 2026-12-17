@@ -693,6 +693,25 @@ void main() {
     });
 
     test(
+      'the Melious Flash profile thinks and sees on DeepSeek V4.1 Flash',
+      () {
+        final flash = ProfileSeedingService.defaultProfiles.firstWhere(
+          (profile) => profile.id == profileMeliousFlashId,
+        );
+        expect(flash.thinkingModelId, meliousDeepseekV41Flash1017ModelId);
+        expect(
+          flash.imageRecognitionModelId,
+          meliousDeepseekV41Flash1017ModelId,
+        );
+        expect(flash.thinkingHighEndModelId, meliousKimiK3ModelId);
+        expect(
+          meliousModels.map((model) => model.providerModelId),
+          contains(meliousDeepseekV41Flash1017ModelId),
+        );
+      },
+    );
+
+    test(
       'a draft provider without an API key does not open the gate',
       () async {
         when(

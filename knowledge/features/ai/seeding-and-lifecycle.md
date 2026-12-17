@@ -74,11 +74,12 @@ Operational details of the seeded definitions:
   binds — Qwen3.5 122B A10B, Mistral Small 4 119B Instruct, Voxtral Small 24B
   and Whisper Large v3 Turbo are offered as one-dropdown alternatives.
 - `Melious.ai (Flash)` is the same stack with the cheap thinking model in
-  front: DeepSeek V4 Flash for everyday thinking, Kimi K3 retained for high-end
-  thinking *and* image recognition because Flash is text-in/text-out, and the
-  same Whisper Large v3 and Flux 2 Klein 9B. It seeds ALONGSIDE `Melious.ai`
+  front: DeepSeek V4.1 Flash (`deepseek-v4.1-flash-1017`) for everyday
+  thinking and image recognition, Kimi K3 retained for high-end thinking, and
+  the same Whisper Large v3 and Flux 2 Klein 9B. It seeds ALONGSIDE `Melious.ai`
   rather than replacing it, and carries no seed generation of its own — the
-  Melious migrations below are keyed on `profileMeliousId` and never touch it.
+  Melious migrations below are keyed on `profileMeliousId` and never touch it,
+  so a profile seeded with V4 Flash 0731 keeps it until switched by hand.
 - `Mistral (EU)` uses DeepSeek V4.1 Flash (`deepseek-v4-1-flash-1017`, served
   by Mistral with reasoning and vision) for **both** thinking and image
   recognition, Mistral Large 4 (`mistral-large-4-0`) for high-end thinking,

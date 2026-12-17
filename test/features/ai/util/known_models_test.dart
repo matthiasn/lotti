@@ -464,6 +464,7 @@ void main() {
             meliousQwen3827BModelId,
             meliousKimiK3ModelId,
             meliousDeepseekV4FlashModelId,
+            meliousDeepseekV41Flash1017ModelId,
             meliousFlux2Klein9BModelId,
             meliousVoxtralSmall24B2507ModelId,
             meliousWhisperLargeV3ModelId,
