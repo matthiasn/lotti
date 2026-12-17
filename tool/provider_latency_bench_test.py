@@ -3,11 +3,12 @@
 import argparse
 import io
 import json
+import os
 import tempfile
 import unittest
 import urllib.error
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from tool import provider_latency_bench as bench
 
@@ -109,8 +110,15 @@ class ProviderLatencyBenchTest(unittest.TestCase):
                         exchange("/v1/chat/completions", {"messages": [{"role": "user", "content": "old"}]}),
                         # The same wake recorded before, on another model.
                         exchange("/v1/chat/completions", {"model": "b", "messages": messages[:2]}),
-                        exchange("/v1/chat/completions", {"model": "a", "messages": messages[:2]}),
-                        exchange("/v1/chat/completions", {"model": "a", "messages": messages}),
+                        exchange(
+                            "/v1/chat/completions",
+                            {"model": "a", "messages": messages[:2], "tools": ["all"], "tool_choice": "auto"},
+                        ),
+                        # A forced report retry narrows the tools on the last turn.
+                        exchange(
+                            "/v1/chat/completions",
+                            {"model": "a", "messages": messages, "tools": ["report"], "tool_choice": "report"},
+                        ),
                     ]
                 )
             )
@@ -121,8 +129,15 @@ class ProviderLatencyBenchTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 bench.load_workload(empty)
 
-        self.assertEqual(workload["turns"], [2, 4])
-        self.assertEqual(workload["request"]["messages"], messages)
+        first, second = bench.turn_bodies(workload, bench.parse_target("mistral=m?tool_choice=null"))
+
+        # One turn per length, the later recording of the opening request, and
+        # each turn with the tools it was sent with.
+        self.assertEqual([len(first["messages"]), len(second["messages"])], [2, 4])
+        self.assertEqual((first["tools"], second["tools"]), (["all"], ["report"]))
+        self.assertEqual((first["model"], second["model"]), ("m", "m"))
+        self.assertNotIn("tool_choice", first)
+        self.assertNotIn("tool_choice", second)
 
     def test_turns_are_prefixes_with_the_targets_model_and_overrides(self):
         target = bench.parse_target("mistral=m?stream=false&temperature=null&reasoning_effort=high")
@@ -225,12 +240,41 @@ class ProviderLatencyBenchTest(unittest.TestCase):
     def test_measure_asks_for_a_stream_and_times_it(self):
         def opener(request, timeout):
             self.assertEqual(request.get_header("Accept"), "text/event-stream")
-            return response(lines=sse({"choices": [{"delta": {"content": "hi"}}]}))
+            return response(
+                lines=sse(
+                    {"choices": [{"delta": {"content": "hi"}}]},
+                    {"choices": [{"delta": {}, "finish_reason": "stop"}]},
+                )
+            )
 
         row = bench.measure("https://x/v1", "k", {"stream": True}, opener=opener, clock=ticking_clock())
 
         self.assertEqual(row["firstTokenSeconds"], row["firstAnswerSeconds"])
         self.assertGreater(row["totalSeconds"], row["firstTokenSeconds"])
+        self.assertTrue(bench.succeeded(row))
+
+    def test_a_reply_that_breaks_under_http_200_is_not_a_fast_success(self):
+        def measure(lines=(), body=None, stream=True):
+            return bench.measure(
+                "https://x/v1",
+                "k",
+                {"stream": stream},
+                opener=lambda request, timeout: response(lines=lines, body=body),
+                clock=ticking_clock(),
+            )
+
+        cut_short = measure(sse({"choices": [{"delta": {"content": "hi"}}]}))
+        failed_stream = measure(sse({"error": {"message": "inference failed"}}))
+        failed_body = measure(body={"error": {"message": "overloaded"}}, stream=False)
+
+        self.assertEqual(cut_short["error"], "reply ended without a finish reason")
+        # The timing of the part that did arrive is kept.
+        self.assertIn("firstTokenSeconds", cut_short)
+        self.assertIn("inference failed", failed_stream["error"])
+        self.assertIn("overloaded", failed_body["error"])
+        for row in (cut_short, failed_stream, failed_body):
+            self.assertEqual(row["status"], 200)
+            self.assertFalse(bench.succeeded(row))
 
     def test_measure_reports_a_refusal_and_a_dead_connection_as_results(self):
         def refuse(request, timeout):
@@ -296,7 +340,9 @@ class ProviderLatencyBenchTest(unittest.TestCase):
             )
             pauses = []
 
-            rows = bench.run(args, measure=measure, sleep=pauses.append, out=printed.append)
+            # No key or base URL of the developer's own reaches the run.
+            with patch.dict(os.environ, {}, clear=True):
+                rows = bench.run(args, measure=measure, sleep=pauses.append, out=printed.append)
 
             report = json.loads(output.read_text())
 

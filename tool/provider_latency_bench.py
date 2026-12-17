@@ -104,9 +104,9 @@ def connection(provider, environment):
 
 
 def load_workload(path):
-    """A workload file, or the last wake in a `record` log (`.jsonl`): its
-    final chat request, and as turns every logged request that request grew
-    out of."""
+    """A workload file, or the last wake in a `record` log (`.jsonl`): every
+    logged chat request the final one grew out of, each with its own tools and
+    tool choice, which a forced report retry changes between turns."""
     text = Path(path).read_text(encoding="utf-8")
     if Path(path).suffix != ".jsonl":
         return json.loads(text)
@@ -118,27 +118,33 @@ def load_workload(path):
     if not requests:
         sys.exit(f"No chat completion request in {path}.")
     last = requests[-1]["messages"]
-    # A set: the same wake recorded twice sends the same opening request twice.
+    # Keyed by length: the same wake recorded twice sends the same opening
+    # request twice, and the later recording wins.
     turns = {
-        len(request["messages"])
+        len(request["messages"]): request
         for request in requests
         if request["messages"] == last[: len(request["messages"])]
     }
-    return {"turns": sorted(turns), "request": requests[-1]}
+    return {"requests": [turns[count] for count in sorted(turns)]}
 
 
 def turn_bodies(workload, target, cold=False):
     """One request body per turn of the recorded wake, for [target].
 
-    The workload holds the wake's last request; an earlier turn is the same
-    request with fewer messages, which is how a wake grows. With [cold], a
-    fresh marker at the head of the first tool and of the system prompt makes
-    every request miss the provider's prompt cache.
+    A workload either lists every turn's request (`requests`), or holds the
+    wake's last request and the message count of each turn (`request`,
+    `turns`): an earlier turn is then the same request with fewer messages,
+    which is how a wake with one tool list grows. With [cold], a fresh marker
+    at the head of the first tool and of the system prompt makes every request
+    miss the provider's prompt cache.
     """
-    request = workload["request"]
+    requests = workload.get("requests") or [
+        {**workload["request"], "messages": workload["request"]["messages"][:count]}
+        for count in workload["turns"]
+    ]
     bodies = []
-    for count in workload["turns"]:
-        body = {**request, "messages": request["messages"][:count]}
+    for request in requests:
+        body = dict(request)
         body.update(model=target["model"], **target["overrides"])
         body = {field: value for field, value in body.items() if value is not None}
         if cold:
@@ -156,7 +162,11 @@ def turn_bodies(workload, target, cold=False):
 
 def read_payload(payload, result):
     """Copy usage, finish reason and serving location out of a response body
-    or stream chunk; a field a chunk does not carry is left as it was."""
+    or stream chunk; a field a chunk does not carry is left as it was. An
+    `error` object fails the measurement even under HTTP 200, which is how a
+    provider reports a generation that broke mid-stream."""
+    if payload.get("error"):
+        result["error"] = json.dumps(payload["error"])[:500]
     usage = payload.get("usage")
     if usage:
         prompt_details = usage.get("prompt_tokens_details") or {}
@@ -240,6 +250,9 @@ def measure(url, key, body, timeout=300.0, opener=urllib.request.urlopen, clock=
                 read_stream(response, started, result, clock)
             else:
                 read_payload(json.load(response), result)
+            # A reply cut short is quick, and must not pass for a fast one.
+            if "finishReason" not in result:
+                result.setdefault("error", "reply ended without a finish reason")
     except urllib.error.HTTPError as error:
         result["status"] = error.code
         result["headers"] = kept_headers(error.headers)
@@ -397,26 +410,6 @@ def recording_handler(upstream, log_path):
 
         def _forward(self):
             body = self._body()
-            started = time.perf_counter()
-            headers = {k: v for k, v in self.headers.items() if k.lower() not in dropped}
-            headers["Accept-Encoding"] = "identity"
-            connection = http.client.HTTPSConnection(upstream.netloc, timeout=900)
-            connection.request(self.command, self.path, body=body or None, headers=headers)
-            response = connection.getresponse()
-            self.send_response(response.status)
-            for name, value in response.getheaders():
-                if name.lower() not in ("transfer-encoding", "connection", "content-length"):
-                    self.send_header(name, value)
-            self.end_headers()
-            first = None
-            chunks = []
-            while chunk := response.read1(65536):
-                first = first or time.perf_counter() - started
-                chunks.append(chunk)
-                self.wfile.write(chunk)
-                self.wfile.flush()
-            total = time.perf_counter() - started
-            connection.close()
             try:
                 request = json.loads(body) if body else None
             except ValueError:
@@ -431,21 +424,49 @@ def recording_handler(upstream, log_path):
                 },
                 "requestBytes": len(body),
                 "request": request,
-                "status": response.status,
-                "responseHeaders": {
-                    k: v for k, v in response.getheaders() if k.lower() not in SECRET_HEADERS
-                },
-                "firstByteSeconds": first,
-                "totalSeconds": total,
-                "response": b"".join(chunks).decode("utf-8", "replace"),
             }
-            with lock, open(log_path, "a", encoding="utf-8") as log:
-                log.write(json.dumps(record) + "\n")
-            print(
-                f"{self.command} {self.path} {response.status} "
-                f"first byte {first or 0:.2f}s total {total:.2f}s",
-                flush=True,
-            )
+            headers = {k: v for k, v in self.headers.items() if k.lower() not in dropped}
+            headers["Accept-Encoding"] = "identity"
+            first = None
+            chunks = []
+            started = time.perf_counter()
+            connection = http.client.HTTPSConnection(upstream.netloc, timeout=900)
+            # A failed exchange is logged too: the one that timed out is the
+            # one worth reading.
+            try:
+                connection.request(self.command, self.path, body=body or None, headers=headers)
+                response = connection.getresponse()
+                record["status"] = response.status
+                record["responseHeaders"] = {
+                    k: v for k, v in response.getheaders() if k.lower() not in SECRET_HEADERS
+                }
+                self.send_response(response.status)
+                for name, value in response.getheaders():
+                    if name.lower() not in ("transfer-encoding", "connection", "content-length"):
+                        # One header per line, whatever the upstream sent.
+                        self.send_header(name, value.replace("\r", "").replace("\n", ""))
+                self.end_headers()
+                while chunk := response.read1(65536):
+                    first = first or time.perf_counter() - started
+                    chunks.append(chunk)
+                    self.wfile.write(chunk)
+                    self.wfile.flush()
+            except (OSError, http.client.HTTPException) as error:
+                record["error"] = f"{type(error).__name__}: {error}"
+                if "status" not in record:
+                    self.send_error(502, "Upstream request failed")
+            finally:
+                connection.close()
+                record["firstByteSeconds"] = first
+                record["totalSeconds"] = time.perf_counter() - started
+                record["response"] = b"".join(chunks).decode("utf-8", "replace")
+                with lock, open(log_path, "a", encoding="utf-8") as log:
+                    log.write(json.dumps(record) + "\n")
+                print(
+                    f"{self.command} {self.path} {record.get('status', record.get('error'))} "
+                    f"first byte {first or 0:.2f}s total {record['totalSeconds']:.2f}s",
+                    flush=True,
+                )
 
         do_GET = do_POST = _forward
 
