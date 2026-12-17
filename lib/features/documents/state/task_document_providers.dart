@@ -45,13 +45,16 @@ final Provider<TaskDocumentRepository> taskDocumentRepositoryProvider =
     );
 
 /// Describes a hand-written version with the model of the profile that
-/// drives its task — the agent's, else the category's. A task no profile
-/// drives has nothing described, and nothing of it is sent.
+/// drives its task — the agent's, else the category's — where the task's
+/// category has automatic inference switched on. Without that switch, or on
+/// a task no profile drives, nothing is described and nothing is sent.
 final Provider<TaskDocumentSummarizer> taskDocumentSummarizerProvider =
     Provider<TaskDocumentSummarizer>(
       (ref) => TaskDocumentSummarizer(
         runner: ref.watch(skillInferenceRunnerProvider),
         repository: ref.watch(taskDocumentRepositoryProvider),
+        allowsAutomaticInference: (taskId) =>
+            ref.read(categoryAutomationLookupProvider)(taskId),
         resolveProfile: (taskId) => ref
             .read(profileAutomationResolverProvider)
             .resolveForSubject(taskId),

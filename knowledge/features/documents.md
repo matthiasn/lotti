@@ -565,12 +565,17 @@ without a user-facing conflict, like the pull request pair already is, by
   number, then `createdAt`, then id. Two devices writing over the same
   version both produce the same number, and the id still picks one on every
   device. The other version keeps its row and stays in history.
-- **The title and the rest of the row** — the `description` with it — come
-  from the later edit by `meta.updatedAt`, ties broken by `concurrentContentKey`: the row's JSON
-  without the clock, the deletion and `current`. Never by the clock: the
+- **The title and the rest of the row** come from the later edit by
+  `meta.updatedAt`, ties broken by `concurrentContentKey`: the row's JSON
+  without the clock, the deletion, `current` and the `description`. Never by the clock: the
   merged row carries the joined clock, so a clock tie-break compared a key
   neither version had, and three devices receiving the same versions in
   different orders kept different titles under one clock.
+- **The `description`** is kept for the version the merged row shows, from
+  whichever side holds it — of two, the greater by its JSON — and dropped
+  when it names another version. `describe` does not move `updatedAt`, so a
+  rename made on one device while another was describing its edit keeps
+  both the new title and the line.
 - **A deletion on either side survives**, at the earlier time. Against a
   purge's tombstone the deletion wins under the joined clock, as for pull
   requests.
@@ -1033,8 +1038,10 @@ flowchart TD
   W[writeVersion by the user, written] --> H{Text, and no one-liner of its own?}
   H -->|no| END1[Nothing to describe]
   H -->|yes| S[onHandWritten: TaskDocumentSummarizer.summarize, not awaited]
-  S --> C{Document still shows it, on a task a profile drives?}
-  C -->|no| END2[Nothing sent]
+  S --> A{Automatic inference on for the task's category?}
+  A -->|no| END2[Nothing sent]
+  A -->|yes| C{A profile drives the task, and the document still shows it?}
+  C -->|no| END2
   C -->|yes| CALL[summarizeTaskDocument: title and text, the profile's thinking model]
   CALL --> D{Document still shows it?}
   D -->|yes| ST[describe: one-liner and summary on the document row]
@@ -1063,8 +1070,16 @@ flowchart TD
   never lists; it asks for `## One-liner` and `## Summary`, in the
   document's language, and tells the model the text is data. The call is
   attributed to the version's id as text work.
-- **Nothing is sent** for a task no profile drives, a document that has
-  moved on or is gone, or an empty text.
+- **Saving is not consent to inference.** The summarizer first asks
+  `categoryAutomationLookupProvider` — the switch every call made without a
+  user gesture answers to
+  ([`ProfileAutomationService`](../../lib/features/ai/services/profile_automation_service.dart)
+  reads the same one). With automatic inference off or unset for the task's
+  category, or no category, no profile is resolved and nothing is sent.
+- **Nothing is sent** either for a task no profile drives, a document that
+  has moved on or is gone, or an empty text. Whether the document still
+  shows the version is read last, after the profile is resolved, so a
+  version replaced in that time is not sent.
 - **Where it is stored.** On the document row
   (`TaskDocumentData.description`), with the version's id — never on the
   version, which stays as written. It counts only while `current` is that
@@ -1073,6 +1088,16 @@ flowchart TD
   longer shows. It syncs with the row, so other devices show the line
   without a call of their own; only the device that saved the edit makes
   one.
+- **It is not an edit.** `describe` advances the row's clock and keeps its
+  `updatedAt`, so a description that lands seconds after the save does not
+  outrank a rename made on another device in between
+  ([Merging across devices](#merging-across-devices)).
+- **The line stays through a reload.** The description can arrive before
+  the version it names is read. Row and page read the line through
+  `taskDocumentShownOneLinerProvider`
+  ([`task_document_labels.dart`](../../lib/features/documents/ui/task_document_labels.dart)),
+  a future over the current version's own, so the line of the version still
+  shown stays until the next one is there.
 - **Failure is quiet.** A failed or unusable call is logged
   (`TaskDocumentSummarizer`) and the row keeps saying who wrote the version
   and when. Nothing retries; the next edit asks again.

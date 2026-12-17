@@ -346,6 +346,11 @@ class TaskDocumentRepository {
   /// while the document still shows that version; the version row is never
   /// changed. Returns whether the document carries it afterwards: false when
   /// the document moved on or is gone, or storing failed.
+  ///
+  /// The write keeps the row's edit instant. Two devices that changed the
+  /// document at once keep the title of the later edit, and a description
+  /// that arrives seconds after the save is no edit of the user's: it must
+  /// not outrank a rename made on another device in between.
   Future<bool> describe({
     required String documentId,
     required String versionId,
@@ -371,8 +376,12 @@ class TaskDocumentRepository {
             current.data.description == description) {
           return null;
         }
+        final meta = await _persistence.updateMetadata(current.meta);
         return current.copyWith(
-          meta: await _persistence.updateMetadata(current.meta),
+          meta: meta.copyWith(
+            updatedAt: current.meta.updatedAt,
+            utcOffset: current.meta.utcOffset,
+          ),
           data: current.data.copyWith(description: description),
         );
       },

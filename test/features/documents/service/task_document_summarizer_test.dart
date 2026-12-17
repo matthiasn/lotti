@@ -16,6 +16,8 @@ void main() {
   late MockTaskDocumentRepository repository;
   late MockDomainLogger logger;
   late List<String> resolvedFor;
+  late List<String> consentAskedFor;
+  late bool automaticInference;
   ResolvedProfile? profile;
 
   final version = taskDocumentVersionEntry(
@@ -35,6 +37,8 @@ void main() {
     repository = MockTaskDocumentRepository();
     logger = MockDomainLogger();
     resolvedFor = [];
+    consentAskedFor = [];
+    automaticInference = true;
     profile = ResolvedProfile(
       thinkingModelId: 'models/thinking',
       thinkingProvider: testInferenceProvider(),
@@ -73,6 +77,10 @@ void main() {
   TaskDocumentSummarizer summarizer() => TaskDocumentSummarizer(
     runner: runner,
     repository: repository,
+    allowsAutomaticInference: (taskId) async {
+      consentAskedFor.add(taskId);
+      return automaticInference;
+    },
     resolveProfile: (taskId) async {
       resolvedFor.add(taskId);
       return profile;
@@ -103,6 +111,7 @@ void main() {
       'the text, and stores the answer on the document', () async {
     expect(await summarizer().summarize(version), isTrue);
 
+    expect(consentAskedFor, ['task-1']);
     expect(resolvedFor, ['task-1']);
     verify(
       () => runner.summarizeTaskDocument(
@@ -172,7 +181,41 @@ void main() {
 
       expect(await summarizer().summarize(version), isFalse);
       verifyNothingSent();
+      verifyNothingStored();
+    });
+
+    test('for a version replaced while the profile was resolved: whether '
+        'the document still shows it is read last', () async {
+      var current = 2;
+      when(
+        () => repository.document('task-document'),
+      ).thenAnswer((_) async => showing(current));
+      final summarizer = TaskDocumentSummarizer(
+        runner: runner,
+        repository: repository,
+        allowsAutomaticInference: (_) async => true,
+        resolveProfile: (_) async {
+          current = 3;
+          return profile;
+        },
+        logger: logger,
+      );
+
+      expect(await summarizer.summarize(version), isFalse);
+      verifyNothingSent();
+      verifyNothingStored();
+    });
+
+    test("where the task's category has automatic inference off: saving a "
+        'document asks for no model call', () async {
+      automaticInference = false;
+
+      expect(await summarizer().summarize(version), isFalse);
+      expect(consentAskedFor, ['task-1']);
+      // Not even a profile is looked up without that consent.
       expect(resolvedFor, isEmpty);
+      verifyNothingSent();
+      verifyNothingStored();
     });
 
     test('for a document no task holds', () async {
@@ -182,6 +225,7 @@ void main() {
 
       expect(await summarizer().summarize(version), isFalse);
       verifyNothingSent();
+      expect(consentAskedFor, isEmpty);
       expect(resolvedFor, isEmpty);
     });
 
@@ -250,7 +294,7 @@ void main() {
       () => logger.error(
         LogDomain.ai,
         failure,
-        stackTrace: any(named: 'stackTrace'),
+        stackTrace: any(named: 'stackTrace', that: isNotNull),
         subDomain: 'TaskDocumentSummarizer',
         message: 'describing a hand-written document version failed',
       ),

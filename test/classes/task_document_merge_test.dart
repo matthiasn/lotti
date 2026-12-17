@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/classes/vector_clock.dart';
 
@@ -89,6 +90,101 @@ void main() {
         expect(ab.meta.vectorClock, const VectorClock({'a': 2, 'b': 1}));
       },
     );
+
+    test('a rename made on another device while a hand-written version was '
+        'being described keeps both the new title and the description, in '
+        'either order', () {
+      const description = TaskDocumentDescription(
+        versionId: 'version-4',
+        oneLiner: 'When the colony is fed.',
+      );
+      // The description is written without moving the edit instant, so the
+      // rename at second 20 is the later edit.
+      final written = taskDocumentEntry(
+        clock: {'a': 1, 'b': 2},
+        current: taskDocumentRef(4, second: 10),
+        editedSecond: 10,
+      );
+      final described = written.copyWith(
+        data: written.data.copyWith(description: description),
+      );
+      final renamed = taskDocumentEntry(
+        clock: {'a': 2},
+        title: 'One-pager for the client',
+        current: taskDocumentRef(3),
+        editedSecond: 20,
+      );
+
+      final ab = mergeConcurrentTaskDocumentVersions(described, renamed);
+      final ba = mergeConcurrentTaskDocumentVersions(renamed, described);
+
+      expect(ab, ba);
+      expect(ab.data.title, 'One-pager for the client');
+      expect(ab.data.current, taskDocumentRef(4, second: 10));
+      expect(ab.data.description, description);
+    });
+
+    test('a description of a version the merged row does not show is '
+        'dropped, whichever side held it', () {
+      TaskDocumentEntry describedAs(TaskDocumentEntry entry) => entry.copyWith(
+        data: entry.data.copyWith(
+          description: const TaskDocumentDescription(
+            versionId: 'version-3',
+            oneLiner: 'An older text.',
+          ),
+        ),
+      );
+      final earlier = taskDocumentEntry(
+        clock: {'a': 2},
+        current: taskDocumentRef(3),
+        editedSecond: 5,
+      );
+      final later = taskDocumentEntry(
+        clock: {'a': 1, 'b': 1},
+        current: taskDocumentRef(4, second: 10),
+        editedSecond: 10,
+      );
+
+      for (final (a, b) in [
+        (describedAs(earlier), later),
+        (earlier, describedAs(later)),
+      ]) {
+        final ab = mergeConcurrentTaskDocumentVersions(a, b);
+
+        expect(ab, mergeConcurrentTaskDocumentVersions(b, a));
+        expect(ab.data.current?.id, 'version-4');
+        expect(ab.data.description, isNull);
+      }
+    });
+
+    test('two descriptions of the version shown pick the same one on every '
+        'device, whatever else differs', () {
+      TaskDocumentEntry saying(String oneLiner, {required int second}) {
+        final entry = taskDocumentEntry(
+          clock: {'a': second},
+          current: taskDocumentRef(4),
+          editedSecond: second,
+        );
+        return entry.copyWith(
+          data: entry.data.copyWith(
+            description: TaskDocumentDescription(
+              versionId: 'version-4',
+              oneLiner: oneLiner,
+            ),
+          ),
+        );
+      }
+
+      // The greater by its JSON, not the one on the later edit.
+      final first = saying('When the colony is fed.', second: 9);
+      final second = saying('How the colony is fed.', second: 12);
+
+      final ab = mergeConcurrentTaskDocumentVersions(first, second);
+
+      expect(ab, mergeConcurrentTaskDocumentVersions(second, first));
+      expect(ab.data.description?.oneLiner, 'When the colony is fed.');
+      expect(ab.meta.updatedAt, second.meta.updatedAt);
+    });
 
     test(
       'two versions confirmed over the same base pick the same one on every '

@@ -235,39 +235,67 @@ void main() {
     await pumpEventQueue();
   });
 
-  test('taskDocumentSummarizerProvider describes with the profile that '
-      "drives the document's task", () async {
-    final repository = MockTaskDocumentRepository();
-    final resolver = MockProfileAutomationResolver();
-    final runner = MockSkillInferenceRunner();
+  group('taskDocumentSummarizerProvider', () {
+    late MockTaskDocumentRepository repository;
+    late MockProfileAutomationResolver resolver;
+    late MockSkillInferenceRunner runner;
+    late List<String> consentAskedFor;
     final version = taskDocumentVersionEntry();
-    when(() => repository.document('task-document')).thenAnswer(
-      (_) async =>
-          taskDocumentEntry(clock: {'a': 1}, current: taskDocumentRef(1)),
-    );
-    when(
-      () => repository.taskIdOf('task-document'),
-    ).thenAnswer((_) async => taskId);
-    when(() => resolver.resolveForSubject(taskId))
-        .thenAnswer((_) async => null);
-    final container = ProviderContainer(
-      overrides: [
-        taskDocumentRepositoryProvider.overrideWithValue(repository),
-        profileAutomationResolverProvider.overrideWithValue(resolver),
-        skillInferenceRunnerProvider.overrideWithValue(runner),
-        domainLoggerProvider.overrideWithValue(MockDomainLogger()),
-      ],
-    );
-    addTearDown(container.dispose);
 
-    final described = await container
-        .read(taskDocumentSummarizerProvider)
-        .summarize(version);
+    setUp(() {
+      repository = MockTaskDocumentRepository();
+      resolver = MockProfileAutomationResolver();
+      runner = MockSkillInferenceRunner();
+      consentAskedFor = [];
+      when(() => repository.document('task-document')).thenAnswer(
+        (_) async =>
+            taskDocumentEntry(clock: {'a': 1}, current: taskDocumentRef(1)),
+      );
+      when(
+        () => repository.taskIdOf('task-document'),
+      ).thenAnswer((_) async => taskId);
+      when(
+        () => resolver.resolveForSubject(taskId),
+      ).thenAnswer((_) async => null);
+    });
 
-    // No profile drives the task, so nothing of it is sent anywhere.
-    expect(described, isFalse);
-    verify(() => resolver.resolveForSubject(taskId)).called(1);
-    verifyZeroInteractions(runner);
+    Future<bool> summarize({required bool automaticInference}) {
+      final container = ProviderContainer(
+        overrides: [
+          taskDocumentRepositoryProvider.overrideWithValue(repository),
+          profileAutomationResolverProvider.overrideWithValue(resolver),
+          categoryAutomationLookupProvider.overrideWithValue((subjectId) async {
+            consentAskedFor.add(subjectId);
+            return automaticInference;
+          }),
+          skillInferenceRunnerProvider.overrideWithValue(runner),
+          domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container.read(taskDocumentSummarizerProvider).summarize(version);
+    }
+
+    test("describes with the profile that drives the document's task, where "
+        "the task's category has automatic inference on", () async {
+      final described = await summarize(automaticInference: true);
+
+      // No profile drives the task, so nothing of it is sent anywhere.
+      expect(described, isFalse);
+      expect(consentAskedFor, [taskId]);
+      verify(() => resolver.resolveForSubject(taskId)).called(1);
+      verifyZeroInteractions(runner);
+    });
+
+    test("asks the task's category first, and resolves no profile where "
+        'automatic inference is off', () async {
+      final described = await summarize(automaticInference: false);
+
+      expect(described, isFalse);
+      expect(consentAskedFor, [taskId]);
+      verifyZeroInteractions(resolver);
+      verifyZeroInteractions(runner);
+    });
   });
 
   test(

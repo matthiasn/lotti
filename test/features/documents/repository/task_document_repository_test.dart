@@ -867,6 +867,25 @@ void main() {
       expect(await repository.version(v1.id), v1);
     });
 
+    test('keeps the edit instant of the row, under a clock that moved on: '
+        "a description is no edit of the user's, so it does not outrank a "
+        'rename made on another device meanwhile', () async {
+      final document = await created();
+      final v1 = await written(document, 'Feed at noon.');
+      final before = (await repository.document(document.id))!;
+
+      await repository.describe(
+        documentId: document.id,
+        versionId: v1.id,
+        oneLiner: 'When the colony is fed.',
+      );
+
+      final after = (await repository.document(document.id))!;
+      expect(after.meta.updatedAt, before.meta.updatedAt);
+      expect(after.meta.utcOffset, before.meta.utcOffset);
+      expect(after.meta.vectorClock, isNot(before.meta.vectorClock));
+    });
+
     test('says nothing of a version the document no longer shows', () async {
       final document = await created();
       final v1 = await written(document, 'one');

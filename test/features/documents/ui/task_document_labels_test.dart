@@ -1,10 +1,18 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/classes/task_document_merge.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/l10n/app_localizations_en.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../classes/task_document_fixtures.dart';
+import '../../../mocks/mocks.dart';
 
 void main() {
   final messages = AppLocalizationsEn();
@@ -224,4 +232,154 @@ void main() {
       );
     });
   });
+
+  group('the line a document shows, read with its version -', () {
+    const key = (taskId: 'task-1', documentId: 'doc-1');
+    late MockTaskDocumentRepository repository;
+    late ProviderContainer container;
+
+    final v1 = taskDocumentVersionEntry(id: 'v1', documentId: 'doc-1');
+    final v2 = taskDocumentVersionEntry(
+      number: 2,
+      id: 'v2',
+      documentId: 'doc-1',
+    );
+    TaskDocumentEntry showing(
+      TaskDocumentVersionEntry version,
+      String oneLiner, {
+      String title = 'Feeding plan',
+    }) {
+      final document = taskDocumentEntry(
+        clock: {'a': version.data.number},
+        id: 'doc-1',
+        title: title,
+        current: version.ref,
+      );
+      return document.copyWith(
+        data: document.data.copyWith(
+          description: TaskDocumentDescription(
+            versionId: version.id,
+            oneLiner: oneLiner,
+          ),
+        ),
+      );
+    }
+
+    final atV1 = showing(v1, 'When the colony is fed.');
+    final atV2 = showing(v2, 'When and what the colony is fed.');
+
+    setUp(() {
+      repository = MockTaskDocumentRepository();
+      when(() => repository.currentVersion(atV1)).thenAnswer((_) async => v1);
+      container = ProviderContainer(
+        overrides: [
+          taskDocumentRepositoryProvider.overrideWithValue(repository),
+          taskDocumentsProvider(
+            'task-1',
+          ).overrideWith((ref) => ref.watch(_documentsProvider)),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(_documentsProvider.notifier).state = [atV1];
+    });
+
+    AsyncValue<String?> shown() =>
+        container.read(taskDocumentShownOneLinerProvider(key));
+
+    test('a description that arrives before its version is read leaves the '
+        'line of the version still shown, and replaces it when the next '
+        'version is there', () async {
+      container.listen(taskDocumentShownOneLinerProvider(key), (_, _) {});
+      await container.read(taskDocumentShownOneLinerProvider(key).future);
+      expect(shown().value, 'When the colony is fed.');
+
+      final next = Completer<TaskDocumentVersionEntry?>();
+      when(
+        () => repository.currentVersion(atV2),
+      ).thenAnswer((_) => next.future);
+      container.read(_documentsProvider.notifier).state = [atV2];
+      await pumpEventQueue();
+
+      // Read beside the version still held, the line would be gone: the
+      // description names the next version already.
+      expect(taskDocumentOneLiner(atV2, v1), isNull);
+      expect(shown().isLoading, isTrue);
+      expect(shown().value, 'When the colony is fed.');
+
+      next.complete(v2);
+      await pumpEventQueue();
+
+      expect(shown().isLoading, isFalse);
+      expect(shown().value, 'When and what the colony is fed.');
+    });
+
+    test('follows the document where the version stays: a line that only '
+        'repeats the new title is dropped', () async {
+      container.listen(taskDocumentShownOneLinerProvider(key), (_, _) {});
+      await container.read(taskDocumentShownOneLinerProvider(key).future);
+
+      final renamed = showing(
+        v1,
+        'When the colony is fed.',
+        title: 'When the colony is fed',
+      );
+      container.read(_documentsProvider.notifier).state = [renamed];
+      await pumpEventQueue();
+
+      expect(shown().hasValue, isTrue);
+      expect(shown().value, isNull);
+    });
+
+    test('is null for a document that is gone', () async {
+      container.read(_documentsProvider.notifier).state = const [];
+
+      expect(
+        await container.read(taskDocumentShownOneLinerProvider(key).future),
+        isNull,
+      );
+    });
+
+    testWidgets('a first build shows the line with the version it was '
+        'handed, before the provider has read anything', (tester) async {
+      final never = Completer<TaskDocumentVersionEntry?>();
+      when(
+        () => repository.currentVersion(atV1),
+      ).thenAnswer((_) => never.future);
+      String? line;
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: Consumer(
+            builder: (context, ref, _) {
+              line = watchTaskDocumentOneLiner(
+                ref,
+                key: key,
+                document: atV1,
+                version: v1,
+              );
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      expect(shown().hasValue, isFalse);
+      expect(line, 'When the colony is fed.');
+
+      never.complete(v1);
+      await tester.pump();
+
+      expect(shown().hasValue, isTrue);
+      expect(line, 'When the colony is fed.');
+    });
+  });
+}
+
+final _documentsProvider =
+    NotifierProvider<_Documents, List<TaskDocumentEntry>>(_Documents.new);
+
+class _Documents extends Notifier<List<TaskDocumentEntry>> {
+  @override
+  List<TaskDocumentEntry> build() => const [];
 }

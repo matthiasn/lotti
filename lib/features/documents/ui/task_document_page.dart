@@ -257,6 +257,12 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                         : _DocumentBody(
                             document: document,
                             version: version,
+                            oneLiner: watchTaskDocumentOneLiner(
+                              ref,
+                              key: key,
+                              document: document,
+                              version: version,
+                            ),
                             // Only for the agent's version: the user knows
                             // what their own edit or restore changed. Of
                             // the version on screen, not the document's
@@ -460,11 +466,15 @@ class _DocumentBody extends StatelessWidget {
   const new({
     required this.document,
     required this.version,
+    required this.oneLiner,
     required this.review,
     required this.onReview,
   });
 
   final TaskDocumentEntry document;
+
+  /// What the text on show is, in a line; null when nothing said so.
+  final String? oneLiner;
 
   /// The version on show; null before the first one, or while it loads.
   final TaskDocumentVersionEntry? version;
@@ -511,8 +521,7 @@ class _DocumentBody extends StatelessWidget {
                 ],
                 // What the writing skill said the text is, in the agent's
                 // violet, as every AI-written one-liner reads.
-                if (taskDocumentOneLiner(document, version)
-                    case final oneLiner?) ...[
+                if (oneLiner case final oneLiner?) ...[
                   SizedBox(height: tokens.spacing.step3),
                   Text(
                     oneLiner,

@@ -72,9 +72,11 @@ documents already written stay stored and keep syncing.
   changed after the agent read it.
 - **Says what a hand-written version holds.** After an edit by hand, the
   thinking model of the task's profile reads the title and the new text and
-  writes the line shown under the title. The save does not wait for it, a
-  task no profile drives sends nothing, and a failed call leaves the row
-  saying who wrote the version and when.
+  writes the line shown under the title — only where automatic inference
+  is switched on for the task's category, since saving a document is not a
+  request for a model call. The save does not wait for it, a task no
+  profile drives sends nothing, and a failed call leaves the row saying who
+  wrote the version and when.
 - **Deletes a document with its versions**, so nothing is left that the app
   can no longer reach.
 

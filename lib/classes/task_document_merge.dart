@@ -45,6 +45,13 @@ int compareTaskDocumentVersionRefs(
 ///   instant `meta.updatedAt` names, ties broken by [concurrentContentKey]
 ///   ([laterConcurrentEdit]) — never by the clock, which the merge itself
 ///   joins.
+/// - What was said of a hand-written version
+///   ([TaskDocumentData.description]) is kept for the version the merged
+///   row shows, from whichever side holds it; of two, the greater by its
+///   JSON. One of any other version is dropped: nothing shows it. It is
+///   written after the version it describes without moving the row's edit
+///   instant, so it neither outranks a rename made meanwhile on another
+///   device nor is dropped by one.
 /// - A deletion on either side survives, at the earlier time: deleting is
 ///   the user's explicit act, and the versions remain as rows.
 /// - The clock is the join of both.
@@ -63,6 +70,10 @@ TaskDocumentEntry mergeConcurrentTaskDocumentVersions(
       compareTaskDocumentVersionRefs(a.data.current, b.data.current) >= 0
       ? a.data.current
       : b.data.current;
+  final description = _laterDescription(
+    _describing(a, current),
+    _describing(b, current),
+  );
   return later.copyWith(
     meta: later.meta.copyWith(
       deletedAt: NotificationMerge.earliestNonNull(
@@ -71,7 +82,7 @@ TaskDocumentEntry mergeConcurrentTaskDocumentVersions(
       ),
       vectorClock: VectorClock.merge(a.meta.vectorClock, b.meta.vectorClock),
     ),
-    data: later.data.copyWith(current: current),
+    data: later.data.copyWith(current: current, description: description),
   );
 }
 
@@ -103,11 +114,33 @@ TaskDocumentVersionEntry mergeConcurrentTaskDocumentVersionRows(
   );
 }
 
+/// What [document] says of version [current], or null when it says nothing
+/// of that version.
+TaskDocumentDescription? _describing(
+  TaskDocumentEntry document,
+  TaskDocumentVersionRef? current,
+) {
+  final description = document.data.description;
+  return description != null && description.versionId == current?.id
+      ? description
+      : null;
+}
+
+/// Of two descriptions of one version, the one every device keeps: the
+/// greater by its JSON, and either over none.
+TaskDocumentDescription? _laterDescription(
+  TaskDocumentDescription? a,
+  TaskDocumentDescription? b,
+) {
+  if (a == null || b == null) return a ?? b;
+  return sortedJsonEncode(a).compareTo(sortedJsonEncode(b)) >= 0 ? a : b;
+}
+
 /// Leaves out what [mergeConcurrentTaskDocumentVersions] joins separately.
 String _documentContentKey(TaskDocumentEntry e) => concurrentContentKey(
   e,
   metaFields: const {'vectorClock', 'deletedAt'},
-  dataFields: const {'current'},
+  dataFields: const {'current', 'description'},
 );
 
 String _versionContentKey(TaskDocumentVersionEntry e) =>

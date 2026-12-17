@@ -140,7 +140,12 @@ class TaskDocumentRow extends ConsumerWidget {
     final byAgent = shown?.data.author == TaskDocumentAuthor.agent;
     // What a skill said its text is: it describes the text better than when
     // it was written.
-    final oneLiner = taskDocumentOneLiner(document, shown);
+    final oneLiner = watchTaskDocumentOneLiner(
+      ref,
+      key: (taskId: taskId, documentId: document.id),
+      document: document,
+      version: shown,
+    );
 
     Future<void> copy() async {
       final version = await ref

@@ -14,19 +14,29 @@ import 'package:lotti/services/domain_logging.dart';
 /// ([TaskDocumentRepository.onHandWritten]). The call is the task profile's
 /// thinking model reading the title and the text; what it answers is stored
 /// on the document ([TaskDocumentRepository.describe]), never on the
-/// version. Nothing waits for it and nothing fails with it: without a
+/// version.
+///
+/// Saving a document is not a request for inference, so the call is made
+/// only where the user switched automatic inference on for the task's
+/// category — the same switch every other unprompted call answers to.
+/// Nothing waits for it and nothing fails with it: without that switch or a
 /// profile, or when the call fails, the row keeps saying who wrote the
 /// version and when.
 class TaskDocumentSummarizer {
   new({
     required this._runner,
     required this._repository,
+    required this._allowsAutomaticInference,
     required this._resolveProfile,
     required this._logger,
   });
 
   final SkillInferenceRunner _runner;
   final TaskDocumentRepository _repository;
+
+  /// Whether the category of task `taskId` has automatic inference switched
+  /// on, read now. Off, unset or without a category, nothing is sent.
+  final Future<bool> Function(String taskId) _allowsAutomaticInference;
 
   /// The profile that drives task `taskId`, resolved now; null when none
   /// does, and then nothing is sent anywhere.
@@ -35,21 +45,24 @@ class TaskDocumentSummarizer {
 
   /// Describes [version] and stores the answer on its document. Returns
   /// whether the document carries a description of it afterwards. A document
-  /// that has moved on, before the call or during it, is left alone: a
-  /// version it no longer shows has no row to describe.
+  /// that has moved on is left alone: whether it still shows [version] is
+  /// read last, right before the text is sent, so a version replaced while
+  /// the profile was resolved is not sent, and again when the answer is
+  /// stored.
   Future<bool> summarize(TaskDocumentVersionEntry version) async {
     final documentId = version.data.documentId;
     try {
+      final taskId = await _repository.taskIdOf(documentId);
+      if (taskId == null) return false;
+      if (!await _allowsAutomaticInference(taskId)) return false;
+      final profile = await _resolveProfile(taskId);
+      if (profile == null) return false;
       final document = await _repository.document(documentId);
       if (document == null ||
           document.isDeleted ||
           document.data.current?.id != version.id) {
         return false;
       }
-      final taskId = await _repository.taskIdOf(documentId);
-      if (taskId == null) return false;
-      final profile = await _resolveProfile(taskId);
-      if (profile == null) return false;
       final described = await _runner.summarizeTaskDocument(
         profile: profile,
         taskId: taskId,
