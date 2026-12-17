@@ -24,6 +24,14 @@ sources:
     resource: ../../../lib/features/settings/routing/settings_routes.dart
     title: The AI settings leaves and their desktop panels
     last_modified: 2026-10-19
+  - id: model-watch
+    resource: ../../../lib/features/ai/model_watch
+    title: Watched providers — the stored state, the checks and their schedule
+    last_modified: 2026-12-17
+  - id: model-watch-banners
+    resource: ../../../lib/features/settings/service/ai_model_watch_banners.dart
+    title: The banner rows raised for new models
+    last_modified: 2026-12-17
 ---
 
 The AI settings page renders as **one `CustomScrollView`**. Only the shared
@@ -117,6 +125,90 @@ The device-local routing contract is in
 publishes a new value only after a successful save; agent setup summaries, the
 system-health default model and relationship runtime maintenance watch it and
 refresh then.
+
+# New-model notices
+
+A provider with a live catalog (`ProviderConfig.supportsDynamicCatalog`) can be
+**watched**: `ProviderModelWatchSection` puts a switch on its detail page,
+between the installed models and the catalog. The switch is off by default and
+the whole feature is **device-local** — nothing about it syncs.
+
+`ModelWatchService` (`lib/features/ai/model_watch/`) keeps one JSON document in
+`SettingsDb` under `AI_MODEL_WATCH`: per watched provider, when it was last
+checked and every model it has ever listed, each with its name, the time it
+was first seen and whether it is still new. A provider is watched exactly when
+it has an entry.
+
+![New-model notices](diagrams/settings-ui-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unwatched
+  Unwatched --> AwaitingBaseline: switch on
+  AwaitingBaseline --> Watched: first non-empty catalog (nothing is new)
+  Watched --> HasNewModels: a check lists an unknown model
+  HasNewModels --> HasNewModels: a check lists another
+  HasNewModels --> Watched: Mark as seen
+  AwaitingBaseline --> Unwatched: switch off (record forgotten)
+  Watched --> Unwatched: switch off (record forgotten)
+  HasNewModels --> Unwatched: switch off (record forgotten)
+```
+
+</details>
+
+The rules that make the delta trustworthy:
+
+- **The first successful read is a baseline.** Everything a provider lists when
+  it is first watched is recorded as seen; only models that appear later are
+  new.
+- **An empty catalog is never a baseline**, and a failed read changes nothing —
+  it is logged and tried again at the next check. Otherwise a provider that
+  answered with nothing once would announce its whole catalog the next time.
+- **A model that disappears stays on record**, so one that comes back is not
+  announced twice.
+- **Switching off forgets the record.** Watching again starts from a new
+  baseline.
+- **A provider that is deleted is forgotten** at the next check that can read
+  the provider list.
+- **A record that cannot be read is never written over.** A failed read shows
+  nothing watched for that moment and is tried again; a change made meanwhile
+  is refused and logged rather than stored on top of what is there.
+
+**Checks are rare and cheap.** `modelWatchSchedulerProvider` runs `checkDue`
+30 seconds after the banner dock first reads its sources — in practice, after
+app start — and then every three hours for as long as the app runs; a provider
+checked within the last hour is skipped, whoever asks. Turning the switch on
+checks at once, to take the baseline. A check is one model-list request per
+watched provider, through `fetchProviderModelCatalog` — the same repositories
+the catalog on the page reads, held only for the length of the call. Catalogs
+are read outside the service's write queue and applied to the state as it is
+then, so a slow provider never blocks the switch.
+
+New models surface in three places, all from `providerModelWatchProvider`:
+
+| Where | What |
+|-------|------|
+| Provider detail page | a notice under the switch naming the new models, with **Mark as seen**; a "New" badge on each new catalog tile |
+| Providers tab | a count badge in the provider card's header |
+| Banner dock | one banner per provider — "Mistral has 2 new models" — whose tap opens `/settings/ai/provider/<id>` |
+
+The banner is produced outside this feature, because `ai` ranks below
+`agents` and `nudges` in the layer order: `activeAiModelWatchNudgesProvider`
+(`lib/features/settings/state/`) is the [banner dock](../nudges.md)'s fourth
+source and the thing that keeps the scheduler alive. On every change of the
+watch state or the provider list it has `AiModelWatchBanners.reconcile` bring
+this device's rows in line: a `goalNudge` row per provider with new models,
+with the id `ai_model_watch_nudge:<host>:<providerId>` under the agent id
+`ai_model_watch`. A row is rewritten only when its digest — the provider and
+its sorted new model ids — changes, which re-activates a banner the user had
+snoozed or dismissed; the same set of models never raises it twice. It goes
+stale after seven days and is retired when the models are marked as seen or
+the provider is no longer watched. The rows travel with agent sync like any
+other, but the host in the id means a device only ever raises, rewrites or
+retires its own.
 
 # The empty state is a first-run path, not a message
 

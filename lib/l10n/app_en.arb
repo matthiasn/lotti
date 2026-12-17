@@ -1575,6 +1575,68 @@
       }
     }
   },
+  "aiModelWatchBannerCta": "Review models",
+  "@aiModelWatchBannerCta": {
+    "description": "Button on the banner that says an AI provider lists new models; opens that provider's page."
+  },
+  "aiModelWatchBannerHeadline": "{count, plural, =1{{provider} has a new model} other{{provider} has {count} new models}}",
+  "@aiModelWatchBannerHeadline": {
+    "description": "Headline of the banner raised when a watched AI provider lists models it did not list before; provider is the provider's name.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "aiModelWatchBannerMoreModels": "{models} and {count} more",
+  "@aiModelWatchBannerMoreModels": {
+    "description": "Second line of the new-models banner when it names only the first few; models is a comma-separated list of model names, count how many more there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "models": {
+        "type": "String"
+      }
+    }
+  },
+  "aiModelWatchBannerSemanticLabel": "New models banner for {providerName}",
+  "@aiModelWatchBannerSemanticLabel": {
+    "description": "Accessibility label of the banner about new models at an AI provider; providerName is the provider's name.",
+    "placeholders": {
+      "providerName": {
+        "type": "String"
+      }
+    }
+  },
+  "aiModelWatchMarkSeenButton": "Mark as seen",
+  "@aiModelWatchMarkSeenButton": {
+    "description": "Button under the list of a provider's new models; clears the new mark from all of them."
+  },
+  "aiModelWatchNewBadge": "New",
+  "@aiModelWatchNewBadge": {
+    "description": "Badge on a model in a provider's catalog that the provider did not list before."
+  },
+  "aiModelWatchNewModelsTitle": "{count, plural, =1{1 new model} other{{count} new models}}",
+  "@aiModelWatchNewModelsTitle": {
+    "description": "Count of models a watched AI provider newly lists; a badge on the provider's card and the title above their names on its page.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiModelWatchToggleSubtitle": "Lotti looks at this provider's model list every few hours and tells you when a model appears that was not there before.",
+  "@aiModelWatchToggleSubtitle": {
+    "description": "Explains the switch that watches one AI provider for new models."
+  },
+  "aiModelWatchToggleTitle": "Tell me about new models",
+  "@aiModelWatchToggleTitle": {
+    "description": "Switch on an AI provider's page: be told when this provider lists a new model."
+  },
   "aiOllamaInstallButton": "Install",
   "@aiOllamaInstallButton": {
     "description": "Button that starts installing the model."

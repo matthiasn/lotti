@@ -1051,6 +1051,15 @@
       }
     }
   },
+  "aiModelWatchBannerCta": "Visa modeller",
+  "aiModelWatchBannerHeadline": "{count, plural, =1{{provider} har en ny modell} other{{provider} har {count} nya modeller}}",
+  "aiModelWatchBannerMoreModels": "{models} och {count} till",
+  "aiModelWatchBannerSemanticLabel": "Banner om nya modeller hos {providerName}",
+  "aiModelWatchMarkSeenButton": "Markera som sedda",
+  "aiModelWatchNewBadge": "Ny",
+  "aiModelWatchNewModelsTitle": "{count, plural, =1{1 ny modell} other{{count} nya modeller}}",
+  "aiModelWatchToggleSubtitle": "Lotti tittar i den här leverantörens modellista med några timmars mellanrum och säger till när det dyker upp en modell som inte fanns där förut.",
+  "aiModelWatchToggleTitle": "Säg till om nya modeller",
   "aiOllamaInstallButton": "Installera",
   "aiOllamaInstallCommandHint": "Kör det här kommandot i terminalen för att installera den:",
   "aiOllamaInstallDiskFull": "Disken är full. Frigör lite utrymme och försök igen.",

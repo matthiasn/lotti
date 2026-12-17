@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
+import 'package:lotti/features/ai/model_watch/model_watch_providers.dart';
 import 'package:lotti/features/ai/providers/model_catalog_repository_providers.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/inference_http_exception.dart';
@@ -33,44 +34,15 @@ final _dynamicKnownModelsProvider = FutureProvider.autoDispose
       ref,
       providerId,
     ) async {
-      final meliousRepository = ref.watch(meliousInferenceRepositoryProvider);
-      final omlxRepository = ref.watch(omlxInferenceRepositoryProvider);
-      final mistralRepository = ref.watch(mistralInferenceRepositoryProvider);
-      final geminiRepository = ref.watch(geminiModelsRepositoryProvider);
-      final openAiRepository = ref.watch(openAiModelsRepositoryProvider);
+      // Watched before the first await, and for as long as the section
+      // shows: the catalog's client stays open across a retry.
+      modelCatalogRepositoryProviders.forEach(ref.watch);
       final repository = ref.read(aiConfigRepositoryProvider);
       final config = await repository.getConfigById(providerId);
       if (config is! AiConfigInferenceProvider) {
         return const <KnownModel>[];
       }
-
-      final baseUrl = config.baseUrl.trim().isEmpty
-          ? ProviderConfig.getDefaultBaseUrl(config.inferenceProviderType)
-          : config.baseUrl.trim();
-
-      return switch (config.inferenceProviderType) {
-        InferenceProviderType.melious => meliousRepository.listModels(
-          baseUrl: baseUrl,
-          apiKey: config.apiKey,
-        ),
-        InferenceProviderType.omlx => omlxRepository.listModels(
-          baseUrl: baseUrl,
-          apiKey: config.apiKey,
-        ),
-        InferenceProviderType.mistral => mistralRepository.listModels(
-          baseUrl: baseUrl,
-          apiKey: config.apiKey,
-        ),
-        InferenceProviderType.gemini => geminiRepository.listModels(
-          baseUrl: baseUrl,
-          apiKey: config.apiKey,
-        ),
-        InferenceProviderType.openAi => openAiRepository.listModels(
-          baseUrl: baseUrl,
-          apiKey: config.apiKey,
-        ),
-        _ => const <KnownModel>[],
-      };
+      return fetchProviderModelCatalog(ref, config);
     }, retry: (_, _) => null);
 
 /// Read-only field used to surface the currently-selected provider type
@@ -745,6 +717,14 @@ class _KnownModelTileState extends ConsumerState<_KnownModelTile> {
     final colors = tokens.colors;
     final messages = context.messages;
     final isAdded = widget.addedConfig != null;
+    // Listed since this provider was first watched, and not yet marked as
+    // seen on its page.
+    final isNew = ref.watch(
+      providerModelWatchProvider(widget.providerId).select(
+        (watch) =>
+            watch?.models[widget.knownModel.providerModelId]?.isNew ?? false,
+      ),
+    );
     final accent = colors.interactive.enabled;
 
     // Same capability vocabulary + chip component as the installed
@@ -813,6 +793,12 @@ class _KnownModelTileState extends ConsumerState<_KnownModelTile> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
+                      if (isNew) ...[
+                        SizedBox(width: tokens.spacing.step3),
+                        DesignSystemBadge.filled(
+                          label: messages.aiModelWatchNewBadge,
+                        ),
+                      ],
                       if (isAdded) ...[
                         SizedBox(width: tokens.spacing.step3),
                         // Success tone separates the installed STATUS from the

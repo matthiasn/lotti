@@ -2159,6 +2159,56 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get aiModelWatchBannerCta => 'Vedeți modelele';
+
+  @override
+  String aiModelWatchBannerHeadline(int count, String provider) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$provider are $count de modele noi',
+      few: '$provider are $count modele noi',
+      one: '$provider are un model nou',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiModelWatchBannerMoreModels(int count, String models) {
+    return '$models și încă $count';
+  }
+
+  @override
+  String aiModelWatchBannerSemanticLabel(String providerName) {
+    return 'Banner cu modele noi de la $providerName';
+  }
+
+  @override
+  String get aiModelWatchMarkSeenButton => 'Marcați ca văzute';
+
+  @override
+  String get aiModelWatchNewBadge => 'Nou';
+
+  @override
+  String aiModelWatchNewModelsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de modele noi',
+      few: '$count modele noi',
+      one: '1 model nou',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiModelWatchToggleSubtitle =>
+      'Lotti verifică lista de modele a acestui furnizor la câteva ore și vă anunță când apare un model care nu era acolo înainte.';
+
+  @override
+  String get aiModelWatchToggleTitle => 'Anunțați-mă despre modele noi';
+
+  @override
   String get aiOllamaInstallButton => 'Instalați';
 
   @override

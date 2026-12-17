@@ -2146,6 +2146,58 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get aiModelWatchBannerCta => 'Prohlédnout modely';
+
+  @override
+  String aiModelWatchBannerHeadline(int count, String provider) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$provider má $count nových modelů',
+      many: '$provider má $count nového modelu',
+      few: '$provider má $count nové modely',
+      one: '$provider má nový model',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiModelWatchBannerMoreModels(int count, String models) {
+    return '$models a $count dalších';
+  }
+
+  @override
+  String aiModelWatchBannerSemanticLabel(String providerName) {
+    return 'Banner s novými modely poskytovatele $providerName';
+  }
+
+  @override
+  String get aiModelWatchMarkSeenButton => 'Označit jako zobrazené';
+
+  @override
+  String get aiModelWatchNewBadge => 'Nové';
+
+  @override
+  String aiModelWatchNewModelsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nových modelů',
+      many: '$count nového modelu',
+      few: '$count nové modely',
+      one: '1 nový model',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiModelWatchToggleSubtitle =>
+      'Lotti se každých pár hodin podívá do seznamu modelů tohoto poskytovatele a dá ti vědět, když se objeví model, který tam dřív nebyl.';
+
+  @override
+  String get aiModelWatchToggleTitle => 'Upozornit mě na nové modely';
+
+  @override
   String get aiOllamaInstallButton => 'Nainstalovat';
 
   @override

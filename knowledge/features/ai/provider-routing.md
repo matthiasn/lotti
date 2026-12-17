@@ -191,7 +191,9 @@ Melious, Mistral, oMLX, Gemini and OpenAI settings use live catalogs
 render the same `AvailableModelsSection`, so endpoint-backed rows can be installed
 from the screen that shows the configured `Models · N` count. On the detail page
 the installed list renders **above** the searchable catalog, so users see what
-they have before scrolling to add more.
+they have before scrolling to add more. Between the two sits the switch that
+has Lotti watch the catalog for
+[new models](settings-ui.md#new-model-notices).
 
 **A failed live fetch renders an inline error banner with a retry control — there
 is no silent fall back to the curated list.**

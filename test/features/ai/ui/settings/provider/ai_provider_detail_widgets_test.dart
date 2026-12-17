@@ -1,11 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/providers/model_catalog_repository_providers.dart';
+import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
+import 'package:lotti/features/ai/ui/settings/inference_provider_form_edit.dart';
 import 'package:lotti/features/ai/ui/settings/provider/ai_provider_detail_widgets.dart';
+import 'package:lotti/features/ai/ui/settings/provider/ai_provider_model_watch_section.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/sherpa_models_section.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_model_card.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -90,4 +95,104 @@ void main() {
       expect(find.text('1 model'), findsNothing);
     },
   );
+
+  group('the new-models switch', () {
+    late MockAiConfigRepository configs;
+    late MockSettingsDb settingsDb;
+
+    setUp(() {
+      configs = MockAiConfigRepository();
+      settingsDb = MockSettingsDb();
+      when(() => settingsDb.itemByKey(any())).thenAnswer((_) async => null);
+      when(
+        () => configs.watchConfigsByType(AiConfigType.model),
+      ).thenAnswer((_) => Stream.value(const <AiConfig>[]));
+    });
+
+    Future<void> pumpDetail(
+      WidgetTester tester,
+      InferenceProviderType type,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final provider = AiConfigInferenceProvider(
+        id: 'provider-id',
+        name: 'A provider',
+        baseUrl: 'https://example.test/v1',
+        apiKey: 'key',
+        inferenceProviderType: type,
+        createdAt: DateTime.utc(2026),
+      );
+      when(
+        () => configs.getConfigById(
+          'provider-id',
+          includeDeleted: any(named: 'includeDeleted'),
+        ),
+      ).thenAnswer((_) async => provider);
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Material(
+            child: DetailBody(
+              provider: provider,
+              models: const [],
+              allModels: const [],
+              profilesUsingProvider: const [],
+              onAddModel: () {},
+              onEdit: () {},
+              onModelTap: (_) {},
+              onDeleteModel: (_) {},
+              onProfileTap: (_) {},
+              onRemove: () {},
+            ),
+          ),
+          overrides: [
+            aiConfigRepositoryProvider.overrideWithValue(configs),
+            settingsDbProvider.overrideWithValue(settingsDb),
+            domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+            mistralInferenceRepositoryProvider.overrideWithValue(
+              FakeMistralInferenceRepository([() async => const []]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    testWidgets('sits above the live catalog of a provider that has one, '
+        'bound to that provider', (tester) async {
+      await pumpDetail(tester, InferenceProviderType.mistral);
+
+      final section = tester.widget<ProviderModelWatchSection>(
+        find.byType(ProviderModelWatchSection, skipOffstage: false),
+      );
+      expect(section.providerId, 'provider-id');
+      expect(
+        tester
+            .getTopLeft(
+              find.byType(ProviderModelWatchSection, skipOffstage: false),
+            )
+            .dy,
+        lessThan(
+          tester
+              .getTopLeft(
+                find.byType(AvailableModelsSection, skipOffstage: false),
+              )
+              .dy,
+        ),
+      );
+    });
+
+    testWidgets('is absent for a provider without a live catalog', (
+      tester,
+    ) async {
+      await pumpDetail(tester, InferenceProviderType.anthropic);
+
+      expect(
+        find.byType(ProviderModelWatchSection, skipOffstage: false),
+        findsNothing,
+      );
+      expect(find.text('Tell me about new models'), findsNothing);
+    });
+  });
 }

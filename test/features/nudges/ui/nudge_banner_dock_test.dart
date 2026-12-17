@@ -63,7 +63,8 @@ void main() {
     DateTime? dismissedForDayAt,
   }) => (
     nudge: NudgeEntityView.of(
-      kind == NudgeBannerKind.goal
+      // A new-models banner is a goal-nudge row too, as its source writes it.
+      kind != NudgeBannerKind.relationship
           ? AgentDomainEntity.goalNudge(
               id: id,
               agentId: 'goal-$id',
@@ -114,6 +115,7 @@ void main() {
     tapRoute: switch (kind) {
       NudgeBannerKind.goal => '/goals/details/goal-$id',
       NudgeBannerKind.relationship => '/people/person-$id',
+      NudgeBannerKind.aiModels => '/settings/ai/provider/provider-$id',
     },
   );
 
@@ -407,6 +409,31 @@ void main() {
       find.bySemanticsLabel(RegExp('Relationship banner for Anna')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a new-models tenant is announced as one, by its provider, on '
+      'the surfaces goal banners speak on — and stays off People', (
+    tester,
+  ) async {
+    final tenant = entry(
+      id: 'm1',
+      headline: 'Mistral has 2 new models',
+      kind: NudgeBannerKind.aiModels,
+      subjectTitle: 'Mistral',
+    );
+
+    await pumpDock(tester, [tenant]);
+
+    expect(find.text('Mistral has 2 new models'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('New models banner for Mistral')),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp('Goal banner')), findsNothing);
+
+    await pumpDock(tester, [tenant], surface: NudgeBannerSurface.people);
+
+    expect(find.text('Mistral has 2 new models'), findsNothing);
   });
 
   testWidgets('a relationship tenant stays off no surface — it also speaks '

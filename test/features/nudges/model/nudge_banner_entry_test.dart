@@ -25,6 +25,20 @@ void main() {
     );
   });
 
+  test('new-model banners speak on exactly the surfaces goal banners do', () {
+    for (final surface in NudgeBannerSurface.values) {
+      expect(
+        nudgeKindShowsOn(NudgeBannerKind.aiModels, surface),
+        nudgeKindShowsOn(NudgeBannerKind.goal, surface),
+        reason: '$surface',
+      );
+    }
+    expect(
+      nudgeKindShowsOn(NudgeBannerKind.aiModels, NudgeBannerSurface.people),
+      isFalse,
+    );
+  });
+
   test('relationship nudges speak on every dock surface including People', () {
     for (final surface in NudgeBannerSurface.values) {
       expect(

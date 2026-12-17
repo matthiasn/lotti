@@ -64,6 +64,7 @@ import 'package:lotti/features/profiles/repository/profile_registry.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/runtime/relationship_runtime_maintenance.dart';
 import 'package:lotti/features/relationships/state/relationship_nudge_providers.dart';
+import 'package:lotti/features/settings/state/ai_model_watch_banner_providers.dart';
 import 'package:lotti/features/sync/isolate/isolate_sync_service.dart';
 import 'package:lotti/features/sync/isolate/sync_isolate_host.dart';
 import 'package:lotti/features/sync/matrix/sync_event_processor.dart';
@@ -946,6 +947,7 @@ void main() {
         activeGoalNudgesProvider,
         activeRelationshipNudgesProvider,
         activeEveningPlanNudgesProvider,
+        activeAiModelWatchNudgesProvider,
       ]);
     });
 

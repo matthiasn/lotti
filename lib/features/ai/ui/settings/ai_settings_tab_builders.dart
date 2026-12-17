@@ -43,6 +43,12 @@ extension _AiSettingsTabBuilders on _AiSettingsPageState {
         provider: provider,
         modelCount: modelCount,
         status: status,
+        newModelCount:
+            ref
+                .watch(providerModelWatchProvider(provider.id))
+                ?.newModels
+                .length ??
+            0,
         onTap: () => _handleConfigTap(provider),
         menuActions: _buildCardMenu(provider),
         onFix: status == AiProviderCardStatus.invalidKey

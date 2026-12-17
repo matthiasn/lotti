@@ -36,11 +36,17 @@ class AiProviderCard extends StatelessWidget {
     this.menuActions = const [],
     this.onFix,
     this.lastUsedLabel,
+    this.newModelCount = 0,
     super.key,
   });
 
   final AiConfigInferenceProvider provider;
   final int modelCount;
+
+  /// How many models this provider has listed since it was first watched
+  /// that the user has not marked as seen. Above zero puts a badge saying so
+  /// beside the icon.
+  final int newModelCount;
   final AiProviderCardStatus status;
   final VoidCallback onTap;
 
@@ -109,6 +115,7 @@ class AiProviderCard extends StatelessWidget {
                 providerType: provider.inferenceProviderType,
                 menuActions: menuActions,
                 isDraft: isProviderDraft(provider),
+                newModelCount: newModelCount,
               ),
               SizedBox(height: tokens.spacing.step3),
               Text(
@@ -160,7 +167,8 @@ class AiProviderCard extends StatelessWidget {
 
 /// Top row of a provider / profile card: colored icon square on the
 /// left, optional `DRAFT` badge in the middle (only when [isDraft] is
-/// true), three-dot overflow menu on the right.
+/// true), a count of new models beside it while [newModelCount] is above
+/// zero, three-dot overflow menu on the right.
 ///
 /// The badge lets a half-configured provider (cloud row saved via
 /// "Save as draft" with no API key yet) be told apart from a fully
@@ -173,6 +181,7 @@ class _CardHeaderRow extends StatelessWidget {
     required this.providerType,
     required this.menuActions,
     this.isDraft = false,
+    this.newModelCount = 0,
   });
 
   final Color accent;
@@ -180,6 +189,7 @@ class _CardHeaderRow extends StatelessWidget {
   final InferenceProviderType? providerType;
   final List<AiCardMenuAction> menuActions;
   final bool isDraft;
+  final int newModelCount;
 
   @override
   Widget build(BuildContext context) {
@@ -197,6 +207,12 @@ class _CardHeaderRow extends StatelessWidget {
           DesignSystemBadge.outlined(
             label: messages.aiProviderCardDraftBadge,
             tone: DesignSystemBadgeTone.secondary,
+          ),
+        ],
+        if (newModelCount > 0) ...[
+          SizedBox(width: tokens.spacing.step2),
+          DesignSystemBadge.filled(
+            label: messages.aiModelWatchNewModelsTitle(newModelCount),
           ),
         ],
         const Spacer(),

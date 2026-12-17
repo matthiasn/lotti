@@ -16,6 +16,11 @@ one.
   ready-made setup, so nobody has to assemble one model slot at a time.
   ElevenLabs connects the same way but only speaks: its voices fill a profile's
   *Read aloud* slot.
+- **Tells you when a provider lists a new model.** A switch on the provider's
+  page, off by default and kept on this device, has Lotti look at that
+  provider's model list after start and every few hours. A model that was not
+  there before gets a banner, a count on the provider's card and a "New" mark
+  in its model list, until you mark it as seen.
 - **Transcribes voice notes**, using a cloud service, a local server, or
   downloaded sherpa-onnx speech models running directly on the device.
 - **Summarises a recording in three depths** — a one-line label, a short TLDR,
@@ -69,6 +74,7 @@ lib/features/ai/
 ├── helpers/        # prompt building and context injection
 ├── util/           # profile resolution, seeding, locality
 ├── database/       # AiConfigDb, embedding stores
+├── model_watch/    # which models each watched provider has listed, and the checks
 ├── model_files/   # verified downloads of pinned model files
 ├── on_device_embedding/  # EmbeddingGemma: download, tokenizer, ONNX embedder
 ├── embedding_sync/ # sharing vectors with the user's other devices
