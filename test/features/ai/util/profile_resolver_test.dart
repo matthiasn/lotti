@@ -996,6 +996,86 @@ void main() {
     });
   });
 
+  group('profile thinking levels', () {
+    final thinking = testAiModel(
+      id: 'thinking-row',
+      providerModelId: 'deepseek-v4.1-flash-1017',
+    );
+    final highEnd = testAiModel(
+      id: 'high-end-row',
+      providerModelId: 'mistral-large-4-0',
+    );
+    final override = testAiModel(
+      id: 'override-row',
+      providerModelId: 'deepseek-v4.1-flash-1214',
+    );
+    final profile =
+        testInferenceProfile(
+          id: 'profile',
+          thinkingModelId: thinking.id,
+        ).copyWith(
+          thinkingHighEndModelId: highEnd.id,
+          imageRecognitionModelId: thinking.id,
+          thinkingLevels: const {
+            ProfileThinkingSlot.thinking: GeminiThinkingMode.high,
+            ProfileThinkingSlot.thinkingHighEnd: GeminiThinkingMode.medium,
+          },
+        );
+
+    setUp(() {
+      final configs = <String, AiConfig>{
+        profile.id: profile,
+        thinking.id: thinking,
+        highEnd.id: highEnd,
+        override.id: override,
+        'provider-1': testInferenceProvider(),
+      };
+      when(
+        () => mockAiConfig.getConfigById(any()),
+      ).thenAnswer((call) async => configs[call.positionalArguments.first]);
+      when(() => mockAiConfig.getConfigsByType(AiConfigType.model)).thenAnswer(
+        (_) async => configs.values.whereType<AiConfigModel>().toList(),
+      );
+    });
+
+    test("put each slot's level on that slot's model", () async {
+      final resolved = (await resolver.resolveByProfileId(profile.id))!;
+
+      expect(
+        resolved.thinkingModel?.geminiThinkingMode,
+        GeminiThinkingMode.high,
+      );
+      expect(
+        resolved.thinkingHighEndModel?.geminiThinkingMode,
+        GeminiThinkingMode.medium,
+      );
+      // No level of its own: the same row, at the row's saved level.
+      expect(resolved.imageRecognitionModel, thinking);
+      // An empty chat slot runs on the thinking model, level included.
+      expect(
+        resolved.effectiveChatModel?.geminiThinkingMode,
+        GeminiThinkingMode.high,
+      );
+    });
+
+    test("leave an agent's own thinking model at its row's level", () async {
+      final setup = await resolver.resolveSetup(
+        AgentInferenceSetup(
+          mode: AgentInferenceSetupMode.configured,
+          origin: AgentInferenceSetupOrigin.user,
+          baseProfileId: profile.id,
+          thinkingModelOverrideId: override.id,
+        ),
+      );
+
+      expect(setup.profile?.thinkingModel, override);
+      expect(
+        setup.profile?.thinkingHighEndModel?.geminiThinkingMode,
+        GeminiThinkingMode.medium,
+      );
+    });
+  });
+
   group('resolveByProfileId', () {
     test('resolves valid profile by ID', () async {
       final profile = testInferenceProfile(

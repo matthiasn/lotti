@@ -3071,6 +3071,18 @@ data: not valid json 5
       },
     );
 
+    test('switches DeepSeek V4.1 Flash between none and high', () {
+      String? wire(GeminiThinkingMode m) =>
+          MistralInferenceRepository.reasoningEffortWireValue(
+            model: 'deepseek-v4-1-flash-1017',
+            thinkingMode: m,
+          );
+      // Mistral lets it answer without thinking unless asked, so off is
+      // sent too, never left to the default.
+      expect(wire(GeminiThinkingMode.low), 'none');
+      expect(wire(GeminiThinkingMode.high), 'high');
+    });
+
     test('is null for a model without adjustable reasoning', () {
       expect(
         MistralInferenceRepository.reasoningEffortWireValue(

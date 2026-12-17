@@ -74,20 +74,31 @@ Modell.
 
 Ordne beim Bearbeiten benötigte Fähigkeiten zu:
 
-- **Gedanken**: erforderliches allgemeines Textmodell.
-- **Chat-Modell**: antwortet in Chats; ohne Auswahl nutzt es das Denkmodell.
-- **Denken (High-End)**: fähigerer Pfad für ausdrücklich angeforderte Aufgaben.
+- **Standardmodell**: erforderlich; Agenten laufen darauf, und es ist das
+  allgemeine Textmodell, auf das andere Plätze zurückfallen.
+- **Chat-Modell**: antwortet in Chats; ohne Auswahl nutzt es das Standardmodell.
+- **High-End-Modell**: fähigeres Modell für ausdrücklich angeforderte Aufgaben,
+  etwa das Schreiben von Dokumenten.
 - **Bilderkennung**: analysiert Bilder.
 - **Transkription**: wandelt Audio in Text.
 - **Audio-Nachbearbeitung**: korrigiert ein Transkript anhand des
-  Sprachwörterbuchs und schreibt die Zusammenfassung der Aufnahme; ohne
-  Auswahl nutzt es das Denkmodell.
+  Sprachwörterbuchs und schreibt die Zusammenfassung der Aufnahme; ohne Auswahl
+  nutzt es das Standardmodell.
 - **Bilderzeugung**: erstellt Aufgabengrafiken und andere Bilder. Der aktuelle
   integrierte Weg für Bilderzeugung verwendet einen eingerichteten entfernten
   Anbieter. Wähle ihn und die übermittelten Referenzen daher mit derselben
   Sorgfalt wie jeden anderen Cloud-Inferenzweg.
 - **Vorlesen**: das Cloud-Sprachmodell, das Zusammenfassungen und Antworten
   vorliest; ohne Auswahl nutzt es die Stimme auf dem Gerät.
+
+Unter einem Platz, dessen Modell nachdenken kann, legst du fest, wie viel es in
+diesem Profil nachdenkt: mit dem Schalter **Vor dem Antworten nachdenken** bei
+Modellen, die entweder nachdenken oder nicht, etwa DeepSeek V4.1 Flash, oder mit
+der **Denkstufe** bei Modellen mit abgestuften Stufen, etwa Mistral Large 4 und
+Gemini 3. Dasselbe Modell kann so in einem Profil nachdenken und in einem
+anderen sofort antworten.
+Andere Modelle zeigen dort keine Einstellung und folgen der Vorgabe ihres
+Anbieters.
 
 Unter **Automatisierte Fähigkeiten** am Ende des Formulars schaltest du ein,
 welche Fähigkeiten — Transkription und Bildanalyse — mit diesem Profil von
@@ -96,7 +107,7 @@ einen belegten Platz.
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Editor des Project-Waddle-Kommando-Profils mit Name, Beschreibung und Modellplätzen für Denken, Chat-Modell, Denken (High-End), Bilderkennung, Transkription, Audio-Nachbearbeitung und Bilderzeugung"
+  alt="Editor des Project-Waddle-Kommando-Profils mit Name, Beschreibung und Modellplätzen für Standardmodell, Chat-Modell, High-End-Modell, Bilderkennung, Transkription, Audio-Nachbearbeitung und Bilderzeugung"
   caption="Ein Profil routet jede Project-Waddle-Modalität, ohne Modellwahlen in Aufgaben zu wiederholen."
 />
 

@@ -17295,7 +17295,7 @@ abstract class AppLocalizations {
   /// No description provided for @inferenceProfileAudioPostProcessingUsesThinking.
   ///
   /// In en, this message translates to:
-  /// **'Uses thinking model when unset'**
+  /// **'Uses default model when unset'**
   String get inferenceProfileAudioPostProcessingUsesThinking;
 
   /// No description provided for @inferenceProfileChat.
@@ -17307,7 +17307,7 @@ abstract class AppLocalizations {
   /// No description provided for @inferenceProfileChatUsesThinking.
   ///
   /// In en, this message translates to:
-  /// **'Uses thinking model when unset'**
+  /// **'Uses default model when unset'**
   String get inferenceProfileChatUsesThinking;
 
   /// No description provided for @inferenceProfileChooseModelTitle.
@@ -17327,6 +17327,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create Profile'**
   String get inferenceProfileCreateTitle;
+
+  /// No description provided for @inferenceProfileDefaultModelHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents wake on this model. Chat and audio post-processing use it when left empty.'**
+  String get inferenceProfileDefaultModelHelper;
 
   /// No description provided for @inferenceProfileDescriptionLabel.
   ///
@@ -17505,7 +17511,7 @@ abstract class AppLocalizations {
   /// No description provided for @inferenceProfileSkillUsesModel.
   ///
   /// In en, this message translates to:
-  /// **'Uses {slotName} model'**
+  /// **'Uses the {slotName} slot'**
   String inferenceProfileSkillUsesModel(String slotName);
 
   /// No description provided for @inferenceProfilesTitle.
@@ -17514,22 +17520,40 @@ abstract class AppLocalizations {
   /// **'Inference Profiles'**
   String get inferenceProfilesTitle;
 
+  /// No description provided for @inferenceProfileThinkBeforeAnswering.
+  ///
+  /// In en, this message translates to:
+  /// **'Think before answering'**
+  String get inferenceProfileThinkBeforeAnswering;
+
+  /// No description provided for @inferenceProfileThinkBeforeAnsweringDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The model works through the problem first: deeper answers, but slower and more tokens.'**
+  String get inferenceProfileThinkBeforeAnsweringDescription;
+
   /// No description provided for @inferenceProfileThinking.
   ///
   /// In en, this message translates to:
-  /// **'Thinking'**
+  /// **'Default model'**
   String get inferenceProfileThinking;
 
   /// No description provided for @inferenceProfileThinkingHighEnd.
   ///
   /// In en, this message translates to:
-  /// **'Thinking (High-End)'**
+  /// **'High-end model'**
   String get inferenceProfileThinkingHighEnd;
+
+  /// No description provided for @inferenceProfileThinkingLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking level'**
+  String get inferenceProfileThinkingLevel;
 
   /// No description provided for @inferenceProfileThinkingRequired.
   ///
   /// In en, this message translates to:
-  /// **'A thinking model is required'**
+  /// **'A default model is required'**
   String get inferenceProfileThinkingRequired;
 
   /// No description provided for @inferenceProfileTranscription.
@@ -20263,18 +20287,6 @@ abstract class AppLocalizations {
   /// **'Max completion tokens'**
   String get modelEditMaxTokensLabel;
 
-  /// No description provided for @modelEditMistralThinkingDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Mistral works through the problem first: deeper answers, but slower and more tokens.'**
-  String get modelEditMistralThinkingDescription;
-
-  /// No description provided for @modelEditMistralThinkingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Think before answering'**
-  String get modelEditMistralThinkingLabel;
-
   /// No description provided for @modelEditModalityNoneSelected.
   ///
   /// In en, this message translates to:
@@ -20326,13 +20338,13 @@ abstract class AppLocalizations {
   /// No description provided for @modelEditReasoningDescription.
   ///
   /// In en, this message translates to:
-  /// **'This model uses extended thinking / chain-of-thought.'**
+  /// **'This model can think before answering. For supported models, a profile sets how much it thinks.'**
   String get modelEditReasoningDescription;
 
   /// No description provided for @modelEditReasoningLabel.
   ///
   /// In en, this message translates to:
-  /// **'Reasoning model'**
+  /// **'Capable of thinking'**
   String get modelEditReasoningLabel;
 
   /// No description provided for @modelEditSectionCapabilities.

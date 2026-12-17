@@ -60,6 +60,8 @@ import 'support/task_agent_workflow_eval_harness.dart';
 ///   fvm flutter test test/features/ai/eval/penguin_wake_workflow_eval_live_test.dart
 /// ```
 void main() {
+  // The harness fakes the documents path through the test binding.
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(registerAllFallbackValues);
 
   test(

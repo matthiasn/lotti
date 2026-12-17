@@ -77,16 +77,17 @@ mostra quale modello serve ogni slot configurato.
 
 Modifica un profilo per assegnare i modelli alle capacità che usi:
 
-- **Pensare** è il modello di testo generale obbligatorio.
+- **Modello predefinito** è obbligatorio: gli agenti girano su di esso ed è il
+  modello di testo generale a cui ricorrono gli altri spazi.
 - **Modello di chat** risponde nelle chat; se non è impostato usa il modello
-  di pensiero.
-- **Pensare (High-End)** può gestire il lavoro che richiede esplicitamente il
-  percorso di ragionamento più capace.
+  predefinito.
+- **Modello di fascia alta** gestisce il lavoro che richiede esplicitamente il
+  modello più capace, come scrivere documenti.
 - **Riconoscimento delle immagini** analizza le immagini.
 - **Trascrizione** converte l'audio in testo.
 - **Post-elaborazione audio** corregge una trascrizione in base al dizionario
   vocale e scrive il riepilogo della registrazione; se non è impostata usa il
-  modello di pensiero.
+  modello predefinito.
 - **Generazione di immagini** crea le copertine delle attività e altre
   immagini generate. L'attuale percorso integrato di generazione di immagini
   usa un provider remoto configurato, quindi scegli quel provider e i
@@ -95,6 +96,14 @@ Modifica un profilo per assegnare i modelli alle capacità che usi:
 - **Lettura ad alta voce** è il modello vocale cloud che legge ad alta voce
   riepiloghi e risposte; se non è impostato usa la voce sul dispositivo.
 
+Sotto uno spazio il cui modello sa ragionare, scegli quanto ragiona in questo
+profilo: l’interruttore **Pensa prima di rispondere** per i modelli che
+ragionano o no, come DeepSeek V4.1 Flash, oppure il **Livello di ragionamento**
+per i modelli con livelli graduati, come Mistral Large 4 e Gemini 3. Lo stesso
+modello può così ragionare in un profilo e rispondere subito in un altro.
+Gli altri modelli non mostrano alcun controllo e seguono l’impostazione
+predefinita del fornitore.
+
 In **Abilità automatizzate**, alla fine del modulo, attiva quali abilità —
 trascrizione e analisi delle immagini — vengono eseguite da sole con questo
 profilo. Ciascuna usa il modello del suo slot, quindi l'interruttore richiede
@@ -102,7 +111,7 @@ che quello slot sia compilato.
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Editor del profilo Comando del progetto Waddle con nome, descrizione e gli slot dei modelli Pensare, Modello di chat, Pensare (High-End), Riconoscimento delle immagini, Trascrizione, Post-elaborazione audio e Generazione di immagini"
+  alt="Editor del profilo Comando del progetto Waddle con nome, descrizione e gli slot dei modelli Modello predefinito, Modello di chat, Modello di fascia alta, Riconoscimento delle immagini, Trascrizione, Post-elaborazione audio e Generazione di immagini"
   caption="Un solo profilo instrada ogni modalità di Project Waddle senza ripetere le scelte dei modelli tra le attività."
 />
 

@@ -12,6 +12,7 @@ import 'package:lotti/features/ai/state/inference_profile_controller.dart';
 import 'package:lotti/features/ai/state/paired_sync_nodes_provider.dart';
 import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
 import 'package:lotti/features/ai/ui/inference_profile_form.dart';
+import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
 import 'package:lotti/features/ai/ui/settings/form_bottom_bar.dart';
 import 'package:lotti/features/ai/ui/widgets/profile_pinning_selector.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -136,7 +137,7 @@ void main() {
               ),
             );
           } else {
-            expect(find.text('Uses thinking model when unset'), findsOneWidget);
+            expect(find.text('Uses default model when unset'), findsOneWidget);
             await tester.tap(_pickerTapTarget('Chat model'));
             await tester.pumpAndSettle();
             await tester.tap(find.text('Fast chat'));
@@ -203,7 +204,7 @@ void main() {
             expect(
               find.descendant(
                 of: _pickerField('Audio post-processing'),
-                matching: find.text('Uses thinking model when unset'),
+                matching: find.text('Uses default model when unset'),
               ),
               findsOneWidget,
             );
@@ -352,23 +353,28 @@ void main() {
       expect(switchTile.value, isTrue);
     });
 
-    testWidgets('shows all seven model slot fields', (tester) async {
+    testWidgets('shows all eight model slot fields', (tester) async {
+      // Tall enough that the lazy list builds every slot.
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(buildSubject());
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(
-        find.byType(SettingsPickerField, skipOffstage: false),
-        findsNWidgets(7),
+        find.byType(ModelSlotField, skipOffstage: false),
+        findsNWidgets(8),
       );
       for (final label in [
-        'Thinking *',
+        'Default model *',
         'Chat model',
-        'Thinking (High-End)',
+        'High-end model',
         'Image Recognition',
         'Transcription',
         'Audio post-processing',
         'Image Generation',
+        'Read aloud',
       ]) {
         expect(find.text(label, skipOffstage: false), findsOneWidget);
       }
@@ -591,9 +597,9 @@ void main() {
       // Verify each model slot label and its placeholder are present.
       // Use scrollUntilVisible since the ListView may not render all at once.
       for (final label in [
-        'Thinking *',
+        'Default model *',
         'Chat model',
-        'Thinking (High-End)',
+        'High-end model',
         'Image Recognition',
         'Transcription',
         'Audio post-processing',
@@ -632,7 +638,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(
-        find.text('A thinking model is required'),
+        find.text('A default model is required'),
         findsOneWidget,
       );
     });
@@ -819,7 +825,7 @@ void main() {
           findsOneWidget,
         );
         final field = tester.widget<SettingsPickerField>(
-          _pickerField('Thinking *'),
+          _pickerField('Default model *'),
         );
         expect(field.enabled, isTrue);
 
@@ -1255,13 +1261,13 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
 
           final thinkingField = tester.widget<SettingsPickerField>(
-            _pickerField('Thinking *'),
+            _pickerField('Default model *'),
           );
           expect(thinkingField.valueText, 'Claude Sonnet');
           expect(
             find
                 .descendant(
-                  of: _pickerField('Thinking *'),
+                  of: _pickerField('Default model *'),
                   matching: find.text('Choose a model…'),
                 )
                 .hitTestable(),
@@ -1771,7 +1777,7 @@ void main() {
 
         // Should show "Uses Transcription model".
         expect(
-          find.text('Uses Transcription model'),
+          find.text('Uses the Transcription slot'),
           findsAtLeastNWidgets(1),
         );
       });
@@ -1874,7 +1880,7 @@ void main() {
 
       // Scroll to the high-end slot and select a model.
       await tester.scrollUntilVisible(
-        find.text('Thinking (High-End)', skipOffstage: false),
+        find.text('High-end model', skipOffstage: false),
         200,
         scrollable: find.byType(Scrollable).first,
       );
@@ -1882,7 +1888,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       // Tap the high-end thinking slot (second InkWell).
-      await tester.tap(_pickerTapTarget('Thinking (High-End)').first);
+      await tester.tap(_pickerTapTarget('High-end model').first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -2275,7 +2281,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         expect(fakeProfileController.savedProfiles, isEmpty);
-        expect(find.text('A thinking model is required'), findsOneWidget);
+        expect(find.text('A default model is required'), findsOneWidget);
       },
     );
   });
@@ -2500,7 +2506,10 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(
-        find.descendant(of: tile, matching: find.text('Uses Thinking model')),
+        find.descendant(
+          of: tile,
+          matching: find.text('Uses the Default model slot'),
+        ),
         findsOneWidget,
       );
       expect(_toggleIn(tester, tile).value, isTrue);
@@ -2796,6 +2805,198 @@ void main() {
   /// exercises ONE branch of the `aiConfigByIdProvider.when(...)` switch
   /// (loading / error / not-a-profile data / matching profile data) by
   /// driving the upstream Riverpod future via an override.
+
+  group('thinking level per slot', () {
+    final melious = AiTestDataFactory.createTestProvider(
+      id: 'melious',
+      type: InferenceProviderType.melious,
+    );
+    final mistral = AiTestDataFactory.createTestProvider(
+      id: 'mistral',
+      type: InferenceProviderType.mistral,
+    );
+    final deepseek = testAiModel(
+      id: 'deepseek-row',
+      providerModelId: 'deepseek-v4.1-flash-1017',
+      inferenceProviderId: 'melious',
+      name: 'DeepSeek V4.1 Flash',
+    ).copyWith(supportsFunctionCalling: true);
+    final glm = testAiModel(
+      id: 'glm-row',
+      providerModelId: 'glm-5.2',
+      inferenceProviderId: 'melious',
+      name: 'GLM 5.2',
+    ).copyWith(supportsFunctionCalling: true);
+    final large = testAiModel(
+      id: 'large-row',
+      providerModelId: 'mistral-large-4-0',
+      inferenceProviderId: 'mistral',
+      name: 'Mistral Large 4',
+    );
+
+    Future<AiConfigInferenceProfile> save(WidgetTester tester) async {
+      await tester.tap(
+        find.widgetWithIcon(DesignSystemButton, LottiIcons.save),
+      );
+      await tester.pumpAndSettle();
+      return fakeProfileController.savedProfiles.single;
+    }
+
+    testWidgets('DeepSeek on Melious gets a think switch, off until switched '
+        'on, and the profile saves its level', (tester) async {
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile: testInferenceProfile(thinkingModelId: deepseek.id),
+          models: [deepseek],
+          providers: [melious],
+        ),
+      );
+      await tester.pumpAndSettle();
+      final row = find.widgetWithText(ListTile, 'Think before answering');
+      expect(_toggleIn(tester, row).value, isFalse);
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(_toggleIn(tester, row).value, isTrue);
+
+      expect((await save(tester)).thinkingLevels, {
+        ProfileThinkingSlot.thinking: GeminiThinkingMode.high,
+      });
+    });
+
+    testWidgets('Mistral Large 4 offers only the levels it takes', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile: testInferenceProfile(
+            thinkingModelId: glm.id,
+          ).copyWith(thinkingHighEndModelId: large.id),
+          models: [glm, large],
+          providers: [melious, mistral],
+        ),
+      );
+      await tester.pumpAndSettle();
+      // GLM on Melious keeps the provider's own thinking: no control.
+      expect(find.text('Think before answering'), findsNothing);
+
+      await tester.scrollUntilVisible(
+        _pickerField('Thinking level'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(_pickerTapTarget('Thinking level').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Minimal'), findsNothing);
+      await tester.tap(find.text('High'));
+      await tester.pumpAndSettle();
+
+      expect((await save(tester)).thinkingLevels, {
+        ProfileThinkingSlot.thinkingHighEnd: GeminiThinkingMode.high,
+      });
+    });
+
+    testWidgets("choosing another model drops the slot's level", (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile:
+              testInferenceProfile(
+                thinkingModelId: deepseek.id,
+              ).copyWith(
+                thinkingLevels: const {
+                  ProfileThinkingSlot.thinking: GeminiThinkingMode.high,
+                },
+              ),
+          models: [deepseek, glm],
+          providers: [melious],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        _toggleIn(
+          tester,
+          find.widgetWithText(ListTile, 'Think before answering'),
+        ).value,
+        isTrue,
+      );
+
+      await tester.tap(_pickerTapTarget('Default model *').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('GLM 5.2'));
+      await tester.pumpAndSettle();
+      expect(find.text('Think before answering'), findsNothing);
+
+      final saved = await save(tester);
+      expect(saved.thinkingModelId, glm.id);
+      expect(saved.thinkingLevels, isEmpty);
+    });
+
+    testWidgets('Gemini 3 Pro gets the level picker and shows the level '
+        'it is sent', (tester) async {
+      final gemini = AiTestDataFactory.createTestProvider(
+        id: 'gemini',
+        type: InferenceProviderType.gemini,
+      );
+      final pro = testAiModel(
+        id: 'pro-row',
+        providerModelId: 'gemini-3.1-pro-preview',
+        inferenceProviderId: 'gemini',
+        name: 'Gemini 3.1 Pro',
+      ).copyWith(supportsFunctionCalling: true);
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile: testInferenceProfile(thinkingModelId: pro.id)
+              .copyWith(
+                thinkingLevels: const {
+                  ProfileThinkingSlot.thinking: GeminiThinkingMode.medium,
+                },
+              ),
+          models: [pro],
+          providers: [gemini],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Both levels think, so no on/off switch; medium is sent as high.
+      expect(find.text('Think before answering'), findsNothing);
+      expect(
+        find.descendant(
+          of: _pickerField('Thinking level'),
+          matching: find.text('High'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets("picking the slot's own model again keeps its level", (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile:
+              testInferenceProfile(
+                thinkingModelId: deepseek.id,
+              ).copyWith(
+                thinkingLevels: const {
+                  ProfileThinkingSlot.thinking: GeminiThinkingMode.high,
+                },
+              ),
+          models: [deepseek],
+          providers: [melious],
+        ),
+      );
+      await tester.pumpAndSettle();
+      final row = find.widgetWithText(ListTile, 'Think before answering');
+
+      // With one candidate the picker hands back that model without opening.
+      await tester.tap(_pickerTapTarget('Default model *').first);
+      await tester.pumpAndSettle();
+      expect(_toggleIn(tester, row).value, isTrue);
+    });
+  });
 }
 
 class _FakeInferenceProfileController extends InferenceProfileController {

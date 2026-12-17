@@ -538,11 +538,24 @@ structured provider detail with a correlation id.
 
 # Gemini thinking mode
 
-Effort is stored on the model row as `AiConfigModel.geminiThinkingMode`,
-defaulting to `low` so older rows without the JSON key deserialize to the faster
-setting. This is a default **for the saved model row, not a global policy**:
-popup-triggered skills can override it for one invocation. The model edit form
-shows the selector only when the row's owning provider is Gemini.
+Effort is set **per model slot of an inference profile**
+(`AiConfigInferenceProfile.thinkingLevels`, keyed by `ProfileThinkingSlot`), so
+one model row can think in one profile and answer straight away in another.
+`ProfileResolver` copies a slot's level onto that slot's resolved model as
+`AiConfigModel.geminiThinkingMode`, which is what every call site reads; a slot
+without a level keeps the row's saved value, defaulting to `low` so older rows
+without the JSON key deserialize to the faster setting. An agent's own
+thinking-model override is not a profile slot and keeps its row's value.
+Popup-triggered skills can still override the level for one invocation. The
+model edit page no longer edits it: its *Capable of thinking* switch is the
+`isReasoningModel` flag. The profile form shows a level control under a slot
+only for a model whose thinking Lotti sets (`thinkingLevelsFor`): Gemini 3
+Flash (all four levels), Gemini 3 Pro (low, high; the levels `effectiveMode`
+sends), Mistral Large 4 (low, medium, high), and a *Think before answering*
+switch (low or high) for Mistral Small, Medium and DeepSeek V4.1 Flash and for
+DeepSeek V4.1 Flash on Melious. A saved level the model does not take shows as
+the one it is sent. Choosing another model for a slot drops its level; the
+picker handing back the same model keeps it.
 
 ![Gemini thinking mode](diagrams/provider-routing-4.svg)
 
@@ -552,9 +565,10 @@ shows the selector only when the row's owning provider is Gemini.
 ```mermaid
 flowchart TD
   %% draw: {"focal":["Override"]}
-  Settings["InferenceModelEditPage"] --> ModelRow["AiConfig.model<br/>geminiThinkingMode"]
-  Profile["AiConfig.inferenceProfile<br/>AiConfigModel.id slot"] --> Resolver["ProfileResolver / resolveInferenceProviderForProfileSlot"]
-  Resolver --> ModelRow
+  Settings["InferenceProfileForm<br/>level per slot"] --> Profile["AiConfig.inferenceProfile<br/>AiConfigModel.id slot + thinkingLevels"]
+  Profile --> Resolver["ProfileResolver / resolveInferenceProviderForProfileSlot"]
+  Row["AiConfig.model<br/>saved geminiThinkingMode"] --> Resolver
+  Resolver --> ModelRow["Resolved slot model<br/>slot level, else row's"]
   Popup["AI popup skill run"] --> ModelPick["Model picker"]
   ModelPick --> EffortPick{"Gemini provider?"}
   EffortPick -->|yes| Override["Per-run thinking mode"]
@@ -591,16 +605,16 @@ There is no app-wide reasoning setting. Each provider's API accepts a different
 field, or none, so each repository decides on its own, and **that is deliberate
 policy, not drift waiting to be unified**: a shared knob would have to either
 send fields some APIs reject or silently mean different things per provider.
-Gemini, above, and Mistral's adjustable-reasoning models, below, are the
-only ones with a user-facing control; both live in the model row's
-`geminiThinkingMode` field.
+Gemini 3, above, Mistral's adjustable-reasoning models and DeepSeek V4.1 Flash
+on Melious, below, are the only ones with a user-facing control: the profile
+slot's thinking level, carried on the resolved model's `geminiThinkingMode`.
 
 | Provider | What is sent | Where |
 |----------|--------------|-------|
 | Gemini | `thinkingConfig` on every native request; `reasoning_effort` on the audio and image paths for Gemini 3 only | Section above |
 | Ollama | `think: true` for model ids starting with `gemma4`, nothing otherwise; the separate `thinking` field comes back wrapped in `<think>` tags so the shared parser can split it out | `OllamaApiClient.shouldEnableThinking` |
-| Melious | The caller's effort unchanged, except for `qwen3.8-27b` and `qwen3.8-max`, which reject a request without one: those get `low` when the caller set nothing and `medium` in place of `high` | `MeliousInferenceRepository.resolveReasoningEffort` |
-| Mistral | `reasoning_effort` only for the [adjustable-reasoning models](https://docs.mistral.ai/studio-api/conversations/reasoning) (`mistral-small-latest`, `mistral-medium-3-5`, `mistral-large-4-0`), each of which rejects any value it does not list with a 400: the caller's effort, else the row's thinking setting (the model page's *Think before answering* switch). Small and Medium take just `none` (minimal, low) and `high` (medium, high); Large 4 (`mistralGradedReasoningModelIds`) takes `low` (minimal, low), `medium` and `high`, and rejects `none`. Value sets probed on the live API on 2026-10-31. Other Mistral models get nothing. Large 4 always reasons and refuses greedy sampling while it does (HTTP 400 `invalid_request_greedy_sampling`, code 3054, seen 2026-11-02), so a requested temperature of 0 is left out for it and the server's default applies (`mistralRequestTemperature`) Streamed `thinking` chunks come back wrapped in `<think>` tags, as Ollama's do | `MistralInferenceRepository.reasoningEffortWireValue`, `MistralStreamContent` |
+| Melious | The caller's effort unchanged, except for `qwen3.8-27b` and `qwen3.8-max`, which reject a request without one: those get `low` when the caller set nothing and `medium` in place of `high`. DeepSeek V4.1 Flash (alias and dated snapshots) reasons on every turn unless told otherwise, so when the caller set no effort it gets `none` at a level of minimal or low and nothing (Melious' default, thinking) at medium or high; measured 2026-12-17, `none` took a task-agent wake from 4.8–7.6 s to 1.4–3.5 s | `MeliousInferenceRepository.resolveReasoningEffort`, `thinkingSwitchEffort` |
+| Mistral | `reasoning_effort` only for the [adjustable-reasoning models](https://docs.mistral.ai/studio-api/conversations/reasoning) (`mistral-small-latest`, `mistral-medium-3-5`, `mistral-large-4-0`) and DeepSeek V4.1 Flash (`deepseek-v4-1-flash-1017`, probed 2026-12-17; it does not reason unless asked), each of which rejects any value it does not list with a 400: the caller's effort, else the model's level (its profile slot's, else the row's). Small, Medium and DeepSeek take just `none` (minimal, low) and `high` (medium, high); Large 4 (`mistralGradedReasoningModelIds`) takes `low` (minimal, low), `medium` and `high`, and rejects `none`. Value sets probed on the live API on 2026-10-31. Other Mistral models get nothing. Large 4 always reasons and refuses greedy sampling while it does (HTTP 400 `invalid_request_greedy_sampling`, code 3054, seen 2026-11-02), so a requested temperature of 0 is left out for it and the server's default applies (`mistralRequestTemperature`) Streamed `thinking` chunks come back wrapped in `<think>` tags, as Ollama's do | `MistralInferenceRepository.reasoningEffortWireValue`, `MistralStreamContent` |
 | OpenAI, OpenRouter, Anthropic, Alibaba, Nebius, oMLX, generic | The caller's `reasoningEffort` unchanged on the OpenAI-compatible path; Anthropic's native `thinking` block is never sent, and oMLX's catalog only flags which models reason | `CloudInferenceGenerate` |
 
 Every reasoning trace travels inside `<think>` tags in the streamed content, so
@@ -611,11 +625,11 @@ and display as is — tomorrow's note, for one — and every skill run's collect
 text (`SkillInferenceRunner._collectStream`), so an image analysis or summary
 from a reasoning model is saved without its trace.
 
-Skill runs resolve the mode per target (`_thinkingModeForTarget`): Gemini 3 rows
-as above, and Mistral adjustable-reasoning rows from their *Think before
-answering* switch (off is the row's default `low`), which
-`reasoningEffortWireValue` turns into a value the model accepts. Other targets
-get no mode.
+Skill runs resolve the mode per target (`_thinkingModeForTarget`): Gemini 3 as
+above, and Mistral adjustable-reasoning models and DeepSeek V4.1 Flash on Melious
+from the model's level (off is the default `low`), which
+`reasoningEffortWireValue` or `thinkingSwitchEffort` turns into a value the model
+accepts. Other targets get no mode.
 
 On the pass-through providers the effort is whatever the call site asks for, and
 only four call sites ask: the goal check-in compactor, the goal check-in digest,
@@ -623,7 +637,8 @@ the GitHub pull-request summary and person capture, all for `minimal`, to keep
 short summarisation cheap. Everything else sends no effort and gets the provider's
 default.
 
-A model row's `isReasoningModel` flag, combined with a prompt's `useReasoning`,
+A model row's `isReasoningModel` flag (*Capable of thinking* on the model page;
+filled from Melious' `reasoning_type`), combined with a prompt's `useReasoning`,
 changes only the temperature in `UnifiedAiInferenceRepository` — `1.0` instead
 of `0.6`, because OpenAI's reasoning models reject any other value — except on
 Mistral, which recommends 0.0–0.7 for every model and keeps `0.6`

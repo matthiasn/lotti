@@ -202,7 +202,7 @@ extension _ImageAnalysisInputCases on _SkillInferenceTestSetup {
             })
           >[
             (
-              name: "Mistral Large 4 sends the row's Think before answering",
+              name: "Mistral Large 4 sends the model's level",
               type: InferenceProviderType.mistral,
               modelId: 'mistral-large-4-0',
               saved: GeminiThinkingMode.high,
@@ -215,6 +215,20 @@ extension _ImageAnalysisInputCases on _SkillInferenceTestSetup {
               modelId: 'mistral-large-4-0',
               saved: GeminiThinkingMode.low,
               expected: GeminiThinkingMode.low,
+            ),
+            (
+              name: 'DeepSeek V4.1 Flash on Melious sends its level',
+              type: InferenceProviderType.melious,
+              modelId: 'deepseek-v4.1-flash-1017',
+              saved: GeminiThinkingMode.low,
+              expected: GeminiThinkingMode.low,
+            ),
+            (
+              name: 'another Melious model gets none',
+              type: InferenceProviderType.melious,
+              modelId: 'glm-5.2',
+              saved: GeminiThinkingMode.high,
+              expected: null,
             ),
             (
               name: 'a Mistral model without adjustable reasoning gets none',

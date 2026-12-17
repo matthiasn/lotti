@@ -10628,14 +10628,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Fără model selectat, se folosește modelul de gândire';
+      'Fără model selectat, se folosește modelul implicit';
 
   @override
   String get inferenceProfileChat => 'Model de chat';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Fără model de chat selectat, se folosește modelul de gândire';
+      'Fără model de chat selectat, se folosește modelul implicit';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Alegeți un model';
@@ -10645,6 +10645,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Creați un profil';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Agenții rulează pe acest model. Chatul și post-procesarea audio îl folosesc dacă rămân goale.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Descriere';
@@ -10750,21 +10754,32 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Utilizează modelul $slotName';
+    return 'Folosește locul $slotName';
   }
 
   @override
   String get inferenceProfilesTitle => 'Profile de inferență';
 
   @override
-  String get inferenceProfileThinking => 'Gândire';
+  String get inferenceProfileThinkBeforeAnswering =>
+      'Gândire înainte de răspuns';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Gândire (nivel înalt)';
+  String get inferenceProfileThinkBeforeAnsweringDescription =>
+      'Modelul analizează mai întâi problema: răspunsuri mai temeinice, dar mai lente și cu mai mulți tokeni.';
+
+  @override
+  String get inferenceProfileThinking => 'Model implicit';
+
+  @override
+  String get inferenceProfileThinkingHighEnd => 'Model de nivel înalt';
+
+  @override
+  String get inferenceProfileThinkingLevel => 'Nivel de gândire';
 
   @override
   String get inferenceProfileThinkingRequired =>
-      'Este necesar un model de gândire';
+      'Este necesar un model implicit';
 
   @override
   String get inferenceProfileTranscription => 'Transcriere';
@@ -12396,13 +12411,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get modelEditMaxTokensLabel => 'Tokenuri maxime de completare';
 
   @override
-  String get modelEditMistralThinkingDescription =>
-      'Mistral analizează mai întâi problema: răspunsuri mai temeinice, dar mai lente și cu mai mulți tokeni.';
-
-  @override
-  String get modelEditMistralThinkingLabel => 'Gândire înainte de răspuns';
-
-  @override
   String get modelEditModalityNoneSelected => 'Niciunul selectat';
 
   @override
@@ -12428,10 +12436,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Acest model folosește gândire extinsă / lanț de raționament.';
+      'Acest model poate gândi înainte de a răspunde. Pentru modelele acceptate, alegeți în profil cât gândește.';
 
   @override
-  String get modelEditReasoningLabel => 'Model cu raționament';
+  String get modelEditReasoningLabel => 'Poate gândi';
 
   @override
   String get modelEditSectionCapabilities => 'Capabilități';

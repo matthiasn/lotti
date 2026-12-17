@@ -77,15 +77,16 @@ varje konfigurerad plats.
 
 Redigera en profil för att tilldela modeller för de kapaciteter du använder:
 
-- **Tänkande** är den obligatoriska allmänna textmodellen.
-- **Chattmodell** svarar i chattar; den använder tänkandemodellen när den inte
+- **Standardmodell** krävs: agenter körs på den, och den är den allmänna
+  textmodell som andra platser faller tillbaka på.
+- **Chattmodell** svarar i chattar; den använder standardmodellen när den inte
   är angiven.
-- **Tänkande (avancerat)** kan hantera arbete som uttryckligen begär den mer
-  kapabla resonemangsvägen.
+- **Avancerad modell** hanterar arbete som uttryckligen ber om den mer kapabla
+  modellen, som att skriva dokument.
 - **Bildigenkänning** analyserar bilder.
 - **Transkription** omvandlar ljud till text.
 - **Efterbearbetning av ljud** rättar en transkription mot röstordlistan och
-  skriver inspelningens sammanfattning; den använder tänkandemodellen när den
+  skriver inspelningens sammanfattning; den använder standardmodellen när den
   inte är angiven.
 - **Bildgenerering** skapar uppgiftskonst och andra genererade bilder. Den
   nuvarande inbyggda bildgenereringsvägen använder en konfigurerad
@@ -94,6 +95,13 @@ Redigera en profil för att tilldela modeller för de kapaciteter du använder:
 - **Läs upp** är den molnbaserade talmodell som läser upp sammanfattningar och
   svar; den använder rösten på enheten när den inte är angiven.
 
+Under en plats vars modell kan tänka väljer du hur mycket den tänker i den här
+profilen: reglaget **Tänk före svar** för modeller som antingen tänker eller
+inte, som DeepSeek V4.1 Flash, eller **Tänkenivå** för modeller med steg, som
+Mistral Large 4 och Gemini 3. Samma modell kan alltså tänka i en profil och
+svara direkt i en annan.
+Andra modeller visar inget reglage där och följer leverantörens standard.
+
 Under **Automatiserade färdigheter** längst ned i formuläret slår du på vilka
 färdigheter — transkription och bildanalys — som körs av sig själva med den
 här profilen. Var och en använder modellen i sin plats, så reglaget kräver att
@@ -101,7 +109,7 @@ platsen är ifylld.
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Profilredigeraren för Projekt Waddle Command med namn, beskrivning och modellplatser för Tänkande, Chattmodell, Tänkande (avancerat), Bildigenkänning, Transkription, Efterbearbetning av ljud och Bildgenerering"
+  alt="Profilredigeraren för Projekt Waddle Command med namn, beskrivning och modellplatser för Standardmodell, Chattmodell, Avancerad modell, Bildigenkänning, Transkription, Efterbearbetning av ljud och Bildgenerering"
   caption="En profil ruttar varje Project Waddle-modalitet utan att modellval upprepas mellan uppgifter."
 />
 

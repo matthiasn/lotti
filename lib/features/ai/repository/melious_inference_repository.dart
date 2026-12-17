@@ -157,6 +157,21 @@ class MeliousInferenceRepository extends TranscriptionRepository {
     };
   }
 
+  /// The `reasoning_effort` that carries a profile slot's thinking level
+  /// ([thinkingMode]) to DeepSeek V4.1 Flash: `none` when thinking is off
+  /// (minimal, low), nothing when it is on, since Melious lets the model
+  /// reason by default. Null for every other model, which keeps its current
+  /// behaviour.
+  static ReasoningEffort? thinkingSwitchEffort(
+    String model,
+    GeminiThinkingMode? thinkingMode,
+  ) => switch (thinkingMode) {
+    GeminiThinkingMode.minimal || GeminiThinkingMode.low
+        when isMeliousDeepseekV41FlashModelId(model) =>
+      ReasoningEffort.none,
+    _ => null,
+  };
+
   /// Avoids Melious' broken forced-tool mode for DeepSeek V4.1 Flash.
   ///
   /// Live text and image probes on 2026-09-12 returned literal DSML with

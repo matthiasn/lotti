@@ -78,15 +78,16 @@ konfigureret slot.
 
 Rediger en profil for at tildele modeller til de kapaciteter, du bruger:
 
-- **Tænkning** er den påkrævede generelle tekstmodel.
-- **Chatmodel** svarer i chats; den bruger tænkemodellen, når den ikke er
+- **Standardmodel** er påkrævet: agenter kører på den, og den er den generelle
+  tekstmodel, som andre pladser falder tilbage på.
+- **Chatmodel** svarer i chats; den bruger standardmodellen, når den ikke er
   angivet.
-- **Tænkning (High-End)** kan håndtere arbejde, der eksplicit beder om den
-  mere kapable ræsonnementsvej.
+- **Avanceret model** håndterer arbejde, der udtrykkeligt beder om den mere
+  kapable model, som at skrive dokumenter.
 - **Billedgenkendelse** analyserer billeder.
 - **Udskrift** konverterer lyd til tekst.
 - **Efterbehandling af lyd** retter en transskription ud fra taleordbogen og
-  skriver optagelsens resumé; den bruger tænkemodellen, når den ikke er
+  skriver optagelsens resumé; den bruger standardmodellen, når den ikke er
   angivet.
 - **Billedgenerering** skaber opgavekunst og andre genererede billeder. Den
   nuværende indbyggede billedgenereringsvej bruger en konfigureret
@@ -95,6 +96,13 @@ Rediger en profil for at tildele modeller til de kapaciteter, du bruger:
 - **Læs højt** er den cloud-talemodel, der læser resuméer og svar højt; den
   bruger stemmen på enheden, når den ikke er angivet.
 
+Under en plads, hvis model kan tænke, vælger du, hvor meget den tænker i denne
+profil: kontakten **Tænk før svar** for modeller, der enten tænker eller ej, som
+DeepSeek V4.1 Flash, eller **Tænkeniveau** for modeller med trin, som Mistral
+Large 4 og Gemini 3. Den samme model kan altså tænke i én profil og svare med
+det samme i en anden.
+Andre modeller har ingen kontrol der og følger udbyderens standard.
+
 Under **Automatiserede færdigheder** nederst i formularen slår du til, hvilke
 færdigheder — transskription og billedanalyse — der kører af sig selv med
 denne profil. Hver bruger modellen fra sin slot, så kontakten kræver, at den
@@ -102,7 +110,7 @@ slot er udfyldt.
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Profilredigering for Projekt Waddle-kommando med navn, beskrivelse og modelslots til Tænkning, Chatmodel, Tænkning (High-End), Billedgenkendelse, Udskrift, Efterbehandling af lyd og Billedgenerering"
+  alt="Profilredigering for Projekt Waddle-kommando med navn, beskrivelse og modelslots til Standardmodel, Chatmodel, Avanceret model, Billedgenkendelse, Udskrift, Efterbehandling af lyd og Billedgenerering"
   caption="Én profil ruter alle Project Waddle-modaliteter uden at gentage modelvalg på tværs af opgaver."
 />
 

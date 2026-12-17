@@ -10449,14 +10449,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Gebruikt het denkmodel als er niets is ingesteld';
+      'Gebruikt het standaardmodel als er niets is ingesteld';
 
   @override
   String get inferenceProfileChat => 'Chatmodel';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Gebruikt het denkmodel als er niets is ingesteld';
+      'Gebruikt het standaardmodel als er niets is ingesteld';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Kies een model';
@@ -10466,6 +10466,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Profiel aanmaken';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Agents draaien op dit model. Chat en audionabewerking gebruiken het als ze leeg blijven.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Omschrijving';
@@ -10570,20 +10574,32 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Gebruik $slotName model';
+    return 'Gebruikt de plek $slotName';
   }
 
   @override
   String get inferenceProfilesTitle => 'Inferentieprofielen';
 
   @override
-  String get inferenceProfileThinking => 'Denken';
+  String get inferenceProfileThinkBeforeAnswering =>
+      'Nadenken voor het antwoord';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Denken (High-End)';
+  String get inferenceProfileThinkBeforeAnsweringDescription =>
+      'Het model denkt eerst over het probleem na: grondigere antwoorden, maar trager en meer tokens.';
 
   @override
-  String get inferenceProfileThinkingRequired => 'Een denkmodel is vereist';
+  String get inferenceProfileThinking => 'Standaardmodel';
+
+  @override
+  String get inferenceProfileThinkingHighEnd => 'High-end model';
+
+  @override
+  String get inferenceProfileThinkingLevel => 'Denkniveau';
+
+  @override
+  String get inferenceProfileThinkingRequired =>
+      'Een standaardmodel is vereist';
 
   @override
   String get inferenceProfileTranscription => 'Transcriptie';
@@ -12182,13 +12198,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get modelEditMaxTokensLabel => 'Max. aanvultekens';
 
   @override
-  String get modelEditMistralThinkingDescription =>
-      'Mistral denkt eerst over het probleem na: grondigere antwoorden, maar trager en meer tokens.';
-
-  @override
-  String get modelEditMistralThinkingLabel => 'Nadenken voor het antwoord';
-
-  @override
   String get modelEditModalityNoneSelected => 'Geen geselecteerd';
 
   @override
@@ -12215,10 +12224,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Dit model maakt gebruik van uitgebreid denken / keten-van-denken.';
+      'Dit model kan nadenken voordat het antwoordt. Bij ondersteunde modellen stel je in het profiel in hoeveel.';
 
   @override
-  String get modelEditReasoningLabel => 'Redeneringsmodel';
+  String get modelEditReasoningLabel => 'Kan nadenken';
 
   @override
   String get modelEditSectionCapabilities => 'Mogelijkheden';

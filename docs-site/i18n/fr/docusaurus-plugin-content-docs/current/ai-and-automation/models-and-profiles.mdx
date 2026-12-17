@@ -78,22 +78,32 @@ occupe chaque emplacement configuré.
 
 Modifie un profil pour assigner les modèles aux capacités que tu utilises :
 
-- **Réflexion** est le modèle de texte général obligatoire.
-- **Modèle de chat** répond dans les chats ; sans réglage, il utilise le
-  modèle de réflexion.
-- **Réflexion (haut de gamme)** peut traiter le travail qui demande
-  explicitement le chemin de raisonnement plus puissant.
+- **Modèle par défaut** est obligatoire : les agents tournent dessus, et c’est
+  le modèle de texte général sur lequel se rabattent les autres emplacements.
+- **Modèle de chat** répond dans les chats ; sans réglage, il utilise le modèle
+  par défaut.
+- **Modèle haut de gamme** traite le travail qui demande explicitement le modèle
+  plus puissant, comme la rédaction de documents.
 - **Reconnaissance d'images** analyse les images.
 - **Transcription** transforme l’audio en texte.
-- **Post-traitement audio** corrige une transcription à l’aide du
-  dictionnaire vocal et rédige le résumé de l’enregistrement ; sans réglage,
-  il utilise le modèle de réflexion.
+- **Post-traitement audio** corrige une transcription à l’aide du dictionnaire
+  vocal et rédige le résumé de l’enregistrement ; sans réglage, il utilise le
+  modèle par défaut.
 - **Génération d'images** crée les illustrations des tâches et d’autres images
   générées. Le chemin intégré actuel de génération d’images utilise un
   fournisseur distant configuré : choisis donc ce fournisseur et les
   références envoyées avec le même soin que pour toute autre inférence cloud.
 - **Lecture à voix haute** est le modèle vocal cloud qui lit à voix haute les
   résumés et les réponses ; sans réglage, c’est la voix de l’appareil qui lit.
+
+Sous un emplacement dont le modèle sait réfléchir, choisis combien il réfléchit
+dans ce profil : l’interrupteur **Réfléchir avant de répondre** pour les modèles
+qui réfléchissent ou non, comme DeepSeek V4.1 Flash, ou le **Niveau de
+réflexion** pour les modèles à niveaux gradués, comme Mistral Large 4 et Gemini
+3. Le même modèle peut ainsi réfléchir dans un profil et répondre directement
+dans un autre.
+Les autres modèles n’affichent aucun réglage et suivent le comportement par
+défaut de leur fournisseur.
 
 Sous **Compétences automatisées**, à la fin du formulaire, active les
 compétences — transcription et analyse d’images — qui s’exécutent d’elles-mêmes
@@ -102,7 +112,7 @@ exige donc que cet emplacement soit rempli.
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Éditeur du profil Commandement Projet Waddle avec le nom, la description et les emplacements de modèles Réflexion, Modèle de chat, Réflexion (haut de gamme), Reconnaissance d’images, Transcription, Post-traitement audio et Génération d’images"
+  alt="Éditeur du profil Commandement Projet Waddle avec le nom, la description et les emplacements de modèles Modèle par défaut, Modèle de chat, Modèle haut de gamme, Reconnaissance d’images, Transcription, Post-traitement audio et Génération d’images"
   caption="Un seul profil oriente chaque modalité du Projet Waddle sans répéter les choix de modèles dans les tâches."
 />
 

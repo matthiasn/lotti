@@ -93,9 +93,9 @@ How config revisions converge is in
 | Object | Stored as | Used for |
 |--------|-----------|----------|
 | Provider | `AiConfig.inferenceProvider` | Base URL, API key, provider type |
-| Model | `AiConfig.model` | Provider model id, modalities, function-calling support, Gemini thinking mode |
+| Model | `AiConfig.model` | Provider model id, modalities, function-calling support, whether it can think, saved thinking level |
 | Prompt | `AiConfig.prompt` | Legacy/manual prompt execution |
-| Profile | `AiConfig.inferenceProfile` | Capability slots for thinking, transcription, vision, image generation |
+| Profile | `AiConfig.inferenceProfile` | Capability slots for thinking, transcription, vision, image generation; a thinking level per slot |
 | Skill | `AiConfig.skill` — **defined in code** | Capability contract plus `ContextPolicy`. Not persisted |
 | Resolved profile | `ResolvedProfile` | Runtime profile with providers hydrated from configured model ids |
 | Runtime settings | `SettingsDb`, device-local | Bounded agent-wake concurrency (1–8, default 3) |

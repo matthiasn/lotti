@@ -503,7 +503,12 @@ class CloudInferenceGenerateMore {
         maxCompletionTokens: maxCompletionTokens,
         tools: tools,
         toolChoice: toolChoice,
-        reasoningEffort: reasoningEffort,
+        reasoningEffort:
+            reasoningEffort ??
+            MeliousInferenceRepository.thinkingSwitchEffort(
+              model,
+              geminiThinkingMode,
+            ),
         impactCollector: impactCollector,
       );
     }

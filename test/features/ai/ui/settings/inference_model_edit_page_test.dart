@@ -171,103 +171,42 @@ void main() {
       },
     );
 
-    testWidgets('renders Gemini thinking mode for Gemini provider models', (
-      tester,
-    ) async {
-      final testDate = DateTime(2024, 3, 15, 10, 30);
-      testProvider = AiConfig.inferenceProvider(
-        id: 'provider-1',
-        name: 'Gemini Provider',
-        baseUrl: 'https://generativelanguage.googleapis.com',
-        apiKey: 'test-key',
-        createdAt: testDate,
-        inferenceProviderType: InferenceProviderType.gemini,
-      );
-      testModel = AiConfig.model(
-        id: 'test-model-id',
-        name: 'Test Gemini Model',
-        providerModelId: 'gemini-3.1-pro-preview',
-        inferenceProviderId: 'provider-1',
-        createdAt: testDate,
-        inputModalities: [Modality.text],
-        outputModalities: [Modality.text],
-        isReasoningModel: true,
-        geminiThinkingMode: GeminiThinkingMode.high,
-      );
-
-      await tester.pumpWidget(buildTestWidget(configId: 'test-model-id'));
-      await pumpAndIdle(tester);
-
-      expect(find.text('Gemini thinking mode'), findsOneWidget);
-      expect(find.text('High'), findsOneWidget);
-    });
-
-    testWidgets('changing Gemini thinking mode updates the selector value', (
-      tester,
-    ) async {
-      final testDate = DateTime(2024, 3, 15, 10, 30);
-      testProvider = AiConfig.inferenceProvider(
-        id: 'provider-1',
-        name: 'Gemini Provider',
-        baseUrl: 'https://generativelanguage.googleapis.com',
-        apiKey: 'test-key',
-        createdAt: testDate,
-        inferenceProviderType: InferenceProviderType.gemini,
-      );
-      testModel = AiConfig.model(
-        id: 'test-model-id',
-        name: 'Test Gemini Model',
-        providerModelId: 'gemini-3.1-pro-preview',
-        inferenceProviderId: 'provider-1',
-        createdAt: testDate,
-        inputModalities: [Modality.text],
-        outputModalities: [Modality.text],
-        isReasoningModel: true,
-        geminiThinkingMode: GeminiThinkingMode.high,
-      );
-
-      await tester.pumpWidget(buildTestWidget(configId: 'test-model-id'));
-      await pumpAndIdle(tester);
-
-      await tester.tap(find.text('High'));
-      await pumpAndIdle(tester);
-      await tester.tap(find.text('Minimal'));
-      await pumpAndIdle(tester);
-
-      expect(find.text('Minimal'), findsOneWidget);
-    });
-
-    group('Mistral thinking switch', () {
-      void useMistral({
-        required String providerModelId,
-        GeminiThinkingMode mode = GeminiThinkingMode.low,
-      }) {
+    // How hard a model thinks is set per slot on the inference profile; the
+    // row only says whether the model can think, and keeps its saved level.
+    for (final (type, providerModelId) in [
+      (InferenceProviderType.gemini, 'gemini-3.1-pro-preview'),
+      (InferenceProviderType.mistral, 'mistral-medium-3-5'),
+    ]) {
+      testWidgets('a ${type.name} row offers no thinking level and saves '
+          'its level unchanged', (tester) async {
         final testDate = DateTime(2024, 3, 15, 10, 30);
         testProvider = AiConfig.inferenceProvider(
           id: 'provider-1',
-          name: 'Mistral (EU)',
-          baseUrl: 'https://api.mistral.ai/v1',
+          name: 'Provider',
+          baseUrl: 'https://example.test/v1',
           apiKey: 'test-key',
           createdAt: testDate,
-          inferenceProviderType: InferenceProviderType.mistral,
+          inferenceProviderType: type,
         );
         testModel = AiConfig.model(
           id: 'test-model-id',
-          name: 'Mistral Model',
+          name: 'Thinking Model',
           providerModelId: providerModelId,
           inferenceProviderId: 'provider-1',
           createdAt: testDate,
           inputModalities: [Modality.text],
           outputModalities: [Modality.text],
           isReasoningModel: true,
-          geminiThinkingMode: mode,
+          geminiThinkingMode: GeminiThinkingMode.high,
         );
-      }
 
-      Future<GeminiThinkingMode> toggleAndSave(WidgetTester tester) async {
         await tester.pumpWidget(buildTestWidget(configId: 'test-model-id'));
         await pumpAndIdle(tester);
-        await tester.tap(find.text('Think before answering'));
+        expect(find.text('Max completion tokens'), findsOneWidget);
+        expect(find.text('Gemini thinking mode'), findsNothing);
+        expect(find.text('Think before answering'), findsNothing);
+
+        await tester.tap(find.text('Capable of thinking'));
         await pumpAndIdle(tester);
         await tester.tap(find.text('Save'));
         await pumpAndIdle(tester);
@@ -276,39 +215,10 @@ void main() {
                   () => mockRepository.saveConfig(captureAny()),
                 ).captured.single
                 as AiConfigModel;
-        return saved.geminiThinkingMode;
-      }
-
-      testWidgets('turning it on stores high thinking', (tester) async {
-        useMistral(providerModelId: 'mistral-medium-3-5');
-        expect(await toggleAndSave(tester), GeminiThinkingMode.high);
-        expect(find.text('Gemini thinking mode'), findsNothing);
+        expect(saved.isReasoningModel, isFalse);
+        expect(saved.geminiThinkingMode, GeminiThinkingMode.high);
       });
-
-      testWidgets('turning it off stores low thinking', (tester) async {
-        useMistral(
-          providerModelId: 'mistral-small-latest',
-          mode: GeminiThinkingMode.medium,
-        );
-        expect(await toggleAndSave(tester), GeminiThinkingMode.low);
-      });
-
-      testWidgets('is hidden for a Mistral model without adjustable '
-          'reasoning', (tester) async {
-        useMistral(providerModelId: 'magistral-medium-2509');
-        await tester.pumpWidget(buildTestWidget(configId: 'test-model-id'));
-        await pumpAndIdle(tester);
-        expect(find.text('Max completion tokens'), findsOneWidget);
-        expect(find.text('Think before answering'), findsNothing);
-      });
-
-      testWidgets('is hidden for other providers', (tester) async {
-        await tester.pumpWidget(buildTestWidget(configId: 'test-model-id'));
-        await pumpAndIdle(tester);
-        expect(find.text('Max completion tokens'), findsOneWidget);
-        expect(find.text('Think before answering'), findsNothing);
-      });
-    });
+    }
 
     testWidgets(
       'Save sits in the sticky bottom bar, not the AppBar, and the form '
@@ -465,9 +375,12 @@ void main() {
     ) async {
       await tester.pumpWidget(buildTestWidget());
       await pumpAndIdle(tester);
-      expect(find.text('Reasoning model'), findsOneWidget);
+      expect(find.text('Capable of thinking'), findsOneWidget);
       expect(
-        find.text('This model uses extended thinking / chain-of-thought.'),
+        find.text(
+          'This model can think before answering. For supported models, a '
+          'profile sets how much it thinks.',
+        ),
         findsOneWidget,
       );
       expect(find.text('Function calling'), findsOneWidget);

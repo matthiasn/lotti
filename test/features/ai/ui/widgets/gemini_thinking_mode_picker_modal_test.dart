@@ -46,6 +46,33 @@ void main() {
       },
     );
 
+    testWidgets('offers only the given modes', (tester) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          GeminiThinkingModePickerContent(
+            selectedMode: GeminiThinkingMode.medium,
+            modes: const [
+              GeminiThinkingMode.low,
+              GeminiThinkingMode.medium,
+              GeminiThinkingMode.high,
+            ],
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Minimal'), findsNothing);
+      expect(
+        tester
+            .widgetList<DesignSystemSelectionRow>(
+              find.byType(DesignSystemSelectionRow),
+            )
+            .map((row) => row.title),
+        ['Low', 'Medium', 'High'],
+      );
+    });
+
     testWidgets('tapping an option invokes onChanged with that mode', (
       tester,
     ) async {

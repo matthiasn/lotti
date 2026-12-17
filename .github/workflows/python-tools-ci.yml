@@ -19,6 +19,8 @@ on:
       - "tool/melious_transcription_probe_test.py"
       - "tool/penguin_query_eval.py"
       - "tool/penguin_query_eval_test.py"
+      - "tool/provider_latency_bench.py"
+      - "tool/provider_latency_bench_test.py"
       - "tool/lotti_gym*.py"
       - "tool/pr_screenshot_publish.py"
       - "tool/pr_screenshot_publish_test.py"
@@ -40,6 +42,8 @@ on:
       - "tool/melious_transcription_probe_test.py"
       - "tool/penguin_query_eval.py"
       - "tool/penguin_query_eval_test.py"
+      - "tool/provider_latency_bench.py"
+      - "tool/provider_latency_bench_test.py"
       - "tool/lotti_gym*.py"
       - "tool/pr_screenshot_publish.py"
       - "tool/pr_screenshot_publish_test.py"
@@ -116,6 +120,9 @@ jobs:
 
       - name: Test query latency runner
         run: python -m unittest tool.penguin_query_eval_test
+
+      - name: Test provider latency bench
+        run: python -m unittest tool.provider_latency_bench_test
 
       - name: Test LottiGym orchestration and verdicts
         run: >-

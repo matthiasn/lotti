@@ -10385,14 +10385,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inferenceProfileAudioPostProcessingUsesThinking =>
-      'Uses thinking model when unset';
+      'Uses default model when unset';
 
   @override
   String get inferenceProfileChat => 'Chat model';
 
   @override
   String get inferenceProfileChatUsesThinking =>
-      'Uses thinking model when unset';
+      'Uses default model when unset';
 
   @override
   String get inferenceProfileChooseModelTitle => 'Choose a model';
@@ -10402,6 +10402,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inferenceProfileCreateTitle => 'Create Profile';
+
+  @override
+  String get inferenceProfileDefaultModelHelper =>
+      'Agents wake on this model. Chat and audio post-processing use it when left empty.';
 
   @override
   String get inferenceProfileDescriptionLabel => 'Description';
@@ -10505,20 +10509,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inferenceProfileSkillUsesModel(String slotName) {
-    return 'Uses $slotName model';
+    return 'Uses the $slotName slot';
   }
 
   @override
   String get inferenceProfilesTitle => 'Inference Profiles';
 
   @override
-  String get inferenceProfileThinking => 'Thinking';
+  String get inferenceProfileThinkBeforeAnswering => 'Think before answering';
 
   @override
-  String get inferenceProfileThinkingHighEnd => 'Thinking (High-End)';
+  String get inferenceProfileThinkBeforeAnsweringDescription =>
+      'The model works through the problem first: deeper answers, but slower and more tokens.';
 
   @override
-  String get inferenceProfileThinkingRequired => 'A thinking model is required';
+  String get inferenceProfileThinking => 'Default model';
+
+  @override
+  String get inferenceProfileThinkingHighEnd => 'High-end model';
+
+  @override
+  String get inferenceProfileThinkingLevel => 'Thinking level';
+
+  @override
+  String get inferenceProfileThinkingRequired => 'A default model is required';
 
   @override
   String get inferenceProfileTranscription => 'Transcription';
@@ -12096,13 +12110,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modelEditMaxTokensLabel => 'Max completion tokens';
 
   @override
-  String get modelEditMistralThinkingDescription =>
-      'Mistral works through the problem first: deeper answers, but slower and more tokens.';
-
-  @override
-  String get modelEditMistralThinkingLabel => 'Think before answering';
-
-  @override
   String get modelEditModalityNoneSelected => 'None selected';
 
   @override
@@ -12128,10 +12135,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'This model uses extended thinking / chain-of-thought.';
+      'This model can think before answering. For supported models, a profile sets how much it thinks.';
 
   @override
-  String get modelEditReasoningLabel => 'Reasoning model';
+  String get modelEditReasoningLabel => 'Capable of thinking';
 
   @override
   String get modelEditSectionCapabilities => 'Capabilities';

@@ -144,8 +144,8 @@ void main() {
       await tester.pumpWidget(buildSubject(initialData: profiles));
       await tester.pumpAndSettle();
 
-      // Thinking slot is always shown
-      expect(find.text('Thinking'), findsOneWidget);
+      // Default slot is always shown
+      expect(find.text('Default model'), findsOneWidget);
       expect(find.text('thinking-model'), findsOneWidget);
       // Optional slots are shown when configured
       expect(find.text('Image Recognition'), findsOneWidget);

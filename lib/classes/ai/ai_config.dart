@@ -54,6 +54,16 @@ enum GeminiThinkingMode {
   high,
 }
 
+/// The model slots of an inference profile that carry a thinking level of
+/// their own, see `AiConfigInferenceProfile.thinkingLevels`.
+enum ProfileThinkingSlot {
+  thinking,
+  chat,
+  thinkingHighEnd,
+  imageRecognition,
+  audioPostProcessing,
+}
+
 /// Defines the types of additional input data a prompt might require.
 enum InputDataType {
   task,
@@ -218,6 +228,12 @@ sealed class AiConfig with _$AiConfig {
 
     /// Skills assigned to this profile.
     @Default([]) List<SkillAssignment> skillAssignments,
+
+    /// How hard each slot's model thinks in this profile, so one model row
+    /// can think in one profile and answer straight away in another. A slot
+    /// without an entry keeps its model row's saved level.
+    @Default(<ProfileThinkingSlot, GeminiThinkingMode>{})
+    Map<ProfileThinkingSlot, GeminiThinkingMode> thinkingLevels,
 
     /// Vector-clock host UUID of the device this profile is pinned to.
     ///

@@ -97,7 +97,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Thinking'), findsOneWidget);
+      expect(find.text('Default model'), findsOneWidget);
       expect(find.text('claude-4-sonnet'), findsOneWidget);
     });
 
@@ -122,7 +122,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Thinking'), findsOneWidget);
+      expect(find.text('Default model'), findsOneWidget);
       expect(find.text('thinking-model'), findsOneWidget);
       expect(find.text('Image Recognition'), findsOneWidget);
       expect(find.text('vision-model'), findsOneWidget);
@@ -150,7 +150,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Thinking'), findsOneWidget);
+      expect(find.text('Default model'), findsOneWidget);
       expect(find.text('Image Recognition'), findsNothing);
       expect(find.text('Transcription'), findsNothing);
       expect(find.text('Audio post-processing'), findsNothing);

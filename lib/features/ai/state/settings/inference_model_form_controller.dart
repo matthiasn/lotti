@@ -204,10 +204,6 @@ class InferenceModelFormController
     _setAllFields(supportsFunctionCalling: value);
   }
 
-  void geminiThinkingModeChanged(GeminiThinkingMode value) {
-    _setAllFields(geminiThinkingMode: value);
-  }
-
   /// Add a new configuration
   Future<void> addConfig(AiConfig config) async {
     final repository = ref.read(aiConfigRepositoryProvider);

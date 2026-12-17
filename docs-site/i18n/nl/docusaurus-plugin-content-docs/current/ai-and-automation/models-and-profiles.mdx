@@ -72,15 +72,17 @@ routeringsbeleid. Het overzicht toont welk model elk geconfigureerd slot bedient
 
 Bewerk een profiel om modellen toe te wijzen voor de mogelijkheden die je gebruikt:
 
-- **Denken** is het vereiste algemene tekstmodel.
-- **Chatmodel** antwoordt in chats; zonder instelling gebruikt het het denkmodel.
-- **Denken (High-End)** kan werk aan dat expliciet om het krachtigere
-  redeneerpad vraagt.
+- **Standaardmodel** is vereist: agents draaien erop, en het is het algemene
+  tekstmodel waarop andere plekken terugvallen.
+- **Chatmodel** antwoordt in chats; zonder instelling gebruikt het het
+  standaardmodel.
+- **High-end model** doet werk dat expliciet om het krachtigere model vraagt,
+  zoals documenten schrijven.
 - **Beeldherkenning** analyseert afbeeldingen.
 - **Transcriptie** (het transcriptieslot) zet audio om in tekst.
-- **Audio-nabewerking** corrigeert een transcript aan de hand van het spraakwoordenboek
-  en schrijft de samenvatting van de opname; zonder instelling gebruikt het het
-  denkmodel.
+- **Audio-nabewerking** corrigeert een transcript aan de hand van het
+  spraakwoordenboek en schrijft de samenvatting van de opname; zonder instelling
+  gebruikt het het standaardmodel.
 - **Afbeeldingsgeneratie** maakt taakillustraties en andere gegenereerde afbeeldingen. Het
   huidige ingebouwde pad voor afbeeldingsgeneratie gebruikt een geconfigureerde externe provider, dus
   kies die provider en de referenties die je meestuurt met dezelfde zorg als elke
@@ -88,13 +90,21 @@ Bewerk een profiel om modellen toe te wijzen voor de mogelijkheden die je gebrui
 - **Voorlezen** is het cloudspraakmodel dat samenvattingen en antwoorden hardop
   voorleest; zonder instelling gebruikt het de stem op het apparaat.
 
+Onder een plek waarvan het model kan nadenken, stel je in hoeveel het in dit
+profiel nadenkt: de schakelaar **Nadenken voor het antwoord** voor modellen die
+wel of niet nadenken, zoals DeepSeek V4.1 Flash, of het **Denkniveau** voor
+modellen met trappen, zoals Mistral Large 4 en Gemini 3. Zo kan hetzelfde model
+in het ene profiel nadenken en in het andere meteen antwoorden.
+Andere modellen tonen daar geen instelling en volgen de standaard van hun
+aanbieder.
+
 Onder **Geautomatiseerde vaardigheden** aan het einde van het formulier zet je aan welke
 vaardigheden — transcriptie en beeldanalyse — vanzelf draaien met dit profiel. Elke
 vaardigheid gebruikt het model van haar slot, dus de schakelaar heeft dat slot gevuld nodig.
 
 <ManualScreenshot
   caseId="ai/profile-editor"
-  alt="Project Waddle Command-profieleditor met naam, beschrijving en modelslots voor Denken, Chatmodel, Denken (High-End), Beeldherkenning, Omschrijving, Audio-nabewerking en Afbeeldingsgeneratie"
+  alt="Project Waddle Command-profieleditor met naam, beschrijving en modelslots voor Standaardmodel, Chatmodel, High-end model, Beeldherkenning, Omschrijving, Audio-nabewerking en Afbeeldingsgeneratie"
   caption="Eén profiel routeert elke Project Waddle-modaliteit zonder modelkeuzes per taak te herhalen."
 />
 
