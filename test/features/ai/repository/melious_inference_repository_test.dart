@@ -442,6 +442,53 @@ void main() {
     );
 
     test(
+      'listModels reads reasoning from the Melious reasoning_type field',
+      () async {
+        final repository = MeliousInferenceRepository(
+          domainLogger: MockDomainLogger(),
+          httpClient: MockClient((request) async {
+            // The shape Melious returned on 2026-12-17: reasoning sits in
+            // `reasoning_type`, never in `capabilities`.
+            Map<String, dynamic> entry(String id, String reasoningType) => {
+              'id': id,
+              '_meta': {
+                'type': 'chat',
+                'capabilities': {'streaming': true, 'function_calling': true},
+                'reasoning_type': reasoningType,
+              },
+            };
+            return http.Response(
+              jsonEncode({
+                'object': 'list',
+                'data': [
+                  entry('deepseek-v4.1-flash-1214', 'reasoning'),
+                  entry('deepseek-v4.1-flash', 'hybrid'),
+                  entry('clef-flash', 'non_reasoning'),
+                ],
+              }),
+              200,
+            );
+          }),
+        );
+        addTearDown(repository.close);
+
+        final models = await repository.listModels(
+          baseUrl: baseUrl,
+          apiKey: apiKey,
+        );
+
+        expect(
+          {for (final m in models) m.providerModelId: m.isReasoningModel},
+          {
+            'deepseek-v4.1-flash-1214': true,
+            'deepseek-v4.1-flash': true,
+            'clef-flash': false,
+          },
+        );
+      },
+    );
+
+    test(
       'listModels merges live Melious metadata with curated capabilities',
       () async {
         final repository = MeliousInferenceRepository(
