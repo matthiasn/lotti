@@ -5015,7 +5015,7 @@
   "modelEditProviderLabel": "Provedor",
   "modelEditProviderModelIdHint": "por exemplo gpt-4-turbo",
   "modelEditProviderModelIdLabel": "ID do modelo do provedor",
-  "modelEditReasoningDescription": "Este modelo pode pensar antes de responder. Quanto pensa, escolhes para cada modelo no perfil.",
+  "modelEditReasoningDescription": "Este modelo pode pensar antes de responder. Nos modelos suportados, escolhes no perfil quanto pensa.",
   "modelEditReasoningLabel": "Capaz de pensar",
   "modelEditSectionCapabilities": "Capacidades",
   "modelEditSectionIdentity": "Identidade",

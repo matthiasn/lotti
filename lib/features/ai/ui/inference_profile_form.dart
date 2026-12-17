@@ -7,6 +7,7 @@ import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai/state/inference_profile_controller.dart';
+import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
 import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
 import 'package:lotti/features/ai/ui/inference_profile_thinking_level_field.dart';
 import 'package:lotti/features/ai/ui/settings/form_bottom_bar.dart';
@@ -131,13 +132,28 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
     _descriptionController.addListener(_onFieldChanged);
   }
 
-  /// Sets a slot's model. The slot's thinking level goes with it: another
-  /// model takes other levels.
-  void _selectModel(ProfileThinkingSlot slot, VoidCallback assign) =>
-      setState(() {
-        assign();
-        _thinkingLevels.remove(slot);
-      });
+  /// Sets a slot's model from [current] to [next]. The slot's thinking level
+  /// goes with a change of model, since another model takes other levels; a
+  /// picker that hands back the same model keeps it.
+  void _selectModel(
+    ProfileThinkingSlot slot,
+    String? current,
+    String? next,
+    VoidCallback assign,
+  ) {
+    final models =
+        (ref.read(aiConfigByTypeControllerProvider(AiConfigType.model)).value ??
+                const <AiConfig>[])
+            .whereType<AiConfigModel>()
+            .toList();
+    final unchanged =
+        next != null &&
+        (next == current || resolveModelSlot(current, models)?.id == next);
+    setState(() {
+      assign();
+      if (!unchanged) _thinkingLevels.remove(slot);
+    });
+  }
 
   Widget _thinkingLevelField(ProfileThinkingSlot slot, String? modelId) =>
       ProfileThinkingLevelField(
@@ -255,6 +271,8 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
             filter: (m) => m.supportsFunctionCalling,
             onModelSelected: (id) => _selectModel(
               ProfileThinkingSlot.thinking,
+              _thinkingModelId,
+              id,
               () => _thinkingModelId = id,
             ),
           ),
@@ -271,6 +289,8 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
                 m.outputModalities.contains(Modality.text),
             onModelSelected: (id) => _selectModel(
               ProfileThinkingSlot.chat,
+              _chatModelId,
+              id,
               () => _chatModelId = id,
             ),
           ),
@@ -284,6 +304,8 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
             filter: (m) => m.inputModalities.contains(Modality.text),
             onModelSelected: (id) => _selectModel(
               ProfileThinkingSlot.thinkingHighEnd,
+              _thinkingHighEndModelId,
+              id,
               () => _thinkingHighEndModelId = id,
             ),
           ),
@@ -300,6 +322,8 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
             filter: (m) => m.inputModalities.contains(Modality.image),
             onModelSelected: (id) => _selectModel(
               ProfileThinkingSlot.imageRecognition,
+              _imageRecognitionModelId,
+              id,
               () => _imageRecognitionModelId = id,
             ),
           ),
@@ -331,6 +355,8 @@ class _InferenceProfileFormState extends ConsumerState<InferenceProfileForm> {
                 m.inputModalities.contains(Modality.text),
             onModelSelected: (id) => _selectModel(
               ProfileThinkingSlot.audioPostProcessing,
+              _audioPostProcessingModelId,
+              id,
               () => _audioPostProcessingModelId = id,
             ),
           ),

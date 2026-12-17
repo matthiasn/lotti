@@ -12133,7 +12133,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Denne model kan tænke, før den svarer. Hvor meget, vælger du for hver model i profilen.';
+      'Denne model kan tænke, før den svarer. For understøttede modeller vælger du i profilen, hvor meget.';
 
   @override
   String get modelEditReasoningLabel => 'Kan tænke';

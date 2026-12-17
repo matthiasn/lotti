@@ -12297,7 +12297,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Este modelo puede pensar antes de responder. Cuánto piensa lo eliges para cada modelo en el perfil.';
+      'Este modelo puede pensar antes de responder. En los modelos compatibles, eliges en el perfil cuánto piensa.';
 
   @override
   String get modelEditReasoningLabel => 'Puede pensar';

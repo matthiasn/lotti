@@ -5015,7 +5015,7 @@
   "modelEditProviderLabel": "Aanbieder",
   "modelEditProviderModelIdHint": "bv. gpt-4-turbo",
   "modelEditProviderModelIdLabel": "ID van het model van de aanbieder",
-  "modelEditReasoningDescription": "Dit model kan nadenken voordat het antwoordt. Hoeveel stel je per model in het profiel in.",
+  "modelEditReasoningDescription": "Dit model kan nadenken voordat het antwoordt. Bij ondersteunde modellen stel je in het profiel in hoeveel.",
   "modelEditReasoningLabel": "Kan nadenken",
   "modelEditSectionCapabilities": "Mogelijkheden",
   "modelEditSectionIdentity": "Identiteit",

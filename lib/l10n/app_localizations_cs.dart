@@ -12311,7 +12311,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Tento model umí před odpovědí přemýšlet. Jak moc, se nastavuje u každého modelu v profilu.';
+      'Tento model umí před odpovědí přemýšlet. U podporovaných modelů se míra přemýšlení nastavuje v profilu.';
 
   @override
   String get modelEditReasoningLabel => 'Umí přemýšlet';

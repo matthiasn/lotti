@@ -12155,7 +12155,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Denna modell kan tänka innan den svarar. Hur mycket väljer du för varje modell i profilen.';
+      'Denna modell kan tänka innan den svarar. För modeller som stöds väljer du i profilen hur mycket.';
 
   @override
   String get modelEditReasoningLabel => 'Kan tänka';

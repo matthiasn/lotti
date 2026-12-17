@@ -549,11 +549,13 @@ thinking-model override is not a profile slot and keeps its row's value.
 Popup-triggered skills can still override the level for one invocation. The
 model edit page no longer edits it: its *Capable of thinking* switch is the
 `isReasoningModel` flag. The profile form shows a level control under a slot
-only for a model whose thinking Lotti sets (`thinkingLevelsFor`): Gemini 3 (all
-four levels), Mistral Large 4 (low, medium, high), and a *Think before
-answering* switch (low or high) for Mistral Small, Medium and DeepSeek V4.1 Flash
-and for DeepSeek V4.1 Flash on Melious. Choosing another model for a slot drops
-its level.
+only for a model whose thinking Lotti sets (`thinkingLevelsFor`): Gemini 3
+Flash (all four levels), Gemini 3 Pro (low, high; the levels `effectiveMode`
+sends), Mistral Large 4 (low, medium, high), and a *Think before answering*
+switch (low or high) for Mistral Small, Medium and DeepSeek V4.1 Flash and for
+DeepSeek V4.1 Flash on Melious. A saved level the model does not take shows as
+the one it is sent. Choosing another model for a slot drops its level; the
+picker handing back the same model keeps it.
 
 ![Gemini thinking mode](diagrams/provider-routing-4.svg)
 

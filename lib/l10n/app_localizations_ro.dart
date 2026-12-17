@@ -12381,7 +12381,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Acest model poate gândi înainte de a răspunde. Cât gândește alegeți pentru fiecare model din profil.';
+      'Acest model poate gândi înainte de a răspunde. Pentru modelele acceptate, alegeți în profil cât gândește.';
 
   @override
   String get modelEditReasoningLabel => 'Poate gândi';

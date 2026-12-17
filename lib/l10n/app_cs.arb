@@ -4568,7 +4568,7 @@
   "modelEditProviderLabel": "Poskytovatel",
   "modelEditProviderModelIdHint": "např. gpt-4-turbo",
   "modelEditProviderModelIdLabel": "ID modelu u poskytovatele",
-  "modelEditReasoningDescription": "Tento model umí před odpovědí přemýšlet. Jak moc, se nastavuje u každého modelu v profilu.",
+  "modelEditReasoningDescription": "Tento model umí před odpovědí přemýšlet. U podporovaných modelů se míra přemýšlení nastavuje v profilu.",
   "modelEditReasoningLabel": "Umí přemýšlet",
   "modelEditSectionCapabilities": "Schopnosti",
   "modelEditSectionIdentity": "Identita",

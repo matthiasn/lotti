@@ -2924,6 +2924,69 @@ void main() {
       expect(saved.thinkingModelId, glm.id);
       expect(saved.thinkingLevels, isEmpty);
     });
+
+    testWidgets('Gemini 3 Pro gets the level picker and shows the level '
+        'it is sent', (tester) async {
+      final gemini = AiTestDataFactory.createTestProvider(
+        id: 'gemini',
+        type: InferenceProviderType.gemini,
+      );
+      final pro = testAiModel(
+        id: 'pro-row',
+        providerModelId: 'gemini-3.1-pro-preview',
+        inferenceProviderId: 'gemini',
+        name: 'Gemini 3.1 Pro',
+      ).copyWith(supportsFunctionCalling: true);
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile: testInferenceProfile(thinkingModelId: pro.id)
+              .copyWith(
+                thinkingLevels: const {
+                  ProfileThinkingSlot.thinking: GeminiThinkingMode.medium,
+                },
+              ),
+          models: [pro],
+          providers: [gemini],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Both levels think, so no on/off switch; medium is sent as high.
+      expect(find.text('Think before answering'), findsNothing);
+      expect(
+        find.descendant(
+          of: _pickerField('Thinking level'),
+          matching: find.text('High'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets("picking the slot's own model again keeps its level", (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile:
+              testInferenceProfile(
+                thinkingModelId: deepseek.id,
+              ).copyWith(
+                thinkingLevels: const {
+                  ProfileThinkingSlot.thinking: GeminiThinkingMode.high,
+                },
+              ),
+          models: [deepseek],
+          providers: [melious],
+        ),
+      );
+      await tester.pumpAndSettle();
+      final row = find.widgetWithText(ListTile, 'Think before answering');
+
+      // With one candidate the picker hands back that model without opening.
+      await tester.tap(_pickerTapTarget('Thinking *').first);
+      await tester.pumpAndSettle();
+      expect(_toggleIn(tester, row).value, isTrue);
+    });
   });
 }
 

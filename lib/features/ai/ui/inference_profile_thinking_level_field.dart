@@ -14,9 +14,11 @@ import 'package:material_ui/material_ui.dart';
 /// The thinking levels Lotti can send [providerModelId] on [providerType],
 /// or none for a model whose thinking it does not set.
 ///
-/// Two levels (`low`, `high`) mean the model can only think or not: Mistral's
-/// none/high models and DeepSeek V4.1 Flash on Melious. Mistral Large 4 takes
-/// graded effort but cannot switch thinking off; Gemini 3 takes all four.
+/// Off/on models take `low` (off) and `high`: Mistral's none/high models and
+/// DeepSeek V4.1 Flash on Melious. Mistral Large 4 takes graded effort but
+/// cannot switch thinking off; Gemini 3 Flash takes all four levels and Gemini
+/// 3 Pro only `low` and `high` (`GeminiThinkingConfig.effectiveMode`), both of
+/// which think.
 List<GeminiThinkingMode> thinkingLevelsFor(
   InferenceProviderType? providerType,
   String providerModelId,
@@ -35,8 +37,11 @@ List<GeminiThinkingMode> thinkingLevelsFor(
       when isMeliousDeepseekV41FlashModelId(providerModelId) =>
     const [GeminiThinkingMode.low, GeminiThinkingMode.high],
   InferenceProviderType.gemini
-      when GeminiThinkingConfig.isGemini3(providerModelId) =>
+      when GeminiThinkingConfig.isGemini3Flash(providerModelId) =>
     GeminiThinkingMode.values,
+  InferenceProviderType.gemini
+      when GeminiThinkingConfig.isGemini3(providerModelId) =>
+    const [GeminiThinkingMode.low, GeminiThinkingMode.high],
   _ => const [],
 };
 
@@ -88,7 +93,9 @@ class ProfileThinkingLevelField extends ConsumerWidget {
 
     final messages = context.messages;
     final current = level ?? model.geminiThinkingMode;
-    if (levels.length == 2) {
+    // Gemini 3 Pro's two levels both think, so it gets the picker.
+    if (levels.length == 2 &&
+        provider?.inferenceProviderType != InferenceProviderType.gemini) {
       final thinks = current.index >= GeminiThinkingMode.medium.index;
       void toggle(bool value) =>
           onChanged(value ? GeminiThinkingMode.high : GeminiThinkingMode.low);
@@ -107,8 +114,12 @@ class ProfileThinkingLevelField extends ConsumerWidget {
       );
     }
 
-    // A saved level the model does not take reads as the nearest one it does.
-    final shown = levels.contains(current) ? current : levels.first;
+    // A saved level the model does not take reads as the one it gets sent.
+    final shown = levels.contains(current)
+        ? current
+        : current.index >= GeminiThinkingMode.medium.index
+        ? levels.last
+        : levels.first;
     final field = SettingsPickerField(
       label: messages.inferenceProfileThinkingLevel,
       valueText: GeminiThinkingModePickerContent.label(context, shown),

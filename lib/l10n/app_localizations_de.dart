@@ -12220,7 +12220,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Dieses Modell kann vor dem Antworten nachdenken. Wie viel, stellst du pro Modell im Profil ein.';
+      'Dieses Modell kann vor dem Antworten nachdenken. Bei unterstützten Modellen stellst du im Profil ein, wie viel.';
 
   @override
   String get modelEditReasoningLabel => 'Kann nachdenken';

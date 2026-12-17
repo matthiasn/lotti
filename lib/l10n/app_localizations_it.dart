@@ -12293,7 +12293,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get modelEditReasoningDescription =>
-      'Questo modello può ragionare prima di rispondere. Quanto, lo scegli per ogni modello nel profilo.';
+      'Questo modello può ragionare prima di rispondere. Per i modelli supportati, scegli nel profilo quanto ragiona.';
 
   @override
   String get modelEditReasoningLabel => 'Può ragionare';

@@ -27,6 +27,8 @@ void main() {
         GeminiThinkingMode.values,
       ),
       // Lotti sets no thinking for these, so the profile offers none.
+      // Pro collapses medium to high and minimal to low on the wire.
+      (InferenceProviderType.gemini, 'gemini-3.1-pro-preview', onOff),
       (InferenceProviderType.melious, 'glm-5.2', <GeminiThinkingMode>[]),
       (
         InferenceProviderType.melious,

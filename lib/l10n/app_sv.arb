@@ -5016,7 +5016,7 @@
   "modelEditProviderLabel": "Leverantör",
   "modelEditProviderModelIdHint": "T.ex. GPT-4-Turbo",
   "modelEditProviderModelIdLabel": "Leverantörsmodell-ID",
-  "modelEditReasoningDescription": "Denna modell kan tänka innan den svarar. Hur mycket väljer du för varje modell i profilen.",
+  "modelEditReasoningDescription": "Denna modell kan tänka innan den svarar. För modeller som stöds väljer du i profilen hur mycket.",
   "modelEditReasoningLabel": "Kan tänka",
   "modelEditSectionCapabilities": "Kapabiliteter",
   "modelEditSectionIdentity": "Identitet",

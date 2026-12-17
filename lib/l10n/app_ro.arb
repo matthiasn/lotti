@@ -4561,7 +4561,7 @@
   "modelEditProviderLabel": "Furnizor",
   "modelEditProviderModelIdHint": "ex. gpt-4-turbo",
   "modelEditProviderModelIdLabel": "ID model furnizor",
-  "modelEditReasoningDescription": "Acest model poate gândi înainte de a răspunde. Cât gândește alegeți pentru fiecare model din profil.",
+  "modelEditReasoningDescription": "Acest model poate gândi înainte de a răspunde. Pentru modelele acceptate, alegeți în profil cât gândește.",
   "modelEditReasoningLabel": "Poate gândi",
   "modelEditSectionCapabilities": "Capabilități",
   "modelEditSectionIdentity": "Identitate",

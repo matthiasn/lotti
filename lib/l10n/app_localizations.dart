@@ -20254,7 +20254,7 @@ abstract class AppLocalizations {
   /// No description provided for @modelEditReasoningDescription.
   ///
   /// In en, this message translates to:
-  /// **'This model can think before answering. How much it thinks is set for each model in a profile.'**
+  /// **'This model can think before answering. For supported models, a profile sets how much it thinks.'**
   String get modelEditReasoningDescription;
 
   /// No description provided for @modelEditReasoningLabel.
