@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
@@ -23,6 +24,8 @@ import 'package:lotti/features/daily_os_next/state/day_tally_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/theme/sizing_tokens.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/tts/cloud/cloud_speech_synthesizer.dart';
 import 'package:lotti/features/tts/cloud/cloud_tts_exception.dart';
 import 'package:lotti/features/tts/state/tts_audio_player.dart';
@@ -37,6 +40,7 @@ import '../../../../helpers/test_get_it.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_helper.dart';
 import '../../../agents/test_data/ai_config_factories.dart';
+import '../../../goals/helpers/goal_home_fixtures.dart';
 import '../../../tts/test_utils.dart';
 
 final _day = DateTime(2026, 10, 15);
@@ -395,6 +399,31 @@ void main() {
       );
     });
 
+    test('the goals are said before it, with or without a plan', () {
+      final plan = _plan([_block('Review', 9, 60), _block('Write', 13, 90)]);
+      const goals = 'One goal needs you today. Swim. Today: Morning swim.';
+      String spoken({required bool hasPlan, String? goals}) =>
+          composeDayBriefing(
+            _en,
+            DayBriefing.of(
+              draft: plan,
+              hasPlan: hasPlan,
+              now: _day.add(const Duration(hours: 10)),
+            ),
+            _clock,
+            goals: goals,
+          );
+
+      for (final hasPlan in [true, false]) {
+        expect(
+          spoken(hasPlan: hasPlan, goals: goals),
+          '$goals ${spoken(hasPlan: hasPlan)}',
+        );
+        // Nothing to say about goals adds nothing, not a gap.
+        expect(spoken(hasPlan: hasPlan, goals: ''), spoken(hasPlan: hasPlan));
+      }
+    });
+
     test('is how the spoken briefing begins', () {
       final plan = _plan([_block('Review', 9, 60), _block('Write', 13, 90)]);
       expect(
@@ -622,6 +651,87 @@ void main() {
       );
       expect(player.playCount, 1);
       expect(find.byTooltip('Stop the briefing'), findsOneWidget);
+    });
+
+    testWidgets('today she begins with what the goals ask for', (
+      tester,
+    ) async {
+      final swim = goalTestIdentity('goal-swim', 'Swim to the far floe');
+      final now = _day.add(const Duration(hours: 10));
+      await pump(
+        tester,
+        overrides: [
+          habitsNowProvider.overrideWithValue(() => now),
+          goalHomeEntriesProvider.overrideWithValue((
+            resolved: true,
+            entries: [
+              goalTestHomeEntry(
+                swim,
+                goalTestOpenRow('Morning swim', today: GoalWindow.dayUtc(now)),
+              ),
+            ],
+          )),
+        ],
+      );
+
+      await withClock(Clock.fixed(now), () async {
+        await tester.tap(find.byType(CompanionSpeaker));
+        await _pumpFrames(tester);
+      });
+
+      expect(
+        engine.calls.single.text,
+        'One goal needs you today. '
+        'Swim to the far floe. Today: Morning swim. '
+        'You have 2 blocks planned. Next up at 1:00 PM: Write. '
+        'The longest is Write, at 1 hour and 30 minutes. '
+        '5 hours and 30 minutes of your day is still free.',
+      );
+    });
+
+    testWidgets('while a goal is read again she still says the goals the '
+        'card shows', (tester) async {
+      final swim = goalTestIdentity('goal-swim', 'Swim to the far floe');
+      final now = _day.add(const Duration(hours: 10));
+      var resolved = true;
+      await pump(
+        tester,
+        overrides: [
+          habitsNowProvider.overrideWithValue(() => now),
+          goalHomeEntriesProvider.overrideWith(
+            (ref) => (
+              resolved: resolved,
+              entries: [
+                goalTestHomeEntry(
+                  swim,
+                  goalTestOpenRow(
+                    'Morning swim',
+                    today: GoalWindow.dayUtc(now),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+      resolved = false;
+      ProviderScope.containerOf(
+        tester.element(find.byType(DayBriefingCompanion)),
+      ).invalidate(goalHomeEntriesProvider);
+      await tester.pump();
+
+      await withClock(Clock.fixed(now), () async {
+        await tester.tap(find.byType(CompanionSpeaker));
+        await _pumpFrames(tester);
+      });
+
+      expect(
+        engine.calls.single.text,
+        startsWith(
+          'One goal needs you today. '
+          'Swim to the far floe. Today: Morning swim. ',
+        ),
+      );
     });
 
     testWidgets(

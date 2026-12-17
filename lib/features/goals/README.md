@@ -214,7 +214,9 @@ coach's card (her one line about today, and *Play aloud*), the goals grouped
 under *Today*, *Any day this week* and *Not today*
 (`ui/unified/unified_goal_row.dart` — the title, one slot per time the goal
 asks for with the count in words, what today asks for beside *Mark done* or
-*Undo*, and the next step with its day; placement in `logic/goal_home.dart`),
+*Undo*, and the next step with its day; placement in `logic/goal_home.dart`;
+the same row heads the day's briefing on the Agenda as a goal block,
+`ui/a2ui/goal_block_catalog.dart`),
 the reused Done-today card, a "not in a goal"
 group for unclaimed habits with their one-tap quick-complete, and the
 aggregate consistency heatmap and completion-rate chart (whose dashed line is

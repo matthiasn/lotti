@@ -35,6 +35,12 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   writes it with the planner profile's model, from titles, statuses, minutes,
   checklist items and goals only; no recording, transcript or note is sent
   ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md)).
+- **Starts today with your goals.** On today the briefing card opens with
+  one line about your goals and, under it, each goal that asks for something
+  today, with *Mark done*. This needs no model and is there before the
+  briefing is written. Read aloud, the goals come first. A goal shown there
+  is not repeated under Goals further down
+  ([ADR 0196](../../../docs/adr/0196-goal-blocks-are-one-catalog-seen-and-heard.md)).
 - **Changes a day under way only with your say.** A day still ahead is
   redrafted as you talk; once it has begun, what you ask for comes back as
   proposed changes under the chat, each with Accept and Reject. A plan

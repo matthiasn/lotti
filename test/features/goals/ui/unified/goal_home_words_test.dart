@@ -294,6 +294,50 @@ void main() {
     );
   });
 
+  group('one goal, said aloud', () {
+    String? spoken(GoalHomeRow row) => goalTodaySpoken(
+      messages,
+      entry('Running', row),
+      today: today,
+      locale: 'en',
+    );
+
+    test('is its name and the habit open today', () {
+      expect(spoken(open), 'Running. Today: Easy 5 km run.');
+    });
+
+    test('adds a next step that is due, and leaves out one that is not', () {
+      final step = goalTestTask(
+        'shoes',
+        title: 'Buy shoes',
+        due: DateTime(2027, 1, 7),
+      );
+      GoalHomeRow withStep({required bool due}) => GoalHomeRow(
+        group: GoalHomeGroup.today,
+        count: open.count,
+        openHabits: open.openHabits,
+        nextStep: step,
+        nextStepDue: due,
+      );
+
+      expect(
+        spoken(withStep(due: true)),
+        'Running. Today: Easy 5 km run. Today, next step: Buy shoes.',
+      );
+      expect(spoken(withStep(due: false)), 'Running. Today: Easy 5 km run.');
+    });
+
+    test('is nothing for a goal that does not wait today', () {
+      expect(spoken(GoalHomeRow.none), isNull);
+      expect(
+        spoken(
+          GoalHomeRow(group: GoalHomeGroup.today, doneToday: habit('Run')),
+        ),
+        isNull,
+      );
+    });
+  });
+
   test('a title that already ends a sentence is not given a second stop', () {
     expect(
       goalCoachSpokenText(

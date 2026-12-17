@@ -24,11 +24,15 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_config.dart';
+import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/evening_plan.dart';
+import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
@@ -69,6 +73,11 @@ import 'package:lotti/features/design_system/components/navigation/desktop_navig
 import 'package:lotti/features/design_system/components/time_pickers/design_system_picker_wheels.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/features/tasks/ui/cover_art_thumbnail.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
@@ -1058,6 +1067,37 @@ Widget _dayShell(ScreenshotDevice device) {
   );
 }
 
+/// The goal that still asks for something on the captured day.
+final _stretchGoal = AgentDomainEntity.agent(
+  id: 'goal-stretch',
+  agentId: 'goal-stretch',
+  kind: AgentKinds.goalAgent,
+  displayName: 'Stretch three times a week',
+  lifecycle: AgentLifecycle.active,
+  mode: AgentInteractionMode.autonomous,
+  allowedCategoryIds: const {},
+  currentStateId: 'goal-stretch:state',
+  config: const AgentConfig(),
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+  vectorClock: null,
+) as AgentIdentityEntity;
+
+/// One stretch of three done this week, today's still open.
+final _stretchToday = GoalHomeRow(
+  group: GoalHomeGroup.today,
+  count: (done: 1, target: 3, window: const GoalWindow.calendarWeek()),
+  openHabits: [
+    GoalHabitProgressView(
+      habitId: 'habit-stretch',
+      name: 'Stretch on the ice shelf',
+      targetCount: 3,
+      days: [GoalProgressDay(day: GoalWindow.dayUtc(_now), value: 0)],
+      successfulWeeks: null,
+    ),
+  ],
+);
+
 Future<void> _pumpDayPage(
   WidgetTester tester, {
   required ScreenshotDevice device,
@@ -1131,6 +1171,44 @@ Future<void> _pumpDayPage(
               _ => null,
             },
           ),
+          // What the goals ask for today, as the briefing leads with it: a
+          // stretch is still open, the journal entry is written.
+          habitsNowProvider.overrideWithValue(() => _now),
+          activeGoalAgentsProvider.overrideWith((ref) async => [_stretchGoal]),
+          goalAgentHealthProvider(_stretchGoal.agentId).overrideWith(
+            (ref) async => (
+              trackStatus: GoalTrackStatus.onTrack,
+              attainment: null,
+              reportOneLiner: null,
+              pendingProposals: 0,
+              spec: null,
+              direction: null,
+              deficit: null,
+              buffer: null,
+            ),
+          ),
+          goalHomeRowProvider(_stretchGoal.agentId).overrideWithValue((
+            row: _stretchToday,
+            behind: false,
+            resolved: true,
+          )),
+          goalHomeEntriesProvider.overrideWithValue((
+            entries: [
+              (
+                agentId: _stretchGoal.agentId,
+                title: _stretchGoal.displayName,
+                row: _stretchToday,
+                behind: false,
+              ),
+              (
+                agentId: 'goal-journal',
+                title: 'Journal about the colony move',
+                row: GoalHomeRow.none,
+                behind: false,
+              ),
+            ],
+            resolved: true,
+          )),
           // Two goals, one met on the day.
           dayGoalsProvider.overrideWith(
             (ref, date) async => (

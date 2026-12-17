@@ -67,6 +67,15 @@ class GoalHomeRow {
       ((openHabits.isNotEmpty && !openCanWait) || nextStepDue);
 }
 
+/// One goal as the Goals page lists it: what the coach's line and each row
+/// are worded from, so what is read aloud is what is on the page.
+typedef GoalHomeEntry = ({
+  String agentId,
+  String title,
+  GoalHomeRow row,
+  bool behind,
+});
+
 /// Places one goal on the Goals page.
 ///
 /// A goal is under Today when a habit of it is due today, when the days left

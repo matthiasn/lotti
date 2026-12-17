@@ -12,7 +12,6 @@ import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/unified/goal_coach_card.dart';
-import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/utils/consts.dart';

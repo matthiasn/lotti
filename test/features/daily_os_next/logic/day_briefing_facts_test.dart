@@ -5,9 +5,12 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_briefing_facts.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
 
 import '../../../helpers/entity_factories.dart';
+import '../../goals/helpers/goal_home_fixtures.dart';
+import '../../goals/helpers/goal_task_fixtures.dart';
 
 final _day = DateTime(2026, 6, 8);
 const _ops = DayAgentCategory(
@@ -61,7 +64,9 @@ void main() {
   DayBriefingFacts facts({
     List<TimeBlock> actual = const [],
     List<AgendaItem> agenda = const [],
+    List<GoalHomeEntry> goalsToday = const [],
   }) => DayBriefingFacts.of(
+    goalsToday: goalsToday,
     day: _day,
     now: DateTime(2026, 6, 8, 12, 5),
     due: (notDone: [feed], done: [ice]),
@@ -117,12 +122,63 @@ void main() {
     expect(first.checkedToday, ['Weigh the chicks']);
     expect(briefed.tasks.last.dueToday, isFalse);
     expect(briefed.minutesByCategory, {'Penguin Ops': 60});
-    expect(briefed.goals, [
-      (title: 'Swim daily', met: false),
-      (title: 'Stretch', met: true),
+    expect(briefed.goals.map((goal) => (goal.title, goal.met)), [
+      ('Swim daily', false),
+      ('Stretch', true),
+    ]);
+    // Not today's goals: only their names and whether the day met them.
+    expect(briefed.toJson()['goals'], [
+      {'title': 'Swim daily', 'metToday': false},
+      {'title': 'Stretch', 'metToday': true},
     ]);
     expect(briefed.isEmpty, isFalse);
     expect(briefed.toJson()['minutesRecordedTotal'], 60);
+  });
+
+  test('today a goal says what it still asks for: the habits open, how far '
+      'its week is, whether it is behind, and its next step', () {
+    final today = DateTime.utc(2026, 6, 8);
+    final briefed = facts(
+      goalsToday: [
+        goalTestHomeEntry(
+          goalTestIdentity('g1', 'Swim daily'),
+          goalTestOpenRow(
+            'Morning swim',
+            today: today,
+            nextStep: goalTestTask('goggles', title: 'Buy goggles'),
+            nextStepDue: true,
+          ),
+          behind: true,
+        ),
+        // Read, but asking for nothing today.
+        goalTestHomeEntry(goalTestIdentity('g2', 'Stretch'), GoalHomeRow.none),
+        // Not one of the day's goals: never told.
+        goalTestHomeEntry(
+          goalTestIdentity('g9', 'Archived'),
+          goalTestOpenRow('Old habit', today: today),
+        ),
+      ],
+    );
+
+    final swim = briefed.goals.first;
+    expect(swim.needsYou, isTrue);
+    expect(swim.behind, isTrue);
+    expect(swim.openToday, ['Morning swim']);
+    expect(swim.count, (done: 1, target: 3));
+    expect(swim.nextStep, (title: 'Buy goggles', dueToday: true));
+    expect(briefed.toJson()['goals'], [
+      {
+        'title': 'Swim daily',
+        'metToday': false,
+        'needsYouToday': true,
+        'behind': true,
+        'openToday': ['Morning swim'],
+        'doneThisPeriod': 1,
+        'targetThisPeriod': 3,
+        'nextStep': {'title': 'Buy goggles', 'dueToday': true},
+      },
+      {'title': 'Stretch', 'metToday': true},
+    ]);
   });
 
   test(

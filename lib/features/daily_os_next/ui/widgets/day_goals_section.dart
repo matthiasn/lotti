@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -14,6 +15,9 @@ import 'package:material_ui/material_ui.dart';
 /// The active goals as they stand on [date], as one "Goals" group on the
 /// agenda: the open ones, then the achieved ones folded ([DayOpenDoneGroup]).
 ///
+/// Today, a goal the briefing shows above ([watchDayBriefingGoals]) is left
+/// out here: a goal is on the day once.
+///
 /// Renders nothing while the goals first load and when there are none, and
 /// keeps the shown rows through a reload.
 class DayGoalsSection extends ConsumerWidget {
@@ -25,17 +29,25 @@ class DayGoalsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final goals = ref.watch(dayGoalsProvider(date)).value;
-    if (goals == null) return const SizedBox.shrink();
+    final briefed = watchDayBriefingGoals(context, ref, date);
+    // Today waits for the briefing's goals too, so no row shows here first
+    // and then moves up.
+    if (goals == null || (briefed != null && !briefed.resolved)) {
+      return const SizedBox.shrink();
+    }
+    final above = briefed?.shownIds ?? const <String>{};
     return DayOpenDoneGroup(
       key: const ValueKey('daily_os_agenda_goals'),
       label: context.messages.navTabTitleGoals,
       open: [
         for (final goal in goals.open)
-          _DayGoalRow(key: ValueKey(goal.agentId), goal: goal),
+          if (!above.contains(goal.agentId))
+            _DayGoalRow(key: ValueKey(goal.agentId), goal: goal),
       ],
       done: [
         for (final goal in goals.achieved)
-          _DayGoalRow(key: ValueKey(goal.agentId), goal: goal),
+          if (!above.contains(goal.agentId))
+            _DayGoalRow(key: ValueKey(goal.agentId), goal: goal),
       ],
     );
   }

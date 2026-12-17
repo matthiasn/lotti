@@ -11,6 +11,9 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_timeline_models.dar
 import 'package:lotti/features/daily_os_next/logic/day_briefing_facts.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 
@@ -117,6 +120,20 @@ class DayBriefingController extends Notifier<DayBriefingState> {
   }) async {
     final due = await ref.read(dayDueTasksProvider(_day).future);
     final goals = await ref.read(dayGoalsProvider(_day).future);
+    // What the goals ask for is known for today only (the day the goals
+    // themselves are read for), and only once every goal has been read:
+    // half a list would brief half the goals. It is the reading the card
+    // shows above the briefing.
+    final today = ref.read(habitsNowProvider)();
+    final home =
+        _day.year == today.year &&
+            _day.month == today.month &&
+            _day.day == today.day
+        ? ref.read(goalHomeSettledEntriesProvider)
+        : null;
+    final goalsToday = home != null && home.resolved
+        ? home.entries
+        : const <GoalHomeEntry>[];
     final dueIds = {
       for (final task in [...due.notDone, ...due.done]) task.meta.id,
     };
@@ -150,6 +167,7 @@ class DayBriefingController extends Notifier<DayBriefingState> {
           task.meta.id: await checklists.getChecklistItemsForTask(task: task),
       },
       focusTaskId: focusTaskId,
+      goalsToday: goalsToday,
     );
   }
 }

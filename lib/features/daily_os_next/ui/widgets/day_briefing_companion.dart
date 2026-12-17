@@ -10,6 +10,7 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_plan_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_briefing.dart';
 import 'package:lotti/features/daily_os_next/state/day_tally_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/theme/sizing_tokens.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
@@ -138,6 +139,7 @@ class DayBriefingVoice {
     ).next;
     final upcomingTitle = watchLiveTaskMetadata(ref, upcoming?.taskId).title;
     final tally = ref.watch(dayTallyProvider(draft.dayDate));
+    final goals = watchDayBriefingGoals(context, ref, draft.dayDate);
     final active = ref.watch(
       ttsPlaybackControllerProvider.select((s) => s.isActiveFor(sourceId)),
     );
@@ -166,6 +168,7 @@ class DayBriefingVoice {
         (moment) => formatClock(context, moment),
         nextTitle: nextTitle,
         tally: tally,
+        goals: goals?.spoken,
       );
       if (ref.read(ttsPlaybackControllerProvider).isBusy) {
         await notifier.stop();
@@ -256,13 +259,15 @@ String _withoutDoubledStop(String sentence) => sentence.replaceFirstMapped(
 /// blocks are planned, what comes next (or that nothing is left today), the
 /// longest block, and the time still free. Without a plan, only the
 /// invitation to check in. [clockLabel] spells a time of day; [nextTitle]
-/// is as in [composeDayHeadline].
+/// is as in [composeDayHeadline]. [goals] — what the goals ask for today,
+/// already worded — is said first: the day begins with them.
 String composeDayBriefing(
   AppLocalizations messages,
   DayBriefing briefing,
   String Function(DateTime moment) clockLabel, {
   String? nextTitle,
   DayTally? tally,
+  String? goals,
 }) {
   final headline = composeDayHeadline(
     messages,
@@ -271,21 +276,23 @@ String composeDayBriefing(
     nextTitle: nextTitle,
     tally: tally,
   );
-  if (!briefing.hasPlan) return headline;
   final longest = briefing.longest;
   return [
+    if (goals != null && goals.isNotEmpty) goals,
     headline,
-    if (longest != null)
-      messages.dailyOsNextBriefingLongest(
-        longest.title,
-        _duration(messages, longest.duration.inMinutes),
-      ),
-    if (briefing.freeMinutes > 0)
-      messages.dailyOsNextBriefingFree(
-        _duration(messages, briefing.freeMinutes),
-      )
-    else
-      messages.dailyOsNextBriefingFullyBooked,
+    if (briefing.hasPlan) ...[
+      if (longest != null)
+        messages.dailyOsNextBriefingLongest(
+          longest.title,
+          _duration(messages, longest.duration.inMinutes),
+        ),
+      if (briefing.freeMinutes > 0)
+        messages.dailyOsNextBriefingFree(
+          _duration(messages, briefing.freeMinutes),
+        )
+      else
+        messages.dailyOsNextBriefingFullyBooked,
+    ],
   ].join(' ');
 }
 

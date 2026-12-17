@@ -39,7 +39,15 @@ sources:
   - id: goal-home
     resource: ../../lib/features/goals/logic/goal_home.dart
     title: Where a goal sits on the Goals page today, and its count
-    last_modified: 2026-12-16
+    last_modified: 2026-12-17
+  - id: goal-surface
+    resource: ../../lib/features/goals/model/goal_surface.dart
+    title: A goal surface — the A2UI message that names goals by block
+    last_modified: 2026-12-17
+  - id: goal-block-catalog
+    resource: ../../lib/features/goals/ui/a2ui/goal_block_catalog.dart
+    title: The goal blocks, each with a drawn and a spoken form
+    last_modified: 2026-12-17
   - id: charter
     resource: ../../lib/features/goals/logic/goal_charter.dart
     title: The charter — selection under budget, FACTS section, policy
@@ -288,6 +296,10 @@ sources:
     resource: ../../docs/adr/0194-a-goal-link-ties-a-task-to-the-goal-it-serves.md
     title: ADR 0194 — A goal link ties a task to the goal it serves
     last_modified: 2026-12-16
+  - id: adr-0196
+    resource: ../../docs/adr/0196-goal-blocks-are-one-catalog-seen-and-heard.md
+    title: ADR 0196 — Goal blocks are one catalog, seen and heard
+    last_modified: 2026-12-17
 ---
 
 # Goal Agents — Runtime
@@ -1946,7 +1958,7 @@ handler would retract it; that wiring is a follow-up.
   (`goalCoachLine`: how many goals still wait, plus at most one clause
   about a goal that is behind) and joins them into what *Play aloud* says
   (`goalCoachSpokenText`: her line, then each waiting goal by name with
-  what it asks for). No model is asked, so the line changes in the frame a
+  what it asks for, one goal's sentence being `goalTodaySpoken`). No model is asked, so the line changes in the frame a
   row is marked. The page never speaks by itself; the control and a tap on
   her figure (her stage) do, under the utterance `goals-coach`, with the
   first goal agent's read-aloud voice, else the on-device one. Her line
@@ -3308,6 +3320,48 @@ back included, stop her at once. A take belongs to the question it was
 started on: moving to another question cancels it. With a screen reader the app's voice stays silent, since the line
 is a live region. Answers are typed or dictated into the shared chat input;
 dictated words land in the field for the user to check before sending.
+
+## Goal blocks
+
+What a goal asks for today is also drawn outside the Goals page, at the head
+of the day's briefing
+([Daily OS UI surfaces](daily_os_next/ui-surfaces.md#the-written-day-briefing)).
+Both read the same thing through one catalog (ADR 0196).
+
+- **A block is drawn and heard.** `GoalBlock`
+  (`ui/a2ui/goal_block_catalog.dart`) is a component name, the widget for a
+  goal id and the sentence for it. `goalBlocks` is the one list; the A2UI
+  `goalBlockCatalog` and `goalSurfaceSpokenText` are derived from it. There
+  is one block so far, `GoalToday`: `GoalTodayBlock` draws the Goals page's
+  own `UnifiedGoalRow` in a card of its own, and `goalTodaySpoken` says it.
+- **A surface names goals only.** `goalTodaySurface`
+  (`model/goal_surface.dart`) builds an A2UI v1.0 message with one block
+  per goal id under the shared `Reply` root. A component's id is derived
+  from the goal id, since A2UI ids must be identifiers and goal ids are
+  UUIDs. The id is stable per goal, so a surface that changes keeps the
+  rows it still names mounted. `GoalSurfaceView` hosts it on
+  `AgentReplySurfaces`.
+- **A block reads live.** It takes its goal from `activeGoalAgentsProvider`
+  and its place from `goalHomeRowProvider`, as the page's row does. A goal
+  that is no longer active draws nothing.
+- **The goals for another surface.** `goalHomeEntriesProvider`
+  (`state/goal_home_providers.dart`) lists the active goals in the page's
+  order with each one's place today, hides those outside a locked category,
+  and reports `resolved` once every goal was read: its health, its tasks
+  (a due next step is something it asks for) and, with a spec, its
+  progress. A failed read counts as read. Watching it also
+  re-reads the goals' progress when a habit is recorded anywhere. That
+  listener sits in a provider of its own that watches nothing: inside a
+  provider that rebuilds, it is closed from the moment the provider is
+  marked for its rebuild until the rebuild runs.
+- **The last whole reading is kept.** `goalHomeSettledEntriesProvider`
+  returns the entries as last read whole. While a goal is read again (a new
+  goal arrived, a sync landed) every surface on it keeps its rows and its
+  words. The kept reading belongs to the lockdown scope it was made in and
+  is dropped when the locked categories change, so a goal lockdown now
+  hides is never shown from it.
+- **The app arranges the surface.** An agent can compose the same message
+  later; the catalog does not change for that.
 
 ## Gotchas
 
