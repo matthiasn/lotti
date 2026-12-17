@@ -115,21 +115,23 @@ typedef GoalRowWrite = Future<GoalHabitWriteResult> Function(
 
 /// Sets [step], a goal's next step, to done, as its own page would. The
 /// goal's tasks are read again by the change itself. Answers
-/// `alreadyRecorded` for a task that was done before this write reached
-/// it, which wrote nothing; a failure says so.
+/// `alreadyRecorded` for a task that was done or rejected before this
+/// write reached it: it is no open step any more, and it is left as it is.
+/// A failure says so.
 Future<GoalHabitWriteResult> markGoalNextStepDone(
   WidgetRef ref,
   Task step,
 ) async {
   final context = ref.context;
   Task? stored;
-  var wasDone = false;
+  var settled = false;
   try {
     stored = await ref.read(journalRepositoryProvider).updateTask(
       step.meta.id,
       (data) {
-        wasDone = data.status is TaskDone;
-        return data.withStatus(taskStatusFromString('DONE'));
+        // As `goalTaskIsOpen`: neither done nor rejected.
+        settled = data.status is TaskDone || data.status is TaskRejected;
+        return settled ? data : data.withStatus(taskStatusFromString('DONE'));
       },
     );
   } on Object {
@@ -143,7 +145,7 @@ Future<GoalHabitWriteResult> markGoalNextStepDone(
     );
   }
   if (stored == null) return GoalHabitWriteResult.failed;
-  return wasDone
+  return settled
       ? GoalHabitWriteResult.alreadyRecorded
       : GoalHabitWriteResult.saved;
 }

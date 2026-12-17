@@ -37,7 +37,7 @@ Future<void> openGoalTodaySession(
   BuildContext context, {
   required GoalTodayDoor door,
   required List<GoalHomeEntry> entries,
-  ProviderListenable<int>? dueTasks,
+  ProviderListenable<int?>? dueTasks,
 }) => Navigator.of(context, rootNavigator: true).push(
   MaterialPageRoute<void>(
     fullscreenDialog: true,
@@ -66,7 +66,7 @@ class GoalTodaySessionButton extends ConsumerWidget {
   /// How many tasks are still due today, which her last line names on the
   /// day page. Read when the last screen is shown, so tasks done during the
   /// session are not counted.
-  final ProviderListenable<int>? dueTasks;
+  final ProviderListenable<int?>? dueTasks;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -134,7 +134,7 @@ class GoalTodaySessionPage extends ConsumerStatefulWidget {
 
   final GoalTodayDoor door;
   final List<GoalHomeEntry> asks;
-  final ProviderListenable<int>? dueTasks;
+  final ProviderListenable<int?>? dueTasks;
 
   @override
   ConsumerState<GoalTodaySessionPage> createState() =>
@@ -159,12 +159,16 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
   /// start a second one before the first has ended.
   var _writes = 0;
 
-  /// What the row showed before a write that went through: the answers
-  /// wait until it shows something else.
-  Object? _awaited;
+  /// What the row showed before a write that went through, of its step or
+  /// of its habits: the answers wait until it shows something else.
+  ({bool step, Object shown})? _awaited;
 
-  /// What a write made here recorded for this question, if any did.
-  GoalTodayAnswer? _wrote;
+  /// How many completions written here stand for this question: one more
+  /// for each Mark done that went through, one less for an Undo.
+  var _completions = 0;
+
+  /// What the writes made here recorded for this question, if any stands.
+  GoalTodayAnswer? get _wrote => _completions > 0 ? GoalTodayAnswer.done : null;
 
   /// The day the questions are about.
   late final DateTime _day;
@@ -188,20 +192,23 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
     return true;
   }
 
-  /// What a write changes in a row: its habits, its step, and the step's
-  /// stored version, which a task reopened elsewhere changes too.
-  static Object _shown(GoalHomeRow row) => (
-    row.openHabits.map((habit) => habit.habitId).join(','),
-    row.doneToday?.habitId,
-    row.nextStep?.meta.id,
-    row.nextStep?.meta.updatedAt,
-    row.nextStepDue,
-  );
+  /// What a write changes in a row. A habit write changes its habits; a
+  /// write to its [step] changes the step and its stored version, which a
+  /// task reopened elsewhere changes too. Each is read back by itself: an
+  /// edit to the task does not answer a habit write.
+  static Object _shown(GoalHomeRow row, {required bool step}) => step
+      ? (row.nextStep?.meta.id, row.nextStep?.meta.updatedAt, row.nextStepDue)
+      : (
+          row.openHabits.map((habit) => habit.habitId).join(','),
+          row.doneToday?.habitId,
+        );
 
-  /// An answer button. A second tap in the frame of the first still calls
-  /// the button it was drawn with, so the hold is checked here as well.
-  void _answer([GoalTodayAnswer? answer]) {
-    if (!_saving) _next(answer);
+  /// An answer button of question [index]. A second tap in the frame of
+  /// the first still calls the button it was drawn with, so the hold and
+  /// the question are checked here as well. Passing on what remains keeps
+  /// a completion that was written here.
+  void _answer(int index, [GoalTodayAnswer? answer]) {
+    if (!_saving && index == _index) _next(answer ?? _wrote);
   }
 
   /// Moves to the next goal that still asks, with [answer] saved for this
@@ -223,7 +230,7 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
       _saving = false;
       _writes = 0;
       _awaited = null;
-      _wrote = null;
+      _completions = 0;
     });
     if (_ask == null) {
       // Not awaited: the button on both doors goes with the state change.
@@ -241,7 +248,10 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
     final row = ref.read(goalHomeRowProvider(ask.agentId)).row;
     // Read again, but still from before the write: its progress is being
     // fetched.
-    if (_awaited != null && _shown(row) == _awaited) return;
+    if (_awaited case final awaited?
+        when _shown(row, step: awaited.step) == awaited.shown) {
+      return;
+    }
     _awaited = null;
     if (!row.needsYou) {
       // Done only when a write here recorded it.
@@ -252,14 +262,18 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
   }
 
   /// Runs a write of the row's own buttons, or of its Log today sheet,
-  /// holding the other answers.
+  /// holding the other answers. [step] says the write is to the next step.
   Future<GoalHabitWriteResult> _rowWrite(
     Future<GoalHabitWriteResult> Function() write, {
     required bool completes,
+    bool step = false,
   }) async {
     final ask = _ask;
     if (ask == null || _dayOver()) return GoalHabitWriteResult.failed;
-    final before = _shown(ref.read(goalHomeRowProvider(ask.agentId)).row);
+    final before = _shown(
+      ref.read(goalHomeRowProvider(ask.agentId)).row,
+      step: step,
+    );
     stopVoice();
     setState(() {
       _saving = true;
@@ -272,15 +286,19 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
     // such a write has a new reading of the row coming. A day or a task
     // that was settled elsewhere first is neither.
     if (result == GoalHabitWriteResult.saved) {
-      _wrote = completes ? GoalTodayAnswer.done : null;
-      _awaited = before;
+      if (completes) {
+        _completions++;
+      } else if (_completions > 0) {
+        _completions--;
+      }
+      _awaited = (step: step, shown: before);
     }
     _settle();
     return result;
   }
 
   Future<void> _skipToday(GoalHomeEntry ask, String habitId) async {
-    if (_saving || _dayOver()) return;
+    if (_saving || _ask?.agentId != ask.agentId || _dayOver()) return;
     stopVoice();
     setState(() {
       _saving = true;
@@ -339,15 +357,19 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
       });
     }
     final dueCount = widget.dueTasks;
+    // Null while the day's tasks are being read again: her last line is
+    // not said from a count that still holds a task just marked done.
     final dueTasks =
         dueCount != null && ask == null && widget.door == GoalTodayDoor.day
         ? ref.watch(dueCount)
         : 0;
+    final index = _index;
 
     final line = ask == null
         ? [
             messages.goalTodaySessionEnd,
-            if (dueTasks > 0) messages.goalTodaySessionEndTasks(dueTasks),
+            if (dueTasks != null && dueTasks > 0)
+              messages.goalTodaySessionEndTasks(dueTasks),
           ].join(' ')
         : [
             // Worded from the goal as the session opened on it, so the
@@ -365,6 +387,7 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
     if (sound &&
         soundLoaded &&
         canSpeak &&
+        dueTasks != null &&
         !(setup?.isLoading ?? false) &&
         !MediaQuery.accessibleNavigationOf(context)) {
       // Two goals can share their words: each question is said.
@@ -541,7 +564,12 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
                                       line: stepLine,
                                       primary: live.openHabits.isEmpty,
                                       enabled: !_saving,
-                                      onWrite: _rowWrite,
+                                      onWrite: (write, {required completes}) =>
+                                          _rowWrite(
+                                            write,
+                                            completes: completes,
+                                            step: true,
+                                          ),
                                     )
                                   else
                                     Text(stepLine, style: quiet),
@@ -566,7 +594,8 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
                                 variant: DesignSystemButtonVariant.secondary,
                                 onPressed: _saving
                                     ? null
-                                    : () => _answer(GoalTodayAnswer.later),
+                                    : () =>
+                                          _answer(index, GoalTodayAnswer.later),
                               ),
                               // A habit's day can be skipped; a task is
                               // done later or not at all.
@@ -587,7 +616,9 @@ class _GoalTodaySessionPageState extends ConsumerState<GoalTodaySessionPage>
                                 ),
                                 label: messages.goalSetupSkip,
                                 variant: DesignSystemButtonVariant.tertiary,
-                                onPressed: _saving ? null : _answer,
+                                onPressed: _saving
+                                    ? null
+                                    : () => _answer(index),
                               ),
                             ],
                           ),

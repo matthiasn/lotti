@@ -46,12 +46,18 @@ final ProviderFamily<Set<String>, DateTime> dayGoalStepIdsProvider = Provider
     }, name: 'dayGoalStepIdsProvider');
 
 /// How many tasks are still listed under Due on `day`: those not done, less
-/// the ones a goal's row shows ([dayGoalStepIdsProvider]). Zero until the
-/// due tasks were read.
-final ProviderFamily<int, DateTime> dayOpenDueCountProvider = Provider
+/// the ones a goal's row shows ([dayGoalStepIdsProvider]).
+///
+/// Null while the due tasks are being read, the first time or again. A
+/// task marked done on a goal's row leaves that row before the list of due
+/// tasks is read again; counted from the list still held it would be
+/// counted as waiting.
+final ProviderFamily<int?, DateTime> dayOpenDueCountProvider = Provider
     .autoDispose
-    .family<int, DateTime>((ref, day) {
-      final due = ref.watch(dayDueTasksProvider(day)).value;
+    .family<int?, DateTime>((ref, day) {
+      final read = ref.watch(dayDueTasksProvider(day));
+      if (read.isLoading) return null;
+      final due = read.value;
       if (due == null) return 0;
       final asGoalRows = ref.watch(dayGoalStepIdsProvider(day));
       return due.notDone

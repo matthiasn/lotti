@@ -168,11 +168,19 @@ void main() {
         ],
       );
       final count = scope.listen(dayOpenDueCountProvider(_day), (_, _) {});
-      // Nothing is counted before the tasks were read.
-      expect(count.read(), 0);
+      // Not known before the tasks were read.
+      expect(count.read(), isNull);
 
       await scope.read(dayDueTasksProvider(_day).future);
 
+      expect(count.read(), 2);
+
+      // Nor while they are read again: the list still held can name a
+      // task that was just marked done on a goal's row.
+      scope.invalidate(dayDueTasksProvider(_day));
+      expect(count.read(), isNull);
+
+      await scope.read(dayDueTasksProvider(_day).future);
       expect(count.read(), 2);
     });
   });

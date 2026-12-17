@@ -220,6 +220,26 @@ void main() {
       verifyZeroInteractions(service);
     });
 
+    testWidgets('a page that runs the writes is handed a tap after midnight '
+        'too, so it can act on the day', (tester) async {
+      final handed = <bool>[];
+      await withClock(Clock.fixed(now.add(const Duration(days: 1))), () async {
+        await pumpAction(
+          tester,
+          openRow(),
+          onWrite: (write, {required completes}) async {
+            handed.add(completes);
+            return GoalHabitWriteResult.failed;
+          },
+        );
+        await tester.tap(find.byKey(const ValueKey('goal-today-done')));
+        await tester.pump();
+      });
+
+      expect(handed, [true]);
+      verifyZeroInteractions(service);
+    });
+
     testWidgets('an Undo the service refuses says so and stays offered', (
       tester,
     ) async {
@@ -670,6 +690,41 @@ void main() {
       await tester.pump();
       expect(button(tester, 'goal-step-done').isLoading, isFalse);
       expect(button(tester, 'goal-step-done').onPressed, isNotNull);
+    });
+
+    testWidgets('a write that ends after another step was tapped leaves '
+        "that step's wait alone", (tester) async {
+      final first = Completer<Task?>();
+      final second = Completer<Task?>();
+      final after = goalTestTask('task-2', title: 'Order new glasses');
+      when(
+        () => journal.updateTask('task-1', any()),
+      ).thenAnswer((_) => first.future);
+      when(
+        () => journal.updateTask('task-2', any()),
+      ).thenAnswer((_) => second.future);
+      final next = await pumpStep(tester);
+
+      await tester.tap(find.byKey(const ValueKey('goal-step-done')));
+      await tester.pump();
+      // The row reads again while the first write still does its last work.
+      next(after);
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('goal-step-done')));
+      await tester.pump();
+
+      first.complete(step);
+      await tester.pump();
+      // The second step is read again changed while its write is under way.
+      next(
+        after.copyWith(
+          meta: after.meta.copyWith(updatedAt: DateTime(2026, 8, 13, 10)),
+        ),
+      );
+      await tester.pump();
+
+      expect(button(tester, 'goal-step-done').onPressed, isNull);
+      verify(() => journal.updateTask('task-2', any())).called(1);
     });
 
     testWidgets('a page can hold the button, and run the write itself', (
