@@ -104,7 +104,7 @@ void main() {
 
     expect(find.text('Check-ins'), findsWidgets);
     expect(
-      find.textContaining('Tell your agent what is actually going on'),
+      find.textContaining('Tell your coach what is actually going on'),
       findsOneWidget,
     );
   });
@@ -148,7 +148,7 @@ void main() {
 
     expect(find.byType(DesignSystemSpinner), findsOneWidget);
     expect(
-      find.textContaining('Tell your agent what is actually going on'),
+      find.textContaining('Tell your coach what is actually going on'),
       findsNothing,
     );
   });

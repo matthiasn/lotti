@@ -19,6 +19,11 @@ them to one moment: speak a thought, and watch it become a structured task.
   points at the page's own microphone, listens, says the task
   agent is at work, and says so once the task has its title. She can be
   closed at any point, and the task stays.
+- **Or starts with a resolution.** "Make a resolution" on the areas step
+  creates the same areas and opens the guided setup of a goal in place of the
+  first task. Either way, the provider just connected becomes the default
+  profile under Settings › AI Settings when none was chosen, so that setup has
+  a model to run on.
 - **Looks the same from step to step.** In the welcome she stands in one
   place, her speech bubble under her says what the step is about, and the
   step's own content sits in a tray below with the main button at its foot.

@@ -272,9 +272,9 @@ the same ordering — reordering one without the other silently mismatches tab a
 content.
 
 Daily OS reuses its historical `enable_daily_os_page` row. `initConfigFlags`
-inserts that row as `false` only when it is absent, so new installs do not enter
-the still-experimental planner while an existing install that previously opted
-in keeps its stored `true`. Turning the flag off while `/calendar` is selected
+inserts that row as `true` when it is absent, and switches on an install that
+seeded it `false` and never set it
+([ADR 0197](../../docs/adr/0197-goal-coaching-is-on-by-default.md)). Turning the flag off while `/calendar` is selected
 normalizes the active route back to `/tasks`, just like the other removable
 destinations. The global Daily OS command uses the same live flag as its
 availability predicate, so shortcuts, menus and the command palette cannot

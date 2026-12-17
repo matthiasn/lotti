@@ -1,3 +1,4 @@
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_choice_chip.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_stage.dart';
@@ -34,6 +35,8 @@ class OnboardingCategoryView extends StatelessWidget {
     required this.onWhy,
     required this.onAddOwn,
     required this.onContinue,
+    this.resolutionLabel,
+    this.onResolution,
     this.caption,
     this.companion,
     this.progress,
@@ -79,6 +82,12 @@ class OnboardingCategoryView extends StatelessWidget {
   final VoidCallback onAddOwn;
   final VoidCallback onContinue;
 
+  /// The other way on from the areas: a goal instead of a first task.
+  /// Offered under the areas when both are given, and like Continue only
+  /// once an area is picked.
+  final String? resolutionLabel;
+  final VoidCallback? onResolution;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
@@ -93,6 +102,17 @@ class OnboardingCategoryView extends StatelessWidget {
       onClose: onClose,
       showClose: true,
       caption: caption,
+      helper: resolutionLabel == null || onResolution == null
+          ? null
+          : Center(
+              child: DesignSystemButton(
+                key: const ValueKey('onboarding-category-resolution'),
+                label: resolutionLabel!,
+                leadingIcon: LottiIcons.flag,
+                variant: DesignSystemButtonVariant.secondary,
+                onPressed: selected.isEmpty ? null : onResolution,
+              ),
+            ),
       secondary: OnboardingStageAction(label: whyLabel, onPressed: onWhy),
       primary: OnboardingStageAction(
         label: continueLabel,

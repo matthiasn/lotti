@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -242,7 +243,7 @@ void main() {
     // The metric card (the §4b Signals section) carries the dimension name
     // under its section heading; the old Watching list is gone.
     expect(find.text('Daily steps'), findsOneWidget);
-    expect(find.text('Signals'), findsOneWidget);
+    expect(find.text('Measured'), findsOneWidget);
     expect(find.text('Watching'), findsNothing);
     expect(find.text('Health data'), findsOneWidget);
     // The statement no longer repeats in the header — the title carries the
@@ -255,11 +256,11 @@ void main() {
     );
     // The narrative hero card wears the task agent section's shared panel
     // (same title, same chrome) with the no-report fallback.
-    expect(find.text('AI summary'), findsOneWidget);
+    expect(find.text('Your coach'), findsOneWidget);
     expect(
       find.text(
-        'No report yet — the agent reports after its first meaningful '
-        'change.',
+        'No report yet. Your coach writes one after the first change that '
+        'matters.',
       ),
       findsOneWidget,
     );
@@ -331,7 +332,7 @@ void main() {
 
     scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
     await tester.pump();
-    expect(find.text('Signals'), findsOneWidget);
+    expect(find.text('Measured'), findsOneWidget);
     // Scrolled to the end, the page's last card stands clear of the docked
     // bar rather than under its glass.
     expect(
@@ -350,14 +351,33 @@ void main() {
       ),
     );
     // One doorway to the conversation — no second button at the page's foot.
-    expect(find.text('Talk to agent'), findsOneWidget);
+    expect(find.text('Talk to your coach'), findsOneWidget);
     // The phone header's labelled doorway, as on the person page.
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('goal-detail-chat-action')),
-        matching: find.text('Talk to agent'),
+        matching: find.text('Talk to your coach'),
       ),
       findsOneWidget,
+    );
+    // It may take up to half the bar, which its label needs: more than the
+    // spacing step that used to cut it off, whichever font the run has.
+    expect(
+      tester
+          .getSize(find.byKey(const ValueKey('goal-detail-chat-action')))
+          .width,
+      allOf(
+        greaterThan(
+          tester
+              .element(find.byType(GoalAgentDetailPage))
+              .designTokens
+              .spacing
+              .step13,
+        ),
+        lessThanOrEqualTo(
+          tester.getSize(find.byType(GoalAgentDetailPage)).width / 2,
+        ),
+      ),
     );
     await tester.tap(find.byKey(const ValueKey('goal-detail-chat-action')));
     await tester.pump();
@@ -2344,7 +2364,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final readTop = tester.getTopLeft(find.text('AI summary')).dy;
+    final readTop = tester.getTopLeft(find.text('Your coach')).dy;
     final progressTop = tester.getTopLeft(find.byType(GoalProgressCard)).dy;
     expect(
       readTop,
@@ -3073,7 +3093,7 @@ void main() {
     // The identity resolved fine, so the page renders the normal detail
     // shell (title from goalIdentity's displayName — spec is null) rather
     // than the "no longer exists" not-found state.
-    expect(find.text('This goal agent no longer exists.'), findsNothing);
+    expect(find.text('This goal no longer exists.'), findsNothing);
     expect(
       find.text("Couldn't load this goal's health right now."),
       findsOneWidget,
@@ -3488,7 +3508,7 @@ void main() {
     // side sheet: it slides in over the page and never reflows it —
     // reserving its span beside the cards squeezed the column into what was
     // left of the window.
-    await tester.tap(find.text('Talk to agent'));
+    await tester.tap(find.text('Talk to your coach'));
     await tester.pumpAndSettle();
     expect(find.byType(GoalAgentChatPane), findsOneWidget);
     expect(tester.getCenter(find.byType(GoalProgressCard)).dx, closedCenter);
@@ -3658,7 +3678,7 @@ void main() {
     // visible — otherwise the goal's definition has no surface at all.
     expect(find.text('Walk three times a week.'), findsOneWidget);
     expect(find.byType(GoalAgentChatPane), findsNothing);
-    expect(find.text('Talk to agent'), findsNothing);
+    expect(find.text('Talk to your coach'), findsNothing);
     // A dormant goal takes nothing new: no capture bar.
     expect(find.byType(GoalActionBar), findsNothing);
     expect(find.text('Update now'), findsNothing);
@@ -4017,7 +4037,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(TldrHeader),
-        matching: find.text('AI summary'),
+        matching: find.text('Your coach'),
       ),
     );
     await tester.pumpAndSettle();
@@ -4055,7 +4075,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.text('This goal agent no longer exists.'),
+      find.text('This goal no longer exists.'),
       findsOneWidget,
     );
     expect(find.textContaining('No report yet'), findsNothing);
@@ -4430,7 +4450,8 @@ void main() {
   });
 
   testWidgets('a marathon-length agent name cannot overflow the desktop '
-      'toolbar — the Talk-to button ellipsizes inside its cap', (
+      'toolbar or the chat drawer, and the Talk-to button shows its label in '
+      'full', (
     tester,
   ) async {
     const desktopSize = Size(1400, 1000);
@@ -4480,15 +4501,18 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    final button = tester.getSize(
-      find.byKey(const ValueKey('goal-detail-talk-to')),
+    // The doorway's label is fixed, so it is shown in full, not cut off.
+    expect(
+      tester
+          .renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.byKey(const ValueKey('goal-detail-talk-to')),
+              matching: find.text('Talk to your coach'),
+            ),
+          )
+          .didExceedMaxLines,
+      isFalse,
     );
-    final measure = tester
-        .element(find.byType(GoalAgentDetailPage))
-        .designTokens
-        .spacing
-        .step13;
-    expect(button.width, lessThanOrEqualTo(measure));
 
     // The drawer header carries the same unbounded name over an Expanded
     // chat pane — capped at two lines, it cannot overflow the drawer's
@@ -4893,12 +4917,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final closedCenter = tester.getCenter(find.text('AI summary')).dx;
+    final closedCenter = tester.getCenter(find.text('Your coach')).dx;
     await tester.tap(find.byKey(const ValueKey('goal-detail-talk-to')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(
-      tester.getCenter(find.text('AI summary')).dx,
+      tester.getCenter(find.text('Your coach')).dx,
       moreOrLessEquals(closedCenter, epsilon: 1),
       reason:
           'below the fold width the drawer overlays instead of shifting '
@@ -5276,7 +5300,7 @@ void main() {
     );
     expect(
       tester.getTopLeft(find.byType(GoalCharterCard)).dy,
-      greaterThan(tester.getTopLeft(find.text('AI summary')).dy),
+      greaterThan(tester.getTopLeft(find.text('Your coach')).dy),
     );
     // An active goal's charter can be added to and edited from here.
     expect(find.byKey(const ValueKey('goal-charter-add')), findsOneWidget);
@@ -5466,7 +5490,7 @@ void main() {
         findsNothing,
       );
       // Title, read and footer on one edge beside her.
-      final title = tester.getRect(find.text('AI summary'));
+      final title = tester.getRect(find.text('Your coach'));
       expect(
         tester.getRect(find.byType(AgentAutomationRow)).left,
         title.left,

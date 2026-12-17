@@ -140,8 +140,8 @@ void main() {
 
     expect(
       find.text(
-        'Tell your agent what this goal is for and how you want to be '
-        'coached. It reads this every time it writes to you.',
+        'Tell your coach what this goal is for and how you want to be '
+        'coached. Your coach reads this before every reply.',
       ),
       findsOneWidget,
     );
@@ -204,8 +204,8 @@ void main() {
     );
     expect(
       find.text(
-        'Your agent can only read the first part of this. Shorten or combine '
-        'entries so it reads all of it.',
+        'Your coach can only read the first part of this. Shorten or combine '
+        'entries so all of it is read.',
       ),
       findsOneWidget,
     );

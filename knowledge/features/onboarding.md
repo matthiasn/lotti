@@ -55,6 +55,7 @@ flowchart TD
     MK -->|written| TP[pop · the real task page, her guide on it]
     MK -->|could not be written| DONE
     AR -->|Continue · no such area| DONE
+    AR -->|Make a resolution| GS[pop · the guided goal setup]
     WL -->|Explore with sample data| DEMO[the demo world · nothing recorded]
     WL -->|close| SK[skip → onDismiss · no persistence, grace period preserved]
     CN -->|close| SK
@@ -73,6 +74,21 @@ Companion, Settings › Speech), not steps of the first run.
 **The first task is not a panel.** Onboarding has no surface of its own for
 it: the areas step makes a real, blank task and opens its page — see
 [The first task, on the real task page](#the-first-task-on-the-real-task-page).
+
+**Or a resolution.** Under the chips the areas step has a second, quieter
+button, "Make a resolution" (`OnboardingCategoryView.onResolution`, disabled
+until an area is picked). It writes the same areas, completes the welcome and
+then, in place of the first task, `OnboardingWelcomeModal.show` beams to
+`goalSetupPath`, the [guided goal setup](goals.md).
+
+**The areas step also chooses the model that setup runs on.** The guided setup
+resolves only the device's Settings default profile, which a fresh install
+does not have. So either ending of the step calls
+`_defaultToConnectedProfile`: when no default is chosen, the profile seeded
+for the just-connected provider becomes it; a default someone chose is kept,
+and a failed write is logged and never blocks the step
+([ADR 0197](../../docs/adr/0197-goal-coaching-is-on-by-default.md),
+[profile resolution](ai/profile-resolution.md)).
 
 **Skipping preserves the grace period** — it records no completion, so the
 welcome remains eligible to reappear within its cadence budget.

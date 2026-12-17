@@ -173,7 +173,7 @@ sources:
 # Companion
 
 A drawn character, alive in a widget. In the app she stands beside the task
-agent's AI summary, behind `enable_companion` (seeded off), and speaks it with
+agent's AI summary, behind `enable_companion` (on by default), and speaks it with
 the on-device voice ([agents UI surfaces](agents/ui-surfaces.md)); the
 widgetbook (`lib/widgetbook.dart`) shows all of her. Her
 [README](../../lib/features/companion/README.md) covers what she looks like

@@ -401,10 +401,6 @@
     }
   },
   "agentRunningIndicator": "Running",
-  "agentsCreateGoal": "New goal agent",
-  "@agentsCreateGoal": {
-    "description": "Button/page title for creating a goal agent."
-  },
   "agentSessionProgressTitle": "Session Progress",
   "agentSettingsSubtitle": "Templates, instances, and monitoring",
   "agentSettingsTitle": "Agents",
@@ -480,10 +476,6 @@
     "description": "Empty state of the agents page."
   },
   "agentsPageLoadFailed": "Couldn't load your agents right now.",
-  "agentsPageTitle": "Goal Agents",
-  "@agentsPageTitle": {
-    "description": "Title of the top-level agents page."
-  },
   "agentStateConsecutiveFailures": "Consecutive failures",
   "agentStateErrorLoading": "Failed to load state: {error}",
   "@agentStateErrorLoading": {
@@ -5748,9 +5740,9 @@
     }
   },
   "goalCharterAdd": "Write about this goal",
-  "goalCharterEmpty": "Tell your agent what this goal is for and how you want to be coached. It reads this every time it writes to you.",
-  "goalCharterHint": "What is this goal for, what matters to you, and how should your agent coach you? For example: ask me one guided question each morning.",
-  "goalCharterOverBudget": "Your agent can only read the first part of this. Shorten or combine entries so it reads all of it.",
+  "goalCharterEmpty": "Tell your coach what this goal is for and how you want to be coached. Your coach reads this before every reply.",
+  "goalCharterHint": "What is this goal for, what matters to you, and how should your coach work with you? For example: ask me one guided question each morning.",
+  "goalCharterOverBudget": "Your coach can only read the first part of this. Shorten or combine entries so all of it is read.",
   "goalCharterRecord": "Speak about this goal",
   "goalCharterRecordingKept": "That couldn't be added to this goal. Your recording is saved in the logbook.",
   "@goalCharterRecordingKept": {
@@ -5830,6 +5822,10 @@
   "@goalChatTalkToAgent": {
     "description": "Button/tooltip that opens a goal-agent conversation (static label; the goal name is already the page title)"
   },
+  "goalChatTalkToCoach": "Talk to your coach",
+  "@goalChatTalkToCoach": {
+    "description": "Button on a goal's page that opens the conversation with the goal's coach."
+  },
   "goalChatYou": "You",
   "goalCheckInAddTime": "Add time",
   "@goalCheckInAddTime": {
@@ -5867,7 +5863,7 @@
     "description": "Body of the goal check-in sheet's callout when another recording is already running elsewhere in the app. Sits under the title 'A recording is already running'."
   },
   "goalCheckInSave": "Save check-in",
-  "goalCheckInsEmptyInvitation": "Tell your agent what is actually going on — thirty seconds, in your own words, whenever it is worth saying.",
+  "goalCheckInsEmptyInvitation": "Tell your coach what is actually going on — thirty seconds, in your own words, whenever it is worth saying.",
   "goalCheckInSessionEdit": "Edit time",
   "@goalCheckInSessionEdit": {
     "description": "Sets the check-in's time by hand in the composer."
@@ -6037,7 +6033,7 @@
   "@goalCreateNameLabel": {
     "description": "Label of the goal name field on the creation form."
   },
-  "goalCreateSaveButton": "Create agent",
+  "goalCreateSaveButton": "Create goal",
   "@goalCreateSaveButton": {
     "description": "Submit button of the goal creation form."
   },
@@ -6083,7 +6079,7 @@
   "@goalDeleteConfirmButton": {
     "description": "Confirm button in the delete-goal confirmation dialog."
   },
-  "goalDeleteDialogContent": "This retires the goal agent and removes it from your list on every device. This can't be undone.",
+  "goalDeleteDialogContent": "This removes the goal and its coach from your list on every device. This can't be undone.",
   "@goalDeleteDialogContent": {
     "description": "Body of the confirmation dialog shown before deleting a goal agent."
   },
@@ -6114,11 +6110,11 @@
     "description": "Title of the whole-goal day strip card when it renders the page's shared range instead of a single week."
   },
   "goalDetailHealthUnavailable": "Couldn't load this goal's health right now.",
-  "goalDetailNoReport": "No report yet — the agent reports after its first meaningful change.",
+  "goalDetailNoReport": "No report yet. Your coach writes one after the first change that matters.",
   "@goalDetailNoReport": {
     "description": "Placeholder when a goal agent has not written a report yet."
   },
-  "goalDetailNotFound": "This goal agent no longer exists.",
+  "goalDetailNotFound": "This goal no longer exists.",
   "goalDetailReadAsOf": "as of {ago}",
   "@goalDetailReadAsOf": {
     "description": "Freshness timestamp on the agent's-read card.",
@@ -6130,7 +6126,7 @@
     }
   },
   "goalDetailSayingTitle": "What your agent is saying",
-  "goalDetailSignalsTitle": "Signals",
+  "goalDetailSignalsTitle": "Measured",
   "@goalDetailSignalsTitle": {
     "description": "Section heading over the data-signal dimension cards on goal detail."
   },
@@ -6160,7 +6156,7 @@
       }
     }
   },
-  "goalDetailWatchingSignals": "Your agent only sees the signals listed here.",
+  "goalDetailWatchingSignals": "Your coach only sees what is listed here.",
   "goalDetailWatchingTitle": "Watching",
   "goalDimensionCategoryTimeSource": "Tracked category time",
   "goalDimensionCheckInTimeSource": "Time spent checking in",
@@ -6279,7 +6275,7 @@
   },
   "goalDominantIssueBadge": "{dimensionName} needs attention",
   "goalFormAddDimension": "Add dimension",
-  "goalFormAddSignal": "Add a signal",
+  "goalFormAddSignal": "Add something to track",
   "@goalFormAddSignal": {
     "description": "Button opening the unified signal picker on the mapping step."
   },
@@ -6381,7 +6377,7 @@
   },
   "goalFormCompositeAtLeastHint": "Choose how many dimensions must be met.",
   "goalFormCompositeRule": "How this goal comes together",
-  "goalFormConfirmTitle": "Meet your agent",
+  "goalFormConfirmTitle": "Meet your coach",
   "goalFormContinue": "Continue",
   "goalFormCostHonesty": "Uses your configured AI provider. You can see what it has cost anytime on this goal's page.",
   "goalFormDecreaseTarget": "Decrease weekly target",
@@ -6409,7 +6405,7 @@
   },
   "goalFormExampleRead": "read before bed",
   "goalFormExampleWalk": "walk more",
-  "goalFormFooter": "You can rename, retarget, pause or delete this agent anytime.",
+  "goalFormFooter": "You can rename, retarget, pause or delete this goal anytime.",
   "goalFormGenericIntentionWords": "and,consistent,consistently,daily,day,days,each,every,goal,habit,month,monthly,months,per,regular,regularly,routine,time,times,week,weekly,weeks,year,yearly,years",
   "goalFormGoalNameLabel": "Goal name",
   "@goalFormGoalNameLabel": {
@@ -6470,7 +6466,7 @@
   },
   "goalFormHealthWeight": "Weight",
   "goalFormIncreaseTarget": "Increase weekly target",
-  "goalFormIntentionHelper": "Say it your way — this is how your agent will talk about it.",
+  "goalFormIntentionHelper": "Say it your way — this is how your coach will talk about it.",
   "goalFormIntentionHint": "Get to the gym twice a week, and keep up my morning exercises.",
   "goalFormIntentionPrompt": "What do you want to work toward?",
   "goalFormLabelTimeCadence": "{labelName}: {direction} {target} {target, select, 1{hour} other{hours}} per day",
@@ -6514,8 +6510,8 @@
   "goalFormMeasurementVerbs": "measure,measures,measured,measuring,track,tracks,tracked,tracking,log,logs,logged,logging,check,checks,checked,checking,record,records,recorded,recording,monitor,monitors,monitored,monitoring,note,notes,noted,noting,take,takes,taking,took,taken,measurement,measurements,reading,readings,read,reads",
   "goalFormNoHabits": "No active habits are available yet.",
   "goalFormOpenHabits": "Create a habit first",
-  "goalFormPersonaLabel": "Agent name",
-  "goalFormPreservedCriteriaSummary": "The existing signals and schedule will be preserved exactly.",
+  "goalFormPersonaLabel": "Coach's name",
+  "goalFormPreservedCriteriaSummary": "What is tracked and its schedule will be kept exactly as they are.",
   "goalFormProgress": "Step {step} of {total}",
   "@goalFormProgress": {
     "placeholders": {
@@ -6527,7 +6523,7 @@
       }
     }
   },
-  "goalFormRefusalBody": "Add a signal to track a habit, a measurement or time spent checking in.",
+  "goalFormRefusalBody": "Add something to track: a habit, a measurement or time spent checking in.",
   "goalFormRefusalTitle": "How would you like to track this?",
   "goalFormRestatement": "I’ll watch {signals}.",
   "@goalFormRestatement": {
@@ -6559,11 +6555,11 @@
   "@goalFormSystolicTarget": {
     "description": "Label of the systolic target input on the blood-pressure signal row"
   },
-  "goalFormUnsupportedCriteria": "This goal uses a mapping this editor can’t safely rewrite. You can still rename the goal, its intention and its agent.",
+  "goalFormUnsupportedCriteria": "This goal uses a mapping this editor can’t safely rewrite. You can still rename the goal, its intention and its coach.",
   "goalFormValidationIdentity": "Give the goal and its agent a name.",
   "goalFormValidationIntention": "Describe what you want to work toward first.",
-  "goalFormValidationMapping": "Choose at least one signal the agent can actually observe.",
-  "goalFormValidationPersona": "Give your agent a name.",
+  "goalFormValidationMapping": "Choose at least one thing your coach can actually see.",
+  "goalFormValidationPersona": "Give your coach a name.",
   "@goalFormValidationPersona": {
     "description": "Validation anchored to the agent persona field."
   },
@@ -6959,7 +6955,7 @@
     "description": "Label of the first promise field: the hard situation."
   },
   "goalQuestionBannerCta": "Answer in chat",
-  "goalQuestionBannerHeadline": "Your agent has a question",
+  "goalQuestionBannerHeadline": "Your coach has a question",
   "goalQuestionDismiss": "Dismiss the question",
   "@goalQuestionDismiss": {
     "description": "Tooltip of the close button on the agent's question bubble above a goal's action bar."
@@ -8880,6 +8876,10 @@
   "onboardingCategoryFitness": "Fitness",
   "onboardingCategoryFriends": "Friends",
   "onboardingCategoryPickOne": "Pick at least one area to continue.",
+  "onboardingCategoryResolution": "Make a resolution",
+  "@onboardingCategoryResolution": {
+    "description": "Button on the last first-run step, under the areas: writes the chosen areas and opens the guided setup of a goal instead of a first task."
+  },
   "onboardingCategoryTitle": "Where should your AI work?",
   "onboardingCategoryWhy": "Why areas?",
   "onboardingCategoryWhyDetail": "Each area can use its own AI. {provider} will power the areas you pick here — later you can give different areas different AIs.",
@@ -13017,7 +13017,7 @@
       }
     }
   },
-  "unifiedGoalsEmptyInvitation": "Create a goal to bring habits, signals, and your agent's guidance together here.",
+  "unifiedGoalsEmptyInvitation": "Tell your coach what you want this year. It becomes a goal with one first step.",
   "unifiedGoalStatusAchieved": "Goal reached",
   "unifiedGoalStatusAtRisk": "At risk",
   "@unifiedGoalStatusAtRisk": {
@@ -13033,7 +13033,7 @@
       }
     }
   },
-  "unifiedGoalSummaryNoData": "No data yet — record a habit or connect a signal to start tracking.",
+  "unifiedGoalSummaryNoData": "Nothing recorded yet. Record a habit or add something to track.",
   "@unifiedGoalSummaryNoData": {
     "description": "Templated goal-card summary for a goal with no recorded data yet — a setup nudge, not an error."
   },

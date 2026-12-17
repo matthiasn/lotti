@@ -41,7 +41,7 @@ class GoalAgentChatPane extends ConsumerWidget {
         .value;
     final name = identity is AgentIdentityEntity
         ? identity.displayName
-        : context.messages.agentsPageTitle;
+        : context.messages.goalCoachTitle;
     // The subtitle is current STATE, not the aspiration: next to a Behind
     // chip elsewhere, the goal statement here read as the agent claiming
     // all is well. Only a RESOLVED health record carries a verdict — while

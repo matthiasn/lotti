@@ -38,6 +38,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/repositories/onboarding_metrics_repository.dart';
 import 'package:lotti/services/logging_service.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/goal_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -665,9 +666,17 @@ void main() {
     bool failCategoryWrites = false,
     VoidCallback? onCompleted,
     Completer<List<CategoryDefinition>>? categoriesGate,
+    bool resolution = false,
+    String? chosenDefault,
+    bool defaultWriteFails = false,
   }) async {
     final aiRepo = MockAiConfigRepository();
     when(() => aiRepo.saveConfig(any())).thenAnswer((_) async {});
+    // The Settings default: [chosenDefault], or none chosen yet.
+    when(aiRepo.getDefaultProfileId).thenAnswer((_) async => chosenDefault);
+    when(() => aiRepo.setDefaultProfileId(any())).thenAnswer((_) async {
+      if (defaultWriteFails) throw StateError('settings down');
+    });
     // The key step un-deletes this provider's bundled profile before the
     // FTUE setup seeds.
     when(() => aiRepo.restoreConfig(any())).thenAnswer((_) async {});
@@ -804,13 +813,75 @@ void main() {
     // test can hold Continue mid-write.
     await tester.tap(find.text('Work'));
     await tester.pump();
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text(resolution ? 'Make a resolution' : 'Continue'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
 
     return (aiRepo: aiRepo, catRepo: catRepo, firstTasks: firstTasks);
   }
+
+  testWidgets('Make a resolution writes the areas, makes no first task and '
+      "closes the flow onto the goal's guided setup", (tester) async {
+    var completed = 0;
+    final mocks = await driveThroughAreas(
+      tester,
+      resolution: true,
+      onCompleted: () => completed++,
+    );
+
+    verify(
+      () => mocks.catRepo.createCategory(
+        name: 'Work',
+        color: any(named: 'color'),
+        defaultProfileId: profileLocalId,
+        defaultTemplateId: lauraTemplateId,
+        automaticInferenceEnabled: true,
+      ),
+    ).called(1);
+    verifyNever(
+      () => mocks.firstTasks.createFirstTask(
+        categoryId: any(named: 'categoryId'),
+      ),
+    );
+    expect(find.text('Where should your AI work?'), findsNothing);
+    expect(beamed, [goalSetupPath]);
+    expect(completed, 1);
+  });
+
+  testWidgets('the profile of the provider just connected becomes the '
+      'Settings default while none is chosen, on either way out of the areas', (
+    tester,
+  ) async {
+    for (final resolution in [false, true]) {
+      beamed.clear();
+      final mocks = await driveThroughAreas(tester, resolution: resolution);
+      verify(
+        () => mocks.aiRepo.setDefaultProfileId(profileLocalId),
+      ).called(1);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('a Settings default the user chose stays', (tester) async {
+    final mocks = await driveThroughAreas(tester, chosenDefault: 'mine');
+
+    verifyNever(() => mocks.aiRepo.setDefaultProfileId(any()));
+    expect(beamed, ['/tasks/task-1']);
+  });
+
+  testWidgets('a default that cannot be stored does not stop the flow: the '
+      'areas are written and the resolution opens', (tester) async {
+    final mocks = await driveThroughAreas(
+      tester,
+      resolution: true,
+      defaultWriteFails: true,
+    );
+
+    verify(() => mocks.aiRepo.setDefaultProfileId(profileLocalId)).called(1);
+    expect(beamed, [goalSetupPath]);
+    expect(find.text('Error'), findsNothing);
+  });
 
   /// Opens the flow and connects Ollama, landing on the category step. The
   /// profile resolver decides whether the connected provider has a voice.

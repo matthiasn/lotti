@@ -775,9 +775,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get agentRunningIndicator => 'Correndo';
 
   @override
-  String get agentsCreateGoal => 'Novo agente de meta';
-
-  @override
   String get agentSessionProgressTitle => 'Progresso da sessão';
 
   @override
@@ -932,9 +929,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get agentsPageLoadFailed =>
       'Não foi possível carregar seus agentes agora.';
-
-  @override
-  String get agentsPageTitle => 'Agentes de metas';
 
   @override
   String get agentStateConsecutiveFailures => 'Falhas consecutivas';
@@ -8367,15 +8361,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalCharterEmpty =>
-      'Diz ao teu agente para que serve este objetivo e como queres ser acompanhado. Ele lê isto sempre que te escreve.';
+      'Diz ao teu coach para que serve este objetivo e como queres que te acompanhe. O teu coach lê isto antes de cada resposta.';
 
   @override
   String get goalCharterHint =>
-      'Para que serve este objetivo, o que é importante para ti e como deve o teu agente acompanhar-te? Por exemplo: faz-me uma pergunta guiada todas as manhãs.';
+      'Para que serve este objetivo, o que é importante para ti e como deve o teu coach acompanhar-te? Por exemplo: faz-me uma pergunta guiada todas as manhãs.';
 
   @override
   String get goalCharterOverBudget =>
-      'O teu agente só consegue ler a primeira parte. Encurta ou junta entradas para que ele leia tudo.';
+      'O teu coach só consegue ler a primeira parte. Encurta ou junta entradas para que tudo seja lido.';
 
   @override
   String get goalCharterRecord => 'Falar sobre este objetivo';
@@ -8443,6 +8437,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalChatTalkToAgent => 'Falar com o agente de meta';
 
   @override
+  String get goalChatTalkToCoach => 'Falar com o teu coach';
+
+  @override
   String get goalChatYou => 'Tu';
 
   @override
@@ -8505,7 +8502,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalCheckInsEmptyInvitation =>
-      'Conta ao teu agente o que se passa mesmo — trinta segundos, nas tuas palavras, sempre que valer a pena.';
+      'Conta ao teu coach o que se passa mesmo — trinta segundos, nas tuas palavras, sempre que valer a pena.';
 
   @override
   String get goalCheckInSessionEdit => 'Editar tempo';
@@ -8648,7 +8645,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalCreateNameLabel => 'Nome';
 
   @override
-  String get goalCreateSaveButton => 'Criar agente';
+  String get goalCreateSaveButton => 'Criar objetivo';
 
   @override
   String get goalCreateStatementLabel => 'Descrição da meta';
@@ -8693,7 +8690,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalDeleteDialogContent =>
-      'Isto reforma o agente de objetivo e remove-o da tua lista em todos os dispositivos. Não pode ser anulado.';
+      'Isto remove o objetivo e o seu coach da tua lista em todos os dispositivos. Não pode ser anulado.';
 
   @override
   String get goalDeleteDialogTitle => 'Eliminar este objetivo?';
@@ -8718,10 +8715,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalDetailNoReport =>
-      'Ainda sem relatório — o agente reporta após a primeira mudança relevante.';
+      'Ainda sem relatório. O teu coach escreve um após a primeira mudança que conte.';
 
   @override
-  String get goalDetailNotFound => 'Este agente de meta não existe mais.';
+  String get goalDetailNotFound => 'Este objetivo já não existe.';
 
   @override
   String goalDetailReadAsOf(String ago) {
@@ -8732,7 +8729,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalDetailSayingTitle => 'O que o teu agente diz';
 
   @override
-  String get goalDetailSignalsTitle => 'Sinais';
+  String get goalDetailSignalsTitle => 'Medições';
 
   @override
   String get goalDetailStatementLabel => 'A tua meta';
@@ -8753,7 +8750,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalDetailWatchingSignals =>
-      'O teu agente vê apenas os sinais indicados aqui.';
+      'O teu coach só vê o que está listado aqui.';
 
   @override
   String get goalDetailWatchingTitle => 'Acompanha';
@@ -8860,7 +8857,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalFormAddDimension => 'Adicionar dimensão';
 
   @override
-  String get goalFormAddSignal => 'Adicionar um sinal';
+  String get goalFormAddSignal => 'Adicionar algo para acompanhar';
 
   @override
   String get goalFormBloodPressureSource =>
@@ -8970,7 +8967,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalFormCompositeRule => 'Como esse objetivo se junta';
 
   @override
-  String get goalFormConfirmTitle => 'Conhece o teu agente';
+  String get goalFormConfirmTitle => 'Conhece o teu coach';
 
   @override
   String get goalFormContinue => 'Continuar';
@@ -9021,7 +9018,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalFormFooter =>
-      'Podes renomear, reajustar, pausar ou eliminar este agente a qualquer momento.';
+      'Podes renomear, reajustar, pausar ou eliminar este objetivo a qualquer momento.';
 
   @override
   String get goalFormGenericIntentionWords =>
@@ -9083,7 +9080,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalFormIntentionHelper =>
-      'Diz à tua maneira — é assim que o teu agente falará sobre isto.';
+      'Diz à tua maneira — é assim que o teu coach vai falar disto.';
 
   @override
   String get goalFormIntentionHint =>
@@ -9143,11 +9140,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalFormOpenHabits => 'Criar primeiro um hábito';
 
   @override
-  String get goalFormPersonaLabel => 'Nome do agente';
+  String get goalFormPersonaLabel => 'Nome do coach';
 
   @override
   String get goalFormPreservedCriteriaSummary =>
-      'Os sinais e o calendário existentes serão preservados exatamente.';
+      'O que é acompanhado e o calendário serão preservados exatamente.';
 
   @override
   String goalFormProgress(int step, int total) {
@@ -9156,7 +9153,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Adiciona um sinal para acompanhar um hábito, uma medição ou o tempo dedicado aos registos.';
+      'Adiciona algo para acompanhar: um hábito, uma medição ou o tempo dedicado aos registos.';
 
   @override
   String get goalFormRefusalTitle => 'Como queres acompanhar isto?';
@@ -9198,7 +9195,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalFormUnsupportedCriteria =>
-      'Esta meta usa um mapeamento que este editor não consegue alterar em segurança. Ainda podes renomear a meta, a intenção e o agente.';
+      'Este objetivo usa um mapeamento que este editor não consegue alterar em segurança. Ainda podes renomear o objetivo, a intenção e o coach.';
 
   @override
   String get goalFormValidationIdentity => 'Dá um nome à meta e ao agente.';
@@ -9209,10 +9206,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalFormValidationMapping =>
-      'Escolhe pelo menos um sinal que o agente consiga realmente observar.';
+      'Escolhe pelo menos uma coisa que o teu coach consiga mesmo ver.';
 
   @override
-  String get goalFormValidationPersona => 'Dá um nome ao teu agente.';
+  String get goalFormValidationPersona => 'Dá um nome ao teu coach.';
 
   @override
   String get goalFormValidationTarget => 'Define uma meta para continuar.';
@@ -9530,7 +9527,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalQuestionBannerCta => 'Responder no chat';
 
   @override
-  String get goalQuestionBannerHeadline => 'O teu agente tem uma pergunta';
+  String get goalQuestionBannerHeadline => 'O teu coach tem uma pergunta';
 
   @override
   String get goalQuestionDismiss => 'Dispensar a pergunta';
@@ -12598,6 +12595,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get onboardingCategoryPickOne =>
       'Escolhe pelo menos uma área para continuar.';
+
+  @override
+  String get onboardingCategoryResolution => 'Fazer uma resolução';
 
   @override
   String get onboardingCategoryTitle => 'Onde deve trabalhar a tua IA?';
@@ -19331,7 +19331,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get unifiedGoalsEmptyInvitation =>
-      'Cria uma meta para reunir aqui hábitos, sinais e a orientação do teu agente de meta.';
+      'Diz ao teu coach o que queres este ano. Daí nasce um objetivo com um primeiro passo.';
 
   @override
   String get unifiedGoalStatusAchieved => 'Objetivo alcançado';
@@ -19356,7 +19356,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get unifiedGoalSummaryNoData =>
-      'Ainda sem dados — regista um hábito ou liga um sinal para começar.';
+      'Ainda nada registado. Regista um hábito ou adiciona algo para acompanhar.';
 
   @override
   String unifiedGoalSummaryPartial(int onTrack, int total) {

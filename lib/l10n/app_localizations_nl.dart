@@ -767,9 +767,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get agentRunningIndicator => 'Uitvoeren';
 
   @override
-  String get agentsCreateGoal => 'Nieuwe doelagent';
-
-  @override
   String get agentSessionProgressTitle => 'Voortgang van de zitting';
 
   @override
@@ -923,9 +920,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get agentsPageLoadFailed =>
       'Je agenten konden nu niet worden geladen.';
-
-  @override
-  String get agentsPageTitle => 'Doelagenten';
 
   @override
   String get agentStateConsecutiveFailures => 'Consecutieve storingen';
@@ -8304,15 +8298,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalCharterEmpty =>
-      'Vertel je agent waar dit doel voor is en hoe je begeleid wilt worden. Hij leest dit elke keer dat hij je schrijft.';
+      'Vertel je coach waar dit doel voor is en hoe je begeleid wilt worden. Je coach leest dit voor elk antwoord.';
 
   @override
   String get goalCharterHint =>
-      'Waar is dit doel voor, wat is belangrijk voor je, en hoe moet je agent je begeleiden? Bijvoorbeeld: stel me elke ochtend één begeleidende vraag.';
+      'Waar is dit doel voor, wat is belangrijk voor je, en hoe moet je coach je begeleiden? Bijvoorbeeld: stel me elke ochtend één begeleidende vraag.';
 
   @override
   String get goalCharterOverBudget =>
-      'Je agent kan alleen het eerste deel lezen. Kort items in of voeg ze samen zodat hij alles leest.';
+      'Je coach kan alleen het eerste deel hiervan lezen. Kort notities in of voeg ze samen, zodat alles gelezen wordt.';
 
   @override
   String get goalCharterRecord => 'Inspreken over dit doel';
@@ -8380,6 +8374,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalChatTalkToAgent => 'Praat met de agent';
 
   @override
+  String get goalChatTalkToCoach => 'Praat met je coach';
+
+  @override
   String get goalChatYou => 'Jij';
 
   @override
@@ -8442,7 +8439,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalCheckInsEmptyInvitation =>
-      'Vertel je agent wat er echt speelt — dertig seconden, in je eigen woorden, wanneer het de moeite waard is.';
+      'Vertel je coach wat er echt speelt — dertig seconden, in je eigen woorden, wanneer het de moeite waard is.';
 
   @override
   String get goalCheckInSessionEdit => 'Tijd aanpassen';
@@ -8580,7 +8577,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalCreateNameLabel => 'Naam';
 
   @override
-  String get goalCreateSaveButton => 'Agent aanmaken';
+  String get goalCreateSaveButton => 'Doel aanmaken';
 
   @override
   String get goalCreateStatementLabel => 'Doelomschrijving';
@@ -8625,7 +8622,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalDeleteDialogContent =>
-      'Hiermee wordt de doel-agent stopgezet en van je lijst op al je apparaten verwijderd. Dit kan niet ongedaan worden gemaakt.';
+      'Hiermee worden het doel en de bijbehorende coach van je lijst op al je apparaten verwijderd. Dit kan niet ongedaan worden gemaakt.';
 
   @override
   String get goalDeleteDialogTitle => 'Dit doel verwijderen?';
@@ -8651,10 +8648,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalDetailNoReport =>
-      'Nog geen rapport — de agent rapporteert na de eerste relevante verandering.';
+      'Nog geen rapport. Je coach schrijft er een na de eerste verandering die ertoe doet.';
 
   @override
-  String get goalDetailNotFound => 'Deze doel-agent bestaat niet meer.';
+  String get goalDetailNotFound => 'Dit doel bestaat niet meer.';
 
   @override
   String goalDetailReadAsOf(String ago) {
@@ -8665,7 +8662,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalDetailSayingTitle => 'Wat je agent zegt';
 
   @override
-  String get goalDetailSignalsTitle => 'Signalen';
+  String get goalDetailSignalsTitle => 'Gemeten';
 
   @override
   String get goalDetailStatementLabel => 'Jouw doel';
@@ -8686,7 +8683,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalDetailWatchingSignals =>
-      'Je agent ziet alleen de signalen die hier staan.';
+      'Je coach ziet alleen wat hier staat.';
 
   @override
   String get goalDetailWatchingTitle => 'Volgt';
@@ -8793,7 +8790,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalFormAddDimension => 'Voeg dimensie toe';
 
   @override
-  String get goalFormAddSignal => 'Signaal toevoegen';
+  String get goalFormAddSignal => 'Iets toevoegen om bij te houden';
 
   @override
   String get goalFormBloodPressureSource =>
@@ -8897,7 +8894,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalFormCompositeRule => 'Hoe dit doel tot stand komt';
 
   @override
-  String get goalFormConfirmTitle => 'Maak kennis met je agent';
+  String get goalFormConfirmTitle => 'Maak kennis met je coach';
 
   @override
   String get goalFormContinue => 'Doorgaan';
@@ -8947,7 +8944,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalFormFooter =>
-      'Je kunt deze agent altijd hernoemen, bijstellen, pauzeren of verwijderen.';
+      'Je kunt dit doel altijd hernoemen, bijstellen, pauzeren of verwijderen.';
 
   @override
   String get goalFormGenericIntentionWords =>
@@ -9007,7 +9004,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalFormIntentionHelper =>
-      'Zeg het op jouw manier — zo praat je agent erover.';
+      'Zeg het op jouw manier — zo praat je coach erover.';
 
   @override
   String get goalFormIntentionHint =>
@@ -9061,11 +9058,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalFormOpenHabits => 'Maak eerst een gewoonte';
 
   @override
-  String get goalFormPersonaLabel => 'Naam van agent';
+  String get goalFormPersonaLabel => 'Naam van je coach';
 
   @override
   String get goalFormPreservedCriteriaSummary =>
-      'De bestaande signalen en planning blijven exact behouden.';
+      'Wat wordt bijgehouden en de planning blijven exact behouden.';
 
   @override
   String goalFormProgress(int step, int total) {
@@ -9074,7 +9071,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Voeg een signaal toe om een gewoonte, meting of tijd voor check-ins bij te houden.';
+      'Voeg iets toe om bij te houden: een gewoonte, een meting of tijd voor check-ins.';
 
   @override
   String get goalFormRefusalTitle => 'Hoe wil je dit bijhouden?';
@@ -9116,7 +9113,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalFormUnsupportedCriteria =>
-      'Dit doel gebruikt een koppeling die deze editor niet veilig kan wijzigen. Je kunt het doel, de intentie en de agent wel hernoemen.';
+      'Dit doel gebruikt een koppeling die deze editor niet veilig kan wijzigen. Je kunt het doel, de intentie en de coach wel hernoemen.';
 
   @override
   String get goalFormValidationIdentity =>
@@ -9128,10 +9125,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalFormValidationMapping =>
-      'Kies minstens één signaal dat de agent echt kan waarnemen.';
+      'Kies minstens één ding dat je coach echt kan zien.';
 
   @override
-  String get goalFormValidationPersona => 'Geef je agent een naam.';
+  String get goalFormValidationPersona => 'Geef je coach een naam.';
 
   @override
   String get goalFormValidationTarget => 'Stel een doel in om door te gaan.';
@@ -9451,7 +9448,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalQuestionBannerCta => 'Antwoord in de chat';
 
   @override
-  String get goalQuestionBannerHeadline => 'Je agent heeft een vraag';
+  String get goalQuestionBannerHeadline => 'Je coach heeft een vraag';
 
   @override
   String get goalQuestionDismiss => 'Vraag sluiten';
@@ -12504,6 +12501,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get onboardingCategoryPickOne =>
       'Kies minstens één gebied om verder te gaan.';
+
+  @override
+  String get onboardingCategoryResolution => 'Maak een voornemen';
 
   @override
   String get onboardingCategoryTitle => 'Waar moet je AI werken?';
@@ -19213,7 +19213,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get unifiedGoalsEmptyInvitation =>
-      'Maak een doel om je gewoonten, signalen en de begeleiding van je agent hier samen te brengen.';
+      'Vertel je coach wat je dit jaar wilt. Het wordt een doel met één eerste stap.';
 
   @override
   String get unifiedGoalStatusAchieved => 'Doel bereikt';
@@ -19238,7 +19238,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get unifiedGoalSummaryNoData =>
-      'Nog geen gegevens – registreer een gewoonte of koppel een signaal om te beginnen.';
+      'Nog niets vastgelegd. Registreer een gewoonte of voeg iets toe om bij te houden.';
 
   @override
   String unifiedGoalSummaryPartial(int onTrack, int total) {

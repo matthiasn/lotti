@@ -141,7 +141,7 @@ void main() {
       existingNudgeIds: existing,
       briefDigest: (brief) => 'digest-${brief.headline}',
       bannerCopy: () =>
-          (headline: 'Your agent has a question', cta: 'Answer in chat'),
+          (headline: 'Your coach has a question', cta: 'Answer in chat'),
     );
 
     const GoalQuestionBanner banner = (
@@ -171,7 +171,7 @@ void main() {
       expect(nudge.status, NudgeStatus.active);
       // The brief holds words safe anywhere; the model's ride beside it,
       // shown only while private entries are.
-      expect(nudge.brief.headline, 'Your agent has a question');
+      expect(nudge.brief.headline, 'Your coach has a question');
       expect(nudge.brief.cta, 'Answer in chat');
       expect(nudge.brief.tagline, isNull);
       expect(

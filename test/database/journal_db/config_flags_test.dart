@@ -28,14 +28,14 @@ void main() {
     // order-independent. The only flag any test mutates is the restored
     // Daily OS rollout flag ("preserves existing flag status when re-run");
     // restoring it to its
-    // default `false` via [upsertConfigFlag] keeps both the DB row and the
+    // default `true` via [upsertConfigFlag] keeps both the DB row and the
     // in-memory flag cache in sync.
     if (await db.getConfigFlagByName(enableDailyOsPageFlag) != null) {
       await db.upsertConfigFlag(
         const ConfigFlag(
           name: enableDailyOsPageFlag,
           description: 'Enable DailyOS Page?',
-          status: false,
+          status: true,
         ),
       );
     }
@@ -69,8 +69,8 @@ void main() {
         enableMatrixFlag: false,
         enableTooltipFlag: true,
         enableAiStreamingFlag: true,
-        enableAiSummaryTtsFlag: false,
-        enableCompanionFlag: false,
+        enableAiSummaryTtsFlag: true,
+        enableCompanionFlag: true,
         enableFrontAgentFlag: false,
         enableQueryChatFlag: false,
         recordLocationFlag: false,
@@ -92,7 +92,8 @@ void main() {
         notifyAgentCopyFlag: false,
         enableHabitsPageFlag: false,
         enableDashboardsPageFlag: false,
-        enableDailyOsPageFlag: false,
+        enableDailyOsPageFlag: true,
+        enableUnifiedGoalsFlag: true,
         enableEventsFlag: false,
         enableSessionRatingsFlag: false,
         enableProjectsFlag: false,
@@ -117,30 +118,46 @@ void main() {
       }
     });
 
-    test('task documents seeded off by an older build are turned on once; '
-        'a choice someone made stays (ADR 0190)', () async {
-      // A fresh install of its own: the shared one is already seeded on,
-      // which insertFlagIfNotExists below would leave as it is.
-      final db = JournalDb(
-        inMemoryDatabase: true,
-        background: false,
-        readPool: 0,
-      );
-      addTearDown(db.close);
-      const seededOff = ConfigFlag(
-        name: enableTaskDocumentsFlag,
-        description: 'Enable task documents?',
-        status: false,
-      );
-      // As an older build seeded it: off, and stamped by no version.
-      await db.insertFlagIfNotExists(seededOff);
-      await initConfigFlags(db, inMemoryDatabase: true);
-      expect(await db.getConfigFlag(enableTaskDocumentsFlag), isTrue);
+    for (final name in defaultOnSinceSeededOff) {
+      test('$name seeded off by an older build is turned on once; '
+          'a choice someone made stays (ADR 0190, ADR 0197)', () async {
+        // A fresh install of its own: the shared one is already seeded on,
+        // which insertFlagIfNotExists below would leave as it is.
+        final db = JournalDb(
+          inMemoryDatabase: true,
+          background: false,
+          readPool: 0,
+        );
+        addTearDown(db.close);
+        final seededOff = ConfigFlag(
+          name: name,
+          description: 'As an older build seeded it',
+          status: false,
+        );
+        // As an older build seeded it: off, and stamped by no version.
+        await db.insertFlagIfNotExists(seededOff);
+        await initConfigFlags(db, inMemoryDatabase: true);
+        expect(await db.getConfigFlag(name), isTrue);
 
-      // The user switches it off: a later start leaves it off.
-      await db.upsertConfigFlag(seededOff);
-      await initConfigFlags(db, inMemoryDatabase: true);
-      expect(await db.getConfigFlag(enableTaskDocumentsFlag), isFalse);
+        // The user switches it off: a later start leaves it off.
+        await db.upsertConfigFlag(seededOff);
+        await initConfigFlags(db, inMemoryDatabase: true);
+        expect(await db.getConfigFlag(name), isFalse);
+      });
+    }
+
+    test('the switches the goal coaching is made of are all turned on for an '
+        'older install', () {
+      expect(
+        defaultOnSinceSeededOff,
+        containsAll(<String>[
+          enableUnifiedGoalsFlag,
+          enableCompanionFlag,
+          enableAiSummaryTtsFlag,
+          enableDailyOsPageFlag,
+          enableTaskDocumentsFlag,
+        ]),
+      );
     });
 
     test('reinitializing flags preserves task chat opt-in', () async {
@@ -192,15 +209,14 @@ void main() {
 
     test('preserves existing flag status when re-run', () async {
       await initConfigFlags(db, inMemoryDatabase: true);
-      // An existing install enabled Daily OS before the rollout flag was
-      // temporarily removed from the app's seed list.
+      // An existing install switched the Day page off.
       final flag = await db.getConfigFlagByName(enableDailyOsPageFlag);
       await db.upsertConfigFlag(flag!.copyWith(status: !flag.status));
-      expect(await getStatus(enableDailyOsPageFlag), isTrue);
+      expect(await getStatus(enableDailyOsPageFlag), isFalse);
 
       // Re-running init should not reset their toggle.
       await initConfigFlags(db, inMemoryDatabase: true);
-      expect(await getStatus(enableDailyOsPageFlag), isTrue);
+      expect(await getStatus(enableDailyOsPageFlag), isFalse);
     });
 
     test(

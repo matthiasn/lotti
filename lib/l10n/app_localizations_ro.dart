@@ -774,9 +774,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get agentRunningIndicator => 'În execuție';
 
   @override
-  String get agentsCreateGoal => 'Agent de obiectiv nou';
-
-  @override
   String get agentSessionProgressTitle => 'Progresul sesiunii';
 
   @override
@@ -932,9 +929,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get agentsPageLoadFailed =>
       'Agenții dvs. nu au putut fi încărcați momentan.';
-
-  @override
-  String get agentsPageTitle => 'Agenți de obiective';
 
   @override
   String get agentStateConsecutiveFailures => 'Eșecuri consecutive';
@@ -8419,15 +8413,15 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalCharterEmpty =>
-      'Spuneți-i agentului la ce servește acest obiectiv și cum doriți să fiți îndrumat. Citește aceste informații de fiecare dată când vă scrie.';
+      'Spuneți-i antrenorului la ce servește acest obiectiv și cum doriți să vă îndrume. Antrenorul citește aceste informații înaintea fiecărui răspuns.';
 
   @override
   String get goalCharterHint =>
-      'La ce servește acest obiectiv, ce contează pentru dvs. și cum ar trebui să vă îndrume agentul? De exemplu: puneți-mi o întrebare ghidată în fiecare dimineață.';
+      'La ce servește acest obiectiv, ce contează pentru dvs. și cum ar trebui să vă îndrume antrenorul? De exemplu: puneți-mi o întrebare ghidată în fiecare dimineață.';
 
   @override
   String get goalCharterOverBudget =>
-      'Agentul poate citi doar prima parte. Scurtați sau combinați înregistrările ca să le citească pe toate.';
+      'Antrenorul poate citi doar prima parte. Scurtați sau combinați intrările, ca să fie citit totul.';
 
   @override
   String get goalCharterRecord => 'Vorbiți despre acest obiectiv';
@@ -8495,6 +8489,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalChatTalkToAgent => 'Vorbiți cu agentul';
 
   @override
+  String get goalChatTalkToCoach => 'Vorbiți cu antrenorul';
+
+  @override
   String get goalChatYou => 'Dvs.';
 
   @override
@@ -8557,7 +8554,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalCheckInsEmptyInvitation =>
-      'Spuneți-i agentului ce se întâmplă cu adevărat — treizeci de secunde, cu propriile cuvinte, ori de câte ori merită.';
+      'Spuneți-i antrenorului ce se întâmplă cu adevărat — treizeci de secunde, cu propriile cuvinte, ori de câte ori merită.';
 
   @override
   String get goalCheckInSessionEdit => 'Modificați timpul';
@@ -8713,7 +8710,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalCreateNameLabel => 'Nume';
 
   @override
-  String get goalCreateSaveButton => 'Creați agentul';
+  String get goalCreateSaveButton => 'Creați obiectivul';
 
   @override
   String get goalCreateStatementLabel => 'Enunțul obiectivului';
@@ -8760,7 +8757,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalDeleteDialogContent =>
-      'Aceasta retrage agentul de obiectiv și îl elimină din lista dvs. de pe toate dispozitivele. Nu poate fi anulată.';
+      'Aceasta elimină obiectivul și antrenorul său din lista dvs. de pe toate dispozitivele. Nu poate fi anulată.';
 
   @override
   String get goalDeleteDialogTitle => 'Ștergeți acest obiectiv?';
@@ -8786,10 +8783,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalDetailNoReport =>
-      'Încă nu există raport — agentul va raporta după prima schimbare relevantă.';
+      'Încă nu există raport. Antrenorul va scrie unul după prima schimbare care contează.';
 
   @override
-  String get goalDetailNotFound => 'Acest agent de obiectiv nu mai există.';
+  String get goalDetailNotFound => 'Acest obiectiv nu mai există.';
 
   @override
   String goalDetailReadAsOf(String ago) {
@@ -8800,7 +8797,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalDetailSayingTitle => 'Ce spune agentul dvs.';
 
   @override
-  String get goalDetailSignalsTitle => 'Semnale';
+  String get goalDetailSignalsTitle => 'Măsurători';
 
   @override
   String get goalDetailStatementLabel => 'Obiectivul dvs.';
@@ -8821,7 +8818,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalDetailWatchingSignals =>
-      'Agentul dvs. vede doar semnalele enumerate aici.';
+      'Antrenorul vede doar ce este listat aici.';
 
   @override
   String get goalDetailWatchingTitle => 'Urmărește';
@@ -8928,7 +8925,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalFormAddDimension => 'Adaugă dimensiune';
 
   @override
-  String get goalFormAddSignal => 'Adăugați un semnal';
+  String get goalFormAddSignal => 'Adăugați ceva de urmărit';
 
   @override
   String get goalFormBloodPressureSource =>
@@ -9039,7 +9036,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalFormCompositeRule => 'Cum se îmbină acest obiectiv';
 
   @override
-  String get goalFormConfirmTitle => 'Faceți cunoștință cu agentul dvs.';
+  String get goalFormConfirmTitle => 'Faceți cunoștință cu antrenorul dvs.';
 
   @override
   String get goalFormContinue => 'Continuați';
@@ -9089,7 +9086,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalFormFooter =>
-      'Puteți redenumi, reajusta, întrerupe sau șterge oricând acest agent.';
+      'Puteți redenumi, reajusta, întrerupe sau șterge oricând acest obiectiv.';
 
   @override
   String get goalFormGenericIntentionWords =>
@@ -9152,7 +9149,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalFormIntentionHelper =>
-      'Spuneți-o în felul dvs. — așa va vorbi agentul despre ea.';
+      'Spuneți-o în felul dvs. — așa va vorbi antrenorul despre el.';
 
   @override
   String get goalFormIntentionHint =>
@@ -9212,11 +9209,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalFormOpenHabits => 'Creați mai întâi un obicei';
 
   @override
-  String get goalFormPersonaLabel => 'Numele agentului';
+  String get goalFormPersonaLabel => 'Numele antrenorului';
 
   @override
   String get goalFormPreservedCriteriaSummary =>
-      'Semnalele și programul existente vor fi păstrate întocmai.';
+      'Ceea ce este urmărit și programul vor fi păstrate întocmai.';
 
   @override
   String goalFormProgress(int step, int total) {
@@ -9225,7 +9222,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Adăugați un semnal pentru a urmări un obicei, o măsurătoare sau timpul dedicat reflecțiilor.';
+      'Adăugați ceva de urmărit: un obicei, o măsurătoare sau timpul dedicat reflecțiilor.';
 
   @override
   String get goalFormRefusalTitle => 'Cum doriți să urmăriți progresul?';
@@ -9267,7 +9264,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalFormUnsupportedCriteria =>
-      'Acest obiectiv folosește o asociere pe care editorul nu o poate modifica în siguranță. Puteți totuși redenumi obiectivul, intenția și agentul.';
+      'Acest obiectiv folosește o asociere pe care editorul nu o poate modifica în siguranță. Puteți totuși redenumi obiectivul, intenția și antrenorul.';
 
   @override
   String get goalFormValidationIdentity =>
@@ -9279,10 +9276,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalFormValidationMapping =>
-      'Alegeți cel puțin un semnal pe care agentul îl poate observa cu adevărat.';
+      'Alegeți cel puțin un lucru pe care antrenorul îl poate vedea cu adevărat.';
 
   @override
-  String get goalFormValidationPersona => 'Dați un nume agentului dvs.';
+  String get goalFormValidationPersona => 'Dați un nume antrenorului.';
 
   @override
   String get goalFormValidationTarget => 'Setați o țintă pentru a continua.';
@@ -9605,8 +9602,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalQuestionBannerCta => 'Răspundeți în chat';
 
   @override
-  String get goalQuestionBannerHeadline =>
-      'Agentul dumneavoastră are o întrebare';
+  String get goalQuestionBannerHeadline => 'Antrenorul dvs. are o întrebare';
 
   @override
   String get goalQuestionDismiss => 'Închideți întrebarea';
@@ -12719,6 +12715,9 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get onboardingCategoryPickOne =>
       'Alegeți cel puțin o zonă pentru a continua.';
+
+  @override
+  String get onboardingCategoryResolution => 'Luați o hotărâre';
 
   @override
   String get onboardingCategoryTitle => 'Unde să lucreze AI-ul dvs.?';
@@ -19523,7 +19522,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get unifiedGoalsEmptyInvitation =>
-      'Creați un obiectiv pentru a reuni aici obiceiurile, semnalele și îndrumarea agentului dvs.';
+      'Spuneți-i antrenorului ce vă doriți anul acesta. Devine un obiectiv cu un prim pas.';
 
   @override
   String get unifiedGoalStatusAchieved => 'Obiectiv atins';
@@ -19551,7 +19550,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get unifiedGoalSummaryNoData =>
-      'Încă nu există date – înregistrați un obicei sau conectați un semnal pentru a începe.';
+      'Încă nu este nimic înregistrat. Înregistrați un obicei sau adăugați ceva de urmărit.';
 
   @override
   String unifiedGoalSummaryPartial(int onTrack, int total) {

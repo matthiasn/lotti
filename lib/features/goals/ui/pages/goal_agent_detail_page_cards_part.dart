@@ -521,8 +521,9 @@ class _AgentReadCardState extends ConsumerState<_AgentReadCard> {
               cloudRoute: cloudRoute,
             ),
             // The same header as the task agent section: the badge (or her),
-            // the shared card title, the persona underneath, tap → internals.
+            // the persona underneath, tap → internals. Titled for the coach.
             header: (slot) => TldrHeader(
+              title: messages.goalCoachTitle,
               agentName: widget.identity.displayName,
               onAgentTap: _openInternals,
               figure: slot.figure,

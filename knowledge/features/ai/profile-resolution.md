@@ -177,7 +177,11 @@ profile steps, described in [relationships](../relationships.md).
 
 The fallback is device-local (`AI_DEFAULT_INFERENCE_PROFILE` in `SettingsDb`),
 because provider availability and credentials vary by device. Choosing or
-clearing it is explicit; profile deletion never substitutes another provider.
+clearing it is explicit, with one exception: leaving onboarding's areas step
+makes the just-connected provider's profile the default when none is chosen
+([onboarding](../onboarding.md), ADR 0197), so the guided goal setup, which
+runs on this default alone, has a model. Profile deletion never substitutes
+another provider.
 The setting does not change authoritative setups or enable automation policies.
 
 **Only the thinking slot is fatal to profile resolution.** Optional slots

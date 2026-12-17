@@ -321,7 +321,8 @@ in the eval harness *before* this runtime existed (the prompt and tool
 definitions live in `goal_agent_contract.dart` and the eval suite imports
 them — one artifact, zero drift). The banner surface, unified Goals tab,
 rolling progress detail, and the first durable two-way chat slice are
-visible behind the `enable_unified_goals` rollout flag.
+on by default; the `enable_unified_goals` flag (Settings → Sections) hides
+them ([ADR 0197](../../docs/adr/0197-goal-coaching-is-on-by-default.md)).
 
 ## Runtime flow
 
@@ -1604,7 +1605,7 @@ handler would retract it; that wiring is a follow-up.
   anchors to the title's first line, the app bar reveals the goal name only
   after the header scrolls away (no doubled title in one viewport), and
   phones get a persistent chat action in the app bar; every chat doorway is
-  labelled "Talk to agent" rather than repeating the goal's name. On the detail page a
+  labelled "Talk to your coach" rather than repeating the goal's name. On the detail page a
   banner's CTA performs its verb instead of navigating to the current route:
   `GoalBannerCard.onCtaPressed` opens `GoalLogTodaySheet` — one-tap Mark
   done per habit through the shared completion path, read-only rows naming
@@ -1725,7 +1726,7 @@ handler would retract it; that wiring is a follow-up.
   the page the person editor uses too; its sticky action bar is the app's
   (large design-system buttons on the glass strip, the body scrolling behind
   it), and the scaffold builds the primary from its label, so the goal form
-  passes *Continue*, *Create agent* or *Save new version* and a callback, not
+  passes *Continue*, *Create goal* or *Save new version* and a callback, not
   a button.
   The same controls load during owner editing, retain existing criterion ids,
   and expose `all`, `any`, or `at least N` when multiple dimensions are
@@ -1870,7 +1871,7 @@ handler would retract it; that wiring is a follow-up.
   the sync service): the banner handlers invalidate
   `activeGoalNudgesProvider` after snooze/day-dismiss/rate.
 
-- **The unified Goals surface (phase 1, flag `enable_unified_goals`)**:
+- **The unified Goals surface (flag `enable_unified_goals`, on by default)**:
   `ui/pages/unified_goals_page.dart` merges the Habits and Goal Agents
   tabs into one goal-centric list at `/goals`, in the Habits nav slot —
   the title stays pinned in a `DsPageHeaderBand`. Due, Later, Recorded and

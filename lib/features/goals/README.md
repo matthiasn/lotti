@@ -90,8 +90,8 @@ stable per-wake ids, so a transaction that commits before its deferred outbox
 flush fails is recognized as complete instead of rerunning inference. A mixed
 interactive tool batch is all-or-nothing: if any call is rejected, a later
 accepted call to that same tool cannot hide it, and its optimistic reply and
-sibling mutations are not published. The visible layer ships behind the
-`enable_unified_goals` flag: procedural text banners (ADR 0058) on the day
+sibling mutations are not published. The visible layer is on by default
+(`enable_unified_goals`, ADR 0197): procedural text banners (ADR 0058) on the day
 and habits pages — rendered through the kind-agnostic banner substrate in
 `lib/features/nudges/` since ADR 0059, with `ui/goal_banner_card.dart` as
 the goal-owned surface — and the unified Goals tab (`ui/pages/`,
@@ -206,7 +206,7 @@ list rows share one silhouette — reserved week-strip footprint, shared trend
 chip, right-aligned data block on wide rows inside a centered reading-measure
 column.
 
-A **unified Goals page** is landing behind `enable_unified_goals` (Phase 1 of
+The **unified Goals page** is on by default (`enable_unified_goals`; Phase 1 of
 the Habits + Goal Agents merge; `ui/pages/unified_goals_page.dart`, `/goals`
 route in the Habits nav slot): the title and the Due/Later/Done/All filter
 tabs stay put above the list, and under them one centered column carries the

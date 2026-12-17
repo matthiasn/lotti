@@ -34,8 +34,9 @@ is on, with that same voice.
   playing when the listener switches to another app; other apps' sound ducks
   under the voice and comes back when it ends.
 
-The control is currently hidden unless the feature flag is on — local voice
-quality is still being evaluated.
+The control is hidden while the read-aloud flag (`enable_ai_summary_tts`) is
+off. It is on by default, because the goal coach and the day briefing speak
+through it (ADR 0197).
 
 ## What it owns
 

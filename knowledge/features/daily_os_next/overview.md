@@ -30,10 +30,11 @@ Daily OS Next is **the** Daily OS surface: `CalendarRoot` — the `/calendar` ta
 root — mounts `DailyOsNextRoot` directly. The legacy `features/daily_os`
 implementation has been removed.
 
-The surface is an opt-in rollout behind the historical
-`enable_daily_os_page` config row. The row seeds `false` when absent, while
-`insertFlagIfNotExists` preserves a stored `true` from an earlier rollout.
-`NavService` omits the `/calendar` destination while it is off; enabling it in
+The surface is on by default behind the historical `enable_daily_os_page`
+config row. The row seeds `true` when absent, and an install that seeded it
+`false` and never set it is switched on once
+([ADR 0197](../../../docs/adr/0197-goal-coaching-is-on-by-default.md)).
+`NavService` omits the `/calendar` destination while it is off; its switch in
 *Settings → Sections* (the surface toggles moved off the Config Flags page in
 #4397; `ConfigFlagPlacement.sectionFlags` lists them) adds the destination and
 its global navigation command reactively. Onboarding eligibility watches that same flag,
@@ -92,7 +93,7 @@ day's planner what the day needs, and the planner drafts the plan — or, once i
 is committed, proposes changes — with its own tools, while the plan shows on
 the Day page beside the conversation.
 
-Once the rollout flag exposes the destination, `DailyOsNextRoot` always renders
+While the flag is on, `DailyOsNextRoot` always renders
 `DayPage` for the selected date — the real plan when one exists, otherwise the
 empty Day surface. The selected local plan date lives in
 `dailyOsNextSelectedDateProvider`; the desktop sidebar's month calendar drives

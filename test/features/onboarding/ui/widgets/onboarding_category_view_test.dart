@@ -31,6 +31,7 @@ void main() {
     VoidCallback? onWhy,
     VoidCallback? onAddOwn,
     VoidCallback? onContinue,
+    VoidCallback? onResolution,
     Widget? companion,
   }) async {
     await tester.pumpWidget(
@@ -49,6 +50,8 @@ void main() {
             onWhy: onWhy ?? () {},
             onAddOwn: onAddOwn ?? () {},
             onContinue: onContinue ?? () {},
+            resolutionLabel: onResolution == null ? null : 'Make a resolution',
+            onResolution: onResolution,
             companion: companion,
           ),
         ),
@@ -60,6 +63,32 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('offers the resolution under the areas once one is picked, and '
+      'not at all without a handler', (tester) async {
+    const resolution = ValueKey('onboarding-category-resolution');
+    DesignSystemButton button() =>
+        tester.widget<DesignSystemButton>(find.byKey(resolution));
+    var asked = 0;
+
+    await pumpView(tester, selected: const {});
+    expect(find.byKey(resolution), findsNothing);
+
+    // Like Continue, it waits for an area.
+    await pumpView(tester, selected: const {}, onResolution: () => asked++);
+    expect(find.text('Make a resolution'), findsOneWidget);
+    expect(button().onPressed, isNull);
+
+    await pumpView(
+      tester,
+      selected: const {'Work'},
+      onResolution: () => asked++,
+    );
+    await tester.tap(find.byKey(resolution));
+    expect(asked, 1);
+    // Continue stays the step's main button.
+    expect(button().variant, DesignSystemButtonVariant.secondary);
+  });
 
   testWidgets('renders the title, explanation, every option and add-your-own', (
     tester,

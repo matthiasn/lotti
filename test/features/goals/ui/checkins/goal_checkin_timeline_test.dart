@@ -232,7 +232,7 @@ void main() {
     await pump(tester, const []);
 
     expect(
-      find.textContaining('Tell your agent what is actually going on'),
+      find.textContaining('Tell your coach what is actually going on'),
       findsOneWidget,
     );
     // The design system's empty state, as the person timeline's is.

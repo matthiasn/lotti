@@ -27,7 +27,7 @@ class GoalAgentChatPage extends ConsumerWidget {
         identity.lifecycle == AgentLifecycle.active;
     final name = isActiveGoal
         ? identity.displayName
-        : context.messages.agentsPageTitle;
+        : context.messages.goalCoachTitle;
     final detailPath = goalDetailPath(agentId);
     void back() => beamToNamed(detailPath);
     // Before there is a goal to talk to: the goal pages' shared states — a

@@ -196,7 +196,7 @@ sources:
 true; the Advanced Settings flag page exposes it as "Task documents". An
 install that seeded it `false` and never changed it is switched on once at
 start, while a value some device set — one its version row stamps — is kept
-(`_turnOnTaskDocuments` in [config flags](../../lib/database/journal_db/config_flags.dart),
+(`_turnOnUnlessChosen` in [config flags](../../lib/database/journal_db/config_flags.dart),
 [ADR 0190](../../docs/adr/0190-documents-replace-the-prompt-menu.md)).
 `taskDocumentsEnabledProvider` reads it, false while it loads. Off, a task
 shows no Documents section and no "Write a document" row, the companion offers no coding prompt, and the composition
