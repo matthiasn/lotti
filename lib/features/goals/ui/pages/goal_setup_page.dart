@@ -272,9 +272,10 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
 
   Future<void> _startDictation() async {
     _stopVoice();
+    final step = ref.read(goalSetupControllerProvider).step;
     await _cancelling;
-    _cancelling = null;
-    if (!mounted) return;
+    // A tap that had to wait belongs to the question it was made on.
+    if (!mounted || ref.read(goalSetupControllerProvider).step != step) return;
     setState(() {
       _ownsRecording = true;
       _error = null;

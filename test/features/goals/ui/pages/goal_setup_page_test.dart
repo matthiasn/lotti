@@ -758,6 +758,35 @@ void main() {
       expect(recorder.startCalls, 2);
     });
 
+    testWidgets('a microphone tap that is still waiting is dropped when '
+        'the question changes, so no take starts where nothing can end it', (
+      tester,
+    ) async {
+      final slow = _SlowToCancelRecorder();
+      recorder = slow;
+      const second = GoalSetupState(
+        step: GoalSetupStep.best,
+        answers: ['Teach the chicks to dive', '', '', ''],
+      );
+      await pumpPage(tester, state: second);
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+      setup.show(
+        const GoalSetupState(answers: ['Teach the chicks to dive', '', '', '']),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+
+      setup.show(second);
+      await tester.pump();
+      slow.cancelled.complete();
+      await tester.pump();
+      await tester.pump();
+
+      expect(recorder.startCalls, 1);
+    });
+
     testWidgets('leaving while recording cancels the take the page '
         'started', (tester) async {
       await pumpPage(tester);
