@@ -217,6 +217,40 @@ void main() {
     expect(container.read(coachSoundProvider).value, isFalse);
   });
 
+  testWidgets('a switch made in the speech settings reaches a session left '
+      'open: off ends her line, on starts her with the next one', (
+    tester,
+  ) async {
+    final show = await pumpSession(tester, 'First line');
+    final sound = ProviderScope.containerOf(
+      tester.element(find.text('sound on')),
+    ).read(coachSoundProvider.notifier);
+    final stops = voice.stops;
+
+    await sound.set(on: false);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('sound off'), findsOneWidget);
+    expect(voice.stops, greaterThan(stops));
+
+    show('Second line');
+    await tester.pump();
+    await tester.pump();
+    expect(voice.spoken, hasLength(1));
+
+    // The page may be behind another tab: the line that is up stays unsaid.
+    await sound.set(on: true);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('sound on'), findsOneWidget);
+    expect(voice.spoken, hasLength(1));
+
+    show('Third line');
+    await tester.pump();
+    await tester.pump();
+    expect(voice.spoken.last, 'test-session:en:Third line');
+  });
+
   testWidgets('opens silent when Sound was left off', (tester) async {
     when(() => settings.itemByKey(any())).thenAnswer((_) async => 'false');
     await pumpSession(tester, 'First line');

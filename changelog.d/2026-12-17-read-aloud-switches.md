@@ -11,3 +11,6 @@
   what it does: it shows the speaker buttons and lets your coach speak, and
   off, the app has no voice. It is still under *Settings › Advanced Settings
   › Config Flags*.
+- **With *Read aloud* off, the welcome is silent too.** Replaying the welcome
+  with a provider that has a cloud voice used to speak one line whatever the
+  switch said. The switch now holds there as everywhere else.

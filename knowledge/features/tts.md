@@ -111,7 +111,10 @@ session's questions aloud is one device-local setting, `coachSoundProvider`
 ([`coach_sound_controller.dart`](../../lib/features/tts/state/coach_sound_controller.dart),
 stored as `goal_setup_sound`, on until switched off). The Sound switch of
 a session on Goals and `TtsCoachSoundRow` (*Ask session questions aloud*)
-both write through it, so neither can show a stale value. The row leads
+both write through it. A session reads it when it opens and goes on
+listening, so one left open behind another tab follows a switch made in
+the settings: off ends her line, and on she starts with the next line
+rather than speak from a page that may not be in view. The row leads
 the Speech page and sits under *Answer spoken questions aloud* on the
 companion's Voice tab, where it is shown only while read-aloud is on. It
 lives in this feature because goals may import speech, not the reverse. A

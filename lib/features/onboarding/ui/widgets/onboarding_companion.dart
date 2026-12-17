@@ -108,10 +108,11 @@ enum OnboardingCompanionBeat {
 /// and the caption carries the words. A null [line] silences her, so she
 /// never talks over a recording.
 ///
-/// With a [cloudVoice] she speaks [line] in that voice instead, whether or
-/// not read-aloud is on: onboarding passes the read-aloud voice of the
+/// With a [cloudVoice] she speaks [line] in that voice instead, needing no
+/// device voice or model: onboarding passes the read-aloud voice of the
 /// provider the user has just connected, for the fixed line of the areas
-/// step, so a new user hears her for the first time the moment the key works.
+/// step, so a new user hears her for the first time the moment the key
+/// works. Read-aloud off silences that line like every other.
 class OnboardingCompanion extends ConsumerStatefulWidget {
   const new({
     required this.beat,
@@ -201,6 +202,11 @@ class _OnboardingCompanionState extends ConsumerState<OnboardingCompanion> {
     // Deferred from a frame in which she may also have left: `ref` is gone
     // then, and `dispose` has already ended her utterance.
     if (!mounted) return;
+    // Still loading on the first frame: the listener in build says the line
+    // once the flag arrives.
+    final readAloud =
+        ref.read(configFlagProvider(enableAiSummaryTtsFlag)).value ?? false;
+    if (!readAloud) return;
     final cloudVoice = widget.cloudVoice;
     if (cloudVoice != null) {
       await _giveWay();
@@ -213,11 +219,7 @@ class _OnboardingCompanionState extends ConsumerState<OnboardingCompanion> {
       );
       return;
     }
-    // Still loading on the first frame: the listener in build says the line
-    // once the flag arrives.
-    final readAloud =
-        ref.read(configFlagProvider(enableAiSummaryTtsFlag)).value ?? false;
-    if (!readAloud || !ref.read(ttsEngineProvider).isSupported) return;
+    if (!ref.read(ttsEngineProvider).isSupported) return;
     final modelId = ref.read(ttsSettingsControllerProvider).modelId;
     final installed = await ref
         .read(ttsModelRepositoryProvider)
@@ -245,8 +247,6 @@ class _OnboardingCompanionState extends ConsumerState<OnboardingCompanion> {
     // spoken once it loads (or turns) on — the first `_say` may have run
     // before it had — and silenced when it turns off, from here or by sync.
     ref.listen(configFlagProvider(enableAiSummaryTtsFlag), (previous, next) {
-      // A cloud voice speaks whatever the flag says.
-      if (widget.cloudVoice != null) return;
       if (next.value == true && previous?.value != true) {
         _sayLater(widget.line);
       } else if (next.value == false && previous?.value == true) {

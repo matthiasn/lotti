@@ -38,6 +38,10 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// rebuild does not repeat it.
   (Object?, String)? _said;
 
+  /// Sound was switched on from the speech settings: the line that is up is
+  /// left unsaid, since this page may not be the one in view.
+  var _skipLineUp = false;
+
   @override
   void dispose() {
     // A system back leaves without a tap; her line ends here too.
@@ -50,6 +54,16 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Reads the remembered Sound choice. Not awaited by the page: she waits
   /// for it before her first line.
   Future<void> loadSound() async {
+    // A session left open behind another tab follows the speech settings.
+    ref.listenManual(coachSoundProvider, (_, next) {
+      final on = next.value;
+      if (on == null || !mounted || !soundLoaded || on == sound) return;
+      setState(() {
+        sound = on;
+        _skipLineUp = on;
+      });
+      if (!on) stopVoice();
+    });
     final on = await ref.read(coachSoundProvider.future);
     // A choice made while the stored one was read stands.
     if (!mounted || soundLoaded) return;
@@ -78,6 +92,7 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     setState(() {
       sound = on;
       soundLoaded = true;
+      _skipLineUp = false;
       // Switched back on, she says the line that is up.
       if (!on) _said = null;
     });
@@ -91,6 +106,10 @@ mixin CoachSessionVoice<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   void sayWhenNew(String line, TtsCloudRoute? voice, {Object? about}) {
     if (_said == (about, line)) return;
     _said = (about, line);
+    if (_skipLineUp) {
+      _skipLineUp = false;
+      return;
+    }
     final turn = ++_voiceTurn;
     final language = Localizations.localeOf(context).languageCode;
     WidgetsBinding.instance.addPostFrameCallback((_) async {

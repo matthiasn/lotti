@@ -442,11 +442,9 @@ void main() {
         when(() => file.path).thenReturn('/tmp/first_words.wav');
         when(file.existsSync).thenReturn(false);
         cloud.output = file;
-        // Nothing on the device to speak with, and read-aloud off: the cloud
-        // voice needs neither.
+        // Nothing on the device to speak with: the cloud voice needs none.
         engine = FakeTtsEngine(supported: false);
         models = FakeTtsModelRepository(installed: false);
-        readAloud = () => Stream.value(false);
       });
 
       testWidgets('speaks her line in that voice, in its language', (
@@ -468,9 +466,8 @@ void main() {
         expect(player.playCount, 1);
       });
 
-      testWidgets('the read-aloud switch does not silence or repeat it', (
-        tester,
-      ) async {
+      testWidgets('the read-aloud switch holds for it too: unsaid while off, '
+          'said once when on, ended when off again', (tester) async {
         final flag = StreamController<bool>();
         addTearDown(flag.close);
         readAloud = () => flag.stream;
@@ -482,15 +479,23 @@ void main() {
             cloudVoice: voice,
           ),
         );
-        expect(cloud.calls, hasLength(1));
-
-        flag
-          ..add(true)
-          ..add(false);
+        flag.add(false);
         await _pumpFrames(tester);
+        expect(cloud.calls, isEmpty);
 
+        flag.add(true);
+        await _pumpFrames(tester);
+        expect(cloud.calls.single.text, 'Hallo.');
+
+        flag.add(true);
+        await _pumpFrames(tester);
         expect(cloud.calls, hasLength(1));
-        expect(player.stopCount, 0);
+
+        final stops = player.stopCount;
+        flag.add(false);
+        await _pumpFrames(tester);
+        expect(cloud.calls, hasLength(1));
+        expect(player.stopCount, greaterThan(stops));
       });
 
       testWidgets('a line replaced while the earlier one waits is never '
