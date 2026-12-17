@@ -7,5 +7,7 @@
   hour per provider. When a model appears that was not there before, a banner
   names it ("Mistral has 2 new models"), the provider's card in AI settings
   shows the count, and the model carries a "New" mark in the provider's model
-  list until you choose "Mark as seen". Which models a provider has listed, and
-  when each was first seen, is kept on this device only.
+  list until you choose "Mark as seen". The switch is shared with your other
+  devices, so you choose once which providers to follow. Each device then
+  looks for itself: which models it has seen, and what it shows as new, is
+  kept on that device only.

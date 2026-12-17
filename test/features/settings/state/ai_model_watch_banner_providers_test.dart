@@ -30,6 +30,7 @@ AiConfigInferenceProvider _provider(
   String id, {
   String? name,
   InferenceProviderType type = InferenceProviderType.mistral,
+  bool watched = true,
 }) => AiConfig.inferenceProvider(
   id: id,
   baseUrl: 'https://example.test/v1',
@@ -37,6 +38,7 @@ AiConfigInferenceProvider _provider(
   name: name ?? id,
   createdAt: _start,
   inferenceProviderType: type,
+  watchNewModels: watched,
 ) as AiConfigInferenceProvider;
 
 /// A watch that looked at its provider once and then found [newModels].
@@ -296,6 +298,17 @@ void main() {
         isEmpty,
       );
       expect(row('mistral').status, NudgeStatus.retired);
+    });
+
+    test('a provider whose switch is off raises nothing, even while this '
+        'device still holds unseen models of it', () async {
+      providers = [_provider('mistral', name: 'Mistral', watched: false)];
+      stored = encodeModelWatchState({
+        'mistral': _watchWithNew(['flash']),
+      });
+
+      expect(await entriesOf(world()), isEmpty);
+      verifyNever(() => syncService.upsertEntity(any()));
     });
 
     test(

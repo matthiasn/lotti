@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/model_watch/model_watch_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
@@ -12,13 +13,13 @@ import 'package:material_ui/material_ui.dart';
 /// user has not seen — a notice naming them with the action that marks them
 /// as seen.
 ///
-/// The switch follows the stored choice and stays where it is while the
-/// state reloads; until the first read it shows off and takes no taps, so a
-/// tap cannot be written over by the load.
+/// The switch shows the provider's own choice, which is shared with the
+/// user's other devices; the notice shows what this device has not seen.
+/// Until this device's record is read the switch takes no taps.
 class ProviderModelWatchSection extends ConsumerWidget {
-  const new({required this.providerId, super.key});
+  const new({required this.provider, super.key});
 
-  final String providerId;
+  final AiConfigInferenceProvider provider;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,6 +28,7 @@ class ProviderModelWatchSection extends ConsumerWidget {
     final loaded = ref.watch(
       modelWatchControllerProvider.select((state) => state.hasValue),
     );
+    final providerId = provider.id;
     final watch = ref.watch(providerModelWatchProvider(providerId));
     final newModels = watch?.newModels ?? const [];
 
@@ -39,7 +41,7 @@ class ProviderModelWatchSection extends ConsumerWidget {
           icon: LottiIcons.notification,
           title: messages.aiModelWatchToggleTitle,
           subtitle: messages.aiModelWatchToggleSubtitle,
-          value: watch != null,
+          value: provider.watchNewModels,
           enabled: loaded,
           onChanged: (watched) => ref
               .read(modelWatchControllerProvider.notifier)

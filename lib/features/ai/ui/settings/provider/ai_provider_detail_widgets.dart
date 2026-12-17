@@ -103,7 +103,7 @@ class DetailBody extends ConsumerWidget {
         if (ProviderConfig.supportsDynamicCatalog(
           provider.inferenceProviderType,
         )) ...[
-          ProviderModelWatchSection(providerId: provider.id),
+          ProviderModelWatchSection(provider: provider),
           SizedBox(height: tokens.spacing.step6),
         ],
         if (showsModelCatalog) ...[

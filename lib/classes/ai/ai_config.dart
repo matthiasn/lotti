@@ -93,6 +93,11 @@ sealed class AiConfig with _$AiConfig {
     /// read came back empty; with this set, the receiver removes its key too.
     /// A version written with a key clears it again.
     @Default(false) bool apiKeyCleared,
+
+    /// The user wants to be told when this provider lists a model it did not
+    /// list before. The choice is part of the provider and travels with it;
+    /// which models each device has seen, and what it shows as new, does not.
+    @Default(false) bool watchNewModels,
   }) = AiConfigInferenceProvider;
 
   const factory model({

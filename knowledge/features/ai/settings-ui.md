@@ -5,7 +5,7 @@ description: "One CustomScrollView with a pinned title strip, scrolling header c
 resource: ../../../lib/features/ai/ui/settings
 tags: [ai, settings, ui, slivers]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-17T16:23:58Z }
+generated: { by: codex/gpt-6, at: 2026-12-17T19:30:00Z }
 stale_after: 2027-03-04
 sources:
   - id: runtime-settings
@@ -130,14 +130,29 @@ refresh then.
 
 A provider with a live catalog (`ProviderConfig.supportsDynamicCatalog`) can be
 **watched**: `ProviderModelWatchSection` puts a switch on its detail page,
-between the installed models and the catalog. The switch is off by default and
-the whole feature is **device-local** — nothing about it syncs.
+between the installed models and the catalog. The switch is off by default.
 
-`ModelWatchService` (`lib/features/ai/model_watch/`) keeps one JSON document in
-`SettingsDb` under `AI_MODEL_WATCH`: per watched provider, when it was last
-checked and every model it has ever listed, each with its name, the time it
-was first seen and whether it is still new. A provider is watched exactly when
-it has an entry.
+The feature has a synced half and a device-local half:
+
+| What | Where | Synced |
+|------|-------|--------|
+| The choice — is this provider watched? | `AiConfigInferenceProvider.watchNewModels`, part of the provider | yes, with the provider |
+| The record — what this device has seen from it, and what is new | one JSON document in `SettingsDb` under `AI_MODEL_WATCH` | no |
+
+So switching a provider on does so for all the user's devices, and each
+device then looks for itself, keeps its own record and raises its own
+notices. Marking models as seen on one device says nothing about another.
+
+`ModelWatchService` (`lib/features/ai/model_watch/`) owns the record: per
+watched provider, when it was last checked and every model it has ever
+listed, each with its name, the time it was first seen and whether it is
+still new. **The record follows the switch.** At every check, and at once
+when the switch is flipped here or a provider arrives by sync with its
+switch changed (`ModelWatchController` listens to the providers), a provider
+found on with no record gets an empty one, and a record whose provider is
+off or gone is dropped. The provider form has no field for the switch, so
+`InferenceProviderFormController.updateConfig` carries it over from the
+loaded provider.
 
 ![New-model notices](diagrams/settings-ui-1.svg)
 
@@ -147,14 +162,14 @@ it has an entry.
 ```mermaid
 stateDiagram-v2
   [*] --> Unwatched
-  Unwatched --> AwaitingBaseline: switch on
+  Unwatched --> AwaitingBaseline: switch found on, here or by sync
   AwaitingBaseline --> Watched: first non-empty catalog (nothing is new)
   Watched --> HasNewModels: a check lists an unknown model
   HasNewModels --> HasNewModels: a check lists another
   HasNewModels --> Watched: Mark as seen
-  AwaitingBaseline --> Unwatched: switch off (record forgotten)
-  Watched --> Unwatched: switch off (record forgotten)
-  HasNewModels --> Unwatched: switch off (record forgotten)
+  AwaitingBaseline --> Unwatched: switch found off (record forgotten)
+  Watched --> Unwatched: switch found off (record forgotten)
+  HasNewModels --> Unwatched: switch found off (record forgotten)
 ```
 
 </details>
@@ -169,10 +184,12 @@ The rules that make the delta trustworthy:
   answered with nothing once would announce its whole catalog the next time.
 - **A model that disappears stays on record**, so one that comes back is not
   announced twice.
-- **Switching off forgets the record.** Watching again starts from a new
-  baseline.
+- **Switching off forgets the record**, on every device as each finds the
+  switch off. Watching again starts from a new baseline.
 - **A provider that is deleted is forgotten** at the next check that can read
   the provider list.
+- **A choice that cannot be stored on the provider changes nothing here.**
+  It is logged, and the switch stays where it was.
 - **A provider moved to another endpoint starts over.** The record names the
   catalog it was read from — the provider's kind and effective base URL — and
   a catalog read from another one is a baseline again, not a list of new
@@ -181,9 +198,9 @@ The rules that make the delta trustworthy:
   cannot be read the state is an error: the switch takes no taps, no banner
   is raised or taken down, and no change is written. The next check reads
   again, and the first read that succeeds is announced.
-- **A change counts once it is stored.** The state is kept and announced
-  after the write, so a save that fails leaves everything as it was and the
-  same choice can simply be made again.
+- **A change to the record counts once it is stored.** The state is kept and
+  announced after the write, so a save that fails leaves the record as it
+  was, and the next check brings it in line with the switch.
 
 **Checks are rare and cheap.** `modelWatchSchedulerProvider` runs `checkDue`
 30 seconds after the app shell mounts and then every three hours for as long
@@ -205,15 +222,13 @@ belong:
   is left to that check, so overlapping checks never ask it twice or store
   two answers out of order.
 - **An answer for an earlier watch is dropped.** If the watch was switched
-  off and on again while the request was out, the answer — or its failure —
+  off, or off and on again, while the request was out, the answer — or its failure —
   is discarded and the provider asked again, so an old listing is never the
   new watch's baseline.
 - **An answer from another endpoint is dropped.** The provider's
   configuration is read again right before the answer is stored. If the
   provider was moved while the request was out it is asked again where it is
-  now; if it was
-  deleted nothing is recorded. A watch started anew while a check was
-  finding its provider gone is not forgotten with the old one.
+  now; if it was deleted or switched off nothing is recorded.
 
 New models surface in three places, all from `providerModelWatchProvider`:
 

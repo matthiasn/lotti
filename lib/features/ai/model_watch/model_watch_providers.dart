@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderFamily;
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/model_watch/model_watch_service.dart';
 import 'package:lotti/features/ai/model_watch/model_watch_state.dart';
 import 'package:lotti/features/ai/providers/model_catalog_repository_providers.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 
 /// The one [ModelWatchService] of the app.
@@ -40,7 +43,7 @@ final modelWatchSchedulerProvider = Provider<void>((ref) {
   });
 }, name: 'modelWatchSchedulerProvider');
 
-/// The watched providers of this device and what is new from each.
+/// What this device has seen from each watched provider, and what is new.
 final modelWatchControllerProvider =
     AsyncNotifierProvider<ModelWatchController, ModelWatchState>(
       ModelWatchController.new,
@@ -57,21 +60,55 @@ final modelWatchControllerProvider =
 class ModelWatchController extends AsyncNotifier<ModelWatchState> {
   late ModelWatchService _service;
 
+  /// How many of this controller's own switch changes are under way. They
+  /// follow the switch themselves, and wait for it.
+  var _switching = 0;
+
   @override
   Future<ModelWatchState> build() {
     _service = ref.watch(modelWatchServiceProvider);
     final changes = _service.changes.listen(
       (next) => state = AsyncData(next),
     );
-    ref.onDispose(changes.cancel);
+    ref
+      ..onDispose(changes.cancel)
+      // A switch flipped on another device arrives with the provider: this
+      // device then follows it at once instead of at its next scheduled
+      // check.
+      ..listen(
+        aiConfigByTypeControllerProvider(AiConfigType.inferenceProvider),
+        (previous, next) {
+          final before = _watchedIds(previous);
+          final after = _watchedIds(next);
+          if (_switching > 0 || before == null || after == null) return;
+          if (!const SetEquality<String>().equals(before, after)) {
+            _service.checkDue();
+          }
+        },
+      );
     return _service.load();
   }
 
-  /// Starts or stops watching [providerId]. Starting looks at the provider's
-  /// catalog at once, so there is a baseline to compare the next check with.
+  static Set<String>? _watchedIds(AsyncValue<List<AiConfig>>? configs) =>
+      switch (configs?.value) {
+        null => null,
+        final list => {
+          for (final provider in list.whereType<AiConfigInferenceProvider>())
+            if (provider.watchNewModels) provider.id,
+        },
+      };
+
+  /// Switches the watch of [providerId] on or off, for all the user's
+  /// devices. Switching on looks at the provider's catalog at once, so this
+  /// device has a baseline to compare the next check with.
   Future<void> setWatched(String providerId, {required bool watched}) async {
-    await _service.setWatched(providerId, watched: watched);
-    if (watched) await _service.checkDue();
+    _switching++;
+    try {
+      await _service.setWatched(providerId, watched: watched);
+      if (watched) await _service.checkDue();
+    } finally {
+      _switching--;
+    }
   }
 
   /// Marks every new model of [providerId] as seen.
@@ -79,7 +116,8 @@ class ModelWatchController extends AsyncNotifier<ModelWatchState> {
 }
 
 /// What this device knows about the models of one provider, by its id, or
-/// null while that provider is not watched.
+/// null while it keeps no record of that provider — it is not watched, or
+/// its switch was only just found on.
 final ProviderFamily<ProviderModelWatch?, String> providerModelWatchProvider =
     Provider.family<ProviderModelWatch?, String>(
       (ref, providerId) =>

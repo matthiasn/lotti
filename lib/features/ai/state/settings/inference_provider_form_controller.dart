@@ -289,6 +289,12 @@ class InferenceProviderFormController
       stamped is AiConfigInferenceProvider
           ? stamped.copyWith(
               apiKeyCleared: stamped.apiKey.isEmpty && loadedKey.isNotEmpty,
+              // Not a field of the form: an edit keeps the choice as it was.
+              watchNewModels: switch (_config) {
+                AiConfigInferenceProvider(:final watchNewModels) =>
+                  watchNewModels,
+                _ => false,
+              },
             )
           : stamped,
     );

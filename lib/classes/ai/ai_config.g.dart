@@ -27,6 +27,7 @@ AiConfigInferenceProvider _$AiConfigInferenceProviderFromJson(
       ? null
       : DateTime.parse(json['deletedAt'] as String),
   apiKeyCleared: json['apiKeyCleared'] as bool? ?? false,
+  watchNewModels: json['watchNewModels'] as bool? ?? false,
   $type: json['runtimeType'] as String?,
 );
 
@@ -45,6 +46,7 @@ Map<String, dynamic> _$AiConfigInferenceProviderToJson(
   'description': instance.description,
   'deletedAt': instance.deletedAt?.toIso8601String(),
   'apiKeyCleared': instance.apiKeyCleared,
+  'watchNewModels': instance.watchNewModels,
   'runtimeType': instance.$type,
 };
 

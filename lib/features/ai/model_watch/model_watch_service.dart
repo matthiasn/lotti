@@ -9,9 +9,11 @@ import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/services/domain_logging.dart';
 
-/// Where the watched providers and the models seen from them are kept: one
+/// Where the models seen from each watched provider are kept: one
 /// device-local settings row. It is not synced — each device asks for itself
-/// and compares against what it saw itself.
+/// and compares against what it saw itself. Whether a provider is watched is
+/// not kept here: that is [AiConfigInferenceProvider.watchNewModels], which
+/// is part of the provider and travels with it.
 const modelWatchSettingsKey = 'AI_MODEL_WATCH';
 
 /// Reads the models a provider lists right now.
@@ -20,7 +22,13 @@ typedef ProviderModelCatalogFetcher = Future<List<KnownModel>> Function(
 );
 
 /// Watches the model catalogs of the providers the user asked to be told
-/// about, and remembers which models are new since it first looked.
+/// about, and remembers which models are new since this device first looked.
+///
+/// The user's choice is the provider's own switch, shared by all their
+/// devices; the record of what was seen, and so every notice, is this
+/// device's alone. The record follows the switch: it is started when the
+/// switch is found on and dropped when it is found off, wherever it was
+/// flipped.
 ///
 /// Watching a provider starts with a baseline — the first successful read
 /// records everything and calls nothing new. Each later read marks the models
@@ -64,8 +72,9 @@ class ModelWatchService {
   /// checks that overlap never ask one provider twice.
   final _reading = <String>{};
 
-  /// How many times each provider's watch was started in this session. A
-  /// catalog asked for under one watch is no baseline for the next.
+  /// How many times each provider's watch was started on this device in
+  /// this session. A catalog asked for under one watch is no baseline for
+  /// the next.
   final _watchStarts = <String, int>{};
   Future<void> _tail = Future<void>.value();
 
@@ -105,21 +114,51 @@ class ModelWatchService {
     return state;
   }
 
-  /// Starts or stops watching [providerId].
+  /// Switches the watch of [providerId] on or off.
   ///
-  /// Starting always begins from nothing recorded, so the next check is a
-  /// baseline even for a provider watched before: what it listed back then is
-  /// no measure of what is new now. Stopping forgets the provider's record.
-  Future<void> setWatched(String providerId, {required bool watched}) {
-    if (watched) {
-      _watchStarts.update(providerId, (n) => n + 1, ifAbsent: () => 1);
+  /// The choice is stored on the provider, so it travels to the user's other
+  /// devices; this device then follows it at once. A provider that is not
+  /// there, or a choice that cannot be stored, is logged and changes nothing.
+  Future<void> setWatched(String providerId, {required bool watched}) async {
+    try {
+      final provider = (await _providers())[providerId];
+      if (provider == null) return;
+      if (provider.watchNewModels != watched) {
+        await _configRepository.saveConfig(
+          provider.copyWith(watchNewModels: watched, updatedAt: clock.now()),
+        );
+      }
+    } catch (error, stackTrace) {
+      _logger.error(
+        LogDomain.ai,
+        error,
+        stackTrace: stackTrace,
+        subDomain: _subDomain,
+        message: 'storing the choice to watch a provider failed',
+      );
+      return;
     }
-    return _change((state) {
-      if (watched == state.containsKey(providerId)) return state;
-      return watched
-          ? {...state, providerId: const ProviderModelWatch()}
-          : (Map.of(state)..remove(providerId));
-    });
+    await _follow();
+  }
+
+  /// Brings this device's records in line with the providers' switches: a
+  /// provider switched on gets an empty record, so its next check is a
+  /// baseline; one switched off or deleted loses its record, here or on
+  /// another device. The providers are read inside the write queue, so the
+  /// records follow them as they are at that moment.
+  Future<void> _follow() => _change((state) async {
+    final providers = await _providers();
+    return {
+      for (final provider in providers.values)
+        if (provider.watchNewModels)
+          provider.id: state[provider.id] ?? _started(provider.id),
+    };
+  });
+
+  /// An empty record for a watch of [providerId] that starts now.
+  ProviderModelWatch _started(String providerId) {
+    _watchStarts.update(providerId, (n) => n + 1, ifAbsent: () => 1);
+    return const ProviderModelWatch();
   }
 
   /// Marks every new model of [providerId] as seen.
@@ -129,43 +168,25 @@ class ModelWatchService {
     return {...state, providerId: watch.markSeen()};
   });
 
-  /// Reads the catalog of every watched provider that is due and records what
-  /// is new. A provider whose catalog cannot be read is logged and left for
-  /// the next check; this never throws. A watched provider that is no longer
-  /// configured is forgotten, so the record does not outlive it.
+  /// Follows the providers' switches, then reads the catalog of every
+  /// watched provider that is due and records what is new. A provider whose
+  /// catalog cannot be read is logged and left for the next check; this
+  /// never throws.
   ///
   /// Providers are taken one at a time, each as it is configured and watched
   /// at that moment, and each answer is stored before the next provider is
   /// asked. A provider another check is reading or storing is left to that
   /// check, so no two checks ever answer for the same provider. An answer is
   /// dropped when, by the time it arrives, the provider's watch was started
-  /// anew, or the provider was removed or moved to another endpoint: what it
-  /// lists is no measure for the watch as it is now. A provider that is
-  /// still there is then asked again.
+  /// anew, switched off, or the provider was removed or moved to another
+  /// endpoint: what it lists is no measure for the watch as it is now. A
+  /// provider that is still watched is then asked again.
   Future<void> checkDue() async {
     var again = false;
     final now = clock.now();
     try {
-      final state = await load();
-      if (state.isEmpty) return;
-      // Taken before the providers are read: a watch started anew while
-      // they are is not the one found to have lost its provider.
-      final starts = {for (final id in state.keys) id: _watchStarts[id]};
-      final configured = await _providers();
-      final gone = {
-        for (final id in state.keys)
-          if (!configured.containsKey(id)) id,
-      };
-      if (gone.isNotEmpty) {
-        await _change(
-          (state) => {
-            for (final MapEntry(:key, :value) in state.entries)
-              if (!gone.contains(key) || _watchStarts[key] != starts[key])
-                key: value,
-          },
-        );
-      }
-      for (final id in state.keys) {
+      await _follow();
+      for (final id in (await load()).keys) {
         if (await _check(id, now)) again = true;
       }
     } catch (error, stackTrace) {
@@ -189,6 +210,7 @@ class ModelWatchService {
     // one switched off while an earlier provider answered is not asked.
     final watch = _state?[id];
     if (provider == null ||
+        !provider.watchNewModels ||
         watch == null ||
         watch.checkedWithin(minCheckInterval, now) ||
         !ProviderConfig.supportsDynamicCatalog(
@@ -211,7 +233,7 @@ class ModelWatchService {
         // Read here, inside the queue and right before the answer is
         // stored, so nothing waits between this look and the write.
         final current = (await _providers())[id];
-        if (current == null) return state;
+        if (current == null || !current.watchNewModels) return state;
         if (_source(current) != source || _watchStarts[id] != watchStart) {
           again = true;
           return state;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
 KnownModel _model(String id) => KnownModel(
@@ -22,8 +25,33 @@ KnownModel _model(String id) => KnownModel(
   description: '',
 );
 
+AiConfigInferenceProvider _mistral({
+  bool watched = false,
+  String name = 'Mistral',
+}) => AiConfig.inferenceProvider(
+  id: 'mistral',
+  baseUrl: 'https://example.test/v1',
+  apiKey: 'key',
+  name: name,
+  createdAt: DateTime(2024, 3, 15),
+  inferenceProviderType: InferenceProviderType.mistral,
+  watchNewModels: watched,
+) as AiConfigInferenceProvider;
+
 void main() {
   late MockSettingsDb settingsDb;
+  late List<AiConfig> providers;
+  late StreamController<List<AiConfig>> providerChanges;
+
+  /// Replaces the configured providers, as a local save or a synced one
+  /// would, and tells whoever watches them.
+  void setProviders(List<AiConfig> next) {
+    providers = next;
+    providerChanges.add(next);
+  }
+
+  setUpAll(registerAllFallbackValues);
+
   late MockAiConfigRepository configs;
   late FakeMistralInferenceRepository mistral;
   late String? stored;
@@ -48,19 +76,21 @@ void main() {
       stored = invocation.positionalArguments.last as String;
       return 1;
     });
+    providers = [_mistral()];
+    providerChanges = StreamController<List<AiConfig>>.broadcast();
+    addTearDown(providerChanges.close);
     when(
       () => configs.getConfigsByType(AiConfigType.inferenceProvider),
-    ).thenAnswer(
-      (_) async => [
-        AiConfig.inferenceProvider(
-          id: 'mistral',
-          baseUrl: 'https://example.test/v1',
-          apiKey: 'key',
-          name: 'Mistral',
-          createdAt: DateTime(2024, 3, 15),
-          inferenceProviderType: InferenceProviderType.mistral,
-        ),
-      ],
+    ).thenAnswer((_) async => providers);
+    when(
+      () => configs.watchConfigsByType(AiConfigType.inferenceProvider),
+    ).thenAnswer((_) async* {
+      yield providers;
+      yield* providerChanges.stream;
+    });
+    when(() => configs.saveConfig(any())).thenAnswer(
+      (invocation) async =>
+          setProviders([invocation.positionalArguments.single as AiConfig]),
     );
   });
 
@@ -140,6 +170,7 @@ void main() {
     });
 
     test('unwatching forgets the provider and asks no catalog', () async {
+      providers = [_mistral(watched: true)];
       stored = encodeModelWatchState({'mistral': const ProviderModelWatch()});
       final container = await loadedWorld();
 
@@ -151,7 +182,57 @@ void main() {
         container.read(modelWatchControllerProvider).requireValue,
         isEmpty,
       );
+      expect(
+        (providers.single as AiConfigInferenceProvider).watchNewModels,
+        isFalse,
+      );
       expect(mistral.calls, isEmpty);
+    });
+
+    group('a switch flipped on another device arrives with the provider:', () {
+      test(
+        'found on, it is followed at once — a record and its baseline',
+        () async {
+          final container = await loadedWorld();
+          await pumpEventQueue();
+
+          setProviders([_mistral(watched: true)]);
+          await pumpEventQueue();
+
+          expect(
+            container.read(providerModelWatchProvider('mistral'))!.models.keys,
+            ['small'],
+          );
+          verifyNever(() => configs.saveConfig(any()));
+        },
+      );
+
+      test('found off, the record is dropped at once', () async {
+        providers = [_mistral(watched: true)];
+        stored = encodeModelWatchState({
+          'mistral': ProviderModelWatch(lastCheckedAt: DateTime(2100)),
+        });
+        final container = await loadedWorld();
+        await pumpEventQueue();
+
+        setProviders([_mistral()]);
+        await pumpEventQueue();
+
+        expect(container.read(providerModelWatchProvider('mistral')), isNull);
+        expect(decodeModelWatchState(stored), isEmpty);
+      });
+
+      test('a provider that changed in some other way asks nothing', () async {
+        providers = [_mistral(watched: true)];
+        stored = encodeModelWatchState({'mistral': const ProviderModelWatch()});
+        await loadedWorld();
+        await pumpEventQueue();
+
+        setProviders([_mistral(watched: true, name: 'Mistral (work)')]);
+        await pumpEventQueue();
+
+        expect(mistral.calls, isEmpty);
+      });
     });
 
     test(
@@ -177,6 +258,7 @@ void main() {
             },
           ),
         });
+        providers = [_mistral(watched: true)];
         container.invalidate(modelWatchServiceProvider);
         await container.read(modelWatchControllerProvider.future);
         catalog = ['small', 'flash'];
@@ -278,7 +360,7 @@ void main() {
     test('checks once shortly after start, then every few hours, and stops '
         'when disposed', () {
       fakeAsync((async) {
-        stored = encodeModelWatchState({'mistral': const ProviderModelWatch()});
+        providers = [_mistral(watched: true)];
         final container = world()..read(modelWatchSchedulerProvider);
 
         async.elapse(
@@ -303,6 +385,7 @@ void main() {
 
     test('a start within the hourly limit of the last look asks nothing', () {
       fakeAsync((async) {
+        providers = [_mistral(watched: true)];
         stored = encodeModelWatchState({
           'mistral': ProviderModelWatch(
             lastCheckedAt: async.getClock(DateTime(2024, 3, 15)).now(),

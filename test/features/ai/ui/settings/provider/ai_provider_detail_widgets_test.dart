@@ -166,7 +166,7 @@ void main() {
       final section = tester.widget<ProviderModelWatchSection>(
         find.byType(ProviderModelWatchSection, skipOffstage: false),
       );
-      expect(section.providerId, 'provider-id');
+      expect(section.provider.id, 'provider-id');
       expect(
         tester
             .getTopLeft(

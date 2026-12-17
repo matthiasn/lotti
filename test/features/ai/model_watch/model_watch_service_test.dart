@@ -9,6 +9,7 @@ import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
 final _start = DateTime(2024, 3, 15, 9);
@@ -17,6 +18,7 @@ AiConfigInferenceProvider _provider(
   String id, {
   InferenceProviderType type = InferenceProviderType.mistral,
   String baseUrl = '',
+  bool watched = false,
 }) => AiConfig.inferenceProvider(
   id: id,
   baseUrl: baseUrl,
@@ -24,6 +26,7 @@ AiConfigInferenceProvider _provider(
   name: id,
   createdAt: _start,
   inferenceProviderType: type,
+  watchNewModels: watched,
 ) as AiConfigInferenceProvider;
 
 KnownModel _model(String id) => KnownModel(
@@ -51,7 +54,19 @@ class _TestBench {
     when(
       () => configs.getConfigsByType(AiConfigType.inferenceProvider),
     ).thenAnswer((_) async => providers);
+    // A saved provider replaces the one held, as the repository would.
+    when(() => configs.saveConfig(any())).thenAnswer((invocation) async {
+      final saved = invocation.positionalArguments.single as AiConfig;
+      saves.add(saved);
+      providers = [
+        for (final provider in providers)
+          if (provider.id == saved.id) saved else provider,
+      ];
+    });
   }
+
+  /// Every provider the service stored, in order.
+  final saves = <AiConfig>[];
 
   final settingsDb = MockSettingsDb();
   final configs = MockAiConfigRepository();
@@ -93,7 +108,9 @@ class _TestBench {
 
   /// Watches [id] and takes the baseline look at its catalog.
   Future<void> watchWithBaseline(String id, List<String> catalog) async {
-    providers = [...providers, _provider(id)];
+    if (providers.every((provider) => provider.id != id)) {
+      providers = [...providers, _provider(id)];
+    }
     catalogs[id] = catalog;
     await at(() async {
       await service.setWatched(id, watched: true);
@@ -116,6 +133,7 @@ class _TestBench {
 void main() {
   late _TestBench bench;
 
+  setUpAll(registerAllFallbackValues);
   setUp(() => bench = _TestBench());
   tearDown(() => bench.service.dispose());
 
@@ -188,7 +206,7 @@ void main() {
         () => bench.settingsDb.itemByKey(modelWatchSettingsKey),
       ).thenAnswer((_) async => throw StateError('disk'));
 
-      await bench.service.setWatched('gemini', watched: true);
+      await bench.service.markSeen('mistral');
 
       verifyNever(() => bench.settingsDb.saveSettingsItem(any(), any()));
       expect(bench.stored, before);
@@ -197,35 +215,56 @@ void main() {
   });
 
   group('setWatched', () {
+    setUp(() => bench.providers = [_provider('mistral')]);
+
+    bool switchOf(String id) => bench.providers
+        .whereType<AiConfigInferenceProvider>()
+        .singleWhere((provider) => provider.id == id)
+        .watchNewModels;
+
     test(
-      'watching a provider stores an empty record and announces it',
+      'switching on stores the choice on the provider, which is what '
+      'travels to the other devices, and starts an empty record here',
       () async {
         final announced = <ModelWatchState>[];
         bench.service.changes.listen(announced.add);
 
-        await bench.service.setWatched('mistral', watched: true);
+        await bench.at(
+          () => bench.service.setWatched('mistral', watched: true),
+        );
 
+        final saved = bench.saves.single as AiConfigInferenceProvider;
+        expect(saved.watchNewModels, isTrue);
+        expect(saved.updatedAt, _start);
+        expect(
+          saved.copyWith(watchNewModels: false, updatedAt: null),
+          _provider('mistral'),
+          reason: 'nothing else about the provider changes',
+        );
         expect(bench.storedState, {'mistral': const ProviderModelWatch()});
         expect(announced, [bench.storedState]);
       },
     );
 
-    test('watching a provider already watched keeps its record and writes '
-        'nothing', () async {
+    test('switching on a provider already watched saves nothing and keeps '
+        'its record', () async {
       await bench.watchWithBaseline('mistral', ['small']);
+      bench.saves.clear();
       clearInteractions(bench.settingsDb);
 
       await bench.service.setWatched('mistral', watched: true);
 
+      expect(bench.saves, isEmpty);
       expect(bench.storedState['mistral']!.models.keys, ['small']);
       verifyNever(() => bench.settingsDb.saveSettingsItem(any(), any()));
     });
 
-    test('unwatching forgets the provider, so watching it again starts from '
-        'a fresh baseline', () async {
+    test('switching off stores that on the provider and forgets the record, '
+        'so switching on again starts from a fresh baseline', () async {
       await bench.watchWithBaseline('mistral', ['small']);
 
       await bench.service.setWatched('mistral', watched: false);
+      expect(switchOf('mistral'), isFalse);
       expect(bench.storedState, isEmpty);
 
       bench.catalogs['mistral'] = ['small', 'flash'];
@@ -243,14 +282,48 @@ void main() {
       );
     });
 
-    test('unwatching a provider that is not watched writes nothing', () async {
-      await bench.service.setWatched('mistral', watched: false);
+    test(
+      'switching off a provider that is off saves and writes nothing',
+      () async {
+        await bench.service.setWatched('mistral', watched: false);
 
+        expect(bench.saves, isEmpty);
+        verifyNever(() => bench.settingsDb.saveSettingsItem(any(), any()));
+      },
+    );
+
+    test('a provider that is not there is left alone', () async {
+      await bench.service.setWatched('gone', watched: true);
+
+      expect(bench.saves, isEmpty);
       verifyNever(() => bench.settingsDb.saveSettingsItem(any(), any()));
     });
 
-    test('a write that fails is logged and changes nothing, so the same '
-        'choice made again is stored', () async {
+    test('a choice that cannot be stored on the provider is logged and '
+        'changes nothing here', () async {
+      when(
+        () => bench.configs.saveConfig(any()),
+      ).thenAnswer((_) async => throw StateError('db closed'));
+
+      await bench.service.setWatched('mistral', watched: true);
+
+      expect(switchOf('mistral'), isFalse);
+      verifyNever(() => bench.settingsDb.saveSettingsItem(any(), any()));
+      bench.verifyErrorLogged('storing the choice to watch a provider failed');
+    });
+
+    test('a switch that is already on, as it is when another device flipped '
+        'it, only starts the record here', () async {
+      bench.providers = [_provider('mistral', watched: true)];
+
+      await bench.service.setWatched('mistral', watched: true);
+
+      expect(bench.saves, isEmpty);
+      expect(bench.storedState, {'mistral': const ProviderModelWatch()});
+    });
+
+    test('a record that cannot be written is logged and left as it was, and '
+        'the next change brings it in line', () async {
       await bench.service.setWatched('mistral', watched: true);
       final announced = <ModelWatchState>[];
       bench.service.changes.listen(announced.add);
@@ -265,11 +338,8 @@ void main() {
 
       await bench.service.setWatched('mistral', watched: false);
 
-      expect(
-        (await bench.service.load()).keys,
-        ['mistral'],
-        reason: 'a watch is not shown as off while it is stored as on',
-      );
+      expect(switchOf('mistral'), isFalse, reason: 'the choice itself held');
+      expect((await bench.service.load()).keys, ['mistral']);
       expect(announced, isEmpty);
       expect(bench.storedState.keys, ['mistral']);
       bench.verifyErrorLogged('changing the watched providers failed');
@@ -297,21 +367,112 @@ void main() {
   });
 
   group('checkDue', () {
-    test(
-      'with nothing watched it asks neither for providers nor catalogs',
-      () async {
-        bench.providers = [_provider('mistral')];
-        bench.catalogs['mistral'] = ['small'];
+    test('with every switch off it asks for no catalog and writes '
+        'nothing', () async {
+      bench.providers = [_provider('mistral')];
+      bench.catalogs['mistral'] = ['small'];
+
+      await bench.at(bench.service.checkDue);
+
+      expect(bench.fetched, isEmpty);
+      verifyNever(() => bench.settingsDb.saveSettingsItem(any(), any()));
+    });
+
+    group('follows a switch flipped on another device:', () {
+      test('one found on starts a record here and takes its baseline, with '
+          'nothing saved back to the provider', () async {
+        bench.providers = [_provider('mistral', watched: true)];
+        bench.catalogs['mistral'] = ['small', 'large'];
 
         await bench.at(bench.service.checkDue);
 
+        final watch = bench.storedState['mistral']!;
+        expect(watch.models.keys, {'small', 'large'});
+        expect(watch.newModels, isEmpty);
+        expect(bench.saves, isEmpty);
+      });
+
+      test('one found off drops the record and what it held as new, and the '
+          'provider is not asked', () async {
+        await bench.watchWithBaseline('mistral', ['small']);
+        bench
+          ..catalogs['mistral'] = ['small', 'flash']
+          ..now = _start.add(ModelWatchService.minCheckInterval);
+        await bench.at(bench.service.checkDue);
+        expect(bench.storedState['mistral']!.newModels, hasLength(1));
+        bench
+          ..providers = [_provider('mistral')]
+          ..fetched.clear()
+          ..now = _start.add(const Duration(hours: 5));
+
+        await bench.at(bench.service.checkDue);
+
+        expect(bench.storedState, isEmpty);
         expect(bench.fetched, isEmpty);
-        verifyNever(
-          () => bench.configs.getConfigsByType(AiConfigType.inferenceProvider),
-        );
-        verifyNever(() => bench.settingsDb.saveSettingsItem(any(), any()));
-      },
-    );
+      });
+
+      test(
+        'one found on again after that starts from a fresh baseline',
+        () async {
+          await bench.watchWithBaseline('mistral', ['small']);
+          bench.providers = [_provider('mistral')];
+          await bench.at(bench.service.checkDue);
+          bench
+            ..providers = [_provider('mistral', watched: true)]
+            ..catalogs['mistral'] = ['small', 'flash']
+            ..now = _start.add(const Duration(days: 2));
+
+          await bench.at(bench.service.checkDue);
+
+          final watch = bench.storedState['mistral']!;
+          expect(watch.models.keys, {'small', 'flash'});
+          expect(watch.newModels, isEmpty);
+        },
+      );
+
+      test('an answer that arrives after the switch was turned off there is '
+          'dropped', () async {
+        await bench.watchWithBaseline('mistral', ['small']);
+        bench
+          ..now = _start.add(ModelWatchService.minCheckInterval)
+          ..catalogs['mistral'] = ['small', 'flash']
+          ..held['mistral'] = Completer<void>();
+        final check = bench.at(bench.service.checkDue);
+        await pumpEventQueue();
+
+        bench.providers = [_provider('mistral')];
+        bench.held.remove('mistral')!.complete();
+        await check;
+
+        expect(bench.fetched, ['mistral']);
+        expect(bench.storedState['mistral']!.newModels, isEmpty);
+        expect(bench.storedState['mistral']!.lastCheckedAt, _start);
+      });
+
+      test('a switch turned off while an earlier provider answers is not '
+          'asked by the check already under way', () async {
+        bench.providers = [
+          _provider('first', watched: true),
+          _provider('second', watched: true),
+        ];
+        bench.catalogs.addAll({
+          'first': ['small'],
+          'second': ['flash'],
+        });
+        bench.held['first'] = Completer<void>();
+        final check = bench.at(bench.service.checkDue);
+        await pumpEventQueue();
+
+        bench.providers = [
+          _provider('first', watched: true),
+          _provider('second'),
+        ];
+        bench.held.remove('first')!.complete();
+        await check;
+
+        expect(bench.fetched, ['first']);
+      });
+    });
 
     test('the first look at a watched provider is a baseline with nothing '
         'new', () async {
@@ -413,6 +574,7 @@ void main() {
     });
 
     test('a failure to read the providers is logged, not thrown', () async {
+      bench.providers = [_provider('mistral')];
       await bench.service.setWatched('mistral', watched: true);
       when(
         () => bench.configs.getConfigsByType(AiConfigType.inferenceProvider),
@@ -426,7 +588,10 @@ void main() {
     test('a watched provider that is no longer configured is forgotten, '
         'even when no catalog was read', () async {
       await bench.watchWithBaseline('mistral', ['small']);
+      bench.providers = [...bench.providers, _provider('removed')];
       await bench.service.setWatched('removed', watched: true);
+      expect(bench.storedState.keys, ['mistral', 'removed']);
+      bench.providers = [bench.providers.first];
       // Inside the hour since the baseline, so Mistral is not asked again.
       bench.fetched.clear();
 
@@ -438,6 +603,7 @@ void main() {
     });
 
     test('a failure to read the providers forgets nobody', () async {
+      bench.providers = [_provider('mistral')];
       await bench.service.setWatched('mistral', watched: true);
       when(
         () => bench.configs.getConfigsByType(AiConfigType.inferenceProvider),
@@ -522,7 +688,7 @@ void main() {
 
       test('a provider deleted meanwhile is not asked', () async {
         await holdAtFirst();
-        bench.providers = [_provider('first')];
+        bench.providers = [_provider('first', watched: true)];
 
         await release();
 
@@ -533,8 +699,8 @@ void main() {
       test('a provider moved meanwhile is asked where it is now', () async {
         await holdAtFirst();
         bench.providers = [
-          _provider('first'),
-          _provider('second', baseUrl: 'https://moved.test/v1'),
+          _provider('first', watched: true),
+          _provider('second', baseUrl: 'https://moved.test/v1', watched: true),
         ];
 
         await release();
@@ -581,7 +747,9 @@ void main() {
       final announced = <ModelWatchState>[];
       bench.service.changes.listen(announced.add);
       bench
-        ..providers = [_provider('mistral', baseUrl: 'https://moved.test/v1')]
+        ..providers = [
+          _provider('mistral', baseUrl: 'https://moved.test/v1', watched: true),
+        ]
         ..catalogs['mistral'] = ['alpha'];
       bench.held.remove('mistral')!.complete();
       await check;
@@ -619,7 +787,7 @@ void main() {
         'mistral|https://api.mistral.ai/v1',
       );
       bench
-        ..providers = [_provider('mistral')]
+        ..providers = [_provider('mistral', watched: true)]
         ..catalogs['mistral'] = ['small', 'flash']
         ..now = _start.add(ModelWatchService.minCheckInterval);
 
@@ -647,28 +815,6 @@ void main() {
       expect(bench.fetched, ['mistral']);
       expect(bench.storedState['mistral']!.newModels, isEmpty);
       expect(bench.storedState['mistral']!.lastCheckedAt, _start);
-    });
-
-    test('a watch started anew while a check was finding its provider gone '
-        'is not forgotten with the old one', () async {
-      bench.providers = [_provider('mistral')];
-      await bench.service.setWatched('mistral', watched: true);
-      final configsRead = Completer<List<AiConfig>>();
-      when(
-        () => bench.configs.getConfigsByType(AiConfigType.inferenceProvider),
-      ).thenAnswer((_) => configsRead.future);
-      final check = bench.at(bench.service.checkDue);
-      await pumpEventQueue();
-
-      await bench.service.setWatched('mistral', watched: false);
-      await bench.service.setWatched('mistral', watched: true);
-      when(
-        () => bench.configs.getConfigsByType(AiConfigType.inferenceProvider),
-      ).thenAnswer((_) async => bench.providers);
-      configsRead.complete([]);
-      await check;
-
-      expect(bench.storedState.keys, ['mistral']);
     });
 
     test(
@@ -755,7 +901,13 @@ void main() {
         'mistral|https://api.mistral.ai/v1',
       );
       bench
-        ..providers = [_provider('mistral', baseUrl: ' https://other.test/v1 ')]
+        ..providers = [
+          _provider(
+            'mistral',
+            baseUrl: ' https://other.test/v1 ',
+            watched: true,
+          ),
+        ]
         ..catalogs['mistral'] = ['alpha', 'beta']
         ..now = _start.add(ModelWatchService.minCheckInterval);
 
@@ -769,7 +921,7 @@ void main() {
 
     test('a check while the record cannot be read asks nobody and is '
         'logged', () async {
-      bench.providers = [_provider('mistral')];
+      bench.providers = [_provider('mistral', watched: true)];
       bench.catalogs['mistral'] = ['small'];
       when(
         () => bench.settingsDb.itemByKey(modelWatchSettingsKey),

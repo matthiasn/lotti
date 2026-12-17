@@ -94,9 +94,12 @@ final FutureProvider<List<NudgeBannerEntry>> activeAiModelWatchNudgesProvider =
         };
         final rows = await ref.watch(aiModelWatchBannersProvider).reconcile([
           for (final provider in providers.values)
-            if (watches[provider.id]?.newModels case final newModels?
-                when newModels.isNotEmpty)
-              aiModelWatchAnnouncement(provider, newModels, messages),
+            // A switch found off takes the banner down at once, before the
+            // record that goes with it is dropped.
+            if (provider.watchNewModels)
+              if (watches[provider.id]?.newModels case final newModels?
+                  when newModels.isNotEmpty)
+                aiModelWatchAnnouncement(provider, newModels, messages),
         ]);
         if (disposed) return const [];
 

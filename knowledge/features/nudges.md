@@ -146,8 +146,9 @@ so neither source re-reads its rows on it:
   on the agent's own token.
 
 - **New AI models** watch no agent token at all. The source follows the
-  device-local watch state (`modelWatchControllerProvider`) and the provider
-  list, and writes its own rows — see
+  device-local record of seen models (`modelWatchControllerProvider`) and the
+  provider list — whose synced per-provider switch says which providers are
+  watched at all — and writes its own rows — see
   [AI settings](ai/settings-ui.md#new-model-notices).
 
 Interaction writes notify nothing. The dock invalidates the sources itself

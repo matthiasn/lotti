@@ -8,6 +8,7 @@ import 'package:lotti/features/ai/model_watch/model_watch_service.dart';
 import 'package:lotti/features/ai/model_watch/model_watch_state.dart';
 import 'package:lotti/features/ai/providers/model_catalog_repository_providers.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
 import 'package:lotti/features/ai/ui/settings/provider/ai_provider_model_watch_section.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -15,6 +16,7 @@ import 'package:lotti/widgets/settings/settings_switch_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../../helpers/fallbacks.dart';
 import '../../../../../mocks/mocks.dart';
 import '../../../../../widget_test_utils.dart';
 
@@ -38,8 +40,48 @@ WatchedModel _watched(String id, {bool isNew = false, int day = 1}) =>
       isNew: isNew,
     );
 
+AiConfigInferenceProvider _mistral({bool watched = false}) =>
+    AiConfig.inferenceProvider(
+      id: 'mistral',
+      baseUrl: 'https://example.test/v1',
+      apiKey: 'key',
+      name: 'Mistral',
+      createdAt: DateTime(2024, 3, 15),
+      inferenceProviderType: InferenceProviderType.mistral,
+      watchNewModels: watched,
+    ) as AiConfigInferenceProvider;
+
+/// Shows the section for the configured Mistral as it is now, the way the
+/// provider page does.
+class _Host extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = ref
+        .watch(aiConfigByTypeControllerProvider(AiConfigType.inferenceProvider))
+        .value
+        ?.whereType<AiConfigInferenceProvider>()
+        .firstOrNull;
+    return provider == null
+        ? const SizedBox.shrink()
+        : ProviderModelWatchSection(provider: provider);
+  }
+}
+
 void main() {
   late MockSettingsDb settingsDb;
+  late AiConfigInferenceProvider provider;
+  late StreamController<List<AiConfig>> providerChanges;
+
+  /// Replaces the provider, as a save here or on another device would.
+  void setProvider(AiConfigInferenceProvider next) {
+    provider = next;
+    providerChanges.add([next]);
+  }
+
+  setUpAll(registerAllFallbackValues);
+
   late MockAiConfigRepository configs;
   late FakeMistralInferenceRepository mistral;
   late String? stored;
@@ -65,19 +107,22 @@ void main() {
       stored = invocation.positionalArguments.last as String;
       return 1;
     });
+    provider = _mistral();
+    providerChanges = StreamController<List<AiConfig>>.broadcast();
+    addTearDown(providerChanges.close);
     when(
       () => configs.getConfigsByType(AiConfigType.inferenceProvider),
-    ).thenAnswer(
-      (_) async => [
-        AiConfig.inferenceProvider(
-          id: 'mistral',
-          baseUrl: 'https://example.test/v1',
-          apiKey: 'key',
-          name: 'Mistral',
-          createdAt: DateTime(2024, 3, 15),
-          inferenceProviderType: InferenceProviderType.mistral,
-        ),
-      ],
+    ).thenAnswer((_) async => [provider]);
+    when(
+      () => configs.watchConfigsByType(AiConfigType.inferenceProvider),
+    ).thenAnswer((_) async* {
+      yield [provider];
+      yield* providerChanges.stream;
+    });
+    when(() => configs.saveConfig(any())).thenAnswer(
+      (invocation) async => setProvider(
+        invocation.positionalArguments.single as AiConfigInferenceProvider,
+      ),
     );
   });
   tearDown(tearDownTestGetIt);
@@ -85,7 +130,7 @@ void main() {
   Future<void> pumpSection(WidgetTester tester) async {
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
-        const Material(child: ProviderModelWatchSection(providerId: 'mistral')),
+        const Material(child: _Host()),
         overrides: [
           settingsDbProvider.overrideWithValue(settingsDb),
           aiConfigRepositoryProvider.overrideWithValue(configs),
@@ -103,8 +148,10 @@ void main() {
 
   ModelWatchState storedState() => decodeModelWatchState(stored);
 
-  /// Stores a watched Mistral with [models], checked a moment ago.
+  /// Switches Mistral's watch on and stores [models] as what this device
+  /// has seen from it, checked a moment ago.
   void storeWatched(List<WatchedModel> models) {
+    provider = _mistral(watched: true);
     stored = encodeModelWatchState({
       'mistral': ProviderModelWatch(
         lastCheckedAt: DateTime(2026, 3, 20),
@@ -133,9 +180,40 @@ void main() {
       expect(switchRow(tester).value, isTrue);
     });
 
+    testWidgets("shows the provider's own choice: on as soon as another "
+        'device switched it on, before this one has looked', (tester) async {
+      await pumpSection(tester);
+      expect(switchRow(tester).value, isFalse);
+
+      setProvider(_mistral(watched: true));
+      await tester.pump();
+
+      expect(switchRow(tester).value, isTrue);
+      expect(find.byKey(_noticeKey), findsNothing);
+      await tester.pump();
+      await tester.pump();
+    });
+
+    testWidgets('and off again when another device switched it off, with '
+        'the notice gone', (tester) async {
+      storeWatched([_watched('large', isNew: true)]);
+      await pumpSection(tester);
+      expect(find.byKey(_noticeKey), findsOneWidget);
+
+      setProvider(_mistral());
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(switchRow(tester).value, isFalse);
+      expect(find.byKey(_noticeKey), findsNothing);
+      expect(storedState(), isEmpty);
+    });
+
     testWidgets('takes no taps until the stored choice has been read', (
       tester,
     ) async {
+      storeWatched([_watched('small')]);
       final gate = Completer<String?>();
       readStored = () => gate.future;
 
@@ -145,8 +223,8 @@ void main() {
       await tester.tap(find.byKey(_switchKey));
       await tester.pump();
       verifyNever(() => settingsDb.saveSettingsItem(any(), any()));
+      verifyNever(() => configs.saveConfig(any()));
 
-      storeWatched([_watched('small')]);
       gate.complete(stored);
       await tester.pump();
       await tester.pump();
@@ -163,11 +241,12 @@ void main() {
       await pumpSection(tester);
 
       expect(switchRow(tester).enabled, isFalse);
-      expect(switchRow(tester).value, isFalse);
+      expect(switchRow(tester).value, isTrue, reason: "the provider's choice");
       expect(find.byKey(_noticeKey), findsNothing);
       await tester.tap(find.byKey(_switchKey));
       await tester.pump();
       verifyNever(() => settingsDb.saveSettingsItem(any(), any()));
+      verifyNever(() => configs.saveConfig(any()));
     });
 
     testWidgets('turned on, watches the provider and takes what it lists '
@@ -180,6 +259,7 @@ void main() {
       await tester.pump();
 
       expect(switchRow(tester).value, isTrue);
+      expect(provider.watchNewModels, isTrue, reason: 'stored on the provider');
       expect(mistral.calls, hasLength(1));
       final watch = storedState()['mistral']!;
       expect(watch.models.keys, unorderedEquals(['small', 'large']));
@@ -199,6 +279,7 @@ void main() {
       await tester.pump();
 
       expect(switchRow(tester).value, isFalse);
+      expect(provider.watchNewModels, isFalse);
       expect(storedState(), isEmpty);
       expect(find.byKey(_noticeKey), findsNothing);
       expect(mistral.calls, isEmpty);
