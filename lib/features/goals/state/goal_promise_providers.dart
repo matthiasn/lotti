@@ -39,10 +39,13 @@ final StreamProviderFamily<HabitDefinition?, String> goalPromiseProvider =
     }, name: 'goalPromiseProvider');
 
 /// How often the promise with this habit id was kept this week, read again
-/// whenever a habit is checked off and when the day turns.
-final FutureProviderFamily<GoalPromiseKept, HabitDefinition>
-goalPromiseKeptProvider = FutureProvider.autoDispose
-    .family<GoalPromiseKept, HabitDefinition>((ref, promise) async {
+/// whenever a habit is checked off and when the day turns. Keyed by the id,
+/// not the definition: rewording a promise must not drop its count.
+final FutureProviderFamily<GoalPromiseKept, String> goalPromiseKeptProvider =
+    FutureProvider.autoDispose.family<GoalPromiseKept, String>((
+      ref,
+      habitId,
+    ) async {
       final sub = ref.read(updateNotificationsProvider).updateStream.listen((
         affectedIds,
       ) {
@@ -60,5 +63,5 @@ goalPromiseKeptProvider = FutureProvider.autoDispose
       ref.onDispose(midnight.cancel);
       final service = ref.watch(goalPromiseServiceProvider);
       if (service == null) return (thisWeek: 0, today: false);
-      return service.keptOf(promise);
+      return service.keptOf(habitId);
     }, name: 'goalPromiseKeptProvider');

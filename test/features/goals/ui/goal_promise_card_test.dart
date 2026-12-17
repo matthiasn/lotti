@@ -50,6 +50,7 @@ void main() {
     FutureOr<GoalPromiseKept> Function()? readKept,
     bool editable = true,
     bool privateShown = false,
+    Stream<HabitDefinition?>? shownOverTime,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -57,10 +58,10 @@ void main() {
         overrides: <Override>[
           goalPromiseProvider(
             'goal-1',
-          ).overrideWith((ref) => Stream.value(shown)),
+          ).overrideWith((ref) => shownOverTime ?? Stream.value(shown)),
           if (shown != null)
             goalPromiseKeptProvider(
-              shown,
+              shown.id,
             ).overrideWith((ref) async => readKept == null ? kept : readKept()),
           configFlagProvider.overrideWith(
             (ref, flagName) =>
@@ -96,6 +97,38 @@ void main() {
       then.style!.fontWeight!.value,
       greaterThan(when.style!.fontWeight!.value),
     );
+  });
+
+  testWidgets('rewording the promise keeps its count on screen: the days '
+      'kept belong to the promise, not to its wording', (tester) async {
+    final shown = StreamController<HabitDefinition?>();
+    addTearDown(shown.close);
+    var reads = 0;
+    await pumpCard(
+      tester,
+      shown: promise,
+      shownOverTime: shown.stream,
+      readKept: () {
+        reads++;
+        return (thisWeek: 2, today: false);
+      },
+    );
+    shown.add(promise);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Kept 2 times this week'), findsOneWidget);
+
+    shown.add(
+      promise.copyWith(cue: 'When it rains', updatedAt: DateTime(2027, 2)),
+    );
+    // One frame for the new wording; the count must already be there.
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('When it rains'), findsOneWidget);
+    expect(find.text('Kept 2 times this week'), findsOneWidget);
+    expect(reads, 1);
   });
 
   testWidgets('a private promise is hidden while private entries are, and '

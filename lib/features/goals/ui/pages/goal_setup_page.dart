@@ -88,6 +88,13 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
   /// The voice, held once it exists so that leaving can still silence it.
   TtsPlaybackController? _voice;
 
+  /// Counts her turns: a line waiting to be said is dropped once anything
+  /// has silenced her since.
+  var _voiceTurn = 0;
+
+  /// A take being cancelled; the recorder ignores a start until it is gone.
+  Future<void>? _cancelling;
+
   /// The line she last said by herself, so a rebuild does not repeat it.
   String? _said;
 
@@ -148,8 +155,10 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
         // not land in the next field.
         if (_ownsRecording) {
           _ownsRecording = false;
-          _recorder.cancel();
+          _cancelling = _recorder.cancel();
         }
+        // Her line belongs to the question it was said for.
+        _stopVoice();
         // A question's field opens on what was answered to it before.
         final question = next.question;
         _text.text = question == null ? '' : next.answers[question];
@@ -172,7 +181,8 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
     } on Object {
       // A choice that cannot be read leaves Sound on, as a new install has.
     }
-    if (!mounted) return;
+    // A choice made while the stored one was read stands.
+    if (!mounted || _soundLoaded) return;
     setState(() {
       _sound = stored != 'false';
       _soundLoaded = true;
@@ -211,6 +221,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
   }
 
   void _stopVoice() {
+    _voiceTurn++;
     if (!ref.read(ttsPlaybackControllerProvider.exists)) return;
     // Not awaited: nothing here waits for her to fall silent.
     ref
@@ -221,6 +232,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
   Future<void> _setSound({required bool on}) async {
     setState(() {
       _sound = on;
+      _soundLoaded = true;
       // Switched back on, she says the line that is up.
       if (!on) _said = null;
     });
@@ -234,12 +246,14 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
   void _sayWhenNew(String line, TtsCloudRoute? voice) {
     if (_said == line) return;
     _said = line;
+    final turn = ++_voiceTurn;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
+      if (!mounted || turn != _voiceTurn) return;
       final tts = ref.read(ttsPlaybackControllerProvider.notifier);
       // `speak` does nothing while the line before is still playing.
       await tts.stop(sourceId: goalSetupSpeechSourceId);
-      if (!mounted || _said != line) return;
+      // The microphone, an answer or a newer line may have come meanwhile.
+      if (!mounted || turn != _voiceTurn) return;
       await tts.speak(
         sourceId: goalSetupSpeechSourceId,
         text: line,
@@ -256,14 +270,16 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage> {
         .answer(_text.text, languageCode: _languageCode);
   }
 
-  void _startDictation() {
+  Future<void> _startDictation() async {
+    _stopVoice();
+    await _cancelling;
+    _cancelling = null;
+    if (!mounted) return;
     setState(() {
       _ownsRecording = true;
       _error = null;
     });
-    _stopVoice();
-    // Not awaited: the recorder reports a failed start in its own state.
-    _recorder.start(
+    await _recorder.start(
       resolveTranscriptionTarget: ref.read(
         settingsDefaultDictationTargetProvider,
       ),

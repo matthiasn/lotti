@@ -179,6 +179,28 @@ void main() {
       },
     );
 
+    test('a task made without its link is not an acceptance: it can be '
+        'accepted again, which finds the task and links it', () async {
+      stubCreated(const {});
+      when(
+        () => goalTasks.link(goalId: goalId, taskId: 'made'),
+      ).thenAnswer((_) async => false);
+
+      expect(
+        await service.accept(
+          agentId: agentId,
+          proposal: proposal,
+          effect: effect,
+        ),
+        isNull,
+      );
+      // By hand there is no second try to find the task again.
+      expect(
+        await service.accept(agentId: agentId, proposal: proposal),
+        'made',
+      );
+    });
+
     test(
       'a second acceptance makes no second task, and repairs the link',
       () async {

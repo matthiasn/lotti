@@ -5327,7 +5327,7 @@ void main() {
             'goal-1',
           ).overrideWith((ref) => Stream.value(promise)),
           goalPromiseKeptProvider(
-            promise,
+            promise.id,
           ).overrideWith((ref) async => (thisWeek: 2, today: false)),
         ],
       ),

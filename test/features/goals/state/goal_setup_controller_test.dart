@@ -218,7 +218,7 @@ void main() {
         () => logger.error(
           any(),
           any(),
-          stackTrace: any(named: 'stackTrace'),
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
           subDomain: 'GoalSetup',
           message: any(named: 'message'),
         ),
@@ -404,7 +404,7 @@ void main() {
       () => logger.error(
         any(),
         any(),
-        stackTrace: any(named: 'stackTrace'),
+        stackTrace: any(named: 'stackTrace', that: isNotNull),
         subDomain: 'GoalSetup',
         message: any(named: 'message'),
       ),

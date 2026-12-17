@@ -61,7 +61,8 @@ class GoalNextStepService {
   }
 
   /// Applies an accepted [proposal]: the id of the task it became, or null
-  /// when it could not be made and accepting may be tried again.
+  /// when it could not be made, or was made under a change item without its
+  /// link, and accepting may be tried again.
   ///
   /// With an [effect] — a confirmed change item — the task's id is derived
   /// from the item, so the same proposal accepted on two devices makes one
@@ -92,6 +93,17 @@ class GoalNextStepService {
       due: proposal.due,
       uuidV5Input: effect?.entityInput(_taskRole),
     );
-    return task?.meta.id;
+    if (task == null) return null;
+    // `add` hands the task back whether or not its link landed. With a
+    // change item the task can be found again, so an accept without the
+    // link is not done; writing a link that stands changes nothing.
+    if (effect != null &&
+        !await _goalTasks.link(
+          goalId: _goals.goalIdForAgent(agentId),
+          taskId: task.meta.id,
+        )) {
+      return null;
+    }
+    return task.meta.id;
   }
 }

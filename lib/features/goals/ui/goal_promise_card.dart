@@ -192,7 +192,7 @@ class _KeptState extends ConsumerState<_Kept> {
     }
     if (!mounted) return;
     if (saved) {
-      ref.invalidate(goalPromiseKeptProvider(widget.promise));
+      ref.invalidate(goalPromiseKeptProvider(widget.promise.id));
     } else {
       context.showToast(
         tone: DesignSystemToastTone.error,
@@ -206,7 +206,7 @@ class _KeptState extends ConsumerState<_Kept> {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final kept = ref.watch(goalPromiseKeptProvider(widget.promise)).value;
+    final kept = ref.watch(goalPromiseKeptProvider(widget.promise.id)).value;
     if (kept == null) return const SizedBox.shrink();
     final count = kept.thisWeek > 0
         ? Text(

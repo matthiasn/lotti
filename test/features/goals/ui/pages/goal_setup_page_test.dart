@@ -519,6 +519,63 @@ void main() {
       expect(voice.spoken, hasLength(1));
     });
 
+    testWidgets('a line read by hand ends when the question changes, also '
+        'when the next one is not said', (tester) async {
+      // With a screen reader no line is said on its own.
+      await pumpPage(tester, screenReader: true);
+      final before = voice.stops;
+
+      setup.show(const GoalSetupState(step: GoalSetupStep.best));
+      await tester.pump();
+      await tester.pump();
+
+      expect(voice.stops, before + 1);
+      expect(voice.spoken, isEmpty);
+    });
+
+    testWidgets('Sound switched off while the remembered choice is read '
+        'stays off', (tester) async {
+      final stored = Completer<String?>();
+      when(
+        () => settings.itemByKey(goalSetupSoundSettingsKey),
+      ).thenAnswer((_) => stored.future);
+      await pumpPage(tester);
+      await tester.tap(find.byKey(const ValueKey('goal-setup-sound')));
+      await tester.pump();
+
+      stored.complete(null);
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<DesignSystemToggle>(
+              find.byKey(const ValueKey('goal-setup-sound')),
+            )
+            .value,
+        isFalse,
+      );
+      expect(voice.spoken, isEmpty);
+    });
+
+    testWidgets('a line about to be said is dropped once the microphone is '
+        'open', (tester) async {
+      final slow = _SlowToStopVoice();
+      voice = slow;
+      await pumpPage(tester);
+      // Her line waits for the one before it to stop.
+      expect(voice.spoken, isEmpty);
+
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+      expect(recorder.startCalls, 1);
+      slow.stopped.complete();
+      await tester.pump();
+      await tester.pump();
+
+      expect(voice.spoken, isEmpty);
+    });
+
     testWidgets('a system back, which closes the page without Close, ends '
         'her line too', (tester) async {
       await pumpPage(tester);
@@ -672,6 +729,35 @@ void main() {
       expect(answerField(tester).controller!.text, 'Teach the chicks to dive');
     });
 
+    testWidgets('the microphone waits for a take that is still being '
+        'cancelled, so the tap is not lost', (tester) async {
+      final slow = _SlowToCancelRecorder();
+      recorder = slow;
+      await pumpPage(
+        tester,
+        state: const GoalSetupState(
+          step: GoalSetupStep.best,
+          answers: ['Teach the chicks to dive', '', '', ''],
+        ),
+      );
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+      setup.show(
+        const GoalSetupState(answers: ['Teach the chicks to dive', '', '', '']),
+      );
+      await tester.pump();
+      expect(recorder.cancelCalls, 1);
+
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+      expect(recorder.startCalls, 1);
+
+      slow.cancelled.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(recorder.startCalls, 2);
+    });
+
     testWidgets('leaving while recording cancels the take the page '
         'started', (tester) async {
       await pumpPage(tester);
@@ -684,4 +770,26 @@ void main() {
       expect(recorder.cancelCalls, 1);
     });
   });
+}
+
+/// A voice whose stop takes until [stopped] completes.
+class _SlowToStopVoice extends SilentGoalSetupVoice {
+  final stopped = Completer<void>();
+
+  @override
+  Future<void> stop({String? sourceId}) async {
+    await super.stop(sourceId: sourceId);
+    await stopped.future;
+  }
+}
+
+/// A recorder whose cancel takes until [cancelled] completes.
+class _SlowToCancelRecorder extends StartableTranscriptController {
+  final cancelled = Completer<void>();
+
+  @override
+  Future<void> cancel() async {
+    await super.cancel();
+    await cancelled.future;
+  }
 }

@@ -408,7 +408,7 @@ Future<void> _capture(
               _agentId,
             ).overrideWith((ref) => Stream.value(_promise)),
             goalPromiseKeptProvider(
-              _promise,
+              _promise.id,
             ).overrideWith((ref) async => (thisWeek: 2, today: false)),
             // The tasks serving the goal: one due, one more open, one done.
             goalTasksProvider(_agentId).overrideWith(

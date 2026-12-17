@@ -96,22 +96,22 @@ void main() {
       ).thenAnswer((_) => const Stream.empty());
       final service = MockGoalPromiseService();
       when(
-        () => service.keptOf(promise),
+        () => service.keptOf('promise-1'),
       ).thenAnswer((_) async => (thisWeek: 1, today: true));
       final container = ProviderContainer(
         overrides: [
           updateNotificationsProvider.overrideWithValue(notifications),
           goalPromiseServiceProvider.overrideWithValue(service),
         ],
-      )..listen(goalPromiseKeptProvider(promise), (_, _) {});
+      )..listen(goalPromiseKeptProvider('promise-1'), (_, _) {});
       async.flushMicrotasks();
-      verify(() => service.keptOf(promise)).called(1);
+      verify(() => service.keptOf('promise-1')).called(1);
 
       // 23:58 on the sixth; nothing is read again before midnight.
       async.elapse(const Duration(minutes: 1));
-      verifyNever(() => service.keptOf(promise));
+      verifyNever(() => service.keptOf('promise-1'));
       async.elapse(const Duration(minutes: 2));
-      verify(() => service.keptOf(promise)).called(1);
+      verify(() => service.keptOf('promise-1')).called(1);
 
       container.dispose();
     }, initialTime: DateTime(2027, 1, 6, 23, 58));
@@ -125,7 +125,7 @@ void main() {
     when(() => notifications.updateStream).thenAnswer((_) => updates.stream);
     final service = MockGoalPromiseService();
     var kept = (thisWeek: 1, today: false);
-    when(() => service.keptOf(promise)).thenAnswer((_) async => kept);
+    when(() => service.keptOf('promise-1')).thenAnswer((_) async => kept);
     final container = ProviderContainer(
       overrides: [
         updateNotificationsProvider.overrideWithValue(notifications),
@@ -135,7 +135,7 @@ void main() {
     addTearDown(container.dispose);
     final seen = <GoalPromiseKept?>[];
     container.listen(
-      goalPromiseKeptProvider(promise),
+      goalPromiseKeptProvider('promise-1'),
       (_, next) {
         if (next.hasValue && !next.isLoading) seen.add(next.value);
       },
@@ -166,7 +166,7 @@ void main() {
     );
     addTearDown(container.dispose);
     expect(
-      await container.read(goalPromiseKeptProvider(promise).future),
+      await container.read(goalPromiseKeptProvider('promise-1').future),
       (thisWeek: 0, today: false),
     );
   });

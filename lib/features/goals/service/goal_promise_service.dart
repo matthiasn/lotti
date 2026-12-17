@@ -32,15 +32,15 @@ class GoalPromiseService {
     agentId,
   );
 
-  /// How often [promise] was kept in the week of now, private days
-  /// included, as [promiseOf] includes a private promise.
-  Future<GoalPromiseKept> keptOf(HabitDefinition promise) async {
+  /// How often the promise with [habitId] was kept in the week of now,
+  /// private days included, as [promiseOf] includes a private promise.
+  Future<GoalPromiseKept> keptOf(String habitId) async {
     final now = clock.now();
     final today = GoalWindow.dayUtc(now);
     final start = const GoalWindow.calendarWeek().periodRange(today).start;
     return goalPromiseKept(
       await _journalDb.getHabitCompletionsByHabitIdIncludingPrivate(
-        habitId: promise.id,
+        habitId: habitId,
         rangeStart: DateTime(start.year, start.month, start.day),
         rangeEnd: now,
       ),
@@ -113,6 +113,6 @@ class GoalPromiseService {
   Future<Map<String, Object?>?> facts(String agentId) async {
     final promise = await promiseOf(agentId);
     if (promise == null) return null;
-    return goalPromiseFacts(promise, await keptOf(promise));
+    return goalPromiseFacts(promise, await keptOf(promise.id));
   }
 }
