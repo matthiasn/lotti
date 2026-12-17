@@ -1425,6 +1425,7 @@
       "routes": [
         "/goals",
         "/goals/create",
+        "/goals/new",
         "/goals/details/:agentId",
         "/goals/details/:agentId/edit",
         "/goals/details/:agentId/chat",
