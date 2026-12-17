@@ -23,7 +23,7 @@ sources:
   - id: provisioner-cli
     resource: ../../tools/matrix_provisioner
     title: Self-hosting provisioning CLI
-    last_modified: 2026-10-03
+    last_modified: 2026-12-17
   - id: subscription-client
     resource: ../../lib/features/sync/subscription
     title: The app's client for the hosted sync service
@@ -99,6 +99,14 @@ provisioning flow and bundle codec are the `services/shared/matrix` package.
 It issues unsigned (v2) bundles, which the app accepts for every homeserver
 that is not the hosted service's — self-hosting needs nothing from the
 operator. The user-facing walkthrough is the manual's *First device* page.
+
+Its `purge_media.py` deletes the files a sync user uploaded before the 30-day
+window. Every synced entry is an uploaded file, and the room's retention policy
+only lets Synapse purge events, so without `media_retention` in the homeserver
+config, or this command where that config is out of reach, files accumulate
+for good. Synapse's per-user bulk media delete takes no time filter, so the
+command lists the user's files oldest first and deletes each one past the
+cutoff by its ID.
 
 # The hosted services, seen from the app
 

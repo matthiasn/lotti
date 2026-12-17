@@ -107,6 +107,7 @@ Paste the contents of the output file into the Lotti desktop client's
 5. **Creates a private sync room** as the user, with:
    - End-to-end encryption enabled
    - `m.lotti.sync_room` state marker for room discovery
+   - A 30-day `m.room.retention` policy
    - Federation disabled
 6. **Re-enforces critical room state** with explicit `PUT .../state/...`
    requests for `m.room.encryption`, `m.room.name`, and `m.lotti.sync_room`,
@@ -115,6 +116,43 @@ Paste the contents of the output file into the Lotti desktop client's
 
 If room creation or user login fails after the user was already created, the
 tool automatically deactivates the orphan account and reports the failure.
+
+## Purging old media
+
+Lotti uploads every synced entry as an encrypted file. The room's 30-day
+retention policy lets Synapse purge old *events*, but never these files: unless
+the homeserver sets `media_retention.local_media_lifetime`, they pile up until
+the disk or the hosting quota is full. `purge_media.py` deletes, through the
+admin API, the files each sync user uploaded before the window, so it also
+works on a hosted homeserver whose config you cannot change.
+
+```bash
+export MATRIX_ADMIN_PASSWORD='<secret>'
+
+# See what would go
+python purge_media.py --homeserver https://matrix.example.com --admin-user admin \
+  --user @lotti_sync_user:example.com --dry-run
+
+# Delete it; repeat --user for several accounts
+python purge_media.py --homeserver https://matrix.example.com --admin-user admin \
+  --user @lotti_sync_user:example.com
+```
+
+| Argument | Required | Description |
+|----------|----------|-------------|
+| `--homeserver` | Yes | Matrix homeserver URL |
+| `--admin-user` | Yes | Admin username |
+| `--admin-password` | No | Admin password (default: `MATRIX_ADMIN_PASSWORD`, then a prompt) |
+| `--user` | Yes | Sync user as a full MXID; repeatable |
+| `--days` | No | Keep files uploaded in the last N days (default: 30, at least 1) |
+| `--dry-run` | No | Only report how many files and MB would be deleted |
+
+It prints one line per user to stderr. Devices that synced within the window
+lose nothing; a device offline for longer catches up from its peers, as it does
+for purged events. The files are deleted one by one, because Synapse's bulk
+`DELETE /users/<id>/media` has no time filter and would take the newest uploads
+with the old. If a request fails part-way, rerun the command: files already
+deleted stay deleted.
 
 ## Security
 
