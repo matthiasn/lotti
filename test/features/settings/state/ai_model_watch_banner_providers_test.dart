@@ -417,35 +417,45 @@ void main() {
     });
 
     test('a watch state that cannot be read takes no banner down, and the '
-        'banner is back once it can', () async {
-      stored = encodeModelWatchState({
-        'mistral': _watchWithNew(['flash']),
-      });
-      await entriesOf(world());
-      final raised = row('mistral');
-      clearInteractions(syncService);
+        'banner is back once it can', () {
+      fakeAsync((async) {
+        stored = encodeModelWatchState({
+          'mistral': _watchWithNew(['flash']),
+        });
+        entriesOf(world());
+        async.flushMicrotasks();
+        final raised = row('mistral');
+        clearInteractions(syncService);
 
-      var readable = false;
-      when(() => settingsDb.itemByKey(modelWatchSettingsKey)).thenAnswer(
-        (_) async => readable ? stored : throw StateError('disk'),
-      );
-      final container = world()
-        ..listen(activeAiModelWatchNudgesProvider, (_, _) {});
-      await pumpEventQueue();
+        var readable = false;
+        when(() => settingsDb.itemByKey(modelWatchSettingsKey)).thenAnswer(
+          (_) async => readable ? stored : throw StateError('disk'),
+        );
+        final container = world()
+          ..listen(activeAiModelWatchNudgesProvider, (_, _) {});
+        async.flushMicrotasks();
 
-      expect(container.read(activeAiModelWatchNudgesProvider).hasError, isTrue);
-      verifyNever(() => syncService.upsertEntity(any()));
-      expect(row('mistral'), raised, reason: 'still active, untouched');
+        expect(
+          container.read(activeAiModelWatchNudgesProvider).hasError,
+          isTrue,
+        );
+        verifyNever(() => syncService.upsertEntity(any()));
+        expect(row('mistral'), raised, reason: 'still active, untouched');
 
-      readable = true;
-      await container.read(modelWatchServiceProvider).load();
-      await pumpEventQueue();
+        readable = true;
+        container.read(modelWatchServiceProvider).load();
+        // The banner source reads again on the container's next turn, which
+        // flushing microtasks alone does not reach.
+        async
+          ..flushMicrotasks()
+          ..elapse(Duration.zero);
 
-      final entries = container
-          .read(activeAiModelWatchNudgesProvider)
-          .requireValue;
-      expect(entries.single.nudge.id, raised.id);
-      verifyNever(() => syncService.upsertEntity(any()));
+        final entries = container
+            .read(activeAiModelWatchNudgesProvider)
+            .requireValue;
+        expect(entries.single.nudge.id, raised.id);
+        verifyNever(() => syncService.upsertEntity(any()));
+      }, initialTime: _start);
     });
 
     test('a read replaced while it waited for the providers raises '

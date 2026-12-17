@@ -5,7 +5,7 @@ description: "One CustomScrollView with a pinned title strip, scrolling header c
 resource: ../../../lib/features/ai/ui/settings
 tags: [ai, settings, ui, slivers]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
+generated: { by: codex/gpt-6, at: 2026-12-17T16:23:58Z }
 stale_after: 2027-03-04
 sources:
   - id: runtime-settings

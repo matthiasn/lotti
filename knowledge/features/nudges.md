@@ -5,7 +5,7 @@ description: The kind-agnostic banner channel — one view over two entity varia
 resource: ../../lib/features/nudges
 tags: [nudges, banners, agents, sync, crdt, attention]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-04T22:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-17T16:23:58Z }
 stale_after: 2027-03-01
 sources:
   - id: src
