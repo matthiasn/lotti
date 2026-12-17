@@ -4945,6 +4945,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Avondplanning';
 
   @override
+  String get dailyOsGoalsToday => 'Je doelen vandaag';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'Die actie is niet afgerond. Je opname is nog veilig – probeer het opnieuw.';
 

@@ -4926,6 +4926,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Kvällsplan';
 
   @override
+  String get dailyOsGoalsToday => 'Dina mål idag';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'Åtgärden slutfördes inte. Din inspelning är fortfarande säker – försök igen.';
 

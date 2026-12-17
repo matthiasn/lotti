@@ -4987,6 +4987,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Večerní plán';
 
   @override
+  String get dailyOsGoalsToday => 'Tvoje cíle dnes';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'Akci se nepodařilo dokončit. Nahrávka je pořád v bezpečí — zkus to znovu.';
 

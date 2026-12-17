@@ -4969,6 +4969,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Plano da noite';
 
   @override
+  String get dailyOsGoalsToday => 'Os teus objetivos de hoje';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'Essa ação não terminou. A tua gravação continua segura – tenta novamente.';
 

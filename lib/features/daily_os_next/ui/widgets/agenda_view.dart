@@ -5,6 +5,7 @@ import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_coach_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_goals_section.dart';
@@ -113,25 +114,27 @@ class _AgendaViewState extends State<AgendaView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // What today opens on: the coach's line and the goals that need
+          // the user, ahead of the page's summary where that scrolls with
+          // the Agenda.
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step5),
+            child: DayCoachSection(date: draft.dayDate),
+          ),
           ?header,
           Padding(
             // step5 horizontal: the agenda shares the page's single left
-            // rail with the masthead and the briefing.
-            padding: EdgeInsets.only(
-              left: tokens.spacing.step5,
-              top: tokens.spacing.sectionGap,
-              right: tokens.spacing.step5,
-            ),
+            // rail with the masthead and the briefing. No top inset: every
+            // group below brings its own gap, whichever comes first.
+            padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step5),
             // The page sets the reading column (one for every tab).
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // The planner's own word on the day, when asked: first, so
-                // the morning opens on it.
-                Padding(
-                  padding: EdgeInsets.only(bottom: tokens.spacing.sectionGap),
-                  child: DayBriefingCard(draft: draft),
-                ),
+                // What the day had due, from every category, done or not.
+                DayDueTasksSection(date: draft.dayDate),
+                if (draft.agendaItems.isNotEmpty || !hasPlan)
+                  SizedBox(height: tokens.spacing.sectionGap),
                 // Named like every group on the page. The fold above already
                 // says what is done, so the label says what is left.
                 if (draft.agendaItems.isNotEmpty)
@@ -178,13 +181,17 @@ class _AgendaViewState extends State<AgendaView> {
                   ),
                   _AgendaEmptyState(onTap: widget.onStartCheckIn),
                 ],
-                // What the day had due, from every category, done or not.
-                DayDueTasksSection(date: draft.dayDate),
                 // The active goals as they stand on the day.
                 DayGoalsSection(date: draft.dayDate),
                 // Where the day's time went, a total per task; the Activity
                 // tab keeps the session-by-session list.
                 DayTaskTotalsCard(blocks: widget.actualBlocks),
+                // The planner's written word on the day, when asked: last
+                // and folded, the long form of what the page already shows.
+                Padding(
+                  padding: EdgeInsets.only(top: tokens.spacing.sectionGap),
+                  child: DayBriefingCard(draft: draft),
+                ),
               ],
             ),
           ),

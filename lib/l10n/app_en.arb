@@ -3415,6 +3415,7 @@
   "dailyOsEveningPlanSettingsReminder": "Offer it at the latest at",
   "dailyOsEveningPlanStartNow": "Plan tomorrow",
   "dailyOsEveningPlanTitle": "Evening plan",
+  "dailyOsGoalsToday": "Your goals today",
   "dailyOsNextActivityActionFailed": "That action didn't finish. Your recording is still safe—try again.",
   "dailyOsNextActivityAgentActionFailed": "That action didn't finish. Nothing was lost—try again.",
   "@dailyOsNextActivityAgentActionFailed": {

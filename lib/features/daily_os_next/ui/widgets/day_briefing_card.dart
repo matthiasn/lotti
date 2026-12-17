@@ -22,29 +22,25 @@ import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.d
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
-import 'package:lotti/features/daily_os_next/state/day_goal_steps_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/goals/logic/goal_today_session.dart';
-import 'package:lotti/features/goals/ui/a2ui/goal_block_catalog.dart';
-import 'package:lotti/features/goals/ui/pages/goal_today_session_page.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The day briefing at the head of the Agenda: the planner's model, asked
-/// through the card's Update button, says where the day stands and what
-/// remains — a morning briefing before any time is recorded, an update
-/// report after. The companion stands beside it, her card-sized figure on a
-/// wide card, her bust in the header on a narrow one, and speaks it while
-/// read-aloud is on.
+/// The written day briefing, at the foot of the Agenda: the planner's
+/// model, asked through the card's Update button, says where the day stands
+/// and what remains — a morning briefing before any time is recorded, an
+/// update report after.
 ///
-/// Today's card leads with the goals, without a model: the coach's line
-/// about them and the goals that ask for something today, drawn from the
-/// goal block catalog ([watchDayBriefingGoals]). They are read aloud first.
+/// It opens folded to its header: the day is read from the coach's card and
+/// the rows above (`DayCoachSection`), and this is the long form for whoever
+/// wants it. Unfolded ("Read more"), the companion stands beside it, her
+/// card-sized figure on a wide card, her bust in the header on a narrow
+/// one, and speaks it while read-aloud is on. The fold is this card's
+/// state, so a reload keeps it as the user left it.
 ///
 /// Nothing is written unasked. The briefing is gathered at the tap from the
 /// day's facts (`DayBriefingFacts`: titles, statuses, minutes, checklist
@@ -70,6 +66,9 @@ class DayBriefingCard extends ConsumerStatefulWidget {
 
 class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
   Timer? _timeBegins;
+
+  /// Whether the briefing is unfolded.
+  bool _open = false;
 
   @override
   void dispose() {
@@ -98,7 +97,6 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
     final due = ref.watch(dayDueTasksProvider(day)).value;
     final goals = ref.watch(dayGoalsProvider(day)).value;
     final focusTaskId = watchDayFocusTaskId(ref.watch, day);
-    final leading = watchDayBriefingGoals(context, ref, day);
     // Recorded time is part of the facts: no briefing before it has loaded.
     final actual = ref.watch(dailyOsActualTimeBlocksProvider(day)).value;
     final now = clock.now();
@@ -139,20 +137,16 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
     final languageCode = Localizations.localeOf(context).languageCode;
 
     final sourceId = DayBriefingCard.sourceIdFor(day);
-    // The goals first, as on the card.
-    final spokenText = [
-      ?leading?.spoken,
-      if (report != null) spokenDayBriefing(report),
-    ].where((part) => part.isNotEmpty).join('\n');
+    final spokenText = report == null ? '' : spokenDayBriefing(report);
     final cloudRoute = SummaryReadAloudButton.taskVoice(
       ref,
       context,
       agentId: dailyOsPlannerAgentId,
       taskId: null,
     );
-    final playbackControl =
-        spokenText.isNotEmpty &&
-            SummaryReadAloudButton.canSpeak(ref, cloudRoute)
+    // Asked first, so the flag is already read when the card unfolds.
+    final canSpeak = SummaryReadAloudButton.canSpeak(ref, cloudRoute);
+    final playbackControl = canSpeak && _open && spokenText.isNotEmpty
         ? SummaryReadAloudButton(
             sourceId: sourceId,
             text: spokenText,
@@ -177,7 +171,7 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
       key: const ValueKey('day_briefing_card'),
       children: [
         CompanionReportScaffold(
-          companion: showCompanion
+          companion: showCompanion && _open
               ? (framing) => CompanionSpeaker(
                   key: const ValueKey('dayBriefingCardCompanion'),
                   sourceId: sourceId,
@@ -200,98 +194,97 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
             onFigureTap: slot.onFigureTap,
             figureLabel: messages.aiCardCompanionOpenFullScreen,
             badge: slot.badge,
-            trailing: playbackControl,
-          ),
-          body: Padding(
-            padding: EdgeInsets.only(
-              left: tokens.spacing.cardPadding,
-              right: tokens.spacing.cardPadding,
-              bottom: tokens.spacing.step3,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: tokens.spacing.step2,
               children: [
-                if (leading != null && leading.line.isNotEmpty) ...[
-                  Text(
-                    leading.line,
-                    key: const ValueKey('day_briefing_goal_line'),
-                    style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-                      color: tokens.colors.text.highEmphasis,
-                    ),
+                ?playbackControl,
+                // A chevron, as on the page's other folds: a fixed size, so
+                // the header holds at any text size.
+                IconButton(
+                  key: const ValueKey('day_briefing_fold'),
+                  tooltip: _open
+                      ? messages.aiCardShowLess
+                      : messages.aiCardReadMore,
+                  icon: Icon(
+                    _open ? LottiIcons.chevronUp : LottiIcons.chevronDown,
+                    color: tokens.colors.text.mediumEmphasis,
                   ),
-                  if (leading.surface case final surface?) ...[
-                    SizedBox(height: tokens.spacing.step3),
-                    GoalSurfaceView(
-                      key: const ValueKey('day_briefing_goal_blocks'),
-                      surface: surface,
-                    ),
-                  ],
-                  // The same session as on Goals; gone once gone through.
-                  Padding(
-                    padding: EdgeInsets.only(top: tokens.spacing.step3),
-                    child: GoalTodaySessionButton(
-                      key: const ValueKey('day_briefing_go_through'),
-                      door: GoalTodayDoor.day,
-                      entries: leading.entries,
-                      dueTasks: dayOpenDueCountProvider(day),
-                    ),
-                  ),
-                  SizedBox(height: tokens.spacing.step4),
-                ],
-                if (report != null)
-                  _BriefingBody(report: report)
-                else
-                  Text(
-                    empty
-                        ? messages.dailyOsBriefingEmpty
-                        : messages.dailyOsBriefingIntro,
-                    key: const ValueKey('day_briefing_hint'),
-                    style: meta,
-                  ),
-                if (failure != null) ...[
-                  SizedBox(height: tokens.spacing.step2),
-                  Text(
-                    failure,
-                    key: const ValueKey('day_briefing_failure'),
-                    style: meta.copyWith(color: tokens.colors.alert.error.ink),
-                  ),
-                ],
+                  onPressed: () => setState(() => _open = !_open),
+                ),
               ],
             ),
           ),
-          footer: Padding(
-            padding: EdgeInsets.only(
-              left: tokens.spacing.cardPadding,
-              right: tokens.spacing.cardPadding,
-              bottom: tokens.spacing.step4,
-            ),
-            child: AgentAutomationRow.compact(
-              key: const ValueKey('day_briefing_update'),
-              leading: TaskAgentIdentityRegion(
-                data: identityData,
-                onSetupTap: () => nav_service.beamToNamed('/settings/daily-os'),
-                // The row names where the facts go before Update sends them
-                // (ADR 0061): no width may shed the provider.
-                alwaysNameProvider: true,
-              ),
-              inferenceAvailable: inferenceAvailable,
-              isRunning: briefing.writing,
-              hasReportContent: report != null,
-              isStale: false,
-              reportUpdatedAt: report?.writtenAt,
-              // An empty day has nothing to brief: no model call for it.
-              onRunNow: inferenceAvailable && !empty && actual != null
-                  ? () => ref
-                        .read(dayBriefingControllerProvider(day).notifier)
-                        .write(
-                          draft: draft,
-                          actual: actual,
-                          languageCode: languageCode,
-                          focusTaskId: focusTaskId,
-                        )
-                  : null,
-            ),
-          ),
+          body: !_open
+              ? null
+              : Padding(
+                  padding: EdgeInsets.only(
+                    left: tokens.spacing.cardPadding,
+                    right: tokens.spacing.cardPadding,
+                    bottom: tokens.spacing.step3,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (report != null)
+                        _BriefingBody(report: report)
+                      else
+                        Text(
+                          empty
+                              ? messages.dailyOsBriefingEmpty
+                              : messages.dailyOsBriefingIntro,
+                          key: const ValueKey('day_briefing_hint'),
+                          style: meta,
+                        ),
+                      if (failure != null) ...[
+                        SizedBox(height: tokens.spacing.step2),
+                        Text(
+                          failure,
+                          key: const ValueKey('day_briefing_failure'),
+                          style: meta.copyWith(
+                            color: tokens.colors.alert.error.ink,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+          footer: !_open
+              ? SizedBox(height: tokens.spacing.step3)
+              : Padding(
+                  padding: EdgeInsets.only(
+                    left: tokens.spacing.cardPadding,
+                    right: tokens.spacing.cardPadding,
+                    bottom: tokens.spacing.step4,
+                  ),
+                  child: AgentAutomationRow.compact(
+                    key: const ValueKey('day_briefing_update'),
+                    leading: TaskAgentIdentityRegion(
+                      data: identityData,
+                      onSetupTap: () =>
+                          nav_service.beamToNamed('/settings/daily-os'),
+                      // The row names where the facts go before Update sends them
+                      // (ADR 0061): no width may shed the provider.
+                      alwaysNameProvider: true,
+                    ),
+                    inferenceAvailable: inferenceAvailable,
+                    isRunning: briefing.writing,
+                    hasReportContent: report != null,
+                    isStale: false,
+                    reportUpdatedAt: report?.writtenAt,
+                    // An empty day has nothing to brief: no model call for it.
+                    onRunNow: inferenceAvailable && !empty && actual != null
+                        ? () => ref
+                              .read(dayBriefingControllerProvider(day).notifier)
+                              .write(
+                                draft: draft,
+                                actual: actual,
+                                languageCode: languageCode,
+                                focusTaskId: focusTaskId,
+                              )
+                        : null,
+                  ),
+                ),
         ),
       ],
     );

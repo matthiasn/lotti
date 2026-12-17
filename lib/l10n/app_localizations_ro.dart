@@ -4995,6 +4995,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Planul de seară';
 
   @override
+  String get dailyOsGoalsToday => 'Obiectivele dumneavoastră de azi';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'Acțiunea nu s-a finalizat. Înregistrarea dvs. este în continuare în siguranță — încercați din nou.';
 

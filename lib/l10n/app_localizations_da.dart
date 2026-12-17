@@ -4920,6 +4920,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Aftenplan';
 
   @override
+  String get dailyOsGoalsToday => 'Dine mål i dag';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'Handlingen blev ikke fuldført. Din optagelse er stadig i sikkerhed – prøv igen.';
 
