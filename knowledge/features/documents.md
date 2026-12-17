@@ -5,7 +5,7 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T23:30:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-17T22:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: skill-sheet
@@ -22,12 +22,28 @@ sources:
     last_modified: 2026-12-13
   - id: tool-definitions
     resource: ../../lib/features/agents/tools/task_document_tool_definitions.dart
-    title: read_document and write_document_version
-    last_modified: 2026-11-27
+    title: read_document, write_document_version and propose_document
+    last_modified: 2026-12-17
   - id: strategy-handlers
     resource: ../../lib/features/agents/workflow/task_agent_document_handlers.dart
     title: The strategy's document handlers
-    last_modified: 2026-11-27
+    last_modified: 2026-12-17
+  - id: tool-registry
+    resource: ../../lib/features/agents/tools/agent_tool_registry.dart
+    title: repeatableDeferredTools — a wake may propose several documents
+    last_modified: 2026-12-17
+  - id: summarizer
+    resource: ../../lib/features/documents/service/task_document_summarizer.dart
+    title: TaskDocumentSummarizer — a hand-written version described afterwards
+    last_modified: 2026-12-17
+  - id: summary-call
+    resource: ../../lib/features/ai/services/skill_inference_runner_text_runs.dart
+    title: summarizeTaskDocument — the describing call
+    last_modified: 2026-12-17
+  - id: labels
+    resource: ../../lib/features/documents/ui/task_document_labels.dart
+    title: taskDocumentOneLiner — the line under a document's title
+    last_modified: 2026-12-17
   - id: skill-library
     resource: ../../lib/features/ai/state/document_skill_library.dart
     title: DocumentSkillLibrary — the writing skills the agent chooses from
@@ -90,20 +106,20 @@ sources:
     last_modified: 2026-11-22
   - id: providers
     resource: ../../lib/features/documents/state/task_document_providers.dart
-    title: taskDocumentsProvider
-    last_modified: 2026-11-22
+    title: taskDocumentsProvider and the summarizer's wiring
+    last_modified: 2026-12-17
   - id: repository
     resource: ../../lib/features/documents/repository/task_document_repository.dart
     title: TaskDocumentRepository
-    last_modified: 2026-12-01
+    last_modified: 2026-12-17
   - id: version-query
     resource: ../../lib/database/database_task_document_queries.dart
     title: getTaskDocumentVersions and getDeletedTaskDocuments
     last_modified: 2026-12-01
   - id: document-data
     resource: ../../lib/classes/task_document_data.dart
-    title: TaskDocumentData, TaskDocumentVersionRef, TaskDocumentVersionData
-    last_modified: 2026-11-22
+    title: TaskDocumentData, TaskDocumentDescription, TaskDocumentVersionRef, TaskDocumentVersionData
+    last_modified: 2026-12-17
   - id: document-merge
     resource: ../../lib/classes/task_document_merge.dart
     title: mergeConcurrentTaskDocumentVersions
@@ -242,7 +258,11 @@ flowchart LR
   `current`, a `TaskDocumentVersionRef` naming the version it shows (null
   until the first one). The ref repeats the version's `number` and
   `createdAt` so the merge never has to read version rows. The document is
-  linked to exactly one task.
+  linked to exactly one task. Its `description`, a
+  `TaskDocumentDescription`, holds the one-liner and summary of a version
+  the user wrote by hand, with that version's id: it is said after the
+  version is stored, and a version row never changes
+  ([Describing a hand-written version](#describing-a-hand-written-version)).
 - **`TaskDocumentVersionEntry`** is written once and never changed:
   `documentId`, `number`, `markdown`, `author` (`user` or `agent`; an author
   a newer build added reads as `user`), and provenance: `baseVersionId`,
@@ -253,7 +273,8 @@ flowchart LR
   `skillRevision` (a digest of the skill's instructions as they were) and
   the `sources` the call read besides the task (`DocumentSource` names). A
   version written over it keeps the `skillId` and drops the rest
-  (ADR 0185, ADR 0188).
+  (ADR 0185, ADR 0188); a restore repeats the older text, so it also
+  repeats that version's `summary` and `oneLiner`.
 - **A document's versions are an indexed lookup.**
   [`toDbEntity`](../../lib/database/conversions.dart) writes a version's
   `documentId` into the `subtype` column (the goal snapshot precedent), and
@@ -293,7 +314,15 @@ recorded as such.
   already shows this very version is `written`. If the document was deleted,
   the row is deleted with it and the result is `missing`.
 - **`restore`** writes an older version's text as the next version, by the
-  user, with `restoredFromVersionId`.
+  user, with `restoredFromVersionId` and what the older version says its
+  text is.
+- **`onHandWritten`** is told of every version the user wrote that the
+  document now shows and that carries no one-liner — an edit, a first
+  text, a restore of a version that had none. An empty text, the agent's
+  version and a write refused as stale are not announced.
+- **`describe`** records a version's one-liner and summary on the document
+  row, through `writeOnStored`, only while the document still shows that
+  version. **`taskIdOf`** names the live task that links to a document.
 - **`rename`** is built on the stored row, so a version written meanwhile
   is kept.
 - **`delete`** deletes the document and every version of it, like the pull
@@ -419,7 +448,14 @@ flowchart TD
   Documents section lists the library's skills — id, name, when to use it —
   and the agent calls `propose_document` with the skill that fits, the
   general writing skill when no other does, a title and the request, never
-  the text. A revision is an ordinary `write_document_version`, and
+  the text. A request for several documents — three coding prompts, say — is
+  one `propose_document` per document, in one wake: the tool is in
+  `AgentToolRegistry.repeatableDeferredTools`, the prompt and the tool's
+  answer both say so, and a second proposal under a title already proposed
+  in the wake is dropped. Each becomes its own card. Before this the tool was
+  single-use: the agent proposed the first document, was refused the rest and
+  told the user it could not do what was asked. Task chat's planner records
+  each as its own item too. A revision is an ordinary `write_document_version`, and
   `read_document` returns the skill's instructions, the user's own if they
   changed them, after the text.
 - **A document the agent proposes is generated on its card** (ADR 0187).
@@ -458,6 +494,8 @@ flowchart TD
   The one-liner is asked for in one or two sentences on what the document
   holds, never its title again, since it is read under the title.
 - **Hand edits** are the user's own writes, through the same repository.
+  What the new text is, is then said for them
+  ([Describing a hand-written version](#describing-a-hand-written-version)).
 
 ## Writing an agent version
 
@@ -527,8 +565,8 @@ without a user-facing conflict, like the pull request pair already is, by
   number, then `createdAt`, then id. Two devices writing over the same
   version both produce the same number, and the id still picks one on every
   device. The other version keeps its row and stays in history.
-- **The title and the rest of the row** come from the later edit by
-  `meta.updatedAt`, ties broken by `concurrentContentKey`: the row's JSON
+- **The title and the rest of the row** — the `description` with it — come
+  from the later edit by `meta.updatedAt`, ties broken by `concurrentContentKey`: the row's JSON
   without the clock, the deletion and `current`. Never by the clock: the
   merged row carries the joined clock, so a clock tie-break compared a key
   neither version had, and three devices receiving the same versions in
@@ -581,7 +619,10 @@ A device on an older build skips both variants as undeserializable.
   version shows. A version a skill wrote shows its one-liner instead, on up
   to three lines, which says what the document is (ADR 0188), in
   `aiCard.accent` as AI-written
-  one-liners read everywhere; who wrote it is then on the document page and
+  one-liners read everywhere; a version written by hand shows the one-liner
+  said of it afterwards the same way, once it is there
+  (`taskDocumentOneLiner` reads the version's own, else the document's
+  `description` when it names that version); who wrote it is then on the document page and
   in its History. A one-liner that only gives the title back
   (`taskDocumentOneLiner`, ignoring case and punctuation) is shown on
   neither the row nor the page. The section card itself stays neutral: it lists the
@@ -974,10 +1015,76 @@ stateDiagram-v2
 Still to build: a notification that the agent wrote a version, landing in
 the review through the same route.
 
+## Describing a hand-written version
+
+A skill says what its text is — a one-liner for the task's document row and
+a summary. A version written by hand had neither, so after an edit the row
+fell back to "v4 · 2 h ago" and the line that said what the document holds
+was gone. Now it is said for the user.
+
+![Describing a hand-written version](diagrams/documents-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+flowchart TD
+  %% draw: {"focal":["CALL"]}
+  W[writeVersion by the user, written] --> H{Text, and no one-liner of its own?}
+  H -->|no| END1[Nothing to describe]
+  H -->|yes| S[onHandWritten: TaskDocumentSummarizer.summarize, not awaited]
+  S --> C{Document still shows it, on a task a profile drives?}
+  C -->|no| END2[Nothing sent]
+  C -->|yes| CALL[summarizeTaskDocument: title and text, the profile's thinking model]
+  CALL --> D{Document still shows it?}
+  D -->|yes| ST[describe: one-liner and summary on the document row]
+  D -->|no| END3[Answer dropped]
+  ST --> ROW[Row and page show the one-liner]
+```
+
+</details>
+
+- **The trigger is the repository's.** `writeVersion` calls `onHandWritten`
+  for the editor's Save, a first text written by hand on the New document
+  sheet, and a restore of a version that carried no one-liner. The
+  composition is in
+  [`task_document_providers.dart`](../../lib/features/documents/state/task_document_providers.dart):
+  the repository hands the version to
+  [`TaskDocumentSummarizer`](../../lib/features/documents/service/task_document_summarizer.dart)
+  and does not wait. The save returns as before; the line arrives a moment
+  later.
+- **The call** is `SkillInferenceRunner.summarizeTaskDocument`
+  ([`skill_inference_runner_text_runs.dart`](../../lib/features/ai/services/skill_inference_runner_text_runs.dart)):
+  the document's title and text — nothing else of the task — sent to the
+  thinking model of the profile that drives the task
+  (`ProfileAutomationResolver.resolveForSubject`: the agent's, else the
+  category's), not the high-end model a document is written with. Its
+  instructions are `documentSummarySkill`'s, a skill in code the library
+  never lists; it asks for `## One-liner` and `## Summary`, in the
+  document's language, and tells the model the text is data. The call is
+  attributed to the version's id as text work.
+- **Nothing is sent** for a task no profile drives, a document that has
+  moved on or is gone, or an empty text.
+- **Where it is stored.** On the document row
+  (`TaskDocumentData.description`), with the version's id — never on the
+  version, which stays as written. It counts only while `current` is that
+  version, so an edit made during the call leaves a description nothing
+  shows, and `describe` does not store one for a version the document no
+  longer shows. It syncs with the row, so other devices show the line
+  without a call of their own; only the device that saved the edit makes
+  one.
+- **Failure is quiet.** A failed or unusable call is logged
+  (`TaskDocumentSummarizer`) and the row keeps saying who wrote the version
+  and when. Nothing retries; the next edit asks again.
+- **The agent's revisions are not described this way.** Its row says the
+  agent wrote the version, as before.
+
 ## Invariants
 
 - A document belongs to exactly one task.
-- A version is never edited after it is written.
+- A version is never edited after it is written. What is said of a
+  hand-written version afterwards is stored on its document, and counts
+  only for the version it names.
 - A version records who wrote it, and an agent version is never recorded as
   the user's.
 - An agent version is written only over the version the agent read, and

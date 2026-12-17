@@ -56,14 +56,22 @@ String? _retiredSkillName(AppLocalizations messages, String id) => switch (id) {
   _ => null,
 };
 
-/// What a writing skill said [version]'s text is, for under [document]'s
-/// title — or null when it gave none, or gave the title back: a line that
-/// repeats the title says nothing.
+/// What [version]'s text is, for under [document]'s title: what the writing
+/// skill said of it, else what was said of a hand-written version after it
+/// was saved ([TaskDocumentData.description], only for the version it
+/// names) — or null when there is neither, or the line gives the title
+/// back: a line that repeats the title says nothing.
 String? taskDocumentOneLiner(
   TaskDocumentEntry document,
   TaskDocumentVersionEntry? version,
 ) {
-  final oneLiner = version?.data.oneLiner?.trim();
+  final description = document.data.description;
+  final oneLiner =
+      (version?.data.oneLiner ??
+              (version != null && description?.versionId == version.id
+                  ? description?.oneLiner
+                  : null))
+          ?.trim();
   if (oneLiner == null || oneLiner.isEmpty) return null;
   String words(String text) => text.toLowerCase().replaceAll(
     RegExp(r'[^\p{L}\p{N}]+', unicode: true),

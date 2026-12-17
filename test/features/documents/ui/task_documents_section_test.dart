@@ -65,14 +65,17 @@ void main() {
     );
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    TaskDocumentEntry? first,
+  }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         const TaskDocumentsSection(taskId: taskId),
         overrides: [
           taskDocumentRepositoryProvider.overrideWithValue(repository),
           taskDocumentsProvider(taskId).overrideWith(
-            (ref) => [withVersion, empty],
+            (ref) => [first ?? withVersion, empty],
           ),
           // What the writing-skill sheet reads when it opens.
           documentSkillsProvider.overrideWith((ref) => Stream.value(const [])),
@@ -226,6 +229,65 @@ void main() {
         row.designTokens.colors.aiCard.accent,
       );
       expect(iconOf(tester, 'doc-brief'), LottiIcons.aiSpark);
+    },
+  );
+
+  testWidgets(
+    'a version written by hand shows what was said of it afterwards, as a '
+    "skill's one-liner shows, under the page a hand-written version keeps",
+    (tester) async {
+      final described = withVersion.copyWith(
+        data: withVersion.data.copyWith(
+          description: const TaskDocumentDescription(
+            versionId: 'version-3',
+            oneLiner: 'Who answered the roll-call.',
+          ),
+        ),
+      );
+      when(
+        () => repository.currentVersion(described),
+      ).thenAnswer((_) async => current);
+
+      await withClock(
+        Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
+        () async {
+          await pump(tester, first: described);
+          await tester.pump();
+        },
+      );
+
+      expect(find.text('Who answered the roll-call.'), findsOneWidget);
+      expect(find.text('v3 · 2 h ago'), findsNothing);
+      expect(iconOf(tester, 'doc-brief'), LottiIcons.description);
+    },
+  );
+
+  testWidgets(
+    'what was said of the text before an edit is not shown for the version '
+    'the document shows now',
+    (tester) async {
+      final edited = withVersion.copyWith(
+        data: withVersion.data.copyWith(
+          description: const TaskDocumentDescription(
+            versionId: 'version-2',
+            oneLiner: 'Who answered the roll-call.',
+          ),
+        ),
+      );
+      when(
+        () => repository.currentVersion(edited),
+      ).thenAnswer((_) async => current);
+
+      await withClock(
+        Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
+        () async {
+          await pump(tester, first: edited);
+          await tester.pump();
+        },
+      );
+
+      expect(find.text('Who answered the roll-call.'), findsNothing);
+      expect(find.text('v3 · 2 h ago'), findsOneWidget);
     },
   );
 

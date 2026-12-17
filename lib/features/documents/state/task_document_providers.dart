@@ -5,10 +5,12 @@ import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/util/profile_resolver.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/service/task_document_agent_source.dart';
 import 'package:lotti/features/documents/service/task_document_skill_generator.dart';
+import 'package:lotti/features/documents/service/task_document_summarizer.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
@@ -25,15 +27,38 @@ final Provider<bool> taskDocumentsEnabledProvider = Provider.autoDispose<bool>(
   name: 'taskDocumentsEnabledProvider',
 );
 
-/// The [TaskDocumentRepository] over the app's journal.
-final taskDocumentRepositoryProvider = Provider<TaskDocumentRepository>(
-  (ref) => TaskDocumentRepository(
-    journalDb: ref.watch(journalDbProvider),
-    persistenceLogic: ref.read(persistenceLogicProvider),
-    journalRepository: ref.watch(journalRepositoryProvider),
-  ),
-  name: 'taskDocumentRepositoryProvider',
-);
+/// The [TaskDocumentRepository] over the app's journal. A version the user
+/// writes by hand is handed to [taskDocumentSummarizerProvider], which says
+/// what its text is; the write never waits for that.
+final Provider<TaskDocumentRepository> taskDocumentRepositoryProvider =
+    Provider<TaskDocumentRepository>(
+      (ref) => TaskDocumentRepository(
+        journalDb: ref.watch(journalDbProvider),
+        persistenceLogic: ref.read(persistenceLogicProvider),
+        journalRepository: ref.watch(journalRepositoryProvider),
+        onHandWritten: (version) => ref
+            .read(taskDocumentSummarizerProvider)
+            .summarize(version)
+            .ignore(),
+      ),
+      name: 'taskDocumentRepositoryProvider',
+    );
+
+/// Describes a hand-written version with the model of the profile that
+/// drives its task — the agent's, else the category's. A task no profile
+/// drives has nothing described, and nothing of it is sent.
+final Provider<TaskDocumentSummarizer> taskDocumentSummarizerProvider =
+    Provider<TaskDocumentSummarizer>(
+      (ref) => TaskDocumentSummarizer(
+        runner: ref.watch(skillInferenceRunnerProvider),
+        repository: ref.watch(taskDocumentRepositoryProvider),
+        resolveProfile: (taskId) => ref
+            .read(profileAutomationResolverProvider)
+            .resolveForSubject(taskId),
+        logger: ref.watch(domainLoggerProvider),
+      ),
+      name: 'taskDocumentSummarizerProvider',
+    );
 
 /// The documents feature's `TaskDocumentSource` for the task agent; the
 /// composition root wires it into `taskDocumentSourceProvider`.

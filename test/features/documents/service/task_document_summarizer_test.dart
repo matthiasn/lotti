@@ -1,0 +1,260 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/documents/service/task_document_summarizer.dart';
+import 'package:lotti/services/domain_logging.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../classes/task_document_fixtures.dart';
+import '../../../helpers/fallbacks.dart';
+import '../../../mocks/mocks.dart';
+import '../../agents/test_data/ai_config_factories.dart';
+
+void main() {
+  late MockSkillInferenceRunner runner;
+  late MockTaskDocumentRepository repository;
+  late MockDomainLogger logger;
+  late List<String> resolvedFor;
+  ResolvedProfile? profile;
+
+  final version = taskDocumentVersionEntry(
+    number: 2,
+    markdown: 'Feed the colony at noon.',
+  );
+  TaskDocumentEntry showing(int number) => taskDocumentEntry(
+    clock: {'a': 1},
+    title: 'Feeding plan',
+    current: taskDocumentRef(number),
+  );
+
+  setUpAll(registerAllFallbackValues);
+
+  setUp(() {
+    runner = MockSkillInferenceRunner();
+    repository = MockTaskDocumentRepository();
+    logger = MockDomainLogger();
+    resolvedFor = [];
+    profile = ResolvedProfile(
+      thinkingModelId: 'models/thinking',
+      thinkingProvider: testInferenceProvider(),
+      profileId: 'profile-penguin',
+    );
+    when(
+      () => repository.document('task-document'),
+    ).thenAnswer((_) async => showing(2));
+    when(
+      () => repository.taskIdOf('task-document'),
+    ).thenAnswer((_) async => 'task-1');
+    when(
+      () => repository.describe(
+        documentId: any(named: 'documentId'),
+        versionId: any(named: 'versionId'),
+        oneLiner: any(named: 'oneLiner'),
+        summary: any(named: 'summary'),
+      ),
+    ).thenAnswer((_) async => true);
+    when(
+      () => runner.summarizeTaskDocument(
+        profile: any(named: 'profile'),
+        taskId: any(named: 'taskId'),
+        title: any(named: 'title'),
+        markdown: any(named: 'markdown'),
+        output: any(named: 'output'),
+      ),
+    ).thenAnswer(
+      (_) async => (
+        oneLiner: 'When the colony is fed.',
+        summary: 'The colony is fed at noon.',
+      ),
+    );
+  });
+
+  TaskDocumentSummarizer summarizer() => TaskDocumentSummarizer(
+    runner: runner,
+    repository: repository,
+    resolveProfile: (taskId) async {
+      resolvedFor.add(taskId);
+      return profile;
+    },
+    logger: logger,
+  );
+
+  void verifyNothingSent() => verifyNever(
+    () => runner.summarizeTaskDocument(
+      profile: any(named: 'profile'),
+      taskId: any(named: 'taskId'),
+      title: any(named: 'title'),
+      markdown: any(named: 'markdown'),
+      output: any(named: 'output'),
+    ),
+  );
+
+  void verifyNothingStored() => verifyNever(
+    () => repository.describe(
+      documentId: any(named: 'documentId'),
+      versionId: any(named: 'versionId'),
+      oneLiner: any(named: 'oneLiner'),
+      summary: any(named: 'summary'),
+    ),
+  );
+
+  test("describes the version with the task's profile, from the title and "
+      'the text, and stores the answer on the document', () async {
+    expect(await summarizer().summarize(version), isTrue);
+
+    expect(resolvedFor, ['task-1']);
+    verify(
+      () => runner.summarizeTaskDocument(
+        profile: profile!,
+        taskId: 'task-1',
+        title: 'Feeding plan',
+        markdown: 'Feed the colony at noon.',
+        // The call's cost belongs to the version it describes.
+        output: const AiArtifactReference(
+          type: AiArtifactType.journalEntry,
+          id: 'version-2',
+        ),
+      ),
+    ).called(1);
+    verify(
+      () => repository.describe(
+        documentId: 'task-document',
+        versionId: 'version-2',
+        oneLiner: 'When the colony is fed.',
+        summary: 'The colony is fed at noon.',
+      ),
+    ).called(1);
+  });
+
+  test('says whether the document took the description: one that moved on '
+      'during the call did not', () async {
+    when(
+      () => repository.describe(
+        documentId: any(named: 'documentId'),
+        versionId: any(named: 'versionId'),
+        oneLiner: any(named: 'oneLiner'),
+        summary: any(named: 'summary'),
+      ),
+    ).thenAnswer((_) async => false);
+
+    expect(await summarizer().summarize(version), isFalse);
+  });
+
+  group('sends nothing and stores nothing', () {
+    test('for a document that is gone', () async {
+      when(
+        () => repository.document('task-document'),
+      ).thenAnswer((_) async => null);
+
+      expect(await summarizer().summarize(version), isFalse);
+      verifyNothingSent();
+      verifyNothingStored();
+    });
+
+    test('for a deleted document', () async {
+      when(() => repository.document('task-document')).thenAnswer(
+        (_) async => taskDocumentEntry(
+          clock: {'a': 1},
+          current: taskDocumentRef(2),
+          deleted: true,
+        ),
+      );
+
+      expect(await summarizer().summarize(version), isFalse);
+      verifyNothingSent();
+    });
+
+    test('for a version the document no longer shows', () async {
+      when(
+        () => repository.document('task-document'),
+      ).thenAnswer((_) async => showing(3));
+
+      expect(await summarizer().summarize(version), isFalse);
+      verifyNothingSent();
+      expect(resolvedFor, isEmpty);
+    });
+
+    test('for a document no task holds', () async {
+      when(
+        () => repository.taskIdOf('task-document'),
+      ).thenAnswer((_) async => null);
+
+      expect(await summarizer().summarize(version), isFalse);
+      verifyNothingSent();
+      expect(resolvedFor, isEmpty);
+    });
+
+    test('for a task no profile drives', () async {
+      profile = null;
+
+      expect(await summarizer().summarize(version), isFalse);
+      expect(resolvedFor, ['task-1']);
+      verifyNothingSent();
+      verifyNothingStored();
+    });
+  });
+
+  test('stores nothing when the model said nothing usable', () async {
+    when(
+      () => runner.summarizeTaskDocument(
+        profile: any(named: 'profile'),
+        taskId: any(named: 'taskId'),
+        title: any(named: 'title'),
+        markdown: any(named: 'markdown'),
+        output: any(named: 'output'),
+      ),
+    ).thenAnswer((_) async => (oneLiner: null, summary: null));
+
+    expect(await summarizer().summarize(version), isFalse);
+    verifyNothingStored();
+  });
+
+  test('keeps a one-liner that came without a summary', () async {
+    when(
+      () => runner.summarizeTaskDocument(
+        profile: any(named: 'profile'),
+        taskId: any(named: 'taskId'),
+        title: any(named: 'title'),
+        markdown: any(named: 'markdown'),
+        output: any(named: 'output'),
+      ),
+    ).thenAnswer((_) async => (oneLiner: 'Feeding times.', summary: null));
+
+    expect(await summarizer().summarize(version), isTrue);
+    verify(
+      () => repository.describe(
+        documentId: 'task-document',
+        versionId: 'version-2',
+        oneLiner: 'Feeding times.',
+      ),
+    ).called(1);
+  });
+
+  test('a failed call is logged and fails nothing: the edit is already '
+      'saved', () async {
+    final failure = StateError('offline');
+    when(
+      () => runner.summarizeTaskDocument(
+        profile: any(named: 'profile'),
+        taskId: any(named: 'taskId'),
+        title: any(named: 'title'),
+        markdown: any(named: 'markdown'),
+        output: any(named: 'output'),
+      ),
+    ).thenThrow(failure);
+
+    expect(await summarizer().summarize(version), isFalse);
+
+    verify(
+      () => logger.error(
+        LogDomain.ai,
+        failure,
+        stackTrace: any(named: 'stackTrace'),
+        subDomain: 'TaskDocumentSummarizer',
+        message: 'describing a hand-written document version failed',
+      ),
+    ).called(1);
+    verifyNothingStored();
+  });
+}

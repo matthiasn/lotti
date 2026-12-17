@@ -19,10 +19,36 @@ abstract class TaskDocumentData with _$TaskDocumentData {
     /// The version the document shows; null until its first version is
     /// written.
     TaskDocumentVersionRef? current,
+
+    /// What a hand-written version's text is, said after it was written —
+    /// the version row itself never changes. It counts only while [current]
+    /// is the version it names.
+    TaskDocumentDescription? description,
   }) = _TaskDocumentData;
 
   factory fromJson(Map<String, dynamic> json) =>
       _$TaskDocumentDataFromJson(json);
+}
+
+/// What the text of one version is, written by a model after the user wrote
+/// that version by hand. A version a skill wrote carries its own
+/// (`TaskDocumentVersionData.oneLiner` and `summary`); this is the same for
+/// a version that had none when it was stored.
+@freezed
+abstract class TaskDocumentDescription with _$TaskDocumentDescription {
+  const factory({
+    /// The version described.
+    required String versionId,
+
+    /// The text in a sentence or two, for the task's document row.
+    String? oneLiner,
+
+    /// What the whole text says, in a sentence or two.
+    String? summary,
+  }) = _TaskDocumentDescription;
+
+  factory fromJson(Map<String, dynamic> json) =>
+      _$TaskDocumentDescriptionFromJson(json);
 }
 
 /// Which version a document shows, with what the merge of two concurrent

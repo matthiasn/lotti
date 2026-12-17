@@ -11,6 +11,7 @@ import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/service/task_document_agent_source.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
@@ -205,6 +206,68 @@ void main() {
       containerWith(const []).read(taskDocumentRepositoryProvider),
       isA<TaskDocumentRepository>(),
     );
+  });
+
+  test('a version written by hand is handed to the summarizer, which nothing '
+      'waits for', () async {
+    final summarizer = MockTaskDocumentSummarizer();
+    final version = taskDocumentVersionEntry();
+    final described = Completer<bool>();
+    when(
+      () => summarizer.summarize(version),
+    ).thenAnswer((_) => described.future);
+    final container = ProviderContainer(
+      overrides: [
+        journalDbProvider.overrideWithValue(MockJournalDb()),
+        persistenceLogicProvider.overrideWithValue(MockPersistenceLogic()),
+        journalRepositoryProvider.overrideWithValue(MockJournalRepository()),
+        taskDocumentSummarizerProvider.overrideWithValue(summarizer),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    // Returns at once, with the description still being written.
+    container.read(taskDocumentRepositoryProvider).onHandWritten!(version);
+
+    verify(() => summarizer.summarize(version)).called(1);
+    // A summary that fails afterwards reaches nobody.
+    described.completeError(StateError('offline'));
+    await pumpEventQueue();
+  });
+
+  test('taskDocumentSummarizerProvider describes with the profile that '
+      "drives the document's task", () async {
+    final repository = MockTaskDocumentRepository();
+    final resolver = MockProfileAutomationResolver();
+    final runner = MockSkillInferenceRunner();
+    final version = taskDocumentVersionEntry();
+    when(() => repository.document('task-document')).thenAnswer(
+      (_) async =>
+          taskDocumentEntry(clock: {'a': 1}, current: taskDocumentRef(1)),
+    );
+    when(
+      () => repository.taskIdOf('task-document'),
+    ).thenAnswer((_) async => taskId);
+    when(() => resolver.resolveForSubject(taskId))
+        .thenAnswer((_) async => null);
+    final container = ProviderContainer(
+      overrides: [
+        taskDocumentRepositoryProvider.overrideWithValue(repository),
+        profileAutomationResolverProvider.overrideWithValue(resolver),
+        skillInferenceRunnerProvider.overrideWithValue(runner),
+        domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final described = await container
+        .read(taskDocumentSummarizerProvider)
+        .summarize(version);
+
+    // No profile drives the task, so nothing of it is sent anywhere.
+    expect(described, isFalse);
+    verify(() => resolver.resolveForSubject(taskId)).called(1);
+    verifyZeroInteractions(runner);
   });
 
   test(

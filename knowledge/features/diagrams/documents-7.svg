@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 696 1080" width="696" height="1080" role="img" aria-labelledby="documents-7-title documents-7-desc" data-source-hash="b8e98a193baf037d">
+<title id="documents-7-title">Describing a hand-written version</title>
+<desc id="documents-7-desc">Flowchart covering writeVersion by the user, written, Text, and no one-liner of its own?, Nothing to describe, onHandWritten: TaskDocumentSummarizer.summarize, not awaited, Document still shows it, on a task a profile drives?, Nothing sent and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="696" height="1080" rx="10"/>
+<path class="edge" d="M341,84 L341,128" marker-end="url(#ah)"/>
+<path class="edge" d="M302,192 L302,204 Q302,212 294,212 L118,212 Q110,212 110,220 L110,300" marker-end="url(#ah)"/>
+<path class="edge" d="M380,192 L380,300" marker-end="url(#ah)"/>
+<path class="edge" d="M380,380 L380,424" marker-end="url(#ah)"/>
+<path class="edge" d="M339,488 L339,500 Q339,508 331,508 L229,508 Q221,508 221,516 L221,596" marker-end="url(#ah)"/>
+<path class="edge" d="M421,488 L421,596" marker-end="url(#ah)"/>
+<path class="edge" d="M421,676 L421,720" marker-end="url(#ah)"/>
+<path class="edge" d="M381,764 L381,872" marker-end="url(#ah)"/>
+<path class="edge" d="M461,764 L461,840 Q461,848 469,848 L585,848 Q593,848 593,856 L593,872" marker-end="url(#ah)"/>
+<path class="edge" d="M381,952 L381,996" marker-end="url(#ah)"/>
+<rect class="mask" x="80" y="236" width="24" height="20" rx="3"/><text class="label" x="92" y="249.2" text-anchor="middle">no</text>
+<rect class="mask" x="387" y="236" width="32" height="20" rx="3"/><text class="label" x="403" y="249.2" text-anchor="middle">yes</text>
+<rect class="mask" x="191" y="532" width="24" height="20" rx="3"/><text class="label" x="203" y="545.2" text-anchor="middle">no</text>
+<rect class="mask" x="428" y="532" width="32" height="20" rx="3"/><text class="label" x="444" y="545.2" text-anchor="middle">yes</text>
+<rect class="mask" x="343" y="808" width="32" height="20" rx="3"/><text class="label" x="359" y="821.2" text-anchor="middle">yes</text>
+<rect class="mask" x="468" y="808" width="24" height="20" rx="3"/><text class="label" x="480" y="821.2" text-anchor="middle">no</text>
+<rect class="node" x="233" y="24" width="216" height="60" rx="6"/><text class="name" x="341" y="48.3" text-anchor="middle">writeVersion by the user,</text><text class="name" x="341" y="67.3" text-anchor="middle">written</text>
+<path class="node" d="M245,128 L437,128 L457,160 L437,192 L245,192 L225,160 z"/><text class="name" x="341" y="154.3" text-anchor="middle">Text, and no one-liner of</text><text class="name" x="341" y="173.3" text-anchor="middle">its own?</text>
+<rect class="node" x="24" y="300" width="172" height="40" rx="6"/><text class="name" x="110" y="323.8" text-anchor="middle">Nothing to describe</text>
+<rect class="node" x="220" y="300" width="320" height="80" rx="6"/><text class="name" x="380" y="324.8" text-anchor="middle">onHandWritten:</text><text class="name" x="380" y="343.8" text-anchor="middle">TaskDocumentSummarizer.summarize,</text><text class="name" x="380" y="362.8" text-anchor="middle">not awaited</text>
+<path class="node" d="M278,424 L482,424 L502,456 L482,488 L278,488 L258,456 z"/><text class="name" x="380" y="450.3" text-anchor="middle">Document still shows it,</text><text class="name" x="380" y="469.3" text-anchor="middle">on a task a profile drives?</text>
+<rect class="node" x="159" y="596" width="124" height="40" rx="6"/><text class="name" x="221" y="619.8" text-anchor="middle">Nothing sent</text>
+<rect class="node focal" x="307" y="596" width="228" height="80" rx="6"/><text class="name" x="421" y="620.8" text-anchor="middle">summarizeTaskDocument:</text><text class="name" x="421" y="639.8" text-anchor="middle">title and text, the profile's</text><text class="name" x="421" y="658.8" text-anchor="middle">thinking model</text>
+<path class="node" d="M321,720 L521,720 L541,742 L521,764 L321,764 L301,742 z"/><text class="name" x="421" y="745.8" text-anchor="middle">Document still shows it?</text>
+<rect class="node" x="269" y="872" width="224" height="80" rx="6"/><text class="name" x="381" y="896.8" text-anchor="middle">describe: one-liner and</text><text class="name" x="381" y="915.8" text-anchor="middle">summary on the document</text><text class="name" x="381" y="934.8" text-anchor="middle">row</text>
+<rect class="node" x="517" y="872" width="152" height="40" rx="6"/><text class="name" x="593" y="895.8" text-anchor="middle">Answer dropped</text>
+<rect class="node" x="279" y="996" width="204" height="60" rx="6"/><text class="name" x="381" y="1020.3" text-anchor="middle">Row and page show the</text><text class="name" x="381" y="1039.3" text-anchor="middle">one-liner</text>
+</svg>

@@ -445,6 +445,25 @@ class SkillInferenceRunner {
     imageIds: imageIds,
   );
 
+  /// Says what [markdown], the text of the document titled [title] on task
+  /// [taskId], is — a one-liner for the task's document row and a summary —
+  /// with [profile]'s thinking model, its usage attributed to [output], the
+  /// version described. The model reads the title and the text, nothing
+  /// else of the task. Throws a [StateError] when the task is gone.
+  Future<DocumentTextSummary> summarizeTaskDocument({
+    required ResolvedProfile profile,
+    required String taskId,
+    required String title,
+    required String markdown,
+    required AiArtifactReference output,
+  }) => _summarizeTaskDocument(
+    profile: profile,
+    taskId: taskId,
+    title: title,
+    markdown: markdown,
+    output: output,
+  );
+
   /// Run skill-based image generation on a [JournalAudio] or [JournalEntry].
   ///
   /// Generates a cover art image using the task context, the entry's content

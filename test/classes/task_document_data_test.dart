@@ -28,6 +28,27 @@ void main() {
         expect(TaskDocumentData.fromJson(roundTrip(empty)).current, isNull);
       },
     );
+
+    test('survives a sync round trip with what was said of a hand-written '
+        'version, and reads a row stored before there was any', () {
+      final described = TaskDocumentData(
+        title: 'Client one-pager',
+        current: taskDocumentRef(3),
+        description: const TaskDocumentDescription(
+          versionId: 'version-3',
+          oneLiner: 'When the colony is fed.',
+          summary: 'The colony is fed at noon.',
+        ),
+      );
+      const bare = TaskDocumentDescription(versionId: 'version-3');
+
+      expect(TaskDocumentData.fromJson(roundTrip(described)), described);
+      expect(TaskDocumentDescription.fromJson(roundTrip(bare)), bare);
+      expect(
+        TaskDocumentData.fromJson(const {'title': 'Older row'}).description,
+        isNull,
+      );
+    });
   });
 
   group('TaskDocumentVersionData -', () {

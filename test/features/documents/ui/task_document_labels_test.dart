@@ -137,6 +137,71 @@ void main() {
       expect(taskDocumentOneLiner(document, withOneLiner('  ')), isNull);
     });
 
+    group('for a version written by hand, described afterwards', () {
+      TaskDocumentEntry described(String versionId, String? oneLiner) =>
+          document.copyWith(
+            data: document.data.copyWith(
+              description: TaskDocumentDescription(
+                versionId: versionId,
+                oneLiner: oneLiner,
+              ),
+            ),
+          );
+
+      test('is what was said of that version', () {
+        expect(
+          taskDocumentOneLiner(
+            described('version-1', ' Who goes first. '),
+            withOneLiner(null),
+          ),
+          'Who goes first.',
+        );
+      });
+
+      test('is null for another version: what was said of the text before '
+          'the edit says nothing of the text now', () {
+        expect(
+          taskDocumentOneLiner(
+            described('version-0', 'Who went first.'),
+            withOneLiner(null),
+          ),
+          isNull,
+        );
+      });
+
+      test("is the version's own where a skill gave one", () {
+        expect(
+          taskDocumentOneLiner(
+            described('version-1', 'Said afterwards.'),
+            withOneLiner('Said by the skill.'),
+          ),
+          'Said by the skill.',
+        );
+      });
+
+      test('is null without a version, a one-liner, or when it only gives '
+          'the title back', () {
+        expect(
+          taskDocumentOneLiner(described('version-1', 'Who goes first.'), null),
+          isNull,
+        );
+        expect(
+          taskDocumentOneLiner(
+            described('version-1', null),
+            withOneLiner(null),
+          ),
+          isNull,
+        );
+        expect(
+          taskDocumentOneLiner(
+            described('version-1', 'Launch brief.'),
+            withOneLiner(null),
+          ),
+          isNull,
+        );
+      });
+    });
+
     test('is null when it only gives the title back, whatever its case and '
         'punctuation', () {
       for (final repeat in [
