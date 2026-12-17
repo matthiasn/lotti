@@ -155,7 +155,8 @@ python purge_media.py --homeserver https://matrix.example.com --admin-user admin
 
 It prints how many users it covers, then one line per user, to stderr. Devices that synced within the window
 lose nothing; a device offline for longer catches up from its peers, as it does
-for purged events. The files are deleted one by one, because Synapse's bulk
+for purged events. It works a page of 100 files at a time, deleting each by ID,
+ten at a time, with a progress line every 1,000, because Synapse's bulk
 `DELETE /users/<id>/media` has no time filter and would take the newest uploads
 with the old. If a request fails part-way, rerun the command: files already
 deleted stay deleted.

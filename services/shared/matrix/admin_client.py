@@ -6,6 +6,7 @@ uploaded before the retention window.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 from collections.abc import Mapping
@@ -33,6 +34,13 @@ MEDIA_PAGE_SIZE = 100
 #: files; past it something is wrong (a homeserver that never advances its
 #: cursor would otherwise loop forever).
 MAX_MEDIA_PAGES = 10_000
+
+#: Media deletions in flight at once. Each file is its own round trip, so one at
+#: a time spends hours on an account holding 100k+ files.
+DELETE_CONCURRENCY = 10
+
+#: How many deleted files between progress lines.
+DELETE_PROGRESS_EVERY = 1000
 
 # Login-as-user tokens are needed for one state read only. Synapse otherwise
 # makes these impersonation tokens non-expiring by default.
@@ -85,6 +93,19 @@ class MediaDeletion:
     user_mxid: str
     deleted_count: int
     deleted_bytes: int
+
+
+def _uploaded_before(page: list[dict], before_ts_ms: int) -> list[dict]:
+    """The leading rows of an upload-ordered page that predate the cutoff.
+
+    A row without ``created_ts`` ends the run too, rather than being counted as old.
+    """
+    older = []
+    for item in page:
+        if int(item.get("created_ts", before_ts_ms)) >= before_ts_ms:
+            break
+        older.append(item)
+    return older
 
 
 def media_bytes(media: list[dict]) -> int:
@@ -349,31 +370,17 @@ class SynapseAdminClient(SynapseClientBase):
         Raises:
             httpx.HTTPStatusError: If Synapse rejects the request.
         """
-        encoded = encode_mxid_for_path(user_mxid)
         client = self._client()
         headers = await self._auth_headers(client)
 
         older: list[dict] = []
-        params: dict = {"limit": MEDIA_PAGE_SIZE, "order_by": "created_ts", "dir": "f"}
         for _ in range(MAX_MEDIA_PAGES):
-            resp = await client.get(
-                f"/_synapse/admin/v1/users/{encoded}/media",
-                headers=headers,
-                params=params,
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-
-            media = payload.get("media", [])
-            for item in media:
-                if int(item.get("created_ts", before_ts_ms)) >= before_ts_ms:
-                    return older
-                older.append(item)
-
-            next_token = payload.get("next_token")
-            if next_token is None or not media:
+            payload = await self._oldest_media_page(client, headers, user_mxid, len(older))
+            page = payload.get("media", [])
+            page_older = _uploaded_before(page, before_ts_ms)
+            older += page_older
+            if len(page_older) < len(page) or "next_token" not in payload:
                 return older
-            params = {**params, "from": next_token}
 
         logger.warning(
             "Stopped paging media for %s after %s pages; older files may remain",
@@ -381,6 +388,23 @@ class SynapseAdminClient(SynapseClientBase):
             MAX_MEDIA_PAGES,
         )
         return older
+
+    async def _oldest_media_page(
+        self, client: httpx.AsyncClient, headers: dict, user_mxid: str, offset: int
+    ) -> dict:
+        """One page of a user's media in upload order, starting ``offset`` rows in."""
+        resp = await client.get(
+            f"/_synapse/admin/v1/users/{encode_mxid_for_path(user_mxid)}/media",
+            headers=headers,
+            params={
+                "limit": MEDIA_PAGE_SIZE,
+                "order_by": "created_ts",
+                "dir": "f",
+                "from": offset,
+            },
+        )
+        resp.raise_for_status()
+        return resp.json()
 
     async def delete_user_media(self, user_mxid: str, before_ts_ms: int) -> MediaDeletion:
         """Delete media uploaded by a user before a timestamp.
@@ -396,7 +420,10 @@ class SynapseAdminClient(SynapseClientBase):
         can still recover it peer-to-peer through media repair, on the same
         terms as event backfill — any peer still holding the file may answer.
 
-        Each file is deleted by its ID. Synapse's bulk
+        It works a page at a time: the oldest :data:`MEDIA_PAGE_SIZE` files are
+        listed and deleted by ID, :data:`DELETE_CONCURRENCY` at a time, before
+        the next page is read, so nothing is held up front and progress shows
+        every :data:`DELETE_PROGRESS_EVERY` files. Synapse's bulk
         ``DELETE /users/<id>/media`` takes no time filter: it ignores a
         ``before_ts`` and deletes whatever the page holds, newest uploads
         included, so it cannot express "older than the window".
@@ -415,23 +442,53 @@ class SynapseAdminClient(SynapseClientBase):
                 before it stay deleted; a rerun picks up the rest. A file Synapse
                 answers for without removing is logged and left out of the count.
         """
-        media = await self.list_user_media_before(user_mxid, before_ts_ms)
         server_name = quote(user_mxid.split(":", 1)[1], safe="")
         client = self._client()
         headers = await self._auth_headers(client)
 
-        deleted: list[dict] = []
-        for item in media:
+        async def delete(item: dict) -> bool:
             resp = await client.delete(
                 f"/_synapse/admin/v1/media/{server_name}/{quote(item['media_id'], safe='')}",
                 headers=headers,
             )
             resp.raise_for_status()
             # Synapse answers 200 with an empty list when it could not remove the file.
-            if item["media_id"] in resp.json().get("deleted_media", []):
-                deleted.append(item)
-            else:
-                logger.warning("Synapse did not delete %s of %s", item["media_id"], user_mxid)
+            return item["media_id"] in resp.json().get("deleted_media", [])
+
+        deleted: list[dict] = []
+        # Files Synapse would not remove stay at the head of the listing; skip past them.
+        kept = 0
+        for _ in range(MAX_MEDIA_PAGES):
+            # Deleted files drop out of the listing, so the next page starts at the oldest left.
+            payload = await self._oldest_media_page(client, headers, user_mxid, kept)
+            page = payload.get("media", [])
+            older = _uploaded_before(page, before_ts_ms)
+            before = len(deleted) + kept
+            for start in range(0, len(older), DELETE_CONCURRENCY):
+                batch = older[start : start + DELETE_CONCURRENCY]
+                # Let the whole batch settle before raising, so no request outlives the client.
+                outcomes = await asyncio.gather(*map(delete, batch), return_exceptions=True)
+                for item, outcome in zip(batch, outcomes):
+                    if isinstance(outcome, BaseException):
+                        raise outcome
+                    if outcome:
+                        deleted.append(item)
+                    else:
+                        kept += 1
+                        logger.warning(
+                            "Synapse did not delete %s of %s", item["media_id"], user_mxid
+                        )
+            done = len(deleted) + kept
+            if done // DELETE_PROGRESS_EVERY > before // DELETE_PROGRESS_EVERY:
+                self._log(f"{user_mxid}: {done} file(s) processed")
+            if len(older) < len(page) or "next_token" not in payload:
+                break
+        else:
+            logger.warning(
+                "Stopped deleting media for %s after %s pages; older files may remain",
+                user_mxid,
+                MAX_MEDIA_PAGES,
+            )
 
         return MediaDeletion(
             user_mxid=user_mxid,
