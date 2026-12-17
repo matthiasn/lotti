@@ -27,6 +27,7 @@ import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
+import 'package:lotti/features/ai/model_watch/model_watch_providers.dart';
 import 'package:lotti/features/ai_consumption/ui/widgets/impact_sidebar_entry.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_onboarding_session_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_onboarding_trigger_service.dart';
@@ -299,6 +300,9 @@ class _AppScreenState extends ConsumerState<AppScreen> {
     super.initState();
     _logger = ref.read(domainLoggerProvider);
     _routeChangeListenable.addListener(_closeMobileDrawerOnRouteChange);
+    // Held here rather than by a page: the new-model checks run on their
+    // schedule whichever tab the app is on, Settings included.
+    ref.listenManual(modelWatchSchedulerProvider, (_, _) {});
   }
 
   @override

@@ -69,6 +69,7 @@ import 'package:lotti/features/profiles/repository/profile_registry.dart';
 import 'package:lotti/features/profiles/state/profile_providers.dart';
 import 'package:lotti/features/relationships/state/relationship_agent_providers.dart';
 import 'package:lotti/features/relationships/state/relationship_nudge_providers.dart';
+import 'package:lotti/features/settings/state/ai_model_watch_banner_providers.dart';
 import 'package:lotti/features/sync/embedding_vectors/embedding_vectors_sync.dart';
 import 'package:lotti/features/sync/matrix/sync_event_processor.dart';
 import 'package:lotti/features/sync/repository/preference_resend.dart';
@@ -475,6 +476,7 @@ List<Override> appFeatureWiringOverrides() => [
       activeGoalNudgesProvider,
       activeRelationshipNudgesProvider,
       activeEveningPlanNudgesProvider,
+      activeAiModelWatchNudgesProvider,
     ],
   ),
   // The planning goal follows another goal: when that one is done for the

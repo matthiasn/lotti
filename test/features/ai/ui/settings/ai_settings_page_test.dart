@@ -7,6 +7,8 @@ import 'package:lotti/classes/agent_wake_cadence.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/ai/model/ai_runtime_settings.dart';
+import 'package:lotti/features/ai/model_watch/model_watch_service.dart';
+import 'package:lotti/features/ai/model_watch/model_watch_state.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart'
     show CascadeDeletionResult, aiConfigRepositoryProvider;
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
@@ -33,6 +35,7 @@ import 'package:lotti/features/design_system/components/dropdowns/design_system_
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:lotti/widgets/app_bar/settings_page_header.dart';
@@ -310,6 +313,65 @@ void main() {
       await tester.pump();
       expect(card().status, AiProviderCardStatus.offline);
       expect(card().modelCount, 0);
+      await settleTimers(tester);
+    },
+  );
+
+  testWidgets(
+    'Providers tab tells each card how many new models its provider has — '
+    'none for a provider that is not watched or has nothing new',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      WatchedModel watched(String id, {required bool isNew}) => WatchedModel(
+        id: id,
+        name: id,
+        firstSeenAt: DateTime(2026, 3),
+        isNew: isNew,
+      );
+      final settingsDb = MockSettingsDb();
+      when(() => settingsDb.itemByKey(any())).thenAnswer((_) async => null);
+      when(() => settingsDb.itemByKey(modelWatchSettingsKey)).thenAnswer(
+        (_) async => encodeModelWatchState({
+          'mistral': ProviderModelWatch(
+            lastCheckedAt: DateTime(2026, 3, 20),
+            models: {
+              'small': watched('small', isNew: false),
+              'medium': watched('medium', isNew: true),
+              'large': watched('large', isNew: true),
+            },
+          ),
+          'gemini': ProviderModelWatch(
+            lastCheckedAt: DateTime(2026, 3, 20),
+            models: {'flash': watched('flash', isNew: false)},
+          ),
+        }),
+      );
+
+      await pumpWith(
+        tester: tester,
+        providers: [
+          buildProvider(id: 'mistral', type: InferenceProviderType.mistral),
+          buildProvider(id: 'gemini', type: InferenceProviderType.gemini),
+          buildProvider(id: 'openai', type: InferenceProviderType.openAi),
+        ],
+        models: [],
+        profiles: [],
+        initialTab: AiSettingsTab.providers,
+        additionalOverrides: [
+          settingsDbProvider.overrideWithValue(settingsDb),
+        ],
+      );
+      await tester.pump();
+
+      final counts = {
+        for (final card in tester.widgetList<AiProviderCard>(
+          find.byType(AiProviderCard),
+        ))
+          card.provider.id: card.newModelCount,
+      };
+      expect(counts, {'mistral': 2, 'gemini': 0, 'openai': 0});
+      expect(find.text('2 new models'), findsOneWidget);
       await settleTimers(tester);
     },
   );

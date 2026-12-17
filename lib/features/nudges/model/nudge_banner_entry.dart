@@ -1,9 +1,10 @@
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 
-/// Which agent kind a banner speaks for. The dock renders every kind
-/// through one substrate; the kind decides surfaces and semantics
+/// What a banner speaks for: an agent kind, or the app itself when it has
+/// found new models at an AI provider. The dock renders every kind through
+/// one substrate; the kind decides surfaces and semantics
 /// (ADR 0059 Decision 6).
-enum NudgeBannerKind { goal, relationship }
+enum NudgeBannerKind { goal, relationship, aiModels }
 
 /// The navigation surfaces the shell may show the banner dock on. The
 /// shell maps its own destination kinds onto these; the dock filters its
@@ -12,14 +13,15 @@ enum NudgeBannerSurface { tasks, dailyOs, habits, people }
 
 /// Whether [kind]'s banners may speak on [surface] — the per-kind
 /// visibility gate (ADR 0059 Decision 6): goal nudges keep exactly their
-/// pre-generalization surfaces; relationship nudges add the People pages.
+/// pre-generalization surfaces; relationship nudges add the People pages;
+/// new-model banners speak where goal banners do, and stay off People.
 ///
 /// Both switches are deliberately exhaustive with no default: adding a
 /// kind OR a surface must force an explicit decision here rather than
 /// silently granting the new surface to every existing kind.
 bool nudgeKindShowsOn(NudgeBannerKind kind, NudgeBannerSurface surface) =>
     switch (kind) {
-      NudgeBannerKind.goal => switch (surface) {
+      NudgeBannerKind.goal || NudgeBannerKind.aiModels => switch (surface) {
         NudgeBannerSurface.tasks ||
         NudgeBannerSurface.dailyOs ||
         NudgeBannerSurface.habits => true,

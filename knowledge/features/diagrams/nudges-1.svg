@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 608" width="864" height="608" role="img" aria-labelledby="nudges-1-title nudges-1-desc" data-source-hash="2da4d8ff0a601fe1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 616" width="1152" height="616" role="img" aria-labelledby="nudges-1-title nudges-1-desc" data-source-hash="5b321b0826d48286">
 <title id="nudges-1-title">One channel, one source per kind</title>
-<desc id="nudges-1-desc">Flowchart covering goals:, relationships:, daily_os_next:, nudgeBannerSourcesProvider, activeNudgeBannersProvider, visibleNudgeBannerEntries and more.</desc>
+<desc id="nudges-1-desc">Flowchart covering goals:, relationships:, daily_os_next:, settings:, nudgeBannerSourcesProvider, activeNudgeBannersProvider and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,21 +83,23 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="864" height="608" rx="10"/>
-<rect class="zone l1" x="24" y="24" width="816" height="116" rx="8"/><text class="zone-label" x="38" y="48">producing features (never imported here)</text>
-<path class="edge" d="M148,120 L148,157 Q148,165 156,165 L334,165 Q342,165 342,173 L342,189" marker-end="url(#ah)"/>
-<path class="edge" d="M406,120 L406,189" marker-end="url(#ah)"/>
-<path class="edge" d="M690,120 L690,157 Q690,165 682,165 L478,165 Q470,165 470,173 L470,189" marker-end="url(#ah)"/>
-<path class="edge" d="M406,245 L406,289" marker-end="url(#ah)"/>
-<path class="edge" d="M406,345 L406,389" marker-end="url(#ah)"/>
-<path class="edge" d="M361,481 L361,525" marker-end="url(#ah)"/>
-<path class="edge" d="M451,481 L451,493 Q451,501 459,501 L579,501 Q587,501 587,509 L587,525" marker-end="url(#ah)"/>
+<rect class="bg" x="0" y="0" width="1152" height="616" rx="10"/>
+<rect class="zone l1" x="24" y="24" width="1104" height="116" rx="8"/><text class="zone-label" x="38" y="48">producing features (never imported here)</text>
+<path class="edge" d="M148,120 L148,171 Q148,179 156,179 L579,179 Q587,179 587,187 L587,199" marker-end="url(#ah)"/>
+<path class="edge" d="M406,120 L406,157 Q406,165 414,165 L630,165 Q638,165 638,173 L638,199" marker-end="url(#ah)"/>
+<path class="edge" d="M690,120 L690,199" marker-end="url(#ah)"/>
+<path class="edge" d="M974,120 L974,157 Q974,165 966,165 L749,165 Q741,165 741,173 L741,199" marker-end="url(#ah)"/>
+<path class="edge" d="M664,255 L664,299" marker-end="url(#ah)"/>
+<path class="edge" d="M664,355 L664,399" marker-end="url(#ah)"/>
+<path class="edge" d="M619,491 L619,535" marker-end="url(#ah)"/>
+<path class="edge" d="M709,491 L709,503 Q709,511 717,511 L837,511 Q845,511 845,519 L845,535" marker-end="url(#ah)"/>
 <rect class="node" x="44" y="64" width="208" height="56" rx="6"/><text class="name" x="148" y="87.8" text-anchor="middle">goals:</text><text class="sub mono" style="font-size:11px" x="148" y="104.7" text-anchor="middle">activeGoalNudgesProvider</text>
 <rect class="node" x="272" y="64" width="268" height="56" rx="6"/><text class="name" x="406" y="87.8" text-anchor="middle">relationships:</text><text class="sub mono" style="font-size:11px" x="406" y="104.7" text-anchor="middle">activeRelationshipNudgesProvider</text>
 <rect class="node" x="560" y="64" width="260" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="690" y="87.8" text-anchor="middle">daily_os_next:</text><text class="sub mono" style="font-size:11px" x="690" y="104.7" text-anchor="middle">activeEveningPlanNudgesProvider</text>
-<rect class="node" x="278" y="189" width="256" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="406" y="212.8" text-anchor="middle">nudgeBannerSourcesProvider</text><text class="sub" x="406" y="229.7" text-anchor="middle">(overridden in app_bootstrap)</text>
-<rect class="node focal" x="278" y="289" width="256" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="406" y="312.8" text-anchor="middle">activeNudgeBannersProvider</text><text class="sub" x="406" y="329.7" text-anchor="middle">merged, newest-first</text>
-<path class="node" d="M290,389 L522,389 L542,435 L522,481 L290,481 L270,435 z"/><text class="name mono" style="font-size:13px" x="406" y="414.8" text-anchor="middle">visibleNudgeBannerEntries</text><text class="sub" x="406" y="431.7" text-anchor="middle">surface · stale · snoozed ·</text><text class="sub" x="406" y="447.7" text-anchor="middle">dismissed-for-day · local</text><text class="sub" x="406" y="463.7" text-anchor="middle">suppression</text>
-<rect class="node" x="257" y="525" width="208" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="361" y="548.8" text-anchor="middle">NudgeBannerDock</text><text class="sub" x="361" y="565.7" text-anchor="middle">(one instance, shell-mounted)</text>
-<rect class="node" x="489" y="525" width="196" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="587" y="548.8" text-anchor="middle">_NudgeBannerTopLane</text><text class="sub" x="587" y="565.7" text-anchor="middle">top-of-shell inset handling</text>
+<rect class="node" x="840" y="64" width="268" height="56" rx="6"/><text class="name" x="974" y="87.8" text-anchor="middle">settings:</text><text class="sub mono" style="font-size:11px" x="974" y="104.7" text-anchor="middle">activeAiModelWatchNudgesProvider</text>
+<rect class="node" x="536" y="199" width="256" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="664" y="222.8" text-anchor="middle">nudgeBannerSourcesProvider</text><text class="sub" x="664" y="239.7" text-anchor="middle">(overridden in app_bootstrap)</text>
+<rect class="node focal" x="536" y="299" width="256" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="664" y="322.8" text-anchor="middle">activeNudgeBannersProvider</text><text class="sub" x="664" y="339.7" text-anchor="middle">merged, newest-first</text>
+<path class="node" d="M548,399 L780,399 L800,445 L780,491 L548,491 L528,445 z"/><text class="name mono" style="font-size:13px" x="664" y="424.8" text-anchor="middle">visibleNudgeBannerEntries</text><text class="sub" x="664" y="441.7" text-anchor="middle">surface · stale · snoozed ·</text><text class="sub" x="664" y="457.7" text-anchor="middle">dismissed-for-day · local</text><text class="sub" x="664" y="473.7" text-anchor="middle">suppression</text>
+<rect class="node" x="515" y="535" width="208" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="619" y="558.8" text-anchor="middle">NudgeBannerDock</text><text class="sub" x="619" y="575.7" text-anchor="middle">(one instance, shell-mounted)</text>
+<rect class="node" x="747" y="535" width="196" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="845" y="558.8" text-anchor="middle">_NudgeBannerTopLane</text><text class="sub" x="845" y="575.7" text-anchor="middle">top-of-shell inset handling</text>
 </svg>

@@ -3642,6 +3642,60 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 model} other{{count} models}}'**
   String aiModelPickerProviderModelCount(int count);
 
+  /// Button on the banner that says an AI provider lists new models; opens that provider's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Review models'**
+  String get aiModelWatchBannerCta;
+
+  /// Headline of the banner raised when a watched AI provider lists models it did not list before; provider is the provider's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{provider} has a new model} other{{provider} has {count} new models}}'**
+  String aiModelWatchBannerHeadline(int count, String provider);
+
+  /// Second line of the new-models banner when it names only the first few; models is a comma-separated list of model names, count how many more there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{models} and {count} more'**
+  String aiModelWatchBannerMoreModels(int count, String models);
+
+  /// Accessibility label of the banner about new models at an AI provider; providerName is the provider's name.
+  ///
+  /// In en, this message translates to:
+  /// **'New models banner for {providerName}'**
+  String aiModelWatchBannerSemanticLabel(String providerName);
+
+  /// Button under the list of a provider's new models; clears the new mark from all of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as seen'**
+  String get aiModelWatchMarkSeenButton;
+
+  /// Badge on a model in a provider's catalog that the provider did not list before.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get aiModelWatchNewBadge;
+
+  /// Count of models a watched AI provider newly lists; a badge on the provider's card and the title above their names on its page.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new model} other{{count} new models}}'**
+  String aiModelWatchNewModelsTitle(int count);
+
+  /// Explains the switch that watches one AI provider for new models.
+  ///
+  /// In en, this message translates to:
+  /// **'Lotti looks at this provider\'s model list every few hours and tells you when a model appears that was not there before.'**
+  String get aiModelWatchToggleSubtitle;
+
+  /// Switch on an AI provider's page: be told when this provider lists a new model.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me about new models'**
+  String get aiModelWatchToggleTitle;
+
   /// Button that starts installing the model.
   ///
   /// In en, this message translates to:

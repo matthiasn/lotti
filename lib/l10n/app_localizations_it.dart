@@ -2158,6 +2158,60 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get aiModelWatchBannerCta => 'Vedi i modelli';
+
+  @override
+  String aiModelWatchBannerHeadline(int count, String provider) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$provider ha $count nuovi modelli',
+      one: '$provider ha un nuovo modello',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiModelWatchBannerMoreModels(int count, String models) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$models e altri $count',
+      one: '$models e un altro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiModelWatchBannerSemanticLabel(String providerName) {
+    return 'Banner dei nuovi modelli di $providerName';
+  }
+
+  @override
+  String get aiModelWatchMarkSeenButton => 'Segna come visti';
+
+  @override
+  String get aiModelWatchNewBadge => 'Nuovo';
+
+  @override
+  String aiModelWatchNewModelsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuovi modelli',
+      one: '1 nuovo modello',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiModelWatchToggleSubtitle =>
+      'Lotti controlla l\'elenco dei modelli di questo fornitore ogni poche ore e ti avvisa quando compare un modello che prima non c\'era.';
+
+  @override
+  String get aiModelWatchToggleTitle => 'Avvisami dei nuovi modelli';
+
+  @override
   String get aiOllamaInstallButton => 'Installa';
 
   @override

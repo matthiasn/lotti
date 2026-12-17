@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/model/inference_provider_extensions.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../widget_test_utils.dart';
@@ -109,6 +110,45 @@ void main() {
             reason: '${entry.key} should have a non-empty displayName',
           );
         }
+      });
+    });
+
+    group('localizedName', () {
+      testWidgets('is the name displayName shows, for every provider type', (
+        WidgetTester tester,
+      ) async {
+        final shown = <InferenceProviderType, String>{};
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            Builder(
+              builder: (context) {
+                for (final type in InferenceProviderType.values) {
+                  shown[type] = type.displayName(context);
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+
+        final messages = lookupAppLocalizations(const Locale('en'));
+        for (final type in InferenceProviderType.values) {
+          expect(type.localizedName(messages), shown[type], reason: '$type');
+        }
+      });
+
+      test('needs no widget tree and follows the catalog it is given', () {
+        final english = lookupAppLocalizations(const Locale('en'));
+        final german = lookupAppLocalizations(const Locale('de'));
+
+        expect(
+          InferenceProviderType.mistral.localizedName(english),
+          english.aiProviderMistralName,
+        );
+        expect(
+          InferenceProviderType.genericOpenAi.localizedName(german),
+          german.aiProviderGenericOpenAiName,
+        );
       });
     });
 

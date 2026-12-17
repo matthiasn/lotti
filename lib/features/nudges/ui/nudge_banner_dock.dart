@@ -744,6 +744,10 @@ class _DockTenant extends ConsumerWidget {
             context.messages.relationshipBannerSemanticLabel(
               entry.subjectTitle,
             ),
+          NudgeBannerKind.aiModels =>
+            context.messages.aiModelWatchBannerSemanticLabel(
+              entry.subjectTitle,
+            ),
         },
         child: DsQuietInk(
           key: const ValueKey('nudge-banner-dock-tenant'),

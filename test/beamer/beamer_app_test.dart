@@ -41,6 +41,7 @@ import 'package:lotti/features/agents/state/agent_pending_wake_providers.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/ui/sidebar_wake_queue.dart';
+import 'package:lotti/features/ai/model_watch/model_watch_providers.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart'
     as ai_config;
 import 'package:lotti/features/ai/ui/settings/services/connection_verifier_service.dart';
@@ -700,6 +701,9 @@ Future<void> _pumpAppScreenCustomProviders(
         ),
         currentSavedTaskFilterIdProvider.overrideWith((ref) => null),
         tasksFilterHasUnsavedClausesProvider.overrideWith((ref) => false),
+        // These tests wait out a minute of retries, past the first
+        // new-model check, which nothing here is set up to run.
+        modelWatchSchedulerProvider.overrideWithValue(null),
         fakeRecentSearches(FakeRecentSearchesController()),
         ...extraOverrides,
       ]),
@@ -841,6 +845,41 @@ void main() {
   // the same whether or not another file in this isolate loaded them first
   // (test/README.md, "Committed per-feature harnesses").
   setUpAll(loadAppFonts);
+  testWidgets(
+    'the shell holds the new-model check schedule itself, on the Settings '
+    'tab too, and lets go of it when it leaves',
+    (tester) async {
+      final nav = MockNavService()..relationshipsPageEnabled = true;
+      // With every section on, index 9 is Settings: no banner dock there.
+      await _stubNavService(
+        nav,
+        indexStream: Stream.value(9),
+        isProjectsEnabled: () => true,
+        isDailyOsEnabled: () => true,
+        isHabitsEnabled: () => true,
+        isDashboardsEnabled: () => true,
+        isUnifiedGoalsEnabled: true,
+        isEventsEnabled: () => true,
+      );
+      when(() => nav.index).thenReturn(9);
+      await _registerAppScreenGetIt(nav);
+      addTearDown(tearDownTestGetIt);
+      await _pumpAppScreen(tester, navService: nav);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AppScreen)),
+      );
+      expect(container.read(modelWatchSchedulerProvider.exists), isTrue);
+      expect(
+        container.read(modelWatchServiceProvider.exists),
+        isFalse,
+        reason: 'holding the schedule builds nothing until a check is due',
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets(
     'the launcher is the mobile navigation: its menu button opens a drawer '
     'listing every enabled section in nav order and routes the tapped one '
@@ -6063,6 +6102,9 @@ void main() {
               ),
               currentSavedTaskFilterIdProvider.overrideWith((ref) => null),
               tasksFilterHasUnsavedClausesProvider.overrideWith((ref) => false),
+              // These tests wait out a minute of retries, past the first
+              // new-model check, which nothing here is set up to run.
+              modelWatchSchedulerProvider.overrideWithValue(null),
             ]),
             child: MaterialApp.router(
               builder: LegacyMaterialBridge.builder,

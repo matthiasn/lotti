@@ -10,6 +10,8 @@ import 'package:http/testing.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/database/settings_db.dart';
+import 'package:lotti/features/ai/model_watch/model_watch_service.dart';
+import 'package:lotti/features/ai/model_watch/model_watch_state.dart';
 import 'package:lotti/features/ai/providers/model_catalog_repository_providers.dart'
     show
         geminiModelsRepositoryProvider,
@@ -40,6 +42,7 @@ import 'package:lotti/features/whats_new/model/whats_new_state.dart';
 import 'package:lotti/features/whats_new/state/whats_new_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:lotti/themes/legacy_material_bridge.dart';
@@ -2454,6 +2457,7 @@ void main() {
       WidgetTester tester, {
       required InferenceProviderType providerType,
       required Future<List<KnownModel>> Function() result,
+      List<Override> additionalOverrides = const [],
     }) async {
       await _setTestSurface(tester, height: 1200);
 
@@ -2496,6 +2500,7 @@ void main() {
                 if (isOmlx) result else empty,
               ]),
             ),
+            ...additionalOverrides,
           ]),
           child: MaterialApp(
             builder: LegacyMaterialBridge.builder,
@@ -2653,6 +2658,87 @@ void main() {
         );
         expect(find.textContaining(testCase.expected), findsOneWidget);
       }
+    });
+
+    testWidgets('dynamic catalog badges exactly the models the watch holds '
+        'as new', (WidgetTester tester) async {
+      KnownModel listed(String id, String name) => KnownModel(
+        providerModelId: id,
+        name: name,
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+        description: '',
+      );
+      WatchedModel watched(String id, {required bool isNew}) => WatchedModel(
+        id: id,
+        name: id,
+        firstSeenAt: DateTime(2026, 3),
+        isNew: isNew,
+      );
+      final watchDb = MockSettingsDb();
+      when(() => watchDb.itemByKey(modelWatchSettingsKey)).thenAnswer(
+        (_) async => encodeModelWatchState({
+          'dynamic-provider-id': ProviderModelWatch(
+            lastCheckedAt: DateTime(2026, 3, 20),
+            models: {
+              'seen-model': watched('seen-model', isNew: false),
+              'fresh-model': watched('fresh-model', isNew: true),
+            },
+          ),
+          // Another provider's new model of the same id marks nothing here.
+          'other-provider-id': ProviderModelWatch(
+            lastCheckedAt: DateTime(2026, 3, 20),
+            models: {'seen-model': watched('seen-model', isNew: true)},
+          ),
+        }),
+      );
+
+      final strings = await pumpDynamicCatalog(
+        tester,
+        providerType: InferenceProviderType.melious,
+        result: () async => [
+          listed('seen-model', 'Seen Model'),
+          listed('fresh-model', 'Fresh Model'),
+          listed('unrecorded-model', 'Unrecorded Model'),
+        ],
+        additionalOverrides: [settingsDbProvider.overrideWithValue(watchDb)],
+      );
+
+      expect(find.text('Seen Model'), findsOneWidget);
+      expect(find.text('Unrecorded Model'), findsOneWidget);
+      final badge = find.text(strings.aiModelWatchNewBadge);
+      expect(badge, findsOneWidget);
+      // On the fresh model's own title line.
+      expect(
+        tester.getCenter(badge).dy,
+        moreOrLessEquals(
+          tester.getCenter(find.text('Fresh Model')).dy,
+          epsilon: 4,
+        ),
+      );
+    });
+
+    testWidgets('dynamic catalog shows no New badge while nothing is watched', (
+      WidgetTester tester,
+    ) async {
+      final strings = await pumpDynamicCatalog(
+        tester,
+        providerType: InferenceProviderType.melious,
+        result: () async => const [
+          KnownModel(
+            providerModelId: 'any-model',
+            name: 'Any Model',
+            inputModalities: [Modality.text],
+            outputModalities: [Modality.text],
+            isReasoningModel: false,
+            description: '',
+          ),
+        ],
+      );
+
+      expect(find.text('Any Model'), findsOneWidget);
+      expect(find.text(strings.aiModelWatchNewBadge), findsNothing);
     });
 
     testWidgets('dynamic catalog clips very long error details', (

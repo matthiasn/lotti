@@ -184,6 +184,33 @@ void main() {
       expect(decoded.createdAt, config.createdAt);
     });
 
+    test('the new-model watch travels in the sync JSON, and a provider '
+        'written before it existed reads as not watched', () {
+      final watched = AiConfig.inferenceProvider(
+        id: 'prov-1',
+        name: 'My Provider',
+        baseUrl: 'https://api.example.com',
+        apiKey: 'sk-abc',
+        createdAt: DateTime.utc(2025, 6),
+        inferenceProviderType: InferenceProviderType.mistral,
+        watchNewModels: true,
+      ) as AiConfigInferenceProvider;
+      final json =
+          jsonDecode(jsonEncode(watched.toJson())) as Map<String, dynamic>;
+
+      expect(json['watchNewModels'], isTrue);
+      expect(
+        (AiConfig.fromJson(json) as AiConfigInferenceProvider).watchNewModels,
+        isTrue,
+      );
+      expect(
+        (AiConfig.fromJson(
+          json..remove('watchNewModels'),
+        ) as AiConfigInferenceProvider).watchNewModels,
+        isFalse,
+      );
+    });
+
     test('round-trips optional description', () {
       final config = AiConfig.inferenceProvider(
         id: 'prov-2',

@@ -1050,6 +1050,15 @@
       }
     }
   },
+  "aiModelWatchBannerCta": "Modellen bekijken",
+  "aiModelWatchBannerHeadline": "{count, plural, =1{{provider} heeft een nieuw model} other{{provider} heeft {count} nieuwe modellen}}",
+  "aiModelWatchBannerMoreModels": "{models} en nog {count}",
+  "aiModelWatchBannerSemanticLabel": "Banner over nieuwe modellen van {providerName}",
+  "aiModelWatchMarkSeenButton": "Als gezien markeren",
+  "aiModelWatchNewBadge": "Nieuw",
+  "aiModelWatchNewModelsTitle": "{count, plural, =1{1 nieuw model} other{{count} nieuwe modellen}}",
+  "aiModelWatchToggleSubtitle": "Lotti kijkt om de paar uur in de modellenlijst van deze provider en laat het je weten als er een model bij komt dat er eerder niet was.",
+  "aiModelWatchToggleTitle": "Laat het me weten bij nieuwe modellen",
   "aiOllamaInstallButton": "Installeren",
   "aiOllamaInstallCommandHint": "Voer deze opdracht uit in je terminal om het te installeren:",
   "aiOllamaInstallDiskFull": "De schijf is vol. Maak ruimte vrij en probeer het opnieuw.",

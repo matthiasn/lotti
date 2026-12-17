@@ -4,6 +4,7 @@ import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
 import 'package:lotti/features/ai/ui/settings/inference_provider_form_edit.dart';
 import 'package:lotti/features/ai/ui/settings/provider/ai_provider_connection_section.dart';
+import 'package:lotti/features/ai/ui/settings/provider/ai_provider_model_watch_section.dart';
 import 'package:lotti/features/ai/ui/settings/provider/ai_provider_models_section.dart';
 import 'package:lotti/features/ai/ui/settings/util/ai_provider_visual.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_settings_cards.dart';
@@ -17,7 +18,9 @@ import 'package:material_ui/material_ui.dart';
 /// Scrollable body of the provider detail page.
 ///
 /// Lays out the provider header strip (icon, name, status pill), the
-/// [ConnectionSection], the [ModelsSection], an optional [ProfilesUsingProviderSection]
+/// [ConnectionSection], the [ModelsSection], for a provider with a live
+/// catalog the [ProviderModelWatchSection] above that catalog, an optional
+/// [ProfilesUsingProviderSection]
 /// when a profile uses this provider, and a danger-zone delete action. Wires
 /// the page-level callbacks ([onAddModel], [onEdit], etc.) down to the
 /// individual sections.
@@ -97,6 +100,12 @@ class DetailBody extends ConsumerWidget {
           onDeleteModel: onDeleteModel,
         ),
         SizedBox(height: tokens.spacing.step6),
+        if (ProviderConfig.supportsDynamicCatalog(
+          provider.inferenceProviderType,
+        )) ...[
+          ProviderModelWatchSection(provider: provider),
+          SizedBox(height: tokens.spacing.step6),
+        ],
         if (showsModelCatalog) ...[
           AvailableModelsSection(
             providerId: provider.id,

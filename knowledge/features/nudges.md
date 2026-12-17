@@ -5,7 +5,7 @@ description: The kind-agnostic banner channel — one view over two entity varia
 resource: ../../lib/features/nudges
 tags: [nudges, banners, agents, sync, crdt, attention]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-04T22:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-17T16:23:58Z }
 stale_after: 2027-03-01
 sources:
   - id: src
@@ -94,10 +94,12 @@ flowchart LR
     G["goals:<br/>activeGoalNudgesProvider"]
     R["relationships:<br/>activeRelationshipNudgesProvider"]
     E["daily_os_next:<br/>activeEveningPlanNudgesProvider"]
+    M["settings:<br/>activeAiModelWatchNudgesProvider"]
   end
   G --> REG
   R --> REG
   E --> REG
+  M --> REG
   REG["nudgeBannerSourcesProvider<br/>(overridden in app_bootstrap)"] --> MERGE
   MERGE["activeNudgeBannersProvider<br/>merged, newest-first"] --> VIS
   VIS{"visibleNudgeBannerEntries<br/>surface · stale · snoozed ·<br/>dismissed-for-day · local suppression"}
@@ -114,8 +116,9 @@ that list simply never speaks**, which is what makes the registry testable: the
 default is empty, so headless containers need no override.
 
 A `NudgeBannerEntry` is the substrate's whole view of a tenant: the nudge, the
-subject's title (a goal title, a person's name), its `NudgeBannerKind`, and the
-route a tap opens. Nothing downstream knows the kind's domain.
+subject's title (a goal title, a person's name, an AI provider's name), its
+`NudgeBannerKind` (`goal`, `relationship` or `aiModels`), and the route a tap
+opens. Nothing downstream knows the kind's domain.
 
 The merge preserves a single source's order untouched and only re-sorts when
 more than one kind contributes — with goals and relationships both registered,
@@ -142,6 +145,12 @@ so neither source re-reads its rows on it:
   per-goal reads re-run only when a goal agent appears, goes or is renamed, or
   on the agent's own token.
 
+- **New AI models** watch no agent token at all. The source follows the
+  device-local record of seen models (`modelWatchControllerProvider`) and the
+  provider list — whose synced per-provider switch says which providers are
+  watched at all — and writes its own rows — see
+  [AI settings](ai/settings-ui.md#new-model-notices).
+
 Interaction writes notify nothing. The dock invalidates the sources itself
 (`invalidateNudgeBannerSources`), and the timed boundaries (stale, snoozed,
 dismissed for the day) re-run a source from its own deadline timer. A source
@@ -159,7 +168,7 @@ An entry is visible when **all** of these hold:
 
 | Gate | Rule |
 |------|------|
-| Surface | `nudgeKindShowsOn(kind, surface)` — goal banners on Tasks / DailyOS / Habits, relationship banners everywhere including People. A `null` surface skips the gate, for subject-owned pages like a goal's detail page. |
+| Surface | `nudgeKindShowsOn(kind, surface)` — goal and new-AI-model banners on Tasks / DailyOS / Habits, relationship banners everywhere including People. A `null` surface skips the gate, for subject-owned pages like a goal's detail page. |
 | Staleness | `staleAt` is unset or still in the future. Stale copy never renders, even from retained data. |
 | Snooze | not inside a persisted quiet interval (`nudgeBannerIsSnoozed`). |
 | Day dismissal | not on the same **local calendar day** as `dismissedForDayAt` — component-based, so a DST day stays 23 or 25 hours. |
@@ -488,10 +497,11 @@ into it.
 - **The vocabulary is kind-agnostic, some copy is not.** The snooze and rating
   sheets read `nudgeBanner*` strings, which are deliberately kind-neutral. The
   semantic label is per kind (`goalBannerSemanticLabel`,
-  `relationshipBannerSemanticLabel`) because it names the subject.
-- **The dock may mount on a surface with nothing to say.** People mounts it
-  today and it renders collapsed, because no producer writes
-  `relationshipNudge` rows yet.
+  `relationshipBannerSemanticLabel`, `aiModelWatchBannerSemanticLabel`)
+  because it names the subject.
+- **The dock may mount on a surface with nothing to say.** It renders
+  collapsed there: People shows only relationship banners, so it stays empty
+  until a relationship agent has something to raise.
 - **Validation lives at the decode gate, not in constructors.** Assertions
   vanish in release builds, so `_validateNudgeJson` refuses a malformed
   rating, snooze, or day-dismissal payload with a `FormatException` for every
@@ -507,6 +517,10 @@ into it.
   not an agent kind of its own: the "Plan tomorrow" `goalNudge` row owned by
   the Daily OS planner, shown as a goal-kind banner, whose tap opens
   tomorrow's planning chat.
+- [AI settings](ai/settings-ui.md#new-model-notices) — a fourth source, and
+  the only one with a kind but no entity variant of its own: a host-scoped
+  `goalNudge` row per watched provider with new models, shown as an
+  `aiModels` banner whose tap opens that provider's settings page.
 - [Agents](agents/) — the runtime that writes these rows and the sync layer
   that replicates them.
 - [ADR 0060](../../docs/adr/0060-banner-dock-as-app-shell-structural-band.md) —

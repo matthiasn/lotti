@@ -360,6 +360,48 @@ void main() {
       });
     }
 
+    // The form has no field for the new-model watch: what it builds always
+    // says "off", and an edit must not switch the provider's watch off.
+    for (final watched in [true, false]) {
+      test("updateConfig keeps the provider's new-model watch as it was "
+          'loaded ($watched), whatever the edited copy says', () async {
+        final loaded = (testConfig as AiConfigInferenceProvider).copyWith(
+          watchNewModels: watched,
+        );
+        when(
+          () => mockRepository.getConfigById(
+            'test-id',
+            includeDeleted: any(named: 'includeDeleted'),
+          ),
+        ).thenAnswer((_) async => loaded);
+        when(() => mockRepository.saveConfig(any())).thenAnswer((_) async {});
+        when(
+          () => mockRepository.getConfigsByType(
+            any(),
+            includeDeleted: any(named: 'includeDeleted'),
+          ),
+        ).thenAnswer((_) async => []);
+        final controller = container.read(
+          inferenceProviderFormControllerProvider(configId: 'test-id').notifier,
+        );
+        await container.read(
+          inferenceProviderFormControllerProvider(configId: 'test-id').future,
+        );
+
+        await controller.updateConfig(
+          loaded.copyWith(name: 'Renamed', watchNewModels: !watched),
+        );
+
+        final saved =
+            verify(
+                  () => mockRepository.saveConfig(captureAny()),
+                ).captured.single
+                as AiConfigInferenceProvider;
+        expect(saved.name, 'Renamed');
+        expect(saved.watchNewModels, watched);
+      });
+    }
+
     test('addConfig never marks a key cleared', () async {
       when(() => mockRepository.saveConfig(any())).thenAnswer((_) async {});
       when(

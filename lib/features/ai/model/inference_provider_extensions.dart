@@ -1,5 +1,6 @@
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,38 +9,42 @@ import 'package:material_ui/material_ui.dart';
 extension InferenceProviderTypeExtension on InferenceProviderType {
   /// Localized human-readable name for this provider (e.g. "OpenAI",
   /// "Gemini"). Requires a [BuildContext] to reach the l10n messages.
-  String displayName(BuildContext context) {
+  String displayName(BuildContext context) => localizedName(context.messages);
+
+  /// [displayName] for copy written where there is no [BuildContext] — a
+  /// stored banner — from the [messages] of the locale it is written in.
+  String localizedName(AppLocalizations messages) {
     switch (this) {
       case InferenceProviderType.alibaba:
-        return context.messages.aiProviderAlibabaName;
+        return messages.aiProviderAlibabaName;
       case InferenceProviderType.anthropic:
-        return context.messages.aiProviderAnthropicName;
+        return messages.aiProviderAnthropicName;
       case InferenceProviderType.elevenLabs:
-        return context.messages.aiProviderElevenLabsName;
+        return messages.aiProviderElevenLabsName;
       case InferenceProviderType.gemini:
-        return context.messages.aiProviderGeminiName;
+        return messages.aiProviderGeminiName;
       case InferenceProviderType.genericOpenAi:
-        return context.messages.aiProviderGenericOpenAiName;
+        return messages.aiProviderGenericOpenAiName;
       case InferenceProviderType.melious:
-        return context.messages.aiProviderMeliousName;
+        return messages.aiProviderMeliousName;
       case InferenceProviderType.mistral:
-        return context.messages.aiProviderMistralName;
+        return messages.aiProviderMistralName;
       case InferenceProviderType.omlx:
-        return context.messages.aiProviderOmlxName;
+        return messages.aiProviderOmlxName;
       case InferenceProviderType.openAi:
-        return context.messages.aiProviderOpenAiName;
+        return messages.aiProviderOpenAiName;
       case InferenceProviderType.nebiusAiStudio:
-        return context.messages.aiProviderNebiusAiStudioName;
+        return messages.aiProviderNebiusAiStudioName;
       case InferenceProviderType.openRouter:
-        return context.messages.aiProviderOpenRouterName;
+        return messages.aiProviderOpenRouterName;
       case InferenceProviderType.ollama:
-        return context.messages.aiProviderOllamaName;
+        return messages.aiProviderOllamaName;
       case InferenceProviderType.sherpa:
-        return context.messages.aiProviderSherpaName;
+        return messages.aiProviderSherpaName;
       case InferenceProviderType.whisper:
-        return context.messages.aiProviderWhisperName;
+        return messages.aiProviderWhisperName;
       case InferenceProviderType.voxtral:
-        return context.messages.aiProviderVoxtralName;
+        return messages.aiProviderVoxtralName;
     }
   }
 

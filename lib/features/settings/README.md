@@ -62,7 +62,9 @@ route registry.
 ```text
 lib/features/settings/
 ├── domain/     # the tree, its index, flag placement, shared URLs
-├── state/      # tree selection, tree width, settings-owned controllers
+├── service/    # the banner rows raised for new AI models
+├── state/      # tree selection, tree width, settings-owned controllers,
+│               # the new-AI-models banner source
 ├── routing/    # settingsRoutes — every destination, declared once
 └── ui/
     ├── pages/      # desktop page, settings-owned pages, list shell

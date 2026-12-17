@@ -154,6 +154,55 @@ void main() {
     );
 
     testWidgets(
+      'shows no new-models badge unless told of new models',
+      (tester) async {
+        await tester.pumpWidget(
+          makeTestableWidget(
+            AiProviderCard(
+              provider: hProvider(type: InferenceProviderType.mistral),
+              modelCount: 3,
+              status: AiProviderCardStatus.connected,
+              onTap: () {},
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(find.textContaining('new model'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'badges the header with the number of new models, singular and plural',
+      (tester) async {
+        for (final (count, label) in [
+          (1, '1 new model'),
+          (4, '4 new models'),
+        ]) {
+          await tester.pumpWidget(
+            makeTestableWidget(
+              AiProviderCard(
+                provider: hProvider(
+                  type: InferenceProviderType.mistral,
+                  name: 'My Mistral',
+                ),
+                modelCount: 3,
+                status: AiProviderCardStatus.connected,
+                newModelCount: count,
+                onTap: () {},
+              ),
+            ),
+          );
+          await tester.pump();
+
+          expect(find.text(label), findsOneWidget);
+          // The badge joins the header; it replaces nothing in it.
+          expect(find.text('My Mistral'), findsOneWidget);
+        }
+      },
+    );
+
+    testWidgets(
       'invalidKey variant shows the generic "Invalid key" copy and exposes '
       'the inline Fix CTA when onFix is non-null',
       (tester) async {
