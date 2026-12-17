@@ -60,8 +60,8 @@ class ModelWatchService {
   ModelWatchState? _state;
   var _readFailed = false;
 
-  /// The providers whose catalog is being read right now, so two checks
-  /// that overlap never ask one provider twice.
+  /// The providers whose catalog is being read or stored right now, so two
+  /// checks that overlap never ask one provider twice.
   final _reading = <String>{};
 
   /// How many times each provider's watch was started in this session. A
@@ -134,70 +134,39 @@ class ModelWatchService {
   /// the next check; this never throws. A watched provider that is no longer
   /// configured is forgotten, so the record does not outlive it.
   ///
-  /// The catalogs are read before the change is queued, and applied to the
-  /// state as it is by then: a switch flipped while a provider answers is
-  /// neither held up nor written over. A provider another check is already
-  /// reading is left to that check. A catalog that was asked for before the
-  /// provider's watch was started anew is dropped — it may predate a model
-  /// the new watch must not call new — and the provider is asked again, as
-  /// it is when such a request fails.
+  /// Providers are taken one at a time, each as it is configured and watched
+  /// at that moment, and each answer is stored before the next provider is
+  /// asked. A provider another check is reading or storing is left to that
+  /// check, so no two checks ever answer for the same provider. An answer is
+  /// dropped when, by the time it arrives, the provider's watch was started
+  /// anew, or the provider was removed or moved to another endpoint: what it
+  /// lists is no measure for the watch as it is now. A provider that is
+  /// still there is then asked again.
   Future<void> checkDue() async {
-    final catalogs =
-        <String, ({List<CatalogModel> models, String source, int? watch})>{};
-    var outdated = false;
-    var restarted = false;
-    final gone = <String>{};
+    var again = false;
     final now = clock.now();
     try {
       final state = await load();
       if (state.isEmpty) return;
-      final providers = [
-        ...(await _configRepository.getConfigsByType(
-          AiConfigType.inferenceProvider,
-        )).whereType<AiConfigInferenceProvider>(),
-      ];
-      final configured = {for (final provider in providers) provider.id};
-      gone.addAll(state.keys.where((id) => !configured.contains(id)));
-      for (final provider in providers) {
-        // Read as it is now, not as it was when this check began: a watch
-        // switched off while an earlier provider answered is not asked.
-        final watch = _state?[provider.id];
-        final type = provider.inferenceProviderType;
-        if (watch == null ||
-            watch.checkedWithin(minCheckInterval, now) ||
-            !ProviderConfig.supportsDynamicCatalog(type) ||
-            !_reading.add(provider.id)) {
-          continue;
-        }
-        final baseUrl = provider.baseUrl.trim();
-        final watchStart = _watchStarts[provider.id];
-        try {
-          catalogs[provider.id] = (
-            models: [
-              for (final model in await _fetchCatalog(provider))
-                (id: model.providerModelId, name: model.name),
-            ],
-            source:
-                '${type.name}|'
-                '${baseUrl.isEmpty ? ProviderConfig.getDefaultBaseUrl(type) : baseUrl}',
-            watch: watchStart,
-          );
-        } catch (error, stackTrace) {
-          _logger.error(
-            LogDomain.ai,
-            error,
-            stackTrace: stackTrace,
-            subDomain: _subDomain,
-            message:
-                'reading the model catalog of a '
-                '${type.name} provider failed',
-          );
-          // A watch started anew while this request was out was skipped by
-          // its own first check; it still needs its baseline.
-          if (_watchStarts[provider.id] != watchStart) restarted = true;
-        } finally {
-          _reading.remove(provider.id);
-        }
+      // Taken before the providers are read: a watch started anew while
+      // they are is not the one found to have lost its provider.
+      final starts = {for (final id in state.keys) id: _watchStarts[id]};
+      final configured = await _providers();
+      final gone = {
+        for (final id in state.keys)
+          if (!configured.containsKey(id)) id,
+      };
+      if (gone.isNotEmpty) {
+        await _change(
+          (state) => {
+            for (final MapEntry(:key, :value) in state.entries)
+              if (!gone.contains(key) || _watchStarts[key] != starts[key])
+                key: value,
+          },
+        );
+      }
+      for (final id in state.keys) {
+        if (await _check(id, now)) again = true;
       }
     } catch (error, stackTrace) {
       _logger.error(
@@ -208,31 +177,82 @@ class ModelWatchService {
         message: 'checking the watched providers failed',
       );
     }
-    if (catalogs.isEmpty && gone.isEmpty) {
-      if (restarted) await checkDue();
-      return;
+    if (again) await checkDue();
+  }
+
+  /// Reads and records the catalog of the provider [id] if it is due.
+  /// Answers whether the provider should be asked again at once, because
+  /// what came back was for an earlier watch or another endpoint.
+  Future<bool> _check(String id, DateTime now) async {
+    final provider = (await _providers())[id];
+    // The watch as it is now, read with nothing awaited before the request:
+    // one switched off while an earlier provider answered is not asked.
+    final watch = _state?[id];
+    if (provider == null ||
+        watch == null ||
+        watch.checkedWithin(minCheckInterval, now) ||
+        !ProviderConfig.supportsDynamicCatalog(
+          provider.inferenceProviderType,
+        ) ||
+        !_reading.add(id)) {
+      return false;
     }
-    await _change((state) {
-      outdated = false;
-      return {
-        for (final MapEntry(:key, :value) in state.entries)
-          if (!gone.contains(key))
-            key: switch (catalogs[key]) {
-              final catalog? when catalog.watch == _watchStarts[key] =>
-                value.recordCatalog(
-                  catalog.models,
-                  now,
-                  source: catalog.source,
-                ),
-              final _? => () {
-                outdated = true;
-                return value;
-              }(),
-              null => value,
-            },
-      };
-    });
-    if (outdated || restarted) await checkDue();
+    final watchStart = _watchStarts[id];
+    final source = _source(provider);
+    var again = false;
+    try {
+      final catalog = [
+        for (final model in await _fetchCatalog(provider))
+          (id: model.providerModelId, name: model.name),
+      ];
+      final current = (await _providers())[id];
+      if (current == null) return false;
+      if (_source(current) != source) return true;
+      await _change((state) {
+        final watch = state[id];
+        if (watch == null) return state;
+        if (_watchStarts[id] != watchStart) {
+          again = true;
+          return state;
+        }
+        return {
+          ...state,
+          id: watch.recordCatalog(catalog, now, source: source),
+        };
+      });
+    } catch (error, stackTrace) {
+      _logger.error(
+        LogDomain.ai,
+        error,
+        stackTrace: stackTrace,
+        subDomain: _subDomain,
+        message:
+            'reading the model catalog of a '
+            '${provider.inferenceProviderType.name} provider failed',
+      );
+      // A watch started anew while this request was out was skipped by its
+      // own first check; it still needs its baseline.
+      again = _watchStarts[id] != watchStart;
+    } finally {
+      _reading.remove(id);
+    }
+    return again;
+  }
+
+  /// The configured inference providers as they are now, by id.
+  Future<Map<String, AiConfigInferenceProvider>> _providers() async => {
+    for (final provider in (await _configRepository.getConfigsByType(
+      AiConfigType.inferenceProvider,
+    )).whereType<AiConfigInferenceProvider>())
+      provider.id: provider,
+  };
+
+  /// Which catalog a read of [provider] comes from: its kind and endpoint.
+  static String _source(AiConfigInferenceProvider provider) {
+    final type = provider.inferenceProviderType;
+    final baseUrl = provider.baseUrl.trim();
+    return '${type.name}|'
+        '${baseUrl.isEmpty ? ProviderConfig.getDefaultBaseUrl(type) : baseUrl}';
   }
 
   /// Closes [changes]. Changes still queued finish without announcing.

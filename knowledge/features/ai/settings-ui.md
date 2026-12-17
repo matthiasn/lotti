@@ -189,16 +189,28 @@ The rules that make the delta trustworthy:
 30 seconds after the app shell mounts and then every three hours for as long
 as the app runs. The shell (`AppScreen`) holds the schedule itself, so it
 runs whichever tab is open. A provider read successfully within the last hour
-is skipped, and one that a check is already reading is left to that check.
-A catalog asked for before the watch was switched off and on again is
-dropped and the provider asked again, so an old answer is never the new
-watch's baseline.
-Turning the switch on checks at once, to take the baseline. A check is one
-model-list request per watched provider, through `fetchProviderModelCatalog`
-— the same repositories the catalog on the page reads, held only for the
-length of the call. Catalogs are read outside the service's write queue and
-applied to the state as it is then, so a slow provider never blocks the
-switch.
+is skipped. Turning the switch on checks at once, to take the baseline. A
+check is one model-list request per watched provider, through
+`fetchProviderModelCatalog` — the same repositories the catalog on the page
+reads, held only for the length of the call.
+
+A check takes the providers one at a time, each as it is configured and
+watched at that moment, and stores each answer before asking the next. The
+request runs outside the service's write queue, so a slow provider never
+blocks the switch. Three rules keep an answer from landing where it does not
+belong:
+
+- **One check per provider.** A provider that a check is reading or storing
+  is left to that check, so overlapping checks never ask it twice or store
+  two answers out of order.
+- **An answer for an earlier watch is dropped.** If the watch was switched
+  off and on again while the request was out, the answer — or its failure —
+  is discarded and the provider asked again, so an old listing is never the
+  new watch's baseline.
+- **An answer from another endpoint is dropped.** If the provider was moved
+  while the request was out it is asked again where it is now; if it was
+  deleted nothing is recorded. A watch started anew while a check was
+  finding its provider gone is not forgotten with the old one.
 
 New models surface in three places, all from `providerModelWatchProvider`:
 

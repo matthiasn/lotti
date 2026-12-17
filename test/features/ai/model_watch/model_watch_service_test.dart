@@ -497,6 +497,145 @@ void main() {
       expect(watch.newModels, isEmpty);
     });
 
+    group('while a check waits for a slow provider', () {
+      late Future<void> check;
+
+      /// Watches `first` and `second`, and starts a check that is held at
+      /// `first`'s catalog.
+      Future<void> holdAtFirst() async {
+        bench.providers = [_provider('first'), _provider('second')];
+        bench.catalogs.addAll({
+          'first': ['small'],
+          'second': ['flash'],
+        });
+        await bench.service.setWatched('first', watched: true);
+        await bench.service.setWatched('second', watched: true);
+        bench.held['first'] = Completer<void>();
+        check = bench.at(bench.service.checkDue);
+        await pumpEventQueue();
+      }
+
+      Future<void> release() async {
+        bench.held.remove('first')!.complete();
+        await check;
+      }
+
+      test('a provider deleted meanwhile is not asked', () async {
+        await holdAtFirst();
+        bench.providers = [_provider('first')];
+
+        await release();
+
+        expect(bench.fetched, ['first']);
+        expect(bench.storedState['second']!.lastCheckedAt, isNull);
+      });
+
+      test('a provider moved meanwhile is asked where it is now', () async {
+        await holdAtFirst();
+        bench.providers = [
+          _provider('first'),
+          _provider('second', baseUrl: 'https://moved.test/v1'),
+        ];
+
+        await release();
+
+        expect(
+          bench.storedState['second']!.source,
+          'mistral|https://moved.test/v1',
+        );
+      });
+
+      test('a provider it already has an answer for is not asked again by '
+          'a check that overlaps', () async {
+        bench.providers = [_provider('first'), _provider('second')];
+        bench.catalogs.addAll({
+          'first': ['small'],
+          'second': ['flash'],
+        });
+        await bench.service.setWatched('first', watched: true);
+        await bench.service.setWatched('second', watched: true);
+        bench.held['second'] = Completer<void>();
+        final slow = bench.at(bench.service.checkDue);
+        await pumpEventQueue();
+        expect(bench.storedState['first']!.lastCheckedAt, _start);
+
+        await bench.at(bench.service.checkDue);
+        expect(bench.fetched, ['first', 'second']);
+
+        bench.held.remove('second')!.complete();
+        await slow;
+        expect(bench.fetched, ['first', 'second']);
+      });
+    });
+
+    test('an answer that arrives after the provider was moved to another '
+        'endpoint is dropped, and the provider asked again there', () async {
+      await bench.watchWithBaseline('mistral', ['small']);
+      bench
+        ..now = _start.add(ModelWatchService.minCheckInterval)
+        ..catalogs['mistral'] = ['small', 'flash']
+        ..held['mistral'] = Completer<void>();
+      final check = bench.at(bench.service.checkDue);
+      await pumpEventQueue();
+
+      bench
+        ..providers = [_provider('mistral', baseUrl: 'https://moved.test/v1')]
+        ..catalogs['mistral'] = ['alpha'];
+      bench.held.remove('mistral')!.complete();
+      await check;
+
+      expect(bench.fetched, ['mistral', 'mistral']);
+      final watch = bench.storedState['mistral']!;
+      expect(watch.source, 'mistral|https://moved.test/v1');
+      expect(watch.models.keys, ['alpha']);
+      expect(
+        watch.newModels,
+        isEmpty,
+        reason: "the old endpoint's new model is never shown under this one",
+      );
+    });
+
+    test('an answer that arrives after the provider was deleted is dropped '
+        'and nothing is asked again', () async {
+      await bench.watchWithBaseline('mistral', ['small']);
+      bench
+        ..now = _start.add(ModelWatchService.minCheckInterval)
+        ..catalogs['mistral'] = ['small', 'flash']
+        ..held['mistral'] = Completer<void>();
+      final check = bench.at(bench.service.checkDue);
+      await pumpEventQueue();
+
+      bench.providers = [];
+      bench.held.remove('mistral')!.complete();
+      await check;
+
+      expect(bench.fetched, ['mistral']);
+      expect(bench.storedState['mistral']!.newModels, isEmpty);
+      expect(bench.storedState['mistral']!.lastCheckedAt, _start);
+    });
+
+    test('a watch started anew while a check was finding its provider gone '
+        'is not forgotten with the old one', () async {
+      bench.providers = [_provider('mistral')];
+      await bench.service.setWatched('mistral', watched: true);
+      final configsRead = Completer<List<AiConfig>>();
+      when(
+        () => bench.configs.getConfigsByType(AiConfigType.inferenceProvider),
+      ).thenAnswer((_) => configsRead.future);
+      final check = bench.at(bench.service.checkDue);
+      await pumpEventQueue();
+
+      await bench.service.setWatched('mistral', watched: false);
+      await bench.service.setWatched('mistral', watched: true);
+      when(
+        () => bench.configs.getConfigsByType(AiConfigType.inferenceProvider),
+      ).thenAnswer((_) async => bench.providers);
+      configsRead.complete([]);
+      await check;
+
+      expect(bench.storedState.keys, ['mistral']);
+    });
+
     test(
       'a request that fails after the watch was switched off and on again '
       'is followed by one for the new watch, which takes its baseline',
