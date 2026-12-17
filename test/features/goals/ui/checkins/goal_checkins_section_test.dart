@@ -79,7 +79,7 @@ void main() {
     // "Check-ins · 0" would be a scoreboard of nothing.
     expect(find.text('Check-ins'), findsOneWidget);
     expect(
-      find.textContaining('Tell your agent what is actually going on'),
+      find.textContaining('Tell your coach what is actually going on'),
       findsOneWidget,
     );
     // Three doors to one sheet — a header plus, an empty-state button and

@@ -450,8 +450,10 @@ Microsoft's own checksum and commit hash.
 # Gating
 
 Task-card and query-answer speak buttons are hidden unless `enable_ai_summary_tts` is enabled in
-config flags. **It seeds off** while local TTS model quality and runtime behaviour
-are still being evaluated — see [AI provider routing](ai/provider-routing.md).
+config flags. **It seeds on**, because the goal coach, the day briefing and the
+companion speak through it; an install that seeded it off and never set it is
+switched on once ([ADR 0197](../../docs/adr/0197-goal-coaching-is-on-by-default.md)).
+Routing is described in [AI provider routing](ai/provider-routing.md).
 
 # Preparation and cancellation
 

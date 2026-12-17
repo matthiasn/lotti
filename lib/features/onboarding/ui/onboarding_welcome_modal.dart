@@ -5,6 +5,8 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/onboarding_event.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
+import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
 import 'package:lotti/features/ai/util/profile_seeding_service.dart';
 import 'package:lotti/features/categories/repository/categories_repository.dart';
 import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
@@ -28,6 +30,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/onboarding_metrics_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/goal_routes.dart';
 import 'package:lotti/widgets/modal/modal_escape_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -80,6 +83,7 @@ class OnboardingWelcomeModal {
     // The blank first task the areas step made — carried out of the modal
     // route so its page can be opened once the modal has popped.
     String? createdTaskId;
+    var resolutionRequested = false;
     // Set when the user chose "Explore with sample data" on the welcome
     // step: the modal pops and the demo world opens instead.
     var demoRequested = false;
@@ -134,6 +138,13 @@ class OnboardingWelcomeModal {
                     createdTaskId = taskId;
                     Navigator.of(routeContext).pop();
                   },
+                  // The areas are written and the user asked for a
+                  // resolution instead of a first task: the goal's guided
+                  // setup is opened below once the modal route is gone.
+                  onResolution: () {
+                    resolutionRequested = true;
+                    Navigator.of(routeContext).pop();
+                  },
                   // Reached when the areas step is closed, or could not make
                   // the first task — finish onboarding.
                   onComplete: () => Navigator.of(routeContext).pop(),
@@ -183,6 +194,8 @@ class OnboardingWelcomeModal {
       final taskId = createdTaskId;
       if (taskId != null) {
         openOnboardingCreatedTask(taskId);
+      } else if (resolutionRequested) {
+        beamToNamed(goalSetupPath);
       }
     } else {
       unawaited(repo?.recordEvent(OnboardingEventName.welcomeSkipped));
@@ -210,6 +223,7 @@ class _OnboardingScaffold extends StatelessWidget {
     required this.recordEvent,
     required this.onConnected,
     required this.onTaskCreated,
+    required this.onResolution,
     required this.onComplete,
     required this.onSkip,
     required this.onExploreDemo,
@@ -225,6 +239,7 @@ class _OnboardingScaffold extends StatelessWidget {
   final void Function(OnboardingEventName name, {String? provider}) recordEvent;
   final void Function(InferenceProviderType) onConnected;
   final void Function(String taskId) onTaskCreated;
+  final VoidCallback onResolution;
   final VoidCallback onComplete;
   final VoidCallback onSkip;
   final VoidCallback onExploreDemo;
@@ -250,6 +265,7 @@ class _OnboardingScaffold extends StatelessWidget {
         recordEvent: recordEvent,
         onConnected: onConnected,
         onTaskCreated: onTaskCreated,
+        onResolution: onResolution,
         onComplete: onComplete,
         onSkip: onSkip,
         onExploreDemo: onExploreDemo,
@@ -335,6 +351,7 @@ class _OnboardingFlow extends StatefulWidget {
     required this.recordEvent,
     required this.onConnected,
     required this.onTaskCreated,
+    required this.onResolution,
     required this.onComplete,
     required this.onSkip,
     required this.onExploreDemo,
@@ -349,6 +366,7 @@ class _OnboardingFlow extends StatefulWidget {
   final void Function(OnboardingEventName name, {String? provider}) recordEvent;
   final void Function(InferenceProviderType) onConnected;
   final void Function(String taskId) onTaskCreated;
+  final VoidCallback onResolution;
   final VoidCallback onComplete;
   final VoidCallback onSkip;
   final VoidCallback onExploreDemo;
@@ -490,6 +508,7 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
           // them: the flow closes and its page opens.
           recordEvent: widget.recordEvent,
           onFirstTask: widget.onTaskCreated,
+          onResolution: widget.onResolution,
           onDone: widget.onComplete,
         );
     }
@@ -513,6 +532,7 @@ class _OnboardingCategoryStep extends ConsumerStatefulWidget {
     required this.type,
     required this.recordEvent,
     required this.onFirstTask,
+    required this.onResolution,
     required this.onDone,
     super.key,
   });
@@ -527,6 +547,11 @@ class _OnboardingCategoryStep extends ConsumerStatefulWidget {
   /// the task is waiting in the first of them — the flow closes onto its
   /// page.
   final void Function(String taskId) onFirstTask;
+
+  /// Invoked once the areas are written when the user chose *Make a
+  /// resolution* over a first task — the flow closes onto the goal's guided
+  /// setup.
+  final VoidCallback onResolution;
 
   /// Invoked by the step's close button, and when the step completes with no
   /// first task (no chosen area it can be guided in, or the task could not
@@ -613,7 +638,12 @@ class _OnboardingCategoryStepState
     });
   }
 
-  Future<void> _continue(List<OnboardingCategoryOption> options) async {
+  /// Writes the chosen areas, then ends the flow: on the blank first task,
+  /// or with [resolution] on the goal's guided setup.
+  Future<void> _continue(
+    List<OnboardingCategoryOption> options, {
+    bool resolution = false,
+  }) async {
     if (_busy) return;
     setState(() => _busy = true);
     final loggingService = ref.read(loggingServiceProvider);
@@ -709,6 +739,12 @@ class _OnboardingCategoryStepState
       // Closed while the areas were being written: the flow above is gone,
       // and there is no step to advance.
       if (!mounted) return;
+      await _defaultToConnectedProfile(profileId);
+      if (!mounted) return;
+      if (resolution) {
+        widget.onResolution();
+        return;
+      }
       // The first task waits in the first chosen area it can be guided in —
       // its page says which, and moves it in a tap. None, when every chosen
       // area is one the user had switched automation off in: the flow then
@@ -758,6 +794,28 @@ class _OnboardingCategoryStepState
     }
   }
 
+  /// What has no profile of its own (a goal's guided setup, the chat) runs
+  /// on the Settings default, which nothing but the user sets. The provider
+  /// just connected is that choice until they make another: it is taken only
+  /// while no default is chosen, and a failure leaves the areas as written.
+  Future<void> _defaultToConnectedProfile(String? profileId) async {
+    if (profileId == null) return;
+    final configs = ref.read(aiConfigRepositoryProvider);
+    final chosen = ref.read(defaultInferenceProfileControllerProvider.notifier);
+    final loggingService = ref.read(loggingServiceProvider);
+    try {
+      if (await configs.getDefaultProfileId() != null) return;
+      await chosen.selectProfile(profileId);
+    } on Object catch (error, stackTrace) {
+      loggingService.captureException(
+        error,
+        domain: 'ONBOARDING',
+        subDomain: 'OnboardingCategoryStep.defaultProfile',
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final messages = context.messages;
@@ -797,6 +855,8 @@ class _OnboardingCategoryStepState
       onWhy: _explainWhy,
       onAddOwn: _addOwn,
       onContinue: () => _continue(options),
+      resolutionLabel: messages.onboardingCategoryResolution,
+      onResolution: () => _continue(options, resolution: true),
     );
   }
 

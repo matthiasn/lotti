@@ -769,9 +769,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get agentRunningIndicator => 'Löpning';
 
   @override
-  String get agentsCreateGoal => 'Ny målagent';
-
-  @override
   String get agentSessionProgressTitle => 'Sessionens framsteg';
 
   @override
@@ -925,9 +922,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get agentsPageLoadFailed =>
       'Det gick inte att läsa in dina agenter just nu.';
-
-  @override
-  String get agentsPageTitle => 'Målagenter';
 
   @override
   String get agentStateConsecutiveFailures =>
@@ -8288,15 +8282,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalCharterEmpty =>
-      'Berätta för din agent vad det här målet är till för och hur du vill bli coachad. Den läser det varje gång den skriver till dig.';
+      'Berätta för din coach vad det här målet är till för och hur du vill bli coachad. Din coach läser det före varje svar.';
 
   @override
   String get goalCharterHint =>
-      'Vad är det här målet till för, vad är viktigt för dig, och hur ska din agent coacha dig? Till exempel: ställ en guidad fråga till mig varje morgon.';
+      'Vad är det här målet till för, vad är viktigt för dig, och hur ska din coach arbeta med dig? Till exempel: ställ en guidad fråga till mig varje morgon.';
 
   @override
   String get goalCharterOverBudget =>
-      'Din agent kan bara läsa den första delen. Korta ner eller slå ihop inlägg så att den läser allt.';
+      'Din coach kan bara läsa den första delen. Korta ner eller slå ihop anteckningar så att allt blir läst.';
 
   @override
   String get goalCharterRecord => 'Prata om det här målet';
@@ -8364,6 +8358,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalChatTalkToAgent => 'Prata med agenten';
 
   @override
+  String get goalChatTalkToCoach => 'Prata med din coach';
+
+  @override
   String get goalChatYou => 'Du';
 
   @override
@@ -8426,7 +8423,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalCheckInsEmptyInvitation =>
-      'Berätta för din agent vad som faktiskt pågår — trettio sekunder, med dina egna ord, när det känns värt det.';
+      'Berätta för din coach vad som faktiskt pågår — trettio sekunder, med dina egna ord, när det känns värt det.';
 
   @override
   String get goalCheckInSessionEdit => 'Ändra tid';
@@ -8563,7 +8560,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalCreateNameLabel => 'Namn';
 
   @override
-  String get goalCreateSaveButton => 'Skapa agent';
+  String get goalCreateSaveButton => 'Skapa mål';
 
   @override
   String get goalCreateStatementLabel => 'Målbeskrivning';
@@ -8608,7 +8605,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalDeleteDialogContent =>
-      'Detta pensionerar målagenten och tar bort den från din lista på alla enheter. Det går inte att ångra.';
+      'Detta tar bort målet och dess coach från din lista på alla enheter. Det går inte att ångra.';
 
   @override
   String get goalDeleteDialogTitle => 'Ta bort det här målet?';
@@ -8633,10 +8630,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalDetailNoReport =>
-      'Ingen rapport ännu — agenten rapporterar efter den första relevanta förändringen.';
+      'Ingen rapport ännu. Din coach skriver en efter den första förändringen som spelar roll.';
 
   @override
-  String get goalDetailNotFound => 'Den här målagenten finns inte längre.';
+  String get goalDetailNotFound => 'Det här målet finns inte längre.';
 
   @override
   String goalDetailReadAsOf(String ago) {
@@ -8647,7 +8644,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalDetailSayingTitle => 'Det här säger din agent';
 
   @override
-  String get goalDetailSignalsTitle => 'Signaler';
+  String get goalDetailSignalsTitle => 'Uppmätt';
 
   @override
   String get goalDetailStatementLabel => 'Ditt mål';
@@ -8668,7 +8665,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalDetailWatchingSignals =>
-      'Din agent ser bara signalerna som anges här.';
+      'Din coach ser bara det som står här.';
 
   @override
   String get goalDetailWatchingTitle => 'Följer';
@@ -8775,7 +8772,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalFormAddDimension => 'Lägg till dimension';
 
   @override
-  String get goalFormAddSignal => 'Lägg till en signal';
+  String get goalFormAddSignal => 'Lägg till något att följa';
 
   @override
   String get goalFormBloodPressureSource =>
@@ -8886,7 +8883,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalFormCompositeRule => 'Hur detta mål går ihop';
 
   @override
-  String get goalFormConfirmTitle => 'Möt din agent';
+  String get goalFormConfirmTitle => 'Möt din coach';
 
   @override
   String get goalFormContinue => 'Fortsätt';
@@ -8936,7 +8933,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalFormFooter =>
-      'Du kan när som helst byta namn, justera, pausa eller ta bort agenten.';
+      'Du kan när som helst byta namn på, justera, pausa eller ta bort målet.';
 
   @override
   String get goalFormGenericIntentionWords =>
@@ -8996,7 +8993,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalFormIntentionHelper =>
-      'Säg det på ditt sätt — så kommer din agent att prata om det.';
+      'Säg det på ditt sätt — så kommer din coach att prata om det.';
 
   @override
   String get goalFormIntentionHint =>
@@ -9056,11 +9053,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalFormOpenHabits => 'Skapa en vana först';
 
   @override
-  String get goalFormPersonaLabel => 'Agentens namn';
+  String get goalFormPersonaLabel => 'Coachens namn';
 
   @override
   String get goalFormPreservedCriteriaSummary =>
-      'Befintliga signaler och schemat bevaras exakt.';
+      'Det som följs och schemat bevaras exakt.';
 
   @override
   String goalFormProgress(int step, int total) {
@@ -9069,7 +9066,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Lägg till en signal för att följa en vana, ett mätvärde eller tid för incheckningar.';
+      'Lägg till något att följa: en vana, ett mätvärde eller tid för incheckningar.';
 
   @override
   String get goalFormRefusalTitle => 'Hur vill du följa upp det här?';
@@ -9111,7 +9108,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalFormUnsupportedCriteria =>
-      'Målet använder en koppling som redigeraren inte säkert kan ändra. Du kan fortfarande byta namn på målet, avsikten och agenten.';
+      'Målet använder en koppling som redigeraren inte säkert kan ändra. Du kan fortfarande byta namn på målet, avsikten och coachen.';
 
   @override
   String get goalFormValidationIdentity => 'Ge målet och agenten ett namn.';
@@ -9122,10 +9119,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalFormValidationMapping =>
-      'Välj minst en signal som agenten faktiskt kan observera.';
+      'Välj minst en sak som din coach faktiskt kan se.';
 
   @override
-  String get goalFormValidationPersona => 'Ge din agent ett namn.';
+  String get goalFormValidationPersona => 'Ge din coach ett namn.';
 
   @override
   String get goalFormValidationTarget => 'Ange ett mål för att fortsätta.';
@@ -9444,7 +9441,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalQuestionBannerCta => 'Svara i chatten';
 
   @override
-  String get goalQuestionBannerHeadline => 'Din agent har en fråga';
+  String get goalQuestionBannerHeadline => 'Din coach har en fråga';
 
   @override
   String get goalQuestionDismiss => 'Stäng frågan';
@@ -12489,6 +12486,9 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get onboardingCategoryPickOne =>
       'Välj minst ett område för att fortsätta.';
+
+  @override
+  String get onboardingCategoryResolution => 'Ge ett löfte till dig själv';
 
   @override
   String get onboardingCategoryTitle => 'Var ska din AI arbeta?';
@@ -19178,7 +19178,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get unifiedGoalsEmptyInvitation =>
-      'Skapa ett mål för att samla vanor, signaler och vägledning från din agent här.';
+      'Berätta för din coach vad du vill i år. Det blir ett mål med ett första steg.';
 
   @override
   String get unifiedGoalStatusAchieved => 'Målet nått';
@@ -19202,7 +19202,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get unifiedGoalSummaryNoData =>
-      'Inga data ännu – logga en vana eller koppla en signal för att komma igång.';
+      'Inget registrerat ännu. Logga en vana eller lägg till något att följa.';
 
   @override
   String unifiedGoalSummaryPartial(int onTrack, int total) {

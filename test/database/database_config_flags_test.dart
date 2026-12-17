@@ -49,12 +49,12 @@ final expectedFlags = <ConfigFlag>{
   const ConfigFlag(
     name: enableAiSummaryTtsFlag,
     description: 'Enable local AI summary playback?',
-    status: false,
+    status: true,
   ),
   const ConfigFlag(
     name: enableCompanionFlag,
     description: 'Show the companion character beside spoken summaries?',
-    status: false,
+    status: true,
   ),
   const ConfigFlag(
     name: enableFrontAgentFlag,
@@ -85,12 +85,12 @@ final expectedFlags = <ConfigFlag>{
   const ConfigFlag(
     name: enableUnifiedGoalsFlag,
     description: 'Enable unified Goals page?',
-    status: false,
+    status: true,
   ),
   const ConfigFlag(
     name: enableDailyOsPageFlag,
     description: 'Enable DailyOS Page?',
-    status: false,
+    status: true,
   ),
   const ConfigFlag(
     name: enableNotificationsFlag,

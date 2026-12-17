@@ -349,7 +349,7 @@ void main() {
           find.textContaining('Gym ($count of the last 7 days)'),
           findsOneWidget,
         );
-        await tester.tap(find.text('Create agent'));
+        await tester.tap(find.text('Create goal'));
         await tester.pump();
         final saved =
             verify(
@@ -544,10 +544,10 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pump();
     expect(
-      find.text('Choose at least one signal the agent can actually observe.'),
+      find.text('Choose at least one thing your coach can actually see.'),
       findsOneWidget,
     );
-    expect(find.text('Meet your agent'), findsNothing);
+    expect(find.text('Meet your coach'), findsNothing);
   });
 
   testWidgets('steps are selectable without the intention naming them — no '
@@ -747,7 +747,7 @@ void main() {
     // message is reserved for a form with nothing mapped at all.
     expect(find.text('Set a target to continue.'), findsOneWidget);
     expect(
-      find.text('Choose at least one signal the agent can actually observe.'),
+      find.text('Choose at least one thing your coach can actually see.'),
       findsNothing,
     );
 
@@ -774,7 +774,7 @@ void main() {
         .controller;
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Meet your agent'), findsOneWidget);
+    expect(find.text('Meet your coach'), findsOneWidget);
     expect(find.textContaining('8,000 steps a day'), findsOneWidget);
     // The confirmation renders the derived title as a read-only summary row.
     expect(find.text('Daily steps (rolling week)'), findsOneWidget);
@@ -784,7 +784,7 @@ void main() {
     );
 
     stepsController.clear();
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
     verifyNever(
       () => agentService.createGoalAgent(
@@ -826,7 +826,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     verify(
@@ -918,7 +918,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     final saved = verify(
@@ -1002,7 +1002,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('5 min of check-ins a day'), findsOneWidget);
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     final saved = verify(
@@ -1080,7 +1080,7 @@ void main() {
       find.byKey(const ValueKey('goal-form-check-in-time-target')),
       findsOneWidget,
     );
-    expect(find.text('Create agent'), findsNothing);
+    expect(find.text('Create goal'), findsNothing);
 
     // Typing a valid number clears the error again.
     await tester.enterText(
@@ -1231,7 +1231,7 @@ void main() {
       find.textContaining('Content: At least 1 hour per day'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     final saved = verify(
@@ -1724,11 +1724,11 @@ void main() {
     );
     categories.add([]);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     expect(
-      find.text('Choose at least one signal the agent can actually observe.'),
+      find.text('Choose at least one thing your coach can actually see.'),
       findsOneWidget,
     );
     verifyNever(
@@ -1796,7 +1796,7 @@ void main() {
 
     categories.add([]);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     final saved =
@@ -1848,7 +1848,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     final call = verify(
@@ -1892,14 +1892,14 @@ void main() {
         find.byKey(const ValueKey('goal-form-title')),
         '',
       );
-      await tester.tap(find.text('Create agent'));
+      await tester.tap(find.text('Create goal'));
       await tester.pumpAndSettle();
 
       expect(
         find.text('Give your goal a name.'),
         findsOneWidget,
       );
-      expect(find.text('Create agent'), findsOneWidget);
+      expect(find.text('Create goal'), findsOneWidget);
       expect(
         tester
             .widget<TextField>(
@@ -1972,7 +1972,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     habits.add([_habit('gym', 'Gym')]);
@@ -2029,17 +2029,17 @@ void main() {
       find.byKey(const ValueKey('goal-form-persona')),
       '',
     );
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     // Validation is per-field: the empty persona blocks the save first.
-    expect(find.text('Give your agent a name.'), findsOneWidget);
+    expect(find.text('Give your coach a name.'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const ValueKey('goal-form-persona')),
       'Mika',
     );
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pumpAndSettle();
 
     // With the persona named, the still-empty goal title blocks the save.
@@ -2101,7 +2101,7 @@ void main() {
 
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Meet your agent'), findsOneWidget);
+    expect(find.text('Meet your coach'), findsOneWidget);
     expect(
       find.textContaining(
         'Gym (2 of the last 7 days) · Run (5 of the last 7 days)',
@@ -2112,7 +2112,7 @@ void main() {
       find.byKey(const ValueKey('goal-form-persona')),
       'Mika',
     );
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pumpAndSettle();
 
     expect(capturedDisplayName, 'Mika');
@@ -2734,10 +2734,10 @@ void main() {
     // The cleared target errors inline on the measurable's own input.
     expect(find.text('Set a target to continue.'), findsOneWidget);
     expect(
-      find.text('Choose at least one signal the agent can actually observe.'),
+      find.text('Choose at least one thing your coach can actually see.'),
       findsNothing,
     );
-    expect(find.text('Meet your agent'), findsNothing);
+    expect(find.text('Meet your coach'), findsNothing);
   });
 
   testWidgets('new goals can select weight and blood pressure', (
@@ -2878,8 +2878,8 @@ void main() {
 
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Meet your agent'), findsOneWidget);
-    await tester.tap(find.text('Create agent'));
+    expect(find.text('Meet your coach'), findsOneWidget);
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     final captured =
@@ -3014,7 +3014,7 @@ void main() {
       find.textContaining('Weight: 7-day average No more than 75 kg'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     final criteria =
@@ -3736,7 +3736,7 @@ void main() {
       await tester.pump();
 
       expect(
-        find.text('Choose at least one signal the agent can actually observe.'),
+        find.text('Choose at least one thing your coach can actually see.'),
         findsOneWidget,
       );
       verify(() => habitsRepository.getHabitByIdForIntegrity('gym')).called(1);
@@ -4105,11 +4105,11 @@ void main() {
     when(
       () => habitsRepository.getHabitByIdForIntegrity('gym'),
     ).thenAnswer((_) async => null);
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
 
     expect(
-      find.text('Choose at least one signal the agent can actually observe.'),
+      find.text('Choose at least one thing your coach can actually see.'),
       findsOneWidget,
     );
     verifyNever(
@@ -4584,7 +4584,7 @@ void main() {
       expect(find.text('Set a target to continue.'), findsOneWidget);
       expect(
         find.text(
-          'Choose at least one signal the agent can actually observe.',
+          'Choose at least one thing your coach can actually see.',
         ),
         findsNothing,
       );
@@ -4627,7 +4627,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Set a target to continue.'), findsOneWidget);
-    expect(find.text('Meet your agent'), findsNothing);
+    expect(find.text('Meet your coach'), findsNothing);
   });
 
   testWidgets('habit rows and the derived title strip emoji from names', (
@@ -5005,9 +5005,9 @@ void main() {
       find.byKey(const ValueKey('goal-form-persona')),
       '',
     );
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pump();
-    expect(find.text('Give your agent a name.'), findsOneWidget);
+    expect(find.text('Give your coach a name.'), findsOneWidget);
 
     // Typing a persona name clears its error immediately, before any save.
     await tester.enterText(
@@ -5015,9 +5015,9 @@ void main() {
       'Mika',
     );
     await tester.pump();
-    expect(find.text('Give your agent a name.'), findsNothing);
+    expect(find.text('Give your coach a name.'), findsNothing);
 
-    await tester.tap(find.text('Create agent'));
+    await tester.tap(find.text('Create goal'));
     await tester.pumpAndSettle();
     expect(find.text('Give your goal a name.'), findsOneWidget);
 
@@ -5210,7 +5210,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.text('Set a target to continue.'), findsNWidgets(2));
-    expect(find.text('Meet your agent'), findsNothing);
+    expect(find.text('Meet your coach'), findsNothing);
   });
 
   testWidgets(
@@ -5261,7 +5261,7 @@ void main() {
       // under the Suggested caption.
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
-      expect(find.text('Meet your agent'), findsOneWidget);
+      expect(find.text('Meet your coach'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(
@@ -5548,7 +5548,7 @@ void main() {
       // caption.
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
-      expect(find.text('Meet your agent'), findsOneWidget);
+      expect(find.text('Meet your coach'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(
@@ -5622,7 +5622,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
-      expect(find.text('Meet your agent'), findsOneWidget);
+      expect(find.text('Meet your coach'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
@@ -5768,7 +5768,7 @@ void main() {
       await tester.pump();
       expect(
         find.text(
-          'Choose at least one signal the agent can actually observe.',
+          'Choose at least one thing your coach can actually see.',
         ),
         findsOneWidget,
       );
@@ -6349,7 +6349,7 @@ void main() {
     expect(find.text('Save new version'), findsOneWidget);
     final agentSection = find.byKey(const ValueKey('goal-form-agent-section'));
     expect(
-      find.descendant(of: agentSection, matching: find.text('Your agent')),
+      find.descendant(of: agentSection, matching: find.text('Your coach')),
       findsOneWidget,
     );
     expect(
@@ -6881,7 +6881,7 @@ void main() {
       expect(find.byType(CategoryFieldRow), findsOneWidget);
       pickCategory(tester, 'fitness');
       await tester.pump();
-      await tester.tap(find.text('Create agent'));
+      await tester.tap(find.text('Create goal'));
       await tester.pump();
 
       verify(

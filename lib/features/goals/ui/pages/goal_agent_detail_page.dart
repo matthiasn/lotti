@@ -629,10 +629,15 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
         if (!desktop && chatAvailable)
           Padding(
             padding: EdgeInsetsDirectional.only(end: tokens.spacing.step1),
+            // Half the bar, so "Talk to your coach" reads in full and the
+            // goal's name, which scrolls in beside it, keeps the rest.
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: tokens.spacing.step13),
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width / 2,
+              ),
               child: AgentChatButton(
                 key: const ValueKey('goal-detail-chat-action'),
+                label: context.messages.goalChatTalkToCoach,
                 onPressed: () => beamToNamed(goalChatPath(agentId)),
               ),
             ),
@@ -643,18 +648,10 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
             padding: EdgeInsetsDirectional.only(
               end: tokens.spacing.step2,
             ),
-            // Goal names are user-written and unbounded; capped so a
-            // long persona name ellipsizes inside the button instead
-            // of overflowing the toolbar. The tooltip keeps the full
-            // name reachable.
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: tokens.spacing.step13,
-              ),
-              child: AgentChatButton(
-                key: const ValueKey('goal-detail-talk-to'),
-                onPressed: _openChat,
-              ),
+            child: AgentChatButton(
+              key: const ValueKey('goal-detail-talk-to'),
+              label: context.messages.goalChatTalkToCoach,
+              onPressed: _openChat,
             ),
           ),
         _GoalActionsMenuButton(

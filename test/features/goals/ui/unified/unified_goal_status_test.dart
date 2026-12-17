@@ -234,7 +234,7 @@ void main() {
           status: UnifiedGoalStatus.noData,
           progress: null,
         ),
-        'No data yet — record a habit or connect a signal to start tracking.',
+        'Nothing recorded yet. Record a habit or add something to track.',
       );
       expect(
         unifiedGoalSummary(

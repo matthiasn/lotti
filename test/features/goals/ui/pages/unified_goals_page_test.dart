@@ -292,7 +292,7 @@ void main() {
     await pump(tester, baseState(), activeAgents: const []);
 
     expect(
-      find.textContaining('Create a goal to bring habits'),
+      find.textContaining('Tell your coach what you want this year'),
       findsOneWidget,
     );
     expect(
@@ -546,7 +546,7 @@ void main() {
       expect(action!.icon, LottiIcons.add);
       expect(
         action!.label,
-        tester.element(find.byType(Consumer)).messages.agentsCreateGoal,
+        tester.element(find.byType(Consumer)).messages.goalSetupTitle,
       );
 
       action!.onPressed();

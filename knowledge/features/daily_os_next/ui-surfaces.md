@@ -967,7 +967,7 @@ waiting to be pointed at the planning chat.
 
 **Status: dark launch, nothing on screen.** The walkthrough config flag seeds
 **off**, and candidate eligibility also requires the separate
-`enable_daily_os_page` rollout flag. Both are watched streams, so changing
+`enable_daily_os_page` flag. Both are watched streams, so changing
 either toggle re-evaluates the eligibility provider without a restart. An armed
 session shows nothing and records no *Shown* event, because the widget that
 recorded it is gone.

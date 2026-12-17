@@ -769,9 +769,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get agentRunningIndicator => 'Běží';
 
   @override
-  String get agentsCreateGoal => 'Nový cílový agent';
-
-  @override
   String get agentSessionProgressTitle => 'Průběh relace';
 
   @override
@@ -923,9 +920,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get agentsPageLoadFailed => 'Agenty se teď nepodařilo načíst.';
-
-  @override
-  String get agentsPageTitle => 'Agenti cílů';
 
   @override
   String get agentStateConsecutiveFailures => 'Po sobě jdoucí selhání';
@@ -8391,15 +8385,15 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalCharterEmpty =>
-      'Řekni svému agentovi, k čemu tento cíl je a jak chceš, aby tě koučoval. Čte to pokaždé, když ti píše.';
+      'Řekni svému kouči, k čemu tento cíl je a jak s tebou má pracovat. Kouč si to přečte před každou odpovědí.';
 
   @override
   String get goalCharterHint =>
-      'K čemu tento cíl je, na čem ti záleží a jak by tě měl tvůj agent koučovat? Například: polož mi každé ráno jednu otázku k zamyšlení.';
+      'K čemu tento cíl je, na čem ti záleží a jak s tebou má tvůj kouč pracovat? Například: polož mi každé ráno jednu otázku k zamyšlení.';
 
   @override
   String get goalCharterOverBudget =>
-      'Tvůj agent dokáže přečíst jen první část. Zkrať záznamy nebo je spoj, aby přečetl všechno.';
+      'Tvůj kouč dokáže přečíst jen první část. Zkrať nebo spoj záznamy, aby se přečetlo všechno.';
 
   @override
   String get goalCharterRecord => 'Mluvit o tomto cíli';
@@ -8466,6 +8460,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalChatTalkToAgent => 'Mluvit s agentem';
 
   @override
+  String get goalChatTalkToCoach => 'Mluvit s koučem';
+
+  @override
   String get goalChatYou => 'Ty';
 
   @override
@@ -8529,7 +8526,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalCheckInsEmptyInvitation =>
-      'Řekni svému agentovi, co se skutečně děje — třicet sekund, vlastními slovy, kdykoli to stojí za řeč.';
+      'Řekni svému kouči, co se skutečně děje — třicet sekund, vlastními slovy, kdykoli to stojí za řeč.';
 
   @override
   String get goalCheckInSessionEdit => 'Upravit čas';
@@ -8668,7 +8665,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalCreateNameLabel => 'Název';
 
   @override
-  String get goalCreateSaveButton => 'Vytvořit agenta';
+  String get goalCreateSaveButton => 'Vytvořit cíl';
 
   @override
   String get goalCreateStatementLabel => 'Znění cíle';
@@ -8714,7 +8711,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalDeleteDialogContent =>
-      'Tím se agent cíle vyřadí a odstraní ze tvého seznamu na všech zařízeních. Tuto akci nelze vrátit zpět.';
+      'Tím se cíl i jeho kouč odstraní ze tvého seznamu na všech zařízeních. Tuto akci nelze vrátit zpět.';
 
   @override
   String get goalDeleteDialogTitle => 'Smazat tento cíl?';
@@ -8739,10 +8736,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalDetailNoReport =>
-      'Zatím žádná zpráva — agent se ozve po první podstatné změně.';
+      'Zatím žádná zpráva. Tvůj kouč ji napíše po první podstatné změně.';
 
   @override
-  String get goalDetailNotFound => 'Tento agent cíle už neexistuje.';
+  String get goalDetailNotFound => 'Tento cíl už neexistuje.';
 
   @override
   String goalDetailReadAsOf(String ago) {
@@ -8753,7 +8750,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalDetailSayingTitle => 'Co říká tvůj agent';
 
   @override
-  String get goalDetailSignalsTitle => 'Signály';
+  String get goalDetailSignalsTitle => 'Měřeno';
 
   @override
   String get goalDetailStatementLabel => 'Tvůj cíl';
@@ -8774,7 +8771,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalDetailWatchingSignals =>
-      'Agent vidí jen signály uvedené tady.';
+      'Tvůj kouč vidí jen to, co je uvedeno zde.';
 
   @override
   String get goalDetailWatchingTitle => 'Sleduje';
@@ -8881,7 +8878,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalFormAddDimension => 'Přidat rozměr';
 
   @override
-  String get goalFormAddSignal => 'Přidat signál';
+  String get goalFormAddSignal => 'Přidat, co sledovat';
 
   @override
   String get goalFormBloodPressureSource =>
@@ -8994,7 +8991,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalFormCompositeRule => 'Jak se tento cíl spojuje';
 
   @override
-  String get goalFormConfirmTitle => 'Seznam se se svým agentem';
+  String get goalFormConfirmTitle => 'Seznam se se svým koučem';
 
   @override
   String get goalFormContinue => 'Pokračovat';
@@ -9044,7 +9041,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalFormFooter =>
-      'Agenta můžeš kdykoli přejmenovat, upravit, pozastavit nebo smazat.';
+      'Cíl můžeš kdykoli přejmenovat, upravit, pozastavit nebo smazat.';
 
   @override
   String get goalFormGenericIntentionWords =>
@@ -9104,7 +9101,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalFormIntentionHelper =>
-      'Řekni to po svém — tak o tom bude tvůj agent mluvit.';
+      'Řekni to po svém — takhle o tom bude tvůj kouč mluvit.';
 
   @override
   String get goalFormIntentionHint =>
@@ -9168,11 +9165,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalFormOpenHabits => 'Nejdřív vytvořit návyk';
 
   @override
-  String get goalFormPersonaLabel => 'Jméno agenta';
+  String get goalFormPersonaLabel => 'Jméno kouče';
 
   @override
   String get goalFormPreservedCriteriaSummary =>
-      'Stávající signály a plán zůstanou přesně zachované.';
+      'To, co se sleduje, i plán zůstanou přesně zachované.';
 
   @override
   String goalFormProgress(int step, int total) {
@@ -9181,7 +9178,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Přidej signál pro sledování návyku, měření nebo času stráveného zápisy.';
+      'Přidej, co sledovat: návyk, měření nebo čas strávený zápisy.';
 
   @override
   String get goalFormRefusalTitle => 'Jak chceš sledovat pokrok?';
@@ -9223,7 +9220,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalFormUnsupportedCriteria =>
-      'Tento cíl používá mapování, které editor nedokáže bezpečně změnit. Stále můžeš přejmenovat cíl, záměr a agenta.';
+      'Tento cíl používá mapování, které editor nedokáže bezpečně změnit. Stále můžeš přejmenovat cíl, záměr a kouče.';
 
   @override
   String get goalFormValidationIdentity => 'Pojmenuj cíl i jeho agenta.';
@@ -9234,10 +9231,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalFormValidationMapping =>
-      'Vyber alespoň jeden signál, který agent opravdu dokáže sledovat.';
+      'Vyber alespoň jednu věc, kterou tvůj kouč opravdu uvidí.';
 
   @override
-  String get goalFormValidationPersona => 'Pojmenuj svého agenta.';
+  String get goalFormValidationPersona => 'Dej svému kouči jméno.';
 
   @override
   String get goalFormValidationTarget =>
@@ -9560,7 +9557,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalQuestionBannerCta => 'Odpovědět v chatu';
 
   @override
-  String get goalQuestionBannerHeadline => 'Tvůj agent má otázku';
+  String get goalQuestionBannerHeadline => 'Tvůj kouč má otázku';
 
   @override
   String get goalQuestionDismiss => 'Zavřít otázku';
@@ -12646,6 +12643,9 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get onboardingCategoryPickOne =>
       'Pro pokračování vyber aspoň jednu oblast.';
+
+  @override
+  String get onboardingCategoryResolution => 'Dát si předsevzetí';
 
   @override
   String get onboardingCategoryTitle => 'Kde má tvoje AI pracovat?';
@@ -19411,7 +19411,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get unifiedGoalsEmptyInvitation =>
-      'Vytvoř si cíl a měj tady pohromadě návyky, signály a vedení svého agenta.';
+      'Řekni svému kouči, co letos chceš. Vznikne z toho cíl s jedním prvním krokem.';
 
   @override
   String get unifiedGoalStatusAchieved => 'Cíl splněn';
@@ -19436,7 +19436,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get unifiedGoalSummaryNoData =>
-      'Zatím žádná data – zaznamenej návyk nebo připoj signál a začni sledovat.';
+      'Zatím nic zaznamenáno. Zaznamenej návyk nebo přidej, co sledovat.';
 
   @override
   String unifiedGoalSummaryPartial(int onTrack, int total) {

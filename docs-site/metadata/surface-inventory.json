@@ -1417,7 +1417,7 @@
     },
     {
       "id": "unified-goals",
-      "title": "Unified Goals tab (experimental)",
+      "title": "Goals tab",
       "kind": "route-page",
       "source": "lib/beamer/locations/goals_location.dart",
       "sourcePattern": "'/goals'",

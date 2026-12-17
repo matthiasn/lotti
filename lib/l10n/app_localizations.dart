@@ -1411,12 +1411,6 @@ abstract class AppLocalizations {
   /// **'Running'**
   String get agentRunningIndicator;
 
-  /// Button/page title for creating a goal agent.
-  ///
-  /// In en, this message translates to:
-  /// **'New goal agent'**
-  String get agentsCreateGoal;
-
   /// No description provided for @agentSessionProgressTitle.
   ///
   /// In en, this message translates to:
@@ -1674,12 +1668,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load your agents right now.'**
   String get agentsPageLoadFailed;
-
-  /// Title of the top-level agents page.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal Agents'**
-  String get agentsPageTitle;
 
   /// No description provided for @agentStateConsecutiveFailures.
   ///
@@ -13934,19 +13922,19 @@ abstract class AppLocalizations {
   /// No description provided for @goalCharterEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Tell your agent what this goal is for and how you want to be coached. It reads this every time it writes to you.'**
+  /// **'Tell your coach what this goal is for and how you want to be coached. Your coach reads this before every reply.'**
   String get goalCharterEmpty;
 
   /// No description provided for @goalCharterHint.
   ///
   /// In en, this message translates to:
-  /// **'What is this goal for, what matters to you, and how should your agent coach you? For example: ask me one guided question each morning.'**
+  /// **'What is this goal for, what matters to you, and how should your coach work with you? For example: ask me one guided question each morning.'**
   String get goalCharterHint;
 
   /// No description provided for @goalCharterOverBudget.
   ///
   /// In en, this message translates to:
-  /// **'Your agent can only read the first part of this. Shorten or combine entries so it reads all of it.'**
+  /// **'Your coach can only read the first part of this. Shorten or combine entries so all of it is read.'**
   String get goalCharterOverBudget;
 
   /// No description provided for @goalCharterRecord.
@@ -14051,6 +14039,12 @@ abstract class AppLocalizations {
   /// **'Talk to agent'**
   String get goalChatTalkToAgent;
 
+  /// Button on a goal's page that opens the conversation with the goal's coach.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to your coach'**
+  String get goalChatTalkToCoach;
+
   /// No description provided for @goalChatYou.
   ///
   /// In en, this message translates to:
@@ -14150,7 +14144,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalCheckInsEmptyInvitation.
   ///
   /// In en, this message translates to:
-  /// **'Tell your agent what is actually going on — thirty seconds, in your own words, whenever it is worth saying.'**
+  /// **'Tell your coach what is actually going on — thirty seconds, in your own words, whenever it is worth saying.'**
   String get goalCheckInsEmptyInvitation;
 
   /// Sets the check-in's time by hand in the composer.
@@ -14370,7 +14364,7 @@ abstract class AppLocalizations {
   /// Submit button of the goal creation form.
   ///
   /// In en, this message translates to:
-  /// **'Create agent'**
+  /// **'Create goal'**
   String get goalCreateSaveButton;
 
   /// Label of the speakable goal statement field.
@@ -14424,7 +14418,7 @@ abstract class AppLocalizations {
   /// Body of the confirmation dialog shown before deleting a goal agent.
   ///
   /// In en, this message translates to:
-  /// **'This retires the goal agent and removes it from your list on every device. This can\'t be undone.'**
+  /// **'This removes the goal and its coach from your list on every device. This can\'t be undone.'**
   String get goalDeleteDialogContent;
 
   /// Title of the confirmation dialog shown before deleting a goal agent.
@@ -14466,13 +14460,13 @@ abstract class AppLocalizations {
   /// Placeholder when a goal agent has not written a report yet.
   ///
   /// In en, this message translates to:
-  /// **'No report yet — the agent reports after its first meaningful change.'**
+  /// **'No report yet. Your coach writes one after the first change that matters.'**
   String get goalDetailNoReport;
 
   /// No description provided for @goalDetailNotFound.
   ///
   /// In en, this message translates to:
-  /// **'This goal agent no longer exists.'**
+  /// **'This goal no longer exists.'**
   String get goalDetailNotFound;
 
   /// Freshness timestamp on the agent's-read card.
@@ -14490,7 +14484,7 @@ abstract class AppLocalizations {
   /// Section heading over the data-signal dimension cards on goal detail.
   ///
   /// In en, this message translates to:
-  /// **'Signals'**
+  /// **'Measured'**
   String get goalDetailSignalsTitle;
 
   /// Caption above the goal statement on the detail page, marking it as the aspiration rather than current status.
@@ -14526,7 +14520,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalDetailWatchingSignals.
   ///
   /// In en, this message translates to:
-  /// **'Your agent only sees the signals listed here.'**
+  /// **'Your coach only sees what is listed here.'**
   String get goalDetailWatchingSignals;
 
   /// No description provided for @goalDetailWatchingTitle.
@@ -14679,7 +14673,7 @@ abstract class AppLocalizations {
   /// Button opening the unified signal picker on the mapping step.
   ///
   /// In en, this message translates to:
-  /// **'Add a signal'**
+  /// **'Add something to track'**
   String get goalFormAddSignal;
 
   /// No description provided for @goalFormBloodPressureSource.
@@ -14833,7 +14827,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Meet your agent'**
+  /// **'Meet your coach'**
   String get goalFormConfirmTitle;
 
   /// No description provided for @goalFormContinue.
@@ -14923,7 +14917,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormFooter.
   ///
   /// In en, this message translates to:
-  /// **'You can rename, retarget, pause or delete this agent anytime.'**
+  /// **'You can rename, retarget, pause or delete this goal anytime.'**
   String get goalFormFooter;
 
   /// No description provided for @goalFormGenericIntentionWords.
@@ -15018,7 +15012,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormIntentionHelper.
   ///
   /// In en, this message translates to:
-  /// **'Say it your way — this is how your agent will talk about it.'**
+  /// **'Say it your way — this is how your coach will talk about it.'**
   String get goalFormIntentionHelper;
 
   /// No description provided for @goalFormIntentionHint.
@@ -15100,13 +15094,13 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormPersonaLabel.
   ///
   /// In en, this message translates to:
-  /// **'Agent name'**
+  /// **'Coach\'s name'**
   String get goalFormPersonaLabel;
 
   /// No description provided for @goalFormPreservedCriteriaSummary.
   ///
   /// In en, this message translates to:
-  /// **'The existing signals and schedule will be preserved exactly.'**
+  /// **'What is tracked and its schedule will be kept exactly as they are.'**
   String get goalFormPreservedCriteriaSummary;
 
   /// No description provided for @goalFormProgress.
@@ -15118,7 +15112,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormRefusalBody.
   ///
   /// In en, this message translates to:
-  /// **'Add a signal to track a habit, a measurement or time spent checking in.'**
+  /// **'Add something to track: a habit, a measurement or time spent checking in.'**
   String get goalFormRefusalBody;
 
   /// No description provided for @goalFormRefusalTitle.
@@ -15190,7 +15184,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormUnsupportedCriteria.
   ///
   /// In en, this message translates to:
-  /// **'This goal uses a mapping this editor can’t safely rewrite. You can still rename the goal, its intention and its agent.'**
+  /// **'This goal uses a mapping this editor can’t safely rewrite. You can still rename the goal, its intention and its coach.'**
   String get goalFormUnsupportedCriteria;
 
   /// No description provided for @goalFormValidationIdentity.
@@ -15208,13 +15202,13 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormValidationMapping.
   ///
   /// In en, this message translates to:
-  /// **'Choose at least one signal the agent can actually observe.'**
+  /// **'Choose at least one thing your coach can actually see.'**
   String get goalFormValidationMapping;
 
   /// Validation anchored to the agent persona field.
   ///
   /// In en, this message translates to:
-  /// **'Give your agent a name.'**
+  /// **'Give your coach a name.'**
   String get goalFormValidationPersona;
 
   /// Inline error on a mapping signal's target input when the target is missing or not positive
@@ -15645,7 +15639,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalQuestionBannerHeadline.
   ///
   /// In en, this message translates to:
-  /// **'Your agent has a question'**
+  /// **'Your coach has a question'**
   String get goalQuestionBannerHeadline;
 
   /// Tooltip of the close button on the agent's question bubble above a goal's action bar.
@@ -20808,6 +20802,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick at least one area to continue.'**
   String get onboardingCategoryPickOne;
+
+  /// Button on the last first-run step, under the areas: writes the chosen areas and opens the guided setup of a goal instead of a first task.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a resolution'**
+  String get onboardingCategoryResolution;
 
   /// No description provided for @onboardingCategoryTitle.
   ///
@@ -31634,7 +31634,7 @@ abstract class AppLocalizations {
   /// No description provided for @unifiedGoalsEmptyInvitation.
   ///
   /// In en, this message translates to:
-  /// **'Create a goal to bring habits, signals, and your agent\'s guidance together here.'**
+  /// **'Tell your coach what you want this year. It becomes a goal with one first step.'**
   String get unifiedGoalsEmptyInvitation;
 
   /// No description provided for @unifiedGoalStatusAchieved.
@@ -31664,7 +31664,7 @@ abstract class AppLocalizations {
   /// Templated goal-card summary for a goal with no recorded data yet — a setup nudge, not an error.
   ///
   /// In en, this message translates to:
-  /// **'No data yet — record a habit or connect a signal to start tracking.'**
+  /// **'Nothing recorded yet. Record a habit or add something to track.'**
   String get unifiedGoalSummaryNoData;
 
   /// Templated goal-card summary when only some habit dimensions are on track. Deterministic, computed locally.

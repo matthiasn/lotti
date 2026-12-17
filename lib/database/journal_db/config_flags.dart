@@ -45,14 +45,14 @@ Future<void> initConfigFlags(
     const ConfigFlag(
       name: enableAiSummaryTtsFlag,
       description: 'Enable local AI summary playback?',
-      status: false,
+      status: true,
     ),
   );
   await db.insertFlagIfNotExists(
     const ConfigFlag(
       name: enableCompanionFlag,
       description: 'Show the companion character beside spoken summaries?',
-      status: false,
+      status: true,
     ),
   );
   await db.insertFlagIfNotExists(
@@ -137,14 +137,14 @@ Future<void> initConfigFlags(
     const ConfigFlag(
       name: enableUnifiedGoalsFlag,
       description: 'Enable unified Goals page?',
-      status: false,
+      status: true,
     ),
   );
   await db.insertFlagIfNotExists(
     const ConfigFlag(
       name: enableDailyOsPageFlag,
       description: 'Enable DailyOS Page?',
-      status: false,
+      status: true,
     ),
   );
   await db.insertFlagIfNotExists(
@@ -225,7 +225,7 @@ Future<void> initConfigFlags(
       status: true,
     ),
   );
-  await _turnOnTaskDocuments(db);
+  await _turnOnUnlessChosen(db);
 
   await db.insertFlagIfNotExists(
     const ConfigFlag(
@@ -242,17 +242,34 @@ Future<void> initConfigFlags(
   }
 }
 
-/// Task documents are on by default (ADR 0190). An install that seeded the
-/// flag off still holds that `false`, which seeding never overwrites, so it
-/// is turned on here — but only while no version stamps it: a stamp means
-/// someone set it, here or on a synced device, and their choice stays. The
-/// write stamps it, so this runs once.
-Future<void> _turnOnTaskDocuments(JournalDb db) async {
-  final flag = await db.getConfigFlagByName(enableTaskDocumentsFlag);
-  if (flag == null || flag.status) return;
-  final stamped = await db.stampedConfigFlags();
-  if (stamped.any((row) => row.flag.name == enableTaskDocumentsFlag)) return;
-  await db.upsertConfigFlag(flag.copyWith(status: true));
+/// Flags that older builds seeded off and that are on by default now: task
+/// documents (ADR 0190), and Goals, the companion, read-aloud and the Day
+/// page, which the goal coaching is made of (ADR 0197).
+const defaultOnSinceSeededOff = <String>[
+  enableTaskDocumentsFlag,
+  enableUnifiedGoalsFlag,
+  enableCompanionFlag,
+  enableAiSummaryTtsFlag,
+  enableDailyOsPageFlag,
+];
+
+/// An install that seeded one of [defaultOnSinceSeededOff] off still holds
+/// that `false`, which seeding never overwrites, so it is turned on here —
+/// but only while no version stamps it: a stamp means someone set it, here
+/// or on a synced device, and their choice stays. The write stamps it, so
+/// this runs once per flag.
+Future<void> _turnOnUnlessChosen(JournalDb db) async {
+  Set<String>? stamped;
+  for (final name in defaultOnSinceSeededOff) {
+    final flag = await db.getConfigFlagByName(name);
+    if (flag == null || flag.status) continue;
+    // Read only when a flag is off, which on most starts none is.
+    stamped ??= {
+      for (final row in await db.stampedConfigFlags()) row.flag.name,
+    };
+    if (stamped.contains(name)) continue;
+    await db.upsertConfigFlag(flag.copyWith(status: true));
+  }
 }
 
 /// Flags the app no longer defines, deleted from existing installs on start.

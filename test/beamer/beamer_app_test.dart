@@ -1049,7 +1049,7 @@ void main() {
           icon: LottiIcons.chat,
         ),
         2: (label: messages.projectCreateButton, worded: false, icon: add),
-        3: (label: messages.agentsCreateGoal, worded: false, icon: add),
+        3: (label: messages.goalSetupTitle, worded: false, icon: add),
         4: (label: messages.habitEditorCreateTitle, worded: false, icon: add),
         5: (label: null, worded: false, icon: add),
         6: (label: messages.relationshipCreateTitle, worded: true, icon: add),

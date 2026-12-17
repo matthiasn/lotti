@@ -312,7 +312,7 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
           ? null
           : DesignSystemBottomNavigationFabPadding(
               child: DesignSystemFloatingActionButton(
-                semanticLabel: messages.agentsCreateGoal,
+                semanticLabel: messages.goalSetupTitle,
                 onPressed: createGoalFromGoalsList,
               ),
             ),
@@ -596,7 +596,7 @@ class _NoGoalsYet extends StatelessWidget {
         hint: context.messages.unifiedGoalsEmptyInvitation,
         action: DesignSystemButton(
           key: const ValueKey('unified-goals-empty-cta'),
-          label: context.messages.agentsCreateGoal,
+          label: context.messages.goalSetupTitle,
           leadingIcon: LottiIcons.add,
           variant: DesignSystemButtonVariant.secondary,
           onPressed: createGoalFromGoalsList,
@@ -663,7 +663,7 @@ MobileNavDockAction unifiedGoalsDockAction(
   BuildContext context,
   WidgetRef ref,
 ) => MobileNavDockAction.glyph(
-  label: context.messages.agentsCreateGoal,
+  label: context.messages.goalSetupTitle,
   icon: LottiIcons.add,
   onPressed: createGoalFromGoalsList,
 );

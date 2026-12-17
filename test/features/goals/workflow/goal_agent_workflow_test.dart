@@ -3115,7 +3115,7 @@ void main() {
         expect(isGoalQuestionNudge(banner), isTrue);
         expect(banner.provenance[goalNudgeQuestionMessageKey], question.id);
         // The app's words, never the model's: it is seen outside the goal.
-        expect(banner.brief.headline, 'Your agent has a question');
+        expect(banner.brief.headline, 'Your coach has a question');
         expect(banner.brief.cta, 'Answer in chat');
       },
     );
@@ -7815,7 +7815,7 @@ void main() {
           agentId: agentId,
           status: NudgeStatus.active,
           brief: const NudgeBrief(
-            headline: 'Your agent has a question',
+            headline: 'Your coach has a question',
             tone: NudgeTone.encourage,
             animation: NudgeBannerAnimation.steady,
           ),

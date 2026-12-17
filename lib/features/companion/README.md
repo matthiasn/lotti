@@ -6,7 +6,7 @@ appearing in a video. A person can choose a grandpa, an aunt or an uncle
 in her place, and a cat and a red panda stand in for her in the widgetbook: the same rig, another
 species.
 
-**Status: first appearance, behind a flag.** With **Companion**
+**Status: on by default (ADR 0197).** With **Companion**
 (`enable_companion`, Settings › Advanced Settings › Config Flags) and **AI
 summary playback** on, she stands beside a task's AI summary and speaks it
 when its read-aloud control is pressed, sits in the Day page header,

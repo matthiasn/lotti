@@ -645,7 +645,7 @@ class _CreateGoalAgentPageState extends ConsumerState<CreateGoalAgentPage>
 
     final pageTitle = _editing
         ? messages.goalFormEditTitle
-        : messages.agentsCreateGoal;
+        : messages.goalSetupTitle;
     final primaryLabel = switch (_step) {
       _GoalFormStep.intention => messages.goalFormContinue,
       _GoalFormStep.mapping when _editing => messages.goalFormSaveChanges,

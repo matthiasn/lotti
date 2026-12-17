@@ -450,7 +450,7 @@ Future<void> _capture(
   if (cards) {
     // Past the read: the next step, the promise and what the goal is for.
     await tester.drag(
-      find.text('AI summary'),
+      find.text('Your coach'),
       const Offset(0, -620),
       warnIfMissed: false,
     );

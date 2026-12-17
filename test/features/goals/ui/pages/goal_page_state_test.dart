@@ -54,7 +54,7 @@ void main() {
   testWidgets('a goal that is gone says so, with no retry', (tester) async {
     await pump(tester, GoalPageStateKind.notFound, onRetry: () {});
 
-    expect(find.text('This goal agent no longer exists.'), findsOneWidget);
+    expect(find.text('This goal no longer exists.'), findsOneWidget);
     expect(find.byKey(const ValueKey('goal-page-retry')), findsNothing);
   });
 }

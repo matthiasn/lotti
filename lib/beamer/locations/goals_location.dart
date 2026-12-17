@@ -70,7 +70,7 @@ class GoalsLocation extends BeamLocation<BeamState> {
       if (state.uri.path == '/goals/create')
         BeamPage(
           key: const ValueKey('goals-create'),
-          title: messages.agentsCreateGoal,
+          title: messages.goalSetupTitle,
           child: CreateGoalAgentPage(
             initialIntention: state.uri.queryParameters[goalIntentionParam],
           ),

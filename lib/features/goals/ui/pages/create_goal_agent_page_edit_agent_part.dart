@@ -51,11 +51,11 @@ class _EditAgentSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    // The shared section a person's form ends on too, so both editors close
-    // on the same *Your agent*.
+    // The shared section a person's form ends on too; here it is named for
+    // the coach, as the rest of the goal's pages are.
     return AgentFormSection(
       key: const ValueKey('goal-form-agent-section'),
-      title: messages.agentFormSectionTitle,
+      title: messages.goalCoachTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
