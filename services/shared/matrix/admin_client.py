@@ -305,6 +305,32 @@ class SynapseAdminClient(SynapseClientBase):
             raise ProvisioningError(f"Synapse did not return a purge_id for room {room_id}")
         return PurgeHandle(purge_id=purge_id, room_id=room_id)
 
+    async def list_local_users(self) -> list[str]:
+        """Every local account's MXID, deactivated and locked ones included: their media still takes space.
+
+        Raises:
+            httpx.HTTPStatusError: If Synapse rejects the request.
+        """
+        client = self._client()
+        headers = await self._auth_headers(client)
+
+        users: list[str] = []
+        params: dict = {"limit": 100, "deactivated": "true", "locked": "true"}
+        for _ in range(MAX_MEDIA_PAGES):
+            resp = await client.get("/_synapse/admin/v2/users", headers=headers, params=params)
+            resp.raise_for_status()
+            payload = resp.json()
+
+            page = payload.get("users", [])
+            users += [user["name"] for user in page]
+            next_token = payload.get("next_token")
+            if next_token is None or not page:
+                return users
+            params = {**params, "from": next_token}
+
+        logger.warning("Stopped paging users after %s pages; some were not listed", MAX_MEDIA_PAGES)
+        return users
+
     async def list_user_media_before(self, user_mxid: str, before_ts_ms: int) -> list[dict]:
         """List the media a user uploaded strictly before a timestamp, oldest first.
 
