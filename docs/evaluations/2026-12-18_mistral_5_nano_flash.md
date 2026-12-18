@@ -14,8 +14,8 @@ other, from one run per model, and should not be read as a ranking. What does
 show up consistently across all three samples:
 
 - **Both Mistral 5 models miss goal-agent actions** (much reduced, not
-  removed: Flash 98–99 and Nano 94 with the prompt of §7 and the extra turn of
-  §8). On `goals`, DeepSeek
+  removed: Flash 94–99 and Nano 95–97 with the prompt of §7 and the extra turn
+  of §8). On `goals`, DeepSeek
   passed 88/102, Flash 67 and Nano 62. 33 of the Mistral misses are
   `missingExpectedToolCall`, and they fail 3 out of 3 samples on the same
   scenarios. The model says what it will do ("mark the goal off track, refresh
@@ -270,8 +270,9 @@ lets a goal wake take one more turn when its reply announced a call it did
 not make. `reply_to_user` gained an optional `announcedActions`, the write
 tools whose effect the message tells the user about. When one of those tools
 was offered but not made, the strategy asks for it once
-(`GoalAnnouncedActions`). The eval's strategy shares that code, so the Gym
-scores the turn the app would take. Same setup as §7: `goals` and
+(`GoalAnnouncedActions`). The eval's strategy shares that code and production's
+acceptance checks (ADR 0199 decision 5 names the few it cannot model), so the
+Gym scores the turn the app would take. Same setup as §7: `goals` and
 `goal-outcomes`, 3 samples per run, Mistral API, no thinking level sent (§2).
 
 | `goals` (of 102) | Mistral 5 Flash | Mistral 5 Nano | DeepSeek V4.1 Flash |
@@ -279,19 +280,28 @@ scores the turn the app would take. Same setup as §7: `goals` and
 | Original prompt (§7) | 67 | 62 | 88, 85, 85 |
 | §7 prompt | 92, 96 | 91, 91 | 87, 87, 87 |
 | Extra turn, closing lines reworded for review | 101, 100 | 96, 95 | 85, 85, 85 |
-| **Shipped: extra turn, §7 closing lines** | **99, 98** | **94, 94** | **90, 84, 87** |
+| Extra turn, §7 closing lines | 99, 98 | 94, 94 | 90, 84, 87 |
+| **Shipped: the above after the second review round** | **94, 99** | **95, 97** | **87, 88, 85** |
 
-- **The extra turn is what moved Mistral 5.** Flash and Nano now pass every
-  scenario they used to fail with "I'm proposing that change" or "I'll
-  remember that" and no call (`evo_adjust_target`, `evo_replace_metric`,
+The second review round made the eval count a write as made only when
+production would keep it, took announcements only from a reply production
+accepts, and let a recall's turn carry the request too. Flash's 94 is its
+restraint scenarios (5 misses) and banner details, none of them a claim
+without a call.
+
+- **The extra turn is what moved Mistral 5.** The scenarios Flash and Nano
+  used to fail with "I'm proposing that change" or "I'll remember that" and no
+  call (`evo_adjust_target`, `evo_replace_metric`,
   `journal_remember_from_chat`, `ad_requested_while_ineligible`,
-  `tone_roast_request`: no failures in the shipped rows). What remains is the
-  restraint scenarios of §7 (`gp_noop`, `journal_quiet_wake_stays_quiet`), an
-  extra banner in `ad_no_double` (1–2 of 6), and a few report-content
-  misses.
+  `tone_roast_request`) no longer fail for a missing call in the shipped rows.
+  Flash failed one of them once, writing a forbidden term into a banner. What
+  remains is the restraint scenarios of §7 (`gp_noop`,
+  `journal_quiet_wake_stays_quiet`), an occasional extra banner in
+  `ad_no_double`, and a few report-content misses.
 - **DeepSeek uses the field and does not regress.** 54 of its replies in the
-  third row carried `announcedActions`. With the shipped prompt its pooled
-  `goals` passes are 261 of 306, against 258 on the original prompt.
+  third row carried `announcedActions`. Its pooled `goals` passes are 261 of
+  306 in the fourth row and 260 in the shipped one, against 258 on the
+  original prompt.
 - **The rewording in the third row cost DeepSeek.** To answer two review
   comments, the closing lines said "searched memory (alone, first)" and "unless
   its call was made this wake". DeepSeek then restated the current target less
@@ -300,20 +310,25 @@ scores the turn the app would take. Same setup as §7: `goals` and
   two points moved to where they apply: the `search_goal_memory` description
   says to call it alone first, and the forced banner reply says the call was
   already made this wake.
-- **Two scenarios to watch on DeepSeek.** With the shipped prompt,
+- **Scenarios to watch on DeepSeek.** In both of the last two rows,
   `gp_slightly_off` passed 5 of 9 (round 5: 8 of 9), still the junk banner
-  call. In `goal-outcomes`, `off_track_reuses_top_rated` created a fresh
+  call. `evo_adjust_target` passed 8 and then 5 of 9: the reply proposes the
+  change but leaves out the current target. In `goal-outcomes`, `off_track_reuses_top_rated` created a fresh
   banner instead of rerunning the top-rated one in 2 of 9 samples, where the
   prompt only says to prefer the rerun. Both are scheduled wakes with no reply,
   where neither the extra turn nor the forced reply runs. Neither was seen in
   the earlier rounds.
 
-The shipped rows ran at `c699590669`, the third-row rows at `08242d984f`.
-Both are pre-squash commits; `lib/` at `c699590669` is byte-identical to the
-merged change. Ledger rows: `20261218T191528Z-4d2b21b23dc0`, `-6260dadd9b12`
-(Flash), `20261218T191529Z-7b07b9b47a59`, `-5deba982c503` (Nano),
+The shipped rows ran at `ca06638eb2`, the fourth row at `c699590669` and the
+third at `08242d984f`, all pre-squash commits. `lib/` and `test/` at
+`ca06638eb2` are byte-identical to the merged change. Shipped ledger rows:
+`20261218T194942Z-3954e0db7bfa`, `20261218T194943Z-c87ca2a65d9c` (Flash),
+`20261218T194944Z-de05057e065a`, `-a20408c3cbb2` (Nano),
+`20261218T194945Z-089c0b563e04`, `20261218T194946Z-18ec340ea004`,
+`-11b89b2ca589` (DeepSeek). Fourth row: `20261218T191528Z-4d2b21b23dc0`,
+`-6260dadd9b12`, `20261218T191529Z-7b07b9b47a59`, `-5deba982c503`,
 `20261218T191530Z-10fa7448f29b`, `-b5faa361cfc9`,
-`20261218T191531Z-f7b438bb5c46` (DeepSeek). Third row:
+`20261218T191531Z-f7b438bb5c46`. Third row:
 `20261218T185849Z-053d24cecb7a`, `20261218T185850Z-dbbf9a8fe719`,
 `20261218T185851Z-5e437bc54f57`, `-5902add13c88`,
 `20261218T185852Z-0b43ab0140e6`, `-4cb5c1b49315`,
