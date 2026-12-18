@@ -21,7 +21,7 @@ in it since 2022.
      the app; if a case id is renamed, rename it here too. Never commit images. -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-dark.webp">
-  <img alt="Lotti on desktop: the Day page with the day's focus and planned time by category, a day briefing with a goal's next step to mark done, and the plan, beside the planner chat proposing moves to accept or reject" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-light.webp">
+  <img alt="Lotti on desktop: the Day page with the day's focus, planned time by category, a goal's next step to mark done and the plan, beside the planner chat proposing moves to accept or reject" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-light.webp">
 </picture>
 
 **[Install](#install)** · [Manual](https://matthiasn.github.io/lotti/manual/development/) ·
