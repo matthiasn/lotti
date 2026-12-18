@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -102,6 +103,7 @@ class DayAgentOutputTokenBudgetPolicy {
     this.chat = 8192,
     this.digest = 16384,
     this.general = 4096,
+    this.reasoningChatOrDraft = 32768,
   });
 
   final int capture;
@@ -113,14 +115,27 @@ class DayAgentOutputTokenBudgetPolicy {
   final int digest;
   final int general;
 
-  int forKind(DayAgentWakeKind kind) => switch (kind) {
-    DayAgentWakeKind.capture => capture,
-    DayAgentWakeKind.draft => draft,
-    DayAgentWakeKind.refine => refine,
-    DayAgentWakeKind.chat => chat,
-    DayAgentWakeKind.digest => digest,
-    DayAgentWakeKind.general => general,
-  };
+  /// A reasoning model's chat and draft turns: its reasoning counts against
+  /// the ceiling (Mistral 5 Nano wrote up to 14.7k at `low`).
+  final int reasoningChatOrDraft;
+
+  int forKind(DayAgentWakeKind kind, {bool reasoning = false}) =>
+      switch (kind) {
+        DayAgentWakeKind.capture => capture,
+        DayAgentWakeKind.draft when reasoning => reasoningChatOrDraft,
+        DayAgentWakeKind.draft => draft,
+        DayAgentWakeKind.refine => refine,
+        DayAgentWakeKind.chat when reasoning => reasoningChatOrDraft,
+        DayAgentWakeKind.chat => chat,
+        DayAgentWakeKind.digest => digest,
+        DayAgentWakeKind.general => general,
+      };
+
+  /// This policy's ceiling, lowered (never raised) by [model]'s own.
+  int ceilingFor(DayAgentWakeKind kind, AiConfigModel? model) {
+    final budget = forKind(kind, reasoning: model?.isReasoningModel ?? false);
+    return math.min(budget, model?.maxCompletionTokens ?? budget);
+  }
 }
 
 /// A provider exhausted the output ceiling before completing its response.

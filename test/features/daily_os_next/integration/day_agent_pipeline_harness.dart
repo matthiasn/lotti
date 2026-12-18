@@ -819,4 +819,6 @@ const _evalCategories = [
   ('cat-strategy', 'Strategy'),
   ('cat-support', 'Support'),
   ('cat-wellbeing', 'Wellbeing'),
+  // Every day-planning scenario's work sits here (`evalDefaultCategoryId`).
+  ('cat-work', 'Work'),
 ];

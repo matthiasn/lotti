@@ -805,6 +805,36 @@ void main() {
       expect(policy.forKind(DayAgentWakeKind.general), 4096);
     });
 
+    test('a reasoning model gets 32k for chat and draft turns, since its '
+        'reasoning counts against the ceiling; its row may only lower it', () {
+      const policy = DayAgentOutputTokenBudgetPolicy();
+      final plain = testAiModel();
+      final reasoning = plain.copyWith(isReasoningModel: true);
+
+      for (final kind in [DayAgentWakeKind.chat, DayAgentWakeKind.draft]) {
+        expect(policy.ceilingFor(kind, plain), 8192);
+        expect(policy.ceilingFor(kind, null), 8192);
+        expect(policy.ceilingFor(kind, reasoning), 32768);
+        expect(
+          policy.ceilingFor(
+            kind,
+            reasoning.copyWith(maxCompletionTokens: 2000),
+          ),
+          2000,
+        );
+        expect(
+          policy.ceilingFor(
+            kind,
+            reasoning.copyWith(maxCompletionTokens: 65536),
+          ),
+          32768,
+        );
+      }
+      // Only chat and draft serialize a day's blocks.
+      expect(policy.ceilingFor(DayAgentWakeKind.capture, reasoning), 4096);
+      expect(policy.ceilingFor(DayAgentWakeKind.digest, reasoning), 16384);
+    });
+
     test('rejects a non-positive provider ceiling', () {
       expect(
         () => DayAgentOutputBudgetInferenceRepository(

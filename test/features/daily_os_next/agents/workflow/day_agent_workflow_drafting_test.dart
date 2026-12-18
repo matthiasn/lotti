@@ -5,6 +5,46 @@ void main() {
 
   // Owns drafting-wake terminal plan enforcement.
   group('DayAgentWorkflow', () {
+    test('a drafting wake on a reasoning model gets the reasoning ceiling, '
+        'since its reasoning counts against it', () async {
+      when(
+        () => aiConfigRepository.getConfigsByType(AiConfigType.model),
+      ).thenAnswer(
+        (_) async => [
+          testAiModel(
+            id: 'model-day',
+            providerModelId: 'models/day',
+            inferenceProviderId: 'provider-day',
+          ).copyWith(isReasoningModel: true),
+        ],
+      );
+      final planService = MockDayAgentPlanService();
+      stubDraftingPlanContext(planService);
+      stubSuccessfulDraftToolCall(planService);
+
+      await withClock(
+        Clock.fixed(DateTime(2026, 5, 26, 0, 30)),
+        () => workflow(planService: planService).execute(
+          agentIdentity: identity(),
+          runKey: runKey,
+          triggerTokens: {
+            dayAgentDraftingToken(dayId),
+            dayAgentPlanningDayToken(dayId),
+          },
+          threadId: threadId,
+        ),
+      );
+
+      final traced =
+          conversationRepository.sendMessageCalls.first.inferenceRepo
+              as DayAgentTracingInferenceRepository;
+      final bounded = traced.delegate as DayAgentTimeoutInferenceRepository;
+      final outputBudget =
+          bounded.delegate as DayAgentOutputBudgetInferenceRepository;
+      expect(outputBudget.wakeKind, DayAgentWakeKind.draft);
+      expect(outputBudget.maxCompletionTokens, 32768);
+    });
+
     group('drafting wake final plan enforcement', () {
       test(
         'rejects an empty closed draft that silently omits selected work',

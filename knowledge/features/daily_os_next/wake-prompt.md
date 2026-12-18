@@ -5,7 +5,7 @@ description: Tagged plaintext sections ordered stable-to-volatile for prefix cac
 resource: ../../../lib/features/daily_os_next/agents/prompt/day_agent_prompt_sections.dart
 tags: [daily-os, prompt, context, prefix-cache, memory]
 status: stable
-generated: { by: claude-code/fable-5.1, at: 2026-10-27T01:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-18T22:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: wake-trace
@@ -27,7 +27,7 @@ sources:
   - id: inference-boundaries
     resource: ../../../lib/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart
     title: Per-mode inference deadlines and output ceilings
-    last_modified: 2026-10-18
+    last_modified: 2026-12-18
   - id: sections
     resource: ../../../lib/features/daily_os_next/agents/prompt/day_agent_prompt_sections.dart
     title: Prompt section tags
@@ -88,20 +88,26 @@ the time remaining in the original budget; streamed reasoning never resets it.
 
 Every provider turn also receives a mode-specific output ceiling:
 
-| Wake | Maximum completion tokens |
-|---|---:|
-| Capture parse | 4,096 |
-| Day draft | 8,192 |
-| Refine | 4,096 |
-| Coordinator digest | 16,384 |
-| Other day-agent wake | 4,096 |
+| Wake | Maximum completion tokens | On a reasoning model |
+|---|---:|---:|
+| Capture parse | 4,096 | 4,096 |
+| Day draft | 8,192 | 32,768 |
+| Planning chat | 8,192 | 32,768 |
+| Refine | 4,096 | 4,096 |
+| Coordinator digest | 16,384 | 16,384 |
+| Other day-agent wake | 4,096 | 4,096 |
 
-The draft ceiling is larger because its terminal tool serializes the complete
-block list. Digests receive extra headroom after repeated truncation at the
+The draft and chat ceilings are larger because a draft or chat turn can
+serialize the complete block list. A reasoning model (`isReasoningModel` on its
+row) gets 32,768 for both, because its reasoning counts against the ceiling.
+Mistral 5 Nano reasoned 7–8k tokens on a first chat turn at `low` and failed
+about one chat in three at 8,192. The wake's deadline (90 s for chat, the
+user's draft deadline) still bounds how long such a turn can take. Digests receive extra headroom after repeated truncation at the
 previous ceiling. The others produce smaller artifacts. These are injected through
 `DayAgentOutputTokenBudgetPolicy`, then clamped around the resolved provider
-repository. A lower `AiConfigModel.maxCompletionTokens` on the selected thinking
-model further reduces the ceiling; callers can request less but cannot bypass
+repository by `DayAgentOutputTokenBudgetPolicy.ceilingFor`. A lower
+`AiConfigModel.maxCompletionTokens` on the selected thinking model further
+reduces the ceiling; callers can request less but cannot bypass
 either maximum.
 
 When reported effective completion usage exceeds 4,096 tokens, the wrapper logs
