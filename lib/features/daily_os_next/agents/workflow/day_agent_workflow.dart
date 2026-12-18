@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
@@ -600,10 +599,9 @@ class DayAgentWorkflow with AgentErrorLogging {
       final outputBudgetRepo = DayAgentOutputBudgetInferenceRepository(
         delegate: cloudInferenceRepo,
         wakeKind: wakeKind,
-        maxCompletionTokens: math.min(
-          outputTokenBudgets.forKind(wakeKind),
-          resolvedProfile.thinkingModel?.maxCompletionTokens ??
-              outputTokenBudgets.forKind(wakeKind),
+        maxCompletionTokens: outputTokenBudgets.ceilingFor(
+          wakeKind,
+          resolvedProfile.thinkingModel,
         ),
         domainLogger: domainLogger,
       );
