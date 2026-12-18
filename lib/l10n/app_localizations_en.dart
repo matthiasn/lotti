@@ -4903,6 +4903,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Evening plan';
 
   @override
+  String get dailyOsGoalsToday => 'Your goals today';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'That action didn\'t finish. Your recording is still safe—try again.';
 

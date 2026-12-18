@@ -7,14 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/evening_plan.dart';
-import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/ui/agent_automation_row.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
@@ -27,16 +25,9 @@ import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.d
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
-import 'package:lotti/features/daily_os_next/state/day_goal_steps_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
-import 'package:lotti/features/goals/logic/goal_home.dart';
-import 'package:lotti/features/goals/logic/goal_today_session.dart';
-import 'package:lotti/features/goals/state/goal_home_providers.dart';
-import 'package:lotti/features/goals/ui/pages/goal_today_session_page.dart';
-import 'package:lotti/features/goals/ui/unified/unified_goal_row.dart';
-import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/tts/state/tts_audio_player.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_model_repository.dart';
@@ -52,9 +43,9 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
+import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/ai_config_factories.dart';
-import '../../../goals/helpers/goal_home_fixtures.dart';
 import '../../../tts/test_utils.dart';
 
 final _day = DateTime(2026, 6, 8);
@@ -91,6 +82,14 @@ final DayBriefingReport _written = (
   writtenAt: DateTime(2026, 6, 8, 12),
 );
 
+/// A day whose briefing is already written.
+class _Written extends DayBriefingController {
+  new() : super(_day);
+
+  @override
+  DayBriefingState build() => (report: _written, writing: false, error: null);
+}
+
 void main() {
   setUpAll(registerAllFallbackValues);
 
@@ -98,10 +97,13 @@ void main() {
   late Future<DayBriefingReport> Function() answer;
   late MockChecklistRepository checklists;
   late List<Task> dueTasks;
+  // Set: the next read of the due tasks waits for it.
+  Completer<void>? holdDue;
 
   setUp(() {
     briefed = [];
     dueTasks = const [];
+    holdDue = null;
     answer = () async => _written;
     checklists = MockChecklistRepository();
     when(
@@ -117,6 +119,8 @@ void main() {
     String? focusTaskId,
     ResolvedAgentSetup? setup,
     List<Override> extra = const [],
+    // The card opens folded; the tests of what it holds unfold it first.
+    bool open = true,
   }) async {
     dueTasks = due;
     await tester.pumpWidget(
@@ -127,9 +131,10 @@ void main() {
         overrides: [
           dayDueTasksProvider(
             _day,
-          ).overrideWith(
-            (ref) async => (notDone: dueTasks, done: const <Task>[]),
-          ),
+          ).overrideWith((ref) async {
+            await holdDue?.future;
+            return (notDone: dueTasks, done: const <Task>[]);
+          }),
           dayFocusProvider(_day).overrideWith(
             (ref) async => focusTaskId == null
                 ? null
@@ -162,6 +167,10 @@ void main() {
         mediaQueryData: const MediaQueryData(size: Size(1280, 900)),
       ),
     );
+    await tester.pump();
+    await tester.pump();
+    if (!open) return;
+    await tester.tap(find.byKey(const ValueKey('day_briefing_fold')));
     await tester.pump();
     await tester.pump();
   }
@@ -462,209 +471,73 @@ void main() {
     expect(stage.spokenText, spokenDayBriefing(_written));
   });
 
-  group('today the card leads with the goals', () {
-    final now = DateTime(2026, 6, 8, 9);
-    final today = GoalWindow.dayUtc(now);
-    final swim = goalTestIdentity('goal-swim', 'Swim to the far floe');
-    final rest = goalTestIdentity('goal-rest', 'Rest on Sundays');
-    final rows = {swim.agentId: goalTestOpenRow('Morning swim', today: today)};
-    late GoalHomeEntries home;
-
-    setUp(
-      () => home = (
-        resolved: true,
-        entries: [
-          goalTestHomeEntry(swim, rows[swim.agentId]!),
-          goalTestHomeEntry(rest, GoalHomeRow.none),
-        ],
-      ),
-    );
-
-    List<Override> goals({DateTime? at, Map<String, GoalHomeRow>? live}) => [
-      habitsNowProvider.overrideWithValue(() => at ?? now),
-      goalHomeEntriesProvider.overrideWith((ref) => home),
-      ...goalHomeBlockOverrides([swim, rest], live ?? rows),
-      domainLoggerProvider.overrideWithValue(MockDomainLogger()),
-    ];
-
-    final voice = [
-      configFlagProvider.overrideWith(
-        (ref, flagName) => Stream.value(flagName == enableAiSummaryTtsFlag),
-      ),
-      ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
-    ];
-
-    testWidgets('her line and the goals that ask for something stand above '
-        'the written briefing, without a model', (tester) async {
-      await pump(
-        tester,
-        due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
-        extra: goals(),
-      );
-      final messages = tester.element(find.byType(DayBriefingCard)).messages;
-
-      expect(find.text('One goal needs you today.'), findsOneWidget);
-      // The goal's own row, with the button that records it.
-      expect(
-        tester
-            .widgetList<UnifiedGoalRow>(find.byType(UnifiedGoalRow))
-            .map((row) => row.identity.agentId),
-        [swim.agentId],
-      );
-      expect(find.text('Today: Morning swim'), findsOneWidget);
-      expect(briefed, isEmpty);
-
-      await tester.tap(find.text(messages.taskAgentUpdateNow));
-      await tester.pump();
-      await tester.pump();
-
-      double top(Finder finder) => tester.getTopLeft(finder).dy;
-      final line = top(find.byKey(const ValueKey('day_briefing_goal_line')));
-      final blocks = top(
-        find.byKey(const ValueKey('day_briefing_goal_blocks')),
-      );
-      final written = top(find.byKey(const ValueKey('day_briefing_headline')));
-      expect(line, lessThan(blocks));
-      expect(blocks, lessThan(written));
-    });
-
-    testWidgets('offers the same Go through today as Goals, opened from the '
-        "day, with the tasks that are not a goal's own row", (tester) async {
-      final step = TestTaskFactory.create(id: 'step', title: 'Buy goggles');
-      final withStep = goalTestOpenRow(
-        'Morning swim',
-        today: today,
-        nextStep: step,
-        nextStepDue: true,
-      );
-      home = (
-        resolved: true,
-        entries: [
-          goalTestHomeEntry(swim, withStep),
-          goalTestHomeEntry(rest, GoalHomeRow.none),
-        ],
-      );
-      final settings = MockSettingsDb();
-      when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
-      await pump(
-        tester,
-        due: [
-          TestTaskFactory.create(id: 'pods', title: 'Confirm pods'),
-          step,
-        ],
-        extra: [
-          ...goals(live: {swim.agentId: withStep}),
-          settingsDbProvider.overrideWithValue(settings),
-        ],
-      );
-      await tester.pump();
-
-      expect(find.text('Go through today'), findsOneWidget);
-      final button = tester.widget<GoalTodaySessionButton>(
-        find.byKey(const ValueKey('day_briefing_go_through')),
-      );
-      expect(button.door, GoalTodayDoor.day);
-      expect(button.entries, home.entries);
-      // Her last line counts the tasks still listed under Due, as they
-      // stand when she says it.
-      expect(button.dueTasks, dayOpenDueCountProvider(_day));
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(DayBriefingCard)),
-      );
-      expect(container.read(button.dueTasks!), 1);
-    });
-
-    testWidgets('once gone through today the button is gone here too', (
+  testWidgets('opens folded to its header: no text, no model row, no figure, '
+      'nothing to play; Read more unfolds it and Show less folds it again', (
+    tester,
+  ) async {
+    answer = () async => _written;
+    await pump(
       tester,
-    ) async {
-      final settings = MockSettingsDb();
-      when(
-        () => settings.itemByKey(any()),
-      ).thenAnswer((_) async => '2026-06-08');
-      await pump(
-        tester,
-        extra: [...goals(), settingsDbProvider.overrideWithValue(settings)],
-      );
-      await tester.pump();
-
-      expect(find.text('One goal needs you today.'), findsOneWidget);
-      expect(find.text('Go through today'), findsNothing);
-    });
-
-    testWidgets('she reads the goals first, and can before any briefing is '
-        'written', (tester) async {
-      await pump(
-        tester,
-        due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
-        extra: [...goals(), ...voice],
-      );
-      const goalsSpoken =
-          'One goal needs you today. '
-          'Swim to the far floe. Today: Morning swim.';
-      SummaryReadAloudButton control() => tester.widget(
-        find.descendant(
-          of: find.byType(TldrHeader),
-          matching: find.byType(SummaryReadAloudButton),
+      open: false,
+      due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
+      extra: [
+        configFlagProvider.overrideWith(
+          (ref, flagName) => Stream.value(switch (flagName) {
+            enableAiSummaryTtsFlag || enableCompanionFlag => true,
+            _ => false,
+          }),
         ),
-      );
+        ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+        dayBriefingControllerProvider(_day).overrideWith(_Written.new),
+      ],
+    );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
 
-      expect(control().text, goalsSpoken);
+    expect(find.text(messages.dailyOsBriefingTitle), findsOneWidget);
+    expect(find.text(_written.headline), findsNothing);
+    expect(find.byType(AgentAutomationRow), findsNothing);
+    expect(find.byType(CompanionSpeaker), findsNothing);
+    expect(find.byType(SummaryReadAloudButton), findsNothing);
 
-      final messages = tester.element(find.byType(DayBriefingCard)).messages;
-      await tester.tap(find.text(messages.taskAgentUpdateNow));
-      await tester.pump();
-      await tester.pump();
+    await tester.tap(findMaterialTooltip(messages.aiCardReadMore));
+    await tester.pump();
+    expect(find.text(_written.headline), findsOneWidget);
+    expect(find.byType(AgentAutomationRow), findsOneWidget);
+    expect(find.byType(SummaryReadAloudButton), findsOneWidget);
 
-      expect(control().text, '$goalsSpoken\n${spokenDayBriefing(_written)}');
-    });
+    await tester.tap(findMaterialTooltip(messages.aiCardShowLess));
+    await tester.pump();
+    expect(find.text(_written.headline), findsNothing);
+    expect(find.byType(AgentAutomationRow), findsNothing);
+  });
 
-    testWidgets('the goals stay where they are while a goal is read again', (
+  testWidgets('unfolded and written, it stays unfolded with its text mounted '
+      'while the day is read again', (tester) async {
+    await pump(
       tester,
-    ) async {
-      await pump(tester, extra: goals());
-      final kept = tester.element(find.byType(UnifiedGoalRow));
+      due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
+    );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.pump();
+    await tester.pump();
+    final headline = tester.element(find.text(_written.headline));
+    final row = tester.element(find.byType(AgentAutomationRow));
 
-      // A goal was added: until it is read, the list is not whole.
-      home = (resolved: false, entries: home.entries);
-      ProviderScope.containerOf(
-        tester.element(find.byType(DayBriefingCard)),
-      ).invalidate(goalHomeEntriesProvider);
-      await tester.pump();
+    // The due tasks are read again and do not answer yet.
+    holdDue = Completer<void>();
+    ProviderScope.containerOf(
+      tester.element(find.byType(DayBriefingCard)),
+    ).invalidate(dayDueTasksProvider(_day));
+    await tester.pump();
 
-      expect(find.text('One goal needs you today.'), findsOneWidget);
-      expect(tester.element(find.byType(UnifiedGoalRow)), same(kept));
-    });
+    expect(tester.element(find.text(_written.headline)), same(headline));
+    expect(tester.element(find.byType(AgentAutomationRow)), same(row));
 
-    testWidgets('a day that is not today shows no goals above its briefing', (
-      tester,
-    ) async {
-      await pump(tester, extra: goals(at: DateTime(2026, 6, 9, 9)));
-
-      expect(
-        find.byKey(const ValueKey('day_briefing_goal_line')),
-        findsNothing,
-      );
-      expect(find.byType(UnifiedGoalRow), findsNothing);
-      expect(find.byType(SummaryReadAloudButton), findsNothing);
-    });
-
-    testWidgets('with goals but none under Today she says so, and no block '
-        'is drawn', (tester) async {
-      home = (
-        resolved: true,
-        entries: [goalTestHomeEntry(rest, GoalHomeRow.none)],
-      );
-      await pump(tester, extra: goals());
-
-      expect(
-        find.byKey(const ValueKey('day_briefing_goal_line')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const ValueKey('day_briefing_goal_blocks')),
-        findsNothing,
-      );
-    });
+    holdDue!.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(tester.element(find.text(_written.headline)), same(headline));
   });
 
   test('reads the briefing aloud in the order the card shows it', () {

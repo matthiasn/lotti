@@ -43,6 +43,7 @@ import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
@@ -65,6 +66,7 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_coach_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
@@ -1609,7 +1611,30 @@ void main() {
         briefing: true,
       );
       await _switchToAgendaView(tester);
-      expect(find.byType(DayBriefingCard), findsOneWidget);
+      // What today opens on: the coach's card, her figure on it.
+      expect(
+        find.descendant(
+          of: find.byType(DayCoachSection),
+          matching: find.byType(CompanionSpeaker),
+        ),
+        findsOneWidget,
+      );
+      await captureScreenshot(
+        tester,
+        'day_${device.name}_briefing_${brightness.name}',
+      );
+
+      // The written briefing waits folded at the foot of the Agenda.
+      final fold = find.byKey(const ValueKey('day_briefing_fold'));
+      await tester.ensureVisible(fold);
+      await tester.pump();
+      expect(find.text(_writtenBriefing.headline), findsNothing);
+      await tester.tap(fold);
+      await tester.pump();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('day_briefing_update')),
+      );
+      await tester.pump();
       // The written briefing, not the hint an unwritten card shows.
       expect(
         find.descendant(
@@ -1621,7 +1646,7 @@ void main() {
       expect(find.byKey(const ValueKey('day_briefing_hint')), findsNothing);
       await captureScreenshot(
         tester,
-        'day_${device.name}_briefing_${brightness.name}',
+        'day_${device.name}_briefing_written_${brightness.name}',
       );
     });
   }

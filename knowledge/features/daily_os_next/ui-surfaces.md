@@ -34,8 +34,12 @@ sources:
     last_modified: 2026-12-13
   - id: day-briefing-card
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_briefing_card.dart
-    title: The written day briefing at the head of the Agenda
-    last_modified: 2026-12-17
+    title: The written day briefing, folded at the foot of the Agenda
+    last_modified: 2026-12-18
+  - id: day-coach-section
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_coach_section.dart
+    title: What today's Agenda opens on — the coach's card and the goals that need the user
+    last_modified: 2026-12-18
   - id: day-briefing-goals
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_briefing_goals.dart
     title: What today's goals put at the head of the briefing, drawn and spoken
@@ -213,7 +217,7 @@ header lays out exactly as before.
   check-in. There is no model call.
 - **Today the goals come first.** `DayBriefingVoice.watch` reads
   `watchDayBriefingGoals` and passes its words to `composeDayBriefing`, so
-  on today she begins with what the goals ask for, as the card below does,
+  on today she begins with what the goals ask for, as the coach's card does,
   with or without a plan.
 - **What counts.** Buffers and dropped blocks are not planned work. Spoken
   free time is `capacityMinutes − scheduledMinutes`, the plan's *stored*
@@ -239,6 +243,43 @@ header lays out exactly as before.
   is shown where either voice exists. The words leave the device only on the
   tap, as every read-aloud does ([which voice speaks](../tts.md#which-voice-speaks)).
 
+## The coach's card on today
+
+`DayCoachSection` (`ui/widgets/day_coach_section.dart`) is what today's
+Agenda opens on, ahead of the page's summary strip where that scrolls with
+the Agenda (a phone) and right under it where it is pinned (a wide pane).
+It needs no model.
+
+- **One card, shared with Goals.** It draws `CoachCard`
+  (`goals/ui/unified/goal_coach_card.dart`), the card the Goals list opens
+  with: the companion's bust (dressed as the header's is), "Your coach", her
+  line, *Play aloud*, and one action.
+- **Her line counts both.** `watchDayBriefingGoals`
+  (`ui/widgets/day_briefing_goals.dart`) reads the Goals page's own entries
+  (`goalHomeEntriesProvider`) and gives the goals' sentence
+  (`goalCoachLine`); the tasks' sentence counts what is still listed under
+  Due (`dayOpenDueCountProvider`), so a goal's due next step is counted
+  once, with its goal. The last count is kept while the due tasks are read
+  again.
+- **Go through today is the page's one filled button**
+  (`GoalTodaySessionButton(primary: true)`,
+  [the session](../goals.md#go-through-today)), offered while a goal still
+  needs the user and it was not gone through today; opened from here, its
+  last line counts the tasks still under Due as they stand when she says it.
+- **"Your goals today" follows.** One goal block per goal under Today
+  ([goal blocks](../goals.md#goal-blocks),
+  [ADR 0196](../../../docs/adr/0196-goal-blocks-are-one-catalog-seen-and-heard.md)):
+  the goal's row as the Goals page draws it, *Mark done* included. Nothing
+  is shown until every goal was read once; after that the last whole reading
+  is kept while a goal is read again (`goalHomeSettledEntriesProvider`), so
+  the rows stay mounted, and the card, the Goals section further down and
+  the header's voice show and say the same goals.
+- **Absent** on any other day, and on a today with no active goal and
+  nothing due. With goals but none under Today she says so and no row is
+  drawn.
+- **Read aloud** (`day-coach:<yyyy-MM-dd>`, the planner's voice) says her
+  line, each goal that waits, then the tasks.
+
 ## The written day briefing
 
 ![The written day briefing](diagrams/ui-surfaces-2.svg)
@@ -260,29 +301,15 @@ stateDiagram-v2
 
 </details>
 
-`DayBriefingCard` (`ui/widgets/day_briefing_card.dart`) heads the Agenda, a
-`sectionGap` above "Plan": the planner's model says where the day stands and
-what remains, on request only — a morning briefing before any time is
-recorded, an update report after.
+`DayBriefingCard` (`ui/widgets/day_briefing_card.dart`) is the last thing on
+the Agenda: the planner's model says where the day stands and what remains,
+on request only — a morning briefing before any time is recorded, an update
+report after. It is the long read of the page, so it opens **folded** to its
+header (title, "Planner", a chevron whose tooltip is *Read more* / *Show
+less*); the text, the play control, the companion and the model row appear
+only once unfolded. The fold is the card's own state: it stays as the user
+left it through reloads and is folded again on the next visit.
 
-- **Today the goals lead, without a model.** `watchDayBriefingGoals`
-  (`ui/widgets/day_briefing_goals.dart`) reads the Goals page's own entries
-  (`goalHomeEntriesProvider`). On today the card opens with the coach's
-  line (`goalCoachLine`) and, under it, one goal block per goal under Today
-  ([goal blocks](../goals.md#goal-blocks),
-  [ADR 0196](../../../docs/adr/0196-goal-blocks-are-one-catalog-seen-and-heard.md)):
-  the goal's row as the Goals page draws it, *Mark done* included. The
-  written briefing or its hint follows. Nothing is shown until every goal
-  was read once. After that the last whole reading is kept while a goal is
-  read again (`goalHomeSettledEntriesProvider`), so the rows stay mounted,
-  and the card, the Goals section below and the header's voice show and
-  say the same goals. Under the blocks the card offers *Go through today*
-  ([the session](../goals.md#go-through-today)) while a goal still needs
-  the user and it was not gone through today; opened from here, its last
-  line counts the tasks still listed under Due as they stand when she says
-  it (`dayOpenDueCountProvider`). Another day has no goals at
-  its head. Read aloud, the goals' words come before the written briefing, and
-  the play control is offered for them alone before anything is written.
 - **Asked, never unasked.** The card's footer is `AgentAutomationRow.compact`:
   *Update now* writes, and the leading model row
   (`TaskAgentIdentityRegion`, `alwaysNameProvider`) names the planner
@@ -692,7 +719,7 @@ keyed by item id.
   struck through, the check as its mark, no reason.
 - **No plan is one row** under the same header: "No plan yet for today." and
   a chevron that opens the day's planning chat.
-- **What the day had due follows, on every day.** `DayDueTasksSection`
+- **What the day had due leads the plan, on every day.** `DayDueTasksSection`
   ([day_due_tasks_section.dart](../../../lib/features/daily_os_next/ui/widgets/day_due_tasks_section.dart))
   reads `dayDueTasksProvider(day)`
   ([day_due_tasks_provider.dart](../../../lib/features/daily_os_next/state/day_due_tasks_provider.dart)):
@@ -707,7 +734,7 @@ keyed by item id.
   priority under it — with "Overdue" in error ink on a day gone by while it is
   still not done — and a chevron that opens it. A due date has no time of
   day, so the row has no time column. On today a task that is the due next
-  step of a goal shown in the briefing is left out, and out of the tally:
+  step of a goal shown under the coach's card is left out, and out of the tally:
   it is one item, shown and marked done as that goal's row
   (`dayGoalStepIdsProvider`, read from each active goal's row as it stands
   now,

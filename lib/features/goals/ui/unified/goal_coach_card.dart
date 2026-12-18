@@ -40,7 +40,6 @@ class GoalCoachCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.designTokens;
     final messages = context.messages;
     final locale = Localizations.localeOf(context);
     final line = goalCoachLine(messages, entries);
@@ -61,13 +60,62 @@ class GoalCoachCard extends ConsumerWidget {
                 ?.profile,
       languageCode: locale.languageCode,
     );
-    final canSpeak = SummaryReadAloudButton.canSpeak(ref, voice);
+    return CoachCard(
+      key: const ValueKey('goal-coach-card'),
+      sourceId: goalsCoachSpeechSourceId,
+      line: line,
+      spoken: spoken,
+      voice: voice,
+      action: GoalTodaySessionButton(
+        door: GoalTodayDoor.goals,
+        entries: entries,
+      ),
+    );
+  }
+}
+
+/// The coach's card as Goals and the day page both draw it: her figure, her
+/// one [line], what she offers under it ([action]) and a control that says
+/// [spoken] aloud under [sourceId] in [voice].
+///
+/// The card never speaks by itself: she talks when the control, or her
+/// figure, is tapped.
+class CoachCard extends ConsumerWidget {
+  const new({
+    required this.sourceId,
+    required this.line,
+    required this.spoken,
+    required this.voice,
+    this.dressedFor,
+    this.action,
+    super.key,
+  });
+
+  /// The utterance her mouth and the play control follow.
+  final String sourceId;
+
+  /// What her figure is dressed for, when another figure on the page shows
+  /// her too; [sourceId] otherwise.
+  final String? dressedFor;
+
+  final String line;
+  final String spoken;
+  final TtsCloudRoute? voice;
+
+  /// Under her line: the session she offers.
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    final canSpeak =
+        spoken.isNotEmpty && SummaryReadAloudButton.canSpeak(ref, voice);
     final companionEnabled =
         ref.watch(configFlagProvider(enableCompanionFlag)).value ?? false;
-    listenForPlaybackFailure(ref, context, goalsCoachSpeechSourceId);
+    listenForPlaybackFailure(ref, context, sourceId);
 
     return DesignSystemSectionCard(
-      key: const ValueKey('goal-coach-card'),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: tokens.spacing.step4,
@@ -82,9 +130,10 @@ class GoalCoachCard extends ConsumerWidget {
                 key: const ValueKey('goal-coach-figure'),
                 onTap: () => openCompanionStage(
                   context,
-                  sourceId: goalsCoachSpeechSourceId,
+                  sourceId: sourceId,
                   spokenText: spoken,
                   cloudRoute: voice,
+                  dressedFor: dressedFor,
                 ),
                 child: Container(
                   width: ControlSizes.avatar,
@@ -95,9 +144,10 @@ class GoalCoachCard extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(tokens.radii.m),
                     border: Border.all(color: tokens.colors.decorative.level01),
                   ),
-                  child: const ExcludeSemantics(
+                  child: ExcludeSemantics(
                     child: CompanionSpeaker(
-                      sourceId: goalsCoachSpeechSourceId,
+                      sourceId: sourceId,
+                      dressedFor: dressedFor,
                       framing: CompanionFraming.bust,
                     ),
                   ),
@@ -127,16 +177,13 @@ class GoalCoachCard extends ConsumerWidget {
                     ),
                   ),
                 ),
-                GoalTodaySessionButton(
-                  door: GoalTodayDoor.goals,
-                  entries: entries,
-                ),
+                ?action,
               ],
             ),
           ),
           if (canSpeak)
             SummaryReadAloudButton(
-              sourceId: goalsCoachSpeechSourceId,
+              sourceId: sourceId,
               text: spoken,
               cloudRoute: voice,
               playLabel: messages.goalCoachPlayAloud,

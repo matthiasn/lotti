@@ -29,18 +29,19 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   appointments, plan my day" is one tap. Every plan it drafts carries the due
   work unless you set a task aside in the chat
   ([ADR 0192](../../../docs/adr/0192-due-work-goes-in-the-day-plan-unasked.md)).
-- **Briefs the day when asked.** A card at the head of the Agenda, with the
-  companion beside it, says where the day stands and what remains: a
-  morning briefing before any time is recorded, an update after. Update now
-  writes it with the planner profile's model, from titles, statuses, minutes,
-  checklist items and goals only; no recording, transcript or note is sent
-  ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md)).
-- **Starts today with your goals.** On today the briefing card opens with
-  one line about your goals and, under it, each goal that asks for something
-  today, with *Mark done*. This needs no model and is there before the
-  briefing is written. Read aloud, the goals come first. A goal shown there
-  is not repeated under Goals further down
+- **Starts today with your coach.** Today's Agenda opens with the coach's
+  card: one line on the goals that need you and the tasks that wait, *Play
+  aloud*, and *Go through today*, the page's one filled button. Under it,
+  *Your goals today* lists each goal that asks for something today, with
+  *Mark done*. This needs no model. A goal shown there is not repeated under
+  Goals further down
   ([ADR 0196](../../../docs/adr/0196-goal-blocks-are-one-catalog-seen-and-heard.md)).
+- **Briefs the day when asked.** A folded card at the foot of the Agenda
+  holds the written briefing: where the day stands and what remains. Unfold
+  it and *Update now* writes it with the planner profile's model, from
+  titles, statuses, minutes, checklist items and goals only; no recording,
+  transcript or note is sent
+  ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md)).
 - **Changes a day under way only with your say.** A day still ahead is
   redrafted as you talk; once it has begun, what you ask for comes back as
   proposed changes under the chat, each with Accept and Reject. A plan

@@ -1878,7 +1878,8 @@ handler would retract it; that wiring is a follow-up.
   All filter only habits outside goals. Their controls stay with that group
   even if a filter matches zero rows. The list uses the Habits page's visual language
   (Done-today card, consistency heatmap, completion-rate chart)
-  under the goals themselves. The coach opens the page (`GoalCoachCard`):
+  under the goals themselves. The coach opens the page (`GoalCoachCard`,
+  drawn by `CoachCard`, which today's Agenda opens with too):
   her one line about today and a control that says it aloud. Under her the
   goals are grouped by what they ask for today — *Today*, *Any day this
   week*, *Not today* (`GoalHomeGroup`) — each group one rows card

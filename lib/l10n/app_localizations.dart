@@ -8249,6 +8249,12 @@ abstract class AppLocalizations {
   /// **'Evening plan'**
   String get dailyOsEveningPlanTitle;
 
+  /// No description provided for @dailyOsGoalsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goals today'**
+  String get dailyOsGoalsToday;
+
   /// No description provided for @dailyOsNextActivityActionFailed.
   ///
   /// In en, this message translates to:

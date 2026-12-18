@@ -20,8 +20,10 @@ import 'package:lotti/features/daily_os_next/ui/widgets/time_spent_card.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/tasks/ui/cover_art_thumbnail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +31,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fake_entry_controller.dart';
+import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../categories/test_utils.dart';
 
@@ -419,7 +422,14 @@ void main() {
             findsOneWidget,
           );
           expect(rowsOf(tester).map((r) => r.$1), ['open']);
-          expect(find.byIcon(LottiIcons.chevronDown), findsOneWidget);
+          // Its own chevron: the folded briefing at the foot has one too.
+          expect(
+            find.descendant(
+              of: doneRun,
+              matching: find.byIcon(LottiIcons.chevronDown),
+            ),
+            findsOneWidget,
+          );
           expect(
             tester.getSemantics(doneRun),
             matchesSemantics(
@@ -434,7 +444,14 @@ void main() {
           await tester.pump();
 
           expect(rowsOf(tester).map((r) => r.$1), ['first', 'second', 'open']);
-          expect(find.byIcon(LottiIcons.chevronUp), findsOneWidget);
+          // Its own chevron: the folded briefing at the foot has one too.
+          expect(
+            find.descendant(
+              of: doneRun,
+              matching: find.byIcon(LottiIcons.chevronUp),
+            ),
+            findsOneWidget,
+          );
           expect(
             tester.getSemantics(doneRun),
             matchesSemantics(
@@ -797,7 +814,7 @@ void main() {
       expect(find.byKey(const Key('daily_os_task_totals_card')), findsNothing);
     });
 
-    testWidgets('the tasks due on the shown day follow the plan', (
+    testWidgets('the tasks due on the shown day lead the plan', (
       tester,
     ) async {
       DateTime? asked;
@@ -826,11 +843,56 @@ void main() {
       final due = find.text(messages.dailyOsNextAgendaDue);
       expect(due, findsOneWidget);
       expect(find.text('File taxes'), findsOneWidget);
-      expect(top(planned), lessThan(top(due)));
+      expect(top(due), lessThan(top(planned)));
+    });
+
+    testWidgets("today the coach's card leads, ahead of the page's summary "
+        'and of what is due', (tester) async {
+      final settings = MockSettingsDb();
+      when(() => settings.itemByKey(any<String>()))
+          .thenAnswer((_) async => null);
+      await tester.pumpWidget(
+        _wrap(
+          AgendaView(draft: _draft(), header: const Text('summary')),
+          overrides: [
+            habitsNowProvider.overrideWithValue(
+              () => DateTime(2026, 5, 26, 8),
+            ),
+            goalHomeEntriesProvider.overrideWithValue((
+              entries: const [],
+              resolved: true,
+            )),
+            settingsDbProvider.overrideWithValue(settings),
+            dayDueTasksProvider.overrideWith(
+              (ref, date) async => (
+                notDone: [
+                  TestTaskFactory.create(id: 'due-1', title: 'File taxes'),
+                ],
+                done: const <Task>[],
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      double top(Finder f) => tester.getTopLeft(f).dy;
+
+      final coach = find.byKey(const ValueKey('day_coach_card'));
+      expect(
+        find.descendant(
+          of: coach,
+          matching: find.text('One task waits on your day.'),
+        ),
+        findsOneWidget,
+      );
+      expect(top(coach), lessThan(top(find.text('summary'))));
+      expect(top(find.text('summary')), lessThan(top(find.text('File taxes'))));
     });
 
     testWidgets(
-      'the focus marks its plan row; the goals follow the due tasks',
+      'the focus marks its plan row; what is due leads the plan, the '
+      'goals follow it and the written briefing comes last',
       (
         tester,
       ) async {
@@ -906,8 +968,9 @@ void main() {
         final due = find.text('File taxes');
         final goal = find.text('Swim twice a week');
         expect(top(planned), lessThan(top(focusLabel)));
-        expect(top(focusLabel), lessThan(top(due)));
-        expect(top(due), lessThan(top(goal)));
+        expect(top(due), lessThan(top(planned)));
+        expect(top(focusLabel), lessThan(top(goal)));
+        expect(top(goal), lessThan(top(find.byType(DayBriefingCard))));
       },
     );
 
