@@ -15,7 +15,8 @@ import 'package:material_ui/material_ui.dart';
 /// or none for a model whose thinking it does not set.
 ///
 /// Off/on models take `low` (off) and `high`: Mistral's none/high models and
-/// DeepSeek V4.1 Flash on Melious. Mistral Large 4 takes graded effort but
+/// DeepSeek V4.1 Flash on Melious. Mistral 5 takes the same two levels, but
+/// its `low` still reasons, so it gets the picker rather than a switch. Mistral Large 4 takes graded effort but
 /// cannot switch thinking off; Gemini 3 Flash takes all four levels and Gemini
 /// 3 Pro only `low` and `high` (`GeminiThinkingConfig.effectiveMode`), both of
 /// which think.
@@ -93,9 +94,11 @@ class ProfileThinkingLevelField extends ConsumerWidget {
 
     final messages = context.messages;
     final current = level ?? model.geminiThinkingMode;
-    // Gemini 3 Pro's two levels both think, so it gets the picker.
+    // Gemini 3 Pro's and Mistral 5's two levels both think: they get the
+    // picker, since a switch shown off would still send a reasoning request.
     if (levels.length == 2 &&
-        provider?.inferenceProviderType != InferenceProviderType.gemini) {
+        provider?.inferenceProviderType != InferenceProviderType.gemini &&
+        !isMistralAlwaysReasoningModelId(model.providerModelId)) {
       final thinks = current.index >= GeminiThinkingMode.medium.index;
       void toggle(bool value) =>
           onChanged(value ? GeminiThinkingMode.high : GeminiThinkingMode.low);

@@ -245,6 +245,13 @@ const Set<String> mistralAlwaysReasoningModelIds = {
 const Set<String> mistralGradedReasoningModelIds = {mistralLarge4ModelId};
 
 /// Whether [providerModelId] is a Mistral model with adjustable reasoning.
+/// Whether [providerModelId] is one of [mistralAlwaysReasoningModelIds],
+/// whose lowest effort still reasons.
+bool isMistralAlwaysReasoningModelId(String providerModelId) =>
+    mistralAlwaysReasoningModelIds.contains(
+      providerModelId.trim().toLowerCase(),
+    );
+
 bool isMistralAdjustableReasoningModelId(String providerModelId) =>
     mistralAdjustableReasoningModelIds.contains(
       providerModelId.trim().toLowerCase(),
@@ -280,9 +287,7 @@ double? mistralRequestTemperature(
   String providerModelId,
   double? temperature,
 ) =>
-    mistralAlwaysReasoningModelIds.contains(
-          providerModelId.trim().toLowerCase(),
-        ) ||
+    isMistralAlwaysReasoningModelId(providerModelId) ||
         (temperature == 0 && isMistralGradedReasoningModelId(providerModelId))
     ? null
     : temperature;

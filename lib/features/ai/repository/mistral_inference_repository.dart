@@ -571,12 +571,7 @@ class MistralInferenceRepository {
       return const ['low', 'low', 'medium', 'high'][level];
     }
     // The always-reasoning models have no `none`; `low` is their least.
-    final off =
-        mistralAlwaysReasoningModelIds.contains(
-          model.trim().toLowerCase(),
-        )
-        ? 'low'
-        : 'none';
+    final off = isMistralAlwaysReasoningModelId(model) ? 'low' : 'none';
     return level >= 2 ? 'high' : off;
   }
 
