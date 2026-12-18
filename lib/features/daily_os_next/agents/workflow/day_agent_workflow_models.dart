@@ -115,10 +115,8 @@ class DayAgentOutputTokenBudgetPolicy {
   final int digest;
   final int general;
 
-  /// A reasoning model's chat and draft turns. Its reasoning counts against
-  /// the ceiling: Mistral 5 Nano reasoned 7–8k tokens on a first chat turn at
-  /// `low` and wrote up to 14.7k (2026-12-18 Gym). The wake's deadline, not
-  /// this ceiling, bounds how long such a turn may take.
+  /// A reasoning model's chat and draft turns: its reasoning counts against
+  /// the ceiling (Mistral 5 Nano wrote up to 14.7k at `low`).
   final int reasoningChatOrDraft;
 
   int forKind(DayAgentWakeKind kind, {bool reasoning = false}) =>
@@ -133,8 +131,7 @@ class DayAgentOutputTokenBudgetPolicy {
         DayAgentWakeKind.general => general,
       };
 
-  /// The ceiling a [kind] turn on [model] gets: this policy's, lowered (never
-  /// raised) by the model row's own `maxCompletionTokens`.
+  /// This policy's ceiling, lowered (never raised) by [model]'s own.
   int ceilingFor(DayAgentWakeKind kind, AiConfigModel? model) {
     final budget = forKind(kind, reasoning: model?.isReasoningModel ?? false);
     return math.min(budget, model?.maxCompletionTokens ?? budget);
