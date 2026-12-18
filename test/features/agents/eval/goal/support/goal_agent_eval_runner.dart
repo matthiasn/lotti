@@ -176,6 +176,7 @@ class GoalAgentEvalReport {
     required this.results,
     required this.temperature,
     required this.wakesPerDayAssumption,
+    this.thinkingLevel,
   });
 
   final AiConfigInferenceProvider provider;
@@ -183,6 +184,10 @@ class GoalAgentEvalReport {
   final List<GoalAgentEvalScenario> scenarios;
   final List<GoalAgentEvalCaseResult> results;
   final double temperature;
+
+  /// The thinking level every request asked for, or null for none, which
+  /// leaves the effort to the provider's default.
+  final GeminiThinkingMode? thinkingLevel;
 
   /// Printed assumption behind the €/goal-month extrapolation — an OBSERVED
   /// ESTIMATE input, never a target (cost policy: monitoring, not caps).
@@ -198,6 +203,7 @@ class GoalAgentEvalReport {
     },
     'modelIds': modelIds,
     'temperature': temperature,
+    'thinkingLevel': thinkingLevel?.name,
     'wakesPerDayAssumption': wakesPerDayAssumption,
     'scenarioIds': [for (final scenario in scenarios) scenario.id],
     'results': [for (final result in results) result.toJson()],
@@ -212,7 +218,8 @@ class GoalAgentEvalReport {
       ..writeln(
         'Provider: `${provider.baseUrl}` '
         '(${provider.inferenceProviderType.name}), '
-        'temperature $temperature.',
+        'temperature $temperature, thinking '
+        '${thinkingLevel?.name ?? 'provider default'}.',
       )
       ..writeln()
       ..writeln('## Scenario × model matrix')
@@ -866,7 +873,11 @@ class GoalAgentInferenceEvalRunner {
     this.maxTurnsPerExchange = 6,
     this.wakesPerDayAssumption = 3,
     this.consumptionForWakeRunKey,
+    this.thinkingLevel,
   });
+
+  /// Recorded in the report; the caller sets it on [inferenceRepository].
+  final GeminiThinkingMode? thinkingLevel;
 
   final AiConfigInferenceProvider provider;
   final ConversationRepository conversationRepository;
@@ -897,6 +908,7 @@ class GoalAgentInferenceEvalRunner {
       results: results,
       temperature: temperature,
       wakesPerDayAssumption: wakesPerDayAssumption,
+      thinkingLevel: thinkingLevel,
     );
   }
 

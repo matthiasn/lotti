@@ -1521,6 +1521,32 @@ void main() {
       ],
     );
 
+    test('the report records the thinking level every request asked for, '
+        'or the provider default when none', () {
+      final scenario = scenarioById('gp_on_track');
+      GoalAgentEvalReport report(GeminiThinkingMode? level) =>
+          GoalAgentEvalReport(
+            provider: provider,
+            modelIds: const ['glm-5.2'],
+            scenarios: [scenario],
+            results: [result(modelId: 'glm-5.2', scenario: scenario)],
+            temperature: 0,
+            wakesPerDayAssumption: 3,
+            thinkingLevel: level,
+          );
+
+      expect(report(GeminiThinkingMode.low).toJson()['thinkingLevel'], 'low');
+      expect(
+        report(GeminiThinkingMode.low).toMarkdown(),
+        contains('thinking low'),
+      );
+      expect(report(null).toJson()['thinkingLevel'], isNull);
+      expect(
+        report(null).toMarkdown(),
+        contains('thinking provider default'),
+      );
+    });
+
     test('markdown carries the matrix, credits and the printed assumption', () {
       final scenario = scenarioById('gp_on_track');
       final report = GoalAgentEvalReport(
