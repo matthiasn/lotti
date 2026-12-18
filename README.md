@@ -20,8 +20,8 @@ in it since 2022.
      nightly and published to the `development` channel on R2. They age with
      the app; if a case id is renamed, rename it here too. Never commit images. -->
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-dark.webp">
-  <img alt="Lotti on desktop: the Day page with the day's focus, planned time by category, a goal's next step to mark done and the plan, beside the planner chat proposing moves to accept or reject" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/tasks/workspace/desktop-dark.webp">
+  <img alt="The task workspace on desktop: tasks grouped by due date, each with cover art, priority and status, beside an open task with its status, priority, due date, time spent and labels" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/tasks/workspace/desktop-light.webp">
 </picture>
 
 **[Install](#install)** · [Manual](https://matthiasn.github.io/lotti/manual/development/) ·
@@ -54,6 +54,11 @@ source — Flutter, GPL-3.0.
   switched off.
 
 ## What it looks like
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-dark.webp">
+  <img alt="Lotti on desktop: the Day page with the day's focus, planned time by category, a goal's next step to mark done and the plan, beside the planner chat proposing moves to accept or reject" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-light.webp">
+</picture>
 
 <p align="center">
   <picture>
