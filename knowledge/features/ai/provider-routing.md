@@ -5,7 +5,7 @@ description: The routing table behind CloudInferenceRepository, per-provider cat
 resource: ../../../lib/features/ai/repository/cloud_inference_repository.dart
 tags: [ai, providers, routing, audio, gemini, reasoning, thinking]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T00:24:14Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-18T12:30:00Z }
 stale_after: 2027-03-13
 sources:
   - id: ollama-client
@@ -23,11 +23,11 @@ sources:
   - id: sampling-temperature
     resource: ../../../lib/features/ai/util/sampling_temperature.dart
     title: Reasoning temperature rule
-    last_modified: 2026-10-28
+    last_modified: 2026-12-18
   - id: mistral
     resource: ../../../lib/features/ai/repository/mistral_inference_repository.dart
     title: Mistral request shaping
-    last_modified: 2026-10-03
+    last_modified: 2026-12-18
   - id: unified-repo
     resource: ../../../lib/features/ai/repository/unified_ai_inference_repository.dart
     title: Prompt execution and its reasoning temperature
@@ -59,11 +59,11 @@ sources:
   - id: known-models
     resource: ../../../lib/features/ai/util/known_models.dart
     title: Known model constants and the curated static catalog
-    last_modified: 2026-08-18
+    last_modified: 2026-12-18
   - id: known-models-data
     resource: ../../../lib/features/ai/util/known_models_data.dart
     title: The curated provider catalogs
-    last_modified: 2026-09-05
+    last_modified: 2026-12-18
   - id: temporary-mp3
     resource: ../../../lib/features/ai/util/temporary_mp3_encoder.dart
     title: Temporary audio encoding and segment lifecycle
@@ -614,7 +614,7 @@ slot's thinking level, carried on the resolved model's `geminiThinkingMode`.
 | Gemini | `thinkingConfig` on every native request; `reasoning_effort` on the audio and image paths for Gemini 3 only | Section above |
 | Ollama | `think: true` for model ids starting with `gemma4`, nothing otherwise; the separate `thinking` field comes back wrapped in `<think>` tags so the shared parser can split it out | `OllamaApiClient.shouldEnableThinking` |
 | Melious | The caller's effort unchanged, except for `qwen3.8-27b` and `qwen3.8-max`, which reject a request without one: those get `low` when the caller set nothing and `medium` in place of `high`. DeepSeek V4.1 Flash (alias and dated snapshots) reasons on every turn unless told otherwise, so when the caller set no effort it gets `none` at a level of minimal or low and nothing (Melious' default, thinking) at medium or high; measured 2026-12-17, `none` took a task-agent wake from 4.8–7.6 s to 1.4–3.5 s | `MeliousInferenceRepository.resolveReasoningEffort`, `thinkingSwitchEffort` |
-| Mistral | `reasoning_effort` only for the [adjustable-reasoning models](https://docs.mistral.ai/studio-api/conversations/reasoning) (`mistral-small-latest`, `mistral-medium-3-5`, `mistral-large-4-0`) and DeepSeek V4.1 Flash (`deepseek-v4-1-flash-1017`, probed 2026-12-17; it does not reason unless asked), each of which rejects any value it does not list with a 400: the caller's effort, else the model's level (its profile slot's, else the row's). Small, Medium and DeepSeek take just `none` (minimal, low) and `high` (medium, high); Large 4 (`mistralGradedReasoningModelIds`) takes `low` (minimal, low), `medium` and `high`, and rejects `none`. Value sets probed on the live API on 2026-10-31. Other Mistral models get nothing. Large 4 always reasons and refuses greedy sampling while it does (HTTP 400 `invalid_request_greedy_sampling`, code 3054, seen 2026-11-02), so a requested temperature of 0 is left out for it and the server's default applies (`mistralRequestTemperature`) Streamed `thinking` chunks come back wrapped in `<think>` tags, as Ollama's do | `MistralInferenceRepository.reasoningEffortWireValue`, `MistralStreamContent` |
+| Mistral | `reasoning_effort` only for the [adjustable-reasoning models](https://docs.mistral.ai/studio-api/conversations/reasoning) (`mistral-small-latest`, `mistral-medium-3-5`, `mistral-large-4-0`) and DeepSeek V4.1 Flash (`deepseek-v4-1-flash-1017`, probed 2026-12-17; it does not reason unless asked), each of which rejects any value it does not list with a 400: the caller's effort, else the model's level (its profile slot's, else the row's). Small, Medium and DeepSeek take just `none` (minimal, low) and `high` (medium, high); Large 4 (`mistralGradedReasoningModelIds`) takes `low` (minimal, low), `medium` and `high`, and rejects `none`. Value sets probed on the live API on 2026-10-31. Mistral 5 Nano and Flash (`mistralAlwaysReasoningModelIds`: `mistral-5-0-nano`, `mistral-5-0-flash` and their `mistral-5-nano`/`mistral-5-flash` aliases, probed 2026-12-18) always reason and take only `low`, `high` and `max`, so they get `low` (none, minimal, low) and `high` (medium, high); they also refuse every temperature but 1.0 (HTTP 400 code 3051, "temperature is controlled by reasoning_effort"), so `mistralRequestTemperature` always leaves theirs out (see the [evaluation](../../../docs/evaluations/2026-12-18_mistral_5_nano_flash.md)). An assistant turn with neither text nor tool calls (one that was only thinking) is left out of the request, since Mistral refuses it with HTTP 400 code 3240 (`MistralInferenceRepository.convertMessages`, probed 2026-12-18). Other Mistral models get nothing. Large 4 always reasons and refuses greedy sampling while it does (HTTP 400 `invalid_request_greedy_sampling`, code 3054, seen 2026-11-02), so a requested temperature of 0 is left out for it and the server's default applies (`mistralRequestTemperature`) Streamed `thinking` chunks come back wrapped in `<think>` tags, as Ollama's do | `MistralInferenceRepository.reasoningEffortWireValue`, `MistralStreamContent` |
 | OpenAI, OpenRouter, Anthropic, Alibaba, Nebius, oMLX, generic | The caller's `reasoningEffort` unchanged on the OpenAI-compatible path; Anthropic's native `thinking` block is never sent, and oMLX's catalog only flags which models reason | `CloudInferenceGenerate` |
 
 Every reasoning trace travels inside `<think>` tags in the streamed content, so
