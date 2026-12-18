@@ -13,8 +13,9 @@ Mistral 5 Nano 533 (79.6%)**. Those totals are within a few points of each
 other, from one run per model, and should not be read as a ranking. What does
 show up consistently across all three samples:
 
-- **Both Mistral 5 models miss goal-agent actions** (fixed in §7: Flash
-  92–96, Nano 91 with the shipped prompt). On `goals`, DeepSeek
+- **Both Mistral 5 models miss goal-agent actions** (much reduced, not
+  removed: Flash 98–99 and Nano 94 with the prompt of §7 and the extra turn of
+  §8). On `goals`, DeepSeek
   passed 88/102, Flash 67 and Nano 62. 33 of the Mistral misses are
   `missingExpectedToolCall`, and they fail 3 out of 3 samples on the same
   scenarios. The model says what it will do ("mark the goal off track, refresh
@@ -68,12 +69,27 @@ call, worker log and billing event, are kept in the runner's local output root
 
 ## 2. Differences that could not be avoided
 
-- **Reasoning.** DeepSeek V4.1 Flash on Mistral does not reason unless asked.
-  The Gym's model rows carry the default thinking level (`low`), which Lotti
-  sends DeepSeek as `reasoning_effort: none`. Mistral 5 always reasons and
-  refuses `none`, `minimal` and `medium` (HTTP 400). It got `low`, its least. So DeepSeek
-  answered without reasoning and the Mistral models with it. That is how
-  each runs in the app, but it explains most of the latency gap.
+- **Reasoning: the models did not think equally hard, so read every
+  comparison here with that in mind.** DeepSeek V4.1 Flash on Mistral does not
+  reason unless asked. Mistral 5 always reasons and refuses `none`, `minimal`
+  and `medium` (HTTP 400). No run set a thinking level explicitly, so the level
+  each harness sent is the one it happens to pass:
+  - Harnesses that run the app's workflows resolve a model row, whose default
+    level is `low`. Lotti sends that to DeepSeek as `reasoning_effort: none`
+    and to Mistral 5 as `low`.
+  - The `goals` harness (`goal_agent_eval_live_test.dart`) passes no level, so
+    Lotti sends no `reasoning_effort` at all (checked in code). DeepSeek then
+    does not reason, and Mistral 5 reasons at its server default. A live probe
+    on 2026-12-18 (one synthetic question, three calls per setting) put that
+    default nearer `high` than `low`: Flash 162–317 reasoning tokens with no
+    effort, 108–168 at `low` and 111–406 at `high`; Nano 192–2,531, 45–210 and
+    219–730; DeepSeek 0 with no effort, 159–780 at `low`.
+
+  The other harnesses were not checked one by one. In every case DeepSeek
+  answered without reasoning and Mistral 5 with it. That is how each runs in
+  the app at the default level, but it explains most of the latency gap and
+  favours Mistral 5 on quality. A `goals` run at `high` for every model is the
+  fair head-to-head; it has not been run yet.
 - **Temperature.** Mistral 5 refuses any temperature but 1.0 ("temperature is
   controlled by reasoning_effort", HTTP 400 code 3051), so Lotti leaves it out
   and the server default applies. DeepSeek got each harness's temperature.
@@ -171,11 +187,18 @@ Without them, Lotti could not run Mistral 5 at all. Every request would have bee
 - Cost and energy are not measured off Melious.
 - The Mistral models ran as previews on launch day, and their serving latency
   may change.
+- `task-directives` scores reflect a stale check as well as the models. Its
+  six directive scenarios require headings such as `## recommendation` as
+  literal text in the report's arguments. Since #5145 reports send structured
+  `sections` with titles ("Recommendation"), so a report that follows the
+  directive can still fail on headings alone. DeepSeek failed all 18 samples
+  that way, mostly with otherwise sound reports. Compare models on that suite
+  only after the check reads section titles.
 
 ## 7. Follow-up: the goal agent, from one call to one response
 
 The `goals` gap in §3 was **not** the model's alone. A goal wake is one
-response (ADR 0175): after its tool calls the loop sends no further turn
+response (policy row P2, recorded in ADR 0199): after its tool calls the loop sends no further turn
 unless the wake searched memory. Nothing in the prompt said so. DeepSeek puts
 every call in its first response anyway. Mistral 5 announced several actions
 ("I'll mark the goal off track, refresh the report, add a nudge"), made the
@@ -229,7 +252,7 @@ What still fails, and why it is not a wording problem:
   `reply_to_user`, which production would reject and never show.
 - **A claim without its call.** It is now occasional rather than systematic
   (Flash 1–4 per scenario of 6 samples). Closing it for certain would take a
-  second turn after a reply-only response, which ADR 0175 rules out today.
+  second turn when the reply announces a call it did not make (§8).
 
 The shipped runs were made at `f99851cf71`, a pre-squash commit whose prompt
 and tool definitions are byte-identical to the merged one (only comments and
@@ -239,4 +262,60 @@ tests changed after it). Ledger rows: `20261218T171250Z-afa7d8fe88b5`,
 `20261218T171253Z-b4936fb95594`, `-2164013a9153` (DeepSeek). The DeepSeek
 baselines are the full run `20261218T120716Z-049625c2d071` and
 `20261218T162853Z-eebd16443f2c`, `20261218T164154Z-9a18911eedfa`.
+
+## 8. Follow-up: one more turn when the reply announces a missing call
+
+[ADR 0199](../adr/0199-a-goal-wake-makes-the-calls-its-reply-announces.md)
+lets a goal wake take one more turn when its reply announced a call it did
+not make. `reply_to_user` gained an optional `announcedActions`, the write
+tools whose effect the message tells the user about. When one of those tools
+was offered but not made, the strategy asks for it once
+(`GoalAnnouncedActions`). The eval's strategy shares that code, so the Gym
+scores the turn the app would take. Same setup as §7: `goals` and
+`goal-outcomes`, 3 samples per run, Mistral API, no thinking level sent (§2).
+
+| `goals` (of 102) | Mistral 5 Flash | Mistral 5 Nano | DeepSeek V4.1 Flash |
+|---|---|---|---|
+| Original prompt (§7) | 67 | 62 | 88, 85, 85 |
+| §7 prompt | 92, 96 | 91, 91 | 87, 87, 87 |
+| Extra turn, closing lines reworded for review | 101, 100 | 96, 95 | 85, 85, 85 |
+| **Shipped: extra turn, §7 closing lines** | **99, 98** | **94, 94** | **90, 84, 87** |
+
+- **The extra turn is what moved Mistral 5.** Flash and Nano now pass every
+  scenario they used to fail with "I'm proposing that change" or "I'll
+  remember that" and no call (`evo_adjust_target`, `evo_replace_metric`,
+  `journal_remember_from_chat`, `ad_requested_while_ineligible`,
+  `tone_roast_request`: no failures in the shipped rows). What remains is the
+  restraint scenarios of §7 (`gp_noop`, `journal_quiet_wake_stays_quiet`), an
+  extra banner in `ad_no_double` (1–2 of 6), and a few report-content
+  misses.
+- **DeepSeek uses the field and does not regress.** 54 of its replies in the
+  third row carried `announcedActions`. With the shipped prompt its pooled
+  `goals` passes are 261 of 306, against 258 on the original prompt.
+- **The rewording in the third row cost DeepSeek.** To answer two review
+  comments, the closing lines said "searched memory (alone, first)" and "unless
+  its call was made this wake". DeepSeek then restated the current target less
+  often (`evo_adjust_target` 9 → 3 of 9) and added a junk banner call on a
+  quiet wake (`gp_slightly_off` 8 → 3 of 9). Those lines were put back. The
+  two points moved to where they apply: the `search_goal_memory` description
+  says to call it alone first, and the forced banner reply says the call was
+  already made this wake.
+- **Two scenarios to watch on DeepSeek.** With the shipped prompt,
+  `gp_slightly_off` passed 5 of 9 (round 5: 8 of 9), still the junk banner
+  call. In `goal-outcomes`, `off_track_reuses_top_rated` created a fresh
+  banner instead of rerunning the top-rated one in 2 of 9 samples, where the
+  prompt only says to prefer the rerun. Both are scheduled wakes with no reply,
+  where neither the extra turn nor the forced reply runs. Neither was seen in
+  the earlier rounds.
+
+The shipped rows ran at `c699590669`, the third-row rows at `08242d984f`.
+Both are pre-squash commits; `lib/` at `c699590669` is byte-identical to the
+merged change. Ledger rows: `20261218T191528Z-4d2b21b23dc0`, `-6260dadd9b12`
+(Flash), `20261218T191529Z-7b07b9b47a59`, `-5deba982c503` (Nano),
+`20261218T191530Z-10fa7448f29b`, `-b5faa361cfc9`,
+`20261218T191531Z-f7b438bb5c46` (DeepSeek). Third row:
+`20261218T185849Z-053d24cecb7a`, `20261218T185850Z-dbbf9a8fe719`,
+`20261218T185851Z-5e437bc54f57`, `-5902add13c88`,
+`20261218T185852Z-0b43ab0140e6`, `-4cb5c1b49315`,
+`20261218T185853Z-cc3bf7262b1e`.
 
