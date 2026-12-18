@@ -17,6 +17,9 @@ import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
+import 'package:lotti/features/ai/repository/melious_inference_repository.dart';
+import 'package:lotti/features/ai/repository/mistral_inference_repository.dart';
+import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_strategy.dart';
 import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
@@ -167,6 +170,32 @@ class GoalAgentEvalCaseResult implements AgentEvalCostCase {
 }
 
 /// The report: matrix, failures and cost — including the headline
+/// What a goal-eval request carries for thinking [level] on a [providerType]
+/// and [model], by the same mappings `CloudInferenceRepository` routes it
+/// through; null when that route drops the level, as Ollama, OpenRouter and
+/// Melious models other than DeepSeek do.
+String? goalEvalThinkingSent(
+  InferenceProviderType providerType,
+  String model,
+  GeminiThinkingMode level,
+) => switch (providerType) {
+  InferenceProviderType.gemini => 'thinking ${level.name}',
+  InferenceProviderType.mistral =>
+    switch (MistralInferenceRepository.reasoningEffortWireValue(
+      model: model,
+      thinkingMode: level,
+    )) {
+      final effort? => 'reasoning_effort $effort',
+      null => null,
+    },
+  InferenceProviderType.melious when isMeliousDeepseekV41FlashModelId(model) =>
+    switch (MeliousInferenceRepository.thinkingSwitchEffort(model, level)) {
+      final effort? => 'reasoning_effort ${effort.name}',
+      null => 'no reasoning_effort (thinking on)',
+    },
+  _ => null,
+};
+
 /// cost-per-goal-month extrapolation.
 class GoalAgentEvalReport {
   const new({
@@ -189,6 +218,20 @@ class GoalAgentEvalReport {
   /// leaves the effort to the provider's default.
   final GeminiThinkingMode? thinkingLevel;
 
+  /// What each model's requests carried for [thinkingLevel]; null without
+  /// one.
+  Map<String, String?>? get thinkingSent => switch (thinkingLevel) {
+    final level? => {
+      for (final model in modelIds)
+        model: goalEvalThinkingSent(
+          provider.inferenceProviderType,
+          model,
+          level,
+        ),
+    },
+    null => null,
+  };
+
   /// Printed assumption behind the €/goal-month extrapolation — an OBSERVED
   /// ESTIMATE input, never a target (cost policy: monitoring, not caps).
   final int wakesPerDayAssumption;
@@ -204,6 +247,7 @@ class GoalAgentEvalReport {
     'modelIds': modelIds,
     'temperature': temperature,
     'thinkingLevel': thinkingLevel?.name,
+    'thinkingSent': thinkingSent,
     'wakesPerDayAssumption': wakesPerDayAssumption,
     'scenarioIds': [for (final scenario in scenarios) scenario.id],
     'results': [for (final result in results) result.toJson()],
@@ -219,7 +263,8 @@ class GoalAgentEvalReport {
         'Provider: `${provider.baseUrl}` '
         '(${provider.inferenceProviderType.name}), '
         'temperature $temperature, thinking '
-        '${thinkingLevel?.name ?? 'provider default'}.',
+        '${thinkingLevel?.name ?? 'provider default'}'
+        '${thinkingSent?.entries.map((e) => '; ${e.key}: ${e.value}').join() ?? ''}.',
       )
       ..writeln()
       ..writeln('## Scenario × model matrix')
@@ -353,9 +398,8 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
       });
     }
     final arguments = call.jsonObjectArguments!;
-    if (_keptByProduction(call.name, arguments)) {
-      _announcements.made(call.name);
-    }
+    final rejection = _productionRejection(call.name, arguments);
+    if (rejection == null) _announcements.made(call.name);
     // Only a reply production would accept announces anything: the first of
     // the wake, with a message.
     if (call.name == GoalAgentToolNames.replyToUser &&
@@ -368,6 +412,8 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
       _recalledThisBatch = true;
       return _recall(call.jsonObjectArguments!);
     }
+    // Production answers a write it refuses with the error, as here.
+    if (rejection != null) return rejection;
     return switch (call.name) {
       GoalAgentToolNames.createGoalAd => jsonEncode({
         'status': 'draft',
@@ -398,27 +444,30 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
     return _announcements.withContinuationPrompt(goalMemoryContinuationPrompt);
   }
 
-  /// Whether `GoalAgentStrategy` would keep this write, by the same parsers
-  /// and field checks. The eval still answers every parseable call; only a
-  /// kept one keeps an announcement (ADR 0199). Ad reruns, retires, snoozes
-  /// and reports are validated against facts the eval does not model, so
-  /// they count once they parse.
-  static bool _keptByProduction(String name, Map<String, dynamic> args) =>
+  /// The error `GoalAgentStrategy` would answer this write with, by the same
+  /// parsers and field checks, or null when it keeps it. Only a kept write
+  /// keeps an announcement (ADR 0199). Ad reruns, retires, snoozes and
+  /// reports are validated against facts the eval does not model, so they
+  /// count once they parse.
+  static String? _productionRejection(String name, Map<String, dynamic> args) =>
       switch (name) {
-        GoalAgentToolNames.createGoalAd =>
-          parseGoalNudgeBrief(args, toolName: name).brief != null,
-        GoalAgentToolNames.askGoalQuestion =>
-          parseGoalQuestion(args).request != null,
-        GoalAgentToolNames.proposeGoalNextStep =>
-          parseGoalNextStep(args).proposal != null,
-        GoalAgentToolNames.rememberGoalFact =>
-          parseGoalFactRequest(args).request != null,
-        GoalAgentToolNames.recordGoalObservation => _nonBlank(args['note']),
-        GoalAgentToolNames.proposeGoalRevision =>
-          args['changes'] is Map &&
-              (args['changes'] as Map).isNotEmpty &&
-              _nonBlank(args['rationale']),
-        _ => true,
+        GoalAgentToolNames.createGoalAd => parseGoalNudgeBrief(
+          args,
+          toolName: name,
+        ).error,
+        GoalAgentToolNames.askGoalQuestion => parseGoalQuestion(args).error,
+        GoalAgentToolNames.proposeGoalNextStep => parseGoalNextStep(args).error,
+        GoalAgentToolNames.rememberGoalFact => parseGoalFactRequest(args).error,
+        GoalAgentToolNames.recordGoalObservation
+            when !_nonBlank(args['note']) =>
+          'Error: "note" must be a non-empty string.',
+        GoalAgentToolNames.proposeGoalRevision
+            when args['changes'] is! Map ||
+                (args['changes'] as Map).isEmpty ||
+                !_nonBlank(args['rationale']) =>
+          'Error: propose_goal_revision_v2 needs a non-empty changes '
+              'object and a rationale.',
+        _ => null,
       };
 
   static bool _nonBlank(Object? value) =>
@@ -895,6 +944,23 @@ class GoalAgentInferenceEvalRunner {
     required List<String> modelIds,
     required List<GoalAgentEvalScenario> scenarios,
   }) async {
+    final level = thinkingLevel;
+    if (level != null) {
+      for (final modelId in modelIds) {
+        if (goalEvalThinkingSent(
+              provider.inferenceProviderType,
+              modelId,
+              level,
+            ) ==
+            null) {
+          throw ArgumentError(
+            '${provider.inferenceProviderType.name} drops the thinking level '
+            'for $modelId, so a run at ${level.name} would measure the '
+            'provider default.',
+          );
+        }
+      }
+    }
     final results = <GoalAgentEvalCaseResult>[];
     for (final modelId in modelIds) {
       for (final scenario in scenarios) {

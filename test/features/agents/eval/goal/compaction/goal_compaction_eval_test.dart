@@ -55,7 +55,11 @@ class _ScriptedInference extends InferenceRepositoryInterface {
     this.blankDigest = false,
     this.replyOnlyWake = false,
     this.rejectedWakeReport = false,
+    this.announcedActions,
   });
+
+  /// What the wake reply says it did, as `announcedActions`.
+  final List<String>? announcedActions;
 
   /// Answer the wake with a report the production strategy rejects (no
   /// structure, no quoted aggregate) alongside the reply.
@@ -184,7 +188,10 @@ class _ScriptedInference extends InferenceRepositoryInterface {
         ),
         (
           GoalAgentToolNames.replyToUser,
-          jsonEncode({'message': 'Restore the calendar block.'}),
+          jsonEncode({
+            'message': 'Restore the calendar block.',
+            'announcedActions': ?announcedActions,
+          }),
         ),
       ], promptTokens: 5000),
     );
@@ -629,6 +636,34 @@ void main() {
         expect(inference.prompts.last, startsWith('A few questions'));
       },
     );
+
+    test('a reply announcing an ad the wake never offered gets no extra '
+        'turn, but one announcing an offered call does', () async {
+      Future<List<String>> prompts(List<String> announced) async {
+        final inference = _ScriptedInference(announcedActions: announced);
+        await GoalCompactionEvalRunner(
+          provider: provider,
+          modelId: 'm',
+          conversationRepository: _repo(container),
+          inferenceRepository: inference,
+        ).run(
+          fixtures: [fixture],
+          strategies: const [FullContextCheckInCompaction()],
+          samples: 1,
+        );
+        return inference.prompts;
+      }
+
+      final askedAgain = contains(contains('has not made that call'));
+      expect(
+        await prompts([GoalAgentToolNames.createGoalAd]),
+        isNot(askedAgain),
+      );
+      expect(
+        await prompts([GoalAgentToolNames.recordGoalObservation]),
+        askedAgain,
+      );
+    });
 
     test('a report production rejects still earns the forced retry', () async {
       // A name-only check skipped the retry here, although the strategy

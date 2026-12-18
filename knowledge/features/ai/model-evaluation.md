@@ -157,8 +157,12 @@ which leaves the effort to the provider. `--thinking-level` (`minimal`, `low`,
 `medium`, `high`) sets it for every request. The level is recorded in the
 manifest and the run record, and runs at different levels are not baselines for
 each other. Only suites that read `<PREFIX>_THINKING` accept it (`goals` today);
-`assess` refuses it for any other. Ambient `*_EVAL_*` variables never reach a
-suite, so exporting `GOAL_AGENT_EVAL_THINKING` yourself has no effect.
+`assess` refuses it for any other. The `goals` runner refuses it as well for a
+provider and model whose route drops the level (Ollama, OpenRouter, Melious
+models other than DeepSeek), and its report records what each model was
+actually sent: Mistral 5 has no `medium`, so `medium` goes out as `high`.
+Ambient `*_EVAL_*` variables never reach a suite, so exporting
+`GOAL_AGENT_EVAL_THINKING` yourself has no effect.
 `--judge-model` chooses the diagnostic task judge, `qwen3.5-122b-a10b` by
 default; `--no-judge` explicitly leaves that assessment unperformed. Neither setting changes deterministic gates.
 
