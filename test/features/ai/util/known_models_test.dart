@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/repository/mistral_inference_repository.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 
 enum _GeneratedKnownModelIdPart {
@@ -1045,6 +1046,23 @@ void main() {
           expect(model.inputModalities, contains(Modality.image));
           expect(isMistralAdjustableReasoningModelId(id), isTrue);
           expect(isMistralGradedReasoningModelId(id), isFalse);
+        }
+      });
+
+      test('a Mistral 5 row starts at low thinking, which Lotti sends as '
+          'low: the level the Gym measured best (evaluation §9)', () {
+        for (final id in [mistral5NanoModelId, mistral5FlashModelId]) {
+          final row = mistralModels
+              .firstWhere((m) => m.providerModelId == id)
+              .toAiConfigModel(id: 'row', inferenceProviderId: 'mistral');
+          expect(row.geminiThinkingMode, GeminiThinkingMode.low);
+          expect(
+            MistralInferenceRepository.reasoningEffortWireValue(
+              model: id,
+              thinkingMode: row.geminiThinkingMode,
+            ),
+            'low',
+          );
         }
       });
 
