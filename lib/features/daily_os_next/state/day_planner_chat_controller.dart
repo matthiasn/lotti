@@ -104,7 +104,8 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   ) async {
     try {
       await turn();
-      state = const DayPlannerChatState();
+      // Words the box held besides the ones sent stay in it.
+      state = DayPlannerChatState(draft: state.draft);
       // The turn may have planned the day: the offer to plan it comes down
       // and the planning goal counts it. Not the turn's failure if it fails.
       ref.read(eveningPlanPromptsProvider).onDayPlanned(_day).ignore();

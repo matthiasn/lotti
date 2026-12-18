@@ -154,6 +154,7 @@ void main() {
     answered.complete();
     await sending;
     expect(state().isSending, isFalse);
+    expect(state().draft, 'Call Sam');
   });
 
   test('a turn that comes back to the box leaves it again when Retry sends '

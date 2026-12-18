@@ -158,9 +158,12 @@ class DayChatContext {
     }
     final named = askedFor == 'named';
     // The writer keeps a day with time left from an empty plan; with no
-    // unblocked work due, an unnamed day has nothing to draft, and the
-    // planner asks instead.
-    if (all.isEmpty && fitsAvailable.isEmpty && (availableMinutes ?? 0) > 0) {
+    // unblocked work due and no appointment to place, an unnamed day has
+    // nothing to draft, and the planner asks instead.
+    if (all.isEmpty &&
+        fitsAvailable.isEmpty &&
+        appointments.isEmpty &&
+        (availableMinutes ?? 0) > 0) {
       return 'Error: no unblocked work is due on this day and the user named '
           'none, so there is nothing to draft. Do not call draft_day_plan: '
           'in reply_to_user say so — and what blocks any task of `dueTasks` '
@@ -198,11 +201,13 @@ class DayChatContext {
     final fits = fitsAvailable.toSet();
     final unasked = [
       for (final block in blocks)
-        if (!due.contains(block['taskId']) &&
-            (named
-                ? !_quotes(said, _words(block['userWords'])) ||
-                      !_names(_words(block['userWords']), _titleOf(block))
-                : !fits.contains(block['taskId'])))
+        // A due task needs no quote in a named plan; a planned day takes
+        // only what fits, so a blocked due task stays out of it too.
+        if (named
+            ? !due.contains(block['taskId']) &&
+                  (!_quotes(said, _words(block['userWords'])) ||
+                      !_names(_words(block['userWords']), _titleOf(block)))
+            : !fits.contains(block['taskId']))
           '"${block['title'] ?? block['taskId']}"',
     ];
     if (unasked.isEmpty) return null;

@@ -269,7 +269,8 @@ void main() {
           'askedFor': 'dayPlanned',
           'blocks': const <Object?>[],
         }),
-        allOf(contains('no unblocked work is due'), contains('reply_to_user')),
+        // The standup is still to place, so the writer's own rule speaks.
+        isNull,
       );
       expect(
         context(
@@ -532,6 +533,69 @@ void main() {
           'blocks': const <Object?>[],
         }),
         allOf(contains('what blocks'), contains('reply_to_user')),
+      );
+      // A planned day takes only what fits: the blocked task stays out.
+      expect(
+        blocked.checkDraft({
+          'askedFor': 'dayPlanned',
+          'blocks': [
+            {'taskId': 'stuck', 'title': 'Sign the lease'},
+          ],
+        }),
+        contains('"Sign the lease"'),
+      );
+    });
+
+    test('a day with nothing due and no appointment asks instead of '
+        'drafting', () {
+      final empty = DayChatContext(
+        pendingMessages: const ['Plan my day.'],
+        dialogue: const [],
+        appointments: const [],
+        leftovers: const [],
+        availableMinutes: 120,
+        planDate: DateTime(2026, 6, 8),
+      );
+      expect(
+        empty.checkDraft({
+          'askedFor': 'dayPlanned',
+          'blocks': const <Object?>[],
+        }),
+        allOf(contains('no unblocked work is due'), contains('reply_to_user')),
+      );
+    });
+
+    test('a day with nothing due but an appointment is not told to draft '
+        'nothing', () {
+      final withDentist = DayChatContext(
+        pendingMessages: const ['Plan my day.'],
+        dialogue: const [],
+        appointments: [
+          (
+            title: 'Dentist',
+            start: DateTime(2026, 6, 8, 10),
+            end: DateTime(2026, 6, 8, 11),
+          ),
+        ],
+        leftovers: const [],
+        availableMinutes: 120,
+        planDate: DateTime(2026, 6, 8),
+      );
+      expect(
+        withDentist.checkDraft({
+          'askedFor': 'dayPlanned',
+          'blocks': const <Object?>[],
+        }),
+        isNot(contains('nothing to draft')),
+      );
+      expect(
+        withDentist.checkDraft({
+          'askedFor': 'dayPlanned',
+          'blocks': [
+            {'title': 'Dentist', 'start': '2026-06-08T10:00:00.000'},
+          ],
+        }),
+        isNull,
       );
     });
 
