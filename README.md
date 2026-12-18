@@ -18,11 +18,11 @@ in it since 2022.
 <!-- Every screenshot on this page comes from the manual's screenshot catalog
      (docs-site/metadata/screenshot-cases.json), regenerated from the code
      nightly and published to the `development` channel on R2. They age with
-     the app; if a case id is renamed, rename it here too. Never commit images. -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/tasks/workspace/desktop-dark.webp">
-  <img alt="The task workspace on desktop: tasks grouped by due date, each with cover art, priority and status, beside an open task with its status, priority, due date, time spent and labels" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/tasks/workspace/desktop-light.webp">
-</picture>
+     the app; if a case id is renamed, rename it here too. Never commit images.
+     The README shows the dark variants only. GitHub's image proxy tells
+     browsers to cache each URL for a year, so bump the `?v=` date on every
+     image when the app's look changes, or readers keep an old copy. -->
+<img alt="The task workspace on desktop: tasks grouped by due date, each with cover art, priority and status, beside an open task with its status, priority, due date, time spent and labels" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/tasks/workspace/desktop-dark.webp?v=2026-12-18">
 
 **[Install](#install)** · [Manual](https://matthiasn.github.io/lotti/manual/development/) ·
 [Discord](https://discord.gg/uuSaa8NpY) · [Blog series](https://matthiasnehlsen.substack.com/p/meet-lotti)
@@ -55,26 +55,14 @@ source — Flutter, GPL-3.0.
 
 ## What it looks like
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-dark.webp">
-  <img alt="Lotti on desktop: the Day page with the day's focus, planned time by category, a goal's next step to mark done and the plan, beside the planner chat proposing moves to accept or reject" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-light.webp">
-</picture>
+<img alt="Lotti on desktop: the Day page with the day's focus, planned time by category, a goal's next step to mark done and the plan, beside the planner chat proposing moves to accept or reject" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-dark.webp?v=2026-12-18">
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/tasks/agent-suggestions/mobile-dark.webp">
-    <img width="260" alt="A task agent's summary with two proposed changes, a new checklist item and an estimate, each with dismiss and confirm controls, and Confirm all" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/tasks/agent-suggestions/mobile-light.webp">
-  </picture>
+  <img width="260" alt="A task agent's summary with two proposed changes, a new checklist item and an estimate, each with dismiss and confirm controls, and Confirm all" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/tasks/agent-suggestions/mobile-dark.webp?v=2026-12-18">
   &nbsp;
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/onboarding/providers/mobile-dark.webp">
-    <img width="260" alt="Onboarding: Lotti, drawn as a grandmother, recommends one provider key, with Mistral preselected and other providers behind a disclosure" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/onboarding/providers/mobile-light.webp">
-  </picture>
+  <img width="260" alt="Onboarding: Lotti, drawn as a grandmother, recommends one provider key, with Mistral preselected and other providers behind a disclosure" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/onboarding/providers/mobile-dark.webp?v=2026-12-18">
   &nbsp;
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/sync/verification/mobile-dark.webp">
-    <img width="260" alt="Confirming a new device: both screens show the same seven emoji, with They match and They differ buttons" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/sync/verification/mobile-light.webp">
-  </picture>
+  <img width="260" alt="Confirming a new device: both screens show the same seven emoji, with They match and They differ buttons" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/sync/verification/mobile-dark.webp?v=2026-12-18">
 </p>
 
 <p align="center"><sub>A task agent's proposed changes · choosing an AI provider in onboarding · verifying a new device by emoji</sub></p>
@@ -102,10 +90,7 @@ source — Flutter, GPL-3.0.
   and a relationship agent that briefs you before you meet someone. Turning a
   section off only hides it; nothing is deleted.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/events/detail/desktop-dark.webp">
-  <img alt="An event page: cover photo, rating, an AI recap of the evening, and the event agent proposing to add a person who was there and a note of what happened" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/events/detail/desktop-light.webp">
-</picture>
+<img alt="An event page: cover photo, rating, an AI recap of the evening, and the event agent proposing to add a person who was there and a note of what happened" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/events/detail/desktop-dark.webp?v=2026-12-18">
 
 The [manual](https://matthiasn.github.io/lotti/manual/development/) walks
 through all of it, starting from
@@ -205,10 +190,7 @@ the policies in [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
   agents need a cloud-class model; local models are not yet fast enough for
   daily agent use.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/ai/usage/desktop-dark.webp">
-  <img alt="Usage &amp; Impact: cost, energy, CO2e, tokens and requests for the month, with cost per day broken down by category" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/ai/usage/desktop-light.webp">
-</picture>
+<img alt="Usage &amp; Impact: cost, energy, CO2e, tokens and requests for the month, with cost per day broken down by category" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/ai/usage/desktop-dark.webp?v=2026-12-18">
 
 Setup is in the manual:
 [connect an AI provider](https://matthiasn.github.io/lotti/manual/development/ai-and-automation/provider-setup/).
