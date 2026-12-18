@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: codex/gpt-6, at: 2026-12-17T16:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-18T16:00:00Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -151,7 +151,7 @@ sources:
   - id: contract
     resource: ../../lib/features/goals/workflow/goal_agent_contract.dart
     title: Goal-agent contract (eval-graduated prompt + tools)
-    last_modified: 2026-08-18
+    last_modified: 2026-12-18
   - id: strategy
     resource: ../../lib/features/goals/workflow/goal_agent_strategy.dart
     title: GoalAgentStrategy — Phase B conversation and tool dispatch
@@ -319,7 +319,7 @@ every wake; Phase B is the lease-elected LLM tier that consumes the
 escalation wakes Phase A arms, speaking the contract that was validated
 in the eval harness *before* this runtime existed (the prompt and tool
 definitions live in `goal_agent_contract.dart` and the eval suite imports
-them — one artifact, zero drift). The banner surface, unified Goals tab,
+them — one artifact, zero drift). A Phase B wake is **one response**: after its tool calls the loop sends no further turn unless the wake searched memory (`GoalAgentStrategy.getContinuationPrompt`, ADR 0175), and the prompt's closing lines say so, since a model that makes one call per turn otherwise makes the first of several and loses the rest (Mistral 5, [evaluation](../../docs/evaluations/2026-12-18_mistral_5_nano_flash.md)). The banner surface, unified Goals tab,
 rolling progress detail, and the first durable two-way chat slice are
 on by default; the `enable_unified_goals` flag (Settings → Sections) hides
 them ([ADR 0197](../../docs/adr/0197-goal-coaching-is-on-by-default.md)).

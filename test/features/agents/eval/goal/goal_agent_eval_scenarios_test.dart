@@ -898,7 +898,7 @@ void main() {
       // the judgment tier (composite targeting, cooldown, roast bounds) and
       // again with the standing-report rule, the user-voice rule and the
       // memory step — still a hard ceiling, revisit any growth past it.
-      expect(goalAgentSystemPrompt.length, lessThan(4000));
+      expect(goalAgentSystemPrompt.length, lessThan(4300));
       expect(goalAgentSystemPrompt, contains('insufficientData'));
       expect(goalAgentSystemPrompt, contains('rerun_goal_ad'));
       expect(goalAgentSystemPrompt, contains('snooze_goal_ad'));

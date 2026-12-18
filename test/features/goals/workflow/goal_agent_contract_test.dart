@@ -32,9 +32,14 @@ void main() {
     // ceiling is a discipline rather than a model limit — moved to 3.6k with
     // the standing-report rule, which has to hold in every language and so
     // cannot live in the per-wake FACTS block, to 3.9k with the user-voice
-    // rule, for the same reason, and to 4.0k with the memory step: told only
-    // what observations were NOT for, goal agents recorded next to none.
-    expect(goalAgentSystemPrompt.length, lessThan(4000));
+    // rule, for the same reason, to 4.0k with the memory step: told only
+    // what observations were NOT for, goal agents recorded next to none, and
+    // to 4.1k with the one-response line: a model that makes one call per
+    // turn made the first of several and the wake ended, and to 4.3k with
+    // the lines against claiming an action without its call and against an
+    // empty reply standing in for silence, and the ad rule's "no fresh active
+    // ad" spelled out.
+    expect(goalAgentSystemPrompt.length, lessThan(4300));
     expect(
       goalAgentSystemPrompt,
       contains(
@@ -93,6 +98,19 @@ void main() {
     expect(
       goalAgentSystemPrompt,
       contains('Before stopping, complete every REQUIRED call'),
+    );
+    expect(
+      goalAgentSystemPrompt,
+      contains('Make all calls side by side in ONE response'),
+    );
+    expect(
+      goalAgentSystemPrompt,
+      contains('unless its call is in that response'),
+    );
+    expect(goalAgentSystemPrompt, contains('not even an empty reply'));
+    expect(
+      goalAgentSystemPrompt,
+      contains('a fresh active ad that still fits needs no second one'),
     );
   });
 

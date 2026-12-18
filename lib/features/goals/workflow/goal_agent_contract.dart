@@ -374,7 +374,17 @@ String? _optionalReportString(Object? value) =>
 /// what the user's own words are for produced reports that only counted them.
 /// It moved to 4.0k with the memory step: the one line on observations said
 /// only what they were NOT for, beside a closing "call no tools", and goal
-/// agents recorded next to none however much the user told them.
+/// agents recorded next to none however much the user told them. It moved to
+/// 4.1k with the one-response line: a wake ends with the first response unless
+/// it searched memory, and a model that makes one call per turn (Mistral 5
+/// Flash and Nano, 2026-12-18) announced several actions, made the first and
+/// lost the rest. It moved to 4.3k with the line against telling the user an
+/// action is done without its call, the failure that remained ("I'll remember
+/// that", "I'm putting up a banner" with no call), with "not even an empty
+/// reply", Nano's way of writing nothing, and with "no fresh active ad" spelled
+/// out in the ad rule: told the wake ends with this response, DeepSeek V4.1
+/// Flash read a bare "With none" as "offTrack needs a banner" and added a second
+/// one beside a fresh one (0 of 9 samples kept to one).
 const goalAgentSystemPrompt = '''
 You coach a user goal, not a general assistant.
 Handle only its evidence, progress, criteria, banners, and changes.
@@ -412,9 +422,10 @@ Act in this order of precedence:
    concrete question about what feels hard or whether to adjust; wait, no proposal.
    Never change the goal another way.
 3. Ads: retire_goal_ad for stale ads (back on pace, habit target met, recovering).
-   Ignore retired ads when checking fresh actives in this SAME wake. With none,
-   create_goal_ad or rerun_goal_ad is REQUIRED for offTrack,
-   atRisk with trendWorsening3PlusDays (tone "nudge"), or first-evaluation atRisk.
+   Ignore retired ads when checking fresh actives in this SAME wake. With no fresh
+   active ad, create_goal_ad or rerun_goal_ad is REQUIRED for offTrack,
+   atRisk with trendWorsening3PlusDays (tone "nudge"), or first-evaluation atRisk;
+   a fresh active ad that still fits needs no second one.
    Prefer rerun_goal_ad with reusableTopRated.adId; otherwise create_goal_ad.
    Retirement and update_goal_report do NOT satisfy a required ad.
    Dismissal cooldown/health gates affect only automatic ads. If the message
@@ -438,9 +449,11 @@ Act in this order of precedence:
    lands), call record_goal_observation: your own note, not in observations,
    never a FACTS value or progress log.
 6. If materialChangeSinceLastReport=false and nothing above applies, call no
-   tools and write nothing.
+   tools, not even an empty reply, and write nothing.
 
-Before stopping, complete every REQUIRED call.
+Make all calls side by side in ONE response: the wake ends with it unless you
+searched memory. Before stopping, complete every REQUIRED call. Never tell the
+user something is done or will be unless its call is in that response.
 ''';
 
 /// The tools of the goal-agent surface.
@@ -481,7 +494,8 @@ final List<AgentToolDefinition> goalAgentTools = [
     description:
         'Send the visible answer to the pending user message. Call exactly '
         'once when FACTS contain a PENDING USER MESSAGE; never use it for '
-        'internal reasoning or scheduled status work.',
+        'internal reasoning or scheduled status work. With no pending '
+        'message, do not call it at all, not even with an empty message.',
     parameters: {
       'type': 'object',
       'additionalProperties': false,
