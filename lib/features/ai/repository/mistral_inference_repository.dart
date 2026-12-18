@@ -581,67 +581,75 @@ class MistralInferenceRepository {
   }
 
   /// Convert openai_dart messages to plain maps for manual serialization.
+  ///
+  /// An assistant turn with neither text nor tool calls is left out: Mistral
+  /// refuses one with an HTTP 400 (`invalid_request_assistant_message`, code
+  /// 3240, probed 2026-12-18), and a turn that was only thinking leaves one
+  /// behind once its reasoning is stripped.
   @visibleForTesting
   List<Map<String, dynamic>> convertMessages(
     List<ChatMessage> messages,
   ) {
     return [
       for (final message in messages)
-        switch (message) {
-          SystemMessage(:final content) => {
-            'role': 'system',
-            'content': content,
-          },
-          UserMessage(:final content) => {
-            'role': 'user',
-            'content': switch (content) {
-              UserTextContent(:final text) => text,
-              UserPartsContent(:final parts) => [
-                for (final part in parts)
-                  ?switch (part) {
-                    TextContentPart(:final text) => {
-                      'type': 'text',
-                      'text': text,
+        if (message is! AssistantMessage ||
+            (message.content?.trim().isNotEmpty ?? false) ||
+            (message.toolCalls?.isNotEmpty ?? false))
+          switch (message) {
+            SystemMessage(:final content) => {
+              'role': 'system',
+              'content': content,
+            },
+            UserMessage(:final content) => {
+              'role': 'user',
+              'content': switch (content) {
+                UserTextContent(:final text) => text,
+                UserPartsContent(:final parts) => [
+                  for (final part in parts)
+                    ?switch (part) {
+                      TextContentPart(:final text) => {
+                        'type': 'text',
+                        'text': text,
+                      },
+                      ImageContentPart(:final url) => {
+                        'type': 'image_url',
+                        'image_url': {'url': url},
+                      },
+                      AudioContentPart(:final data, :final format) => {
+                        'type': 'input_audio',
+                        'input_audio': {'data': data, 'format': format.value},
+                      },
+                      _ => null,
                     },
-                    ImageContentPart(:final url) => {
-                      'type': 'image_url',
-                      'image_url': {'url': url},
+                ],
+              },
+            },
+            AssistantMessage(:final content, :final toolCalls) => {
+              'role': 'assistant',
+              'content': ?content,
+              if (toolCalls != null && toolCalls.isNotEmpty)
+                'tool_calls': [
+                  for (final tc in toolCalls)
+                    {
+                      'id': tc.id,
+                      'type': 'function',
+                      'function': {
+                        'name': tc.function.name,
+                        'arguments': tc.function.arguments,
+                      },
                     },
-                    AudioContentPart(:final data, :final format) => {
-                      'type': 'input_audio',
-                      'input_audio': {'data': data, 'format': format.value},
-                    },
-                    _ => null,
-                  },
-              ],
+                ],
+            },
+            ToolMessage(:final toolCallId, :final content) => {
+              'role': 'tool',
+              'tool_call_id': toolCallId,
+              'content': content,
+            },
+            DeveloperMessage(:final content) => {
+              'role': 'developer',
+              'content': content,
             },
           },
-          AssistantMessage(:final content, :final toolCalls) => {
-            'role': 'assistant',
-            'content': ?content,
-            if (toolCalls != null && toolCalls.isNotEmpty)
-              'tool_calls': [
-                for (final tc in toolCalls)
-                  {
-                    'id': tc.id,
-                    'type': 'function',
-                    'function': {
-                      'name': tc.function.name,
-                      'arguments': tc.function.arguments,
-                    },
-                  },
-              ],
-          },
-          ToolMessage(:final toolCallId, :final content) => {
-            'role': 'tool',
-            'tool_call_id': toolCallId,
-            'content': content,
-          },
-          DeveloperMessage(:final content) => {
-            'role': 'developer',
-            'content': content,
-          },
-        },
     ];
   }
 

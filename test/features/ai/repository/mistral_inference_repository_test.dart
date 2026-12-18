@@ -3007,6 +3007,43 @@ data: not valid json 5
     });
 
     group('convertMessages', () {
+      test(
+        'leaves out an assistant turn with neither text nor tool calls, '
+        'which Mistral refuses with a 400',
+        () {
+          final repository = MistralInferenceRepository(
+            domainLogger: MockDomainLogger(),
+          );
+          final converted = repository.convertMessages([
+            const UserMessage(content: UserTextContent('first')),
+            const AssistantMessage(content: '  '),
+            const AssistantMessage(),
+            const AssistantMessage(content: '', toolCalls: []),
+            const UserMessage(content: UserTextContent('second')),
+            const AssistantMessage(
+              content: '',
+              toolCalls: [
+                ToolCall(
+                  id: 'call-1',
+                  type: 'function',
+                  function: FunctionCall(name: 'f', arguments: '{}'),
+                ),
+              ],
+            ),
+            const AssistantMessage(content: 'kept'),
+          ]);
+
+          expect(converted.map((m) => m['role']), [
+            'user',
+            'user',
+            'assistant',
+            'assistant',
+          ]);
+          expect(converted[2]['tool_calls'], hasLength(1));
+          expect(converted[3]['content'], 'kept');
+        },
+      );
+
       glados.Glados(
         glados.any.mistralMessagesScenario,
         glados.ExploreConfig(numRuns: 120),
