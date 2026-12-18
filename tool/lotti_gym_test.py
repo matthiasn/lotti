@@ -436,6 +436,51 @@ class GymTest(unittest.TestCase):
         self.assertEqual(env["GOAL_AGENT_EVAL_API_KEY"], "synthetic-key")
         self.assertNotIn("synthetic-key", json.dumps(self.manifest))
 
+    def test_thinking_level_reaches_the_suite_only_from_the_manifest(self):
+        job = gym.make_jobs([self.suite], 1, batch_size=1)[0]
+        with patch.dict(os.environ, {"GOAL_AGENT_EVAL_THINKING": "high"}, clear=True):
+            ambient = gym.job_environment(
+                self.suite, job, self.manifest, self.output, "synthetic-key"
+            )
+            explicit = gym.job_environment(
+                self.suite, job, {**self.manifest, "thinkingLevel": "low"},
+                self.output, "synthetic-key",
+            )
+        self.assertNotIn("GOAL_AGENT_EVAL_THINKING", ambient)
+        self.assertEqual(explicit["GOAL_AGENT_EVAL_THINKING"], "low")
+
+    def test_thinking_level_is_recorded_for_goals_and_refused_elsewhere(self):
+        def assess(suites, output):
+            catalog = {
+                "schemaVersion": 1,
+                "suites": suites,
+                "coverageGaps": {},
+                "excludedEntryPoints": {},
+                "summarySourceHash": "world",
+                "summaryOwnerIds": ["owner"],
+            }
+            with (
+                patch.object(gym, "discover", return_value=catalog),
+                patch.object(gym, "repository_revision", return_value={}),
+                patch.dict(os.environ, {}, clear=True),
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                return gym.main([
+                    "assess", "--model", "candidate", "--dry-run",
+                    "--thinking-level", "low",
+                    "--output-root", str(output),
+                    "--env-file", str(self.output / "absent"),
+                ])
+
+        goals, other = self.output / "goals", self.output / "other"
+        self.assertEqual(assess([self.suite], goals), 0)
+        manifest = gym.read_json(next(goals.iterdir()) / "manifest.json")
+        self.assertEqual(manifest["thinkingLevel"], "low")
+
+        self.assertEqual(assess([suite(id="day-chat")], other), 2)
+        self.assertFalse(any(other.glob("*/manifest.json")))
+
     def test_connection_file_is_inert_and_exported_alias_precedes_file(self):
         dotenv = self.output / ".env"
         dotenv.write_text(

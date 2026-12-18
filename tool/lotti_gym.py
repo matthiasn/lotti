@@ -112,6 +112,11 @@ def connection(environment, env_file, provider="melious"):
     return {"apiKey": first("API_KEY"), "baseUrl": first("BASE_URL")}
 
 
+# Suites whose harness reads `<prefix>_THINKING`; any other would run at the
+# provider default while the run claims a level.
+THINKING_SUITES = frozenset({"goals"})
+
+
 def clean_environment(environment):
     """Ambient eval flags must never alter the manifest or enable another suite."""
     return {
@@ -232,6 +237,8 @@ def job_environment(suite, job, manifest, directory, api_key, summary_path=None)
             f"{prefix}_REPEATS": "1",
         }
     )
+    if manifest.get("thinkingLevel"):
+        env[f"{prefix}_THINKING"] = manifest["thinkingLevel"]
     env.update(suite["environment"])
     adapter = suite["adapter"]
     if adapter == "task":
@@ -1052,6 +1059,13 @@ def main(argv=None):
     assess.add_argument("--base-url")
     assess.add_argument("--samples", type=positive, default=3)
     assess.add_argument(
+        "--thinking-level",
+        choices=("minimal", "low", "medium", "high"),
+        help="Thinking level every request asks for, recorded in the run. Only "
+        f"suites that honour it may run with it ({', '.join(sorted(THINKING_SUITES))}); "
+        "unset sends none and leaves the provider's default",
+    )
+    assess.add_argument(
         "--batch-size",
         type=positive,
         default=8,
@@ -1182,12 +1196,19 @@ def main(argv=None):
                     if suite["id"] in requested:
                         requested.update(suite["dependencies"])
                 suites = [s for s in catalog["suites"] if s["id"] in requested]
+                ignoring = {s["id"] for s in suites} - THINKING_SUITES
+                if args.thinking_level and ignoring:
+                    raise ValueError(
+                        "--thinking-level is not honoured by: "
+                        + ", ".join(sorted(ignoring))
+                    )
                 manifest = {
                     "schemaVersion": 1,
                     "model": args.model,
                     "provider": args.provider,
                     "baseUrl": base_url,
                     "samples": args.samples,
+                    "thinkingLevel": args.thinking_level,
                     "workers": args.workers,
                     "batchSize": args.batch_size,
                     "revision": repository_revision(ROOT),

@@ -332,6 +332,7 @@ def compare_baseline(manifest, summary, baseline_directory):
         "provider",
         "baseUrl",
         "samples",
+        "thinkingLevel",
         "workers",
         "batchSize",
         "suites",

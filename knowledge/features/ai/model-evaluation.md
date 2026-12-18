@@ -5,7 +5,7 @@ description: One-call model assessment over Lotti's live harnesses, with explici
 resource: ../../../tool/lotti_gym.py
 tags: [ai, evaluation, benchmarking, model-selection, lotti-gym]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T17:11:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-18T21:00:00Z }
 stale_after: 2027-03-13
 sources:
   - id: day-requests
@@ -15,7 +15,7 @@ sources:
   - id: gym
     resource: ../../../tool/lotti_gym.py
     title: CLI, worker scheduling, provenance and resume
-    last_modified: 2026-09-17
+    last_modified: 2026-12-18
   - id: catalog
     resource: ../../../tool/lotti_gym_catalog.dart
     title: Authoritative exercise inventory
@@ -151,6 +151,14 @@ comparison contract. Temperature is not a uniform Gym control: harnesses that
 consume their temperature override receive zero; the others retain their
 production routing or harness defaults. Inspect the suite artifacts for effective
 settings. Costs are observations, not automatic spend caps.
+Thinking is not a uniform Gym control either. A harness that resolves a model
+row sends its default level (`low`); the `goals` harness sends none unless told,
+which leaves the effort to the provider. `--thinking-level` (`minimal`, `low`,
+`medium`, `high`) sets it for every request. The level is recorded in the
+manifest and the run record, and runs at different levels are not baselines for
+each other. Only suites that read `<PREFIX>_THINKING` accept it (`goals` today);
+`assess` refuses it for any other. Ambient `*_EVAL_*` variables never reach a
+suite, so exporting `GOAL_AGENT_EVAL_THINKING` yourself has no effect.
 `--judge-model` chooses the diagnostic task judge, `qwen3.5-122b-a10b` by
 default; `--no-judge` explicitly leaves that assessment unperformed. Neither setting changes deterministic gates.
 

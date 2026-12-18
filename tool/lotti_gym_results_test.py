@@ -440,6 +440,13 @@ class ResultsTest(unittest.TestCase):
                 )["status"],
                 "incompatible",
             )
+            self.assertEqual(
+                compare_baseline(
+                    {**manifest, "thinkingLevel": "low"}, {"suites": [new_row]},
+                    directory,
+                )["status"],
+                "incompatible",
+            )
             old_row["suite"] = new_row["suite"] = "query"
             (directory / "summary.json").write_text(
                 json.dumps({"model": "baseline", "suites": [old_row]})

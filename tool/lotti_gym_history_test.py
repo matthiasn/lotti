@@ -86,6 +86,12 @@ class HistoryTest(unittest.TestCase):
         self.assertIsNone(result["duration"]["activeWallSeconds"])
         self.assertNotIn("SECRET", json.dumps(result))
         self.assertNotIn("PRIVATE", json.dumps(result))
+        self.assertIsNone(result["thinkingLevel"])
+        self.assertEqual(
+            history_record(self.root, {**manifest, "thinkingLevel": "low"},
+                           summary, jobs)["thinkingLevel"],
+            "low",
+        )
 
     def test_history_changes_do_not_invalidate_source_but_source_changes_do(self):
         def git(*args):
