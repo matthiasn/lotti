@@ -1795,6 +1795,61 @@ void main() {
       );
     });
 
+    test('a fact that was not kept is not made', () async {
+      await strategy.processToolCalls(
+        toolCalls: [
+          _call(
+            id: 'call-fact',
+            name: GoalAgentToolNames.rememberGoalFact,
+            args: <String, dynamic>{},
+          ),
+        ],
+        manager: manager,
+      );
+      await reply([GoalAgentToolNames.rememberGoalFact]);
+
+      expect(
+        strategy.getContinuationPrompt(manager),
+        goalAnnouncedActionsPrompt([GoalAgentToolNames.rememberGoalFact]),
+      );
+    });
+
+    test('a batch that also recalled asks for both in its one turn', () async {
+      final recalling = GoalAgentStrategy(
+        domainLogger: domainLogger,
+        syncService: syncService,
+        agentId: 'goal-1',
+        threadId: 'thread-1',
+        runKey: 'run-1',
+        knownAdIds: const {},
+        memorySearcher: (_) async => (ok: true, text: 'Nothing found.'),
+      );
+      await recalling.processToolCalls(
+        toolCalls: [
+          _call(
+            id: 'call-search',
+            name: GoalAgentToolNames.searchGoalMemory,
+            args: {'query': 'evenings'},
+          ),
+          _call(
+            name: GoalAgentToolNames.replyToUser,
+            args: {
+              'message': "I'll remember that.",
+              'announcedActions': [GoalAgentToolNames.rememberGoalFact],
+            },
+          ),
+        ],
+        manager: manager,
+      );
+
+      expect(
+        recalling.getContinuationPrompt(manager),
+        '$goalMemoryContinuationPrompt\n\n'
+        '${goalAnnouncedActionsPrompt([GoalAgentToolNames.rememberGoalFact])}',
+      );
+      expect(recalling.getContinuationPrompt(manager), isNull);
+    });
+
     test('gets no turn for a tool the wake withheld', () async {
       strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
       await reply([GoalAgentToolNames.createGoalAd]);

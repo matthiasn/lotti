@@ -1323,6 +1323,103 @@ void main() {
       expect(strategy.getContinuationPrompt(manager), isNotNull);
     });
 
+    group('credits only what production keeps (ADR 0199)', () {
+      ToolCall call(String name, Map<String, Object?> args, {String? id}) =>
+          ToolCall(
+            id: id ?? 'call-$name',
+            type: 'function',
+            function: FunctionCall(name: name, arguments: jsonEncode(args)),
+          );
+      GoalAgentEvalStrategy fresh() =>
+          GoalAgentEvalStrategy()..beginExchange(0);
+
+      test('a write production rejects is not made', () async {
+        final strategy = fresh();
+        await strategy.processToolCalls(
+          toolCalls: [
+            call(GoalAgentToolNames.recordGoalObservation, {
+              'priority': 'routine',
+            }),
+            call(GoalAgentToolNames.createGoalAd, {}),
+            call(GoalAgentToolNames.rememberGoalFact, {}),
+            call(GoalAgentToolNames.proposeGoalRevision, {
+              'changes': <String, Object?>{},
+              'rationale': 'r',
+            }),
+            call(GoalAgentToolNames.replyToUser, {
+              'message': 'Done.',
+              'announcedActions': [
+                GoalAgentToolNames.recordGoalObservation,
+                GoalAgentToolNames.createGoalAd,
+                GoalAgentToolNames.rememberGoalFact,
+                GoalAgentToolNames.proposeGoalRevision,
+              ],
+            }),
+          ],
+          manager: manager,
+        );
+
+        expect(
+          strategy.getContinuationPrompt(manager),
+          goalAnnouncedActionsPrompt([
+            GoalAgentToolNames.recordGoalObservation,
+            GoalAgentToolNames.createGoalAd,
+            GoalAgentToolNames.rememberGoalFact,
+            GoalAgentToolNames.proposeGoalRevision,
+          ]),
+        );
+      });
+
+      test('a blank reply or a second one announces nothing', () async {
+        final strategy = fresh();
+        await strategy.processToolCalls(
+          toolCalls: [
+            call(GoalAgentToolNames.replyToUser, {
+              'message': '  ',
+              'announcedActions': [GoalAgentToolNames.rememberGoalFact],
+            }, id: 'blank'),
+          ],
+          manager: manager,
+        );
+        expect(strategy.getContinuationPrompt(manager), isNull);
+
+        await strategy.processToolCalls(
+          toolCalls: [
+            call(GoalAgentToolNames.replyToUser, {
+              'message': 'Answered.',
+            }, id: 'first'),
+            call(GoalAgentToolNames.replyToUser, {
+              'message': 'Again.',
+              'announcedActions': [GoalAgentToolNames.rememberGoalFact],
+            }, id: 'second'),
+          ],
+          manager: manager,
+        );
+        expect(strategy.getContinuationPrompt(manager), isNull);
+      });
+
+      test('a batch that also recalled asks for both in its one turn', () async {
+        final strategy = fresh();
+        await strategy.processToolCalls(
+          toolCalls: [
+            call(GoalAgentToolNames.searchGoalMemory, {'query': 'evenings'}),
+            call(GoalAgentToolNames.replyToUser, {
+              'message': "I'll remember that.",
+              'announcedActions': [GoalAgentToolNames.rememberGoalFact],
+            }),
+          ],
+          manager: manager,
+        );
+
+        expect(
+          strategy.getContinuationPrompt(manager),
+          '$goalMemoryContinuationPrompt\n\n'
+          '${goalAnnouncedActionsPrompt([GoalAgentToolNames.rememberGoalFact])}',
+        );
+        expect(strategy.getContinuationPrompt(manager), isNull);
+      });
+    });
+
     test('matches the way production does: every keyword in the words, '
         'never the date; ids by entry; newest first within the limit', () {
       final march = MemoryLogHit(

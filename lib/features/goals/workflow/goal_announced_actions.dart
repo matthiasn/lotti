@@ -92,4 +92,9 @@ class GoalAnnouncedActions {
     _asked = true;
     return goalAnnouncedActionsPrompt(missing);
   }
+
+  /// [prompt] for a turn the wake takes anyway (a memory recall), with the
+  /// request for missing calls added: that turn may be the wake's last.
+  String withContinuationPrompt(String prompt) =>
+      [prompt, ?continuationPrompt()].join('\n\n');
 }

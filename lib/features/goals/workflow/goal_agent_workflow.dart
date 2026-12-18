@@ -584,6 +584,8 @@ class GoalAgentWorkflow with AgentErrorLogging {
                   strategy.rerunRequests.isNotEmpty)) ||
           (pendingUserMessage != null && strategy.bannerRequested);
 
+      // The forced retries below offer fewer tools: no announcement turn.
+      strategy.announcements.offered = const {};
       // A transition or explicit detail-page refresh requires a report — one
       // pinned retry, then accept the partial wake. Ordinary automatic no-ops
       // remain legal and free of forced output.

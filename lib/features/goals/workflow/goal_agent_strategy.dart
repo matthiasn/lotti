@@ -295,7 +295,7 @@ class GoalAgentStrategy extends ConversationStrategy
   String? getContinuationPrompt(ConversationManager manager) {
     if (!_recalledThisBatch) return announcements.continuationPrompt();
     _recalledThisBatch = false;
-    return goalMemoryContinuationPrompt;
+    return announcements.withContinuationPrompt(goalMemoryContinuationPrompt);
   }
 
   /// The report, with any section the model wrote beside it moved inside.
@@ -917,7 +917,7 @@ class GoalAgentStrategy extends ConversationStrategy
     final parsed = parseGoalFactRequest(args);
     final request = parsed.request;
     if (request == null) {
-      await _accept(call, manager, parsed.error!);
+      await _accept(call, manager, parsed.error!, kept: false);
       return;
     }
     final confirmed = goalFactIsUserConfirmed(
@@ -971,12 +971,13 @@ class GoalAgentStrategy extends ConversationStrategy
   Future<void> _accept(
     ToolCall call,
     ConversationManager manager,
-    String response,
-  ) async {
+    String response, {
+    bool kept = true,
+  }) async {
     if (_rejectedToolBatchByName[call.function.name] != _toolCallBatch) {
       _unresolvedRejectedTools.remove(call.function.name);
     }
-    announcements.made(call.function.name);
+    if (kept) announcements.made(call.function.name);
     manager.addToolResponse(toolCallId: call.id, response: response);
     await recordToolResultMessage(toolName: call.function.name);
   }

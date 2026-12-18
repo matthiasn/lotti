@@ -129,6 +129,21 @@ void main() {
       expect(actions.continuationPrompt(), isNotNull);
     });
 
+    test('adds the request to a turn the wake takes anyway, once', () {
+      final actions = GoalAnnouncedActions()
+        ..announced = [GoalAgentToolNames.rememberGoalFact];
+
+      expect(
+        actions.withContinuationPrompt('Read what you recalled.'),
+        'Read what you recalled.\n\n'
+        '${goalAnnouncedActionsPrompt([GoalAgentToolNames.rememberGoalFact])}',
+      );
+      expect(
+        actions.withContinuationPrompt('Read what you recalled.'),
+        'Read what you recalled.',
+      );
+    });
+
     test('asks nothing for a tool the wake did not offer', () {
       final actions = GoalAnnouncedActions()
         ..offered = {GoalAgentToolNames.replyToUser}

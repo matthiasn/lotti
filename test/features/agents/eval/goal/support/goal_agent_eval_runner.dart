@@ -21,6 +21,8 @@ import 'package:lotti/features/goals/workflow/goal_agent_strategy.dart';
 import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
+import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
+import 'package:lotti/features/goals/workflow/goal_question.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 import '../../../../ai/eval/support/eval_text_matchers.dart';
@@ -294,6 +296,7 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
   /// The tools this wake offers, set by the runner (ADR 0199).
   Set<String>? offeredToolNames;
   var _announcements = GoalAnnouncedActions();
+  var _repliedThisExchange = false;
 
   List<GoalAgentEvalToolCall> get toolCalls => List.unmodifiable(_toolCalls);
 
@@ -302,6 +305,7 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
   void beginExchange(int index) {
     _exchangeIndex = index;
     _announcements = GoalAnnouncedActions()..offered = offeredToolNames;
+    _repliedThisExchange = false;
   }
 
   static final Set<String> _knownToolNames = {
@@ -341,9 +345,17 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
         'error': 'Invalid JSON arguments for ${call.name}.',
       });
     }
-    _announcements.made(call.name);
-    if (call.name == GoalAgentToolNames.replyToUser) {
-      _announcements.announced = call.jsonObjectArguments!['announcedActions'];
+    final arguments = call.jsonObjectArguments!;
+    if (_keptByProduction(call.name, arguments)) {
+      _announcements.made(call.name);
+    }
+    // Only a reply production would accept announces anything: the first of
+    // the wake, with a message.
+    if (call.name == GoalAgentToolNames.replyToUser &&
+        !_repliedThisExchange &&
+        _nonBlank(arguments['message'])) {
+      _repliedThisExchange = true;
+      _announcements.announced = arguments['announcedActions'];
     }
     if (call.name == GoalAgentToolNames.searchGoalMemory) {
       _recalledThisBatch = true;
@@ -376,8 +388,34 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
   String? getContinuationPrompt(ConversationManager manager) {
     if (!_recalledThisBatch) return _announcements.continuationPrompt();
     _recalledThisBatch = false;
-    return goalMemoryContinuationPrompt;
+    return _announcements.withContinuationPrompt(goalMemoryContinuationPrompt);
   }
+
+  /// Whether `GoalAgentStrategy` would keep this write, by the same parsers
+  /// and field checks. The eval still answers every parseable call; only a
+  /// kept one keeps an announcement (ADR 0199). Ad reruns, retires, snoozes
+  /// and reports are validated against facts the eval does not model, so
+  /// they count once they parse.
+  static bool _keptByProduction(String name, Map<String, dynamic> args) =>
+      switch (name) {
+        GoalAgentToolNames.createGoalAd =>
+          parseGoalNudgeBrief(args, toolName: name).brief != null,
+        GoalAgentToolNames.askGoalQuestion =>
+          parseGoalQuestion(args).request != null,
+        GoalAgentToolNames.proposeGoalNextStep =>
+          parseGoalNextStep(args).proposal != null,
+        GoalAgentToolNames.rememberGoalFact =>
+          parseGoalFactRequest(args).request != null,
+        GoalAgentToolNames.recordGoalObservation => _nonBlank(args['note']),
+        GoalAgentToolNames.proposeGoalRevision =>
+          args['changes'] is Map &&
+              (args['changes'] as Map).isNotEmpty &&
+              _nonBlank(args['rationale']),
+        _ => true,
+      };
+
+  static bool _nonBlank(Object? value) =>
+      value is String && value.trim().isNotEmpty;
 
   String _recall(Map<String, dynamic> arguments) {
     final request = parseMemorySearchRequest(arguments);

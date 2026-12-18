@@ -978,6 +978,7 @@ void main() {
     conversationRepository.maxDelegateCalls = 2;
     final prompts = <String>[];
     final offeredTools = <List<String>>[];
+    String? forcedReplyContinuation;
     conversationRepository.sendMessageDelegate =
         ({
           required conversationId,
@@ -1020,9 +1021,14 @@ void main() {
             toolCalls: [
               toolCall(GoalAgentToolNames.replyToUser, {
                 'message': 'The sardine banner is back up for the colony.',
+                // A write the forced turn does not offer.
+                'announcedActions': [GoalAgentToolNames.rememberGoalFact],
               }, id: 'call-forced-reply'),
             ],
             manager: conversationManager,
+          );
+          forcedReplyContinuation = goalStrategy.getContinuationPrompt(
+            conversationManager,
           );
           return const InferenceUsage(inputTokens: 150, outputTokens: 25);
         };
@@ -1047,6 +1053,13 @@ void main() {
       reason: 'a rerun counts as a banner for the forced confirmation',
     );
     expect(offeredTools.last, [GoalAgentToolNames.replyToUser]);
+    expect(
+      forcedReplyContinuation,
+      isNull,
+      reason:
+          'a forced reply-only turn must not ask for a write it cannot call '
+          '(ADR 0199)',
+    );
 
     final payloadTexts = [
       for (final payload in upserts.whereType<AgentMessagePayloadEntity>())
