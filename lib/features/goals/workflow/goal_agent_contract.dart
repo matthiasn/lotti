@@ -14,6 +14,7 @@ import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge.dart';
 import 'package:lotti/features/agents/memory/memory_search.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_question.dart';
 
@@ -513,6 +514,16 @@ final List<AgentToolDefinition> goalAgentTools = [
               'request overrides the automatic banner rules, so a non-English '
               'request is honored exactly like an English one.',
         },
+        'announcedActions': {
+          'type': 'array',
+          'items': {'type': 'string', 'enum': goalAnnounceableToolNames},
+          'description':
+              'Every tool whose effect this message tells the user about: '
+              'done, under way or promised (a proposal, banner, remembered '
+              'fact, observation, question, next step, report). Make each of '
+              'those calls beside this reply. Empty when the message only '
+              'answers.',
+        },
       },
       'required': ['message'],
     },
@@ -815,7 +826,9 @@ final List<AgentToolDefinition> goalAgentTools = [
         'that period — put a date there, never in `query`, and use a period '
         'alone to read what was said then (userVoice.history gives how far '
         'back check-ins go); with `ids`, pulls up entries by id. '
-        'Never use it to restate FACTS. At most three calls per wake.',
+        'Never use it to restate FACTS. At most three calls per wake. Call '
+        'it alone, before replying: the wake takes one more turn to read the '
+        'result, and you answer then.',
     parameters: memorySearchParameters,
   ),
   AgentToolDefinition(

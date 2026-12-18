@@ -513,6 +513,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
       ),
       nextStepAllowed: await _nextStepAllowed(agentId, work),
     );
+    strategy.announcements.offered = {for (final t in tools) t.function.name};
     final inferenceRepo = CloudInferenceWrapper(
       cloudRepository: _cloudInferenceRepository,
       completionLimit: resolved.thinkingModel?.maxCompletionTokens,

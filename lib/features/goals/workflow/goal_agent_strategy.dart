@@ -11,6 +11,7 @@ import 'package:lotti/features/agents/workflow/agent_message_recording.dart';
 import 'package:lotti/features/agents/workflow/agent_tool_arg_parsing.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
+import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
@@ -142,6 +143,9 @@ class GoalAgentStrategy extends ConversationStrategy
   /// Whether the batch just processed recalled something — the one case the
   /// conversation goes on, so the model reads what it asked for.
   var _recalledThisBatch = false;
+
+  /// What the reply announced and what was called (ADR 0199).
+  final announcements = GoalAnnouncedActions();
 
   /// The user's chat message this wake answers, or null on any other wake —
   /// the only words a fact can be kept on (`goalFactIsUserConfirmed`).
@@ -283,12 +287,13 @@ class GoalAgentStrategy extends ConversationStrategy
 
   /// Never nags: "nothing material changed → no tools" is the contract's
   /// cheapest and most important behaviour, and a continuation prompt
-  /// demanding output would train churn back in. The one exception is a
-  /// batch that recalled memory: its answer is a tool result the model has
-  /// not read yet, so the conversation takes one more turn to use it.
+  /// demanding output would train churn back in. Two exceptions: a batch
+  /// that recalled memory takes one more turn to read what it recalled, and
+  /// a reply that announced a call the wake has not made gets one turn to
+  /// make it (ADR 0199).
   @override
   String? getContinuationPrompt(ConversationManager manager) {
-    if (!_recalledThisBatch) return null;
+    if (!_recalledThisBatch) return announcements.continuationPrompt();
     _recalledThisBatch = false;
     return goalMemoryContinuationPrompt;
   }
@@ -600,6 +605,7 @@ class GoalAgentStrategy extends ConversationStrategy
     }
     _replyToUser = message;
     _bannerRequested = args['userAskedForBanner'] == true;
+    announcements.announced = args['announcedActions'];
     await _accept(call, manager, 'Reply delivered.');
   }
 
@@ -970,6 +976,7 @@ class GoalAgentStrategy extends ConversationStrategy
     if (_rejectedToolBatchByName[call.function.name] != _toolCallBatch) {
       _unresolvedRejectedTools.remove(call.function.name);
     }
+    announcements.made(call.function.name);
     manager.addToolResponse(toolCallId: call.id, response: response);
     await recordToolResultMessage(toolName: call.function.name);
   }

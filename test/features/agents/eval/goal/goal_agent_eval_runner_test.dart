@@ -5,6 +5,7 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/features/agents/memory/memory_search.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor_models.dart';
+import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -1270,6 +1271,56 @@ void main() {
         goalMemoryContinuationPrompt,
       );
       expect(strategy.getContinuationPrompt(manager), isNull);
+    });
+
+    test('mirrors production: a reply announcing a call it did not make gets '
+        'one turn to make it, within the tools offered (ADR 0199)', () async {
+      ToolCall call(String name, Map<String, Object?> args) => ToolCall(
+        id: 'call-$name',
+        type: 'function',
+        function: FunctionCall(name: name, arguments: jsonEncode(args)),
+      );
+      final strategy = GoalAgentEvalStrategy()
+        ..offeredToolNames = {
+          GoalAgentToolNames.replyToUser,
+          GoalAgentToolNames.rememberGoalFact,
+          GoalAgentToolNames.recordGoalObservation,
+        }
+        ..beginExchange(0);
+
+      await strategy.processToolCalls(
+        toolCalls: [
+          call(GoalAgentToolNames.recordGoalObservation, {'note': 'n'}),
+          call(GoalAgentToolNames.replyToUser, {
+            'message': "I'll remember that.",
+            'announcedActions': [
+              GoalAgentToolNames.rememberGoalFact,
+              GoalAgentToolNames.recordGoalObservation,
+              GoalAgentToolNames.createGoalAd,
+            ],
+          }),
+        ],
+        manager: manager,
+      );
+
+      expect(
+        strategy.getContinuationPrompt(manager),
+        goalAnnouncedActionsPrompt([GoalAgentToolNames.rememberGoalFact]),
+      );
+      expect(strategy.getContinuationPrompt(manager), isNull);
+
+      // A new exchange is a new wake: it may be asked once again.
+      strategy.beginExchange(1);
+      await strategy.processToolCalls(
+        toolCalls: [
+          call(GoalAgentToolNames.replyToUser, {
+            'message': 'Noted.',
+            'announcedActions': [GoalAgentToolNames.rememberGoalFact],
+          }),
+        ],
+        manager: manager,
+      );
+      expect(strategy.getContinuationPrompt(manager), isNotNull);
     });
 
     test('matches the way production does: every keyword in the words, '

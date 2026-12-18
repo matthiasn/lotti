@@ -3,6 +3,7 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
+import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 
 void main() {
@@ -555,5 +556,28 @@ void main() {
         expect(loose.rollingWindow, isNotEmpty);
       });
     });
+  });
+
+  test('the reply declares the writes it announces, optional and limited to '
+      'the announceable tools (ADR 0199)', () {
+    final reply = goalAgentTools.singleWhere(
+      (tool) => tool.name == GoalAgentToolNames.replyToUser,
+    );
+    final properties = reply.parameters['properties'] as Map<String, dynamic>;
+    final announced = properties['announcedActions'] as Map<String, dynamic>;
+    expect(announced['type'], 'array');
+    expect(
+      (announced['items'] as Map<String, dynamic>)['enum'],
+      goalAnnounceableToolNames,
+    );
+    expect(reply.parameters['required'], ['message']);
+    expect(
+      goalAnnounceableToolNames,
+      isNot(contains(GoalAgentToolNames.replyToUser)),
+    );
+    expect(
+      goalAnnounceableToolNames,
+      everyElement(isIn([for (final tool in goalAgentTools) tool.name])),
+    );
   });
 }

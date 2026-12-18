@@ -1043,7 +1043,7 @@ void main() {
     expect(prompts, hasLength(2));
     expect(
       prompts.last,
-      contains('A banner was created in this wake'),
+      contains('A banner was created earlier in this wake'),
       reason: 'a rerun counts as a banner for the forced confirmation',
     );
     expect(offeredTools.last, [GoalAgentToolNames.replyToUser]);
@@ -4361,7 +4361,10 @@ void main() {
               manager: conversationManager,
             );
           } else {
-            expect(message, contains('A banner was created in this wake'));
+            expect(
+              message,
+              contains('A banner was created earlier in this wake'),
+            );
             expect(
               [for (final tool in tools!) tool.function.name],
               [GoalAgentToolNames.replyToUser],

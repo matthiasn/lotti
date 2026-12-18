@@ -18,6 +18,7 @@ import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_strategy.dart';
+import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -290,12 +291,18 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
   var _exchangeIndex = 0;
   var _recalledThisBatch = false;
 
+  /// The tools this wake offers, set by the runner (ADR 0199).
+  Set<String>? offeredToolNames;
+  var _announcements = GoalAnnouncedActions();
+
   List<GoalAgentEvalToolCall> get toolCalls => List.unmodifiable(_toolCalls);
 
   /// Called by the runner before each user turn, so per-wake rules stay
   /// per-wake across a multi-turn scenario.
-  // ignore: use_setters_to_change_properties
-  void beginExchange(int index) => _exchangeIndex = index;
+  void beginExchange(int index) {
+    _exchangeIndex = index;
+    _announcements = GoalAnnouncedActions()..offered = offeredToolNames;
+  }
 
   static final Set<String> _knownToolNames = {
     for (final tool in goalAgentTools) tool.name,
@@ -334,6 +341,10 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
         'error': 'Invalid JSON arguments for ${call.name}.',
       });
     }
+    _announcements.made(call.name);
+    if (call.name == GoalAgentToolNames.replyToUser) {
+      _announcements.announced = call.jsonObjectArguments!['announcedActions'];
+    }
     if (call.name == GoalAgentToolNames.searchGoalMemory) {
       _recalledThisBatch = true;
       return _recall(call.jsonObjectArguments!);
@@ -359,10 +370,11 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
   // coverage:ignore-end
 
   /// Mirrors `GoalAgentStrategy`: never nags, except that a batch which
-  /// recalled memory takes one more turn to read what it recalled.
+  /// recalled memory takes one more turn to read what it recalled, and a
+  /// reply that announced a call not made gets one turn to make it.
   @override
   String? getContinuationPrompt(ConversationManager manager) {
-    if (!_recalledThisBatch) return null;
+    if (!_recalledThisBatch) return _announcements.continuationPrompt();
     _recalledThisBatch = false;
     return goalMemoryContinuationPrompt;
   }
@@ -864,6 +876,34 @@ class GoalAgentInferenceEvalRunner {
     );
     final manager = conversationRepository.getConversation(conversationId);
 
+    // Mirrors `GoalAgentWorkflow`: a wake whose deterministic tier has
+    // ruled out a banner is never handed the ad-creation tools, so the
+    // eval measures the surface the app actually presents rather than a
+    // harder problem the runtime never poses.
+    final tools = [
+      for (final tool in goalAgentTools)
+        if ((scenario.adToolsOffered ||
+                (tool.name != GoalAgentToolNames.createGoalAd &&
+                    tool.name != GoalAgentToolNames.rerunGoalAd)) &&
+            (scenario.replyToolOffered ||
+                tool.name != GoalAgentToolNames.replyToUser) &&
+            (scenario.questionToolOffered ||
+                tool.name != GoalAgentToolNames.askGoalQuestion) &&
+            (scenario.nextStepToolOffered ||
+                tool.name != GoalAgentToolNames.proposeGoalNextStep))
+          Tool(
+            type: 'function',
+            function: FunctionDefinition(
+              name: tool.name,
+              description: tool.description,
+              parameters: tool.parameters,
+            ),
+          ),
+    ];
+    strategy.offeredToolNames = {
+      for (final tool in tools) tool.function.name,
+    };
+
     try {
       InferenceUsage? usage;
       Future<void> exchange(String message) async {
@@ -873,30 +913,7 @@ class GoalAgentInferenceEvalRunner {
           model: modelId,
           provider: provider,
           inferenceRepo: inferenceRepository,
-          // Mirrors `GoalAgentWorkflow`: a wake whose deterministic tier has
-          // ruled out a banner is never handed the ad-creation tools, so the
-          // eval measures the surface the app actually presents rather than a
-          // harder problem the runtime never poses.
-          tools: [
-            for (final tool in goalAgentTools)
-              if ((scenario.adToolsOffered ||
-                      (tool.name != GoalAgentToolNames.createGoalAd &&
-                          tool.name != GoalAgentToolNames.rerunGoalAd)) &&
-                  (scenario.replyToolOffered ||
-                      tool.name != GoalAgentToolNames.replyToUser) &&
-                  (scenario.questionToolOffered ||
-                      tool.name != GoalAgentToolNames.askGoalQuestion) &&
-                  (scenario.nextStepToolOffered ||
-                      tool.name != GoalAgentToolNames.proposeGoalNextStep))
-                Tool(
-                  type: 'function',
-                  function: FunctionDefinition(
-                    name: tool.name,
-                    description: tool.description,
-                    parameters: tool.parameters,
-                  ),
-                ),
-          ],
+          tools: tools,
           temperature: temperature,
           strategy: strategy,
           consumptionAgentId: 'goal_agent:eval',
