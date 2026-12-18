@@ -157,12 +157,14 @@ class DayChatContext {
           'it ("dayPlanned"), and call draft_day_plan again.';
     }
     final named = askedFor == 'named';
-    // The writer keeps a day with time left from an empty plan; with nothing
-    // due, an unnamed day has nothing to draft, and the planner asks instead.
-    if (all.isEmpty && (availableMinutes ?? 0) > 0 && dueTasks.isEmpty) {
-      return 'Error: nothing is due on this day and the user named no work, '
-          'so there is nothing to draft. Do not call draft_day_plan: ask in '
-          'reply_to_user which work to plan.';
+    // The writer keeps a day with time left from an empty plan; with no
+    // unblocked work due, an unnamed day has nothing to draft, and the
+    // planner asks instead.
+    if (all.isEmpty && fitsAvailable.isEmpty && (availableMinutes ?? 0) > 0) {
+      return 'Error: no unblocked work is due on this day and the user named '
+          'none, so there is nothing to draft. Do not call draft_day_plan: '
+          'in reply_to_user say so — and what blocks any task of `dueTasks` '
+          '— and ask which work to plan.';
     }
     final blocks = [
       for (final block in all)

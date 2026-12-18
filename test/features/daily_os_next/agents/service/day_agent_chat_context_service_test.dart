@@ -269,7 +269,7 @@ void main() {
           'askedFor': 'dayPlanned',
           'blocks': const <Object?>[],
         }),
-        allOf(contains('nothing is due'), contains('reply_to_user')),
+        allOf(contains('no unblocked work is due'), contains('reply_to_user')),
       );
       expect(
         context(
@@ -508,6 +508,30 @@ void main() {
           ]),
         ),
         isNull,
+      );
+    });
+
+    test('a day whose only due work is blocked asks instead of drafting '
+        'nothing', () {
+      final blocked = DayChatContext(
+        pendingMessages: const ['Plan my day.'],
+        dialogue: const [],
+        appointments: const [],
+        leftovers: const [],
+        openTasks: [
+          for (final task in openTasks)
+            if (task['taskId'] == 'stuck') task,
+        ],
+        availableMinutes: 120,
+        planDate: DateTime(2026, 6, 8),
+      );
+      expect(blocked.dueTasks, isNotEmpty);
+      expect(
+        blocked.checkDraft({
+          'askedFor': 'dayPlanned',
+          'blocks': const <Object?>[],
+        }),
+        allOf(contains('what blocks'), contains('reply_to_user')),
       );
     });
 

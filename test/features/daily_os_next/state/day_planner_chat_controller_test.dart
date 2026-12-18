@@ -142,6 +142,40 @@ void main() {
     expect(state().failedMessage, isNull);
   });
 
+  test('a tapped reply leaves other words in the box alone', () async {
+    final answered = Completer<void>();
+    when(
+      () => service.send(day: day, text: 'Plan my day'),
+    ).thenAnswer((_) => answered.future);
+
+    controller().updateDraft('Call Sam');
+    final sending = controller().sendText('Plan my day');
+    expect(state().draft, 'Call Sam');
+    answered.complete();
+    await sending;
+    expect(state().isSending, isFalse);
+  });
+
+  test('a turn that comes back to the box leaves it again when Retry sends '
+      'it, and stays out once Retry stored it', () async {
+    when(
+      () => service.send(day: day, text: 'Walk at five'),
+    ).thenThrow(StateError('offline'));
+    await controller().sendText('Walk at five');
+    expect(state().draft, 'Walk at five');
+
+    when(() => service.send(day: day, text: 'Walk at five')).thenThrow(
+      const DayChatTurnException('timeout', messageId: 'msg-2'),
+    );
+    final retrying = controller().retry();
+    expect(state().draft, isEmpty);
+    await retrying;
+
+    expect(state().failedMessageId, 'msg-2');
+    // Stored now, so shown in the thread: not in the box as well.
+    expect(state().draft, isEmpty);
+  });
+
   test('Retry without a failed turn does nothing', () async {
     await controller().retry();
     verifyZeroInteractions(service);

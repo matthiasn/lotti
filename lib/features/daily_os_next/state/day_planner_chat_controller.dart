@@ -66,9 +66,7 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   Future<void> sendText(String text) async {
     final message = text.trim();
     if (state.isSending || message.isEmpty) return;
-    // The words leave the box as they are sent: the thread shows them as
-    // the user's turn, with the planner's dots under it.
-    state = const DayPlannerChatState(isSending: true);
+    state = _sending(message);
     await _run(
       message,
       null,
@@ -84,7 +82,7 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
     final failed = state.failedMessage;
     final messageId = state.failedMessageId;
     if (failed == null || state.isSending) return;
-    state = DayPlannerChatState(draft: state.draft, isSending: true);
+    state = _sending(failed);
     final service = ref.read(dayPlannerChatServiceProvider);
     await _run(
       failed,
@@ -126,6 +124,14 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
       );
     }
   }
+
+  /// The words leave the box as they are sent — the thread shows them as
+  /// the user's turn, with the planner's dots under it. Other words in the
+  /// box, when a tapped reply or Retry sends something else, stay.
+  DayPlannerChatState _sending(String message) => DayPlannerChatState(
+    draft: state.draft.trim() == message ? '' : state.draft,
+    isSending: true,
+  );
 
   /// A stored turn already shows in the thread, so its words stay out of
   /// the box; words that never got stored come back to it, unless the box
