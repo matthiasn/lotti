@@ -1030,6 +1030,24 @@ void main() {
         expect(nameOf(ftueMistralSpeechModelId), 'Voxtral TTS 3');
       });
 
+      test('curates Mistral 5 Nano and Flash as always-reasoning vision '
+          'models with tools', () {
+        for (final (id, name) in [
+          (mistral5NanoModelId, 'Mistral 5 Nano'),
+          (mistral5FlashModelId, 'Mistral 5 Flash'),
+        ]) {
+          final model = mistralModels.firstWhere(
+            (m) => m.providerModelId == id,
+          );
+          expect(model.name, name);
+          expect(model.isReasoningModel, isTrue);
+          expect(model.supportsFunctionCalling, isTrue);
+          expect(model.inputModalities, contains(Modality.image));
+          expect(isMistralAdjustableReasoningModelId(id), isTrue);
+          expect(isMistralGradedReasoningModelId(id), isFalse);
+        }
+      });
+
       test('drops the retired Mistral releases from the curated list', () {
         // Neither Small 2501 nor Magistral Medium 2509 is served by the live
         // catalog any more, and the Mini `latest` alias is Transcribe 2.
@@ -1616,5 +1634,21 @@ void main() {
     test('keeps temperature 0 for a model that can stop reasoning', () {
       expect(mistralRequestTemperature('mistral-medium-3-5', 0), 0);
     });
+
+    test(
+      'leaves out every temperature for Mistral 5, which takes only 1.0',
+      () {
+        for (final id in [
+          mistral5NanoModelId,
+          mistral5FlashModelId,
+          ' Mistral-5-Nano ',
+          'mistral-5-flash',
+        ]) {
+          for (final t in [0.0, 0.3, 0.7, 1.0]) {
+            expect(mistralRequestTemperature(id, t), isNull, reason: '$id $t');
+          }
+        }
+      },
+    );
   });
 }

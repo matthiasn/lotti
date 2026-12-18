@@ -544,7 +544,8 @@ class MistralInferenceRepository {
   /// any value a model does not list is a 400. Graded models
   /// ([isMistralGradedReasoningModelId]) get `low`, `medium` or `high`, with
   /// minimal raised to `low`; the others take just `none` (minimal, low) and
-  /// `high` (medium, high). [requested] (a caller asking for a cheap
+  /// `high` (medium, high), with `low` for `none` on the
+  /// [mistralAlwaysReasoningModelIds], which cannot switch reasoning off. [requested] (a caller asking for a cheap
   /// background call, say) wins over the row's [thinkingMode].
   static String? reasoningEffortWireValue({
     required String model,
@@ -569,7 +570,14 @@ class MistralInferenceRepository {
     if (isMistralGradedReasoningModelId(model)) {
       return const ['low', 'low', 'medium', 'high'][level];
     }
-    return level >= 2 ? 'high' : 'none';
+    // The always-reasoning models have no `none`; `low` is their least.
+    final off =
+        mistralAlwaysReasoningModelIds.contains(
+          model.trim().toLowerCase(),
+        )
+        ? 'low'
+        : 'none';
+    return level >= 2 ? 'high' : off;
   }
 
   /// Convert openai_dart messages to plain maps for manual serialization.

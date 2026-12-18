@@ -3083,6 +3083,34 @@ data: not valid json 5
       expect(wire(GeminiThinkingMode.high), 'high');
     });
 
+    test(
+      'sends Mistral 5 low or high, never none or medium, which it refuses '
+      'with a 400',
+      () {
+        for (final model in [
+          mistral5NanoModelId,
+          mistral5FlashModelId,
+          ' Mistral-5-Nano ',
+          'mistral-5-flash',
+        ]) {
+          String? wire(ReasoningEffort? r, [GeminiThinkingMode? m]) =>
+              MistralInferenceRepository.reasoningEffortWireValue(
+                model: model,
+                requested: r,
+                thinkingMode: m,
+              );
+          expect(wire(ReasoningEffort.none), 'low', reason: model);
+          expect(wire(ReasoningEffort.minimal), 'low', reason: model);
+          expect(wire(ReasoningEffort.low), 'low', reason: model);
+          expect(wire(ReasoningEffort.medium), 'high', reason: model);
+          expect(wire(ReasoningEffort.max), 'high', reason: model);
+          expect(wire(null, GeminiThinkingMode.low), 'low', reason: model);
+          expect(wire(null, GeminiThinkingMode.medium), 'high', reason: model);
+          expect(wire(null), isNull, reason: model);
+        }
+      },
+    );
+
     test('is null for a model without adjustable reasoning', () {
       expect(
         MistralInferenceRepository.reasoningEffortWireValue(
