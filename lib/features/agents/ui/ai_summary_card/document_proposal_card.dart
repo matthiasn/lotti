@@ -245,15 +245,6 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
             ),
           ],
           SizedBox(height: tokens.spacing.step5),
-          if (!draftSaved) ...[
-            Text(
-              messages.documentProposalCostNote,
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: ai.metaText,
-              ),
-            ),
-            SizedBox(height: tokens.spacing.step3),
-          ],
           Wrap(
             alignment: WrapAlignment.end,
             spacing: tokens.spacing.step3,

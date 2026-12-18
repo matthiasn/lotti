@@ -474,7 +474,8 @@ flowchart TD
   none. Each thumbnail is a focusable button: Tab reaches it, Enter or Space
   picks it. The card's type is the
   design system's small set: Subtitle 2 for its title and field labels,
-  Body Small for the request and chips, Caption for helper and cost lines. The paid text is saved on the
+  Body Small for the request and chips, Caption for helper lines; the card
+  carries no cost line, the New document sheet does. The paid text is saved on the
   device before it is stored, a restart stores a saved draft and never pays
   again on its own, and a first draft written while another device's first
   draft of the same document is already there joins its history

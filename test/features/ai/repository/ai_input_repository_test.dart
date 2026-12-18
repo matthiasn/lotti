@@ -585,6 +585,36 @@ void main() {
         ).called(1);
       });
 
+      test(
+        'without requireReport keeps the project and its status when its '
+        'agent has no report yet, and leaves the report out',
+        () async {
+          when(
+            () => mockProjectRepository.getProjectForTask(taskId),
+          ).thenAnswer((_) async => project);
+
+          final decoded = jsonDecode(
+            await repository.buildProjectContextJsonForTask(
+              taskId,
+              requireReport: false,
+            ),
+          ) as Map<String, dynamic>;
+
+          expect(decoded['project'], containsPair('status', 'ACTIVE'));
+          expect(decoded.containsKey('latestProjectAgentReport'), isFalse);
+        },
+      );
+
+      test('without requireReport a task in no project is still {}', () async {
+        expect(
+          await repository.buildProjectContextJsonForTask(
+            taskId,
+            requireReport: false,
+          ),
+          '{}',
+        );
+      });
+
       test('returns empty object when project lookup throws', () async {
         when(
           () => mockProjectRepository.getProjectForTask(taskId),

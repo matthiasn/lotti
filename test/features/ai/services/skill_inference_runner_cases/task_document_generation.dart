@@ -219,6 +219,113 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
         },
       );
 
+      String capturedUserMessage() =>
+          verify(
+                () => mockCloudRepo.generate(
+                  captureAny(),
+                  model: any(named: 'model'),
+                  temperature: any(named: 'temperature'),
+                  baseUrl: any(named: 'baseUrl'),
+                  apiKey: any(named: 'apiKey'),
+                  provider: any(named: 'provider'),
+                  systemMessage: any(named: 'systemMessage'),
+                  impactCollector: any(named: 'impactCollector'),
+                ),
+              ).captured.single
+              as String;
+
+      test(
+        "a task in a project is written from the project's state and "
+        'summary beside its linked tasks, category knowledge and pull '
+        'requests',
+        () async {
+          stubTaskContext();
+          when(
+            () => mockAiInputRepo.buildCategoryKnowledge('task-doc'),
+          ).thenAnswer((_) async => 'Penguins nest in colonies.');
+          when(
+            () => mockPullRequestContext.contextFor(
+              'task-doc',
+              audience: PullRequestContextAudience.codingPrompt,
+            ),
+          ).thenAnswer((_) async => 'PR #7 Count the colony: merged');
+          when(
+            () => mockAiInputRepo.buildProjectContextJsonForTask(
+              'task-doc',
+              requireReport: false,
+            ),
+          ).thenAnswer(
+            (_) async => jsonEncode({
+              'project': {'title': 'Colony census', 'status': 'ON HOLD'},
+              'latestProjectAgentReport': {
+                'tldr': 'Waiting for the ice to settle.',
+              },
+            }),
+          );
+          stubResponse('## Summary\nS\n\n## Document\nD');
+          stubLoggingEvent();
+
+          final draft = await runner.generateTaskDocument(
+            skill: testPromptGenSkill.copyWith(id: skillPromptGenId),
+            profile: profileWithHighEnd(),
+            taskId: 'task-doc',
+            request: 'Notes.',
+            output: output,
+          );
+
+          expect(draft.sources, DocumentSource.values.toSet());
+          final userMessage = capturedUserMessage();
+          expect(userMessage, contains('**Project:**'));
+          expect(userMessage, contains('"status":"ON HOLD"'));
+          expect(userMessage, contains('Waiting for the ice to settle.'));
+          expect(userMessage, contains('Penguins nest in colonies.'));
+          expect(userMessage, contains('"id":"task-floe"'));
+          expect(userMessage, contains('PR #7 Count the colony: merged'));
+        },
+      );
+
+      test(
+        'a project switched off is never read, and a task in no project '
+        'gets no project block',
+        () async {
+          stubTaskContext();
+          stubResponse('## Summary\nS\n\n## Document\nD');
+          stubLoggingEvent();
+
+          final narrowed = await runner.generateTaskDocument(
+            skill: testPromptGenSkill,
+            profile: profileWithHighEnd(),
+            taskId: 'task-doc',
+            request: 'Notes.',
+            output: output,
+            sources: {DocumentSource.linkedTasks},
+          );
+
+          expect(narrowed.sources, {DocumentSource.linkedTasks});
+          expect(capturedUserMessage(), isNot(contains('**Project:**')));
+          verifyNever(
+            () => mockAiInputRepo.buildProjectContextJsonForTask(
+              any(),
+              requireReport: any(named: 'requireReport'),
+            ),
+          );
+
+          // The setup's task is in no project: the repository answers `{}`.
+          final unprojected = await runner.generateTaskDocument(
+            skill: testPromptGenSkill,
+            profile: profileWithHighEnd(),
+            taskId: 'task-doc',
+            request: 'Notes.',
+            output: output,
+          );
+
+          expect(unprojected.sources, {DocumentSource.linkedTasks});
+          final userMessage = capturedUserMessage();
+          expect(userMessage, isNot(contains('**Project:**')));
+          expect(userMessage, isNot(contains('{}')));
+        },
+      );
+
       test(
         'with every source switched off reads the task alone',
         () async {

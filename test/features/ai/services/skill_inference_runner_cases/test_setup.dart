@@ -384,6 +384,14 @@ class _SkillInferenceTestSetup {
       when(
         () => mockAiInputRepo.buildCategoryKnowledge(any()),
       ).thenAnswer((_) async => null);
+      // No project unless a case says otherwise: `{}` is the repository's
+      // answer for a task in none.
+      when(
+        () => mockAiInputRepo.buildProjectContextJsonForTask(
+          any(),
+          requireReport: any(named: 'requireReport'),
+        ),
+      ).thenAnswer((_) async => '{}');
 
       // Create temp directory for file I/O tests.
       tempDir = await Directory.systemTemp.createTemp('skill_runner_test_');

@@ -6768,6 +6768,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get documentProposalSourceLinkedTasks => 'De linkede opgaver';
 
   @override
+  String get documentProposalSourceProject => 'Opgavens projekt';
+
+  @override
   String get documentProposalSourcePullRequests => 'Opgavens pull requests';
 
   @override

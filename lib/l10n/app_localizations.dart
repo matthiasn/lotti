@@ -11393,6 +11393,12 @@ abstract class AppLocalizations {
   /// **'Its linked tasks'**
   String get documentProposalSourceLinkedTasks;
 
+  /// A proposed document's review card: switch for reading the task's project — its status and its project agent's latest summary
+  ///
+  /// In en, this message translates to:
+  /// **'Its project'**
+  String get documentProposalSourceProject;
+
   /// A proposed document's review card: switch for reading the task's pull requests (coding prompts)
   ///
   /// In en, this message translates to:

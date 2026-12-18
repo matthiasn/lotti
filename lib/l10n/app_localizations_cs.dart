@@ -6880,6 +6880,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentProposalSourceLinkedTasks => 'Propojené úkoly';
 
   @override
+  String get documentProposalSourceProject => 'Projekt úkolu';
+
+  @override
   String get documentProposalSourcePullRequests => 'Pull requesty úkolu';
 
   @override

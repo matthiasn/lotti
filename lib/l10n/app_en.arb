@@ -4544,6 +4544,10 @@
   "@documentProposalSourceLinkedTasks": {
     "description": "A proposed document's review card: switch for reading the task's linked tasks"
   },
+  "documentProposalSourceProject": "Its project",
+  "@documentProposalSourceProject": {
+    "description": "A proposed document's review card: switch for reading the task's project — its status and its project agent's latest summary"
+  },
   "documentProposalSourcePullRequests": "Its pull requests",
   "@documentProposalSourcePullRequests": {
     "description": "A proposed document's review card: switch for reading the task's pull requests (coding prompts)"

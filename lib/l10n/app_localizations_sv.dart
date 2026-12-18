@@ -6781,6 +6781,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get documentProposalSourceLinkedTasks => 'De länkade uppgifterna';
 
   @override
+  String get documentProposalSourceProject => 'Uppgiftens projekt';
+
+  @override
   String get documentProposalSourcePullRequests => 'Uppgiftens pull requests';
 
   @override

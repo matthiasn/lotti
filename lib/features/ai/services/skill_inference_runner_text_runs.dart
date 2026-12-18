@@ -222,10 +222,11 @@ extension _SkillTextRuns on SkillInferenceRunner {
   /// context, sent to [target], its usage recorded against [output].
   ///
   /// The category brief rides along so the prompt is framed by the same
-  /// knowledge a task-agent wake is, and a coding prompt also gets the task's
-  /// pull requests, refreshed from GitHub for it. [imageIds] name images the
-  /// model is shown with the text; one that is gone or unreadable is left
-  /// out.
+  /// knowledge a task-agent wake is, as is the task's project: its state and
+  /// its project agent's latest summary, both read on this device. A coding
+  /// prompt also gets the task's pull requests, refreshed from GitHub for it.
+  /// [imageIds] name images the model is shown with the text; one that is
+  /// gone or unreadable is left out.
   Future<
     ({
       String response,
@@ -257,6 +258,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
       String? linkedTasks,
       String? categoryKnowledge,
       String? pullRequests,
+      String? projectContext,
     ) = taskId != null
         ? await (
             _aiInputRepository.buildTaskDetailsJson(id: taskId),
@@ -270,13 +272,23 @@ extension _SkillTextRuns on SkillInferenceRunner {
                     allowed(DocumentSource.pullRequests)
                 ? _pullRequestContext(taskId)
                 : Future<String?>.value(),
+            allowed(DocumentSource.project)
+                ? _aiInputRepository
+                      .buildProjectContextJsonForTask(
+                        taskId,
+                        requireReport: false,
+                      )
+                      // `{}` is a task in no project: nothing to frame it.
+                      .then((json) => json == '{}' ? null : json)
+                : Future<String?>.value(),
           ).wait
-        : (null, null, null, null);
+        : (null, null, null, null, null);
     bool held(String? context) => context != null && context.trim().isNotEmpty;
     final read = {
       if (_holdsLinkedTask(linkedTasks)) DocumentSource.linkedTasks,
       if (held(categoryKnowledge)) DocumentSource.categoryKnowledge,
       if (held(pullRequests)) DocumentSource.pullRequests,
+      if (held(projectContext)) DocumentSource.project,
     };
 
     const promptBuilder = SkillPromptBuilder();
@@ -287,6 +299,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
       linkedTasks: linkedTasks,
       categoryKnowledge: categoryKnowledge,
       pullRequests: pullRequests,
+      projectContext: projectContext,
     );
 
     final start = DateTime.now();

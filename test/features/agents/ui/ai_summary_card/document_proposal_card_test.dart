@@ -274,6 +274,8 @@ void main() {
       expect(find.text('Always reads this task and its log.'), findsOneWidget);
       expect(chip(tester, DocumentSource.linkedTasks).selected, isTrue);
       expect(chip(tester, DocumentSource.categoryKnowledge).selected, isTrue);
+      expect(chip(tester, DocumentSource.project).selected, isTrue);
+      expect(find.text('Its project'), findsOneWidget);
       // Only a coding prompt reads pull requests.
       expect(
         find.byKey(
@@ -281,7 +283,14 @@ void main() {
         ),
         findsNothing,
       );
-      expect(find.textContaining('may cost money'), findsOneWidget);
+      // No cost notice on the card: every call of the feature may cost.
+      expect(
+        find.text(
+          'Generate runs one writing call with this model, which may cost '
+          'money.',
+        ),
+        findsNothing,
+      );
 
       await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
       await tester.pumpAndSettle();
@@ -633,6 +642,11 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(chip(tester, DocumentSource.categoryKnowledge).selected, isTrue);
+      await tester.tap(
+        find.byKey(DocumentProposalCardKeys.source(DocumentSource.project)),
+      );
+      await tester.pumpAndSettle();
+      expect(chip(tester, DocumentSource.project).selected, isFalse);
 
       await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
       await tester.pumpAndSettle();

@@ -6867,6 +6867,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documentProposalSourceLinkedTasks => 'Sus tareas vinculadas';
 
   @override
+  String get documentProposalSourceProject => 'Su proyecto';
+
+  @override
   String get documentProposalSourcePullRequests => 'Sus pull requests';
 
   @override

@@ -6794,6 +6794,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documentProposalSourceLinkedTasks => 'De gekoppelde taken';
 
   @override
+  String get documentProposalSourceProject => 'Het project van de taak';
+
+  @override
   String get documentProposalSourcePullRequests =>
       'De pull requests van de taak';
 

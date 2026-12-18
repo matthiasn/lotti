@@ -50,6 +50,7 @@ class SkillPromptBuilder {
     bool requestTieredSummary = false,
     String? categoryKnowledge,
     String? pullRequests,
+    String? projectContext,
     String? transcriptCorrection,
     String contextLabel = 'Task',
     String reportHeading = 'Task Report',
@@ -73,6 +74,7 @@ class SkillPromptBuilder {
       requestTieredSummary: requestTieredSummary,
       categoryKnowledge: categoryKnowledge,
       pullRequests: pullRequests,
+      projectContext: projectContext,
       transcriptCorrection: transcriptCorrection,
       contextLabel: contextLabel,
       reportHeading: reportHeading,
@@ -126,6 +128,7 @@ class SkillPromptBuilder {
     bool requestTieredSummary = false,
     String? categoryKnowledge,
     String? pullRequests,
+    String? projectContext,
     String? transcriptCorrection,
     String contextLabel = 'Task',
     String reportHeading = 'Task Report',
@@ -187,6 +190,7 @@ class SkillPromptBuilder {
         currentTaskSummary: currentTaskSummary,
         categoryKnowledge: categoryKnowledge,
         pullRequests: pullRequests,
+        projectContext: projectContext,
         contextLabel: contextLabel,
         reportHeading: reportHeading,
       );
@@ -347,6 +351,7 @@ class SkillPromptBuilder {
     String? currentTaskSummary,
     String? categoryKnowledge,
     String? pullRequests,
+    String? projectContext,
     String contextLabel = 'Task',
     String reportHeading = 'Task Report',
   }) {
@@ -386,6 +391,18 @@ class SkillPromptBuilder {
         ..writeln()
         ..writeln('**Category Knowledge:**')
         ..writeln(categoryKnowledge);
+    }
+
+    // The task's project — its state and its agent's latest summary — frames
+    // the task as the category brief does.
+    if (projectContext != null && projectContext.isNotEmpty) {
+      buffer
+        ..writeln()
+        ..writeln()
+        ..writeln('**Project:**')
+        ..writeln('```json')
+        ..writeln(projectContext)
+        ..writeln('```');
     }
 
     // For other skills, inject full task JSON + linked tasks.

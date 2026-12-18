@@ -773,6 +773,15 @@ and passes it as `categoryKnowledge`. Transcription and `taskSummary`-policy
 prompts never carry it, and a blank brief adds nothing. See
 [categories](../categories.md#the-knowledge-brief).
 
+When the task belongs to a project, the same writing call follows the brief
+with a `**Project:**` JSON block: the project's status and its project agent's
+latest `oneLiner`/`tldr`, from
+`AiInputRepository.buildProjectContextJsonForTask(requireReport: false)` — the
+seam the task-agent wake reads its parent project through, except that a
+project whose agent has no report yet still gives its status. Both are local
+reads. A task in no project (`{}`) adds no block, and the user can switch the
+source off (`DocumentSource.project`).
+
 A **coding prompt** (the built-in `skillPromptGenId` skill) also carries
 the linked task's **pull requests**, as a `**Pull Requests:**` block after
 `**Related Tasks:**`. The writing call fetches it in the same parallel

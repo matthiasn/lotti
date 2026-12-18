@@ -2866,6 +2866,7 @@
   "documentProposalSkillLabel": "Habilidad de escritura",
   "documentProposalSourceCategoryKnowledge": "El conocimiento de la categoría",
   "documentProposalSourceLinkedTasks": "Sus tareas vinculadas",
+  "documentProposalSourceProject": "Su proyecto",
   "documentProposalSourcePullRequests": "Sus pull requests",
   "documentProposalSourcesAlways": "Siempre lee esta tarea y su registro.",
   "documentProposalSourcesLabel": "Fuentes",

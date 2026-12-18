@@ -765,6 +765,7 @@ void main() {
     expect(sources, {
       DocumentSource.linkedTasks,
       DocumentSource.categoryKnowledge,
+      DocumentSource.project,
     });
   });
 
