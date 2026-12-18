@@ -265,13 +265,16 @@ void main() {
       // with time left, so a day with nothing due asks instead of drafting.
       expect(context().checkDraft(draft(const [])), isNull);
       expect(
-        context().checkDraft({'askedFor': 'dayPlanned', 'blocks': const []}),
+        context().checkDraft({
+          'askedFor': 'dayPlanned',
+          'blocks': const <Object?>[],
+        }),
         allOf(contains('nothing is due'), contains('reply_to_user')),
       );
       expect(
         context(
           availableMinutes: 0,
-        ).checkDraft({'askedFor': 'dayPlanned', 'blocks': const []}),
+        ).checkDraft({'askedFor': 'dayPlanned', 'blocks': const <Object?>[]}),
         isNull,
       );
       for (final (id, title) in [
