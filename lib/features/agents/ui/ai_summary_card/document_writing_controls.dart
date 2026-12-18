@@ -237,6 +237,7 @@ class DocumentWritingControls extends ConsumerWidget {
     final offered = [
       DocumentSource.linkedTasks,
       DocumentSource.categoryKnowledge,
+      DocumentSource.project,
       if (documentSkillUsesPullRequests(writing.skill?.skill.id ?? skillId))
         DocumentSource.pullRequests,
     ];
@@ -351,6 +352,7 @@ class DocumentWritingControls extends ConsumerWidget {
           messages.documentProposalSourceCategoryKnowledge,
         DocumentSource.pullRequests =>
           messages.documentProposalSourcePullRequests,
+        DocumentSource.project => messages.documentProposalSourceProject,
       },
       // Same width either way, so toggling never reflows the row.
       leadingIcon: on ? LottiIcons.confirm : LottiIcons.add,

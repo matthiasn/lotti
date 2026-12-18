@@ -10,7 +10,11 @@ enum DocumentSource {
   categoryKnowledge,
 
   /// The task's pull requests, refreshed from GitHub — for a coding prompt.
-  pullRequests;
+  pullRequests,
+
+  /// The task's project: its state and its project agent's latest summary,
+  /// both read on this device.
+  project;
 
   /// The sources named in [names]; unknown names are skipped, so a version
   /// written by a newer client still reads.

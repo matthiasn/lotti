@@ -219,8 +219,8 @@ Contents:
   skill's own model, else the high-end model of the profile the proposal
   recorded — and it asks for one when neither resolves), the provider and
   whether the task stays on this device. The task and its log are always
-  included. Checkboxes for linked tasks, category knowledge and, for coding
-  prompts, pull requests start on (ADR 0188). The card and runner use
+  included. Checkboxes for linked tasks, category knowledge, the task's
+  project and, for coding prompts, pull requests start on (ADR 0188). The card and runner use
   `documentSkillUsesPullRequests` for customized coding prompts too.
   Generate waits for both recovery reads. If either fails, Try again
   repeats only the local reads. A new generation also requires a skill
@@ -232,8 +232,8 @@ Contents:
   its text was saved (`proposedDocumentOutcomeUnknownProvider`), an inline
   warning says generating again may cost again. When the text is written
   and saved but not yet stored (`proposedDocumentDraftSavedProvider`), the
-  skill, model and sources are locked to what it was written with, the cost note
-  gives way to a line saying Generate stores it with no new call, and
+  skill, model and sources are locked to what it was written with, a line
+  says Generate stores it with no new call, and
   Generate confirms without choices. Everything the card uses after the
   call is read before it, so leaving the task mid-call is safe. There is no swipe. The
   written document appears in the task's Documents card.

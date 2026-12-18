@@ -2866,6 +2866,7 @@
   "documentProposalSkillLabel": "Abilitate de scriere",
   "documentProposalSourceCategoryKnowledge": "Cunoștințele categoriei",
   "documentProposalSourceLinkedTasks": "Sarcinile legate",
+  "documentProposalSourceProject": "Proiectul sarcinii",
   "documentProposalSourcePullRequests": "Pull request-urile sarcinii",
   "documentProposalSourcesAlways": "Citește întotdeauna această sarcină și jurnalul ei.",
   "documentProposalSourcesLabel": "Surse",

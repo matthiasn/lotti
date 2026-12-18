@@ -2873,6 +2873,7 @@
   "documentProposalSkillLabel": "Dovednost psaní",
   "documentProposalSourceCategoryKnowledge": "Znalosti kategorie",
   "documentProposalSourceLinkedTasks": "Propojené úkoly",
+  "documentProposalSourceProject": "Projekt úkolu",
   "documentProposalSourcePullRequests": "Pull requesty úkolu",
   "documentProposalSourcesAlways": "Vždy čte tento úkol a jeho záznam.",
   "documentProposalSourcesLabel": "Zdroje",

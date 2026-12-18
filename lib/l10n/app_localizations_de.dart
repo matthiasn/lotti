@@ -6815,6 +6815,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documentProposalSourceLinkedTasks => 'Die verknüpften Aufgaben';
 
   @override
+  String get documentProposalSourceProject => 'Das Projekt';
+
+  @override
   String get documentProposalSourcePullRequests => 'Die Pull Requests';
 
   @override

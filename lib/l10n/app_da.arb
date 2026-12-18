@@ -3146,6 +3146,7 @@
   "documentProposalSkillLabel": "Skrivefærdighed",
   "documentProposalSourceCategoryKnowledge": "Kategoriens viden",
   "documentProposalSourceLinkedTasks": "De linkede opgaver",
+  "documentProposalSourceProject": "Opgavens projekt",
   "documentProposalSourcePullRequests": "Opgavens pull requests",
   "documentProposalSourcesAlways": "Læser altid denne opgave og dens log.",
   "documentProposalSourcesLabel": "Kilder",

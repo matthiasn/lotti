@@ -6899,6 +6899,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentProposalSourceLinkedTasks => 'Sarcinile legate';
 
   @override
+  String get documentProposalSourceProject => 'Proiectul sarcinii';
+
+  @override
   String get documentProposalSourcePullRequests =>
       'Pull request-urile sarcinii';
 

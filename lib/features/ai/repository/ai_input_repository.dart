@@ -373,8 +373,13 @@ class AiInputRepository {
   /// Embeds the parent project agent's report as a compact `oneLiner`/`tldr`
   /// summary rather than its full markdown body, to keep each wake's prompt
   /// (and prefill cost) small. Returns `{}` when the task is not linked to a
-  /// project or when no usable current project-agent report exists.
-  Future<String> buildProjectContextJsonForTask(String taskId) async {
+  /// project, or — unless [requireReport] is false, as for a task document,
+  /// which still wants the project's state — when no usable current
+  /// project-agent report exists; the report is then left out.
+  Future<String> buildProjectContextJsonForTask(
+    String taskId, {
+    bool requireReport = true,
+  }) async {
     try {
       final project = await _projectRepository.getProjectForTask(taskId);
       if (project == null) return '{}';
@@ -382,7 +387,7 @@ class AiInputRepository {
       final report = await _agentRepository?.getLatestProjectReportForProjectId(
         project.id,
       );
-      if (report == null) return '{}';
+      if (report == null && requireReport) return '{}';
 
       final data = <String, dynamic>{
         'project': <String, dynamic>{
@@ -392,16 +397,17 @@ class AiInputRepository {
           'targetDate': project.data.targetDate?.toIso8601String(),
           'categoryId': project.meta.categoryId,
         },
-        'latestProjectAgentReport': <String, dynamic>{
-          'agentId': report.agentId,
-          'createdAt': report.createdAt.toIso8601String(),
-          'oneLiner': report.oneLiner,
-          'tldr': report.tldr,
-          // Full `content` intentionally omitted: embedding another agent's
-          // full report body inflated every wake's prefill. The compact
-          // `oneLiner`/`tldr` carry current state; detail can be fetched on
-          // demand via a `read_full_report` tool if added later.
-        },
+        if (report != null)
+          'latestProjectAgentReport': <String, dynamic>{
+            'agentId': report.agentId,
+            'createdAt': report.createdAt.toIso8601String(),
+            'oneLiner': report.oneLiner,
+            'tldr': report.tldr,
+            // Full `content` intentionally omitted: embedding another agent's
+            // full report body inflated every wake's prefill. The compact
+            // `oneLiner`/`tldr` carry current state; detail can be fetched on
+            // demand via a `read_full_report` tool if added later.
+          },
       };
 
       const encoder = JsonEncoder.withIndent('    ');

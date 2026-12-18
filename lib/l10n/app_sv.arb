@@ -3146,6 +3146,7 @@
   "documentProposalSkillLabel": "Skrivfärdighet",
   "documentProposalSourceCategoryKnowledge": "Kategorins kunskap",
   "documentProposalSourceLinkedTasks": "De länkade uppgifterna",
+  "documentProposalSourceProject": "Uppgiftens projekt",
   "documentProposalSourcePullRequests": "Uppgiftens pull requests",
   "documentProposalSourcesAlways": "Läser alltid den här uppgiften och dess logg.",
   "documentProposalSourcesLabel": "Källor",

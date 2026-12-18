@@ -6880,6 +6880,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get documentProposalSourceLinkedTasks => 'Ses tâches liées';
 
   @override
+  String get documentProposalSourceProject => 'Son projet';
+
+  @override
   String get documentProposalSourcePullRequests => 'Ses pull requests';
 
   @override

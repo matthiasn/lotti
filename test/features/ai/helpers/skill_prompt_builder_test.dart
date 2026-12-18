@@ -533,6 +533,57 @@ Cats in suits in a steampunk laboratory working at a whiteboard with brass machi
       });
     });
 
+    group('user message — project', () {
+      test(
+        "carries the project's state and summary between the category "
+        'brief and the task context, as one closed JSON block',
+        () {
+          const project =
+              '{"project": {"status": "ACTIVE"}, '
+              '"latestProjectAgentReport": {"tldr": "Colony counted."}}';
+          final result = builder.build(
+            skill: makeSkill(
+              skillType: SkillType.promptGeneration,
+              contextPolicy: ContextPolicy.fullTask,
+            ),
+            taskContext: '{"id": "task-1"}',
+            entryContent: 'Fix the login flow',
+            categoryKnowledge: 'Flutter app.',
+            projectContext: project,
+          );
+
+          final message = result.userMessage;
+          expect(
+            message,
+            contains('**Project:**\n```json\n$project\n```'),
+          );
+          expect(
+            message.indexOf('**Project:**'),
+            greaterThan(message.indexOf('**Category Knowledge:**')),
+          );
+          expect(
+            message.indexOf('**Project:**'),
+            lessThan(message.indexOf('**Task Context:**')),
+          );
+          expect(result.systemMessage, isNot(contains('Project:')));
+        },
+      );
+
+      test('is omitted when absent or empty', () {
+        for (final project in [null, '']) {
+          final result = builder.build(
+            skill: makeSkill(
+              skillType: SkillType.promptGeneration,
+              contextPolicy: ContextPolicy.fullTask,
+            ),
+            taskContext: '{"id": "task-1"}',
+            projectContext: project,
+          );
+          expect(result.userMessage, isNot(contains('**Project:**')));
+        }
+      });
+    });
+
     group('user message — category knowledge', () {
       test(
         'fullTask policy leads the task material with the category brief',

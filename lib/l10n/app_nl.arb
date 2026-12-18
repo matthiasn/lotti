@@ -3145,6 +3145,7 @@
   "documentProposalSkillLabel": "Schrijfvaardigheid",
   "documentProposalSourceCategoryKnowledge": "De kennis van de categorie",
   "documentProposalSourceLinkedTasks": "De gekoppelde taken",
+  "documentProposalSourceProject": "Het project van de taak",
   "documentProposalSourcePullRequests": "De pull requests van de taak",
   "documentProposalSourcesAlways": "Leest altijd deze taak en zijn logboek.",
   "documentProposalSourcesLabel": "Bronnen",
