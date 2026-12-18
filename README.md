@@ -20,8 +20,8 @@ in it since 2022.
      nightly and published to the `development` channel on R2. They age with
      the app; if a case id is renamed, rename it here too. Never commit images. -->
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/tasks/workspace/desktop-dark.webp">
-  <img alt="The task workspace on desktop: tasks grouped by due date, each with cover art, priority and status, beside an open task with its status, priority, due date, time spent and labels" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/tasks/workspace/desktop-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-dark.webp">
+  <img alt="Lotti on desktop: the Day page with the day's focus and planned time by category, a day briefing with a goal's next step to mark done, and the plan, beside the planner chat proposing moves to accept or reject" src="https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development/daily-os/agenda/desktop-light.webp">
 </picture>
 
 **[Install](#install)** · [Manual](https://matthiasn.github.io/lotti/manual/development/) ·
@@ -80,6 +80,10 @@ source — Flutter, GPL-3.0.
   art and linked GitHub pull requests. A **task agent** keeps a living summary
   and proposes titles, estimates, checklist items, status changes, follow-up
   tasks and links — each one waiting for you.
+- **A plan for the day.** Tell the planner what you want to get done, by
+  voice or typing, and it lays out the day around your due tasks and goals.
+  You see the plan beside the time you actually recorded and accept or reject
+  each change it proposes.
 - **Voice capture everywhere.** Record anywhere in the app and have it
   transcribed, on your device or by the provider you configured.
 - **Time tracking** against the plan, with focus ratings and a time analysis
