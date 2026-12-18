@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/features/daily_os_next/agents/domain/day_agent_wake_progress.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_tracing_inference_repository.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_wake_trace.dart';
 import 'package:mocktail/mocktail.dart';
@@ -24,7 +23,6 @@ ChatStreamEvent _chunk({Usage? usage}) => ChatStreamEvent(
 void main() {
   setUpAll(registerAllFallbackValues);
 
-  late DayAgentWakeProgressBus bus;
   late DayAgentWakeTrace trace;
   late MockInferenceRepositoryInterface delegate;
   late DayAgentTracingInferenceRepository repo;
@@ -38,12 +36,10 @@ void main() {
   ) as AiConfigInferenceProvider;
 
   setUp(() {
-    bus = DayAgentWakeProgressBus();
-    trace = DayAgentWakeTrace(dayId: _dayId, runKey: 'run-1', bus: bus);
+    trace = DayAgentWakeTrace(dayId: _dayId, runKey: 'run-1');
     delegate = MockInferenceRepositoryInterface();
     repo = DayAgentTracingInferenceRepository(delegate: delegate, trace: trace);
   });
-  tearDown(() => bus.dispose());
 
   void stubMessages(Stream<ChatStreamEvent> stream) => when(
     () => delegate.generateTextWithMessages(
@@ -90,7 +86,7 @@ void main() {
     final chunks = await send().toList();
 
     expect(chunks, hasLength(2));
-    final turn = bus.statusFor(_dayId).wake!.turns.single;
+    final turn = trace.progress.turns.single;
     expect(turn.timeToFirstChunk, isNotNull);
     expect(turn.isRunning, isFalse);
     expect(turn.failed, isFalse);
@@ -119,7 +115,7 @@ void main() {
 
     await expectLater(send().toList(), throwsA(isA<TimeoutException>()));
 
-    final turn = bus.statusFor(_dayId).wake!.turns.single;
+    final turn = trace.progress.turns.single;
     expect(turn.failed, isTrue);
     expect(turn.timeToFirstChunk, isNull);
   });
@@ -128,10 +124,10 @@ void main() {
     stubMessages(Stream.fromIterable([_chunk()]));
 
     final stream = send();
-    expect(bus.statusFor(_dayId).wake!.turns, isEmpty);
+    expect(trace.progress.turns, isEmpty);
 
     await stream.drain<void>();
-    expect(bus.statusFor(_dayId).wake!.turns, hasLength(1));
+    expect(trace.progress.turns, hasLength(1));
   });
 
   test('generateText is traced as a turn too', () async {
@@ -158,6 +154,6 @@ void main() {
         )
         .drain<void>();
 
-    expect(bus.statusFor(_dayId).wake!.turns.single.isRunning, isFalse);
+    expect(trace.progress.turns.single.isRunning, isFalse);
   });
 }

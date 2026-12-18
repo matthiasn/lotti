@@ -84,15 +84,13 @@ class DayAgentDirectiveService {
   ///
   /// [wakeDayId] is the wake's workspace day — `raise_day_status` may only
   /// target it (an agent cannot speak for another day). [runKey] scopes the
-  /// one-status-event-per-wake cap. [processingJobId] gives retries of one
-  /// durable intent a stable upsert key.
+  /// one-status-event-per-wake cap.
   Future<DayAgentDirectToolResult> executeTool({
     required String agentId,
     required String toolName,
     required Map<String, dynamic> args,
     String? wakeDayId,
     String? runKey,
-    String? processingJobId,
     DayAgentConfig planningConfig = const DayAgentConfig(),
   }) async {
     try {
@@ -107,7 +105,6 @@ class DayAgentDirectiveService {
           args,
           wakeDayId: wakeDayId,
           runKey: runKey,
-          processingJobId: processingJobId,
         ),
         _ => throw DayAgentDirectiveException('unknown tool "$toolName"'),
       };
@@ -243,7 +240,6 @@ class DayAgentDirectiveService {
     Map<String, dynamic> args, {
     String? wakeDayId,
     String? runKey,
-    String? processingJobId,
   }) async {
     final dayId = requiredStringArg(args, 'dayId');
     if (dateFromDayId(dayId) == null) {
@@ -287,9 +283,6 @@ class DayAgentDirectiveService {
       status: status,
       reasons: reasons,
       note: note,
-      eventId: processingJobId == null
-          ? null
-          : dayStatusEventIdForProcessingJob(dayId, processingJobId),
     );
     return {
       'recorded': true,

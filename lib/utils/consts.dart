@@ -8,7 +8,12 @@ const notifyCheckInRemindersFlag = 'notify_check_in_reminders';
 const notifyGoalAlertsFlag = 'notify_goal_alerts';
 const notifyHabitRemindersFlag = 'notify_habit_reminders';
 const notifyHabitAutoCompletionsFlag = 'notify_habit_auto_completions';
+
+/// Retired with the background day drafts (ADR 0181): it is no longer
+/// seeded, so it reads off, and a day-plan result an older build left on this
+/// device stays in the inbox without an OS alert.
 const notifyDayPlanOutcomesFlag = 'notify_day_plan_outcomes';
+
 const notifySyncConflictsFlag = 'notify_sync_conflicts';
 
 /// Whether the count of tasks in progress sits on the app icon (iOS, macOS).

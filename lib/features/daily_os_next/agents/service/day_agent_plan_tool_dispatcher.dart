@@ -53,8 +53,6 @@ class DayAgentPlanToolDispatcher {
           planningSnapshotAt,
           planningBaselinePlan,
         ),
-        DayAgentToolNames.summarizeRecentPatterns =>
-          await _summarizeRecentPatternsTool(agentId, args),
         DayAgentToolNames.proposePlanDiff => await _proposePlanDiffTool(
           agentId: agentId,
           threadId: threadId,
@@ -116,21 +114,6 @@ class DayAgentPlanToolDispatcher {
       planningBaselinePlan: planningBaselinePlan,
     );
     return planJson(plan);
-  }
-
-  Future<Map<String, Object?>> _summarizeRecentPatternsTool(
-    String agentId,
-    Map<String, dynamic> args,
-  ) async {
-    final asOf = optionalDateTimeArg(args['asOf']) ?? clock.now();
-    final cards = await writer.summarizeRecentPatterns(
-      agentId: agentId,
-      asOf: asOf,
-      lookbackDays: optionalIntArg(args['lookbackDays']) ?? 7,
-    );
-    return {
-      'cards': [for (final card in cards) card.toJson()],
-    };
   }
 
   Future<Map<String, Object?>> _proposePlanDiffTool({

@@ -5,7 +5,6 @@ import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/services/audio_transcription_service.dart'
     show AttributedTranscriptionException;
 import 'package:lotti/features/ai/util/ai_error_utils.dart';
-import 'package:lotti/features/daily_os_next/services/day_agent_job_executor.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repository.dart';
 
@@ -17,24 +16,12 @@ typedef DayTranscriptAttach = Future<bool> Function(
   String transcript,
 );
 
-/// The three durable agent-wake job kinds (ADR 0032 phase 1), as distinct
-/// from [DayProcessingJobKind.transcribeAudio]. Exposed so callers composing
-/// a two-lane drain (agent jobs vs. transcription) don't have to repeat the
-/// kind set.
-const Set<DayProcessingJobKind> dayAgentJobKinds = {
-  DayProcessingJobKind.parseCapture,
-  DayProcessingJobKind.draftPlan,
-  DayProcessingJobKind.refinePlan,
-};
-
 /// Claims and executes device-local Daily OS derived work.
 class DayProcessingOutboxProcessor {
   new({
     required this.repository,
     required this.transcribe,
     required this.attachTranscript,
-    this.agentJobExecutor,
-    this.onJobOutcome,
     this.priority,
     Future<bool> Function()? isOnline,
     double Function()? randomUnit,
@@ -45,23 +32,6 @@ class DayProcessingOutboxProcessor {
   final DayAudioTranscribe transcribe;
   final DayTranscriptAttach attachTranscript;
 
-  /// Executes `parseCapture`/`draftPlan`/`refinePlan` jobs (ADR 0032 phase
-  /// 1). Left `null` in contexts (e.g. isolated transcription tests) that
-  /// never claim an agent-kind job.
-  final Future<DayAgentJobOutcome> Function(DayProcessingJob job)?
-  agentJobExecutor;
-
-  /// Fired for **every outcome** of a claimed attempt — succeeded, failed,
-  /// re-queued for retry, or parked waiting for the network — carrying the job
-  /// in the status that attempt produced.
-  ///
-  /// Deliberately not restricted to terminal statuses. `failed` is not
-  /// terminal (a retry can resurrect it), so a terminal-only contract silently
-  /// withheld exactly the outcome the plan-failure notification exists to
-  /// report. Filtering is the listener's job: see `DayPlanReadyNotifier`,
-  /// which reacts to succeeded/failed plan jobs and ignores the rest.
-  final void Function(DayProcessingJob job)? onJobOutcome;
-
   /// Supplies the current day-ordering preference, re-evaluated per claim so
   /// navigating to another day takes effect on the very next job rather than
   /// after the drain finishes.
@@ -70,9 +40,7 @@ class DayProcessingOutboxProcessor {
   final Future<bool> Function() _isOnline;
   final double Function() _randomUnit;
 
-  /// Claims and executes the next due job, optionally restricted to [kinds]
-  /// so a caller can drain one kind family independently of another (a slow
-  /// agent wake must not block the transcription lane, or vice versa).
+  /// Claims and executes the next due job, optionally restricted to [kinds].
   Future<DayProcessingRunResult> processNext({
     Set<DayProcessingJobKind>? kinds,
   }) async {
@@ -83,7 +51,6 @@ class DayProcessingOutboxProcessor {
     if (claim == null) return DayProcessingRunResult.idle;
     return switch (claim.job.kind) {
       DayProcessingJobKind.transcribeAudio => _processTranscription(claim),
-      _ => _processAgentJob(claim),
     };
   }
 
@@ -100,7 +67,6 @@ class DayProcessingOutboxProcessor {
           failureClass: DayProcessingFailureClass.missingAsset,
           error: 'Saved audio is not available locally yet',
         );
-        _onOutcome(job.copyWith(status: DayProcessingJobStatus.queued));
         return DayProcessingRunResult.deferred;
       }
       if (!await _isOnline()) {
@@ -109,9 +75,6 @@ class DayProcessingOutboxProcessor {
           claimToken: claim.token,
           failureClass: DayProcessingFailureClass.network,
           error: 'Offline',
-        );
-        _onOutcome(
-          job.copyWith(status: DayProcessingJobStatus.waitingForNetwork),
         );
         return DayProcessingRunResult.deferred;
       }
@@ -138,19 +101,14 @@ class DayProcessingOutboxProcessor {
           error: 'Journal transcript commit was not accepted',
           retryDelay: const Duration(seconds: 1),
         );
-        _onOutcome(job.copyWith(status: DayProcessingJobStatus.queued));
         return DayProcessingRunResult.deferred;
       }
-      final succeeded = await repository.markSucceeded(
-        jobId: job.id,
-        claimToken: claim.token,
-      );
-      _onOutcome(succeeded);
+      await repository.markSucceeded(jobId: job.id, claimToken: claim.token);
       return DayProcessingRunResult.succeeded;
     } catch (error) {
       final failure = classifyDayProcessingFailure(error);
       try {
-        final failed = await repository.markFailure(
+        await repository.markFailure(
           jobId: job.id,
           claimToken: claim.token,
           failureClass: failure.failureClass,
@@ -158,7 +116,6 @@ class DayProcessingOutboxProcessor {
           retryAfter: failure.retryAfter,
           retryDelay: _retryDelay(job.attempts),
         );
-        _onOutcome(failed);
       } on DayProcessingClaimRevokedException {
         // User-reviewed text satisfied the job, or the recording was deleted
         // and the job cancelled, while this attempt ran. The durable terminal
@@ -171,101 +128,6 @@ class DayProcessingOutboxProcessor {
           ? DayProcessingRunResult.failed
           : DayProcessingRunResult.deferred;
     }
-  }
-
-  Future<DayProcessingRunResult> _processAgentJob(
-    DayProcessingClaim claim,
-  ) async {
-    final job = claim.job;
-    final executor = agentJobExecutor;
-    if (executor == null) {
-      await repository.markFailure(
-        jobId: job.id,
-        claimToken: claim.token,
-        failureClass: DayProcessingFailureClass.local,
-        error: 'No agent-job executor registered',
-      );
-      return DayProcessingRunResult.failed;
-    }
-    try {
-      // Inside the try, like everything after the claim: a preflight that
-      // throws must settle the claimed row through the failure path below.
-      // Escaping here left it `running` under its lease and re-claimed it every
-      // lease period, forever, without a wake, an outcome or an error shown.
-      if (!await _isOnline()) {
-        // Same cheap preflight as the transcription lane: without it, every
-        // offline probe cycle ran a FULL wake attempt (state fold + prompt
-        // assembly) per waiting job just to hit a SocketException.
-        await repository.markFailure(
-          jobId: job.id,
-          claimToken: claim.token,
-          failureClass: DayProcessingFailureClass.network,
-          error: 'Offline',
-        );
-        _onOutcome(
-          job.copyWith(status: DayProcessingJobStatus.waitingForNetwork),
-        );
-        return DayProcessingRunResult.deferred;
-      }
-      final outcome = await executor(job);
-      switch (outcome) {
-        case DayAgentJobSucceeded(:final resultEntityId):
-          final succeeded = await repository.markSucceeded(
-            jobId: job.id,
-            claimToken: claim.token,
-            resultEntityId: resultEntityId,
-          );
-          _onOutcome(succeeded);
-          return DayProcessingRunResult.succeeded;
-        case DayAgentJobFailed(
-          :final failureClass,
-          :final error,
-          :final retryAfter,
-        ):
-          final failed = await repository.markFailure(
-            jobId: job.id,
-            claimToken: claim.token,
-            failureClass: failureClass,
-            error: error,
-            retryAfter: retryAfter,
-            retryDelay: _retryDelay(job.attempts),
-          );
-          _onOutcome(failed);
-          return failureClass == DayProcessingFailureClass.deterministic ||
-                  failureClass == DayProcessingFailureClass.setupRequired
-              ? DayProcessingRunResult.failed
-              : DayProcessingRunResult.deferred;
-      }
-    } on DayProcessingClaimRevokedException {
-      return DayProcessingRunResult.deferred;
-    } catch (error) {
-      final failureClass = classifyDayAgentJobFailure(error);
-      try {
-        final failed = await repository.markFailure(
-          jobId: job.id,
-          claimToken: claim.token,
-          failureClass: failureClass,
-          error: error.toString(),
-          retryDelay: _retryDelay(job.attempts),
-        );
-        _onOutcome(failed);
-      } on DayProcessingClaimRevokedException {
-        return DayProcessingRunResult.deferred;
-      }
-      return failureClass == DayProcessingFailureClass.deterministic ||
-              failureClass == DayProcessingFailureClass.setupRequired
-          ? DayProcessingRunResult.failed
-          : DayProcessingRunResult.deferred;
-    }
-  }
-
-  void _onOutcome(DayProcessingJob job) {
-    // Every observed state, not only the terminal ones. `failed` is not
-    // terminal — a retry can still resurrect it — so gating on `isTerminal`
-    // meant the plan-failure notification added for lotti3-hkb.10 could never
-    // fire, which is exactly the silence it was written to end. The listener
-    // decides what is worth saying; this is only the delivery point.
-    onJobOutcome?.call(job);
   }
 
   /// Drains due jobs of [kinds] (or every kind when omitted) up to

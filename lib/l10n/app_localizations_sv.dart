@@ -4933,42 +4933,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Åtgärden slutfördes inte. Din inspelning är fortfarande säker – försök igen.';
 
   @override
-  String get dailyOsNextActivityAgentActionFailed =>
-      'Åtgärden blev inte klar. Ingenting gick förlorat – försök igen.';
-
-  @override
-  String get dailyOsNextActivityAgentJobDraft =>
-      'Utkastet till din dagsplan blev inte klart.';
-
-  @override
-  String get dailyOsNextActivityAgentJobModelFailed =>
-      'AI-modellen kunde inte slutföra det här.';
-
-  @override
-  String get dailyOsNextActivityAgentJobNoPlan =>
-      'Det finns ingen dagsplan att uppdatera ännu.';
-
-  @override
-  String get dailyOsNextActivityAgentJobParse =>
-      'Läsningen av din avstämning blev inte klar.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRefine =>
-      'Uppdateringen av din dagsplan blev inte klar.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRetryHint =>
-      'Ingenting gick förlorat. Försök igen när du vill.';
-
-  @override
-  String get dailyOsNextActivityAgentJobSetupRequired =>
-      'Ingen AI-modell är ännu inställd för planering.';
-
-  @override
-  String get dailyOsNextActivityAgentJobTemporary =>
-      'AI-tjänsten var upptagen eller gick inte att nå.';
-
-  @override
   String get dailyOsNextActivityDaySummary => 'Dagssammanfattning';
 
   @override
@@ -5015,9 +4979,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextActivityNeedsYou => 'Väntar på dig';
 
   @override
-  String get dailyOsNextActivityOpenAiSetup => 'Öppna Daily OS-inställningar';
-
-  @override
   String get dailyOsNextActivityOpenSetup =>
       'Öppna inställningar för transkription';
 
@@ -5035,9 +4996,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsNextActivityRetryLoad => 'Försök läsa in igen';
-
-  @override
-  String get dailyOsNextActivityRetryStep => 'Försök igen';
 
   @override
   String get dailyOsNextActivitySaved => 'Sparad lokalt';
@@ -5448,37 +5406,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextPlanChangesFailedNotificationBody =>
-      'Öppna Lotti för att se vad som hände och försök igen.';
-
-  @override
-  String get dailyOsNextPlanChangesFailedNotificationTitle =>
-      'Dina planändringar slutfördes inte';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationBody =>
-      'De föreslagna ändringarna väntar på din granskning.';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationTitle =>
-      'Dina planändringar är klara';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationBody =>
-      'Öppna Lotti för att se vad som hände och försök igen.';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationTitle =>
-      'Din dagsplan slutfördes inte';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationBody =>
-      'Utkastet väntar på din granskning.';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationTitle => 'Din dagsplan är klar';
-
-  @override
   String get dailyOsNextPlanViewActivity => 'Aktivitet';
 
   @override
@@ -5719,23 +5646,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get dailyOsSettingsSubtitle =>
       'Välj hur Daily OS adresserar dig och vilken inferensprofil som planerar dina dagar.';
-
-  @override
-  String get dailyOsSettingsTimeoutDescription =>
-      'Hur länge Daily OS väntar på att modellen ska skriva ditt dagsutkast innan den ger upp. Långsammare modeller, till exempel lokala, kan behöva mer tid.';
-
-  @override
-  String dailyOsSettingsTimeoutMinutes(int count) {
-    return '$count min';
-  }
-
-  @override
-  String dailyOsSettingsTimeoutSeconds(int count) {
-    return '$count s';
-  }
-
-  @override
-  String get dailyOsSettingsTimeoutTitle => 'Tidsgräns för planering';
 
   @override
   String get dailyOsSettingsTitle => 'Daily OS';
@@ -16452,14 +16362,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsNotificationsCheckInRemindersTitle => 'Kontaktpåminnelser';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesDescription =>
-      'När en dagsplan som förberetts i bakgrunden är klar, eller inte blev färdig.';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesTitle =>
-      'Resultat av dagsplanen';
 
   @override
   String get settingsNotificationsExplanation =>

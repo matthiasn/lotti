@@ -31,6 +31,5 @@ const List<String> notificationRowKindFlags = [
   notifyCheckInRemindersFlag,
   notifyGoalAlertsFlag,
   notifyHabitAutoCompletionsFlag,
-  notifyDayPlanOutcomesFlag,
   notifySyncConflictsFlag,
 ];

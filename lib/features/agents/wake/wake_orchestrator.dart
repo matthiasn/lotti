@@ -244,29 +244,6 @@ class WakeOrchestrator with AgentErrorLogging {
   /// if persistence fails; a later call retries the latest intent snapshot.
   Future<void> flushWakeIntents() async => intentStore?.flush();
 
-  /// The run key of a wake carrying [token] that has not settled: queued,
-  /// held by a drain pass, or executing — including an executor an abort
-  /// detached from its lease, until it runs past [hungExecutorAfter].
-  ///
-  /// Daily OS processing jobs ask this before enqueueing a wake for their
-  /// request (`specs/tla/DayProcessingJob.tla`): the wake of an attempt that
-  /// timed out, or whose claim lapsed, is still that request's inference.
-  String? liveRunKeyWithToken(String token) {
-    bool carries(WakeJob job) => job.triggerTokens.contains(token);
-    final waiting =
-        queue.firstJobWhere(carries) ?? _jobsInDrain.where(carries).firstOrNull;
-    if (waiting != null) return waiting.runKey;
-    final now = clock.now();
-    for (final MapEntry(key: runKey, value: execution)
-        in _activeExecutors.entries) {
-      if (execution.triggerTokens.contains(token) &&
-          now.difference(execution.startedAt) < hungExecutorAfter) {
-        return runKey;
-      }
-    }
-    return null;
-  }
-
   /// Jobs a drain pass holds outside [queue]: taken for dispatch but not yet
   /// executing, or held back until the pass requeues them.
   Iterable<WakeJob> get _jobsInDrain =>
@@ -275,9 +252,9 @@ class WakeOrchestrator with AgentErrorLogging {
   /// Wakes whose durable record owns their recovery, so they are never wake
   /// intents.
   ///
-  /// Daily OS processing jobs have an outbox that owns retry, cancellation,
-  /// job boundaries and artifact run-key provenance; replaying them here would
-  /// bypass that owner and could merge incompatible job IDs. The coordinator
+  /// A Daily OS wake an older build's processing outbox drove belonged to that
+  /// outbox, whose rows startup now deletes (ADR 0181); replaying it here
+  /// would run a request nothing tracks any more. The coordinator
   /// digest has its scheduled-wake record, which `DayAgentService` retries
   /// when a crash interrupted the run. A second recovery path beside it
   /// digested the day twice: the record's retry and the restored intent both

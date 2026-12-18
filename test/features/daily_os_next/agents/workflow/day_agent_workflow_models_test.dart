@@ -7,7 +7,6 @@ import 'package:lotti/classes/ai/ai_call_impact.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_trigger_tokens.dart';
 import 'package:lotti/classes/day_directive_models.dart';
-import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
@@ -26,17 +25,8 @@ void main() {
   group('missing tool-call exceptions', () {
     test('name the tool a degenerate wake failed to persist', () {
       expect(
-        const MissingDraftDayPlanException().toString(),
-        'Drafting wake did not persist draft_day_plan after forced retry.',
-      );
-      expect(
         const MissingChatReplyException().toString(),
         'Chat wake ended without reply_to_user.',
-      );
-      expect(
-        const MissingCaptureParseException().toString(),
-        'Capture wake did not persist parse_capture_to_items after forced '
-        'retry.',
       );
     });
   });
@@ -82,17 +72,11 @@ void main() {
     test('preserves the non-digest tokens riding along', () {
       final tokens = reanchorDigestTriggerTokens({
         dayAgentDigestToken('dayplan-2026-07-20'),
-        dayAgentProcessingJobToken(
-          'job-1',
-          requestedAt: DateTime(2026, 7, 20, 6),
-        ),
+        dayAgentChatMessageToken('msg-1'),
       }, DateTime(2026, 7, 23, 9));
 
       expect(tokens, {
-        dayAgentProcessingJobToken(
-          'job-1',
-          requestedAt: DateTime(2026, 7, 20, 6),
-        ),
+        dayAgentChatMessageToken('msg-1'),
         dayAgentDigestToken('dayplan-2026-07-23'),
       });
     });
@@ -124,7 +108,7 @@ void main() {
 
     test('leaves a non-digest token set untouched', () {
       final original = {
-        dayAgentDraftingToken('dayplan-2026-07-20'),
+        dayAgentChatMessageToken('msg-1'),
         dayAgentPlanningDayToken('dayplan-2026-07-20'),
       };
 
@@ -287,57 +271,12 @@ void main() {
   });
 
   group('day-agent inference timeout', () {
-    for (final (stored, expected) in <(String?, Duration)>[
-      (null, DayAgentInferenceTimeoutPolicy.defaultDraft),
-      ('', DayAgentInferenceTimeoutPolicy.defaultDraft),
-      ('abc', DayAgentInferenceTimeoutPolicy.defaultDraft),
-      ('45', DayAgentInferenceTimeoutPolicy.defaultDraft),
-      ('30', const Duration(seconds: 30)),
-      ('60', const Duration(minutes: 1)),
-      ('120', const Duration(minutes: 2)),
-      ('300', const Duration(minutes: 5)),
-      ('600', DayAgentInferenceTimeoutPolicy.defaultDraft),
-    ]) {
-      test('a stored draft deadline of "$stored" reads as $expected', () {
-        expect(
-          DayAgentInferenceTimeoutPolicy.draftFromStoredSeconds(stored),
-          expected,
-        );
-      });
-    }
-
-    test('the offered draft deadlines start at the default, ascend, and stay '
-        'well inside the orchestrator run cap', () {
-      const choices = DayAgentInferenceTimeoutPolicy.draftChoices;
-
-      expect(choices.first, DayAgentInferenceTimeoutPolicy.defaultDraft);
-      expect(
-        const DayAgentInferenceTimeoutPolicy().draft,
-        DayAgentInferenceTimeoutPolicy.defaultDraft,
-      );
-      expect([...choices]..sort(), choices);
-      // A draft that outlives the run cap would be aborted by the
-      // orchestrator, not timed out by the model's own deadline.
-      expect(
-        choices.last * 2,
-        lessThanOrEqualTo(WakeOrchestrator.wakeRunMaxDuration),
-      );
-    });
-
-    test('uses a materially shorter bound for drafting than general wakes', () {
+    test('gives a chat turn the longest bound', () {
       const policy = DayAgentInferenceTimeoutPolicy();
 
       expect(
-        policy.forKind(DayAgentWakeKind.capture),
-        const Duration(seconds: 20),
-      );
-      expect(
-        policy.forKind(DayAgentWakeKind.draft),
-        const Duration(seconds: 30),
-      );
-      expect(
-        policy.forKind(DayAgentWakeKind.refine),
-        const Duration(seconds: 30),
+        policy.forKind(DayAgentWakeKind.chat),
+        const Duration(seconds: 90),
       );
       expect(
         policy.forKind(DayAgentWakeKind.digest),
@@ -353,7 +292,7 @@ void main() {
       expect(
         () => DayAgentTimeoutInferenceRepository(
           delegate: const _StreamInferenceRepository(Stream.empty()),
-          wakeKind: DayAgentWakeKind.draft,
+          wakeKind: DayAgentWakeKind.chat,
           timeout: Duration.zero,
         ),
         throwsArgumentError,
@@ -369,7 +308,7 @@ void main() {
         final errors = <Object>[];
         final repository = DayAgentTimeoutInferenceRepository(
           delegate: _StreamInferenceRepository(source.stream),
-          wakeKind: DayAgentWakeKind.capture,
+          wakeKind: DayAgentWakeKind.general,
           timeout: const Duration(seconds: 20),
         );
 
@@ -413,7 +352,7 @@ void main() {
           final errors = <Object>[];
           final repository = DayAgentTimeoutInferenceRepository(
             delegate: _StreamInferenceRepository(source.stream),
-            wakeKind: DayAgentWakeKind.draft,
+            wakeKind: DayAgentWakeKind.chat,
             timeout: const Duration(seconds: 30),
           );
 
@@ -465,7 +404,7 @@ void main() {
             first.stream,
             second.stream,
           ]),
-          wakeKind: DayAgentWakeKind.draft,
+          wakeKind: DayAgentWakeKind.chat,
           timeout: const Duration(seconds: 30),
         );
 
@@ -514,7 +453,7 @@ void main() {
         final errors = <Object>[];
         final repository = DayAgentTimeoutInferenceRepository(
           delegate: _StreamInferenceRepository(source.stream),
-          wakeKind: DayAgentWakeKind.draft,
+          wakeKind: DayAgentWakeKind.chat,
           timeout: const Duration(seconds: 30),
         );
 
@@ -547,7 +486,7 @@ void main() {
         final errors = <Object>[];
         final repository = DayAgentTimeoutInferenceRepository(
           delegate: _StreamInferenceRepository(source.stream),
-          wakeKind: DayAgentWakeKind.draft,
+          wakeKind: DayAgentWakeKind.chat,
           timeout: const Duration(seconds: 30),
         );
 
@@ -571,7 +510,7 @@ void main() {
         expect(errors, hasLength(1));
         expect(errors.single, isA<TimeoutException>());
         expect(errors.single, isA<DayAgentInferenceTimedOutException>());
-        expect(errors.single.toString(), contains('draft'));
+        expect(errors.single.toString(), contains('chat'));
         expect(errors.single.toString(), contains('30s'));
         expect(
           upstreamCancelled,
@@ -598,7 +537,7 @@ void main() {
         final errors = <Object>[];
         final repository = DayAgentTimeoutInferenceRepository(
           delegate: _StreamInferenceRepository(source.stream),
-          wakeKind: DayAgentWakeKind.draft,
+          wakeKind: DayAgentWakeKind.chat,
           timeout: const Duration(seconds: 30),
         );
 
@@ -645,7 +584,7 @@ void main() {
             first.stream,
             second.stream,
           ]),
-          wakeKind: DayAgentWakeKind.draft,
+          wakeKind: DayAgentWakeKind.chat,
           timeout: const Duration(seconds: 30),
         );
 
@@ -695,7 +634,7 @@ void main() {
         final errors = <Object>[];
         final repository = DayAgentTimeoutInferenceRepository(
           delegate: _StreamInferenceRepository(source.stream),
-          wakeKind: DayAgentWakeKind.draft,
+          wakeKind: DayAgentWakeKind.chat,
           timeout: const Duration(seconds: 30),
         );
 
@@ -735,7 +674,7 @@ void main() {
         );
         final repository = DayAgentTimeoutInferenceRepository(
           delegate: _StreamInferenceRepository(source.stream),
-          wakeKind: DayAgentWakeKind.draft,
+          wakeKind: DayAgentWakeKind.chat,
           timeout: const Duration(seconds: 30),
         );
         final stream = repository.generateTextWithMessages(
@@ -771,7 +710,7 @@ void main() {
         final errors = <Object>[];
         final repository = DayAgentTimeoutInferenceRepository(
           delegate: _StreamInferenceRepository(source.stream),
-          wakeKind: DayAgentWakeKind.draft,
+          wakeKind: DayAgentWakeKind.chat,
           timeout: const Duration(seconds: 30),
         );
 
@@ -798,40 +737,36 @@ void main() {
     test('uses measured headroom per wake kind', () {
       const policy = DayAgentOutputTokenBudgetPolicy();
 
-      expect(policy.forKind(DayAgentWakeKind.capture), 4096);
-      expect(policy.forKind(DayAgentWakeKind.draft), 8192);
-      expect(policy.forKind(DayAgentWakeKind.refine), 4096);
+      expect(policy.forKind(DayAgentWakeKind.chat), 8192);
       expect(policy.forKind(DayAgentWakeKind.digest), 16384);
       expect(policy.forKind(DayAgentWakeKind.general), 4096);
     });
 
-    test('a reasoning model gets 32k for chat and draft turns, since its '
-        'reasoning counts against the ceiling; its row may only lower it', () {
+    test('a reasoning model gets 32k for chat turns, since its reasoning '
+        'counts against the ceiling; its row may only lower it', () {
       const policy = DayAgentOutputTokenBudgetPolicy();
       final plain = testAiModel();
       final reasoning = plain.copyWith(isReasoningModel: true);
 
-      for (final kind in [DayAgentWakeKind.chat, DayAgentWakeKind.draft]) {
-        expect(policy.ceilingFor(kind, plain), 8192);
-        expect(policy.ceilingFor(kind, null), 8192);
-        expect(policy.ceilingFor(kind, reasoning), 32768);
-        expect(
-          policy.ceilingFor(
-            kind,
-            reasoning.copyWith(maxCompletionTokens: 2000),
-          ),
-          2000,
-        );
-        expect(
-          policy.ceilingFor(
-            kind,
-            reasoning.copyWith(maxCompletionTokens: 65536),
-          ),
-          32768,
-        );
-      }
-      // Only chat and draft serialize a day's blocks.
-      expect(policy.ceilingFor(DayAgentWakeKind.capture, reasoning), 4096);
+      expect(policy.ceilingFor(DayAgentWakeKind.chat, plain), 8192);
+      expect(policy.ceilingFor(DayAgentWakeKind.chat, null), 8192);
+      expect(policy.ceilingFor(DayAgentWakeKind.chat, reasoning), 32768);
+      expect(
+        policy.ceilingFor(
+          DayAgentWakeKind.chat,
+          reasoning.copyWith(maxCompletionTokens: 2000),
+        ),
+        2000,
+      );
+      expect(
+        policy.ceilingFor(
+          DayAgentWakeKind.chat,
+          reasoning.copyWith(maxCompletionTokens: 65536),
+        ),
+        32768,
+      );
+      // Only a chat turn serializes a day's blocks.
+      expect(policy.ceilingFor(DayAgentWakeKind.general, reasoning), 4096);
       expect(policy.ceilingFor(DayAgentWakeKind.digest, reasoning), 16384);
     });
 
@@ -839,7 +774,7 @@ void main() {
       expect(
         () => DayAgentOutputBudgetInferenceRepository(
           delegate: const _StreamInferenceRepository(Stream.empty()),
-          wakeKind: DayAgentWakeKind.draft,
+          wakeKind: DayAgentWakeKind.chat,
           maxCompletionTokens: 0,
         ),
         throwsA(
@@ -871,7 +806,7 @@ void main() {
         ]);
         final repository = DayAgentOutputBudgetInferenceRepository(
           delegate: delegate,
-          wakeKind: DayAgentWakeKind.draft,
+          wakeKind: DayAgentWakeKind.chat,
           maxCompletionTokens: 8192,
         );
 
@@ -907,7 +842,7 @@ void main() {
               _usageChunk(outputTokens: 4096),
             ]),
           ),
-          wakeKind: DayAgentWakeKind.capture,
+          wakeKind: DayAgentWakeKind.general,
           maxCompletionTokens: 4096,
         );
 
@@ -926,7 +861,7 @@ void main() {
                   .having(
                     (error) => error.wakeKind,
                     'wakeKind',
-                    DayAgentWakeKind.capture,
+                    DayAgentWakeKind.general,
                   )
                   .having(
                     (error) => error.maxCompletionTokens,
@@ -949,7 +884,7 @@ void main() {
               _usageChunk(outputTokens: 4096),
             ]),
           ),
-          wakeKind: DayAgentWakeKind.refine,
+          wakeKind: DayAgentWakeKind.general,
           maxCompletionTokens: 4096,
         );
 
@@ -978,7 +913,7 @@ void main() {
               _usageChunk(outputTokens: 3000, reasoningTokens: 1096),
             ]),
           ),
-          wakeKind: DayAgentWakeKind.refine,
+          wakeKind: DayAgentWakeKind.general,
           maxCompletionTokens: 4096,
         );
 
@@ -1006,7 +941,7 @@ void main() {
         ];
         final repository = DayAgentOutputBudgetInferenceRepository(
           delegate: _StreamInferenceRepository(Stream.fromIterable(chunks)),
-          wakeKind: DayAgentWakeKind.refine,
+          wakeKind: DayAgentWakeKind.general,
           maxCompletionTokens: 4096,
         );
 

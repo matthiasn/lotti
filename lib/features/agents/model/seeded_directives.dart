@@ -228,4 +228,13 @@ const seedDirectiveChangelog = <SeedDirectiveChange>[
         'what the user says about how the day went is kept with '
         '`write_day_summary`.',
   ),
+  SeedDirectiveChange(
+    date: '2026-12-18',
+    kind: AgentTemplateKind.dayAgent,
+    description:
+        'The capture, draft and refine wakes are gone (ADR 0181): the day '
+        'chat is the only way a plan is made or changed. The capture, '
+        'triage, task-from-phrase and learning-card tools went with them; '
+        '`match_to_corpus`, `draft_day_plan` and `propose_plan_diff` remain.',
+  ),
 ];

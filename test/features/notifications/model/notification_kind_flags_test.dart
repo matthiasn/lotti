@@ -111,7 +111,7 @@ void main() {
     test('names every switch a row can answer to, each once', () {
       final answered = {
         for (final (_, entity, _) in cases) notificationFlagFor(entity),
-      };
+      }..remove(notifyDayPlanOutcomesFlag);
       expect(notificationRowKindFlags.toSet(), answered);
       expect(
         notificationRowKindFlags.toSet(),
@@ -134,6 +134,12 @@ void main() {
       // The wording switch changes what the next wake writes, never what is
       // armed now, so a flip has nothing to reconcile.
       expect(notificationRowKindFlags, isNot(contains(notifyAgentCopyFlag)));
+      // Retired with the drafting path: a synced day-plan row from an older
+      // device reads its missing switch as off, so it never alerts.
+      expect(
+        notificationRowKindFlags,
+        isNot(contains(notifyDayPlanOutcomesFlag)),
+      );
     });
   });
 }

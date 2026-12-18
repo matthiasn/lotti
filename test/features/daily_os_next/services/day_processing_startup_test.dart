@@ -74,6 +74,36 @@ void main() {
     );
   });
 
+  test('deletes the jobs of retired kinds and keeps transcriptions', () async {
+    // Rows an older build's agent lane left behind (ADR 0181): their kinds no
+    // longer decode, so they would sit in the table forever.
+    for (final (id, kind) in const [
+      ('parse_cap-1', 'parseCapture'),
+      ('draft_dayplan-2026-07-18', 'draftPlan'),
+      ('refine_dayplan-2026-07-18', 'refinePlan'),
+    ]) {
+      await db.customStatement(
+        'INSERT INTO day_processing_jobs (id, status, kind, day_id, payload, '
+        'created_at, updated_at, requested_at, next_attempt_at) '
+        "VALUES ('$id', 'queued', '$kind', 'dayplan-2026-07-18', '{}', "
+        '0, 0, 0, 0)',
+      );
+    }
+    writeLegacyJob('session-1');
+
+    final repository = await initializeDayProcessingOutbox(
+      db: db,
+      documentsDirectory: documents,
+    );
+    addTearDown(repository.dispose);
+
+    final remaining = await db
+        .customSelect('SELECT id FROM day_processing_jobs')
+        .map((row) => row.read<String>('id'))
+        .get();
+    expect(remaining, ['transcribe_session-1']);
+  });
+
   test('starts clean when no legacy directory exists', () async {
     final repository = await initializeDayProcessingOutbox(
       db: db,

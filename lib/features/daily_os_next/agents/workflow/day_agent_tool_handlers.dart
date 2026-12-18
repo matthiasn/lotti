@@ -9,7 +9,6 @@ extension DayAgentToolHandlers on DayAgentWorkflow {
     required String threadId,
     required String runKey,
     required String dayId,
-    required String? processingJobId,
     required DateTime planningSnapshotAt,
     required DayPlanEntity? planningBaselinePlan,
     required String toolName,
@@ -60,7 +59,6 @@ extension DayAgentToolHandlers on DayAgentWorkflow {
         args: args,
         wakeDayId: dayId,
         runKey: runKey,
-        processingJobId: processingJobId,
         planningConfig: config,
       );
       return DayAgentToolResult(

@@ -78,72 +78,6 @@ final dayAgentTools = <AgentToolDefinition>[
     parameters: memorySearchParameters,
   ),
   const AgentToolDefinition(
-    name: DayAgentToolNames.submitCapture,
-    description:
-        'Persist a user capture transcript and enqueue parsing. capturedAt '
-        'must be an ISO-8601 date-time.',
-    parameters: {
-      'type': 'object',
-      'properties': {
-        'transcript': {
-          'type': 'string',
-          'description': 'Pre-transcribed capture text.',
-        },
-        'capturedAt': {
-          'type': 'string',
-          'description': 'ISO-8601 date-time when the user captured it.',
-        },
-        'audioRef': {
-          'type': 'string',
-          'description': 'Optional JournalAudio id once STT is wired.',
-        },
-      },
-      'required': ['transcript', 'capturedAt'],
-      'additionalProperties': false,
-    },
-  ),
-  const AgentToolDefinition(
-    name: DayAgentToolNames.parseCaptureToItems,
-    description:
-        'Persist parsed items for the capture currently being reconciled. '
-        'Use confidenceScore >= 0.75 for strong matches, 0.5-0.75 for '
-        'low-confidence matches, and <0.5 for new items.',
-    parameters: {
-      'type': 'object',
-      'properties': {
-        'captureId': {'type': 'string'},
-        'items': {
-          'type': 'array',
-          'items': {
-            'type': 'object',
-            'properties': {
-              'kind': {
-                'type': 'string',
-                'enum': ['newTask', 'matched', 'update'],
-              },
-              'title': {'type': 'string'},
-              'categoryId': {'type': 'string'},
-              'confidenceScore': {
-                'type': 'number',
-                'minimum': 0,
-                'maximum': 1,
-              },
-              'spokenPhrase': {'type': 'string'},
-              'matchedTaskId': {'type': 'string'},
-              'estimateMinutes': {'type': 'integer'},
-              'timeAnchor': {'type': 'string'},
-              'proposedUpdate': {'type': 'string'},
-            },
-            'required': ['kind', 'title', 'categoryId', 'confidenceScore'],
-            'additionalProperties': false,
-          },
-        },
-      },
-      'required': ['captureId', 'items'],
-      'additionalProperties': false,
-    },
-  ),
-  const AgentToolDefinition(
     name: DayAgentToolNames.matchToCorpus,
     description:
         'Find existing task candidates for a capture phrase. Use for cheap '
@@ -155,91 +89,6 @@ final dayAgentTools = <AgentToolDefinition>[
         'categoryHint': {'type': 'string'},
       },
       'required': ['phrase'],
-      'additionalProperties': false,
-    },
-  ),
-  const AgentToolDefinition(
-    name: DayAgentToolNames.linkCapturePhraseToTask,
-    description: 'Attach a parsed capture item to an existing task.',
-    parameters: {
-      'type': 'object',
-      'properties': {
-        'captureItemId': {'type': 'string'},
-        'taskId': {'type': 'string'},
-      },
-      'required': ['captureItemId', 'taskId'],
-      'additionalProperties': false,
-    },
-  ),
-  const AgentToolDefinition(
-    name: DayAgentToolNames.breakCaptureLink,
-    description: 'Remove a parsed capture item task link.',
-    parameters: {
-      'type': 'object',
-      'properties': {
-        'captureItemId': {'type': 'string'},
-      },
-      'required': ['captureItemId'],
-      'additionalProperties': false,
-    },
-  ),
-  const AgentToolDefinition(
-    name: DayAgentToolNames.surfacePendingDecisions,
-    description:
-        'List overdue, in-progress, missed-recurring, and due-today task '
-        'decisions for a Daily OS day.',
-    parameters: {
-      'type': 'object',
-      'properties': {
-        'dayId': {
-          'type': 'string',
-          'description':
-              'The day id for this wake, copied from `<day>.dayId` — for '
-              'example dayplan-2026-09-17. It is never blank and never '
-              'another day: a call naming a different day is rejected.',
-        },
-      },
-      'required': ['dayId'],
-      'additionalProperties': false,
-    },
-  ),
-  const AgentToolDefinition(
-    name: DayAgentToolNames.applyTriage,
-    description:
-        'Apply a reconcile triage action. Actions: today, doNow, defer, '
-        'done, drop. defer requires deferTo.',
-    parameters: {
-      'type': 'object',
-      'properties': {
-        'taskId': {'type': 'string'},
-        'action': {
-          'type': 'string',
-          'enum': ['today', 'doNow', 'defer', 'done', 'drop'],
-        },
-        'deferTo': {
-          'type': 'string',
-          'description': 'ISO-8601 date-time for deferred tasks.',
-        },
-      },
-      'required': ['taskId', 'action'],
-      'additionalProperties': false,
-    },
-  ),
-  const AgentToolDefinition(
-    name: DayAgentToolNames.createTaskFromPhrase,
-    description:
-        'Create a real task from a capture phrase and return the new taskId. '
-        'When captureItemId is supplied, the parsed item is linked to it.',
-    parameters: {
-      'type': 'object',
-      'properties': {
-        'phrase': {'type': 'string'},
-        'category': {'type': 'string'},
-        'estimate': {'type': 'integer'},
-        'dueAnchor': {'type': 'string'},
-        'captureItemId': {'type': 'string'},
-      },
-      'required': ['phrase', 'category'],
       'additionalProperties': false,
     },
   ),
@@ -466,23 +315,6 @@ final dayAgentTools = <AgentToolDefinition>[
         },
       },
       'required': ['dayId', 'blocks'],
-      'additionalProperties': false,
-    },
-  ),
-  const AgentToolDefinition(
-    name: DayAgentToolNames.summarizeRecentPatterns,
-    description:
-        'Return transient learning-card payloads from recent day-agent '
-        'drafts. Use before or during day-plan drafting.',
-    parameters: {
-      'type': 'object',
-      'properties': {
-        'asOf': {
-          'type': 'string',
-          'description': 'ISO-8601 date-time anchoring the lookback window.',
-        },
-        'lookbackDays': {'type': 'integer'},
-      },
       'additionalProperties': false,
     },
   ),

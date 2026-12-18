@@ -4910,42 +4910,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'That action didn\'t finish. Your recording is still safe—try again.';
 
   @override
-  String get dailyOsNextActivityAgentActionFailed =>
-      'That action didn\'t finish. Nothing was lost—try again.';
-
-  @override
-  String get dailyOsNextActivityAgentJobDraft =>
-      'Drafting your day plan didn\'t finish.';
-
-  @override
-  String get dailyOsNextActivityAgentJobModelFailed =>
-      'The AI model couldn\'t finish this one.';
-
-  @override
-  String get dailyOsNextActivityAgentJobNoPlan =>
-      'There\'s no day plan to update yet.';
-
-  @override
-  String get dailyOsNextActivityAgentJobParse =>
-      'Reading your check-in didn\'t finish.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRefine =>
-      'Updating your day plan didn\'t finish.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRetryHint =>
-      'Nothing was lost. Retry when you\'re ready.';
-
-  @override
-  String get dailyOsNextActivityAgentJobSetupRequired =>
-      'No AI model is set up for planning yet.';
-
-  @override
-  String get dailyOsNextActivityAgentJobTemporary =>
-      'The AI service was busy or unreachable.';
-
-  @override
   String get dailyOsNextActivityDaySummary => 'Day summary';
 
   @override
@@ -4984,9 +4948,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextActivityNeedsYou => 'Needs you';
 
   @override
-  String get dailyOsNextActivityOpenAiSetup => 'Open Daily OS setup';
-
-  @override
   String get dailyOsNextActivityOpenSetup => 'Open transcription setup';
 
   @override
@@ -5003,9 +4964,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsNextActivityRetryLoad => 'Try loading again';
-
-  @override
-  String get dailyOsNextActivityRetryStep => 'Retry';
 
   @override
   String get dailyOsNextActivitySaved => 'Saved locally';
@@ -5410,37 +5368,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextPlanChangesFailedNotificationBody =>
-      'Open Lotti to see what happened and try again.';
-
-  @override
-  String get dailyOsNextPlanChangesFailedNotificationTitle =>
-      'Your plan changes didn\'t finish';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationBody =>
-      'The proposed changes are waiting for your review.';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationTitle =>
-      'Your plan changes are ready';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationBody =>
-      'Open Lotti to see what happened and try again.';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationTitle =>
-      'Your day plan didn\'t finish';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationBody =>
-      'The draft is waiting for your review.';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationTitle => 'Your day plan is ready';
-
-  @override
   String get dailyOsNextPlanViewActivity => 'Activity';
 
   @override
@@ -5681,23 +5608,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyOsSettingsSubtitle =>
       'Choose how Daily OS addresses you and which inference profile plans your days.';
-
-  @override
-  String get dailyOsSettingsTimeoutDescription =>
-      'How long Daily OS waits for the model to draft your day before giving up. Slower models, such as local ones, may need longer.';
-
-  @override
-  String dailyOsSettingsTimeoutMinutes(int count) {
-    return '$count min';
-  }
-
-  @override
-  String dailyOsSettingsTimeoutSeconds(int count) {
-    return '$count s';
-  }
-
-  @override
-  String get dailyOsSettingsTimeoutTitle => 'Planning time limit';
 
   @override
   String get dailyOsSettingsTitle => 'Daily OS';
@@ -16344,13 +16254,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNotificationsCheckInRemindersTitle => 'Check-in reminders';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesDescription =>
-      'When a day plan drafted in the background is ready, or did not finish.';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesTitle => 'Day plan results';
 
   @override
   String get settingsNotificationsExplanation =>

@@ -25,70 +25,7 @@ const dayAgentOmissionRules = '''
   name the omitted work in the status `note`.
 ''';
 
-/// Worked examples for realistic, instruction-dense planning.
-///
-/// Public so source-mirrored tests can prevent the prompt from drifting back
-/// to abstract rules that do not demonstrate instruction retention.
-@visibleForTesting
-const dayAgentCaptureExample = '''
-Worked example:
-- Dense capture: "Keep 12:00-12:40 completely free for lunch; batch the three
-  candidate replies into one 25-minute block; spend up to 30 minutes sketching
-  onboarding ideas only if the vendor quote has arrived; reserve 45 minutes
-  for the quarterly risk review; and stop focused work at 17:15." Parse this
-  as five separate items, preserving the protected interval, batching,
-  conditional dependency, duration limit, and stop boundary. Do not collapse
-  or discard any clause because the transcript is conversational.
-''';
-
-@visibleForTesting
-const dayAgentDraftExample = '''
-Worked example:
-- Overcommitted draft: 105 minutes remain, while three selected items total
-  150 minutes. Place the 60-minute archive cleanup and 45-minute tax-form
-  review, then use `raise_day_status` with `overCommitted` and name the
-  45-minute repair call as omitted in the note (or name it in a retained block
-  reason when that is clearer). Never make an instruction disappear: every
-  selected item is either placed, explicitly partial, or explicitly named as
-  omitted or conflicting.
-- Partial placement: a 90-minute archive audit with only 35 minutes left in
-  the day gets a 35-minute block with `remainingMinutes: 55`, and a `reason`
-  saying it is a deliberate slice. The numbers live in the field; the reason
-  explains the choice.
-''';
-
-@visibleForTesting
-const dayAgentCaptureTerminalRule = '''
-- On capture-submitted wakes, `parse_capture_to_items` MUST be the final tool
-  call. A successful parse completes the wake without a separate summary turn.
-''';
-
-@visibleForTesting
-const dayAgentDraftTerminalRule = '''
-- On `drafting:<dayId>` wakes, `draft_day_plan` MUST be the final tool call.
-  Do not end the wake with plain text. Materialize approved NEW items and raise
-  any unavoidable status first, then emit the full plan through
-  `draft_day_plan`. A successful draft completes the wake without a separate
-  summary turn.
-- While `<planning_window>.availableMinutes` is above zero, `blocks` must not
-  be empty: an empty draft is rejected. If nothing can responsibly be
-  placed — no work was asked for, or everything on offer is blocked or does
-  not fit — emit a single `buffer` block in the window whose `note` says
-  why, rather than inventing work.
-- When `availableMinutes` is 0 and the window is not closed (today, nothing
-  ahead), keep every baseline block unchanged and place the work the user
-  asked for at the earlier time of today they named. Add nothing of your
-  own: with no baseline and no such request, call `draft_day_plan` with
-  `blocks: []`.
-- When `<planning_window>` is closed (the plan day is over), the final
-  artifact is still required.
-  If `drafting.baselinePlan` has no baseline blocks, raise any unavoidable
-  omission status first, then call `draft_day_plan` with `blocks: []`. If it
-  has blocks, repeat every baseline block unchanged. Never erase a non-empty
-  baseline merely because no new work fits.
-''';
-
-/// System-prompt assembly, tool gating, forced capture/plan steps and tool
+/// System-prompt assembly, tool gating, forced tool calls and tool
 /// definitions for [DayAgentWorkflow]. Split from the main workflow file for
 /// size; all members are library-private.
 extension DayAgentPromptBuilder on DayAgentWorkflow {
@@ -96,25 +33,17 @@ extension DayAgentPromptBuilder on DayAgentWorkflow {
     AgentTemplateContext? ctx, {
     required String agentId,
     required DailyOsPlannerWakeContext wakeContext,
-    required CaptureContext? captureContext,
   }) {
-    final isCaptureWake = _requiresCaptureParse(
-      wakeContext: wakeContext,
-      captureContext: captureContext,
-    );
-    final isDraftWake = wakeContext.isDraftingWake;
-    final isRefineWake = wakeContext.isRefineWake;
     final isChatWake = wakeContext.isChatWake;
     final isDigestWake =
         wakeContext.isDigestWake && agentId == dailyOsPlannerAgentId;
-    final isPlanningWake = !isCaptureWake && !isDigestWake;
+    final isPlanningWake = !isDigestWake;
     final enabledToolNames = dayAgentTools
         .where(
           (tool) => _isToolEnabled(
             tool.name,
             agentId: agentId,
             wakeContext: wakeContext,
-            captureContext: captureContext,
           ),
         )
         .map((tool) => tool.name)
@@ -143,24 +72,6 @@ this wake targets.
 Tool capabilities (this wake receives only the relevant subset):
 
 ${toolLines.isEmpty ? '- No tools are available for this wake.' : toolLines}
-${isCaptureWake ? '''
-
-Capture matching rules:
-- Use the embedded task corpus when parsing a submitted capture.
-- Emit `parse_capture_to_items` with confidenceScore in [0, 1].
-- If the capture holds nothing to act on, call it with an empty `items` array.
-  That is how you say so — do not invent an item to fill it, and do not skip
-  the call.
-$dayAgentCaptureTerminalRule
-- confidenceScore >= 0.75 is a strong match.
-- confidenceScore >= 0.5 and < 0.75 is a low-confidence match.
-- confidenceScore < 0.5 should be treated as a new item.
-- Older overdue or stale-looking corpus tasks can still be valid matches, but
-  only emit them as strong matches when the capture phrase clearly refers to
-  that existing task. When the evidence is ambiguous, prefer a low-confidence
-  match or a new item so the user can choose instead of silently reviving old
-  work.
-$dayAgentCaptureExample''' : ''}
 ${isPlanningWake ? '''
 
 Planning rules:
@@ -184,16 +95,16 @@ Planning rules:
 - `<planning_window>.availableMinutes` is how much time the day actually has
   left, already bounded by both the clock and the user's capacity.
   Total the `estimateMinutes` of the work you intend to place — they are on each
-  `drafting.decidedTasks` entry and on each task corpus row — and compare that
-  against `availableMinutes` BEFORE you lay out blocks. Do not re-derive either
+  task corpus row — and compare that against `availableMinutes` BEFORE you lay
+  out blocks. Do not re-derive either
   side from `<current_local_time>` and the planning defaults.
 - A missing `estimateMinutes` means the task is **unsized, not free**. Do not
   total it as zero. Give it a deliberate slot whose duration you explain in the
   block `reason`, or leave it out and say that it needs sizing.
-- On a refine wake `<planning_window>` **also** carries `capacityMinutes` and
-  `scheduledMinutes`. Both bounds still apply: `earliestStart` and
-  `availableMinutes` govern *when* a block may sit and how much clock is left,
-  exactly as on a draft, while capacity and occupancy govern how full the plan
+- When the day already has a plan, `<planning_window>` **also** carries
+  `capacityMinutes` and `scheduledMinutes`. Both bounds still apply:
+  `earliestStart` and `availableMinutes` govern *when* a block may sit and how
+  much clock is left, exactly as on a draft, while capacity and occupancy govern how full the plan
   may get. **Satisfy both** — a net addition that fits the remaining capacity
   can still be one the remaining clock cannot hold, and it is rejected or
   unusable either way. A diff edits an existing plan, so for capacity what
@@ -215,27 +126,6 @@ $dayAgentOmissionRules
 - Buffer and manual blocks may omit reasons when their purpose is
   self-evident.
 ''' : ''}
-${isDraftWake ? '''
-
-Drafting rules:
-- When this wake's user message carries a `<drafting>` section (i.e. the trigger
-  tokens include `drafting:<dayId>`), your priority is to call
-  `draft_day_plan` once with the full updated block list — replacing or
-  extending `drafting.baselinePlan` rather than emitting partial diffs.
-- On drafting wakes, `drafting.decidedTasks` contains existing tasks the user
-  approved for placement. If an existing task appears stale or unclear from the
-  capture evidence, do not force the placement; create a new task from the
-  phrase or keep the plan conservative.
-- On drafting wakes, `drafting.decidedCaptureItems` contains approved capture
-  items without task IDs. For each item you place, call `create_task_from_phrase`
-  first and use the returned `taskId` in `draft_day_plan`.
-- Drafting wakes intentionally expose only `create_task_from_phrase`,
-  `raise_day_status`, and `draft_day_plan`. Do not spend turns re-parsing,
-  re-triaging, searching memory, summarizing patterns, or scheduling another
-  wake; the complete planning context is already in this message.
-$dayAgentDraftTerminalRule
-
-$dayAgentDraftExample''' : ''}
 ${isChatWake ? '''
 
 Day chat rules:
@@ -327,19 +217,6 @@ Day chat rules:
   can be changed, with Create task and Skip: name the task, never its id.
   Each change you propose shows there too, with Accept and Reject: say why,
   not how to decide either.''' : ''}
-${isRefineWake ? '''
-
-Refine rules:
-- When this wake's user message carries a `<refine>` section (i.e. the trigger
-  tokens include `refine:<dayId>`), your priority is to call
-  `propose_plan_diff` once with the structured changes the user described
-  in the accompanying capture transcript. Reference existing `blockId`s
-  from `refine.baselinePlan.blocks` for `moved` and `dropped` changes;
-  `added` changes carry a fresh `to` block payload. Every change must
-  include a non-empty `reason`.
-- Accepting or reverting a proposed diff is the user's verdict, surfaced
-  through the UI only — you have no tool for it. Never claim you applied a
-  change on your own.''' : ''}
 ${isPlanningWake && dependencyResolver != null ? '''
 
 
@@ -475,47 +352,12 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
     String toolName, {
     required String agentId,
     required DailyOsPlannerWakeContext wakeContext,
-    required CaptureContext? captureContext,
   }) {
     // Only a chat reply carries a proposal to the user, so another wake's
     // proposal would wait where nobody sees it.
     if (toolName == DayAgentToolNames.replyToUser ||
         toolName == DayAgentToolNames.proposeTask) {
       return wakeContext.isChatWake;
-    }
-    if (_requiresCaptureParse(
-      wakeContext: wakeContext,
-      captureContext: captureContext,
-    )) {
-      // Capture-submitted wakes have one artifact to produce. Offering the
-      // rest of the agent toolbox invites preparatory tool turns before the
-      // parse and directly lengthens the user's wait.
-      return toolName == DayAgentToolNames.parseCaptureToItems;
-    }
-    if (wakeContext.isDraftingWake) {
-      // Drafting may need to materialise an approved NEW capture item or
-      // surface a capacity/directive conflict before the terminal draft. It
-      // does not need reconcile reads, pattern summaries, memory search, wake
-      // scheduling, or a second parse of the already-durable capture.
-      return const {
-        DayAgentToolNames.createTaskFromPhrase,
-        DayAgentToolNames.raiseDayStatus,
-        DayAgentToolNames.draftDayPlan,
-      }.contains(toolName);
-    }
-    if (wakeContext.isRefineWake) {
-      // Refine wakes have one reviewable artifact to produce. Keep only the
-      // tools needed to materialise newly requested work, explain a conflict,
-      // persist the diff, or retain genuinely durable context.
-      return const {
-        DayAgentToolNames.createTaskFromPhrase,
-        DayAgentToolNames.proposePlanDiff,
-        DayAgentToolNames.proposeKnowledge,
-        DayAgentToolNames.recordObservations,
-        DayAgentToolNames.searchMemory,
-        DayAgentToolNames.writeDaySummary,
-        DayAgentToolNames.raiseDayStatus,
-      }.contains(toolName);
     }
     if (wakeContext.isChatWake) {
       // A chat turn plans the day with the user: draft it, or propose a
@@ -548,9 +390,6 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
         DayAgentToolNames.raiseDayStatus,
       }.contains(toolName);
     }
-    if (toolName == DayAgentToolNames.parseCaptureToItems) {
-      return false;
-    }
     if (DayAgentToolNames.isCaptureReconcileTool(toolName)) {
       return captureService != null;
     }
@@ -576,26 +415,6 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
       return directiveService != null;
     }
     return true;
-  }
-
-  bool _requiresDraftDayPlan({
-    required DailyOsPlannerWakeContext wakeContext,
-  }) {
-    return planService != null && wakeContext.isDraftingWake;
-  }
-
-  bool _requiresCaptureParse({
-    required DailyOsPlannerWakeContext wakeContext,
-    required CaptureContext? captureContext,
-  }) {
-    // A non-null capture context already implies a capture token resolved to
-    // a loadable capture owned by this agent. Drafting/refine checks are
-    // workspace-filtered: ambiguous multi-day token sets are rejected before
-    // this point, so any mode token present belongs to the resolved day.
-    return captureService != null &&
-        captureContext != null &&
-        !wakeContext.isDraftingWake &&
-        !wakeContext.isRefineWake;
   }
 
   /// Sends [message] with only [toolName] offered and forced, for a wake
@@ -642,7 +461,6 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
   List<Tool> _buildToolDefinitions({
     required String agentId,
     required DailyOsPlannerWakeContext wakeContext,
-    required CaptureContext? captureContext,
   }) {
     return dayAgentTools
         .where(
@@ -650,46 +468,9 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
             tool.name,
             agentId: agentId,
             wakeContext: wakeContext,
-            captureContext: captureContext,
           ),
         )
         .map((tool) => tool.toChatCompletionTool())
         .toList();
-  }
-
-  /// Resolves the day workspace from a capture-submitted wake's captures.
-  ///
-  /// A capture wake carries no `planning_day:`/`drafting:`/`refine:` token, so
-  /// its day comes from the capture's own `dayId` scope (ADR 0022). Loads each
-  /// `capture_submitted:` capture owned by [agentId] and collects the distinct
-  /// days; more than one distinct day is reported as ambiguous so the wake can
-  /// fail fast rather than pick arbitrarily.
-  Future<PlannerWakeDayResolution> _dayIdFromCaptureTokens({
-    required String agentId,
-    required Set<String> triggerTokens,
-  }) async {
-    final service = captureService;
-    if (service == null) return const PlannerWakeDayResolution(candidates: {});
-    final captureIds = captureIdsFromTriggerTokens(triggerTokens);
-    if (captureIds.isEmpty) {
-      return const PlannerWakeDayResolution(candidates: {});
-    }
-    final days = <String>{};
-    for (final captureId in captureIds) {
-      final capture = await service.getCapture(captureId);
-      if (capture == null) continue;
-      // Ownership spans the ADR 0032 cutover: the capture may carry the
-      // coordinator's id while this wake runs under the day's agent (or
-      // vice versa after a cross-device ownership race).
-      if (!canReadDailyOsDayArtifact(
-        readerAgentId: agentId,
-        ownerAgentId: capture.agentId,
-        dayId: captureDayId(capture),
-      )) {
-        continue;
-      }
-      days.add(captureDayId(capture));
-    }
-    return PlannerWakeDayResolution(candidates: days);
   }
 }

@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
-import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_strategy.dart';
@@ -55,8 +54,6 @@ void main() {
 
   DayAgentStrategy strategy({
     DayAgentToolHandler? handler,
-    Set<String> terminalToolNames = const {},
-    bool requiresAttentionBeforeClosedDraft = false,
     DayChatContext? chat,
   }) {
     return DayAgentStrategy(
@@ -65,8 +62,6 @@ void main() {
       threadId: _threadId,
       runKey: _runKey,
       domainLogger: domainLogger,
-      terminalToolNames: terminalToolNames,
-      requiresAttentionBeforeClosedDraft: requiresAttentionBeforeClosedDraft,
       chat: chat,
       executeToolHandler:
           handler ??
@@ -438,186 +433,12 @@ void main() {
       ).called(1);
     });
 
-    for (final terminalTool in [
-      DayAgentToolNames.parseCaptureToItems,
-      DayAgentToolNames.draftDayPlan,
-    ]) {
-      test(
-        'completes the conversation after accepted $terminalTool',
-        () async {
-          final sut = strategy(
-            terminalToolNames: {terminalTool},
-            handler: (toolName, _, _) async => DayAgentToolResult(
-              success: true,
-              output: toolName == DayAgentToolNames.parseCaptureToItems
-                  ? '{"captureId":"capture-1","items":[]}'
-                  : '{"planId":"plan-1"}',
-            ),
-          );
-
-          final action = await sut.processToolCalls(
-            toolCalls: [
-              _toolCall(name: terminalTool, args: const {}),
-            ],
-            manager: manager,
-          );
-
-          expect(action, ConversationAction.complete);
-        },
-      );
-
-      test(
-        'continues after rejected $terminalTool so the model can repair it',
-        () async {
-          final sut = strategy(
-            terminalToolNames: {terminalTool},
-            handler: (_, _, _) async => const DayAgentToolResult(
-              success: false,
-              output: 'invalid tool payload',
-            ),
-          );
-
-          final action = await sut.processToolCalls(
-            toolCalls: [
-              _toolCall(name: terminalTool, args: const {}),
-            ],
-            manager: manager,
-          );
-
-          expect(action, ConversationAction.continueConversation);
-        },
-      );
-    }
-
-    test(
-      'a successful artifact is non-terminal outside its wake mode',
-      () async {
-        final sut = strategy(
-          handler: (_, _, _) async => const DayAgentToolResult(
-            success: true,
-            output: '{"planId":"plan-1"}',
-          ),
-        );
-
-        final action = await sut.processToolCalls(
-          toolCalls: [
-            _toolCall(name: DayAgentToolNames.draftDayPlan, args: const {}),
-          ],
-          manager: manager,
-        );
-
-        expect(sut.didPersistDraftDayPlan, isTrue);
-        expect(action, ConversationAction.continueConversation);
-      },
-    );
-
-    test(
-      'does not execute calls after a terminal artifact in one batch',
-      () async {
-        final handledTools = <String>[];
-        final recordedEntities = <AgentDomainEntity>[];
-        when(() => syncService.upsertEntity(any())).thenAnswer((invocation) {
-          recordedEntities.add(
-            invocation.positionalArguments.single as AgentDomainEntity,
-          );
-          return Future<void>.value();
-        });
-        final sut = strategy(
-          terminalToolNames: const {DayAgentToolNames.draftDayPlan},
-          handler: (toolName, _, _) async {
-            handledTools.add(toolName);
-            return const DayAgentToolResult(
-              success: true,
-              output: '{"planId":"plan-1"}',
-            );
-          },
-        );
-
-        final action = await sut.processToolCalls(
-          toolCalls: [
-            _toolCall(
-              name: DayAgentToolNames.draftDayPlan,
-              args: const {},
-              id: 'draft-call',
-            ),
-            _toolCall(
-              name: DayAgentToolNames.raiseDayStatus,
-              args: const {},
-              id: 'status-call',
-            ),
-          ],
-          manager: manager,
-        );
-
-        expect(action, ConversationAction.complete);
-        expect(handledTools, [DayAgentToolNames.draftDayPlan]);
-        final skippedResponse =
-            verify(
-                  () => manager.addToolResponse(
-                    toolCallId: 'status-call',
-                    response: captureAny(named: 'response'),
-                  ),
-                ).captured.single
-                as String;
-        expect(skippedResponse, contains('skipped because terminal tool'));
-
-        final skippedMessages = recordedEntities
-            .whereType<AgentMessageEntity>()
-            .where(
-              (entity) =>
-                  entity.metadata.toolName == DayAgentToolNames.raiseDayStatus,
-            )
-            .toList();
-        expect(
-          skippedMessages.map((entity) => entity.kind),
-          [AgentMessageKind.action, AgentMessageKind.toolResult],
-        );
-        expect(
-          skippedMessages.last.metadata.errorMessage,
-          contains('skipped because terminal tool'),
-        );
-      },
-    );
-
     const chat = DayChatContext(
       pendingMessages: ['Plan tomorrow for me.'],
       dialogue: [],
       appointments: [],
       leftovers: [],
     );
-
-    test('a chat turn that names create_task_from_phrase anyway creates '
-        'nothing: the call is refused before it runs', () async {
-      final ran = <String>[];
-      final sut = strategy(
-        chat: chat,
-        handler: (toolName, _, _) async {
-          ran.add(toolName);
-          return const DayAgentToolResult(success: true, output: 'ok');
-        },
-      );
-
-      await sut.processToolCalls(
-        toolCalls: [
-          _toolCall(
-            name: DayAgentToolNames.createTaskFromPhrase,
-            args: {'phrase': 'Call the vet', 'category': 'home'},
-          ),
-        ],
-        manager: manager,
-      );
-
-      expect(ran, isEmpty);
-      final response =
-          verify(
-                () => manager.addToolResponse(
-                  toolCallId: 'call-1',
-                  response: captureAny(named: 'response'),
-                ),
-              ).captured.single
-              as String;
-      expect(response, contains('propose_task'));
-    });
 
     test('a chat reply after no plan change is held, not delivered, and '
         'the reply after a change replaces it', () async {
@@ -687,118 +508,6 @@ void main() {
         ),
       ).called(1);
     });
-
-    test('a draft the chat refuses is never written, and the model is '
-        'told why', () async {
-      final handledTools = <String>[];
-      final sut = strategy(
-        chat: chat,
-        handler: (toolName, _, _) async {
-          handledTools.add(toolName);
-          return const DayAgentToolResult(success: true, output: 'ok');
-        },
-      );
-
-      await sut.processToolCalls(
-        toolCalls: [
-          _toolCall(
-            name: DayAgentToolNames.draftDayPlan,
-            args: const {'blocks': <Object?>[]},
-            id: 'draft-call',
-          ),
-          _toolCall(
-            name: DayAgentToolNames.raiseDayStatus,
-            args: const {'status': 'onTrack', 'blocks': <Object?>[]},
-            id: 'status-call',
-          ),
-        ],
-        manager: manager,
-      );
-
-      expect(sut.didPersistDraftDayPlan, isFalse);
-      // Only drafts are checked.
-      expect(handledTools, [DayAgentToolNames.raiseDayStatus]);
-      final refusal =
-          verify(
-                () => manager.addToolResponse(
-                  toolCallId: 'draft-call',
-                  response: captureAny(named: 'response'),
-                ),
-              ).captured.single
-              as String;
-      expect(refusal, contains('askedFor'));
-    });
-
-    test(
-      'normalizes a successful batched attention status before retrying a '
-      'premature closed terminal draft',
-      () async {
-        final handledTools = <String>[];
-        final sut = strategy(
-          terminalToolNames: const {DayAgentToolNames.draftDayPlan},
-          requiresAttentionBeforeClosedDraft: true,
-          handler: (toolName, _, _) async {
-            handledTools.add(toolName);
-            return const DayAgentToolResult(success: true, output: 'ok');
-          },
-        );
-
-        final firstAction = await sut.processToolCalls(
-          toolCalls: [
-            _toolCall(
-              name: DayAgentToolNames.draftDayPlan,
-              args: const {
-                'blocks': <Object?>[
-                  {'id': 'baseline-block'},
-                ],
-              },
-              id: 'draft-call',
-            ),
-            _toolCall(
-              name: DayAgentToolNames.raiseDayStatus,
-              args: const {'status': ' attentionNeeded '},
-              id: 'status-call',
-            ),
-          ],
-          manager: manager,
-        );
-
-        expect(firstAction, ConversationAction.continueConversation);
-        expect(sut.didPersistDraftDayPlan, isFalse);
-        expect(handledTools, [DayAgentToolNames.raiseDayStatus]);
-        final prematureResponse =
-            verify(
-                  () => manager.addToolResponse(
-                    toolCallId: 'draft-call',
-                    response: captureAny(named: 'response'),
-                  ),
-                ).captured.single
-                as String;
-        expect(prematureResponse, contains('attentionNeeded'));
-
-        final retryAction = await sut.processToolCalls(
-          toolCalls: [
-            _toolCall(
-              name: DayAgentToolNames.draftDayPlan,
-              args: const {
-                'blocks': <Object?>[
-                  {'id': 'baseline-block'},
-                ],
-              },
-              id: 'retry-draft-call',
-            ),
-          ],
-          manager: manager,
-        );
-
-        expect(retryAction, ConversationAction.complete);
-        expect(sut.didPersistDraftDayPlan, isTrue);
-        expect(handledTools, [
-          DayAgentToolNames.raiseDayStatus,
-          DayAgentToolNames.draftDayPlan,
-        ]);
-      },
-    );
 
     test('unknown tools receive an error response', () async {
       final sut = strategy();

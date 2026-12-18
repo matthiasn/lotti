@@ -1,12 +1,8 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
-enum DayProcessingJobKind {
-  transcribeAudio,
-  parseCapture,
-  draftPlan,
-  refinePlan,
-}
+/// The one kind left: the capture → parse → draft → refine agent jobs went
+/// with the planning chat (ADR 0181), and startup deletes their old rows.
+enum DayProcessingJobKind { transcribeAudio }
 
 enum DayProcessingJobStatus {
   queued,
@@ -31,10 +27,7 @@ enum DayProcessingFailureClass {
 /// Kind-specific intent of a [DayProcessingJob] (schema v2).
 ///
 /// The envelope (status, claims, retries) is shared across kinds; the payload
-/// carries only what that kind's executor needs to (re-)run the work. Agent
-/// jobs deliberately carry **no agent id** — the owning agent is resolved at
-/// execution time (ADR 0032), so a job enqueued before the per-day cutover
-/// still executes correctly after it.
+/// carries only what that kind's executor needs to (re-)run the work.
 @immutable
 sealed class DayProcessingPayload {
   const new();
@@ -48,23 +41,6 @@ sealed class DayProcessingPayload {
       recordingSessionId: json['recordingSessionId']! as String,
       audioId: json['audioId']! as String,
       audioPath: json['audioPath']! as String,
-    ),
-    DayProcessingJobKind.parseCapture => ParseCapturePayload(
-      captureId: json['captureId']! as String,
-    ),
-    DayProcessingJobKind.draftPlan => DraftPlanPayload(
-      captureId: json['captureId'] as String?,
-      decidedTaskIds: [
-        for (final id in json['decidedTaskIds']! as List<Object?>)
-          id! as String,
-      ],
-      decidedCaptureItemIds: [
-        for (final id in json['decidedCaptureItemIds']! as List<Object?>)
-          id! as String,
-      ],
-    ),
-    DayProcessingJobKind.refinePlan => RefinePlanPayload(
-      transcriptCaptureId: json['transcriptCaptureId'] as String?,
     ),
   };
 
@@ -111,104 +87,10 @@ final class TranscribeAudioPayload extends DayProcessingPayload {
       Object.hash(activityEntryId, recordingSessionId, audioId, audioPath);
 }
 
-/// Intent to parse one submitted capture into items via an agent wake.
-final class ParseCapturePayload extends DayProcessingPayload {
-  const new({required this.captureId});
-
-  final String captureId;
-
-  @override
-  DayProcessingJobKind get kind => DayProcessingJobKind.parseCapture;
-
-  @override
-  Map<String, Object?> toJson() => <String, Object?>{'captureId': captureId};
-
-  @override
-  bool operator ==(Object other) =>
-      other is ParseCapturePayload && other.captureId == captureId;
-
-  @override
-  int get hashCode => captureId.hashCode;
-}
-
-/// Intent to draft the day's plan via an agent wake.
-///
-/// Mutable-by-re-arm (documented exception to the immutable-intent rule): a
-/// repeated "draft my day" for the same day coalesces onto the same job and
-/// replaces this payload with the newest decided selections.
-final class DraftPlanPayload extends DayProcessingPayload {
-  const new({
-    this.captureId,
-    this.decidedTaskIds = const [],
-    this.decidedCaptureItemIds = const [],
-  });
-
-  final String? captureId;
-  final List<String> decidedTaskIds;
-  final List<String> decidedCaptureItemIds;
-
-  @override
-  DayProcessingJobKind get kind => DayProcessingJobKind.draftPlan;
-
-  @override
-  Map<String, Object?> toJson() => <String, Object?>{
-    'captureId': captureId,
-    'decidedTaskIds': decidedTaskIds,
-    'decidedCaptureItemIds': decidedCaptureItemIds,
-  };
-
-  @override
-  bool operator ==(Object other) =>
-      other is DraftPlanPayload &&
-      other.captureId == captureId &&
-      const ListEquality<String>().equals(
-        other.decidedTaskIds,
-        decidedTaskIds,
-      ) &&
-      const ListEquality<String>().equals(
-        other.decidedCaptureItemIds,
-        decidedCaptureItemIds,
-      );
-
-  @override
-  int get hashCode => Object.hash(
-    captureId,
-    const ListEquality<String>().hash(decidedTaskIds),
-    const ListEquality<String>().hash(decidedCaptureItemIds),
-  );
-}
-
-/// Intent to propose a plan diff for the day via an agent wake.
-///
-/// The refine transcript is persisted as a `CaptureEntity` at **enqueue**
-/// time and referenced here, so a re-run after a crash reuses the same
-/// capture instead of writing duplicates.
-final class RefinePlanPayload extends DayProcessingPayload {
-  const new({this.transcriptCaptureId});
-
-  final String? transcriptCaptureId;
-
-  @override
-  DayProcessingJobKind get kind => DayProcessingJobKind.refinePlan;
-
-  @override
-  Map<String, Object?> toJson() => <String, Object?>{
-    'transcriptCaptureId': transcriptCaptureId,
-  };
-
-  @override
-  bool operator ==(Object other) =>
-      other is RefinePlanPayload &&
-      other.transcriptCaptureId == transcriptCaptureId;
-
-  @override
-  int get hashCode => transcriptCaptureId.hashCode;
-}
-
 /// Device-local durable processing intent for one day (schema v2).
 ///
-/// One file per job in the processing outbox; the payload determines what the
-/// processor executes (transcription or an agent wake, ADR 0031/0032).
+/// One row per job in the processing outbox; the payload determines what the
+/// processor executes (ADR 0031).
 @immutable
 class DayProcessingJob {
   const new({
@@ -323,28 +205,19 @@ class DayProcessingJob {
 
   DayProcessingJobKind get kind => payload.kind;
 
-  /// The transcription payload's activity entry id, `null` for agent jobs.
+  /// The transcription payload's activity entry id.
   String? get activityEntryId => switch (payload) {
     TranscribeAudioPayload(:final activityEntryId) => activityEntryId,
-    _ => null,
   };
 
-  /// The capture a parse job was enqueued for, `null` for other kinds.
-  String? get parsedCaptureId => switch (payload) {
-    ParseCapturePayload(:final captureId) => captureId,
-    _ => null,
-  };
-
-  /// The transcription payload's audio entity id, `null` for agent jobs.
+  /// The transcription payload's audio entity id.
   String? get audioId => switch (payload) {
     TranscribeAudioPayload(:final audioId) => audioId,
-    _ => null,
   };
 
-  /// The transcription payload's audio file path, `null` for agent jobs.
+  /// The transcription payload's audio file path.
   String? get audioPath => switch (payload) {
     TranscribeAudioPayload(:final audioPath) => audioPath,
-    _ => null,
   };
 
   bool get isTerminal => switch (status) {

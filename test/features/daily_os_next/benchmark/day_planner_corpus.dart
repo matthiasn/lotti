@@ -134,9 +134,13 @@ class DayPlannerCorpus {
             vectorClock: null,
           ),
         );
-        final job = await outbox.enqueueParseCapture(
+        final job = await outbox.enqueueTranscription(
           dayId: dayId,
-          captureId: 'capture-$dayId-$i',
+          activityEntryId: 'activity-$dayId-$i',
+          recordingSessionId: 'session-$dayId-$i',
+          audioId: 'audio-$dayId-$i',
+          audioPath: '/audio/$dayId-$i.m4a',
+          capturedAt: at,
         );
         // Everything but the current day is drained, which is what a real
         // outbox looks like: a small pending head and an ever-growing ledger

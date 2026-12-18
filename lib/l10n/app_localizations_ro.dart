@@ -5002,42 +5002,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Acțiunea nu s-a finalizat. Înregistrarea dvs. este în continuare în siguranță — încercați din nou.';
 
   @override
-  String get dailyOsNextActivityAgentActionFailed =>
-      'Acțiunea nu s-a finalizat. Nu s-a pierdut nimic — încercați din nou.';
-
-  @override
-  String get dailyOsNextActivityAgentJobDraft =>
-      'Crearea planului dumneavoastră pentru zi nu s-a finalizat.';
-
-  @override
-  String get dailyOsNextActivityAgentJobModelFailed =>
-      'Modelul AI nu a putut finaliza această sarcină.';
-
-  @override
-  String get dailyOsNextActivityAgentJobNoPlan =>
-      'Nu există încă un plan al zilei de actualizat.';
-
-  @override
-  String get dailyOsNextActivityAgentJobParse =>
-      'Citirea notei dumneavoastră nu s-a finalizat.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRefine =>
-      'Actualizarea planului dumneavoastră pentru zi nu s-a finalizat.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRetryHint =>
-      'Nu s-a pierdut nimic. Încercați din nou când doriți.';
-
-  @override
-  String get dailyOsNextActivityAgentJobSetupRequired =>
-      'Nu este încă configurat niciun model AI pentru planificare.';
-
-  @override
-  String get dailyOsNextActivityAgentJobTemporary =>
-      'Serviciul AI a fost ocupat sau inaccesibil.';
-
-  @override
   String get dailyOsNextActivityDaySummary => 'Rezumatul zilei';
 
   @override
@@ -5085,10 +5049,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextActivityNeedsYou => 'Vă așteaptă';
 
   @override
-  String get dailyOsNextActivityOpenAiSetup =>
-      'Deschideți configurarea Daily OS';
-
-  @override
   String get dailyOsNextActivityOpenSetup =>
       'Deschideți configurarea transcrierii';
 
@@ -5107,9 +5067,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsNextActivityRetryLoad => 'Încărcați din nou';
-
-  @override
-  String get dailyOsNextActivityRetryStep => 'Reîncercați';
 
   @override
   String get dailyOsNextActivitySaved => 'Salvat local';
@@ -5535,38 +5492,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextPlanChangesFailedNotificationBody =>
-      'Deschideți Lotti pentru a vedea ce s-a întâmplat și încercați din nou.';
-
-  @override
-  String get dailyOsNextPlanChangesFailedNotificationTitle =>
-      'Modificările planului dvs. nu s-au finalizat';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationBody =>
-      'Modificările propuse așteaptă revizuirea dvs.';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationTitle =>
-      'Modificările planului dvs. sunt gata';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationBody =>
-      'Deschideți Lotti pentru a vedea ce s-a întâmplat și încercați din nou.';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationTitle =>
-      'Planul dvs. zilnic nu s-a finalizat';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationBody =>
-      'Schița așteaptă revizuirea dvs.';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationTitle =>
-      'Planul zilei dvs. este gata';
-
-  @override
   String get dailyOsNextPlanViewActivity => 'Activitate';
 
   @override
@@ -5824,23 +5749,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get dailyOsSettingsSubtitle =>
       'Alegeți cum să vi se adreseze Daily OS și ce profil de inferență să vă planifice zilele.';
-
-  @override
-  String get dailyOsSettingsTimeoutDescription =>
-      'Cât timp așteaptă Daily OS ca modelul să schițeze ziua dumneavoastră înainte de a renunța. Modelele mai lente, de exemplu cele locale, pot avea nevoie de mai mult timp.';
-
-  @override
-  String dailyOsSettingsTimeoutMinutes(int count) {
-    return '$count min';
-  }
-
-  @override
-  String dailyOsSettingsTimeoutSeconds(int count) {
-    return '$count s';
-  }
-
-  @override
-  String get dailyOsSettingsTimeoutTitle => 'Limită de timp pentru planificare';
 
   @override
   String get dailyOsSettingsTitle => 'Daily OS';
@@ -16747,14 +16655,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get settingsNotificationsCheckInRemindersTitle =>
       'Mementouri de contact';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesDescription =>
-      'Când un plan al zilei pregătit în fundal este gata sau nu a fost finalizat.';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesTitle =>
-      'Rezultatele planului zilei';
 
   @override
   String get settingsNotificationsExplanation =>

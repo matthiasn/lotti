@@ -111,7 +111,7 @@ over the union, so every variant has to choose — keeps them home:
 
 | Variant | Written by | Why it cannot sync |
 |---------|-----------|--------------------|
-| `dayPlanOutcome` | `DayPlanReadyNotifier`, when a Daily OS draft or refine job succeeds or gives up while the app is in the background | the [job ledger](daily_os_next/processing-outbox.md) is this device's, and "open Lotti to try again" is only true here |
+| `dayPlanOutcome` | nothing any more: the background drafts that wrote it went with ADR 0181, and the variant stays so rows an older build left still read | the job ledger it reported on was this device's, and "open Lotti to try again" was only true here |
 | `syncConflict` | `ConflictNotificationObserver`, once per burst of newly detected conflicts | a conflict is this device's disagreement with a peer, and the [list the row opens](sync/vector-clocks-and-conflicts.md#proactive-surfacing) is this device's |
 
 For such a row `NotificationRepository` skips the outbox on create **and on
@@ -134,8 +134,7 @@ by one, each emitting its own snapshot, and `ConflictNotificationObserver`
 chains them: two applied side by side would each arm a row and then retract
 the other's, leaving no row at all. Serialised, the last burst's row is the
 one that survives — the same outcome the single OS id used to give — and
-`dispose` waits for the snapshot in flight. `DayPlanReadyNotifier` records
-outcomes the same way, for the same reason. A conflict's episode key stamps
+`dispose` waits for the snapshot in flight. A conflict's episode key stamps
 each entry with the time its conflict row was written, so an entry that
 conflicts again after being resolved is a new episode rather than the id of
 a row already seen or retracted, which `armEpisode` would leave alone.
@@ -409,10 +408,13 @@ carries the master switch. The Config Flags page no longer lists it.
 | `notify_goal_alerts` | a goal slipping off track |
 | `notify_habit_reminders` | the reminders armed from a habit's alert time |
 | `notify_habit_auto_completions` | habits the engine checked off |
-| `notify_day_plan_outcomes` | a plan job's outcome |
 | `notify_sync_conflicts` | newly detected sync conflicts |
 | `show_task_badge` | the task count on the app icon — offered on iOS and macOS only, where there is an icon to put it on |
 | `notify_agent_copy` | whether an agent may re-word an armed alert with its banner's words — **off** by default, see [below](#the-agent-may-re-word-an-armed-alert) |
+
+`notify_day_plan_outcomes` is retired (`retiredConfigFlags`): it is neither
+seeded nor kept, and a missing flag reads off, so a `dayPlanOutcome` row an
+older build left goes to the bell without an OS alert.
 
 `notificationFlagFor` in
 `lib/features/notifications/model/notification_kind_flags.dart` maps a row to

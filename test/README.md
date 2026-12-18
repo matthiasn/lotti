@@ -596,9 +596,8 @@ into mutually exclusive suites:
   knowledge proposals;
 - `day_agent_workflow_coordination_test.dart` — day entries, attention context,
   directives, and coordinator digest behavior;
-- `day_agent_workflow_context_test.dart` — capture/drafting context, prompt
-  ordering, and planning-window behavior;
-- `day_agent_workflow_drafting_test.dart` — terminal draft enforcement;
+- `day_agent_workflow_context_test.dart` — chat context, prompt ordering,
+  and planning-window behavior;
 - `day_agent_workflow_tools_test.dart` — tool exposure, validation, and
   collaborator delegation;
 - `day_agent_workflow_persistence_test.dart` — persisted observations,
@@ -608,7 +607,11 @@ into mutually exclusive suites:
 
 Shared deterministic identities, mock wiring, prompt parsing, and conversation
 capture live in `day_agent_workflow_test_harness.dart`, which has no `main()`.
-A facade behavior belongs in exactly one of these eight suites; direct coverage
+A test that needs a chat wake passes `chatContextService: echoPlanChat()` with a
+`dayAgentChatMessageToken`: the helper answers one pending message, hands back
+the plan the workflow loaded, and scripts the `reply_to_user` a chat turn must
+end with.
+A facade behavior belongs in exactly one of these seven suites; direct coverage
 for `DayAgentContextBuilder`, `DayAgentPersistence`, `DayAgentPromptBuilder`,
 `DayAgentStrategy`, and the service collaborators remains in their own mirrored
 test files.

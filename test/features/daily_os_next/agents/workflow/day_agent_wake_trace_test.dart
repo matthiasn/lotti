@@ -26,12 +26,10 @@ void main() {
   setUpAll(registerAllFallbackValues);
 
   late _Clock time;
-  late DayAgentWakeProgressBus bus;
   late MockDomainLogger logger;
 
   setUp(() {
     time = _Clock(DateTime(2026, 11, 3, 21));
-    bus = DayAgentWakeProgressBus();
     logger = MockDomainLogger();
     when(
       () => logger.log(
@@ -42,24 +40,21 @@ void main() {
       ),
     ).thenReturn(null);
   });
-  tearDown(() => bus.dispose());
 
   DayAgentWakeTrace newTrace() => withClock(
     time.clock,
     () => DayAgentWakeTrace(
       dayId: _dayId,
       runKey: 'run-1',
-      bus: bus,
       domainLogger: logger,
     ),
   );
 
   T at<T>(T Function() body) => withClock(time.clock, body);
 
-  test('publishes itself on creation, in the context step', () {
-    newTrace();
+  test('starts in the context step', () {
+    final wake = newTrace().progress;
 
-    final wake = bus.statusFor(_dayId).wake!;
     expect(wake.step, DayAgentWakeStep.preparingContext);
     expect(wake.runKey, 'run-1');
   });
@@ -76,7 +71,7 @@ void main() {
     time.advance(10);
     at(() => trace.enter(DayAgentWakeStep.saving));
 
-    final steps = bus.statusFor(_dayId).wake!.completedSteps;
+    final steps = trace.progress.completedSteps;
     expect(
       [for (final s in steps) (s.step, s.elapsed.inMilliseconds)],
       [
@@ -111,7 +106,7 @@ void main() {
     time.advance(1000);
     at(() => trace.turnFinished(second, failed: true));
 
-    final wake = bus.statusFor(_dayId).wake!;
+    final wake = trace.progress;
     expect(wake.step, DayAgentWakeStep.callingModel);
     expect(wake.modelId, 'deepseek-v4-1-flash-1017');
     final turn = wake.turns.first;
@@ -144,7 +139,7 @@ void main() {
     );
 
     expect(result, isFalse);
-    final wake = bus.statusFor(_dayId).wake!;
+    final wake = trace.progress;
     expect(wake.step, DayAgentWakeStep.runningTool);
     final call = wake.toolCalls.single;
     expect(call.name, 'draft_day_plan');
@@ -166,7 +161,7 @@ void main() {
       throwsStateError,
     );
 
-    final call = bus.statusFor(_dayId).wake!.toolCalls.single;
+    final call = trace.progress.toolCalls.single;
     expect(call.succeeded, isFalse);
     expect(call.isRunning, isFalse);
   });
@@ -202,7 +197,7 @@ void main() {
     expect(line, contains('promptChars=2853'));
     expect(line, contains('tokensIn=4926 tokensOut=1217'));
     expect(line, contains('run=[id:'), reason: 'run keys are sanitized');
-    final wake = bus.statusFor(_dayId).wake!;
+    final wake = trace.progress;
     expect(wake.step, DayAgentWakeStep.completed);
     expect(wake.error, isNull);
   });
@@ -272,7 +267,7 @@ void main() {
     final trace = newTrace();
     at(() => trace.finish(succeeded: false, error: 'deadline'));
 
-    final wake = bus.statusFor(_dayId).wake!;
+    final wake = trace.progress;
     expect(wake.step, DayAgentWakeStep.failed);
     expect(wake.error, 'deadline');
     expect(
@@ -294,17 +289,16 @@ void main() {
 
   group('DayAgentWakeTraceSlot', () {
     test('finish before start is a no-op; start is idempotent', () {
-      final slot = DayAgentWakeTraceSlot(bus: bus, domainLogger: logger)
+      final slot = DayAgentWakeTraceSlot(domainLogger: logger)
         ..finish(succeeded: true);
       expect(slot.trace, isNull);
-      expect(bus.statusFor(_dayId).wake, isNull);
 
       final first = at(() => slot.start(dayId: _dayId, runKey: 'run-1'));
       final again = at(() => slot.start(dayId: _dayId, runKey: 'run-2'));
       at(() => slot.finish(succeeded: false, error: 'x'));
 
       expect(identical(first, again), isTrue);
-      expect(bus.statusFor(_dayId).wake!.step, DayAgentWakeStep.failed);
+      expect(first.progress.step, DayAgentWakeStep.failed);
     });
   });
 }

@@ -35,5 +35,8 @@ Future<DayProcessingOutboxRepository> initializeDayProcessingOutbox({
       ),
     ),
   ).run();
-  return DayProcessingOutboxRepository(db: db);
+  final repository = DayProcessingOutboxRepository(db: db);
+  // After the import, so retired-kind rows it carried over go as well.
+  await repository.deleteRetiredKinds();
+  return repository;
 }

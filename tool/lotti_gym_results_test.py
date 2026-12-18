@@ -58,7 +58,6 @@ class ResultsTest(unittest.TestCase):
 
     def test_malformed_json_containers_raise_artifact_errors(self):
         cases = [
-            ("planning", {"judgeBundle": ["bad-row"]}),
             ("agent", {"results": [None]}),
             ("agent", []),
             ("preparation", {
@@ -73,11 +72,6 @@ class ResultsTest(unittest.TestCase):
                     "providerUsage": ["bad-event"],
                 }],
             }),
-            ("planning", {"judgeBundle": [{
-                "scenario": {"id": "quiet"},
-                "cell": "quiet/candidate/baseline#1",
-                "constraints": {"check": None},
-            }]}),
         ]
         for adapter, artifact in cases:
             with self.subTest(adapter=adapter, artifact=artifact):
@@ -241,40 +235,6 @@ class ResultsTest(unittest.TestCase):
         )
         self.assertEqual(result[0]["status"], "failed")
 
-    def test_heuristics_and_ungraded_journeys_do_not_earn_free_passes(self):
-        result = normalize(
-            {"adapter": "planning"},
-            {
-                "judgeBundle": [
-                    {
-                        "cell": "quiet/candidate/baseline#1",
-                        "scenario": {"id": "quiet"},
-                        "constraints": {"prose": {"kind": "heuristic", "passed": True}},
-                    }
-                ]
-            },
-            ["quiet"],
-            "candidate",
-            test_passed=True,
-        )
-        self.assertEqual(result[0]["status"], "review_required")
-        result = normalize(
-            {"adapter": "journey"},
-            {
-                "runs": [
-                    {
-                        "modelId": "candidate",
-                        "scenarioId": "quiet",
-                        "parsedItemCount": 4,
-                    }
-                ]
-            },
-            ["quiet"],
-            "candidate",
-            test_passed=True,
-        )
-        self.assertEqual(result[0]["status"], "review_required")
-
     def test_compaction_requires_all_arms_and_keeps_judgment_pending(self):
         rows = [
             {
@@ -386,25 +346,6 @@ class ResultsTest(unittest.TestCase):
         )
         self.assertEqual(result[0]["status"], "error")
         self.assertEqual(result[0]["latencyMs"], 120)
-
-    def test_planning_objective_failure_cannot_be_hidden_by_heuristic_pass(self):
-        row = {
-            "cell": "quiet/candidate/baseline#1",
-            "scenario": {"id": "quiet"},
-            "constraints": {
-                "prose": {"kind": "heuristic", "passed": True},
-                "overlap": {"kind": "objective", "passed": False},
-            },
-        }
-        result = normalize(
-            {"adapter": "planning"},
-            {"judgeBundle": [row]},
-            ["quiet"],
-            "candidate",
-            test_passed=True,
-        )
-        self.assertEqual(result[0]["status"], "failed")
-        self.assertEqual(result[0]["detail"], "overlap")
 
     def test_baseline_requires_same_source_and_reports_unpaired_query_fixtures(self):
         manifest = {

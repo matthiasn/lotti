@@ -11,13 +11,12 @@ import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
-import 'package:lotti/features/daily_os_next/agents/domain/day_agent_reconcile_models.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
 import 'package:uuid/uuid.dart';
 
 /// Model-facing mode of one day-agent wake.
-enum DayAgentWakeKind { capture, draft, refine, chat, digest, general }
+enum DayAgentWakeKind { chat, digest, general }
 
 /// Maximum provider-stream lifetime for each wake kind.
 ///
@@ -25,47 +24,12 @@ enum DayAgentWakeKind { capture, draft, refine, chat, digest, general }
 /// thought chunks without producing the terminal artifact cannot extend the
 /// user's wait to the wake orchestrator's ten-minute run cap
 /// (`WakeOrchestrator.wakeRunMaxDuration`).
-///
-/// Only the draft deadline is the user's to set (Daily OS settings), from
-/// [draftChoices]: a local model on modest hardware may need minutes where a
-/// hosted one needs seconds. Every choice stays well inside that run cap, so
-/// the model's deadline, not the orchestrator's abort, ends a slow draft.
 class DayAgentInferenceTimeoutPolicy {
   const new({
-    this.capture = const Duration(seconds: 20),
-    this.draft = defaultDraft,
-    this.refine = const Duration(seconds: 30),
     this.chat = const Duration(seconds: 90),
     this.digest = const Duration(seconds: 60),
     this.general = const Duration(seconds: 60),
   });
-
-  /// The draft deadline when the user has not chosen one.
-  static const defaultDraft = Duration(seconds: 30);
-
-  /// The draft deadlines the user may choose, shortest first; the first is
-  /// [defaultDraft].
-  static const draftChoices = <Duration>[
-    defaultDraft,
-    Duration(minutes: 1),
-    Duration(minutes: 2),
-    Duration(minutes: 5),
-  ];
-
-  /// The draft deadline stored as [seconds] (the persisted form of the
-  /// user's choice): the matching entry of [draftChoices], or [defaultDraft]
-  /// when nothing is stored or the stored value is not (or no longer) offered.
-  static Duration draftFromStoredSeconds(String? seconds) {
-    final parsed = int.tryParse(seconds ?? '');
-    return draftChoices.firstWhere(
-      (choice) => choice.inSeconds == parsed,
-      orElse: () => defaultDraft,
-    );
-  }
-
-  final Duration capture;
-  final Duration draft;
-  final Duration refine;
 
   /// A chat turn may answer, draft the whole day or propose a change.
   final Duration chat;
@@ -73,59 +37,39 @@ class DayAgentInferenceTimeoutPolicy {
   final Duration general;
 
   Duration forKind(DayAgentWakeKind kind) => switch (kind) {
-    DayAgentWakeKind.capture => capture,
-    DayAgentWakeKind.draft => draft,
-    DayAgentWakeKind.refine => refine,
     DayAgentWakeKind.chat => chat,
     DayAgentWakeKind.digest => digest,
     DayAgentWakeKind.general => general,
   };
 }
 
-/// The fixed [DayAgentInferenceTimeoutPolicy], for a workflow whose deadlines
-/// are not user-set.
-Future<DayAgentInferenceTimeoutPolicy>
-defaultDayAgentInferenceTimeouts() async =>
-    const DayAgentInferenceTimeoutPolicy();
-
 /// Per-provider-turn output ceilings selected from measured Daily OS wakes.
 ///
-/// Drafts receive more headroom because they serialize a complete block list;
-/// digests receive additional headroom after repeated output-limit failures.
-/// Capture, refine, and general turns produce smaller bounded artifacts. The
+/// A chat turn receives more headroom because it may serialize a complete
+/// block list; digests receive additional headroom after repeated
+/// output-limit failures. General turns produce smaller bounded artifacts. The
 /// policy is injected into the day-agent workflow, so tests and future provider
 /// profiles can tune it without bypassing the truncation safety boundary.
 class DayAgentOutputTokenBudgetPolicy {
   const new({
-    this.capture = 4096,
-    this.draft = 8192,
-    this.refine = 4096,
     this.chat = 8192,
     this.digest = 16384,
     this.general = 4096,
-    this.reasoningChatOrDraft = 32768,
+    this.reasoningChat = 32768,
   });
 
-  final int capture;
-  final int draft;
-  final int refine;
-
-  /// A chat turn may serialize a whole day's blocks, like a draft.
+  /// A chat turn may serialize a whole day's blocks.
   final int chat;
   final int digest;
   final int general;
 
-  /// A reasoning model's chat and draft turns: its reasoning counts against
-  /// the ceiling (Mistral 5 Nano wrote up to 14.7k at `low`).
-  final int reasoningChatOrDraft;
+  /// A reasoning model's chat turns: its reasoning counts against the
+  /// ceiling (Mistral 5 Nano wrote up to 14.7k at `low`).
+  final int reasoningChat;
 
   int forKind(DayAgentWakeKind kind, {bool reasoning = false}) =>
       switch (kind) {
-        DayAgentWakeKind.capture => capture,
-        DayAgentWakeKind.draft when reasoning => reasoningChatOrDraft,
-        DayAgentWakeKind.draft => draft,
-        DayAgentWakeKind.refine => refine,
-        DayAgentWakeKind.chat when reasoning => reasoningChatOrDraft,
+        DayAgentWakeKind.chat when reasoning => reasoningChat,
         DayAgentWakeKind.chat => chat,
         DayAgentWakeKind.digest => digest,
         DayAgentWakeKind.general => general,
@@ -517,18 +461,6 @@ class DayAgentToolException implements Exception {
   final String message;
 }
 
-/// Raised when a drafting wake completes without ever persisting a
-/// `draft_day_plan` tool call, even after the forced single retry. Signals a
-/// degenerate model run rather than a recoverable per-tool error.
-class MissingDraftDayPlanException implements Exception {
-  const new();
-
-  @override
-  String toString() {
-    return 'Drafting wake did not persist draft_day_plan after forced retry.';
-  }
-}
-
 /// Raised when a chat wake ends without calling `reply_to_user`: the user
 /// would see no answer, so the wake fails and the chat offers Retry.
 class MissingChatReplyException implements Exception {
@@ -536,163 +468,6 @@ class MissingChatReplyException implements Exception {
 
   @override
   String toString() => 'Chat wake ended without reply_to_user.';
-}
-
-/// Raised when a capture wake completes without ever persisting a
-/// `parse_capture_to_items` tool call, even after the forced single retry.
-class MissingCaptureParseException implements Exception {
-  const new();
-
-  @override
-  String toString() {
-    return 'Capture wake did not persist parse_capture_to_items after forced '
-        'retry.';
-  }
-}
-
-/// Inputs for a capture wake: the raw [CaptureEntity] (transcript + audio ref)
-/// and the task corpus the model can match against. [toJson] renders the
-/// JSON block injected into the prompt.
-class CaptureContext {
-  const new({
-    required this.capture,
-    required this.taskCorpus,
-  });
-
-  final CaptureEntity capture;
-  final List<Map<String, Object?>> taskCorpus;
-
-  Map<String, Object?> toJson() => {
-    'captureId': capture.id,
-    'transcript': capture.transcript,
-    'capturedAt': capture.capturedAt.toIso8601String(),
-    'audioRef': capture.audioRef,
-    'taskCorpus': taskCorpus,
-  };
-}
-
-/// Inputs for a drafting wake: any existing [baselinePlan] to revise plus the
-/// tasks and parsed capture items the user already decided to include
-/// (`decidedTasks` / `decidedCaptureItems`). [toJson] serializes the whole
-/// baseline plan (blocks + energy bands) and decisions into the prompt block.
-class DraftingContext {
-  const new({
-    this.baselinePlan,
-    this.decidedTasks = const [],
-    this.decidedCaptureItems = const [],
-    this.baselineTaskStates = const {},
-  });
-
-  final DayPlanEntity? baselinePlan;
-  final List<DecidedTaskRef> decidedTasks;
-  final List<ParsedItemEntity> decidedCaptureItems;
-
-  /// Blocked-work state (ADR 0043) for tasks the baseline plan schedules,
-  /// keyed by task id, present only for tasks that are actually blocked.
-  /// Annotates the blocks below rather than `decidedTasks`, which the prompt
-  /// defines as tasks the *user* approved for placement.
-  final Map<String, PlannedTaskState> baselineTaskStates;
-
-  Map<String, Object?> toJson() {
-    final plan = baselinePlan;
-    return <String, Object?>{
-      'requested': true,
-      'baselinePlan': plan == null
-          ? null
-          : <String, Object?>{
-              'planId': plan.id,
-              'dayId': plan.dayId,
-              'planDate': plan.planDate.toIso8601String(),
-              'capacityMinutes': plan.capacityMinutes,
-              'scheduledMinutes': plan.scheduledMinutes,
-              'blocks': [
-                for (final block in plan.data.plannedBlocks)
-                  <String, Object?>{
-                    'id': block.id,
-                    'title': block.title,
-                    'taskId': block.taskId,
-                    'categoryId': block.categoryId,
-                    'start': block.startTime.toIso8601String(),
-                    'end': block.endTime.toIso8601String(),
-                    'type': block.type.name,
-                    'state': block.state.name,
-                    'reason': block.reason,
-                    'note': block.note,
-                    // Only when the task became blocked since this block was
-                    // drafted — by status or by link, since ADR 0043's rule is
-                    // a union. Absent otherwise, so an unblocked plan
-                    // serializes exactly as before.
-                    if (baselineTaskStates[block.taskId] case final state?)
-                      ...state.toJson(),
-                  },
-              ],
-              'energyBands': [
-                for (final band in plan.energyBands) band.toJson(),
-              ],
-            },
-      'decidedTasks': [for (final task in decidedTasks) task.toJson()],
-      'decidedCaptureItems': [
-        for (final item in decidedCaptureItems)
-          <String, Object?>{
-            'id': item.id,
-            'kind': item.kind.name,
-            'title': item.title,
-            'categoryId': item.categoryId,
-            'confidence': item.confidence.name,
-            'confidenceScore': item.confidenceScore,
-            'lowConfidence': item.lowConfidence,
-            'spokenPhrase': item.spokenPhrase,
-            'matchedTaskId': item.matchedTaskId,
-            'estimateMinutes': item.estimateMinutes,
-            'timeAnchor': item.timeAnchor,
-            'proposedUpdate': item.proposedUpdate,
-          },
-      ],
-    };
-  }
-}
-
-/// Inputs for a refine wake: the existing [baselinePlan] the spoken request
-/// reshapes. [toJson] serializes that plan (blocks + energy bands) as the
-/// reference the model proposes a diff against.
-class RefineContext {
-  const new({this.baselinePlan});
-
-  final DayPlanEntity? baselinePlan;
-
-  Map<String, Object?> toJson() {
-    final plan = baselinePlan;
-    return <String, Object?>{
-      'requested': true,
-      'baselinePlan': plan == null
-          ? null
-          : <String, Object?>{
-              'planId': plan.id,
-              'dayId': plan.dayId,
-              'planDate': plan.planDate.toIso8601String(),
-              'capacityMinutes': plan.capacityMinutes,
-              'scheduledMinutes': plan.scheduledMinutes,
-              'blocks': [
-                for (final block in plan.data.plannedBlocks)
-                  <String, Object?>{
-                    'id': block.id,
-                    'title': block.title,
-                    'taskId': block.taskId,
-                    'categoryId': block.categoryId,
-                    'start': block.startTime.toIso8601String(),
-                    'end': block.endTime.toIso8601String(),
-                    'type': block.type.name,
-                    'state': block.state.name,
-                    'reason': block.reason,
-                    'note': block.note,
-                  },
-              ],
-              'energyBands': [
-                for (final band in plan.energyBands) band.toJson(),
-              ],
-            },
-    };
-  }
 }
 
 /// Rendered durable-knowledge prompt blocks (ADR 0022): the always-on hook

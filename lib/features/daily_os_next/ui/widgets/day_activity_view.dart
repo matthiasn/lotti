@@ -23,8 +23,8 @@ import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// What the day has heard and done, from the top: the recordings and stalled
-/// steps that still need the user, as rows on one card; the day's tracked
+/// What the day has heard and done, from the top: the recordings that still
+/// need the user, as rows on one card; the day's tracked
 /// time; then everything already handled — plans, summaries, check-ins and
 /// used recordings — on a card of their own, oldest first.
 class DayActivityView extends ConsumerWidget {
@@ -46,11 +46,9 @@ class DayActivityView extends ConsumerWidget {
   final List<TimeBlock> actualBlocks;
 
   /// Whether [entry] still waits on the user: a recording not yet used for
-  /// the day — ready, waiting or failed — or a stalled planning step.
+  /// the day — ready, waiting or failed.
   static bool needsAction(DayActivityEntry entry) =>
-      !entry.isSubmitted &&
-      (entry.kind == DayActivityEntryKind.recording ||
-          entry.kind == DayActivityEntryKind.agentJob);
+      !entry.isSubmitted && entry.kind == DayActivityEntryKind.recording;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -374,23 +372,8 @@ class _ActivityRow extends StatelessWidget {
             ),
           ),
         ],
-        if (entry.kind == DayActivityEntryKind.agentJob) ...[
-          SizedBox(height: tokens.spacing.step2),
-          Text(
-            '${_agentFailureDetail(context, entry)} '
-            '${context.messages.dailyOsNextActivityAgentJobRetryHint}',
-            style: tokens.typography.styles.body.bodySmall.copyWith(
-              color: tokens.colors.text.lowEmphasis,
-            ),
-          ),
-        ],
-        // Agent rows deliberately omit the raw provider string: it is
-        // hard-coded English written for a log, and this card is fully
-        // localized everywhere else. The durable text stays on the job for
-        // diagnostics.
         if (entry.processingJob case final job?
-            when entry.kind != DayActivityEntryKind.agentJob &&
-                job.lastError != null &&
+            when job.lastError != null &&
                 job.status != DayProcessingJobStatus.succeeded) ...[
           SizedBox(height: tokens.spacing.step2),
           Text(
@@ -430,38 +413,17 @@ class _ActivityRow extends StatelessWidget {
                   children: [
                     if (_canRetry(entry))
                       _AsyncActivityButton(
-                        // The shared label reads "Retry transcription", which is
-                        // wrong on a draft, refine or capture-parse row — none of
-                        // them transcribes anything.
-                        label: entry.kind == DayActivityEntryKind.agentJob
-                            ? context.messages.dailyOsNextActivityRetryStep
-                            : context.messages.dailyOsNextActivityRetry,
+                        label: context.messages.dailyOsNextActivityRetry,
                         action: onRetry!,
-                        // A draft job has no recording to reassure the user about.
-                        failureMessage:
-                            entry.kind == DayActivityEntryKind.agentJob
-                            ? context
-                                  .messages
-                                  .dailyOsNextActivityAgentActionFailed
-                            : null,
                         variant: DesignSystemButtonVariant.secondary,
                         leadingIcon: LottiIcons.refresh,
                       ),
                     if (entry.processingJob?.lastFailureClass ==
                         DayProcessingFailureClass.setupRequired)
                       DesignSystemButton(
-                        // A planning job blocked on setup needs the Daily OS
-                        // profile binding, which lives in Daily OS settings — the
-                        // generic AI list can create a profile but never assigns
-                        // one, so it would leave the job just as blocked.
-                        label: entry.kind == DayActivityEntryKind.agentJob
-                            ? context.messages.dailyOsNextActivityOpenAiSetup
-                            : context.messages.dailyOsNextActivityOpenSetup,
-                        onPressed: () => nav_service.beamToNamed(
-                          entry.kind == DayActivityEntryKind.agentJob
-                              ? '/settings/daily-os'
-                              : '/settings/ai',
-                        ),
+                        label: context.messages.dailyOsNextActivityOpenSetup,
+                        onPressed: () =>
+                            nav_service.beamToNamed('/settings/ai'),
                         variant: DesignSystemButtonVariant.secondary,
                         size: DesignSystemButtonSize.dense,
                         leadingIcon: LottiIcons.settings,
@@ -501,7 +463,7 @@ class _ActivityRow extends StatelessWidget {
   }
 
   /// The row's glyph says where the entry stands, not only what it is: a
-  /// stalled step or a failed transcription is an error, a recording waiting
+  /// failed transcription is an error, a recording waiting
   /// for the network is offline, one being transcribed is a waveform.
   IconData _glyph(DayActivityEntry entry) {
     if (_needsAttention(entry)) return LottiIcons.error;
@@ -512,15 +474,13 @@ class _ActivityRow extends StatelessWidget {
         DayActivityEntryKind.plan => LottiIcons.aiSpark,
         DayActivityEntryKind.summary => LottiIcons.summarize,
         DayActivityEntryKind.checkIn => LottiIcons.note,
-        // A recording; an agent job never settles here, it always needs
-        // attention.
-        _ => LottiIcons.mic,
+        DayActivityEntryKind.recording => LottiIcons.mic,
       },
     };
   }
 
   /// The status caption's ink. Attention goes where the user can act: a
-  /// stalled step in error ink, a recording ready to use in high emphasis;
+  /// failed recording in error ink, a recording ready to use in high emphasis;
   /// a wait on the network is the glyph's to signal, so its words stay in
   /// medium emphasis like everything at rest.
   Color _captionInk(DsTokens tokens, DayActivityEntry entry) {
@@ -543,13 +503,12 @@ class _ActivityRow extends StatelessWidget {
   }
 
   bool _needsAttention(DayActivityEntry entry) =>
-      entry.kind == DayActivityEntryKind.agentJob ||
-      (!entry.isSubmitted &&
-          switch (entry.processingJob?.status) {
-            DayProcessingJobStatus.waitingForUser ||
-            DayProcessingJobStatus.failed => true,
-            _ => false,
-          });
+      !entry.isSubmitted &&
+      switch (entry.processingJob?.status) {
+        DayProcessingJobStatus.waitingForUser ||
+        DayProcessingJobStatus.failed => true,
+        _ => false,
+      };
 
   /// The row's main line: the entity's own wording when it has one, else an
   /// explanation of what this row is waiting on, in the user's language.
@@ -562,17 +521,6 @@ class _ActivityRow extends StatelessWidget {
     if (dayLabel != null) return dayLabel;
     final summary = entry.summary?.text;
     if (summary != null) return summary;
-    if (entry.kind == DayActivityEntryKind.agentJob) {
-      // Named by what the user asked for, not by the job kind's identifier —
-      // "refinePlan failed" is a log line, not an explanation.
-      return switch (entry.processingJob?.kind) {
-        DayProcessingJobKind.draftPlan =>
-          context.messages.dailyOsNextActivityAgentJobDraft,
-        DayProcessingJobKind.refinePlan =>
-          context.messages.dailyOsNextActivityAgentJobRefine,
-        _ => context.messages.dailyOsNextActivityAgentJobParse,
-      };
-    }
     if (entry.kind == DayActivityEntryKind.plan) {
       return context.messages.dailyOsNextActivityPlanAvailable;
     }
@@ -582,31 +530,6 @@ class _ActivityRow extends StatelessWidget {
       DayProcessingFailureClass.setupRequired =>
         context.messages.dailyOsNextActivitySetupRequired,
       _ => transcript ?? context.messages.dailyOsNextActivityTranscriptPending,
-    };
-  }
-
-  /// Why a stalled agent job stopped, in the user's language.
-  ///
-  /// Mapped from the durable failure class rather than from the provider's
-  /// own message, which is hard-coded English meant for a log.
-  String _agentFailureDetail(BuildContext context, DayActivityEntry entry) {
-    // A refine that stalled with no plan to act on is a missing prerequisite,
-    // not a model that failed. The executor records it deterministically
-    // before any inference, and Retry repeats that same pre-check until a plan
-    // exists — so saying "the model couldn't finish" points the user at the
-    // wrong thing entirely.
-    if (entry.processingJob?.kind == DayProcessingJobKind.refinePlan &&
-        !hasPlan) {
-      return context.messages.dailyOsNextActivityAgentJobNoPlan;
-    }
-    return switch (entry.processingJob?.lastFailureClass) {
-      DayProcessingFailureClass.setupRequired =>
-        context.messages.dailyOsNextActivityAgentJobSetupRequired,
-      DayProcessingFailureClass.network ||
-      DayProcessingFailureClass.timeout ||
-      DayProcessingFailureClass.providerBusy =>
-        context.messages.dailyOsNextActivityAgentJobTemporary,
-      _ => context.messages.dailyOsNextActivityAgentJobModelFailed,
     };
   }
 
@@ -632,16 +555,6 @@ class _ActivityRow extends StatelessWidget {
     if (entry.isSubmitted) {
       return context.messages.dailyOsNextActivitySubmitted;
     }
-    // An agent row exists only because its work stalled, so it never reports
-    // the "Saved" resting state a recording falls back to.
-    if (entry.kind == DayActivityEntryKind.agentJob &&
-        entry.processingJob?.status ==
-            DayProcessingJobStatus.waitingForNetwork) {
-      return context.messages.dailyOsNextActivityWaitingForNetwork;
-    }
-    if (entry.kind == DayActivityEntryKind.agentJob) {
-      return context.messages.dailyOsNextActivityNeedsAttention;
-    }
     return switch (entry.processingJob?.status) {
       DayProcessingJobStatus.running =>
         context.messages.dailyOsNextActivityTranscribing,
@@ -662,17 +575,12 @@ class _AsyncActivityButton extends StatefulWidget {
     required this.action,
     required this.variant,
     required this.leadingIcon,
-    this.failureMessage,
   });
 
   final String label;
   final Future<void> Function() action;
   final DesignSystemButtonVariant variant;
   final IconData leadingIcon;
-
-  /// Snackbar shown when [action] throws. Defaults to the recording-oriented
-  /// copy, which is wrong on a row that has no recording behind it.
-  final String? failureMessage;
 
   @override
   State<_AsyncActivityButton> createState() => _AsyncActivityButtonState();
@@ -701,8 +609,7 @@ class _AsyncActivityButtonState extends State<_AsyncActivityButton> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              widget.failureMessage ??
-                  context.messages.dailyOsNextActivityActionFailed,
+              context.messages.dailyOsNextActivityActionFailed,
             ),
           ),
         );

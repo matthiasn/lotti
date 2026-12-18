@@ -22,7 +22,6 @@ import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:uuid/uuid.dart';
 
 export 'package:lotti/classes/day_agent_identity.dart'
     show dailyOsPlannerAgentId;
@@ -68,7 +67,6 @@ class DayAgentService {
   /// Callback fired when persisted state changes.
   final void Function(String agentId)? onPersistedStateChanged;
 
-  static const _uuid = Uuid();
   static const String _agentKind = AgentKinds.dayAgent;
 
   /// How far back the legacy migration re-parents day-scoped entities
@@ -574,38 +572,6 @@ class DayAgentService {
           ? null
           : cs.copyWith(agentId: plannerId),
     );
-  }
-
-  /// Persists a refine transcript as a `CaptureEntity` (id prefixed
-  /// `refine_capture:`), or does nothing when [transcript] is blank.
-  ///
-  /// Returns the persisted capture's id, or `null` for a blank transcript.
-  /// Called once at enqueue time for the durable `refinePlan` outbox job
-  /// (ADR 0032 phase 1) — the same capture id is then referenced by the
-  /// job's payload, so a crash-and-retry re-runs against the original
-  /// wording instead of
-  /// writing a duplicate.
-  Future<String?> persistRefineCapture({
-    required String agentId,
-    required String dayId,
-    required String transcript,
-  }) async {
-    final trimmed = transcript.trim();
-    if (trimmed.isEmpty) return null;
-    final now = clock.now();
-    final captureId = 'refine_capture:${_uuid.v4()}';
-    final capture = AgentDomainEntity.capture(
-      id: captureId,
-      agentId: agentId,
-      transcript: trimmed,
-      capturedAt: now,
-      createdAt: now,
-      vectorClock: null,
-      dayId: dayId,
-    ) as CaptureEntity;
-    await syncService.upsertEntity(capture);
-    onPersistedStateChanged?.call(captureId);
-    return captureId;
   }
 
   /// Stands down per-day agents whose day is over.

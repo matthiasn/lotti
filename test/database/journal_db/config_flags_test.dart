@@ -84,7 +84,6 @@ void main() {
         notifyGoalAlertsFlag: true,
         notifyHabitRemindersFlag: true,
         notifyHabitAutoCompletionsFlag: true,
-        notifyDayPlanOutcomesFlag: true,
         notifySyncConflictsFlag: true,
         showTaskBadgeFlag: true,
         // Off: the agent's banner copy can carry details onto a lock screen,
@@ -235,13 +234,15 @@ void main() {
       },
     );
 
-    test('the retired embedding and search-by-meaning flags are neither '
-        'seeded nor kept, even where an install turned them off', () async {
+    test('the retired embedding, search-by-meaning and day-plan-outcome '
+        'flags are neither seeded nor kept, even where an install turned them '
+        'off', () async {
       // Spelled out: the constants are gone with the flags.
       const retired = [
         'enable_embeddings',
         'sync_embeddings',
         'enable_vector_search',
+        'notify_day_plan_outcomes',
       ];
       expect(retiredConfigFlags, containsAll(retired));
 

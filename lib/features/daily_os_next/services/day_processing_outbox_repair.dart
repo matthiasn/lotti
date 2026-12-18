@@ -8,11 +8,8 @@ import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repo
 /// synced/persisted JournalAudio provenance after a crash or receipt
 /// arriving from another device.
 ///
-/// Deliberately transcription-only: `parseCapture`/`draftPlan`/`refinePlan`
-/// jobs (ADR 0032 phase 1) have no journal provenance to rebuild from — they
-/// *are* the durable record. A non-terminal agent-job file left on disk is
-/// simply re-driven by the runtime's normal due-job drain; nothing here
-/// needs to reconstruct it.
+/// Transcription is the only job kind, and its journal provenance is what
+/// the repair rebuilds from.
 class DayProcessingOutboxRepair {
   new({
     required this.repository,

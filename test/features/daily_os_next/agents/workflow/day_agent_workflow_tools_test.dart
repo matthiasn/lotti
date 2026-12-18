@@ -5,77 +5,6 @@ void main() {
 
   // Owns day-agent tool exposure, validation, and collaborator delegation.
   group('DayAgentWorkflow', () {
-    test('surfaces the baseline plan for refine-token wakes', () async {
-      final planService = MockDayAgentPlanService();
-      final baselinePlan = AgentDomainEntity.dayPlan(
-        id: 'day_agent_plan:$dayId',
-        agentId: agentId,
-        dayId: dayId,
-        planDate: DateTime(2026, 5, 25),
-        data: DayPlanData(
-          planDate: DateTime(2026, 5, 25),
-          status: const DayPlanStatus.draft(),
-          plannedBlocks: [
-            PlannedBlock(
-              id: 'block-1',
-              categoryId: 'work',
-              startTime: DateTime(2026, 5, 25, 9),
-              endTime: DateTime(2026, 5, 25, 10),
-              title: 'Prep demo',
-              reason: 'Morning focus.',
-            ),
-          ],
-        ),
-        capacityMinutes: 360,
-        scheduledMinutes: 60,
-        createdAt: DateTime(2026, 5, 25, 8),
-        updatedAt: DateTime(2026, 5, 25, 8),
-        vectorClock: null,
-      ) as DayPlanEntity;
-      when(
-        () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
-      ).thenAnswer((_) async => baselinePlan);
-
-      final result = await execute(
-        workflow(planService: planService),
-        triggerTokens: {
-          dayAgentRefineToken(dayId),
-          dayAgentPlanningDayToken(dayId),
-        },
-      );
-
-      expect(result.success, isTrue);
-      final systemPrompt = conversationRepository.lastSystemMessage!;
-      expect(systemPrompt, contains('Refine rules:'));
-      expect(systemPrompt, contains('`propose_plan_diff`'));
-      expect(systemPrompt, isNot(contains('Capture matching rules:')));
-      expect(systemPrompt, isNot(contains('`parse_capture_to_items`')));
-      expect(systemPrompt, isNot(contains('`draft_day_plan`')));
-      expect(systemPrompt, isNot(contains('`set_next_wake`')));
-      expect(systemPrompt, isNot(contains('schedule one useful future wake')));
-      expect(systemPrompt, isNot(contains('On `drafting:<dayId>` wakes')));
-      final refinePayload =
-          sentPrompt().json('refine')! as Map<String, dynamic>;
-      expect(refinePayload['requested'], isTrue);
-      final plan = refinePayload['baselinePlan'] as Map<String, dynamic>;
-      expect(plan['planId'], 'day_agent_plan:$dayId');
-      final blocks = plan['blocks'] as List<dynamic>;
-      expect((blocks.single as Map<String, dynamic>)['id'], 'block-1');
-      final offeredTools = conversationRepository.sendMessageCalls.single.tools
-          .map((tool) => tool.function.name)
-          .toSet();
-      expect(offeredTools, contains(DayAgentToolNames.proposePlanDiff));
-      expect(offeredTools, isNot(contains(DayAgentToolNames.draftDayPlan)));
-      // hydrateDecidedTasks must NOT be called on a refine wake.
-      verifyNever(
-        () => planService.hydrateDecidedTasks(
-          allowedCategoryIds: any(named: 'allowedCategoryIds'),
-          explicitTaskIds: any(named: 'explicitTaskIds'),
-          parsedItems: any(named: 'parsedItems'),
-        ),
-      );
-    });
-
     test('a planning wake that answers no chat is not offered propose_task: '
         'only a chat reply carries a proposal to the user', () async {
       final planService = MockDayAgentPlanService();
@@ -94,30 +23,6 @@ void main() {
       expect(offeredTools, contains(DayAgentToolNames.draftDayPlan));
       expect(offeredTools, isNot(contains(DayAgentToolNames.proposeTask)));
     });
-
-    test(
-      'refine context carries a null baselinePlan when no draft exists',
-      () async {
-        final planService = MockDayAgentPlanService();
-        when(
-          () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
-        ).thenAnswer((_) async => null);
-
-        final result = await execute(
-          workflow(planService: planService),
-          triggerTokens: {
-            dayAgentRefineToken(dayId),
-            dayAgentPlanningDayToken(dayId),
-          },
-        );
-
-        expect(result.success, isTrue);
-        final refinePayload =
-            sentPrompt().json('refine')! as Map<String, dynamic>;
-        expect(refinePayload['requested'], isTrue);
-        expect(refinePayload['baselinePlan'], isNull);
-      },
-    );
 
     test('omits the refine context when no refine token is present', () async {
       final planService = MockDayAgentPlanService();

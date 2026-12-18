@@ -1098,8 +1098,6 @@ class GymTest(unittest.TestCase):
             "query",
             "actions",
             "preparation",
-            "planning",
-            "journey",
             "compaction",
             "agent",
             "summary",

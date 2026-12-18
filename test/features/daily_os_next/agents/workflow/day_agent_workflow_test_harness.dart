@@ -9,17 +9,15 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_agent_trigger_tokens.dart';
-import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
-import 'package:lotti/features/daily_os_next/agents/domain/day_agent_reconcile_models.dart';
-import 'package:lotti/features/daily_os_next/agents/domain/day_agent_wake_progress.dart';
 import 'package:lotti/features/daily_os_next/agents/prompt/day_agent_prompt_sections.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_audio_entry_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
@@ -286,7 +284,6 @@ DayAgentWorkflow workflow({
   DayAudioEntryContextService? dayAudioEntryContextService,
   DayAgentOutputTokenBudgetPolicy outputTokenBudgets =
       const DayAgentOutputTokenBudgetPolicy(),
-  DayAgentWakeProgressBus? progressBus,
 }) {
   return DayAgentWorkflow(
     agentRepository: repository,
@@ -307,7 +304,6 @@ DayAgentWorkflow workflow({
     outputTokenBudgets: outputTokenBudgets,
     domainLogger: domainLogger,
     onPersistedStateChanged: changedTokens.add,
-    progressBus: progressBus,
   );
 }
 
@@ -388,24 +384,14 @@ Future<WakeResult> executeAsCoordinator(
   );
 }
 
-/// Stubs the drafting-context lookups: the baseline plan (default none)
-/// and the decided-tasks hydration (default empty).
-void stubDraftingPlanContext(
+/// Stubs the day's plan a planning wake reads (default none).
+void stubPlanReads(
   MockDayAgentPlanService planService, {
   DayPlanEntity? baselinePlan,
-  List<DecidedTaskRef> decidedTasks = const [],
 }) {
   when(
     () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
   ).thenAnswer((_) async => baselinePlan);
-  when(
-    () => planService.hydrateDecidedTasks(
-      allowedCategoryIds: any(named: 'allowedCategoryIds'),
-      explicitTaskIds: any(named: 'explicitTaskIds'),
-      parsedItems: any(named: 'parsedItems'),
-      dependencyResolver: any(named: 'dependencyResolver'),
-    ),
-  ).thenAnswer((_) async => decidedTasks);
 }
 
 void stubSuccessfulDraftToolCall(MockDayAgentPlanService planService) {
@@ -434,60 +420,41 @@ void stubSuccessfulDraftToolCall(MockDayAgentPlanService planService) {
   ];
 }
 
-PlannedBlock closedBaselineBlock({String? taskId}) => PlannedBlock(
-  id: 'baseline-block',
-  categoryId: 'work',
-  startTime: DateTime(2026, 5, 25, 9),
-  endTime: DateTime(2026, 5, 25, 10),
-  taskId: taskId,
-  title: taskId == null ? 'Existing focus block' : 'Represented task',
-  reason: 'Existing plan.',
-);
-
-DayPlanEntity closedBaselinePlan(PlannedBlock block) => makeTestDayPlan(
-  agentId: agentId,
-  planDate: DateTime(2026, 5, 25),
-  data: DayPlanData(
-    planDate: DateTime(2026, 5, 25),
-    status: const DayPlanStatus.draft(),
-    plannedBlocks: [block],
-  ),
-  scheduledMinutes: 60,
-);
-
-Map<String, Object?> closedBaselineBlockArgs(PlannedBlock block) => {
-  'id': block.id,
-  'categoryId': block.categoryId,
-  'start': block.startTime.toIso8601String(),
-  'end': block.endTime.toIso8601String(),
-  'taskId': block.taskId,
-  'title': block.title,
-  'type': block.type.name,
-  'state': block.state.name,
-  'reason': block.reason,
-  'note': block.note,
-};
-
-void stubCaptureContext(
-  MockDayAgentCaptureService captureService, {
-  String captureId = 'capture-1',
+/// A chat-context service for one pending user message that hands back the
+/// plan the workflow loaded, the way the real service does, and a model turn
+/// that answers it.
+MockDayAgentChatContextService echoPlanChat({
+  String message = 'Add an hour of admin.',
 }) {
-  when(() => captureService.getCapture(captureId)).thenAnswer(
-    (_) async => makeTestCapture(
-      id: captureId,
-      agentId: agentId,
-      transcript: 'Prep demo and buy milk',
-      capturedAt: DateTime(2026, 5, 25, 7, 45),
-      createdAt: DateTime(2026, 5, 25, 7, 45),
+  final service = MockDayAgentChatContextService();
+  when(
+    () => service.load(
+      agentId: any(named: 'agentId'),
+      planDate: any(named: 'planDate'),
+      now: any(named: 'now'),
+      pendingMessageIds: any(named: 'pendingMessageIds'),
+      plan: any(named: 'plan'),
+      openTasks: any(named: 'openTasks'),
+      allowedCategoryIds: any(named: 'allowedCategoryIds'),
+      availableMinutes: any(named: 'availableMinutes'),
+    ),
+  ).thenAnswer(
+    (invocation) async => DayChatContext(
+      pendingMessages: [message],
+      dialogue: const [],
+      appointments: const [],
+      leftovers: const [],
+      plan: invocation.namedArguments[#plan] as DayPlanEntity?,
     ),
   );
-  when(
-    () => captureService.buildTaskCorpusSnapshot(
-      allowedCategoryIds: any(named: 'allowedCategoryIds'),
-      day: any(named: 'day'),
-      dependencyResolver: any(named: 'dependencyResolver'),
+  conversationRepository.toolCalls = [
+    toolCall(
+      id: 'reply-call',
+      name: DayAgentToolNames.replyToUser,
+      args: {'message': 'Noted.'},
     ),
-  ).thenAnswer((_) async => const []);
+  ];
+  return service;
 }
 
 void stubEntitiesByIds(Map<String, AgentDomainEntity> entitiesById) {

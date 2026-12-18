@@ -53,15 +53,6 @@ const dayStatusEventIdPrefix = 'day_status:';
 String dayStatusEventId(String dayId, String suffix) =>
     '$dayStatusEventIdPrefix$dayId:$suffix';
 
-/// Stable day-status event ID for one durable processing job.
-///
-/// A draft attempt may raise status before its required plan artifact, then
-/// fail and retry under a fresh wake run key. Keying that status to the
-/// durable job makes each attempt upsert the same event instead of appending
-/// duplicate escalations.
-String dayStatusEventIdForProcessingJob(String dayId, String processingJobId) =>
-    dayStatusEventId(dayId, 'job:$processingJobId');
-
 /// `WeekRollupEntity.bucketingRule` value for the canonical rule: recorded
 /// minutes bucket by the wall clock of the device that recorded them.
 ///

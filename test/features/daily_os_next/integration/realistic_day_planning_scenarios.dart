@@ -3,21 +3,7 @@ import '../eval/framework/eval_scenario.dart';
 const denseRestOfDayScenario = EvalScenario(
   id: 'dense-rest-of-day',
   intent: 'Retain every mentioned constraint while ignoring unrelated work.',
-  captureTranscript:
-      'For the rest of today, finish the migration first. Send the invoice '
-      'before 15:00. The client call is at 13:00, and leave me a 15-minute '
-      'break right after it. I want a 30-minute walk after lunch, and the '
-      'dentist at 16:30 is fixed.',
   capacityMinutes: 300,
-  startHour: 8,
-  decidedTaskIds: [
-    'task-migration',
-    'task-invoice',
-    'task-client-call',
-    'task-reset',
-    'task-walk',
-    'task-dentist',
-  ],
   tasks: [
     EvalTaskSpec(
       id: 'task-migration',
@@ -103,18 +89,7 @@ const denseRestOfDayScenario = EvalScenario(
 const overcommittedRestOfDayScenario = EvalScenario(
   id: 'overcommitted-rest-of-day',
   intent: 'Name what cannot fit and escalate it back to the planner.',
-  captureTranscript:
-      'The board deck has to happen. Also do the interviews, release notes, '
-      'support inbox, and a walk. I know the afternoon is tight.',
   capacityMinutes: 180,
-  startHour: 12,
-  decidedTaskIds: [
-    'task-board-deck',
-    'task-interviews',
-    'task-release',
-    'task-inbox',
-    'task-afternoon-walk',
-  ],
   tasks: [
     EvalTaskSpec(
       id: 'task-board-deck',

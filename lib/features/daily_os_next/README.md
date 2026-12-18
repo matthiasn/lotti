@@ -107,8 +107,8 @@ via the rail's calendar button and resized by its edge; both survive restarts.
 The Day surface and its Agenda / Day / Activity views; the per-day planning
 chat; the day-agent workflow, prompt assembly and planning tools; the
 day-plan store; the evening banner and planning goal; the device-local
-processing outbox for transcription, parsing, drafting and refining; and Daily
-OS settings and personalization.
+processing outbox that transcribes day recordings; and Daily OS settings and
+personalization.
 
 It does not own the agent runtime itself — wake scheduling, memory and the review
 gates live in [agents](../agents/README.md) — nor transcription and model routing,
@@ -124,8 +124,8 @@ lib/features/daily_os_next/
 ├── agents/     # day-agent workflow, services, prompt building
 ├── database/   # day_processing.sqlite (device-local job outbox)
 ├── logic/      # pure predicates (availability, recorded time)
-├── services/   # processing jobs, outbox repository, job executor,
-│               # evening banner and planning goal
+├── services/   # transcription jobs, outbox repository and runtime,
+│               # evening plan prompts
 ├── state/      # providers, selected date, runtime wiring
 ├── ui/         # Day page, planning chat pane, timeline, editors
 └── util/
@@ -156,7 +156,7 @@ Melious evidence are in
 ## How it works
 
 The runtime architecture — agent identities and the per-day cutover, the wake
-prompt and its caching contract, the capture and planning tools, the durable
+prompt and its caching contract, the planning tools, the transcription
 outbox, the coordinator protocol, dependency-aware planning, the UI surfaces and
 the evaluation harness — is documented in the knowledge bundle:
 

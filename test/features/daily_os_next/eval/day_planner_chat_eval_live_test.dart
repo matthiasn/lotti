@@ -18,7 +18,6 @@ import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
-import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart' show ChatMessage;
@@ -344,9 +343,6 @@ Future<Map<String, Object?>> _runCase({
     if (evalCase.newWork case final word?) ...{
       'newWorkProposed': proposedTasks.any(
         (title) => title.toLowerCase().contains(word),
-      ),
-      'noTaskCreated': toolCalls.every(
-        (call) => call.name != DayAgentToolNames.createTaskFromPhrase,
       ),
     },
   };

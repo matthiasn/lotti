@@ -57,15 +57,6 @@ abstract final class DayAgentPromptTags {
   /// Upcoming planned days and claim deadlines within the lookahead window.
   static const weekAhead = 'week_ahead';
 
-  /// Capture transcript + task corpus for a capture-submitted wake (JSON).
-  static const capture = 'capture';
-
-  /// Drafting baseline plan, decided tasks, decided capture items (JSON).
-  static const drafting = 'drafting';
-
-  /// Refine baseline plan (JSON).
-  static const refine = 'refine';
-
   /// The day's planning chat (JSON): the user's words this wake answers,
   /// the dialogue before them, appointments, leftovers and the plan.
   static const dayChat = 'day_chat';
@@ -109,9 +100,6 @@ abstract final class DayAgentPromptTags {
     knowledgeStatements,
     recentDays,
     weekAhead,
-    capture,
-    drafting,
-    refine,
     dayChat,
     recentWeeks,
     digest,

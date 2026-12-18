@@ -275,337 +275,9 @@ void main() {
       expect(call.consumptionThreadId, threadId);
     });
 
-    test('includes capture context for capture-submitted wakes', () async {
-      final capture = makeTestCapture(
-        id: 'capture-1',
-        agentId: agentId,
-        transcript: 'Prep demo and buy milk',
-        capturedAt: DateTime(2026, 5, 25, 7, 45),
-        createdAt: DateTime(2026, 5, 25, 7, 45),
-        audioRef: 'audio-1',
-      );
-      final captureService = MockDayAgentCaptureService();
-      when(
-        () => captureService.getCapture('capture-1'),
-      ).thenAnswer((_) async => capture);
-      when(
-        () => captureService.buildTaskCorpusSnapshot(
-          allowedCategoryIds: const <String>{},
-          day: DateTime(2026, 5, 25),
-          dependencyResolver: any(named: 'dependencyResolver'),
-        ),
-      ).thenAnswer(
-        (_) async => const [
-          {
-            'taskId': 'task-1',
-            'title': 'Prep demo',
-            'status': 'OPEN',
-            'categoryId': 'work',
-            'due': null,
-            'estimateMinutes': 45,
-            'priority': 'P2',
-          },
-        ],
-      );
-      when(
-        () => captureService.executeTool(
-          agentId: agentId,
-          threadId: threadId,
-          runKey: runKey,
-          toolName: DayAgentToolNames.parseCaptureToItems,
-          args: any(named: 'args'),
-        ),
-      ).thenAnswer(
-        (_) async => DayAgentDirectToolResult.success(const {
-          'captureId': 'capture-1',
-          'items': [
-            {'id': 'parsed-1'},
-          ],
-        }),
-      );
-      conversationRepository.toolCalls = [
-        toolCall(
-          name: DayAgentToolNames.parseCaptureToItems,
-          args: const {
-            'captureId': 'capture-1',
-            'items': [
-              {
-                'kind': 'newTask',
-                'title': 'Prep demo',
-                'categoryId': 'work',
-                'confidenceScore': 0.4,
-              },
-            ],
-          },
-        ),
-      ];
-
-      final result = await execute(
-        workflow(captureService: captureService),
-        triggerTokens: {
-          dayAgentCaptureSubmittedToken('capture-1'),
-          dayAgentPlanningDayToken(dayId),
-        },
-      );
-
-      expect(result.success, isTrue);
-      expectCanonicalSectionOrder(sentPrompt());
-      final capturePayload =
-          sentPrompt().json('capture')! as Map<String, dynamic>;
-      expect(capturePayload['captureId'], 'capture-1');
-      expect(capturePayload['transcript'], 'Prep demo and buy milk');
-      expect(capturePayload['audioRef'], 'audio-1');
-      expect(capturePayload['taskCorpus'], [
-        {
-          'taskId': 'task-1',
-          'title': 'Prep demo',
-          'status': 'OPEN',
-          'categoryId': 'work',
-          'due': null,
-          'estimateMinutes': 45,
-          'priority': 'P2',
-        },
-      ]);
-      final systemPrompt = conversationRepository.lastSystemMessage!;
-      expect(systemPrompt, contains('Capture matching rules:'));
-      expect(systemPrompt, contains('`parse_capture_to_items`'));
-      expect(systemPrompt, isNot(contains('Drafting rules:')));
-      expect(systemPrompt, isNot(contains('`draft_day_plan`')));
-      expect(systemPrompt, isNot(contains('Refine rules:')));
-      expect(systemPrompt, isNot(contains('Your memory (append-only')));
-    });
-
-    group('capture wake parse enforcement', () {
-      test('forces parse_capture_to_items when a capture wake stops without '
-          'parsing', () async {
-        final captureService = MockDayAgentCaptureService();
-        stubCaptureContext(captureService);
-        when(
-          () => captureService.executeTool(
-            agentId: agentId,
-            threadId: threadId,
-            runKey: runKey,
-            toolName: DayAgentToolNames.parseCaptureToItems,
-            args: any(named: 'args'),
-          ),
-        ).thenAnswer(
-          (_) async => DayAgentDirectToolResult.success(const {
-            'captureId': 'capture-1',
-            'items': [
-              {'id': 'parsed-1'},
-            ],
-          }),
-        );
-        conversationRepository
-          ..toolCallsByInvocation = [
-            const <ToolCall>[],
-            [
-              toolCall(
-                id: 'parse-call',
-                name: DayAgentToolNames.parseCaptureToItems,
-                args: const {
-                  'captureId': 'capture-1',
-                  'items': [
-                    {
-                      'kind': 'newTask',
-                      'title': 'Prep demo',
-                      'categoryId': 'work',
-                      'confidenceScore': 0.4,
-                    },
-                  ],
-                },
-              ),
-            ],
-          ]
-          ..usageByInvocation = const [
-            InferenceUsage(inputTokens: 10, outputTokens: 5),
-            InferenceUsage(inputTokens: 3, outputTokens: 2),
-          ];
-
-        final result = await execute(
-          workflow(captureService: captureService),
-          triggerTokens: {
-            dayAgentCaptureSubmittedToken('capture-1'),
-            dayAgentPlanningDayToken(dayId),
-          },
-        );
-
-        expect(result.success, isTrue);
-        expect(conversationRepository.sendMessageCalls, hasLength(2));
-        final systemPrompt = conversationRepository.lastSystemMessage!;
-        expect(systemPrompt, contains('Capture matching rules:'));
-        expect(systemPrompt, contains('`parse_capture_to_items`'));
-        expect(systemPrompt, isNot(contains('Drafting rules:')));
-        expect(systemPrompt, isNot(contains('`draft_day_plan`')));
-        expect(systemPrompt, isNot(contains('Refine rules:')));
-        expect(systemPrompt, isNot(contains('`summarize_recent_patterns`')));
-        expect(systemPrompt, isNot(contains('Your memory (append-only')));
-        expect(
-          conversationRepository.sendMessageCalls.first.toolChoice,
-          isNull,
-        );
-
-        final retryCall = conversationRepository.sendMessageCalls[1];
-        expect(
-          retryCall.message,
-          contains('You did not call `parse_capture_to_items`'),
-        );
-        expect(retryCall.message, contains('capture `capture-1`'));
-        expect(retryCall.tools.map((tool) => tool.function.name), [
-          DayAgentToolNames.parseCaptureToItems,
-        ]);
-        expect(
-          retryCall.toolChoice,
-          const ToolChoiceFunction(name: DayAgentToolNames.parseCaptureToItems),
-        );
-
-        final args =
-            verify(
-                  () => captureService.executeTool(
-                    agentId: agentId,
-                    threadId: threadId,
-                    runKey: runKey,
-                    toolName: DayAgentToolNames.parseCaptureToItems,
-                    args: captureAny(named: 'args'),
-                  ),
-                ).captured.single
-                as Map<String, dynamic>;
-        expect(args['captureId'], 'capture-1');
-        expect(args['items'], isA<List<Object?>>());
-
-        final usage = upsertedEntities.whereType<WakeTokenUsageEntity>().single;
-        expect(usage.inputTokens, 13);
-        expect(usage.outputTokens, 7);
-      });
-
-      test(
-        'fails the wake when the forced retry still omits parsing',
-        () async {
-          final captureService = MockDayAgentCaptureService();
-          stubCaptureContext(captureService);
-          conversationRepository.toolCallsByInvocation = [
-            const <ToolCall>[],
-            const <ToolCall>[],
-          ];
-
-          final result = await execute(
-            workflow(captureService: captureService),
-            triggerTokens: {
-              dayAgentCaptureSubmittedToken('capture-1'),
-              dayAgentPlanningDayToken(dayId),
-            },
-          );
-
-          expect(result.success, isFalse);
-          expect(
-            result.error,
-            'Day agent workflow failed (MissingCaptureParseException)',
-          );
-          expect(conversationRepository.sendMessageCalls, hasLength(2));
-          expect(
-            conversationRepository.sendMessageCalls[1].toolChoice,
-            isNotNull,
-          );
-          final failureState = upsertedEntities
-              .whereType<AgentStateEntity>()
-              .last;
-          expect(failureState.consecutiveFailureCount, 1);
-          verifyNever(
-            () => captureService.executeTool(
-              agentId: any(named: 'agentId'),
-              threadId: any(named: 'threadId'),
-              runKey: any(named: 'runKey'),
-              toolName: DayAgentToolNames.parseCaptureToItems,
-              args: any(named: 'args'),
-            ),
-          );
-        },
-      );
-
-      test(
-        'does not force parsing when the submitted capture is unavailable',
-        () async {
-          final captureService = MockDayAgentCaptureService();
-          when(
-            () => captureService.getCapture('capture-1'),
-          ).thenAnswer((_) async => null);
-
-          final result = await execute(
-            workflow(captureService: captureService),
-            triggerTokens: {
-              dayAgentCaptureSubmittedToken('capture-1'),
-              dayAgentPlanningDayToken(dayId),
-            },
-          );
-
-          expect(result.success, isTrue);
-          expect(conversationRepository.sendMessageCalls, hasLength(1));
-          expect(sentPrompt().has('capture'), isFalse);
-          verify(() => captureService.getCapture('capture-1')).called(1);
-          verifyNever(
-            () => captureService.executeTool(
-              agentId: any(named: 'agentId'),
-              threadId: any(named: 'threadId'),
-              runKey: any(named: 'runKey'),
-              toolName: DayAgentToolNames.parseCaptureToItems,
-              args: any(named: 'args'),
-            ),
-          );
-        },
-      );
-
-      test('accepts an explicit empty parse without forcing a retry', () async {
-        final captureService = MockDayAgentCaptureService();
-        stubCaptureContext(captureService);
-        when(
-          () => captureService.executeTool(
-            agentId: agentId,
-            threadId: threadId,
-            runKey: runKey,
-            toolName: DayAgentToolNames.parseCaptureToItems,
-            args: any(named: 'args'),
-          ),
-        ).thenAnswer(
-          (_) async => DayAgentDirectToolResult.success(const {
-            'captureId': 'capture-1',
-            'items': <Object?>[],
-          }),
-        );
-        conversationRepository.toolCallsByInvocation = [
-          [
-            toolCall(
-              id: 'parse-call',
-              name: DayAgentToolNames.parseCaptureToItems,
-              args: const {'captureId': 'capture-1', 'items': <Object?>[]},
-            ),
-          ],
-        ];
-
-        final result = await execute(
-          workflow(captureService: captureService),
-          triggerTokens: {
-            dayAgentCaptureSubmittedToken('capture-1'),
-            dayAgentPlanningDayToken(dayId),
-          },
-        );
-
-        expect(result.success, isTrue);
-        expect(conversationRepository.sendMessageCalls, hasLength(1));
-        verify(
-          () => captureService.executeTool(
-            agentId: agentId,
-            threadId: threadId,
-            runKey: runKey,
-            toolName: DayAgentToolNames.parseCaptureToItems,
-            args: any(named: 'args'),
-          ),
-        ).called(1);
-      });
-    });
-
     test('states a planning floor the model can build on for today', () async {
       final planService = MockDayAgentPlanService();
-      stubDraftingPlanContext(planService);
+      stubPlanReads(planService);
       stubSuccessfulDraftToolCall(planService);
 
       final result = await withClock(
@@ -616,10 +288,7 @@ void main() {
         () => workflow(planService: planService).execute(
           agentIdentity: identity(),
           runKey: runKey,
-          triggerTokens: {
-            dayAgentDraftingToken(dayId),
-            dayAgentPlanningDayToken(dayId),
-          },
+          triggerTokens: {dayAgentPlanningDayToken(dayId)},
           threadId: threadId,
         ),
       );
@@ -639,25 +308,12 @@ void main() {
         final weekContextService = MockDayAgentWeekContextService();
         var currentTime = DateTime(2026, 5, 25, 23, 50);
         when(
-          () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
-        ).thenAnswer((_) async {
-          // Simulate a slow context read crossing midnight, closing the plan day, before
-          // the prompt is rendered.
-          currentTime = DateTime(2026, 5, 26, 0, 1);
-          return null;
-        });
-        when(
-          () => planService.hydrateDecidedTasks(
-            allowedCategoryIds: any(named: 'allowedCategoryIds'),
-            explicitTaskIds: any(named: 'explicitTaskIds'),
-            parsedItems: any(named: 'parsedItems'),
-            dependencyResolver: any(named: 'dependencyResolver'),
-          ),
-        ).thenAnswer((_) async => const []);
-        when(
           () => knowledgeService.activeFor(dailyOsPlannerAgentId),
-        ).thenAnswer(
-          (_) async => [
+        ).thenAnswer((_) async {
+          // Simulate a slow context read crossing midnight, closing the plan
+          // day, before the prompt is rendered.
+          currentTime = DateTime(2026, 5, 26, 0, 1);
+          return [
             AgentDomainEntity.plannerKnowledge(
               id: 'knowledge-crossed-boundary',
               agentId: dailyOsPlannerAgentId,
@@ -671,8 +327,8 @@ void main() {
               reviewAfter: DateTime(2026, 5, 25, 23, 55),
               vectorClock: null,
             ) as PlannerKnowledgeEntity,
-          ],
-        );
+          ];
+        });
         when(
           () => weekContextService.buildForDay(
             planDate: any(named: 'planDate'),
@@ -691,10 +347,7 @@ void main() {
               ).execute(
                 agentIdentity: identity(),
                 runKey: runKey,
-                triggerTokens: {
-                  dayAgentDraftingToken(dayId),
-                  dayAgentPlanningDayToken(dayId),
-                },
+                triggerTokens: {dayAgentPlanningDayToken(dayId)},
                 threadId: threadId,
               ),
         );
@@ -740,7 +393,7 @@ void main() {
       final weekContextService = MockDayAgentWeekContextService();
       var currentTime = DateTime(2026, 5, 25, 23, 50);
       var weekContextCalls = 0;
-      stubDraftingPlanContext(planService);
+      stubPlanReads(planService);
       when(
         () => weekContextService.buildForDay(
           planDate: any(named: 'planDate'),
@@ -764,10 +417,7 @@ void main() {
             ).execute(
               agentIdentity: identity(),
               runKey: runKey,
-              triggerTokens: {
-                dayAgentDraftingToken(dayId),
-                dayAgentPlanningDayToken(dayId),
-              },
+              triggerTokens: {dayAgentPlanningDayToken(dayId)},
               threadId: threadId,
             ),
       );
@@ -808,7 +458,7 @@ void main() {
       final planService = MockDayAgentPlanService();
       final weekContextService = MockDayAgentWeekContextService();
       var currentTime = DateTime(2026, 5, 25, 23, 50);
-      stubDraftingPlanContext(planService);
+      stubPlanReads(planService);
       when(
         () => weekContextService.buildForDay(
           planDate: any(named: 'planDate'),
@@ -838,10 +488,7 @@ void main() {
             ).execute(
               agentIdentity: identity(),
               runKey: runKey,
-              triggerTokens: {
-                dayAgentDraftingToken(dayId),
-                dayAgentPlanningDayToken(dayId),
-              },
+              triggerTokens: {dayAgentPlanningDayToken(dayId)},
               threadId: threadId,
             ),
       );
@@ -948,7 +595,7 @@ void main() {
       );
     });
 
-    test('a refine wake budgets against the plan it is editing', () async {
+    test('a chat turn budgets against the plan it is editing', () async {
       // propose_plan_diff applies changes on top of an existing plan, so its
       // budget is what that plan has left. Advertising a fresh day here told
       // the model another 300 minutes would fit into a 360-minute plan that
@@ -983,15 +630,19 @@ void main() {
 
       final result = await withClock(
         Clock.fixed(DateTime(2026, 5, 24, 20)),
-        () => workflow(planService: planService).execute(
-          agentIdentity: identity(),
-          runKey: runKey,
-          triggerTokens: {
-            dayAgentRefineToken(dayId),
-            dayAgentPlanningDayToken(dayId),
-          },
-          threadId: threadId,
-        ),
+        () =>
+            workflow(
+              planService: planService,
+              chatContextService: echoPlanChat(),
+            ).execute(
+              agentIdentity: identity(),
+              runKey: runKey,
+              triggerTokens: {
+                dayAgentChatMessageToken('msg-1'),
+                dayAgentPlanningDayToken(dayId),
+              },
+              threadId: threadId,
+            ),
       );
 
       expect(result.success, isTrue, reason: result.error);
@@ -1011,7 +662,7 @@ void main() {
     });
 
     test(
-      'a same-day refine keeps the clock bounds beside its capacity',
+      'a same-day chat turn keeps the clock bounds beside its capacity',
       () async {
         // proposePlanDiff enforces the same past-start guard as drafting, so
         // dropping the temporal fields let a 480-minute baseline advertise room
@@ -1049,15 +700,19 @@ void main() {
 
         final result = await withClock(
           Clock.fixed(DateTime(2026, 5, 25, 20)),
-          () => workflow(planService: planService).execute(
-            agentIdentity: identity(),
-            runKey: runKey,
-            triggerTokens: {
-              dayAgentRefineToken(dayId),
-              dayAgentPlanningDayToken(dayId),
-            },
-            threadId: threadId,
-          ),
+          () =>
+              workflow(
+                planService: planService,
+                chatContextService: echoPlanChat(),
+              ).execute(
+                agentIdentity: identity(),
+                runKey: runKey,
+                triggerTokens: {
+                  dayAgentChatMessageToken('msg-1'),
+                  dayAgentPlanningDayToken(dayId),
+                },
+                threadId: threadId,
+              ),
         );
 
         expect(result.success, isTrue, reason: result.error);
@@ -1071,7 +726,7 @@ void main() {
     );
 
     test(
-      'refine occupancy is recomputed from blocks, not the stored total',
+      'plan occupancy is recomputed from blocks, not the stored total',
       () async {
         // The denormalized `scheduledMinutes` can drift; the projection and the
         // agenda view both recompute for that reason. A stale zero would expose
@@ -1108,15 +763,19 @@ void main() {
 
         final result = await withClock(
           Clock.fixed(DateTime(2026, 5, 24, 20)),
-          () => workflow(planService: planService).execute(
-            agentIdentity: identity(),
-            runKey: runKey,
-            triggerTokens: {
-              dayAgentRefineToken(dayId),
-              dayAgentPlanningDayToken(dayId),
-            },
-            threadId: threadId,
-          ),
+          () =>
+              workflow(
+                planService: planService,
+                chatContextService: echoPlanChat(),
+              ).execute(
+                agentIdentity: identity(),
+                runKey: runKey,
+                triggerTokens: {
+                  dayAgentChatMessageToken('msg-1'),
+                  dayAgentPlanningDayToken(dayId),
+                },
+                threadId: threadId,
+              ),
         );
 
         expect(result.success, isTrue, reason: result.error);
@@ -1209,107 +868,7 @@ void main() {
     });
 
     test(
-      'includes a null-baseline drafting context for drafting-token wakes',
-      () async {
-        final planService = MockDayAgentPlanService();
-        stubDraftingPlanContext(planService);
-        stubSuccessfulDraftToolCall(planService);
-
-        final result = await execute(
-          workflow(planService: planService),
-          triggerTokens: {
-            dayAgentDraftingToken(dayId),
-            dayAgentPlanningDayToken(dayId),
-          },
-        );
-
-        expect(result.success, isTrue);
-        final draftingPayload =
-            sentPrompt().json('drafting')! as Map<String, dynamic>;
-        expect(draftingPayload['requested'], isTrue);
-        expect(draftingPayload['baselinePlan'], isNull);
-        expect(draftingPayload['decidedTasks'], isEmpty);
-        verify(
-          () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
-        ).called(1);
-      },
-    );
-
-    test(
-      'surfaces the existing draft as the baseline for drafting wakes',
-      () async {
-        final planService = MockDayAgentPlanService();
-        final baselinePlan = makeTestDayPlan(
-          agentId: agentId,
-          planDate: DateTime(2026, 5, 25),
-          data: DayPlanData(
-            planDate: DateTime(2026, 5, 25),
-            status: const DayPlanStatus.draft(),
-            plannedBlocks: [
-              PlannedBlock(
-                id: 'block-1',
-                categoryId: 'work',
-                startTime: DateTime(2026, 5, 25, 9),
-                endTime: DateTime(2026, 5, 25, 10),
-                title: 'Prep demo',
-                reason: 'High-energy window.',
-              ),
-            ],
-          ),
-          energyBands: [
-            DayAgentEnergyBand(
-              start: DateTime(2026, 5, 25, 9),
-              end: DateTime(2026, 5, 25, 12),
-              level: DayAgentEnergyLevel.high,
-              label: 'HIGH ENERGY',
-            ),
-          ],
-          capacityMinutes: 360,
-          scheduledMinutes: 60,
-          createdAt: DateTime(2026, 5, 25, 8),
-          updatedAt: DateTime(2026, 5, 25, 8),
-        );
-        stubDraftingPlanContext(planService, baselinePlan: baselinePlan);
-        stubSuccessfulDraftToolCall(planService);
-
-        final result = await execute(
-          workflow(planService: planService),
-          triggerTokens: {
-            dayAgentDraftingToken(dayId),
-            dayAgentPlanningDayToken(dayId),
-          },
-        );
-
-        expect(result.success, isTrue);
-        final draftingPayload =
-            sentPrompt().json('drafting')! as Map<String, dynamic>;
-        final plan = draftingPayload['baselinePlan'] as Map<String, dynamic>;
-        expect(plan['planId'], 'day_agent_plan:$dayId');
-        expect(plan['capacityMinutes'], 360);
-        expect(plan['scheduledMinutes'], 60);
-        final blocks = plan['blocks'] as List<dynamic>;
-        expect(blocks, hasLength(1));
-        expect((blocks.single as Map<String, dynamic>)['title'], 'Prep demo');
-        final bands = plan['energyBands'] as List<dynamic>;
-        expect(bands, hasLength(1));
-        expect((bands.single as Map<String, dynamic>)['level'], 'high');
-        verify(
-          () => planService.executeTool(
-            agentId: agentId,
-            threadId: threadId,
-            runKey: runKey,
-            toolName: DayAgentToolNames.draftDayPlan,
-            args: any(named: 'args'),
-            planningConfig: any(named: 'planningConfig'),
-            planningSnapshotAt: now,
-            planningBaselinePlan: baselinePlan,
-          ),
-        ).called(1);
-      },
-    );
-
-    test(
-      'omits the drafting context when no drafting token is present',
+      'a general wake neither loads nor shows the plan',
       () async {
         final planService = MockDayAgentPlanService();
 
@@ -1326,123 +885,6 @@ void main() {
             dayId: any(named: 'dayId'),
           ),
         );
-      },
-    );
-
-    test(
-      'surfaces decided tasks and unlinked capture items for drafting',
-      () async {
-        final planService = MockDayAgentPlanService();
-        final captureService = MockDayAgentCaptureService();
-        final capture = AgentDomainEntity.capture(
-          id: 'capture-1',
-          agentId: agentId,
-          transcript: 'prep demo + buy milk',
-          capturedAt: DateTime(2026, 5, 25, 7, 45),
-          createdAt: DateTime(2026, 5, 25, 7, 45),
-          vectorClock: null,
-        ) as CaptureEntity;
-        final parsedItem = makeTestParsedItem(
-          id: 'parsed-1',
-          agentId: agentId,
-          captureId: 'capture-1',
-          kind: ParsedItemKind.matched,
-          title: 'Buy milk',
-          categoryId: 'life',
-          matchedTaskId: 'task-milk',
-          createdAt: DateTime(2026, 5, 25, 7, 50),
-        );
-        final newParsedItem = makeTestParsedItem(
-          id: 'parsed-new',
-          agentId: agentId,
-          captureId: 'capture-1',
-          title: 'Prep demo follow-up',
-          categoryId: 'work',
-          confidence: ParsedItemConfidence.medium,
-          confidenceScore: 0.6,
-          spokenPhrase: 'prep the follow-up',
-          estimateMinutes: 25,
-          createdAt: DateTime(2026, 5, 25, 7, 51),
-        );
-        when(
-          () => captureService.getCapture('capture-1'),
-        ).thenAnswer((_) async => capture);
-        when(
-          () => captureService.buildTaskCorpusSnapshot(
-            allowedCategoryIds: const <String>{},
-            day: DateTime(2026, 5, 25),
-            dependencyResolver: any(named: 'dependencyResolver'),
-          ),
-        ).thenAnswer((_) async => const []);
-        when(
-          () => captureService.parsedItemsForCapture('capture-1'),
-        ).thenAnswer((_) async => [parsedItem, newParsedItem]);
-        when(
-          () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
-        ).thenAnswer((_) async => null);
-        when(
-          () => planService.hydrateDecidedTasks(
-            allowedCategoryIds: any(named: 'allowedCategoryIds'),
-            explicitTaskIds: any(named: 'explicitTaskIds'),
-            parsedItems: any(named: 'parsedItems'),
-          ),
-        ).thenAnswer(
-          (_) async => const [
-            DecidedTaskRef(
-              id: 'task-1',
-              title: 'Prep demo',
-              categoryId: 'work',
-            ),
-            DecidedTaskRef(
-              id: 'task-milk',
-              title: 'Buy milk',
-              categoryId: 'life',
-            ),
-          ],
-        );
-        stubSuccessfulDraftToolCall(planService);
-
-        final result = await execute(
-          workflow(planService: planService, captureService: captureService),
-          triggerTokens: {
-            dayAgentDraftingToken(dayId),
-            dayAgentCaptureSubmittedToken('capture-1'),
-            dayAgentDecidedTaskToken('task-1'),
-            dayAgentDecidedCaptureItemToken('parsed-new'),
-            dayId,
-          },
-        );
-
-        expect(result.success, isTrue);
-        final draftingPayload =
-            sentPrompt().json('drafting')! as Map<String, dynamic>;
-        final decidedTasks = draftingPayload['decidedTasks'] as List<dynamic>;
-        expect(decidedTasks, hasLength(2));
-        expect((decidedTasks[0] as Map<String, dynamic>)['id'], 'task-1');
-        expect((decidedTasks[1] as Map<String, dynamic>)['title'], 'Buy milk');
-        final decidedCaptureItems =
-            draftingPayload['decidedCaptureItems'] as List<dynamic>;
-        expect(decidedCaptureItems, hasLength(1));
-        expect(
-          (decidedCaptureItems.single as Map<String, dynamic>)['id'],
-          'parsed-new',
-        );
-        expect(
-          (decidedCaptureItems.single as Map<String, dynamic>)['title'],
-          'Prep demo follow-up',
-        );
-
-        final hydrateCall = verify(
-          () => planService.hydrateDecidedTasks(
-            allowedCategoryIds: any(named: 'allowedCategoryIds'),
-            explicitTaskIds: captureAny(named: 'explicitTaskIds'),
-            parsedItems: captureAny(named: 'parsedItems'),
-          ),
-        ).captured;
-        expect(hydrateCall.first, ['task-1']);
-        final passedParsedItems = hydrateCall.last as List<ParsedItemEntity>;
-        expect(passedParsedItems, hasLength(2));
-        expect(passedParsedItems.first.matchedTaskId, 'task-milk');
       },
     );
   });

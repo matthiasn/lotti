@@ -350,49 +350,7 @@ void main() {
       },
     );
 
-    group('persistRefineCapture', () {
-      test(
-        'persists a non-blank transcript as a refine capture and notifies',
-        () async {
-          final captureId = await withClock(
-            Clock.fixed(now),
-            () => service.persistRefineCapture(
-              agentId: agentId,
-              dayId: dayId,
-              transcript: '  move lunch to 1pm  ',
-            ),
-          );
-
-          expect(captureId, isNotNull);
-          expect(captureId, startsWith('refine_capture:'));
-          final captured = verify(
-            () => syncService.upsertEntity(captureAny()),
-          ).captured;
-          final capture = captured.single as CaptureEntity;
-          expect(capture.id, captureId);
-          expect(capture.agentId, agentId);
-          expect(capture.dayId, dayId);
-          expect(capture.transcript, 'move lunch to 1pm');
-          expect(capture.capturedAt, now);
-          expect(changedTokens, [captureId]);
-        },
-      );
-
-      test(
-        'returns null and persists nothing for a blank transcript',
-        () async {
-          final captureId = await service.persistRefineCapture(
-            agentId: agentId,
-            dayId: dayId,
-            transcript: '   ',
-          );
-
-          expect(captureId, isNull);
-          verifyNever(() => syncService.upsertEntity(any()));
-          expect(changedTokens, isEmpty);
-        },
-      );
-    });
+    group('persistRefineCapture', () {});
 
     test(
       'restoreSubscriptions aborts before per-agent work when preload fails',

@@ -125,11 +125,6 @@ final expectedFlags = <ConfigFlag>{
     status: true,
   ),
   const ConfigFlag(
-    name: notifyDayPlanOutcomesFlag,
-    description: 'Notify about day plan results?',
-    status: true,
-  ),
-  const ConfigFlag(
     name: notifySyncConflictsFlag,
     description: 'Notify about sync conflicts?',
     status: true,

@@ -4994,42 +4994,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Akci se nepodařilo dokončit. Nahrávka je pořád v bezpečí — zkus to znovu.';
 
   @override
-  String get dailyOsNextActivityAgentActionFailed =>
-      'Akce se nedokončila. Nic se neztratilo – zkus to znovu.';
-
-  @override
-  String get dailyOsNextActivityAgentJobDraft =>
-      'Návrh tvého denního plánu se nedokončil.';
-
-  @override
-  String get dailyOsNextActivityAgentJobModelFailed =>
-      'Model AI to nedokázal dokončit.';
-
-  @override
-  String get dailyOsNextActivityAgentJobNoPlan =>
-      'Zatím není žádný denní plán k aktualizaci.';
-
-  @override
-  String get dailyOsNextActivityAgentJobParse =>
-      'Zpracování tvého zápisu se nedokončilo.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRefine =>
-      'Aktualizace tvého denního plánu se nedokončila.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRetryHint =>
-      'Nic se neztratilo. Zkus to znovu, až budeš chtít.';
-
-  @override
-  String get dailyOsNextActivityAgentJobSetupRequired =>
-      'Pro plánování zatím není nastavený žádný model AI.';
-
-  @override
-  String get dailyOsNextActivityAgentJobTemporary =>
-      'Služba AI byla zaneprázdněná nebo nedostupná.';
-
-  @override
   String get dailyOsNextActivityDaySummary => 'Shrnutí dne';
 
   @override
@@ -5076,9 +5040,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextActivityNeedsYou => 'Čeká na tebe';
 
   @override
-  String get dailyOsNextActivityOpenAiSetup => 'Otevřít nastavení Daily OS';
-
-  @override
   String get dailyOsNextActivityOpenSetup => 'Otevřít nastavení přepisu';
 
   @override
@@ -5096,9 +5057,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsNextActivityRetryLoad => 'Zkusit načíst znovu';
-
-  @override
-  String get dailyOsNextActivityRetryStep => 'Zkusit znovu';
 
   @override
   String get dailyOsNextActivitySaved => 'Uloženo místně';
@@ -5529,38 +5487,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextPlanChangesFailedNotificationBody =>
-      'Otevři Lotti, podívej se, co se stalo, a zkus to znovu.';
-
-  @override
-  String get dailyOsNextPlanChangesFailedNotificationTitle =>
-      'Tvoje změny plánu se nedokončily';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationBody =>
-      'Navržené změny čekají na tvou kontrolu.';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationTitle =>
-      'Tvé změny plánu jsou připravené';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationBody =>
-      'Otevři Lotti, podívej se, co se stalo, a zkus to znovu.';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationTitle =>
-      'Tvůj denní plán se nedokončil';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationBody =>
-      'Návrh čeká na tvou kontrolu.';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationTitle =>
-      'Tvůj denní plán je hotový';
-
-  @override
   String get dailyOsNextPlanViewActivity => 'Aktivita';
 
   @override
@@ -5809,23 +5735,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get dailyOsSettingsSubtitle =>
       'Zvol, jak tě má Daily OS oslovovat a který inferenční profil má plánovat tvé dny.';
-
-  @override
-  String get dailyOsSettingsTimeoutDescription =>
-      'Jak dlouho Daily OS čeká, až model navrhne tvůj den, než to vzdá. Pomalejší modely, například lokální, mohou potřebovat více času.';
-
-  @override
-  String dailyOsSettingsTimeoutMinutes(int count) {
-    return '$count min';
-  }
-
-  @override
-  String dailyOsSettingsTimeoutSeconds(int count) {
-    return '$count s';
-  }
-
-  @override
-  String get dailyOsSettingsTimeoutTitle => 'Časový limit plánování';
 
   @override
   String get dailyOsSettingsTitle => 'Daily OS';
@@ -16670,14 +16579,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get settingsNotificationsCheckInRemindersTitle =>
       'Připomínky kontaktu';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesDescription =>
-      'Když je denní plán připravený na pozadí hotový, nebo se nedokončil.';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesTitle =>
-      'Výsledky denního plánu';
 
   @override
   String get settingsNotificationsExplanation =>

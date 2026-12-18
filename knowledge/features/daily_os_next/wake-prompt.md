@@ -5,7 +5,7 @@ description: Tagged plaintext sections ordered stable-to-volatile for prefix cac
 resource: ../../../lib/features/daily_os_next/agents/prompt/day_agent_prompt_sections.dart
 tags: [daily-os, prompt, context, prefix-cache, memory]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-18T22:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-18T23:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: wake-trace
@@ -60,26 +60,13 @@ Mode-specific behavioral prose follows the same boundary:
 
 | Wake | System-prompt contract |
 |---|---|
-| Capture submitted | Capture matching rules, the dense-capture example, and the terminal `parse_capture_to_items` rule |
-| Drafting | Planning and drafting rules, the overcommit example, and the terminal `draft_day_plan` rule |
-| Refine | Planning and refine rules (and, with a dependency resolver, the blocked-work rules, as on every planning wake); no capture or full-draft contract |
-| Coordinator digest | Digest, week-context, memory rules and the planning defaults; no capture or plan-mutation contract |
+| Planning chat | Planning rules, the day chat rules (draft or change the plan, propose tasks, reply with `reply_to_user`), and the blocked-work rules with a dependency resolver |
+| Coordinator digest | Digest, week-context, memory rules and the planning defaults; no plan-mutation contract |
 | General planning | Planning plus the configured week/memory capabilities, and the blocked-work rules with a resolver |
 
-Capture omits memory prose and planning defaults, and drafting omits memory
-prose (no memory tool is enabled on it) but keeps the planning defaults — the
-gate is `isPlanningWake || isDigestWake` — when those tools or values cannot
-affect the single terminal artifact. This is
-both a correctness boundary and a latency boundary: an instruction-dense draft
-wake no longer spends turns on capture parsing, reconcile, pattern summaries,
-or memory work that its schema does not expose.
-
-The durable outbox's internal
-`processing_job:<jobId>@<requestedAtMicros>` trigger participates in wake
-context and idempotency but is filtered out of `<trigger_tokens>` before the
-user message is rendered. Status tools return only a model-safe acknowledgement,
-not the internal event id derived from this scope. It is workflow provenance,
-not model context.
+Every wake but the digest is a planning wake (`isPlanningWake`); the day chat
+rules are added only when the wake answers a chat message. The capture-parse,
+draft and refine wakes went with ADR 0181.
 
 One mode-specific inference deadline starts when the first provider stream is
 subscribed, after local prompt/tool setup, and is shared by every provider turn
@@ -90,19 +77,16 @@ Every provider turn also receives a mode-specific output ceiling:
 
 | Wake | Maximum completion tokens | On a reasoning model |
 |---|---:|---:|
-| Capture parse | 4,096 | 4,096 |
-| Day draft | 8,192 | 32,768 |
 | Planning chat | 8,192 | 32,768 |
-| Refine | 4,096 | 4,096 |
 | Coordinator digest | 16,384 | 16,384 |
 | Other day-agent wake | 4,096 | 4,096 |
 
-The draft and chat ceilings are larger because a draft or chat turn can
-serialize the complete block list. A reasoning model (`isReasoningModel` on its
-row) gets 32,768 for both, because its reasoning counts against the ceiling.
-Mistral 5 Nano reasoned 7–8k tokens on a first chat turn at `low` and failed
-about one chat in three at 8,192. The wake's deadline (90 s for chat, the
-user's draft deadline) still bounds how long such a turn can take. Digests receive extra headroom after repeated truncation at the
+The chat ceiling is larger because a chat turn can serialize the complete
+block list. A reasoning model (`isReasoningModel` on its row) gets 32,768 for
+it, because its reasoning counts against the ceiling. Mistral 5 Nano reasoned
+7–8k tokens on a first chat turn at `low` and failed about one chat in three at
+8,192. The wake's deadline (`DayAgentInferenceTimeoutPolicy`: 90 s for chat,
+60 s otherwise) still bounds how long such a turn can take. Digests receive extra headroom after repeated truncation at the
 previous ceiling. The others produce smaller artifacts. These are injected through
 `DayAgentOutputTokenBudgetPolicy`, then clamped around the resolved provider
 repository by `DayAgentOutputTokenBudgetPolicy.ceilingFor`. A lower
@@ -122,11 +106,9 @@ A response ending with `finish_reason: length` is truncated. Providers that omit
 that reason are treated the same when reported completion usage reaches the
 ceiling. The wrapper forwards all chunks but throws after the stream ends,
 **before `ConversationRepository` dispatches buffered tool calls**. A parseable
-but incomplete plan therefore cannot be persisted. The durable job classifies
-this as provider work and retries; after the normal attempt limit it becomes a
-deterministic failure rather than retrying forever. Cancel errors from a detached
-HTTP request are absorbed during timeout teardown because the classified timeout
-has already crossed the durable-job boundary.
+but incomplete plan therefore cannot be persisted, and the wake fails. Cancel
+errors from a detached HTTP request are absorbed during timeout teardown
+because the classified timeout has already ended the wake.
 
 # The wake trace
 
@@ -167,10 +149,9 @@ stateDiagram-v2
 
 </details>
 
-Each change is published to `DayAgentWakeProgressBus`, an in-memory,
-device-local fan-out keyed by day id that the drafting screen reads. Nothing in
-it is persisted or synced, and it carries names, counts and durations only. On
-finish the trace logs one `agentWorkflow` / `wakeTrace` line:
+The trace is in-memory: nothing in it is persisted or synced, and it carries
+names, counts and durations only. On finish it logs one `agentWorkflow` /
+`wakeTrace` line:
 
 ```text
 wake trace: ok run=[id:…] kind=draft model=deepseek-v4-1-flash-1017 totalMs=5202
@@ -180,16 +161,16 @@ tokensOut=1217 turns=1 [#0 ttfc=2473 ms=5079 in=4926 out=1217 reasoning=null]
 tools=[draft_day_plan:9ms]
 ```
 
-That line, taken from a live Mistral run of the `crowdedDay` scenario, is the
-first thing to read when a draft is slow: it separates a slow fold, a slow
+That line, taken from a live Mistral run of the `crowdedDay` scenario before
+ADR 0181 retired the draft wake (a chat turn now logs `kind=chat`), is the
+first thing to read when a wake is slow: it separates a slow fold, a slow
 context load, a slow first token, a long tool loop and a slow save.
 
 A wake that hangs never reaches that line, so the trace also logs the first
 entry into each step — `wake step: run=[id:…] day=dayplan-… compactingMemory
 after preparingContext=13ms` — and a hung wake's last `wake step` line names the
 step it is stuck in. A wake that never starts writes no line at all: the delay
-is then before the workflow, in the outbox lane or the wake queue, which the
-drafting screen shows as "Waiting for the agent to start".
+is then before the workflow, in the wake queue.
 
 # The payload is tagged plaintext, not JSON
 
@@ -202,7 +183,7 @@ better than newline-escaped run-on strings.
 |-------|----------|-----|
 | **Prose** | `day_log`, `knowledge_index`, `knowledge_statements`, scalars | Readability for local models |
 | **Pre-rendered prose** | `recent_days`, `week_ahead` | Rendered by the week-context renderer, which sanitizes its own interpolations; `addPreRendered` does not run the shared sanitizer again |
-| **JSON inside the tag** | `attention_planning`, `capture`, `day_directive`, `day_entries`, `digest`, `drafting`, `planning_window`, `recent_weeks`, `refine`, `recent_observations`, `trigger_tokens` | Data-shaped and tool-facing — the model copies ids verbatim into tool calls |
+| **JSON inside the tag** | `attention_planning`, `day_chat`, `day_directive`, `day_entries`, `digest`, `planning_window`, `recent_weeks`, `recent_observations`, `trigger_tokens` | Data-shaped and tool-facing — the model copies ids verbatim into tool calls |
 
 **Every interpolation runs through a shared sanitizer** that neutralizes forged
 tag boundaries — including the JSON-kept sections, since `jsonEncode` does not
@@ -241,7 +222,7 @@ flowchart TD
     C1["knowledge_statements<br/>tier 2 — filtered to this wake's scopes"]
     C1 --> C2["recent_days"]
     C2 --> C3["week_ahead"]
-    C3 --> C4["capture | drafting | refine<br/>only the mode that owns the wake"]
+    C3 --> C4["day_chat<br/>chat wakes only"]
     C4 --> C5["recent_weeks · digest<br/>digest wakes only"]
     C5 --> C6["recent_observations<br/>only while no compacted log exists"]
   end
@@ -265,12 +246,12 @@ order.
 **The two knowledge tiers are split by stability.** The always-on
 `knowledge_index` — global and slow-changing — leads the prefix *before* the
 large `day_log`, while the scope-filtered `knowledge_statements` vary by which
-scopes the wake touches (capture vs drafting vs refine) and therefore trail the
+scopes the wake touches and therefore trail the
 `day_log`. A changing statement set must never evict the much larger `day_log`
 prefix behind it.
 
 Week context trails the knowledge statements because the today-so-far line churns
-with tracked time. `current_local_time` sits last and lets same-day drafting
+with tracked time. `current_local_time` sits last and lets a same-day plan
 distinguish future plan slots from time that has already passed — but it is
 **not** what a planning wake builds on. The guard evaluates at tool-execution
 time, later than this value by however long the model thought, so the
@@ -303,15 +284,15 @@ history UI. Records persisted before the tagged-plaintext conversion used a
 task due on or before the plan date, deduped and capped, projected to
 `{taskId, title, status, categoryId, due, estimateMinutes, priority}`.
 
-It serves two masters, and that shapes one rule: capture matching
+It serves two masters, and that shapes one rule: phrase matching
 (`match_to_corpus`) needs blocked tasks to stay matchable, so **the corpus never
 excludes anything — it only annotates**. A task with a live `blocks` link gains a
 `blockedBy` array; a task with none gains **no extra key at all**, so a
 dependency-free plan's corpus stays byte-identical to before, which matters for
 prefix caching. See [dependency-aware planning](dependency-aware-planning.md).
 
-The corpus renders **only inside the capture context**, so a wake without a
-capture sees only its decided tasks.
+The corpus renders only inside `<day_chat>`, as `openTasks`, so only a chat
+wake sees it.
 
 # Week context and day summaries
 
@@ -345,7 +326,7 @@ proceeds without the sections.
 `today := localDay(clock.now())`, **not the wake's workspace day**. Past days
 render "Missed:", today renders "(today so far)" / "Still planned:", days after
 today render "(upcoming)" — never "Missed:" and never fake "Nothing recorded."
-rest-day lines for days that have not happened. A drafting-tomorrow wake
+rest-day lines for days that have not happened. A wake planning tomorrow
 therefore sees tomorrow as upcoming.
 
 ## `write_day_summary`
@@ -366,8 +347,8 @@ normalized to the wake's own `dayId` before dispatch.
 
 The two rules are the same rule. If the only day a named call may carry is this
 wake's, an unnamed one can mean nothing else; failing it instead cost whole
-drafted plans, because `draft_day_plan` is terminal and the writer's
-`dayId must not be empty` arrives after the model has already done the work.
+drafted plans, because the writer's `dayId must not be empty` arrives after
+the model has already done the work.
 Measured on `glm-5.3-flash`, a blank `dayId` was the single commonest rejection
 in a day-planning run.
 
@@ -391,9 +372,7 @@ Max 6 categories per day (by `max(planned, recorded)`), 5 named misses or
 still-planned items, 10 deadline lines — each truncation renders a deterministic
 overflow marker.
 
-Week context builds **only** on wakes whose day came from day-carrying tokens
-(planning-day / drafting / refine / digest / scheduled). Capture-submitted wakes
-skip the 8-day journal + links + claims load.
+Week context builds on every wake, for the day the wake resolved.
 
 # Recall
 

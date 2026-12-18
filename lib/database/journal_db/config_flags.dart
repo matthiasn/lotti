@@ -101,7 +101,6 @@ Future<void> initConfigFlags(
     (notifyGoalAlertsFlag, 'Notify when a goal slips?'),
     (notifyHabitRemindersFlag, 'Notify with habit reminders?'),
     (notifyHabitAutoCompletionsFlag, 'Notify about auto-completed habits?'),
-    (notifyDayPlanOutcomesFlag, 'Notify about day plan results?'),
     (notifySyncConflictsFlag, 'Notify about sync conflicts?'),
     (showTaskBadgeFlag, 'Show the task count on the app icon?'),
   ]) {
@@ -308,4 +307,7 @@ const retiredConfigFlags = <String>[
   // Sync always runs in its worker isolate (ADR 0142); the in-process
   // composition this flag was the alternative to was removed with it.
   'use_isolate_sync',
+  // The background day drafts whose results it announced were removed in
+  // favour of the planning chat (ADR 0181).
+  notifyDayPlanOutcomesFlag,
 ];

@@ -68,7 +68,6 @@
     "lib/features/daily_os_next/agents/service/day_agent_week_context_service.dart": {"lookups": 1, "isRegistered": 1},
     "lib/features/daily_os_next/agents/state/day_agent_providers.dart": {"lookups": 1},
     "lib/features/daily_os_next/agents/workflow/day_agent_workflow.dart": {"isRegistered": 1},
-    "lib/features/daily_os_next/services/day_plan_ready_notifier.dart": {"lookups": 2, "isRegistered": 1},
     "lib/features/daily_os_next/services/day_processing_outbox_migration.dart": {"lookups": 1, "isRegistered": 1},
     "lib/features/daily_os_next/state/actual_time_blocks_provider.dart": {"lookups": 1, "isRegistered": 1},
     "lib/features/daily_os_next/state/daily_os_onboarding_session_controller.dart": {"lookups": 1, "isRegistered": 1},

@@ -60,7 +60,8 @@ class DayAgentWakeMetric {
   };
 }
 
-/// Deterministic aged-corpus runner for parse/draft/refine/digest wakes.
+/// Deterministic aged-corpus runner for the digest and two chat wakes: one
+/// that drafts the day and one that proposes a change to that draft.
 ///
 /// Corpus data and provider turns are fixed. The only non-deterministic value
 /// is elapsed execution time, measured with a monotonic [Stopwatch] exactly as
@@ -88,6 +89,7 @@ class DayAgentWakeBenchmark {
       >[];
   final comparisons = <String, List<RequestComparison>>{};
   String? _activeWake;
+  var _seededMessages = 0;
   late final ScriptedConversationRepository _conversationRepository;
   late final DayAgentPipelineHarness _harness;
 
@@ -127,22 +129,9 @@ class DayAgentWakeBenchmark {
       final coordinator = await _harness.dayAgentService
           .getOrCreatePlannerAgent();
       _seedAgedHistory();
-      _harness.agentRepository.seed([
-        AgentDomainEntity.capture(
-          id: 'capture-benchmark',
-          agentId: dayAgent.agentId,
-          transcript: 'Plan one focused work block.',
-          capturedAt: wakeTime,
-          createdAt: wakeTime,
-          dayId: dayId,
-          vectorClock: null,
-        ),
-      ]);
-
       await _runDigest(coordinator, dayId);
-      await _runParse(dayAgent, dayId);
-      await _runDraft(dayAgent, dayId);
-      await _runRefine(dayAgent, dayId);
+      await _runChatDraft(dayAgent, dayId);
+      await _runChatEdit(dayAgent, dayId);
 
       // Adapter replay is deliberately outside the workflow timers.
       final series = RequestSeries();
@@ -159,9 +148,8 @@ class DayAgentWakeBenchmark {
         if (emitSamples) {
           reportPrefix(
             switch (item.wake) {
-              'parse' => PrefixScenario.dailyCapture,
-              'draft' => PrefixScenario.dailyDraft,
-              'refine' => PrefixScenario.dailyRefine,
+              'chatDraft' => PrefixScenario.dailyChatDraft,
+              'chatEdit' => PrefixScenario.dailyChatEdit,
               'digest' => PrefixScenario.dailyDigest,
               _ => throw StateError('Unknown wake kind'),
             },
@@ -216,9 +204,7 @@ class DayAgentWakeBenchmark {
     final outputTokens = _estimateTokens(output);
     const policy = DayAgentOutputTokenBudgetPolicy();
     final kind = switch (wake) {
-      'parse' => DayAgentWakeKind.capture,
-      'draft' => DayAgentWakeKind.draft,
-      'refine' => DayAgentWakeKind.refine,
+      'chatDraft' || 'chatEdit' => DayAgentWakeKind.chat,
       'digest' => DayAgentWakeKind.digest,
       _ => throw StateError('Unknown wake kind $wake.'),
     };
@@ -328,65 +314,41 @@ class DayAgentWakeBenchmark {
     );
   }
 
-  Future<void> _runParse(AgentIdentityEntity dayAgent, String dayId) async {
-    _conversationRepository.script([
-      scriptedToolCall(
-        id: 'parse-capture',
-        name: DayAgentToolNames.parseCaptureToItems,
-        args: {'captureId': 'capture-benchmark', 'items': const []},
-      ),
-    ]);
+  Future<void> _runChatDraft(AgentIdentityEntity dayAgent, String dayId) async {
+    _conversationRepository
+      ..script([
+        scriptedToolCall(
+          id: 'draft-plan',
+          name: DayAgentToolNames.draftDayPlan,
+          args: {
+            'dayId': dayId,
+            'blocks': [
+              {
+                'title': 'Focused work',
+                'categoryId': 'work',
+                'start': DateTime(2030, 1, 15, 9).toIso8601String(),
+                'end': DateTime(2030, 1, 15, 10).toIso8601String(),
+                'reason': 'Representative scripted benchmark output.',
+              },
+            ],
+          },
+        ),
+        _reply('Drafted one focused block.'),
+      ])
+      ..scriptText('Drafted.');
     await _runMeasured(
-      wake: 'parse',
+      wake: 'chatDraft',
       identity: dayAgent,
       triggerTokens: {
         dayAgentPlanningDayToken(dayId),
-        dayAgentCaptureSubmittedToken('capture-benchmark'),
+        dayAgentChatMessageToken(
+          _seedChatMessage(dayAgent, 'Plan one focused work block.'),
+        ),
       },
     );
   }
 
-  Future<void> _runDraft(AgentIdentityEntity dayAgent, String dayId) async {
-    _conversationRepository.script([
-      scriptedToolCall(
-        id: 'draft-plan',
-        name: DayAgentToolNames.draftDayPlan,
-        args: {
-          'dayId': dayId,
-          'blocks': [
-            {
-              'title': 'Focused work',
-              'categoryId': 'work',
-              'start': DateTime(2030, 1, 15, 9).toIso8601String(),
-              'end': DateTime(2030, 1, 15, 10).toIso8601String(),
-              'reason': 'Representative scripted benchmark output.',
-            },
-          ],
-        },
-      ),
-    ]);
-    await _runMeasured(
-      wake: 'draft',
-      identity: dayAgent,
-      triggerTokens: {
-        dayAgentPlanningDayToken(dayId),
-        dayAgentDraftingToken(dayId),
-      },
-    );
-  }
-
-  Future<void> _runRefine(AgentIdentityEntity dayAgent, String dayId) async {
-    _harness.agentRepository.seed([
-      AgentDomainEntity.capture(
-        id: 'capture-refine-benchmark',
-        agentId: dayAgent.agentId,
-        transcript: 'Add a short break after focused work.',
-        capturedAt: wakeTime,
-        createdAt: wakeTime,
-        dayId: dayId,
-        vectorClock: null,
-      ),
-    ]);
+  Future<void> _runChatEdit(AgentIdentityEntity dayAgent, String dayId) async {
     _conversationRepository
       ..script([
         scriptedToolCall(
@@ -414,17 +376,51 @@ class DayAgentWakeBenchmark {
             ],
           },
         ),
+        _reply('Proposed a short break after focused work.'),
       ])
-      ..scriptText('Plan refinement proposed.');
+      ..scriptText('Plan change proposed.');
     await _runMeasured(
-      wake: 'refine',
+      wake: 'chatEdit',
       identity: dayAgent,
       triggerTokens: {
         dayAgentPlanningDayToken(dayId),
-        dayAgentRefineToken(dayId),
-        dayAgentCaptureSubmittedToken('capture-refine-benchmark'),
+        dayAgentChatMessageToken(
+          _seedChatMessage(dayAgent, 'Add a short break after focused work.'),
+        ),
       },
     );
+  }
+
+  ToolCall _reply(String message) => scriptedToolCall(
+    id: 'reply-${message.hashCode}',
+    name: DayAgentToolNames.replyToUser,
+    args: {'message': message},
+  );
+
+  /// Stores one user turn in [dayAgent]'s planning chat, the way
+  /// `DayPlannerChatService.send` does, and returns its message id.
+  String _seedChatMessage(AgentIdentityEntity dayAgent, String text) {
+    final messageId = 'chat-${_seededMessages++}';
+    _harness.agentRepository.seed([
+      AgentDomainEntity.agentMessagePayload(
+        id: '$messageId-payload',
+        agentId: dayAgent.agentId,
+        createdAt: wakeTime,
+        vectorClock: null,
+        content: <String, Object?>{'text': text},
+      ),
+      AgentDomainEntity.agentMessage(
+        id: messageId,
+        agentId: dayAgent.agentId,
+        threadId: messageId,
+        kind: AgentMessageKind.user,
+        createdAt: wakeTime,
+        vectorClock: null,
+        contentEntryId: '$messageId-payload',
+        metadata: const AgentMessageMetadata(),
+      ),
+    ]);
+    return messageId;
   }
 
   void _seedAgedHistory() {

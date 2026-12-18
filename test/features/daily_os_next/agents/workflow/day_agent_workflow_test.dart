@@ -135,8 +135,8 @@ void main() {
         final result = await execute(
           workflow(),
           triggerTokens: {
-            dayAgentDraftingToken('dayplan-2026-05-25'),
-            dayAgentRefineToken('dayplan-2026-05-26'),
+            dayAgentPlanningDayToken('dayplan-2026-05-25'),
+            dayAgentDigestToken('dayplan-2026-05-26'),
           },
         );
 
@@ -145,118 +145,6 @@ void main() {
         // Nothing ran: no conversation, no persisted entities.
         expect(conversationRepository.lastUserMessage, isNull);
         expect(upsertedEntities, isEmpty);
-      },
-    );
-
-    test(
-      'a capture-only wake resolves its day from the capture, not the slot',
-      () async {
-        // Empty slot + only a capture token: the day must come from the
-        // capture's own dayId scope (ADR 0022), not state.slots.activeDayId.
-        currentState = state(activeDayId: '');
-        final captureService = MockDayAgentCaptureService();
-        when(() => captureService.getCapture('capture-1')).thenAnswer(
-          (_) async => makeTestCapture(
-            id: 'capture-1',
-            agentId: agentId,
-            transcript: 'buy milk',
-            capturedAt: DateTime(2026, 5, 25, 7),
-            createdAt: DateTime(2026, 5, 25, 7),
-            dayId: dayId,
-          ),
-        );
-        when(
-          () => captureService.buildTaskCorpusSnapshot(
-            allowedCategoryIds: any(named: 'allowedCategoryIds'),
-            day: any(named: 'day'),
-            dependencyResolver: any(named: 'dependencyResolver'),
-          ),
-        ).thenAnswer((_) async => const []);
-        when(
-          () => captureService.parsedItemsForCapture('capture-1'),
-        ).thenAnswer((_) async => const []);
-        when(
-          () => captureService.executeTool(
-            agentId: agentId,
-            threadId: threadId,
-            runKey: runKey,
-            toolName: DayAgentToolNames.parseCaptureToItems,
-            args: any(named: 'args'),
-          ),
-        ).thenAnswer(
-          (_) async => DayAgentDirectToolResult.success(const {
-            'captureId': 'capture-1',
-            'items': [
-              {
-                'kind': 'newTask',
-                'title': 'buy milk',
-                'categoryId': 'home',
-                'confidenceScore': 0.4,
-              },
-            ],
-          }),
-        );
-        conversationRepository.toolCalls = [
-          toolCall(
-            name: DayAgentToolNames.parseCaptureToItems,
-            args: const {
-              'captureId': 'capture-1',
-              'items': [
-                {
-                  'kind': 'newTask',
-                  'title': 'buy milk',
-                  'categoryId': 'home',
-                  'confidenceScore': 0.4,
-                },
-              ],
-            },
-          ),
-        ];
-
-        final result = await execute(
-          workflow(captureService: captureService),
-          triggerTokens: {dayAgentCaptureSubmittedToken('capture-1')},
-        );
-
-        expect(result.success, isTrue);
-        expect(sentPrompt().section('day_id'), dayId);
-      },
-    );
-
-    test(
-      'a capture-only wake is ambiguous when its captures span two days',
-      () async {
-        currentState = state(activeDayId: '');
-        final captureService = MockDayAgentCaptureService();
-        when(() => captureService.getCapture('cap-a')).thenAnswer(
-          (_) async => makeTestCapture(
-            id: 'cap-a',
-            agentId: agentId,
-            dayId: 'dayplan-2026-05-25',
-          ),
-        );
-        when(() => captureService.getCapture('cap-b')).thenAnswer(
-          (_) async => makeTestCapture(
-            id: 'cap-b',
-            agentId: agentId,
-            dayId: 'dayplan-2026-05-26',
-          ),
-        );
-
-        final result = await execute(
-          workflow(captureService: captureService),
-          triggerTokens: {
-            dayAgentCaptureSubmittedToken('cap-a'),
-            dayAgentCaptureSubmittedToken('cap-b'),
-          },
-        );
-
-        expect(result.success, isFalse);
-        expect(
-          result.error,
-          contains('Ambiguous day workspace across captures'),
-        );
-        expect(conversationRepository.lastUserMessage, isNull);
       },
     );
 
@@ -318,67 +206,44 @@ void main() {
   // finished and re-armed itself. This gate stops that wake before any context
   // is assembled or the model is called.
   group('wake trace', () {
-    test('publishes every phase, the model and the tool calls of a draft '
-        'wake, and logs one timing line', () async {
-      final bus = DayAgentWakeProgressBus();
-      addTearDown(bus.dispose);
+    test('logs each phase it enters and one timing line naming the wake '
+        'kind, the model and the tool calls', () async {
       final planService = MockDayAgentPlanService();
-      final baselineBlock = closedBaselineBlock(taskId: 'task-selected');
-      stubDraftingPlanContext(
-        planService,
-        baselinePlan: closedBaselinePlan(baselineBlock),
-        decidedTasks: const [
-          DecidedTaskRef(
-            id: 'task-selected',
-            title: 'Represented task',
-            categoryId: 'work',
-          ),
-        ],
+      when(
+        () => planService.executeTool(
+          agentId: agentId,
+          threadId: threadId,
+          runKey: runKey,
+          toolName: DayAgentToolNames.draftDayPlan,
+          args: any(named: 'args'),
+          planningConfig: any(named: 'planningConfig'),
+          planningSnapshotAt: any(named: 'planningSnapshotAt'),
+          planningBaselinePlan: any(named: 'planningBaselinePlan'),
+        ),
+      ).thenAnswer(
+        (_) async => DayAgentDirectToolResult.success(const {
+          'planId': 'day_agent_plan:dayplan-2026-05-25',
+        }),
       );
-      stubSuccessfulDraftToolCall(planService);
       conversationRepository.toolCalls = [
         toolCall(
           id: 'draft-call',
           name: DayAgentToolNames.draftDayPlan,
-          args: {
-            'dayId': dayId,
-            'blocks': [closedBaselineBlockArgs(baselineBlock)],
-          },
+          args: {'dayId': dayId, 'blocks': <Object?>[]},
         ),
       ];
 
       final result = await withClock(
         Clock.fixed(DateTime(2026, 5, 25, 18)),
-        () => workflow(planService: planService, progressBus: bus).execute(
+        () => workflow(planService: planService).execute(
           agentIdentity: identity(),
           runKey: runKey,
-          triggerTokens: {
-            dayAgentDraftingToken(dayId),
-            dayAgentPlanningDayToken(dayId),
-          },
+          triggerTokens: {dayAgentPlanningDayToken(dayId)},
           threadId: threadId,
         ),
       );
 
       expect(result.success, isTrue, reason: result.error);
-      final wake = bus.statusFor(dayId).wake!;
-      expect(wake.step, DayAgentWakeStep.completed);
-      expect(wake.runKey, runKey);
-      expect(wake.modelId, 'models/day');
-      expect(wake.promptChars, conversationRepository.lastUserMessage!.length);
-      expect(
-        [for (final timing in wake.completedSteps) timing.step],
-        [
-          DayAgentWakeStep.preparingContext,
-          DayAgentWakeStep.compactingMemory,
-          DayAgentWakeStep.assemblingPrompt,
-          DayAgentWakeStep.runningTool,
-          DayAgentWakeStep.saving,
-        ],
-      );
-      final call = wake.toolCalls.single;
-      expect(call.name, DayAgentToolNames.draftDayPlan);
-      expect(call.succeeded, isTrue);
       // The provider turns are observed through the traced repository the
       // conversation is handed.
       expect(
@@ -394,7 +259,7 @@ void main() {
       ).captured.cast<String>();
       final summary = logged.singleWhere((l) => l.startsWith('wake trace:'));
       expect(summary, contains('wake trace: ok'));
-      expect(summary, contains('kind=draft'));
+      expect(summary, contains('kind=general'));
       expect(summary, contains('model=models/day'));
       expect(summary, contains('tools=[draft_day_plan:'));
       expect(
@@ -412,31 +277,32 @@ void main() {
       );
     });
 
-    test(
-      'a wake whose inference throws finishes its trace failed',
-      () async {
-        final bus = DayAgentWakeProgressBus();
-        addTearDown(bus.dispose);
-        conversationRepository.errorToThrow = Exception('provider down');
+    test('a wake whose inference throws logs its trace failed', () async {
+      conversationRepository.errorToThrow = Exception('provider down');
 
-        final result = await withClock(
-          Clock.fixed(DateTime(2026, 5, 25, 9)),
-          () => workflow(progressBus: bus).execute(
-            agentIdentity: identity(),
-            runKey: runKey,
-            triggerTokens: {dayAgentPlanningDayToken(dayId)},
-            threadId: threadId,
-          ),
-        );
+      final result = await withClock(
+        Clock.fixed(DateTime(2026, 5, 25, 9)),
+        () => workflow().execute(
+          agentIdentity: identity(),
+          runKey: runKey,
+          triggerTokens: {dayAgentPlanningDayToken(dayId)},
+          threadId: threadId,
+        ),
+      );
 
-        expect(result.success, isFalse);
-        final wake = bus.statusFor(dayId).wake!;
-        expect(wake.step, DayAgentWakeStep.failed);
-        // The wake result's sanitized error, never the raw exception text.
-        expect(wake.error, result.error);
-        expect(wake.error, isNot(contains('provider down')));
-      },
-    );
+      expect(result.success, isFalse);
+      final logged = verify(
+        () => domainLogger.log(
+          LogDomain.agentWorkflow,
+          captureAny(),
+          subDomain: 'wakeTrace',
+        ),
+      ).captured.cast<String>();
+      expect(
+        logged.singleWhere((l) => l.startsWith('wake trace:')),
+        startsWith('wake trace: failed'),
+      );
+    });
   });
 
   group('stale-day wake gate', () {

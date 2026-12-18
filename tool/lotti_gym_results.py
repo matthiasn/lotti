@@ -77,7 +77,7 @@ def normalize(suite, artifact, expected, model, *, test_passed):
             }
         ]
 
-    key = {"planning": "judgeBundle", "journey": "runs", "compaction": "cases"}.get(
+    key = {"compaction": "cases"}.get(
         adapter, "results"
     )
     rows = [artifact] if adapter in ("wake", "workflow") else artifact.get(key)
@@ -116,37 +116,6 @@ def normalize(suite, artifact, expected, model, *, test_passed):
             credits = _sum_known(
                 e.get("credits") for e in _objects(row.get("consumptionEvents", []))
             )
-        elif adapter == "planning":
-            case = _object(row.get("scenario", {})).get("id")
-            if row.get("cell") != f"{case}/{model}/baseline#1":
-                raise InvalidArtifact("Unexpected planning model, variant or sample")
-            actual_model = model
-            constraints = _object(row.get("constraints", {}))
-            for constraint in constraints.values():
-                _object(constraint)
-            objective = [
-                c.get("passed")
-                for c in constraints.values()
-                if c.get("kind") == "objective" and c.get("passed") is not None
-            ]
-            passed = bool(objective) and all(v is True for v in objective)
-            review = not objective
-            error = _object(row.get("job", {})).get("error")
-            latency = _object(row.get("job", {})).get("latencyMs")
-            credits = _object(row.get("cost", {})).get("credits")
-            detail = ", ".join(
-                k
-                for k, c in constraints.items()
-                if c.get("kind") == "objective" and c.get("passed") is False
-            )
-        elif adapter == "journey":
-            # This driver collects metrics, but does not implement a complete
-            # quality grader. A successful journey must not become a free pass.
-            error = error or row.get("metricsError")
-            latency = row.get("userVisibleLatencyMs")
-            passed = False
-            review = True
-            detail = "Journey metrics require review; no complete quality grader."
         elif adapter == "compaction":
             case = f"{row.get('fixtureId')}/{row.get('strategyId')}"
             passed = _object(row.get("wake", {})).get("statusCorrect") is True
@@ -356,17 +325,6 @@ def compare_baseline(manifest, summary, baseline_directory):
             or before["verdict"] == "incomplete"
             or current["verdict"] == "incomplete"
         ):
-            continue
-        if current["suite"] == "day-planning" and manifest.get(
-            "evaluationDate"
-        ) != baseline.get("evaluationDate"):
-            rows.append(
-                {
-                    "suite": current["suite"],
-                    "status": "not_comparable",
-                    "reason": "Day-dependent planning fixtures were evaluated on different dates.",
-                }
-            )
             continue
         if current["suite"] in ("query-reports", "query", "query-actions") and (
             not manifest.get("summaryFixtureHash")

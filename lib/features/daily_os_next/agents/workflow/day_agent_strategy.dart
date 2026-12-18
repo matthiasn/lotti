@@ -85,8 +85,6 @@ class DayAgentStrategy extends ConversationStrategy {
     required this.runKey,
     required this.executeToolHandler,
     required this.domainLogger,
-    this.terminalToolNames = const {},
-    this.requiresAttentionBeforeClosedDraft = false,
     this.chat,
   });
 
@@ -108,22 +106,6 @@ class DayAgentStrategy extends ConversationStrategy {
   /// Structured logger.
   final DomainLogger domainLogger;
 
-  /// Successful tools that complete this particular wake immediately.
-  ///
-  /// The workflow derives this from the wake mode. The same tool name can be
-  /// valid but non-terminal in another mode, so terminal behavior must not be
-  /// inferred globally from the tool itself.
-  final Set<String> terminalToolNames;
-
-  /// Whether the only legal closed-window `draft_day_plan` would omit trusted
-  /// selected or binding work.
-  ///
-  /// The workflow derives this from its drafting context and binding
-  /// directive, never from model-authored tool arguments. When true, the
-  /// strategy requires a successful `attentionNeeded` status earlier in the
-  /// same wake before accepting the terminal artifact.
-  final bool requiresAttentionBeforeClosedDraft;
-
   /// The day chat this wake answers, or null when it answers none. A chat
   /// wake refuses a draft its [DayChatContext.checkDraft] refuses, and holds
   /// a reply that follows no plan change once, so a reply cannot announce a
@@ -131,9 +113,6 @@ class DayAgentStrategy extends ConversationStrategy {
   final DayChatContext? chat;
 
   final _observations = <ObservationRecord>[];
-  var _didPersistCaptureParse = false;
-  var _didPersistDraftDayPlan = false;
-  var _didRaiseAttentionStatus = false;
   var _didChangePlan = false;
   var _replyHeld = false;
   String? _finalResponse;
@@ -143,12 +122,6 @@ class DayAgentStrategy extends ConversationStrategy {
   /// Returns observations accumulated from `record_observations` calls.
   List<ObservationRecord> extractObservations() =>
       List.unmodifiable(_observations);
-
-  /// Whether this wake successfully persisted a plan via `draft_day_plan`.
-  bool get didPersistDraftDayPlan => _didPersistDraftDayPlan;
-
-  /// Whether this wake successfully persisted parsed capture items.
-  bool get didPersistCaptureParse => _didPersistCaptureParse;
 
   /// Called by the workflow after the conversation loop finishes.
   void recordFinalResponse(String? content) {
@@ -204,20 +177,6 @@ class DayAgentStrategy extends ConversationStrategy {
         continue;
       }
 
-      // A chat turn is not offered this tool; a model that names it anyway
-      // must not create a task the user never approved.
-      if (chat != null && toolName == DayAgentToolNames.createTaskFromPhrase) {
-        const errorMsg =
-            'Error: a chat turn creates no task. Call propose_task; the user '
-            'creates it from the proposal.';
-        manager.addToolResponse(toolCallId: call.id, response: errorMsg);
-        await _recordToolResultMessage(
-          toolName: toolName,
-          errorMessage: errorMsg,
-        );
-        continue;
-      }
-
       if (toolName == DayAgentToolNames.replyToUser) {
         // Not logged as a generic action: the workflow writes the one reply
         // row the chat shows, under a stable id.
@@ -258,29 +217,13 @@ class DayAgentStrategy extends ConversationStrategy {
 
       if (DayAgentToolNames.isWorkflowHandlerTool(toolName)) {
         late final DayAgentToolResult result;
-        if (toolName == DayAgentToolNames.draftDayPlan &&
-            requiresAttentionBeforeClosedDraft &&
-            !_didRaiseAttentionStatus) {
-          result = const DayAgentToolResult(
-            success: false,
-            output:
-                'Error: selected or binding work would be omitted by this '
-                'empty closed draft. Successfully call raise_day_status with '
-                'status attentionNeeded before retrying draft_day_plan.',
-          );
-        } else if (toolName == DayAgentToolNames.draftDayPlan
+        if (toolName == DayAgentToolNames.draftDayPlan
                 ? chat?.checkDraft(args)
                 : null
             case final refusal?) {
           result = DayAgentToolResult(success: false, output: refusal);
         } else {
           result = await executeToolHandler(toolName, args, manager);
-        }
-        var persistedArtifact = false;
-        if (toolName == DayAgentToolNames.parseCaptureToItems &&
-            _didPersistCaptureParseResult(result)) {
-          _didPersistCaptureParse = true;
-          persistedArtifact = true;
         }
         if (toolName == DayAgentToolNames.proposeTask) {
           if (_outputId(result, 'proposalId') case final id?) {
@@ -292,39 +235,16 @@ class DayAgentStrategy extends ConversationStrategy {
             _proposalIds.add(id);
           }
         }
-        if (toolName == DayAgentToolNames.draftDayPlan && result.success) {
-          _didPersistDraftDayPlan = true;
-          persistedArtifact = true;
-        }
         if ((toolName == DayAgentToolNames.draftDayPlan ||
                 toolName == DayAgentToolNames.proposePlanDiff) &&
             result.success) {
           _didChangePlan = true;
-        }
-        if (toolName == DayAgentToolNames.raiseDayStatus &&
-            result.success &&
-            args['status'] is String &&
-            (args['status'] as String).trim() == 'attentionNeeded') {
-          _didRaiseAttentionStatus = true;
         }
         manager.addToolResponse(toolCallId: call.id, response: result.output);
         await _recordToolResultMessage(
           toolName: toolName,
           errorMessage: result.success ? null : result.output,
         );
-        if (persistedArtifact && terminalToolNames.contains(toolName)) {
-          // A provider may batch multiple tool calls in one response. Once
-          // this wake's terminal artifact is durable, later calls must not
-          // mutate state after the artifact that ends the conversation. Keep
-          // them in the durable log as rejected so evaluation cannot mistake
-          // an unexecuted ordering violation for compliant output.
-          await _recordCallsSkippedAfterTerminalArtifact(
-            calls: toolCalls.skip(index + 1),
-            terminalToolName: toolName,
-            manager: manager,
-          );
-          return ConversationAction.complete;
-        }
         continue;
       }
 
@@ -337,34 +257,6 @@ class DayAgentStrategy extends ConversationStrategy {
     }
 
     return ConversationAction.continueConversation;
-  }
-
-  Future<void> _recordCallsSkippedAfterTerminalArtifact({
-    required Iterable<ToolCall> calls,
-    required String terminalToolName,
-    required ConversationManager manager,
-  }) async {
-    final errorMessage =
-        'Error: skipped because terminal tool "$terminalToolName" already '
-        'persisted this wake artifact.';
-    for (final call in calls) {
-      final toolName = call.function.name;
-      try {
-        final args = _parseToolArguments(call.function.arguments);
-        await _recordActionMessage(toolName: toolName, args: args);
-      } catch (_) {
-        // The skipped rejection remains the primary result. A malformed call
-        // has no structured arguments to attach to its action log.
-      }
-      manager.addToolResponse(
-        toolCallId: call.id,
-        response: errorMessage,
-      );
-      await _recordToolResultMessage(
-        toolName: toolName,
-        errorMessage: errorMessage,
-      );
-    }
   }
 
   /// The id under [key] in a successful tool's JSON output: the task
@@ -381,20 +273,6 @@ class DayAgentStrategy extends ConversationStrategy {
       };
     } on FormatException {
       return null;
-    }
-  }
-
-  bool _didPersistCaptureParseResult(DayAgentToolResult result) {
-    if (!result.success) return false;
-    try {
-      final decoded = jsonDecode(result.output);
-      if (decoded is Map) {
-        final items = decoded['items'];
-        return items is List;
-      }
-      return false;
-    } catch (_) {
-      return false;
     }
   }
 

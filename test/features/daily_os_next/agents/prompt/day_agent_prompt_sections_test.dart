@@ -115,23 +115,6 @@ void main() {
       );
     });
 
-    test('omits null and empty sections', () {
-      final out =
-          (DayAgentPromptSections()
-                ..addText(DayAgentPromptTags.dayId, null)
-                ..addText(DayAgentPromptTags.planDate, '')
-                ..addJson(DayAgentPromptTags.capture, null)
-                ..addPreRendered(DayAgentPromptTags.recentDays, '')
-                ..addText(DayAgentPromptTags.currentLocalTime, 'T'))
-              .build();
-      final parsed = ParsedDayAgentPrompt(out);
-      expect(parsed.has(DayAgentPromptTags.dayId), isFalse);
-      expect(parsed.has(DayAgentPromptTags.planDate), isFalse);
-      expect(parsed.has(DayAgentPromptTags.capture), isFalse);
-      expect(parsed.has(DayAgentPromptTags.recentDays), isFalse);
-      expect(parsed.section(DayAgentPromptTags.currentLocalTime), 'T');
-    });
-
     Glados2<String, String>(
       any.promptTag,
       any.fuzzBody,

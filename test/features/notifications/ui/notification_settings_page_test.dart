@@ -23,7 +23,6 @@ const List<String> _kindFlags = [
   notifyGoalAlertsFlag,
   notifyHabitRemindersFlag,
   notifyHabitAutoCompletionsFlag,
-  notifyDayPlanOutcomesFlag,
   notifySyncConflictsFlag,
   showTaskBadgeFlag,
 ];
@@ -274,7 +273,7 @@ void main() {
     await pumpPage(tester);
 
     expect(rowOf(notifyGoalAlertsFlag), findsNothing);
-    expect(listedRows(tester)[1], hasLength(6));
+    expect(listedRows(tester)[1], hasLength(5));
   });
 
   testWidgets('shows nothing until the flags arrive', (tester) async {

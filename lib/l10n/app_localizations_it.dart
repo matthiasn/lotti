@@ -4990,42 +4990,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'azione non è stata completata. La tua registrazione è ancora al sicuro: riprova.';
 
   @override
-  String get dailyOsNextActivityAgentActionFailed =>
-      'L’azione non è stata completata. Non è andato perso nulla: riprova.';
-
-  @override
-  String get dailyOsNextActivityAgentJobDraft =>
-      'La creazione del tuo piano della giornata non è stata completata.';
-
-  @override
-  String get dailyOsNextActivityAgentJobModelFailed =>
-      'Il modello IA non è riuscito a completarlo.';
-
-  @override
-  String get dailyOsNextActivityAgentJobNoPlan =>
-      'Non c’è ancora un piano della giornata da aggiornare.';
-
-  @override
-  String get dailyOsNextActivityAgentJobParse =>
-      'La lettura del tuo check-in non è stata completata.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRefine =>
-      'L’aggiornamento del tuo piano della giornata non è stato completato.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRetryHint =>
-      'Non è andato perso nulla. Riprova quando vuoi.';
-
-  @override
-  String get dailyOsNextActivityAgentJobSetupRequired =>
-      'Non è ancora configurato nessun modello IA per la pianificazione.';
-
-  @override
-  String get dailyOsNextActivityAgentJobTemporary =>
-      'Il servizio IA era occupato o irraggiungibile.';
-
-  @override
   String get dailyOsNextActivityDaySummary => 'Riepilogo della giornata';
 
   @override
@@ -5072,10 +5036,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsNextActivityNeedsYou => 'Ti aspetta';
 
   @override
-  String get dailyOsNextActivityOpenAiSetup =>
-      'Apri la configurazione di Daily OS';
-
-  @override
   String get dailyOsNextActivityOpenSetup =>
       'Apri la configurazione della trascrizione';
 
@@ -5094,9 +5054,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dailyOsNextActivityRetryLoad => 'Riprova a caricare';
-
-  @override
-  String get dailyOsNextActivityRetryStep => 'Riprova';
 
   @override
   String get dailyOsNextActivitySaved => 'Salvato in locale';
@@ -5515,38 +5472,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextPlanChangesFailedNotificationBody =>
-      'Apri Lotti per vedere cos\'è successo e riprova.';
-
-  @override
-  String get dailyOsNextPlanChangesFailedNotificationTitle =>
-      'Le modifiche al piano non sono state completate';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationBody =>
-      'Le modifiche proposte aspettano la tua revisione.';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationTitle =>
-      'Le modifiche al piano sono pronte';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationBody =>
-      'Apri Lotti per vedere cos\'è successo e riprova.';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationTitle =>
-      'Il piano della giornata non è stato completato';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationBody =>
-      'La bozza aspetta la tua revisione.';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationTitle =>
-      'Il piano della giornata è pronto';
-
-  @override
   String get dailyOsNextPlanViewActivity => 'Attività';
 
   @override
@@ -5793,23 +5718,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get dailyOsSettingsSubtitle =>
       'Scegli come Daily OS ti chiama e quale profilo di inferenza pianifica le tue giornate.';
-
-  @override
-  String get dailyOsSettingsTimeoutDescription =>
-      'Per quanto tempo Daily OS aspetta che il modello prepari la tua giornata prima di rinunciare. I modelli più lenti, come quelli locali, possono richiedere più tempo.';
-
-  @override
-  String dailyOsSettingsTimeoutMinutes(int count) {
-    return '$count min';
-  }
-
-  @override
-  String dailyOsSettingsTimeoutSeconds(int count) {
-    return '$count s';
-  }
-
-  @override
-  String get dailyOsSettingsTimeoutTitle => 'Tempo limite di pianificazione';
 
   @override
   String get dailyOsSettingsTitle => 'Daily OS';
@@ -16634,14 +16542,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsNotificationsCheckInRemindersTitle =>
       'Promemoria di contatto';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesDescription =>
-      'Quando un piano della giornata preparato in background è pronto o non è stato completato.';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesTitle =>
-      'Esiti del piano della giornata';
 
   @override
   String get settingsNotificationsExplanation =>
