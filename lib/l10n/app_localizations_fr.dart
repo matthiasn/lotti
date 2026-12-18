@@ -5686,8 +5686,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tâches sont à faire d\'ici ce jour :',
-      one: 'Une tâche est à faire d\'ici ce jour :',
+      other: '$count tâches sont à faire ce jour-là :',
+      one: 'Une tâche est à faire ce jour-là :',
     );
     return '$_temp0';
   }

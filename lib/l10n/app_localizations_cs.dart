@@ -5694,9 +5694,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count úkolů má termín nejpozději tento den:',
-      few: '$count úkoly mají termín nejpozději tento den:',
-      one: 'Jeden úkol má termín nejpozději tento den:',
+      other: '$count úkolů má termín tento den:',
+      few: '$count úkoly mají termín tento den:',
+      one: 'Jeden úkol má termín tento den:',
     );
     return '$_temp0';
   }

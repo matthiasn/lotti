@@ -2707,7 +2707,7 @@
   "dailyOsPlannerChatTitle": "Planejador",
   "dailyOsPlannerOpenerAsk": "Tens compromissos fixos antes de eu planear o dia?",
   "dailyOsPlannerOpenerAskWithDue": "Vou planeá-las primeiro. Tens compromissos fixos?",
-  "dailyOsPlannerOpenerDue": "{count, plural, =1{Uma tarefa vence até este dia:} other{{count} tarefas vencem até este dia:}}",
+  "dailyOsPlannerOpenerDue": "{count, plural, =1{Uma tarefa vence neste dia:} other{{count} tarefas vencem neste dia:}}",
   "dailyOsPlannerOpenerMore": "e mais {count}",
   "dailyOsPlannerOpenerPlanIt": "Sem compromissos fixos, planeia o meu dia",
   "dailyOsPlannerTaskProposalCreate": "Criar tarefa",

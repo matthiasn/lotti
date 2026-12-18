@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:lotti/classes/day_plan.dart' show localDay;
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/conversions.dart';
@@ -8,8 +9,8 @@ import 'package:lotti/utils/day_agent_capture_helpers.dart';
 /// The bounded open-task corpus two agents embed in a prompt: the day agent's
 /// capture wake (`DayAgentCorpusService`) and the front agent's routing index.
 ///
-/// One ordering, written once: tasks due on or before [day] first — overdue
-/// work is what a user most often means — then the open tasks the day-agent
+/// One ordering, written once: tasks due on [day] first, then overdue ones —
+/// what a user most often means — then the open tasks the day-agent
 /// corpus query returns, closed tasks skipped, the allow-list applied, each
 /// task once, at most [limit]. Both callers shape their own rows from the
 /// result; neither re-derives the order, so a corpus built here for either
@@ -26,9 +27,19 @@ Future<List<Task>> readOpenTaskCorpus({
     limit: limit,
   );
   final overdueAndToday = await journalDb.getTasksDueOnOrBefore(dayStart);
+  // The day's own due work first, so a long overdue backlog cannot push it
+  // past [limit].
+  bool dueOnDay(Task task) {
+    final due = task.data.due;
+    return due != null && !due.isBefore(dayStart);
+  }
 
   final byId = <String, Task>{};
-  for (final task in [...overdueAndToday, ...openTasks]) {
+  for (final task in [
+    ...overdueAndToday.where(dueOnDay),
+    ...overdueAndToday.whereNot(dueOnDay),
+    ...openTasks,
+  ]) {
     if (isClosedTask(task)) continue;
     if (!categoryAllowed(task.meta.categoryId, allowedCategoryIds)) continue;
     byId.putIfAbsent(task.id, () => task);

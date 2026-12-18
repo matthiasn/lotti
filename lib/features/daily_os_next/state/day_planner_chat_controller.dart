@@ -66,7 +66,7 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   Future<void> sendText(String text) async {
     final message = text.trim();
     if (state.isSending || message.isEmpty) return;
-    state = DayPlannerChatState(draft: state.draft, isSending: true);
+    state = _sending(message);
     await _run(
       message,
       null,
@@ -82,7 +82,7 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
     final failed = state.failedMessage;
     final messageId = state.failedMessageId;
     if (failed == null || state.isSending) return;
-    state = DayPlannerChatState(draft: state.draft, isSending: true);
+    state = _sending(failed);
     final service = ref.read(dayPlannerChatServiceProvider);
     await _run(
       failed,
@@ -104,25 +104,41 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   ) async {
     try {
       await turn();
-      state = const DayPlannerChatState();
+      // Words the box held besides the ones sent stay in it.
+      state = DayPlannerChatState(draft: state.draft);
       // The turn may have planned the day: the offer to plan it comes down
       // and the planning goal counts it. Not the turn's failure if it fails.
       ref.read(eveningPlanPromptsProvider).onDayPlanned(_day).ignore();
     } on DayChatTurnException catch (error) {
+      final stored = error.messageId ?? messageId;
       state = DayPlannerChatState(
-        draft: state.draft,
+        draft: _draftAfterFailure(message, stored: stored),
         failedMessage: message,
-        failedMessageId: error.messageId ?? messageId,
+        failedMessageId: stored,
         failureCause: error.cause,
       );
     } on Object {
       state = DayPlannerChatState(
-        draft: state.draft,
+        draft: _draftAfterFailure(message, stored: messageId),
         failedMessage: message,
         failedMessageId: messageId,
       );
     }
   }
+
+  /// The words leave the box as they are sent — the thread shows them as
+  /// the user's turn, with the planner's dots under it. Other words in the
+  /// box, when a tapped reply or Retry sends something else, stay.
+  DayPlannerChatState _sending(String message) => DayPlannerChatState(
+    draft: state.draft.trim() == message ? '' : state.draft,
+    isSending: true,
+  );
+
+  /// A stored turn already shows in the thread, so its words stay out of
+  /// the box; words that never got stored come back to it, unless the box
+  /// holds something else by now.
+  String _draftAfterFailure(String message, {required String? stored}) =>
+      stored == null && state.draft.isEmpty ? message : state.draft;
 }
 
 /// Whether the user opened (true) or closed (false) the day's planning chat;

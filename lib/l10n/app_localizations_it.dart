@@ -5676,8 +5676,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count attività scadono entro questo giorno:',
-      one: 'Un\'attività scade entro questo giorno:',
+      other: '$count attività scadono in questo giorno:',
+      one: 'Un\'attività scade in questo giorno:',
     );
     return '$_temp0';
   }

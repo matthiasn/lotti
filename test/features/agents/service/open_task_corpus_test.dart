@@ -102,6 +102,36 @@ void main() {
       ).called(1);
     });
 
+    test("the day's own due work comes before an overdue backlog, so the "
+        'limit cannot drop it', () async {
+      Task dueOn(String id, DateTime due) {
+        final task = _task(id: id, title: id);
+        return task.copyWith(data: task.data.copyWith(due: due));
+      }
+
+      when(() => journalDb.getTasksDueOnOrBefore(any())).thenAnswer(
+        (_) async => [
+          dueOn('overdue-1', DateTime(2026, 5, 20)),
+          dueOn('overdue-2', DateTime(2026, 5, 24, 23, 59)),
+          dueOn('today', DateTime(2026, 5, 25, 9)),
+        ],
+      );
+      when(
+        () => journalDb.getOpenTasksForDayAgentCorpus(
+          categoryIds: any(named: 'categoryIds'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer((_) async => const []);
+
+      final corpus = await readOpenTaskCorpus(
+        journalDb: journalDb,
+        allowedCategoryIds: const {},
+        day: _day,
+        limit: 2,
+      );
+      expect(corpus.map((t) => t.id), ['today', 'overdue-1']);
+    });
+
     test('stops at the limit, due work first', () async {
       when(
         () => journalDb.getTasksDueOnOrBefore(any()),

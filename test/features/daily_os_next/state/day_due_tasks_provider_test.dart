@@ -78,7 +78,7 @@ void main() {
     });
   });
 
-  group('dayDueByProvider', () {
+  group('dayOpenDueTasksProvider', () {
     late StreamController<Set<String>> updates;
     late TestGetItMocks mocks;
     late ProviderContainer container;
@@ -94,11 +94,12 @@ void main() {
       when(
         () => mocks.updateNotifications.updateStream,
       ).thenAnswer((_) => updates.stream);
-      when(() => mocks.journalDb.getTasksDueOnOrBefore(_day)).thenAnswer(
+      when(() => mocks.journalDb.getTasksDueOn(_day)).thenAnswer(
         (_) async => [
           task('b', 'Water plants', _day),
           task('a', 'File taxes', _day),
-          task('old', 'Renew permit', DateTime(2026, 6)),
+          task('noon', 'Call the bank', DateTime(2026, 6, 8, 12)),
+          task('early', 'Renew permit', DateTime(2026, 6, 8, 7)),
         ],
       );
       container = ProviderContainer(overrides: getItServiceOverrides());
@@ -110,17 +111,16 @@ void main() {
       await tearDownTestGetIt();
     });
 
-    test(
-      'lists what is due by the day, earliest first, then by title',
-      () async {
-        final due = await container.read(dayDueByProvider(_day).future);
+    test('lists what is due on the day, earliest first, then by title, and '
+        'never reads the overdue backlog', () async {
+      final due = await container.read(dayOpenDueTasksProvider(_day).future);
 
-        expect(due.map((t) => t.meta.id), ['old', 'a', 'b']);
-      },
-    );
+      expect(due.map((t) => t.meta.id), ['a', 'b', 'early', 'noon']);
+      verifyNever(() => mocks.journalDb.getTasksDueOnOrBefore(any()));
+    });
 
     test('reloads on a task change', () async {
-      final provider = dayDueByProvider(_day);
+      final provider = dayOpenDueTasksProvider(_day);
       final subscription = container.listen(provider, (_, _) {});
       addTearDown(subscription.close);
       await container.read(provider.future);
@@ -128,12 +128,12 @@ void main() {
       updates.add({'some-image', imageNotification});
       await Future<void>.value();
       await container.read(provider.future);
-      verify(() => mocks.journalDb.getTasksDueOnOrBefore(_day)).called(1);
+      verify(() => mocks.journalDb.getTasksDueOn(_day)).called(1);
 
       updates.add({'task-1', taskNotification});
       await Future<void>.value();
       await container.read(provider.future);
-      verify(() => mocks.journalDb.getTasksDueOnOrBefore(_day)).called(1);
+      verify(() => mocks.journalDb.getTasksDueOn(_day)).called(1);
     });
   });
 }

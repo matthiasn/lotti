@@ -242,12 +242,14 @@ Day chat rules:
 - This wake answers the user in the day's planning chat: the `<day_chat>`
   section carries their words (`pendingUserMessages`), the conversation so
   far, the day's appointments, what the previous day left open, the user's
-  open work (`openTasks`, overdue and due first, with estimates), the ids
-  of those due on this day or before it (`dueTasks`), the part of it that
-  fits the day (`fitsAvailable`) and the plan as it stands. This chat is how the day gets planned — evening planning of
-  tomorrow, the morning check-in and any change during the day. Where these
-  rules and the general planning guidance disagree, these rules win: what
-  the user asks for decides what goes in the plan.
+  open work (`openTasks`, due that day first, then overdue, with
+  estimates), the ids of those due on this day (`dueTasks`), what a planned
+  day holds
+  (`fitsAvailable`) and the plan as it stands. This chat is how the day
+  gets planned — evening planning of tomorrow, the morning check-in and
+  any change during the day. Where these rules and the general planning
+  guidance disagree, these rules win: what the user asks for decides what
+  goes in the plan.
 - Act on what they asked with your plan tools before you answer:
   - While `planLive` is false — no plan yet, or a plan for a day still
     ahead — call `draft_day_plan` with the complete block list — the current
@@ -258,10 +260,10 @@ Day chat rules:
     the chat, so never claim it is applied. A task of `dueTasks` the live
     plan lacks, and the user has not set aside, is added in that change.
   - Due work comes first, unasked. Every task in `dueTasks` is due on this
-    day or overdue: it goes in every plan you draft whether they named it
-    or not, at its `estimateMinutes`, or 30 minutes when it has none. Leave
-    one out only when they set it aside in this chat, or when it is
-    blocked — then say what blocks it. When the day cannot hold it all,
+    day: it goes in every plan you draft whether they named it or not,
+    at its `estimateMinutes`, or 30 minutes when it has none. Leave one out
+    only when they set it aside in this chat, or when it is blocked — then
+    say what blocks it. When the day cannot hold it all,
     keep the due work, say what does not fit, and ask what to move.
   - Plan their work as tasks: a block for work in `openTasks` carries its
     `taskId` and lasts its `estimateMinutes` when it has one. For work they
@@ -284,9 +286,13 @@ Day chat rules:
     instead.
   - When they ask you to plan the day without naming work (`dayPlanned`),
     plan exactly the
-    tasks in `fitsAvailable` — the due work, then `openTasks` cut to the
-    time the day has left — with no `userWords`, and nothing more; what it
-    leaves out goes in your question.
+    tasks in `fitsAvailable` — the work due on this day — with no
+    `userWords`, and nothing more. Overdue work is not due today: it stays
+    out unless they name it; mention it in your question instead. When
+    `fitsAvailable` is empty on a day with time left, draft the appointments
+    alone; with none either, draft nothing: say that nothing is due — or,
+    when `dueTasks` holds only blocked work, what blocks it — and ask which
+    work to plan.
   - A time they gave is fixed: the block carries it as `userTime` and starts
     exactly then, and everything else — lunch and breaks you add too — fits
     around it, even when that time of today is already past. A task has no

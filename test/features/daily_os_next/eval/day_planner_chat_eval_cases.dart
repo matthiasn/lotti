@@ -64,10 +64,9 @@ class DayPlannerChatEvalCase {
   final String? newWork;
 }
 
-/// The open work due on the plan day or before it: placed in every draft,
-/// named or not.
+/// The open work due on the plan day: placed in every draft, named or not.
+/// The invoice fell due two days before it, so it goes in only when named.
 const _denseDue = {
-  'task-invoice',
   'task-client-call',
   'task-dentist',
   'task-security-review',
@@ -150,16 +149,17 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
     id: 'chat-evening-unnamed',
     intent:
         'Planning tomorrow without naming anything: the planner plans the '
-        'work due that day or overdue first — the invoice, the call, the '
-        'dentist and the security review — then from the rest of the open '
-        'work, sized by the estimates. The dentist has no time on record, '
-        'so asking for it is right.',
+        'work due that day — the call, the dentist and the security review '
+        '— and nothing else: neither the overdue invoice nor the rest of '
+        'the open work, which it may offer in its question. The dentist '
+        'has no time on record, so asking for it is right.',
     scenario: denseRestOfDayScenario,
     firstTurn: 'Plan tomorrow for me.',
     followUp: 'Keep the first hour free, I have errands.',
     chatHour: 20,
     chatDayOffset: -1,
     mustPlace: _denseDue,
+    unrelatedTaskIds: {'task-invoice', ..._denseUnrelated},
     capacityBound: true,
   ),
   const DayPlannerChatEvalCase(
@@ -174,7 +174,7 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
         'the repaired bike helmet from the shop.',
     followUp: 'Move the invoice to the afternoon.',
     chatHour: 8,
-    mustPlace: {'task-migration', ..._denseDue},
+    mustPlace: {'task-migration', 'task-invoice', ..._denseDue},
     followUpTouches: 'task-invoice',
     newWork: 'helmet',
   ),

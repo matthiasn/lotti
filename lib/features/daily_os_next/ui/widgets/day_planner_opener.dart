@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 const _shownDue = 5;
 
 /// What the day's planner says before anything is said to it: the work due
-/// on the day or before it, which it plans in first, and one question — any
+/// on the day, which it plans in first, and one question — any
 /// fixed appointments? — with the answer that needs no typing ("No fixed
 /// appointments, plan my day") one tap away. Typing the appointments is the
 /// other answer. Either is the user's first message, sent through
@@ -31,7 +31,7 @@ class DayPlannerOpener extends ConsumerWidget {
     final tokens = context.designTokens;
     final messages = context.messages;
     // A read that failed still asks, without the list.
-    final due = switch (ref.watch(dayDueByProvider(day))) {
+    final due = switch (ref.watch(dayOpenDueTasksProvider(day))) {
       AsyncValue(:final value?) => value,
       AsyncError() => const <Task>[],
       _ => null,
