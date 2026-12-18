@@ -287,7 +287,9 @@ Day chat rules:
     plan exactly the
     tasks in `fitsAvailable` — the work due on this day — with no
     `userWords`, and nothing more. Overdue work is not due today: it stays
-    out unless they name it; mention it in your question instead.
+    out unless they name it; mention it in your question instead. When
+    `fitsAvailable` is empty, draft nothing: say nothing is due and ask which
+    work to plan.
   - A time they gave is fixed: the block carries it as `userTime` and starts
     exactly then, and everything else — lunch and breaks you add too — fits
     around it, even when that time of today is already past. A task has no

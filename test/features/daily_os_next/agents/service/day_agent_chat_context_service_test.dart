@@ -261,7 +261,19 @@ void main() {
     });
 
     test('with nothing quoted, takes no open work the user did not name', () {
+      // Lunch alone is a plan; the writer keeps an empty one from a day
+      // with time left, so a day with nothing due asks instead of drafting.
       expect(context().checkDraft(draft(const [])), isNull);
+      expect(
+        context().checkDraft({'askedFor': 'dayPlanned', 'blocks': const []}),
+        allOf(contains('nothing is due'), contains('reply_to_user')),
+      );
+      expect(
+        context(
+          availableMinutes: 0,
+        ).checkDraft({'askedFor': 'dayPlanned', 'blocks': const []}),
+        isNull,
+      );
       for (final (id, title) in [
         ('invoice', 'Send the invoice'),
         ('review', 'Security review'),

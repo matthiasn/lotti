@@ -210,7 +210,10 @@ draft is checked before it is written (`DayChatContext.checkDraft`, called by
   word (by its first four letters) with the task's own title, so "let's plan
   tomorrow" carries nothing in.
 - For `dayPlanned`, every task block comes from `fitsAvailable`, so a draft
-  that pulls overdue or undated work forward is refused.
+  that pulls overdue or undated work forward is refused. With nothing due
+  and time left, an empty draft is refused too, since the writer would
+  reject it. The planner replies without a draft and asks which work to
+  plan. That reply is held once, then stands.
 - A block with a `userTime` — the time the user gave it — starts then.
 
 `blocks` is read as the writer reads it (`objectListArg`, so a JSON-encoded
