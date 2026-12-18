@@ -8,6 +8,7 @@ import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_strategy.dart';
+import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -1732,6 +1733,129 @@ void main() {
   test('the continuation prompt never nags — a no-op wake stays legal '
       '(policy row P2)', () {
     expect(strategy.getContinuationPrompt(manager), isNull);
+  });
+
+  group('a reply that announces a call it did not make (ADR 0199)', () {
+    Future<void> reply(List<String> announced) => strategy.processToolCalls(
+      toolCalls: [
+        _call(
+          name: GoalAgentToolNames.replyToUser,
+          args: {
+            'message': "Noted — I'll keep evenings in mind.",
+            'announcedActions': announced,
+          },
+        ),
+      ],
+      manager: manager,
+    );
+
+    test('gets one turn to make it, and only one', () async {
+      await reply([GoalAgentToolNames.recordGoalObservation]);
+
+      expect(
+        strategy.getContinuationPrompt(manager),
+        goalAnnouncedActionsPrompt([GoalAgentToolNames.recordGoalObservation]),
+      );
+      expect(strategy.getContinuationPrompt(manager), isNull);
+    });
+
+    test('gets no turn when the call was made beside it', () async {
+      await strategy.processToolCalls(
+        toolCalls: [
+          _call(
+            id: 'call-obs',
+            name: GoalAgentToolNames.recordGoalObservation,
+            args: {'note': 'Prefers evening check-ins.', 'priority': 'routine'},
+          ),
+        ],
+        manager: manager,
+      );
+      await reply([GoalAgentToolNames.recordGoalObservation]);
+
+      expect(strategy.getContinuationPrompt(manager), isNull);
+    });
+
+    test('still gets the turn when the call was rejected, since a rejected '
+        'call was not made', () async {
+      await strategy.processToolCalls(
+        toolCalls: [
+          _call(
+            id: 'call-obs',
+            name: GoalAgentToolNames.recordGoalObservation,
+            args: {'priority': 'routine'},
+          ),
+        ],
+        manager: manager,
+      );
+      await reply([GoalAgentToolNames.recordGoalObservation]);
+
+      expect(
+        strategy.getContinuationPrompt(manager),
+        goalAnnouncedActionsPrompt([GoalAgentToolNames.recordGoalObservation]),
+      );
+    });
+
+    test('a fact that was not kept is not made', () async {
+      await strategy.processToolCalls(
+        toolCalls: [
+          _call(
+            id: 'call-fact',
+            name: GoalAgentToolNames.rememberGoalFact,
+            args: <String, dynamic>{},
+          ),
+        ],
+        manager: manager,
+      );
+      await reply([GoalAgentToolNames.rememberGoalFact]);
+
+      expect(
+        strategy.getContinuationPrompt(manager),
+        goalAnnouncedActionsPrompt([GoalAgentToolNames.rememberGoalFact]),
+      );
+    });
+
+    test('a batch that also recalled asks for both in its one turn', () async {
+      final recalling = GoalAgentStrategy(
+        domainLogger: domainLogger,
+        syncService: syncService,
+        agentId: 'goal-1',
+        threadId: 'thread-1',
+        runKey: 'run-1',
+        knownAdIds: const {},
+        memorySearcher: (_) async => (ok: true, text: 'Nothing found.'),
+      );
+      await recalling.processToolCalls(
+        toolCalls: [
+          _call(
+            id: 'call-search',
+            name: GoalAgentToolNames.searchGoalMemory,
+            args: {'query': 'evenings'},
+          ),
+          _call(
+            name: GoalAgentToolNames.replyToUser,
+            args: {
+              'message': "I'll remember that.",
+              'announcedActions': [GoalAgentToolNames.rememberGoalFact],
+            },
+          ),
+        ],
+        manager: manager,
+      );
+
+      expect(
+        recalling.getContinuationPrompt(manager),
+        '$goalMemoryContinuationPrompt\n\n'
+        '${goalAnnouncedActionsPrompt([GoalAgentToolNames.rememberGoalFact])}',
+      );
+      expect(recalling.getContinuationPrompt(manager), isNull);
+    });
+
+    test('gets no turn for a tool the wake withheld', () async {
+      strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
+      await reply([GoalAgentToolNames.createGoalAd]);
+
+      expect(strategy.getContinuationPrompt(manager), isNull);
+    });
   });
 
   test(

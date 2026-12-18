@@ -17,6 +17,8 @@ void main() {
     for (final entry in {
       'deepseek-v4-1-flash-1017': 1048576,
       'mistral-large-4-0': 1048576,
+      'mistral-5-0-nano': 1048576,
+      'mistral-5-0-flash': 1048576,
       'ministral-3b-2512': 131072,
       'mistral-small-2603': 262144,
     }.entries) {

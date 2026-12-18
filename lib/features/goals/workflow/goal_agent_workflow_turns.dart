@@ -435,7 +435,8 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
       return await _conversationRepository.sendMessage(
         conversationId: conversationId,
         message: bannerCreated
-            ? 'A banner was created in this wake. Call reply_to_user now with '
+            ? 'A banner was created earlier in this wake, so its call is '
+                  'made and you may confirm it. Call reply_to_user now with '
                   'a brief goal-focused confirmation. Do not mention cooldown.'
             : 'The user is waiting for an answer. Call reply_to_user now with '
                   'a brief response focused only on this goal and its FACTS.',

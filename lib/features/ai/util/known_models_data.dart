@@ -767,6 +767,30 @@ const List<KnownModel> mistralModels = [
         "Mistral's frontier multimodal reasoning model. Used for the "
         'demanding thinking tasks. Supports function calling and vision.',
   ),
+  // Mistral 5 previews: always reason, effort `low` or `high` (see
+  // [mistralAlwaysReasoningModelIds]). Not bound by any profile.
+  KnownModel(
+    providerModelId: mistral5FlashModelId,
+    name: 'Mistral 5 Flash',
+    inputModalities: [Modality.text, Modality.image],
+    outputModalities: [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description:
+        'Open-weight reasoning model (preview) with vision and function '
+        'calling.',
+  ),
+  KnownModel(
+    providerModelId: mistral5NanoModelId,
+    name: 'Mistral 5 Nano',
+    inputModalities: [Modality.text, Modality.image],
+    outputModalities: [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description:
+        'Small open-weight reasoning model (preview) with vision and '
+        'function calling.',
+  ),
   // Balanced alternative. Tracks the latest Mistral Medium release via the
   // `-latest` alias.
   KnownModel(

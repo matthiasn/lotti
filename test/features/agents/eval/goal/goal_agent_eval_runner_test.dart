@@ -5,6 +5,7 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/features/agents/memory/memory_search.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor_models.dart';
+import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -1272,6 +1273,153 @@ void main() {
       expect(strategy.getContinuationPrompt(manager), isNull);
     });
 
+    test('mirrors production: a reply announcing a call it did not make gets '
+        'one turn to make it, within the tools offered (ADR 0199)', () async {
+      ToolCall call(String name, Map<String, Object?> args) => ToolCall(
+        id: 'call-$name',
+        type: 'function',
+        function: FunctionCall(name: name, arguments: jsonEncode(args)),
+      );
+      final strategy = GoalAgentEvalStrategy()
+        ..offeredToolNames = {
+          GoalAgentToolNames.replyToUser,
+          GoalAgentToolNames.rememberGoalFact,
+          GoalAgentToolNames.recordGoalObservation,
+        }
+        ..beginExchange(0);
+
+      await strategy.processToolCalls(
+        toolCalls: [
+          call(GoalAgentToolNames.recordGoalObservation, {'note': 'n'}),
+          call(GoalAgentToolNames.replyToUser, {
+            'message': "I'll remember that.",
+            'announcedActions': [
+              GoalAgentToolNames.rememberGoalFact,
+              GoalAgentToolNames.recordGoalObservation,
+              GoalAgentToolNames.createGoalAd,
+            ],
+          }),
+        ],
+        manager: manager,
+      );
+
+      expect(
+        strategy.getContinuationPrompt(manager),
+        goalAnnouncedActionsPrompt([GoalAgentToolNames.rememberGoalFact]),
+      );
+      expect(strategy.getContinuationPrompt(manager), isNull);
+
+      // A new exchange is a new wake: it may be asked once again.
+      strategy.beginExchange(1);
+      await strategy.processToolCalls(
+        toolCalls: [
+          call(GoalAgentToolNames.replyToUser, {
+            'message': 'Noted.',
+            'announcedActions': [GoalAgentToolNames.rememberGoalFact],
+          }),
+        ],
+        manager: manager,
+      );
+      expect(strategy.getContinuationPrompt(manager), isNotNull);
+    });
+
+    group('credits only what production keeps (ADR 0199)', () {
+      ToolCall call(String name, Map<String, Object?> args, {String? id}) =>
+          ToolCall(
+            id: id ?? 'call-$name',
+            type: 'function',
+            function: FunctionCall(name: name, arguments: jsonEncode(args)),
+          );
+      GoalAgentEvalStrategy fresh() =>
+          GoalAgentEvalStrategy()..beginExchange(0);
+
+      test('a write production rejects is not made', () async {
+        final strategy = fresh();
+        await strategy.processToolCalls(
+          toolCalls: [
+            call(GoalAgentToolNames.recordGoalObservation, {
+              'priority': 'routine',
+            }),
+            call(GoalAgentToolNames.createGoalAd, {}),
+            call(GoalAgentToolNames.rememberGoalFact, {}),
+            call(GoalAgentToolNames.proposeGoalRevision, {
+              'changes': <String, Object?>{},
+              'rationale': 'r',
+            }),
+            call(GoalAgentToolNames.replyToUser, {
+              'message': 'Done.',
+              'announcedActions': [
+                GoalAgentToolNames.recordGoalObservation,
+                GoalAgentToolNames.createGoalAd,
+                GoalAgentToolNames.rememberGoalFact,
+                GoalAgentToolNames.proposeGoalRevision,
+              ],
+            }),
+          ],
+          manager: manager,
+        );
+
+        expect(
+          strategy.getContinuationPrompt(manager),
+          goalAnnouncedActionsPrompt([
+            GoalAgentToolNames.recordGoalObservation,
+            GoalAgentToolNames.createGoalAd,
+            GoalAgentToolNames.rememberGoalFact,
+            GoalAgentToolNames.proposeGoalRevision,
+          ]),
+        );
+      });
+
+      test('a blank reply or a second one announces nothing', () async {
+        final strategy = fresh();
+        await strategy.processToolCalls(
+          toolCalls: [
+            call(GoalAgentToolNames.replyToUser, {
+              'message': '  ',
+              'announcedActions': [GoalAgentToolNames.rememberGoalFact],
+            }, id: 'blank'),
+          ],
+          manager: manager,
+        );
+        expect(strategy.getContinuationPrompt(manager), isNull);
+
+        await strategy.processToolCalls(
+          toolCalls: [
+            call(GoalAgentToolNames.replyToUser, {
+              'message': 'Answered.',
+            }, id: 'first'),
+            call(GoalAgentToolNames.replyToUser, {
+              'message': 'Again.',
+              'announcedActions': [GoalAgentToolNames.rememberGoalFact],
+            }, id: 'second'),
+          ],
+          manager: manager,
+        );
+        expect(strategy.getContinuationPrompt(manager), isNull);
+      });
+
+      test('a batch that also recalled asks for both in its one turn', () async {
+        final strategy = fresh();
+        await strategy.processToolCalls(
+          toolCalls: [
+            call(GoalAgentToolNames.searchGoalMemory, {'query': 'evenings'}),
+            call(GoalAgentToolNames.replyToUser, {
+              'message': "I'll remember that.",
+              'announcedActions': [GoalAgentToolNames.rememberGoalFact],
+            }),
+          ],
+          manager: manager,
+        );
+
+        expect(
+          strategy.getContinuationPrompt(manager),
+          '$goalMemoryContinuationPrompt\n\n'
+          '${goalAnnouncedActionsPrompt([GoalAgentToolNames.rememberGoalFact])}',
+        );
+        expect(strategy.getContinuationPrompt(manager), isNull);
+      });
+    });
+
     test('matches the way production does: every keyword in the words, '
         'never the date; ids by entry; newest first within the limit', () {
       final march = MemoryLogHit(
@@ -1372,6 +1520,32 @@ void main() {
           ),
       ],
     );
+
+    test('the report records the thinking level every request asked for, '
+        'or the provider default when none', () {
+      final scenario = scenarioById('gp_on_track');
+      GoalAgentEvalReport report(GeminiThinkingMode? level) =>
+          GoalAgentEvalReport(
+            provider: provider,
+            modelIds: const ['glm-5.2'],
+            scenarios: [scenario],
+            results: [result(modelId: 'glm-5.2', scenario: scenario)],
+            temperature: 0,
+            wakesPerDayAssumption: 3,
+            thinkingLevel: level,
+          );
+
+      expect(report(GeminiThinkingMode.low).toJson()['thinkingLevel'], 'low');
+      expect(
+        report(GeminiThinkingMode.low).toMarkdown(),
+        contains('thinking low'),
+      );
+      expect(report(null).toJson()['thinkingLevel'], isNull);
+      expect(
+        report(null).toMarkdown(),
+        contains('thinking provider default'),
+      );
+    });
 
     test('markdown carries the matrix, credits and the printed assumption', () {
       final scenario = scenarioById('gp_on_track');

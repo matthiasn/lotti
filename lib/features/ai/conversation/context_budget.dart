@@ -68,7 +68,10 @@ class ContextBudget {
       return null;
     }
     final window = switch (model) {
-      mistralDeepseekV41Flash1017ModelId || mistralLarge4ModelId => 1048576,
+      mistralDeepseekV41Flash1017ModelId ||
+      mistralLarge4ModelId ||
+      mistral5NanoModelId ||
+      mistral5FlashModelId => 1048576,
       'mistral-small-2603' => 262144,
       'ministral-3b-2512' => 131072,
       _ => null,

@@ -978,6 +978,7 @@ void main() {
     conversationRepository.maxDelegateCalls = 2;
     final prompts = <String>[];
     final offeredTools = <List<String>>[];
+    String? forcedReplyContinuation;
     conversationRepository.sendMessageDelegate =
         ({
           required conversationId,
@@ -1020,9 +1021,14 @@ void main() {
             toolCalls: [
               toolCall(GoalAgentToolNames.replyToUser, {
                 'message': 'The sardine banner is back up for the colony.',
+                // A write the forced turn does not offer.
+                'announcedActions': [GoalAgentToolNames.rememberGoalFact],
               }, id: 'call-forced-reply'),
             ],
             manager: conversationManager,
+          );
+          forcedReplyContinuation = goalStrategy.getContinuationPrompt(
+            conversationManager,
           );
           return const InferenceUsage(inputTokens: 150, outputTokens: 25);
         };
@@ -1043,10 +1049,17 @@ void main() {
     expect(prompts, hasLength(2));
     expect(
       prompts.last,
-      contains('A banner was created in this wake'),
+      contains('A banner was created earlier in this wake'),
       reason: 'a rerun counts as a banner for the forced confirmation',
     );
     expect(offeredTools.last, [GoalAgentToolNames.replyToUser]);
+    expect(
+      forcedReplyContinuation,
+      isNull,
+      reason:
+          'a forced reply-only turn must not ask for a write it cannot call '
+          '(ADR 0199)',
+    );
 
     final payloadTexts = [
       for (final payload in upserts.whereType<AgentMessagePayloadEntity>())
@@ -4361,7 +4374,10 @@ void main() {
               manager: conversationManager,
             );
           } else {
-            expect(message, contains('A banner was created in this wake'));
+            expect(
+              message,
+              contains('A banner was created earlier in this wake'),
+            );
             expect(
               [for (final tool in tools!) tool.function.name],
               [GoalAgentToolNames.replyToUser],

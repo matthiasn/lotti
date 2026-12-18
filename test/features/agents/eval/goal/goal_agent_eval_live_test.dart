@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
@@ -74,6 +75,12 @@ void main() {
         reason: 'GOAL_AGENT_EVAL_SCENARIOS matched no scenario ids.',
       );
 
+      // GOAL_AGENT_EVAL_THINKING=minimal|low|medium|high sets every request's
+      // thinking level; unset sends none, leaving the provider's default.
+      final thinking = Platform.environment['GOAL_AGENT_EVAL_THINKING'];
+      final thinkingLevel = thinking == null || thinking.isEmpty
+          ? null
+          : GeminiThinkingMode.values.byName(thinking);
       final runner = GoalAgentInferenceEvalRunner(
         provider: provider,
         conversationRepository: container.read(
@@ -81,7 +88,9 @@ void main() {
         ),
         inferenceRepository: CloudInferenceWrapper(
           cloudRepository: container.read(cloudInferenceRepositoryProvider),
+          geminiThinkingMode: thinkingLevel,
         ),
+        thinkingLevel: thinkingLevel,
         temperature:
             double.tryParse(
               Platform.environment['GOAL_AGENT_EVAL_TEMPERATURE'] ?? '',

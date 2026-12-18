@@ -2971,6 +2971,33 @@ void main() {
       );
     });
 
+    testWidgets('Mistral 5 gets the level picker, not a switch, since its '
+        'low level still reasons', (tester) async {
+      final flash = testAiModel(
+        id: 'flash-row',
+        providerModelId: 'mistral-5-0-flash',
+        inferenceProviderId: 'mistral',
+        name: 'Mistral 5 Flash',
+      ).copyWith(supportsFunctionCalling: true);
+      await tester.pumpWidget(
+        buildSubject(
+          existingProfile: testInferenceProfile(thinkingModelId: flash.id),
+          models: [flash],
+          providers: [mistral],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Think before answering'), findsNothing);
+      expect(
+        find.descendant(
+          of: _pickerField('Thinking level'),
+          matching: find.text('Low'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets("picking the slot's own model again keeps its level", (
       tester,
     ) async {

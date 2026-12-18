@@ -70,6 +70,7 @@ def history_record(directory, manifest, summary, jobs):
         "scope": manifest["scope"],
         "selection": {s["id"]: s["cases"] for s in manifest["suites"]},
         "samples": manifest["samples"], "workers": manifest["workers"],
+        "thinkingLevel": manifest.get("thinkingLevel"),
         "batchSize": manifest.get("batchSize", 8),
         "judgeModel": manifest.get("judgeModel"),
         "verdict": summary["verdict"],

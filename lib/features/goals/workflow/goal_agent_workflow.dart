@@ -513,6 +513,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
       ),
       nextStepAllowed: await _nextStepAllowed(agentId, work),
     );
+    strategy.announcements.offered = {for (final t in tools) t.function.name};
     final inferenceRepo = CloudInferenceWrapper(
       cloudRepository: _cloudInferenceRepository,
       completionLimit: resolved.thinkingModel?.maxCompletionTokens,
@@ -583,6 +584,8 @@ class GoalAgentWorkflow with AgentErrorLogging {
                   strategy.rerunRequests.isNotEmpty)) ||
           (pendingUserMessage != null && strategy.bannerRequested);
 
+      // The forced retries below offer fewer tools: no announcement turn.
+      strategy.announcements.offered = const {};
       // A transition or explicit detail-page refresh requires a report — one
       // pinned retry, then accept the partial wake. Ordinary automatic no-ops
       // remain legal and free of forced output.

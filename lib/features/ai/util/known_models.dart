@@ -184,6 +184,12 @@ const String omlxWhisperLargeV3TurboModelId = 'whisper-large-v3-turbo';
 /// vision, so one model covers the thinking and image-recognition slots.
 const String mistralDeepseekV41Flash1017ModelId = 'deepseek-v4-1-flash-1017';
 const String mistralLarge4ModelId = 'mistral-large-4-0';
+
+/// Mistral 5 Nano (95B, 7B active) and Flash (422B, 24B active), previews
+/// announced 2026-12-17, pinned release ids from the live catalog on
+/// 2026-12-18. Curated but not bound by any profile.
+const String mistral5NanoModelId = 'mistral-5-0-nano';
+const String mistral5FlashModelId = 'mistral-5-0-flash';
 const String mistralVoxtralMiniTranscribe3ModelId =
     'voxtral-mini-transcribe-3-0';
 
@@ -217,6 +223,19 @@ const Set<String> mistralAdjustableReasoningModelIds = {
   'mistral-medium-3-5',
   mistralLarge4ModelId,
   mistralDeepseekV41Flash1017ModelId,
+  ...mistralAlwaysReasoningModelIds,
+};
+
+/// The [mistralAdjustableReasoningModelIds] that always reason: Mistral 5
+/// Nano and Flash, by pinned id or alias. Probed on the live API on
+/// 2026-12-18, they take `reasoning_effort` `low`, `high` and `max` (`none`,
+/// `minimal` and `medium` are a 400), and any temperature but 1.0 is a 400
+/// ("temperature is controlled by reasoning_effort").
+const Set<String> mistralAlwaysReasoningModelIds = {
+  mistral5NanoModelId,
+  mistral5FlashModelId,
+  'mistral-5-nano',
+  'mistral-5-flash',
 };
 
 /// The [mistralAdjustableReasoningModelIds] that take graded effort (`low`,
@@ -226,6 +245,13 @@ const Set<String> mistralAdjustableReasoningModelIds = {
 const Set<String> mistralGradedReasoningModelIds = {mistralLarge4ModelId};
 
 /// Whether [providerModelId] is a Mistral model with adjustable reasoning.
+/// Whether [providerModelId] is one of [mistralAlwaysReasoningModelIds],
+/// whose lowest effort still reasons.
+bool isMistralAlwaysReasoningModelId(String providerModelId) =>
+    mistralAlwaysReasoningModelIds.contains(
+      providerModelId.trim().toLowerCase(),
+    );
+
 bool isMistralAdjustableReasoningModelId(String providerModelId) =>
     mistralAdjustableReasoningModelIds.contains(
       providerModelId.trim().toLowerCase(),
@@ -254,11 +280,15 @@ bool isMistralGradedReasoningModelId(String providerModelId) =>
 /// `reasoning_effort: none`), and the API refuses greedy sampling while a
 /// model reasons: temperature 0 on Large 4 is an HTTP 400
 /// `invalid_request_greedy_sampling` (code 3054), seen live on 2026-11-02.
-/// So 0 is left out for them; any other value goes through.
+/// So 0 is left out for them; any other value goes through. The
+/// [mistralAlwaysReasoningModelIds] refuse every temperature but 1.0, so
+/// theirs is always left out.
 double? mistralRequestTemperature(
   String providerModelId,
   double? temperature,
-) => temperature == 0 && isMistralGradedReasoningModelId(providerModelId)
+) =>
+    isMistralAlwaysReasoningModelId(providerModelId) ||
+        (temperature == 0 && isMistralGradedReasoningModelId(providerModelId))
     ? null
     : temperature;
 

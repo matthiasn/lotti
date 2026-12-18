@@ -6,7 +6,8 @@ import 'package:lotti/classes/ai/ai_config.dart';
 /// reasoning request gets 1.0 and anything else gets [fallback]. Mistral
 /// recommends 0.0–0.7 for all of its models, reasoning ones included, so a
 /// Mistral request keeps [fallback] either way — except that Large 4 refuses
-/// 0, which its client leaves out (`mistralRequestTemperature`).
+/// 0 and Mistral 5 anything but 1.0, which its client leaves out
+/// (`mistralRequestTemperature`).
 double samplingTemperature({
   required InferenceProviderType? providerType,
   required bool reasoning,

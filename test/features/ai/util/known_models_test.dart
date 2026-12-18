@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/repository/mistral_inference_repository.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 
 enum _GeneratedKnownModelIdPart {
@@ -1030,6 +1031,41 @@ void main() {
         expect(nameOf(ftueMistralSpeechModelId), 'Voxtral TTS 3');
       });
 
+      test('curates Mistral 5 Nano and Flash as always-reasoning vision '
+          'models with tools', () {
+        for (final (id, name) in [
+          (mistral5NanoModelId, 'Mistral 5 Nano'),
+          (mistral5FlashModelId, 'Mistral 5 Flash'),
+        ]) {
+          final model = mistralModels.firstWhere(
+            (m) => m.providerModelId == id,
+          );
+          expect(model.name, name);
+          expect(model.isReasoningModel, isTrue);
+          expect(model.supportsFunctionCalling, isTrue);
+          expect(model.inputModalities, contains(Modality.image));
+          expect(isMistralAdjustableReasoningModelId(id), isTrue);
+          expect(isMistralGradedReasoningModelId(id), isFalse);
+        }
+      });
+
+      test('a Mistral 5 row starts at low thinking, which Lotti sends as '
+          'low: the level the Gym measured best (evaluation §9)', () {
+        for (final id in [mistral5NanoModelId, mistral5FlashModelId]) {
+          final row = mistralModels
+              .firstWhere((m) => m.providerModelId == id)
+              .toAiConfigModel(id: 'row', inferenceProviderId: 'mistral');
+          expect(row.geminiThinkingMode, GeminiThinkingMode.low);
+          expect(
+            MistralInferenceRepository.reasoningEffortWireValue(
+              model: id,
+              thinkingMode: row.geminiThinkingMode,
+            ),
+            'low',
+          );
+        }
+      });
+
       test('drops the retired Mistral releases from the curated list', () {
         // Neither Small 2501 nor Magistral Medium 2509 is served by the live
         // catalog any more, and the Mini `latest` alias is Transcribe 2.
@@ -1616,5 +1652,21 @@ void main() {
     test('keeps temperature 0 for a model that can stop reasoning', () {
       expect(mistralRequestTemperature('mistral-medium-3-5', 0), 0);
     });
+
+    test(
+      'leaves out every temperature for Mistral 5, which takes only 1.0',
+      () {
+        for (final id in [
+          mistral5NanoModelId,
+          mistral5FlashModelId,
+          ' Mistral-5-Nano ',
+          'mistral-5-flash',
+        ]) {
+          for (final t in [0.0, 0.3, 0.7, 1.0]) {
+            expect(mistralRequestTemperature(id, t), isNull, reason: '$id $t');
+          }
+        }
+      },
+    );
   });
 }
