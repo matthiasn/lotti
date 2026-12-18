@@ -334,3 +334,28 @@ third at `08242d984f`, all pre-squash commits. `lib/` and `test/` at
 `20261218T185852Z-0b43ab0140e6`, `-4cb5c1b49315`,
 `20261218T185853Z-cc3bf7262b1e`.
 
+## 9. Mistral 5 Flash at `low` thinking
+
+The `goals` runs above sent no thinking level, so Flash reasoned at Mistral's
+server default (§2). The app sends the model row's level, `low` by default. So
+these three runs, with the Gym's new `--thinking-level low`, are closer to what
+users get. Each run's manifest and every artifact record `low`. Same code as the
+shipped rows of §8, `goals` only, 3 samples per run.
+
+| Mistral 5 Flash, `goals` | Passed (of 102) | Median latency per case | Mean reasoning tokens per case |
+|---|---|---|---|
+| Server default (§8 shipped rows, 2 runs) | 94, 99 | 10.6 s | 1,838 |
+| `low` (3 runs) | 99, 99, 97 | 4.8 s | 760 |
+
+At `low` Flash scored at least as well, answered in half the time and spent
+less than half the reasoning tokens. Its misses were the restraint scenarios of
+§7 (`journal_quiet_wake_stays_quiet` 3, `gp_noop` 2 of 9), `tone_roast_ad`
+(4 of 9, against 1 of 6 at the default), and one each of `ad_reuse_top_rated`
+and `ad_no_double`. Five runs cannot separate the two levels on score, but the
+latency and token difference is large and consistent. Nano and DeepSeek have
+not been run at an explicit level yet.
+
+Runs at `16f4e1dc18`, a pre-squash commit whose `lib/` is identical to the
+shipped rows' (only eval and Gym code changed): `20261218T201133Z-65fbba68b03f`, `-159914f8e938`,
+`-ebbaa682def8`.
+
