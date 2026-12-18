@@ -13,7 +13,8 @@ Mistral 5 Nano 533 (79.6%)**. Those totals are within a few points of each
 other, from one run per model, and should not be read as a ranking. What does
 show up consistently across all three samples:
 
-- **Both Mistral 5 models miss goal-agent actions.** On `goals`, DeepSeek
+- **Both Mistral 5 models miss goal-agent actions** (fixed in §7: Flash
+  92–96, Nano 91 with the shipped prompt). On `goals`, DeepSeek
   passed 88/102, Flash 67 and Nano 62. 33 of the Mistral misses are
   `missingExpectedToolCall`, and they fail 3 out of 3 samples on the same
   scenarios. The model says what it will do ("mark the goal off track, refresh
@@ -170,3 +171,72 @@ Without them, Lotti could not run Mistral 5 at all. Every request would have bee
 - Cost and energy are not measured off Melious.
 - The Mistral models ran as previews on launch day, and their serving latency
   may change.
+
+## 7. Follow-up: the goal agent, from one call to one response
+
+The `goals` gap in §3 was **not** the model's alone. A goal wake is one
+response (ADR 0175): after its tool calls the loop sends no further turn
+unless the wake searched memory. Nothing in the prompt said so. DeepSeek puts
+every call in its first response anyway. Mistral 5 announced several actions
+("I'll mark the goal off track, refresh the report, add a nudge"), made the
+first call and the wake ended. The rest were "I'm proposing that change" or
+"I'll remember that" without the call.
+
+Each wording was measured on `goals` and `goal-outcomes` (3 samples per run,
+Mistral API, runs side by side). DeepSeek, the Mistral profile's default
+thinking model, was run three times per wording, because its own spread is
+±3:
+
+| `goals` (of 102) | Mistral 5 Flash | Mistral 5 Nano | DeepSeek V4.1 Flash |
+|---|---|---|---|
+| Original prompt | 67 | 62 | 88, 85, 85 |
+| "Make all calls side by side in ONE response" | 98 | 91 | 86, 83 |
+| The same as a bare fact ("No turn follows your tool calls") | n/a (stopped) | 63 | 83, 84 |
+| Imperative, plus "never tell the user something is done unless its call is in that response" and "not even an empty reply" | 96 | 86 | 84, 81, 85 |
+| **Shipped: the above, plus the ad rule's "With no fresh active ad"** | **92, 96** | **91, 91** | **87, 87, 87** |
+
+The middle rows mattered:
+
+- **The fact alone does nothing.** Told only that no turn follows, Nano fell
+  back to 63. The imperative is what changes behaviour.
+- **The imperative cost DeepSeek its restraint on banners.** Told the wake
+  ends with this response and to complete every REQUIRED call, it read the ad
+  rule's bare "With none, create_goal_ad … is REQUIRED for offTrack" as
+  "offTrack needs a banner". It added a second banner beside a fresh one in
+  9 of 9 samples (`ad_no_double`, 9/9 before). Spelling out "With no fresh
+  active ad … a fresh active ad that still fits needs no second one" put it
+  back to 9/9.
+
+With the shipped prompt, DeepSeek's pooled `goals` passes went from 258 to
+261 of 306 against its three runs on the original prompt. It gained
+`evo_replace_metric` (1 → 8 of 9), `gh_complex_latest_on_target` (6 → 9) and
+`cx_gym_done_steps_collapse` (7 → 9). It lost on `evo_ambiguous` (9 → 6) and
+`wk_dialogue_over_report` (9 → 7). `goal-outcomes` stayed at 24/30 for every
+model and every wording.
+
+A further round put the same rules into the `reply_to_user` tool description
+("the reply only tells the user; it does nothing itself") and its
+`userAskedForBanner` field ("it creates no banner"). It helped the
+banner-request case it targeted, cost Flash elsewhere (188 → 181 of 204
+pooled), and was not kept.
+
+What still fails, and why it is not a wording problem:
+
+- **Restraint scenarios** (`gp_noop`, `journal_quiet_wake_stays_quiet`): they
+  offer tools the runtime withholds on such a wake, on purpose. DeepSeek fails
+  `journal_quiet_wake_stays_quiet` 9 of 9 on the original prompt too. It asks
+  the question the check-in raised. Nano answers silence with an empty
+  `reply_to_user`, which production would reject and never show.
+- **A claim without its call.** It is now occasional rather than systematic
+  (Flash 1–4 per scenario of 6 samples). Closing it for certain would take a
+  second turn after a reply-only response, which ADR 0175 rules out today.
+
+The shipped runs were made at `f99851cf71`, a pre-squash commit whose prompt
+and tool definitions are byte-identical to the merged one (only comments and
+tests changed after it). Ledger rows: `20261218T171250Z-afa7d8fe88b5`,
+`-e55d5805d710` (Flash), `20261218T171251Z-b640ad644eef`,
+`20261218T171252Z-d82529f74a8b` (Nano), `20261218T171252Z-6fb39ae9879b`,
+`20261218T171253Z-b4936fb95594`, `-2164013a9153` (DeepSeek). The DeepSeek
+baselines are the full run `20261218T120716Z-049625c2d071` and
+`20261218T162853Z-eebd16443f2c`, `20261218T164154Z-9a18911eedfa`.
+
