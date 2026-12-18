@@ -145,7 +145,7 @@ as the `<day_chat>` prompt section:
 | `preferredName` | the name set in *Settings → Daily OS*, when there is one |
 | `appointments` | the day's events still on, by start |
 | `leftovers` | the previous day's carry-over, once that day has begun |
-| `openTasks` | the user's open work as the capture wake's corpus has it — overdue and due first, then in progress — with estimates and blockers (`buildTaskCorpusSnapshot`) |
+| `openTasks` | the user's open work as the capture wake's corpus has it — due on the plan day first, so the limit cannot drop it, then overdue, then in progress — with estimates and blockers (`buildTaskCorpusSnapshot`, `readOpenTaskCorpus`) |
 | `dueTasks` | the ids of the `openTasks` due on the plan day's local date (`planDate`): the day's non-negotiables. A task that fell due earlier is overdue, not due ([ADR 0198](../../../docs/adr/0198-overdue-work-is-not-due-today.md)) |
 | `fitsAvailable` | every unblocked task of `dueTasks`, whether the day has room or not, and nothing else: overdue, undated and in-progress work goes in only when the user names it; empty when the day has no time left |
 | `categories` | the live, active categories the agent may touch (`allowedCategoryIds`; all when empty), `{id, name}` by name; private ones follow the device's privacy toggle (`getAllCategories`) |
@@ -210,10 +210,11 @@ draft is checked before it is written (`DayChatContext.checkDraft`, called by
   word (by its first four letters) with the task's own title, so "let's plan
   tomorrow" carries nothing in.
 - For `dayPlanned`, every task block comes from `fitsAvailable`, so a draft
-  that pulls overdue or undated work forward is refused. With nothing due
-  and time left, an empty draft is refused too, since the writer would
-  reject it. The planner replies without a draft and asks which work to
-  plan. That reply is held once, then stands.
+  that pulls overdue or undated work forward is refused. With no unblocked
+  work due and time left, an empty draft is refused too, since the writer
+  would reject it. The planner replies without a draft, names what blocks
+  any due task, and asks which work to plan. That reply is held once, then
+  stands.
 - A block with a `userTime` — the time the user gave it — starts then.
 
 `blocks` is read as the writer reads it (`objectListArg`, so a JSON-encoded

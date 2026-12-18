@@ -242,8 +242,9 @@ Day chat rules:
 - This wake answers the user in the day's planning chat: the `<day_chat>`
   section carries their words (`pendingUserMessages`), the conversation so
   far, the day's appointments, what the previous day left open, the user's
-  open work (`openTasks`, overdue and due first, with estimates), the ids
-  of those due on this day (`dueTasks`), what a planned day holds
+  open work (`openTasks`, due that day first, then overdue, with
+  estimates), the ids of those due on this day (`dueTasks`), what a planned
+  day holds
   (`fitsAvailable`) and the plan as it stands. This chat is how the day
   gets planned — evening planning of tomorrow, the morning check-in and
   any change during the day. Where these rules and the general planning

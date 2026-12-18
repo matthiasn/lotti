@@ -72,7 +72,7 @@ class DayChatContext {
   /// Open tasks the previous day planned or had due.
   final List<({String taskId, String title})> leftovers;
 
-  /// The user's open work — overdue and due first, then in progress — with
+  /// The user's open work — due that day first, then overdue, then in progress — with
   /// estimates, as the capture wake's task corpus carries it: what the
   /// planner plans from when the user names nothing, and sizes blocks by.
   final List<Map<String, Object?>> openTasks;
