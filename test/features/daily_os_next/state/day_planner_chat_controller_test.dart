@@ -39,8 +39,9 @@ void main() {
 
   tearDown(() => container.dispose());
 
-  test('sending the draft clears it once the planner answered, and tells '
-      'the planning prompts the day may now be planned', () async {
+  test('sending the draft empties the box at once, while the planner still '
+      'answers, and tells the planning prompts the day may now be planned '
+      'once it has', () async {
     final answered = Completer<void>();
     when(
       () => service.send(day: day, text: 'Plan the launch'),
@@ -49,7 +50,8 @@ void main() {
     controller().updateDraft('  Plan the launch ');
     final sending = controller().send();
     expect(state().isSending, isTrue);
-    expect(state().draft, '  Plan the launch ');
+    expect(state().draft, isEmpty);
+    verify(() => service.send(day: day, text: 'Plan the launch')).called(1);
 
     answered.complete();
     await sending;
@@ -89,8 +91,9 @@ void main() {
     },
   );
 
-  test('an unanswered stored turn keeps the draft and remembers the turn; '
-      'Retry answers that turn instead of storing it again', () async {
+  test('an unanswered stored turn stays out of the box — the thread shows '
+      'it — and is remembered; Retry answers that turn instead of storing '
+      'it again', () async {
     when(() => service.send(day: day, text: 'Move lunch')).thenThrow(
       const DayChatTurnException('timeout', messageId: 'msg-1', cause: 'x'),
     );
@@ -105,7 +108,7 @@ void main() {
     expect(state().failedMessage, 'Move lunch');
     expect(state().failedMessageId, 'msg-1');
     expect(state().failureCause, 'x');
-    expect(state().draft, 'Move lunch');
+    expect(state().draft, isEmpty);
     verifyNever(() => prompts.onDayPlanned(any()));
 
     await controller().retry();
@@ -126,9 +129,12 @@ void main() {
       if (calls++ == 0) throw StateError('offline');
     });
 
-    await controller().sendText('Walk at five');
+    controller().updateDraft('Walk at five');
+    await controller().send();
     expect(state().failedMessage, 'Walk at five');
     expect(state().failedMessageId, isNull);
+    // Never stored, so not in the thread: the words come back to the box.
+    expect(state().draft, 'Walk at five');
 
     await controller().retry();
 

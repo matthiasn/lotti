@@ -15,11 +15,11 @@ sources:
   - id: context
     resource: ../../../lib/features/daily_os_next/agents/service/day_agent_chat_context_service.dart
     title: DayChatContext — what a chat wake sees
-    last_modified: 2026-12-07
+    last_modified: 2026-12-18
   - id: controller
     resource: ../../../lib/features/daily_os_next/state/day_planner_chat_controller.dart
     title: DayPlannerChatController and the open state
-    last_modified: 2026-12-06
+    last_modified: 2026-12-18
   - id: pane
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart
     title: DayPlannerChatPane, DayPlannerChatPage and the proposals
@@ -27,7 +27,7 @@ sources:
   - id: opener
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_opener.dart
     title: DayPlannerOpener — the planner speaks first in an empty chat
-    last_modified: 2026-12-14
+    last_modified: 2026-12-18
   - id: task-row
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_chat_task_row.dart
     title: DayChatTaskRow — a task the planner made, with its category selector
@@ -114,13 +114,17 @@ sequenceDiagram
 
 </details>
 
-- **The turn is durable before the answer.** `send` stores the payload and
-  the `user` message, notifies the UI, then waits for the wake's
-  `runCompletions` event with its own run key.
+- **The turn is durable before the answer.** The controller empties the
+  composer when the user sends. `send` stores the payload and the `user`
+  message, notifies the UI, then waits for the wake's `runCompletions` event
+  with its own run key. Meanwhile the thread shows the turn as the user's
+  bubble, with the typing dots under it.
 - **A failed wake keeps the turn.** `DayChatTurnException` carries the stored
-  `messageId` and the wake's `cause`; the controller keeps the words and shows
-  Retry, which answers that stored turn again (`answer`) rather than storing it
-  twice. A turn that never got stored is sent again.
+  `messageId` and the wake's `cause`. The controller shows Retry, which
+  answers that stored turn again (`answer`) rather than storing it twice.
+  The stored turn is already in the thread, so its words stay out of the
+  composer. A turn that never got stored goes back into an empty composer,
+  and Retry sends it again.
 - **After every successful turn** the controller calls
   `EveningPlanPrompts.onDayPlanned(day)`; it does nothing unless the day has a
   plan now.
@@ -142,8 +146,8 @@ as the `<day_chat>` prompt section:
 | `appointments` | the day's events still on, by start |
 | `leftovers` | the previous day's carry-over, once that day has begun |
 | `openTasks` | the user's open work as the capture wake's corpus has it — overdue and due first, then in progress — with estimates and blockers (`buildTaskCorpusSnapshot`) |
-| `dueTasks` | the ids of the `openTasks` due on the plan day or before it (`planDate`): the day's non-negotiables |
-| `fitsAvailable` | first every unblocked due task, whether the day has room or not (an unsized one for `dueTaskDefaultMinutes`, 30), then the other `openTasks` ids, in order, whose estimates fit the working minutes left once appointments and the due work are taken out; beyond the due work, blocked and unsized tasks skipped |
+| `dueTasks` | the ids of the `openTasks` due on the plan day's local date (`planDate`): the day's non-negotiables. A task that fell due earlier is overdue, not due ([ADR 0198](../../../docs/adr/0198-overdue-work-is-not-due-today.md)) |
+| `fitsAvailable` | every unblocked task of `dueTasks`, whether the day has room or not, and nothing else: overdue, undated and in-progress work goes in only when the user names it; empty when the day has no time left |
 | `categories` | the live, active categories the agent may touch (`allowedCategoryIds`; all when empty), `{id, name}` by name; private ones follow the device's privacy toggle (`getAllCategories`) |
 | `planLive`, `plan` | the day plan as it stands; live once its day has begun, or when a legacy plan was committed |
 
@@ -175,8 +179,8 @@ Where they disagree with the general planning guidance, the chat rules win:
   lacks is added in the planner's proposed change.
 - **Otherwise, what the user names is the plan.** Other open work goes in
   the reply's one question rather than in the plan. When they name nothing,
-  the planner plans exactly `fitsAvailable` — the due work, then what
-  fits.
+  the planner plans exactly `fitsAvailable`, which is the due work alone. A
+  long overdue backlog never fills the day by itself.
 - **No invented times, no redrafting to fit.** A task has a fixed time only
   when the user gave one or an appointment carries it; a day over capacity is
   said in the reply, not redrafted.
@@ -205,7 +209,8 @@ draft is checked before it is written (`DayChatContext.checkDraft`, called by
   user's words that asked for it. The quote must occur in one of their chat turns and share a
   word (by its first four letters) with the task's own title, so "let's plan
   tomorrow" carries nothing in.
-- For `dayPlanned`, every task block comes from `fitsAvailable`.
+- For `dayPlanned`, every task block comes from `fitsAvailable`, so a draft
+  that pulls overdue or undated work forward is refused.
 - A block with a `userTime` — the time the user gave it — starts then.
 
 `blocks` is read as the writer reads it (`objectListArg`, so a JSON-encoded
@@ -260,8 +265,8 @@ stateDiagram-v2
 
 An empty chat for today or a day ahead opens with the planner speaking
 first, drawn at once from local data with no wake: `DayPlannerOpener`, the
-view's `emptyState`, names the open tasks due by the day
-(`dayDueByProvider`, earliest due first; five, then a count), says it plans
+view's `emptyState`, names the open tasks due on the day
+(`dayOpenDueTasksProvider`, earliest due first; five, then a count), says it plans
 those in first, and asks about fixed appointments. "No fixed appointments,
 plan my day" is one tap away as a suggested quick reply, sent as the user's
 own first turn — which the planner answers with a `dayPlanned` draft; typed

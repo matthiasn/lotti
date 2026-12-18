@@ -5670,8 +5670,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tarefas vencem até este dia:',
-      one: 'Uma tarefa vence até este dia:',
+      other: '$count tarefas vencem neste dia:',
+      one: 'Uma tarefa vence neste dia:',
     );
     return '$_temp0';
   }

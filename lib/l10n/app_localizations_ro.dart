@@ -5706,9 +5706,9 @@ class AppLocalizationsRo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count de sarcini au termen cel târziu în această zi:',
-      few: '$count sarcini au termen cel târziu în această zi:',
-      one: 'O sarcină are termen cel târziu în această zi:',
+      other: '$count de sarcini au termen în această zi:',
+      few: '$count sarcini au termen în această zi:',
+      one: 'O sarcină are termen în această zi:',
     );
     return '$_temp0';
   }

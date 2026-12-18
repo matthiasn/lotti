@@ -66,7 +66,9 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   Future<void> sendText(String text) async {
     final message = text.trim();
     if (state.isSending || message.isEmpty) return;
-    state = DayPlannerChatState(draft: state.draft, isSending: true);
+    // The words leave the box as they are sent: the thread shows them as
+    // the user's turn, with the planner's dots under it.
+    state = const DayPlannerChatState(isSending: true);
     await _run(
       message,
       null,
@@ -109,20 +111,27 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
       // and the planning goal counts it. Not the turn's failure if it fails.
       ref.read(eveningPlanPromptsProvider).onDayPlanned(_day).ignore();
     } on DayChatTurnException catch (error) {
+      final stored = error.messageId ?? messageId;
       state = DayPlannerChatState(
-        draft: state.draft,
+        draft: _draftAfterFailure(message, stored: stored),
         failedMessage: message,
-        failedMessageId: error.messageId ?? messageId,
+        failedMessageId: stored,
         failureCause: error.cause,
       );
     } on Object {
       state = DayPlannerChatState(
-        draft: state.draft,
+        draft: _draftAfterFailure(message, stored: messageId),
         failedMessage: message,
         failedMessageId: messageId,
       );
     }
   }
+
+  /// A stored turn already shows in the thread, so its words stay out of
+  /// the box; words that never got stored come back to it, unless the box
+  /// holds something else by now.
+  String _draftAfterFailure(String message, {required String? stored}) =>
+      stored == null && state.draft.isEmpty ? message : state.draft;
 }
 
 /// Whether the user opened (true) or closed (false) the day's planning chat;

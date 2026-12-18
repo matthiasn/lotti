@@ -33,10 +33,10 @@ final FutureProviderFamily<DayDueTasks, DateTime> dayDueTasksProvider =
       return groupDueTasks(tasks);
     });
 
-/// The open tasks due on the local day `date` or before it — what the
-/// day's planner puts in the plan unasked — earliest due first, then by
+/// The open tasks due on the local day `date` — what the day's planner puts
+/// in the plan unasked; overdue ones are not — earliest due first, then by
 /// title. Reloads as [dayDueTasksProvider] does.
-final FutureProviderFamily<List<Task>, DateTime> dayDueByProvider =
+final FutureProviderFamily<List<Task>, DateTime> dayOpenDueTasksProvider =
     FutureProvider.autoDispose.family<List<Task>, DateTime>((ref, date) async {
       final sub = ref.read(updateNotificationsProvider).updateStream.listen((
         affectedIds,
@@ -47,9 +47,7 @@ final FutureProviderFamily<List<Task>, DateTime> dayDueByProvider =
         }
       });
       ref.onDispose(sub.cancel);
-      final tasks = await ref
-          .read(journalDbProvider)
-          .getTasksDueOnOrBefore(date);
+      final tasks = await ref.read(journalDbProvider).getTasksDueOn(date);
       return tasks.sorted(
         (a, b) => switch (a.data.due!.compareTo(b.data.due!)) {
           0 => a.data.title.compareTo(b.data.title),

@@ -1487,7 +1487,7 @@ void main() {
       };
     });
     // What the planner's opener lists: the two due tasks still open.
-    when(() => mocks.journalDb.getTasksDueOnOrBefore(any())).thenAnswer(
+    when(() => mocks.journalDb.getTasksDueOn(any())).thenAnswer(
       (_) async => [
         for (final id in [
           manualPenguinPassengerTaskId,

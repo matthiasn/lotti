@@ -5612,8 +5612,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count taken moeten uiterlijk deze dag af:',
-      one: 'Eén taak moet uiterlijk deze dag af:',
+      other: '$count taken moeten deze dag af:',
+      one: 'Eén taak moet deze dag af:',
     );
     return '$_temp0';
   }

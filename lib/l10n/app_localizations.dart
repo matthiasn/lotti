@@ -9287,10 +9287,10 @@ abstract class AppLocalizations {
   /// **'I\'ll plan those in first. Any fixed appointments?'**
   String get dailyOsPlannerOpenerAskWithDue;
 
-  /// Day planner chat opener, over the list of open tasks due on the planned day or earlier.
+  /// Day planner chat opener, over the list of open tasks due on the planned day (overdue ones are not listed).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{One task is due by this day:} other{{count} tasks are due by this day:}}'**
+  /// **'{count, plural, =1{One task is due on this day:} other{{count} tasks are due on this day:}}'**
   String dailyOsPlannerOpenerDue(int count);
 
   /// Day planner chat opener, after the shown due tasks: how many more are due.

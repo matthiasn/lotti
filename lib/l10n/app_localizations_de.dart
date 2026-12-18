@@ -5631,8 +5631,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Aufgaben sind bis zu diesem Tag fällig:',
-      one: 'Eine Aufgabe ist bis zu diesem Tag fällig:',
+      other: '$count Aufgaben sind an diesem Tag fällig:',
+      one: 'Eine Aufgabe ist an diesem Tag fällig:',
     );
     return '$_temp0';
   }

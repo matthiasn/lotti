@@ -42,18 +42,20 @@ class DayChatContext {
   /// The day this chat plans; with none, nothing counts as due.
   final DateTime? planDate;
 
-  /// The open tasks of [openTasks] due on [planDate] or before it, in that
+  /// The open tasks of [openTasks] due on [planDate]'s local day, in that
   /// order: the day's non-negotiables, which go in every plan the chat
-  /// drafts without being asked for, unless the user set one aside.
+  /// drafts without being asked for, unless the user set one aside. Work
+  /// that fell due before it is overdue, not due today: it goes in only when
+  /// the user names it.
   List<Map<String, Object?>> get dueTasks {
     final day = planDate;
     if (day == null) return const [];
-    final end = localDay(day);
+    final planDay = localDay(day);
     return [
       for (final task in openTasks)
         if (task['due'] case final String due)
           if (DateTime.tryParse(due) case final parsed?
-              when !localDay(parsed.toLocal()).isAfter(end))
+              when localDay(parsed.toLocal()) == planDay)
             task,
     ];
   }
@@ -83,40 +85,18 @@ class DayChatContext {
   /// the day has none left to plan.
   final int? availableMinutes;
 
-  /// What a "plan my day" request drafts: first every unblocked task of
-  /// [dueTasks], whether the day has room or not (an unsized one for
-  /// [dueTaskDefaultMinutes]), then the ids of the rest of [openTasks], in
-  /// their order, whose estimates fit the time [availableMinutes] leaves
-  /// once [appointments] and the due work are taken out. Worked out here
-  /// because the model, left to add up estimates itself, overfills the
-  /// day. Beyond the due work, a blocked or unsized task is skipped, since
-  /// neither can be placed with confidence.
+  /// What a "plan my day" request drafts: every unblocked task of
+  /// [dueTasks], whether the day has room or not. Nothing else: overdue,
+  /// undated and in-progress work from [openTasks] goes in only when the
+  /// user names it, so a long backlog never fills the day on its own.
   List<String> get fitsAvailable {
     // A closed day reports 0: its plan must stay empty, due work or not.
     final available = availableMinutes;
     if (available == null || available <= 0) return const [];
-    var left = available;
-    for (final appointment in appointments) {
-      left -= appointment.end.difference(appointment.start).inMinutes;
-    }
-    final fits = <String>[];
-    for (final task in dueTasks) {
-      if (task['blockedBy'] != null) continue;
-      fits.add(task['taskId']! as String);
-      left -= switch (task['estimateMinutes']) {
-        final int minutes => minutes,
-        _ => dueTaskDefaultMinutes,
-      };
-    }
-    for (final task in openTasks) {
-      if (fits.contains(task['taskId'])) continue;
-      if (task['blockedBy'] != null) continue;
-      if (task['estimateMinutes'] case final int minutes when minutes <= left) {
-        fits.add(task['taskId']! as String);
-        left -= minutes;
-      }
-    }
-    return fits;
+    return [
+      for (final task in dueTasks)
+        if (task['blockedBy'] == null) task['taskId']! as String,
+    ];
   }
 
   /// Why a `draft_day_plan` call in this chat must be refused, or null when
@@ -199,7 +179,7 @@ class DayChatContext {
             '"${task['title']}"',
     ];
     if (missing.isNotEmpty) {
-      return 'Error: ${missing.join(', ')} is due by this day and missing '
+      return 'Error: ${missing.join(', ')} is due on this day and missing '
           'from the draft. Due work goes in every plan unless the user set '
           'it aside in this chat: place it — at its estimate, or '
           '$dueTaskDefaultMinutes minutes when it has none — and call '

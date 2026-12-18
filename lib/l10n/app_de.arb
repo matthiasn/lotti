@@ -2442,7 +2442,7 @@
   "dailyOsPlannerChatTitle": "Planer",
   "dailyOsPlannerOpenerAsk": "Hast du feste Termine, bevor ich den Tag plane?",
   "dailyOsPlannerOpenerAskWithDue": "Die plane ich zuerst ein. Hast du feste Termine?",
-  "dailyOsPlannerOpenerDue": "{count, plural, =1{Eine Aufgabe ist bis zu diesem Tag fällig:} other{{count} Aufgaben sind bis zu diesem Tag fällig:}}",
+  "dailyOsPlannerOpenerDue": "{count, plural, =1{Eine Aufgabe ist an diesem Tag fällig:} other{{count} Aufgaben sind an diesem Tag fällig:}}",
   "dailyOsPlannerOpenerMore": "und {count} weitere",
   "dailyOsPlannerOpenerPlanIt": "Keine festen Termine, plan meinen Tag",
   "dailyOsPlannerTaskProposalCreate": "Aufgabe anlegen",

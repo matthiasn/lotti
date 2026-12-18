@@ -253,32 +253,28 @@ void main() {
       ],
     };
 
-    test('fits the open work, in order, into the time the appointments '
-        'leave, skipping blocked and unsized tasks', () {
-      // 120 − 15 for the standup: the invoice fits, the review does not, the
-      // call still does.
-      expect(context().fitsAvailable, ['invoice', 'call']);
+    test('a planned day takes none of the open work nothing makes due, '
+        'however much room the day has', () {
+      expect(context().fitsAvailable, isEmpty);
       expect(context(availableMinutes: null).fitsAvailable, isEmpty);
-      expect(context().toJson()['fitsAvailable'], ['invoice', 'call']);
+      expect(context().toJson()['fitsAvailable'], isEmpty);
     });
 
-    test('with nothing quoted, takes only what fits the day', () {
-      expect(
-        context().checkDraft(
-          draft([
-            {'taskId': 'invoice', 'title': 'Send the invoice'},
-          ]),
-        ),
-        isNull,
-      );
-      expect(
-        context().checkDraft(
-          draft([
-            {'taskId': 'review', 'title': 'Security review'},
-          ]),
-        ),
-        allOf(contains('"Security review"'), contains('draft_day_plan')),
-      );
+    test('with nothing quoted, takes no open work the user did not name', () {
+      expect(context().checkDraft(draft(const [])), isNull);
+      for (final (id, title) in [
+        ('invoice', 'Send the invoice'),
+        ('review', 'Security review'),
+      ]) {
+        expect(
+          context().checkDraft(
+            draft([
+              {'taskId': id, 'title': title},
+            ]),
+          ),
+          allOf(contains('"$title"'), contains('draft_day_plan')),
+        );
+      }
     });
 
     test('reads blocks sent JSON-encoded in a string, and leaves blocks it '
@@ -312,8 +308,8 @@ void main() {
       Map<String, dynamic> call(String start) => {
         'askedFor': 'dayPlanned',
         'blocks': [
+          // An appointment-like block, so only its time is in question.
           {
-            'taskId': 'call',
             'title': 'Client call',
             'start': '2026-06-08T$start:00.000',
             'userTime': '13:00',
@@ -433,29 +429,28 @@ void main() {
       String askedFor = 'dayPlanned',
     }) => {'askedFor': askedFor, 'blocks': blocks};
 
-    test('is what falls due on the day or before it, blocked or not', () {
+    test('is what falls due on the day, blocked or not — never what fell '
+        'due before it', () {
       expect(
         [for (final task in context().dueTasks) task['taskId']],
-        ['taxes', 'permit', 'stuck'],
+        ['taxes', 'stuck'],
       );
-      expect(context().toJson()['dueTasks'], ['taxes', 'permit', 'stuck']);
-      // A day later, the flights are due too.
+      expect(context().toJson()['dueTasks'], ['taxes', 'stuck']);
+      // A day later only the flights are due: the tax return is overdue.
       expect(
         [
           for (final task in context(planDate: DateTime(2026, 6, 9)).dueTasks)
             task['taskId'],
         ],
-        contains('later'),
+        ['later'],
       );
     });
 
-    test('leads the day when it is planned, sized or not, before what fits '
-        'the rest', () {
-      // 60 + 30 (the unsized permit) leave 30: the flights, due tomorrow,
-      // fit in it; the client call no longer does.
-      expect(context().fitsAvailable, ['taxes', 'permit', 'later']);
+    test('is all a planned day holds: the overdue permit, the flights due '
+        'tomorrow and the undated call stay out, however much room', () {
+      expect(context(availableMinutes: 600).fitsAvailable, ['taxes']);
       // Due work stays in even when the day cannot hold it.
-      expect(context(availableMinutes: 45).fitsAvailable, ['taxes', 'permit']);
+      expect(context(availableMinutes: 45).fitsAvailable, ['taxes']);
     });
 
     test('goes in a named plan without being asked for', () {
@@ -468,7 +463,6 @@ void main() {
               'userWords': 'client call',
             },
             {'taskId': 'taxes', 'title': 'File the tax return'},
-            {'taskId': 'permit', 'title': 'Renew the parking permit'},
           ]),
         ),
         isNull,
@@ -476,29 +470,91 @@ void main() {
     });
 
     test('left out, the draft is refused and told to place it', () {
-      final refusal = context().checkDraft(
-        draft([
-          {'taskId': 'taxes', 'title': 'File the tax return'},
-          {'taskId': 'call', 'title': 'Client call'},
-        ]),
-      );
-      expect(refusal, contains('"Renew the parking permit"'));
+      final refusal = context().checkDraft(draft(const []));
+      expect(refusal, contains('"File the tax return"'));
       expect(refusal, contains('$dueTaskDefaultMinutes minutes'));
-      // The blocked one is not asked for.
+      // The blocked one is not asked for, nor the overdue one.
       expect(refusal, isNot(contains('Sign the lease')));
+      expect(refusal, isNot(contains('parking permit')));
+    });
+
+    test('overdue work goes in only when the user names it', () {
+      final permit = {'taskId': 'permit', 'title': 'Renew the parking permit'};
+      final taxes = {'taskId': 'taxes', 'title': 'File the tax return'};
+      expect(
+        context().checkDraft(draft([taxes, permit])),
+        contains('"Renew the parking permit"'),
+      );
+      expect(
+        context(pending: const ['Also renew the parking permit.']).checkDraft(
+          draft(askedFor: 'named', [
+            taxes,
+            {...permit, 'userWords': 'renew the parking permit'},
+          ]),
+        ),
+        isNull,
+      );
     });
 
     test('the user can set it aside in the chat', () {
       expect(
         context(
-          pending: const ['Not the parking permit today, plan the rest.'],
-        ).checkDraft(
+          pending: const ['Not the tax return today, plan the rest.'],
+        ).checkDraft(draft(const [])),
+        isNull,
+      );
+    });
+
+    test('a long overdue backlog stays out of the planned day: only what is '
+        'due on it is planned, and a draft pulling the backlog forward is '
+        'refused', () {
+      // The reported day: 21 blocks of 45 minutes made 15h 45m against an
+      // 8h day. Twenty of them had fallen due on earlier days.
+      final backlog = [
+        for (var i = 0; i < 20; i++)
+          {
+            'taskId': 'old-$i',
+            'title': 'Backlog chore $i',
+            'due': DateTime(2026, 5, 10 + i).toIso8601String(),
+            'estimateMinutes': 45,
+          },
+      ];
+      const today = {
+        'taskId': 'today',
+        'title': 'Call the accountant',
+        'due': '2026-06-08T10:00:00.000',
+        'estimateMinutes': 45,
+      };
+      final day = DayChatContext(
+        pendingMessages: const ['No fixed appointments, plan my day'],
+        dialogue: const [],
+        appointments: const [],
+        leftovers: const [],
+        openTasks: [...backlog, today],
+        availableMinutes: 480,
+        planDate: DateTime(2026, 6, 8),
+      );
+
+      expect([for (final task in day.dueTasks) task['taskId']], ['today']);
+      expect(day.fitsAvailable, ['today']);
+      expect(day.toJson()['dueTasks'], ['today']);
+      expect(
+        day.checkDraft(
           draft([
-            {'taskId': 'taxes', 'title': 'File the tax return'},
+            {'taskId': 'today', 'title': 'Call the accountant'},
           ]),
         ),
         isNull,
       );
+      final refusal = day.checkDraft(
+        draft([
+          {'taskId': 'today', 'title': 'Call the accountant'},
+          for (final task in backlog)
+            {'taskId': task['taskId'], 'title': task['title']},
+        ]),
+      );
+      expect(refusal, contains('"Backlog chore 0"'));
+      expect(refusal, contains('"Backlog chore 19"'));
     });
 
     test('a day with no time left to plan asks nothing of it', () {

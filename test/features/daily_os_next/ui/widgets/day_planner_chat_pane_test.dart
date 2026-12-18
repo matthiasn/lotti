@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
@@ -13,6 +14,7 @@ import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
+import 'package:lotti/features/agents/ui/chat/agent_typing_indicator.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
@@ -91,6 +93,7 @@ void main() {
 
   List<Override> overrides({
     List<AgentChatMessage> chat = const [],
+    List<AgentChatMessage> Function()? thread,
     List<PlanDiff> diffs = const [],
     bool readAloud = false,
     bool voiceFails = false,
@@ -104,7 +107,7 @@ void main() {
       dayAgentProvider.overrideWithValue(agent),
       agentChatProjectionProvider(
         perDayAgentIdForDate(_day),
-      ).overrideWith((ref) async => chat),
+      ).overrideWith((ref) async => thread?.call() ?? chat),
       pendingPlanDiffsProvider(_day).overrideWith((ref) async => diffs),
       planDiffProvider.overrideWith(
         (ref, key) async =>
@@ -464,7 +467,7 @@ void main() {
             size: const Size(480, 900),
             overrides: [
               ...overrides(),
-              dayDueByProvider.overrideWith(
+              dayOpenDueTasksProvider.overrideWith(
                 (ref, date) async => [
                   due.copyWith(data: due.data.copyWith(due: _day)),
                 ],
@@ -523,6 +526,92 @@ void main() {
     verify(
       () => service.send(day: _day, text: 'Keep the afternoon light'),
     ).called(1);
+  });
+
+  testWidgets('a sent turn leaves the box at once and stands in the thread, '
+      "the planner's dots under it, until the reply lands — once, in order", (
+    tester,
+  ) async {
+    const words = 'Keep the afternoon light';
+    var chat = <AgentChatMessage>[];
+    final answered = Completer<void>();
+    late ProviderContainer container;
+    void storeAndShow(AgentChatMessage message) {
+      chat = [...chat, message];
+      container.invalidate(
+        agentChatProjectionProvider(perDayAgentIdForDate(_day)),
+      );
+    }
+
+    // As the service does: the turn is stored and shown, then answered.
+    when(() => service.send(day: _day, text: words)).thenAnswer((_) async {
+      storeAndShow(
+        AgentChatMessage(
+          id: 'u1',
+          role: AgentChatRole.user,
+          text: words,
+          createdAt: DateTime(2026, 6, 8, 8),
+        ),
+      );
+      await answered.future;
+    });
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(thread: () => chat),
+      ),
+    );
+    await tester.pump();
+    container = ProviderScope.containerOf(
+      tester.element(find.byType(DayPlannerChatPane)),
+    );
+    String boxText() => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byKey(DesignSystemChatInputKeys.field),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .controller
+        .text;
+
+    await tester.enterText(find.byKey(DesignSystemChatInputKeys.field), words);
+    await tester.pump();
+    await tester.tap(find.byKey(DesignSystemChatInputKeys.send));
+    await tester.pump();
+    await tester.pump();
+
+    // In flight: the box is empty, the words are the thread's one bubble,
+    // and the dots wait under it.
+    expect(boxText(), isEmpty);
+    expect(find.text(words), findsOneWidget);
+    final dots = find.byType(AgentTypingIndicator);
+    expect(dots, findsOneWidget);
+    expect(
+      tester.getTopLeft(dots).dy,
+      greaterThan(tester.getBottomLeft(find.text(words)).dy),
+    );
+
+    storeAndShow(
+      AgentChatMessage(
+        id: 'a1',
+        role: AgentChatRole.agent,
+        text: 'Drafted a light afternoon.',
+        createdAt: DateTime(2026, 6, 8, 8, 1),
+      ),
+    );
+    answered.complete();
+    await tester.pump();
+    await tester.pump();
+
+    expect(boxText(), isEmpty);
+    expect(find.text(words), findsOneWidget);
+    expect(find.byType(AgentTypingIndicator), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('Drafted a light afternoon.')).dy,
+      greaterThan(tester.getTopLeft(find.text(words)).dy),
+    );
   });
 
   testWidgets('each pending change waits under the chat; Accept and Reject '

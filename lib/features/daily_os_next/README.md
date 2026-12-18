@@ -24,11 +24,14 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   tap. Each day keeps its own conversation; a check-in later in the day is
   one more message in it.
 - **Plans what is due without being asked.** An empty chat for today or a
-  day ahead opens with the planner speaking: the tasks due by that day,
-  overdue ones included, and one question, any fixed appointments? "No fixed
-  appointments, plan my day" is one tap. Every plan it drafts carries the due
-  work unless you set a task aside in the chat
+  day ahead opens with the planner speaking: the tasks due on that day, and
+  one question, any fixed appointments? "No fixed appointments, plan my day"
+  is one tap. Every plan it drafts carries the due work unless you set a
+  task aside in the chat
   ([ADR 0192](../../../docs/adr/0192-due-work-goes-in-the-day-plan-unasked.md)).
+  Overdue and undated work goes in only when you name it, so a long backlog
+  never fills the day
+  ([ADR 0198](../../../docs/adr/0198-overdue-work-is-not-due-today.md)).
 - **Starts today with your coach.** Today's Agenda opens with the coach's
   card: one line on the goals that need you and the tasks that wait, *Play
   aloud*, and *Go through today*, the page's one filled button. Under it,

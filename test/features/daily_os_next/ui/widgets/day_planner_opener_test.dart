@@ -31,7 +31,7 @@ void main() {
           child: DayPlannerOpener(day: _day, onReply: replies.add),
         ),
         overrides: [
-          dayDueByProvider.overrideWith(
+          dayOpenDueTasksProvider.overrideWith(
             (ref, date) async =>
                 fails ? throw StateError('no tasks today') : due,
           ),

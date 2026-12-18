@@ -2708,7 +2708,7 @@
   "dailyOsPlannerChatTitle": "Pianificatore",
   "dailyOsPlannerOpenerAsk": "Hai appuntamenti fissi prima che pianifichi la giornata?",
   "dailyOsPlannerOpenerAskWithDue": "Le pianifico per prime. Hai appuntamenti fissi?",
-  "dailyOsPlannerOpenerDue": "{count, plural, =1{Un'attività scade entro questo giorno:} other{{count} attività scadono entro questo giorno:}}",
+  "dailyOsPlannerOpenerDue": "{count, plural, =1{Un'attività scade in questo giorno:} other{{count} attività scadono in questo giorno:}}",
   "dailyOsPlannerOpenerMore": "e altre {count}",
   "dailyOsPlannerOpenerPlanIt": "Nessun appuntamento fisso, pianifica la mia giornata",
   "dailyOsPlannerTaskProposalCreate": "Crea attività",

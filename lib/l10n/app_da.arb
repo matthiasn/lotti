@@ -2708,7 +2708,7 @@
   "dailyOsPlannerChatTitle": "Planlægger",
   "dailyOsPlannerOpenerAsk": "Har du nogen faste aftaler, før jeg planlægger dagen?",
   "dailyOsPlannerOpenerAskWithDue": "Dem planlægger jeg ind først. Har du nogen faste aftaler?",
-  "dailyOsPlannerOpenerDue": "{count, plural, =1{En opgave skal være færdig senest denne dag:} other{{count} opgaver skal være færdige senest denne dag:}}",
+  "dailyOsPlannerOpenerDue": "{count, plural, =1{En opgave skal være færdig denne dag:} other{{count} opgaver skal være færdige denne dag:}}",
   "dailyOsPlannerOpenerMore": "og {count} mere",
   "dailyOsPlannerOpenerPlanIt": "Ingen faste aftaler, planlæg min dag",
   "dailyOsPlannerTaskProposalCreate": "Opret opgave",
