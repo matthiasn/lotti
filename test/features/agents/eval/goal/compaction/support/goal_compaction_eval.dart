@@ -660,20 +660,27 @@ class GoalCompactionEvalRunner {
       String message, {
       bool forceReport = false,
     }) {
-      strategy.beginExchange(index);
+      final offered = forceReport
+          ? [
+              for (final tool in tools)
+                if (tool.function.name == GoalAgentToolNames.updateGoalReport)
+                  tool,
+            ]
+          : tools;
+      // Like production, a reply may only claim calls this wake offers, and
+      // the forced report retry never asks for an announced one (ADR 0199).
+      strategy
+        ..offeredToolNames = forceReport
+            ? const {}
+            : {for (final tool in offered) tool.function.name}
+        ..beginExchange(index);
       return conversationRepository.sendMessage(
         conversationId: conversationId,
         message: message,
         model: modelId,
         provider: provider,
         inferenceRepo: inferenceRepository,
-        tools: forceReport
-            ? [
-                for (final tool in tools)
-                  if (tool.function.name == GoalAgentToolNames.updateGoalReport)
-                    tool,
-              ]
-            : tools,
+        tools: offered,
         toolChoice: forceReport
             ? forcedToolChoiceFor(
                 modelId: modelId,

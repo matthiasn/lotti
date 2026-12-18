@@ -1,12 +1,17 @@
 import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/features/agents/memory/memory_search.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor_models.dart';
+import 'package:lotti/features/ai/conversation/conversation_repository.dart';
+import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
+import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
+import 'package:lotti/features/goals/workflow/goal_question.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
@@ -1368,6 +1373,19 @@ void main() {
             GoalAgentToolNames.proposeGoalRevision,
           ]),
         );
+        // The model sees production's refusal, never a success.
+        const revisionError =
+            'Error: propose_goal_revision_v2 needs a non-empty changes '
+            'object and a rationale.';
+        expect(responses.take(4), [
+          'Error: "note" must be a non-empty string.',
+          parseGoalNudgeBrief(
+            const {},
+            toolName: GoalAgentToolNames.createGoalAd,
+          ).error,
+          parseGoalFactRequest(const {}).error,
+          revisionError,
+        ]);
       });
 
       test('a blank reply or a second one announces nothing', () async {
@@ -1522,29 +1540,99 @@ void main() {
     );
 
     test('the report records the thinking level every request asked for, '
-        'or the provider default when none', () {
+        'what each model was sent, or the provider default when none', () {
+      final mistral = provider.copyWith(
+        inferenceProviderType: InferenceProviderType.mistral,
+      );
       final scenario = scenarioById('gp_on_track');
       GoalAgentEvalReport report(GeminiThinkingMode? level) =>
           GoalAgentEvalReport(
-            provider: provider,
-            modelIds: const ['glm-5.2'],
+            provider: mistral,
+            modelIds: const ['mistral-5-0-flash'],
             scenarios: [scenario],
-            results: [result(modelId: 'glm-5.2', scenario: scenario)],
+            results: [result(modelId: 'mistral-5-0-flash', scenario: scenario)],
             temperature: 0,
             wakesPerDayAssumption: 3,
             thinkingLevel: level,
           );
 
       expect(report(GeminiThinkingMode.low).toJson()['thinkingLevel'], 'low');
+      // Mistral 5 has no medium; production sends high.
+      expect(report(GeminiThinkingMode.medium).toJson()['thinkingSent'], {
+        'mistral-5-0-flash': 'reasoning_effort high',
+      });
       expect(
         report(GeminiThinkingMode.low).toMarkdown(),
-        contains('thinking low'),
+        contains('thinking low; mistral-5-0-flash: reasoning_effort low.'),
       );
       expect(report(null).toJson()['thinkingLevel'], isNull);
+      expect(report(null).toJson()['thinkingSent'], isNull);
       expect(
         report(null).toMarkdown(),
-        contains('thinking provider default'),
+        contains('thinking provider default.'),
       );
+    });
+
+    test('a thinking level reaches the request only where production '
+        'routes it', () {
+      String? sent(InferenceProviderType type, String model) =>
+          goalEvalThinkingSent(type, model, GeminiThinkingMode.low);
+
+      expect(sent(InferenceProviderType.gemini, 'g'), 'thinking low');
+      expect(
+        sent(InferenceProviderType.mistral, 'mistral-5-0-flash'),
+        'reasoning_effort low',
+      );
+      expect(
+        sent(InferenceProviderType.melious, meliousDeepseekV41Flash1017ModelId),
+        'reasoning_effort none',
+      );
+      expect(
+        goalEvalThinkingSent(
+          InferenceProviderType.melious,
+          meliousDeepseekV41Flash1017ModelId,
+          GeminiThinkingMode.high,
+        ),
+        'no reasoning_effort (thinking on)',
+      );
+      expect(
+        sent(InferenceProviderType.mistral, mistralDeepseekV41Flash1017ModelId),
+        'reasoning_effort none',
+      );
+      expect(sent(InferenceProviderType.mistral, 'mistral-small-2603'), isNull);
+      expect(sent(InferenceProviderType.melious, 'glm-5.2'), isNull);
+      expect(sent(InferenceProviderType.openRouter, 'any'), isNull);
+      expect(sent(InferenceProviderType.ollama, 'any'), isNull);
+    });
+
+    test('the runner refuses a thinking level the route drops, before any '
+        'request', () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final inference = MockInferenceRepositoryInterface();
+      final runner = GoalAgentInferenceEvalRunner(
+        provider: provider,
+        conversationRepository: container.read(
+          conversationRepositoryProvider.notifier,
+        ),
+        inferenceRepository: inference,
+        thinkingLevel: GeminiThinkingMode.low,
+      );
+
+      await expectLater(
+        runner.run(
+          modelIds: const ['glm-5.2'],
+          scenarios: [scenarioById('gp_on_track')],
+        ),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            contains('melious drops the thinking level for glm-5.2'),
+          ),
+        ),
+      );
+      verifyZeroInteractions(inference);
     });
 
     test('markdown carries the matrix, credits and the printed assumption', () {
