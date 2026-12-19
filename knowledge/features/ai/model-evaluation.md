@@ -492,11 +492,13 @@ artifact paths; otherwise it writes to the system temporary directory.
 Each tool call in its JSON carries the `turn` that made it, and each case a
 `turns` trace in the shape of the app's wake log line —
 `[set_task_title,add_multiple_checklist_items] → [update_report]`, one bracket
-per assistant turn — which the Markdown table shows as its tool calls. It is a
+per assistant turn, `[text]` for a reply without a tool call — which the
+Markdown table shows as its tool calls. It is a
 measurement, not a check: no case fails for spreading calls over turns. Two
 scenarios exist for what it shows. `new_task_dictation` is a fresh task
 dictated while its timer runs, where a title, a language, the timer's text
-and a checklist are all warranted and none needs another's result.
+and a checklist are all warranted and none needs another's result; the timer
+call must carry the work in its own `summary` and no `startTime` or `endTime`.
 `open_pull_request` is a task whose linked pull request the wake read as
 open, where calling `refresh_pull_requests` fails the case.
 `tool/melious_task_agent_model_eval.sh` retains its artifacts under

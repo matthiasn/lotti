@@ -176,15 +176,47 @@ class LocalTaskAgentExpectedToolCall {
   const new({
     required this.name,
     this.expectedArgumentsSubset = const {},
+    this.requiredStringArgumentTerms = const {},
+    this.forbiddenArgumentNames = const {},
   });
 
   final String name;
   final Map<String, Object?> expectedArgumentsSubset;
 
+  /// String arguments the same call must carry, each holding at least one of
+  /// its terms. Scored on that argument of that call, so a term in another
+  /// call or under another key does not count.
+  final Map<String, List<String>> requiredStringArgumentTerms;
+
+  /// Arguments the same call must not carry at all.
+  final Set<String> forbiddenArgumentNames;
+
+  /// Whether [call], already known to be for [name], is the call expected.
+  bool matches(LocalTaskAgentEvalToolCall call) {
+    if (expectedArgumentsSubset.isEmpty &&
+        requiredStringArgumentTerms.isEmpty &&
+        forbiddenArgumentNames.isEmpty) {
+      return true;
+    }
+    final arguments = call.jsonObjectArguments;
+    if (arguments == null) return false;
+    if (!call.containsExpectedArguments(expectedArgumentsSubset)) return false;
+    if (forbiddenArgumentNames.any(arguments.containsKey)) return false;
+    return requiredStringArgumentTerms.entries.every((entry) {
+      final value = arguments[entry.key];
+      return value is String &&
+          containsAnyEvalTerm(value.toLowerCase(), entry.value);
+    });
+  }
+
   Map<String, Object?> toJson() {
     return {
       'name': name,
       'expectedArgumentsSubset': expectedArgumentsSubset,
+      if (requiredStringArgumentTerms.isNotEmpty)
+        'requiredStringArgumentTerms': requiredStringArgumentTerms,
+      if (forbiddenArgumentNames.isNotEmpty)
+        'forbiddenArgumentNames': forbiddenArgumentNames.toList()..sort(),
     };
   }
 }
@@ -379,9 +411,15 @@ LocalTaskAgentEvalScenario _newTaskDictationScenario(
         name: TaskAgentToolNames.setTaskLanguage,
         expectedArgumentsSubset: {'languageCode': 'en'},
       ),
+      // The running timer takes a summary of the work and nothing else: the
+      // app refuses a change to its range.
       LocalTaskAgentExpectedToolCall(
         name: TaskAgentToolNames.updateTimeEntry,
         expectedArgumentsSubset: {'entryId': 'entry-nest-survey-timer'},
+        requiredStringArgumentTerms: {
+          'summary': ['nest', 'survey', 'colony', 'count', 'chick'],
+        },
+        forbiddenArgumentNames: {'startTime', 'endTime'},
       ),
       LocalTaskAgentExpectedToolCall(
         name: TaskAgentToolNames.addMultipleChecklistItems,
@@ -394,14 +432,6 @@ LocalTaskAgentEvalScenario _newTaskDictationScenario(
         ['weigh'],
         ['sheet'],
       ],
-      // A summary of the work, which the entry id alone cannot supply.
-      TaskAgentToolNames.updateTimeEntry: [
-        ['colony', 'count', 'ridge', 'chick'],
-      ],
-    },
-    // A running timer takes text only: the app refuses a change to its range.
-    forbiddenToolArgumentTerms: const {
-      TaskAgentToolNames.updateTimeEntry: ['starttime', 'endtime'],
     },
     // The running timer already covers this work.
     forbiddenToolNames: const {TaskAgentToolNames.createTimeEntry},
@@ -2354,7 +2384,11 @@ class LocalTaskAgentEvalCaseResult {
     this.reportEditorRejectedReport,
     this.errorMessage,
     this.consumption = const [],
+    this.assistantTurns = 0,
   });
+
+  /// How many replies the model gave in the case, text-only ones included.
+  final int assistantTurns;
 
   final LocalTaskAgentEvalProfile profile;
   final LocalTaskAgentEvalScenario scenario;
@@ -2384,16 +2418,15 @@ class LocalTaskAgentEvalCaseResult {
   /// The tools each assistant turn called, in the shape of the app's wake log
   /// line (`wakeConversationTrace`): `[a,b] → [text] → [c]`. Calls one turn
   /// made together share a bracket, so a model that spends a round trip per
-  /// tool shows up as one bracket per tool; a reply without a tool call
-  /// before the last tool turn is `[text]`. The report editor's own record
-  /// is no model turn and stays out.
+  /// tool shows up as one bracket per tool; a reply without a tool call is
+  /// `[text]`, so a wake that only answered in prose reads `[text]`. The
+  /// report editor's own record is no model turn and stays out.
   String get turnTrace {
     final turns = <int, List<String>>{};
     for (final call in toolCalls) {
       if (call.turn > 0) turns.putIfAbsent(call.turn, () => []).add(call.name);
     }
-    if (turns.isEmpty) return '';
-    final last = turns.keys.reduce((a, b) => a > b ? a : b);
+    final last = turns.keys.fold(assistantTurns, (a, b) => a > b ? a : b);
     return [
       for (var turn = 1; turn <= last; turn++)
         '[${turns[turn]?.join(',') ?? 'text'}]',
@@ -3061,6 +3094,7 @@ class LocalTaskAgentInferenceEvalRunner {
           toolCalls: strategy.toolCalls,
           failureCategory: failureCategory,
           consumption: consumptionForWakeRunKey?.call(wakeRunKey) ?? const [],
+          assistantTurns: _assistantTurns(manager),
         );
       } catch (error) {
         stopwatch.stop();
@@ -3239,9 +3273,9 @@ class _LocalTaskAgentEvalStrategy extends ConversationStrategy {
         name: call.function.name,
         argumentsJson: call.function.arguments,
         phase: _phase,
-        // Every model request follows one user turn, so this counts the
-        // replies so far, the ones without a tool call too.
-        turn: manager.turnCount,
+        // The reply making these calls is already in the conversation, so
+        // this counts every reply so far, the ones without a tool call too.
+        turn: _assistantTurns(manager),
       );
       _toolCalls.add(recorded);
 
@@ -3332,12 +3366,7 @@ LocalTaskAgentEvalFailureCategory _classifyResult({
     if (matchingCalls.isEmpty) {
       return LocalTaskAgentEvalFailureCategory.missingExpectedToolCall;
     }
-    if (expected.expectedArgumentsSubset.isNotEmpty &&
-        !matchingCalls.any(
-          (call) => call.containsExpectedArguments(
-            expected.expectedArgumentsSubset,
-          ),
-        )) {
+    if (!matchingCalls.any(expected.matches)) {
       return LocalTaskAgentEvalFailureCategory.argumentMismatch;
     }
   }
@@ -3430,6 +3459,10 @@ LocalTaskAgentEvalToolCall? _latestReportCall(
   }
   return null;
 }
+
+/// How many replies the model has given in [manager]'s conversation.
+int _assistantTurns(ConversationManager? manager) =>
+    manager?.messages.whereType<AssistantMessage>().length ?? 0;
 
 bool _hasAssistantMessage(ConversationManager? manager) {
   if (manager == null) return false;

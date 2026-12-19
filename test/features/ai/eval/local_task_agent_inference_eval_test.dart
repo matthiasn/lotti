@@ -1306,6 +1306,80 @@ void main() {
     );
   });
 
+  test('an expected call is matched on its own arguments', () {
+    const expected = LocalTaskAgentExpectedToolCall(
+      name: TaskAgentToolNames.updateTimeEntry,
+      expectedArgumentsSubset: {'entryId': 'timer'},
+      requiredStringArgumentTerms: {
+        'summary': ['survey'],
+      },
+      forbiddenArgumentNames: {'startTime'},
+    );
+    LocalTaskAgentEvalToolCall call(Map<String, Object?> arguments) =>
+        LocalTaskAgentEvalToolCall(
+          name: TaskAgentToolNames.updateTimeEntry,
+          argumentsJson: jsonEncode(arguments),
+        );
+
+    expect(
+      expected.matches(call({'entryId': 'timer', 'summary': 'Nest survey'})),
+      isTrue,
+    );
+    // Another entry's call cannot lend its summary to the timer's.
+    expect(
+      expected.matches(call({'entryId': 'other', 'summary': 'Nest survey'})),
+      isFalse,
+    );
+    expect(
+      expected.matches(call({'entryId': 'timer', 'summary': ''})),
+      isFalse,
+    );
+    // The term under another key is not a summary.
+    expect(
+      expected.matches(call({'entryId': 'timer', 'note': 'Nest survey'})),
+      isFalse,
+    );
+    expect(
+      expected.matches(
+        call({
+          'entryId': 'timer',
+          'summary': 'Nest survey',
+          'startTime': '2026-07-10T09:00:00',
+        }),
+      ),
+      isFalse,
+    );
+    expect(
+      expected.matches(
+        LocalTaskAgentEvalToolCall(
+          name: TaskAgentToolNames.updateTimeEntry,
+          argumentsJson: 'invalid',
+        ),
+      ),
+      isFalse,
+    );
+    expect(expected.toJson(), {
+      'name': TaskAgentToolNames.updateTimeEntry,
+      'expectedArgumentsSubset': {'entryId': 'timer'},
+      'requiredStringArgumentTerms': {
+        'summary': ['survey'],
+      },
+      'forbiddenArgumentNames': ['startTime'],
+    });
+    // With nothing asked of the arguments, the name alone matches.
+    expect(
+      const LocalTaskAgentExpectedToolCall(
+        name: TaskAgentToolNames.updateTimeEntry,
+      ).matches(
+        LocalTaskAgentEvalToolCall(
+          name: TaskAgentToolNames.updateTimeEntry,
+          argumentsJson: 'invalid',
+        ),
+      ),
+      isTrue,
+    );
+  });
+
   test('runner records which turn made each call', () async {
     final runner = _createRunner(
       provider: provider,
@@ -1752,6 +1826,15 @@ void main() {
       expect(
         report.results.single.failureCategory,
         LocalTaskAgentEvalFailureCategory.missingReport,
+      );
+      // The closing text-only reply is a turn too.
+      expect(report.results.single.assistantTurns, greaterThanOrEqualTo(2));
+      expect(
+        report.results.single.turnTrace,
+        startsWith(
+          '[set_task_title,update_task_estimate,update_task_due_date,'
+          'update_task_priority] → [text]',
+        ),
       );
     },
   );
