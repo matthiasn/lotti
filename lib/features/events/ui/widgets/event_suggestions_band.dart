@@ -65,7 +65,14 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
     if (!mounted) return;
     setState(() {
       _resolving.remove(_key(row));
-      if (removed) _removed.add(_key(row));
+      if (row.backfill != null) {
+        // The queue and the dismissals drop a backfill row from the list as
+        // it is accepted or dismissed, and a run that fails puts it back —
+        // even before this exit ends. Only the list decides whether it shows.
+        _confirmed.remove(_key(row));
+      } else if (removed) {
+        _removed.add(_key(row));
+      }
     });
   }
 

@@ -332,6 +332,38 @@ void main() {
       verifyNever(() => service.confirmItem(any(), any()));
     });
 
+    // The fixed list stands for a run that failed during the row's exit:
+    // the provider lists the photo again, so the row must be back in reach.
+    testWidgets('comes back when its run fails, however soon', (tester) async {
+      await pumpWith(tester, [photo]);
+
+      await tester.tap(find.byIcon(LottiIcons.confirm).first);
+      await tester.pumpAndSettle();
+
+      expect(queue.queued, hasLength(1));
+      expect(
+        find.textContaining('Run image analysis in event context'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('comes back after Confirm all when its run fails', (
+      tester,
+    ) async {
+      when(() => service.confirmItem(any(), any())).thenAnswer(
+        (_) async => const ToolExecutionResult(success: true, output: 'Done'),
+      );
+      await pumpWith(tester, [pip, photo]);
+
+      await tester.tap(find.text('Confirm all'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Run image analysis in event context'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('✕ hides it on this device', (tester) async {
       await pumpWith(tester, [photo]);
 

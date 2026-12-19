@@ -864,8 +864,12 @@ reachable only through the tools above — there is no stored completion flag:
 Rating, cover and status stay out of it: they are the user's
 ([the human-authorship invariant](#the-human-authorship-invariant)).
 Each wake does what is still open and stops, publishing the recap and
-suggesting nothing already done, awaiting the user, or dismissed — the
-strategy refuses those repeats for people, notes and follow-ups. What waits
+suggesting nothing already done, awaiting the user, or dismissed. The
+strategy enforces part of that: it refuses a person already with the event,
+suggested or dismissed; a note while another awaits the user; and a
+follow-up already linked, awaiting the user, or dismissed. A dismissed note
+or one the user's own note already covers is left to the scaffold's
+instruction. What waits
 on the user goes into `record_observations` for a later wake. An event with
 nothing to narrate yet gets a short recap that says so and no suggestions.
 
