@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:lotti/features/agents/projection/compaction_plan.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
+import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
 
 /// How many tokens of the user's own voice one wake may carry.
@@ -10,6 +11,32 @@ import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
 /// deterministic FACTS already own most of that. This is the slice left for
 /// what the user actually said.
 const int goalUserVoiceTokenBudget = 1200;
+
+/// How much of one check-in a wake carries in the user's own words when it
+/// has no summary. A quarter of [goalUserVoiceTokenBudget]: a spoken minute
+/// fits whole, and a long entry is cut — `search_goal_memory` by its id
+/// reads the rest.
+const int goalOwnWordsTokenBudget = 300;
+
+/// Stands in for the summary [source] does not have, in the user's own
+/// words. [id] and [sourceDigest] are the ones its summary would carry, so a
+/// report that answered these words is not held to them again once the
+/// summary lands.
+GoalCheckInSummary goalOwnWordsCheckIn(
+  GoalCheckInSource source, {
+  required String id,
+  required String sourceDigest,
+}) => GoalCheckInSummary(
+  id: id,
+  sourceEntryId: source.entryId,
+  recordedAt: source.recordedAt,
+  whatHappened: TextChunker.truncateToTokens(
+    source.text,
+    goalOwnWordsTokenBudget,
+  ),
+  sourceDigest: sourceDigest,
+  ownWords: true,
+);
 
 /// Selects and renders the check-in summaries a wake can afford.
 ///
@@ -48,21 +75,37 @@ List<Map<String, Object?>> goalUserVoiceEntries(
   ];
 }
 
-/// The index line of the `userVoice` block: how many check-ins the goal has
-/// and the local days they span, so the agent knows what lies beyond the
-/// entries it was shown and which period a recall can ask for. Counted from
-/// when each live check-in was [recordedAt], summarised yet or not — a recall
-/// reaches them all. Null without check-ins.
-Map<String, Object?>? goalUserVoiceHistory(Iterable<DateTime> recordedAt) {
+/// The index line of the `userVoice` block: how many check-ins with words
+/// the goal has and the local days they span, so the agent knows what lies
+/// beyond the entries it was shown and which period a recall can ask for.
+/// Counted from when each live check-in was [recordedAt], summarised yet or
+/// not — a recall reaches them all.
+///
+/// [withoutTranscript] is when each recording that has no words yet was
+/// made. Named apart, so "the user recorded something I cannot read yet"
+/// never reads as "the user did not check in" or as an empty check-in.
+/// Null when the goal has neither.
+Map<String, Object?>? goalUserVoiceHistory(
+  Iterable<DateTime> recordedAt, {
+  Iterable<DateTime> withoutTranscript = const [],
+}) {
   final days = [
     for (final at in recordedAt)
       at.toLocal().toIso8601String().substring(0, 10),
   ]..sort();
-  if (days.isEmpty) return null;
+  final unread = [...withoutTranscript]..sort();
+  if (days.isEmpty && unread.isEmpty) return null;
   return {
     'checkIns': days.length,
-    'firstLocalDay': days.first,
-    'lastLocalDay': days.last,
+    if (days.isNotEmpty) ...{
+      'firstLocalDay': days.first,
+      'lastLocalDay': days.last,
+    },
+    if (unread.isNotEmpty)
+      'recordingsWithoutTranscript': {
+        'count': unread.length,
+        'lastRecordedAtLocal': unread.last.toLocal().toIso8601String(),
+      },
   };
 }
 
@@ -74,7 +117,10 @@ Map<String, Object?>? goalUserVoiceHistory(Iterable<DateTime> recordedAt) {
 /// coaching and for noticing what the user committed to.
 const String goalUserVoiceInterpretationPolicy =
     "the user's own words inform coaching and record what they committed "
-    'to; they never override deterministic criterion results';
+    'to; they never override deterministic criterion results. An entry with '
+    'ownWords quotes a check-in as it was said. A recording without a '
+    'transcript was made and cannot be read yet: never call it empty, and '
+    'never say the user did not check in';
 
 /// The wire shape of one verbatim check-in inside the `userVoice` block.
 ///
@@ -86,7 +132,9 @@ Map<String, Object?> goalUserVoiceEntry(GoalCheckInSummary summary) =>
       // lunch" is only sayable if it survives compaction.
       'recordedAtLocal': summary.recordedAt.toLocal().toIso8601String(),
       'sourceEntryId': summary.sourceEntryId,
-      'whatHappened': summary.whatHappened,
+      // Named apart from a distilled record, so the agent knows these are
+      // the words as said and may quote them.
+      (summary.ownWords ? 'ownWords' : 'whatHappened'): summary.whatHappened,
       if (summary.committedTo != null) 'committedTo': summary.committedTo,
       if (summary.blockers != null) 'blockers': summary.blockers,
       if (summary.mood != null) 'mood': summary.mood,

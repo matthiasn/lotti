@@ -8,6 +8,7 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/features/goals/logic/goal_charter.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_entry_ids.dart';
+import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/workflow/goal_criterion_names.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
@@ -94,15 +95,17 @@ class GoalRepository {
     return names;
   }
 
-  /// The check-ins linked to [agentId]'s goal that carry words.
+  /// The check-ins linked to [agentId]'s goal, by the rule the timeline
+  /// shows them with ([goalCheckInFrom]).
   ///
   /// Lives here rather than in a provider closure because this is journal
   /// access, and the repository is what owns it — a closure reaching into the
   /// service locator for a query builder cannot be tested at all.
   ///
-  /// A recording with no transcript yet is deliberately absent: it is saved
-  /// before it is transcribed, and compacting silence would produce a summary
-  /// of nothing.
+  /// A recording is saved before it is transcribed, so one with no transcript
+  /// yet is offered with empty text: the agent is told it exists and reads
+  /// nothing into it. Left out, the user saw a check-in on the timeline that
+  /// the report said was never made.
   Future<List<GoalCheckInSource>> checkInSources(String agentId) async {
     final links = await _journalDb.linksFromIds([
       goalIdForAgent(agentId),
@@ -112,15 +115,12 @@ class GoalRepository {
     final entities = await _journalDb.getJournalEntitiesForIds(ids);
     return [
       for (final entity in entities)
-        if (!entity.isDeleted &&
-            (entity is JournalAudio || entity is JournalEntry))
-          if (entity.entryText?.plainText.trim() ?? '' case final text
-              when text.isNotEmpty)
-            GoalCheckInSource(
-              entryId: entity.meta.id,
-              recordedAt: entity.meta.dateFrom,
-              text: text,
-            ),
+        if (goalCheckInFrom(entity) != null)
+          GoalCheckInSource(
+            entryId: entity.meta.id,
+            recordedAt: entity.meta.dateFrom,
+            text: entity.entryText?.plainText.trim() ?? '',
+          ),
     ];
   }
 

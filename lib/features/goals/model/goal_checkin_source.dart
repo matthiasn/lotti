@@ -17,13 +17,17 @@ class GoalCheckInSource {
   final String entryId;
   final DateTime recordedAt;
 
-  /// The transcript, or the typed note. A check-in with no words yet is not
-  /// offered here — the recording is saved before it is transcribed, and
-  /// compacting silence would produce a summary of nothing.
+  /// The transcript, or the typed note, trimmed. Empty only for a recording
+  /// with no transcript yet — it is saved before it is transcribed. Such a
+  /// check-in is counted for the agent and never compacted, searched or
+  /// quoted: there is nothing in it to read.
   final String text;
+
+  bool get hasWords => text.isNotEmpty;
 }
 
-/// Resolves the check-ins linked to a goal that carry words.
+/// Resolves the check-ins linked to a goal: those that carry words, and the
+/// recordings still without a transcript.
 typedef GoalCheckInSourceReader = Future<List<GoalCheckInSource>> Function(
   String agentId,
 );

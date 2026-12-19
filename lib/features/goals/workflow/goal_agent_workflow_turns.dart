@@ -126,7 +126,9 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
     final reader = _checkInSourceReader;
     if (compactor == null || reader == null) return _noCheckIns;
 
+    final List<GoalCheckInSource> checkIns;
     final List<GoalCheckInSource> sources;
+    final List<DateTime> withoutTranscript;
     final Set<String> chatEntryIds;
     _GoalCheckInCompactionState state;
     try {
@@ -136,7 +138,16 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
       state = await _checkInCompactionState(agentId);
       final chat = await _chatCheckInSources(agentId);
       chatEntryIds = {for (final source in chat) source.entryId};
-      sources = [...await reader(agentId), ...chat];
+      final linked = await reader(agentId);
+      checkIns = [
+        for (final source in linked)
+          if (source.hasWords) source,
+      ];
+      withoutTranscript = [
+        for (final source in linked)
+          if (!source.hasWords) source.recordedAt,
+      ];
+      sources = [...checkIns, ...chat];
     } on Object {
       return _noCheckIns;
     }
@@ -197,18 +208,40 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
       }
     }
 
-    if (live.isEmpty && stored.isEmpty) return _noCheckIns;
+    if (live.isEmpty && withoutTranscript.isEmpty) return _noCheckIns;
     // Only summaries whose source is still linked and live. A deleted or
     // unlinked check-in leaves its summary behind, and without this the agent
     // kept quoting words the user had removed — the timeline already hides
     // them, and the agent's view must not disagree with what the user sees.
+    final summaries = [
+      for (final summary in stored)
+        if (live.containsKey(summary.sourceEntryId)) summary,
+    ];
+    final summarised = {for (final s in summaries) s.sourceEntryId};
     return (
       summaries: [
-        for (final summary in stored)
-          if (live.containsKey(summary.sourceEntryId)) summary,
+        ...summaries,
+        // A check-in with words and no summary — its compaction failed, is
+        // held back, or does not run on a chat turn — is carried as said.
+        // Without this it was a count with nothing behind it, and the report
+        // called a check-in the user could read on the timeline empty. Chat
+        // turns are left out: the dialogue already carries them.
+        for (final source in checkIns)
+          if (!summarised.contains(source.entryId))
+            goalOwnWordsCheckIn(
+              source,
+              id: goalCheckInSummaryId(agentId, source.entryId),
+              sourceDigest: goalCheckInSourceDigest(
+                source.text,
+                weight: weight,
+              ),
+            ),
       ],
       chatEntryIds: chatEntryIds,
-      recordedAt: [for (final source in sources) source.recordedAt],
+      history: goalUserVoiceHistory(
+        [for (final source in sources) source.recordedAt],
+        withoutTranscript: withoutTranscript,
+      ),
       sources: sources,
     );
   }
@@ -468,20 +501,21 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
   }
 }
 
-/// What `_reconcileCheckIns` hands the wake: the live summaries, which of
-/// them were distilled from chat turns rather than check-ins, when every
-/// live check-in was recorded, summarised or not, and the check-ins
-/// themselves — what the agent's month digests are checked against.
+/// What `_reconcileCheckIns` hands the wake: the live summaries — a check-in
+/// with words and none stored stands in its own words — which of them were
+/// distilled from chat turns rather than check-ins, the `userVoice` history
+/// line over every live check-in, summarised or not, and the check-ins with
+/// words themselves — what the agent's month digests are checked against.
 typedef _GoalReconciledCheckIns = ({
   List<GoalCheckInSummary> summaries,
   Set<String> chatEntryIds,
-  List<DateTime> recordedAt,
+  Map<String, Object?>? history,
   List<GoalCheckInSource> sources,
 });
 
 const _GoalReconciledCheckIns _noCheckIns = (
   summaries: [],
   chatEntryIds: {},
-  recordedAt: [],
+  history: null,
   sources: [],
 );

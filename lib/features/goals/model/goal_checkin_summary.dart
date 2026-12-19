@@ -23,6 +23,7 @@ class GoalCheckInSummary {
     this.mood,
     this.asks,
     this.sourceDigest,
+    this.ownWords = false,
   });
 
   final String id;
@@ -55,6 +56,12 @@ class GoalCheckInSummary {
   /// changed. Null on summaries written before the field existed, which are
   /// recompacted once and then carry it.
   final String? sourceDigest;
+
+  /// Whether [whatHappened] is the check-in as the user said it, standing in
+  /// for a summary that does not exist — its compaction failed, is held back,
+  /// or does not run on this wake. Built per wake and never stored: without
+  /// it a check-in with words reached the agent as a count and nothing said.
+  final bool ownWords;
 
   Map<String, Object?> toContent() => <String, Object?>{
     'sourceEntryId': sourceEntryId,

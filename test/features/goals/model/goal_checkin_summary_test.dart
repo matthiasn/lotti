@@ -70,6 +70,25 @@ void main() {
       expect(restored!.committedTo, isNull);
       expect(restored.blockers, isNull);
     });
+
+    test("a stand-in in the user's own words is never stored as one", () {
+      final standIn = GoalCheckInSummary(
+        id: 'goal-1:audio-1',
+        sourceEntryId: 'audio-1',
+        recordedAt: recordedAt,
+        whatHappened: 'Skipped the lunch walk.',
+        ownWords: true,
+      );
+
+      // A summary is the distilled record by default; only the wake that
+      // builds a stand-in marks it, and the mark does not travel.
+      expect(summary().ownWords, isFalse);
+      expect(standIn.toContent().containsKey('ownWords'), isFalse);
+      expect(
+        GoalCheckInSummary.fromContent('id', standIn.toContent())!.ownWords,
+        isFalse,
+      );
+    });
   });
 
   group('decoding a payload that cannot be trusted', () {

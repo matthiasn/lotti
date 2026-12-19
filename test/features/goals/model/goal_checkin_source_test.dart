@@ -15,5 +15,16 @@ void main() {
     expect(source.entryId, 'audio-1');
     expect(source.recordedAt, DateTime.utc(2026, 8, 18, 14, 20));
     expect(source.text, 'Skipped the lunch walk.');
+    expect(source.hasWords, isTrue);
+  });
+
+  test('a recording with no transcript yet is a check-in without words', () {
+    final source = GoalCheckInSource(
+      entryId: 'audio-2',
+      recordedAt: DateTime.utc(2026, 8, 18, 14, 25),
+      text: '',
+    );
+
+    expect(source.hasWords, isFalse);
   });
 }

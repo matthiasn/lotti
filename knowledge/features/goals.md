@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-12-18T20:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-19T23:05:00Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -87,7 +87,15 @@ sources:
   - id: memory-search
     resource: ../../lib/features/goals/workflow/goal_memory_search.dart
     title: GoalMemorySearch — recall over check-ins, chat and observations
-    last_modified: 2026-10-18
+    last_modified: 2026-12-20
+  - id: user-voice
+    resource: ../../lib/features/goals/logic/goal_user_voice.dart
+    title: The userVoice block — selection, own-words stand-in and history line
+    last_modified: 2026-12-20
+  - id: goal-repository
+    resource: ../../lib/features/goals/repository/goal_repository.dart
+    title: GoalRepository — the journal reads a goal's agent wakes with
+    last_modified: 2026-12-20
   - id: shared-memory-search
     resource: ../../lib/features/agents/memory/memory_search.dart
     title: The shared memory-search tool — schema, parsing, rendering
@@ -143,7 +151,7 @@ sources:
   - id: workflow
     resource: ../../lib/features/goals/workflow/goal_agent_workflow.dart
     title: GoalAgentWorkflow — the Phase B LLM tier
-    last_modified: 2026-12-13
+    last_modified: 2026-12-20
   - id: spec-revision
     resource: ../../lib/features/goals/service/goal_spec_revision_service.dart
     title: GoalSpecRevisionService — spec revisions and banner retirement
@@ -163,7 +171,7 @@ sources:
   - id: facts-renderer
     resource: ../../lib/features/goals/workflow/goal_facts_renderer.dart
     title: GoalFactsRenderer — the JSON fence Phase B consumes
-    last_modified: 2026-08-30
+    last_modified: 2026-12-20
   - id: chat-service
     resource: ../../lib/features/goals/service/goal_chat_service.dart
     title: GoalChatService — durable turns and lease-elected recovery
@@ -389,7 +397,7 @@ flowchart TD
     CHECKIN[check-in linked to the goal\nJournalAudio / JournalEntry] --> CHECKINSTALE[mark report stale\nGoalCheckInNotifier — a wake only\nfor a substance goal, below]
     CHECKIN -- "goal measures check-in time or its\ncheck-ins are its substance:\nits goal row is an immediate token;\na substance goal's Phase A refreshes\nthe report even when no number moved\n(ADRs 0143, 0151)" --> ORCH
     PB --> COMPACT[automatic report wake only:\ncompact pending check-ins\nminimal reasoning, ≤500 output tokens,\nkeyed by agentId+entryId]
-    COMPACT --> FACTS[GoalFactsRenderer\nJSON fence: language, goal, charter, evaluation,\nreporting, ads, personaTone,\nrecent dialogue + userVoice, new\ncheck-ins marked sinceLastReport\ntarget ≤6k tokens, never transcripts]
+    COMPACT --> FACTS[GoalFactsRenderer\nJSON fence: language, goal, charter, evaluation,\nreporting, ads, personaTone,\nrecent dialogue + userVoice, new\ncheck-ins marked sinceLastReport\ntarget ≤6k tokens; a check-in with no\nsummary as said, ≤300 tokens]
     FACTS --> INPUT{Existing chat turn?}
     INPUT -- yes --> CONV[one bounded conversation\nexplicit setup, Settings fallback,\ntemperature 0, 10-tool contract]
     INPUT -- no --> INPUT_HEAD{Spec still valid inside\nthe input transaction?}
@@ -2093,16 +2101,40 @@ flowchart LR
   S -- "token-bounded by planCompaction" --> F
   R --> TL["goal timeline"]
   A --> TL
-  A -. "never" .-> F
+  T -. "no summary stored:<br/>as said, ≤300 tokens" .-> F
+  A -. "no transcript yet:<br/>counted, never quoted" .-> F
 ```
 
 </details>
 
-**The recording is the user's; the summary is the agent's.** Raw transcripts
-never enter agent context — a daily check-in is ~150 words, so verbatim they
-would cost roughly 100k tokens a year against a wake budgeted at 8k input
-tokens (ADR 0057). The user's words stay in the journal in full and remain
-playable.
+**The recording is the user's; the summary is the agent's.** A check-in
+reaches the agent as its summary, not as its transcript — a daily check-in is
+~150 words, so verbatim they would cost roughly 100k tokens a year against a
+wake budgeted at 8k input tokens (ADR 0057). The user's words stay in the
+journal in full and remain playable.
+
+**A check-in with words is never a count with nothing behind it.** A summary
+can be missing while the transcript is there: its compaction failed and is
+backing off, three failures stopped it for those words, or the wake is a chat
+turn, which compacts nothing. `_reconcileCheckIns` then carries the check-in
+as said — `goalOwnWordsCheckIn` builds a stand-in for the wake, never stored,
+cut to `goalOwnWordsTokenBudget` (300 tokens) and rendered with `ownWords` in
+place of `whatHappened`. It takes the id and source digest its summary will
+carry, so it rides the same token-bounded selection, is marked
+`sinceLastReport` like any other, and a report that answered it is not held
+to it again when the summary lands. Chat turns get no stand-in: the dialogue
+already carries them. Before this the block showed `history.checkIns` and no
+entry, and the report called a check-in the user could read on the timeline
+empty.
+
+**A recording without a transcript is said to exist.**
+`GoalRepository.checkInSources` follows the timeline's rule
+(`goalCheckInFrom`): a recording counts from the moment it is saved. One
+with no transcript comes back with empty text, is never compacted, recalled
+or quoted, and is counted apart in `userVoice.history` as
+`recordingsWithoutTranscript` (how many, and when the latest was made). The
+block's interpretation policy tells the agent it was made and cannot be read
+yet — not that it is empty, and not that the user did not check in.
 
 Key pieces:
 
@@ -2124,7 +2156,8 @@ Key pieces:
   source digest, attempt count and next retry time.
 - `lib/features/goals/logic/goal_user_voice.dart` — selection under a token
   budget via `planCompaction`; the oldest fall away first and the newest is
-  always kept.
+  always kept. Also the own-words stand-in, the history line and the
+  interpretation policy that rides with the block.
 - `lib/features/goals/logic/goal_checkin_compaction_strategy.dart` — the
   seam above that selection: a `GoalCheckInCompactionStrategy` turns the
   summary list into `userVoice` entries. `TruncatingCheckInCompaction` wraps
@@ -2295,8 +2328,8 @@ Invariants worth not breaking:
   automatic-updates switch — the consent signal a goal actually has — and
   calls `triggerSkillProvider` with no task context. Without that fallback a
   check-in saved, played back, and was never transcribed, which also left the
-  compactor with nothing to distill: `checkInSources` only yields entries that
-  carry text. The call asks for the task-context transcription skill, whose
+  compactor with nothing to distill: a recording without a transcript
+  reaches the wake as a count alone. The call asks for the task-context transcription skill, whose
   `fullTask` policy the trigger's task guard once refused without a task —
   logging a line and skipping, so the fallback reached nothing until the
   guard let a recording's own transcription and summary skills through. On a
@@ -2921,9 +2954,10 @@ sequenceDiagram
   number of check-ins and the first and last local day they span, ahead of
   the entries: the block shows a slice, and without the span the agent
   cannot tell a short history from a long one it should search. It counts
-  every live check-in `_reconcileCheckIns` read, summarised or not — a recall
-  reaches them all — so the block renders with the line alone on a turn
-  whose check-ins have no summary yet.
+  every live check-in with words `_reconcileCheckIns` read, summarised or
+  not — a recall reaches them all. Recordings without a transcript are
+  counted apart, as `recordingsWithoutTranscript`; the block renders with
+  the line alone when they are all the goal has.
 - **One helper, two agents.** The tool's schema, parsing and rendering are
   `lib/features/agents/memory/memory_search.dart`, shared with the day
   agent's `search_memory`; the goal supplies its corpus

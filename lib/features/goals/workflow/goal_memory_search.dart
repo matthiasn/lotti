@@ -86,19 +86,21 @@ List<InputEvent> goalMemoryEvents({
     digests: digests,
   ),
   for (final checkIn in checkIns)
-    InputEvent.inline(
-      position: EventPosition(
-        at: checkIn.recordedAt,
-        sourceAt: checkIn.recordedAt,
-        key: 'checkin|${checkIn.entryId}',
+    // A recording with no transcript yet has nothing to find or to show.
+    if (checkIn.hasWords)
+      InputEvent.inline(
+        position: EventPosition(
+          at: checkIn.recordedAt,
+          sourceAt: checkIn.recordedAt,
+          key: 'checkin|${checkIn.entryId}',
+        ),
+        contentEntryId: checkIn.entryId,
+        sourceCreatedAt: checkIn.recordedAt,
+        inlineContent: {
+          'entryType': GoalMemoryEntryTypes.checkIn,
+          'text': checkIn.text,
+        },
       ),
-      contentEntryId: checkIn.entryId,
-      sourceCreatedAt: checkIn.recordedAt,
-      inlineContent: {
-        'entryType': GoalMemoryEntryTypes.checkIn,
-        'text': checkIn.text,
-      },
-    ),
   for (final turn in dialogue)
     InputEvent.inline(
       position: EventPosition(

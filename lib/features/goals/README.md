@@ -383,13 +383,16 @@ in a card after This week, with the full history at
 `/goals/details/<id>/timeline`. The reflection sheet's note gained a voice row,
 whose transcript is deliberately never merged into the typed note.
 
-The agent reads a **compacted** form, never a transcript: on automatic report
+The agent reads a **compacted** form: on automatic report
 wakes, each check-in is distilled into what happened, what the user committed
 to, blockers, mood and asks. Interactive chat only reads summaries already on
 disk, so a background compaction cannot delay a reply. Failed compactions write
 a durable retry marker with bounded backoff and stop after three failed
-attempts for the same source digest until the transcript changes. The recent
-summaries ride into the wake through the
+attempts for the same source digest until the transcript changes. A check-in
+that has words and no summary — a failed compaction, or a chat turn — is
+read as the user said it, cut to a budget, and a recording with no transcript
+yet is named as one the agent cannot read, never as an empty check-in. The
+recent check-ins ride into the wake through the
 `userVoice` FACTS section under a token budget. Those words inform coaching and record
 commitments; they never override deterministic criterion results. Checking in
 marks the standing report stale rather than waking the agent per recording.

@@ -230,6 +230,28 @@ void main() {
     expect(recall.text, contains('(observation)'));
   });
 
+  test('a recording with no transcript yet is nothing a recall can find or '
+      'show', () async {
+    checkIns = [
+      ...checkIns,
+      GoalCheckInSource(
+        entryId: 'checkin-unread',
+        recordedAt: DateTime(2026, 7, 11, 21),
+        text: '',
+      ),
+    ];
+
+    final byId = await searcher().search(agentId, {
+      'ids': ['checkin-unread'],
+    });
+    final byWord = await searcher().search(agentId, {'query': 'walk'});
+
+    expect(byId.ok, isTrue);
+    expect(byId.text, isNot(contains('(checkIn)')));
+    expect(byWord.text, contains('(id: checkin-summer)'));
+    expect(byWord.text, isNot(contains('checkin-unread')));
+  });
+
   test('pulls an entry up by id', () async {
     final recall = await searcher().search(agentId, {
       'ids': ['checkin-summer'],
