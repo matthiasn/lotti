@@ -2232,6 +2232,85 @@ void main() {
         expect(player.playCount, 0);
       },
     );
+
+    Future<GrowingSpeechClip> started() async {
+      while (engine.growing.isEmpty) {
+        await pumpEventQueue();
+      }
+      return engine.growing.single;
+    }
+
+    test('a text the voice makes no audio of ends quietly', () async {
+      final speaking = controllerOf(
+        h.container,
+      ).speak(sourceId: 'task-1', text: text);
+      final growing = await started();
+      await audio.close();
+      await speaking;
+
+      expect(state().status, TtsPlaybackStatus.stopped);
+      expect(player.playCount, 0);
+      expect(growing.file.existsSync(), isFalse);
+    });
+
+    test('a clip that becomes whole while paused is named, and stays '
+        'paused', () async {
+      final speaking = controllerOf(
+        h.container,
+      ).speak(sourceId: 'task-1', text: text);
+      final growing = await started();
+      audio.add(Uint8List(GrowingSpeechClip.playableBytes));
+      await speaking;
+      await controllerOf(h.container).pause();
+
+      await audio.close();
+      await growing.done;
+      await pumpEventQueue();
+      expect(state().status, TtsPlaybackStatus.paused);
+      expect(state().clip, (path: growing.file.path, text: text));
+      expect(state().durationIsFinal, isTrue);
+    });
+
+    test('a clip that becomes whole after a stop is not named', () async {
+      final speaking = controllerOf(
+        h.container,
+      ).speak(sourceId: 'task-1', text: text);
+      final growing = await started();
+      audio.add(Uint8List(GrowingSpeechClip.playableBytes));
+      await speaking;
+      await controllerOf(h.container).stop();
+
+      await audio.close();
+      await growing.done;
+      await pumpEventQueue();
+      expect(state().status, TtsPlaybackStatus.stopped);
+      expect(state().clip, isNull);
+    });
+
+    test('a stop while the clip is being started never plays it', () async {
+      final opening = Completer<void>();
+      final slow = FakeStreamingTtsEngine(
+        streamed: (_) => audio.stream,
+        directory: temp,
+        starting: opening.future,
+      );
+      h = harness(player: player, engine: slow);
+      final speaking = controllerOf(
+        h.container,
+      ).speak(sourceId: 'task-1', text: text);
+      while (slow.growing.isEmpty) {
+        await pumpEventQueue();
+      }
+      await controllerOf(h.container).stop();
+      opening.complete();
+      audio.add(Uint8List(GrowingSpeechClip.playableBytes));
+      await audio.close();
+      await speaking;
+      await pumpEventQueue();
+
+      expect(player.playCount, 0);
+      expect(slow.growing.single.file.existsSync(), isFalse);
+    });
   });
 }
 

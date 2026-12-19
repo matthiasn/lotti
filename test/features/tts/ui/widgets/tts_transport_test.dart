@@ -216,6 +216,35 @@ void main() {
       expect(find.text('−~1:28'), findsOneWidget);
     });
 
+    testWidgets('right after the reading finished, its main control plays it '
+        'again', (tester) async {
+      await pump(
+        tester,
+        const TtsPlaybackState(
+          status: TtsPlaybackStatus.stopped,
+          finishedSourceId: 'task-1',
+        ),
+        layout: TtsTransportLayout.dock,
+      );
+
+      await tester.tap(find.bySemanticsLabel('Play again'));
+      await tester.pump();
+      expect(played, ['play']);
+    });
+
+    testWidgets('past an hour, counts the hours too', (tester) async {
+      await pump(
+        tester,
+        playing.copyWith(
+          position: const Duration(hours: 1, minutes: 2, seconds: 3),
+          duration: const Duration(hours: 2),
+        ),
+        layout: TtsTransportLayout.dock,
+      );
+
+      expect(find.text('1:02:03'), findsOneWidget);
+    });
+
     testWidgets('idle, starts the reading from its main control and shows '
         'the estimate', (tester) async {
       await pump(

@@ -71,10 +71,19 @@ class FakeTtsEngine implements TtsEngine {
 /// bytes [streamed] gives for a text, written to a file in [directory].
 class FakeStreamingTtsEngine extends FakeTtsEngine
     implements StreamingTtsEngine {
-  new({required this.streamed, required this.directory, super.supported});
+  new({
+    required this.streamed,
+    required this.directory,
+    this.starting,
+    super.supported,
+  });
 
   final Stream<Uint8List> Function(String text) streamed;
   final Directory directory;
+
+  /// Awaited after a clip is made and before it is handed over: the moment
+  /// a stop can land in.
+  final Future<void>? starting;
 
   /// Every clip handed out by [synthesizeToGrowingFile], in order.
   final List<GrowingSpeechClip> growing = <GrowingSpeechClip>[];
@@ -98,6 +107,7 @@ class FakeStreamingTtsEngine extends FakeTtsEngine
       bytesPerSecond: 44100 * 2,
     );
     growing.add(clip);
+    await starting;
     return clip;
   }
 }

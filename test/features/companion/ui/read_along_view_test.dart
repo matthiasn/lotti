@@ -43,7 +43,11 @@ void main() {
     clip: (path: '/tmp/clip.wav', text: text ?? passage.text),
   );
 
-  Future<void> pump(WidgetTester tester, TtsPlaybackState state) async {
+  Future<void> pump(
+    WidgetTester tester,
+    TtsPlaybackState state, {
+    ReadAlongPassage? shown,
+  }) async {
     tester.view
       ..physicalSize = const Size(400, 400)
       ..devicePixelRatio = 1;
@@ -51,7 +55,7 @@ void main() {
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         Scaffold(
-          body: ReadAlongView(sourceId: 'task-1', passage: passage),
+          body: ReadAlongView(sourceId: 'task-1', passage: shown ?? passage),
         ),
         overrides: [
           ttsPlaybackControllerProvider.overrideWith(
@@ -103,6 +107,37 @@ void main() {
     // The Markdown is gone, an item has its bullet.
     expect(find.text('Plan', findRichText: true), findsOneWidget);
     expect(find.text('•'), findsOneWidget);
+  });
+
+  testWidgets('a paused reading keeps its sentence lit', (tester) async {
+    await pump(
+      tester,
+      at(
+        Duration(milliseconds: offsetOf('Two.') * 100 + 50),
+      ).copyWith(status: TtsPlaybackStatus.paused),
+    );
+
+    expect(styles(tester)['Two.']?.backgroundColor, isNotNull);
+  });
+
+  testWidgets('a passage swapped in under the same source is followed '
+      'afresh', (tester) async {
+    final next = ReadAlongPassage.fromMarkdown('Fresh words. More of them.');
+    final state = at(
+      Duration(milliseconds: next.text.indexOf('More') * 100 + 50),
+      text: next.text,
+    );
+    await pump(tester, state);
+    expect(styles(tester)['More of them.'], isNull);
+
+    await pump(tester, state, shown: next);
+
+    expect(
+      find.textContaining('Filler line', findRichText: true),
+      findsNothing,
+    );
+    expect(styles(tester)['More of them.']?.backgroundColor, isNotNull);
+    expect(styles(tester)['Fresh words. ']?.backgroundColor, isNull);
   });
 
   testWidgets('lights nothing for another reading of the same source', (
