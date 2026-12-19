@@ -1697,6 +1697,13 @@ void main() {
         LocalTaskAgentEvalFailureCategory.none,
       );
       expect(report.results.single.usedForcedReportRetry, isTrue);
+      // The text-only reply between them is a turn of its own.
+      expect(report.results.single.toolCalls.last.turn, 3);
+      expect(
+        report.results.single.turnTrace,
+        '[set_task_title,update_task_estimate,update_task_due_date,'
+        'update_task_priority] → [text] → [update_report]',
+      );
       expect(report.results.single.inputTokens, 25);
       expect(report.results.single.outputTokens, 8);
       expect(fakeInference.requests, hasLength(3));

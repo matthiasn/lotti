@@ -869,9 +869,10 @@ pull request (`isSettledPullRequest`) in brief:
 No branch, checks, mergeability, reviews or description. An open pull
 request, draft or not, keeps every detail, with its TL;DR under its state:
 it says where the work stands without reading the description. Until a
-summary exists the blocks are the same without their TL;DR line, so a
-context never waits for one and never falls back to a merged pull request's
-description. A summary is put on one line and cut at 1200 characters
+summary exists the blocks are the same without their TL;DR line, so the
+coding prompt never waits for one, the task agent's wake waits at most ninety
+seconds for a merged or closed pull request's, and neither falls back to a
+merged pull request's description. A summary is put on one line and cut at 1200 characters
 (`briefPullRequestSummary`) when it is shown, for one that synced in from a
 version with other limits. Both contexts are told what the brief form means:
 a merged pull request is work done, one closed without merging is not; the

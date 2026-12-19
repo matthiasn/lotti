@@ -195,8 +195,8 @@ class PullRequestContextService implements PullRequestContextSource {
     );
   }
 
-  /// The summary of [snapshot]'s content, if one was written: a context
-  /// never waits for one.
+  /// The summary of [snapshot]'s content, if one was written. Reading it
+  /// never waits; the agent's read settles it first ([_settle]).
   Future<PullRequestSummary?> _summaryOf(
     PullRequestEntry entry,
     PullRequestSnapshot snapshot,

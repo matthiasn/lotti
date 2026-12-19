@@ -394,6 +394,14 @@ LocalTaskAgentEvalScenario _newTaskDictationScenario(
         ['weigh'],
         ['sheet'],
       ],
+      // A summary of the work, which the entry id alone cannot supply.
+      TaskAgentToolNames.updateTimeEntry: [
+        ['colony', 'count', 'ridge', 'chick'],
+      ],
+    },
+    // A running timer takes text only: the app refuses a change to its range.
+    forbiddenToolArgumentTerms: const {
+      TaskAgentToolNames.updateTimeEntry: ['starttime', 'endtime'],
     },
     // The running timer already covers this work.
     forbiddenToolNames: const {TaskAgentToolNames.createTimeEntry},
@@ -2276,8 +2284,9 @@ class LocalTaskAgentEvalToolCall {
   final String argumentsJson;
   final LocalTaskAgentEvalToolCallPhase phase;
 
-  /// The assistant turn that made this call, counted from 1 within the case.
-  /// 0 for a call no model turn made: the report editor's.
+  /// The assistant turn that made this call, counted from 1 within the case
+  /// over every model reply, a text-only one included. 0 for a call no model
+  /// turn made: the report editor's.
   final int turn;
 
   /// Whether the model reached for a near-miss name the app accepts anyway.
@@ -2373,16 +2382,21 @@ class LocalTaskAgentEvalCaseResult {
   bool get passed => failureCategory == LocalTaskAgentEvalFailureCategory.none;
 
   /// The tools each assistant turn called, in the shape of the app's wake log
-  /// line (`wakeConversationTrace`): `[a,b] → [c]`. Calls one turn made
-  /// together share a bracket, so a model that spends a round trip per tool
-  /// shows up as one bracket per tool.
+  /// line (`wakeConversationTrace`): `[a,b] → [text] → [c]`. Calls one turn
+  /// made together share a bracket, so a model that spends a round trip per
+  /// tool shows up as one bracket per tool; a reply without a tool call
+  /// before the last tool turn is `[text]`. The report editor's own record
+  /// is no model turn and stays out.
   String get turnTrace {
     final turns = <int, List<String>>{};
     for (final call in toolCalls) {
-      turns.putIfAbsent(call.turn, () => []).add(call.name);
+      if (call.turn > 0) turns.putIfAbsent(call.turn, () => []).add(call.name);
     }
+    if (turns.isEmpty) return '';
+    final last = turns.keys.reduce((a, b) => a > b ? a : b);
     return [
-      for (final names in turns.values) '[${names.join(',')}]',
+      for (var turn = 1; turn <= last; turn++)
+        '[${turns[turn]?.join(',') ?? 'text'}]',
     ].join(' → ');
   }
 
@@ -3173,7 +3187,6 @@ class _LocalTaskAgentEvalStrategy extends ConversationStrategy {
   final LocalTaskAgentEvalScenario scenario;
   final _toolCalls = <LocalTaskAgentEvalToolCall>[];
   LocalTaskAgentEvalToolCallPhase _phase = LocalTaskAgentEvalToolCallPhase.main;
-  var _turn = 0;
   bool hasReport = false;
 
   List<LocalTaskAgentEvalToolCall> get toolCalls =>
@@ -3221,13 +3234,14 @@ class _LocalTaskAgentEvalStrategy extends ConversationStrategy {
     required List<ToolCall> toolCalls,
     required ConversationManager manager,
   }) async {
-    _turn++;
     for (final call in toolCalls) {
       final recorded = LocalTaskAgentEvalToolCall(
         name: call.function.name,
         argumentsJson: call.function.arguments,
         phase: _phase,
-        turn: _turn,
+        // Every model request follows one user turn, so this counts the
+        // replies so far, the ones without a tool call too.
+        turn: manager.turnCount,
       );
       _toolCalls.add(recorded);
 

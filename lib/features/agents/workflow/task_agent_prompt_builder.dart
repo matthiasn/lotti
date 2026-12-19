@@ -632,10 +632,10 @@ the task's work, in whatever language — propose it with `link_pull_request`
 and its number. The user confirms the link. Shared words alone are not a
 match; propose nothing when none clearly fits.
 
-The Pull Requests section was read from GitHub as this wake started, a merged
-pull request's summary of what it did included: decide from it as it stands.
-Call `refresh_pull_requests` only when a linked pull request is marked not
-refreshed, once, to read it again. The answer is the Pull Requests section,
+The Pull Requests section was read from GitHub as this wake started, with a
+merged pull request's summary of what it did where one is written: decide from
+it as it stands. Call `refresh_pull_requests` only when a linked pull request
+is marked not refreshed, once, to read it again — never for a missing summary. The answer is the Pull Requests section,
 current. Decide checklist changes from that answer, under the same rules as
 the section the wake started with.
 

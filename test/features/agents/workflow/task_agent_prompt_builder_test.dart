@@ -62,10 +62,12 @@ void main() {
         expect(
           prompt,
           contains(
-            'Call `refresh_pull_requests` only when a linked pull request '
-            'is marked not\nrefreshed',
+            'Call `refresh_pull_requests` only when a linked pull request\n'
+            'is marked not refreshed, once, to read it again — never for a '
+            'missing summary.',
           ),
         );
+        expect(prompt, contains('where one is written'));
         expect(prompt, isNot(contains('it may have merged since')));
       },
     );
