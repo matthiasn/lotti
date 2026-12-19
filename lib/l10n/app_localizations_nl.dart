@@ -15122,7 +15122,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get relationshipTimelineFilterEmpty => 'Nog niets onder dit filter.';
 
   @override
-  String get relationshipTimelineFilterMeetings => 'Afspraken';
+  String get relationshipTimelineFilterMeetings => 'Gebeurtenissen';
 
   @override
   String get relationshipTimelineFilterNotes => 'Notities';
@@ -15131,7 +15131,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get relationshipTimelineFilterPhotos => 'Foto’s';
 
   @override
-  String get relationshipTimelineMeeting => 'Afspraak';
+  String get relationshipTimelineMeeting => 'Gebeurtenis';
 
   @override
   String get relationshipTimelineMeetingCalledOff => 'Afgezegd';

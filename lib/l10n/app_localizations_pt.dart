@@ -15226,7 +15226,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ainda não há nada com este filtro.';
 
   @override
-  String get relationshipTimelineFilterMeetings => 'Encontros';
+  String get relationshipTimelineFilterMeetings => 'Eventos';
 
   @override
   String get relationshipTimelineFilterNotes => 'Notas';
@@ -15235,7 +15235,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get relationshipTimelineFilterPhotos => 'Fotos';
 
   @override
-  String get relationshipTimelineMeeting => 'Encontro';
+  String get relationshipTimelineMeeting => 'Evento';
 
   @override
   String get relationshipTimelineMeetingCalledOff => 'Cancelado';

@@ -11,6 +11,7 @@ import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/relationships/model/relationship_meetings.dart';
 import 'package:lotti/features/relationships/repository/person_timeline_repository.dart';
 import 'package:lotti/features/relationships/runtime/relationship_agent_reconciliation.dart';
 import 'package:lotti/get_it.dart';
@@ -23,19 +24,36 @@ import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/consts.dart';
 
-/// One People-list row: the relationship plus its most recent check-in time
-/// (null when no check-in exists yet).
+/// One People-list row: the relationship plus its newest contact — a
+/// check-in, or a meeting with the person that happened (ADR 0200).
 typedef RelationshipListItem = ({
   RelationshipEntry relationship,
 
   /// The newest check-in, so the list can say what the last contact was
   /// (`Call · Today 12:44`), not only when.
   CheckInEntry? lastCheckIn,
+
+  /// The newest event on the person's timeline that has begun and took
+  /// place ([relationshipLastMeeting]); null when there is none.
+  JournalEvent? lastMeeting,
 });
 
-/// The instant of the newest check-in, or null for a person without one.
+/// The newest contact, whichever of `lastCheckIn` and `lastMeeting` is
+/// later — the instant the cadence
+/// counts from, as Phase A derives it.
 extension RelationshipListItemRecency on RelationshipListItem {
-  DateTime? get lastCheckInAt => lastCheckIn?.meta.dateFrom;
+  /// Whether the newest contact is the meeting rather than a check-in.
+  bool get lastContactIsMeeting {
+    final meeting = lastMeeting?.meta.dateFrom;
+    if (meeting == null) return false;
+    final checkIn = lastCheckIn?.meta.dateFrom;
+    return checkIn == null || meeting.isAfter(checkIn);
+  }
+
+  /// The newest contact's instant, or null for a person without one.
+  DateTime? get lastContactAt => lastContactIsMeeting
+      ? lastMeeting!.meta.dateFrom
+      : lastCheckIn?.meta.dateFrom;
 }
 
 /// Repository for relationship and check-in CRUD (ADR 0038).
@@ -127,24 +145,63 @@ class RelationshipRepository implements RelationshipCascade {
           r,
   ];
 
-  /// Returns all non-deleted relationships with their newest check-in,
-  /// most recently interacted-with first (plan v2 phase 2). People without a
-  /// check-in yet sort by tracking start instead, so a freshly added person
-  /// starts at the top rather than the bottom.
+  /// Returns all non-deleted relationships with their newest check-in and
+  /// meeting, most recently interacted-with first (plan v2 phase 2). People
+  /// without any contact yet sort by tracking start instead, so a freshly
+  /// added person starts at the top rather than the bottom.
   Future<List<RelationshipListItem>> getRelationshipsByRecency() async {
     final relationships = await _journalDb.getRelationships();
     final latestByRelationship = await _journalDb.latestCheckIns();
+    final meetingsByRelationship = await _lastMeetings({
+      for (final relationship in relationships) relationship.id,
+    });
 
     DateTime recency(RelationshipListItem item) =>
-        item.lastCheckInAt ?? item.relationship.meta.dateFrom;
+        item.lastContactAt ?? item.relationship.meta.dateFrom;
 
     return [
       for (final relationship in relationships)
         (
           relationship: relationship,
           lastCheckIn: latestByRelationship[relationship.id],
+          lastMeeting: meetingsByRelationship[relationship.id],
         ),
     ]..sort((a, b) => recency(b).compareTo(recency(a)));
+  }
+
+  /// Each of [personIds]' newest meeting that happened, in two bulk reads —
+  /// their live [RelationshipLink]s, then the events among the targets —
+  /// so the list stays free of an N+1. A display read: private events are
+  /// left out while private entries are hidden, as check-ins are.
+  Future<Map<String, JournalEvent>> _lastMeetings(Set<String> personIds) async {
+    final links = await _journalDb.typedLinksForTaskIds(
+      personIds,
+      types: {entryLinkTypeDbName(EntryLinkType.relationship)},
+    );
+    final targetsByPerson = <String, Set<String>>{};
+    for (final link in links) {
+      if (!personIds.contains(link.fromId) ||
+          link.deletedAt != null ||
+          link.hidden == true) {
+        continue;
+      }
+      targetsByPerson.putIfAbsent(link.fromId, () => {}).add(link.toId);
+    }
+    if (targetsByPerson.isEmpty) return const {};
+    final events = {
+      for (final event in await _journalDb.getLiveEntitiesOfTypesByIds(
+        {for (final ids in targetsByPerson.values) ...ids},
+        types: const {'JournalEvent'},
+      ))
+        event.id: event,
+    };
+    final now = clock.now();
+    return {
+      for (final MapEntry(key: personId, value: ids) in targetsByPerson.entries)
+        personId: ?relationshipLastMeeting([
+          for (final id in ids) ?events[id],
+        ], now),
+    };
   }
 
   /// Returns all non-deleted check-ins for a relationship, newest first.

@@ -346,6 +346,35 @@ void main() {
       expect(section(facts, 'PAST MEETINGS'), contains('- none'));
     });
 
+    // ADR 0200: the cadence counts from the newest event that took place,
+    // so CADENCE names it beside the last check-in.
+    test('CADENCE names the newest event that took place as contact, and '
+        'no event called off or still ahead', () {
+      final facts = render(
+        timeline: [
+          meeting(
+            'dinner',
+            DateTime(2026, 8, 14, 19),
+            status: EventStatus.completed,
+          ),
+          meeting(
+            'skipped',
+            DateTime(2026, 8, 15, 19),
+            status: EventStatus.cancelled,
+          ),
+          meeting('ahead', DateTime(2026, 8, 17, 9)),
+        ],
+      );
+
+      final cadence = section(facts, 'CADENCE');
+      expect(cadence, contains('- lastMeeting: 2026-08-14 (time spent '));
+      expect(cadence, contains('- daysSinceLastMeeting: 2'));
+    });
+
+    test('CADENCE names no last meeting when no event took place', () {
+      expect(render(), isNot(contains('lastMeeting')));
+    });
+
     test('a past meeting is listed as time spent together, with its own '
         'words and its AI recap, even with no check-in recorded', () {
       final dinner = meeting(

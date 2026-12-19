@@ -285,12 +285,21 @@ class FrontEntityPreviewPersonCard extends ConsumerWidget {
         .watch(frontEntityPreviewProvider((reference.kind, reference.id)))
         .value;
     return switch (preview) {
-      FrontPersonPreview(:final person, :final lastCheckIn) => _PreviewSurface(
-        child: PeopleListRow(
-          item: (relationship: person, lastCheckIn: lastCheckIn),
-          onTap: onTap,
+      FrontPersonPreview(
+        :final person,
+        :final lastCheckIn,
+        :final lastMeeting,
+      ) =>
+        _PreviewSurface(
+          child: PeopleListRow(
+            item: (
+              relationship: person,
+              lastCheckIn: lastCheckIn,
+              lastMeeting: lastMeeting,
+            ),
+            onTap: onTap,
+          ),
         ),
-      ),
       _ => _TitleOnly(reference: reference, onTap: onTap),
     };
   }

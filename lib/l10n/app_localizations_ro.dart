@@ -15385,7 +15385,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Încă nu există nimic pentru acest filtru.';
 
   @override
-  String get relationshipTimelineFilterMeetings => 'Întâlniri';
+  String get relationshipTimelineFilterMeetings => 'Evenimente';
 
   @override
   String get relationshipTimelineFilterNotes => 'Note';
@@ -15394,10 +15394,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get relationshipTimelineFilterPhotos => 'Fotografii';
 
   @override
-  String get relationshipTimelineMeeting => 'Întâlnire';
+  String get relationshipTimelineMeeting => 'Eveniment';
 
   @override
-  String get relationshipTimelineMeetingCalledOff => 'Anulată';
+  String get relationshipTimelineMeetingCalledOff => 'Anulat';
 
   @override
   String get relationshipTimelineNote => 'Notă';

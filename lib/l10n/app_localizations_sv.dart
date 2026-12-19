@@ -15104,7 +15104,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inget under det här filtret än.';
 
   @override
-  String get relationshipTimelineFilterMeetings => 'Möten';
+  String get relationshipTimelineFilterMeetings => 'Evenemang';
 
   @override
   String get relationshipTimelineFilterNotes => 'Anteckningar';
@@ -15113,7 +15113,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get relationshipTimelineFilterPhotos => 'Foton';
 
   @override
-  String get relationshipTimelineMeeting => 'Möte';
+  String get relationshipTimelineMeeting => 'Evenemang';
 
   @override
   String get relationshipTimelineMeetingCalledOff => 'Inställt';

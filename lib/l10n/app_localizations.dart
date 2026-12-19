@@ -24764,7 +24764,7 @@ abstract class AppLocalizations {
   /// No description provided for @relationshipTimelineFilterMeetings.
   ///
   /// In en, this message translates to:
-  /// **'Meetings'**
+  /// **'Events'**
   String get relationshipTimelineFilterMeetings;
 
   /// No description provided for @relationshipTimelineFilterNotes.
@@ -24782,7 +24782,7 @@ abstract class AppLocalizations {
   /// No description provided for @relationshipTimelineMeeting.
   ///
   /// In en, this message translates to:
-  /// **'Meeting'**
+  /// **'Event'**
   String get relationshipTimelineMeeting;
 
   /// A meeting that was cancelled, missed or postponed.

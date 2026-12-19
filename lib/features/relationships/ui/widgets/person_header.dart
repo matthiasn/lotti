@@ -683,9 +683,9 @@ class PersonHeaderBlock extends StatelessWidget {
     // mono voice can be confined to it below — the same rule the list row
     // follows, so one point in time never renders in two typefaces on one
     // screen.
-    final spokeAt = item.lastCheckInAt == null
+    final spokeAt = item.lastContactAt == null
         ? null
-        : relationshipTimestampLabelOf(context, item.lastCheckInAt!);
+        : relationshipTimestampLabelOf(context, item.lastContactAt!);
     final lastSpoke = spokeAt == null
         ? messages.relationshipJustAdded
         : messages.relationshipLastSpoke(spokeAt);

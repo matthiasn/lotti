@@ -15183,7 +15183,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Unter diesem Filter gibt es noch nichts.';
 
   @override
-  String get relationshipTimelineFilterMeetings => 'Treffen';
+  String get relationshipTimelineFilterMeetings => 'Ereignisse';
 
   @override
   String get relationshipTimelineFilterNotes => 'Notizen';
@@ -15192,7 +15192,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get relationshipTimelineFilterPhotos => 'Fotos';
 
   @override
-  String get relationshipTimelineMeeting => 'Treffen';
+  String get relationshipTimelineMeeting => 'Ereignis';
 
   @override
   String get relationshipTimelineMeetingCalledOff => 'Abgesagt';

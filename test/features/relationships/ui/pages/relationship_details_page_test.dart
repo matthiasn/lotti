@@ -440,6 +440,49 @@ void main() {
     );
   });
 
+  // ADR 0200: an event with the person that took place is contact, so the
+  // header dates the last contact and the next due day from it.
+  testWidgets('an event on the timeline after the last check-in is the last '
+      'contact the header names and counts the cadence from', (tester) async {
+    when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
+      (_) async => relationship(important: true, cadenceDays: 14),
+    );
+    when(
+      () => mockRepository.getCheckInsForRelationship('rel-1'),
+    ).thenAnswer((_) async => [checkIn('check-1')]);
+    final breakfast = DateTime(2026, 8, 14, 8);
+
+    await pumpPage(
+      tester,
+      timelineEntries: [
+        JournalEntity.event(
+          meta: Metadata(
+            id: 'breakfast',
+            createdAt: breakfast,
+            updatedAt: breakfast,
+            dateFrom: breakfast,
+            dateTo: breakfast,
+          ),
+          data: const EventData(
+            title: 'Breakfast',
+            stars: 0,
+            status: EventStatus.completed,
+          ),
+        ),
+      ],
+    );
+
+    expect(
+      tester
+          .widget<RelationshipLineWithDate>(
+            find.byKey(const ValueKey('person-one-liner')),
+          )
+          .text,
+      'Sis · last spoke Today 08:00',
+    );
+    expect(pill(tester, 'person-pill-next-due').label, 'Next due Fri 28 Aug');
+  });
+
   testWidgets(
     'renders the header block (eyebrow, name, one-liner, pills) and the '
     'check-in rows',

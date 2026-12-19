@@ -15325,7 +15325,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'S tímto filtrem tu zatím nic není.';
 
   @override
-  String get relationshipTimelineFilterMeetings => 'Schůzky';
+  String get relationshipTimelineFilterMeetings => 'Události';
 
   @override
   String get relationshipTimelineFilterNotes => 'Poznámky';
@@ -15334,7 +15334,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get relationshipTimelineFilterPhotos => 'Fotky';
 
   @override
-  String get relationshipTimelineMeeting => 'Schůzka';
+  String get relationshipTimelineMeeting => 'Událost';
 
   @override
   String get relationshipTimelineMeetingCalledOff => 'Zrušeno';

@@ -19,6 +19,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/relationships/model/person_name.dart';
 import 'package:lotti/features/relationships/model/person_timeline.dart';
 import 'package:lotti/features/relationships/model/relationship_agent_identity.dart';
+import 'package:lotti/features/relationships/model/relationship_meetings.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/service/check_in_transcription_service.dart';
 import 'package:lotti/features/relationships/service/person_photo_timeline_trigger.dart';
@@ -262,7 +263,15 @@ class _RelationshipDetailsPageState
     final relationship = detail.relationship;
     final checkIns = detail.checkIns;
     final latest = checkIns.firstOrNull;
-    final item = (relationship: relationship, lastCheckIn: latest);
+    final lastMeeting = relationshipLastMeeting(
+      detail.timelineEntries,
+      clock.now(),
+    );
+    final item = (
+      relationship: relationship,
+      lastCheckIn: latest,
+      lastMeeting: lastMeeting,
+    );
     final categoryId = relationship.meta.categoryId;
 
     // The health band is not read here: it belongs to the briefing card,
@@ -471,6 +480,7 @@ class _RelationshipDetailsPageState
         key: const ValueKey('person-block-briefing'),
         relationship: relationship,
         checkIns: checkIns,
+        lastMeeting: lastMeeting,
         folded: compact && hasNotes,
       ),
       // On a phone the folded rows under the card are one list of doors,

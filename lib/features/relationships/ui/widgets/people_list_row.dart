@@ -1,3 +1,4 @@
+import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/lists/grouped_card_row_surface.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -231,9 +232,16 @@ PeopleStatusLine peopleStatusPartsOf(
       ? null
       : relationshipCadenceLabel(context, cadenceDays);
   final last = item.lastCheckIn;
-  if (last != null) {
-    final at = relationshipTimestampLabelOf(context, last.meta.dateFrom);
-    final type = checkInInteractionLabel(context, last.data.interactionType);
+  final lastAt = item.lastContactAt;
+  if (lastAt != null) {
+    final at = relationshipTimestampLabelOf(context, lastAt);
+    // An event with the person was time together, in person (ADR 0200).
+    final type = checkInInteractionLabel(
+      context,
+      item.lastContactIsMeeting || last == null
+          ? CheckInInteractionType.inPerson
+          : last.data.interactionType,
+    );
     return (
       text: cadence == null
           ? messages.relationshipStatusLineContactedNoCadence(type, at)

@@ -58,6 +58,7 @@ RelationshipListItem _itemFrom(
         status: status,
       ),
     ),
+    lastMeeting: null,
     lastCheckIn: lastAt == null
         ? null
         : CheckInEntry(

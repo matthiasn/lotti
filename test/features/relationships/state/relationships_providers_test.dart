@@ -49,6 +49,7 @@ void main() {
 
   RelationshipListItem item(String id, {DateTime? lastCheckInAt}) => (
     relationship: relationship(id),
+    lastMeeting: null,
     lastCheckIn: lastCheckInAt == null
         ? null
         : CheckInEntry(
@@ -207,8 +208,8 @@ void main() {
       );
 
       expect(result.map((i) => i.relationship.id), ['rel-1', 'rel-2']);
-      expect(result.first.lastCheckInAt, testDate);
-      expect(result.last.lastCheckInAt, isNull);
+      expect(result.first.lastContactAt, testDate);
+      expect(result.last.lastContactAt, isNull);
     });
 
     test('refetches when a relationship notification arrives', () async {
@@ -298,6 +299,32 @@ void main() {
       expect(calls, 2);
       subscription.close();
     });
+
+    // ADR 0200: an event or a person's link to one can move a row's last
+    // contact.
+    for (final token in [eventNotification, linkNotification]) {
+      test('refetches on $token', () async {
+        var calls = 0;
+        when(() => mockRepository.getRelationshipsByRecency()).thenAnswer((
+          _,
+        ) async {
+          calls++;
+          return [item('rel-1')];
+        });
+
+        final subscription = container.listen(
+          relationshipsListControllerProvider,
+          (_, _) {},
+        );
+        await container.read(relationshipsListControllerProvider.future);
+
+        updateStreamController.add({token});
+        await container.read(relationshipsListControllerProvider.future);
+
+        expect(calls, 2);
+        subscription.close();
+      });
+    }
 
     test('ignores unrelated notifications', () async {
       var calls = 0;

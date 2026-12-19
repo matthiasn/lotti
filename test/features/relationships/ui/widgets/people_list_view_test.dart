@@ -45,6 +45,7 @@ void main() {
         ),
       ),
     ),
+    lastMeeting: null,
     lastCheckIn: lastCheckInAt == null
         ? null
         : CheckInEntry(

@@ -43,8 +43,8 @@ void main() {
     personTimelineRepositoryProvider.overrideWithValue(timeline),
     relationshipsListControllerProvider.overrideWith(
       () => FixedPeopleList([
-        (relationship: pip, lastCheckIn: null),
-        (relationship: rocko, lastCheckIn: null),
+        (relationship: pip, lastMeeting: null, lastCheckIn: null),
+        (relationship: rocko, lastMeeting: null, lastCheckIn: null),
       ]),
     ),
   ];
