@@ -61,7 +61,6 @@ const notificationSettingsFlags = <String>[
   notifyGoalAlertsFlag,
   notifyHabitRemindersFlag,
   notifyHabitAutoCompletionsFlag,
-  notifyDayPlanOutcomesFlag,
   notifySyncConflictsFlag,
   showTaskBadgeFlag,
   notifyAgentCopyFlag,

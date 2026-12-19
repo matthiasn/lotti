@@ -16,11 +16,9 @@ import 'package:lotti/services/db_notification.dart';
 
 /// Resolves the [DayAgentInterface] the UI talks to.
 ///
-/// Returns a [RealDayAgent] that delegates supported methods to the real
-/// agent layer, including the capture/reconcile tools
-/// (`submitCapture`, `parseCaptureToItems`, `surfacePendingDecisions`,
-/// `applyTriage`, `breakCaptureLink`), day-plan drafting/refinement/commit
-/// calls and plan summary reads.
+/// Returns a [RealDayAgent] that delegates to the real agent layer: plan and
+/// pending-change reads, accepting or reverting a change, and the user's own
+/// block edits.
 ///
 /// Tests override this provider with their own implementation via
 /// `ProviderScope(overrides: [...])` — typically the scripted `MockDayAgent`

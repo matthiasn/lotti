@@ -13,41 +13,6 @@ void main() {
       return parametersFor(name)['required'] as List<dynamic>;
     }
 
-    test('defines every Daily OS backend tool once', () {
-      final names = dayAgentTools.map((tool) => tool.name).toList();
-
-      expect(names.toSet(), hasLength(names.length));
-      // Pin the exact tool count so a tool added to dayAgentTools but missing
-      // from the expected list below (or vice versa) is caught: containsAll
-      // alone tolerates extras, hasLength closes that gap.
-      expect(names, hasLength(20));
-      expect(
-        names,
-        containsAll(const [
-          DayAgentToolNames.recordObservations,
-          DayAgentToolNames.setNextWake,
-          DayAgentToolNames.searchMemory,
-          DayAgentToolNames.submitCapture,
-          DayAgentToolNames.parseCaptureToItems,
-          DayAgentToolNames.matchToCorpus,
-          DayAgentToolNames.linkCapturePhraseToTask,
-          DayAgentToolNames.breakCaptureLink,
-          DayAgentToolNames.surfacePendingDecisions,
-          DayAgentToolNames.applyTriage,
-          DayAgentToolNames.createTaskFromPhrase,
-          DayAgentToolNames.draftDayPlan,
-          DayAgentToolNames.summarizeRecentPatterns,
-          DayAgentToolNames.proposePlanDiff,
-          DayAgentToolNames.proposeTask,
-          DayAgentToolNames.proposeKnowledge,
-          DayAgentToolNames.writeDaySummary,
-          DayAgentToolNames.issueDayDirective,
-          DayAgentToolNames.raiseDayStatus,
-          DayAgentToolNames.replyToUser,
-        ]),
-      );
-    });
-
     test('reply_to_user needs its words and may offer up to three replies '
         'to tap', () {
       expect(requiredFor(DayAgentToolNames.replyToUser), ['message']);
@@ -177,57 +142,6 @@ void main() {
       expect(params.containsKey('required'), isFalse);
     });
 
-    test('requires the fields needed for capture and reconcile mutations', () {
-      expect(
-        requiredFor(DayAgentToolNames.submitCapture),
-        containsAll(['transcript', 'capturedAt']),
-      );
-      expect(
-        requiredFor(DayAgentToolNames.parseCaptureToItems),
-        containsAll(['captureId', 'items']),
-      );
-      expect(
-        requiredFor(DayAgentToolNames.linkCapturePhraseToTask),
-        containsAll(['captureItemId', 'taskId']),
-      );
-      expect(
-        requiredFor(DayAgentToolNames.breakCaptureLink),
-        contains('captureItemId'),
-      );
-      expect(
-        requiredFor(DayAgentToolNames.surfacePendingDecisions),
-        contains('dayId'),
-      );
-      expect(
-        requiredFor(DayAgentToolNames.applyTriage),
-        containsAll(['taskId', 'action']),
-      );
-      expect(
-        requiredFor(DayAgentToolNames.createTaskFromPhrase),
-        containsAll(['phrase', 'category']),
-      );
-      expect(
-        requiredFor(DayAgentToolNames.draftDayPlan),
-        containsAll(['dayId', 'blocks']),
-      );
-    });
-
-    test('parse_capture_to_items documents confidence thresholds', () {
-      final items =
-          (parametersFor(
-                    DayAgentToolNames.parseCaptureToItems,
-                  )['properties']
-                  as Map<String, dynamic>)['items']
-              as Map<String, dynamic>;
-      final itemSchema = items['items'] as Map<String, dynamic>;
-      final properties = itemSchema['properties'] as Map<String, dynamic>;
-      final confidence = properties['confidenceScore'] as Map<String, dynamic>;
-
-      expect(itemSchema['required'], contains('confidenceScore'));
-      expect(confidence['minimum'], 0);
-      expect(confidence['maximum'], 1);
-    });
-
     test('draft_day_plan documents block and energy-band schemas', () {
       final properties =
           parametersFor(DayAgentToolNames.draftDayPlan)['properties']
@@ -328,26 +242,6 @@ void main() {
             as Map<String, dynamic>)['description'],
         allOf(contains('ai'), contains('rejects the whole draft')),
       );
-    });
-
-    test('day-scoped tools say which day id to send', () {
-      // An empty dayId was the single commonest rejection in a gym run, and
-      // the field carried no description at all.
-      for (final tool in [
-        DayAgentToolNames.draftDayPlan,
-        DayAgentToolNames.proposePlanDiff,
-        DayAgentToolNames.proposeTask,
-        DayAgentToolNames.surfacePendingDecisions,
-      ]) {
-        final dayIdSchema =
-            (parametersFor(tool)['properties'] as Map<String, dynamic>)['dayId']
-                as Map<String, dynamic>;
-        expect(
-          dayIdSchema['description'],
-          allOf(contains('<day>.dayId'), contains('never blank')),
-          reason: tool,
-        );
-      }
     });
 
     test('draft_day_plan blocks can declare a partial remainder', () {
@@ -473,20 +367,6 @@ void main() {
       );
     });
 
-    test('applyTriage pins the action enum and the conditional deferTo', () {
-      final params = parametersFor(DayAgentToolNames.applyTriage);
-      expect(params['required'], ['taskId', 'action']);
-
-      final props = params['properties']! as Map<String, dynamic>;
-      expect(
-        (props['action']! as Map<String, dynamic>)['enum'],
-        ['today', 'doNow', 'defer', 'done', 'drop'],
-      );
-      // deferTo exists as an optional field — required only by the defer
-      // action per the tool description, so it must NOT be in required.
-      expect(props.containsKey('deferTo'), isTrue);
-      expect(params['required'], isNot(contains('deferTo')));
-    });
     test('proposeKnowledge requires key/hook/statement and pins the source '
         'enum', () {
       final params = parametersFor(DayAgentToolNames.proposeKnowledge);
@@ -550,52 +430,6 @@ void main() {
       expect(description, contains('today and yesterday'));
       expect(description.toLowerCase(), contains('why'));
       expect(description, contains('Do not restate'));
-    });
-
-    test('nested item schemas keep their own strict contracts', () {
-      // setNextWake: both fields required.
-      expect(
-        requiredFor(DayAgentToolNames.setNextWake),
-        containsAll(['at', 'reason']),
-      );
-
-      // matchToCorpus: phrase required, categoryHint optional.
-      final matchParams = parametersFor(DayAgentToolNames.matchToCorpus);
-      expect(matchParams['required'], ['phrase']);
-      expect(
-        (matchParams['properties']! as Map<String, dynamic>).containsKey(
-          'categoryHint',
-        ),
-        isTrue,
-      );
-
-      // parseCaptureToItems: the nested item object is itself strict.
-      final parseParams = parametersFor(DayAgentToolNames.parseCaptureToItems);
-      final parseItem =
-          ((parseParams['properties']! as Map<String, dynamic>)['items']!
-                  as Map<String, dynamic>)['items']!
-              as Map<String, dynamic>;
-      expect(parseItem['additionalProperties'], isFalse);
-      expect(
-        parseItem['required'],
-        ['kind', 'title', 'categoryId', 'confidenceScore'],
-      );
-
-      // proposePlanDiff: the from/to sub-objects are strict too.
-      final diffParams = parametersFor(DayAgentToolNames.proposePlanDiff);
-      final changeProps =
-          (((diffParams['properties']! as Map<String, dynamic>)['changes']!
-                      as Map<String, dynamic>)['items']!
-                  as Map<String, dynamic>)['properties']!
-              as Map<String, dynamic>;
-      expect(
-        (changeProps['from']! as Map<String, dynamic>)['additionalProperties'],
-        isFalse,
-      );
-      expect(
-        (changeProps['to']! as Map<String, dynamic>)['additionalProperties'],
-        isFalse,
-      );
     });
   });
 }

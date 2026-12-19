@@ -46,6 +46,38 @@ void main() {
         ];
       });
 
+      test('a chat wake on a reasoning model gets the reasoning ceiling, '
+          'since its reasoning counts against it', () async {
+        when(
+          () => aiConfigRepository.getConfigsByType(AiConfigType.model),
+        ).thenAnswer(
+          (_) async => [
+            testAiModel(
+              id: 'model-day',
+              providerModelId: 'models/day',
+              inferenceProviderId: 'provider-day',
+            ).copyWith(isReasoningModel: true),
+          ],
+        );
+
+        await execute(
+          workflow(chatContextService: chatContextService),
+          triggerTokens: {
+            dayAgentChatMessageToken('msg-1'),
+            dayAgentPlanningDayToken(dayId),
+          },
+        );
+
+        final traced =
+            conversationRepository.sendMessageCalls.first.inferenceRepo
+                as DayAgentTracingInferenceRepository;
+        final bounded = traced.delegate as DayAgentTimeoutInferenceRepository;
+        final outputBudget =
+            bounded.delegate as DayAgentOutputBudgetInferenceRepository;
+        expect(outputBudget.wakeKind, DayAgentWakeKind.chat);
+        expect(outputBudget.maxCompletionTokens, 32768);
+      });
+
       test("a chat wake reads the user's words and writes the planner's "
           'answer as the reply the chat shows, under stable ids', () async {
         final result = await execute(
@@ -109,10 +141,6 @@ void main() {
           (t) => t.function.name,
         );
         expect(offered, contains(DayAgentToolNames.proposeTask));
-        expect(
-          offered,
-          isNot(contains(DayAgentToolNames.createTaskFromPhrase)),
-        );
         // How the day went is kept as the day's note, and a plan whose day
         // has begun changes only by proposal: no sign-off, no Shutdown.
         expect(offered, contains(DayAgentToolNames.writeDaySummary));
@@ -638,11 +666,12 @@ void main() {
 
     test('refuses to re-arm a wake for a finished day', () async {
       // Currency guard (token-burn fix), defence-in-depth behind the
-      // pre-inference gate. A refine wake bypasses that gate (mode wakes are
-      // user-initiated), so if it ran on a stale day and the model tried to
-      // schedule the next wake, set_next_wake must still refuse — otherwise the
-      // finished-day record would resurrect itself and re-enter the burn loop.
+      // pre-inference gate. A chat turn bypasses that gate (the user asked),
+      // so if it ran on a stale day and the model tried to schedule the next
+      // wake, set_next_wake must still refuse — otherwise the finished-day
+      // record would resurrect itself and re-enter the burn loop.
       const staleDay = 'dayplan-2026-05-10';
+      final chat = echoPlanChat();
       conversationRepository.toolCalls = [
         toolCall(
           name: DayAgentToolNames.setNextWake,
@@ -651,16 +680,20 @@ void main() {
             'reason': 'Re-arm the finished day.',
           },
         ),
+        ...conversationRepository.toolCalls,
       ];
 
       final result = await execute(
-        workflow(),
-        triggerTokens: {dayAgentRefineToken(staleDay)},
+        workflow(chatContextService: chat),
+        triggerTokens: {
+          dayAgentPlanningDayToken(staleDay),
+          dayAgentChatMessageToken('msg-1'),
+        },
       );
 
-      expect(result.success, isTrue);
+      expect(result.success, isTrue, reason: result.error);
       expect(
-        conversationRepository.toolResponses.single,
+        conversationRepository.toolResponses.first,
         contains('that day is already finished'),
       );
       // No record was armed — the loop cannot restart.

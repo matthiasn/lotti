@@ -39,7 +39,6 @@ import 'package:lotti/features/ai/util/profile_resolver.dart';
 import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/daily_os_planner_wake_context.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
-import 'package:lotti/features/daily_os_next/agents/domain/day_agent_reconcile_models.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_wake_progress.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/week_context.dart';
@@ -108,9 +107,8 @@ class DayAgentWorkflow with AgentErrorLogging {
     this.logSummarizer,
     this.compactionTailBudgetTokens = 50000,
     this.compactionTailRetainTokens = 20000,
-    this.inferenceTimeouts = defaultDayAgentInferenceTimeouts,
+    this.inferenceTimeouts = const DayAgentInferenceTimeoutPolicy(),
     this.outputTokenBudgets = const DayAgentOutputTokenBudgetPolicy(),
-    this.progressBus,
   });
 
   /// Agent repository.
@@ -180,18 +178,11 @@ class DayAgentWorkflow with AgentErrorLogging {
   final int compactionTailBudgetTokens;
   final int compactionTailRetainTokens;
 
-  /// Per-mode provider-stream total deadlines, resolved when a wake starts its
-  /// inference rather than when the workflow is built: the user may set the
-  /// draft deadline, and a workflow built at launch must not hold the default
-  /// while the stored choice is still loading.
-  final Future<DayAgentInferenceTimeoutPolicy> Function() inferenceTimeouts;
+  /// Per-mode provider-stream total deadlines.
+  final DayAgentInferenceTimeoutPolicy inferenceTimeouts;
 
   /// Per-wake-kind provider output ceilings.
   final DayAgentOutputTokenBudgetPolicy outputTokenBudgets;
-
-  /// Receives live step, turn and tool-call progress of every wake; the
-  /// timing summary is logged whether or not a bus is attached.
-  final DayAgentWakeProgressBus? progressBus;
 
   static const minScheduledWakeLeadTime = Duration(minutes: 15);
   static const maxScheduledWakeWritesPerDay = 4;
@@ -229,10 +220,7 @@ class DayAgentWorkflow with AgentErrorLogging {
       );
     }
     var succeeded = false;
-    final traceSlot = DayAgentWakeTraceSlot(
-      bus: progressBus,
-      domainLogger: domainLogger,
-    );
+    final traceSlot = DayAgentWakeTraceSlot(domainLogger: domainLogger);
     try {
       final result = await _execute(
         agentIdentity: agentIdentity,
@@ -308,9 +296,8 @@ class DayAgentWorkflow with AgentErrorLogging {
 
     // Day workspace resolution (ADR 0022 Decisions 3–4): the wake's trigger
     // tokens are authoritative. The long-lived planner has no `activeDayId`
-    // slot, so the day comes from the day tokens or — for a capture-submitted
-    // wake, which carries no day token — from the capture's own `dayId` scope.
-    // The workflow fails fast when no day can be resolved.
+    // slot, so the day comes from the day tokens. The workflow fails fast when
+    // no day can be resolved.
     final dayResolution = resolvePlannerWakeDay(triggerTokens);
     if (dayResolution.isAmbiguous) {
       final candidates = dayResolution.candidates.toList()..sort();
@@ -319,29 +306,7 @@ class DayAgentWorkflow with AgentErrorLogging {
         error: 'Ambiguous day workspace in trigger tokens: $candidates',
       );
     }
-    var dayId = dayResolution.dayId;
-    // Whether the workspace came from day-carrying tokens (planning_day /
-    // drafting / refine — including scheduled wakes, which carry a
-    // planning_day token) rather than the capture fallback below. Week
-    // context is gated to these wakes: a capture-submitted wake is
-    // high-frequency text triage, and an 8-day journal+links+claims load per
-    // capture is unjustified for it.
-    final isDayTokenWake = dayId != null;
-    if (dayId == null) {
-      final captureResolution = await _dayIdFromCaptureTokens(
-        agentId: agentId,
-        triggerTokens: triggerTokens,
-      );
-      if (captureResolution.isAmbiguous) {
-        final candidates = captureResolution.candidates.toList()..sort();
-        return WakeResult(
-          success: false,
-          error: 'Ambiguous day workspace across captures: $candidates',
-        );
-      }
-      dayId = captureResolution.dayId;
-    }
-    final resolvedDayId = dayId;
+    final resolvedDayId = dayResolution.dayId;
     if (resolvedDayId == null || resolvedDayId.isEmpty) {
       return const WakeResult(success: false, error: 'No active day ID');
     }
@@ -370,14 +335,9 @@ class DayAgentWorkflow with AgentErrorLogging {
     // inference that concluded "nothing to do" and re-scheduled itself.
     //
     // Excluded, deliberately: digest wakes (the coordinator's live cadence,
-    // re-anchored to today upstream), drafting and refine wakes (user-initiated
-    // on a current day), and capture-submitted wakes (`isDayTokenWake` is false
-    // — their day comes from the capture, which the user just recorded). Only a
-    // bare, day-token scheduled wake for a finished day is waste.
-    if (isDayTokenWake &&
-        !wakeContext.isDigestWake &&
-        !wakeContext.isDraftingWake &&
-        !wakeContext.isRefineWake &&
+    // re-anchored to today upstream) and chat wakes (the user is waiting).
+    // Only a bare scheduled wake for a finished day is waste.
+    if (!wakeContext.isDigestWake &&
         !wakeContext.isChatWake &&
         isStalePlannerDay(resolvedDayId, now)) {
       logInfo(
@@ -470,20 +430,6 @@ class DayAgentWorkflow with AgentErrorLogging {
     );
 
     trace.enter(DayAgentWakeStep.assemblingPrompt);
-    final captureContext = await _captureContext(
-      agentIdentity: agentIdentity,
-      planDate: dayDate,
-      wakeContext: wakeContext,
-    );
-    final draftingContext = await _draftingContext(
-      agentIdentity: agentIdentity,
-      wakeContext: wakeContext,
-      captureContext: captureContext,
-    );
-    final refineContext = await _refineContext(
-      agentIdentity: agentIdentity,
-      wakeContext: wakeContext,
-    );
     final chatContext = await _chatContext(
       agentIdentity: agentIdentity,
       wakeContext: wakeContext,
@@ -494,19 +440,13 @@ class DayAgentWorkflow with AgentErrorLogging {
     final directive = await _directiveContext(resolvedDayId);
     final dayAudioEntries = await _dayAudioEntries(resolvedDayId);
     final activeKnowledge = await _activeKnowledge();
-    final touchedScopes = _touchedScopes(
-      attentionPlanning: attentionPlanning,
-      draftingContext: draftingContext,
-      refineContext: refineContext,
-    );
+    final touchedScopes = _touchedScopes(attentionPlanning: attentionPlanning);
 
     var timeSensitiveContext = await _loadTimeSensitiveContext(
       agentId: agentId,
       wakeContext: wakeContext,
       planDate: dayDate,
-      isDayTokenWake: isDayTokenWake,
       directive: directive,
-      refineContext: refineContext,
     );
     var planningSnapshotAt = timeSensitiveContext.planningSnapshotAt;
     var digestContext = timeSensitiveContext.digestContext;
@@ -517,20 +457,7 @@ class DayAgentWorkflow with AgentErrorLogging {
       touchedScopes: touchedScopes,
       now: planningSnapshotAt,
     );
-    final requiresCaptureParse = _requiresCaptureParse(
-      wakeContext: wakeContext,
-      captureContext: captureContext,
-    );
-    final requiresDraftDayPlan = _requiresDraftDayPlan(
-      wakeContext: wakeContext,
-    );
-    final wakeKind = requiresCaptureParse
-        ? DayAgentWakeKind.capture
-        : requiresDraftDayPlan
-        ? DayAgentWakeKind.draft
-        : wakeContext.isRefineWake
-        ? DayAgentWakeKind.refine
-        : wakeContext.isChatWake
+    final wakeKind = wakeContext.isChatWake
         ? DayAgentWakeKind.chat
         : wakeContext.isDigestWake
         ? DayAgentWakeKind.digest
@@ -540,7 +467,6 @@ class DayAgentWorkflow with AgentErrorLogging {
       templateCtx,
       agentId: agentId,
       wakeContext: wakeContext,
-      captureContext: captureContext,
     );
     String buildUserMessage() => _buildUserMessage(
       dayId: resolvedDayId,
@@ -548,9 +474,6 @@ class DayAgentWorkflow with AgentErrorLogging {
       now: planningSnapshotAt,
       triggerTokens: triggerTokens,
       observations: recentObs,
-      captureContext: captureContext,
-      draftingContext: draftingContext,
-      refineContext: refineContext,
       chatContext: chatContext,
       attentionPlanning: attentionPlanning,
       directive: directive,
@@ -608,7 +531,7 @@ class DayAgentWorkflow with AgentErrorLogging {
       inferenceRepo = DayAgentTimeoutInferenceRepository(
         delegate: outputBudgetRepo,
         wakeKind: wakeKind,
-        timeout: (await inferenceTimeouts()).forKind(wakeKind),
+        timeout: inferenceTimeouts.forKind(wakeKind),
       );
 
       if (templateCtx != null) {
@@ -633,22 +556,15 @@ class DayAgentWorkflow with AgentErrorLogging {
             _timeSensitiveContextKey(
               planDate: dayDate,
               now: planningSnapshotAt,
-              refineContext: refineContext,
             ) ==
-            _timeSensitiveContextKey(
-              planDate: dayDate,
-              now: preInferenceAt,
-              refineContext: refineContext,
-            );
+            _timeSensitiveContextKey(planDate: dayDate, now: preInferenceAt);
         if (snapshotStayedCurrent) break;
 
         timeSensitiveContext = await _loadTimeSensitiveContext(
           agentId: agentId,
           wakeContext: wakeContext,
           planDate: dayDate,
-          isDayTokenWake: isDayTokenWake,
           directive: directive,
-          refineContext: refineContext,
           initialSnapshotAt: preInferenceAt,
         );
         planningSnapshotAt = timeSensitiveContext.planningSnapshotAt;
@@ -673,27 +589,12 @@ class DayAgentWorkflow with AgentErrorLogging {
         );
       }
 
-      final closedDraftRequiresAttention =
-          requiresDraftDayPlan &&
-          draftPlanningWindowClosed(
-            planDate: dayDate,
-            now: planningSnapshotAt,
-          ) &&
-          _closedDraftOmitsTrustedWork(
-            draftingContext: draftingContext,
-            directive: directive,
-          );
       final strategy = DayAgentStrategy(
         syncService: syncService,
         agentId: agentId,
         threadId: threadId,
         runKey: runKey,
         domainLogger: domainLogger,
-        terminalToolNames: {
-          if (requiresCaptureParse) DayAgentToolNames.parseCaptureToItems,
-          if (requiresDraftDayPlan) DayAgentToolNames.draftDayPlan,
-        },
-        requiresAttentionBeforeClosedDraft: closedDraftRequiresAttention,
         chat: chatContext,
         executeToolHandler: (toolName, args, manager) => trace.traceTool(
           toolName,
@@ -703,10 +604,8 @@ class DayAgentWorkflow with AgentErrorLogging {
             threadId: threadId,
             runKey: runKey,
             dayId: resolvedDayId,
-            processingJobId: wakeContext.processingJobId,
             planningSnapshotAt: planningSnapshotAt,
-            planningBaselinePlan:
-                draftingContext?.baselinePlan ?? chatContext?.plan,
+            planningBaselinePlan: chatContext?.plan,
             toolName: toolName,
             args: args,
           ),
@@ -716,7 +615,6 @@ class DayAgentWorkflow with AgentErrorLogging {
       final tools = _buildToolDefinitions(
         agentId: agentId,
         wakeContext: wakeContext,
-        captureContext: captureContext,
       );
       final recordConsumption = getIt.isRegistered<AiInteractionCapture>();
       final tracedRepo = DayAgentTracingInferenceRepository(
@@ -764,34 +662,6 @@ class DayAgentWorkflow with AgentErrorLogging {
           turnBudget: turnBudget,
         );
         usage = InferenceUsage.sumCalls([usage, retryUsage]);
-      }
-
-      if (requiresCaptureParse && !strategy.didPersistCaptureParse) {
-        // The resolved capture context is the single source of truth for
-        // which capture this wake parses; re-extracting from the token set
-        // would be non-deterministic under merged multi-capture sets.
-        await force(
-          DayAgentToolNames.parseCaptureToItems,
-          'You did not call `parse_capture_to_items` before stopping. Call it '
-          'now for capture `${captureContext!.capture.id}` using the capture '
-          'transcript and task corpus already provided in this wake. This is '
-          'the mandatory output of a capture-submitted wake.',
-        );
-      }
-      if (requiresCaptureParse && !strategy.didPersistCaptureParse) {
-        throw const MissingCaptureParseException();
-      }
-
-      if (requiresDraftDayPlan && !strategy.didPersistDraftDayPlan) {
-        await force(
-          DayAgentToolNames.draftDayPlan,
-          'You did not call `draft_day_plan` before stopping. Call it now '
-          'with the full block list for this day. This is the mandatory final '
-          'step of a drafting wake.',
-        );
-      }
-      if (requiresDraftDayPlan && !strategy.didPersistDraftDayPlan) {
-        throw const MissingDraftDayPlanException();
       }
 
       // The user is waiting in the chat: an answer they never see cannot be

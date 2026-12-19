@@ -83,12 +83,6 @@ class NotificationSettingsBody extends ConsumerWidget {
       subtitle: m.settingsNotificationsHabitAutoCompletionsDescription,
     ),
     (
-      flag: notifyDayPlanOutcomesFlag,
-      icon: LottiIcons.today,
-      title: m.settingsNotificationsDayPlanOutcomesTitle,
-      subtitle: m.settingsNotificationsDayPlanOutcomesDescription,
-    ),
-    (
       flag: notifySyncConflictsFlag,
       icon: LottiIcons.merge,
       title: m.settingsNotificationsSyncConflictsTitle,

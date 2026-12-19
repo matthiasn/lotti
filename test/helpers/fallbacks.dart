@@ -61,7 +61,6 @@ import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
-import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/history/domain/history_entry.dart';
 import 'package:lotti/features/recent_searches/domain/recent_search.dart';
@@ -749,11 +748,6 @@ void registerAllFallbackValues() {
   registerFallbackValue(fallbackAiWorkAttribution);
   registerFallbackValue(AiWorkStatus.succeeded);
 
-  // Day processing outbox payload fallbacks (ADR 0032 phase 1; needed when
-  // MockDayProcessingOutboxRepository.enqueueDraftPlan/enqueueRefinePlan are
-  // stubbed with any()).
-  registerFallbackValue(const DraftPlanPayload());
-  registerFallbackValue(const RefinePlanPayload());
   registerFallbackValue(HabitCompletionType.success);
   registerFallbackValue(SyncSubscriptionPlan.monthly);
   registerFallbackValue(

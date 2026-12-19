@@ -1,5 +1,16 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-18
+* **Update**: [Processing outbox](features/daily_os_next/processing-outbox.md),
+  [Capture and planning](features/daily_os_next/capture-and-planning.md),
+  [Wake prompt](features/daily_os_next/wake-prompt.md),
+  [Evaluation](features/daily_os_next/evaluation.md),
+  [Notifications](features/notifications.md) and
+  [Wake orchestration](features/agents/wake-orchestration.md) — the capture →
+  parse → draft → refine path is gone: its wakes, tools and outbox job kinds,
+  the planning time limit, the day plan results switch, and the eval runners
+  that measured it. Rows of the retired job kinds are deleted at start.
+
 ## 2026-12-13
 * **Update**: Every Mermaid diagram in the bundle and in `docs/architecture/` —
   432 of them across 111 documents — is now drawn as an SVG in the

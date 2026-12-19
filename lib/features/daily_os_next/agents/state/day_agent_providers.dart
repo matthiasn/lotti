@@ -8,7 +8,6 @@ import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
-import 'package:lotti/features/daily_os_next/agents/domain/day_agent_wake_progress.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_directive_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_knowledge_service.dart';
@@ -16,9 +15,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_servi
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
-import 'package:lotti/features/daily_os_next/state/day_processing_runtime_provider.dart';
 import 'package:lotti/get_it.dart';
-import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
@@ -57,30 +54,18 @@ final dayPlannerChatServiceProvider = Provider<DayPlannerChatService>(
   name: 'dayPlannerChatServiceProvider',
 );
 
-/// The Daily OS day-agent capture/reconcile service.
+/// The Daily OS day agent's task-corpus service.
 final dayAgentCaptureServiceProvider = Provider<DayAgentCaptureService>(
   dayAgentCaptureService,
   name: 'dayAgentCaptureServiceProvider',
 );
-DayAgentCaptureService dayAgentCaptureService(Ref ref) {
-  final notifications = ref.watch(updateNotificationsProvider);
-  return DayAgentCaptureService(
-    agentRepository: ref.watch(agentRepositoryProvider),
-    syncService: ref.watch(agentSyncServiceProvider),
-    journalDb: ref.watch(journalDbProvider),
-    journalRepository: ref.watch(journalRepositoryProvider),
-    fts5Db: getIt<Fts5Db>(),
-    outbox: ref.watch(dayProcessingOutboxRepositoryProvider),
-    domainLogger: ref.watch(domainLoggerProvider),
-    taskAgentService: ref.watch(taskAgentServiceProvider),
-    onPersistedStateChanged: persistedStateChangedNotifier(notifications),
-    // Deferred read: the runtime's executor depends on this service, so
-    // resolving the runtime eagerly here would create a provider cycle.
-    nudgeProcessing: () => unawaited(
-      ref.read(dayProcessingRuntimeProvider).nudge(),
-    ),
-  );
-}
+DayAgentCaptureService dayAgentCaptureService(Ref ref) =>
+    DayAgentCaptureService(
+      agentRepository: ref.watch(agentRepositoryProvider),
+      journalDb: ref.watch(journalDbProvider),
+      fts5Db: getIt<Fts5Db>(),
+      domainLogger: ref.watch(domainLoggerProvider),
+    );
 
 /// The Daily OS day-directive service (ADR 0032 phase 3).
 final dayAgentDirectiveServiceProvider = Provider<DayAgentDirectiveService>(
@@ -189,24 +174,3 @@ Future<AgentDomainEntity?> draftedPlanForDate(
     dayId: dayId,
   );
 }
-
-/// Device-local live progress of day-agent wakes and job attempts, shared by
-/// the workflow (writer), the processing outbox (job outcomes) and the
-/// drafting screen (reader). Kept alive for the app's lifetime: a wake that
-/// started before the screen opened must still be readable.
-final dayAgentWakeProgressBusProvider = Provider<DayAgentWakeProgressBus>((
-  ref,
-) {
-  final bus = DayAgentWakeProgressBus();
-  ref.onDispose(bus.dispose);
-  return bus;
-}, name: 'dayAgentWakeProgressBusProvider');
-
-/// The live agent status for a day id: the newest wake's progress and the
-/// newest durable-job attempt.
-final StreamProviderFamily<DayAgentLiveStatus, String>
-dayAgentLiveStatusProvider = StreamProvider.autoDispose
-    .family<DayAgentLiveStatus, String>(
-      (ref, dayId) => ref.watch(dayAgentWakeProgressBusProvider).watch(dayId),
-      name: 'dayAgentLiveStatusProvider',
-    );

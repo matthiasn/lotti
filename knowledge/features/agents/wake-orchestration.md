@@ -462,17 +462,14 @@ Two independent limits apply:
   its agent until the next launch. When a held-back executor does settle, it
   kicks the drain for the agent's queued work.
 
-Two probes answer "is this work still live?" for callers that must not start a
-replacement beside it. `hasPendingOrActiveWake(agentId, workspaceKey)` and
-`liveRunKeyWithToken(token)` both count a job that is queued, one a drain pass
-has taken out of the queue — awaiting the policy read before its lease, or held
-back until the pass requeues it — one holding the runner lock, and an executor
-running on after an abort. `liveRunKeyWithToken` stops counting an executor once
-it is past `hungExecutorAfter`, as the drain does. The coordinator digest's
-crash recovery uses the first; Daily OS processing jobs use the second to find
-their request's wake by its `processing_job:` token (ADR 0070). A probe that
-missed the drain-held window let the digest recovery re-arm a digest whose run
-was about to start.
+`hasPendingOrActiveWake(agentId, workspaceKey)` answers "is this work still
+live?" for a caller that must not start a replacement beside it. It counts a
+job that is queued, one a drain pass has taken out of the queue — awaiting the
+policy read before its lease, or held back until the pass requeues it — one
+holding the runner lock, and an executor running on after an abort. The
+coordinator digest's crash recovery uses it. A probe that missed the
+drain-held window let the digest recovery re-arm a digest whose run was about
+to start.
 
 Each acquisition carries an ownership lease. Stale-drain recovery releases
 only the superseded generation's individually stale leases before starting its
@@ -680,10 +677,9 @@ its run key. Two kinds of wake are excluded because a durable record of their
 own already owns their recovery, and a second path beside it runs the work
 twice:
 
-- Wakes carrying a Daily OS `processing_job:` token: the
-  [day processing outbox](../daily_os_next/processing-outbox.md) owns their
-  recovery, cancellation, separate job payloads, and artifact run-key
-  provenance.
+- Wakes carrying a Daily OS `processing_job:` token: the outbox job lane that
+  owned them is gone (ADR 0181), and a wake left over from before the upgrade
+  is not revived.
 - The coordinator's `digest:` wake: its scheduled-wake record is retried by
   `DayAgentService` when a crash interrupted the run
   ([coordination protocol](../daily_os_next/coordination-protocol.md)). As an
@@ -785,9 +781,9 @@ the key) and a `finishedAt` stamp, so a listener can reconcile an in-process
 outcome against durable state that arrived later by sync.
 
 It is **in-process only, never persisted**. Callers that enqueued a wake and
-need its precise outcome without polling — the Daily OS durable
-`draftPlan`/`refinePlan` job executor (ADR 0032 phase 1) — subscribe *before*
-enqueueing and filter on the returned run key. The goals feature's
+need its precise outcome without polling — the Daily OS planning chat's
+`DayPlannerChatService.answer` — subscribe *before* enqueueing and filter on
+the returned run key. The goals feature's
 `goalReportWakeOutcomeProvider` (session-kept-alive, since the broadcast
 stream does not replay across navigation) filters to one goal agent's
 *decisive* report-wake outcomes: `WakeRunCompletion.isDecisive` (completed,

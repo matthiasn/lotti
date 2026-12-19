@@ -9,9 +9,9 @@ generated: { by: claude-code/opus-5.5, at: 2026-12-18T21:00:00Z }
 stale_after: 2027-03-13
 sources:
   - id: day-requests
-    resource: ../../../test/features/daily_os_next/eval/framework/eval_report.dart
-    title: Daily OS request comparisons and recorded cache accounting
-    last_modified: 2026-12-13
+    resource: ../../../test/features/daily_os_next/benchmark/day_agent_wake_benchmark.dart
+    title: Daily OS offline wake benchmark and request comparisons
+    last_modified: 2026-12-18
   - id: gym
     resource: ../../../tool/lotti_gym.py
     title: CLI, worker scheduling, provenance and resume
@@ -190,8 +190,7 @@ tool.lotti_gym_billing_test tool.lotti_gym_history_test`.
 | Query reports | Query-neutral synthetic report preparation, a dependency rather than a scored exercise |
 | Query | Production query pipeline, baseline and held-out questions, including follow-ups |
 | Query actions | Production action planning and proposals; actions are never applied |
-| Day planning | Production planning pipeline and its existing objective constraints |
-| Day journey | Capture-to-plan journey metrics, retained for review |
+| Day chat | The day planner's chat wake through `DayPlannerChatService`, over the realistic planning scenarios |
 | Compaction | Full-context and hierarchical arms paired per fixture; truncation remains a standalone experiment |
 | Front routing | The front agent's routing turn — production strategy, contract, prompt and continuation loop over a hand-held index — against each scenario's expected destinations, asks and lookup bound; a task made ready without her line about it fails |
 | Front answers | The front agent's answer in the reply format: components drawn, cards by id, report sections quoted, prose only when nothing was found |
@@ -312,16 +311,11 @@ inference uses `failureCategory`; goal inference uses its explicit `passed`
 field. Wake/workflow artifacts are written before assertions, so their worker
 outcome is also required to establish quality.
 
-The Daily OS eval JSON keeps three measures separate. `promptStability`
-compares system prompts across scenarios. `submittedRequests` compares the
-logical messages, tools and settings at each workflow submission, before
-the conversation loop can trim history, change tools or generate additional
-turns. `cacheAccounting` covers recorded consumption events in standings
-order. Its cached fraction weights only events with comparable input and
-cache counts. Missing usage can hide entire attempts. The
+The Daily OS
 [offline benchmark](../../../docs/research/2026-12-13_agent_request_prefix_benchmark.md)
-also captures scripted tool continuations and replays synthetic requests
-through provider serializers.
+runs the digest and two chat wakes over aged corpora, captures scripted tool
+continuations, and replays the requests through provider serializers to
+compare their shared prefixes.
 
 Live drivers clear Flutter's mock HTTP override before constructing clients;
 otherwise the binding returns HTTP 400 without contacting the provider. The

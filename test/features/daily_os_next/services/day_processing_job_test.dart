@@ -87,28 +87,6 @@ void main() {
       expect(restored.resultTranscript, 'Legacy note.');
     });
 
-    test('a v2 file with a nested payload round-trips per kind', () {
-      final parse = job(
-        payload: const ParseCapturePayload(captureId: 'cap-1'),
-      );
-      final draft = job(
-        payload: const DraftPlanPayload(
-          captureId: 'cap-2',
-          decidedTaskIds: ['task-1'],
-          decidedCaptureItemIds: ['parsed-1'],
-        ),
-      );
-      final refine = job(
-        payload: const RefinePlanPayload(transcriptCaptureId: 'cap-3'),
-      );
-
-      for (final original in [parse, draft, refine]) {
-        final restored = DayProcessingJob.fromJson(original.toJson());
-        expect(restored.kind, original.kind);
-        expect(restored.payload, original.payload);
-      }
-    });
-
     test('an unknown kind throws instead of silently misreading', () {
       final json = <String, Object?>{
         'schemaVersion': 2,
@@ -128,26 +106,9 @@ void main() {
     });
   });
 
-  group('kind-specific convenience getters', () {
-    test('audio fields are null for non-transcription payloads', () {
-      final parse = job(payload: const ParseCapturePayload(captureId: 'c1'));
-      expect(parse.activityEntryId, isNull);
-      expect(parse.audioId, isNull);
-      expect(parse.audioPath, isNull);
-    });
-  });
+  group('kind-specific convenience getters', () {});
 
-  group('DraftPlanPayload re-arm equality', () {
-    test('payload equality reflects field-by-field comparison', () {
-      const a = DraftPlanPayload(decidedTaskIds: ['t1', 't2']);
-      const b = DraftPlanPayload(decidedTaskIds: ['t1', 't2']);
-      const c = DraftPlanPayload(decidedTaskIds: ['t1']);
-      expect(a, b);
-      expect(a, isNot(c));
-      expect(a.hashCode, b.hashCode);
-      expect(a.hashCode, isNot(c.hashCode));
-    });
-  });
+  group('DraftPlanPayload re-arm equality', () {});
 
   group('payload equality and hashCode', () {
     test('TranscribeAudioPayload compares and hashes by every field', () {
@@ -174,28 +135,5 @@ void main() {
       expect(a.hashCode, b.hashCode);
       expect(a.hashCode, isNot(differentPath.hashCode));
     });
-
-    test('ParseCapturePayload compares and hashes by captureId', () {
-      const a = ParseCapturePayload(captureId: 'cap-1');
-      const b = ParseCapturePayload(captureId: 'cap-1');
-      const c = ParseCapturePayload(captureId: 'cap-2');
-      expect(a, b);
-      expect(a, isNot(c));
-      expect(a.hashCode, b.hashCode);
-      expect(a.hashCode, isNot(c.hashCode));
-    });
-
-    test(
-      'RefinePlanPayload compares and hashes by transcriptCaptureId',
-      () {
-        const a = RefinePlanPayload(transcriptCaptureId: 'cap-1');
-        const b = RefinePlanPayload(transcriptCaptureId: 'cap-1');
-        const c = RefinePlanPayload(transcriptCaptureId: 'cap-2');
-        expect(a, b);
-        expect(a, isNot(c));
-        expect(a.hashCode, b.hashCode);
-        expect(a.hashCode, isNot(c.hashCode));
-      },
-    );
   });
 }

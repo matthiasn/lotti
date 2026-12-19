@@ -18,15 +18,12 @@ part 'real_day_agent_projection.dart';
 
 /// Bridges the UI's [DayAgentInterface] to the real agent layer.
 ///
-/// **Graduated to real** — direct calls into `DayAgentCaptureService`
-/// / `DayAgentPlanService` / `DayAgentService`. Failures throw a
-/// [DayAgentInteractionException] (or propagate the underlying service
-/// exception) so the UI can render a real error state instead of a
-/// scripted fallback that pretends the call succeeded:
-/// `submitCapture`, `parseCaptureToItems`, `surfacePendingDecisions`,
-/// `applyTriage`, `breakCaptureLink`, `summarizeRecentPatterns`,
-/// `draftDayPlan`, `proposePlanDiff`, `acceptDiff`, `revertDiff`,
-/// `currentPlanForDate`, `deletePlanForDate`.
+/// Reads the day's plan, pending changes and task proposals, and applies the
+/// user's own edits, through direct calls into `DayAgentPlanService` and
+/// `DayAgentService`. Failures throw a [DayAgentInteractionException] (or
+/// propagate the underlying service exception) so the UI can render a real
+/// error state instead of a fallback that pretends the call succeeded.
+/// Drafting and changing the plan is the planning chat's job (ADR 0181).
 class RealDayAgent implements DayAgentInterface {
   new({
     required this.planService,

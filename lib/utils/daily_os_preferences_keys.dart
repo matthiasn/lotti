@@ -22,12 +22,6 @@ const dailyOsUserNameSyncedAtSettingsKey = 'DAILY_OS_USER_NAME_SYNCED_AT';
 const dailyOsTimelineGesturesLearnedSettingsKey =
     'DAILY_OS_TIMELINE_GESTURES_LEARNED';
 
-/// Key for how many seconds the planner may spend on one day draft before the
-/// attempt is abandoned. Absent means the default
-/// (`DayAgentInferenceTimeoutPolicy.defaultDraft`); device-local, since it
-/// follows the hardware this device runs inference on.
-const dailyOsDraftTimeoutSecondsSettingsKey = 'DAILY_OS_DRAFT_TIMEOUT_SECONDS';
-
 /// Whether the evening plan prompts on this device: `true` once the user
 /// turned it on, which also set up the planning goal.
 const dailyOsEveningPlanEnabledSettingsKey = 'DAILY_OS_EVENING_PLAN_ENABLED';

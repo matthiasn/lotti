@@ -8,6 +8,28 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parse
 void main() {
   final day = DateTime(2026, 3, 16);
 
+  group('optionalIntArg', () {
+    test('rejects a fractional number, so a model cannot pass 7.5 minutes', () {
+      expect(
+        () => optionalIntArg(7.5),
+        throwsA(
+          isA<DayAgentCaptureException>().having(
+            (e) => e.message,
+            'message',
+            'value must be an integer',
+          ),
+        ),
+      );
+    });
+
+    test('accepts an integral double and reads a non-number as absent', () {
+      expect(optionalIntArg(3.0), 3);
+      expect(optionalIntArg(4), 4);
+      expect(optionalIntArg('5'), isNull);
+      expect(optionalIntArg(null), isNull);
+    });
+  });
+
   Map<String, dynamic> rawBlock({
     String categoryId = 'cat-1',
     String title = 'Deep work',

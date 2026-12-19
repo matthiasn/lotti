@@ -107,15 +107,12 @@ void main() {
       final gate = Completer<Map<String, VectorClock>?>();
       final current = boot(async, (_, _, _, _) => gate.future);
       final tokens = {
-        dayAgentDraftingToken('dayplan-2026-09-24'),
-        dayAgentProcessingJobToken(
-          'draft-1',
-          requestedAt: DateTime(2026, 9, 24),
-        ),
+        'drafting:dayplan-2026-09-24',
+        '${dayAgentProcessingJobPrefix}draft-1@1',
       };
       current.enqueueManualWake(
         agentId: 'planner',
-        reason: dayAgentDraftingReason,
+        reason: 'drafting',
         triggerTokens: tokens,
         workspaceKey: dayAgentWorkspaceKey('dayplan-2026-09-24'),
       );
@@ -197,14 +194,11 @@ void main() {
       unawaited(runner.tryAcquire('planner'));
       async.flushMicrotasks();
       final outboxTokens = {
-        dayAgentProcessingJobToken(
-          'draft-1',
-          requestedAt: DateTime(2026, 9, 24),
-        ),
+        '${dayAgentProcessingJobPrefix}draft-1@1',
       };
       second.enqueueManualWake(
         agentId: 'planner',
-        reason: dayAgentDraftingReason,
+        reason: 'drafting',
         triggerTokens: outboxTokens,
       );
       async.flushMicrotasks();
@@ -223,10 +217,7 @@ void main() {
       fakeAsync((async) {
         final jobTokens = {
           for (var i = 0; i < count; i++)
-            dayAgentProcessingJobToken(
-              'refine-$i',
-              requestedAt: DateTime(2026, 9, 24),
-            ),
+            '${dayAgentProcessingJobPrefix}refine-$i@1',
         };
         settings[WakeIntentStore.settingsKey] = jsonEncode([
           for (final (index, token) in jobTokens.indexed)
@@ -234,9 +225,9 @@ void main() {
               'runKey': 'old-$index',
               'agentId': 'planner',
               'workspaceKey': dayAgentWorkspaceKey('dayplan-2026-09-24'),
-              'reason': dayAgentRefineReason,
+              'reason': 'refine',
               'initiator': 'user',
-              'tokens': [token, dayAgentRefineToken('dayplan-2026-09-24')],
+              'tokens': [token, 'refine:dayplan-2026-09-24'],
             },
           {
             'runKey': 'ordinary',

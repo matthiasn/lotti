@@ -265,7 +265,12 @@ class _EndlesslyGrowingStore extends DayProcessingLegacyFileStore {
           id: 'transcribe_session-$i',
           status: DayProcessingJobStatus.queued,
           dayId: 'dayplan-2026-07-18',
-          payload: ParseCapturePayload(captureId: 'cap-$i'),
+          payload: TranscribeAudioPayload(
+            activityEntryId: 'activity-$i',
+            recordingSessionId: 'session-$i',
+            audioId: 'audio-$i',
+            audioPath: '/audio-$i.wav',
+          ),
           createdAt: at,
           updatedAt: at,
           requestedAt: at,

@@ -38,6 +38,8 @@ void _expectSameContext({
   );
 }
 
+const _wakes = ['chatDraft', 'chatEdit', 'digest'];
+
 void main() {
   setUpAll(registerAllFallbackValues);
 
@@ -45,17 +47,15 @@ void main() {
     final benchmark = DayAgentWakeBenchmark(days: 2);
     final report = await benchmark.run();
     final samples = benchmark.comparisons;
-    final capture = samples['parse']!.single;
-    expect(capture.sharedBytes, isNull);
     expect(samples['digest']!.first.sharedBytes, isNull);
-    final draft = samples['draft']!.single;
-    expect(draft.previousBytes, capture.bytes);
-    for (final section in [RequestSection.system, RequestSection.tools]) {
-      final part = draft.sections[section]!;
-      expect(part.sharedBytes, lessThan(part.bytes));
-    }
-    expect(samples['refine']!.first.previousBytes, draft.bytes);
-    for (final wake in ['digest', 'refine']) {
+    final draft = samples['chatDraft']!.first;
+    // The day agent's first wake: nothing earlier to share a prefix with.
+    expect(draft.sharedBytes, isNull);
+    // The next chat turn opens on the same system prompt and tools.
+    final edit = samples['chatEdit']!.first;
+    expect(edit.previousBytes, draft.bytes);
+    expect(edit.firstChanged, RequestSection.messages);
+    for (final wake in ['digest', 'chatDraft', 'chatEdit']) {
       final pair = samples[wake]!;
       expect(pair.last.phase, RequestPhase.continuation);
       expect(pair.last.previousBytes, pair.first.bytes);
@@ -64,10 +64,7 @@ void main() {
       expect(tools.sharedBytes, tools.bytes);
     }
 
-    expect(
-      report.keys,
-      unorderedEquals(['parse', 'draft', 'refine', 'digest']),
-    );
+    expect(report.keys, unorderedEquals(_wakes));
     for (final metric in report.values) {
       expect(metric.promptBytes, greaterThan(0));
       expect(metric.stablePrefixBytes, greaterThan(0));
@@ -76,16 +73,13 @@ void main() {
       expect(metric.outputTokens, greaterThan(0));
       expect(metric.durationMicros, greaterThan(0));
       expect(metric.agentRepositoryReads, greaterThan(0));
-      expect(metric.captureMetadataRowsReturned, greaterThan(0));
+      expect(metric.providerTurns, 2);
     }
-    expect(report['parse']!.outputTokenCeiling, 4096);
-    expect(report['draft']!.outputTokenCeiling, 8192);
-    expect(report['refine']!.outputTokenCeiling, 4096);
+    // Only the digest reviews captures; chat turns read none.
+    expect(report['digest']!.captureMetadataRowsReturned, greaterThan(0));
+    expect(report['chatDraft']!.outputTokenCeiling, 8192);
+    expect(report['chatEdit']!.outputTokenCeiling, 8192);
     expect(report['digest']!.outputTokenCeiling, 16384);
-    expect(report['parse']!.providerTurns, 1);
-    expect(report['draft']!.providerTurns, 1);
-    expect(report['refine']!.providerTurns, 2);
-    expect(report['digest']!.providerTurns, 2);
   });
 
   test('aged production plans and rollups reach model prompts', () async {
@@ -94,7 +88,7 @@ void main() {
     await benchmark.run();
 
     expect(
-      benchmark.modelPrompts['draft'],
+      benchmark.modelPrompts['chatDraft'],
       contains('Mon Jan 14 — draft plan.'),
     );
     expect(
@@ -126,7 +120,7 @@ void main() {
         days: dayPlannerBenchmarkCorpora['12 months']!,
       ).run();
 
-      for (final wake in ['parse', 'draft', 'refine', 'digest']) {
+      for (final wake in _wakes) {
         final baseline = oneMonth[wake]!;
         final aged = twelveMonths[wake]!;
 
@@ -176,7 +170,7 @@ void main() {
       buffer
         ..writeln(header)
         ..writeln('-' * header.length);
-      for (final wake in ['parse', 'draft', 'refine', 'digest']) {
+      for (final wake in _wakes) {
         for (final metricName in [
           'promptBytes',
           'stablePrefixBytes',
@@ -201,10 +195,7 @@ void main() {
       print(buffer);
 
       for (final report in reports.values) {
-        expect(
-          report.keys,
-          unorderedEquals(['parse', 'draft', 'refine', 'digest']),
-        );
+        expect(report.keys, unorderedEquals(_wakes));
       }
     },
     skip: wakeBenchmarkEnabled

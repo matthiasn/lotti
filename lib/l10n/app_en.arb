@@ -3417,42 +3417,6 @@
   "dailyOsEveningPlanTitle": "Evening plan",
   "dailyOsGoalsToday": "Your goals today",
   "dailyOsNextActivityActionFailed": "That action didn't finish. Your recording is still safe—try again.",
-  "dailyOsNextActivityAgentActionFailed": "That action didn't finish. Nothing was lost—try again.",
-  "@dailyOsNextActivityAgentActionFailed": {
-    "description": "Snackbar when retrying a stalled agent job fails."
-  },
-  "dailyOsNextActivityAgentJobDraft": "Drafting your day plan didn't finish.",
-  "@dailyOsNextActivityAgentJobDraft": {
-    "description": "Activity row title for a stalled day-plan drafting job."
-  },
-  "dailyOsNextActivityAgentJobModelFailed": "The AI model couldn't finish this one.",
-  "@dailyOsNextActivityAgentJobModelFailed": {
-    "description": "Explains a stalled agent job the model could not complete."
-  },
-  "dailyOsNextActivityAgentJobNoPlan": "There's no day plan to update yet.",
-  "@dailyOsNextActivityAgentJobNoPlan": {
-    "description": "Explains a refine job that stalled because the day has no plan yet."
-  },
-  "dailyOsNextActivityAgentJobParse": "Reading your check-in didn't finish.",
-  "@dailyOsNextActivityAgentJobParse": {
-    "description": "Activity row title for a stalled capture-parsing job."
-  },
-  "dailyOsNextActivityAgentJobRefine": "Updating your day plan didn't finish.",
-  "@dailyOsNextActivityAgentJobRefine": {
-    "description": "Activity row title for a stalled day-plan refine job."
-  },
-  "dailyOsNextActivityAgentJobRetryHint": "Nothing was lost. Retry when you're ready.",
-  "@dailyOsNextActivityAgentJobRetryHint": {
-    "description": "Reassurance shown under a stalled agent job in the Activity timeline."
-  },
-  "dailyOsNextActivityAgentJobSetupRequired": "No AI model is set up for planning yet.",
-  "@dailyOsNextActivityAgentJobSetupRequired": {
-    "description": "Explains a stalled agent job with no planning model configured."
-  },
-  "dailyOsNextActivityAgentJobTemporary": "The AI service was busy or unreachable.",
-  "@dailyOsNextActivityAgentJobTemporary": {
-    "description": "Explains a stalled agent job caused by a busy or unreachable provider."
-  },
   "dailyOsNextActivityDaySummary": "Day summary",
   "dailyOsNextActivityDeleteDialogBody": "The audio and its pending transcription are removed from this day.",
   "dailyOsNextActivityDeleteDialogTitle": "Delete this recording?",
@@ -3473,20 +3437,12 @@
   "dailyOsNextActivityMissingAudio": "This entry is retained, but its audio file isn't available on this device. Restore the file, then retry.",
   "dailyOsNextActivityNeedsAttention": "Needs attention",
   "dailyOsNextActivityNeedsYou": "Needs you",
-  "dailyOsNextActivityOpenAiSetup": "Open Daily OS setup",
-  "@dailyOsNextActivityOpenAiSetup": {
-    "description": "Button on a stalled agent job that opens AI settings."
-  },
   "dailyOsNextActivityOpenSetup": "Open transcription setup",
   "dailyOsNextActivityPlanAvailable": "Your day plan is available.",
   "dailyOsNextActivityPlanCreated": "Plan created",
   "dailyOsNextActivityReady": "Ready to use",
   "dailyOsNextActivityRetry": "Retry transcription",
   "dailyOsNextActivityRetryLoad": "Try loading again",
-  "dailyOsNextActivityRetryStep": "Retry",
-  "@dailyOsNextActivityRetryStep": {
-    "description": "Retry button on a stalled agent job (no transcription involved)."
-  },
   "dailyOsNextActivitySaved": "Saved locally",
   "dailyOsNextActivitySetupRequired": "Your recording is safe. Set up an audio transcription model, then retry.",
   "dailyOsNextActivitySubmitted": "Added to day",
@@ -3873,14 +3829,6 @@
       }
     }
   },
-  "dailyOsNextPlanChangesFailedNotificationBody": "Open Lotti to see what happened and try again.",
-  "dailyOsNextPlanChangesFailedNotificationTitle": "Your plan changes didn't finish",
-  "dailyOsNextPlanChangesReadyNotificationBody": "The proposed changes are waiting for your review.",
-  "dailyOsNextPlanChangesReadyNotificationTitle": "Your plan changes are ready",
-  "dailyOsNextPlanFailedNotificationBody": "Open Lotti to see what happened and try again.",
-  "dailyOsNextPlanFailedNotificationTitle": "Your day plan didn't finish",
-  "dailyOsNextPlanReadyNotificationBody": "The draft is waiting for your review.",
-  "dailyOsNextPlanReadyNotificationTitle": "Your day plan is ready",
   "dailyOsNextPlanViewActivity": "Activity",
   "dailyOsNextPlanViewAgenda": "Agenda",
   "dailyOsNextPlanViewDay": "Day",
@@ -4042,24 +3990,6 @@
   "dailyOsSettingsSetupRequiredBody": "Daily OS needs your provider choice before it can process your planning context.",
   "dailyOsSettingsSetupRequiredTitle": "Choose an inference profile",
   "dailyOsSettingsSubtitle": "Choose how Daily OS addresses you and which inference profile plans your days.",
-  "dailyOsSettingsTimeoutDescription": "How long Daily OS waits for the model to draft your day before giving up. Slower models, such as local ones, may need longer.",
-  "dailyOsSettingsTimeoutMinutes": "{count} min",
-  "@dailyOsSettingsTimeoutMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "dailyOsSettingsTimeoutSeconds": "{count} s",
-  "@dailyOsSettingsTimeoutSeconds": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "dailyOsSettingsTimeoutTitle": "Planning time limit",
   "dailyOsSettingsTitle": "Daily OS",
   "dailyOsSettingsTreeSubtitle": "Planning, personalization, and AI provider",
   "dailyOsSettingsUseDefault": "Use Daily OS default",
@@ -11385,8 +11315,6 @@
   "settingsNotificationsBadgeTitle": "Task count on the app icon",
   "settingsNotificationsCheckInRemindersDescription": "When it is time to get in touch with someone.",
   "settingsNotificationsCheckInRemindersTitle": "Check-in reminders",
-  "settingsNotificationsDayPlanOutcomesDescription": "When a day plan drafted in the background is ready, or did not finish.",
-  "settingsNotificationsDayPlanOutcomesTitle": "Day plan results",
   "settingsNotificationsExplanation": "Alerts arrive through your device's notifications. Choose which are worth a notification. Everything except habit reminders also lands in the bell inside Lotti.",
   "settingsNotificationsGoalAlertsDescription": "When a goal slips off track.",
   "settingsNotificationsGoalAlertsTitle": "Goal alerts",

@@ -1,5 +1,4 @@
 import 'package:clock/clock.dart';
-import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
@@ -16,51 +15,6 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_se
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads.dart';
-import 'package:lotti/utils/date_utils_extension.dart';
-
-DayAgentLearningCard _gentleNudgeCard({
-  required bool plansIsEmpty,
-  required int averageScheduled,
-  required int averageCapacity,
-}) {
-  if (plansIsEmpty) {
-    return DayAgentLearningCard(
-      id: 'gentle_nudge',
-      overline: 'Gentle nudge',
-      summary:
-          'No recent drafts to compare against; start small and adjust as '
-          'patterns emerge.',
-      kind: 'nudge',
-      bullets: const [
-        DayAgentLearningBullet(
-          text: 'Treat today as the first data point.',
-          tone: DayAgentLearningBulletTone.info,
-        ),
-      ],
-    );
-  }
-  final overCapacity = averageScheduled > averageCapacity;
-  return DayAgentLearningCard(
-    id: 'gentle_nudge',
-    overline: 'Gentle nudge',
-    summary: overCapacity
-        ? 'Your recent drafts run over capacity; protect a buffer before '
-              'adding more work.'
-        : 'Your recent drafts fit capacity; place demanding work in the '
-              'highest-energy window.',
-    kind: 'nudge',
-    bullets: [
-      DayAgentLearningBullet(
-        text: overCapacity
-            ? 'Leave at least one transition block unassigned.'
-            : 'Keep the plan specific enough to act on.',
-        tone: overCapacity
-            ? DayAgentLearningBulletTone.warning
-            : DayAgentLearningBulletTone.positive,
-      ),
-    ],
-  );
-}
 
 /// Persistence-side day-plan operations: drafting plans, resolving plan
 /// diffs, and summarizing recent drafting patterns.
@@ -381,10 +335,7 @@ class DayAgentPlanWriter {
     // This argument is written by the model itself, so an unchecked set let it
     // reference a deleted task, a non-existent one, or one belonging to a
     // category this agent may not touch, just by echoing the id into its own
-    // `draft_day_plan` call. Legitimate decided tasks survive: they are
-    // hydrated for the prompt through `hydrateDecidedTasks`, which already
-    // applies exactly this filter, so the only ids dropped here are ones the
-    // model was never given.
+    // `draft_day_plan` call.
     final decidedTasks = validateClosedBaseline
         ? baselineTaskCategories
         : await _resolveTaskIds(decidedTaskIds, allowedCategoryIds);
@@ -566,95 +517,6 @@ class DayAgentPlanWriter {
       ..call(dayId)
       ..call(plan.id);
     return plan;
-  }
-
-  /// Build transient learning cards from recently drafted day plans.
-  Future<List<DayAgentLearningCard>> summarizeRecentPatterns({
-    required String agentId,
-    required DateTime asOf,
-    int lookbackDays = 7,
-  }) async {
-    if (lookbackDays <= 0) {
-      throw const DayAgentCaptureException(
-        'lookbackDays must be greater than zero',
-      );
-    }
-    final asOfDay = localDay(asOf);
-    final start = asOfDay.addCalendarDays(-(lookbackDays - 1));
-    // Ask for exactly the window's days rather than every plan the agent
-    // ever wrote: dayPlan stores its day as the indexed subtype, so the
-    // lookback costs one indexed read of `lookbackDays` keys.
-    final entities = await agentRepository.getEntitiesByAgentIdAndSubtypes(
-      agentId,
-      type: AgentEntityTypes.dayPlan,
-      subtypes: [
-        for (var offset = 0; offset < lookbackDays; offset++)
-          dayAgentIdForDate(
-            DateTime(asOfDay.year, asOfDay.month, asOfDay.day - offset),
-          ),
-      ],
-    );
-    final plans = entities.whereType<DayPlanEntity>().where((plan) {
-      final day = localDay(plan.planDate);
-      return !day.isBefore(start) && !day.isAfter(asOfDay);
-    }).toList()..sort((a, b) => a.planDate.compareTo(b.planDate));
-    final yesterday = asOfDay.addCalendarDays(-1);
-    final yesterdayPlan = plans
-        .where((plan) => localDay(plan.planDate) == yesterday)
-        .firstOrNull;
-    final totalScheduled = plans.fold<int>(
-      0,
-      (sum, plan) => sum + plan.scheduledMinutes,
-    );
-    final averageScheduled = plans.isEmpty
-        ? 0
-        : (totalScheduled / plans.length).round();
-    final averageCapacity = plans.isEmpty
-        ? 480
-        : (plans.fold<int>(0, (sum, plan) => sum + plan.capacityMinutes) /
-                  plans.length)
-              .round();
-
-    return [
-      DayAgentLearningCard(
-        id: 'yesterday',
-        overline: 'Yesterday',
-        summary: yesterdayPlan == null
-            ? 'No drafted day plan was recorded yesterday.'
-            : 'Yesterday had ${yesterdayPlan.data.plannedBlocks.length} '
-                  'planned block(s) and ${yesterdayPlan.scheduledMinutes} '
-                  'scheduled minute(s).',
-        bullets: [
-          DayAgentLearningBullet(
-            text: yesterdayPlan == null
-                ? 'Use today as the first clean drafting baseline.'
-                : 'Carry forward only the blocks that still matter.',
-            tone: yesterdayPlan == null
-                ? DayAgentLearningBulletTone.info
-                : DayAgentLearningBulletTone.positive,
-          ),
-        ],
-      ),
-      DayAgentLearningCard(
-        id: 'week_so_far',
-        overline: 'This week',
-        summary: plans.isEmpty
-            ? 'No recent Daily OS drafts are available yet.'
-            : '${plans.length} draft(s) in the last $lookbackDays day(s), '
-                  'averaging $averageScheduled scheduled minute(s).',
-        bullets: [
-          DayAgentLearningBullet(
-            text: 'Average capacity is $averageCapacity minute(s).',
-            tone: DayAgentLearningBulletTone.info,
-          ),
-        ],
-      ),
-      _gentleNudgeCard(
-        plansIsEmpty: plans.isEmpty,
-        averageScheduled: averageScheduled,
-        averageCapacity: averageCapacity,
-      ),
-    ];
   }
 
   Future<Map<String, String?>> _allowedExistingTaskIds(

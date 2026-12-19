@@ -71,58 +71,6 @@ void main() {
     },
   );
 
-  test(
-    'outbox change during an active drain triggers an immediate follow-up',
-    () async {
-      final firstDrainStarted = Completer<void>();
-      final releaseFirstDrain = Completer<void>();
-      final secondDrainCompleted = Completer<void>();
-      void Function()? scheduledCallback;
-      var drains = 0;
-      final runtime = DayProcessingRuntime(
-        repository: repository,
-        now: () => now,
-        connectivityChanges: const Stream.empty(),
-        drain: () async {
-          drains += 1;
-          if (drains == 1) {
-            final claim = await repository.claimNext();
-            await repository.markSucceeded(
-              jobId: claim!.job.id,
-              claimToken: claim.token,
-            );
-            firstDrainStarted.complete();
-            await releaseFirstDrain.future;
-          } else if (drains == 2) {
-            final claim = await repository.claimNext();
-            await repository.markSucceeded(
-              jobId: claim!.job.id,
-              claimToken: claim.token,
-            );
-            secondDrainCompleted.complete();
-          }
-          return 0;
-        },
-        schedule: (_, callback) => scheduledCallback = callback,
-      );
-      addTearDown(runtime.dispose);
-
-      runtime.start();
-      final firstNudge = runtime.nudge();
-      await firstDrainStarted.future;
-      await repository.enqueueParseCapture(
-        dayId: 'dayplan-2026-07-18',
-        captureId: 'capture-arrived-during-drain',
-      );
-      releaseFirstDrain.complete();
-      await firstNudge;
-      scheduledCallback!();
-      await secondDrainCompleted.future;
-
-      expect(drains, 2);
-    },
-  );
-
   test('drain-owned outbox mutations do not request another drain', () async {
     var drains = 0;
     final runtime = DayProcessingRuntime(

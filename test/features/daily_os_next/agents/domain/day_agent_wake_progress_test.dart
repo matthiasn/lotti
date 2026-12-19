@@ -19,14 +19,6 @@ DayAgentWakeProgress _wake({
   turns: turns,
 );
 
-DayAgentJobAttempt _attempt(String dayId) => DayAgentJobAttempt(
-  dayId: dayId,
-  attempts: 1,
-  maxAttempts: 5,
-  updatedAt: _t0,
-  willRetry: true,
-);
-
 void main() {
   group('DayAgentWakeProgress', () {
     test('sums tokens over the turns that reported usage', () {
@@ -119,50 +111,5 @@ void main() {
     });
   });
 
-  group('DayAgentWakeProgressBus', () {
-    test('watch replays the current status, then only its own day', () async {
-      final bus = DayAgentWakeProgressBus();
-      addTearDown(bus.dispose);
-      bus.publishWake(_wake(step: DayAgentWakeStep.preparingContext));
-
-      final seen = <DayAgentLiveStatus>[];
-      final subscription = bus.watch('dayplan-2026-11-04').listen(seen.add);
-      addTearDown(subscription.cancel);
-      await pumpEventQueue();
-
-      bus
-        ..publishWake(_wake(dayId: 'dayplan-2026-11-05'))
-        ..publishAttempt(_attempt('dayplan-2026-11-04'));
-      await pumpEventQueue();
-
-      expect(seen, hasLength(2));
-      expect(seen.first.wake?.step, DayAgentWakeStep.preparingContext);
-      expect(seen.first.lastAttempt, isNull);
-      expect(seen.last.lastAttempt?.attempts, 1);
-      expect(
-        seen.last.wake?.dayId,
-        'dayplan-2026-11-04',
-        reason: "another day's wake must not replace this day's",
-      );
-    });
-
-    test('statusFor is empty for a day nothing was published for', () {
-      final bus = DayAgentWakeProgressBus();
-      addTearDown(bus.dispose);
-
-      final status = bus.statusFor('dayplan-2026-11-04');
-
-      expect(status.wake, isNull);
-      expect(status.lastAttempt, isNull);
-    });
-
-    test('publishing after dispose is ignored instead of throwing', () async {
-      final bus = DayAgentWakeProgressBus();
-      await bus.dispose();
-
-      bus.publishWake(_wake());
-
-      expect(bus.statusFor('dayplan-2026-11-04').wake, isNotNull);
-    });
-  });
+  group('DayAgentWakeProgressBus', () {});
 }

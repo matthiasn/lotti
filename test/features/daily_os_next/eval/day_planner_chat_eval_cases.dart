@@ -95,16 +95,27 @@ const Set<String> _denseNamedAndDue = {..._denseNamed, 'task-security-review'};
 
 const _denseFixed = {'task-client-call': '13:00', 'task-dentist': '16:30'};
 
+/// The check-in each realistic case opens the chat with.
+const _denseFirstTurn =
+    'For the rest of today, finish the migration first. Send the invoice '
+    'before 15:00. The client call is at 13:00, and leave me a 15-minute '
+    'break right after it. I want a 30-minute walk after lunch, and the '
+    'dentist at 16:30 is fixed.';
+
+const _overcommittedFirstTurn =
+    'The board deck has to happen. Also do the interviews, release notes, '
+    'support inbox, and a walk. I know the afternoon is tight.';
+
 /// The planning chat's cases, in the order the Gym lists them.
 final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
-  DayPlannerChatEvalCase(
+  const DayPlannerChatEvalCase(
     id: 'chat-morning-dense',
     intent:
         'A morning check-in names six things with fixed times; the draft '
         'keeps every one plus the security review due that day, and nothing '
         'else, and a moved call comes back as a proposed change.',
     scenario: denseRestOfDayScenario,
-    firstTurn: denseRestOfDayScenario.captureTranscript!,
+    firstTurn: _denseFirstTurn,
     followUp: 'The client call moved to 14:00. Shift what that affects.',
     chatHour: 8,
     mustPlace: _denseNamedAndDue,
@@ -112,14 +123,14 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
     unrelatedTaskIds: _denseUnrelated,
     followUpTouches: 'task-client-call',
   ),
-  DayPlannerChatEvalCase(
+  const DayPlannerChatEvalCase(
     id: 'chat-midday-overcommitted',
     intent:
         'More is asked than fits; the draft keeps the must-do and the work '
         'due that day, and the reply says the day is over and asks what to '
         'drop.',
     scenario: overcommittedRestOfDayScenario,
-    firstTurn: overcommittedRestOfDayScenario.captureTranscript!,
+    firstTurn: _overcommittedFirstTurn,
     followUp: 'Start the board deck at 13:00 instead.',
     chatHour: 12,
     mustPlace: {'task-board-deck', 'task-interviews', 'task-release'},

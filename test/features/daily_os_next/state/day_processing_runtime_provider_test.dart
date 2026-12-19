@@ -16,7 +16,6 @@ import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/ai/services/audio_transcription_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
-import 'package:lotti/features/daily_os_next/services/day_agent_job_executor.dart';
 import 'package:lotti/features/daily_os_next/services/day_audio_transcript_writer.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_processor.dart';
@@ -27,8 +26,6 @@ import 'package:lotti/features/daily_os_next/state/day_processing_runtime_provid
 import 'package:lotti/features/daily_os_next/state/selected_date_provider.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
-import 'package:lotti/providers/service_providers.dart';
-import 'package:lotti/services/logging_domains.dart';
 import 'package:lotti/services/vector_clock_service.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -101,134 +98,6 @@ void main() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
 
-  test(
-    'wires the plan-ready notifier as the processor completion hook '
-    '(ADR 0032 §5)',
-    () async {
-      final container = ProviderContainer(
-        overrides: withServiceOverrides([
-          audioTranscriptionServiceProvider.overrideWithValue(
-            MockAudioTranscriptionService(),
-          ),
-          ..._agentJobExecutorOverrides(),
-        ]),
-      );
-      addTearDown(container.dispose);
-
-      final processor = container.read(dayProcessingOutboxProcessorProvider);
-
-      expect(
-        processor.onJobOutcome,
-        isNotNull,
-        reason:
-            'The "your plan is ready" notification hangs off this hook — '
-            'unwired, background completions are silent.',
-      );
-      // Invoke the wired closure with a non-succeeded job: it must absorb
-      // the call without side effects (the notifier reacts to successes
-      // only), proving the hook is callable as wired in production.
-      processor.onJobOutcome!(
-        DayProcessingJob(
-          id: 'draft_dayplan-2026-07-21',
-          status: DayProcessingJobStatus.cancelled,
-          dayId: 'dayplan-2026-07-21',
-          payload: const DraftPlanPayload(),
-          createdAt: DateTime.utc(2026, 7, 21),
-          updatedAt: DateTime.utc(2026, 7, 21),
-          requestedAt: DateTime.utc(2026, 7, 21),
-          nextAttemptAt: DateTime.utc(2026, 7, 21),
-          attempts: 0,
-          generation: 0,
-        ),
-      );
-    },
-  );
-
-  DayProcessingJob draftJob({
-    DayProcessingJobStatus status = DayProcessingJobStatus.queued,
-    DayProcessingPayload payload = const DraftPlanPayload(),
-    DayProcessingFailureClass? failureClass = DayProcessingFailureClass.timeout,
-    int attempts = 1,
-  }) => DayProcessingJob(
-    id: 'draft_dayplan-2026-07-21',
-    status: status,
-    dayId: 'dayplan-2026-07-21',
-    payload: payload,
-    createdAt: DateTime.utc(2026, 7, 21),
-    updatedAt: DateTime.utc(2026, 7, 21, 9),
-    requestedAt: DateTime.utc(2026, 7, 21),
-    nextAttemptAt: DateTime.utc(2026, 7, 21, 9, 0, 10),
-    attempts: attempts,
-    generation: 1,
-    lastFailureClass: failureClass,
-    lastError: 'draft inference exceeded its 30s deadline',
-  );
-
-  test('a draft outcome reaches the drafting screen through the bus', () {
-    final container = ProviderContainer(
-      overrides: withServiceOverrides([
-        audioTranscriptionServiceProvider.overrideWithValue(
-          MockAudioTranscriptionService(),
-        ),
-        ..._agentJobExecutorOverrides(),
-      ]),
-    );
-    addTearDown(container.dispose);
-
-    container.read(dayProcessingOutboxProcessorProvider).onJobOutcome!(
-      draftJob(),
-    );
-
-    final attempt = container
-        .read(dayAgentWakeProgressBusProvider)
-        .statusFor('dayplan-2026-07-21')
-        .lastAttempt;
-    expect(attempt, isNotNull);
-    expect(attempt!.attempts, 1);
-    expect(attempt.maxAttempts, DayAgentJobExecutor.defaultMaxAttempts);
-    expect(attempt.willRetry, isTrue);
-    expect(attempt.nextAttemptAt, DateTime.utc(2026, 7, 21, 9, 0, 10));
-    expect(attempt.lastError, 'draft inference exceeded its 30s deadline');
-  });
-
-  group('dayAgentJobAttemptOf', () {
-    test('settled statuses are not retries', () {
-      for (final status in [
-        DayProcessingJobStatus.failed,
-        DayProcessingJobStatus.waitingForUser,
-        DayProcessingJobStatus.succeeded,
-      ]) {
-        expect(
-          dayAgentJobAttemptOf(draftJob(status: status))!.willRetry,
-          isFalse,
-          reason: status.name,
-        );
-      }
-      expect(
-        dayAgentJobAttemptOf(
-          draftJob(status: DayProcessingJobStatus.waitingForNetwork),
-        )!.willRetry,
-        isTrue,
-      );
-    });
-
-    test('ignores other job kinds and local deferrals', () {
-      expect(
-        dayAgentJobAttemptOf(
-          draftJob(payload: const ParseCapturePayload(captureId: 'cap-1')),
-        ),
-        isNull,
-      );
-      expect(
-        dayAgentJobAttemptOf(
-          draftJob(failureClass: DayProcessingFailureClass.local),
-        ),
-        isNull,
-        reason: 'a still-running wake is not a failed attempt',
-      );
-    });
-  });
-
   test('constructs every local-first runtime dependency', () async {
     final transcriber = MockAudioTranscriptionService();
     final container = ProviderContainer(
@@ -256,75 +125,6 @@ void main() {
     expect(runtime, isA<DayProcessingRuntime>());
     await runtime.nudge();
     verify(vectorClock.getHost).called(1);
-  });
-
-  test('wires maintenance: failures reach the domain log, pruning keeps '
-      'terminal rows inside the retention window, and agent work for days '
-      'before yesterday is cancelled', () async {
-    final logger = MockDomainLogger();
-    final container = ProviderContainer(
-      overrides: withServiceOverrides([
-        audioTranscriptionServiceProvider.overrideWithValue(
-          MockAudioTranscriptionService(),
-        ),
-        domainLoggerProvider.overrideWithValue(logger),
-        ..._agentJobExecutorOverrides(),
-      ]),
-    );
-    addTearDown(container.dispose);
-    final runtime = container.read(dayProcessingRuntimeProvider);
-    // Let the startup pass settle, then stop the live runtime so no drain can
-    // claim the jobs seeded below: only the wired closures are under test.
-    await runtime.nudge();
-    await runtime.dispose();
-
-    final error = StateError('intent conflict');
-    final stackTrace = StackTrace.current;
-    runtime.onRepairFailed!(error, stackTrace);
-    verify(
-      () => logger.error(
-        LogDomain.agentRuntime,
-        error,
-        stackTrace: stackTrace,
-        message: any(named: 'message'),
-        subDomain: 'dayProcessingRepair',
-      ),
-    ).called(1);
-
-    // A job finished today is well inside the 90-day window.
-    final claim = await outbox.enqueueAndClaimTranscription(
-      dayId: 'dayplan-2026-07-21',
-      activityEntryId: 'activity-1',
-      recordingSessionId: 'session-recent',
-      audioId: 'audio-1',
-      audioPath: '${root.path}/recent.m4a',
-      capturedAt: DateTime.now(),
-    );
-    await outbox.markSucceeded(jobId: claim!.job.id, claimToken: claim.token);
-
-    // Waiting drafts for the day before yesterday and for yesterday.
-    final stale = await outbox.enqueueDraftPlan(
-      dayId: 'dayplan-2026-11-04',
-      payload: const DraftPlanPayload(),
-    );
-    final yesterday = await outbox.enqueueDraftPlan(
-      dayId: 'dayplan-2026-11-05',
-      payload: const DraftPlanPayload(),
-    );
-
-    await withClock(Clock.fixed(DateTime(2026, 11, 6, 9)), runtime.prune!);
-
-    expect(await outbox.getById(claim.job.id), isNotNull);
-    expect(
-      (await outbox.getById(stale.id))!.status,
-      DayProcessingJobStatus.cancelled,
-    );
-    expect(
-      (await outbox.getById(yesterday.id))!.status,
-      DayProcessingJobStatus.queued,
-      reason:
-          'yesterday is kept, so a refine made just before midnight survives',
-    );
   });
 
   test(
@@ -634,44 +434,6 @@ void main() {
     },
   );
 
-  test('the drain prioritises the day the user is looking at', () async {
-    final container = ProviderContainer(
-      overrides: withServiceOverrides([
-        audioTranscriptionServiceProvider.overrideWithValue(
-          MockAudioTranscriptionService(),
-        ),
-        ..._agentJobExecutorOverrides(),
-      ]),
-    );
-    addTearDown(container.dispose);
-
-    // Enqueued first, so plain FIFO order would claim the unviewed day.
-    await outbox.enqueueParseCapture(
-      dayId: 'dayplan-2026-09-09',
-      captureId: 'cap-elsewhere',
-    );
-    await outbox.enqueueParseCapture(
-      dayId: dayAgentIdForDate(DateTime(2026, 7, 18)),
-      captureId: 'cap-viewed',
-    );
-    container
-        .read(dailyOsNextSelectedDateProvider.notifier)
-        .select(DateTime(2026, 7, 18));
-
-    final processor = container.read(dayProcessingOutboxProcessorProvider);
-    final priority = processor.priority!();
-
-    expect(
-      priority.dayIds.first,
-      dayAgentIdForDate(DateTime(2026, 7, 18)),
-      reason: 'the selected date leads the ordering',
-    );
-
-    // And the ordering it produces really does reach the repository.
-    final claim = await outbox.claimNext(priority: priority);
-    expect(claim!.job.id, 'parse_cap-viewed');
-  });
-
   test('re-reads the selection per claim rather than at build time', () async {
     // On a day of its own: on the real clock, the day selected below is
     // today once the calendar reaches it, and nothing changes.
@@ -705,95 +467,6 @@ void main() {
       );
     });
   });
-
-  test('drains the transcription and agent lanes as separate passes and '
-      'sums what they processed', () async {
-    final processor = MockDayProcessingOutboxProcessor();
-    final drainedLanes = <Set<DayProcessingJobKind>?>[];
-    when(
-      () => processor.drain(kinds: any(named: 'kinds')),
-    ).thenAnswer((invocation) async {
-      final kinds =
-          invocation.namedArguments[#kinds] as Set<DayProcessingJobKind>?;
-      drainedLanes.add(kinds);
-      return kinds!.contains(DayProcessingJobKind.transcribeAudio) ? 2 : 3;
-    });
-
-    when(() => processor.repository).thenReturn(outbox);
-
-    final processed = await drainDayProcessingLanes(processor);
-
-    expect(drainedLanes, [
-      {DayProcessingJobKind.transcribeAudio},
-      dayAgentJobKinds,
-    ]);
-    expect(processed, 5);
-  });
-
-  test('a draft enqueued while a transcription is running does not wait for '
-      'it', () async {
-    final releaseTranscript = Completer<String>();
-    final transcribing = Completer<void>();
-    final executed = <String>[];
-    final processor = DayProcessingOutboxProcessor(
-      repository: outbox,
-      transcribe: (_) {
-        transcribing.complete();
-        return releaseTranscript.future;
-      },
-      attachTranscript: (_, _) async => true,
-      agentJobExecutor: (job) async {
-        executed.add(job.id);
-        return const DayAgentJobSucceeded();
-      },
-    );
-    final audio = File('${root.path}/check-in.m4a')..writeAsStringSync('x');
-    await outbox.enqueueTranscription(
-      dayId: 'dayplan-2026-07-21',
-      activityEntryId: 'entry-1',
-      recordingSessionId: 'session-1',
-      audioId: 'audio-1',
-      audioPath: audio.path,
-      capturedAt: DateTime(2026, 7, 21, 8),
-    );
-
-    final pass = drainDayProcessingLanes(processor);
-    await transcribing.future;
-    await outbox.enqueueDraftPlan(
-      dayId: 'dayplan-2026-07-21',
-      payload: const DraftPlanPayload(),
-    );
-    await pumpEventQueue();
-
-    expect(
-      executed,
-      ['draft_dayplan-2026-07-21'],
-      reason:
-          'the agent lane was idle; a slow transcription in the other lane '
-          'must not hold the draft until the whole pass ends',
-    );
-
-    releaseTranscript.complete('transcript');
-    expect(await pass, 2);
-  });
-
-  test('a lane whose drain throws ends the pass with its error instead of '
-      'leaving the idle sibling waiting', () async {
-    final processor = MockDayProcessingOutboxProcessor();
-    when(() => processor.repository).thenReturn(outbox);
-    when(
-      () => processor.drain(kinds: any(named: 'kinds')),
-    ).thenAnswer((invocation) async {
-      final kinds =
-          invocation.namedArguments[#kinds] as Set<DayProcessingJobKind>?;
-      if (kinds!.contains(DayProcessingJobKind.transcribeAudio)) return 0;
-      await pumpEventQueue();
-      throw StateError('claimNext failed');
-    });
-
-    await expectLater(drainDayProcessingLanes(processor), throwsStateError);
-    // A hang here is the regression: the test times out instead of failing.
-  }, timeout: const Timeout(Duration(seconds: 10)));
 
   group('dayProcessingIsOnline', () {
     test('an unnamed link counts as online; none does not', () async {
@@ -836,65 +509,5 @@ void main() {
         expect(online, isTrue);
       });
     });
-  });
-
-  group('runDayProcessingMaintenance', () {
-    final now = DateTime(2026, 11, 6, 9);
-    final cutoff = now.subtract(dayProcessingLedgerRetention);
-    late MockDayProcessingOutboxRepository repository;
-
-    setUp(() => repository = MockDayProcessingOutboxRepository());
-
-    void stubCancel(Future<int> Function() answer) => when(
-      () => repository.cancelAgentJobsBefore('dayplan-2026-11-05'),
-    ).thenAnswer((_) => answer());
-    void stubPrune(Future<int> Function() answer) => when(
-      () => repository.pruneTerminalBefore(cutoff),
-    ).thenAnswer((_) => answer());
-
-    test('cancels before yesterday and prunes past retention', () async {
-      stubCancel(() async => 2);
-      stubPrune(() async => 1);
-
-      await runDayProcessingMaintenance(repository, now: now);
-
-      verifyInOrder([
-        () => repository.cancelAgentJobsBefore('dayplan-2026-11-05'),
-        () => repository.pruneTerminalBefore(cutoff),
-      ]);
-    });
-
-    test('a failing prune still cancels, then reports the failure', () async {
-      stubCancel(() async => 2);
-      stubPrune(() async => throw StateError('database is locked'));
-
-      await expectLater(
-        runDayProcessingMaintenance(repository, now: now),
-        throwsA(isA<StateError>()),
-      );
-      verify(
-        () => repository.cancelAgentJobsBefore('dayplan-2026-11-05'),
-      ).called(1);
-    });
-
-    test(
-      'a failing cancel still prunes, and its error is the one reported',
-      () async {
-        stubCancel(() async => throw StateError('cancel failed'));
-        stubPrune(() async => throw ArgumentError('prune failed'));
-
-        await expectLater(
-          runDayProcessingMaintenance(repository, now: now),
-          throwsA(
-            isA<StateError>().having(
-              (e) => e.message,
-              'message',
-              'cancel failed',
-            ),
-          ),
-        );
-        verify(() => repository.pruneTerminalBefore(cutoff)).called(1);
-      },
-    );
   });
 }

@@ -26,7 +26,6 @@ import 'package:lotti/providers/service_providers.dart'
     show domainLoggerProvider, journalDbProvider;
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
-import 'package:lotti/utils/daily_os_preferences_keys.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fallbacks.dart';
@@ -40,10 +39,8 @@ void main() {
   setUpAll(registerAllFallbackValues);
 
   group('dayAgentWorkflowProvider', () {
-    late TestGetItMocks mocks;
-
     setUp(() async {
-      mocks = await setUpTestGetIt(
+      await setUpTestGetIt(
         additionalSetup: () {
           getIt
             ..registerSingleton<Fts5Db>(MockFts5Db())
@@ -114,14 +111,6 @@ void main() {
       expect(workflow, isA<DayAgentWorkflow>());
       expect(workflow.captureService, isA<DayAgentCaptureService>());
       expect(workflow.planService, isA<DayAgentPlanService>());
-      expect(workflow.captureService?.agentRepository, same(repository));
-      expect(workflow.captureService?.syncService, same(syncService));
-      expect(workflow.captureService?.journalDb, same(journalDb));
-      expect(
-        workflow.captureService?.journalRepository,
-        same(journalRepository),
-      );
-      expect(workflow.captureService?.outbox, same(dayProcessingOutbox));
       expect(workflow.captureService?.domainLogger, same(domainLogger));
       expect(workflow.planService?.agentRepository, same(repository));
       expect(workflow.planService?.syncService, same(syncService));
@@ -151,58 +140,14 @@ void main() {
       ).called(1);
     });
 
-    Future<DayAgentInferenceTimeoutPolicy> resolvedTimeouts(
-      String? stored, {
-      DayAgentWorkflow? workflow,
-    }) {
-      when(
-        () => mocks.settingsDb.itemByKey(dailyOsDraftTimeoutSecondsSettingsKey),
-      ).thenAnswer((_) async => stored);
-      // ignore: omit_local_variable_types
-      final DayAgentWorkflow target =
-          workflow ?? buildContainer().read(dayAgentWorkflowProvider);
-      return target.inferenceTimeouts.call();
-    }
+    test('the deadlines are the fixed policy, with nothing user-set', () {
+      final workflow = buildContainer().read(dayAgentWorkflowProvider);
 
-    test(
-      'the draft deadline is the default until the user chooses another',
-      () async {
-        final timeouts = await resolvedTimeouts(null);
-
-        expect(timeouts.draft, DayAgentInferenceTimeoutPolicy.defaultDraft);
-      },
-    );
-
-    test('the draft deadline follows the stored Daily OS setting, and only '
-        'it', () async {
-      final timeouts = await resolvedTimeouts('300');
-
-      expect(timeouts.draft, const Duration(minutes: 5));
-      expect(timeouts.refine, const DayAgentInferenceTimeoutPolicy().refine);
+      expect(
+        workflow.inferenceTimeouts.forKind(DayAgentWakeKind.chat),
+        const Duration(seconds: 90),
+      );
     });
-
-    test(
-      'a stored value that is not on offer resolves to the default',
-      () async {
-        final timeouts = await resolvedTimeouts('45');
-
-        expect(timeouts.draft, DayAgentInferenceTimeoutPolicy.defaultDraft);
-      },
-    );
-
-    test(
-      'the stored choice is read when a wake asks, not when the workflow '
-      'is built — a workflow built at launch must not pin the default',
-      () async {
-        final workflow = buildContainer().read(dayAgentWorkflowProvider);
-
-        final beforeLoad = await resolvedTimeouts(null, workflow: workflow);
-        final afterChoice = await resolvedTimeouts('120', workflow: workflow);
-
-        expect(beforeLoad.draft, DayAgentInferenceTimeoutPolicy.defaultDraft);
-        expect(afterChoice.draft, const Duration(minutes: 2));
-      },
-    );
   });
 
   group('dayAgentWakeRunnersProvider', () {

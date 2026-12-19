@@ -1,7 +1,7 @@
 part of 'day_agent_workflow.dart';
 
 /// Pure context-assembly helpers of [DayAgentWorkflow]: user-message
-/// construction and the capture/drafting/refine context builders.
+/// construction and the time-sensitive context reads.
 extension DayAgentContextBuilder on DayAgentWorkflow {
   /// Cap on `<day_entries>` items rendered into the prompt — the ADR 0032
   /// §4 sizing of this slot as a bounded provenance/status index. The list
@@ -12,9 +12,7 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
     required String agentId,
     required DailyOsPlannerWakeContext wakeContext,
     required DateTime planDate,
-    required bool isDayTokenWake,
     required DayDirectiveEntity? directive,
-    required RefineContext? refineContext,
     DateTime? initialSnapshotAt,
   }) async {
     // Time-sensitive context reads can themselves cross a planning boundary.
@@ -36,22 +34,18 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
         wakeContext: wakeContext,
         now: contextSnapshotAt,
       );
-      final weekContext = isDayTokenWake
-          ? await _weekContext(planDate: planDate, now: contextSnapshotAt)
-          : null;
+      final weekContext = await _weekContext(
+        planDate: planDate,
+        now: contextSnapshotAt,
+      );
 
       final planningSnapshotAt = clock.now();
       final contextStayedCurrent =
           _timeSensitiveContextKey(
             planDate: planDate,
             now: contextSnapshotAt,
-            refineContext: refineContext,
           ) ==
-          _timeSensitiveContextKey(
-            planDate: planDate,
-            now: planningSnapshotAt,
-            refineContext: refineContext,
-          );
+          _timeSensitiveContextKey(planDate: planDate, now: planningSnapshotAt);
       if (contextStayedCurrent) {
         return (
           digestContext: digestContext,
@@ -70,9 +64,6 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
     required DateTime now,
     required Set<String> triggerTokens,
     required List<RecalledObservation> observations,
-    required CaptureContext? captureContext,
-    required DraftingContext? draftingContext,
-    required RefineContext? refineContext,
     required DayChatContext? chatContext,
     required AttentionPlanningInputs attentionPlanning,
     required KnowledgeContext knowledge,
@@ -89,7 +80,7 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
     // of durable knowledge are split by stability: the always-on
     // `knowledge_index` is global and slow-changing, so it leads the prefix;
     // the scope-filtered `knowledge_statements` vary by which scopes THIS wake
-    // touches (capture vs drafting vs refine touch different categories), so
+    // touches (chat vs digest touch different categories), so
     // they sit AFTER the large day-stable `day_log`/`attention_planning` — a
     // changing statement set must never evict the (much larger) day-log prefix
     // behind it. Prose sections are plain text; data-shaped, tool-facing
@@ -161,26 +152,13 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
       // these sections more volatile than the knowledge statements above, so
       // they sit after them. Placing them BEFORE the mode sections is a
       // deliberate trade (plan red-team correction): it lets modeless wakes
-      // (scheduled → drafting, the morning pattern) reuse the prefix through
-      // `week_ahead`, at the cost of a same-mode re-wake with an unchanged
-      // baseline (refine → refine) re-prefilling its mode section when the
-      // today line churns. Bodies arrive fully rendered and sanitized from
-      // the week-context renderer.
+      // reuse the prefix through `week_ahead`, at the cost of a same-mode
+      // re-wake re-prefilling its mode section when the today line churns.
+      // Bodies arrive fully rendered and sanitized from the week-context
+      // renderer.
       ..addPreRendered(DayAgentPromptTags.recentDays, weekContext?.recentDays)
       ..addPreRendered(DayAgentPromptTags.weekAhead, weekContext?.weekAhead)
       // Mode blocks: present only for the wake that owns them, stable for it.
-      ..addJson(
-        DayAgentPromptTags.capture,
-        captureContext?.toJson(),
-      )
-      ..addJson(
-        DayAgentPromptTags.drafting,
-        draftingContext?.toJson(),
-      )
-      ..addJson(
-        DayAgentPromptTags.refine,
-        refineContext?.toJson(),
-      )
       ..addJson(DayAgentPromptTags.dayChat, chatContext?.toJson())
       // Weekly rollup registers (ADR 0032 digest pooling): month-scale
       // planned-vs-recorded trends, present only on digest wakes and stable
@@ -207,25 +185,19 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
       // changing trigger set never evicts the large stable blocks above it.
       ..addJson(
         DayAgentPromptTags.triggerTokens,
-        triggerTokens
-            .where(
-              (token) => !token.startsWith(dayAgentProcessingJobPrefix),
-            )
-            .toList()
-          ..sort(),
+        triggerTokens.toList()..sort(),
       )
       // The day's planning floor, next to the wall-clock it is derived from.
-      // Rendered for every wake that could place a block, not just drafting:
-      // the guard does not care which mode asked.
+      // Rendered for every wake that could place a block: the guard does not
+      // care which mode asked.
       ..addJson(
         DayAgentPromptTags.planningWindow,
         _planningWindowJson(
           planDate: planDate,
           now: now,
-          // Refine edits an existing plan incrementally, so its budget is what
-          // that plan has left, not a fresh day's. A drafting baseline is
-          // replaced wholesale, so full capacity is right there.
-          refineBaseline: refineContext?.baselinePlan ?? chatContext?.plan,
+          // A chat edits an existing plan incrementally, so its budget is what
+          // that plan has left, not a fresh day's.
+          refineBaseline: chatContext?.plan,
         ),
       )
       // The volatile wall-clock is the trailing section.
@@ -310,115 +282,18 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
   String _timeSensitiveContextKey({
     required DateTime planDate,
     required DateTime now,
-    required RefineContext? refineContext,
   }) => jsonEncode({
     'localDay': localDay(now).toIso8601String(),
-    'planningWindow': _planningWindowJson(
-      planDate: planDate,
-      now: now,
-      refineBaseline: refineContext?.baselinePlan,
-    ),
+    'planningWindow': _planningWindowJson(planDate: planDate, now: now),
   });
 
-  /// Whether the exact baseline echo that a closed window permits would omit
-  /// trusted work selected after that baseline was written.
-  ///
-  /// Task-backed decisions use their stable task id. Standalone capture items
-  /// and directive commitments have no dedicated block foreign key, so their
-  /// current contract is the same one used by the eval: the baseline's active
-  /// block prose must name the item/commitment. Directive evidence refs also
-  /// count when they point at a task already represented by a block.
-  bool _closedDraftOmitsTrustedWork({
-    required DraftingContext? draftingContext,
-    required DayDirectiveEntity? directive,
-  }) {
-    final activeBlocks =
-        draftingContext?.baselinePlan?.data.plannedBlocks
-            .where((block) => block.state != PlannedBlockState.dropped)
-            .toList() ??
-        const [];
-    final representedTaskIds = {
-      for (final block in activeBlocks)
-        if (block.taskId != null) block.taskId!,
-    };
-    final planTokens = _semanticTokens(
-      [
-        for (final block in activeBlocks)
-          [
-            block.id,
-            block.title,
-            block.reason,
-            block.note,
-          ].whereType<String>().join(' '),
-      ].join(' '),
-    );
-
-    bool named(String id, String title) {
-      return _containsSemanticPhrase(planTokens, id) ||
-          _containsSemanticPhrase(planTokens, title);
-    }
-
-    final omitsTask =
-        draftingContext?.decidedTasks.any(
-          (task) => !representedTaskIds.contains(task.id),
-        ) ??
-        false;
-    final omitsCaptureItem =
-        draftingContext?.decidedCaptureItems.any((item) {
-          final matchedTaskId = item.matchedTaskId;
-          return !((matchedTaskId != null &&
-                  representedTaskIds.contains(matchedTaskId)) ||
-              named(item.id, item.title));
-        }) ??
-        false;
-    final omitsCommitment =
-        directive?.commitments.any((commitment) {
-          final representedByTask =
-              representedTaskIds.contains(commitment.id) ||
-              commitment.evidenceRefs.any(representedTaskIds.contains);
-          return !(representedByTask || named(commitment.id, commitment.title));
-        }) ??
-        false;
-    return omitsTask || omitsCaptureItem || omitsCommitment;
-  }
-
-  List<String> _semanticTokens(String value) =>
-      collapseToSingleLine(value)
-          .toLowerCase()
-          .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))
-          .where((token) => token.isNotEmpty)
-          .toList();
-
-  bool _containsSemanticPhrase(List<String> proseTokens, String phrase) {
-    final phraseTokens = _semanticTokens(phrase);
-    if (phraseTokens.isEmpty || phraseTokens.length > proseTokens.length) {
-      return false;
-    }
-    for (
-      var start = 0;
-      start <= proseTokens.length - phraseTokens.length;
-      start++
-    ) {
-      var matches = true;
-      for (var offset = 0; offset < phraseTokens.length; offset++) {
-        if (proseTokens[start + offset] != phraseTokens[offset]) {
-          matches = false;
-          break;
-        }
-      }
-      if (matches) return true;
-    }
-    return false;
-  }
-
   /// The category/project scopes the current wake actually touches (ADR 0022
-  /// Decision 10): the categories of the day's attention claims/agreements and
-  /// the categories of the baseline plan blocks being drafted/refined. This is
-  /// the wake's real workspace, not the planner identity's static allow-list
+  /// Decision 10): the categories of the day's attention claims/agreements.
+  /// This is the wake's real workspace, not the planner identity's static allow-list
   /// (which is empty = "allow all" and would surface nothing).
   ///
   /// `category:` scopes come from the `categoryId` every touched entity carries
-  /// (`AttentionRequestEntity`, `StandingAgreementEntity`, `DecidedTaskRef`,
+  /// (`AttentionRequestEntity`, `StandingAgreementEntity`,
   /// `PlannedBlock`). `project:` scopes are derived from claims/agreements that
   /// explicitly target a project (`targetKind == 'project'`, `targetId` = the
   /// project id), so `project:`-scoped durable knowledge (which `_validScope`
@@ -427,8 +302,6 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
   /// category, so they contribute no project scope.
   Set<String> _touchedScopes({
     required AttentionPlanningInputs attentionPlanning,
-    required DraftingContext? draftingContext,
-    required RefineContext? refineContext,
   }) {
     const projectTargetKind = 'project';
     final scopes = <String>{};
@@ -453,24 +326,6 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
     for (final agreement in attentionPlanning.standingAgreements) {
       addCategory(agreement.categoryId);
       addProject(agreement.targetKind, agreement.targetId);
-    }
-    final decidedTasks = draftingContext?.decidedTasks;
-    if (decidedTasks != null) {
-      for (final task in decidedTasks) {
-        addCategory(task.categoryId);
-      }
-    }
-    final draftBlocks = draftingContext?.baselinePlan?.data.plannedBlocks;
-    if (draftBlocks != null) {
-      for (final block in draftBlocks) {
-        addCategory(block.categoryId);
-      }
-    }
-    final refineBlocks = refineContext?.baselinePlan?.data.plannedBlocks;
-    if (refineBlocks != null) {
-      for (final block in refineBlocks) {
-        addCategory(block.categoryId);
-      }
     }
     return scopes;
   }

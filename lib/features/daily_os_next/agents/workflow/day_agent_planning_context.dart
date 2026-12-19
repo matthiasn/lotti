@@ -1,6 +1,6 @@
 part of 'day_agent_workflow.dart';
 
-/// The planning half of the day agent's context: digests, attention planning, captures, drafting and refinement.
+/// The planning half of the day agent's context: digests, attention planning and the planning chat.
 extension DayAgentPlanningContext on DayAgentWorkflow {
   /// Refreshes and loads the `<recent_weeks>` rollups for a coordinator
   /// digest wake (ADR 0032 digest pooling). Null for every other wake.
@@ -295,40 +295,6 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
     };
   }
 
-  Future<CaptureContext?> _captureContext({
-    required AgentIdentityEntity agentIdentity,
-    required DateTime planDate,
-    required DailyOsPlannerWakeContext wakeContext,
-  }) async {
-    final service = captureService;
-    if (service == null) return null;
-    if (wakeContext.captureIds.isEmpty) return null;
-
-    // The IDs are pre-sorted, so under a merged multi-capture token set the
-    // same capture wins deterministically. The first capture that loads and
-    // belongs to a legitimate day owner (spanning the ADR 0032 ownership
-    // cutover) becomes the wake's capture context.
-    for (final captureId in wakeContext.captureIds) {
-      final capture = await service.getCapture(captureId);
-      if (capture == null ||
-          !canReadDailyOsDayArtifact(
-            readerAgentId: agentIdentity.agentId,
-            ownerAgentId: capture.agentId,
-            dayId: captureDayId(capture),
-          )) {
-        continue;
-      }
-
-      final corpus = await service.buildTaskCorpusSnapshot(
-        allowedCategoryIds: agentIdentity.allowedCategoryIds,
-        day: planDate,
-        dependencyResolver: dependencyResolver,
-      );
-      return CaptureContext(capture: capture, taskCorpus: corpus);
-    }
-    return null;
-  }
-
   /// The day's planning floor as the model sees it.
   ///
   /// Empty on a day that has not begun — there is no past to guard. Otherwise
@@ -389,110 +355,6 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
       return {'earliestStart': earliest.toIso8601String(), ...budget};
     }
     return budget;
-  }
-
-  Future<DraftingContext?> _draftingContext({
-    required AgentIdentityEntity agentIdentity,
-    required DailyOsPlannerWakeContext wakeContext,
-    required CaptureContext? captureContext,
-  }) async {
-    final service = planService;
-    if (service == null) return null;
-    if (!wakeContext.isDraftingWake) return null;
-
-    final baselinePlan = await service.draftPlanForDay(
-      agentId: agentIdentity.agentId,
-      dayId: wakeContext.dayId,
-    );
-    final explicitTaskIds = wakeContext.decidedTaskIds;
-    final explicitCaptureItemIds = wakeContext.decidedCaptureItemIds.toSet();
-    final parsedItems = await _parsedItemsForCapture(captureContext);
-    final decidedTasks = await service.hydrateDecidedTasks(
-      allowedCategoryIds: agentIdentity.allowedCategoryIds,
-      explicitTaskIds: explicitTaskIds,
-      parsedItems: parsedItems,
-      // The same resolver that gates whether the blocked-work rule is emitted
-      // at all, so the rule and the data behind it cannot drift apart: if the
-      // model is told to respect blockers, this is what tells it which tasks
-      // have any.
-      dependencyResolver: dependencyResolver,
-    );
-    final decidedCaptureItems = [
-      for (final item in parsedItems)
-        if (explicitCaptureItemIds.contains(item.id)) item,
-    ];
-    return DraftingContext(
-      baselinePlan: baselinePlan,
-      decidedTasks: decidedTasks,
-      decidedCaptureItems: decidedCaptureItems,
-      baselineTaskStates: await _baselineTaskStates(
-        service: service,
-        baselinePlan: baselinePlan,
-        decidedTasks: decidedTasks,
-        allowedCategoryIds: agentIdentity.allowedCategoryIds,
-      ),
-    );
-  }
-
-  /// Blocked-work state for tasks the baseline plan already schedules.
-  ///
-  /// A re-draft replaces the whole block list, so the model re-affirms every
-  /// baseline block — including one whose task became blocked *since* that
-  /// draft was written. Those tasks are not necessarily decided ones: with no
-  /// capture there is no corpus row for them either, so without this the
-  /// blocked-work rule would again arrive with nothing behind it, just for a
-  /// different set of tasks.
-  ///
-  /// Folding them into `decidedTasks` instead would be wrong — the prompt
-  /// defines that list as tasks *the user approved for placement*, and a block
-  /// the agent drafted earlier is not that.
-  ///
-  /// Skips ids already resolved as decided tasks, so the common re-draft costs
-  /// nothing extra, and returns empty when there is nothing left to ask about.
-  Future<Map<String, PlannedTaskState>> _baselineTaskStates({
-    required DayAgentPlanService service,
-    required DayPlanEntity? baselinePlan,
-    required List<DecidedTaskRef> decidedTasks,
-    required Set<String> allowedCategoryIds,
-  }) async {
-    if (dependencyResolver == null || baselinePlan == null) return const {};
-    final alreadyResolved = {for (final task in decidedTasks) task.id};
-    final pending = <String>{
-      for (final block in baselinePlan.data.plannedBlocks)
-        if (block.taskId case final taskId?)
-          if (!alreadyResolved.contains(taskId)) taskId,
-    };
-    if (pending.isEmpty) return const {};
-    return service.resolvePlannedTaskStates(
-      taskIds: pending,
-      allowedCategoryIds: allowedCategoryIds,
-      dependencyResolver: dependencyResolver,
-    );
-  }
-
-  Future<List<ParsedItemEntity>> _parsedItemsForCapture(
-    CaptureContext? captureContext,
-  ) async {
-    final capture = captureContext?.capture;
-    final service = captureService;
-    if (capture == null || service == null) return const [];
-    final entities = await service.parsedItemsForCapture(capture.id);
-    return entities.whereType<ParsedItemEntity>().toList();
-  }
-
-  Future<RefineContext?> _refineContext({
-    required AgentIdentityEntity agentIdentity,
-    required DailyOsPlannerWakeContext wakeContext,
-  }) async {
-    final service = planService;
-    if (service == null) return null;
-    if (!wakeContext.isRefineWake) return null;
-
-    final baselinePlan = await service.draftPlanForDay(
-      agentId: agentIdentity.agentId,
-      dayId: wakeContext.dayId,
-    );
-    return RefineContext(baselinePlan: baselinePlan);
   }
 
   /// The day's planning chat, for a wake that answers it; null otherwise.

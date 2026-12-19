@@ -1,7 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
-import 'package:lotti/classes/day_agent_plan_models.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
@@ -9,7 +8,6 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/service/task_agent_service.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
-import 'package:lotti/features/daily_os_next/agents/domain/day_agent_reconcile_models.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_editor.dart';
@@ -18,7 +16,6 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_tool_
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_writer.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_task_proposals.dart';
-import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 /// Newest planner day-plan rows inspected when syncing a renamed task title.
@@ -148,32 +145,6 @@ class DayAgentPlanService {
     required String agentId,
     required String dayId,
   }) => _editor.deletePlanForDay(agentId: agentId, dayId: dayId);
-
-  /// Hydrate the set of tasks the model should know about when drafting.
-  Future<List<DecidedTaskRef>> hydrateDecidedTasks({
-    required Set<String> allowedCategoryIds,
-    List<String> explicitTaskIds = const [],
-    List<ParsedItemEntity> parsedItems = const [],
-    TaskDependencyResolver? dependencyResolver,
-  }) => _editor.hydrateDecidedTasks(
-    allowedCategoryIds: allowedCategoryIds,
-    explicitTaskIds: explicitTaskIds,
-    parsedItems: parsedItems,
-    dependencyResolver: dependencyResolver,
-  );
-
-  /// Blocked-work state for tasks an earlier draft already scheduled.
-  ///
-  /// See [DayAgentPlanEditor.resolvePlannedTaskStates].
-  Future<Map<String, PlannedTaskState>> resolvePlannedTaskStates({
-    required Iterable<String> taskIds,
-    required Set<String> allowedCategoryIds,
-    TaskDependencyResolver? dependencyResolver,
-  }) => _editor.resolvePlannedTaskStates(
-    taskIds: taskIds,
-    allowedCategoryIds: allowedCategoryIds,
-    dependencyResolver: dependencyResolver,
-  );
 
   /// Persist a structured plan diff against the current plan for [dayId].
   Future<ChangeSetEntity> proposePlanDiff({
@@ -398,17 +369,6 @@ class DayAgentPlanService {
     runKey: runKey,
     planningSnapshotAt: planningSnapshotAt,
     planningBaselinePlan: planningBaselinePlan,
-  );
-
-  /// Build transient learning cards from recently drafted day plans.
-  Future<List<DayAgentLearningCard>> summarizeRecentPatterns({
-    required String agentId,
-    required DateTime asOf,
-    int lookbackDays = 7,
-  }) => _writer.summarizeRecentPatterns(
-    agentId: agentId,
-    asOf: asOf,
-    lookbackDays: lookbackDays,
   );
 }
 

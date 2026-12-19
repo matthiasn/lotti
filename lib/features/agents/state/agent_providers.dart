@@ -76,7 +76,6 @@ export 'package:lotti/features/agents/state/template_query_providers.dart';
 /// an agent ping the domain id as well as the agent id — otherwise the
 /// freshly created agent stays invisible, because nothing else in the agent
 /// write path emits that token (`AgentSyncService` does not notify at all).
-/// `DayAgentTriageService` already relies on this, pinging a task id.
 ///
 /// Repeated calls coalesce: `notifyUiOnly` accumulates ids and emits one
 /// batch per 100 ms window.

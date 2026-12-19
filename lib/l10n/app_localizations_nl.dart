@@ -4952,42 +4952,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Die actie is niet afgerond. Je opname is nog veilig – probeer het opnieuw.';
 
   @override
-  String get dailyOsNextActivityAgentActionFailed =>
-      'Die actie is niet afgerond. Er is niets verloren gegaan — probeer het opnieuw.';
-
-  @override
-  String get dailyOsNextActivityAgentJobDraft =>
-      'Het opstellen van je dagplan is niet afgerond.';
-
-  @override
-  String get dailyOsNextActivityAgentJobModelFailed =>
-      'Het AI-model kon dit niet afmaken.';
-
-  @override
-  String get dailyOsNextActivityAgentJobNoPlan =>
-      'Er is nog geen dagplan om bij te werken.';
-
-  @override
-  String get dailyOsNextActivityAgentJobParse =>
-      'Het uitlezen van je check-in is niet afgerond.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRefine =>
-      'Het bijwerken van je dagplan is niet afgerond.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRetryHint =>
-      'Er is niets verloren gegaan. Probeer het opnieuw wanneer je wilt.';
-
-  @override
-  String get dailyOsNextActivityAgentJobSetupRequired =>
-      'Er is nog geen AI-model ingesteld voor plannen.';
-
-  @override
-  String get dailyOsNextActivityAgentJobTemporary =>
-      'De AI-dienst was bezet of niet bereikbaar.';
-
-  @override
   String get dailyOsNextActivityDaySummary => 'Dagoverzicht';
 
   @override
@@ -5026,9 +4990,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsNextActivityNeedsYou => 'Wacht op jou';
 
   @override
-  String get dailyOsNextActivityOpenAiSetup => 'Daily OS-instellingen openen';
-
-  @override
   String get dailyOsNextActivityOpenSetup => 'Transcriptie-instellingen openen';
 
   @override
@@ -5045,9 +5006,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dailyOsNextActivityRetryLoad => 'Opnieuw laden';
-
-  @override
-  String get dailyOsNextActivityRetryStep => 'Opnieuw proberen';
 
   @override
   String get dailyOsNextActivitySaved => 'Lokaal opgeslagen';
@@ -5451,37 +5409,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextPlanChangesFailedNotificationBody =>
-      'Open Lotti om te zien wat er gebeurde en probeer het opnieuw.';
-
-  @override
-  String get dailyOsNextPlanChangesFailedNotificationTitle =>
-      'Je planwijzigingen zijn niet afgerond';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationBody =>
-      'De voorgestelde wijzigingen wachten op je beoordeling.';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationTitle =>
-      'Je planwijzigingen zijn klaar';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationBody =>
-      'Open Lotti om te zien wat er gebeurde en probeer het opnieuw.';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationTitle =>
-      'Je dagplan is niet afgerond';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationBody =>
-      'Het concept wacht op je beoordeling.';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationTitle => 'Je dagplan is klaar';
-
-  @override
   String get dailyOsNextPlanViewActivity => 'Activiteit';
 
   @override
@@ -5725,23 +5652,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get dailyOsSettingsSubtitle =>
       'Kies hoe Daily OS u aanspreekt en welk gevolggevingsprofiel uw dagen plant.';
-
-  @override
-  String get dailyOsSettingsTimeoutDescription =>
-      'Hoe lang Daily OS op het model wacht om je dag uit te werken voordat het opgeeft. Tragere modellen, zoals lokale, hebben soms meer tijd nodig.';
-
-  @override
-  String dailyOsSettingsTimeoutMinutes(int count) {
-    return '$count min';
-  }
-
-  @override
-  String dailyOsSettingsTimeoutSeconds(int count) {
-    return '$count s';
-  }
-
-  @override
-  String get dailyOsSettingsTimeoutTitle => 'Tijdslimiet voor de planning';
 
   @override
   String get dailyOsSettingsTitle => 'Daily OS';
@@ -16473,14 +16383,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settingsNotificationsCheckInRemindersTitle =>
       'Contactherinneringen';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesDescription =>
-      'Wanneer een op de achtergrond opgesteld dagplan klaar is, of niet is afgerond.';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesTitle =>
-      'Resultaten van het dagplan';
 
   @override
   String get settingsNotificationsExplanation =>

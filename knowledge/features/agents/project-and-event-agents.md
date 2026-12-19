@@ -227,8 +227,7 @@ The callback is wired to `persistedStateChangedNotifier`, which routes to
 and stay off `localUpdateStream`, keeping the orchestrator from reading the agent
 system's own write as domain content changing and stacking a second wake on the
 creation wake. Its parameter is named `id` rather than `agentId` because it is
-whatever token the watchers key on; `DayAgentTriageService` already passed a task
-id through it. Task agents solve the same problem one layer up, by calling
+whatever token the watchers key on, task ids included. Task agents solve the same problem one layer up, by calling
 `notifyUiOnly` directly — see [task agents](task-agents.md).
 
 ## Stale reports and update slots

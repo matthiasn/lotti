@@ -20,8 +20,6 @@ import '../test/features/ai/eval/support/penguin_task_agent_eval_scenarios.dart'
 import '../test/features/ai/eval/support/penguin_wake_scenarios.dart';
 import '../test/features/ai/eval/support/query_action_eval.dart';
 import '../test/features/daily_os_next/eval/day_planner_chat_eval_cases.dart';
-import '../test/features/daily_os_next/eval/framework/eval_scenario.dart';
-import '../test/features/daily_os_next/integration/realistic_day_planning_scenarios.dart';
 
 const _ai = 'test/features/ai/eval';
 const _agents = 'test/features/agents/eval';
@@ -163,22 +161,6 @@ Future<Map<String, Object?>> buildLottiGymCatalog() async {
         prefix: 'QUERY_EVAL',
         gate: 'LOTTI_QUERY_ACTION_EVAL_LIVE',
         dependencies: ['query-reports'],
-      ),
-      suite(
-        'day-planning',
-        '$_day/day_planning_eval_live_test.dart',
-        'planning',
-        evalScenarios.map((s) => s.id),
-        prefix: 'DAY_PLANNING_EVAL',
-        gate: 'LOTTI_DAY_PLANNING_EVAL_LIVE',
-      ),
-      suite(
-        'day-journey',
-        '$_day/day_planning_full_journey_live_test.dart',
-        'journey',
-        realisticDayPlanningScenarios.map((s) => s.id),
-        prefix: 'DAY_PLANNING_EVAL',
-        gate: 'LOTTI_DAY_PLANNING_FULL_JOURNEY_LIVE',
       ),
       suite(
         'day-chat',

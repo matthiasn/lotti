@@ -467,359 +467,7 @@ void main() {
     },
   );
 
-  group('durable agent jobs (ADR 0032 phase 1)', () {
-    test('enqueueParseCapture is deterministic and accumulates', () async {
-      final first = await repository.enqueueParseCapture(
-        dayId: 'dayplan-2026-07-18',
-        captureId: 'cap-1',
-      );
-      final second = await repository.enqueueParseCapture(
-        dayId: 'dayplan-2026-07-18',
-        captureId: 'cap-2',
-      );
-      final duplicate = await repository.enqueueParseCapture(
-        dayId: 'dayplan-2026-07-18',
-        captureId: 'cap-1',
-      );
-
-      expect(first.id, 'parse_cap-1');
-      expect(second.id, 'parse_cap-2');
-      expect(duplicate.id, first.id);
-      expect(await allJobs(), hasLength(2));
-    });
-
-    test(
-      'enqueueParseCapture attaches to a running job without re-arming',
-      () async {
-        await repository.enqueueParseCapture(
-          dayId: 'dayplan-2026-07-18',
-          captureId: 'cap-1',
-        );
-        final claim = await repository.claimById('parse_cap-1');
-        expect(claim!.job.status, DayProcessingJobStatus.running);
-
-        final attached = await repository.enqueueParseCapture(
-          dayId: 'dayplan-2026-07-18',
-          captureId: 'cap-1',
-        );
-
-        expect(attached.status, DayProcessingJobStatus.running);
-        expect(attached.generation, claim.job.generation);
-      },
-    );
-
-    test(
-      'enqueueParseCapture re-arms a stuck (failed) job with fresh attempts',
-      () async {
-        await repository.enqueueParseCapture(
-          dayId: 'dayplan-2026-07-18',
-          captureId: 'cap-1',
-        );
-        final claim = await repository.claimById('parse_cap-1');
-        final failed = await repository.markFailure(
-          jobId: 'parse_cap-1',
-          claimToken: claim!.token,
-          failureClass: DayProcessingFailureClass.deterministic,
-          error: 'model refused to parse',
-        );
-        expect(failed.status, DayProcessingJobStatus.failed);
-        expect(failed.attempts, 1);
-
-        final rearmed = await repository.enqueueParseCapture(
-          dayId: 'dayplan-2026-07-18',
-          captureId: 'cap-1',
-        );
-
-        expect(rearmed.status, DayProcessingJobStatus.queued);
-        expect(rearmed.attempts, 0);
-        expect(rearmed.generation, failed.generation + 1);
-        expect(rearmed.lastError, isNull);
-        expect(rearmed.lastFailureClass, isNull);
-      },
-    );
-
-    test(
-      'enqueueParseCapture re-arms a succeeded job (explicit re-parse)',
-      () async {
-        await repository.enqueueParseCapture(
-          dayId: 'dayplan-2026-07-18',
-          captureId: 'cap-1',
-        );
-        final claim = await repository.claimById('parse_cap-1');
-        final succeeded = await repository.markSucceeded(
-          jobId: 'parse_cap-1',
-          claimToken: claim!.token,
-          resultEntityId: 'parsed-1',
-        );
-        expect(succeeded.status, DayProcessingJobStatus.succeeded);
-
-        final rearmed = await repository.enqueueParseCapture(
-          dayId: 'dayplan-2026-07-18',
-          captureId: 'cap-1',
-        );
-
-        expect(rearmed.status, DayProcessingJobStatus.queued);
-        expect(rearmed.attempts, 0);
-        expect(rearmed.resultEntityId, isNull);
-        expect(rearmed.completedAt, isNull);
-      },
-    );
-
-    test(
-      'enqueueParseCapture rejects a re-request for a different day',
-      () async {
-        await repository.enqueueParseCapture(
-          dayId: 'dayplan-2026-07-18',
-          captureId: 'cap-1',
-        );
-
-        await expectLater(
-          repository.enqueueParseCapture(
-            dayId: 'dayplan-2026-07-19',
-            captureId: 'cap-1',
-          ),
-          throwsA(isA<DayProcessingIntentConflict>()),
-        );
-      },
-    );
-
-    test(
-      'enqueueDraftPlan coalesces a queued job onto the newest payload',
-      () async {
-        final first = await repository.enqueueDraftPlan(
-          dayId: 'dayplan-2026-07-18',
-          payload: const DraftPlanPayload(decidedTaskIds: ['t1']),
-        );
-        now = now.add(const Duration(seconds: 1));
-        final rearmed = await repository.enqueueDraftPlan(
-          dayId: 'dayplan-2026-07-18',
-          payload: const DraftPlanPayload(decidedTaskIds: ['t1', 't2']),
-        );
-
-        expect(rearmed.id, first.id);
-        expect(
-          (rearmed.payload as DraftPlanPayload).decidedTaskIds,
-          ['t1', 't2'],
-        );
-        expect(rearmed.requestedAt, now);
-        expect(rearmed.generation, first.generation + 1);
-        expect(await allJobs(), hasLength(1));
-      },
-    );
-
-    test(
-      'enqueueDraftPlan re-arms a terminal job with a fresh requestedAt',
-      () async {
-        final first = await repository.enqueueDraftPlan(
-          dayId: 'dayplan-2026-07-18',
-          payload: const DraftPlanPayload(),
-        );
-        final claim = await repository.claimNext(
-          kinds: const {DayProcessingJobKind.draftPlan},
-        );
-        await repository.markSucceeded(
-          jobId: claim!.job.id,
-          claimToken: claim.token,
-          resultEntityId: 'day_agent_plan:dayplan-2026-07-18',
-        );
-        now = now.add(const Duration(minutes: 5));
-
-        final rearmed = await repository.enqueueDraftPlan(
-          dayId: 'dayplan-2026-07-18',
-          payload: const DraftPlanPayload(decidedTaskIds: ['t9']),
-        );
-
-        expect(rearmed.id, first.id);
-        expect(rearmed.status, DayProcessingJobStatus.queued);
-        expect(rearmed.requestedAt, now);
-        expect(rearmed.resultEntityId, isNull);
-        expect(rearmed.completedAt, isNull);
-      },
-    );
-
-    test(
-      'enqueueDraftPlan returns the running job as-is instead of re-arming',
-      () async {
-        await repository.enqueueDraftPlan(
-          dayId: 'dayplan-2026-07-18',
-          payload: const DraftPlanPayload(decidedTaskIds: ['t1']),
-        );
-        final claim = await repository.claimNext(
-          kinds: const {DayProcessingJobKind.draftPlan},
-        );
-
-        final attached = await repository.enqueueDraftPlan(
-          dayId: 'dayplan-2026-07-18',
-          payload: const DraftPlanPayload(decidedTaskIds: ['t2']),
-        );
-
-        expect(attached.status, DayProcessingJobStatus.running);
-        expect(
-          (attached.payload as DraftPlanPayload).decidedTaskIds,
-          ['t1'],
-        );
-        expect(attached.claimToken, claim!.token);
-      },
-    );
-
-    test(
-      'enqueueDraftPlan re-arms a zombie running job (expired lease) with '
-      'the fresh payload instead of silently absorbing it',
-      () async {
-        final first = await repository.enqueueDraftPlan(
-          dayId: 'dayplan-2026-07-18',
-          payload: const DraftPlanPayload(decidedTaskIds: ['t1']),
-        );
-        await repository.claimNext(
-          kinds: const {DayProcessingJobKind.draftPlan},
-        );
-        // The claiming process dies; its lease runs out.
-        now = now.add(const Duration(minutes: 10));
-
-        final rearmed = await repository.enqueueDraftPlan(
-          dayId: 'dayplan-2026-07-18',
-          payload: const DraftPlanPayload(decidedTaskIds: ['t2']),
-        );
-
-        expect(rearmed.id, first.id);
-        expect(rearmed.status, DayProcessingJobStatus.queued);
-        expect(
-          (rearmed.payload as DraftPlanPayload).decidedTaskIds,
-          ['t2'],
-          reason:
-              'a zombie must not absorb the new selections into the old '
-              'payload — the eventual re-claim would run stale intent',
-        );
-        expect(rearmed.requestedAt, now);
-        expect(rearmed.claimToken, isNull);
-      },
-    );
-
-    test(
-      'recordRunKey appends provenance, dedupes, survives a reload, and '
-      'a re-arm resets it with the new intent',
-      () async {
-        final job = await repository.enqueueDraftPlan(
-          dayId: 'dayplan-2026-07-18',
-          payload: const DraftPlanPayload(),
-        );
-
-        await repository.recordRunKey(jobId: job.id, runKey: 'k1');
-        await repository.recordRunKey(jobId: job.id, runKey: 'k1');
-        final stamped = await repository.recordRunKey(
-          jobId: job.id,
-          runKey: 'k2',
-        );
-
-        expect(stamped!.runKeys, ['k1', 'k2']);
-        // Round-trips through the file envelope.
-        expect((await repository.getById(job.id))!.runKeys, ['k1', 'k2']);
-
-        now = now.add(const Duration(minutes: 1));
-        final rearmed = await repository.enqueueDraftPlan(
-          dayId: 'dayplan-2026-07-18',
-          payload: const DraftPlanPayload(decidedTaskIds: ['t1']),
-        );
-        expect(
-          rearmed.runKeys,
-          isEmpty,
-          reason:
-              "a re-arm is new intent — the old wakes' artifacts must not "
-              'satisfy it',
-        );
-      },
-    );
-
-    test(
-      'recordRunKey caps the recorded keys as a file-size backstop',
-      () async {
-        final job = await repository.enqueueDraftPlan(
-          dayId: 'dayplan-2026-07-18',
-          payload: const DraftPlanPayload(),
-        );
-
-        for (
-          var i = 0;
-          i < DayProcessingOutboxRepository.maxRecordedRunKeys + 4;
-          i++
-        ) {
-          await repository.recordRunKey(jobId: job.id, runKey: 'k$i');
-        }
-
-        final stored = (await repository.getById(job.id))!.runKeys;
-        expect(
-          stored,
-          hasLength(DayProcessingOutboxRepository.maxRecordedRunKeys),
-        );
-        expect(stored.first, 'k4');
-        expect(
-          stored.last,
-          'k${DayProcessingOutboxRepository.maxRecordedRunKeys + 3}',
-        );
-      },
-    );
-
-    test(
-      'enqueueRefinePlan never coalesces — each call is a new job',
-      () async {
-        final first = await repository.enqueueRefinePlan(
-          dayId: 'dayplan-2026-07-18',
-          transcriptCaptureId: 'cap-a',
-        );
-        final second = await repository.enqueueRefinePlan(
-          dayId: 'dayplan-2026-07-18',
-          transcriptCaptureId: 'cap-b',
-        );
-
-        expect(first.id, isNot(second.id));
-        expect(first.dayId, 'dayplan-2026-07-18');
-        expect(
-          (first.payload as RefinePlanPayload).transcriptCaptureId,
-          'cap-a',
-        );
-        expect(await allJobs(), hasLength(2));
-      },
-    );
-
-    test('claimNext(kinds:) restricts drain to one lane', () async {
-      await enqueue();
-      await repository.enqueueParseCapture(
-        dayId: 'dayplan-2026-07-18',
-        captureId: 'cap-1',
-      );
-
-      final agentClaim = await repository.claimNext(
-        kinds: const {DayProcessingJobKind.parseCapture},
-      );
-      final transcriptionClaim = await repository.claimNext(
-        kinds: const {DayProcessingJobKind.transcribeAudio},
-      );
-
-      expect(agentClaim!.job.kind, DayProcessingJobKind.parseCapture);
-      expect(
-        transcriptionClaim!.job.kind,
-        DayProcessingJobKind.transcribeAudio,
-      );
-    });
-
-    test('markSucceeded persists resultEntityId for agent jobs', () async {
-      await repository.enqueueParseCapture(
-        dayId: 'dayplan-2026-07-18',
-        captureId: 'cap-1',
-      );
-      final claim = await repository.claimNext(
-        kinds: const {DayProcessingJobKind.parseCapture},
-      );
-
-      final succeeded = await repository.markSucceeded(
-        jobId: claim!.job.id,
-        claimToken: claim.token,
-        resultEntityId: 'parsed-item-1',
-      );
-
-      expect(succeeded.resultEntityId, 'parsed-item-1');
-    });
-  });
+  group('durable agent jobs (ADR 0032 phase 1)', () {});
 
   group('bounded queries (ADR 0044)', () {
     Future<DayProcessingJob> transcriptionFor(
@@ -833,40 +481,6 @@ void main() {
       audioPath: path.join(root.path, '$sessionId.m4a'),
       capturedAt: now,
     );
-
-    test('getForDay returns only the requested day', () async {
-      await transcriptionFor('session-1');
-      await transcriptionFor('session-2', dayId: 'dayplan-2026-07-19');
-      await repository.enqueueParseCapture(
-        dayId: 'dayplan-2026-07-18',
-        captureId: 'cap-1',
-      );
-
-      final jobs = await repository.getForDay('dayplan-2026-07-18');
-
-      expect(
-        jobs.map((job) => job.id),
-        unorderedEquals([
-          'transcribe_session-1',
-          'parse_cap-1',
-        ]),
-      );
-    });
-
-    test('getForDay narrows to the requested kinds', () async {
-      await transcriptionFor('session-1');
-      await repository.enqueueParseCapture(
-        dayId: 'dayplan-2026-07-18',
-        captureId: 'cap-1',
-      );
-
-      final jobs = await repository.getForDay(
-        'dayplan-2026-07-18',
-        kinds: const {DayProcessingJobKind.transcribeAudio},
-      );
-
-      expect(jobs.map((job) => job.id), ['transcribe_session-1']);
-    });
 
     test('getForDay with an empty kind set matches nothing', () async {
       await transcriptionFor('session-1');
@@ -888,26 +502,6 @@ void main() {
       final jobs = await repository.getForDay('dayplan-2026-07-18');
 
       expect(jobs.single.status, DayProcessingJobStatus.succeeded);
-    });
-
-    test('getPendingByKind excludes terminal rows and other kinds', () async {
-      await transcriptionFor('session-1');
-      await transcriptionFor('session-2');
-      await repository.enqueueParseCapture(
-        dayId: 'dayplan-2026-07-18',
-        captureId: 'cap-1',
-      );
-      final claim = await repository.claimById('transcribe_session-1');
-      await repository.markSucceeded(
-        jobId: claim!.job.id,
-        claimToken: claim.token,
-      );
-
-      final pending = await repository.getPendingByKind(
-        DayProcessingJobKind.transcribeAudio,
-      );
-
-      expect(pending.map((job) => job.id), ['transcribe_session-2']);
     });
 
     test(
@@ -1059,10 +653,16 @@ void main() {
   });
 
   group('priority-aware claiming (head-of-line blocking)', () {
-    /// Enqueues a parse job for [dayId]. Parse jobs carry no immutable-intent
-    /// constraints, so they are the cheapest way to build a multi-day queue.
-    Future<DayProcessingJob> queueFor(String dayId, String captureId) =>
-        repository.enqueueParseCapture(dayId: dayId, captureId: captureId);
+    /// Enqueues a transcription for [dayId], one recording per [sessionId].
+    Future<DayProcessingJob> queueFor(String dayId, String sessionId) =>
+        repository.enqueueTranscription(
+          dayId: dayId,
+          activityEntryId: 'activity-$sessionId',
+          recordingSessionId: sessionId,
+          audioId: 'audio-$sessionId',
+          audioPath: path.join(root.path, '$sessionId.wav'),
+          capturedAt: DateTime.utc(2026, 7, 18, 7, 40),
+        );
 
     DayProcessingClaimPriority priorityFor(
       List<String> dayIds, {
@@ -1082,7 +682,7 @@ void main() {
         priority: priorityFor(['dayplan-2026-07-18']),
       );
 
-      expect(claim!.job.id, 'parse_cap-viewed');
+      expect(claim!.job.id, 'transcribe_cap-viewed');
     });
 
     test('falls through the tiers in order', () async {
@@ -1108,28 +708,11 @@ void main() {
       }
 
       expect(order, [
-        'parse_cap-viewed',
-        'parse_cap-today',
-        'parse_cap-tomorrow',
-        'parse_cap-other',
+        'transcribe_cap-viewed',
+        'transcribe_cap-today',
+        'transcribe_cap-tomorrow',
+        'transcribe_cap-other',
       ]);
-    });
-
-    test('preserves same-day ordering within a tier', () async {
-      // The guarantee the single serial lane used to provide for free: a
-      // day's capture parse still runs before that day's draft.
-      await queueFor('dayplan-2026-07-18', 'cap-1');
-      now = now.add(const Duration(seconds: 30));
-      await repository.enqueueDraftPlan(
-        dayId: 'dayplan-2026-07-18',
-        payload: const DraftPlanPayload(),
-      );
-
-      final claim = await repository.claimNext(
-        priority: priorityFor(['dayplan-2026-07-18']),
-      );
-
-      expect(claim!.job.id, 'parse_cap-1');
     });
 
     test(
@@ -1145,7 +728,7 @@ void main() {
 
         expect(
           claim!.job.id,
-          'parse_cap-stale',
+          'transcribe_cap-stale',
           reason: 'a busy foreground must not starve another day forever',
         );
       },
@@ -1163,7 +746,7 @@ void main() {
         ),
       );
 
-      expect(claim!.job.id, 'parse_cap-first');
+      expect(claim!.job.id, 'transcribe_cap-first');
     });
 
     test('priority does not widen what is claimable', () async {
@@ -1184,7 +767,7 @@ void main() {
         priority: priorityFor(['dayplan-2026-07-18']),
       );
 
-      expect(next!.job.id, 'parse_cap-other');
+      expect(next!.job.id, 'transcribe_cap-other');
     });
   });
 
@@ -1222,65 +805,5 @@ void main() {
     );
 
     expect(restored, isFalse, reason: 'already succeeded: nothing to restore');
-  });
-
-  test('cancelAgentJobsBefore cancels only waiting agent work for earlier '
-      'days', () async {
-    const oldDay = 'dayplan-2026-07-10';
-    const keptDay = 'dayplan-2026-07-17';
-    final oldDraft = await repository.enqueueDraftPlan(
-      dayId: oldDay,
-      payload: const DraftPlanPayload(),
-    );
-    final oldParse = await repository.enqueueParseCapture(
-      dayId: oldDay,
-      captureId: 'capture-old',
-    );
-    final oldRefine = await repository.enqueueRefinePlan(dayId: oldDay);
-    final keptDraft = await repository.enqueueDraftPlan(
-      dayId: keptDay,
-      payload: const DraftPlanPayload(),
-    );
-    final oldTranscription = await repository.enqueueTranscription(
-      dayId: oldDay,
-      activityEntryId: 'activity-old',
-      recordingSessionId: 'session-old',
-      audioId: 'audio-old',
-      audioPath: path.join(root.path, 'old.m4a'),
-      capturedAt: DateTime.utc(2026, 7, 10, 8),
-    );
-    // Parked states are cancelled too; a running claim is not.
-    final parseClaim = await repository.claimById(oldParse.id);
-    await repository.markFailure(
-      jobId: oldParse.id,
-      claimToken: parseClaim!.token,
-      failureClass: DayProcessingFailureClass.network,
-      error: 'Offline',
-    );
-    final refineClaim = await repository.claimById(oldRefine.id);
-    await repository.markFailure(
-      jobId: oldRefine.id,
-      claimToken: refineClaim!.token,
-      failureClass: DayProcessingFailureClass.deterministic,
-      error: 'No plan to refine',
-    );
-    final runningParse = await repository.enqueueParseCapture(
-      dayId: oldDay,
-      captureId: 'capture-running',
-    );
-    await repository.claimById(runningParse.id);
-
-    final cancelled = await repository.cancelAgentJobsBefore(keptDay);
-
-    expect(cancelled, 3);
-    Future<DayProcessingJobStatus> statusOf(String id) async =>
-        (await repository.getById(id))!.status;
-    for (final id in [oldDraft.id, oldParse.id, oldRefine.id]) {
-      expect(await statusOf(id), DayProcessingJobStatus.cancelled, reason: id);
-      expect((await repository.getById(id))!.completedAt, now, reason: id);
-    }
-    expect(await statusOf(keptDraft.id), DayProcessingJobStatus.queued);
-    expect(await statusOf(oldTranscription.id), DayProcessingJobStatus.queued);
-    expect(await statusOf(runningParse.id), DayProcessingJobStatus.running);
   });
 }

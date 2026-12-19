@@ -169,8 +169,7 @@ Where they disagree with the general planning guidance, the chat rules win:
   the reply never says the task exists, and the planner places its block by
   title with no `taskId`. The tool refuses a category id that is not allowed
   or does not exist (deleted, or never synced to this device), so no task is
-  proposed in a category nobody sees. A chat wake does not have
-  `create_task_from_phrase`; capture triage keeps it.
+  proposed in a category nobody sees. No day-agent tool creates a task.
 - **Due work comes first, unasked.** Every task of `dueTasks` goes in every
   plan the chat drafts, named or not, at its estimate or 30 minutes. It is
   left out only when the user set it aside in the chat, or when it is
@@ -367,8 +366,7 @@ the category picker, without its Clear row; the pick rewrites the item's
 `categoryId` (`recategorize`, refused for a category the day agent may not
 use, once decided, or once a failed Create already made the task). While a
 verdict or a category is being saved the chip is no control and the card
-sends no second write. `propose_task` is offered to chat wakes only, and a
-chat turn's `create_task_from_phrase` call is refused before it runs.
+sends no second write. `propose_task` is offered to chat wakes only.
 
 Create (`resolve` with `create: true`) checks the category again — it may
 have been deleted while the proposal waited — then creates the task through

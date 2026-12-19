@@ -124,7 +124,7 @@ def clean_environment(environment):
         for k, v in environment.items()
         if not (
             "_EVAL_" in k
-            or k.startswith(("LOTTI_GYM_", "LOTTI_DAY_PLANNING_", "TASK_AGENT_EVAL_"))
+            or k.startswith(("LOTTI_GYM_", "TASK_AGENT_EVAL_"))
             # Any provider's key or address: a harness falls back to its
             # provider's own variables, and one of those would reach the
             # provider past the billing relay.
@@ -265,10 +265,6 @@ def job_environment(suite, job, manifest, directory, api_key, summary_path=None)
         )
         if summary_path:
             env["QUERY_EVAL_SUMMARY_REPORTS"] = str(summary_path)
-    elif adapter == "journey":
-        env.update(
-            DAY_PLANNING_EVAL_DIR=str(directory), DAY_PLANNING_EVAL_DATE="2030-01-15"
-        )
     elif adapter == "compaction":
         env.update(
             GOAL_COMPACTION_EVAL_FIXTURES=",".join(job["cases"]),
@@ -541,10 +537,6 @@ def run_job(suite, job, manifest, output, api_key, processes, summary_path, comp
             )
         result["exitCode"] = exit_code
         artifact_path = directory / "artifact.json"
-        if suite["adapter"] == "journey":
-            files = list(directory.glob("full-journey-*.json"))
-            if len(files) == 1:
-                artifact_path = files[0]
         result["artifact"] = str(artifact_path)
         if (
             exit_code < 0

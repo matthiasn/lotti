@@ -1043,7 +1043,6 @@ void main() {
             ),
             isTrue,
           );
-          expect(orchestrator.liveRunKeyWithToken('digest:d1'), 'rk-1');
 
           policyRead.complete(null);
           async.flushMicrotasks();
@@ -1055,7 +1054,6 @@ void main() {
             ),
             isFalse,
           );
-          expect(orchestrator.liveRunKeyWithToken('digest:d1'), isNull);
         });
       });
 
@@ -1095,7 +1093,6 @@ void main() {
           expect(queue.isEmpty, isTrue);
           expect(runner.isRunning('agent-a'), isFalse);
           expect(orchestrator.hasPendingOrActiveWake('agent-a'), isTrue);
-          expect(orchestrator.liveRunKeyWithToken('tok-a'), 'rk-a');
 
           policyB.complete(null);
           async.flushMicrotasks();
@@ -1103,62 +1100,6 @@ void main() {
           expect(orchestrator.hasPendingOrActiveWake('agent-a'), isTrue);
         });
       });
-
-      test(
-        'a wake carrying a token stays live while queued, running and running '
-        'on after an abort, until it settles or is declared hung',
-        () {
-          fakeAsync((async) {
-            const token = 'processing_job:draft_d1@1';
-            final gates = [
-              Completer<Map<String, VectorClock>?>(),
-              Completer<Map<String, VectorClock>?>(),
-            ];
-            var runs = 0;
-            orchestrator.wakeExecutor = (agentId, runKey, triggers, threadId) =>
-                gates[runs++].future;
-            unawaited(runner.tryAcquire('agent-1'));
-            async.flushMicrotasks();
-
-            queue.enqueue(makeJob(triggerTokens: {token}));
-            expect(orchestrator.liveRunKeyWithToken(token), 'rk-1');
-            expect(orchestrator.liveRunKeyWithToken('other'), isNull);
-
-            runner.release('agent-1');
-            unawaited(orchestrator.processNext());
-            async.flushMicrotasks();
-            expect(runner.isRunning('agent-1'), isTrue);
-            expect(orchestrator.liveRunKeyWithToken(token), 'rk-1');
-
-            // The abort releases the lease; the executor runs on.
-            expect(orchestrator.abortRunningWake('agent-1'), isTrue);
-            async.flushMicrotasks();
-            expect(orchestrator.liveRunKeyWithToken(token), 'rk-1');
-
-            gates[0].complete(const {});
-            async.flushMicrotasks();
-            expect(orchestrator.liveRunKeyWithToken(token), isNull);
-
-            // A second run that never settles stops counting once hung.
-            queue.enqueue(makeJob(runKey: 'rk-2', triggerTokens: {token}));
-            unawaited(orchestrator.processNext());
-            async.flushMicrotasks();
-            expect(orchestrator.abortRunningWake('agent-1'), isTrue);
-            async
-              ..elapse(
-                WakeOrchestrator.hungExecutorAfter - const Duration(seconds: 1),
-              )
-              ..flushMicrotasks();
-            expect(orchestrator.liveRunKeyWithToken(token), 'rk-2');
-            async
-              ..elapse(const Duration(seconds: 1))
-              ..flushMicrotasks();
-            expect(orchestrator.liveRunKeyWithToken(token), isNull);
-            gates[1].complete(const {});
-            async.flushMicrotasks();
-          });
-        },
-      );
 
       test(
         'wakeRunMaxDuration fires an automatic abort when the executor stalls',

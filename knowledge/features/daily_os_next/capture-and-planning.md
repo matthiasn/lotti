@@ -1,12 +1,12 @@
 ---
 type: Feature Module
 title: Capture and planning
-description: The day agent's tool surface and wake modes, the draft and refine write paths, batch-first durable voice capture, and the review fence that stops machine text overwriting the user's own words.
+description: The day agent's tool surface and wake modes, the draft and diff write paths, the recordings and transcription jobs Activity still reads, and the review fence that stops machine text overwriting the user's own words.
 resource: ../../../lib/features/daily_os_next/agents/service
 tags: [daily-os, capture, planning, transcription, tools]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
-stale_after: 2027-03-13
+generated: { by: claude-code/opus-5.5, at: 2026-12-18T23:30:00Z }
+stale_after: 2027-03-18
 sources:
   - id: services
     resource: ../../../lib/features/daily_os_next/agents/service
@@ -18,7 +18,7 @@ sources:
     last_modified: 2026-10-06
   - id: workflow
     resource: ../../../lib/features/daily_os_next/agents/workflow
-    title: Day-agent workflow and terminal-tool strategy
+    title: Day-agent workflow and tool strategy
     last_modified: 2026-10-19
   - id: processing-runtime
     resource: ../../../lib/features/daily_os_next/services/day_processing_runtime.dart
@@ -38,9 +38,9 @@ sources:
 
 A day is planned in its [planning chat](planning-chat.md): a chat wake calls
 `draft_day_plan` or `propose_plan_diff` directly, then `reply_to_user`. The
-capture → parse → draft → refine wakes below are the older path. **Nothing in
-the app enqueues them any more** (ADR 0181): jobs already queued on a device
-still drain, and the [planner evaluation](evaluation.md) still drives them.
+older capture → parse → draft → refine wakes, their outbox jobs and their
+tools are gone (ADR 0181); rows of those jobs left on a device are deleted at
+start ([processing outbox](processing-outbox.md#rows-of-retired-kinds)).
 
 `DayAgentStrategy` handles private observations itself and delegates the rest
 through the workflow handler:
@@ -50,98 +50,48 @@ through the workflow handler:
 | Scheduling | `set_next_wake` |
 | Recall | `search_memory` |
 | Knowledge | `propose_knowledge` |
-| Capture / Reconcile | `submit_capture`, `parse_capture_to_items`, `match_to_corpus`, `link_capture_phrase_to_task`, `break_capture_link`, `surface_pending_decisions`, `apply_triage`, `create_task_from_phrase` |
-| Planning | draft and refine tools, plus `summarize_recent_patterns` |
+| Matching | `match_to_corpus` |
+| Planning | `draft_day_plan`, `propose_plan_diff`, `propose_task` |
 | Week context | `write_day_summary` |
 | Coordination | `issue_day_directive` (coordinator only), `raise_day_status` |
 | Chat | `reply_to_user` and `propose_task` (chat wakes only) |
 
-`DayAgentCaptureService` owns the direct Capture/Reconcile mutations.
-**`apply_triage` and `create_task_from_phrase` both enforce the planner
-identity's category allow-list** — the planner cannot close, re-date, or create
-tasks outside its configured categories.
-
-With a capture item ID, direct creation verifies the live item belongs to the
-agent before writing. Requests for one item on the same journal instance
-queue behind one another. A UUID v5 derived from agent, item and generation
-lets another wake recover a journal write even if the agent transaction
-failed. Each soft-deleted task link for a generated ID advances the generation
-so an explicit unlink permits a fresh task. A retry checks for a missing
-default agent independently of the capture link. Any prior assignment,
-including a deleted one, prevents reassigning the task. The agent service checks uniqueness
-inside its transaction. A replay refuses deleted tasks and category conflicts
-and checks for a competing match again inside the link transaction. A manual
-match wins. The two databases do not share a transaction, so the task can remain unlinked until
-a retry. Without an item ID each request creates an independent task.
-
-Direct creation and chat proposals resolve `tomorrow` by calendar day and
+`DayAgentCaptureService` answers `match_to_corpus` and builds the task corpus.
+Chat proposals resolve `tomorrow` by calendar day and
 use the last millisecond before the next local date, even if a zone skips
 the final hour. ISO date fields must form a real date
 before applying any explicit offset.
 
-`submit_capture` persists a `CaptureEntity` and enqueues a durable
-`parseCapture` outbox job. Its executor later starts the agent wake with a
-`capture_submitted:<captureId>` trigger token. **The caller supplies the selected
-planning day independently of the recording timestamp**, so reusing a retained
-check-in from a past or future Day Activity view cannot enqueue work into the
-wrong workspace.
-
 `DayAgentPlanService` writes the drafted plan as a `DayPlanEntity` under
-`day_agent_plan:<dayId>`, plus `capture_to_plan` links, and persists refine
+`day_agent_plan:<dayId>`, plus `capture_to_plan` links, and persists
 diffs as change sets and decisions.
 
-# Why one plan is multiple wakes
+# Wakes and their tools
 
-The user-facing Capture/Reconcile/Draft journey intentionally has **two model
-wakes**: one turns the transcript into reviewable capture items, and a second
-turns the user's selections into a plan. The coordinator is a third, separate
-agent: its digest consumes status events and recent-day context in the
-background, so it can revise the day's directive without making the day agent
-own cross-day policy.
-
-Each user-facing wake now has a narrow tool surface:
+A day agent wakes for a chat turn or on its own schedule; the coordinator is a
+separate agent whose digest consumes status events and recent-day context in
+the background, so it can revise the day's directive without making the day
+agent own cross-day policy.
 
 | Wake | Tools exposed |
 |---|---|
 | Planning chat | `draft_day_plan`, `propose_plan_diff`, `propose_task`, `write_day_summary`, `match_to_corpus`, `search_memory`, private observations, `propose_knowledge`, `raise_day_status`, and `reply_to_user`, which no other wake gets; see [planning chat](planning-chat.md) |
-| Capture submitted | `parse_capture_to_items` only |
-| Drafting | `create_task_from_phrase`, `raise_day_status`, `draft_day_plan` |
-| Refine | `create_task_from_phrase`, `propose_plan_diff`, durable knowledge/recall, `write_day_summary`, and `raise_day_status` |
-| Coordinator digest | Durable knowledge/recall, summaries, directives, status, and optional pre-warm scheduling — never capture or plan mutation |
+| Coordinator digest | Durable knowledge/recall, summaries, directives, status, and optional pre-warm scheduling — never plan mutation |
+| Other day-agent wake | The planning tools without the chat ones, plus the configured week, memory and scheduling capabilities |
 
-The parser and drafter tools are **terminal artifacts only in their owning wake
-mode**. Once either one is accepted there, `DayAgentStrategy` completes that
-conversation immediately rather than asking the provider for a prose wrap-up.
-It also stops processing the current tool-call batch, so nothing can mutate
-state after the terminal artifact. Any later calls already batched by the
-provider are persisted as rejected/skipped without execution, so evaluation
-still sees the ordering violation. Rejected calls before the terminal artifact
-continue so the model can repair them. This matters twice: an unrestricted
-drafting wake can re-parse, triage, search and summarize before it plans, and
-continuing after the final write adds another provider call after the requested
-artifact already exists. Refine never exposes the full-draft writer, so it
-cannot overwrite its baseline instead of producing a reviewable diff.
+The prompt is narrowed with the schema: the day chat rules reach only a chat
+wake, and the digest contract only the digest
+([wake prompt](wake-prompt.md)).
 
-The prose is narrowed with the schema, not merely the tool definitions. Capture
-wakes see only capture rules and their worked example; drafting wakes see only
-planning/drafting rules and their overcommit example; refine and digest each see
-their own contract. This prevents a draft model from following an advertised
-capture instruction for a tool that is intentionally absent.
+Inference has a per-wake **total** bound (`DayAgentInferenceTimeoutPolicy`):
+90 seconds for a chat turn and 60 for any other wake, all well inside the
+orchestrator's ten-minute run cap. Streamed reasoning does not extend it.
+Crossing the bound cancels the provider stream inside the conversation, so a
+late tool batch cannot mutate anything after the wake has failed.
 
-Inference also has a mode-specific **total** bound: 20 seconds for capture,
-30 seconds for refine, 60 seconds for a general wake, and 30 seconds for a draft
-unless the user chose longer. The draft bound is the one setting
-(*Settings → Daily OS → Planning time limit*: 30 s, 1, 2 or 5 minutes,
-device-local, `DailyOsPreferences.draftTimeout`), because a local model on
-modest hardware may need minutes to serialise a day; every choice stays well
-inside the orchestrator's ten-minute run cap. Streamed
-reasoning does not extend the deadline: reasoning that never reaches the
-terminal artifact is still user-visible waiting. Crossing the bound cancels the
-provider stream inside the conversation. This is distinct from the
-orchestrator's outer hard timeout: cancellation at the inference edge prevents
-a late tool batch from mutating after the outbox has started a retry.
+# The transcription runtime never drops a signal
 
-Durable scheduling has a matching no-lost-signal invariant. When an outbox
+When an outbox
 change arrives while `DayProcessingRuntime` is already draining, the runtime
 must distinguish its own claim/status writes from genuinely new work. It
 cancels the outbox subscription during the mutation phase, re-subscribes before
@@ -151,7 +101,7 @@ follow-up within the same `_nudgeFuture`. Callers wait for that follow-up
 without triggering a new drain for each internal status write. Disposal
 rejects new requests and waits for active drains and network checks.
 
-![Why one plan is multiple wakes](diagrams/capture-and-planning-1.svg)
+![The transcription runtime never drops a signal](diagrams/capture-and-planning-1.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -193,42 +143,6 @@ what they already did ([ADR 0183](../../../docs/adr/0183-any-hour-of-the-day-can
 Where work the model places *on its own* sits is a prompt rule, measured by the
 evaluation's `notBeforeNow`.
 
-**A capture may parse to nothing.** `parse_capture_to_items` accepts an empty
-`items` array, meaning "this capture holds nothing to act on" — the only honest
-answer to a transcript like *"Nothing much on today."* It used to be rejected,
-which left a model that had correctly found nothing with no compliant move:
-invent an item, or skip the call and trip `MissingCaptureParseException` and a
-forced retry. It was the second most frequent rejection across the eval runs,
-and six of seven were that same capture.
-
-An empty parse is not a no-op. `persistParsedItems` replaces a capture's items
-wholesale, so it clears an earlier parse rather than leaving a stale queue in
-the reconcile panel — which is what makes "nothing here" a correction the model
-can actually make. It also writes `CaptureEntity.parseCompletedAt`, the durable
-completion signal shared by the workflow, the outbox executor, and Activity's
-retry path. Without that marker a successful empty result is indistinguishable
-from an unparsed capture after restart and reopening Activity spends another
-inference run. Legacy captures with parsed-item links still count as complete.
-The marker is monotonic at both the local sync-envelope and repository write
-boundaries, so a whole-row rewrite cannot erase locally observed completion;
-the sync-envelope merge reads and writes inside one repository transaction.
-Every successful parse also writes a deterministic basic self-link
-(`capture_parse_completion:<captureId>`). That oldest link variant is readable
-by peers predating the marker and syncs independently of the capture row, so a
-fresh device still learns completion when it receives a causally newer
-marker-less legacy rewrite before the original completion update. The link is
-not a `capture_to_parsed_item` edge, so it never appears in the reconcile item
-list. A recovered outbox job treats a deleted capture as terminal instead of
-retrying removed user intent. Parse finalization also revalidates access against
-the transaction-local capture before it replaces any artifacts.
-
-Only an explicitly empty model `items` array means "nothing to act on." A
-non-empty response whose entries are all invalid or outside the planner's
-category scope is rejected, preserving the previous parse and giving the model
-a chance to correct its output. Before replacing parsed items, the service
-re-reads the capture inside the write transaction so concurrent edits survive
-and a concurrent tombstone is never revived.
-
 ## Three guards worth stating precisely
 
 **Any hour of today may be planned, but new work defaults to after now.**
@@ -249,10 +163,8 @@ The refusal is gone; the padded start still keeps the default honest.
 The prompt therefore carries a top-level `<planning_window>` section —
 `advertisedPlanningStart`, the first five-minute boundary at least three minutes
 out — rather than the raw instant. It is **top-level on purpose**: the
-constraint belongs to the day, not to a wake mode. `draft_day_plan` is always
-exposed and a scheduled `planning_day` wake builds neither a drafting nor a
-refine context, so nesting it under either left exactly those wakes deriving the
-threshold themselves. Persistence validates against the same pre-inference
+constraint belongs to the day, not to a wake mode: nesting it under a mode's
+section left every other wake deriving the threshold itself. Persistence validates against the same pre-inference
 snapshot that produced this advertised start. Recomputing the padded boundary
 after the model responds would otherwise judge the plan against a window the
 model never saw.
@@ -272,20 +184,10 @@ Late enough in the day, walking forward for that headroom runs past midnight,
 and advertising 00:05 tomorrow would steer the model outside the plan day. So
 the window then carries no `earliestStart` and `availableMinutes: 0`: nothing
 is ahead, yet today's earlier hours stay plannable. Only a **past target day**
-is `closed`, which keeps a durable retry after midnight from treating yesterday
-as a pristine future day. A drafting wake for a closed day still has to finish
-with a durable plan artifact: with an empty baseline it first raises any
-required omission status, then persists `draft_day_plan` with `blocks: []`;
-with a non-empty baseline it repeats every existing block unchanged. When trusted drafting decisions or binding directive
-commitments are not represented by the only legal artifact — including newly
-selected work missing from a non-empty baseline — the strategy requires a
-successful `attentionNeeded` status earlier in the same wake; model-authored
-`decidedTaskIds` cannot waive that gate. Task-backed decisions are matched by
-task ID; standalone capture items and directive commitments use their stable
-IDs/titles on semantic token boundaries in active block prose, with directive
-task evidence also recognized. A short title such as `Plan` therefore does not
-count as represented merely because a retained reason says `Planning`.
-The writer
+is `closed`, which keeps a wake that runs after midnight from treating
+yesterday as a pristine future day. A draft for a closed day may persist
+`blocks: []` over an empty baseline, and must repeat every block of a
+non-empty one unchanged. The writer
 rejects additions, removals, or edits against a non-empty baseline, so "closed"
 cannot erase or rewrite work already on the day. A valid repeat is a true
 no-op over the stored payload: labels, energy bands, budgets, pinned tasks, and
@@ -307,8 +209,8 @@ deliberately distinct:
 |---|---|
 | `{"earliestStart": …, "availableMinutes": …}` | today — new work goes from here, and this is how much is left before midnight |
 | `{"availableMinutes": 0}` | today with no five-minute slot left before midnight — nothing ahead, earlier hours still plannable; an empty draft is accepted |
-| `{"closed": true}` | a past target day — add no block; a fresh draft may persist an empty terminal artifact |
-| `+ {"capacityMinutes": …, "scheduledMinutes": …}` | added on a refine wake — judge your *net* change against these, alongside whichever row above applies |
+| `{"closed": true}` | a past target day — add no block; a fresh draft may persist an empty plan |
+| `+ {"capacityMinutes": …, "scheduledMinutes": …}` | added on a chat turn over a day that already has a plan — judge your *net* change against these, alongside whichever row above applies |
 | `{"availableMinutes": …}` | the day has not begun |
 
 Open drafts also require unique block IDs. Historical plans that already
@@ -342,17 +244,8 @@ to express; `drafted` expresses it without claiming a verdict the user never
 gave. `committed` stays in the tool schema, unlike `cal`, because its
 carry-forward use is real — removing it would force a re-draft to call approved
 work `drafted` and silently un-commit it.
-**And so are the estimates it is compared against.** `drafting.decidedTasks`
-projected only `{id, title, categoryId, status, blockedBy}`, while the rules ask
-the model to total `estimateMinutes` and weigh them against `availableMinutes`.
-The task corpus was the only carrier of estimates and it renders inside
-`<capture>` alone, so on a capture-less wake that instruction was unfollowable —
-the same shape as ADR 0043's rule arriving without its data, in a rule written
-one commit earlier. `DecidedTaskRef` carries `estimateMinutes` from
-`task.data.estimate`, the read `hydrateDecidedTasks` already performs, and it is
-omitted rather than zeroed when a task has no estimate.
-
-Both decided-task hydration and task-corpus serialization normalise zero to
+**Estimates are stated as they are.** The task corpus a chat turn sees as
+`openTasks` carries `estimateMinutes`, and serialization normalises zero to
 absent, because both creation paths store `Duration.zero` rather than null for
 an unestimated task — passing `inMinutes` straight through would have told the
 model that unsized work costs nothing, which is worse than saying nothing at
@@ -361,9 +254,9 @@ estimate means **unsized, not free**, so it is given a deliberate slot with a
 stated reason or left out, rather than totalling as zero against
 `availableMinutes`.
 
-**A malformed part does not cost the whole draft.** `draft_day_plan` is
-terminal, so a rejected call throws away a finished plan and buys a second
-round trip at best. The shapes models actually emitted are therefore recovered
+**A malformed part does not cost the whole draft.** A rejected
+`draft_day_plan` call throws away a finished plan and buys a second round trip
+at best. The shapes models actually emitted are therefore recovered
 rather than refused:
 
 - `blocks` arriving JSON-encoded inside a string is decoded. When the string
@@ -419,7 +312,8 @@ than asking the model to. It counts from the *advertised* start, so the budget
 never describes minutes the model is told to leave, and it is suppressed when
 the window is `closed`. Zero is a real answer: today with nothing ahead.
 
-A **refine** wake gets `capacityMinutes` and `scheduledMinutes` *in addition to*
+A chat turn over a day that already has a plan gets `capacityMinutes` and
+`scheduledMinutes` *in addition to*
 the temporal fields, not instead of them — a diff still needs the default start
 and the clock-bounded remainder. A diff edits an
 existing plan, so what matters is the *net* change — dropping a 180-minute block
@@ -427,8 +321,8 @@ to add another is net zero, and judging the addition against the unused
 remainder alone would report a conflict that does not exist. Occupancy is
 recomputed from the blocks rather than read from the denormalized
 `scheduledMinutes`, which can drift; the projection and the agenda view
-recompute for the same reason. A drafting baseline is replaced wholesale, so the
-whole-day budget is correct there.
+recompute for the same reason. A fresh draft replaces the plan wholesale, so
+the whole-day budget is correct there.
 
 The coordinator's separate `DayCapacityBudget.availableMinutes` is the total
 plannable budget before `alreadyScheduledMinutes` is subtracted. It accepts zero
@@ -438,11 +332,9 @@ directive that the day agent can receive before reporting omissions. Rejecting
 zero while time remains prevents a digest from issuing a directive that permits
 no work while the writer still requires a non-empty plan.
 
-Neither a closed day nor a day with nothing ahead skips the drafting wake. That wake may still need to create an
-approved task and must still raise a typed status for selected work that no
-longer fits. Its coherent terminal result is therefore an empty persisted plan,
-not an absent plan and not a forced retry. Empty plans remain invalid while the
-day has time ahead, and the drafting rules and the `draft_day_plan` `blocks` schema
+On a closed day, or one with nothing ahead, an empty plan is a coherent
+result. Empty plans remain invalid while the day has time ahead, and the
+planning rules and the `draft_day_plan` `blocks` schema
 both say so: with nothing responsibly placeable (no work asked for, or all of it
 blocked or over capacity) the model sends one `buffer` block whose `note` says
 why. Before that was stated, models sent `blocks: []`, took the rejection, and
@@ -457,7 +349,7 @@ estimates so everything appears to fit.
 Omitted work is **never a block**. In particular, a zero-duration
 `UNSCHEDULED` placeholder is not a representation of a trade: `end > start`
 correctly rejects it, costs a model retry, and leaves no usable plan artifact.
-The drafting rules therefore say explicitly that every block has a later end
+The planning rules therefore say explicitly that every block has a later end
 and omitted work belongs in an existing block reason. When there is no retained
 block to carry that reason, the planner must raise `attentionNeeded`, use the
 typed reason matching the conflict (`overCommitted`, or
@@ -496,7 +388,7 @@ is a deferred parameter `RealDayAgent` drops, and no context section renders
 events. Such a block could therefore only assert an import that never happened,
 and `DayAgentPlanEditor` would then refuse to edit it, **leaving the user a block
 they can neither change here nor find in a calendar.** All of this reverses
-together if calendar events are ever rendered into the drafting context.
+together if calendar events are ever rendered into the prompt.
 
 **A block's `taskId` must resolve to a live task in a category this agent may
 touch, on both routes.** `decidedTaskIds` is an argument the model writes itself,
@@ -585,7 +477,5 @@ refresh. A saved recording can be played, retried, deleted (cancel job, then
 soft-delete the journal entry), edited in place, or used: **Use** says its
 words in the day's [planning chat](planning-chat.md).
 
-**A submitted capture remains a visible durable continuation handle**: reopening
-it re-enqueues parsing after a process restart. Missing local audio is reported to
-both Activity and the agent context, and setup-required rows link directly to AI
-settings.
+Missing local audio is reported to both Activity and the agent context, and
+setup-required rows link directly to AI settings.

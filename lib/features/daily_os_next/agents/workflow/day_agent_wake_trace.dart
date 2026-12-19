@@ -2,8 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_wake_progress.dart';
 import 'package:lotti/services/domain_logging.dart';
 
-/// Records where one day-agent wake spends its time and publishes each change
-/// to a [DayAgentWakeProgressBus].
+/// Records where one day-agent wake spends its time.
 ///
 /// The workflow calls [enter] at every phase boundary; the tracing inference
 /// repository reports provider turns; the tool dispatcher reports tool calls.
@@ -14,7 +13,6 @@ class DayAgentWakeTrace {
   new({
     required String dayId,
     required String runKey,
-    this.bus,
     this.domainLogger,
   }) : _progress = DayAgentWakeProgress(
          dayId: dayId,
@@ -23,11 +21,9 @@ class DayAgentWakeTrace {
          startedAt: clock.now(),
          stepStartedAt: clock.now(),
        ) {
-    _publish();
     _logStep();
   }
 
-  final DayAgentWakeProgressBus? bus;
   final DomainLogger? domainLogger;
 
   DayAgentWakeProgress _progress;
@@ -62,7 +58,6 @@ class DayAgentWakeTrace {
         ),
       ],
     );
-    _publish();
     if (!_progress.isFinished) {
       _logStep(after: (previous, previousElapsed));
     }
@@ -91,7 +86,6 @@ class DayAgentWakeTrace {
   /// Records the resolved thinking model.
   void recordModel(String modelId) {
     _progress = _progress.copyWith(modelId: modelId);
-    _publish();
   }
 
   /// The wake mode, for the log line only.
@@ -101,7 +95,6 @@ class DayAgentWakeTrace {
   /// Records the assembled user-message length.
   void recordPrompt(int chars) {
     _progress = _progress.copyWith(promptChars: chars);
-    _publish();
   }
 
   /// A provider turn subscribed; returns its index for the other turn calls.
@@ -115,7 +108,6 @@ class DayAgentWakeTrace {
         DayAgentModelTurn(index: index),
       ],
     );
-    _publish();
     // Back-to-back turns (a forced retry) stay in the same step, which
     // [enter] treats as a no-op; the new turn is still logged.
     if (continuing) {
@@ -180,7 +172,6 @@ class DayAgentWakeTrace {
         DayAgentToolCallTiming(name: name),
       ],
     );
-    _publish();
     if (continuing) {
       _logStep();
     } else {
@@ -200,7 +191,6 @@ class DayAgentWakeTrace {
       succeeded: succeeded,
     );
     _progress = _progress.copyWith(toolCalls: calls);
-    _publish();
   }
 
   /// Runs one tool call under the trace, recording its duration and whether
@@ -228,7 +218,6 @@ class DayAgentWakeTrace {
     enter(succeeded ? DayAgentWakeStep.completed : DayAgentWakeStep.failed);
     if (!succeeded && error != null) {
       _progress = _progress.copyWith(error: error);
-      _publish();
     }
     domainLogger?.log(
       LogDomain.agentWorkflow,
@@ -281,18 +270,14 @@ class DayAgentWakeTrace {
     final turns = [..._progress.turns];
     turns[index] = update(turns[index]);
     _progress = _progress.copyWith(turns: turns);
-    _publish();
   }
-
-  void _publish() => bus?.publishWake(_progress);
 }
 
 /// Holds the trace of one wake from the moment its day is resolved, so the
 /// caller that owns the wake's every exit can finish it.
 class DayAgentWakeTraceSlot {
-  new({this.bus, this.domainLogger});
+  new({this.domainLogger});
 
-  final DayAgentWakeProgressBus? bus;
   final DomainLogger? domainLogger;
   DayAgentWakeTrace? _trace;
 
@@ -304,7 +289,6 @@ class DayAgentWakeTraceSlot {
       _trace ??= DayAgentWakeTrace(
         dayId: dayId,
         runKey: runKey,
-        bus: bus,
         domainLogger: domainLogger,
       );
 

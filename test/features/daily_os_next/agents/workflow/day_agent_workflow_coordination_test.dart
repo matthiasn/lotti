@@ -630,7 +630,6 @@ void main() {
             args: any(named: 'args'),
             wakeDayId: any(named: 'wakeDayId'),
             runKey: any(named: 'runKey'),
-            processingJobId: any(named: 'processingJobId'),
             planningConfig: any(named: 'planningConfig'),
           ),
         ).thenAnswer(
@@ -681,7 +680,6 @@ void main() {
             args: any(named: 'args'),
             wakeDayId: any(named: 'wakeDayId'),
             runKey: any(named: 'runKey'),
-            processingJobId: any(named: 'processingJobId'),
             planningConfig: any(named: 'planningConfig'),
           ),
         ).thenAnswer(
@@ -699,19 +697,10 @@ void main() {
 
         final result = await execute(
           workflow(directiveService: directiveService),
-          triggerTokens: {
-            dayAgentPlanningDayToken(dayId),
-            dayAgentProcessingJobToken(
-              'job-1',
-              requestedAt: DateTime.utc(2026, 7, 22),
-            ),
-          },
+          triggerTokens: {dayAgentPlanningDayToken(dayId)},
         );
 
         expect(result.success, isTrue);
-        expect(sentPrompt().json('trigger_tokens'), [
-          dayAgentPlanningDayToken(dayId),
-        ]);
         verify(
           () => directiveService.executeTool(
             agentId: agentId,
@@ -719,10 +708,6 @@ void main() {
             args: {'dayId': dayId, 'status': 'dayClosed'},
             wakeDayId: dayId,
             runKey: runKey,
-            processingJobId: dayAgentProcessingIntentId(
-              'job-1',
-              requestedAt: DateTime.utc(2026, 7, 22),
-            ),
             planningConfig: any(named: 'planningConfig'),
           ),
         ).called(1);

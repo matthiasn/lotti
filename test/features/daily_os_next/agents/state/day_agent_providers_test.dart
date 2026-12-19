@@ -8,28 +8,20 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_agent_trigger_tokens.dart';
 import 'package:lotti/classes/day_plan.dart';
-import 'package:lotti/classes/entity_definitions.dart';
-import 'package:lotti/classes/entry_text.dart';
-import 'package:lotti/classes/task.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
-import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
 import 'package:lotti/features/agents/wake/wake_queue.dart';
 import 'package:lotti/features/agents/wake/wake_runner.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
-import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
-import 'package:lotti/features/daily_os_next/state/day_processing_runtime_provider.dart';
 import 'package:lotti/get_it.dart';
-import 'package:lotti/logic/persistence_logic.dart';
-import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
@@ -302,184 +294,47 @@ void main() {
   });
 
   group('dayAgentCaptureServiceProvider', () {
-    test('wires dependencies and persisted-state notifications', () async {
-      final repository = MockAgentRepository();
-      final syncService = MockAgentSyncService();
+    test('wires the journal and logger it reads the corpus through', () async {
       final journalDb = MockJournalDb();
-      final journalRepository = MockJournalRepository();
-      final fts5Db = MockFts5Db();
-      final orchestrator = MockWakeOrchestrator();
       final domainLogger = MockDomainLogger();
-      final taskAgentService = MockTaskAgentService();
-      final notifications = MockUpdateNotifications();
-      final outbox = MockDayProcessingOutboxRepository();
-      final runtime = MockDayProcessingRuntime();
-      when(runtime.nudge).thenAnswer((_) async {});
+      when(() => journalDb.getTasksDueOnOrBefore(any())).thenAnswer(
+        (_) async => const <Task>[],
+      );
+      when(
+        () => journalDb.getOpenTasksForDayAgentCorpus(
+          categoryIds: any(named: 'categoryIds'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer((_) async => const <Task>[]);
 
       // Fts5Db is resolved through getIt rather than a Riverpod provider.
       await setUpTestGetIt(
         additionalSetup: () {
-          getIt.registerSingleton<Fts5Db>(fts5Db);
+          getIt.registerSingleton<Fts5Db>(MockFts5Db());
         },
       );
       addTearDown(tearDownTestGetIt);
 
       final container = buildContainer([
-        agentRepositoryProvider.overrideWithValue(repository),
-        agentSyncServiceProvider.overrideWithValue(syncService),
+        agentRepositoryProvider.overrideWithValue(MockAgentRepository()),
         journalDbProvider.overrideWithValue(journalDb),
-        journalRepositoryProvider.overrideWithValue(journalRepository),
-        wakeOrchestratorProvider.overrideWithValue(orchestrator),
         domainLoggerProvider.overrideWithValue(domainLogger),
-        taskAgentServiceProvider.overrideWithValue(taskAgentService),
-        updateNotificationsProvider.overrideWithValue(notifications),
-        dayProcessingOutboxRepositoryProvider.overrideWithValue(outbox),
-        dayProcessingRuntimeProvider.overrideWithValue(runtime),
       ]);
 
       final service = container.read(dayAgentCaptureServiceProvider);
-
-      expect(service.agentRepository, same(repository));
-      expect(service.syncService, same(syncService));
-      expect(service.journalDb, same(journalDb));
-      expect(service.journalRepository, same(journalRepository));
-      expect(service.fts5Db, same(fts5Db));
-      expect(service.outbox, same(outbox));
-      expect(service.domainLogger, same(domainLogger));
-      expect(service.taskAgentService, same(taskAgentService));
-
-      // The nudge closure defers the runtime read (provider-cycle guard);
-      // invoking it must poke the runtime's drain.
-      service.nudgeProcessing!();
-      verify(runtime.nudge).called(1);
-
-      expectPersistedStateNotification(
-        callback: service.onPersistedStateChanged,
-        notifications: notifications,
-        agentId: 'capture-2026-05-25',
+      await service.buildTaskCorpusSnapshot(
+        allowedCategoryIds: {'work'},
+        day: DateTime(2026, 5, 25),
       );
+
+      expect(service.domainLogger, same(domainLogger));
+      verify(
+        () => journalDb.getOpenTasksForDayAgentCorpus(
+          categoryIds: any(named: 'categoryIds'),
+          limit: any(named: 'limit'),
+        ),
+      ).called(1);
     });
-
-    test(
-      'production provider createTaskFromPhrase assigns category default agent',
-      () async {
-        final repository = MockAgentRepository();
-        final syncService = MockAgentSyncService();
-        final journalDb = MockJournalDb();
-        final journalRepository = MockJournalRepository();
-        final fts5Db = MockFts5Db();
-        final orchestrator = MockWakeOrchestrator();
-        final domainLogger = MockDomainLogger();
-        final taskAgentService = MockTaskAgentService();
-        final notifications = MockUpdateNotifications();
-        final persistenceLogic = MockPersistenceLogic();
-        final outbox = MockDayProcessingOutboxRepository();
-
-        await setUpTestGetIt(
-          additionalSetup: () {
-            getIt
-              ..registerSingleton<Fts5Db>(fts5Db)
-              ..registerSingleton<PersistenceLogic>(persistenceLogic);
-          },
-        );
-        addTearDown(tearDownTestGetIt);
-
-        const agentId = 'day-agent-001';
-        final identity = makeTestIdentity(
-          id: agentId,
-          agentId: agentId,
-          kind: AgentKinds.dayAgent,
-          allowedCategoryIds: {'work'},
-        );
-        final category = EntityDefinition.categoryDefinition(
-          id: 'work',
-          createdAt: DateTime(2026, 5, 25, 8),
-          updatedAt: DateTime(2026, 5, 25, 8),
-          name: 'Work',
-          vectorClock: null,
-          private: false,
-          active: true,
-          defaultProfileId: 'profile-work',
-          defaultTemplateId: 'template-work',
-        ) as CategoryDefinition;
-        when(() => repository.getEntity(agentId)).thenAnswer(
-          (_) async => identity,
-        );
-        when(() => journalDb.getCategoryById('work')).thenAnswer(
-          (_) async => category,
-        );
-        when(
-          () => persistenceLogic.createTaskEntry(
-            data: any(named: 'data'),
-            entryText: any(named: 'entryText'),
-            categoryId: any(named: 'categoryId'),
-          ),
-        ).thenAnswer((invocation) async {
-          final data = invocation.namedArguments[#data] as TaskData;
-          final entryText = invocation.namedArguments[#entryText] as EntryText;
-          final categoryId = invocation.namedArguments[#categoryId] as String?;
-          return TestTaskFactory.create(
-            id: 'created-task-001',
-            title: data.title,
-            plainText: entryText.plainText,
-            categoryId: categoryId,
-            estimate: data.estimate,
-          );
-        });
-        when(
-          () => taskAgentService.createTaskAgent(
-            taskId: any(named: 'taskId'),
-            templateId: any(named: 'templateId'),
-            profileId: any(named: 'profileId'),
-            setupOrigin: any(named: 'setupOrigin'),
-            setupOriginEntityId: any(named: 'setupOriginEntityId'),
-            allowedCategoryIds: any(named: 'allowedCategoryIds'),
-          ),
-        ).thenAnswer(
-          (_) async => makeTestIdentity(
-            id: 'task-agent-001',
-            agentId: 'task-agent-001',
-          ),
-        );
-
-        final container = buildContainer([
-          agentRepositoryProvider.overrideWithValue(repository),
-          agentSyncServiceProvider.overrideWithValue(syncService),
-          journalDbProvider.overrideWithValue(journalDb),
-          journalRepositoryProvider.overrideWithValue(journalRepository),
-          wakeOrchestratorProvider.overrideWithValue(orchestrator),
-          domainLoggerProvider.overrideWithValue(domainLogger),
-          taskAgentServiceProvider.overrideWithValue(taskAgentService),
-          updateNotificationsProvider.overrideWithValue(notifications),
-          dayProcessingOutboxRepositoryProvider.overrideWithValue(outbox),
-        ]);
-
-        final result = await container
-            .read(dayAgentCaptureServiceProvider)
-            .executeTool(
-              agentId: agentId,
-              threadId: 'thread-001',
-              runKey: 'run-key-001',
-              toolName: DayAgentToolNames.createTaskFromPhrase,
-              args: const {'phrase': 'Run provider test', 'category': 'work'},
-            );
-
-        expect(result.success, isTrue);
-        expect(result.output, contains('"agentAssignmentStatus": "assigned"'));
-        expect(result.output, contains('"agentAssigned": true'));
-        expect(result.output, contains('"agentId": "task-agent-001"'));
-        verify(
-          () => taskAgentService.createTaskAgent(
-            taskId: 'created-task-001',
-            templateId: 'template-work',
-            profileId: 'profile-work',
-            setupOrigin: AgentInferenceSetupOrigin.categorySnapshot,
-            setupOriginEntityId: 'work',
-            allowedCategoryIds: {'work'},
-          ),
-        ).called(1);
-      },
-    );
   });
 
   group('dayAgentProvider', () {

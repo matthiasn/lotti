@@ -4927,42 +4927,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Handlingen blev ikke fuldført. Din optagelse er stadig i sikkerhed – prøv igen.';
 
   @override
-  String get dailyOsNextActivityAgentActionFailed =>
-      'Handlingen blev ikke færdig. Intet gik tabt – prøv igen.';
-
-  @override
-  String get dailyOsNextActivityAgentJobDraft =>
-      'Udkastet til din dagsplan blev ikke færdigt.';
-
-  @override
-  String get dailyOsNextActivityAgentJobModelFailed =>
-      'AI-modellen kunne ikke gøre det færdigt.';
-
-  @override
-  String get dailyOsNextActivityAgentJobNoPlan =>
-      'Der er endnu ingen dagsplan at opdatere.';
-
-  @override
-  String get dailyOsNextActivityAgentJobParse =>
-      'Læsningen af dit tjek-ind blev ikke færdig.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRefine =>
-      'Opdateringen af din dagsplan blev ikke færdig.';
-
-  @override
-  String get dailyOsNextActivityAgentJobRetryHint =>
-      'Intet gik tabt. Prøv igen, når du er klar.';
-
-  @override
-  String get dailyOsNextActivityAgentJobSetupRequired =>
-      'Der er endnu ikke opsat en AI-model til planlægning.';
-
-  @override
-  String get dailyOsNextActivityAgentJobTemporary =>
-      'AI-tjenesten var optaget eller kunne ikke nås.';
-
-  @override
   String get dailyOsNextActivityDaySummary => 'Dagsoversigt';
 
   @override
@@ -5002,9 +4966,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextActivityNeedsYou => 'Venter på dig';
 
   @override
-  String get dailyOsNextActivityOpenAiSetup => 'Åbn Daily OS-opsætning';
-
-  @override
   String get dailyOsNextActivityOpenSetup => 'Åbn opsætning af transskription';
 
   @override
@@ -5021,9 +4982,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dailyOsNextActivityRetryLoad => 'Prøv at indlæse igen';
-
-  @override
-  String get dailyOsNextActivityRetryStep => 'Prøv igen';
 
   @override
   String get dailyOsNextActivitySaved => 'Gemt lokalt';
@@ -5434,37 +5392,6 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextPlanChangesFailedNotificationBody =>
-      'Åbn Lotti for at se, hvad der skete, og prøv igen.';
-
-  @override
-  String get dailyOsNextPlanChangesFailedNotificationTitle =>
-      'Dine planændringer blev ikke fuldført';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationBody =>
-      'De foreslåede ændringer venter på din gennemgang.';
-
-  @override
-  String get dailyOsNextPlanChangesReadyNotificationTitle =>
-      'Dine planændringer er klare';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationBody =>
-      'Åbn Lotti for at se, hvad der skete, og prøv igen.';
-
-  @override
-  String get dailyOsNextPlanFailedNotificationTitle =>
-      'Din dagsplan blev ikke fuldført';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationBody =>
-      'Udkastet venter på din gennemgang.';
-
-  @override
-  String get dailyOsNextPlanReadyNotificationTitle => 'Din dagsplan er klar';
-
-  @override
   String get dailyOsNextPlanViewActivity => 'Aktivitet';
 
   @override
@@ -5707,23 +5634,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get dailyOsSettingsSubtitle =>
       'Vælg, hvordan Daily OS adresserer dig, og hvilken slutningsprofil der planlægger dine dage.';
-
-  @override
-  String get dailyOsSettingsTimeoutDescription =>
-      'Hvor længe Daily OS venter på, at modellen udarbejder din dag, før den giver op. Langsommere modeller, f.eks. lokale, kan have brug for mere tid.';
-
-  @override
-  String dailyOsSettingsTimeoutMinutes(int count) {
-    return '$count min.';
-  }
-
-  @override
-  String dailyOsSettingsTimeoutSeconds(int count) {
-    return '$count s';
-  }
-
-  @override
-  String get dailyOsSettingsTimeoutTitle => 'Tidsgrænse for planlægning';
 
   @override
   String get dailyOsSettingsTitle => 'Daily OS';
@@ -16425,14 +16335,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsNotificationsCheckInRemindersTitle => 'Kontaktpåmindelser';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesDescription =>
-      'Når en dagsplan udarbejdet i baggrunden er klar eller ikke blev færdig.';
-
-  @override
-  String get settingsNotificationsDayPlanOutcomesTitle =>
-      'Resultater af dagsplanen';
 
   @override
   String get settingsNotificationsExplanation =>

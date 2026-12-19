@@ -11,11 +11,7 @@ class DailyOsPlannerWakeContext {
   new({
     required this.dayId,
     required this.triggerTokens,
-    this.captureIds = const [],
-    this.decidedTaskIds = const [],
-    this.decidedCaptureItemIds = const [],
     this.chatMessageIds = const [],
-    this.processingJobId,
   });
 
   /// Builds a context from [triggerTokens] for a [dayId] the caller has
@@ -30,13 +26,7 @@ class DailyOsPlannerWakeContext {
     return DailyOsPlannerWakeContext(
       dayId: dayId,
       triggerTokens: Set.unmodifiable(triggerTokens),
-      captureIds: captureIdsFromTriggerTokens(triggerTokens),
-      decidedTaskIds: decidedTaskIdsFromTriggerTokens(triggerTokens),
-      decidedCaptureItemIds: decidedCaptureItemIdsFromTriggerTokens(
-        triggerTokens,
-      ),
       chatMessageIds: chatMessageIdsFromTriggerTokens(triggerTokens),
-      processingJobId: processingJobIdFromTriggerTokens(triggerTokens),
     );
   }
 
@@ -46,30 +36,9 @@ class DailyOsPlannerWakeContext {
   /// Raw trigger tokens the wake was enqueued with.
   final Set<String> triggerTokens;
 
-  /// Submitted capture IDs advertised on the wake, sorted.
-  final List<String> captureIds;
-
-  /// Decided task IDs advertised on the wake.
-  final List<String> decidedTaskIds;
-
-  /// Decided parsed-capture-item IDs advertised on the wake.
-  final List<String> decidedCaptureItemIds;
-
   /// Messages the user wrote in the day's planning chat that this wake
   /// answers, sorted.
   final List<String> chatMessageIds;
-
-  /// Durable outbox job whose attempt opened this wake, when present.
-  ///
-  /// Retries of the same job carry the same id. Side effects that can occur
-  /// before the terminal artifact use this as their idempotency scope.
-  final String? processingJobId;
-
-  /// Whether the wake requests drafting for this context's day workspace.
-  bool get isDraftingWake => hasDraftingTokenForDay(triggerTokens, dayId);
-
-  /// Whether the wake requests a refine for this context's day workspace.
-  bool get isRefineWake => hasRefineTokenForDay(triggerTokens, dayId);
 
   /// Whether the wake answers the user in the day's planning chat.
   bool get isChatWake => chatMessageIds.isNotEmpty;

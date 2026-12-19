@@ -99,9 +99,6 @@ class DayProcessingOutboxRepository {
 
   Stream<void> get changes => _changes.stream;
 
-  /// Backstop cap for [recordRunKey].
-  static const int maxRecordedRunKeys = 16;
-
   static const String _columns = dayProcessingJobColumns;
 
   /// Statuses a job can be claimed or scheduled from.
@@ -129,14 +126,6 @@ class DayProcessingOutboxRepository {
 
   static String transcriptionJobId(String recordingSessionId) =>
       'transcribe_$recordingSessionId';
-
-  /// Deterministic parse-job id: one durable parse intent per capture,
-  /// mirroring the accumulate-per-capture wake semantics (`supersede: false`).
-  static String parseJobId(String captureId) => 'parse_$captureId';
-
-  /// Deterministic draft-job id: one durable draft intent per day. Repeated
-  /// "draft my day" requests coalesce onto (or re-arm) this job.
-  static String draftJobId(String dayId) => 'draft_$dayId';
 
   Future<DayProcessingJob> enqueueTranscription({
     required String dayId,
@@ -261,167 +250,6 @@ class DayProcessingOutboxRepository {
     return claim;
   }
 
-  /// Enqueues (or coalesces onto) the day's durable draft-plan intent.
-  ///
-  /// One deterministic job per day: a fresh request re-arms a terminal or
-  /// pending job with the newest selections in [payload] and a fresh
-  /// `requestedAt` baseline; a currently `running` job is returned as-is so
-  /// the caller attaches to the in-flight attempt instead of restarting it.
-  Future<DayProcessingJob> enqueueDraftPlan({
-    required String dayId,
-    required DraftPlanPayload payload,
-  }) async {
-    var mutated = false;
-    final job = await db.transaction(() async {
-      final id = draftJobId(dayId);
-      final now = _now();
-      final existing = await _readJobOrNull(id);
-      if (existing == null) {
-        final job = DayProcessingJob(
-          id: id,
-          status: DayProcessingJobStatus.queued,
-          dayId: dayId,
-          payload: payload,
-          createdAt: now,
-          updatedAt: now,
-          requestedAt: now,
-          nextAttemptAt: now,
-          attempts: 0,
-          generation: 0,
-        );
-        await _write(job);
-        mutated = true;
-        return job;
-      }
-      if (existing.status == DayProcessingJobStatus.running) {
-        final leaseUntil = existing.leaseUntil;
-        if (leaseUntil != null && now.isBefore(leaseUntil)) {
-          // The in-flight attempt keeps its payload; injecting newer
-          // selections mid-wake is not possible, and the caller's await
-          // attaches to this job's terminal state either way.
-          return existing;
-        }
-        // `running` with an expired (or missing) lease is a zombie left by a
-        // killed process — nothing is executing. Absorbing the new payload
-        // into it would run the OLD selections at the eventual lease-expiry
-        // re-claim, silently dropping what the user just decided. Fall
-        // through to re-arm with the fresh payload instead.
-      }
-      final rearmed = _rearm(existing, payload: payload, now: now);
-      await _write(rearmed);
-      mutated = true;
-      return rearmed;
-    });
-    if (mutated) _notify();
-    return job;
-  }
-
-  /// Enqueues the durable parse intent for one submitted capture.
-  ///
-  /// Deterministic per capture: a queued or running job attaches (repeat
-  /// submissions of the same capture id return the existing job). A job in
-  /// any other state — stuck (`failed`, `waitingForUser`,
-  /// `waitingForNetwork`) or terminal (`succeeded`, `cancelled`) — is
-  /// re-armed with fresh attempts, which is what `retryCapture` relies on:
-  /// the capture is the durable user intent, and asking again means "parse
-  /// it (again)".
-  Future<DayProcessingJob> enqueueParseCapture({
-    required String dayId,
-    required String captureId,
-  }) async {
-    var mutated = false;
-    final job = await db.transaction(() async {
-      final id = parseJobId(captureId);
-      final now = _now();
-      final requested = DayProcessingJob(
-        id: id,
-        status: DayProcessingJobStatus.queued,
-        dayId: dayId,
-        payload: ParseCapturePayload(captureId: captureId),
-        createdAt: now,
-        updatedAt: now,
-        requestedAt: now,
-        nextAttemptAt: now,
-        attempts: 0,
-        generation: 0,
-      );
-      final existing = await _readJobOrNull(id);
-      if (existing == null) {
-        await _write(requested);
-        mutated = true;
-        return requested;
-      }
-      _validateImmutableIntent(existing, requested);
-      if (existing.status == DayProcessingJobStatus.queued ||
-          existing.status == DayProcessingJobStatus.running) {
-        return existing;
-      }
-      final rearmed = _rearm(existing, now: now);
-      await _write(rearmed);
-      mutated = true;
-      return rearmed;
-    });
-    if (mutated) _notify();
-    return job;
-  }
-
-  /// Enqueues a durable refine intent for the day.
-  ///
-  /// Never coalesced: each refine carries distinct user input (its own
-  /// transcript capture) and produces its own ChangeSet, so every call
-  /// creates a new uniquely-suffixed job.
-  Future<DayProcessingJob> enqueueRefinePlan({
-    required String dayId,
-    String? transcriptCaptureId,
-  }) async {
-    final job = await db.transaction(() async {
-      final now = _now();
-      final raw = _tokenFactory().replaceAll('-', '');
-      final suffix = raw.length > 8 ? raw.substring(0, 8) : raw;
-      final job = DayProcessingJob(
-        id: 'refine_${dayId}_$suffix',
-        status: DayProcessingJobStatus.queued,
-        dayId: dayId,
-        payload: RefinePlanPayload(transcriptCaptureId: transcriptCaptureId),
-        createdAt: now,
-        updatedAt: now,
-        requestedAt: now,
-        nextAttemptAt: now,
-        attempts: 0,
-        generation: 0,
-      );
-      await _write(job);
-      return job;
-    });
-    _notify();
-    return job;
-  }
-
-  /// Re-arms a job onto fresh intent: new baseline, cleared retry/error state,
-  /// and no inherited run keys (artifacts of the old intent's wakes must not
-  /// satisfy the new one).
-  DayProcessingJob _rearm(
-    DayProcessingJob existing, {
-    required DateTime now,
-    DayProcessingPayload? payload,
-  }) => existing.copyWith(
-    status: DayProcessingJobStatus.queued,
-    payload: payload,
-    updatedAt: now,
-    requestedAt: now,
-    nextAttemptAt: now,
-    attempts: 0,
-    runKeys: const [],
-    generation: existing.generation + 1,
-    clearClaimToken: true,
-    clearLeaseUntil: true,
-    clearRetryNotBefore: true,
-    clearLastError: true,
-    clearLastFailureClass: true,
-    clearResultEntityId: true,
-    clearCompletedAt: true,
-  );
-
   void _validateImmutableIntent(
     DayProcessingJob existing,
     DayProcessingJob requested,
@@ -429,39 +257,13 @@ class DayProcessingOutboxRepository {
     if (existing.kind != requested.kind || existing.dayId != requested.dayId) {
       throw DayProcessingIntentConflict(existing.id);
     }
-    switch (existing.payload) {
-      case TranscribeAudioPayload():
-        // Transcription intent is fully immutable, including its capture
-        // time (createdAt = capturedAt, derived from durable provenance).
-        // The same instant, not the same DateTime: equality also compares
-        // the UTC flag and microseconds, which say nothing about intent.
-        if (existing.payload != requested.payload ||
-            !existing.createdAt.isAtSameMomentAs(requested.createdAt)) {
-          throw DayProcessingIntentConflict(existing.id);
-        }
-      case ParseCapturePayload() || RefinePlanPayload():
-        // ParseCapturePayload equality is fully determined by captureId,
-        // which is itself embedded in the job id this method is always
-        // looked up by — so for the one caller that reaches this arm
-        // ([enqueueParseCapture]), existing/requested payloads can never
-        // actually differ. RefinePlanPayload never reaches this arm at all
-        // (enqueueRefinePlan never re-validates — see its doc comment).
-        // Kept for exhaustiveness and as a guard if a future caller reuses
-        // this validation with looser id semantics.
-        if (existing.payload != requested.payload) {
-          // coverage:ignore-start
-          throw DayProcessingIntentConflict(existing.id);
-          // coverage:ignore-end
-        }
-      // coverage:ignore-start
-      case DraftPlanPayload():
-        // No caller ever looks up an existing job by `draftJobId` before
-        // calling this method (enqueueDraftPlan intentionally never
-        // validates — see its doc comment), so this arm is unreachable.
-        // Kept for exhaustiveness over the sealed DayProcessingPayload
-        // union.
-        break;
-      // coverage:ignore-end
+    // Transcription intent is fully immutable, including its capture time
+    // (createdAt = capturedAt, derived from durable provenance). The same
+    // instant, not the same DateTime: equality also compares the UTC flag and
+    // microseconds, which say nothing about intent.
+    if (existing.payload != requested.payload ||
+        !existing.createdAt.isAtSameMomentAs(requested.createdAt)) {
+      throw DayProcessingIntentConflict(existing.id);
     }
   }
 
@@ -546,9 +348,7 @@ class DayProcessingOutboxRepository {
     const [],
   );
 
-  /// Claims the next due job, optionally restricted to [kinds] so callers
-  /// can drain kind families independently (a slow agent wake must not block
-  /// the transcription lane and vice versa).
+  /// Claims the next due job, optionally restricted to [kinds].
   Future<DayProcessingClaim?> claimNext({
     Duration lease = const Duration(minutes: 3),
     Set<DayProcessingJobKind>? kinds,
@@ -715,27 +515,6 @@ class DayProcessingOutboxRepository {
         );
       });
 
-  /// Records the run key of a wake enqueued for [jobId] (agent jobs).
-  ///
-  /// Deliberately claim-less: the stamp is provenance metadata, not intent —
-  /// a stale writer appending its run key is harmless (the key belongs to a
-  /// wake that really was enqueued for this job), so fencing would only add
-  /// failure modes. Keys are capped to the newest [maxRecordedRunKeys] —
-  /// far above `maxAttempts` — purely as a size backstop.
-  Future<DayProcessingJob?> recordRunKey({
-    required String jobId,
-    required String runKey,
-  }) => _mutateUnclaimed(jobId, (job, now) {
-    if (job.isTerminal || job.runKeys.contains(runKey)) return null;
-    final keys = [...job.runKeys, runKey];
-    return job.copyWith(
-      updatedAt: now,
-      runKeys: keys.length > maxRecordedRunKeys
-          ? keys.sublist(keys.length - maxRecordedRunKeys)
-          : keys,
-    );
-  });
-
   Future<DayProcessingJob?> retryNow(String jobId) =>
       _mutateUnclaimed(jobId, (job, now) {
         if (job.isTerminal) return null;
@@ -791,36 +570,22 @@ class DayProcessingOutboxRepository {
     _notify();
   }
 
-  /// Cancels agent work — check-in parses, drafts and refines — for days
-  /// before [firstKeptDayId] that is still waiting to run, and returns how
-  /// many jobs that cancelled.
+  /// Deletes rows of kinds this build no longer runs, whatever their state,
+  /// and returns how many went.
   ///
-  /// A plan for a day that is over has no use, and each of these jobs is a
-  /// paid planner run: run late, they would draft past days ahead of the
-  /// user's current request. Running jobs and transcriptions are left alone —
-  /// a transcript of a real recording is still worth having.
-  /// [firstKeptDayId] is a `dayplan-YYYY-MM-DD` id; the zero-padded format
-  /// makes string order date order.
-  Future<int> cancelAgentJobsBefore(String firstKeptDayId) async {
-    final now = _ms(_now());
-    final agentKinds = [
-      DayProcessingJobKind.parseCapture,
-      DayProcessingJobKind.draftPlan,
-      DayProcessingJobKind.refinePlan,
-    ].map((kind) => "'${kind.name}'").join(', ');
-    final cancelled = await db.customUpdate(
-      'UPDATE day_processing_jobs SET '
-      "status = 'cancelled', updated_at = ?1, completed_at = ?1, "
-      'generation = generation + 1, claim_token = NULL, lease_until = NULL '
-      'WHERE kind IN ($agentKinds) '
-      "AND status IN ('queued', 'waitingForNetwork', 'waitingForUser', "
-      "'failed') "
-      'AND day_id < ?2',
-      variables: [Variable<int>(now), Variable<String>(firstKeptDayId)],
-      updateKind: UpdateKind.update,
+  /// The capture parse, draft and refine agent jobs were retired once the
+  /// planning chat replaced that path (ADR 0181). Their rows would no longer
+  /// decode, so they go before anything reads the table.
+  Future<int> deleteRetiredKinds() async {
+    final known = DayProcessingJobKind.values
+        .map((kind) => "'${kind.name}'")
+        .join(', ');
+    final deleted = await db.customUpdate(
+      'DELETE FROM day_processing_jobs WHERE kind NOT IN ($known)',
+      updateKind: UpdateKind.delete,
     );
-    if (cancelled > 0) _notify();
-    return cancelled;
+    if (deleted > 0) _notify();
+    return deleted;
   }
 
   /// Deletes ledger rows completed before [cutoff] (ADR 0044 decision 5).
@@ -908,8 +673,7 @@ class DayProcessingOutboxRepository {
   /// Tiers, in order: anything that has already waited past the aging cutoff,
   /// then each day in [DayProcessingClaimPriority.dayIds], then everything
   /// else. Ties fall through to the caller's `created_at, id`, so ordering
-  /// *within* a day — a capture's parse before that day's draft — is
-  /// unchanged.
+  /// within a day is unchanged.
   static String _priorityOrder(
     DayProcessingClaimPriority? priority,
     List<Variable<Object>> variables,
