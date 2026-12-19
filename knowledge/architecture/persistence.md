@@ -801,7 +801,10 @@ allowlist holds:
   `findLatestWorkout`), and the `…IncludingPrivate` twins of the measurement,
   habit-completion and quantitative reads used by the search reindex, the
   sleep repair sweep and the auto-completion write guard — a guard that could
-  not see a private skip would write a second completion over it. The chart
+  not see a private skip would write a second completion over it — and the
+  linked-entries twin (`getLinkedEntitiesIncludingPrivate`) the event agent's
+  follow-up guard reads, so a private linked task still counts as one the
+  agent must not suggest again. The chart
   controllers and the Daily OS activity projection refetch on
   `PRIVATE_FLAG_TOGGLED`, so a cached chart does not keep showing rows the
   user just hid.

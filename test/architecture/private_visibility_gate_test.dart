@@ -47,6 +47,9 @@ const _ungatedNamedQueries = <String, String>{
       'the auto-completion guard must see a private skip or it writes over it',
   'quantitativeByTypeAllPrivate':
       'the sleep repair sweep must cover hidden rows',
+  'linkedJournalEntitiesAllPrivate':
+      'the follow-up guard must count a private linked task as known or it '
+      'suggests it again; the titles never reach the model or a list',
   // Numbers, not rows.
   'countJournalEntries': 'a count for maintenance progress',
   // Ownership, not content: a pull request belongs to one task whatever
