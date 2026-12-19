@@ -61,12 +61,13 @@ void main() {
     WidgetTester tester,
     TtsPlaybackState state, {
     TtsCloudRoute? cloudRoute,
+    String text = 'Two left.',
   }) async {
     await tester.pumpWidget(
       makeTestableWidget(
         SummaryReadAloudButton(
           sourceId: 'task-1',
-          text: 'Two left.',
+          text: text,
           cloudRoute: cloudRoute,
         ),
         overrides: [
@@ -90,6 +91,95 @@ void main() {
     expect(playback.spoken, [(sourceId: 'task-1', text: 'Two left.')]);
     // No route from the host: the on-device voice.
     expect(playback.routes, [null]);
+  });
+
+  testWidgets('it speaks Markdown words as a read-along shows them', (
+    tester,
+  ) async {
+    final button = await pump(
+      tester,
+      const TtsPlaybackState(),
+      text: '**Two** left.\n\n## Next\n- [Ship](https://x) it.',
+    );
+
+    button.onPlay();
+    expect(playback.spoken, [
+      (sourceId: 'task-1', text: 'Two left.\n\nNext\nShip it.'),
+    ]);
+  });
+
+  testWidgets('its source paused, paused from the stage, still reads as '
+      'active and stops', (tester) async {
+    final button = await pump(
+      tester,
+      const TtsPlaybackState(
+        status: TtsPlaybackStatus.paused,
+        sourceId: 'task-1',
+        duration: Duration(seconds: 10),
+        position: Duration(seconds: 4),
+      ),
+    );
+
+    expect(button.mode, TtsButtonMode.playing);
+    expect(button.progress, closeTo(0.4, 1e-9));
+    button.onStop();
+    expect(playback.stops, 1);
+  });
+
+  group('spokenSummary', () {
+    test('is the TL;DR alone without a report', () {
+      expect(spokenSummary('Two left.', null), 'Two left.');
+    });
+
+    test('puts the TL;DR before a report that does not open with it', () {
+      expect(
+        spokenSummary('Two left.', '## Plan\n\nShip it.'),
+        'Two left.\n\n## Plan\n\nShip it.',
+      );
+    });
+
+    test('says the TL;DR once where the report has it, emphasised or '
+        'not', () {
+      const report = '**Two items** left.\n\nMore detail.';
+      expect(spokenSummary('Two items left.', report), report);
+    });
+  });
+
+  group('SummaryReadAloudTransport', () {
+    testWidgets('idle, offers the reading with its estimate and plays it '
+        'without its Markdown, with the host voice', (tester) async {
+      final route = TtsCloudRoute(
+        provider: testInferenceProvider(
+          id: 'mistral',
+          inferenceProviderType: InferenceProviderType.mistral,
+        ),
+        model: testAiModel(
+          id: 'voice',
+          providerModelId: 'voxtral-mini-tts-3-0',
+        ),
+        languageCode: 'de',
+      );
+      await tester.pumpWidget(
+        makeTestableWidget(
+          SummaryReadAloudTransport(
+            sourceId: 'task-1',
+            text: '**Two** left.',
+            cloudRoute: route,
+          ),
+          overrides: [
+            ttsPlaybackControllerProvider.overrideWith(
+              () => playback = _Playback(const TtsPlaybackState()),
+            ),
+          ],
+        ),
+      );
+
+      await tester.tap(find.text('Listen · about 1 min'));
+      await tester.pump();
+      expect(playback.spoken, [(sourceId: 'task-1', text: 'Two left.')]);
+      expect(playback.routes, [route]);
+      expect(playback.confirmModelDownload, isNotNull);
+    });
   });
 
   testWidgets("it speaks with its host's cloud voice", (tester) async {

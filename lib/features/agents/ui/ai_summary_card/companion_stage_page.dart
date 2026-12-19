@@ -4,17 +4,20 @@ import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/companion/model/companion_gesture.dart';
 import 'package:lotti/features/companion/model/companion_mood.dart';
+import 'package:lotti/features/companion/rig/companion_painter.dart';
 import 'package:lotti/features/companion/rig/stage_painter.dart';
 import 'package:lotti/features/companion/state/companion_look_controller.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
+import 'package:lotti/features/companion/ui/read_along_view.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_ai_disc_button.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
+import 'package:lotti/features/tts/model/read_along_passage.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/features/tts/ui/widgets/tts_transport.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/consts.dart';
-import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:lotti/widgets/misc/wolt_modal_config.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -136,11 +139,50 @@ class CompanionStagePage extends ConsumerWidget {
         (ref.watch(configFlagProvider(enableAiSummaryTtsFlag)).value ??
             false) &&
         (cloudRoute != null || ref.watch(ttsEngineProvider).isSupported);
+    final passage = spokenText.isEmpty
+        ? null
+        : ReadAlongPassage.fromMarkdown(spokenText);
     return Theme(
       data: DesignSystemTheme.dark(),
       child: Builder(
         builder: (context) {
           final tokens = context.designTokens;
+          final dock = canReadAloud
+              ? Padding(
+                  padding: EdgeInsets.all(tokens.spacing.cardPadding),
+                  child: SummaryReadAloudTransport(
+                    key: const ValueKey('companionStageTransport'),
+                    sourceId: sourceId,
+                    text: spokenText,
+                    cloudRoute: cloudRoute,
+                    layout: TtsTransportLayout.dock,
+                  ),
+                )
+              : null;
+          final outfit = DsAiDiscButton(
+            key: const ValueKey('companionStageOutfit'),
+            icon: LottiIcons.palette,
+            label: context.messages.aiCardCompanionStageNextOutfit,
+            onPressed: () => _nextOutfit(ref),
+          );
+          final close = DsAiDiscButton(
+            icon: LottiIcons.close,
+            label: MaterialLocalizations.of(context).closeButtonTooltip,
+            onPressed: () => Navigator.of(context).pop(),
+          );
+          CompanionSpeaker figure({
+            CompanionFraming framing = CompanionFraming.full,
+          }) => CompanionSpeaker(
+            key: const ValueKey('companionStageFigure'),
+            sourceId: sourceId,
+            stage: framing == CompanionFraming.full,
+            // Beside the words the stage is painted under both.
+            ground: passage == null || !withSummary,
+            framing: framing,
+            mood: mood,
+            holding: holding,
+            dressedFor: dressedFor,
+          );
           // Light icons over the dark stage, whatever the app's chrome; and a
           // route name, so a screen reader says where it has arrived.
           return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -154,125 +196,192 @@ class CompanionStagePage extends ConsumerWidget {
                 // The stage's own floor, so the band under her is more of
                 // her stage, not a slab of page.
                 backgroundColor: CompanionStage.bottom,
-                // She stands above, the controls in a band of their own
-                // below her, so nothing is ever drawn on her.
-                body: Column(
-                  children: [
-                    Expanded(
-                      child: Stack(
+                body: passage != null && !withSummary
+                    ? _PhoneReadAlong(
+                        sourceId: sourceId,
+                        passage: passage,
+                        bust: ExcludeSemantics(
+                          child: figure(framing: CompanionFraming.bust),
+                        ),
+                        controls: [outfit, close],
+                        dock: dock,
+                      )
+                    : Stack(
+                        // The body's constraints are loose: fill them, not
+                        // just the top bar.
+                        fit: StackFit.expand,
                         children: [
-                          // Decorative: the close and read-aloud controls carry
-                          // the page's meaning, and she says nothing a reader
-                          // would miss.
+                          // Decorative: the controls carry the page's
+                          // meaning, and she says nothing a reader would
+                          // miss.
+                          // One stage behind both halves, its light on
+                          // her: the words stand on her stage rather than
+                          // a darker slab beside it.
+                          if (passage != null)
+                            Positioned.fill(
+                              child: LayoutBuilder(
+                                builder: (context, constraints) => CustomPaint(
+                                  painter: CompanionStageGround(
+                                    figureWidth: constraints.maxWidth / 2,
+                                    vignette: true,
+                                  ),
+                                ),
+                              ),
+                            ),
                           Positioned.fill(
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Expanded(
-                                  child: ExcludeSemantics(
-                                    child: CompanionSpeaker(
-                                      key: const ValueKey(
-                                        'companionStageFigure',
-                                      ),
-                                      sourceId: sourceId,
-                                      stage: true,
-                                      mood: mood,
-                                      holding: holding,
-                                      dressedFor: dressedFor,
-                                    ),
-                                  ),
+                                  child: ExcludeSemantics(child: figure()),
                                 ),
-                                if (withSummary && spokenText.isNotEmpty)
+                                if (passage != null)
                                   Expanded(
-                                    child: SingleChildScrollView(
-                                      key: const ValueKey(
-                                        'companionStageSummary',
-                                      ),
-                                      // Starts below the close control
-                                      // that floats over this half.
-                                      padding: EdgeInsets.fromLTRB(
-                                        tokens.spacing.cardPadding,
-                                        2 * tokens.spacing.cardPadding +
-                                            DsAiDiscButton.hitSize,
-                                        tokens.spacing.cardPadding,
-                                        tokens.spacing.cardPadding,
-                                      ),
-                                      child: AgentMarkdownView(
-                                        spokenText,
-                                        style: tokens
-                                            .typography
-                                            .styles
-                                            .body
-                                            .bodyLarge
-                                            .copyWith(
-                                              color: tokens
-                                                  .colors
-                                                  .text
-                                                  .highEmphasis,
+                                    child: Column(
+                                      children: [
+                                        Expanded(
+                                          child: ReadAlongView(
+                                            key: const ValueKey(
+                                              'companionStageSummary',
                                             ),
-                                      ),
+                                            sourceId: sourceId,
+                                            passage: passage,
+                                            // Starts below the close control
+                                            // that floats over this half.
+                                            padding: EdgeInsets.fromLTRB(
+                                              tokens.spacing.cardPadding,
+                                              2 * tokens.spacing.cardPadding +
+                                                  DsAiDiscButton.hitSize,
+                                              tokens.spacing.cardPadding,
+                                              tokens.spacing.cardPadding,
+                                            ),
+                                          ),
+                                        ),
+                                        ?dock,
+                                      ],
                                     ),
                                   ),
                               ],
                             ),
                           ),
-                          SafeArea(
-                            bottom: false,
-                            child: Padding(
-                              padding: EdgeInsets.all(
-                                tokens.spacing.cardPadding,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  DsAiDiscButton(
-                                    key: const ValueKey(
-                                      'companionStageOutfit',
-                                    ),
-                                    icon: LottiIcons.palette,
-                                    label: context
-                                        .messages
-                                        .aiCardCompanionStageNextOutfit,
-                                    onPressed: () => _nextOutfit(ref),
-                                  ),
-                                  DsAiDiscButton(
-                                    icon: LottiIcons.close,
-                                    label: MaterialLocalizations.of(
-                                      context,
-                                    ).closeButtonTooltip,
-                                    onPressed: () =>
-                                        Navigator.of(context).pop(),
-                                  ),
-                                ],
+                          Align(
+                            alignment: Alignment.topCenter,
+                            child: SafeArea(
+                              bottom: false,
+                              child: Padding(
+                                padding: EdgeInsets.all(
+                                  tokens.spacing.cardPadding,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [outfit, close],
+                                ),
                               ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    if (canReadAloud)
-                      SafeArea(
-                        top: false,
-                        child: Padding(
-                          padding: EdgeInsets.all(tokens.spacing.cardPadding),
-                          child: Center(
-                            child: SummaryReadAloudButton(
-                              sourceId: sourceId,
-                              text: spokenText,
-                              cloudRoute: cloudRoute,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
               ),
             ),
           );
         },
       ),
+    );
+  }
+}
+
+/// The phone's read-along: her bust in the top bar beside the controls,
+/// the whole [passage] to read along, and the [dock] at the bottom. Her bust
+/// starts large and folds to a small one once the reader scrolls, so the
+/// words get the room.
+class _PhoneReadAlong extends StatefulWidget {
+  const new({
+    required this.sourceId,
+    required this.passage,
+    required this.bust,
+    required this.controls,
+    required this.dock,
+  });
+
+  final String sourceId;
+  final ReadAlongPassage passage;
+  final Widget bust;
+  final List<Widget> controls;
+  final Widget? dock;
+
+  @override
+  State<_PhoneReadAlong> createState() => _PhoneReadAlongState();
+}
+
+class _PhoneReadAlongState extends State<_PhoneReadAlong> {
+  final _scroll = ScrollController();
+  bool _folded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final folded = _scroll.offset > 0;
+      if (folded != _folded) setState(() => _folded = folded);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final bustSize = _folded
+        ? ControlSizes.avatarCompact
+        : ControlSizes.avatarHero;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.all(tokens.spacing.cardPadding),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: tokens.spacing.step2,
+              children: [
+                AnimatedContainer(
+                  key: const ValueKey('companionStageBust'),
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : MotionDurations.short4,
+                  curve: MotionCurves.standard,
+                  width: bustSize,
+                  height: bustSize,
+                  child: widget.bust,
+                ),
+                const Spacer(),
+                ...widget.controls,
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: ReadAlongView(
+            key: const ValueKey('companionStageSummary'),
+            sourceId: widget.sourceId,
+            passage: widget.passage,
+            controller: _scroll,
+            padding: EdgeInsets.symmetric(
+              horizontal: tokens.spacing.cardPadding,
+            ),
+          ),
+        ),
+        if (widget.dock case final dock?) SafeArea(top: false, child: dock),
+      ],
     );
   }
 }

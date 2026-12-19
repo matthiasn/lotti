@@ -94,6 +94,27 @@ void main() {
     expect(bytes.sublist(44), everyElement(7));
   });
 
+  test(
+    'says how much audio is written, at the rate it was started with',
+    () async {
+      final clip = await GrowingSpeechClip.start(
+        file,
+        audio.stream,
+        bytesPerSecond: 1000,
+      );
+      expect(clip.written, Duration.zero);
+
+      audio.add(Uint8List.fromList([..._header(), ..._samples(500)]));
+      await pumpEventQueue();
+      expect(clip.written, const Duration(milliseconds: 500));
+
+      audio.add(_samples(1500));
+      await audio.close();
+      await clip.done;
+      expect(clip.written, const Duration(seconds: 2));
+    },
+  );
+
   test('a clip shorter than the lead is playable when it ends', () async {
     final clip = await GrowingSpeechClip.start(file, audio.stream);
     audio.add(Uint8List.fromList([..._header(), ..._samples(200)]));

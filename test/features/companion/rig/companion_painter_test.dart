@@ -229,6 +229,40 @@ void main() {
       expect(c.b, greaterThan(c.r));
     });
 
+    test('fitted to a narrower figure, lights her, not the middle of a '
+        'wider stage, and can darken its edges', () async {
+      final wide = await Raster.of(
+        320,
+        240,
+        (canvas) => const CompanionStageGround(
+          figureWidth: 160,
+        ).paint(canvas, const Size(320, 240)),
+      );
+      // Her light is in the left half; the far right is only the ground.
+      expect(wide.at(80, 60).b, greaterThan(wide.at(300, 60).b));
+      final vignetted = await Raster.of(
+        320,
+        240,
+        (canvas) => const CompanionStageGround(
+          figureWidth: 160,
+          vignette: true,
+        ).paint(canvas, const Size(320, 240)),
+      );
+      expect(vignetted.at(1, 1).b, lessThan(wide.at(1, 1).b));
+      expect(
+        const CompanionStageGround().shouldRepaint(
+          const CompanionStageGround(figureWidth: 160),
+        ),
+        isTrue,
+      );
+      expect(
+        const CompanionStageGround().shouldRepaint(
+          const CompanionStageGround(vignette: true),
+        ),
+        isTrue,
+      );
+    });
+
     test('the vignette darkens the edges, never the centre', () async {
       final r = await Raster.of(
         160,

@@ -3,9 +3,11 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/animation/text_lip_sync.dart';
 import 'package:lotti/features/companion/animation/voiced_text_track.dart';
+import 'package:lotti/features/tts/model/tts_playback_state.dart';
 
 /// Builds the mouth for a clip being played: [clipPath] is the WAV, [text]
 /// the words it speaks.
@@ -20,6 +22,15 @@ final spokenTrackLoaderProvider = Provider<SpokenTrackLoader>(
   (ref) => loadSpokenTrack,
   name: 'spokenTrackLoaderProvider',
 );
+
+/// The mouth for a clip, loaded once and shared by everything that follows
+/// the same utterance — her figure on the card and on her stage, and the
+/// read-along beside her — for as long as one of them listens.
+final FutureProviderFamily<MouthTrack, TtsClip> spokenTrackProvider =
+    FutureProvider.autoDispose.family<MouthTrack, TtsClip>(
+      (ref, clip) => ref.watch(spokenTrackLoaderProvider)(clip.path, clip.text),
+      name: 'spokenTrackProvider',
+    );
 
 /// The mouth for the on-device voice speaking [text] from the WAV at
 /// [clipPath]: the words' shapes, timed and gated by the clip's loudness

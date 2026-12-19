@@ -5884,6 +5884,15 @@
       }
     }
   },
+  "readAloudBack": "15 sekunder bakåt",
+  "readAloudContinue": "Fortsätt uppläsningen",
+  "readAloudFollow": "Läs med",
+  "readAloudForward": "15 sekunder framåt",
+  "readAloudListen": "Lyssna · ca {minutes} min",
+  "readAloudPause": "Pausa uppläsningen",
+  "readAloudPlayAgain": "Spela igen",
+  "readAloudPosition": "Läsposition",
+  "readAloudSpeed": "Uppläsningshastighet {speed}×",
   "recordingStripBackTo": "Tillbaka till {subject}",
   "recordingStripFoldRecorder": "Fäll ihop inspelaren",
   "recordingStripOpenRecorder": "Öppna inspelaren",

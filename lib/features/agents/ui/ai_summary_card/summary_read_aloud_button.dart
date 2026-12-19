@@ -6,11 +6,14 @@ import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/ai/state/skill_entity_provider.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
+import 'package:lotti/features/tts/model/read_along_passage.dart';
+import 'package:lotti/features/tts/model/tts_playback_state.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
 import 'package:lotti/features/tts/ui/tts_model_download_prompt.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_source_play_button.dart';
+import 'package:lotti/features/tts/ui/widgets/tts_transport.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,8 +22,9 @@ import 'package:material_ui/material_ui.dart';
 /// when its profile names a cloud voice, else the on-device voice — its mode
 /// and progress derived from the app-wide [TtsPlaybackController].
 ///
-/// [text] is whatever the summary currently shows (the TL;DR alone when
-/// collapsed, the TL;DR and the full report when expanded). It reflects an
+/// [text] is the summary as Markdown; the voice gets it without the
+/// Markdown ([ReadAlongPassage.text]), the words a read-along shows. It
+/// reflects an
 /// active state only while [sourceId] is the playing source, so several
 /// controls for other tasks never animate for one utterance — and two for
 /// the same task (the card's header and the companion's full-screen view)
@@ -80,12 +84,73 @@ class SummaryReadAloudButton extends StatelessWidget {
     return TtsSourcePlayButton(
       sourceId: sourceId,
       playLabel: playLabel,
-      onPlay: (controller) => controller.speak(
+      onPlay: (controller) => _speak(
+        context,
+        controller,
         sourceId: sourceId,
         text: text,
         cloudRoute: cloudRoute,
-        confirmModelDownload: (model) =>
-            confirmTtsModelDownload(context, model),
+      ),
+    );
+  }
+}
+
+/// Speaks Markdown [text] for [sourceId], as the read-along shows it.
+void _speak(
+  BuildContext context,
+  TtsPlaybackController controller, {
+  required String sourceId,
+  required String text,
+  required TtsCloudRoute? cloudRoute,
+}) => controller
+    .speak(
+      sourceId: sourceId,
+      text: ReadAlongPassage.fromMarkdown(text).text,
+      cloudRoute: cloudRoute,
+      confirmModelDownload: (model) => confirmTtsModelDownload(context, model),
+    )
+    .ignore();
+
+/// What Listen reads: the [tldr], then the rest of the [report] — once,
+/// where the report already opens with it. Compared as spoken, since the
+/// report may emphasise what the TL;DR does not.
+String spokenSummary(String tldr, String? report) {
+  if (report == null) return tldr;
+  final spoken = ReadAlongPassage.fromMarkdown(report).text;
+  return spoken.contains(ReadAlongPassage.fromMarkdown(tldr).text)
+      ? report
+      : '$tldr\n\n$report';
+}
+
+/// The whole read-aloud transport for a summary — start, back and forward,
+/// pause and continue, speed and time ([TtsTransport]) — speaking Markdown
+/// [text] as [SummaryReadAloudButton] does.
+class SummaryReadAloudTransport extends StatelessWidget {
+  const new({
+    required this.sourceId,
+    required this.text,
+    this.cloudRoute,
+    this.layout = TtsTransportLayout.rail,
+    super.key,
+  });
+
+  final String sourceId;
+  final String text;
+  final TtsCloudRoute? cloudRoute;
+  final TtsTransportLayout layout;
+
+  @override
+  Widget build(BuildContext context) {
+    return TtsTransport(
+      sourceId: sourceId,
+      layout: layout,
+      estimate: estimatedSpeechLength(ReadAlongPassage.fromMarkdown(text).text),
+      onPlay: (controller) => _speak(
+        context,
+        controller,
+        sourceId: sourceId,
+        text: text,
+        cloudRoute: cloudRoute,
       ),
     );
   }

@@ -1,4 +1,7 @@
 import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:lotti/features/tts/cloud/growing_speech_clip.dart';
 
 import 'package:lotti/features/tts/engine/speech_text.dart';
 import 'package:lotti/features/tts/engine/supertonic_tts_session.dart';
@@ -37,7 +40,7 @@ typedef TempDirProvider = Future<Directory> Function();
 /// (defaulting to the real `flutter_onnxruntime` / `path_provider` calls) so
 /// the caching, output, and disposal logic can be unit-tested with mocks
 /// without the native runtime.
-class SupertonicOnnxEngine implements TtsEngine {
+class SupertonicOnnxEngine implements StreamingTtsEngine {
   new({
     SupertonicSessionLoader? sessionLoader,
     VoiceStyleLoader? voiceLoader,
@@ -88,6 +91,34 @@ class SupertonicOnnxEngine implements TtsEngine {
     final path = '${dir.path}/tts_${voiceId}_${_counter++}.wav';
     await writeWavFile(path, result.samples, session.sampleRate);
     return File(path);
+  }
+
+  @override
+  Future<GrowingSpeechClip> synthesizeToGrowingFile({
+    required String text,
+    required String voiceId,
+    required String modelDirectory,
+    required String language,
+  }) async {
+    final session = await _ensureSession(modelDirectory);
+    final style = await _ensureVoice(voiceId);
+    final dir = await _tempDirProvider();
+    final file = File('${dir.path}/tts_${voiceId}_${_counter++}.wav');
+    final rate = session.sampleRate;
+    Stream<Uint8List> audio() async* {
+      // Its length is not known until the last chunk: the clip writes it in.
+      yield wavHeader(rate);
+      await for (final piece in session.synthesizeChunks(
+        text: withoutEmoji(text),
+        language: language,
+        style: style,
+        totalStep: _denoisingSteps,
+      )) {
+        yield encodePcm16(piece.samples);
+      }
+    }
+
+    return GrowingSpeechClip.start(file, audio(), bytesPerSecond: rate * 2);
   }
 
   Future<SupertonicTtsSession> _ensureSession(String modelDir) async {

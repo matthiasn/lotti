@@ -462,6 +462,30 @@ void main() {
     expect(view(tester).playhead!(), isNull);
   });
 
+  testWidgets('paused, her mouth rests but she keeps the clip, and speaks '
+      'on from it when the voice continues', (tester) async {
+    await pumpSpeaker(
+      tester,
+      initial: _playing('task-1', position: const Duration(seconds: 2)),
+    );
+    final track = await answerLoad(tester);
+
+    playback.current = playback.current.copyWith(
+      status: TtsPlaybackStatus.paused,
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(view(tester).track, same(track));
+    expect(view(tester).playhead!(), isNull);
+
+    playback.current = playback.current.copyWith(
+      status: TtsPlaybackStatus.playing,
+    );
+    await tester.pump();
+    expect(loader.calls, hasLength(1));
+    expect(view(tester).track, same(track));
+    expect(view(tester).playhead!(), const Duration(seconds: 2));
+  });
+
   testWidgets('a load that lands after its utterance ended is dropped', (
     tester,
   ) async {

@@ -20,7 +20,7 @@ import 'package:lotti/services/domain_logging.dart';
 ///
 /// The host asks the voice to speak under [sourceId], as it would without
 /// her. While that utterance plays, she reads its clip once to shape her mouth
-/// ([loadSpokenTrack]) — the WAV and the words it was made from, both taken
+/// ([spokenTrackProvider]) — the WAV and the words it was made from, both taken
 /// from the playback state, so what the host shows now cannot put other words
 /// in her mouth — and each frame her mouth follows the player's playhead.
 /// Her face follows the same words ([ToneTrack]): pleased through praise, a
@@ -43,6 +43,7 @@ class CompanionSpeaker extends ConsumerStatefulWidget {
     this.mood = CompanionMood.calm,
     this.framing = CompanionFraming.full,
     this.stage = false,
+    this.ground = true,
     this.controller,
     this.holding,
     this.autoGestures = true,
@@ -60,6 +61,10 @@ class CompanionSpeaker extends ConsumerStatefulWidget {
 
   /// Passed through to [CompanionView]: stands her on the dark stage.
   final bool stage;
+
+  /// Passed through to [CompanionView]: whether she paints that stage's
+  /// ground herself.
+  final bool ground;
 
   /// Passed through to [CompanionView]: cues a gesture now.
   final CompanionController? controller;
@@ -89,6 +94,8 @@ class CompanionSpeaker extends ConsumerStatefulWidget {
 class _CompanionSpeakerState extends ConsumerState<CompanionSpeaker> {
   PlayheadClock _clock = PlayheadClock();
   ProviderSubscription<TtsClip?>? _clip;
+  // Keeps the shared track alive while she speaks it.
+  ProviderSubscription<AsyncValue<MouthTrack>>? _trackHold;
   MouthTrack? _track;
   ToneTrack? _tone;
 
@@ -111,13 +118,19 @@ class _CompanionSpeakerState extends ConsumerState<CompanionSpeaker> {
     }
   }
 
+  @override
+  void dispose() {
+    _trackHold?.close();
+    super.dispose();
+  }
+
   /// Follows the clip of [CompanionSpeaker.sourceId]'s utterance while it
-  /// plays, null otherwise.
+  /// plays or is paused, null otherwise.
   void _listen() {
     final sourceId = widget.sourceId;
     _clip = ref.listenManual(
       ttsPlaybackControllerProvider.select(
-        (s) => _isSpeaking(s, sourceId) ? s.clip : null,
+        (s) => _holdsClip(s, sourceId) ? s.clip : null,
       ),
       // Nothing waits for her mouth: the voice plays either way, and
       // [_speak] handles its own failure, so its future is dropped on purpose.
@@ -129,6 +142,13 @@ class _CompanionSpeakerState extends ConsumerState<CompanionSpeaker> {
   static bool _isSpeaking(TtsPlaybackState state, String sourceId) =>
       state.status == TtsPlaybackStatus.playing && state.sourceId == sourceId;
 
+  /// Paused, she keeps the words, so playing on needs no second load; her
+  /// mouth rests meanwhile ([_playhead]).
+  static bool _holdsClip(TtsPlaybackState state, String sourceId) =>
+      state.sourceId == sourceId &&
+      (state.status == TtsPlaybackStatus.playing ||
+          state.status == TtsPlaybackStatus.paused);
+
   /// Takes up the mouth for [clip], or none when it is null. A load that
   /// fails is logged and leaves her silent, while the voice plays on.
   Future<void> _speak(TtsClip? clip) async {
@@ -138,13 +158,14 @@ class _CompanionSpeakerState extends ConsumerState<CompanionSpeaker> {
     // second partway into its words.
     _clock = PlayheadClock();
     MouthTrack? track;
+    _trackHold?.close();
+    _trackHold = null;
     if (clip != null) {
       final logger = ref.read(domainLoggerProvider);
       try {
-        track = await ref.read(spokenTrackLoaderProvider)(
-          clip.path,
-          clip.text,
-        );
+        final provider = spokenTrackProvider(clip);
+        _trackHold = ref.listenManual(provider, (_, _) {});
+        track = await ref.read(provider.future);
       } catch (error, stackTrace) {
         logger.error(
           LogDomain.speech,
@@ -170,7 +191,12 @@ class _CompanionSpeakerState extends ConsumerState<CompanionSpeaker> {
 
   Duration? _playhead() {
     final playback = ref.read(ttsPlaybackControllerProvider);
-    if (!_isSpeaking(playback, widget.sourceId)) return null;
+    if (!_isSpeaking(playback, widget.sourceId)) {
+      // Held or ended, the voice is not moving: a clock that kept running
+      // would put her ahead of it when it plays on.
+      if (playback.status == TtsPlaybackStatus.paused) _clock = PlayheadClock();
+      return null;
+    }
     final speed = ref.read(ttsSettingsControllerProvider).speed;
     return _clock.at(playback.position, speed: speed);
   }
@@ -181,6 +207,7 @@ class _CompanionSpeakerState extends ConsumerState<CompanionSpeaker> {
     mood: widget.mood,
     framing: widget.framing,
     stage: widget.stage,
+    ground: widget.ground,
     controller: widget.controller,
     holding: widget.holding,
     autoGestures: widget.autoGestures,

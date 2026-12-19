@@ -16,7 +16,7 @@ import 'package:lotti/features/ai/state/skill_entity_provider.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_ai_disc_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tts/cloud/cloud_speech_synthesizer.dart';
-import 'package:lotti/features/tts/ui/widgets/tts_play_button.dart';
+import 'package:lotti/features/tts/ui/widgets/tts_transport.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -104,8 +104,10 @@ void main() {
       expect(find.text('Read more'), findsOneWidget);
     });
 
-    testWidgets('Chat is a disc leading the header rail, left of the '
-        'read-aloud disc, and opens the task chat', (tester) async {
+    testWidgets("Chat is the header rail's disc and opens the task chat; "
+        'Listen leads the body, between the header and the summary', (
+      tester,
+    ) async {
       final bench = AgentTestBench(
         enableSummaryTts: true,
         report: makeTestReport(
@@ -132,14 +134,19 @@ void main() {
         findsNothing,
       );
 
-      final chatRect = tester.getRect(chat);
-      final ttsRect = tester.getRect(find.byType(TtsPlayButton));
-      expect(chatRect.size, ttsRect.size);
-      expect(chatRect.center.dy, moreOrLessEquals(ttsRect.center.dy));
-      expect(chatRect.right, lessThanOrEqualTo(ttsRect.left));
-      // The rail stays flush to the card's trailing edge.
+      final listen = find.byKey(const ValueKey('taskAgentReadAloud'));
+      expect(find.text('Listen · about 1 min'), findsOneWidget);
       final header = tester.getRect(find.byType(TldrHeader));
-      expect(ttsRect.right, greaterThan(header.center.dx));
+      final listenRect = tester.getRect(listen);
+      expect(listenRect.top, greaterThanOrEqualTo(header.bottom));
+      expect(
+        listenRect.bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.text('Card surface is happy.')).top,
+        ),
+      );
+      // The rail stays flush to the card's trailing edge.
+      expect(tester.getRect(chat).right, greaterThan(header.center.dx));
 
       final container = ProviderScope.containerOf(
         tester.element(find.byType(AiSummaryCard)),
@@ -190,7 +197,7 @@ void main() {
       await tester.pumpWidget(bench.build());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(TtsPlayButton));
+      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
       await tester.pump();
 
       expect(cloud.calls.single.route.model, voice);
@@ -209,7 +216,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(TtsPlayButton), findsNothing);
+      expect(find.byType(TtsTransport), findsNothing);
     });
 
     testWidgets('without read-aloud, the Chat disc holds the trailing edge '
@@ -217,7 +224,7 @@ void main() {
       await tester.pumpWidget(AgentTestBench().build());
       await tester.pumpAndSettle();
 
-      expect(find.byType(TtsPlayButton), findsNothing);
+      expect(find.byType(TtsTransport), findsNothing);
       final chat = find.byWidgetPredicate(
         (w) => w is DsAiDiscButton && w.icon == LottiIcons.chat,
       );

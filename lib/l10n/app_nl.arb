@@ -5883,6 +5883,15 @@
       }
     }
   },
+  "readAloudBack": "15 seconden terug",
+  "readAloudContinue": "Verder voorlezen",
+  "readAloudFollow": "Meelezen",
+  "readAloudForward": "15 seconden vooruit",
+  "readAloudListen": "Luisteren · ongeveer {minutes} min",
+  "readAloudPause": "Voorlezen pauzeren",
+  "readAloudPlayAgain": "Opnieuw afspelen",
+  "readAloudPosition": "Leespositie",
+  "readAloudSpeed": "Voorleessnelheid {speed}×",
   "recordingStripBackTo": "Terug naar {subject}",
   "recordingStripFoldRecorder": "Recorder inklappen",
   "recordingStripOpenRecorder": "Recorder openen",

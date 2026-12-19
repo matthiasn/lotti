@@ -93,13 +93,36 @@ class SupertonicTtsSession {
     double speed = 1.0,
     double silenceDuration = 0.3,
   }) async {
-    final chunks = chunkText(text, maxLen: maxChunkLenForLang(language));
-    if (chunks.isEmpty) return const SynthesisResult(<double>[], 0);
-
     final samples = <double>[];
     var totalDuration = 0.0;
-    final silenceSamples = (silenceDuration * sampleRate).floor();
+    await for (final piece in synthesizeChunks(
+      text: text,
+      language: language,
+      style: style,
+      totalStep: totalStep,
+      speed: speed,
+      silenceDuration: silenceDuration,
+    )) {
+      samples.addAll(piece.samples);
+      totalDuration += piece.durationSeconds;
+    }
+    return SynthesisResult(samples, totalDuration);
+  }
 
+  /// [synthesize] one chunk at a time: each sentence group's audio, the
+  /// silence before it included, as soon as the model has made it, so a
+  /// long text can be played while the rest is still being made. Cancelling
+  /// the subscription stops before the next chunk.
+  Stream<SynthesisResult> synthesizeChunks({
+    required String text,
+    required String language,
+    required VoiceStyle style,
+    required int totalStep,
+    double speed = 1.0,
+    double silenceDuration = 0.3,
+  }) async* {
+    final chunks = chunkText(text, maxLen: maxChunkLenForLang(language));
+    final silenceSamples = (silenceDuration * sampleRate).floor();
     for (var i = 0; i < chunks.length; i++) {
       final chunk = await _inferChunk(
         chunks[i],
@@ -108,17 +131,13 @@ class SupertonicTtsSession {
         totalStep,
         speed,
       );
-      if (i == 0) {
-        samples.addAll(chunk.samples);
-        totalDuration = chunk.durationSeconds;
-      } else {
-        samples
-          ..addAll(List<double>.filled(silenceSamples, 0))
-          ..addAll(chunk.samples);
-        totalDuration += chunk.durationSeconds + silenceDuration;
-      }
+      yield i == 0
+          ? chunk
+          : SynthesisResult(
+              [...List<double>.filled(silenceSamples, 0), ...chunk.samples],
+              chunk.durationSeconds + silenceDuration,
+            );
     }
-    return SynthesisResult(samples, totalDuration);
   }
 
   Future<SynthesisResult> _inferChunk(

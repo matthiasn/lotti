@@ -10,7 +10,9 @@ import 'package:material_ui/material_ui.dart';
 /// utility (`subtleWash` fill, `metaText` glyph) so the header keeps a single
 /// accent — the sparkle badge; [active] earns the accent pair (`accentSoft`
 /// fill, `accent` glyph) while the control is doing something. [ring] is
-/// painted behind the disc at [ringSize] — the TTS control's progress arc.
+/// painted behind the disc at [ringSize] — the TTS control's progress arc —
+/// and becomes its edge: the disc drops its border, so the two never stack
+/// into a bezel.
 ///
 /// The visible button is the disc, not the hit circle — a hover fill over the
 /// hit area haloed the disc with a phantom ring — so the disc answers
@@ -42,8 +44,10 @@ class DsAiDiscButton extends StatelessWidget {
   final Widget? ring;
 
   static const double hitSize = TapTargets.compact;
-  static const double ringSize = 42;
   static const double _discSize = 36;
+
+  /// The disc plus one ring stroke each side, so the arc hugs its edge.
+  static const double ringSize = _discSize + 2 * BorderWidths.emphasis;
   static const double _glyphSize = 20;
 
   @override
@@ -69,11 +73,13 @@ class DsAiDiscButton extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: active ? ai.accentSoft : ai.subtleWash,
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: active
-                          ? (highlighted ? ai.accent : ai.border)
-                          : (highlighted ? ai.border : ai.subtleBorder),
-                    ),
+                    border: ring != null && !highlighted
+                        ? null
+                        : Border.all(
+                            color: active
+                                ? (highlighted ? ai.accent : ai.border)
+                                : (highlighted ? ai.border : ai.subtleBorder),
+                          ),
                   ),
                   child: SizedBox(
                     width: _discSize,

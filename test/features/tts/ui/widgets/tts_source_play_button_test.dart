@@ -105,6 +105,23 @@ void main() {
     expect(playback.stops, 1);
   });
 
+  testWidgets('its own utterance paused elsewhere still shows, and a tap '
+      'stops it', (tester) async {
+    final button = await pump(
+      tester,
+      const TtsPlaybackState(
+        status: TtsPlaybackStatus.paused,
+        sourceId: 'mine',
+        duration: Duration(seconds: 8),
+        position: Duration(seconds: 2),
+      ),
+    );
+    expect(button.mode, TtsButtonMode.playing);
+    expect(button.progress, 0.25);
+    button.onStop();
+    expect(playback.stops, 1);
+  });
+
   testWidgets("another source's utterance leaves it idle", (tester) async {
     final button = await pump(
       tester,

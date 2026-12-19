@@ -31,6 +31,11 @@ back, nudges), is
   the host asks the voice to speak, as it would without her, and gives her
   the same source. She takes the words with the clip from the voice, so they
   are always the ones being played. She owns none of the words she says.
+- **Her stage reads along.** Tapped on a card, she opens with the summary
+  she reads beside her (a dialog) or under her bust (a phone page, the bust
+  folding small as the reader scrolls): the sentence she is on stands out,
+  the view follows it until the reader scrolls away, and the transport's
+  dock sits below (`ui/read_along_view.dart`).
 - **She talks.** The mouth follows a `MouthTrack` on a playhead the owner
   supplies, so a stall or a seek never puts it out of step with the voice:
   - `SpeechEnvelope`: a 16-bit PCM WAV's loudness, the format the on-device

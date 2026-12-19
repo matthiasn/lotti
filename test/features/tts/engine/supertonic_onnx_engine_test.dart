@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/tts/engine/supertonic_onnx_engine.dart';
 import 'package:lotti/features/tts/engine/supertonic_tts_session.dart';
 import 'package:lotti/features/tts/engine/voice_style_loader.dart';
+import 'package:lotti/features/tts/engine/wav_writer.dart';
 import 'package:lotti/utils/platform.dart' as platform;
 import 'package:mocktail/mocktail.dart';
 
@@ -189,6 +191,53 @@ void main() {
         verify(() => session.dispose()).called(1); // old session freed
       },
     );
+  });
+
+  group('synthesizeToGrowingFile', () {
+    test('writes each chunk after the header as it is made, without emoji, '
+        'and the header says the length once the last one is in', () async {
+      when(
+        () => session.synthesizeChunks(
+          text: any(named: 'text'),
+          language: any(named: 'language'),
+          style: any(named: 'style'),
+          totalStep: any(named: 'totalStep'),
+        ),
+      ).thenAnswer(
+        (_) => Stream.fromIterable(const [
+          SynthesisResult([0.5, -0.5], 0.1),
+          SynthesisResult([0, 1], 0.1),
+        ]),
+      );
+
+      final clip = await buildEngine().synthesizeToGrowingFile(
+        text: 'Well done 👩🏽‍💻!',
+        voiceId: 'F1',
+        modelDirectory: '/models/supertonic',
+        language: 'en',
+      );
+      await clip.done;
+
+      verify(
+        () => session.synthesizeChunks(
+          text: 'Well done!',
+          language: 'en',
+          style: voiceStyle,
+          totalStep: any(named: 'totalStep'),
+        ),
+      ).called(1);
+      expect(clip.isComplete, isTrue);
+      expect(clip.bytesPerSecond, 44100 * 2);
+      final bytes = clip.file.readAsBytesSync();
+      expect(bytes.sublist(44), [
+        ...encodePcm16([0.5, -0.5]),
+        ...encodePcm16([0, 1]),
+      ]);
+      expect(
+        ByteData.sublistView(bytes).getUint32(40, Endian.little),
+        8,
+      );
+    });
   });
 
   group('dispose', () {

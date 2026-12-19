@@ -14392,6 +14392,37 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get readAloudBack => 'Înapoi 15 secunde';
+
+  @override
+  String get readAloudContinue => 'Continuați citirea';
+
+  @override
+  String get readAloudFollow => 'Urmăriți textul';
+
+  @override
+  String get readAloudForward => 'Înainte 15 secunde';
+
+  @override
+  String readAloudListen(int minutes) {
+    return 'Ascultați · aproximativ $minutes min';
+  }
+
+  @override
+  String get readAloudPause => 'Întrerupeți citirea';
+
+  @override
+  String get readAloudPlayAgain => 'Redați din nou';
+
+  @override
+  String get readAloudPosition => 'Poziția citirii';
+
+  @override
+  String readAloudSpeed(String speed) {
+    return 'Viteza de citire $speed×';
+  }
+
+  @override
   String recordingStripBackTo(String subject) {
     return 'Înapoi la $subject';
   }

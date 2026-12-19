@@ -18,6 +18,7 @@ import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/companion/ui/companion_view.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/features/tts/ui/widgets/tts_transport.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -102,11 +103,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
   }
 
-  testWidgets('stands her head to toe on her stage, the width of the screen '
-      "and down to its controls, speaking this summary's utterance", (
-    tester,
-  ) async {
-    await openStage(tester);
+  testWidgets('without words stands her head to toe on her stage, the width '
+      "of the screen, speaking this summary's utterance", (tester) async {
+    await openStage(tester, spokenText: '');
 
     expect(find.byType(CompanionStagePage), findsOneWidget);
     final speaker = tester.widget<CompanionSpeaker>(
@@ -119,12 +118,78 @@ void main() {
     final figure = tester.getRect(find.byType(CompanionView));
     expect(figure.width, page.width);
     expect(figure.top, page.top);
-    // The controls stand in a band of their own below her: nothing is drawn
-    // on her.
-    expect(
-      tester.getRect(find.byType(SummaryReadAloudButton)).top,
-      greaterThanOrEqualTo(figure.bottom),
-    );
+    expect(find.byType(SummaryReadAloudTransport), findsNothing);
+  });
+
+  group('on a phone', () {
+    final summary = find.byKey(const ValueKey('companionStageSummary'));
+    final bust = find.byKey(const ValueKey('companionStageBust'));
+    const longText =
+        '# Plan\n\nFirst sentence here. Second sentence here.\n\n'
+        '- One item.\n- Two items.\n\n'
+        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do '
+        'eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim '
+        'ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut '
+        'aliquip ex ea commodo consequat. Duis aute irure dolor in '
+        'reprehenderit in voluptate velit esse cillum dolore eu fugiat '
+        'nulla pariatur.\n\nExcepteur sint occaecat cupidatat non proident. '
+        'Sunt in culpa qui officia deserunt mollit anim id est laborum. '
+        'Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. '
+        'Nullam varius, turpis et commodo pharetra, est eros bibendum elit. '
+        'Nec luctus magna felis sollicitudin mauris. Integer in mauris eu '
+        'nibh euismod gravida. Duis ac tellus et risus vulputate vehicula.';
+
+    testWidgets('puts her bust over the words to read along, the whole '
+        'passage without its Markdown, and the controls at the bottom', (
+      tester,
+    ) async {
+      await openStage(tester, spokenText: longText);
+
+      expect(find.byType(Dialog), findsNothing);
+      final speaker = tester.widget<CompanionSpeaker>(
+        find.byType(CompanionSpeaker),
+      );
+      expect(speaker.sourceId, 'task-1');
+      expect(speaker.framing, CompanionFraming.bust);
+      expect(tester.getSize(bust), const Size.square(ControlSizes.avatarHero));
+      expect(
+        find.descendant(
+          of: summary,
+          matching: find.textContaining(
+            'First sentence here.',
+            findRichText: true,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('# Plan', findRichText: true), findsNothing);
+      expect(
+        tester.getRect(find.byType(SummaryReadAloudTransport)).top,
+        greaterThanOrEqualTo(tester.getRect(summary).bottom),
+      );
+      expect(
+        tester.getRect(summary).top,
+        greaterThanOrEqualTo(tester.getRect(bust).bottom),
+      );
+    });
+
+    testWidgets('folds her bust small once the reader scrolls, and back '
+        'at the top', (tester) async {
+      await openStage(tester, spokenText: longText);
+
+      await tester.drag(summary, const Offset(0, -200));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        tester.getSize(bust),
+        const Size.square(ControlSizes.avatarCompact),
+      );
+
+      await tester.drag(summary, const Offset(0, 400));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.getSize(bust), const Size.square(ControlSizes.avatarHero));
+    });
   });
 
   testWidgets('stands calm and at ready unless the host poses her', (
@@ -160,14 +225,15 @@ void main() {
   ) async {
     await openStage(tester);
 
-    final readAloud = tester.widget<SummaryReadAloudButton>(
-      find.byType(SummaryReadAloudButton),
+    final readAloud = tester.widget<SummaryReadAloudTransport>(
+      find.byType(SummaryReadAloudTransport),
     );
     expect(readAloud.sourceId, 'task-1');
     expect(readAloud.text, 'Two items left.');
-    // At her feet, below the close control.
+    expect(readAloud.layout, TtsTransportLayout.dock);
+    // At the bottom, below the close control.
     expect(
-      tester.getCenter(find.byType(SummaryReadAloudButton)).dy,
+      tester.getCenter(find.byType(SummaryReadAloudTransport)).dy,
       greaterThan(tester.getCenter(find.byTooltip('Close')).dy),
     );
   });
@@ -184,7 +250,7 @@ void main() {
       );
 
       expect(find.byType(CompanionStagePage), findsOneWidget);
-      expect(find.byType(SummaryReadAloudButton), findsNothing);
+      expect(find.byType(SummaryReadAloudTransport), findsNothing);
     });
   }
 
@@ -194,13 +260,13 @@ void main() {
     addTearDown(flag.close);
     flag.add(true);
     await openStage(tester, readAloudFlag: flag.stream);
-    expect(find.byType(SummaryReadAloudButton), findsOneWidget);
+    expect(find.byType(SummaryReadAloudTransport), findsOneWidget);
 
     flag.add(false);
     await _pumpFrames(tester);
 
     expect(find.byType(CompanionStagePage), findsOneWidget);
-    expect(find.byType(SummaryReadAloudButton), findsNothing);
+    expect(find.byType(SummaryReadAloudTransport), findsNothing);
   });
 
   testWidgets('names itself to a screen reader as it opens', (tester) async {
@@ -336,6 +402,21 @@ void main() {
         tester.widget<CompanionSpeaker>(find.byType(CompanionSpeaker)).sourceId,
         'task-1',
       );
+      // One stage under both halves, its light on her: she paints no
+      // ground of her own, so no seam runs between her and the words.
+      final stage = tester.widget<CustomPaint>(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is CompanionStageGround,
+        ),
+      );
+      final ground = stage.painter! as CompanionStageGround;
+      expect(ground.figureWidth, page.width / 2);
+      expect(ground.vignette, isTrue);
+      expect(tester.getRect(find.byWidget(stage)), page);
+      expect(
+        tester.widget<CompanionSpeaker>(find.byType(CompanionSpeaker)).ground,
+        isFalse,
+      );
     });
 
     testWidgets('shrinks to a window smaller than its cap', (tester) async {
@@ -363,6 +444,11 @@ void main() {
       expect(summary, findsNothing);
       final page = tester.getRect(find.byType(CompanionStagePage));
       expect(tester.getRect(find.byType(CompanionView)).width, page.width);
+      // Alone, she stands on her own stage.
+      expect(
+        tester.widget<CompanionSpeaker>(find.byType(CompanionSpeaker)).ground,
+        isTrue,
+      );
     });
 
     Future<void> expectClosed(WidgetTester tester) async {
@@ -404,15 +490,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(CompanionView), findsOneWidget);
     });
-  });
-
-  testWidgets('a phone keeps the full-screen page, with no summary pane', (
-    tester,
-  ) async {
-    await openStage(tester);
-
-    expect(find.byType(Dialog), findsNothing);
-    expect(find.byKey(const ValueKey('companionStageSummary')), findsNothing);
   });
 
   testWidgets('the close control takes her back to the card', (tester) async {

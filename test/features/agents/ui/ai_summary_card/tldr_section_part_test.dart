@@ -7,7 +7,7 @@ import 'package:lotti/classes/agents/agent_report_section.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/agent_report_sections_view.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/tts/ui/widgets/tts_play_button.dart';
+import 'package:lotti/features/tts/ui/widgets/tts_transport.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -1030,10 +1030,10 @@ void main() {
       await tester.pumpWidget(bench.build());
       await tester.pumpAndSettle();
 
-      expect(find.byType(TtsPlayButton), findsNothing);
+      expect(find.byType(TtsTransport), findsNothing);
     });
 
-    testWidgets('plays the visible summary through the TTS engine', (
+    testWidgets('plays the TL;DR and the full report through the TTS engine', (
       tester,
     ) async {
       final engine = FakeTtsEngine();
@@ -1045,16 +1045,21 @@ void main() {
 
       await tester.pumpWidget(bench.build());
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(TtsPlayButton));
+      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
 
-      expect(engine.calls.single.text, 'Tldr line.');
+      expect(
+        engine.calls.single.text,
+        'Tldr line.\n\nTest Report\n\nEverything is fine.',
+      );
       expect(engine.calls.single.voiceId, 'F1');
     });
 
-    testWidgets('expanded playback includes the full report', (tester) async {
+    testWidgets('reads the full report without its Markdown, collapsed', (
+      tester,
+    ) async {
       final engine = FakeTtsEngine();
       final bench = AgentTestBench(
         enableSummaryTts: true,
@@ -1067,17 +1072,38 @@ void main() {
 
       await tester.pumpWidget(bench.build());
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Read more'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(TtsPlayButton));
+      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
 
       expect(
         engine.calls.single.text,
-        'Tldr line.\n\n## Goal\nShip the card.',
+        'Tldr line.\n\nGoal\nShip the card.',
       );
+    });
+
+    testWidgets('a report that opens with its TL;DR reads it once', (
+      tester,
+    ) async {
+      final engine = FakeTtsEngine();
+      final bench = AgentTestBench(
+        enableSummaryTts: true,
+        ttsEngine: engine,
+        report: makeTestReport(
+          tldr: 'Tldr line.',
+          content: 'Tldr line.\n\n## Goal\nShip the card.',
+        ),
+      );
+
+      await tester.pumpWidget(bench.build());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+
+      expect(engine.calls.single.text, 'Tldr line.\n\nGoal\nShip the card.');
     });
 
     testWidgets('a playing summary reports how far it has read', (
@@ -1093,7 +1119,7 @@ void main() {
 
       await tester.pumpWidget(bench.build());
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(TtsPlayButton));
+      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
@@ -1102,11 +1128,19 @@ void main() {
       player
         ..emitDuration(const Duration(seconds: 10))
         ..emitPosition(const Duration(seconds: 4));
+      // One pump delivers the player's events, the next paints them.
+      await tester.pump();
       await tester.pump();
 
-      final button = tester.widget<TtsPlayButton>(find.byType(TtsPlayButton));
-      expect(button.mode, TtsButtonMode.playing);
-      expect(button.progress, closeTo(0.4, 1e-9));
+      final ring = tester.widget<CircularProgressIndicator>(
+        find.descendant(
+          of: find.byKey(const ValueKey('taskAgentReadAloud')),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+      );
+      expect(ring.value, closeTo(0.4, 1e-9));
+      expect(find.text('0:04 / 0:10'), findsOneWidget);
+      expect(find.bySemanticsLabel('Pause reading'), findsOneWidget);
     });
 
     testWidgets('shows an error toast when synthesis fails', (tester) async {
@@ -1119,7 +1153,7 @@ void main() {
 
       await tester.pumpWidget(bench.build());
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(TtsPlayButton));
+      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }

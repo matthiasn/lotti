@@ -44,13 +44,16 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/agents/model/agent_report_provenance.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
+import 'package:lotti/features/companion/animation/text_lip_sync.dart';
 import 'package:lotti/features/companion/model/mouth_shape.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
+import 'package:lotti/features/tts/model/read_along_passage.dart';
 import 'package:lotti/features/tts/model/tts_playback_state.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -342,6 +345,7 @@ Future<void> _capture(
   bool companion = false,
   bool expanded = false,
   bool stage = false,
+  bool playing = false,
   bool unmetRequest = false,
   String summary = _summary,
   String? nameSuffix,
@@ -402,12 +406,16 @@ Future<void> _capture(
           resolvedSetup: _resolvedSetup,
           enableSummaryTts: true,
           enableCompanion: companion,
-          playback: speech == null ? null : _ClipPlayback.new,
+          playback: speech == null && !playing ? null : _ClipPlayback.new,
           extraOverrides: [
             if (clipStoryActive) ...clipCompanionOverrides(),
             if (speech != null)
               spokenTrackLoaderProvider.overrideWithValue(
                 (path, text) async => speech,
+              )
+            else if (playing)
+              spokenTrackLoaderProvider.overrideWithValue(
+                (path, text) async => TextLipSync(text),
               ),
           ],
           isRunning: mode == _Mode.running,
@@ -439,6 +447,22 @@ Future<void> _capture(
     }
     if (stage) {
       await tester.tap(findMaterialTooltip('View companion full screen'));
+      await settleFrames(tester, 10);
+    }
+    if (playing) {
+      // A third of the way through the whole report, as the voice reads it.
+      final transport = find.byType(SummaryReadAloudTransport).last;
+      final words = tester.widget<SummaryReadAloudTransport>(transport);
+      final text = ReadAlongPassage.fromMarkdown(words.text).text;
+      final length = estimatedSpeechLength(text);
+      (ProviderScope.containerOf(
+        tester.element(transport),
+      ).read(ttsPlaybackControllerProvider.notifier) as _ClipPlayback).say(
+        words.sourceId,
+        text,
+        at: length * 0.3,
+        length: length,
+      );
       await settleFrames(tester, 10);
     }
     if (speech != null) {
@@ -707,6 +731,45 @@ void main() {
           nameSuffix: 'clip-stage',
         );
       });
+    }
+    // Listening: the transport under the card's header, and the stage's
+    // read-along with its dock — the dialog on desktop, the page on a phone.
+    for (final device in [desktopDevice, proDevice, miniDevice]) {
+      for (final brightness in [Brightness.dark, Brightness.light]) {
+        final theme = brightness == Brightness.dark ? 'dark' : 'light';
+        testWidgets('${device.name} manual companion playing $theme', (
+          tester,
+        ) async {
+          await _capture(
+            tester,
+            device: device,
+            brightness: brightness,
+            mode: _Mode.manual,
+            companion: true,
+            playing: true,
+            nameSuffix: 'companion-playing',
+          );
+        });
+      }
+    }
+    for (final device in [desktopDevice, proDevice]) {
+      for (final brightness in [Brightness.dark, Brightness.light]) {
+        final theme = brightness == Brightness.dark ? 'dark' : 'light';
+        testWidgets('${device.name} manual companion stage playing $theme', (
+          tester,
+        ) async {
+          await _capture(
+            tester,
+            device: device,
+            brightness: brightness,
+            mode: _Mode.manual,
+            companion: true,
+            stage: true,
+            playing: true,
+            nameSuffix: 'companion-stage-playing',
+          );
+        });
+      }
     }
     testWidgets('desktop manual companion expanded dark', (tester) async {
       await _capture(

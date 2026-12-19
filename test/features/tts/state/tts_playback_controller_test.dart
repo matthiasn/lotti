@@ -294,6 +294,55 @@ void main() {
       expect(state().status, TtsPlaybackStatus.stopped);
     });
 
+    test('a seek while it waits out a stall is where it opens again', () async {
+      build();
+      final speaking = speak();
+      final growing = await clip();
+      audio.add(Uint8List.fromList([...header, ...samples(lead)]));
+      await speaking;
+      player
+        ..emitPosition(const Duration(milliseconds: 1900))
+        ..complete();
+      await pumpEventQueue();
+      await controllerOf(h.container).seekTo(const Duration(milliseconds: 300));
+
+      audio.add(samples(5000));
+      await audio.close();
+      await growing.done;
+      await pumpEventQueue();
+      expect(player.playCount, 2);
+      expect(player.startedFrom.last, const Duration(milliseconds: 300));
+    });
+
+    test('a reading paused while it waits out a stall is opened again only '
+        'when it continues, where the listener left it', () async {
+      build();
+      final speaking = speak();
+      final growing = await clip();
+      audio.add(Uint8List.fromList([...header, ...samples(lead)]));
+      await speaking;
+      player
+        ..emitPosition(const Duration(milliseconds: 1900))
+        ..complete();
+      await pumpEventQueue();
+      final controller = controllerOf(h.container);
+      await controller.pause();
+
+      audio.add(samples(5000));
+      await audio.close();
+      await growing.done;
+      await pumpEventQueue();
+      expect(player.playCount, 1);
+      expect(state().status, TtsPlaybackStatus.paused);
+
+      await controller.seekTo(const Duration(milliseconds: 1500));
+      await controller.resume();
+      expect(player.playCount, 2);
+      expect(player.startedFrom.last, const Duration(milliseconds: 1500));
+      expect(player.resumeCount, 0);
+      expect(state().status, TtsPlaybackStatus.playing);
+    });
+
     test('a speed changed while the player is opened again after a stall is '
         'not overwritten by the rate it reopens at', () async {
       build();
@@ -545,9 +594,14 @@ void main() {
     await settings.setSpeed(1.25);
     expect(player.speedChanges, [1.25]);
 
+    // Paused, the clip still takes it: it continues at the speed shown.
+    await controller.pause();
+    await settings.setSpeed(1.5);
+    expect(player.speedChanges, [1.25, 1.5]);
+
     await controller.stop();
     await settings.setSpeed(2);
-    expect(player.speedChanges, [1.25]);
+    expect(player.speedChanges, [1.25, 1.5]);
   });
 
   test('a speed changed while the clip is being made is the speed it '
@@ -2007,4 +2061,321 @@ void main() {
       ).called(1);
     });
   });
+
+  group('transport', () {
+    late FakeTtsAudioPlayer player;
+    late ({ProviderContainer container, List<TtsPlaybackState> states}) h;
+
+    TtsPlaybackState state() => h.container.read(ttsPlaybackControllerProvider);
+    TtsPlaybackController controller() => controllerOf(h.container);
+
+    /// Speaks a whole clip of 10 s, played to 4 s.
+    Future<void> playing({FakeTtsAudioPlayer? using}) async {
+      player = using ?? FakeTtsAudioPlayer();
+      addTearDown(player.dispose);
+      h = harness(player: player);
+      await controller().speak(sourceId: 'task-1', text: 'Two items left.');
+      player
+        ..emitDuration(const Duration(seconds: 10))
+        ..emitPosition(const Duration(seconds: 4));
+      await pumpEventQueue();
+    }
+
+    test('pause holds the utterance, its clip and its place; resume plays '
+        'it on', () async {
+      await playing();
+      final clip = state().clip;
+
+      await controller().pause();
+      expect(state().status, TtsPlaybackStatus.paused);
+      expect(state().isBusy, isTrue);
+      expect(state().isActiveFor('task-1'), isTrue);
+      expect(state().clip, clip);
+      expect(state().position, const Duration(seconds: 4));
+      expect(player.pauseCount, 1);
+      expect(player.stopCount, 0);
+
+      // The playhead the player reports while held does not move it.
+      player.emitPosition(const Duration(seconds: 5));
+      await pumpEventQueue();
+      expect(state().position, const Duration(seconds: 4));
+
+      await controller().resume();
+      expect(state().status, TtsPlaybackStatus.playing);
+      expect(player.resumeCount, 1);
+    });
+
+    test('pause and resume do nothing out of turn', () async {
+      await playing();
+      await controller().resume();
+      expect(player.resumeCount, 0);
+      await controller().pause();
+      await controller().pause();
+      expect(player.pauseCount, 1);
+
+      await controller().stop();
+      await controller().resume();
+      expect(player.resumeCount, 0);
+      expect(state().status, TtsPlaybackStatus.stopped);
+    });
+
+    test('a paused utterance stops like a playing one', () async {
+      await playing();
+      await controller().pause();
+      await controller().stop();
+
+      expect(state().status, TtsPlaybackStatus.stopped);
+      expect(state().isBusy, isFalse);
+      expect(state().clip, isNull);
+    });
+
+    test('skip moves the playhead by the step, kept within the clip', () async {
+      await playing();
+
+      await controller().skip(const Duration(seconds: 15));
+      expect(state().position, const Duration(seconds: 10));
+      await controller().skip(const Duration(seconds: -15));
+      expect(state().position, Duration.zero);
+      await controller().seekTo(const Duration(seconds: 3));
+      expect(state().position, const Duration(seconds: 3));
+      expect(player.seeks, const [
+        Duration(seconds: 10),
+        Duration.zero,
+        Duration(seconds: 3),
+      ]);
+    });
+
+    test('a paused utterance can be moved and stays paused', () async {
+      await playing();
+      await controller().pause();
+      await controller().skip(const Duration(seconds: -2));
+
+      expect(state().status, TtsPlaybackStatus.paused);
+      expect(state().position, const Duration(seconds: 2));
+      expect(player.seeks, const [Duration(seconds: 2)]);
+    });
+
+    test('a player that refuses leaves the utterance as it was', () async {
+      final refusing = _RefusingPlayer();
+      await playing(using: refusing);
+
+      await controller().pause();
+      expect(state().status, TtsPlaybackStatus.paused);
+      await controller().resume();
+      expect(state().status, TtsPlaybackStatus.playing);
+      await controller().seekTo(const Duration(seconds: 1));
+      expect(state().position, const Duration(seconds: 1));
+    });
+
+    test('a reading played to its end names its source as finished, which '
+        'a stop or another reading forgets', () async {
+      await playing();
+      player.complete();
+      await pumpEventQueue();
+      expect(state().status, TtsPlaybackStatus.stopped);
+      expect(state().finishedSourceId, 'task-1');
+
+      await controller().speak(sourceId: 'task-2', text: 'Other words.');
+      expect(state().finishedSourceId, isNull);
+      await controller().stop();
+      expect(state().finishedSourceId, isNull);
+    });
+
+    test('seeking while nothing plays does nothing', () async {
+      player = FakeTtsAudioPlayer();
+      addTearDown(player.dispose);
+      h = harness(player: player);
+
+      await controller().seekTo(const Duration(seconds: 3));
+      await controller().pause();
+
+      expect(player.seeks, isEmpty);
+      expect(player.pauseCount, 0);
+      expect(state().status, TtsPlaybackStatus.idle);
+    });
+  });
+
+  group('an on-device voice that writes its speech while it makes it', () {
+    const text = 'One sentence. Another one.';
+    late Directory temp;
+    late StreamController<Uint8List> audio;
+    late FakeTtsAudioPlayer player;
+    late FakeStreamingTtsEngine engine;
+    late ({ProviderContainer container, List<TtsPlaybackState> states}) h;
+    const rate = 44100 * 2;
+
+    setUp(() {
+      temp = Directory.systemTemp.createTempSync('tts_device_stream_test');
+      addTearDown(() => temp.deleteSync(recursive: true));
+      audio = StreamController<Uint8List>();
+      player = FakeTtsAudioPlayer();
+      addTearDown(player.dispose);
+      engine = FakeStreamingTtsEngine(
+        streamed: (_) => audio.stream,
+        directory: temp,
+      );
+      h = harness(player: player, engine: engine);
+    });
+
+    TtsPlaybackState state() => h.container.read(ttsPlaybackControllerProvider);
+
+    test('plays once the lead is written, its length a guess until the clip '
+        'is whole, and seeks only within what exists', () async {
+      final speaking = controllerOf(
+        h.container,
+      ).speak(sourceId: 'task-1', text: text);
+      while (engine.growing.isEmpty) {
+        await pumpEventQueue();
+      }
+      final growing = engine.growing.single;
+      audio.add(Uint8List(GrowingSpeechClip.playableBytes));
+      await speaking;
+
+      expect(state().status, TtsPlaybackStatus.playing);
+      expect(player.openedGrowing, [true]);
+      expect(state().clip, (path: '', text: text));
+      expect(state().durationIsFinal, isFalse);
+      const written = Duration(
+        microseconds:
+            (GrowingSpeechClip.playableBytes - GrowingSpeechClip.headerBytes) *
+            Duration.microsecondsPerSecond ~/
+            rate,
+      );
+      expect(growing.written, written);
+      expect(state().available, written);
+      expect(
+        state().duration,
+        estimatedSpeechLength(text) > written
+            ? estimatedSpeechLength(text)
+            : written,
+      );
+
+      // Not past what exists, less a margin the player needs to play on.
+      await controllerOf(h.container).seekTo(const Duration(minutes: 1));
+      expect(player.seeks.single, written - const Duration(seconds: 1));
+
+      // The player's own idea of the length of a file still being written
+      // is not it.
+      player.emitDuration(const Duration(hours: 1));
+      await pumpEventQueue();
+      expect(state().duration, isNot(const Duration(hours: 1)));
+
+      audio.add(Uint8List(rate));
+      await audio.close();
+      await growing.done;
+      await pumpEventQueue();
+      expect(state().clip, (path: growing.file.path, text: text));
+      expect(state().durationIsFinal, isTrue);
+      expect(state().duration, growing.written);
+    });
+
+    test(
+      'a synthesis that fails before any audio surfaces as an error',
+      () async {
+        final speaking = controllerOf(
+          h.container,
+        ).speak(sourceId: 'task-1', text: text);
+        while (engine.growing.isEmpty) {
+          await pumpEventQueue();
+        }
+        audio.addError(StateError('onnx failed'));
+        await audio.close();
+        await speaking;
+
+        expect(state().status, TtsPlaybackStatus.error);
+        expect(player.playCount, 0);
+      },
+    );
+
+    Future<GrowingSpeechClip> started() async {
+      while (engine.growing.isEmpty) {
+        await pumpEventQueue();
+      }
+      return engine.growing.single;
+    }
+
+    test('a text the voice makes no audio of ends quietly', () async {
+      final speaking = controllerOf(
+        h.container,
+      ).speak(sourceId: 'task-1', text: text);
+      final growing = await started();
+      await audio.close();
+      await speaking;
+
+      expect(state().status, TtsPlaybackStatus.stopped);
+      expect(player.playCount, 0);
+      expect(growing.file.existsSync(), isFalse);
+    });
+
+    test('a clip that becomes whole while paused is named, and stays '
+        'paused', () async {
+      final speaking = controllerOf(
+        h.container,
+      ).speak(sourceId: 'task-1', text: text);
+      final growing = await started();
+      audio.add(Uint8List(GrowingSpeechClip.playableBytes));
+      await speaking;
+      await controllerOf(h.container).pause();
+
+      await audio.close();
+      await growing.done;
+      await pumpEventQueue();
+      expect(state().status, TtsPlaybackStatus.paused);
+      expect(state().clip, (path: growing.file.path, text: text));
+      expect(state().durationIsFinal, isTrue);
+    });
+
+    test('a clip that becomes whole after a stop is not named', () async {
+      final speaking = controllerOf(
+        h.container,
+      ).speak(sourceId: 'task-1', text: text);
+      final growing = await started();
+      audio.add(Uint8List(GrowingSpeechClip.playableBytes));
+      await speaking;
+      await controllerOf(h.container).stop();
+
+      await audio.close();
+      await growing.done;
+      await pumpEventQueue();
+      expect(state().status, TtsPlaybackStatus.stopped);
+      expect(state().clip, isNull);
+    });
+
+    test('a stop while the clip is being started never plays it', () async {
+      final opening = Completer<void>();
+      final slow = FakeStreamingTtsEngine(
+        streamed: (_) => audio.stream,
+        directory: temp,
+        starting: opening.future,
+      );
+      h = harness(player: player, engine: slow);
+      final speaking = controllerOf(
+        h.container,
+      ).speak(sourceId: 'task-1', text: text);
+      while (slow.growing.isEmpty) {
+        await pumpEventQueue();
+      }
+      await controllerOf(h.container).stop();
+      opening.complete();
+      audio.add(Uint8List(GrowingSpeechClip.playableBytes));
+      await audio.close();
+      await speaking;
+      await pumpEventQueue();
+
+      expect(player.playCount, 0);
+      expect(slow.growing.single.file.existsSync(), isFalse);
+    });
+  });
+}
+
+/// A player whose pause, resume and seek all fail.
+class _RefusingPlayer extends FakeTtsAudioPlayer {
+  @override
+  Future<void> pause() async => throw StateError('no pause');
+
+  @override
+  Future<void> resume() async => throw StateError('no resume');
+
+  @override
+  Future<void> seek(Duration position) async => throw StateError('no seek');
 }

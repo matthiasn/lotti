@@ -164,6 +164,26 @@ void main() {
     verify(() => vocoder.run(any())).called(2);
   });
 
+  test('streams each chunk as it is made, the gap before it included, so '
+      'its pieces add up to the whole', () async {
+    final sentence = '${List.filled(40, 'waddle').join(' ')}.';
+    final pieces = await buildSession()
+        .synthesizeChunks(
+          text: '$sentence $sentence',
+          language: 'na',
+          style: style,
+          totalStep: 1,
+        )
+        .toList();
+
+    expect(pieces.map((p) => p.samples), [
+      [0.1, 0.2],
+      [0, 0, 0, 0.1, 0.2],
+    ]);
+    expect(pieces.first.durationSeconds, closeTo(0.1, 1e-9));
+    expect(pieces.last.durationSeconds, closeTo(0.4, 1e-9));
+  });
+
   test('returns empty audio when there is nothing to synthesize', () async {
     final result = await buildSession().synthesize(
       text: '',

@@ -67,6 +67,51 @@ class FakeTtsEngine implements TtsEngine {
   Future<void> dispose() async {}
 }
 
+/// A [FakeTtsEngine] that can also speak while it makes the speech: the WAV
+/// bytes [streamed] gives for a text, written to a file in [directory].
+class FakeStreamingTtsEngine extends FakeTtsEngine
+    implements StreamingTtsEngine {
+  new({
+    required this.streamed,
+    required this.directory,
+    this.starting,
+    super.supported,
+  });
+
+  final Stream<Uint8List> Function(String text) streamed;
+  final Directory directory;
+
+  /// Awaited after a clip is made and before it is handed over: the moment
+  /// a stop can land in.
+  final Future<void>? starting;
+
+  /// Every clip handed out by [synthesizeToGrowingFile], in order.
+  final List<GrowingSpeechClip> growing = <GrowingSpeechClip>[];
+
+  @override
+  Future<GrowingSpeechClip> synthesizeToGrowingFile({
+    required String text,
+    required String voiceId,
+    required String modelDirectory,
+    required String language,
+  }) async {
+    calls.add((
+      text: text,
+      voiceId: voiceId,
+      modelDirectory: modelDirectory,
+      language: language,
+    ));
+    final clip = await GrowingSpeechClip.start(
+      File('${directory.path}/clip_${growing.length}.wav'),
+      streamed(text),
+      bytesPerSecond: 44100 * 2,
+    );
+    growing.add(clip);
+    await starting;
+    return clip;
+  }
+}
+
 /// [TtsAudioPlayer] with manually-driven streams so tests control playback
 /// position and completion timing.
 class FakeTtsAudioPlayer implements TtsAudioPlayer {
@@ -140,6 +185,21 @@ class FakeTtsAudioPlayer implements TtsAudioPlayer {
     stopCount++;
     if (stopError != null) throw stopError!;
   }
+
+  int pauseCount = 0;
+  int resumeCount = 0;
+
+  /// Where each [seek] was asked to go, in order.
+  final List<Duration> seeks = <Duration>[];
+
+  @override
+  Future<void> pause() async => pauseCount++;
+
+  @override
+  Future<void> resume() async => resumeCount++;
+
+  @override
+  Future<void> seek(Duration position) async => seeks.add(position);
 
   @override
   Stream<Duration> get positionStream => _position.stream;
@@ -301,10 +361,26 @@ class FixedTtsPlayback extends TtsPlaybackController {
   @override
   TtsPlaybackState build() => initial;
 
+  /// The voice now; set it to move the voice on, as playing would.
+  TtsPlaybackState get next => state;
+  set next(TtsPlaybackState value) => state = value;
+
   @override
   Future<void> stop({String? sourceId}) async {
     events.add('tts.stop');
     onStop?.call();
     if (stopError != null) throw stopError!;
   }
+
+  @override
+  Future<void> pause() async => events.add('tts.pause');
+
+  @override
+  Future<void> resume() async => events.add('tts.resume');
+
+  @override
+  Future<void> skip(Duration by) async => events.add('tts.skip $by');
+
+  @override
+  Future<void> seekTo(Duration target) async => events.add('tts.seek $target');
 }

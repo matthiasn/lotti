@@ -11,7 +11,7 @@ sources:
   - id: src
     resource: ../../lib/features/tts
     title: Text-to-speech source
-    last_modified: 2026-12-14
+    last_modified: 2026-12-19
   - id: elevenlabs-v4-turbo-eval
     resource: ../../docs/evaluations/2026-11-14_elevenlabs_v4_turbo_tts.md
     title: ElevenLabs v4 Turbo against v3, v4, v2 and Voxtral — first audio, streaming both ways, expressiveness
@@ -28,6 +28,14 @@ sources:
     resource: ../../lib/features/tts/cloud/cloud_tts_http.dart
     title: The HTTP transport and typed failures every speech client shares
     last_modified: 2026-11-04
+  - id: transport
+    resource: ../../lib/features/tts/ui/widgets/tts_transport.dart
+    title: TtsTransport — start, pause, skip, speed and time for a reading
+    last_modified: 2026-12-19
+  - id: read-along-passage
+    resource: ../../lib/features/tts/model/read_along_passage.dart
+    title: ReadAlongPassage — a Markdown summary as the voice speaks it
+    last_modified: 2026-12-19
   - id: growing-clip
     resource: ../../lib/features/tts/cloud/growing_speech_clip.dart
     title: GrowingSpeechClip — a WAV written while its cloud voice still speaks, playable before it is whole
@@ -124,8 +132,8 @@ choice that cannot be read or saved leaves the switch as shown.
 **Speed is one setting, and live.** `TtsSettings.speed` (persisted as
 `TTS_SPEED`) is set there and from the companion chat's drawer
 (*Reading speed*). The playback controller listens to it and changes the rate
-of the clip that is playing (`TtsAudioPlayer.setSpeed`), so a change is heard
-at once.
+of the clip that is playing or paused (`TtsAudioPlayer.setSpeed`), so a
+change is heard at once, or as soon as the reading continues.
 
 **On-device synthesis never leaves the device — but the model has to arrive
 first.** The
@@ -674,6 +682,9 @@ stateDiagram-v2
   downloadingModel --> synthesizing: model ready
   synthesizing --> playing: WAV ready and caller allows playback
   playing --> stopped: completion or Stop
+  playing --> paused: Pause
+  paused --> playing: Continue
+  paused --> stopped: Stop
   synthesizing --> stopped: Stop or caller denies playback
   downloadingModel --> stopped: Stop
   synthesizing --> error: preparation failure
@@ -685,6 +696,52 @@ stateDiagram-v2
 
 </details>
 
+# Pause, seek and the transport
+
+A reading can be held and moved, not only played and stopped.
+`TtsPlaybackController.pause` holds a playing utterance (`paused`, still
+busy, its `clip` kept, so the companion keeps her words and rests her mouth);
+`resume` plays it on; `seekTo` and `skip` move a playing or paused one.
+Each asks `TtsAudioPlayer.pause`, `resume` or `seek` and logs a player that
+refuses (`ttsPlayback.<action>`), leaving the state as the listener set it.
+The media_kit player gives the audio focus back on pause and takes it again
+before it plays on; a stop while it is being taken never plays.
+A growing clip the player ran out of while the listener paused is not
+reopened when the rest arrives: `resume` opens it at the paused position
+instead of asking the finished player to play on.
+
+**While a clip is still being made its length is a guess.**
+`estimatedSpeechLength` (15 characters a second for every voice) or what is
+written, whichever is longer, is the `duration`; `available` is what exists
+of the clip, and `durationIsFinal` is false until it is whole. A seek is
+kept within what exists, less a second the player needs to play on. mpv's
+own duration for a growing file follows the file and is ignored until the
+clip is whole.
+
+**The on-device voice streams too.** An engine that is a
+`StreamingTtsEngine` (Supertonic is) writes a `GrowingSpeechClip` chunk by
+chunk: `SupertonicTtsSession.synthesizeChunks` yields each chunk with the
+silence before it, the engine writes a header and then each chunk's 16-bit
+samples (`encodePcm16`), and playback starts once the lead is written, as
+for a cloud voice. The next synthesis waits for the session to finish the
+clip.
+
+**A reading played to its end names its source** (`finishedSourceId`), so
+the transport offers it again; a stop or another reading clears it.
+
+`TtsTransport` (`ui/widgets/tts_transport.dart`) is the control: idle, one
+"Listen · about N min" control (or "Play again"); once its source holds the
+voice, back and forward 15 seconds (the step beside the arrow), pause and
+continue with the progress ring as the disc's edge, the speed (an outlined
+chip stepping through `kTtsSpeedSequence`) and the time, a "~" before a
+guessed length. Its marks are solid (`LottiIconsFilled.play`, `pause`, and
+`square` for the stop of a reading being made). Its `dock` layout, for the
+companion's stage, leads with the scrub bar and its times, the speed between
+them, over back, play and forward; the bar carries the position, so the disc
+has a ring only while the reading is made. A summary is spoken as `ReadAlongPassage.fromMarkdown`
+gives it: each line without its Markdown, line breaks kept, with the lines
+and sentences a read-along shows.
+
 # A microphone stops the voice
 
 A recording must never capture Lotti speaking. `stopReadAloudForRecording`
@@ -694,8 +751,9 @@ opens, by `AudioRecorderController.record()` — every microphone that starts
 a take on the recording strip, and every check-in that records in place, so a
 task's summary read aloud stops at the press.
 
-The voice is stopped, not paused: it has no pause, and its control only plays
-and stops. The helper leaves a quiet voice alone, never builds the controller
+The voice is stopped, not paused, even though a listener can pause it: a
+reading held under a recording would be one more thing to remember, and the
+transport offers it again from the start. The helper leaves a quiet voice alone, never builds the controller
 just to silence it (`ref.exists`), and logs and swallows a failure to stop,
 since the recording must start regardless. The agent chat's microphone and the
 front agent's voice guard their own starts the same way.
@@ -703,8 +761,8 @@ front agent's voice guard their own starts the same way.
 # Who else listens to an utterance
 
 `TtsPlaybackState` is the one thing a surface reads about an utterance: its
-status, its `sourceId`, the playhead `position`, and — while it is `playing`,
-and only then — `clip`, the WAV being played together with the text it was
+status, its `sourceId`, the playhead `position`, and — while it is `playing`
+or `paused`, and only then — `clip`, the WAV being played together with the text it was
 synthesized from. The two travel as one record, so a reader never pairs a clip
 with words the screen shows now but the voice was never given. The
 [companion](companion.md) reads that clip once to shape her mouth and follows

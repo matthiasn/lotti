@@ -57,14 +57,21 @@ Uint8List wavHeader(int sampleRate, {int? dataBytes}) {
 
 /// Encodes mono float PCM [samples] (each in `[-1, 1]`) as a 16-bit PCM WAV
 /// byte buffer at [sampleRate] Hz. Samples are clamped before quantization.
-Uint8List encodeWavBytes(List<double> samples, int sampleRate) {
-  final dataSize = samples.length * 2;
-  final bytes = Uint8List(_wavHeaderBytes + dataSize)
-    ..setAll(0, wavHeader(sampleRate, dataBytes: dataSize));
+Uint8List encodeWavBytes(List<double> samples, int sampleRate) =>
+    Uint8List(
+        _wavHeaderBytes + samples.length * 2,
+      )
+      ..setAll(0, wavHeader(sampleRate, dataBytes: samples.length * 2))
+      ..setAll(_wavHeaderBytes, encodePcm16(samples));
+
+/// [samples] (each in `[-1, 1]`, clamped) as 16-bit little-endian PCM: a
+/// WAV's data without its header, for a file written piece by piece.
+Uint8List encodePcm16(List<double> samples) {
+  final bytes = Uint8List(samples.length * 2);
   final buffer = ByteData.sublistView(bytes);
   for (var i = 0; i < samples.length; i++) {
     final sample = (samples[i].clamp(-1.0, 1.0) * 32767).round();
-    buffer.setInt16(_wavHeaderBytes + i * 2, sample, Endian.little);
+    buffer.setInt16(i * 2, sample, Endian.little);
   }
   return bytes;
 }

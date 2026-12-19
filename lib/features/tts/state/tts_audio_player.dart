@@ -29,6 +29,16 @@ abstract interface class TtsAudioPlayer {
   /// Changes the rate of the clip that is playing, without restarting it.
   Future<void> setSpeed(double speed);
 
+  /// Holds the clip where it is, letting go of the phone's audio session so
+  /// other apps' sound comes back while it waits.
+  Future<void> pause();
+
+  /// Plays on from where [pause] held the clip, taking the session again.
+  Future<void> resume();
+
+  /// Moves the playhead of the open clip to [position].
+  Future<void> seek(Duration position);
+
   /// Halts playback; the controller treats this as the end of the utterance.
   Future<void> stop();
 
@@ -93,7 +103,26 @@ class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
     Duration from = Duration.zero,
     bool growing = false,
   }) async {
+    // A resume waits for this play to settle, so it never plays before an
+    // open that would pause the clip again.
+    final settled = Completer<void>();
+    _opening = settled.future;
+    try {
+      await _play(file, speed: speed, from: from, growing: growing);
+    } finally {
+      settled.complete();
+    }
+  }
+
+  /// [play]'s steps, each giving way to a stop, a newer clip or a pause.
+  Future<void> _play(
+    File file, {
+    required double speed,
+    required Duration from,
+    required bool growing,
+  }) async {
     final generation = ++_generation;
+    final resuming = _resuming;
     final native = _player.platform;
     if (native is NativePlayer) {
       await native.setProperty('audio-samplerate', outputSampleRate);
@@ -108,12 +137,15 @@ class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
     );
     if (generation != _generation) return;
     await _player.setRate(speed);
-    if (generation != _generation) return;
-    // A stop while the focus is being taken releases it after this claim —
-    // the focus runs claims and releases in turn — so a cancelled play never
-    // releases on its own: by then a newer play may hold the focus.
+    // A pause meanwhile leaves the clip open where it starts, for a resume
+    // to play.
+    if (generation != _generation || resuming != _resuming) return;
+    // A stop or a pause while the focus is being taken releases it after
+    // this claim — the focus runs claims and releases in turn — so a
+    // cancelled play never releases on its own: by then a newer play may
+    // hold the focus.
     await _focus.acquire();
-    if (generation != _generation) return;
+    if (generation != _generation || resuming != _resuming) return;
     try {
       await _player.play();
     } on Object {
@@ -124,8 +156,49 @@ class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
     }
   }
 
+  /// The play under way, for [resume] to wait out.
+  Future<void> _opening = Future<void>.value();
+
   @override
   Future<void> setSpeed(double speed) => _player.setRate(speed);
+
+  @override
+  Future<void> pause() async {
+    // A play or resume still taking the session loses to this pause.
+    _resuming++;
+    // Queued before the native pause is awaited, as for a stop, so it lands
+    // before the claim of any resume that follows.
+    final released = _focus.release();
+    await _player.pause();
+    await released;
+  }
+
+  /// Counts pauses, so a resume waiting for the session knows one came
+  /// after it.
+  int _resuming = 0;
+
+  @override
+  Future<void> resume() async {
+    final generation = _generation;
+    final resuming = _resuming;
+    await _opening;
+    // Given way to while it waited: no claim that nothing would release.
+    if (generation != _generation || resuming != _resuming) return;
+    await _focus.acquire();
+    // A stop, a new clip or a pause while the session was being taken wins;
+    // its own release follows this claim, so nothing is left held.
+    if (generation != _generation || resuming != _resuming) return;
+    try {
+      await _player.play();
+    } on Object {
+      // As for a clip that cannot start: other apps are not left ducked.
+      await _focus.release();
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> seek(Duration position) => _player.seek(position);
 
   @override
   Future<void> stop() async {
