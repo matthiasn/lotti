@@ -160,12 +160,27 @@ class EventPeopleDirectory {
     return lines.join('\n');
   }
 
-  String _line(EventKnownPerson person) {
+  /// The `list_event_people` answer: the names of the people with the
+  /// event, one per line, or that no one is. A private person stays out
+  /// while private entries are hidden, as they stay out of [people].
+  String renderWithEvent() {
+    final lines = [
+      for (final person in people)
+        if (standingOf(person.id) == EventPersonStanding.withEvent)
+          '- ${_names(person)}',
+    ];
+    return lines.isEmpty ? 'No one is with this event yet.' : lines.join('\n');
+  }
+
+  static String _names(EventKnownPerson person) {
     final nickname = person.nickname;
-    final names =
-        nickname == null || nickname.isEmpty || nickname == person.name
+    return nickname == null || nickname.isEmpty || nickname == person.name
         ? person.name
         : '${person.name} (called "$nickname")';
+  }
+
+  String _line(EventKnownPerson person) {
+    final names = _names(person);
     final standing = switch (standingOf(person.id)) {
       EventPersonStanding.open => '',
       EventPersonStanding.withEvent => ' — already with this event',

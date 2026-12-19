@@ -58,6 +58,8 @@ void main() {
   late List<String> languageCalls;
   late Future<EventLanguageResult> Function(String code) setLanguage;
   late Future<bool> Function() hasPendingNote;
+  late int followUpLoads;
+  late Future<Set<String>> Function() loadFollowUpTitles;
 
   /// Pip is free to suggest; Rocko is with the event already; Oona was
   /// suggested and still waits; Kai was dismissed.
@@ -89,6 +91,11 @@ void main() {
     };
     languageCalls = [];
     hasPendingNote = () async => false;
+    followUpLoads = 0;
+    loadFollowUpTitles = () async {
+      followUpLoads++;
+      return {'thank pip for the sardines'};
+    };
     setLanguage = (code) async => EventLanguageResult(
       success: true,
       didWrite: true,
@@ -106,6 +113,7 @@ void main() {
         return setLanguage(code);
       },
       hasPendingNote: () => hasPendingNote(),
+      loadFollowUpTitles: () => loadFollowUpTitles(),
     );
   });
 
@@ -325,9 +333,106 @@ void main() {
       verify(
         () => mockManager.addToolResponse(
           toolCallId: 'call-1',
-          response: 'Queued suggest_follow_up_task for user review.',
+          response:
+              'Queued the follow-up "Share the album with the group" for '
+              'user review.',
         ),
       ).called(1);
+    });
+
+    test('refuses a title already linked, awaiting the user or dismissed — '
+        'case and spacing aside — queueing nothing', () async {
+      final answer = await respond(EventAgentToolNames.suggestFollowUpTask, {
+        'title': '  Thank Pip   for the SARDINES ',
+      });
+
+      expect(answer, startsWith('Not suggested:'));
+      expect(answer, contains('do not suggest it again'));
+      expect(strategy.extractDeferredItems(), isEmpty);
+    });
+
+    test('refuses the same follow-up twice in one wake, reading the known '
+        'titles once', () async {
+      await respond(EventAgentToolNames.suggestFollowUpTask, {
+        'title': 'Book the next skate',
+      }, id: 'a');
+      final second = await respond(EventAgentToolNames.suggestFollowUpTask, {
+        'title': 'book the next skate',
+      }, id: 'b');
+
+      expect(second, contains('already suggested in this wake'));
+      expect(strategy.extractDeferredItems(), hasLength(1));
+      expect(followUpLoads, 1);
+    });
+
+    test('refuses an empty title without reading anything', () async {
+      final answer = await respond(EventAgentToolNames.suggestFollowUpTask, {
+        'title': '   ',
+      });
+
+      expect(answer, 'Error: "title" is required and must not be empty.');
+      expect(strategy.extractDeferredItems(), isEmpty);
+      expect(followUpLoads, 0);
+    });
+
+    test(
+      'a failed read refuses, and the next suggestion reads again',
+      () async {
+        var fail = true;
+        loadFollowUpTitles = () async {
+          followUpLoads++;
+          if (fail) throw StateError('db down');
+          return const {};
+        };
+
+        final first = await respond(EventAgentToolNames.suggestFollowUpTask, {
+          'title': 'Share the album',
+        }, id: 'a');
+        expect(first, contains('could not be read (StateError)'));
+        expect(strategy.extractDeferredItems(), isEmpty);
+
+        fail = false;
+        await respond(EventAgentToolNames.suggestFollowUpTask, {
+          'title': 'Share the album',
+        }, id: 'b');
+        expect(strategy.extractDeferredItems(), hasLength(1));
+        expect(followUpLoads, 2);
+      },
+    );
+  });
+
+  group('list_event_people', () {
+    test('answers the names of the people with the event, from the '
+        "wake's one directory read", () async {
+      await respond(EventAgentToolNames.listPeople, const {}, id: 'a');
+      final answer = await respond(
+        EventAgentToolNames.listEventPeople,
+        const {},
+        id: 'b',
+      );
+
+      expect(answer, '- Rocko');
+      expect(peopleLoads, 1);
+    });
+
+    test('says so when no one is with the event', () async {
+      loadPeople = () async => EventPeopleDirectory(
+        people: const [EventKnownPerson(id: 'pip', name: 'Pip Penguin')],
+      );
+
+      expect(
+        await respond(EventAgentToolNames.listEventPeople, const {}),
+        'No one is with this event yet.',
+      );
+    });
+
+    test('a failed read says so', () async {
+      loadPeople = () async => throw StateError('db down');
+
+      expect(
+        await respond(EventAgentToolNames.listEventPeople, const {}),
+        'Error: the people could not be read (StateError).',
+      );
     });
   });
 

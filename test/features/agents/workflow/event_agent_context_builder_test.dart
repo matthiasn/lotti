@@ -161,6 +161,25 @@ void main() {
       expect(prompt, isNot(contains('## Your Personality')));
     });
 
+    test('defines the complete record by the tools that reach it, and when '
+        'to stop', () {
+      final prompt = builder.buildSystemPrompt(
+        version: null,
+        soulVersion: null,
+      );
+
+      expect(prompt, contains('`list_event_people`'));
+      expect(prompt, contains('## Follow-ups'));
+      expect(prompt, contains('`suggest_follow_up_task`'));
+      expect(prompt, contains('## A complete record'));
+      expect(prompt, contains('every photo is analysed or captioned'));
+      expect(prompt, contains('do what is still open and stop'));
+      // What it cannot do itself, it leaves to the user — and says nothing
+      // up when there is nothing to say.
+      expect(prompt, contains('never guess what it shows'));
+      expect(prompt, contains('publish a short\nrecap that says so'));
+    });
+
     test(
       'appends the legacy combined heading for a directives-only version',
       () {
@@ -195,12 +214,13 @@ void main() {
         'follow-up tools', () {
       final tools = builder.buildToolDefinitions();
 
-      expect(tools, hasLength(7));
+      expect(tools, hasLength(8));
       final names = tools.map((t) => t.function.name).toSet();
       expect(names, {
         EventAgentToolNames.updateReport,
         EventAgentToolNames.recordObservations,
         EventAgentToolNames.listPeople,
+        EventAgentToolNames.listEventPeople,
         EventAgentToolNames.setEventLanguage,
         EventAgentToolNames.suggestPerson,
         EventAgentToolNames.suggestFollowUpTask,
@@ -389,9 +409,33 @@ void main() {
         expect(context, contains('- Photo shows: A cake with thirty candles'));
         // The full analysis is the photo's own record; the digest stays short.
         expect(context, isNot(contains('never rendered in the digest')));
-        // img-3 has neither caption nor analysis: counted, not listed.
+        // img-3 has neither caption nor analysis: counted, not listed — and
+        // named as waiting for its analysis, which the card offers.
         expect('- '.allMatches(context).length, 2);
+        expect(
+          context,
+          contains(
+            'Not analysed yet: 1 of 3 — the event card offers the user to '
+            'run it. Never guess what they show.',
+          ),
+        );
         expect(loggedErrors, isEmpty);
+      });
+
+      test('an analysis without a summary still counts as analysed', () async {
+        linkPhotos([image(caption: 'the cake')]);
+        when(
+          () => journalRepository.getBulkLinkedEntities({'img-1'}),
+        ).thenAnswer(
+          (_) async => {
+            'img-1': [analysis(id: 'a-1')],
+          },
+        );
+
+        final context = await builder.buildLinkedEntriesContext('event-001');
+
+        expect(context, contains('- the cake\n'));
+        expect(context, isNot(contains('Not analysed yet')));
       });
 
       test('uses the newest image analysis, and its TLDR when it has no '
@@ -461,6 +505,8 @@ void main() {
         expect(context, contains('### Photos (1)'));
         expect(context, contains('- toast on the rooftop'));
         expect(context, contains('- kept'));
+        // Unknown, so not claimed missing.
+        expect(context, isNot(contains('Not analysed yet')));
         expect(loggedErrors.single.message, contains('image analyses'));
       });
 

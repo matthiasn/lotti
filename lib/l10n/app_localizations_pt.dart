@@ -996,13 +996,28 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String agentSummaryBackfillAudioSummaryEvent(Object date) {
+    return 'Resumir a gravação de $date no contexto do evento';
+  }
+
+  @override
   String agentSummaryBackfillImageAnalysis(Object date) {
     return 'Executar a análise de imagem no contexto da tarefa para a imagem de $date';
   }
 
   @override
+  String agentSummaryBackfillImageAnalysisEvent(Object date) {
+    return 'Executar a análise de imagem no contexto do evento para a imagem de $date';
+  }
+
+  @override
   String agentSummaryBackfillTranscription(Object date) {
     return 'Executar o reconhecimento de voz no contexto da tarefa para a gravação de $date';
+  }
+
+  @override
+  String agentSummaryBackfillTranscriptionEvent(Object date) {
+    return 'Executar o reconhecimento de voz no contexto do evento para a gravação de $date';
   }
 
   @override

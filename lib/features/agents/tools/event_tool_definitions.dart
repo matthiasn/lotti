@@ -14,6 +14,7 @@ abstract final class EventAgentToolNames {
   static const recordObservations = 'record_observations';
   static const suggestFollowUpTask = 'suggest_follow_up_task';
   static const listPeople = 'list_people';
+  static const listEventPeople = 'list_event_people';
   static const suggestPerson = 'suggest_person';
   static const setEventLanguage = 'set_event_language';
   static const suggestNote = 'suggest_note';
@@ -52,8 +53,9 @@ abstract final class EventAgentReportToolArgs {
 
 /// All tools available to the Event Agent.
 ///
-/// Narrating (`update_report`, `record_observations`), one read
-/// (`list_people`), one immediate write that only fills an empty field
+/// Narrating (`update_report`, `record_observations`), two reads
+/// (`list_people`, `list_event_people`), one immediate write that only fills
+/// an empty field
 /// (`set_event_language`), and three deferred proposals the user confirms or
 /// dismisses (`suggest_follow_up_task`, `suggest_person`, `suggest_note`).
 /// Rating and cover selection are human-only and are deliberately absent —
@@ -124,6 +126,20 @@ final eventAgentTools = <AgentToolDefinition>[
               'Optional: only people whose name or nickname contains this.',
         },
       },
+    },
+  ),
+  const AgentToolDefinition(
+    name: EventAgentToolNames.listEventPeople,
+    description:
+        'List the names of the people already with this event — the people '
+        'the user added to it, or confirmed from your suggestions — with the '
+        'nickname the user calls each by. Call it before writing about who '
+        'was there or proposing a follow-up for someone, so you name only '
+        'people who are with the event. It says so when no one is.',
+    parameters: {
+      'type': 'object',
+      'properties': <String, dynamic>{},
+      'additionalProperties': false,
     },
   ),
   const AgentToolDefinition(
@@ -205,8 +221,11 @@ final eventAgentTools = <AgentToolDefinition>[
         'Propose a concrete follow-up task the event implies (send a '
         'thank-you, share the album, book the next one). This is a deferred '
         'tool — the task is presented to the user for review and only created '
-        'on accept. Only suggest follow-ups that are clearly grounded in the '
-        'event; do not invent busywork.',
+        'on accept, linked to the event and in its category. Only suggest '
+        'follow-ups that are clearly grounded in the event; do not invent '
+        'busywork. A follow-up with the title of a task already linked to '
+        'the event, one already awaiting the user, or one the user dismissed '
+        'is refused.',
     parameters: {
       'type': 'object',
       'properties': {

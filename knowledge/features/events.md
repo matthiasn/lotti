@@ -244,7 +244,11 @@ kind chip, sentence, the words it came from, ✕/✓ and *Confirm all* — throu
 the event's `ChangeSetConfirmationService`; a suggested **note** of what
 happened carries the whole note under its row as `FoldedWords`, and confirming
 adds it to the timeline as the user's own note; the history shows only with
-the full recap. Before the first recap
+the full recap. After the agent's proposals come the event's
+[backfill rows](ai/inference-backfill.md) — *Run image analysis in event
+context for the image from …* for a photo whose automatic analysis never ran
+(likewise a recording's transcript or summary) — which queue that run on ✓
+and hide on ✕; nothing runs because the card is shown. Before the first recap
 the body is the awaiting hint; a failed load says so instead; a first load in
 flight shows the header alone. Without an agent, the passive summary (the
 event note or the newest linked AI response) sits on the plain
@@ -393,6 +397,12 @@ newest analysis (`latestImageAnalysis`) — the photo as its band, the
 one-liner, the whole analysis as markdown, and *Open photo* on to the photo's
 entry, where it can be analysed again. A photo without an analysis yet opens
 its entry straight away. The rest of the row still opens the entry.
+
+A photo added **before** the event had a category is analysed once the
+category is set: `EntryController.updateCategoryId` queues the event's
+missing media under the new category's automation, with or without an agent
+([inference backfill](ai/inference-backfill.md)). One whose analysis still
+never ran, or failed, is offered as a backfill row in the agent's card.
 
 The overview controller refreshes its loaded window for event entity
 notifications and for `LINK_CHANGED` notifications whose endpoint ids include

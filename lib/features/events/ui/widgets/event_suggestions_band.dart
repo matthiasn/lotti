@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/backfill_actions.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposals_section_part.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_collapse.dart';
@@ -22,7 +23,9 @@ import 'package:material_ui/material_ui.dart';
 /// dismissed.
 ///
 /// Rows confirm and dismiss through the event confirmation service, which
-/// applies them with `EventToolDispatcher`; each row runs its own resolve
+/// applies them with `EventToolDispatcher` — except a backfill row (a photo
+/// or recording whose automatic inference never ran), which queues that run
+/// or hides itself on this device, as on a task. Each row runs its own resolve
 /// beat, toasts and refresh, as on a task. A row being resolved stays mounted
 /// until its exit ends, however soon the ledger drops it.
 class EventSuggestionsBand extends ConsumerStatefulWidget {
@@ -81,7 +84,9 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
     final logger = ref.read(domainLoggerProvider);
     try {
       for (final row in rows) {
-        final result = await service.confirmItem(row.changeSet, row.itemIndex);
+        final result = row.backfill != null
+            ? confirmBackfillSuggestion(ref, row)
+            : await service.confirmItem(row.changeSet, row.itemIndex);
         if (!mounted) return;
         setState(() {
           if (result.success) {
@@ -172,12 +177,18 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
                         !_resolving.containsKey(_key(row))),
                 onResolveStart: _start,
                 onResolveEnd: _end,
-                onConfirm: () => ref
-                    .read(eventChangeSetConfirmationServiceProvider)
-                    .confirmItem(row.changeSet, row.itemIndex),
-                onReject: () => ref
-                    .read(eventChangeSetConfirmationServiceProvider)
-                    .rejectItem(row.changeSet, row.itemIndex),
+                // A backfill row is no change set: left without callbacks,
+                // the row queues its run or hides it, as on a task.
+                onConfirm: row.backfill != null
+                    ? null
+                    : () => ref
+                          .read(eventChangeSetConfirmationServiceProvider)
+                          .confirmItem(row.changeSet, row.itemIndex),
+                onReject: row.backfill != null
+                    ? null
+                    : () => ref
+                          .read(eventChangeSetConfirmationServiceProvider)
+                          .rejectItem(row.changeSet, row.itemIndex),
                 details: _why(
                   context,
                   row.item.toolName,

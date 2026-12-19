@@ -5,6 +5,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
@@ -262,6 +263,12 @@ class EventAgentWorkflow with AgentErrorLogging {
         ).handle,
         hasPendingNote: () => hasPendingNote(
           agentRepository: agentRepository,
+          agentId: agentId,
+          eventId: eventId,
+        ),
+        loadFollowUpTitles: () => followUpTitles(
+          agentRepository: agentRepository,
+          journalRepository: journalRepository,
           agentId: agentId,
           eventId: eventId,
         ),
@@ -684,6 +691,57 @@ class EventAgentWorkflow with AgentErrorLogging {
             item.status == ChangeItemStatus.pending,
       ),
     );
+  }
+
+  /// The titles, normalized ([EventAgentStrategy.normalizeFollowUpTitle]),
+  /// a new follow-up of [agentId]'s for [eventId] must not repeat: every live
+  /// task linked from the event — a confirmed follow-up among them, or one
+  /// the user added — and every follow-up still awaiting the user or that
+  /// they dismissed. A confirmed follow-up whose task was deleted since may
+  /// be proposed again. Read over the people directory's window, as
+  /// [hasPendingNote] is.
+  @visibleForTesting
+  static Future<Set<String>> followUpTitles({
+    required AgentRepository agentRepository,
+    required JournalRepository journalRepository,
+    required String agentId,
+    required String eventId,
+  }) async {
+    String? titleOf(Map<String, dynamic>? args) => switch (args?['title']) {
+      final String title when title.trim().isNotEmpty =>
+        EventAgentStrategy.normalizeFollowUpTitle(title),
+      _ => null,
+    };
+    final titles = <String>{
+      for (final entity in await journalRepository.getLinkedEntities(
+        linkedTo: eventId,
+      ))
+        if (entity is Task && entity.meta.deletedAt == null)
+          EventAgentStrategy.normalizeFollowUpTitle(entity.data.title),
+    };
+    for (final changeSet in await agentRepository.getPendingChangeSets(
+      agentId,
+      taskId: eventId,
+      limit: EventPeopleDirectory.historyWindow,
+    )) {
+      for (final item in changeSet.items) {
+        if (item.toolName == EventAgentToolNames.suggestFollowUpTask &&
+            item.status == ChangeItemStatus.pending) {
+          if (titleOf(item.args) case final title?) titles.add(title);
+        }
+      }
+    }
+    for (final decision in await agentRepository.getChangeDecisions(
+      agentId,
+      taskId: eventId,
+      limit: EventPeopleDirectory.historyWindow,
+    )) {
+      if (decision.toolName == EventAgentToolNames.suggestFollowUpTask &&
+          decision.verdict == ChangeDecisionVerdict.rejected) {
+        if (titleOf(decision.args) case final title?) titles.add(title);
+      }
+    }
+    return titles;
   }
 
   /// Builds a user-facing one-line summary for a deferred tool call.

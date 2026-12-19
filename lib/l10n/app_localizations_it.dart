@@ -995,13 +995,28 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String agentSummaryBackfillAudioSummaryEvent(Object date) {
+    return 'Riassumi la registrazione del $date nel contesto dell’evento';
+  }
+
+  @override
   String agentSummaryBackfillImageAnalysis(Object date) {
     return 'Esegui l’analisi dell’immagine nel contesto dell’attività per l’immagine del $date';
   }
 
   @override
+  String agentSummaryBackfillImageAnalysisEvent(Object date) {
+    return 'Esegui l’analisi dell’immagine nel contesto dell’evento per l’immagine del $date';
+  }
+
+  @override
   String agentSummaryBackfillTranscription(Object date) {
     return 'Esegui il riconoscimento vocale nel contesto dell’attività per la registrazione del $date';
+  }
+
+  @override
+  String agentSummaryBackfillTranscriptionEvent(Object date) {
+    return 'Esegui il riconoscimento vocale nel contesto dell’evento per la registrazione del $date';
   }
 
   @override

@@ -37,17 +37,21 @@ class PendingSuggestion {
     this.backfill,
   });
 
-  /// A suggestion to run the inference [candidate] is missing.
+  /// A suggestion to run the inference [candidate] is missing. [taskId] is
+  /// the subject the run is framed by — a task, or an event when [inEvent],
+  /// which the row's sentence then names instead of the task.
   factory backfill({
     required InferenceBackfillCandidate candidate,
     required String agentId,
     required String taskId,
+    bool inEvent = false,
   }) {
     final item = ChangeItem(
       toolName: candidate.kind.toolName,
       args: {
         'entryId': candidate.entryId,
         'capturedAt': candidate.capturedAt.toIso8601String(),
+        if (inEvent) inferenceBackfillInEventArg: true,
       },
       // Fallback text only: the row re-derives the localized sentence from
       // the tool name and args.

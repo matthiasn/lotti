@@ -4,7 +4,7 @@ import 'package:lotti/features/agents/workflow/agent_observations.dart';
 
 void main() {
   group('eventAgentTools', () {
-    test('exposes exactly narrate + observe + the people read + the '
+    test('exposes exactly narrate + observe + the two people reads + the '
         'language + the three proposals, and the deferred set is exactly '
         'the proposals', () {
       final names = eventAgentTools.map((t) => t.name).toSet();
@@ -12,12 +12,13 @@ void main() {
         EventAgentToolNames.updateReport,
         EventAgentToolNames.recordObservations,
         EventAgentToolNames.listPeople,
+        EventAgentToolNames.listEventPeople,
         EventAgentToolNames.setEventLanguage,
         EventAgentToolNames.suggestPerson,
         EventAgentToolNames.suggestFollowUpTask,
         EventAgentToolNames.suggestNote,
       });
-      // The people list is a read and the language fills an empty field,
+      // The people lists are reads and the language fills an empty field,
       // both run at once; suggesting someone or a note is the user's to
       // confirm, as a follow-up is.
       expect(eventDeferredTools, {
@@ -44,6 +45,16 @@ void main() {
         expect(tool.parameters['additionalProperties'], isFalse);
       });
     }
+
+    test('list_event_people takes no arguments', () {
+      final tool = eventAgentTools.firstWhere(
+        (t) => t.name == EventAgentToolNames.listEventPeople,
+      );
+
+      expect(tool.parameters['properties'], isEmpty);
+      expect(tool.parameters['required'], isNull);
+      expect(tool.parameters['additionalProperties'], isFalse);
+    });
 
     test('suggest_person takes a person id from list_people, and an '
         'optional mention', () {

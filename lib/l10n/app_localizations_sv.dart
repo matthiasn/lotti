@@ -990,13 +990,28 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String agentSummaryBackfillAudioSummaryEvent(Object date) {
+    return 'Sammanfatta inspelningen från $date i evenemangets sammanhang';
+  }
+
+  @override
   String agentSummaryBackfillImageAnalysis(Object date) {
     return 'Kör bildanalys i uppgiftens sammanhang för bilden från $date';
   }
 
   @override
+  String agentSummaryBackfillImageAnalysisEvent(Object date) {
+    return 'Kör bildanalys i evenemangets sammanhang för bilden från $date';
+  }
+
+  @override
   String agentSummaryBackfillTranscription(Object date) {
     return 'Kör taligenkänning i uppgiftens sammanhang för inspelningen från $date';
+  }
+
+  @override
+  String agentSummaryBackfillTranscriptionEvent(Object date) {
+    return 'Kör taligenkänning i evenemangets sammanhang för inspelningen från $date';
   }
 
   @override

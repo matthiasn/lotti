@@ -1615,13 +1615,28 @@ void main() {
         expect(backfill.caughtUp, [eventId]);
       });
 
-      test('a category without a default event agent starts nothing and '
-          'queues nothing', () async {
+      test(
+        'a category without a default event agent starts no agent, yet '
+        'the photos already on the event catch up on its automation',
+        () async {
+          // Photos attached before the category: the category's default
+          // profile analyses a new photo with no agent, so the old ones are
+          // queued too — the queue's scan applies that same gate.
+          final notifier = await controllerFor(testRehearsalEvent);
+
+          expect(await notifier.updateCategoryId('cat_plain'), isTrue);
+          verifyNoAgentCreated();
+          expect(backfill.caughtUp, [eventId]);
+        },
+      );
+
+      test('setting the category again catches up again — the queue, not '
+          'the controller, drops what is queued or done', () async {
         final notifier = await controllerFor(testRehearsalEvent);
 
         expect(await notifier.updateCategoryId('cat_plain'), isTrue);
-        verifyNoAgentCreated();
-        expect(backfill.caughtUp, isEmpty);
+        expect(await notifier.updateCategoryId('cat_plain'), isTrue);
+        expect(backfill.caughtUp, [eventId, eventId]);
       });
 
       test('clearing the category starts nothing', () async {
@@ -1651,7 +1666,8 @@ void main() {
         },
       );
 
-      test('a failing lookup is logged and the move still reported', () async {
+      test('a failing agent lookup is logged, the move still reported and '
+          'the media still caught up', () async {
         when(
           () => agents.getEventAgentForEvent(eventId),
         ).thenAnswer((_) async => throw StateError('agents down'));
@@ -1659,7 +1675,7 @@ void main() {
 
         expect(await notifier.updateCategoryId('cat_agent'), isTrue);
         verifyNoAgentCreated();
-        expect(backfill.caughtUp, isEmpty);
+        expect(backfill.caughtUp, [eventId]);
       });
     });
 

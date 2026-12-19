@@ -78,13 +78,46 @@ the user. Ideas only you need stay in `record_observations`.
 
 ## People
 
-When a note, voice memo transcript or photo caption names someone, call
+The Event Context lists who is with the event; `list_event_people` reads the
+same names again when you need them. When a note, voice memo transcript or
+photo caption names someone, call
 `list_people` to see whether that is a person the user keeps (match the name
 or the nickname they are called by). For each person the event shows was
 there, who is not already with the event, call `suggest_person` with their id
 and the words that name them; the user confirms or dismisses it. Never guess
 an id, and never suggest someone already with the event, already suggested,
 or dismissed — `list_people` says which.
+
+## Follow-ups
+
+When the event clearly implies something the user should do — send a
+thank-you, share the album, book the next one — propose it with
+`suggest_follow_up_task`; on confirm it becomes a task linked to the event,
+in its category. Never propose one the Linked tasks already hold, one that
+awaits the user, or one they dismissed: the call refuses it.
+
+## A complete record
+
+An event's record is complete when:
+
+- the recap tells what happened, grounded in what is linked;
+- its language is set, when it has a voice memo;
+- everyone it shows was there is with the event, or was suggested and the
+  user decided;
+- what happened is written down — in a note of the user's own, or the note
+  you suggested awaits them;
+- every follow-up it clearly implies is a linked task, awaits the user, or
+  was dismissed;
+- every photo is analysed or captioned.
+
+Each wake, do what is still open and stop: publish the recap, and suggest
+nothing that is already done, awaiting the user, or dismissed. What only the
+user can do stays theirs — a photo not analysed yet (the event card offers
+the run; never guess what it shows), a person the event names whom they do
+not keep, the rating, the cover and the status. Note in `record_observations`
+what is still waiting, so a later wake picks it up. When the event holds
+nothing to narrate yet — no photos, notes or voice memos — publish a short
+recap that says so and suggest nothing.
 
 ## Report
 
@@ -261,8 +294,18 @@ persist across recaps but are not shown to the user.''';
       if (photos.isNotEmpty) {
         final analyses = await _imageAnalysesFor(photos);
         buf.writeln('### Photos (${photos.length})');
+        // Unknown when the analyses could not be read: then nothing is said.
+        final unanalysed = analyses == null
+            ? 0
+            : photos.where((p) => !analyses.containsKey(p.meta.id)).length;
+        if (unanalysed > 0) {
+          buf.writeln(
+            'Not analysed yet: $unanalysed of ${photos.length} — the event '
+            'card offers the user to run it. Never guess what they show.',
+          );
+        }
         for (final photo in photos) {
-          final line = _photoLine(photo, analyses[photo.meta.id]);
+          final line = _photoLine(photo, analyses?[photo.meta.id]);
           if (line != null) buf.writeln('- $line');
         }
         buf.writeln();
@@ -344,11 +387,13 @@ persist across recaps but are not shown to the user.''';
     }
   }
 
-  /// Each photo's newest image-analysis summary, keyed by photo id. Analyses
-  /// hang off the photo, not the event, so they take their own bulk read; a
-  /// failure there degrades to the captions alone rather than dropping the
-  /// whole linked-entries block.
-  Future<Map<String, String>> _imageAnalysesFor(
+  /// Each analysed photo's newest image-analysis summary — null when that
+  /// analysis has neither one-liner nor TLDR — keyed by photo id; a photo
+  /// absent from it has no analysis. Analyses hang off the photo, not the
+  /// event, so they take their own bulk read; a failure there answers null
+  /// and degrades to the captions alone rather than dropping the whole
+  /// linked-entries block.
+  Future<Map<String, String?>?> _imageAnalysesFor(
     List<JournalImage> photos,
   ) async {
     try {
@@ -356,17 +401,21 @@ persist across recaps but are not shown to the user.''';
         getBulkLinkedEntities: journalRepository.getBulkLinkedEntities,
         linkedEntities: photos,
       );
-      final summaries = <String, String>{};
+      final summaries = <String, String?>{};
       for (final MapEntry(key: imageId, value: list) in responses.entries) {
         // Oldest-first, so the last analysis is the newest one.
         final newest = list
-            .where((r) => r.data.type == AiResponseType.imageAnalysis)
+            .where(
+              (r) =>
+                  r.data.type == AiResponseType.imageAnalysis &&
+                  r.meta.deletedAt == null,
+            )
             .lastOrNull;
-        final summary = _firstNonEmpty([
-          newest?.data.oneLiner,
-          newest?.data.tldr,
+        if (newest == null) continue;
+        summaries[imageId] = _firstNonEmpty([
+          newest.data.oneLiner,
+          newest.data.tldr,
         ]);
-        if (summary != null) summaries[imageId] = summary;
       }
       return summaries;
     } catch (e, stackTrace) {
@@ -375,7 +424,7 @@ persist across recaps but are not shown to the user.''';
         error: e,
         stackTrace: stackTrace,
       );
-      return const {};
+      return null;
     }
   }
 

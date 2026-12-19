@@ -987,13 +987,28 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String agentSummaryBackfillAudioSummaryEvent(Object date) {
+    return 'Opname van $date in de context van de gebeurtenis samenvatten';
+  }
+
+  @override
   String agentSummaryBackfillImageAnalysis(Object date) {
     return 'Beeldanalyse in taakcontext uitvoeren voor de afbeelding van $date';
   }
 
   @override
+  String agentSummaryBackfillImageAnalysisEvent(Object date) {
+    return 'Beeldanalyse in de context van de gebeurtenis uitvoeren voor de afbeelding van $date';
+  }
+
+  @override
   String agentSummaryBackfillTranscription(Object date) {
     return 'Spraakherkenning in taakcontext uitvoeren voor de opname van $date';
+  }
+
+  @override
+  String agentSummaryBackfillTranscriptionEvent(Object date) {
+    return 'Spraakherkenning in de context van de gebeurtenis uitvoeren voor de opname van $date';
   }
 
   @override
