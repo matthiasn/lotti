@@ -50,6 +50,11 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
   final _resolving = <String, PendingSuggestion>{};
   final _removed = <String>{};
   final _confirmed = <String>{};
+
+  /// How many exits each backfill row has finished. Part of its widget key, so
+  /// a row whose run failed comes back as a fresh row rather than the one that
+  /// left, still collapsed and refusing another confirmation.
+  final _exits = <String, int>{};
   bool _sectionVisible = false;
   bool _confirmAllBusy = false;
   bool _historyOpen = false;
@@ -70,6 +75,7 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
         // it is accepted or dismissed, and a run that fails puts it back —
         // even before this exit ends. Only the list decides whether it shows.
         _confirmed.remove(_key(row));
+        _exits.update(_key(row), (n) => n + 1, ifAbsent: () => 1);
       } else if (removed) {
         _removed.add(_key(row));
       }
@@ -172,7 +178,9 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
                   : null,
               confirmAllPulse: 0,
               rowBuilder: (row, index) => ProposalRow(
-                key: ValueKey('event-proposal-${_key(row)}'),
+                key: ValueKey(
+                  'event-proposal-${_key(row)}-${_exits[_key(row)] ?? 0}',
+                ),
                 suggestion: row,
                 isFirst: index == 0,
                 cascadeIndex: index,

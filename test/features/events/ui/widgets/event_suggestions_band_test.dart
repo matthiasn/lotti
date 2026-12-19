@@ -345,6 +345,11 @@ void main() {
         find.textContaining('Run image analysis in event context'),
         findsOneWidget,
       );
+
+      // Back as a fresh row, not the one that left: it can run again.
+      await tester.tap(find.byIcon(LottiIcons.confirm).first);
+      await tester.pumpAndSettle();
+      expect(queue.queued, hasLength(2));
     });
 
     testWidgets('comes back after Confirm all when its run fails', (
@@ -362,6 +367,10 @@ void main() {
         find.textContaining('Run image analysis in event context'),
         findsOneWidget,
       );
+      expect(queue.queued, hasLength(1));
+      await tester.tap(find.byIcon(LottiIcons.confirm).last);
+      await tester.pumpAndSettle();
+      expect(queue.queued, hasLength(2));
     });
 
     testWidgets('✕ hides it on this device', (tester) async {
