@@ -402,28 +402,29 @@ class _SkipButton extends StatelessWidget {
             final color = !enabled
                 ? ai.faintMeta
                 : (highlighted ? ai.bodyText : ai.metaText);
-            return SizedBox.square(
-              dimension: DsAiDiscButton.hitSize,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // The turn arrow mirrored says forward.
-                  Transform.flip(
-                    flipX: forward,
-                    child: Icon(
-                      LottiIcons.replay,
-                      size: IconSizes.xl,
-                      color: color,
-                    ),
-                  ),
-                  Text(
-                    '${ttsSkipStep.inSeconds}',
-                    style: tokens.typography.styles.others.overline.copyWith(
-                      color: color,
-                      height: 1,
-                    ),
-                  ),
-                ],
+            // The step beside the arrow, not inside it: the arrow's barb
+            // turns into the ring and would touch it.
+            final arrow = Transform.flip(
+              flipX: forward,
+              child: Icon(LottiIcons.replay, size: IconSizes.m, color: color),
+            );
+            final step = Text(
+              '${ttsSkipStep.inSeconds}',
+              style: tokens.typography.styles.others.caption.copyWith(
+                color: color,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            );
+            return ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: DsAiDiscButton.hitSize,
+                minHeight: DsAiDiscButton.hitSize,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: tokens.spacing.step1,
+                children: forward ? [step, arrow] : [arrow, step],
               ),
             );
           },
