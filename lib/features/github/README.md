@@ -23,8 +23,8 @@ items are done.
   and the context then says the status could not be refreshed.
 - **Grounds checklist suggestions** in a pull request that was just refreshed.
   The agent proposes them through the existing checklist tool and the user
-  confirms each one. It can read its pull requests again mid-wake, waiting for
-  a just-merged one's summary.
+  confirms each one. Its wake waits for a just-merged one's summary, and it
+  can read again one the wake could not reach.
 - **Lets the task agent suggest a link**: it reads the open pull requests no
   task holds, matches them against the task on the device, and proposes the
   one that implements it — linked once the user confirms, exactly as a pick.

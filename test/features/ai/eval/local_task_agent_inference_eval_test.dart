@@ -438,17 +438,18 @@ void main() {
       'deepseek-v4-flash-candidate',
       'glm-5.2-reference',
     ]);
-    // 18: the twelve core scenarios, two held-out ones, the three added
-    // to give the suite cases that summarising well cannot pass, and the
-    // dictated time blocks.
-    expect(defaultScenarios, hasLength(18));
+    // 20: the twelve core scenarios, two held-out ones, the three added
+    // to give the suite cases that summarising well cannot pass, the
+    // dictated time blocks, the new task dictated while its timer runs and
+    // the task whose linked pull request is open.
+    expect(defaultScenarios, hasLength(20));
     expect(
       defaultScenarios.map((scenario) => scenario.promptVariant).toSet(),
       {LocalTaskAgentEvalPromptVariant.production},
     );
     expect(
       scenarios,
-      hasLength(18 * LocalTaskAgentEvalPromptVariant.values.length),
+      hasLength(20 * LocalTaskAgentEvalPromptVariant.values.length),
     );
     expect(
       scenarios.map((scenario) => scenario.promptVariant).toSet(),
@@ -1303,6 +1304,51 @@ void main() {
       report.results.single.failureCategory,
       LocalTaskAgentEvalFailureCategory.emptyResponse,
     );
+  });
+
+  test('runner records which turn made each call', () async {
+    final runner = _createRunner(
+      provider: provider,
+      inferenceRepository: _QueuedInferenceRepository([
+        [
+          _toolCalls([
+            (
+              name: TaskAgentToolNames.setTaskTitle,
+              argumentsJson: '{"title":"Validate efficient task-agent model"}',
+            ),
+            (
+              name: TaskAgentToolNames.updateTaskEstimate,
+              argumentsJson: '{"minutes":150}',
+            ),
+          ]),
+        ],
+        [
+          _toolCalls([
+            (
+              name: TaskAgentToolNames.updateReport,
+              argumentsJson: jsonEncode({
+                'oneLiner': 'Report exists',
+                'tldr': 'Report exists.',
+                'content': '## TLDR\nReport exists.',
+              }),
+            ),
+          ]),
+        ],
+      ]),
+    );
+
+    final report = await runner.run(
+      profiles: const [profile],
+      scenarios: [defaultLocalTaskAgentWakeScenario()],
+    );
+
+    final result = report.results.single;
+    const trace = '[set_task_title,update_task_estimate] → [update_report]';
+    expect(result.toolCalls.map((call) => call.turn), [1, 1, 2]);
+    expect(result.turnTrace, trace);
+    expect(result.toJson()['turns'], trace);
+    expect(result.toolCalls.first.toJson()['turn'], 1);
+    expect(report.toMarkdown(), contains('| $trace |'));
   });
 
   test('runner classifies invalid tool arguments', () async {

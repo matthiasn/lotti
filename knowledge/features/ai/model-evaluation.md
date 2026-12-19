@@ -5,7 +5,7 @@ description: One-call model assessment over Lotti's live harnesses, with explici
 resource: ../../../tool/lotti_gym.py
 tags: [ai, evaluation, benchmarking, model-selection, lotti-gym]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-18T21:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-19T23:00:00Z }
 stale_after: 2027-03-13
 sources:
   - id: day-requests
@@ -488,6 +488,17 @@ For the standalone conversation harness, `LOCAL_TASK_AGENT_EVAL_STRICT=1`
 makes deterministic failures fail the test; its diagnostic default still writes
 weak results. `LOCAL_TASK_AGENT_EVAL_JSON` and `LOCAL_TASK_AGENT_EVAL_MARKDOWN` choose its
 artifact paths; otherwise it writes to the system temporary directory.
+
+Each tool call in its JSON carries the `turn` that made it, and each case a
+`turns` trace in the shape of the app's wake log line —
+`[set_task_title,add_multiple_checklist_items] → [update_report]`, one bracket
+per assistant turn — which the Markdown table shows as its tool calls. It is a
+measurement, not a check: no case fails for spreading calls over turns. Two
+scenarios exist for what it shows. `new_task_dictation` is a fresh task
+dictated while its timer runs, where a title, a language, the timer's text
+and a checklist are all warranted and none needs another's result.
+`open_pull_request` is a task whose linked pull request the wake read as
+open, where calling `refresh_pull_requests` fails the case.
 `tool/melious_task_agent_model_eval.sh` retains its artifacts under
 `build/task_agent_model_eval/` by default; `LOCAL_TASK_AGENT_EVAL_OUTPUT_ROOT`
 relocates them outside the repository. Gym supplies explicit selectors and output paths, so
