@@ -883,7 +883,7 @@ void main() {
         );
         // Checked against the event's tasks and earlier follow-ups first.
         when(
-          () => mockJournalRepository.getLinkedEntities(
+          () => mockJournalRepository.getLinkedEntitiesIncludingPrivate(
             linkedTo: any(named: 'linkedTo'),
           ),
         ).thenAnswer((_) async => const []);
@@ -1306,10 +1306,17 @@ void main() {
       test("are the event's live linked tasks, and the follow-ups awaiting "
           'the user or dismissed — normalized', () async {
         when(
-          () => mockJournalRepository.getLinkedEntities(linkedTo: eventId),
+          () => mockJournalRepository.getLinkedEntitiesIncludingPrivate(
+            linkedTo: eventId,
+          ),
         ).thenAnswer(
           (_) async => [
-            TestTaskFactory.create(id: 't1', title: '  Thank PIP '),
+            // Private, read all the same.
+            TestTaskFactory.create(
+              id: 't1',
+              title: '  Thank PIP ',
+              private: true,
+            ),
             () {
               final deleted = TestTaskFactory.create(
                 id: 't2',

@@ -695,8 +695,8 @@ class EventAgentWorkflow with AgentErrorLogging {
 
   /// The titles, normalized ([EventAgentStrategy.normalizeFollowUpTitle]),
   /// a new follow-up of [agentId]'s for [eventId] must not repeat: every live
-  /// task linked from the event — a confirmed follow-up among them, or one
-  /// the user added — and every follow-up still awaiting the user or that
+  /// task linked from the event, private ones included — a confirmed
+  /// follow-up among them, or one the user added — and every follow-up still awaiting the user or that
   /// they dismissed. A confirmed follow-up whose task was deleted since may
   /// be proposed again. Read over the people directory's window, as
   /// [hasPendingNote] is.
@@ -713,9 +713,12 @@ class EventAgentWorkflow with AgentErrorLogging {
       _ => null,
     };
     final titles = <String>{
-      for (final entity in await journalRepository.getLinkedEntities(
-        linkedTo: eventId,
-      ))
+      // A private task counts while private entries are hidden: the set
+      // never reaches the model, and a duplicate is a duplicate.
+      for (final entity
+          in await journalRepository.getLinkedEntitiesIncludingPrivate(
+            linkedTo: eventId,
+          ))
         if (entity is Task && entity.meta.deletedAt == null)
           EventAgentStrategy.normalizeFollowUpTitle(entity.data.title),
     };

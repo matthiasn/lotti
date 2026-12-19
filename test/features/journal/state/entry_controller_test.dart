@@ -1553,7 +1553,10 @@ void main() {
       });
       tearDown(getIt.unregister<EntitiesCacheService>);
 
-      Future<EntryController> controllerFor(JournalEntity event) async {
+      Future<EntryController> controllerFor(
+        JournalEntity event, {
+        DomainLogger? logger,
+      }) async {
         when(
           () => mockJournalDb.journalEntityById(eventId),
         ).thenAnswer((_) async => event);
@@ -1562,6 +1565,7 @@ void main() {
             entryCategoryMoveProvider.overrideWithValue(categoryMove),
             eventAgentServiceProvider.overrideWithValue(agents),
             inferenceBackfillQueueProvider.overrideWith(() => backfill),
+            if (logger != null) domainLoggerProvider.overrideWithValue(logger),
           ],
         );
         await container.read(entryControllerProvider(eventId).future);
@@ -1665,6 +1669,33 @@ void main() {
           expect(backfill.caughtUp, isEmpty);
         },
       );
+
+      test('an event that cannot be read back after the move is logged, '
+          'and starts and queues nothing', () async {
+        when(() => categoryMove.move(eventId, any())).thenAnswer((_) async {
+          when(
+            () => mockJournalDb.journalEntityById(eventId),
+          ).thenThrow(StateError('db closed'));
+          return true;
+        });
+        final logger = MockDomainLogger();
+        final notifier = await controllerFor(
+          testRehearsalEvent,
+          logger: logger,
+        );
+
+        expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+        verify(
+          () => logger.error(
+            LogDomain.agentWorkflow,
+            any<Object>(that: isA<StateError>()),
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
+            message: 'Failed to read an event given a category',
+          ),
+        ).called(1);
+        verifyNever(() => agents.getEventAgentForEvent(any()));
+        expect(backfill.caughtUp, isEmpty);
+      });
 
       test('a failing agent lookup is logged, the move still reported and '
           'the media still caught up', () async {
