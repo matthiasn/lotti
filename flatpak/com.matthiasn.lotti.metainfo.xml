@@ -40,6 +40,16 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.143" date="2026-12-19">
+      <description>
+        <p>Added: the event's agent card offers to analyse a photo that was missed. As on a task, a photo whose analysis never ran, or failed, gets a row in the agent's card: confirm runs it in the light of the event, dismiss hides it. Nothing runs until you confirm.</p>
+        <p>Added: the event agent can read who was with the event, and stops repeating follow-ups. It looks up the names of the people on the event before writing about them, and it no longer suggests a follow-up task the event already has, one still waiting for you, or one you dismissed.</p>
+        <p>Changed: an event with a person now counts as being in touch. Before, only a check-in reset a person's reminder rhythm, so an evening spent together at an event still left them marked overdue. An event the person was added to now counts once it has started, unless it was cancelled, missed or postponed. The People list and the person's page say when you last saw them and when they are next due from it. The reminder waits a full rhythm from that day. On the person's timeline these rows and their filter now say "Event" instead of "Meeting".</p>
+        <p>Changed: a voice memo on an event's timeline shows what was said. Its summary leads when it has one, otherwise the transcript; "Show more" opens the whole transcript, and the memo plays from its entry.</p>
+        <p>Changed: listening to a summary can be paused, skipped and read along. "Listen" under the task summary's header reads the whole report, says about how long it runs, and then pauses and continues, jumps back or forward 15 seconds and changes the speed. On the companion's stage a scrub bar and the text to read along join her, the sentence she is on highlighted. The on-device voice starts after its first sentences instead of the whole report, and Markdown symbols are no longer read out.</p>
+        <p>Fixed: photos added to an event before it had a category were never analysed. Setting the category ran image analysis only when the category also started an event agent, although a photo added afterwards is analysed with no agent at all. Setting the category now analyses the photos the event already holds, and transcribes its voice memos, whenever the category's automatic inference covers them.</p>
+      </description>
+    </release>
     <release version="1.1.142" date="2026-12-19">
       <description>
         <p>Removed: two Daily OS settings that no longer did anything are gone. The planning time limit under "Settings → Daily OS" and the "Day plan results" switch under "Settings → Notifications" both belonged to the background day drafts the planning chat replaced. A chat turn now always gets 90 seconds, and any day plan result an older version left in the bell stays there without a phone notification. Leftover background drafting jobs are cleared when the app starts.</p>

@@ -4,6 +4,49 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.143]
+
+### Added
+
+- **The event's agent card offers to analyse a photo that was missed.** As on
+  a task, a photo whose analysis never ran, or failed, gets a row in the
+  agent's card: confirm runs it in the light of the event, dismiss hides it.
+  Nothing runs until you confirm.
+- **The event agent can read who was with the event, and stops repeating
+  follow-ups.** It looks up the names of the people on the event before
+  writing about them, and it no longer suggests a follow-up task the event
+  already has, one still waiting for you, or one you dismissed.
+
+### Changed
+
+- **An event with a person now counts as being in touch.** Before, only a
+  check-in reset a person's reminder rhythm, so an evening spent together
+  at an event still left them marked overdue. An event the person was added
+  to now counts once it has started, unless it was cancelled, missed or
+  postponed. The People list and the person's page say when you last saw
+  them and when they are next due from it. The reminder waits a full rhythm
+  from that day. On the person's timeline these rows and their filter now
+  say *Event* instead of *Meeting*.
+- **A voice memo on an event's timeline shows what was said.** Its summary
+  leads when it has one, otherwise the transcript; *Show more* opens the
+  whole transcript, and the memo plays from its entry.
+- **Listening to a summary can be paused, skipped and read along.** *Listen*
+  under the task summary's header reads the whole report, says about how
+  long it runs, and then pauses and continues, jumps back or forward 15
+  seconds and changes the speed. On the companion's stage a scrub bar and
+  the text to read along join her, the sentence she is on highlighted. The
+  on-device voice starts after its first sentences instead of the whole
+  report, and Markdown symbols are no longer read out.
+
+### Fixed
+
+- **Photos added to an event before it had a category were never analysed.**
+  Setting the category ran image analysis only when the category also started
+  an event agent, although a photo added afterwards is analysed with no agent
+  at all. Setting the category now analyses the photos the event already
+  holds, and transcribes its voice memos, whenever the category's automatic
+  inference covers them.
+
 ## [1.1.142]
 
 ### Removed
