@@ -116,6 +116,7 @@ class RelationshipBriefingCard extends ConsumerStatefulWidget {
   const new({
     required this.relationship,
     required this.checkIns,
+    this.lastMeeting,
     this.folded = false,
     super.key,
   });
@@ -134,6 +135,10 @@ class RelationshipBriefingCard extends ConsumerStatefulWidget {
   /// of the "new check-in" that made a briefing out of date; the count feeds
   /// the empty and running states.
   final List<CheckInEntry> checkIns;
+
+  /// The newest event with the person that happened: contact the cadence
+  /// counts from as from a check-in (ADR 0200).
+  final JournalEvent? lastMeeting;
 
   @override
   ConsumerState<RelationshipBriefingCard> createState() =>
@@ -320,6 +325,7 @@ class _RelationshipBriefingCardState
     final item = (
       relationship: relationship,
       lastCheckIn: widget.checkIns.firstOrNull,
+      lastMeeting: widget.lastMeeting,
     );
     final enrolled = isEnrolled(relationship);
     final agentId = _agentId;

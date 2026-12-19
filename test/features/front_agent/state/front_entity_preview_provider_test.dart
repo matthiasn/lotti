@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,9 @@ import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/entry_link.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
@@ -27,6 +31,7 @@ import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/utils/cache_extension.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -335,7 +340,72 @@ void main() {
         when(
           () => journalDb.getCheckInsForRelationship(any()),
         ).thenAnswer((_) async => const []);
+        when(
+          () =>
+              journalDb.typedLinksForTaskIds(any(), types: any(named: 'types')),
+        ).thenAnswer((_) async => const []);
+        when(
+          () => journalDb.getLiveEntitiesOfTypesByIds(
+            any(),
+            types: any(named: 'types'),
+          ),
+        ).thenAnswer((_) async => const []);
       });
+
+      // ADR 0200: the row her chat shows dates the last contact as the
+      // People list does, so an event with the person rides along.
+      test(
+        'carries the newest event on their timeline that happened',
+        () async {
+          final at = DateTime(2026, 11, 6, 19);
+          final dinner = JournalEvent(
+            meta: testRelationship.meta.copyWith(
+              id: 'dinner',
+              dateFrom: at,
+              dateTo: at,
+            ),
+            data: const EventData(
+              title: 'Dinner',
+              stars: 0,
+              status: EventStatus.completed,
+            ),
+          );
+          stubEntity(anna, testRelationship);
+          when(
+            () => journalDb.typedLinksForTaskIds(
+              {anna},
+              types: {'RelationshipLink'},
+            ),
+          ).thenAnswer(
+            (_) async => [
+              EntryLink.relationship(
+                id: 'link',
+                fromId: anna,
+                toId: 'dinner',
+                createdAt: at,
+                updatedAt: at,
+                vectorClock: null,
+              ),
+            ],
+          );
+          when(
+            () => journalDb.getLiveEntitiesOfTypesByIds(
+              {'dinner'},
+              types: {'JournalEvent'},
+            ),
+          ).thenAnswer((_) async => [dinner]);
+
+          final preview = await withClock(
+            Clock.fixed(DateTime(2026, 11, 8)),
+            () => read(FrontEntityKind.person, anna),
+          );
+
+          expect(
+            preview,
+            FrontPersonPreview(person: testRelationship, lastMeeting: dinner),
+          );
+        },
+      );
 
       test('is the person with their newest check-in', () async {
         final newest = checkIn('c2', DateTime(2026, 11, 6));
@@ -377,6 +447,66 @@ void main() {
         stubEntity(testTask.meta.id, testTask);
         expect(await read(FrontEntityKind.person, testTask.meta.id), isNull);
         verifyNever(() => journalDb.getCheckInsForRelationship(any()));
+      });
+
+      test('follows their events and the private toggle: a synced '
+          'cancellation, which notifies only the event, drops the event; '
+          'showing private entries again re-reads', () async {
+        final at = DateTime(2026, 11, 6, 19);
+        JournalEvent dinner(EventStatus status) => JournalEvent(
+          meta: testRelationship.meta.copyWith(
+            id: 'dinner',
+            dateFrom: at,
+            dateTo: at,
+          ),
+          data: EventData(title: 'Dinner', stars: 0, status: status),
+        );
+        stubEntity(anna, testRelationship);
+        when(
+          () => journalDb.typedLinksForTaskIds(
+            {anna},
+            types: {'RelationshipLink'},
+          ),
+        ).thenAnswer(
+          (_) async => [
+            EntryLink.relationship(
+              id: 'link',
+              fromId: anna,
+              toId: 'dinner',
+              createdAt: at,
+              updatedAt: at,
+              vectorClock: null,
+            ),
+          ],
+        );
+        void stubEvents(List<JournalEntity> events) => when(
+          () => journalDb.getLiveEntitiesOfTypesByIds(
+            {'dinner'},
+            types: {'JournalEvent'},
+          ),
+        ).thenAnswer((_) async => events);
+        Future<JournalEvent?> lastMeeting() async => (await container.read(
+          frontEntityPreviewProvider((FrontEntityKind.person, anna)).future,
+        ) as FrontPersonPreview?)?.lastMeeting;
+
+        stubEvents([dinner(EventStatus.completed)]);
+        expect(
+          (await read(
+            FrontEntityKind.person,
+            anna,
+          ) as FrontPersonPreview?)?.lastMeeting,
+          isNotNull,
+        );
+
+        stubEvents([dinner(EventStatus.cancelled)]);
+        updates.add({'dinner'});
+        await pumpEventQueue();
+        expect(await lastMeeting(), isNull);
+
+        stubEvents([dinner(EventStatus.completed)]);
+        updates.add({privateToggleNotification});
+        await pumpEventQueue();
+        expect(await lastMeeting(), isNotNull);
       });
 
       test('follows the person: a check-in about them shows', () async {

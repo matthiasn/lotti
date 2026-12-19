@@ -283,10 +283,11 @@ class FrontProjectPreview extends FrontEntityPreview {
       'FrontProjectPreview($entityId, $completedTaskCount/$totalTaskCount)';
 }
 
-/// A person as their preview card shows them: the person, and their newest
-/// check-in — the row the People list draws for them.
+/// A person as their preview card shows them: the person, their newest
+/// check-in and their newest event that happened — the row the People list
+/// draws for them.
 class FrontPersonPreview extends FrontEntityPreview {
-  new({required this.person, this.lastCheckIn})
+  new({required this.person, this.lastCheckIn, this.lastMeeting})
     : super(entityId: person.meta.id, entityKind: FrontEntityKind.person);
 
   final RelationshipEntry person;
@@ -294,14 +295,18 @@ class FrontPersonPreview extends FrontEntityPreview {
   /// Null for a person with no check-in yet.
   final CheckInEntry? lastCheckIn;
 
+  /// Null for a person with no event that happened yet.
+  final JournalEvent? lastMeeting;
+
   @override
   bool operator ==(Object other) =>
       other is FrontPersonPreview &&
       other.person == person &&
-      other.lastCheckIn == lastCheckIn;
+      other.lastCheckIn == lastCheckIn &&
+      other.lastMeeting == lastMeeting;
 
   @override
-  int get hashCode => Object.hash(person, lastCheckIn);
+  int get hashCode => Object.hash(person, lastCheckIn, lastMeeting);
 
   @override
   String toString() => 'FrontPersonPreview($entityId, ${person.data.title})';

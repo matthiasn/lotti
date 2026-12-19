@@ -17,7 +17,8 @@ void main() {
   List<Override> overrides() => [
     relationshipsListControllerProvider.overrideWith(
       () => FixedPeopleList([
-        for (final person in people) (relationship: person, lastCheckIn: null),
+        for (final person in people)
+          (relationship: person, lastMeeting: null, lastCheckIn: null),
       ]),
     ),
   ];

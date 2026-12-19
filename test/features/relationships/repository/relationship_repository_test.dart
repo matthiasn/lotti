@@ -1183,6 +1183,90 @@ void main() {
           data: relationshipData(),
         );
 
+    setUp(() {
+      when(
+        () => mockDb.typedLinksForTaskIds(any(), types: any(named: 'types')),
+      ).thenAnswer((_) async => []);
+    });
+
+    // ADR 0200: an event with the person that took place is contact, so it
+    // orders the list and dates their last contact as a check-in would.
+    test('counts an event that took place as the last contact, read in bulk '
+        'from the links, and no event called off or on someone else', () async {
+      final anna = trackedSince('anna', DateTime(2026, 8, 1, 9));
+      final ben = trackedSince('ben', DateTime(2026, 8, 5));
+      when(() => mockDb.getRelationships())
+          .thenAnswer((_) async => [anna, ben]);
+      when(() => mockDb.latestCheckIns()).thenAnswer(
+        (_) async => {
+          'anna': CheckInEntry(
+            meta: meta('check-anna').copyWith(
+              dateFrom: DateTime(2026, 8, 12),
+              dateTo: DateTime(2026, 8, 12),
+            ),
+            data: const CheckInData(
+              relationshipId: 'anna',
+              interactionType: CheckInInteractionType.call,
+            ),
+          ),
+        },
+      );
+      EntryLink link(String from, String to) => EntryLink.relationship(
+        id: '$from=>$to',
+        fromId: from,
+        toId: to,
+        createdAt: DateTime(2026, 8),
+        updatedAt: DateTime(2026, 8),
+        vectorClock: null,
+      );
+      JournalEvent event(String id, DateTime at, EventStatus status) =>
+          JournalEvent(
+            meta: meta(id).copyWith(dateFrom: at, dateTo: at),
+            data: EventData(title: id, stars: 0, status: status),
+          );
+      final dinner = event(
+        'dinner',
+        DateTime(2026, 8, 14, 19),
+        EventStatus.completed,
+      );
+      final skipped = event(
+        'skipped',
+        DateTime(2026, 8, 15),
+        EventStatus.cancelled,
+      );
+      when(
+        () => mockDb.typedLinksForTaskIds(
+          {'anna', 'ben'},
+          types: {'RelationshipLink'},
+        ),
+      ).thenAnswer(
+        (_) async => [
+          link('ben', 'dinner'),
+          link('anna', 'skipped'),
+          // A link into a person is not one of theirs.
+          link('dinner', 'anna'),
+        ],
+      );
+      when(
+        () => mockDb.getLiveEntitiesOfTypesByIds(
+          {'dinner', 'skipped'},
+          types: {'JournalEvent'},
+        ),
+      ).thenAnswer((_) async => [dinner, skipped]);
+
+      final items = await withClock(
+        Clock.fixed(DateTime(2026, 8, 20)),
+        repository.getRelationshipsByRecency,
+      );
+
+      expect(items.map((item) => item.relationship.id), ['ben', 'anna']);
+      expect(items.first.lastMeeting, dinner);
+      expect(items.first.lastContactIsMeeting, isTrue);
+      expect(items.first.lastContactAt, DateTime(2026, 8, 14, 19));
+      expect(items.last.lastMeeting, isNull);
+      expect(items.last.lastContactAt, DateTime(2026, 8, 12));
+    });
+
     test(
       'orders by last check-in, falling back to tracking start',
       () async {
@@ -1217,7 +1301,7 @@ void main() {
           items.map((item) => item.relationship.id),
           ['anna', 'cara', 'ben'],
         );
-        expect(items.first.lastCheckInAt, DateTime(2026, 8, 12));
+        expect(items.first.lastContactAt, DateTime(2026, 8, 12));
         // The whole check-in rides along, so the list can say what the last
         // contact was, not only when.
         expect(
@@ -1225,7 +1309,7 @@ void main() {
           CheckInInteractionType.videoCall,
         );
         // Cara has no check-in: recency is her tracking start.
-        expect(items[1].lastCheckInAt, isNull);
+        expect(items[1].lastContactAt, isNull);
         expect(items[1].lastCheckIn, isNull);
       },
     );

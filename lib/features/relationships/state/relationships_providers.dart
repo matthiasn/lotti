@@ -21,6 +21,10 @@ bool _touchesRelationships(Set<String> affectedIds) =>
     affectedIds.contains(relationshipNotification) ||
     affectedIds.contains(checkInNotification) ||
     affectedIds.contains(privateToggleNotification) ||
+    // An event, or a person added to or taken off one, can change a row's
+    // last contact (ADR 0200).
+    affectedIds.contains(eventNotification) ||
+    affectedIds.contains(linkNotification) ||
     affectedIds.any((id) => id.startsWith(relationshipEntityUpdatePrefix));
 
 /// All non-deleted relationships with their latest check-in time, most

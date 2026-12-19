@@ -48,6 +48,10 @@ sources:
     resource: ../../docs/adr/0138-a-persons-timeline-is-their-relationship-links.md
     title: ADR 0138 — a person's timeline is their relationship links
     last_modified: 2026-10-15
+  - id: adr-0200
+    resource: ../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md
+    title: ADR 0200 — an event with a person counts as contact
+    last_modified: 2026-12-19
   - id: adr-0175
     resource: ../../docs/adr/0175-relationship-agents-recall-what-facts-do-not-list.md
     title: ADR 0175 — relationship agents recall what FACTS do not list
@@ -640,6 +644,18 @@ kept on the raw row before deserialising — and `getRelationshipsByRecency`
 joins the result in Dart as `RelationshipListItem.lastCheckIn`. Every half
 routes through `_queryWithPrivateFilter`, so a hidden check-in does not leak
 into recency ordering or into the status line.
+
+An event the person was added to is contact too, once it has begun and took
+place ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)).
+`getRelationshipsByRecency` reads every person's live `RelationshipLink`s in one
+query (`typedLinksForTaskIds`), then the events among their targets in one
+more (`getLiveEntitiesOfTypesByIds`, private filter applied), and keeps each
+person's newest that happened (`relationshipLastMeeting`) as
+`RelationshipListItem.lastMeeting`. `lastContactAt` is the later of the two,
+and it orders the list, dates the status line and the cadence. A row whose
+last contact is an event reads *In person*. The list re-reads on any event
+write (`eventNotification`) and any link write (`linkNotification`), so
+adding a person to an event, or cancelling one, moves their row at once.
 
 # The People list and the desktop split
 
@@ -1316,7 +1332,7 @@ flowchart TD
   G --> R[re-arm daily cadence wake<br/>skip if unchanged]
   R --> E{"important AND the person active?"}
   E -->|no| OK2["retire active banners, clear OS reminders —<br/>the tick keeps checking"]
-  E --> D["derive: newest check-in (unfiltered)<br/>?? tracking start, + cadenceDays<br/>(default 30) → ok | due"]
+  E --> D["derive: newest contact — check-in or event that happened<br/>(unfiltered) ?? tracking start, + cadenceDays<br/>(default 30) → ok | due"]
   D --> SW["sweep nudges: expire past staleAt,<br/>retire actives when cadence is ok<br/>(deterministic, skip-if-no-op)"]
   SW --> REG["recompute relationshipHealth register<br/>ONE row per agent, skip-if-identical"]
   REG --> N{"newly due?"}
@@ -1347,7 +1363,8 @@ Four decisions keep multi-device runs convergent (ADR 0059 Decision 2):
   never used on one. Its *calendar day* is the day the components name
   (`relationshipCalendarDay`), and its *instant* is the components rebuilt
   through the stored offset (`storedInstant` in `lib/utils/stored_instant.dart`). The due day is
-  the newest check-in's calendar day plus `cadenceDays`, counted on day
+  the newest contact's calendar day plus `cadenceDays` — a check-in, or an
+  event with the person that happened (ADR 0200) — counted on day
   keys (`relationshipDueDay`) rather than by adding hours, so DST moves
   nothing; the register's `referenceAt` and `lastCheckInAt` are stored
   instants, and the facts the model reads take the check-in's day from its
@@ -1482,10 +1499,11 @@ removed:
   calls (`getLinksToMultiple` over `agent_event` links, then
   `getLatestReportsByAgentIds`); a failed read is logged and the wake goes
   on without recaps — then the upcoming meetings. A past meeting
-  is not a check-in and does not move the cadence (Phase A counts it as
-  evidence only), but the system prompt tells the model it is time spent
-  together, so a person seen last week no longer reads as one with nothing
-  on record.
+  is contact: the cadence counts from the newest one as from a check-in
+  (ADR 0200), and `CADENCE` names it as `lastMeeting` with
+  `daysSinceLastMeeting` beside `lastCheckIn`. The system prompt tells the
+  model a meeting is time spent together, so a person seen last week no
+  longer reads as one with nothing on record.
 
   **A photo added to a check-in is described the way a photo dropped on a
   task is.** `CheckInPhotoAnalysisTrigger` runs the shared profile automation
@@ -2941,7 +2959,7 @@ Four properties carry the design:
   to fix an alarm the next daily tick re-derives anyway.
 
 **Nothing fires the day before.** The cadence lapses on the due day — the
-newest check-in's calendar day plus the cadence — so a weekly person called on
+newest contact's calendar day plus the cadence — so a weekly person called on
 a Monday is due the next Monday, and a daily one the day after the call. On the
 day before, the register says `ok`, no escalation arms and no banner may
 speak; the OS reminder was armed for the due day's 09:00 when the check-in

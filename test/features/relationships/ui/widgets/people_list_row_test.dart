@@ -1,6 +1,8 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/check_in_data.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/features/design_system/components/lists/grouped_card_row_surface.dart';
@@ -60,6 +62,7 @@ void main() {
             ),
       ),
     ),
+    lastMeeting: null,
     lastCheckIn: lastCheckInAt == null
         ? null
         : CheckInEntry(
@@ -252,6 +255,40 @@ void main() {
               .dy,
         ),
       );
+    });
+
+    // ADR 0200: time together at an event is contact, read as in person.
+    testWidgets('an event after the last check-in is the last contact: in '
+        'person, its time, and the cadence counted from it', (tester) async {
+      // Weekly; the call on 3 Aug alone would be 3 days overdue.
+      final called = item(lastCheckInAt: DateTime(2026, 8, 3, 9));
+      final dinner = DateTime(2026, 8, 12, 19);
+      await pump(tester, (
+        relationship: called.relationship,
+        lastCheckIn: called.lastCheckIn,
+        lastMeeting: JournalEvent(
+          meta: Metadata(
+            id: 'dinner',
+            createdAt: dinner,
+            updatedAt: dinner,
+            dateFrom: dinner,
+            dateTo: dinner,
+          ),
+          data: const EventData(
+            title: 'Dinner',
+            stars: 0,
+            status: EventStatus.completed,
+          ),
+        ),
+      ));
+
+      expect(
+        find.text('In person · Yesterday 19:00 · Weekly', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.textContaining('overdue'), findsNothing);
+      // Due 19 Aug, a week from the dinner.
+      expect(find.text('Due Wed'), findsOneWidget);
     });
 
     testWidgets('due within the week: the weekday', (tester) async {

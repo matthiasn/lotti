@@ -105,7 +105,7 @@ int? effectiveCadenceDaysOf(RelationshipEntry relationship) {
 /// negative while still ahead — or null for a person who is not enrolled.
 int? peopleOverdueDaysOf(RelationshipListItem item, {DateTime? now}) =>
     cadenceOverdueDays(
-      lastCheckInAt: item.lastCheckInAt,
+      lastCheckInAt: item.lastContactAt,
       trackingStartedAt: item.relationship.meta.dateFrom,
       cadenceDays: effectiveCadenceDaysOf(item.relationship),
       now: now,
@@ -114,7 +114,7 @@ int? peopleOverdueDaysOf(RelationshipListItem item, {DateTime? now}) =>
 /// When the cadence lapses, or null for a person who is not enrolled.
 DateTime? peopleDueDateOf(RelationshipListItem item, {DateTime? now}) =>
     cadenceDueDate(
-      lastCheckInAt: item.lastCheckInAt,
+      lastCheckInAt: item.lastContactAt,
       trackingStartedAt: item.relationship.meta.dateFrom,
       cadenceDays: effectiveCadenceDaysOf(item.relationship),
       now: now,
@@ -181,7 +181,7 @@ bool peopleCadencePillRestatesBand(PeopleCadencePillKind kind) =>
 /// The most recent contact, or the tracking start for a person without one,
 /// so a freshly added person sorts to the top of their band.
 DateTime peopleRecencyOf(RelationshipListItem item) =>
-    item.lastCheckInAt ?? item.relationship.meta.dateFrom;
+    item.lastContactAt ?? item.relationship.meta.dateFrom;
 
 /// How a band orders its rows — each by the thing that band is *about*.
 ///

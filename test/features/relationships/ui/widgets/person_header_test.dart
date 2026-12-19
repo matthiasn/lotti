@@ -897,7 +897,11 @@ void main() {
         await tester.pumpWidget(
           makeTestableWidgetWithScaffold(
             PersonHeaderBlock(
-              item: (relationship: filed, lastCheckIn: lastCheckIn),
+              item: (
+                relationship: filed,
+                lastMeeting: null,
+                lastCheckIn: lastCheckIn,
+              ),
             ),
             overrides: [entitiesCacheServiceProvider.overrideWithValue(cache)],
           ),

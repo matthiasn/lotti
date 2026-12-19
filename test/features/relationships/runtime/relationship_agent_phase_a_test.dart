@@ -11,6 +11,8 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/nudge_models.dart';
@@ -547,6 +549,75 @@ void main() {
       expect(derivation.lastEvidenceAt, noted);
       expect(derivation.lastCheckInAt, call);
       expect(derivation.lastCheckInDay, DateTime.utc(2026, 8, 10));
+    });
+
+    // ADR 0200: an event with the person that took place is contact — time
+    // together — so the cadence counts from it exactly as from a check-in.
+    group('an event on the timeline', () {
+      final call = DateTime.utc(2026, 8, 10, 9);
+      final now = DateTime.utc(2026, 8, 20, 12);
+
+      JournalEntity event(
+        String id,
+        DateTime at, {
+        EventStatus status = EventStatus.completed,
+      }) => JournalEntity.event(
+        meta: meta(id, dateFrom: at, updatedAt: at),
+        data: EventData(title: 'Ice garden', stars: 0, status: status),
+      );
+
+      Future<RelationshipCadenceDerivation> derive(
+        List<JournalEntity> timeline,
+      ) async {
+        when(
+          () => relationshipRepository.getAllCheckInsForRelationship(
+            relationshipId,
+          ),
+        ).thenAnswer((_) async => [checkIn('c-1', call)]);
+        when(
+          () => relationshipRepository.getAllTimelineEntries(relationshipId),
+        ).thenAnswer((_) async => timeline);
+        return phaseA.deriveCadenceFacts(
+          agentId: agentId,
+          relationship: relationship(),
+          now: now,
+        );
+      }
+
+      test('that took place after the last check-in restarts the cadence '
+          'from its day', () async {
+        final met = DateTime.utc(2026, 8, 18, 20);
+
+        final derivation = await derive([event('e-1', met)]);
+
+        expect(derivation.referenceAt, met);
+        expect(derivation.dueDayUtc, DateTime.utc(2026, 8, 25));
+        expect(derivation.status, RelationshipCadenceStatus.ok);
+        // The check-in facts stay the check-in's own.
+        expect(derivation.lastCheckInAt, call);
+      });
+
+      test('called off, not begun yet, or older than the last check-in, '
+          'leaves the cadence on the check-in', () async {
+        final derivation = await derive([
+          event(
+            'cancelled',
+            DateTime.utc(2026, 8, 18),
+            status: EventStatus.cancelled,
+          ),
+          event(
+            'missed',
+            DateTime.utc(2026, 8, 18),
+            status: EventStatus.missed,
+          ),
+          event('ahead', DateTime.utc(2026, 8, 21)),
+          event('older', DateTime.utc(2026, 8, 5)),
+        ]);
+
+        expect(derivation.referenceAt, call);
+        expect(derivation.dueDayUtc, DateTime.utc(2026, 8, 17));
+        expect(derivation.status, RelationshipCadenceStatus.due);
+      });
     });
 
     // Linking an older note, or taking an entry off, changes what the

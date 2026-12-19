@@ -10729,10 +10729,10 @@
   "@relationshipTimelineFilterEmpty": {
     "description": "Person timeline: the selected filter matches no rows."
   },
-  "relationshipTimelineFilterMeetings": "Meetings",
+  "relationshipTimelineFilterMeetings": "Events",
   "relationshipTimelineFilterNotes": "Notes",
   "relationshipTimelineFilterPhotos": "Photos",
-  "relationshipTimelineMeeting": "Meeting",
+  "relationshipTimelineMeeting": "Event",
   "relationshipTimelineMeetingCalledOff": "Called off",
   "@relationshipTimelineMeetingCalledOff": {
     "description": "A meeting that was cancelled, missed or postponed."

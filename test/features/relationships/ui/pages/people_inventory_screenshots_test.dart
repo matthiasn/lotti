@@ -728,9 +728,10 @@ void main() {
   final hana = person(_hanaId, title: 'Hana Iceberg');
 
   final listItems = <RelationshipListItem>[
-    (relationship: pip, lastCheckIn: pipCheckIns.first),
+    (relationship: pip, lastMeeting: null, lastCheckIn: pipCheckIns.first),
     (
       relationship: tilly,
+      lastMeeting: null,
       lastCheckIn: checkIn(
         'check-tilly',
         relationshipId: _tillyId,
@@ -740,6 +741,7 @@ void main() {
     ),
     (
       relationship: skua,
+      lastMeeting: null,
       lastCheckIn: checkIn(
         'check-skua',
         relationshipId: _skuaId,
@@ -749,6 +751,7 @@ void main() {
     ),
     (
       relationship: mo,
+      lastMeeting: null,
       lastCheckIn: checkIn(
         'check-mo',
         relationshipId: _moId,
@@ -756,7 +759,7 @@ void main() {
         type: CheckInInteractionType.message,
       ),
     ),
-    (relationship: hana, lastCheckIn: null),
+    (relationship: hana, lastMeeting: null, lastCheckIn: null),
   ];
 
   AgentReportEntity briefing({DateTime? createdAt, String band = 'thriving'}) =>

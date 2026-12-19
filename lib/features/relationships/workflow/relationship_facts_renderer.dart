@@ -11,13 +11,12 @@ import 'package:lotti/classes/relationship_trigger_tokens.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
-import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/features/nudges/logic/nudge_banner_snooze.dart';
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/features/relationships/model/relationship_calendar.dart';
 import 'package:lotti/features/relationships/model/relationship_health_metrics.dart';
+import 'package:lotti/features/relationships/model/relationship_meetings.dart';
 import 'package:lotti/features/relationships/runtime/relationship_agent_phase_a.dart';
-import 'package:lotti/utils/stored_instant.dart';
 
 /// How many recent check-ins feed the FACTS block (ADR 0040 Decision 4:
 /// bounded context keeps briefings explainable and token budgets fixed).
@@ -54,29 +53,26 @@ const relationshipUpcomingMeetingLookback = 5;
 const relationshipPastMeetingLookback = 10;
 
 /// The meetings on a person's timeline that have already started and took
-/// place ([eventTookPlace]: not cancelled, missed or postponed), newest
-/// first, bounded by [relationshipPastMeetingLookback]: time the user spent
+/// place ([relationshipMeetingHappened]: not cancelled, missed or
+/// postponed), newest first, bounded by [relationshipPastMeetingLookback]: time the user spent
 /// with the person. The workflow reads event recaps for these only, the way
 /// [relationshipTimelineMedia] bounds the photo descriptions it reads.
 List<JournalEvent> relationshipPastMeetings(
   List<JournalEntity> entries,
   DateTime now,
 ) {
-  final from = now.toUtc();
   return (entries
           .whereType<JournalEvent>()
-          .where((e) => eventTookPlace(e) && !_meetingStart(e).isAfter(from))
+          .where((e) => relationshipMeetingHappened(e, now))
           .toList()
-        ..sort((a, b) => _meetingStart(b).compareTo(_meetingStart(a))))
+        ..sort(
+          (a, b) => relationshipMeetingStart(
+            b,
+          ).compareTo(relationshipMeetingStart(a)),
+        ))
       .take(relationshipPastMeetingLookback)
       .toList();
 }
-
-/// A meeting's start rebuilt with its stored offset (ADR 0114): a meeting
-/// written on a device in another zone is ahead or behind by the same
-/// instant on every device.
-DateTime _meetingStart(JournalEvent e) =>
-    storedInstant(e.meta.dateFrom, e.meta.utcOffset);
 
 /// The voice notes and photos on a person's timeline the FACTS block
 /// carries: the newest [relationshipTimelineMediaLookback] of each, newest
@@ -276,6 +272,20 @@ class RelationshipFactsRenderer {
         ..writeln(
           '- daysSinceLastCheckIn: '
           '${relationshipCalendarDaysBetween(lastCheckInDay, now.toLocal())}',
+        );
+    }
+    // Time spent together is contact: the cadence counts from it as from a
+    // check-in (ADR 0200), so the model sees why a person is on track.
+    if (relationshipLastMeeting(timelineEntries, now) case final meeting?) {
+      final day = relationshipCalendarDay(meeting.meta.dateFrom);
+      buffer
+        ..writeln(
+          '- lastMeeting: ${_dayKey(day)} (time spent together; counts as '
+          'contact like a check-in)',
+        )
+        ..writeln(
+          '- daysSinceLastMeeting: '
+          '${relationshipCalendarDaysBetween(day, now.toLocal())}',
         );
     }
 
@@ -544,11 +554,15 @@ class RelationshipFactsRenderer {
             .whereType<JournalEvent>()
             .where(
               (e) =>
-                  _meetingStart(e).isAfter(from) &&
-                  _meetingStart(e).isBefore(horizon),
+                  relationshipMeetingStart(e).isAfter(from) &&
+                  relationshipMeetingStart(e).isBefore(horizon),
             )
             .toList()
-          ..sort((a, b) => _meetingStart(a).compareTo(_meetingStart(b)));
+          ..sort(
+            (a, b) =>
+                relationshipMeetingStart(a)
+                    .compareTo(relationshipMeetingStart(b)),
+          );
     final meetings = ahead.take(relationshipUpcomingMeetingLookback);
     buffer.writeln(
       'UPCOMING MEETINGS (next $relationshipUpcomingMeetingDays days, '

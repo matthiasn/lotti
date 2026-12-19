@@ -12,6 +12,7 @@ import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/relationships/model/relationship_calendar.dart';
+import 'package:lotti/features/relationships/model/relationship_meetings.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/service/check_in_transcription_service.dart'
     show checkInTranscriptTimeout;
@@ -44,8 +45,9 @@ typedef RelationshipCadenceDerivation = ({
   RelationshipCadenceStatus? previousStatus,
   int cadenceDays,
 
-  /// The instant the cadence counts from, in UTC: the newest check-in's
-  /// `dateFrom`, or the person's own when there is none, rebuilt from the
+  /// The instant the cadence counts from, in UTC: the newest contact's
+  /// `dateFrom` — a check-in, or a meeting that happened (ADR 0200) — or the
+  /// person's own when there is none, rebuilt from the
   /// stored components and the entry's `utcOffset`
   /// ([storedInstant]) so every device derives the same instant
   /// — see the normalization note in `deriveCadenceFacts`. The same on
@@ -86,7 +88,7 @@ typedef RelationshipCadenceDerivation = ({
   String? lastEvidenceKey,
 
   /// The calendar day the cadence lapses, as a midnight-UTC day key: the
-  /// newest check-in's day on the writer's own calendar
+  /// newest contact's day on the writer's own calendar
   /// ([relationshipCalendarDay]) plus [cadenceDays]. Zone-free by
   /// construction — it is the episode key every device must agree on (see
   /// `deriveCadenceFacts`).
@@ -408,10 +410,11 @@ class RelationshipAgentPhaseA {
     // A note, voice note, photo or meeting on the person's timeline is
     // evidence the briefing reads too (ADR 0138 decision 6): writing or
     // editing one moves the watermark exactly as a touched check-in does.
-    // It does not move the cadence — only a check-in is contact.
-    for (final entry in await _relationshipRepository.getAllTimelineEntries(
+    // Of these only a meeting that happened is contact (ADR 0200), below.
+    final timelineEntries = await _relationshipRepository.getAllTimelineEntries(
       relationship.meta.id,
-    )) {
+    );
+    for (final entry in timelineEntries) {
       final changed = storedInstant(
         entry.meta.updatedAt,
         entry.meta.utcOffset,
@@ -433,12 +436,20 @@ class RelationshipAgentPhaseA {
         lastEvidenceKey = relationshipEvidenceKey(linksChangedAt);
       }
     }
-    // Baseline: the newest check-in, or tracking start (ADR 0039 — the
-    // first reminder fires one cadence after marking, never suppressed
-    // waiting for a first check-in). The person's own `dateFrom` stands in
-    // for the tracking start; the plan's R-10 asks whether `importantSince`
-    // should instead.
-    final reference = newest?.meta ?? relationship.meta;
+    // Baseline: the newest contact — a check-in, or a meeting with the
+    // person that has begun and took place (ADR 0200), whichever is later
+    // by its stored `dateFrom`, as check-ins are compared above — or
+    // tracking start (ADR 0039 — the first reminder fires one cadence after
+    // marking, never suppressed waiting for a first check-in). The person's
+    // own `dateFrom` stands in for the tracking start; the plan's R-10 asks
+    // whether `importantSince` should instead.
+    final meeting = relationshipLastMeeting(timelineEntries, now)?.meta;
+    final contact =
+        meeting != null &&
+            (newest == null || meeting.dateFrom.isAfter(newest.meta.dateFrom))
+        ? meeting
+        : newest?.meta;
+    final reference = contact ?? relationship.meta;
     final cadenceDays = relationshipShownCadenceDays(
       relationship.data.checkInCadenceDays,
     );

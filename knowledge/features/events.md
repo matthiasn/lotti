@@ -452,7 +452,9 @@ it on that person's page ([relationships](relationships.md)). There is no
 second "attendee" list to keep in step; adding someone to an event *is*
 putting the event on their timeline, so "what did I do with this person"
 (read from the person) and "who was at this event" (read from the event) are
-one fact.
+one fact. Once the event has begun and took place it is contact with each of
+them: their check-in cadence counts from it as from a check-in
+([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)).
 
 ![Who it was with](diagrams/events-4.svg)
 

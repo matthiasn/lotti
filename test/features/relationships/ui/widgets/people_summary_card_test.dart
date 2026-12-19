@@ -30,6 +30,7 @@ void main() {
         status: RelationshipStatus.active(id: 's', createdAt: at, utcOffset: 0),
       ),
     ),
+    lastMeeting: null,
     lastCheckIn: null,
   );
 

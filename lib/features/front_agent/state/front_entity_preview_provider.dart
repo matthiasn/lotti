@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/ai_response_type.dart';
@@ -14,10 +15,13 @@ import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/front_agent/model/front_entity_preview.dart';
 import 'package:lotti/features/journal/state/linked_ai_responses_controller.dart';
+import 'package:lotti/features/relationships/model/relationship_meetings.dart';
+import 'package:lotti/features/relationships/repository/person_timeline_repository.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/utils/cache_extension.dart';
 
 /// Which entity a preview is of: its kind and its id.
@@ -106,17 +110,33 @@ Future<FrontEntityPreview?> frontEntityPreview(
             .length,
       );
     case FrontEntityKind.person:
-      // A check-in about them names them too.
-      ref.watch(agentUpdateStreamProvider(id));
+      // Listening before the reads, as for a project: a check-in about them
+      // names them, a hidden private entry changes what shows, and each of
+      // their events joins once known — a synced edit notifies only its id.
+      final watched = <String>{id, privateToggleNotification};
+      final updates = ref
+          .watch(updateNotificationsProvider)
+          .updateStream
+          .listen((ids) {
+            if (ids.any(watched.contains)) ref.invalidateSelf();
+          });
+      ref.onDispose(updates.cancel);
       final db = ref.watch(journalDbProvider);
       final person = await db.journalEntityById(id);
       if (person is! RelationshipEntry || person.meta.deletedAt != null) {
         return null;
       }
       final checkIns = await db.getCheckInsForRelationship(id);
+      final eventIds = await personTimelineLinkTargets(db, id);
+      watched.addAll(eventIds);
+      final events = await db.getLiveEntitiesOfTypesByIds(
+        eventIds,
+        types: const {'JournalEvent'},
+      );
       return FrontPersonPreview(
         person: person,
         lastCheckIn: checkIns.firstOrNull,
+        lastMeeting: relationshipLastMeeting(events, clock.now()),
       );
   }
 }
