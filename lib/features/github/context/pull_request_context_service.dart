@@ -71,8 +71,17 @@ class PullRequestContextService implements PullRequestContextSource {
   Future<String> contextFor(
     String taskId, {
     required PullRequestContextAudience audience,
-  }) async =>
-      renderPullRequestContext(await forTask(taskId), audience: audience);
+  }) async => renderPullRequestContext(
+    await forTask(
+      taskId,
+      // The task agent decides checklist changes from this section, so its
+      // wake reads the way its own refresh does. It used to learn what a
+      // just-merged pull request did only by calling `refresh_pull_requests`,
+      // a model round trip that almost every wake spent on nothing.
+      agentRefresh: audience == PullRequestContextAudience.taskAgent,
+    ),
+    audience: audience,
+  );
 
   @override
   Future<String> refreshOpenFor(String taskId) async =>
@@ -84,7 +93,8 @@ class PullRequestContextService implements PullRequestContextSource {
   /// The task's pull requests, each refreshed now, in parallel. Empty while
   /// this device holds no GitHub token: then nothing is asked of GitHub.
   ///
-  /// With [agentRefresh] — the task agent's `refresh_pull_requests` — one
+  /// With [agentRefresh] — the task agent's wake and its
+  /// `refresh_pull_requests` — one
   /// stored as merged is not read again but shown as stored, and as current:
   /// a merge is final, so no later read can differ. And for every one merged
   /// or closed, the item waits until its summary is settled
@@ -109,7 +119,7 @@ class PullRequestContextService implements PullRequestContextSource {
   static bool _isMerged(PullRequestSnapshot? snapshot) =>
       snapshot?.status == PullRequestStatus.merged;
 
-  /// How long the agent's refresh waits for a merged or closed pull
+  /// How long the agent's wake or refresh waits for a merged or closed pull
   /// request's summary; past it, the item goes without one.
   final Duration summaryTimeout;
 
@@ -185,8 +195,8 @@ class PullRequestContextService implements PullRequestContextSource {
     );
   }
 
-  /// The summary of [snapshot]'s content, if one was written: a context
-  /// never waits for one.
+  /// The summary of [snapshot]'s content, if one was written. Reading it
+  /// never waits; the agent's read settles it first ([_settle]).
   Future<PullRequestSummary?> _summaryOf(
     PullRequestEntry entry,
     PullRequestSnapshot snapshot,

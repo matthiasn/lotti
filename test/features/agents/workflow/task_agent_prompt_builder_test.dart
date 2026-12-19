@@ -9,6 +9,70 @@ import '../test_utils.dart';
 void main() {
   group('TaskAgentPromptBuilder.buildSystemPrompt', () {
     test(
+      'the full scaffold asks for every change in one turn where it tells '
+      'the agent to call its tools, with the report in a later turn',
+      () {
+        final full = TaskAgentPromptBuilder.buildSystemPrompt(
+          version: makeTestTemplateVersion(),
+          soulVersion: null,
+        );
+        final compact = TaskAgentPromptBuilder.buildSystemPrompt(
+          version: makeTestTemplateVersion(),
+          soulVersion: null,
+          modelId: 'qwen3.5-122b-a10b',
+        );
+        const rule = TaskAgentPromptBuilder.oneTurnRule;
+
+        expect(rule, contains('ONE assistant turn'));
+        expect(rule, contains('`update_report` is never in that turn'));
+        expect(rule, contains("needs an earlier call's result"));
+
+        // In the numbered step that sends the agent to its tools, not among
+        // the tool rules further down, where it was followed half the time.
+        expect(
+          full.indexOf(rule),
+          inInclusiveRange(
+            full.indexOf('2. Call tools when appropriate'),
+            full.indexOf('3. Keep private notes out of the report'),
+          ),
+        );
+        // The compact scaffold keeps its own line and does not get the rule:
+        // with it in their Wake Protocol, Qwen and Mistral Small sent the
+        // report in the same turn as the changes.
+        expect(compact, isNot(contains(rule)));
+        expect(
+          compact,
+          contains(
+            'Batch independent mutations in one assistant turn, but never '
+            'batch\n  `update_report` with them',
+          ),
+        );
+      },
+    );
+
+    test(
+      'sends the agent to refresh_pull_requests only for a pull request '
+      'the wake could not read',
+      () {
+        final prompt = TaskAgentPromptBuilder.buildSystemPrompt(
+          version: makeTestTemplateVersion(),
+          soulVersion: null,
+        );
+
+        expect(
+          prompt,
+          contains(
+            'Call `refresh_pull_requests` only when a linked pull request\n'
+            'is marked not refreshed, once, to read it again — never for a '
+            'missing summary.',
+          ),
+        );
+        expect(prompt, contains('where one is written'));
+        expect(prompt, isNot(contains('it may have merged since')));
+      },
+    );
+
+    test(
       'tells the agent to write a document only when asked, that the write '
       'is not a proposal, and to read one before revising it',
       () {

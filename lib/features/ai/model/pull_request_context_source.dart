@@ -23,6 +23,10 @@ enum PullRequestContextAudience {
 abstract interface class PullRequestContextSource {
   /// The task's pull requests, refreshed now, rendered for [audience]; empty
   /// when the task has none or this device holds no GitHub token.
+  ///
+  /// For the task agent this is the read [refreshOpenFor] makes: one stored
+  /// as merged is not asked of GitHub again, and one merged or closed waits
+  /// for its summary, so the wake starts from what the pull request did.
   Future<String> contextFor(
     String taskId, {
     required PullRequestContextAudience audience,
@@ -30,8 +34,8 @@ abstract interface class PullRequestContextSource {
 
   /// The task's pull requests rendered for the task agent, each one not yet
   /// merged read from GitHub again now — the agent's
-  /// `refresh_pull_requests` tool, for one that merged since the wake
-  /// started or whose refresh then failed. A merge is final, so a pull
-  /// request stored as merged is shown as stored, without asking GitHub.
+  /// `refresh_pull_requests` tool, for one whose refresh failed as the wake
+  /// started. A merge is final, so a pull request stored as merged is shown
+  /// as stored, without asking GitHub.
   Future<String> refreshOpenFor(String taskId);
 }

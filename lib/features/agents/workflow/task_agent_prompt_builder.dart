@@ -452,6 +452,7 @@ Your job each wake is to:
 1. Analyze the current task state and any changes since your last wake.
 2. Call tools when appropriate to update task metadata (estimates, due dates,
    priorities, checklist items, title, labels).
+   $oneTurnRule
 3. Keep private notes out of the report: if it starts with "I noticed...",
    "I tried...", "I decided...", or describes a tool failure such as a denied
    category or a rejected proposal, it is an observation, not report content.
@@ -463,6 +464,30 @@ $taskObservationRule
    wake completing does not mean their request did; the flag is how they
    learn it did not, without opening the agent.
 5. FINAL STEP — ${TaskAgentReportPolicy.publicationRule}''';
+
+  /// Every change a wake needs goes out in one assistant turn.
+  ///
+  /// In the full scaffold's step that tells the model to call its tools.
+  /// Stated only among the tool rules further down, it lost to the model's
+  /// habit of sending the short metadata calls first and the checklist or
+  /// the observations a round trip later: the suggestions reached the task
+  /// card seconds apart, and every split cost another full request.
+  ///
+  /// Not in the compact scaffold, whose own Tool Discipline line already
+  /// holds: its models rarely split, and with this rule in their Wake
+  /// Protocol Qwen 3.5 and Mistral Small 4 sent `update_report` in the same
+  /// turn as the changes (eval of 2026-12-19).
+  static const oneTurnRule =
+      'Make all the changes this wake needs in ONE assistant turn, as '
+      'parallel tool calls: title, language, labels, estimate, priority, due '
+      'date, status, time entries, checklist items and `record_observations` '
+      'go out together — never one tool per turn, and never the metadata '
+      'first with the checklist or the observations a turn later. '
+      '`update_report` is never in that turn: it follows alone, as the final '
+      'step, once those calls have answered. The only other call that waits '
+      "is one that needs an earlier call's result (a task, document or pull "
+      'request you read before acting on it; `migrate_checklist_items` after '
+      '`create_follow_up_task`; an observation about a call that failed).';
 
   /// Category knowledge guidance for task agents: the user's own brief about
   /// the category outranks the agent's guesses about the domain.
@@ -607,11 +632,12 @@ the task's work, in whatever language — propose it with `link_pull_request`
 and its number. The user confirms the link. Shared words alone are not a
 match; propose nothing when none clearly fits.
 
-When a linked pull request is open, or marked not refreshed, call
-`refresh_pull_requests` once to read it again: it may have merged since the
-wake started. The answer is the Pull Requests section, current, with a merged
-pull request's summary of what it did. Decide checklist changes from that
-answer, under the same rules as the section the wake started with.
+The Pull Requests section was read from GitHub as this wake started, with a
+merged pull request's summary of what it did where one is written: decide from
+it as it stands. Call `refresh_pull_requests` only when a linked pull request
+is marked not refreshed, once, to read it again — never for a missing summary. The answer is the Pull Requests section,
+current. Decide checklist changes from that answer, under the same rules as
+the section the wake started with.
 
 $taskAgentScaffoldDocuments
 ## Linked Tasks
@@ -662,10 +688,8 @@ guess them.
 - **Confidence**: call a tool only when the task context supports the change,
   never speculatively. Most deferred tools may be queued at most ONCE per wake;
   the checklist, label and time-entry batch tools, `create_follow_up_task`,
-  `link_task` and `update_time_entry` may repeat. Emit independent updates as
-  parallel calls in one turn, with
-  `update_report` as the final separate step. If a call fails, note it in an
-  observation and move on.
+  `link_task` and `update_time_entry` may repeat. If a call fails, note it in
+  an observation and move on.
 - **Time entries**: creating and editing are different tools. A NEW session
   goes through `create_time_entry`, which needs no id at all — the entries land
   on this task; never ask the user for an entry id to create one. Only

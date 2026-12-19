@@ -5,7 +5,7 @@ description: Pull requests linked to tasks as journal entries carrying a server-
 resource: ../../lib/features/github
 tags: [github, pull-requests, tasks, sync, agents, tla]
 status: draft
-generated: { by: codex/gpt-6, at: 2026-12-13T18:45:42Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-19T23:00:00Z }
 stale_after: 2027-03-26
 sources:
   - id: spec
@@ -778,7 +778,11 @@ vanishing from the context.
   the volatile tail, after `## Linked Tasks`, never the cached prefix, with
   the same detail. A pull request whose refresh failed appears by name only,
   its state unknown — merged or not — so the agent cannot derive a
-  suggestion from stale data (`SuggestRequiresRefresh`).
+  suggestion from stale data (`SuggestRequiresRefresh`). The wake reads the
+  way the agent's own refresh does (below): `contextFor` passes
+  `agentRefresh` for the task-agent audience, so one stored as merged is not
+  asked of GitHub again and one found merged or closed waits for its summary
+  before the model's first turn.
 - **The companion** (`read_pull_requests`, ADR 0165) reads a pull request
   her chat showed as last stored — never refreshed for the question — in
   full whatever its state: state, branch, checks, mergeability while open,
@@ -796,15 +800,21 @@ vanishing from the context.
   never reached the base branch.
 - **The agent's own refresh.** `refresh_pull_requests` reads the task's
   pull requests again mid-wake (`PullRequestContextService.refreshOpenFor`),
-  for one that merged after the wake started or whose refresh then timed out.
-  A pull request stored as merged is not read again — a merge is final, so it
-  is current as stored — and for each one merged or closed the answer waits,
-  at most ninety seconds, until its summary is settled
+  for one whose refresh timed out or failed as the wake started and so shows
+  as not refreshed. It is the wake's own read made again
+  (`forTask(agentRefresh: true)`): a pull request stored as merged is not
+  read again — a merge is final, so it is current as stored — and for each
+  one merged or closed the read waits, at most ninety seconds, until its
+  summary is settled
   (`PullRequestService.settleSummary` → `PullRequestSummarizer.summarizeAfterRunning`,
   which first waits out the attempt the refresh started, then summarises
   whatever content is still without one, under the usual consent and
   cool-down). The agent then decides checklist changes from what the pull
-  request did rather than from its title.
+  request did rather than from its title. The wake used to leave that wait to
+  the tool and tell the model to call it for every open pull request: a model
+  round trip, in most wakes of a task with an open pull request, for a read
+  made seconds after the wake's own. The coding prompt's read is unchanged:
+  it asks GitHub for every pull request and waits for no summary.
 - **The next prompt and alignment.** Each coding prompt is built from the
   refreshed pull requests and the checklist as they stand, so it covers what
   remains and names mismatches. Recording which items a prompt targeted, to
@@ -859,9 +869,10 @@ pull request (`isSettledPullRequest`) in brief:
 No branch, checks, mergeability, reviews or description. An open pull
 request, draft or not, keeps every detail, with its TL;DR under its state:
 it says where the work stands without reading the description. Until a
-summary exists the blocks are the same without their TL;DR line, so a
-context never waits for one and never falls back to a merged pull request's
-description. A summary is put on one line and cut at 1200 characters
+summary exists the blocks are the same without their TL;DR line, so the
+coding prompt never waits for one, the task agent's wake waits at most ninety
+seconds for a merged or closed pull request's, and neither falls back to a
+merged pull request's description. A summary is put on one line and cut at 1200 characters
 (`briefPullRequestSummary`) when it is shown, for one that synced in from a
 version with other limits. Both contexts are told what the brief form means:
 a merged pull request is work done, one closed without merging is not; the

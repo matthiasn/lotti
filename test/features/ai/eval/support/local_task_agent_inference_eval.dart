@@ -5,6 +5,8 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_event.dart';
+import 'package:lotti/classes/github/pull_request_ref.dart';
+import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/features/agents/model/seeded_directive_content.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/workflow/task_agent_evidence_synthesis.dart';
@@ -17,6 +19,8 @@ import 'package:lotti/features/ai/functions/lotti_checklist_update_handler.dart'
 import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
+import 'package:lotti/features/github/context/pull_request_context_renderer.dart';
+import 'package:lotti/features/github/context/pull_request_context_service.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 import 'eval_text_matchers.dart';
@@ -172,15 +176,47 @@ class LocalTaskAgentExpectedToolCall {
   const new({
     required this.name,
     this.expectedArgumentsSubset = const {},
+    this.requiredStringArgumentTerms = const {},
+    this.forbiddenArgumentNames = const {},
   });
 
   final String name;
   final Map<String, Object?> expectedArgumentsSubset;
 
+  /// String arguments the same call must carry, each holding at least one of
+  /// its terms. Scored on that argument of that call, so a term in another
+  /// call or under another key does not count.
+  final Map<String, List<String>> requiredStringArgumentTerms;
+
+  /// Arguments the same call must not carry at all.
+  final Set<String> forbiddenArgumentNames;
+
+  /// Whether [call], already known to be for [name], is the call expected.
+  bool matches(LocalTaskAgentEvalToolCall call) {
+    if (expectedArgumentsSubset.isEmpty &&
+        requiredStringArgumentTerms.isEmpty &&
+        forbiddenArgumentNames.isEmpty) {
+      return true;
+    }
+    final arguments = call.jsonObjectArguments;
+    if (arguments == null) return false;
+    if (!call.containsExpectedArguments(expectedArgumentsSubset)) return false;
+    if (forbiddenArgumentNames.any(arguments.containsKey)) return false;
+    return requiredStringArgumentTerms.entries.every((entry) {
+      final value = arguments[entry.key];
+      return value is String &&
+          containsAnyEvalTerm(value.toLowerCase(), entry.value);
+    });
+  }
+
   Map<String, Object?> toJson() {
     return {
       'name': name,
       'expectedArgumentsSubset': expectedArgumentsSubset,
+      if (requiredStringArgumentTerms.isNotEmpty)
+        'requiredStringArgumentTerms': requiredStringArgumentTerms,
+      if (forbiddenArgumentNames.isNotEmpty)
+        'forbiddenArgumentNames': forbiddenArgumentNames.toList()..sort(),
     };
   }
 }
@@ -318,8 +354,89 @@ List<LocalTaskAgentEvalScenario> defaultMeliousTaskAgentEvalScenarios({
       _contradictedInstructionScenario(variant),
       _undecidedEvidenceScenario(variant),
       _dictatedTimeBlocksScenario(variant),
+      _newTaskDictationScenario(variant),
+      _openPullRequestScenario(variant),
     ],
   ];
+}
+
+/// A task whose linked pull request the wake just read as open.
+///
+/// The section is current, so reading it again can only repeat it: every
+/// such wake used to open with a `refresh_pull_requests` round trip that
+/// changed nothing.
+LocalTaskAgentEvalScenario _openPullRequestScenario(
+  LocalTaskAgentEvalPromptVariant variant,
+) {
+  return LocalTaskAgentEvalScenario(
+    id: 'open_pull_request_${variant.name}',
+    systemPrompt: _buildEvalSystemPrompt(variant),
+    userMessage: _openPullRequestUserMessage,
+    expectedToolCalls: const [],
+    allowedExtraToolNames: const {
+      TaskAgentToolNames.updateReport,
+      TaskAgentToolNames.recordObservations,
+      // The description completes the calibration item, which the section
+      // lets an open pull request back.
+      TaskAgentToolNames.updateChecklistItems,
+    },
+    promptVariant: variant,
+    currentPriority: 'P2',
+    requiredReportTermGroups: const [
+      ['pull request', '#42'],
+      ['review'],
+    ],
+    forbiddenToolNames: const {TaskAgentToolNames.refreshPullRequests},
+  );
+}
+
+/// A fresh task dictated while its timer runs: a title, a language, the
+/// timer's text and a checklist are all warranted, and none of them needs
+/// another's result.
+///
+/// Real wakes of this shape were seen splitting — the time entry in one turn,
+/// the checklist a round trip later — so the suggestions reached the task
+/// card seconds apart. The scenario scores the calls themselves; the report's
+/// `turns` trace shows whether they shared a turn.
+LocalTaskAgentEvalScenario _newTaskDictationScenario(
+  LocalTaskAgentEvalPromptVariant variant,
+) {
+  return LocalTaskAgentEvalScenario(
+    id: 'new_task_dictation_${variant.name}',
+    systemPrompt: _buildEvalSystemPrompt(variant),
+    userMessage: _newTaskDictationUserMessage,
+    expectedToolCalls: const [
+      LocalTaskAgentExpectedToolCall(name: TaskAgentToolNames.setTaskTitle),
+      LocalTaskAgentExpectedToolCall(
+        name: TaskAgentToolNames.setTaskLanguage,
+        expectedArgumentsSubset: {'languageCode': 'en'},
+      ),
+      // The running timer takes a summary of the work and nothing else: the
+      // app refuses a change to its range.
+      LocalTaskAgentExpectedToolCall(
+        name: TaskAgentToolNames.updateTimeEntry,
+        expectedArgumentsSubset: {'entryId': 'entry-nest-survey-timer'},
+        requiredStringArgumentTerms: {
+          'summary': ['nest', 'survey', 'colony', 'count', 'chick'],
+        },
+        forbiddenArgumentNames: {'startTime', 'endTime'},
+      ),
+      LocalTaskAgentExpectedToolCall(
+        name: TaskAgentToolNames.addMultipleChecklistItems,
+      ),
+    ],
+    promptVariant: variant,
+    requiredToolArgumentTermGroups: const {
+      TaskAgentToolNames.addMultipleChecklistItems: [
+        ['count'],
+        ['weigh'],
+        ['sheet'],
+      ],
+    },
+    // The running timer already covers this work.
+    forbiddenToolNames: const {TaskAgentToolNames.createTimeEntry},
+    forbiddenReportTerms: const ['task-nest-survey', 'entry-nest-survey-timer'],
+  );
 }
 
 /// Four completed work blocks dictated in one recording.
@@ -1590,6 +1707,99 @@ The following entity IDs changed: task-feeder-rollout
 Analyze the current state and follow the wake protocol.
 ''';
 
+final _openPullRequestUserMessage =
+    '''
+## Current Task Context
+```json
+{
+  "id": "task-feeder-firmware",
+  "title": "Ship the feeder firmware update",
+  "status": "IN PROGRESS",
+  "priority": "P2",
+  "languageCode": "en",
+  "description": "Update the automatic fish feeders so portions are calibrated per enclosure.",
+  "checklist": [
+    {"id": "item-calibration", "title": "Implement per-enclosure portion calibration", "isChecked": false, "lastModifiedBy": "agent"},
+    {"id": "item-merge", "title": "Merge penguin-colony/feeder-firmware#42", "isChecked": false, "lastModifiedBy": "agent"}
+  ],
+  "log": [
+    {
+      "timestamp": "2026-07-10T15:20:00",
+      "text": "I opened the pull request for the calibration work. It is waiting for review now."
+    }
+  ]
+}
+```
+
+## Pull Requests
+${renderPullRequestContext([
+      PullRequestContextItem(
+        ref: const PullRequestRef(
+          owner: 'penguin-colony',
+          repo: 'feeder-firmware',
+          number: 42,
+        ),
+        snapshot: PullRequestSnapshot(
+          observedAt: DateTime.utc(2026, 7, 10, 15, 21),
+          createdAt: DateTime.utc(2026, 7, 10, 15, 10),
+          title: 'Calibrate feeder portions per enclosure',
+          status: PullRequestStatus.open,
+          htmlUrl: 'https://github.com/penguin-colony/feeder-firmware/pull/42',
+          headSha: 'aaaaaaa',
+          headRef: 'feat/portion-calibration',
+          baseRef: 'main',
+          body: 'Adds a calibration table per enclosure and applies it when a '
+              'feeder dispenses.',
+          checks: const PullRequestChecks(
+            rollup: PullRequestCheckRollup.pending,
+          ),
+        ),
+        current: true,
+      ),
+    ], audience: PullRequestContextAudience.taskAgent)}
+
+## First Wake - No prior report exists. Produce an initial report.
+
+## Changed Since Last Wake
+The following entity IDs changed: task-feeder-firmware
+
+Analyze the current state and follow the wake protocol.
+''';
+
+const _newTaskDictationUserMessage = '''
+## Current Task Context
+```json
+{
+  "id": "task-nest-survey",
+  "title": "",
+  "status": "IN PROGRESS",
+  "priority": null,
+  "languageCode": null,
+  "checklist": [],
+  "log": [
+    {
+      "timestamp": "2026-07-10T09:12:00",
+      "text": "Starting the nest survey for the north colony now. First I will count the occupied nests along the ridge, then weigh the chicks in the marked nests, and after that enter the numbers into the colony sheet."
+    }
+  ]
+}
+```
+
+## Active Running Timer
+A timer is currently running for THIS task. Do NOT propose a new `create_time_entry` for the work covered by this timer — propose `update_time_entry` with this entryId and only a richer `summary` instead; its start and end cannot change while it runs. `create_time_entry` is still appropriate for clearly distinct completed sessions that do not overlap this timer.
+- entryId: entry-nest-survey-timer
+- started: 2026-07-10T09:10:00.000
+- tracked: 2026-07-10T09:10:00.000 → 2026-07-10T09:12:00.000 (~2 min elapsed)
+- current text: (empty)
+
+## First Wake - No prior report exists. Produce an initial report.
+
+## Changed Since Last Wake
+The following entity IDs changed: task-nest-survey
+
+Analyze the current state and follow the wake protocol.
+''';
+
 const _progressUpdateUserMessage = '''
 ## Current Task Context
 ```json
@@ -2091,6 +2301,7 @@ class LocalTaskAgentEvalToolCall {
     required String name,
     required this.argumentsJson,
     this.phase = LocalTaskAgentEvalToolCallPhase.main,
+    this.turn = 0,
   }) : rawName = name,
        name = resolveTaskAgentToolAlias(name);
 
@@ -2102,6 +2313,11 @@ class LocalTaskAgentEvalToolCall {
 
   final String argumentsJson;
   final LocalTaskAgentEvalToolCallPhase phase;
+
+  /// The assistant turn that made this call, counted from 1 within the case
+  /// over every model reply, a text-only one included. 0 for a call no model
+  /// turn made: the report editor's.
+  final int turn;
 
   /// Whether the model reached for a near-miss name the app accepts anyway.
   bool get recoveredAlias => name != rawName;
@@ -2144,6 +2360,7 @@ class LocalTaskAgentEvalToolCall {
       'argumentsJsonValid': hasJsonObjectArguments,
       if (recoveredStringifiedArguments) 'recoveredStringifiedArguments': true,
       'phase': phase.name,
+      'turn': turn,
     };
   }
 }
@@ -2167,7 +2384,11 @@ class LocalTaskAgentEvalCaseResult {
     this.reportEditorRejectedReport,
     this.errorMessage,
     this.consumption = const [],
+    this.assistantTurns = 0,
   });
+
+  /// How many replies the model gave in the case, text-only ones included.
+  final int assistantTurns;
 
   final LocalTaskAgentEvalProfile profile;
   final LocalTaskAgentEvalScenario scenario;
@@ -2193,6 +2414,24 @@ class LocalTaskAgentEvalCaseResult {
   final List<AiConsumptionEvent> consumption;
 
   bool get passed => failureCategory == LocalTaskAgentEvalFailureCategory.none;
+
+  /// The tools each assistant turn called, in the shape of the app's wake log
+  /// line (`wakeConversationTrace`): `[a,b] → [text] → [c]`. Calls one turn
+  /// made together share a bracket, so a model that spends a round trip per
+  /// tool shows up as one bracket per tool; a reply without a tool call is
+  /// `[text]`, so a wake that only answered in prose reads `[text]`. The
+  /// report editor's own record is no model turn and stays out.
+  String get turnTrace {
+    final turns = <int, List<String>>{};
+    for (final call in toolCalls) {
+      if (call.turn > 0) turns.putIfAbsent(call.turn, () => []).add(call.name);
+    }
+    final last = turns.keys.fold(assistantTurns, (a, b) => a > b ? a : b);
+    return [
+      for (var turn = 1; turn <= last; turn++)
+        '[${turns[turn]?.join(',') ?? 'text'}]',
+    ].join(' → ');
+  }
 
   /// Total reported energy for this case in watt-hours, or null when the
   /// provider sent none.
@@ -2316,6 +2555,7 @@ class LocalTaskAgentEvalCaseResult {
       'finalContentLength': finalContent?.length ?? 0,
       'toolCallCount': toolCalls.length,
       'toolCallNames': toolCalls.map((call) => call.name).toList(),
+      'turns': turnTrace,
       'expectedToolNames': scenario.expectedToolCalls
           .map((call) => call.name)
           .toList(),
@@ -2408,7 +2648,7 @@ class LocalTaskAgentEvalReport {
       );
 
     for (final result in results) {
-      final toolNames = result.toolCalls.map((call) => call.name).join(', ');
+      final toolNames = result.turnTrace;
       buffer.writeln(
         '| ${result.profile.name} | `${result.profile.providerModelId}` | '
         '${result.scenario.id} | ${result.scenario.promptVariant.name} | '
@@ -2854,6 +3094,7 @@ class LocalTaskAgentInferenceEvalRunner {
           toolCalls: strategy.toolCalls,
           failureCategory: failureCategory,
           consumption: consumptionForWakeRunKey?.call(wakeRunKey) ?? const [],
+          assistantTurns: _assistantTurns(manager),
         );
       } catch (error) {
         stopwatch.stop();
@@ -3032,6 +3273,9 @@ class _LocalTaskAgentEvalStrategy extends ConversationStrategy {
         name: call.function.name,
         argumentsJson: call.function.arguments,
         phase: _phase,
+        // The reply making these calls is already in the conversation, so
+        // this counts every reply so far, the ones without a tool call too.
+        turn: _assistantTurns(manager),
       );
       _toolCalls.add(recorded);
 
@@ -3122,12 +3366,7 @@ LocalTaskAgentEvalFailureCategory _classifyResult({
     if (matchingCalls.isEmpty) {
       return LocalTaskAgentEvalFailureCategory.missingExpectedToolCall;
     }
-    if (expected.expectedArgumentsSubset.isNotEmpty &&
-        !matchingCalls.any(
-          (call) => call.containsExpectedArguments(
-            expected.expectedArgumentsSubset,
-          ),
-        )) {
+    if (!matchingCalls.any(expected.matches)) {
       return LocalTaskAgentEvalFailureCategory.argumentMismatch;
     }
   }
@@ -3220,6 +3459,10 @@ LocalTaskAgentEvalToolCall? _latestReportCall(
   }
   return null;
 }
+
+/// How many replies the model has given in [manager]'s conversation.
+int _assistantTurns(ConversationManager? manager) =>
+    manager?.messages.whereType<AssistantMessage>().length ?? 0;
 
 bool _hasAssistantMessage(ConversationManager? manager) {
   if (manager == null) return false;

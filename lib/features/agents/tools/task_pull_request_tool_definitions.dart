@@ -5,18 +5,19 @@ import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 /// The agent reads the open pull requests of the task's repository that no
 /// task holds, ranked against the task, and may propose linking one; the
 /// proposal waits for the user like every other task change. It may also
-/// read the task's linked pull requests from GitHub again, to see one that
-/// merged since the wake started.
+/// read the task's linked pull requests from GitHub again, for one the wake
+/// could not read as it started.
 const taskPullRequestTools = <AgentToolDefinition>[
   AgentToolDefinition(
     name: TaskAgentToolNames.refreshPullRequests,
     description:
         "Read-only. Read the task's linked pull requests from GitHub again "
         'now — every one not yet merged — and return the same Pull Requests '
-        'section the wake started with, current. Call it when a linked pull '
-        'request is open or marked not refreshed, to learn whether it has '
-        'merged since; then propose checklist changes from the answer with '
-        'update_checklist_items. At most once per wake.',
+        'section the wake started with, current. Call it only when a linked '
+        'pull request is marked not refreshed: the wake read the others from '
+        'GitHub as it started, so one shown open is open. Then propose '
+        'checklist changes from the answer with update_checklist_items. At '
+        'most once per wake.',
     parameters: {
       'type': 'object',
       'properties': <String, dynamic>{},

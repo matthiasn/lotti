@@ -438,17 +438,18 @@ void main() {
       'deepseek-v4-flash-candidate',
       'glm-5.2-reference',
     ]);
-    // 18: the twelve core scenarios, two held-out ones, the three added
-    // to give the suite cases that summarising well cannot pass, and the
-    // dictated time blocks.
-    expect(defaultScenarios, hasLength(18));
+    // 20: the twelve core scenarios, two held-out ones, the three added
+    // to give the suite cases that summarising well cannot pass, the
+    // dictated time blocks, the new task dictated while its timer runs and
+    // the task whose linked pull request is open.
+    expect(defaultScenarios, hasLength(20));
     expect(
       defaultScenarios.map((scenario) => scenario.promptVariant).toSet(),
       {LocalTaskAgentEvalPromptVariant.production},
     );
     expect(
       scenarios,
-      hasLength(18 * LocalTaskAgentEvalPromptVariant.values.length),
+      hasLength(20 * LocalTaskAgentEvalPromptVariant.values.length),
     );
     expect(
       scenarios.map((scenario) => scenario.promptVariant).toSet(),
@@ -1305,6 +1306,125 @@ void main() {
     );
   });
 
+  test('an expected call is matched on its own arguments', () {
+    const expected = LocalTaskAgentExpectedToolCall(
+      name: TaskAgentToolNames.updateTimeEntry,
+      expectedArgumentsSubset: {'entryId': 'timer'},
+      requiredStringArgumentTerms: {
+        'summary': ['survey'],
+      },
+      forbiddenArgumentNames: {'startTime'},
+    );
+    LocalTaskAgentEvalToolCall call(Map<String, Object?> arguments) =>
+        LocalTaskAgentEvalToolCall(
+          name: TaskAgentToolNames.updateTimeEntry,
+          argumentsJson: jsonEncode(arguments),
+        );
+
+    expect(
+      expected.matches(call({'entryId': 'timer', 'summary': 'Nest survey'})),
+      isTrue,
+    );
+    // Another entry's call cannot lend its summary to the timer's.
+    expect(
+      expected.matches(call({'entryId': 'other', 'summary': 'Nest survey'})),
+      isFalse,
+    );
+    expect(
+      expected.matches(call({'entryId': 'timer', 'summary': ''})),
+      isFalse,
+    );
+    // The term under another key is not a summary.
+    expect(
+      expected.matches(call({'entryId': 'timer', 'note': 'Nest survey'})),
+      isFalse,
+    );
+    expect(
+      expected.matches(
+        call({
+          'entryId': 'timer',
+          'summary': 'Nest survey',
+          'startTime': '2026-07-10T09:00:00',
+        }),
+      ),
+      isFalse,
+    );
+    expect(
+      expected.matches(
+        LocalTaskAgentEvalToolCall(
+          name: TaskAgentToolNames.updateTimeEntry,
+          argumentsJson: 'invalid',
+        ),
+      ),
+      isFalse,
+    );
+    expect(expected.toJson(), {
+      'name': TaskAgentToolNames.updateTimeEntry,
+      'expectedArgumentsSubset': {'entryId': 'timer'},
+      'requiredStringArgumentTerms': {
+        'summary': ['survey'],
+      },
+      'forbiddenArgumentNames': ['startTime'],
+    });
+    // With nothing asked of the arguments, the name alone matches.
+    expect(
+      const LocalTaskAgentExpectedToolCall(
+        name: TaskAgentToolNames.updateTimeEntry,
+      ).matches(
+        LocalTaskAgentEvalToolCall(
+          name: TaskAgentToolNames.updateTimeEntry,
+          argumentsJson: 'invalid',
+        ),
+      ),
+      isTrue,
+    );
+  });
+
+  test('runner records which turn made each call', () async {
+    final runner = _createRunner(
+      provider: provider,
+      inferenceRepository: _QueuedInferenceRepository([
+        [
+          _toolCalls([
+            (
+              name: TaskAgentToolNames.setTaskTitle,
+              argumentsJson: '{"title":"Validate efficient task-agent model"}',
+            ),
+            (
+              name: TaskAgentToolNames.updateTaskEstimate,
+              argumentsJson: '{"minutes":150}',
+            ),
+          ]),
+        ],
+        [
+          _toolCalls([
+            (
+              name: TaskAgentToolNames.updateReport,
+              argumentsJson: jsonEncode({
+                'oneLiner': 'Report exists',
+                'tldr': 'Report exists.',
+                'content': '## TLDR\nReport exists.',
+              }),
+            ),
+          ]),
+        ],
+      ]),
+    );
+
+    final report = await runner.run(
+      profiles: const [profile],
+      scenarios: [defaultLocalTaskAgentWakeScenario()],
+    );
+
+    final result = report.results.single;
+    const trace = '[set_task_title,update_task_estimate] → [update_report]';
+    expect(result.toolCalls.map((call) => call.turn), [1, 1, 2]);
+    expect(result.turnTrace, trace);
+    expect(result.toJson()['turns'], trace);
+    expect(result.toolCalls.first.toJson()['turn'], 1);
+    expect(report.toMarkdown(), contains('| $trace |'));
+  });
+
   test('runner classifies invalid tool arguments', () async {
     final category = await _runSingleFailureScenario(
       provider: provider,
@@ -1651,6 +1771,13 @@ void main() {
         LocalTaskAgentEvalFailureCategory.none,
       );
       expect(report.results.single.usedForcedReportRetry, isTrue);
+      // The text-only reply between them is a turn of its own.
+      expect(report.results.single.toolCalls.last.turn, 3);
+      expect(
+        report.results.single.turnTrace,
+        '[set_task_title,update_task_estimate,update_task_due_date,'
+        'update_task_priority] → [text] → [update_report]',
+      );
       expect(report.results.single.inputTokens, 25);
       expect(report.results.single.outputTokens, 8);
       expect(fakeInference.requests, hasLength(3));
@@ -1699,6 +1826,15 @@ void main() {
       expect(
         report.results.single.failureCategory,
         LocalTaskAgentEvalFailureCategory.missingReport,
+      );
+      // The closing text-only reply is a turn too.
+      expect(report.results.single.assistantTurns, greaterThanOrEqualTo(2));
+      expect(
+        report.results.single.turnTrace,
+        startsWith(
+          '[set_task_title,update_task_estimate,update_task_due_date,'
+          'update_task_priority] → [text]',
+        ),
       );
     },
   );

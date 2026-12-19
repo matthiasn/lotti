@@ -33,6 +33,7 @@ void main() {
     when(
       () => repository.summaryOf(any(), any()),
     ).thenAnswer((_) async => null);
+    when(() => service.settleSummary(any())).thenAnswer((_) async {});
   });
 
   PullRequestContextService subject() => PullRequestContextService(
@@ -347,14 +348,75 @@ void main() {
       },
     );
 
-    test('the wake does not wait on contextFor for a summary', () async {
+    test("the agent's wake reads the same way: one that merged waits for "
+        'its summary before the first turn', () async {
       refreshes(PullRequestRefreshed(merged));
+      when(
+        () => repository.liveEntry(stored.id),
+      ).thenAnswer(
+        (_) async => stored.copyWith(
+          data: stored.data.copyWith(snapshot: merged),
+        ),
+      );
+      var settled = false;
+      when(() => service.settleSummary(stored.id)).thenAnswer((_) async {
+        settled = true;
+      });
+      when(
+        () => repository.summaryOf(
+          stored.id,
+          pullRequestSummaryInput(stored.data.ref, merged),
+        ),
+      ).thenAnswer((_) async => settled ? tracks : null);
 
-      await subject().contextFor(
+      final text = await subject().contextFor(
         taskId,
         audience: PullRequestContextAudience.taskAgent,
       );
 
+      verify(() => service.settleSummary(stored.id)).called(1);
+      expect(text, contains('- TL;DR: Tracks pull requests on tasks.'));
+    });
+
+    test("the agent's wake does not ask GitHub for one stored as "
+        'merged', () async {
+      final storedMerged = stored.copyWith(
+        data: stored.data.copyWith(snapshot: merged),
+      );
+      when(
+        () => repository.forTask(taskId),
+      ).thenAnswer((_) async => [storedMerged]);
+      when(
+        () => repository.liveEntry(stored.id),
+      ).thenAnswer((_) async => storedMerged);
+
+      final text = await subject().contextFor(
+        taskId,
+        audience: PullRequestContextAudience.taskAgent,
+      );
+
+      verifyNever(() => service.refresh(any()));
+      expect(text, contains('- Current: observed'));
+    });
+
+    test('the coding prompt reads every pull request and waits for no '
+        'summary', () async {
+      final storedMerged = stored.copyWith(
+        data: stored.data.copyWith(snapshot: merged),
+      );
+      when(
+        () => repository.forTask(taskId),
+      ).thenAnswer((_) async => [storedMerged]);
+      when(
+        () => service.refresh(storedMerged),
+      ).thenAnswer((_) async => PullRequestRefreshed(merged));
+
+      await subject().contextFor(
+        taskId,
+        audience: PullRequestContextAudience.codingPrompt,
+      );
+
+      verify(() => service.refresh(storedMerged)).called(1);
       verifyNever(() => service.settleSummary(any()));
     });
 

@@ -5,7 +5,7 @@ description: The primary agent workflow — inference setup resolution, the auto
 resource: ../../../lib/features/agents/workflow/task_agent_workflow.dart
 tags: [agents, task-agent, tools, proposals, inference]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T22:39:31Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-19T23:00:00Z }
 stale_after: 2027-03-13
 sources:
   - id: document-proposal
@@ -59,7 +59,7 @@ sources:
   - id: prompt-builder
     resource: ../../../lib/features/agents/workflow/task_agent_prompt_builder.dart
     title: Stock and compact task-agent scaffolds
-    last_modified: 2026-11-14
+    last_modified: 2026-12-20
   - id: evidence-synthesis
     resource: ../../../lib/features/agents/workflow/task_agent_evidence_synthesis.dart
     title: Evidence-first task and report tool contracts
@@ -195,7 +195,7 @@ sources:
   - id: pull-request-tools
     resource: ../../../lib/features/agents/tools/task_pull_request_tool_definitions.dart
     title: get_unlinked_pull_requests, link_pull_request and refresh_pull_requests
-    last_modified: 2026-11-01
+    last_modified: 2026-12-20
   - id: pull-request-candidates
     resource: ../../../lib/features/agents/workflow/task_pull_request_candidates.dart
     title: rankPullRequestsForTask — unlinked pull requests ranked against the task
@@ -615,7 +615,7 @@ These context details are load-bearing:
   stores notifies the UI only and cannot wake the agent again. No section
   on a device without a GitHub token or without linked pull requests; a
   failure is logged and
-  leaves it out. `refresh_pull_requests` reads the section again mid-wake, and
+  leaves it out. `refresh_pull_requests` reads again one the wake could not, and
   `get_unlinked_pull_requests` finds pull requests to link (see
   [Pull request tools](#pull-request-tools)). See
   [GitHub pull requests](../github.md).
@@ -857,6 +857,41 @@ outcome, and absent metadata and excluded scope stay out of the report.
 Custom report directives remain verbatim. Other model IDs keep the common
 scaffold and `0.3` until evaluated explicitly. This profile selection does not
 override reasoning effort.
+
+## One turn for the changes
+
+A wake's changes rarely depend on each other: a title, a language, the running
+timer's text and a checklist are all decided from the context the wake starts
+with. The strategy stores what a turn proposed once the whole turn is handled
+(`flushChangeSet`, see [Proposals and confirmation](#proposals-and-confirmation)),
+so calls made together reach the task card together. Split over turns they
+arrive seconds apart, and each extra turn is another request carrying the whole
+context. A day of real wakes showed the split in about half the wakes that made
+more than one kind of change: the short metadata calls first, the checklist or
+`record_observations` a turn later.
+
+`TaskAgentPromptBuilder.oneTurnRule` tells the model to send every change of a
+wake as parallel tool calls in one assistant turn, `record_observations`
+included. It sits in step 2 of the full scaffold's job list, the step that
+sends the model to its tools; the same instruction used to be one clause of the
+`Confidence` rule further down. Two things stay out of that turn: `update_report`
+follows alone as the final step, and a call that needs an earlier call's result
+waits for it.
+
+The compact scaffold does not carry the rule and is unchanged. Its models
+rarely split, and with the rule in their Wake Protocol Qwen 3.5 and Mistral
+Small 4 sent `update_report` in the same turn as the changes — 13 and 20 of 38
+cases, from 4 and 2 — which the scaffold's own Tool Discipline line forbids.
+
+Measured on Melious with `deepseek-v4.1-flash-1214` (full scaffold, temperature
+0.3, the task-conversation suite, 2026-12-19): cases making two or more kinds of
+change split them over turns in 19 of 92 before and 16 of 144 after, with the
+pass rate unchanged (178 of 190, then 266 of 285). Turns per case moved from
+1.85 to 1.83, inside the run-to-run spread, so the eval shows the suggestions
+arriving together more often but no saving in requests worth claiming. The
+suite's contexts are far smaller than a real wake's, where the split was more
+common. The eval's `turns` trace is how to read this per case
+([model evaluation](../ai/model-evaluation.md)).
 
 ## Wrong facts override restraint
 
@@ -1427,7 +1462,7 @@ sequenceDiagram
 ## Pull request tools
 
 The agent finds the pull request that implements its task, and reads its linked
-ones again when one may have merged. Agents rank below the github feature, so
+ones again when the wake could not read one. Agents rank below the github feature, so
 the agent depends on two ports and the composition root (`app_bootstrap.dart`)
 wires the github implementations: `PullRequestLinkSource`
 (`lib/features/agents/model/pull_request_link_source.dart`, implemented by
@@ -1460,15 +1495,21 @@ wires the github implementations: `PullRequestLinkSource`
   as done. The query chat's planner does not offer it: its context carries no
   listing.
 - `refresh_pull_requests {}` is **read-only**. The wake already starts with
-  every linked pull request refreshed, at most eight seconds each; this reads
-  them again mid-wake — for one that merged since, or whose refresh then timed
-  out and so showed as not refreshed. It answers with the same
-  `## Pull Requests` section through `PullRequestContextSource.refreshOpenFor`:
-  one stored as merged is shown as stored and current without asking GitHub
-  (a merge is final), and for each one merged or closed the answer waits until
-  its summary is settled (`PullRequestService.settleSummary`, at most ninety
-  seconds), so the agent decides checklist changes from what the pull request
-  did, under the section's own rules.
+  every linked pull request read, at most eight seconds each; this reads them
+  again mid-wake — for one whose refresh then timed out or failed and so
+  showed as not refreshed. The prompt and the tool description send the model
+  to it for that case only. Both reads take one path
+  (`PullRequestContextService.forTask(agentRefresh: true)`, the wake through
+  `contextFor`, the tool through `refreshOpenFor`): one stored as merged is
+  shown as stored and current without asking GitHub (a merge is final), and
+  for each one merged or closed the read waits until its summary is settled
+  (`PullRequestService.settleSummary`, at most ninety seconds), so the agent
+  decides checklist changes from what the pull request did, under the
+  section's own rules. Until 2026-12-19 only the tool waited, and the model
+  was told to call it whenever a linked pull request was open — a round trip
+  that repeated a read made seconds earlier. In the `open_pull_request` eval
+  scenario `deepseek-v4.1-flash-1214` opened 4 of 10 wakes with that call
+  under the old guidance and 0 of 10 under this one.
 
 ![Pull request tools](diagrams/task-agents-12.svg)
 
