@@ -2122,7 +2122,9 @@ cut to `goalOwnWordsTokenBudget` (300 tokens) and rendered with `ownWords` in
 place of `whatHappened`. It takes the id and source digest its summary will
 carry, so it rides the same token-bounded selection, is marked
 `sinceLastReport` like any other, and a report that answered it is not held
-to it again when the summary lands. Chat turns get no stand-in: the dialogue
+to it again when the summary lands. A span digest is keyed apart for a
+stand-in (`goalCheckInDigestSourceKey`), so one written from the cut words is
+rewritten once the summary lands. Chat turns get no stand-in: the dialogue
 already carries them. Before this the block showed `history.checkIns` and no
 entry, and the report called a check-in the user could read on the timeline
 empty.
