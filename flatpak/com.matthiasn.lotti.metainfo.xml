@@ -40,6 +40,11 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.142" date="2026-12-19">
+      <description>
+        <p>Removed: two Daily OS settings that no longer did anything are gone. The planning time limit under "Settings → Daily OS" and the "Day plan results" switch under "Settings → Notifications" both belonged to the background day drafts the planning chat replaced. A chat turn now always gets 90 seconds, and any day plan result an older version left in the bell stays there without a phone notification. Leftover background drafting jobs are cleared when the app starts.</p>
+      </description>
+    </release>
     <release version="1.1.141" date="2026-12-18">
       <description>
         <p>Added: your coach's Sound switch is in the settings too. "Ask session questions aloud" under "Settings › Companion › Voice" (or "Settings › Speech" while the companion is off) is the Sound switch from the top of a coach session. You can now set it without opening a session, and both places always show the same choice.</p>
