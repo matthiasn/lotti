@@ -1648,6 +1648,26 @@ void main() {
       );
     });
 
+    test('getLinkedEntitiesIncludingPrivate reads past the private filter, '
+        'as entities', () async {
+      final private = TestTaskFactory.create(
+        id: 'private-task',
+        title: 'Private follow-up',
+        private: true,
+      );
+      when(
+        () => mockJournalDb.linkedJournalEntitiesAllPrivate('event-1'),
+      ).thenReturn(MockSelectable([toDbEntity(private)]));
+
+      final result = await repository.getLinkedEntitiesIncludingPrivate(
+        linkedTo: 'event-1',
+      );
+
+      expect(result.single.meta.id, 'private-task');
+      expect((result.single as Task).data.title, 'Private follow-up');
+      verifyNever(() => mockJournalDb.getLinkedEntities(any()));
+    });
+
     group('getLinkedEntities', () {
       test('returns all linked entities for the specified entity', () async {
         // Arrange

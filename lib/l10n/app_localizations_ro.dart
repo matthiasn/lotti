@@ -996,13 +996,28 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String agentSummaryBackfillAudioSummaryEvent(Object date) {
+    return 'Rezumați înregistrarea din $date în contextul evenimentului';
+  }
+
+  @override
   String agentSummaryBackfillImageAnalysis(Object date) {
     return 'Rulați analiza imaginii în contextul sarcinii pentru imaginea din $date';
   }
 
   @override
+  String agentSummaryBackfillImageAnalysisEvent(Object date) {
+    return 'Rulați analiza imaginii în contextul evenimentului pentru imaginea din $date';
+  }
+
+  @override
   String agentSummaryBackfillTranscription(Object date) {
     return 'Rulați recunoașterea vocală în contextul sarcinii pentru înregistrarea din $date';
+  }
+
+  @override
+  String agentSummaryBackfillTranscriptionEvent(Object date) {
+    return 'Rulați recunoașterea vocală în contextul evenimentului pentru înregistrarea din $date';
   }
 
   @override

@@ -21,6 +21,8 @@ import 'package:lotti/features/agents/state/project_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill_providers.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -99,6 +101,7 @@ void main() {
     ProviderListenable<Object?>? listenTo,
     MockJournalRepository? journal,
     StreamController<Set<String>>? notifications,
+    List<InferenceBackfillCandidate> backfill = const [],
   }) {
     final updates = MockUpdateNotifications();
     when(() => updates.updateStream).thenAnswer(
@@ -107,6 +110,9 @@ void main() {
     final container = ProviderContainer(
       overrides: withServiceOverrides([
         eventAgentProvider(eventId).overrideWith((ref) async => agent),
+        inferenceBackfillSuggestionsProvider(
+          eventId,
+        ).overrideWith((ref) => backfill),
         agentRepositoryProvider.overrideWithValue(mockRepository),
         updateNotificationsProvider.overrideWithValue(updates),
         journalRepositoryProvider.overrideWithValue(
@@ -607,6 +613,60 @@ void main() {
       expect(row.fingerprint, ChangeItem.fingerprint(person));
       expect(result.activity, [resolved]);
       expect(result.agentName, 'Gala recap');
+    });
+
+    test("ends with the event's photos whose analysis never ran, offered "
+        'in the context of the event', () async {
+      final agent = makeTestIdentity();
+      const note = ChangeItem(
+        toolName: 'suggest_note',
+        args: {'text': 'We skated.'},
+        humanSummary: 'Add a note: We skated.',
+      );
+      when(
+        () => mockRepository.getProposalLedger(
+          agent.agentId,
+          taskId: 'event-001',
+        ),
+      ).thenAnswer(
+        (_) async => ProposalLedger(
+          open: const [],
+          resolved: const [],
+          pendingSets: [
+            makeTestChangeSet(
+              agentId: agent.agentId,
+              taskId: 'event-001',
+              items: const [note],
+            ),
+          ],
+        ),
+      );
+      final photo = InferenceBackfillCandidate(
+        entryId: 'photo-1',
+        kind: InferenceBackfillKind.imageAnalysis,
+        capturedAt: DateTime(2024, 3, 15, 9, 30),
+        createdAt: DateTime(2024, 3, 15, 9, 30),
+      );
+      final container = createEventAgentContainer(
+        eventId: 'event-001',
+        agent: agent,
+        listenTo: eventSuggestionListProvider('event-001'),
+        backfill: [photo],
+      );
+
+      final result = await container.read(
+        eventSuggestionListProvider('event-001').future,
+      );
+
+      expect(result.open.map((row) => row.item.toolName), [
+        'suggest_note',
+        'backfill_image_analysis',
+      ]);
+      final row = result.open.last;
+      expect(row.backfill, photo);
+      expect(row.changeSet.taskId, 'event-001');
+      expect(row.changeSet.agentId, agent.agentId);
+      expect(row.item.args[inferenceBackfillInEventArg], isTrue);
     });
 
     test('reads no people while nothing proposed names one', () async {

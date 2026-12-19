@@ -1777,17 +1777,35 @@ abstract class AppLocalizations {
   /// **'Summarize the recording from {date} in task context'**
   String agentSummaryBackfillAudioSummary(Object date);
 
+  /// No description provided for @agentSummaryBackfillAudioSummaryEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize the recording from {date} in event context'**
+  String agentSummaryBackfillAudioSummaryEvent(Object date);
+
   /// No description provided for @agentSummaryBackfillImageAnalysis.
   ///
   /// In en, this message translates to:
   /// **'Run image analysis in task context for the image from {date}'**
   String agentSummaryBackfillImageAnalysis(Object date);
 
+  /// No description provided for @agentSummaryBackfillImageAnalysisEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Run image analysis in event context for the image from {date}'**
+  String agentSummaryBackfillImageAnalysisEvent(Object date);
+
   /// No description provided for @agentSummaryBackfillTranscription.
   ///
   /// In en, this message translates to:
   /// **'Run speech recognition in task context for the recording from {date}'**
   String agentSummaryBackfillTranscription(Object date);
+
+  /// No description provided for @agentSummaryBackfillTranscriptionEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Run speech recognition in event context for the recording from {date}'**
+  String agentSummaryBackfillTranscriptionEvent(Object date);
 
   /// No description provided for @agentSummaryCheckItem.
   ///

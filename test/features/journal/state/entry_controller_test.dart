@@ -1553,7 +1553,10 @@ void main() {
       });
       tearDown(getIt.unregister<EntitiesCacheService>);
 
-      Future<EntryController> controllerFor(JournalEntity event) async {
+      Future<EntryController> controllerFor(
+        JournalEntity event, {
+        DomainLogger? logger,
+      }) async {
         when(
           () => mockJournalDb.journalEntityById(eventId),
         ).thenAnswer((_) async => event);
@@ -1562,6 +1565,7 @@ void main() {
             entryCategoryMoveProvider.overrideWithValue(categoryMove),
             eventAgentServiceProvider.overrideWithValue(agents),
             inferenceBackfillQueueProvider.overrideWith(() => backfill),
+            if (logger != null) domainLoggerProvider.overrideWithValue(logger),
           ],
         );
         await container.read(entryControllerProvider(eventId).future);
@@ -1615,13 +1619,28 @@ void main() {
         expect(backfill.caughtUp, [eventId]);
       });
 
-      test('a category without a default event agent starts nothing and '
-          'queues nothing', () async {
+      test(
+        'a category without a default event agent starts no agent, yet '
+        'the photos already on the event catch up on its automation',
+        () async {
+          // Photos attached before the category: the category's default
+          // profile analyses a new photo with no agent, so the old ones are
+          // queued too — the queue's scan applies that same gate.
+          final notifier = await controllerFor(testRehearsalEvent);
+
+          expect(await notifier.updateCategoryId('cat_plain'), isTrue);
+          verifyNoAgentCreated();
+          expect(backfill.caughtUp, [eventId]);
+        },
+      );
+
+      test('setting the category again catches up again — the queue, not '
+          'the controller, drops what is queued or done', () async {
         final notifier = await controllerFor(testRehearsalEvent);
 
         expect(await notifier.updateCategoryId('cat_plain'), isTrue);
-        verifyNoAgentCreated();
-        expect(backfill.caughtUp, isEmpty);
+        expect(await notifier.updateCategoryId('cat_plain'), isTrue);
+        expect(backfill.caughtUp, [eventId, eventId]);
       });
 
       test('clearing the category starts nothing', () async {
@@ -1651,7 +1670,35 @@ void main() {
         },
       );
 
-      test('a failing lookup is logged and the move still reported', () async {
+      test('an event that cannot be read back after the move is logged, '
+          'and starts and queues nothing', () async {
+        when(() => categoryMove.move(eventId, any())).thenAnswer((_) async {
+          when(
+            () => mockJournalDb.journalEntityById(eventId),
+          ).thenThrow(StateError('db closed'));
+          return true;
+        });
+        final logger = MockDomainLogger();
+        final notifier = await controllerFor(
+          testRehearsalEvent,
+          logger: logger,
+        );
+
+        expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+        verify(
+          () => logger.error(
+            LogDomain.agentWorkflow,
+            any<Object>(that: isA<StateError>()),
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
+            message: 'Failed to read an event given a category',
+          ),
+        ).called(1);
+        verifyNever(() => agents.getEventAgentForEvent(any()));
+        expect(backfill.caughtUp, isEmpty);
+      });
+
+      test('a failing agent lookup is logged, the move still reported and '
+          'the media still caught up', () async {
         when(
           () => agents.getEventAgentForEvent(eventId),
         ).thenAnswer((_) async => throw StateError('agents down'));
@@ -1659,7 +1706,7 @@ void main() {
 
         expect(await notifier.updateCategoryId('cat_agent'), isTrue);
         verifyNoAgentCreated();
-        expect(backfill.caughtUp, isEmpty);
+        expect(backfill.caughtUp, [eventId]);
       });
     });
 

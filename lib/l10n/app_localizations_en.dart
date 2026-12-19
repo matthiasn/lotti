@@ -977,13 +977,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String agentSummaryBackfillAudioSummaryEvent(Object date) {
+    return 'Summarize the recording from $date in event context';
+  }
+
+  @override
   String agentSummaryBackfillImageAnalysis(Object date) {
     return 'Run image analysis in task context for the image from $date';
   }
 
   @override
+  String agentSummaryBackfillImageAnalysisEvent(Object date) {
+    return 'Run image analysis in event context for the image from $date';
+  }
+
+  @override
   String agentSummaryBackfillTranscription(Object date) {
     return 'Run speech recognition in task context for the recording from $date';
+  }
+
+  @override
+  String agentSummaryBackfillTranscriptionEvent(Object date) {
+    return 'Run speech recognition in event context for the recording from $date';
   }
 
   @override
@@ -19056,6 +19071,11 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   @override
   String agentSummaryBackfillAudioSummary(Object date) {
     return 'Summarise the recording from $date in task context';
+  }
+
+  @override
+  String agentSummaryBackfillAudioSummaryEvent(Object date) {
+    return 'Summarise the recording from $date in event context';
   }
 
   @override

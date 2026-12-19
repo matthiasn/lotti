@@ -24,6 +24,7 @@ import 'package:lotti/features/agents/workflow/event_tool_dispatcher.dart';
 import 'package:lotti/features/agents/workflow/project_tool_dispatcher.dart';
 import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart';
 import 'package:lotti/features/agents/workflow/task_tool_dispatcher.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill_providers.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/features/notifications/repository/notification_repository.dart';
 import 'package:lotti/get_it.dart';
@@ -104,6 +105,12 @@ projectPendingChangeSetsProvider = FutureProvider.autoDispose
 /// open rows (one per pending item, a repeat of the same proposal shown once)
 /// and the resolved ledger for the history band. Empty without an agent.
 ///
+/// The open rows end with the event's backfill suggestions
+/// ([inferenceBackfillSuggestionsProvider]) — a photo whose image analysis,
+/// or a recording whose transcription or summary, never ran though the
+/// category's automation would run it — as the task card's do. They only
+/// offer the run: nothing runs until the user confirms one.
+///
 /// Read from the proposal ledger, as the task and relationship rows are, so
 /// the event card renders them with the same `ProposalsSection` and
 /// `ProposalRow`. Event-targeted change sets keep their event id in the
@@ -121,6 +128,7 @@ eventSuggestionListProvider = FutureProvider.autoDispose
       if (identity == null) return const UnifiedSuggestionList.empty();
 
       ref.watch(agentUpdateStreamProvider(identity.agentId));
+      final backfill = ref.watch(inferenceBackfillSuggestionsProvider(eventId));
       final subscription = ref
           .read(updateNotificationsProvider)
           .updateStream
@@ -159,7 +167,16 @@ eventSuggestionListProvider = FutureProvider.autoDispose
         }
       }
       return UnifiedSuggestionList(
-        open: open,
+        open: [
+          ...open,
+          for (final candidate in backfill)
+            PendingSuggestion.backfill(
+              candidate: candidate,
+              agentId: identity.agentId,
+              taskId: eventId,
+              inEvent: true,
+            ),
+        ],
         activity: [
           for (final entry in ledger.resolved)
             if (isShown(entry.toolName, entry.args)) entry,

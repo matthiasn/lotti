@@ -542,14 +542,32 @@
       "date": {}
     }
   },
+  "agentSummaryBackfillAudioSummaryEvent": "Summarize the recording from {date} in event context",
+  "@agentSummaryBackfillAudioSummaryEvent": {
+    "placeholders": {
+      "date": {}
+    }
+  },
   "agentSummaryBackfillImageAnalysis": "Run image analysis in task context for the image from {date}",
   "@agentSummaryBackfillImageAnalysis": {
     "placeholders": {
       "date": {}
     }
   },
+  "agentSummaryBackfillImageAnalysisEvent": "Run image analysis in event context for the image from {date}",
+  "@agentSummaryBackfillImageAnalysisEvent": {
+    "placeholders": {
+      "date": {}
+    }
+  },
   "agentSummaryBackfillTranscription": "Run speech recognition in task context for the recording from {date}",
   "@agentSummaryBackfillTranscription": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "agentSummaryBackfillTranscriptionEvent": "Run speech recognition in event context for the recording from {date}",
+  "@agentSummaryBackfillTranscriptionEvent": {
     "placeholders": {
       "date": {}
     }

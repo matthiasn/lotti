@@ -5,6 +5,10 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart'
     show hasSummarizableContent;
 
+/// The arg a backfill suggestion's stand-in item carries when the run is
+/// framed by an event rather than a task, so its sentence names the event.
+const inferenceBackfillInEventArg = 'inEvent';
+
 /// One kind of inference a task entry can be missing.
 ///
 /// [toolName] is the identifier a backfill suggestion carries in the task's

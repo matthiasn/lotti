@@ -16,11 +16,12 @@ import 'package:openai_dart/openai_dart.dart';
 
 /// [ConversationStrategy] implementation for the Event Agent.
 ///
-/// Four tools are handled immediately and locally:
+/// Five tools are handled immediately and locally:
 /// - `update_report` — accumulates the event recap (oneLiner / tldr / content).
 /// - `record_observations` — accumulates private observation notes.
-/// - `list_people` — answers from the [EventPeopleDirectory] [loadPeople]
-///   reads, once per wake.
+/// - `list_people` and `list_event_people` — answer from the
+///   [EventPeopleDirectory] [loadPeople] reads, once per wake: everyone the
+///   user keeps, or the names of the people with the event.
 /// - `set_event_language` — [setLanguage] fills the event's empty language
 ///   from its voice memos (`EventLanguageHandler`), and tells the model the
 ///   language that stands.
@@ -28,7 +29,11 @@ import 'package:openai_dart/openai_dart.dart';
 /// Three tools are **deferred** (accumulated for user accept/reject, not
 /// applied in-conversation) — see [eventDeferredTools]; each is surfaced as a
 /// pending change set and applied by `EventToolDispatcher` only on accept:
-/// - `suggest_follow_up_task`.
+/// - `suggest_follow_up_task` — refused when its title (case and spacing
+///   aside) is that of a task already linked to the event, a follow-up
+///   awaiting the user or dismissed ([loadFollowUpTitles]), or one queued
+///   earlier in the wake, so a replayed wake never hands the user the same
+///   task twice.
 /// - `suggest_person` — checked against the directory before it is queued:
 ///   an id the directory does not know, or a person already with the event,
 ///   already suggested or dismissed, is refused back to the model, so no
@@ -53,7 +58,14 @@ class EventAgentStrategy extends ConversationStrategy
     required this.loadPeople,
     required this.setLanguage,
     required this.hasPendingNote,
+    required this.loadFollowUpTitles,
   });
+
+  /// The titles a follow-up must not repeat: the event's linked tasks, and
+  /// the follow-ups this agent proposed that await the user or were
+  /// dismissed (`EventAgentWorkflow.followUpTitles`). Read at most once per
+  /// wake, the first time a follow-up is suggested.
+  final Future<Set<String>> Function() loadFollowUpTitles;
 
   /// Whether a note this agent suggested for the event earlier still awaits
   /// the user — the limit of one note holds across wakes, not only within
@@ -99,6 +111,11 @@ class EventAgentStrategy extends ConversationStrategy
   /// People suggested earlier in this wake — not yet in the directory, which
   /// was read before them.
   final _suggestedThisWake = <String>{};
+
+  Future<Set<String>>? _followUpTitles;
+
+  /// Follow-up titles queued earlier in this wake, normalized.
+  final _followUpsThisWake = <String>{};
 
   /// Whether a note was suggested in this wake: one is the most a recap
   /// should hand the user to read.
@@ -152,8 +169,14 @@ class EventAgentStrategy extends ConversationStrategy
         continue;
       }
 
-      if (toolName == EventAgentToolNames.listPeople) {
-        await _handleListPeople(args, call.id, manager);
+      if (toolName == EventAgentToolNames.listPeople ||
+          toolName == EventAgentToolNames.listEventPeople) {
+        await _handleListPeople(toolName, args, call.id, manager);
+        continue;
+      }
+
+      if (toolName == EventAgentToolNames.suggestFollowUpTask) {
+        await _handleSuggestFollowUp(args, call.id, manager);
         continue;
       }
 
@@ -169,17 +192,6 @@ class EventAgentStrategy extends ConversationStrategy
 
       if (toolName == EventAgentToolNames.suggestNote) {
         await _handleSuggestNote(args, call.id, manager);
-        continue;
-      }
-
-      // Deferred tools: accumulate for later persistence + user review.
-      if (eventDeferredTools.contains(toolName)) {
-        _deferredItems.add({'toolName': toolName, 'args': args});
-        manager.addToolResponse(
-          toolCallId: call.id,
-          response: 'Queued $toolName for user review.',
-        );
-        await recordToolResultMessage(toolName: toolName);
         continue;
       }
 
@@ -325,6 +337,7 @@ class EventAgentStrategy extends ConversationStrategy
   Future<EventPeopleDirectory> _directory() => _people ??= loadPeople();
 
   Future<void> _handleListPeople(
+    String toolName,
     Map<String, dynamic> args,
     String callId,
     ConversationManager manager,
@@ -337,7 +350,7 @@ class EventAgentStrategy extends ConversationStrategy
       _people = null;
       await _rejectToolCall(
         callId: callId,
-        toolName: EventAgentToolNames.listPeople,
+        toolName: toolName,
         errorMsg: 'Error: the people could not be read (${e.runtimeType}).',
         manager: manager,
       );
@@ -346,9 +359,78 @@ class EventAgentStrategy extends ConversationStrategy
     final query = args[EventAgentPersonToolArgs.query];
     manager.addToolResponse(
       toolCallId: callId,
-      response: people.render(query: query is String ? query : null),
+      response: toolName == EventAgentToolNames.listEventPeople
+          ? people.renderWithEvent()
+          : people.render(query: query is String ? query : null),
     );
-    await recordToolResultMessage(toolName: EventAgentToolNames.listPeople);
+    await recordToolResultMessage(toolName: toolName);
+  }
+
+  // ── Follow-up tasks ────────────────────────────────────────────────────────
+
+  /// [title] as follow-ups are compared: case and runs of spacing aside.
+  static String normalizeFollowUpTitle(String title) =>
+      title.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+  Future<void> _handleSuggestFollowUp(
+    Map<String, dynamic> args,
+    String callId,
+    ConversationManager manager,
+  ) async {
+    Future<void> refuse(String errorMsg) => _rejectToolCall(
+      callId: callId,
+      toolName: EventAgentToolNames.suggestFollowUpTask,
+      errorMsg: errorMsg,
+      manager: manager,
+    );
+
+    final value = args['title'];
+    final title = value is String ? value.trim() : '';
+    if (title.isEmpty) {
+      await refuse('Error: "title" is required and must not be empty.');
+      return;
+    }
+    final key = normalizeFollowUpTitle(title);
+    if (_followUpsThisWake.contains(key)) {
+      await refuse(
+        'Not suggested: "$title" was already suggested in this '
+        'wake.',
+      );
+      return;
+    }
+    final Set<String> known;
+    try {
+      known = await (_followUpTitles ??= loadFollowUpTitles());
+    } catch (e) {
+      // As with a note: a duplicate the user may accept twice is worse than
+      // a follow-up not suggested this wake. A failed read is retried.
+      _followUpTitles = null;
+      await refuse(
+        "Error: the event's tasks and earlier follow-ups could not be read "
+        '(${e.runtimeType}).',
+      );
+      return;
+    }
+    if (known.contains(key)) {
+      await refuse(
+        'Not suggested: "$title" is already a task of this event, awaits '
+        'the user, or was dismissed — do not suggest it again.',
+      );
+      return;
+    }
+
+    _followUpsThisWake.add(key);
+    _deferredItems.add({
+      'toolName': EventAgentToolNames.suggestFollowUpTask,
+      'args': {...args, 'title': title},
+    });
+    manager.addToolResponse(
+      toolCallId: callId,
+      response: 'Queued the follow-up "$title" for user review.',
+    );
+    await recordToolResultMessage(
+      toolName: EventAgentToolNames.suggestFollowUpTask,
+    );
   }
 
   Future<void> _handleSuggestPerson(

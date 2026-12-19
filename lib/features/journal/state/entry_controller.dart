@@ -279,29 +279,40 @@ class EntryController extends AsyncNotifier<EntryState?> {
 
   /// [categoryId]'s default event agent for this event, now that it is in
   /// that category, unless it has an agent already or a later move has taken
-  /// it elsewhere meanwhile. With an agent attached — new or not — the
-  /// photos and recordings the event gathered before are queued for what the
-  /// category's automation runs ([InferenceBackfillQueue.enqueueAllMissing]),
-  /// as assigning one by hand does. A failure is logged: the category itself
-  /// has landed.
+  /// it elsewhere meanwhile. Then the photos and recordings the event
+  /// gathered before are queued for what the category's automation runs
+  /// ([InferenceBackfillQueue.enqueueAllMissing]) — with or without an
+  /// agent, since that automation analyses a photo added from now on with
+  /// none, through the category's default profile. The queue skips what is
+  /// queued, running or no longer missing, so a replayed move queues nothing
+  /// twice. A failure is logged: the category itself has landed.
   Future<void> _assignCategoryEventAgent(String categoryId) async {
     final service = ref.read(eventAgentServiceProvider);
     final backfill = ref.read(inferenceBackfillQueueProvider.notifier);
     final logger = ref.read(domainLoggerProvider);
+    final JournalEntity? event;
     try {
-      final event = await _fetch();
-      if (event is! JournalEvent || event.meta.categoryId != categoryId) {
-        return;
-      }
+      event = await _fetch();
+    } catch (error, stackTrace) {
+      logger.error(
+        LogDomain.agentWorkflow,
+        error,
+        stackTrace: stackTrace,
+        message: 'Failed to read an event given a category',
+      );
+      return;
+    }
+    if (event is! JournalEvent || event.meta.categoryId != categoryId) {
+      return;
+    }
+    try {
       if (await service.getEventAgentForEvent(id) == null) {
         await autoAssignCategoryEventAgentWith(
           service,
           event,
           domainLogger: logger,
         );
-        if (await service.getEventAgentForEvent(id) == null) return;
       }
-      await backfill.enqueueAllMissing(id);
     } catch (error, stackTrace) {
       logger.error(
         LogDomain.agentWorkflow,
@@ -310,6 +321,7 @@ class EntryController extends AsyncNotifier<EntryState?> {
         message: 'Failed to assign the agent of an event given a category',
       );
     }
+    await backfill.enqueueAllMissing(id);
   }
 
   Future<JournalEntity?> _fetch() async {

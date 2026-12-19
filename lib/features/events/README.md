@@ -36,7 +36,10 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   analysis wrote, or the user's own note. An event without an agent offers
   **Assign Agent** there, the same row a task without one shows — and once
   assigned, the agent catches up: photos and voice memos the event already
-  holds are analysed and transcribed straight away.
+  holds are analysed and transcribed straight away. Setting the category of
+  an event that already holds photos does the same, with or without an
+  agent, and a photo whose analysis never ran is offered in the agent's card
+  as a row to run it.
 - **Describes a photo for what it shows.** A photo added to an event is
   analysed in the light of the event — its title, time and note — never as
   if it belonged to a task, and a tap on it in the timeline opens the whole
@@ -48,7 +51,8 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
 - **Suggests what you did not write down.** Besides the people the event
   names and follow-up tasks, the agent can suggest a note of what happened,
   shown in full under the recap; confirming adds it to the timeline as the
-  user's own note.
+  user's own note. A follow-up already linked to the event, still waiting,
+  or dismissed is never suggested again.
 - **Can be found by asking.** With on-device search on, an event and its
   recap are indexed, so the journal's questions can find it by what happened
   and who was there.

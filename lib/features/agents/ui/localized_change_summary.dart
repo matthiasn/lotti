@@ -127,6 +127,7 @@ String? localizedChangeSummary(
     messages,
     InferenceBackfillKind.fromToolName(toolName)!,
     args['capturedAt'],
+    inEvent: args[inferenceBackfillInEventArg] == true,
   ),
 
   _ => null,
@@ -134,23 +135,31 @@ String? localizedChangeSummary(
 
 /// The sentence for a backfill suggestion, naming the entry by when it was
 /// captured — fifteen photos waiting for analysis are otherwise fifteen
-/// identical rows.
+/// identical rows — and the context the run is framed by: the task, or the
+/// event when [inEvent].
 String _backfill(
   AppLocalizations messages,
   InferenceBackfillKind kind,
-  Object? capturedAt,
-) {
+  Object? capturedAt, {
+  required bool inEvent,
+}) {
   final parsed = capturedAt is String ? DateTime.tryParse(capturedAt) : null;
   final date = parsed == null
       ? '?'
       : DateFormat.yMMMd(messages.localeName).add_jm().format(parsed);
-  return switch (kind) {
-    InferenceBackfillKind.imageAnalysis =>
+  return switch ((kind, inEvent)) {
+    (InferenceBackfillKind.imageAnalysis, false) =>
       messages.agentSummaryBackfillImageAnalysis(date),
-    InferenceBackfillKind.transcription =>
+    (InferenceBackfillKind.imageAnalysis, true) =>
+      messages.agentSummaryBackfillImageAnalysisEvent(date),
+    (InferenceBackfillKind.transcription, false) =>
       messages.agentSummaryBackfillTranscription(date),
-    InferenceBackfillKind.audioSummary =>
+    (InferenceBackfillKind.transcription, true) =>
+      messages.agentSummaryBackfillTranscriptionEvent(date),
+    (InferenceBackfillKind.audioSummary, false) =>
       messages.agentSummaryBackfillAudioSummary(date),
+    (InferenceBackfillKind.audioSummary, true) =>
+      messages.agentSummaryBackfillAudioSummaryEvent(date),
   };
 }
 

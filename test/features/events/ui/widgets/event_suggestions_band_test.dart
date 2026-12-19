@@ -9,6 +9,7 @@ import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposals_section_part.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/widgets/event_suggestions_band.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -22,6 +23,8 @@ import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_utils.dart';
+import '../../../agents/ui/ai_summary_card/test_bench.dart'
+    show RecordingBackfillDismissals, RecordingBackfillQueue, backfillOverrides;
 
 void main() {
   const eventId = 'event-1';
@@ -81,6 +84,7 @@ void main() {
     WidgetTester tester,
     UnifiedSuggestionList list, {
     bool showHistory = false,
+    List<Override> extra = const [],
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -95,6 +99,7 @@ void main() {
           eventChangeSetConfirmationServiceProvider.overrideWithValue(service),
           updateNotificationsProvider.overrideWithValue(notifications),
           domainLoggerProvider.overrideWithValue(logger),
+          ...extra,
         ],
       ),
     );
@@ -274,6 +279,126 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  group('a photo whose image analysis never ran', () {
+    final photo = PendingSuggestion.backfill(
+      candidate: InferenceBackfillCandidate(
+        entryId: 'photo-1',
+        kind: InferenceBackfillKind.imageAnalysis,
+        capturedAt: DateTime(2024, 3, 15, 9, 30),
+        createdAt: DateTime(2024, 3, 15, 9, 30),
+      ),
+      agentId: 'agent-1',
+      taskId: eventId,
+      inEvent: true,
+    );
+    late RecordingBackfillQueue queue;
+    late RecordingBackfillDismissals dismissals;
+
+    setUp(() {
+      queue = RecordingBackfillQueue();
+      dismissals = RecordingBackfillDismissals();
+    });
+
+    Future<void> pumpWith(WidgetTester tester, List<PendingSuggestion> open) =>
+        pump(
+          tester,
+          UnifiedSuggestionList(open: open, activity: const []),
+          extra: backfillOverrides(queue: queue, dismissals: dismissals),
+        );
+
+    testWidgets('is offered in the context of the event, and nothing runs '
+        'while it is only shown', (tester) async {
+      await pumpWith(tester, [photo]);
+
+      expect(
+        find.textContaining('Run image analysis in event context'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('task context'), findsNothing);
+      expect(queue.queued, isEmpty);
+    });
+
+    testWidgets('✓ queues its analysis, framed by the event, not through the '
+        'change-set service', (tester) async {
+      await pumpWith(tester, [photo]);
+
+      await tester.tap(find.byIcon(LottiIcons.confirm).first);
+      await tester.pumpAndSettle();
+
+      expect(queue.queued.single.subjectId, eventId);
+      expect(queue.queued.single.candidate.entryId, 'photo-1');
+      verifyNever(() => service.confirmItem(any(), any()));
+    });
+
+    // The fixed list stands for a run that failed during the row's exit:
+    // the provider lists the photo again, so the row must be back in reach.
+    testWidgets('comes back when its run fails, however soon', (tester) async {
+      await pumpWith(tester, [photo]);
+
+      await tester.tap(find.byIcon(LottiIcons.confirm).first);
+      await tester.pumpAndSettle();
+
+      expect(queue.queued, hasLength(1));
+      expect(
+        find.textContaining('Run image analysis in event context'),
+        findsOneWidget,
+      );
+
+      // Back as a fresh row, not the one that left: it can run again.
+      await tester.tap(find.byIcon(LottiIcons.confirm).first);
+      await tester.pumpAndSettle();
+      expect(queue.queued, hasLength(2));
+    });
+
+    testWidgets('comes back after Confirm all when its run fails', (
+      tester,
+    ) async {
+      when(() => service.confirmItem(any(), any())).thenAnswer(
+        (_) async => const ToolExecutionResult(success: true, output: 'Done'),
+      );
+      await pumpWith(tester, [pip, photo]);
+
+      await tester.tap(find.text('Confirm all'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Run image analysis in event context'),
+        findsOneWidget,
+      );
+      expect(queue.queued, hasLength(1));
+      await tester.tap(find.byIcon(LottiIcons.confirm).last);
+      await tester.pumpAndSettle();
+      expect(queue.queued, hasLength(2));
+    });
+
+    testWidgets('✕ hides it on this device', (tester) async {
+      await pumpWith(tester, [photo]);
+
+      await tester.tap(find.byIcon(LottiIcons.close).first);
+      await tester.pumpAndSettle();
+
+      expect(dismissals.dismissed.single.entryId, 'photo-1');
+      expect(queue.queued, isEmpty);
+      verifyNever(() => service.rejectItem(any(), any()));
+    });
+
+    testWidgets('Confirm all queues it beside applying the proposals', (
+      tester,
+    ) async {
+      when(() => service.confirmItem(any(), any())).thenAnswer(
+        (_) async => const ToolExecutionResult(success: true, output: 'Done'),
+      );
+      await pumpWith(tester, [pip, photo]);
+
+      await tester.tap(find.text('Confirm all'));
+      await tester.pumpAndSettle();
+
+      verify(() => service.confirmItem(pip.changeSet, 0)).called(1);
+      verifyNever(() => service.confirmItem(photo.changeSet, any()));
+      expect(queue.queued.single.candidate.entryId, 'photo-1');
+    });
   });
 
   group('history', () {

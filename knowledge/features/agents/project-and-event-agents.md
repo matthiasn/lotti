@@ -656,7 +656,11 @@ newest `imageAnalysis` response's `oneLiner`, else its `tldr`, never the full
 response. Analyses hang off the photo rather than the event, so
 `EventAgentContextBuilder` resolves them for every photo in one
 `fetchAiResponsesForImages` read through `JournalRepository.getBulkLinkedEntities`;
-a failed read degrades to captions alone. This matters because image analysis
+a failed read degrades to captions alone. When the read succeeded and some
+photos have no `imageAnalysis` response at all, the Photos block opens with
+*Not analysed yet: N of M*, so the model knows that part of the record is
+open, that the event card offers the run, and not to guess what those photos
+show. This matters because image analysis
 runs automatically for a photo added to an event (the event is its subject),
 and the analysis landing notifies the event id and wakes the agent — a wake
 that would otherwise see nothing new. Its `oneLiner` is what the page shows in
@@ -691,8 +695,9 @@ wake stands.
 
 Immediate local, reusing the task agent's scope-agnostic contract:
 `update_report` (`oneLiner` / `tldr` / `content`), `record_observations` — and
-two of its own: the read `list_people`, and `set_event_language`, which only
-ever fills an empty field. Deferred, for the user to confirm or dismiss:
+three of its own: the reads `list_people` and `list_event_people`, and
+`set_event_language`, which only ever fills an empty field. Deferred, for the
+user to confirm or dismiss:
 `suggest_person`, `suggest_note` and `suggest_follow_up_task`
 (`eventDeferredTools`).
 
@@ -766,6 +771,10 @@ read once per wake — everyone on the People page through the private filter,
 one line each with id, name and nickname, and where each stands for this
 event. **The agent does the matching**; the directory only says who exists.
 For each person the event shows was there it calls `suggest_person`.
+`list_event_people` answers from the same read the names, with a differing
+nickname, of only the people with the event — *No one is with this event
+yet.* when there are none; a private person stays out while private entries
+are hidden, as in `list_people`.
 
 ![Suggesting who was there](diagrams/project-and-event-agents-7.svg)
 
@@ -824,17 +833,74 @@ inside the event agent's card as a ✓/✕ row, and on accept is applied by
 `EventToolDispatcher`, which creates a follow-up task linked to the event and
 inheriting its category and default profile. Rejection only records the decision.
 
+The strategy refuses a follow-up whose title — case and runs of spacing aside —
+is that of a live task linked from the event (a follow-up confirmed earlier, or
+one the user added), of this agent's follow-up still awaiting the user, or of
+one they dismissed (`EventAgentWorkflow.followUpTitles`, read once per wake
+over `EventPeopleDirectory.historyWindow`), and a second with the same title in
+one wake; an empty title is refused, and a failed read refuses rather than
+risk a duplicate. A confirmed follow-up whose task was deleted since may be
+proposed again. On accept the task takes an id derived from the change item,
+so a replayed or two-device confirm creates one task (ADR 0097).
+
 Accepting a follow-up does **not** re-wake the agent — the new task is its own
 entity. A future status write-action that edited the event itself would re-wake
 it through the event subscription.
+
+### A complete record
+
+What the agent works towards, stated in its scaffold (*A complete record*) and
+reachable only through the tools above — there is no stored completion flag:
+
+| Part of the record | Reached by | When it is the user's |
+| --- | --- | --- |
+| A recap of what happened | `update_report`, every wake | — |
+| The event's language, once it has a voice memo | `set_event_language` | a language that is set |
+| Who was there | `list_people`, `list_event_people`, `suggest_person` | confirming, or a person they do not keep |
+| What happened, written down | `suggest_note` | confirming |
+| The follow-ups it implies | `suggest_follow_up_task` | confirming |
+| Every photo analysed or captioned | automation, or the card's backfill row | running a missing analysis |
+
+Rating, cover and status stay out of it: they are the user's
+([the human-authorship invariant](#the-human-authorship-invariant)).
+Each wake does what is still open and stops, publishing the recap and
+suggesting nothing already done, awaiting the user, or dismissed. The
+strategy enforces part of that: it refuses a person already with the event,
+suggested or dismissed; a note while another awaits the user; and a
+follow-up already linked, awaiting the user, or dismissed. A dismissed note
+or one the user's own note already covers is left to the scaffold's
+instruction. What waits
+on the user goes into `record_observations` for a later wake. An event with
+nothing to narrate yet gets a short recap that says so and no suggestions.
+
+![A complete record](diagrams/project-and-event-agents-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  %% draw: {"focal":["Complete"]}
+  [*] --> Empty: agent attached, nothing linked
+  Empty --> Open: photo, note or voice memo linked
+  Open --> AwaitingUser: suggestions queued, analyses offered
+  AwaitingUser --> Open: user confirms or dismisses, media added
+  Open --> Complete: every part reached or decided
+  Complete --> Open: new media or a new person linked
+```
+
+</details>
 
 ## Auto-attach
 
 `autoAssignCategoryEventAgent` creates a content-awaiting event agent when an
 event is created in a category whose `Category.defaultEventTemplateId` is set,
 and `EntryController.updateCategoryId` does the same when an event without an
-agent is given such a category — then catches up the media the event already
-holds ([inference backfill](../ai/inference-backfill.md)).
+agent is given such a category. Either way — with an agent, a new one, or none
+— setting the category then catches up the media the event already holds
+([inference backfill](../ai/inference-backfill.md)): the category's default
+profile analyses a photo added from then on with no agent, so photos added
+before the category must not be left out.
 
 Event agents' subscriptions live in the orchestrator's memory only, so
 `EventAgentService.restoreSubscriptions` re-registers each active agent's

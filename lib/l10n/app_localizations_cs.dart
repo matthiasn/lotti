@@ -987,13 +987,28 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String agentSummaryBackfillAudioSummaryEvent(Object date) {
+    return 'Shrnout nahrávku z $date v kontextu události';
+  }
+
+  @override
   String agentSummaryBackfillImageAnalysis(Object date) {
     return 'Spustit analýzu obrázku v kontextu úkolu pro obrázek z $date';
   }
 
   @override
+  String agentSummaryBackfillImageAnalysisEvent(Object date) {
+    return 'Spustit analýzu obrázku v kontextu události pro obrázek z $date';
+  }
+
+  @override
   String agentSummaryBackfillTranscription(Object date) {
     return 'Spustit rozpoznávání řeči v kontextu úkolu pro nahrávku z $date';
+  }
+
+  @override
+  String agentSummaryBackfillTranscriptionEvent(Object date) {
+    return 'Spustit rozpoznávání řeči v kontextu události pro nahrávku z $date';
   }
 
   @override

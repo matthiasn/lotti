@@ -996,13 +996,28 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String agentSummaryBackfillAudioSummaryEvent(Object date) {
+    return 'Aufnahme vom $date im Ereigniskontext zusammenfassen';
+  }
+
+  @override
   String agentSummaryBackfillImageAnalysis(Object date) {
     return 'Bildanalyse im Aufgabenkontext für das Bild vom $date ausführen';
   }
 
   @override
+  String agentSummaryBackfillImageAnalysisEvent(Object date) {
+    return 'Bildanalyse im Ereigniskontext für das Bild vom $date ausführen';
+  }
+
+  @override
   String agentSummaryBackfillTranscription(Object date) {
     return 'Spracherkennung im Aufgabenkontext für die Aufnahme vom $date ausführen';
+  }
+
+  @override
+  String agentSummaryBackfillTranscriptionEvent(Object date) {
+    return 'Spracherkennung im Ereigniskontext für die Aufnahme vom $date ausführen';
   }
 
   @override

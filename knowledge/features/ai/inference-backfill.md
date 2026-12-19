@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Inference backfill suggestions
-description: How the images and recordings of a task or event that never got their analysis, transcript or summary are found mechanically — offered as one suggestion each on a task, queued all at once when an event gets its agent or a category, and at every app start.
+description: How the images and recordings of a task or event that never got their analysis, transcript or summary are found mechanically — offered as one suggestion each on a task or an event's agent card, queued all at once when an event gets its agent or a category, and at every app start.
 resource: ../../../lib/features/ai/backfill
 tags: [ai, backfill, image-analysis, transcription, audio-summary, suggestions, agents]
 status: draft
@@ -175,6 +175,16 @@ already exists, in which case the empty text is the user's.
 `unifiedSuggestionListProvider` appends the rows after the agent's own
 proposals. A task without an agent shows neither.
 
+An event's agent card does the same: `eventSuggestionListProvider` appends the
+event's rows after the event agent's proposals, built with
+`PendingSuggestion.backfill(inEvent: true)`, whose stand-in item carries
+`inferenceBackfillInEventArg` so the sentence reads *in event context* rather
+than *in task context*. `EventSuggestionsBand` passes no confirm or dismiss
+callback for these rows, so `ProposalRow` queues the run or hides the row as
+on a task, and its *Confirm all* queues them beside applying the agent's
+change sets. Showing a row never runs anything. An event without an agent
+shows neither, as a task does.
+
 # The suggestion lifecycle
 
 ![The suggestion lifecycle](diagrams/inference-backfill-2.svg)
@@ -250,8 +260,8 @@ accepted and makes a second accept of the same row a no-op.
 # Events catch up when an agent is assigned, and at every start
 
 The detector and the queue take an **event** as their subject as well as a
-task. An event has no suggestion list for these rows; instead three moments
-are themselves the yes, each calling
+task. Besides the rows on its agent card, three moments are themselves the
+yes, each calling
 `InferenceBackfillQueue.enqueueAllMissing`, which scans the event and queues
 every candidate at once:
 
@@ -259,8 +269,13 @@ every candidate at once:
   (`showAssignEventAgentPicker`), once `createEventAgent` succeeds;
 - giving an event a category (`EntryController.updateCategoryId`): the
   category's default event agent is attached when the event has none, and
-  with an agent attached — new or not — its media catch up under the new
-  category's automation;
+  its media catch up under the new category's automation **with or without
+  an agent** — the category's default profile analyses a photo added from
+  then on with none, so photos added before the category are not left out.
+  A failed agent lookup is logged and the catch-up still runs; a later move
+  that took the event elsewhere before the read skips both. Setting the
+  category again scans again, and the queue drops what is queued, running
+  or no longer missing;
 - every app start: `agentInitialization` restores each active event agent's
   subscription (`EventAgentService.restoreSubscriptions`) and then — awaiting only
   each scan, one event at a time — catches up the events it restored — a photo or
@@ -279,8 +294,8 @@ reads the event's notes itself.
 flowchart LR
   %% draw: {"focal":["Queue"]}
   Assign["Assign Agent on an event"] --> Create["EventAgentService.createEventAgent"]
-  Category["category given to an event"] --> Create
-  Category -->|agent already attached| All
+  Category["category given to an event"] -->|no agent, category default| Create
+  Category -->|always| All
   Start["app start: restoreSubscriptions"] --> All
   Create --> All["enqueueAllMissing(eventId)"]
   All --> Scan["detector.scan(eventId)<br/>gate per kind"]

@@ -1221,6 +1221,33 @@ void main() {
       );
     });
 
+    test('name the event, not a task, when the run is framed by one', () {
+      final inEvent = {...args, inferenceBackfillInEventArg: true};
+      expect(
+        summary(InferenceBackfillKind.imageAnalysis.toolName, inEvent),
+        'Run image analysis in event context for the image from '
+        '${when('en')}',
+      );
+      expect(
+        summary(InferenceBackfillKind.transcription.toolName, inEvent),
+        'Run speech recognition in event context for the recording from '
+        '${when('en')}',
+      );
+      expect(
+        summary(InferenceBackfillKind.audioSummary.toolName, inEvent),
+        'Summarize the recording from ${when('en')} in event context',
+      );
+      expect(
+        summary(
+          InferenceBackfillKind.imageAnalysis.toolName,
+          inEvent,
+          messages: de,
+        ),
+        'Bildanalyse im Ereigniskontext für das Bild vom ${when('de')} '
+        'ausführen',
+      );
+    });
+
     test("follow the reader's language", () {
       expect(
         summary(

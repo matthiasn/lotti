@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/backfill_actions.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposals_section_part.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_collapse.dart';
@@ -22,7 +23,9 @@ import 'package:material_ui/material_ui.dart';
 /// dismissed.
 ///
 /// Rows confirm and dismiss through the event confirmation service, which
-/// applies them with `EventToolDispatcher`; each row runs its own resolve
+/// applies them with `EventToolDispatcher` — except a backfill row (a photo
+/// or recording whose automatic inference never ran), which queues that run
+/// or hides itself on this device, as on a task. Each row runs its own resolve
 /// beat, toasts and refresh, as on a task. A row being resolved stays mounted
 /// until its exit ends, however soon the ledger drops it.
 class EventSuggestionsBand extends ConsumerStatefulWidget {
@@ -47,6 +50,11 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
   final _resolving = <String, PendingSuggestion>{};
   final _removed = <String>{};
   final _confirmed = <String>{};
+
+  /// How many exits each backfill row has finished. Part of its widget key, so
+  /// a row whose run failed comes back as a fresh row rather than the one that
+  /// left, still collapsed and refusing another confirmation.
+  final _exits = <String, int>{};
   bool _sectionVisible = false;
   bool _confirmAllBusy = false;
   bool _historyOpen = false;
@@ -62,7 +70,15 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
     if (!mounted) return;
     setState(() {
       _resolving.remove(_key(row));
-      if (removed) _removed.add(_key(row));
+      if (row.backfill != null) {
+        // The queue and the dismissals drop a backfill row from the list as
+        // it is accepted or dismissed, and a run that fails puts it back —
+        // even before this exit ends. Only the list decides whether it shows.
+        _confirmed.remove(_key(row));
+        _exits.update(_key(row), (n) => n + 1, ifAbsent: () => 1);
+      } else if (removed) {
+        _removed.add(_key(row));
+      }
     });
   }
 
@@ -81,7 +97,9 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
     final logger = ref.read(domainLoggerProvider);
     try {
       for (final row in rows) {
-        final result = await service.confirmItem(row.changeSet, row.itemIndex);
+        final result = row.backfill != null
+            ? confirmBackfillSuggestion(ref, row)
+            : await service.confirmItem(row.changeSet, row.itemIndex);
         if (!mounted) return;
         setState(() {
           if (result.success) {
@@ -160,7 +178,9 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
                   : null,
               confirmAllPulse: 0,
               rowBuilder: (row, index) => ProposalRow(
-                key: ValueKey('event-proposal-${_key(row)}'),
+                key: ValueKey(
+                  'event-proposal-${_key(row)}-${_exits[_key(row)] ?? 0}',
+                ),
                 suggestion: row,
                 isFirst: index == 0,
                 cascadeIndex: index,
@@ -172,12 +192,18 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
                         !_resolving.containsKey(_key(row))),
                 onResolveStart: _start,
                 onResolveEnd: _end,
-                onConfirm: () => ref
-                    .read(eventChangeSetConfirmationServiceProvider)
-                    .confirmItem(row.changeSet, row.itemIndex),
-                onReject: () => ref
-                    .read(eventChangeSetConfirmationServiceProvider)
-                    .rejectItem(row.changeSet, row.itemIndex),
+                // A backfill row is no change set: left without callbacks,
+                // the row queues its run or hides it, as on a task.
+                onConfirm: row.backfill != null
+                    ? null
+                    : () => ref
+                          .read(eventChangeSetConfirmationServiceProvider)
+                          .confirmItem(row.changeSet, row.itemIndex),
+                onReject: row.backfill != null
+                    ? null
+                    : () => ref
+                          .read(eventChangeSetConfirmationServiceProvider)
+                          .rejectItem(row.changeSet, row.itemIndex),
                 details: _why(
                   context,
                   row.item.toolName,

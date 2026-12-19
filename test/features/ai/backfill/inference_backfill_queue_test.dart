@@ -266,6 +266,60 @@ void main() {
       }
     });
 
+    test('a catch-up replayed while the first is queued — the category set '
+        'twice in a row — runs each photo once', () async {
+      when(() => detector.scan(_eventId)).thenAnswer(
+        (_) async => InferenceBackfillScan(
+          candidates: [_candidate('a')],
+          watchedIds: const {_eventId, 'a'},
+        ),
+      );
+      // Once its analysis has run, the photo is no longer missing one.
+      var analysed = false;
+      when(
+        () => detector.isStillMissing(any()),
+      ).thenAnswer((_) async => !analysed);
+      when(
+        () => runner.runImageAnalysis(
+          imageEntryId: any(named: 'imageEntryId'),
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: any(named: 'linkedTaskId'),
+        ),
+      ).thenAnswer((_) async {
+        analysed = true;
+      });
+
+      await queue().enqueueAllMissing(_eventId);
+      await queue().enqueueAllMissing(_eventId);
+      await queue().idle;
+
+      verify(
+        () => runner.runImageAnalysis(
+          imageEntryId: 'a',
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: _eventId,
+        ),
+      ).called(1);
+    });
+
+    test('an event without photos queues nothing', () async {
+      when(
+        () => detector.scan(_eventId),
+      ).thenAnswer((_) async => InferenceBackfillScan.empty);
+
+      await queue().enqueueAllMissing(_eventId);
+      await queue().idle;
+
+      expect(container.read(inferenceBackfillQueueProvider), isEmpty);
+      verifyNever(
+        () => runner.runImageAnalysis(
+          imageEntryId: any(named: 'imageEntryId'),
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: any(named: 'linkedTaskId'),
+        ),
+      );
+    });
+
     test('logs a failed scan instead of throwing', () async {
       when(() => detector.scan(_eventId)).thenThrow(StateError('db closed'));
 

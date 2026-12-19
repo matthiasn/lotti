@@ -200,4 +200,39 @@ void main() {
       );
     });
   });
+
+  group('renderWithEvent', () {
+    test('names only the people with the event, with a differing nickname', () {
+      final directory = EventPeopleDirectory(
+        people: const [
+          EventKnownPerson(id: 'kai', name: 'Kai'),
+          EventKnownPerson(id: 'pip', name: 'Pip Penguin', nickname: 'Pip'),
+          EventKnownPerson(id: 'rocko', name: 'Rocko', nickname: 'Rocko'),
+        ],
+        // 'private' is linked but not kept in the list read, as a private
+        // person is while private entries are hidden: never named.
+        withEventIds: {'pip', 'rocko', 'private'},
+        dismissedIds: {'kai'},
+      );
+
+      expect(
+        directory.renderWithEvent(),
+        '- Pip Penguin (called "Pip")\n- Rocko',
+      );
+    });
+
+    test('says so when no one is with the event', () {
+      expect(
+        EventPeopleDirectory(
+          people: const [EventKnownPerson(id: 'kai', name: 'Kai')],
+          suggestedIds: {'kai'},
+        ).renderWithEvent(),
+        'No one is with this event yet.',
+      );
+      expect(
+        EventPeopleDirectory(people: const []).renderWithEvent(),
+        'No one is with this event yet.',
+      );
+    });
+  });
 }

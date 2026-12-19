@@ -32,6 +32,7 @@ import 'package:lotti/services/logging_service.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
+import '../../../helpers/entity_factories.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
@@ -880,6 +881,26 @@ void main() {
         stubReportPublishingRun(
           followUpTitles: ['Share the album with the group'],
         );
+        // Checked against the event's tasks and earlier follow-ups first.
+        when(
+          () => mockJournalRepository.getLinkedEntitiesIncludingPrivate(
+            linkedTo: any(named: 'linkedTo'),
+          ),
+        ).thenAnswer((_) async => const []);
+        when(
+          () => mockAgentRepository.getPendingChangeSets(
+            any(),
+            taskId: any(named: 'taskId'),
+            limit: any(named: 'limit'),
+          ),
+        ).thenAnswer((_) async => const []);
+        when(
+          () => mockAgentRepository.getChangeDecisions(
+            any(),
+            taskId: any(named: 'taskId'),
+            limit: any(named: 'limit'),
+          ),
+        ).thenAnswer((_) async => const []);
 
         await run();
 
@@ -1277,6 +1298,99 @@ void main() {
             ),
           ]),
           isFalse,
+        );
+      });
+    });
+
+    group('followUpTitles', () {
+      test("are the event's live linked tasks, and the follow-ups awaiting "
+          'the user or dismissed — normalized', () async {
+        when(
+          () => mockJournalRepository.getLinkedEntitiesIncludingPrivate(
+            linkedTo: eventId,
+          ),
+        ).thenAnswer(
+          (_) async => [
+            // Private, read all the same.
+            TestTaskFactory.create(
+              id: 't1',
+              title: '  Thank PIP ',
+              private: true,
+            ),
+            () {
+              final deleted = TestTaskFactory.create(
+                id: 't2',
+                title: 'Deleted task',
+              );
+              return deleted.copyWith(
+                meta: deleted.meta.copyWith(deletedAt: DateTime(2024, 3, 16)),
+              );
+            }(),
+          ],
+        );
+        when(
+          () => mockAgentRepository.getPendingChangeSets(
+            agentId,
+            taskId: eventId,
+            limit: EventPeopleDirectory.historyWindow,
+          ),
+        ).thenAnswer(
+          (_) async => [
+            makeTestChangeSet(
+              taskId: eventId,
+              items: const [
+                ChangeItem(
+                  toolName: EventAgentToolNames.suggestFollowUpTask,
+                  args: {'title': 'Share   the album'},
+                  humanSummary: 'x',
+                ),
+                ChangeItem(
+                  toolName: EventAgentToolNames.suggestFollowUpTask,
+                  args: {'title': 'Confirmed already'},
+                  humanSummary: 'x',
+                  status: ChangeItemStatus.confirmed,
+                ),
+                ChangeItem(
+                  toolName: EventAgentToolNames.suggestNote,
+                  args: {'title': 'Not a follow-up'},
+                  humanSummary: 'x',
+                ),
+              ],
+            ),
+          ],
+        );
+        when(
+          () => mockAgentRepository.getChangeDecisions(
+            agentId,
+            taskId: eventId,
+            limit: EventPeopleDirectory.historyWindow,
+          ),
+        ).thenAnswer(
+          (_) async => [
+            makeTestChangeDecision(
+              taskId: eventId,
+              toolName: EventAgentToolNames.suggestFollowUpTask,
+              verdict: ChangeDecisionVerdict.rejected,
+              args: const {'title': 'Book the next skate'},
+            ),
+            // A confirmed one is a linked task — or deleted since, and free.
+            makeTestChangeDecision(
+              id: 'cd-2',
+              taskId: eventId,
+              toolName: EventAgentToolNames.suggestFollowUpTask,
+              args: const {'title': 'Confirmed and deleted'},
+            ),
+          ],
+        );
+
+        expect(
+          await EventAgentWorkflow.followUpTitles(
+            agentRepository: mockAgentRepository,
+            journalRepository: mockJournalRepository,
+            agentId: agentId,
+            eventId: eventId,
+          ),
+          {'thank pip', 'share the album', 'book the next skate'},
         );
       });
     });

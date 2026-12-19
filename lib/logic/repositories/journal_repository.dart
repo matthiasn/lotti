@@ -785,6 +785,19 @@ class JournalRepository {
     return _journalDb.getLinkedEntities(linkedTo);
   }
 
+  /// [getLinkedEntities] without the private-entry filter: every live,
+  /// shown entry [linkedTo] links to. Only for checks that must know an
+  /// entry exists and never display it — a private one stays out of every
+  /// list the user or a model reads.
+  Future<List<JournalEntity>> getLinkedEntitiesIncludingPrivate({
+    required String linkedTo,
+  }) async {
+    final rows = await _journalDb
+        .linkedJournalEntitiesAllPrivate(linkedTo)
+        .get();
+    return rows.map(fromDbEntity).toList();
+  }
+
   /// The entities each of [fromIds] links *to*, keyed by that id, in one
   /// read — the outgoing direction of [getLinkedEntities] for many parents at
   /// once, so a caller walking several photos' analyses avoids N+1 queries.
