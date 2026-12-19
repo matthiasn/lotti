@@ -126,27 +126,17 @@ class _EventTimelineRow extends StatelessWidget {
           ],
         ],
       ),
-      EventTimelineKind.audio => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Production always supplies the light playback; this static
-          // stand-in is what fixtures and screenshot harnesses render, so a
-          // recording still says it exists.
-          entry.player ??
-              _AudioPlaceholder(
-                label: entry.durationLabel ?? messages.eventsVoiceNote,
+      // What was said, not the recording: its summary leads, the whole
+      // transcript a *Show more* away; the row opens the entry to play it.
+      EventTimelineKind.audio =>
+        words == null && entry.summary == null
+            ? null
+            : RecordingTranscript(
+                id: id,
+                status: TranscriptStatus.heard,
+                transcript: words ?? entry.summary,
+                summary: words == null ? null : entry.summary,
               ),
-          if (words != null) ...[
-            SizedBox(height: tokens.spacing.step2),
-            RecordingTranscript(
-              id: id,
-              status: TranscriptStatus.heard,
-              transcript: words,
-            ),
-          ],
-        ],
-      ),
     };
 
     final entryId = entry.entryId;
@@ -162,10 +152,16 @@ class _EventTimelineRow extends StatelessWidget {
         : null;
 
     final open = onOpenEntry;
+    // A voice memo's length rides on its meta line, where a player showed it.
+    final length = entry.kind == EventTimelineKind.audio
+        ? entry.durationLabel
+        : null;
     return DesignSystemTimelineRow(
       leading: DesignSystemTimelineTile(icon: icon),
       meta: DsTieredText(
-        tiers: ['${entry.timeLabel} · $kind'],
+        tiers: [
+          [entry.timeLabel, kind, ?length].join(' · '),
+        ],
         style: tokens.typography.styles.others.caption.copyWith(
           fontFeatures: dateFigureFontFeatures,
           color: tokens.colors.text.mediumEmphasis,
@@ -397,37 +393,6 @@ class _EventTimelinePhotoThumbnailState
             ? placeholder
             : _picture(shown, placeholder);
       },
-    );
-  }
-}
-
-/// The non-interactive stand-in shown when no player was resolved.
-class _AudioPlaceholder extends StatelessWidget {
-  const new({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          LottiIcons.playCircled,
-          size: IconSizes.s,
-          color: tokens.colors.interactive.enabled,
-        ),
-        SizedBox(width: tokens.spacing.step2),
-        Flexible(
-          child: Text(
-            label,
-            style: tokens.typography.styles.body.bodyMedium.copyWith(
-              color: tokens.colors.text.highEmphasis,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

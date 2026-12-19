@@ -32,14 +32,15 @@ String _formatDuration(Duration duration) {
 /// [imageSummaryFor] answers a photo's one-line summary — the one-liner of its
 /// newest image analysis — which captions the photo in preference to the
 /// user's own note, as the collapsed image row in the journal does. A photo
-/// without one keeps its note as the caption.
+/// without one keeps its note as the caption. [audioSummaryFor] answers a
+/// voice memo's the same way, from its newest audio summary.
 EventTimelineEntry? eventTimelineEntryFor(
   JournalEntity entity, {
   required String timeLabel,
   required String Function(DateTime) formatTime,
   required ImageProvider Function(JournalImage image) imageProviderFor,
   String Function(JournalImage image)? imagePathFor,
-  Widget Function(JournalAudio audio)? audioPlayerFor,
+  String? Function(JournalAudio audio)? audioSummaryFor,
   String? Function(JournalImage image)? imageSummaryFor,
 }) {
   return switch (entity) {
@@ -66,7 +67,10 @@ EventTimelineEntry? eventTimelineEntryFor(
         audio.data.dateTo.difference(audio.data.dateFrom),
       ),
       text: _trimmedNote(audio),
-      player: audioPlayerFor?.call(audio),
+      summary: switch (audioSummaryFor?.call(audio)?.trim()) {
+        final summary? when summary.isNotEmpty => summary,
+        _ => null,
+      },
     ),
     final JournalEntry entry => _journalEntryBeat(entry, timeLabel, formatTime),
     _ => null,
@@ -181,7 +185,8 @@ Map<String, DateTime> earliestLinkTimes(
 ///   [defaultEventCover] (ordered by [linkedAt]) as an unmarked default,
 ///   else none.
 /// - **Timeline**: linked photos/notes/audio, oldest first; a photo captioned
-///   by [imageSummaryFor] when it answers, else by its note.
+///   by [imageSummaryFor] when it answers, else by its note; a voice memo
+///   summarized by [audioSummaryFor] when it answers.
 /// - **Tasks**: linked tasks.
 /// - **Summary**: the latest linked AI response, falling back to the event's
 ///   own note.
@@ -195,7 +200,7 @@ EventDetailData eventDetailDataFromEntities({
   required String Function(DateTime) formatTime,
   required ImageProvider Function(JournalImage image) imageProviderFor,
   String Function(JournalImage image)? imagePathFor,
-  Widget Function(JournalAudio audio)? audioPlayerFor,
+  String? Function(JournalAudio audio)? audioSummaryFor,
   String? Function(JournalImage image)? imageSummaryFor,
   String? categoryName,
   Map<String, DateTime> linkedAt = const {},
@@ -237,7 +242,7 @@ EventDetailData eventDetailDataFromEntities({
       formatTime: formatTime,
       imageProviderFor: imageProviderFor,
       imagePathFor: imagePathFor,
-      audioPlayerFor: audioPlayerFor,
+      audioSummaryFor: audioSummaryFor,
       imageSummaryFor: imageSummaryFor,
     );
     if (timelineEntry != null) timeline.add(timelineEntry);

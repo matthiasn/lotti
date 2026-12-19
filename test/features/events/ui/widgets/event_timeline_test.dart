@@ -229,33 +229,72 @@ void main() {
       expect(find.text('Loading the cargo pods.'), findsOneWidget);
     });
 
-    testWidgets('a recording plays through the supplied player, with its '
-        'transcript under it', (tester) async {
+    testWidgets('a recording leads with its summary, the transcript a '
+        'Show more away — and no player', (tester) async {
+      const transcript =
+          'Toast from the captain. We skated until the sun went down behind '
+          'the hill, Pip fell on the last lap and could not stop laughing, '
+          'and Skua poured the cocoa from the thermos for everyone there.';
       await pumpTimeline(tester, [
         const EventTimelineEntry(
           timeLabel: '19:20',
           kind: EventTimelineKind.audio,
           entryId: 'audio-1',
-          text: 'Toast from the captain.',
-          player: Text('PLAYER'),
+          durationLabel: '0:42',
+          text: transcript,
+          summary: 'The captain toasts the skaters.',
         ),
       ]);
 
-      expect(find.text('PLAYER'), findsOneWidget);
-      final transcript = tester.widget<RecordingTranscript>(
+      final words = tester.widget<RecordingTranscript>(
         find.byType(RecordingTranscript),
       );
-      expect(transcript.transcript, 'Toast from the captain.');
-      expect(transcript.id, 'audio-1');
+      expect(words.id, 'audio-1');
+      expect(words.transcript, transcript);
+      expect(words.summary, 'The captain toasts the skaters.');
+      expect(find.text('The captain toasts the skaters.'), findsOneWidget);
+      expect(find.textContaining('Pip fell'), findsNothing);
+      expect(find.byIcon(LottiIcons.playCircled), findsNothing);
+
+      await tester.tap(find.text('Show more'));
+      await tester.pump();
+      expect(find.textContaining('Pip fell'), findsOneWidget);
     });
 
-    testWidgets('without a player a recording still says it exists', (
+    testWidgets('without a summary the transcript shows, folded', (
       tester,
     ) async {
       await pumpTimeline(tester, [recording]);
 
-      expect(find.byIcon(LottiIcons.playCircled), findsOneWidget);
-      expect(find.text('0:42'), findsOneWidget);
+      final words = tester.widget<RecordingTranscript>(
+        find.byType(RecordingTranscript),
+      );
+      expect(words.transcript, 'Toast from the captain.');
+      expect(words.summary, isNull);
+      expect(find.text('Toast from the captain.'), findsOneWidget);
+    });
+
+    testWidgets('a summary without a transcript is the words themselves', (
+      tester,
+    ) async {
+      await pumpTimeline(tester, [
+        const EventTimelineEntry(
+          timeLabel: '19:20',
+          kind: EventTimelineKind.audio,
+          entryId: 'audio-1',
+          summary: 'The captain toasts the skaters.',
+        ),
+      ]);
+
+      expect(find.text('The captain toasts the skaters.'), findsOneWidget);
+    });
+
+    testWidgets("the recording's length rides on its meta line", (
+      tester,
+    ) async {
+      await pumpTimeline(tester, [recording]);
+
+      expect(find.text('19:20 · Voice note · 0:42'), findsOneWidget);
     });
 
     testWidgets('a recording without words has no transcript', (tester) async {
@@ -268,8 +307,8 @@ void main() {
       ]);
 
       expect(find.byType(RecordingTranscript), findsNothing);
-      // The placeholder falls back to the kind when there is no duration.
-      expect(find.text('Voice note'), findsOneWidget);
+      // Without a length the meta line names the time and the kind.
+      expect(find.text('19:20 · Voice note'), findsOneWidget);
     });
   });
 

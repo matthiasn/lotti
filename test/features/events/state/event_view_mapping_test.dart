@@ -398,21 +398,33 @@ void main() {
       expect(entry.entryId, testAudioEntry.meta.id);
     });
 
-    test('attaches the injected player widget to an audio entry', () {
+    test("carries a voice memo's summary, trimmed, from audioSummaryFor", () {
       JournalAudio? resolvedFor;
-      const player = SizedBox(key: Key('penguin-audio-player'));
       final entry = eventTimelineEntryFor(
         testAudioEntry,
         timeLabel: '21:30',
         formatTime: fakeClock,
         imageProviderFor: fakeImage,
-        audioPlayerFor: (audio) {
+        audioSummaryFor: (audio) {
           resolvedFor = audio;
-          return player;
+          return '  A toast to the skaters.  ';
         },
       );
-      expect(entry!.player, same(player));
+      expect(entry!.summary, 'A toast to the skaters.');
       expect(resolvedFor, same(testAudioEntry));
+    });
+
+    test('a voice memo without a summary, or a blank one, has none', () {
+      for (final answer in [null, '   ']) {
+        final entry = eventTimelineEntryFor(
+          testAudioEntry,
+          timeLabel: '21:30',
+          formatTime: fakeClock,
+          imageProviderFor: fakeImage,
+          audioSummaryFor: (_) => answer,
+        );
+        expect(entry!.summary, isNull);
+      }
     });
 
     test('clamps a reversed audio range to a 0:00 duration', () {

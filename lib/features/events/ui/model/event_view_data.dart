@@ -149,7 +149,7 @@ class EventTimelineEntry {
     this.photos = const [],
     this.durationLabel,
     this.endTimeLabel,
-    this.player,
+    this.summary,
   });
 
   final String timeLabel;
@@ -167,12 +167,10 @@ class EventTimelineEntry {
   final List<EventPhoto> photos;
   final String? durationLabel;
 
-  /// Playback control for an [EventTimelineKind.audio] beat, built by the
-  /// caller. Injected for the same reason [EventPhoto]'s [ImageProvider] is:
-  /// resolving a recording to a player needs the audio stack, which this
-  /// presentation-only layer deliberately does not depend on. Null renders the
-  /// beat without playback.
-  final Widget? player;
+  /// An [EventTimelineKind.audio] beat's one-line summary — the one-liner of
+  /// its newest audio summary — shown in place of its transcript until the
+  /// reader asks for the whole of it; null when it has none.
+  final String? summary;
 }
 
 /// A person the event was with: someone on the People page whose timeline

@@ -116,7 +116,7 @@ EventDetailData buildEventDetailData({
             timeLabel: '21:30',
             kind: EventTimelineKind.audio,
             entryId: 'audio-1',
-            durationLabel: 'Voice note · 0:42',
+            durationLabel: '0:42',
             text: 'Toast from Dad',
           ),
         ],
