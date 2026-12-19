@@ -584,11 +584,7 @@ class _AiSummaryShellState extends ConsumerState<_AiSummaryShell> {
     // Read aloud the whole report, collapsed or not, so listening never
     // depends on what happens to be expanded: the TL;DR, then the rest — once,
     // where the report already opens with it.
-    final spokenText = additionalReport == null
-        ? tldr
-        : additionalReport.contains(tldr)
-        ? additionalReport
-        : '$tldr\n\n$additionalReport';
+    final spokenText = spokenSummary(tldr, additionalReport);
     final playbackControl =
         tldr.isNotEmpty && SummaryReadAloudButton.canSpeak(ref, cloudRoute)
         ? SummaryReadAloudTransport(

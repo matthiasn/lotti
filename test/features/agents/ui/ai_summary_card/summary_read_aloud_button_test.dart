@@ -126,6 +126,25 @@ void main() {
     expect(playback.stops, 1);
   });
 
+  group('spokenSummary', () {
+    test('is the TL;DR alone without a report', () {
+      expect(spokenSummary('Two left.', null), 'Two left.');
+    });
+
+    test('puts the TL;DR before a report that does not open with it', () {
+      expect(
+        spokenSummary('Two left.', '## Plan\n\nShip it.'),
+        'Two left.\n\n## Plan\n\nShip it.',
+      );
+    });
+
+    test('says the TL;DR once where the report has it, emphasised or '
+        'not', () {
+      const report = '**Two items** left.\n\nMore detail.';
+      expect(spokenSummary('Two items left.', report), report);
+    });
+  });
+
   group('SummaryReadAloudTransport', () {
     testWidgets('idle, offers the reading with its estimate and plays it '
         'without its Markdown, with the host voice', (tester) async {

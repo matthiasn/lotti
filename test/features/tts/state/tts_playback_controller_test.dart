@@ -294,6 +294,26 @@ void main() {
       expect(state().status, TtsPlaybackStatus.stopped);
     });
 
+    test('a seek while it waits out a stall is where it opens again', () async {
+      build();
+      final speaking = speak();
+      final growing = await clip();
+      audio.add(Uint8List.fromList([...header, ...samples(lead)]));
+      await speaking;
+      player
+        ..emitPosition(const Duration(milliseconds: 1900))
+        ..complete();
+      await pumpEventQueue();
+      await controllerOf(h.container).seekTo(const Duration(milliseconds: 300));
+
+      audio.add(samples(5000));
+      await audio.close();
+      await growing.done;
+      await pumpEventQueue();
+      expect(player.playCount, 2);
+      expect(player.startedFrom.last, const Duration(milliseconds: 300));
+    });
+
     test('a reading paused while it waits out a stall is opened again only '
         'when it continues, where the listener left it', () async {
       build();

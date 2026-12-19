@@ -265,6 +265,30 @@ void main() {
       verifyNever(() => player.play());
     });
 
+    test('a pause while a resume takes the focus never plays on', () async {
+      when(() => player.pause()).thenAnswer((_) async {});
+      final taking = Completer<void>();
+      final audio = withFocus();
+      await audio.pause();
+      focus.acquiring = taking.future;
+      final resume = audio.resume();
+      await pumpEventQueue();
+      await audio.pause();
+      taking.complete();
+      await resume;
+      verifyNever(() => player.play());
+    });
+
+    test('is given back, and the error passed on, when the clip cannot '
+        'play on', () async {
+      when(() => player.pause()).thenAnswer((_) async {});
+      when(() => player.play()).thenThrow(StateError('no output'));
+      final audio = withFocus();
+      await audio.pause();
+      await expectLater(audio.resume(), throwsStateError);
+      expect(focus.calls, ['release', 'acquire', 'release']);
+    });
+
     test('is given back when the voice is stopped', () async {
       final audio = withFocus();
       await audio.play(File('/tmp/tts.wav'), speed: 1);

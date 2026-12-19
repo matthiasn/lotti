@@ -20,6 +20,7 @@ typedef ReadAlongSentence = ({int start, int end});
 
 final _heading = RegExp(r'^[ \t]*#{1,6}[ \t]+');
 final _item = RegExp(r'^[ \t]*(?:[-*+]|\d+[.)])[ \t]+');
+final _fence = RegExp(r'^[ \t]*(?:```|~~~)');
 final _rule = RegExp(r'^[-*_=\s]+$');
 final _sentenceBreak = RegExp(
   r'(?<!Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.)(?<!\b[A-Z]\.)(?<=[.!?])\s+',
@@ -42,15 +43,23 @@ class ReadAlongPassage {
     final blocks = <ReadAlongBlock>[];
     final sentences = <ReadAlongSentence>[];
     var offset = 0;
+    var inFence = false;
     for (final raw in markdown.trim().split('\n')) {
-      final kind = _heading.hasMatch(raw)
+      // A code fence is not said; what it holds is, as written.
+      if (_fence.hasMatch(raw)) {
+        inFence = !inFence;
+        continue;
+      }
+      final kind = inFence
+          ? ReadAlongBlockKind.paragraph
+          : _heading.hasMatch(raw)
           ? ReadAlongBlockKind.heading
           : _item.hasMatch(raw)
           ? ReadAlongBlockKind.item
           : ReadAlongBlockKind.paragraph;
-      final stripped = withoutMarkdown(raw).trim();
+      final stripped = inFence ? raw.trim() : withoutMarkdown(raw).trim();
       // A rule (`---`) is drawn, not said.
-      final line = _rule.hasMatch(stripped) ? '' : stripped;
+      final line = !inFence && _rule.hasMatch(stripped) ? '' : stripped;
       // One blank line keeps a pause; more say nothing more.
       if (line.isEmpty && (lines.isEmpty || lines.last.isEmpty)) continue;
       if (line.isNotEmpty) {

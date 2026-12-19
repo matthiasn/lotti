@@ -183,6 +183,61 @@ void main() {
     expect(settings.set, [2, kTtsSpeedSequence.first]);
   });
 
+  group('with a screen reader', () {
+    testWidgets('every control on the dock can be pressed', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, playing, layout: TtsTransportLayout.dock);
+
+      for (final label in [
+        'Pause reading',
+        'Back 15 seconds',
+        'Forward 15 seconds',
+        'Reading speed 1×',
+      ]) {
+        tester.semantics.tap(find.semantics.byLabel(label));
+      }
+      await tester.pump();
+      expect(playback.events, [
+        'tts.pause',
+        'tts.skip ${-ttsSkipStep}',
+        'tts.skip $ttsSkipStep',
+      ]);
+      expect(settings.set, [1.25]);
+      handle.dispose();
+    });
+
+    testWidgets('the start pill can be pressed', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, const TtsPlaybackState());
+
+      tester.semantics.tap(find.semantics.byLabel('Listen · about 3 min'));
+      await tester.pump();
+      expect(played, ['play']);
+      handle.dispose();
+    });
+
+    testWidgets('a skip that cannot move cannot be pressed', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(
+        tester,
+        const TtsPlaybackState(
+          status: TtsPlaybackStatus.synthesizing,
+          sourceId: 'task-1',
+        ),
+      );
+
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Back 15 seconds')),
+        isSemantics(
+          label: 'Back 15 seconds',
+          isButton: true,
+          hasTapAction: false,
+        ),
+      );
+      handle.dispose();
+    });
+  });
+
   group('docked on the stage', () {
     testWidgets('scrubs, and says how far it is and how much is left', (
       tester,

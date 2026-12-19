@@ -139,17 +139,31 @@ class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
 
   @override
   Future<void> pause() async {
+    // A resume still taking the session loses to this pause.
+    _resuming++;
     await _player.pause();
     await _focus.release();
   }
 
+  /// Counts pauses, so a resume waiting for the session knows one came
+  /// after it.
+  int _resuming = 0;
+
   @override
   Future<void> resume() async {
     final generation = _generation;
+    final resuming = _resuming;
     await _focus.acquire();
-    // A stop or a new clip while the session was being taken wins.
-    if (generation != _generation) return;
-    await _player.play();
+    // A stop, a new clip or a pause while the session was being taken wins;
+    // its own release follows this claim, so nothing is left held.
+    if (generation != _generation || resuming != _resuming) return;
+    try {
+      await _player.play();
+    } on Object {
+      // As for a clip that cannot start: other apps are not left ducked.
+      await _focus.release();
+      rethrow;
+    }
   }
 
   @override

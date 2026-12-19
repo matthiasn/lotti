@@ -111,6 +111,10 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
   /// had paused: [resume] opens it again rather than playing on.
   GrowingSpeechClip? _reopenOnResume;
 
+  /// Where a stalled [_growing] opens again: where it ran out, or where the
+  /// listener moved it while it waited for the rest.
+  Duration? _stalledAt;
+
   /// The clip being played, with the key it was made under and the caller's
   /// gate — one record, so a playing file never lacks either.
   ({File file, _SpeechKey key, Future<bool> Function()? canPlay})? _playing;
@@ -559,7 +563,7 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
   Future<void> _resumeGrowing(GrowingSpeechClip growing) async {
     final generation = _generation;
     final sourceId = state.sourceId;
-    final at = state.position;
+    _stalledAt = state.position;
     bool sameUtterance() => ref.mounted && generation == _generation;
     bool current() => sameUtterance() && identical(_growing, growing);
     try {
@@ -568,6 +572,7 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
       if (growing.failure case (:final error, :final stackTrace)) {
         Error.throwWithStackTrace(error, stackTrace);
       }
+      final at = _stalledAt ?? state.position;
       _logger.log(
         LogDomain.speech,
         'Speech played faster than it arrived; resumed at '
@@ -579,6 +584,7 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
         _reopenOnResume = growing;
         return;
       }
+      _stalledAt = null;
       final player = _player;
       if (player != null) {
         await _playAtLatestSpeed(player, growing.file, current, from: at);
@@ -739,12 +745,14 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
     _reopenOnResume = null;
     if (reopen != null && identical(_growing, reopen)) {
       final generation = _generation;
+      final from = _stalledAt ?? state.position;
+      _stalledAt = null;
       await _guard(
         () => _playAtLatestSpeed(
           player,
           reopen.file,
           () => ref.mounted && generation == _generation,
-          from: state.position,
+          from: from,
         ),
         'resume',
       );
@@ -770,6 +778,7 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
     var to = target < Duration.zero ? Duration.zero : target;
     if (to > limit) to = limit < Duration.zero ? Duration.zero : limit;
     state = state.copyWith(position: to);
+    if (_stalledAt != null) _stalledAt = to;
     await _guard(() => player.seek(to), 'seek');
   }
 

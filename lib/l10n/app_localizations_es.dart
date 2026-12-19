@@ -14307,7 +14307,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String readAloudListen(int minutes) {
-    return 'Escuchar · unos $minutes min';
+    return 'Escuchar · aprox. $minutes min';
   }
 
   @override

@@ -5329,7 +5329,7 @@
   "readAloudContinue": "Seguir leyendo",
   "readAloudFollow": "Leer a la par",
   "readAloudForward": "Avanzar 15 segundos",
-  "readAloudListen": "Escuchar · unos {minutes} min",
+  "readAloudListen": "Escuchar · aprox. {minutes} min",
   "readAloudPause": "Pausar la lectura",
   "readAloudPlayAgain": "Reproducir de nuevo",
   "readAloudPosition": "Posición de lectura",

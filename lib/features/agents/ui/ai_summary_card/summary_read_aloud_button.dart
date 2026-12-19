@@ -111,6 +111,17 @@ void _speak(
     )
     .ignore();
 
+/// What Listen reads: the [tldr], then the rest of the [report] — once,
+/// where the report already opens with it. Compared as spoken, since the
+/// report may emphasise what the TL;DR does not.
+String spokenSummary(String tldr, String? report) {
+  if (report == null) return tldr;
+  final spoken = ReadAlongPassage.fromMarkdown(report).text;
+  return spoken.contains(ReadAlongPassage.fromMarkdown(tldr).text)
+      ? report
+      : '$tldr\n\n$report';
+}
+
 /// The whole read-aloud transport for a summary — start, back and forward,
 /// pause and continue, speed and time ([TtsTransport]) — speaking Markdown
 /// [text] as [SummaryReadAloudButton] does.

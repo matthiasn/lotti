@@ -50,6 +50,18 @@ void main() {
       ]);
     });
 
+    test('says what a code fence holds as written, without its fences', () {
+      final passage = ReadAlongPassage.fromMarkdown(
+        'Before.\n~~~text\n---\n# not a heading\n~~~\n```\n**kept**\n```',
+      );
+
+      expect(passage.text, 'Before.\n---\n# not a heading\n**kept**');
+      expect(
+        passage.blocks.map((b) => b.kind),
+        everyElement(ReadAlongBlockKind.paragraph),
+      );
+    });
+
     test('an empty summary has nothing to read', () {
       final passage = ReadAlongPassage.fromMarkdown('  \n ');
       expect(passage.text, '');

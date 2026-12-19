@@ -241,6 +241,8 @@ class _StartPill extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
+      // Its own tap: the excluded ink would otherwise take it along.
+      onTap: onTap,
       excludeSemantics: true,
       child: DsQuietInk(
         customBorder: const StadiumBorder(),
@@ -334,6 +336,7 @@ class _PlayPause extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
+      onTap: onPressed,
       excludeSemantics: true,
       child: Tooltip(
         message: label,
@@ -388,6 +391,7 @@ class _SkipButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
+      onTap: onPressed,
       excludeSemantics: true,
       child: Tooltip(
         message: label,
@@ -447,16 +451,18 @@ class TtsSpeedChip extends ConsumerWidget {
     );
     final index = kTtsSpeedSequence.indexOf(speed);
     final next = kTtsSpeedSequence[(index + 1) % kTtsSpeedSequence.length];
+    void cycle() =>
+        ref.read(ttsSettingsControllerProvider.notifier).setSpeed(next);
     return Semantics(
       button: true,
       label: label,
+      onTap: cycle,
       excludeSemantics: true,
       child: Tooltip(
         message: label,
         child: DsQuietInk(
           customBorder: const StadiumBorder(),
-          onTap: () =>
-              ref.read(ttsSettingsControllerProvider.notifier).setSpeed(next),
+          onTap: cycle,
           builder: (context, highlighted) => ConstrainedBox(
             constraints: const BoxConstraints(
               minWidth: DsAiDiscButton.hitSize,
