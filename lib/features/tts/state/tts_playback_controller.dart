@@ -107,6 +107,10 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
   /// one that was whole before it played.
   GrowingSpeechClip? _growing;
 
+  /// [_growing], once it ran out and the rest arrived while the listener
+  /// had paused: [resume] opens it again rather than playing on.
+  GrowingSpeechClip? _reopenOnResume;
+
   /// The clip being played, with the key it was made under and the caller's
   /// gate — one record, so a playing file never lacks either.
   ({File file, _SpeechKey key, Future<bool> Function()? canPlay})? _playing;
@@ -134,7 +138,12 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
       _,
       speed,
     ) {
-      if (state.status != TtsPlaybackStatus.playing || _playing == null) return;
+      // A paused clip takes it too, so it continues at the speed shown.
+      if ((state.status != TtsPlaybackStatus.playing &&
+              state.status != TtsPlaybackStatus.paused) ||
+          _playing == null) {
+        return;
+      }
       // A rate the player refuses leaves the clip at its old speed; the next
       // one opens at the new speed regardless.
       _player?.setSpeed(speed).ignore();
@@ -565,6 +574,11 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
         '${at.inMilliseconds} ms',
         subDomain: 'ttsPlayback.speak',
       );
+      // Paused meanwhile: the listener's continue opens it, where they are.
+      if (state.status == TtsPlaybackStatus.paused) {
+        _reopenOnResume = growing;
+        return;
+      }
       final player = _player;
       if (player != null) {
         await _playAtLatestSpeed(player, growing.file, current, from: at);
@@ -721,6 +735,21 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
       return;
     }
     state = state.copyWith(status: TtsPlaybackStatus.playing);
+    final reopen = _reopenOnResume;
+    _reopenOnResume = null;
+    if (reopen != null && identical(_growing, reopen)) {
+      final generation = _generation;
+      await _guard(
+        () => _playAtLatestSpeed(
+          player,
+          reopen.file,
+          () => ref.mounted && generation == _generation,
+          from: state.position,
+        ),
+        'resume',
+      );
+      return;
+    }
     await _guard(player.resume, 'resume');
   }
 

@@ -294,6 +294,35 @@ void main() {
       expect(state().status, TtsPlaybackStatus.stopped);
     });
 
+    test('a reading paused while it waits out a stall is opened again only '
+        'when it continues, where the listener left it', () async {
+      build();
+      final speaking = speak();
+      final growing = await clip();
+      audio.add(Uint8List.fromList([...header, ...samples(lead)]));
+      await speaking;
+      player
+        ..emitPosition(const Duration(milliseconds: 1900))
+        ..complete();
+      await pumpEventQueue();
+      final controller = controllerOf(h.container);
+      await controller.pause();
+
+      audio.add(samples(5000));
+      await audio.close();
+      await growing.done;
+      await pumpEventQueue();
+      expect(player.playCount, 1);
+      expect(state().status, TtsPlaybackStatus.paused);
+
+      await controller.seekTo(const Duration(milliseconds: 1500));
+      await controller.resume();
+      expect(player.playCount, 2);
+      expect(player.startedFrom.last, const Duration(milliseconds: 1500));
+      expect(player.resumeCount, 0);
+      expect(state().status, TtsPlaybackStatus.playing);
+    });
+
     test('a speed changed while the player is opened again after a stall is '
         'not overwritten by the rate it reopens at', () async {
       build();
@@ -545,9 +574,14 @@ void main() {
     await settings.setSpeed(1.25);
     expect(player.speedChanges, [1.25]);
 
+    // Paused, the clip still takes it: it continues at the speed shown.
+    await controller.pause();
+    await settings.setSpeed(1.5);
+    expect(player.speedChanges, [1.25, 1.5]);
+
     await controller.stop();
     await settings.setSpeed(2);
-    expect(player.speedChanges, [1.25]);
+    expect(player.speedChanges, [1.25, 1.5]);
   });
 
   test('a speed changed while the clip is being made is the speed it '

@@ -169,6 +169,32 @@ void main() {
     expect(last.top, inInclusiveRange(0, 400));
   });
 
+  testWidgets('follows the sentence within a block taller than the pane', (
+    tester,
+  ) async {
+    final long = ReadAlongPassage.fromMarkdown(
+      '${List.generate(60, (i) => 'Sentence $i runs on a while.').join(' ')}'
+      ' The end.',
+    );
+    expect(long.blocks, hasLength(1));
+    TtsPlaybackState reading(String sentence) => at(
+      Duration(milliseconds: long.text.indexOf(sentence) * 100 + 50),
+      text: long.text,
+    );
+    await pump(tester, reading('Sentence 0 '), shown: long);
+    expect(styles(tester)['The end.']?.backgroundColor, isNull);
+
+    playback.next = reading('The end.');
+    await tester.pumpAndSettle();
+
+    expect(styles(tester)['The end.']?.backgroundColor, isNotNull);
+    final scrolled = tester
+        .state<ScrollableState>(find.byType(Scrollable))
+        .position;
+    expect(scrolled.pixels, scrolled.maxScrollExtent);
+    expect(scrolled.pixels, greaterThan(0));
+  });
+
   testWidgets('stops following once the reader scrolls away, and offers to '
       'follow along again', (tester) async {
     await pump(tester, at(Duration(milliseconds: offsetOf('Two.') * 100)));

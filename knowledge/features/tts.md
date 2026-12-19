@@ -132,8 +132,8 @@ choice that cannot be read or saved leaves the switch as shown.
 **Speed is one setting, and live.** `TtsSettings.speed` (persisted as
 `TTS_SPEED`) is set there and from the companion chat's drawer
 (*Reading speed*). The playback controller listens to it and changes the rate
-of the clip that is playing (`TtsAudioPlayer.setSpeed`), so a change is heard
-at once.
+of the clip that is playing or paused (`TtsAudioPlayer.setSpeed`), so a
+change is heard at once, or as soon as the reading continues.
 
 **On-device synthesis never leaves the device — but the model has to arrive
 first.** The
@@ -706,6 +706,9 @@ Each asks `TtsAudioPlayer.pause`, `resume` or `seek` and logs a player that
 refuses (`ttsPlayback.<action>`), leaving the state as the listener set it.
 The media_kit player gives the audio focus back on pause and takes it again
 before it plays on; a stop while it is being taken never plays.
+A growing clip the player ran out of while the listener paused is not
+reopened when the rest arrives: `resume` opens it at the paused position
+instead of asking the finished player to play on.
 
 **While a clip is still being made its length is a guess.**
 `estimatedSpeechLength` (15 characters a second for every voice) or what is

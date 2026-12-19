@@ -964,8 +964,10 @@ source) lights nothing; while a clip is still being made the track is the
 words alone (`TextLipSync`), so the highlight is an estimate until the file
 is whole.
 
-The view keeps the current sentence in sight (`Scrollable.ensureVisible`,
-instant under reduced motion) until the reader scrolls; then it stops
+The view keeps the current sentence in sight until the reader scrolls: it
+scrolls the line the sentence starts on (`RenderParagraph.getBoxesForSelection`
+and `getOffsetToReveal`) to a third of the way down, so a paragraph taller
+than the pane is followed too, instantly under reduced motion; then it stops
 following and offers "Follow along". Tapping a sentence does not move the
 voice. On a phone her bust heads the page at `ControlSizes.avatarHero` and
 folds to `avatarCompact` once the text is scrolled; on a wider window the

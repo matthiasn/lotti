@@ -42,8 +42,10 @@ class ReadAlongView extends ConsumerStatefulWidget {
 
 class _ReadAlongViewState extends ConsumerState<ReadAlongView> {
   bool _following = true;
-  int _shownBlock = -1;
-  late List<GlobalKey> _blockKeys = _keys();
+  int _shownSentence = -1;
+
+  /// Each block's text, to find a sentence's line in.
+  late List<GlobalKey> _textKeys = _keys();
 
   List<GlobalKey> _keys() => [
     for (final _ in widget.passage.blocks) GlobalKey(),
@@ -53,8 +55,8 @@ class _ReadAlongViewState extends ConsumerState<ReadAlongView> {
   void didUpdateWidget(ReadAlongView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.passage.text != widget.passage.text) {
-      _blockKeys = _keys();
-      _shownBlock = -1;
+      _textKeys = _keys();
+      _shownSentence = -1;
     }
   }
 
@@ -78,28 +80,51 @@ class _ReadAlongViewState extends ConsumerState<ReadAlongView> {
     return widget.passage.blocks.lastIndexWhere((b) => b.start <= start);
   }
 
-  void _show(int block) {
-    final target = _blockKeys[block].currentContext;
-    if (target == null) return;
+  /// Scrolls the line [sentence] starts on to the reader's eye line — the
+  /// line, not its block, so a block taller than the pane is followed too.
+  void _show(int sentence) {
+    final block = _blockOf(sentence);
+    final target = _textKeys[block].currentContext;
+    final paragraph = target?.findRenderObject();
+    final position = target == null
+        ? null
+        : Scrollable.maybeOf(target)?.position;
+    if (paragraph is! RenderParagraph || position == null) return;
+    final at =
+        widget.passage.sentences[sentence].start -
+        widget.passage.blocks[block].start;
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: at, extentOffset: at + 1),
+    );
+    final offset = RenderAbstractViewport.of(paragraph)
+        .getOffsetToReveal(
+          paragraph,
+          0.3,
+          rect: boxes.isEmpty ? null : boxes.first.toRect(),
+        )
+        .offset
+        .clamp(position.minScrollExtent, position.maxScrollExtent);
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    Scrollable.ensureVisible(
-      target,
-      alignment: 0.3,
-      duration: reduceMotion ? Duration.zero : MotionDurations.medium2,
-      curve: MotionCurves.standard,
-    );
+    if (reduceMotion) {
+      position.jumpTo(offset);
+    } else {
+      position.animateTo(
+        offset,
+        duration: MotionDurations.medium2,
+        curve: MotionCurves.standard,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final sentence = _sentence();
-    final block = sentence < 0 ? -1 : _blockOf(sentence);
-    if (block >= 0 && block != _shownBlock && _following) {
-      _shownBlock = block;
+    if (sentence >= 0 && sentence != _shownSentence && _following) {
+      _shownSentence = sentence;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _show(block);
+        if (mounted) _show(sentence);
       });
     }
     final passage = widget.passage;
@@ -121,7 +146,7 @@ class _ReadAlongViewState extends ConsumerState<ReadAlongView> {
               children: [
                 for (var i = 0; i < passage.blocks.length; i++)
                   _Block(
-                    key: _blockKeys[i],
+                    textKey: _textKeys[i],
                     passage: passage,
                     block: passage.blocks[i],
                     current: sentence,
@@ -130,7 +155,7 @@ class _ReadAlongViewState extends ConsumerState<ReadAlongView> {
             ),
           ),
         ),
-        if (!_following && block >= 0)
+        if (!_following && sentence >= 0)
           Positioned(
             left: 0,
             right: 0,
@@ -143,7 +168,7 @@ class _ReadAlongViewState extends ConsumerState<ReadAlongView> {
                 label: context.messages.readAloudFollow,
                 onPressed: () {
                   setState(() => _following = true);
-                  _show(block);
+                  _show(sentence);
                 },
               ),
             ),
@@ -160,12 +185,13 @@ class _Block extends StatelessWidget {
     required this.passage,
     required this.block,
     required this.current,
-    super.key,
+    required this.textKey,
   });
 
   final ReadAlongPassage passage;
   final ReadAlongBlock block;
   final int current;
+  final GlobalKey textKey;
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +225,10 @@ class _Block extends StatelessWidget {
     final line = passage.text.substring(block.start, block.end);
     final bullet =
         block.kind == ReadAlongBlockKind.item && !RegExp(r'^\d').hasMatch(line);
-    final body = Text.rich(TextSpan(style: base, children: spans));
+    final body = Text.rich(
+      key: textKey,
+      TextSpan(style: base, children: spans),
+    );
     if (!bullet) return body;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
