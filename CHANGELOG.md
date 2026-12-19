@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.142]
+
+### Removed
+
+- **Two Daily OS settings that no longer did anything are gone.** The
+  planning time limit under Settings → Daily OS and the "Day plan results"
+  switch under Settings → Notifications both belonged to the background day
+  drafts the planning chat replaced. A chat turn now always gets 90 seconds,
+  and any day plan result an older version left in the bell stays there
+  without a phone notification. Leftover background drafting jobs are cleared
+  when the app starts.
+
 ## [1.1.141]
 
 ### Added
