@@ -49,6 +49,9 @@ class EventTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Entry ids key the rows; one seen twice falls back to its position, so a
+    // repeated link cannot break the build with a duplicate key.
+    final seen = <String>{};
     // A step1 on top evens the rows' own step2 above and step3 below, so the
     // first tile sits as far from the card's edge as the last row's end.
     return DesignSystemSectionCard(
@@ -58,7 +61,15 @@ class EventTimeline extends StatelessWidget {
         children: [
           for (final (index, entry) in entries.indexed)
             _EventTimelineRow(
-              key: ValueKey('event-timeline-row-$index'),
+              // By entry, so a row's state (an opened *Show more*) stays with
+              // its entry when an earlier one is linked or unlinked.
+              key: ValueKey(
+                'event-timeline-row-'
+                '${switch (entry.entryId) {
+                  final id? when seen.add(id) => id,
+                  _ => 'at-$index',
+                }}',
+              ),
               entry: entry,
               last: index == entries.length - 1,
               onOpenEntry: onOpenEntry,
@@ -167,7 +178,7 @@ class _EventTimelineRow extends StatelessWidget {
           color: tokens.colors.text.mediumEmphasis,
         ),
       ),
-      semanticsLabel: '$kind, ${entry.timeLabel}',
+      semanticsLabel: [kind, entry.timeLabel, ?length].join(', '),
       body: body,
       footer: footer,
       onTap: open == null || entryId == null ? null : () => open(entryId),

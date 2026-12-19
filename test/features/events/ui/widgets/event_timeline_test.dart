@@ -157,7 +157,7 @@ void main() {
       expect(all.map((row) => row.semanticsLabel), [
         'Note, 18:50',
         'Photo, 19:05',
-        'Voice note, 19:20',
+        'Voice note, 19:20, 0:42',
         'Time recording, 19:30',
       ]);
       expect(find.text('18:50 · Note'), findsOneWidget);
@@ -259,6 +259,45 @@ void main() {
       await tester.tap(find.text('Show more'));
       await tester.pump();
       expect(find.textContaining('Pip fell'), findsOneWidget);
+    });
+
+    testWidgets('an opened memo stays open when an earlier one is linked', (
+      tester,
+    ) async {
+      const opened = EventTimelineEntry(
+        timeLabel: '19:20',
+        kind: EventTimelineKind.audio,
+        entryId: 'audio-late',
+        text: 'Pip fell on the last lap and could not stop laughing.',
+        summary: 'Pip laughs on the ice.',
+      );
+      await pumpTimeline(tester, [opened]);
+      await tester.tap(find.text('Show more'));
+      await tester.pump();
+      expect(find.textContaining('Pip fell'), findsOneWidget);
+
+      await pumpTimeline(tester, [
+        const EventTimelineEntry(
+          timeLabel: '18:00',
+          kind: EventTimelineKind.audio,
+          entryId: 'audio-early',
+          text: 'Skua poured the cocoa from the thermos for everyone.',
+          summary: 'Cocoa before skating.',
+        ),
+        opened,
+      ]);
+
+      // The opened words stay with their memo; the new one arrives folded.
+      expect(find.textContaining('Pip fell'), findsOneWidget);
+      expect(find.textContaining('Skua poured'), findsNothing);
+      expect(find.text('Cocoa before skating.'), findsOneWidget);
+    });
+
+    testWidgets('two rows from one entry both render', (tester) async {
+      await pumpTimeline(tester, [recording, recording]);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Toast from the captain.'), findsNWidgets(2));
     });
 
     testWidgets('without a summary the transcript shows, folded', (
