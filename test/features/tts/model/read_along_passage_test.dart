@@ -72,6 +72,15 @@ void main() {
       expect(passage.text, '~~~not-a-close\n```\n---\nAfter.\n```');
     });
 
+    test('a fence keeps its lines as written, and only an unindented run '
+        'closes it', () {
+      final passage = ReadAlongPassage.fromMarkdown(
+        '```\n  indented\n\n\n    ```\ny\n```\nAfter.',
+      );
+
+      expect(passage.text, '  indented\n\n\n    ```\ny\nAfter.');
+    });
+
     test('an empty summary has nothing to read', () {
       final passage = ReadAlongPassage.fromMarkdown('  \n ');
       expect(passage.text, '');

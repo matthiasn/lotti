@@ -20,7 +20,7 @@ typedef ReadAlongSentence = ({int start, int end});
 
 final _heading = RegExp(r'^[ \t]*#{1,6}[ \t]+');
 final _item = RegExp(r'^[ \t]*(?:[-*+]|\d+[.)])[ \t]+');
-final _fence = RegExp(r'^[ \t]*(`{3,}|~{3,})(.*)$');
+final _fence = RegExp(r'^([ \t]*)(`{3,}|~{3,})(.*)$');
 final _rule = RegExp(r'^[-*_=\s]+$');
 final _sentenceBreak = RegExp(
   r'(?<!Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.)(?<!\b[A-Z]\.)(?<=[.!?])\s+',
@@ -50,14 +50,16 @@ class ReadAlongPassage {
       // A code fence is not said; what it holds is, as written.
       final marker = _fence.firstMatch(raw);
       if (marker != null) {
-        final run = marker.group(1)!;
-        final opens =
-            fence == null && !(run[0] == '`' && marker.group(2)!.contains('`'));
+        final run = marker.group(2)!;
+        final rest = marker.group(3)!;
+        final opens = fence == null && !(run[0] == '`' && rest.contains('`'));
+        // Indented four or more, a fence-like line is the block's content.
         final closes =
             fence != null &&
+            marker.group(1)!.length <= 3 &&
             run[0] == fence[0] &&
             run.length >= fence.length &&
-            marker.group(2)!.trim().isEmpty;
+            rest.trim().isEmpty;
         if (opens || closes) {
           fence = opens ? run : null;
           continue;
@@ -71,11 +73,14 @@ class ReadAlongPassage {
           : _item.hasMatch(raw)
           ? ReadAlongBlockKind.item
           : ReadAlongBlockKind.paragraph;
-      final stripped = inFence ? raw.trim() : withoutMarkdown(raw).trim();
+      // A fence's lines keep their indentation and blank lines, as written.
+      final stripped = inFence ? raw.trimRight() : withoutMarkdown(raw).trim();
       // A rule (`---`) is drawn, not said.
       final line = !inFence && _rule.hasMatch(stripped) ? '' : stripped;
       // One blank line keeps a pause; more say nothing more.
-      if (line.isEmpty && (lines.isEmpty || lines.last.isEmpty)) continue;
+      if (!inFence && line.isEmpty && (lines.isEmpty || lines.last.isEmpty)) {
+        continue;
+      }
       if (line.isNotEmpty) {
         blocks.add(
           ReadAlongBlock(kind: kind, start: offset, end: offset + line.length),

@@ -103,6 +103,24 @@ class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
     Duration from = Duration.zero,
     bool growing = false,
   }) async {
+    // A resume waits for this play to settle, so it never plays before an
+    // open that would pause the clip again.
+    final settled = Completer<void>();
+    _opening = settled.future;
+    try {
+      await _play(file, speed: speed, from: from, growing: growing);
+    } finally {
+      settled.complete();
+    }
+  }
+
+  /// [play]'s steps, each giving way to a stop, a newer clip or a pause.
+  Future<void> _play(
+    File file, {
+    required double speed,
+    required Duration from,
+    required bool growing,
+  }) async {
     final generation = ++_generation;
     final resuming = _resuming;
     final native = _player.platform;
@@ -138,6 +156,9 @@ class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
     }
   }
 
+  /// The play under way, for [resume] to wait out.
+  Future<void> _opening = Future<void>.value();
+
   @override
   Future<void> setSpeed(double speed) => _player.setRate(speed);
 
@@ -160,6 +181,9 @@ class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
   Future<void> resume() async {
     final generation = _generation;
     final resuming = _resuming;
+    await _opening;
+    // Given way to while it waited: no claim that nothing would release.
+    if (generation != _generation || resuming != _resuming) return;
     await _focus.acquire();
     // A stop, a new clip or a pause while the session was being taken wins;
     // its own release follows this claim, so nothing is left held.
