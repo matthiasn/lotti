@@ -164,6 +164,15 @@ void main() {
       expect(_painter(tester).stage, isTrue);
     });
 
+    testWidgets('is left to a host that paints it under more than her, her '
+        'floor shadow kept', (tester) async {
+      await tester.pumpWidget(
+        _host(const CompanionView(stage: true, ground: false)),
+      );
+      expect(_stage(), findsNothing);
+      expect(_painter(tester).stage, isTrue);
+    });
+
     testWidgets('is left out without one', (tester) async {
       await tester.pumpWidget(_host(const CompanionView()));
       expect(_stage(), findsNothing);

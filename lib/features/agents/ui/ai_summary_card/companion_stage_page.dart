@@ -176,6 +176,8 @@ class CompanionStagePage extends ConsumerWidget {
             key: const ValueKey('companionStageFigure'),
             sourceId: sourceId,
             stage: framing == CompanionFraming.full,
+            // Beside the words the stage is painted under both.
+            ground: passage == null || !withSummary,
             framing: framing,
             mood: mood,
             holding: holding,
@@ -212,6 +214,20 @@ class CompanionStagePage extends ConsumerWidget {
                           // Decorative: the controls carry the page's
                           // meaning, and she says nothing a reader would
                           // miss.
+                          // One stage behind both halves, its light on
+                          // her: the words stand on her stage rather than
+                          // a darker slab beside it.
+                          if (passage != null)
+                            Positioned.fill(
+                              child: LayoutBuilder(
+                                builder: (context, constraints) => CustomPaint(
+                                  painter: CompanionStageGround(
+                                    figureWidth: constraints.maxWidth / 2,
+                                    vignette: true,
+                                  ),
+                                ),
+                              ),
+                            ),
                           Positioned.fill(
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,

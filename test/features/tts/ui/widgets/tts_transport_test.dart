@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/progress_bars/audio_progress_bar.dart';
+import 'package:lotti/features/design_system/theme/icon_tokens_filled.dart';
 import 'package:lotti/features/tts/model/tts_playback_state.dart';
 import 'package:lotti/features/tts/model/tts_settings.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
@@ -254,6 +255,37 @@ void main() {
       expect(bar.buffered, const Duration(seconds: 130));
       bar.onSeek(const Duration(seconds: 7));
       expect(playback.events, ['tts.seek ${const Duration(seconds: 7)}']);
+    });
+
+    testWidgets('playing, shows progress on the bar alone, with solid '
+        'marks and the speed between the times', (tester) async {
+      await pump(tester, playing, layout: TtsTransportLayout.dock);
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byIcon(LottiIconsFilled.pause), findsOneWidget);
+      final speed = tester.getCenter(find.text('1×'));
+      expect(speed.dx, greaterThan(tester.getCenter(find.text('0:42')).dx));
+      expect(speed.dx, lessThan(tester.getCenter(find.text('−1:28')).dx));
+      expect(speed.dy, tester.getCenter(find.text('0:42')).dy);
+    });
+
+    testWidgets('while the reading is made, the ring spins around a stop', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const TtsPlaybackState(
+          status: TtsPlaybackStatus.synthesizing,
+          sourceId: 'task-1',
+        ),
+        layout: TtsTransportLayout.dock,
+      );
+
+      final ring = tester.widget<CircularProgressIndicator>(
+        find.byType(CircularProgressIndicator),
+      );
+      expect(ring.value, isNull);
+      expect(find.byIcon(LottiIconsFilled.square), findsOneWidget);
     });
 
     testWidgets('while the clip grows, buffers what exists and marks the '

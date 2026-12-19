@@ -43,6 +43,7 @@ class CompanionSpeaker extends ConsumerStatefulWidget {
     this.mood = CompanionMood.calm,
     this.framing = CompanionFraming.full,
     this.stage = false,
+    this.ground = true,
     this.controller,
     this.holding,
     this.autoGestures = true,
@@ -60,6 +61,10 @@ class CompanionSpeaker extends ConsumerStatefulWidget {
 
   /// Passed through to [CompanionView]: stands her on the dark stage.
   final bool stage;
+
+  /// Passed through to [CompanionView]: whether she paints that stage's
+  /// ground herself.
+  final bool ground;
 
   /// Passed through to [CompanionView]: cues a gesture now.
   final CompanionController? controller;
@@ -202,6 +207,7 @@ class _CompanionSpeakerState extends ConsumerState<CompanionSpeaker> {
     mood: widget.mood,
     framing: widget.framing,
     stage: widget.stage,
+    ground: widget.ground,
     controller: widget.controller,
     holding: widget.holding,
     autoGestures: widget.autoGestures,

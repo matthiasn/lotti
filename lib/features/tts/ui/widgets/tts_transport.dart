@@ -83,13 +83,16 @@ class TtsTransport extends ConsumerWidget {
         : null;
 
     final messages = context.messages;
+    final dock = layout == TtsTransportLayout.dock;
+    // Solid marks, as media controls are; a reading being made shows the
+    // stop its tap does, the spinning ring saying it is being made.
     final main = _PlayPause(
-      large: layout == TtsTransportLayout.dock,
+      large: dock,
       icon: preparing
-          ? LottiIcons.pending
+          ? LottiIconsFilled.square
           : playing
-          ? LottiIcons.pause
-          : LottiIcons.play,
+          ? LottiIconsFilled.pause
+          : LottiIconsFilled.play,
       label: preparing
           ? messages.aiSummaryPreparingTooltip
           : playing
@@ -100,7 +103,8 @@ class TtsTransport extends ConsumerWidget {
                 ? messages.readAloudPlayAgain
                 : messages.aiSummaryPlayTooltip),
       preparing: preparing,
-      progress: progress,
+      // The dock's scrub bar already says how far it is.
+      progress: dock ? null : progress,
       onPressed: preparing
           ? controller.stop
           : playing
@@ -110,10 +114,12 @@ class TtsTransport extends ConsumerWidget {
           : start,
     );
     final back = _SkipButton(
+      large: dock,
       forward: false,
       onPressed: canSkip ? () => controller.skip(-ttsSkipStep) : null,
     );
     final forward = _SkipButton(
+      large: dock,
       forward: true,
       onPressed: canSkip ? () => controller.skip(ttsSkipStep) : null,
     );
@@ -153,6 +159,8 @@ class TtsTransport extends ConsumerWidget {
           children: [
             Text(_clock(canSkip ? position : Duration.zero), style: style),
             const Spacer(),
+            speed,
+            const Spacer(),
             Text(
               canSkip
                   ? '−$estimated${_clock(remaining)}'
@@ -168,13 +176,7 @@ class TtsTransport extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: spacing.step4,
-            children: [
-              const SizedBox(width: DsAiDiscButton.hitSize),
-              back,
-              main,
-              forward,
-              speed,
-            ],
+            children: [back, main, forward],
           ),
         ),
       ],
@@ -333,6 +335,8 @@ class _PlayPause extends StatelessWidget {
         ring: ring,
       );
     }
+    // The ring only while the reading is made: playing, the bar says where.
+    const ringSize = _largeSize + 2 * BorderWidths.emphasis;
     return Semantics(
       button: true,
       label: label,
@@ -344,14 +348,12 @@ class _PlayPause extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: onPressed,
           builder: (context, highlighted) => SizedBox.square(
-            dimension: _largeSize + context.designTokens.spacing.step2,
+            dimension: ringSize,
             child: Stack(
               alignment: Alignment.center,
               children: [
-                SizedBox.square(
-                  dimension: _largeSize + context.designTokens.spacing.step2,
-                  child: ring,
-                ),
+                if (preparing)
+                  SizedBox.square(dimension: ringSize, child: ring),
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: highlighted ? ai.border : ai.accent,
@@ -359,7 +361,11 @@ class _PlayPause extends StatelessWidget {
                   ),
                   child: SizedBox.square(
                     dimension: _largeSize,
-                    child: Icon(icon, size: IconSizes.l, color: ai.background),
+                    child: _Glyph(
+                      icon,
+                      size: IconSizes.l,
+                      color: ai.background,
+                    ),
                   ),
                 ),
               ],
@@ -371,11 +377,17 @@ class _PlayPause extends StatelessWidget {
   }
 }
 
-/// Back or forward by [ttsSkipStep]: the turn arrow with "15" inside, as
-/// no glyph says it alone. Disabled while [onPressed] is null.
+/// Back or forward by [ttsSkipStep]: the turn arrow with "15" beside it,
+/// as no glyph says it alone. Disabled while [onPressed] is null.
 class _SkipButton extends StatelessWidget {
-  const new({required this.forward, required this.onPressed});
+  const new({
+    required this.large,
+    required this.forward,
+    required this.onPressed,
+  });
 
+  /// The stage's dock, where the arrow matches the larger play control.
+  final bool large;
   final bool forward;
   final VoidCallback? onPressed;
 
@@ -406,7 +418,11 @@ class _SkipButton extends StatelessWidget {
             // turns into the ring and would touch it.
             final arrow = Transform.flip(
               flipX: forward,
-              child: Icon(LottiIcons.replay, size: IconSizes.m, color: color),
+              child: Icon(
+                LottiIcons.replay,
+                size: large ? IconSizes.m : IconSizes.s,
+                color: color,
+              ),
             );
             final step = Text(
               '${ttsSkipStep.inSeconds}',
@@ -469,13 +485,29 @@ class TtsSpeedChip extends ConsumerWidget {
               minWidth: DsAiDiscButton.hitSize,
               minHeight: DsAiDiscButton.hitSize,
             ),
+            // Quietly outlined, like the Listen pill: a setting to tap.
             child: Center(
               widthFactor: 1,
-              child: Text(
-                text,
-                style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-                  color: highlighted ? ai.bodyText : ai.metaText,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: StadiumBorder(
+                    side: BorderSide(
+                      color: highlighted ? ai.border : ai.subtleBorder,
+                    ),
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: tokens.spacing.step3,
+                    vertical: tokens.spacing.step1,
+                  ),
+                  child: Text(
+                    text,
+                    style: tokens.typography.styles.others.caption.copyWith(
+                      color: highlighted ? ai.bodyText : ai.metaText,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -483,5 +515,24 @@ class TtsSpeedChip extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// [icon] at [size], the play triangle moved right to its optical centre:
+/// its mass sits left of the glyph's box.
+class _Glyph extends StatelessWidget {
+  const new(this.icon, {required this.size, required this.color});
+
+  final IconData icon;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final glyph = Icon(icon, size: size, color: color);
+    if (icon != LottiIconsFilled.play) return glyph;
+    // Lucide's play spans x 5–20 of 24, its centroid about 2 units left of
+    // centre.
+    return Transform.translate(offset: Offset(size / 12, 0), child: glyph);
   }
 }

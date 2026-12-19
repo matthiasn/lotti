@@ -731,10 +731,14 @@ the transport offers it again; a stop or another reading clears it.
 
 `TtsTransport` (`ui/widgets/tts_transport.dart`) is the control: idle, one
 "Listen · about N min" control (or "Play again"); once its source holds the
-voice, back and forward 15 seconds, pause and continue with the progress
-ring, the speed (stepping through `kTtsSpeedSequence`) and the time, a "~"
-before a guessed length. Its `dock` layout adds the scrub bar for the
-companion's stage. A summary is spoken as `ReadAlongPassage.fromMarkdown`
+voice, back and forward 15 seconds (the step beside the arrow), pause and
+continue with the progress ring as the disc's edge, the speed (an outlined
+chip stepping through `kTtsSpeedSequence`) and the time, a "~" before a
+guessed length. Its marks are solid (`LottiIconsFilled.play`, `pause`, and
+`square` for the stop of a reading being made). Its `dock` layout, for the
+companion's stage, leads with the scrub bar and its times, the speed between
+them, over back, play and forward; the bar carries the position, so the disc
+has a ring only while the reading is made. A summary is spoken as `ReadAlongPassage.fromMarkdown`
 gives it: each line without its Markdown, line breaks kept, with the lines
 and sentences a read-along shows.
 

@@ -402,6 +402,21 @@ void main() {
         tester.widget<CompanionSpeaker>(find.byType(CompanionSpeaker)).sourceId,
         'task-1',
       );
+      // One stage under both halves, its light on her: she paints no
+      // ground of her own, so no seam runs between her and the words.
+      final stage = tester.widget<CustomPaint>(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is CompanionStageGround,
+        ),
+      );
+      final ground = stage.painter! as CompanionStageGround;
+      expect(ground.figureWidth, page.width / 2);
+      expect(ground.vignette, isTrue);
+      expect(tester.getRect(find.byWidget(stage)), page);
+      expect(
+        tester.widget<CompanionSpeaker>(find.byType(CompanionSpeaker)).ground,
+        isFalse,
+      );
     });
 
     testWidgets('shrinks to a window smaller than its cap', (tester) async {
@@ -429,6 +444,11 @@ void main() {
       expect(summary, findsNothing);
       final page = tester.getRect(find.byType(CompanionStagePage));
       expect(tester.getRect(find.byType(CompanionView)).width, page.width);
+      // Alone, she stands on her own stage.
+      expect(
+        tester.widget<CompanionSpeaker>(find.byType(CompanionSpeaker)).ground,
+        isTrue,
+      );
     });
 
     Future<void> expectClosed(WidgetTester tester) async {

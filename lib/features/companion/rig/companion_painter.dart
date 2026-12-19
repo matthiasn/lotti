@@ -110,26 +110,42 @@ class CompanionPainter extends CustomPainter {
 
 /// The videos' dark stage behind her: the ground and the light centred on
 /// her, fitted to [framing] the way [CompanionPainter] fits her.
+///
+/// [figureWidth] fits her to that much of the canvas's left edge instead of
+/// all of it, for a stage spread under more than her; [vignette] then
+/// darkens its edges too, under whatever stands on it.
 class CompanionStageGround extends CustomPainter {
-  const new({this.framing = CompanionFraming.full});
+  const new({
+    this.framing = CompanionFraming.full,
+    this.figureWidth,
+    this.vignette = false,
+  });
 
   final CompanionFraming framing;
+  final double? figureWidth;
+  final bool vignette;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final (scale, offset) = CompanionPainter.fit(size, framing);
+    final (scale, offset) = CompanionPainter.fit(
+      Size(figureWidth ?? size.width, size.height),
+      framing,
+    );
     CompanionStage.paintGround(
       canvas,
       size,
       const Offset(0, -250) * scale + offset,
       380 * scale,
     );
+    if (vignette) CompanionStage.paintVignette(canvas, size);
   }
 
   @override
   bool shouldRepaint(CompanionStageGround oldDelegate) =>
-      oldDelegate.framing != framing;
+      oldDelegate.framing != framing ||
+      oldDelegate.figureWidth != figureWidth ||
+      oldDelegate.vignette != vignette;
 }
 
 /// The stage's vignette, darkening the edges of the view over her.

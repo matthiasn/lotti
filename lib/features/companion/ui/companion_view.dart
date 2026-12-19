@@ -67,6 +67,7 @@ class CompanionView extends StatefulWidget {
     this.mood = CompanionMood.calm,
     this.framing = CompanionFraming.full,
     this.stage = false,
+    this.ground = true,
     this.supersample,
     this.track,
     this.tone,
@@ -86,6 +87,11 @@ class CompanionView extends StatefulWidget {
 
   /// Stands her on the videos' dark stage instead of a clear background.
   final bool stage;
+
+  /// With [stage], whether she paints its ground and vignette herself. A
+  /// host that spreads one stage over more than her (`CompanionStageGround`
+  /// on a wider canvas) turns it off and keeps her floor shadow.
+  final bool ground;
 
   /// Samples per pixel along each axis (1, 2, 4 or 8), so her edges stay
   /// smooth on a renderer that does not anti-alias paths; see
@@ -321,7 +327,7 @@ class _CompanionViewState extends State<CompanionView>
         child: const SizedBox.expand(),
       ),
     );
-    if (!widget.stage) return figure;
+    if (!widget.stage || !widget.ground) return figure;
     return CustomPaint(
       painter: CompanionStageGround(framing: widget.framing),
       foregroundPainter: const CompanionStageVignette(),

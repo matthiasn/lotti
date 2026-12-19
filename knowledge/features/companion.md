@@ -971,7 +971,11 @@ than the pane is followed too, instantly under reduced motion; then it stops
 following and offers "Follow along". Tapping a sentence does not move the
 voice. On a phone her bust heads the page at `ControlSizes.avatarHero` and
 folds to `avatarCompact` once the text is scrolled; on a wider window the
-read-along and its dock stand beside her full figure.
+read-along and its dock stand beside her full figure, on one stage: the
+page paints `CompanionStageGround` (its light fitted to her half,
+`figureWidth`, and its vignette) under both halves, and she is drawn with
+`ground: false`, keeping only her floor shadow, so no seam runs between her
+and the words.
 
 # Gotchas
 
