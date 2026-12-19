@@ -248,7 +248,9 @@ void main() {
       final audio = withFocus();
       await audio.pause();
       await audio.resume();
-      expect(focus.calls, ['pause', 'release', 'acquire', 'play']);
+      // The release is queued as the pause begins, so it is never behind a
+      // later resume's claim.
+      expect(focus.calls, ['release', 'pause', 'acquire', 'play']);
     });
 
     test('a stop while a resume takes the focus never plays on', () async {
@@ -287,6 +289,52 @@ void main() {
       await audio.pause();
       await expectLater(audio.resume(), throwsStateError);
       expect(focus.calls, ['release', 'acquire', 'release']);
+    });
+
+    test("a pause gives the focus back before a later resume's claim, even "
+        'while the native pause is still under way', () async {
+      final pausing = Completer<void>();
+      when(() => player.pause()).thenAnswer((_) => pausing.future);
+      final audio = withFocus();
+      final pause = audio.pause();
+      final resume = audio.resume();
+      pausing.complete();
+      await pause;
+      await resume;
+      expect(focus.calls, ['release', 'acquire']);
+      verify(() => player.play()).called(1);
+    });
+
+    test('a pause while a clip opens leaves it unplayed, without taking the '
+        'focus', () async {
+      when(() => player.pause()).thenAnswer((_) async {});
+      final opening = Completer<void>();
+      when(
+        () => player.open(any(), play: any(named: 'play')),
+      ).thenAnswer((_) => opening.future);
+      final audio = withFocus();
+      final play = audio.play(File('/tmp/tts.wav'), speed: 1);
+      await pumpEventQueue();
+      await audio.pause();
+      opening.complete();
+      await play;
+      verifyNever(() => player.play());
+      expect(focus.calls, ['release']);
+    });
+
+    test('a pause while a clip takes the focus never plays it, and its own '
+        'release follows the claim', () async {
+      when(() => player.pause()).thenAnswer((_) async {});
+      final taking = Completer<void>();
+      focus.acquiring = taking.future;
+      final audio = withFocus();
+      final play = audio.play(File('/tmp/tts.wav'), speed: 1);
+      await pumpEventQueue();
+      await audio.pause();
+      taking.complete();
+      await play;
+      verifyNever(() => player.play());
+      expect(focus.calls, ['acquire', 'release']);
     });
 
     test('is given back when the voice is stopped', () async {

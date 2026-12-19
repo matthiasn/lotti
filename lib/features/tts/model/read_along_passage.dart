@@ -20,7 +20,7 @@ typedef ReadAlongSentence = ({int start, int end});
 
 final _heading = RegExp(r'^[ \t]*#{1,6}[ \t]+');
 final _item = RegExp(r'^[ \t]*(?:[-*+]|\d+[.)])[ \t]+');
-final _fence = RegExp(r'^[ \t]*(?:```|~~~)');
+final _fence = RegExp(r'^[ \t]*(`{3,}|~{3,})(.*)$');
 final _rule = RegExp(r'^[-*_=\s]+$');
 final _sentenceBreak = RegExp(
   r'(?<!Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.)(?<!\b[A-Z]\.)(?<=[.!?])\s+',
@@ -43,13 +43,27 @@ class ReadAlongPassage {
     final blocks = <ReadAlongBlock>[];
     final sentences = <ReadAlongSentence>[];
     var offset = 0;
-    var inFence = false;
+    // The open fence's marker: closed only by as long a run of the same
+    // character with nothing after it.
+    String? fence;
     for (final raw in markdown.trim().split('\n')) {
       // A code fence is not said; what it holds is, as written.
-      if (_fence.hasMatch(raw)) {
-        inFence = !inFence;
-        continue;
+      final marker = _fence.firstMatch(raw);
+      if (marker != null) {
+        final run = marker.group(1)!;
+        final opens =
+            fence == null && !(run[0] == '`' && marker.group(2)!.contains('`'));
+        final closes =
+            fence != null &&
+            run[0] == fence[0] &&
+            run.length >= fence.length &&
+            marker.group(2)!.trim().isEmpty;
+        if (opens || closes) {
+          fence = opens ? run : null;
+          continue;
+        }
       }
+      final inFence = fence != null;
       final kind = inFence
           ? ReadAlongBlockKind.paragraph
           : _heading.hasMatch(raw)

@@ -170,6 +170,22 @@ void main() {
     });
   });
 
+  testWidgets('on the rail, a time that gains a digit keeps its width', (
+    tester,
+  ) async {
+    TtsPlaybackState at(Duration position) => playing.copyWith(
+      position: position,
+      duration: const Duration(minutes: 12),
+    );
+    await pump(tester, at(const Duration(minutes: 9, seconds: 59)));
+    final before = tester.getSize(find.byType(TtsTransport));
+
+    playback.next = at(const Duration(minutes: 10));
+    await tester.pump();
+    expect(find.text('10:00 / 12:00'), findsOneWidget);
+    expect(tester.getSize(find.byType(TtsTransport)), before);
+  });
+
   testWidgets('the speed steps on through the sequence and wraps round', (
     tester,
   ) async {
@@ -286,6 +302,26 @@ void main() {
       );
       expect(ring.value, isNull);
       expect(find.byIcon(LottiIconsFilled.square), findsOneWidget);
+    });
+
+    testWidgets('a time that gains a digit moves nothing beside it', (
+      tester,
+    ) async {
+      TtsPlaybackState at(Duration position) => playing.copyWith(
+        position: position,
+        duration: const Duration(minutes: 12),
+      );
+      await pump(
+        tester,
+        at(const Duration(minutes: 9, seconds: 59)),
+        layout: TtsTransportLayout.dock,
+      );
+      final before = tester.getRect(find.text('1×'));
+
+      playback.next = at(const Duration(minutes: 10));
+      await tester.pump();
+      expect(find.text('10:00'), findsOneWidget);
+      expect(tester.getRect(find.text('1×')), before);
     });
 
     testWidgets('while the clip grows, buffers what exists and marks the '

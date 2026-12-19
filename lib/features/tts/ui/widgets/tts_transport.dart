@@ -140,7 +140,10 @@ class TtsTransport extends ConsumerWidget {
       );
     }
     final style = context.designTokens.typography.styles.others.caption
-        .copyWith(color: context.designTokens.colors.aiCard.metaText);
+        .copyWith(
+          color: context.designTokens.colors.aiCard.metaText,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        );
     final remaining = duration > position ? duration - position : Duration.zero;
     final estimated = canSkip && !playback.durationIsFinal ? '~' : '';
     return Column(
@@ -157,15 +160,22 @@ class TtsTransport extends ConsumerWidget {
         ),
         Row(
           children: [
-            Text(_clock(canSkip ? position : Duration.zero), style: style),
+            _SteadyText(
+              _clock(canSkip ? position : Duration.zero),
+              widest: _widest(canSkip ? duration : estimate),
+              style: style,
+              alignment: AlignmentDirectional.centerStart,
+            ),
             const Spacer(),
             speed,
             const Spacer(),
-            Text(
+            _SteadyText(
               canSkip
                   ? '−$estimated${_clock(remaining)}'
                   : '~${_clock(estimate)}',
+              widest: '−~${_widest(canSkip ? duration : estimate)}',
               style: style,
+              alignment: AlignmentDirectional.centerEnd,
             ),
           ],
         ),
@@ -192,6 +202,41 @@ String _clock(Duration d) {
   return '${s ~/ 3600}:${mmss.padLeft(5, '0')}';
 }
 
+/// [d] as [_clock] writes it, every digit a zero: with tabular figures, as
+/// wide as any time up to [d].
+String _widest(Duration d) => _clock(d).replaceAll(RegExp(r'\d'), '0');
+
+/// [text], kept as wide as [widest] would be, so a time that gains a digit
+/// never moves what stands beside it.
+class _SteadyText extends StatelessWidget {
+  const new(
+    this.text, {
+    required this.widest,
+    required this.style,
+    required this.alignment,
+  });
+
+  final String text;
+  final String widest;
+  final TextStyle style;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: alignment,
+    children: [
+      Visibility(
+        visible: false,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: Text(widest, style: style),
+      ),
+      Text(text, style: style),
+    ],
+  );
+}
+
 /// "0:42 / 2:10" on the rail, with "~" before an estimated length.
 class _TimeText extends StatelessWidget {
   const new({required this.playback, required this.active});
@@ -203,17 +248,22 @@ class _TimeText extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final estimated = playback.durationIsFinal ? '' : '~';
+    final longest = playback.position > playback.duration
+        ? playback.position
+        : playback.duration;
     return Padding(
       padding: EdgeInsets.only(left: tokens.spacing.step1),
-      child: Text(
+      child: _SteadyText(
         active
             ? '${_clock(playback.position)} / '
                   '$estimated${_clock(playback.duration)}'
             : '…',
+        widest: '${_widest(longest)} / ~${_widest(longest)}',
         style: tokens.typography.styles.others.caption.copyWith(
           color: tokens.colors.aiCard.metaText,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
+        alignment: AlignmentDirectional.centerStart,
       ),
     );
   }

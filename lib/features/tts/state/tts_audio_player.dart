@@ -104,6 +104,7 @@ class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
     bool growing = false,
   }) async {
     final generation = ++_generation;
+    final resuming = _resuming;
     final native = _player.platform;
     if (native is NativePlayer) {
       await native.setProperty('audio-samplerate', outputSampleRate);
@@ -118,12 +119,15 @@ class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
     );
     if (generation != _generation) return;
     await _player.setRate(speed);
-    if (generation != _generation) return;
-    // A stop while the focus is being taken releases it after this claim —
-    // the focus runs claims and releases in turn — so a cancelled play never
-    // releases on its own: by then a newer play may hold the focus.
+    // A pause meanwhile leaves the clip open where it starts, for a resume
+    // to play.
+    if (generation != _generation || resuming != _resuming) return;
+    // A stop or a pause while the focus is being taken releases it after
+    // this claim — the focus runs claims and releases in turn — so a
+    // cancelled play never releases on its own: by then a newer play may
+    // hold the focus.
     await _focus.acquire();
-    if (generation != _generation) return;
+    if (generation != _generation || resuming != _resuming) return;
     try {
       await _player.play();
     } on Object {
@@ -139,10 +143,13 @@ class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
 
   @override
   Future<void> pause() async {
-    // A resume still taking the session loses to this pause.
+    // A play or resume still taking the session loses to this pause.
     _resuming++;
+    // Queued before the native pause is awaited, as for a stop, so it lands
+    // before the claim of any resume that follows.
+    final released = _focus.release();
     await _player.pause();
-    await _focus.release();
+    await released;
   }
 
   /// Counts pauses, so a resume waiting for the session knows one came

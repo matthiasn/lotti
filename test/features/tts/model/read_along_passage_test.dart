@@ -62,6 +62,16 @@ void main() {
       );
     });
 
+    test('a fence closes only on a run of its own marker, as long, with '
+        'nothing after it', () {
+      final passage = ReadAlongPassage.fromMarkdown(
+        '~~~text\n~~~not-a-close\n```\n---\n~~~~\nAfter.\n'
+        '````\n```\n````',
+      );
+
+      expect(passage.text, '~~~not-a-close\n```\n---\nAfter.\n```');
+    });
+
     test('an empty summary has nothing to read', () {
       final passage = ReadAlongPassage.fromMarkdown('  \n ');
       expect(passage.text, '');
