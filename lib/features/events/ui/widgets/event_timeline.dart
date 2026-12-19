@@ -49,6 +49,9 @@ class EventTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Entry ids key the rows; one seen twice falls back to its position, so a
+    // repeated link cannot break the build with a duplicate key.
+    final seen = <String>{};
     // A step1 on top evens the rows' own step2 above and step3 below, so the
     // first tile sits as far from the card's edge as the last row's end.
     return DesignSystemSectionCard(
@@ -58,7 +61,15 @@ class EventTimeline extends StatelessWidget {
         children: [
           for (final (index, entry) in entries.indexed)
             _EventTimelineRow(
-              key: ValueKey('event-timeline-row-$index'),
+              // By entry, so a row's state (an opened *Show more*) stays with
+              // its entry when an earlier one is linked or unlinked.
+              key: ValueKey(
+                'event-timeline-row-'
+                '${switch (entry.entryId) {
+                  final id? when seen.add(id) => id,
+                  _ => 'at-$index',
+                }}',
+              ),
               entry: entry,
               last: index == entries.length - 1,
               onOpenEntry: onOpenEntry,
@@ -126,27 +137,17 @@ class _EventTimelineRow extends StatelessWidget {
           ],
         ],
       ),
-      EventTimelineKind.audio => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Production always supplies the light playback; this static
-          // stand-in is what fixtures and screenshot harnesses render, so a
-          // recording still says it exists.
-          entry.player ??
-              _AudioPlaceholder(
-                label: entry.durationLabel ?? messages.eventsVoiceNote,
+      // What was said, not the recording: its summary leads, the whole
+      // transcript a *Show more* away; the row opens the entry to play it.
+      EventTimelineKind.audio =>
+        words == null && entry.summary == null
+            ? null
+            : RecordingTranscript(
+                id: id,
+                status: TranscriptStatus.heard,
+                transcript: words ?? entry.summary,
+                summary: words == null ? null : entry.summary,
               ),
-          if (words != null) ...[
-            SizedBox(height: tokens.spacing.step2),
-            RecordingTranscript(
-              id: id,
-              status: TranscriptStatus.heard,
-              transcript: words,
-            ),
-          ],
-        ],
-      ),
     };
 
     final entryId = entry.entryId;
@@ -162,16 +163,22 @@ class _EventTimelineRow extends StatelessWidget {
         : null;
 
     final open = onOpenEntry;
+    // A voice memo's length rides on its meta line, where a player showed it.
+    final length = entry.kind == EventTimelineKind.audio
+        ? entry.durationLabel
+        : null;
     return DesignSystemTimelineRow(
       leading: DesignSystemTimelineTile(icon: icon),
       meta: DsTieredText(
-        tiers: ['${entry.timeLabel} · $kind'],
+        tiers: [
+          [entry.timeLabel, kind, ?length].join(' · '),
+        ],
         style: tokens.typography.styles.others.caption.copyWith(
           fontFeatures: dateFigureFontFeatures,
           color: tokens.colors.text.mediumEmphasis,
         ),
       ),
-      semanticsLabel: '$kind, ${entry.timeLabel}',
+      semanticsLabel: [kind, entry.timeLabel, ?length].join(', '),
       body: body,
       footer: footer,
       onTap: open == null || entryId == null ? null : () => open(entryId),
@@ -397,37 +404,6 @@ class _EventTimelinePhotoThumbnailState
             ? placeholder
             : _picture(shown, placeholder);
       },
-    );
-  }
-}
-
-/// The non-interactive stand-in shown when no player was resolved.
-class _AudioPlaceholder extends StatelessWidget {
-  const new({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          LottiIcons.playCircled,
-          size: IconSizes.s,
-          color: tokens.colors.interactive.enabled,
-        ),
-        SizedBox(width: tokens.spacing.step2),
-        Flexible(
-          child: Text(
-            label,
-            style: tokens.typography.styles.body.bodyMedium.copyWith(
-              color: tokens.colors.text.highEmphasis,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

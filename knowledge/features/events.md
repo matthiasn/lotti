@@ -308,8 +308,11 @@ in [shared widgets](../architecture/shared-widgets.md).
 **The timeline is the goal and person timeline.** `EventTimeline` puts each
 linked entry on a `DesignSystemTimelineRow`, the row Goals and People hang on
 their rails: a neutral tile naming the kind (note, photo, voice note, time
-recording), a `time · kind` meta line, the words as `FoldedWords`, a recording
-as the light `RecordingPlayback` with its `RecordingTranscript`, a recorded
+recording), a `time · kind` meta line (a voice memo adds its length), the
+words as `FoldedWords`, a voice memo as what was said rather than a player —
+its `RecordingTranscript` led by the one-liner of its newest audio summary
+(`audioSummaryOneLiner`), the whole transcript a *Show more* away, or the
+transcript folded when there is no summary; it plays from its entry — a recorded
 span as its `TimeSpanBar`, one spoken sentence per row, and the whole row as
 the door to its entry (`onOpenTimelineEntry`, inert without one). A recording
 missing its span labels reads as a note. The rows sit in one

@@ -275,8 +275,9 @@ void main() {
       final caption = tester.widget<Text>(find.text('The reveal moment.'));
       expect(caption.style?.fontStyle, isNot(FontStyle.italic));
       expect(find.text("Anna's speech."), findsOneWidget);
-      expect(find.byIcon(LottiIcons.playCircled), findsOneWidget);
-      expect(find.text('Voice note · 0:42'), findsOneWidget);
+      // A voice memo reads as what was said; it plays from its entry.
+      expect(find.byIcon(LottiIcons.playCircled), findsNothing);
+      expect(find.text('21:30 · Voice note · 0:42'), findsOneWidget);
       expect(find.text('Toast from Dad'), findsOneWidget);
     });
 

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
@@ -635,6 +636,42 @@ void main() {
         );
         expect(view.data.timeline.single.text, 'test image entry text');
       });
+    });
+
+    testWidgets("a voice memo carries its audio summary's one-liner", (
+      tester,
+    ) async {
+      final audioId = testAudioEntry.meta.id;
+      final summary = TestAiResponseFactory.create(
+        id: 'summary-1',
+        response: 'A long summary of the recording.',
+        type: AiResponseType.audioSummary,
+      );
+      await pumpResolved(
+        tester,
+        linked: [testAudioEntry],
+        extraOverrides: [
+          linkedAiResponsesControllerProvider(audioId).overrideWith(
+            () => _FixedAiResponses(audioId, [
+              summary.copyWith(
+                data: summary.data.copyWith(
+                  oneLiner: 'The captain toasts the skaters.',
+                ),
+              ),
+            ]),
+          ),
+        ],
+      );
+      await tester.pump();
+
+      final view = tester.widget<EventDetailView>(
+        find.byType(EventDetailView),
+      );
+      expect(
+        view.data.timeline.single.summary,
+        'The captain toasts the skaters.',
+      );
+      expect(find.text('The captain toasts the skaters.'), findsOneWidget);
     });
 
     testWidgets('tapping a timeline row opens its linked source entry', (

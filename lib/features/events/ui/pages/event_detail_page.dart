@@ -27,7 +27,6 @@ import 'package:lotti/features/journal/ui/widgets/entry_details/entry_datetime_m
 import 'package:lotti/features/relationships/repository/person_timeline_repository.dart';
 import 'package:lotti/features/relationships/state/entry_people_providers.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_picker_sheet.dart';
-import 'package:lotti/features/speech/ui/widgets/recording_playback.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -106,6 +105,12 @@ class EventDetailPage extends ConsumerWidget {
       for (final image in linked.whereType<JournalImage>())
         image.meta.id: imageAnalysisOneLiner(ref, image.meta.id),
     };
+    // Each voice memo's one-line summary, from its newest audio summary,
+    // watched per memo for the same reason: one landing later shows in place.
+    final audioSummaries = {
+      for (final audio in linked.whereType<JournalAudio>())
+        audio.meta.id: audioSummaryOneLiner(ref, audio.meta.id),
+    };
     // The analyses those captions were cut from, for the sheet a tap on a
     // photo opens. The same provider as the captions, so no second read.
     final imageAnalyses = {
@@ -131,6 +136,7 @@ class EventDetailPage extends ConsumerWidget {
           linked: linked,
           linkedAt: linkedAt,
           imageSummaries: imageSummaries,
+          audioSummaries: audioSummaries,
           imageAnalyses: imageAnalyses,
           recapOneLiner: _recapOneLiner(ref),
           people: people,
@@ -164,6 +170,7 @@ class EventDetailPage extends ConsumerWidget {
     required List<JournalEntity> linked,
     required Map<String, DateTime> linkedAt,
     required Map<String, String?> imageSummaries,
+    required Map<String, String?> audioSummaries,
     required Map<String, AiResponseEntry?> imageAnalyses,
     required String? recapOneLiner,
     required List<RelationshipEntry> people,
@@ -189,10 +196,9 @@ class EventDetailPage extends ConsumerWidget {
       ),
       imagePathFor: (image) =>
           getFullImagePath(image, documentsDirectory: documentsDirectory),
-      // A voice memo plays where it sits, kept light as on a goal's or a
-      // person's timeline: *Play audio* until it plays, then the app's one
-      // waveform player, so starting one row stops any other.
-      audioPlayerFor: RecordingPlayback.new,
+      // A voice memo reads as what was said — its summary, the transcript a
+      // tap away — and plays from its entry, which the row opens.
+      audioSummaryFor: (audio) => audioSummaries[audio.meta.id],
       imageSummaryFor: (image) => imageSummaries[image.meta.id],
     );
 
