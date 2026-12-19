@@ -8,6 +8,10 @@ status: draft
 generated: { by: claude-code/opus-5.5, at: 2026-11-01T12:00:00Z }
 stale_after: 2027-03-31
 sources:
+  - id: read-along
+    resource: ../../lib/features/companion/ui/read_along_view.dart
+    title: ReadAlongView, the summary read along with her voice
+    last_modified: 2026-12-19
   - id: floating-card
     resource: ../../lib/features/companion/ui/companion_floating_card.dart
     title: CompanionFloatingCard — her glass card over a conversation
@@ -492,6 +496,11 @@ sequenceDiagram
   while the voice is still synthesizing — the summary card expands, or a new
   report lands — so she never takes words from the host: the clip carries the
   text it was synthesized from.
+- **A paused voice keeps her words and rests her mouth.** She holds the
+  clip and its track while her source is `paused` — the track stays loaded
+  (`spokenTrackProvider`, shared with the read-along, held by a listener),
+  so continuing does not reload it — but her playhead is null, and the
+  `PlayheadClock` starts again, so she does not resume ahead of the voice.
 - **A late load never lands.** Each utterance start or end bumps a counter;
   a load that finishes for an utterance that is over is dropped.
 - **The playhead is carried between reports.** The player reports its
@@ -506,7 +515,7 @@ She has six hosts, each with its own framing:
 
 | Host | Framing | Box | Utterance (`sourceId`) |
 |---|---|---|---|
-| AI summary card (`agents/ui/ai_summary_card.dart`, placed by `agents/ui/ai_summary_card/companion_report_layout.dart`) | `full` beside the summary on a card body at least `CompanionPlacement.besideMinWidth` wide; `bust` in the header's badge tile below that | `ControlSizes.companionCard` high in a `CompanionSlot` as wide as the `bust` window, the rest of the `full` frame overhanging into the gutters; the badge tile at `ControlSizes.avatar`; a tap on the bust or on the wide card's figure opens her `full` framing on the stage (`agents/ui/ai_summary_card/companion_stage_page.dart`) — full screen on a phone, a dialog beside the summary she speaks on a wider window | the task id |
+| AI summary card (`agents/ui/ai_summary_card.dart`, placed by `agents/ui/ai_summary_card/companion_report_layout.dart`) | `full` beside the summary on a card body at least `CompanionPlacement.besideMinWidth` wide; `bust` in the header's badge tile below that | `ControlSizes.companionCard` high in a `CompanionSlot` as wide as the `bust` window, the rest of the `full` frame overhanging into the gutters; the badge tile at `ControlSizes.avatar`; a tap on the bust or on the wide card's figure opens her stage (`agents/ui/ai_summary_card/companion_stage_page.dart`) — on a phone a full-screen read-along under her bust, on a wider window a dialog with her `full` framing beside the read-along | the task id |
 | Day page header ([Daily OS](daily_os_next/ui-surfaces.md#the-day-briefing)) | `bust` | `ControlSizes.avatar` square | `day-briefing:<yyyy-MM-dd>` |
 | Onboarding welcome and first task ([onboarding](onboarding.md#the-companion)) | `full` in the welcome hero, `bust` on the first task | the hero frame's height; `ControlSizes.avatarHero` square | `onboarding-companion` |
 | Coach's card on the Goals list and at the head of today's Agenda (`CoachCard`, `goals/ui/unified/goal_coach_card.dart`) | `bust` | `ControlSizes.avatar` tile; a tap on her opens her stage, dressed as on the card, whose play control says her line and the rows that wait | `goals-coach` (`goalsCoachSpeechSourceId`) on Goals, `day-coach:<yyyy-MM-dd>` on the Agenda |
@@ -940,6 +949,27 @@ flowchart LR
 ```
 
 </details>
+
+# Reading along
+
+Her stage shows the summary she reads as a read-along (`ReadAlongView`,
+`ui/read_along_view.dart`) above the transport's dock. The summary is a
+`ReadAlongPassage` — the Markdown the host gave, each line without its
+Markdown, which is exactly the text the voice was given — so the sentence
+being spoken is known from the playhead and the mouth track:
+`passage.sentenceAt(position, track.timeOf)`, the last sentence whose first
+character the track has started. That sentence stands out, the ones already
+said step back. A clip of other words (another reading under the same
+source) lights nothing; while a clip is still being made the track is the
+words alone (`TextLipSync`), so the highlight is an estimate until the file
+is whole.
+
+The view keeps the current sentence in sight (`Scrollable.ensureVisible`,
+instant under reduced motion) until the reader scrolls; then it stops
+following and offers "Follow along". Tapping a sentence does not move the
+voice. On a phone her bust heads the page at `ControlSizes.avatarHero` and
+folds to `avatarCompact` once the text is scrolled; on a wider window the
+read-along and its dock stand beside her full figure.
 
 # Gotchas
 

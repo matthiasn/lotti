@@ -14207,6 +14207,37 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get readAloudBack => '15 Sekunden zurück';
+
+  @override
+  String get readAloudContinue => 'Weiter vorlesen';
+
+  @override
+  String get readAloudFollow => 'Mitlesen';
+
+  @override
+  String get readAloudForward => '15 Sekunden vor';
+
+  @override
+  String readAloudListen(int minutes) {
+    return 'Anhören · etwa $minutes Min.';
+  }
+
+  @override
+  String get readAloudPause => 'Vorlesen pausieren';
+
+  @override
+  String get readAloudPlayAgain => 'Nochmal abspielen';
+
+  @override
+  String get readAloudPosition => 'Leseposition';
+
+  @override
+  String readAloudSpeed(String speed) {
+    return 'Vorlesetempo $speed×';
+  }
+
+  @override
   String recordingStripBackTo(String subject) {
     return 'Zurück zu $subject';
   }

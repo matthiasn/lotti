@@ -6,6 +6,7 @@ import 'package:lotti/features/tts/cloud/cloud_speech_synthesizer.dart';
 import 'package:lotti/features/tts/cloud/cloud_tts_exception.dart';
 import 'package:lotti/features/tts/cloud/growing_speech_clip.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
+import 'package:lotti/features/tts/engine/tts_engine.dart';
 import 'package:lotti/features/tts/model/tts_model_option.dart';
 import 'package:lotti/features/tts/model/tts_playback_state.dart';
 import 'package:lotti/features/tts/model/tts_settings.dart';
@@ -63,8 +64,8 @@ final ttsPlaybackControllerProvider =
     );
 
 /// Stops the read-aloud voice before a microphone opens, so a recording never
-/// captures Lotti reading a summary, an answer or the Day briefing aloud. The
-/// voice has no pause — its control only plays and stops — so it stops.
+/// captures Lotti reading a summary, an answer or the Day briefing aloud. It
+/// stops rather than pauses: a recording is a new subject.
 ///
 /// Leaves the voice alone when it is not downloading, synthesizing or playing,
 /// and never builds it just to silence it. Either way it waits for the
@@ -256,6 +257,9 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
       sourceId: sourceId,
     );
     bool current() => ref.mounted && generation == _generation;
+    // An on-device clip still being made holds the shared ONNX session after
+    // this call returns: the next synthesis waits for it.
+    GrowingSpeechClip? making;
 
     try {
       // ONNX sessions are shared. A new request waits for cancelled native
@@ -372,12 +376,43 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
           status: TtsPlaybackStatus.synthesizing,
           sourceId: sourceId,
         );
-        file = await engine.synthesizeToFile(
-          text: text,
-          voiceId: settings.voiceId,
-          modelDirectory: modelDir,
-          language: language,
-        );
+        if (engine case final StreamingTtsEngine streaming) {
+          // Played while the rest is still being made: a long report starts
+          // speaking after its first sentences rather than after all of it.
+          final clip = making = await streaming.synthesizeToGrowingFile(
+            text: text,
+            voiceId: settings.voiceId,
+            modelDirectory: modelDir,
+            language: language,
+          );
+          if (!current()) {
+            await _discard(clip);
+            return;
+          }
+          _growing = clip;
+          await clip.playable;
+          // A stop meanwhile took the clip and deleted it.
+          if (!current()) return;
+          if (clip.failure != null || !clip.hasAudio) {
+            _growing = null;
+            await _discard(clip);
+            if (clip.failure case (:final error, :final stackTrace)) {
+              Error.throwWithStackTrace(error, stackTrace);
+            }
+            // Nothing to say: a text of no words.
+            _onPlaybackEnded();
+            return;
+          }
+          growing = clip;
+          file = clip.file;
+        } else {
+          file = await engine.synthesizeToFile(
+            text: text,
+            voiceId: settings.voiceId,
+            modelDirectory: modelDir,
+            language: language,
+          );
+        }
       }
       if (!current()) {
         // A stop took a clip still being written; any other is deleted here.
@@ -412,6 +447,10 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
         // without a path she goes by the words, and gets the path — and
         // with it the sound — once the file is whole ([_followGrowing]).
         clip: (path: growing == null ? file.path : '', text: text),
+        // Until a growing clip is whole, its length is a guess from the
+        // words and how far it may be sought is what exists of it.
+        available: growing?.written,
+        duration: growing == null ? Duration.zero : _lengthOf(growing, text),
       );
       if (growing != null) {
         // Nothing waits for it, and it handles its own outcome.
@@ -444,7 +483,10 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
       }
       await _onSpeechFailed(error, sourceId, current);
     } finally {
-      finished.complete();
+      final pending = making;
+      // A clip still being made holds the session: the next synthesis
+      // waits for it to be whole.
+      finished.complete(pending?.done);
     }
   }
 
@@ -490,10 +532,15 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
         generation != _generation ||
         !identical(_growing, growing) ||
         !growing.isComplete ||
-        state.status != TtsPlaybackStatus.playing) {
+        (state.status != TtsPlaybackStatus.playing &&
+            state.status != TtsPlaybackStatus.paused)) {
       return;
     }
-    state = state.copyWith(clip: (path: growing.file.path, text: text));
+    state = state.copyWith(
+      clip: (path: growing.file.path, text: text),
+      duration: growing.written,
+      available: null,
+    );
   }
 
   /// The player reached the end of what was written of [growing] before
@@ -619,15 +666,100 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
       await _onPlaybackFinished();
     });
     _positionSub = player.positionStream.listen((position) {
-      if (state.status == TtsPlaybackStatus.playing) {
-        state = state.copyWith(position: position);
-      }
+      if (state.status != TtsPlaybackStatus.playing) return;
+      final growing = _growing;
+      final text = state.clip?.text;
+      state = growing == null || growing.isComplete || text == null
+          ? state.copyWith(position: position)
+          : state.copyWith(
+              position: position,
+              available: growing.written,
+              duration: _lengthOf(growing, text),
+            );
     });
     _durationSub = player.durationStream.listen((duration) {
-      if (state.status == TtsPlaybackStatus.playing) {
+      // A file still being written has no length yet: whatever the player
+      // makes of its open-ended header is not it.
+      if (state.status == TtsPlaybackStatus.playing && !_isGrowing) {
         state = state.copyWith(duration: duration);
       }
     });
+  }
+
+  bool get _isGrowing => !(_growing?.isComplete ?? true);
+
+  /// The length a clip still being made will have: the guess from its
+  /// words, or what is already written once that is more.
+  static Duration _lengthOf(GrowingSpeechClip growing, String text) {
+    final guess = estimatedSpeechLength(text);
+    return growing.written > guess ? growing.written : guess;
+  }
+
+  /// How close to the end of what exists of a growing clip a seek may land:
+  /// the player needs some audio past the playhead to play on.
+  static const _growingSeekMargin = Duration(seconds: 1);
+
+  /// Holds the utterance where it is. Its clip, and with it the
+  /// companion's words, stay; only a playing utterance pauses.
+  Future<void> pause() async {
+    final player = _player;
+    if (!ref.mounted ||
+        state.status != TtsPlaybackStatus.playing ||
+        player == null) {
+      return;
+    }
+    state = state.copyWith(status: TtsPlaybackStatus.paused);
+    await _guard(player.pause, 'pause');
+  }
+
+  /// Plays a paused utterance on from where it was held.
+  Future<void> resume() async {
+    final player = _player;
+    if (!ref.mounted ||
+        state.status != TtsPlaybackStatus.paused ||
+        player == null) {
+      return;
+    }
+    state = state.copyWith(status: TtsPlaybackStatus.playing);
+    await _guard(player.resume, 'resume');
+  }
+
+  /// Moves the playing or paused utterance to [target], kept within the
+  /// clip — and, while it is still being made, within what exists of it.
+  Future<void> seekTo(Duration target) async {
+    final player = _player;
+    if (!ref.mounted ||
+        player == null ||
+        (state.status != TtsPlaybackStatus.playing &&
+            state.status != TtsPlaybackStatus.paused)) {
+      return;
+    }
+    final growing = _growing;
+    final limit = growing != null && !growing.isComplete
+        ? growing.written - _growingSeekMargin
+        : state.duration;
+    var to = target < Duration.zero ? Duration.zero : target;
+    if (to > limit) to = limit < Duration.zero ? Duration.zero : limit;
+    state = state.copyWith(position: to);
+    await _guard(() => player.seek(to), 'seek');
+  }
+
+  /// Moves the utterance [by] from where it is: −15 s, +15 s.
+  Future<void> skip(Duration by) => seekTo(state.position + by);
+
+  /// Runs a player [action] the listener asked for; a player that refuses
+  /// it is logged and leaves the utterance as it was.
+  Future<void> _guard(Future<void> Function() action, String name) async {
+    try {
+      await action();
+    } catch (error, stackTrace) {
+      _logger.error(
+        LogDomain.speech,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'ttsPlayback.$name',
+      );
+    }
   }
 
   /// The utterance played to its end: its clip is kept for a replay. A
@@ -638,7 +770,7 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
     _growing = null;
     final played = _playing;
     _playing = null;
-    _onPlaybackEnded();
+    _onPlaybackEnded(finished: true);
     await _keepForReplay(played);
   }
 
@@ -694,7 +826,9 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
     language: language,
   );
 
-  void _onPlaybackEnded() {
+  /// The utterance is over; [finished] when it played to its end, so its
+  /// source can offer to play it again.
+  void _onPlaybackEnded({bool finished = false}) {
     _cancelPlayerSubscriptions();
     final file = _playing?.file;
     _playing = null;
@@ -705,6 +839,8 @@ class TtsPlaybackController extends Notifier<TtsPlaybackState> {
       sourceId: null,
       position: Duration.zero,
       clip: null,
+      available: null,
+      finishedSourceId: finished ? state.sourceId : null,
     );
   }
 

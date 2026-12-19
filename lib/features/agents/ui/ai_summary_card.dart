@@ -581,14 +581,18 @@ class _AiSummaryShellState extends ConsumerState<_AiSummaryShell> {
       agentId: agentId,
       taskId: widget.taskId,
     );
-    // Read aloud exactly what the body shows: the TL;DR when collapsed, the
-    // TL;DR followed by the full report once expanded.
-    final spokenText = _expanded && additionalReport != null
-        ? '$tldr\n\n$additionalReport'
-        : tldr;
+    // Read aloud the whole report, collapsed or not, so listening never
+    // depends on what happens to be expanded: the TL;DR, then the rest — once,
+    // where the report already opens with it.
+    final spokenText = additionalReport == null
+        ? tldr
+        : additionalReport.contains(tldr)
+        ? additionalReport
+        : '$tldr\n\n$additionalReport';
     final playbackControl =
         tldr.isNotEmpty && SummaryReadAloudButton.canSpeak(ref, cloudRoute)
-        ? SummaryReadAloudButton(
+        ? SummaryReadAloudTransport(
+            key: const ValueKey('taskAgentReadAloud'),
             sourceId: widget.taskId,
             text: spokenText,
             cloudRoute: cloudRoute,
@@ -659,7 +663,7 @@ class _AiSummaryShellState extends ConsumerState<_AiSummaryShell> {
             disc: true,
           )
         : null;
-    final headerControls = [?chatButton, ?playbackControl];
+    final headerControls = [?chatButton];
     final reportBody = TldrBody(
       disclosureKey: const ValueKey('taskAgentReportDisclosure'),
       tldr: tldr,
@@ -849,6 +853,17 @@ class _AiSummaryShellState extends ConsumerState<_AiSummaryShell> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // The transport leads the body, under the header: a
+                      // header beside the title cannot hold it running, and
+                      // a control that moved on tap would move the target.
+                      if (playbackControl != null) ...[
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: playbackControl,
+                        ),
+                        SizedBox(height: tokens.spacing.step2),
+                      ],
                       if (unmetRequestCallout != null) ...[
                         unmetRequestCallout,
                         // The callout is a framed surface, so it owns the

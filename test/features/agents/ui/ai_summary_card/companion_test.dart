@@ -12,7 +12,7 @@ import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/companion/ui/companion_view.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/tts/ui/widgets/tts_play_button.dart';
+import 'package:lotti/features/tts/ui/widgets/tts_transport.dart';
 
 import '../../../../test_utils/material_ui_finders.dart';
 import '../../../tts/test_utils.dart';
@@ -20,6 +20,9 @@ import '../../test_data/entity_factories.dart';
 import 'test_bench.dart';
 
 const _tldr = 'Two items left: the review and the release notes.';
+
+/// What the card reads: the TL;DR, then the test report's default content.
+const _fullReport = '$_tldr\n\n# Test Report\n\nEverything is fine.';
 
 /// A phone's card: below [CompanionPlacement.besideMinWidth] once the
 /// card padding is taken off.
@@ -73,21 +76,21 @@ void main() {
     testWidgets('is not shown while her flag is off', (tester) async {
       await _pumpCard(tester, enableCompanion: false);
 
-      expect(find.byType(TtsPlayButton), findsOneWidget);
+      expect(find.byType(TtsTransport), findsOneWidget);
       expect(find.byType(CompanionSpeaker), findsNothing);
     });
 
     testWidgets('is not shown while summary playback is off', (tester) async {
       await _pumpCard(tester, enableSummaryTts: false);
 
-      expect(find.byType(TtsPlayButton), findsNothing);
+      expect(find.byType(TtsTransport), findsNothing);
       expect(find.byType(CompanionSpeaker), findsNothing);
     });
 
     testWidgets('is not shown where the device has no voice', (tester) async {
       await _pumpCard(tester, engineSupported: false);
 
-      expect(find.byType(TtsPlayButton), findsNothing);
+      expect(find.byType(TtsTransport), findsNothing);
       expect(find.byType(CompanionSpeaker), findsNothing);
     });
 
@@ -101,7 +104,7 @@ void main() {
       expect(speaker.framing, CompanionFraming.full);
     });
 
-    testWidgets('mouths the full report when it is read expanded', (
+    testWidgets('mouths the full report without its Markdown, collapsed', (
       tester,
     ) async {
       final loads = <({String clip, String text})>[];
@@ -111,20 +114,19 @@ void main() {
         loads: loads,
       );
 
-      await tester.tap(find.text('Read more'));
-      await _pumpFrames(tester);
-      await tester.tap(find.byType(TtsPlayButton));
+      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
       await _pumpFrames(tester);
 
       expect(loads, [
         (
           clip: '/tmp/fake_tts_output.wav',
-          text: '$_tldr\n\n## Goal\nShip the card.',
+          text: '$_tldr\n\nGoal\nShip the card.',
         ),
       ]);
     });
 
-    testWidgets('mouths the words tapped, though the card expands meanwhile', (
+    testWidgets('mouths the whole report tapped, though the card expands '
+        'meanwhile', (
       tester,
     ) async {
       final loads = <({String clip, String text})>[];
@@ -136,14 +138,19 @@ void main() {
         pendingSynthesis: synthesis.future,
       );
 
-      await tester.tap(find.byType(TtsPlayButton));
+      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
       await _pumpFrames(tester);
       await tester.tap(find.text('Read more'));
       await _pumpFrames(tester);
       synthesis.complete(File('/tmp/fake_tts_output.wav'));
       await _pumpFrames(tester);
 
-      expect(loads, [(clip: '/tmp/fake_tts_output.wav', text: _tldr)]);
+      expect(loads, [
+        (
+          clip: '/tmp/fake_tts_output.wav',
+          text: '$_tldr\n\nGoal\nShip the card.',
+        ),
+      ]);
     });
 
     testWidgets('stands head to toe beside the summary on a wide card', (
@@ -218,7 +225,7 @@ void main() {
         find.byType(CompanionStagePage),
       );
       expect(stage.sourceId, AgentTestBench.taskId);
-      expect(stage.spokenText, _tldr);
+      expect(stage.spokenText, _fullReport);
     });
 
     testWidgets('on a wide card a click on her figure opens her stage in a '
@@ -233,7 +240,7 @@ void main() {
         find.byType(CompanionStagePage),
       );
       expect(stage.sourceId, AgentTestBench.taskId);
-      expect(stage.spokenText, _tldr);
+      expect(stage.spokenText, _fullReport);
       expect(stage.withSummary, isTrue);
     });
 
@@ -243,10 +250,15 @@ void main() {
       final loads = <({String clip, String text})>[];
       await _pumpCard(tester, loads: loads);
 
-      await tester.tap(find.byType(TtsPlayButton));
+      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
       await _pumpFrames(tester);
 
-      expect(loads, [(clip: '/tmp/fake_tts_output.wav', text: _tldr)]);
+      expect(loads, [
+        (
+          clip: '/tmp/fake_tts_output.wav',
+          text: '$_tldr\n\nTest Report\n\nEverything is fine.',
+        ),
+      ]);
     });
   });
 

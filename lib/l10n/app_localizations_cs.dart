@@ -14336,6 +14336,37 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get readAloudBack => 'Zpět o 15 sekund';
+
+  @override
+  String get readAloudContinue => 'Pokračovat ve čtení';
+
+  @override
+  String get readAloudFollow => 'Číst s hlasem';
+
+  @override
+  String get readAloudForward => 'Vpřed o 15 sekund';
+
+  @override
+  String readAloudListen(int minutes) {
+    return 'Poslechnout · asi $minutes min';
+  }
+
+  @override
+  String get readAloudPause => 'Pozastavit čtení';
+
+  @override
+  String get readAloudPlayAgain => 'Přehrát znovu';
+
+  @override
+  String get readAloudPosition => 'Pozice čtení';
+
+  @override
+  String readAloudSpeed(String speed) {
+    return 'Rychlost čtení $speed×';
+  }
+
+  @override
   String recordingStripBackTo(String subject) {
     return 'Zpět na $subject';
   }

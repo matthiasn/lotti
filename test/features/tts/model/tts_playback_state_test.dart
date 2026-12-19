@@ -17,11 +17,12 @@ void main() {
   });
 
   group('isBusy', () {
-    test('is true while preparing or playing, false otherwise', () {
+    test('is true while preparing, playing or paused, false otherwise', () {
       bool busy(TtsPlaybackStatus s) => TtsPlaybackState(status: s).isBusy;
       expect(busy(TtsPlaybackStatus.downloadingModel), isTrue);
       expect(busy(TtsPlaybackStatus.synthesizing), isTrue);
       expect(busy(TtsPlaybackStatus.playing), isTrue);
+      expect(busy(TtsPlaybackStatus.paused), isTrue);
       expect(busy(TtsPlaybackStatus.idle), isFalse);
       expect(busy(TtsPlaybackStatus.stopped), isFalse);
       expect(busy(TtsPlaybackStatus.error), isFalse);
@@ -133,5 +134,36 @@ void main() {
       expect(a.hashCode, b.hashCode);
       expect(a, isNot(const TtsPlaybackState()));
     });
+  });
+
+  group('a clip still being made', () {
+    test('has a final length only once nothing more is on its way', () {
+      const growing = TtsPlaybackState(available: Duration(seconds: 3));
+      expect(growing.durationIsFinal, isFalse);
+      expect(growing.copyWith(available: null).durationIsFinal, isTrue);
+      expect(growing.copyWith().available, const Duration(seconds: 3));
+    });
+
+    test('what exists of it and the finished source take part in equality', () {
+      const a = TtsPlaybackState(
+        available: Duration(seconds: 3),
+        finishedSourceId: 'task-1',
+      );
+      expect(
+        a,
+        const TtsPlaybackState(
+          available: Duration(seconds: 3),
+          finishedSourceId: 'task-1',
+        ),
+      );
+      expect(a.hashCode, a.copyWith().hashCode);
+      expect(a, isNot(a.copyWith(available: Duration.zero)));
+      expect(a, isNot(a.copyWith(finishedSourceId: null)));
+    });
+  });
+
+  test('a reading is estimated at fifteen characters a second', () {
+    expect(estimatedSpeechLength(''), Duration.zero);
+    expect(estimatedSpeechLength('x' * 30), const Duration(seconds: 2));
   });
 }

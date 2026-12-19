@@ -14149,6 +14149,37 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get readAloudBack => '15 seconden terug';
+
+  @override
+  String get readAloudContinue => 'Verder voorlezen';
+
+  @override
+  String get readAloudFollow => 'Meelezen';
+
+  @override
+  String get readAloudForward => '15 seconden vooruit';
+
+  @override
+  String readAloudListen(int minutes) {
+    return 'Luisteren · ongeveer $minutes min';
+  }
+
+  @override
+  String get readAloudPause => 'Voorlezen pauzeren';
+
+  @override
+  String get readAloudPlayAgain => 'Opnieuw afspelen';
+
+  @override
+  String get readAloudPosition => 'Leespositie';
+
+  @override
+  String readAloudSpeed(String speed) {
+    return 'Voorleessnelheid $speed×';
+  }
+
+  @override
   String recordingStripBackTo(String subject) {
     return 'Terug naar $subject';
   }

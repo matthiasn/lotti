@@ -166,6 +166,14 @@ void main() {
     verifyNever(() => player.open(any(), play: any(named: 'play')));
   });
 
+  test('seek moves the underlying player', () async {
+    when(() => player.seek(const Duration(seconds: 12))).thenAnswer(
+      (_) async {},
+    );
+    await build().seek(const Duration(seconds: 12));
+    verify(() => player.seek(const Duration(seconds: 12))).called(1);
+  });
+
   test('stop stops the underlying player', () async {
     await build().stop();
     verify(() => player.stop()).called(1);
@@ -227,6 +235,34 @@ void main() {
       });
       await withFocus().play(File('/tmp/tts.wav'), speed: 1);
       expect(focus.calls, ['acquire', 'play']);
+    });
+
+    test('is given back on pause and taken again before the clip plays '
+        'on', () async {
+      when(() => player.pause()).thenAnswer((_) async {
+        focus.calls.add('pause');
+      });
+      when(() => player.play()).thenAnswer((_) async {
+        focus.calls.add('play');
+      });
+      final audio = withFocus();
+      await audio.pause();
+      await audio.resume();
+      expect(focus.calls, ['pause', 'release', 'acquire', 'play']);
+    });
+
+    test('a stop while a resume takes the focus never plays on', () async {
+      when(() => player.pause()).thenAnswer((_) async {});
+      final taking = Completer<void>();
+      final audio = withFocus();
+      await audio.pause();
+      focus.acquiring = taking.future;
+      final resume = audio.resume();
+      await pumpEventQueue();
+      await audio.stop();
+      taking.complete();
+      await resume;
+      verifyNever(() => player.play());
     });
 
     test('is given back when the voice is stopped', () async {

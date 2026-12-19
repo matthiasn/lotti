@@ -9761,6 +9761,34 @@
       }
     }
   },
+  "readAloudBack": "Back 15 seconds",
+  "readAloudContinue": "Continue reading",
+  "readAloudFollow": "Follow along",
+  "@readAloudFollow": {
+    "description": "Scrolls the read-along text back to the sentence being read."
+  },
+  "readAloudForward": "Forward 15 seconds",
+  "readAloudListen": "Listen · about {minutes} min",
+  "@readAloudListen": {
+    "description": "Starts reading a summary aloud; minutes is how long it roughly runs.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "readAloudPause": "Pause reading",
+  "readAloudPlayAgain": "Play again",
+  "readAloudPosition": "Reading position",
+  "readAloudSpeed": "Reading speed {speed}×",
+  "@readAloudSpeed": {
+    "description": "Cycles the read-aloud speed; speed is the current rate, e.g. 1.25.",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
   "recordingStripBackTo": "Back to {subject}",
   "@recordingStripBackTo": {
     "description": "Screen-reader label of the recording strip's way back to the page the take started on.",

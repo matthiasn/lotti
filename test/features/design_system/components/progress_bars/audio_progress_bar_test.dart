@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/speech/ui/widgets/progress/audio_progress_bar.dart';
+import 'package:lotti/features/design_system/components/progress_bars/audio_progress_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../widget_test_utils.dart';
+import '../../../../widget_test_utils.dart';
 
 void main() {
   group('resolveAudioProgressColors', () {

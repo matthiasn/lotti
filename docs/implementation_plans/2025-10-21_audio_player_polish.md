@@ -109,7 +109,7 @@
   - `l10n/*.arb` (new tooltip strings, run `make l10n` as required)
 - Add
   - `test/features/speech/ui/widgets/audio_player_widget_test.dart` (or expand existing)
-  - Optional `lib/features/speech/ui/widgets/progress/audio_progress_bar.dart` for modularity.
+  - Optional `lib/features/design_system/components/progress_bars/audio_progress_bar.dart` for modularity.
   - Golden assets under `test/goldens/audio_player/` if approved.
 
 ## Tests

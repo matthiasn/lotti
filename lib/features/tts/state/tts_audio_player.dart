@@ -29,6 +29,16 @@ abstract interface class TtsAudioPlayer {
   /// Changes the rate of the clip that is playing, without restarting it.
   Future<void> setSpeed(double speed);
 
+  /// Holds the clip where it is, letting go of the phone's audio session so
+  /// other apps' sound comes back while it waits.
+  Future<void> pause();
+
+  /// Plays on from where [pause] held the clip, taking the session again.
+  Future<void> resume();
+
+  /// Moves the playhead of the open clip to [position].
+  Future<void> seek(Duration position);
+
   /// Halts playback; the controller treats this as the end of the utterance.
   Future<void> stop();
 
@@ -126,6 +136,24 @@ class MediaKitTtsAudioPlayer implements TtsAudioPlayer {
 
   @override
   Future<void> setSpeed(double speed) => _player.setRate(speed);
+
+  @override
+  Future<void> pause() async {
+    await _player.pause();
+    await _focus.release();
+  }
+
+  @override
+  Future<void> resume() async {
+    final generation = _generation;
+    await _focus.acquire();
+    // A stop or a new clip while the session was being taken wins.
+    if (generation != _generation) return;
+    await _player.play();
+  }
+
+  @override
+  Future<void> seek(Duration position) => _player.seek(position);
 
   @override
   Future<void> stop() async {

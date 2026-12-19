@@ -42,7 +42,10 @@ class TtsSourcePlayButton extends ConsumerWidget {
         : switch (playback.status) {
             TtsPlaybackStatus.downloadingModel ||
             TtsPlaybackStatus.synthesizing => TtsButtonMode.preparing,
-            TtsPlaybackStatus.playing => TtsButtonMode.playing,
+            // Paused by another control (the stage's transport): this one
+            // still stops it.
+            TtsPlaybackStatus.playing ||
+            TtsPlaybackStatus.paused => TtsButtonMode.playing,
             _ => TtsButtonMode.idle,
           };
     final durationMs = playback.duration.inMilliseconds;

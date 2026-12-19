@@ -23,6 +23,19 @@ void main() {
     });
   });
 
+  group('encodePcm16', () {
+    test('writes 2 little-endian bytes per sample, with no header, as the '
+        'samples that follow a streamed header', () {
+      final pcm = encodePcm16([0, 1, -1]);
+      expect(pcm, hasLength(6));
+      final data = ByteData.sublistView(pcm);
+      expect(data.getInt16(0, Endian.little), 0);
+      expect(data.getInt16(2, Endian.little), 32767);
+      expect(data.getInt16(4, Endian.little), -32767);
+      expect(encodeWavBytes([0, 1, -1], 44100).sublist(44), pcm);
+    });
+  });
+
   group('encodeWavBytes', () {
     test('writes a 44-byte header plus 2 bytes per sample', () {
       final bytes = encodeWavBytes([0, 0, 0], 44100);

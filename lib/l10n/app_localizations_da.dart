@@ -14107,6 +14107,37 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get readAloudBack => '15 sekunder tilbage';
+
+  @override
+  String get readAloudContinue => 'Fortsæt oplæsning';
+
+  @override
+  String get readAloudFollow => 'Læs med';
+
+  @override
+  String get readAloudForward => '15 sekunder frem';
+
+  @override
+  String readAloudListen(int minutes) {
+    return 'Lyt · ca. $minutes min';
+  }
+
+  @override
+  String get readAloudPause => 'Sæt oplæsning på pause';
+
+  @override
+  String get readAloudPlayAgain => 'Afspil igen';
+
+  @override
+  String get readAloudPosition => 'Læseposition';
+
+  @override
+  String readAloudSpeed(String speed) {
+    return 'Oplæsningshastighed $speed×';
+  }
+
+  @override
   String recordingStripBackTo(String subject) {
     return 'Tilbage til $subject';
   }

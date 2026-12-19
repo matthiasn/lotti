@@ -19,15 +19,21 @@ import 'dart:typed_data';
 /// Neither future throws: a stream that fails ends both, and says why in
 /// [failure].
 class GrowingSpeechClip {
-  new _(this.file, this._audio);
+  new _(this.file, this._audio, this.bytesPerSecond);
 
   /// Starts writing [audio] — a WAV file's bytes in order, header first —
-  /// to [file].
+  /// to [file]. [bytesPerSecond] is the audio's rate: 16-bit mono at 24 kHz,
+  /// as the cloud voices send it, unless the voice says otherwise.
   static Future<GrowingSpeechClip> start(
     File file,
-    Stream<Uint8List> audio,
-  ) async {
-    final clip = GrowingSpeechClip._(file, StreamIterator(audio));
+    Stream<Uint8List> audio, {
+    int bytesPerSecond = cloudBytesPerSecond,
+  }) async {
+    final clip = GrowingSpeechClip._(
+      file,
+      StreamIterator(audio),
+      bytesPerSecond,
+    );
     final out = await file.open(mode: FileMode.write);
     clip._writing = clip._write(out);
     return clip;
@@ -40,7 +46,14 @@ class GrowingSpeechClip {
   /// seconds of 24 kHz 16-bit mono, a lead a brief stall does not use up.
   static const int playableBytes = headerBytes + 2 * 24000 * 2;
 
+  /// 16-bit mono at 24 kHz, the cloud voices' format.
+  static const int cloudBytesPerSecond = 24000 * 2;
+
   final File file;
+
+  /// How many bytes of the clip's audio make one second.
+  final int bytesPerSecond;
+
   final StreamIterator<Uint8List> _audio;
   final _playable = Completer<void>();
   final _done = Completer<void>();
@@ -67,6 +80,15 @@ class GrowingSpeechClip {
 
   /// Whether the file holds all of the clip, its header saying how much.
   bool get isComplete => _complete;
+
+  /// How much audio is written so far.
+  Duration get written => Duration(
+    microseconds: _written <= headerBytes
+        ? 0
+        : (_written - headerBytes) *
+              Duration.microsecondsPerSecond ~/
+              bytesPerSecond,
+  );
 
   /// Stops writing. The file is left as it is, for the caller to delete.
   Future<void> cancel() async {

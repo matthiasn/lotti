@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 /// ```text
 /// idle ─▶ downloadingModel ─▶ synthesizing ─▶ playing ─▶ stopped ─▶ idle
 ///   └────────────────────────▶ synthesizing (model already present)
+/// playing ⇄ paused; paused ─▶ stopped
 /// idle ─▶ stopped (model missing, download declined or not offered)
 /// any ─▶ error ─▶ idle
 /// ```
@@ -23,6 +24,9 @@ enum TtsPlaybackStatus {
 
   /// Audio is playing back.
   playing,
+
+  /// The clip is held where the listener paused it, ready to play on.
+  paused,
 
   /// Playback finished or was stopped by the user.
   stopped,
@@ -52,6 +56,8 @@ class TtsPlaybackState {
     this.position = Duration.zero,
     this.duration = Duration.zero,
     this.clip,
+    this.available,
+    this.finishedSourceId,
     this.errorMessage,
   });
 
@@ -73,23 +79,38 @@ class TtsPlaybackState {
   final Duration duration;
 
   /// The clip being played, set only while [status] is
-  /// [TtsPlaybackStatus.playing]. A listener that needs the audio itself — the
-  /// companion shapes her mouth from its loudness and its words — reads it
-  /// from here. The path and the words come and go together, so the words are
+  /// [TtsPlaybackStatus.playing] or [TtsPlaybackStatus.paused]. A listener
+  /// that needs the audio itself — the companion shapes her mouth from its
+  /// loudness and its words — reads it from here. The path and the words come and go together, so the words are
   /// always the ones the WAV was made from, whatever the screen shows now; the
   /// file is deleted once playback ends.
   final TtsClip? clip;
+
+  /// How much of a clip that is still being made exists so far, or null
+  /// once the clip is whole. Seeking stops at it; until then [duration] is
+  /// an estimate.
+  final Duration? available;
+
+  /// The source whose utterance last played to its end, so its control can
+  /// offer to play it again; cleared by the next utterance or a stop.
+  final String? finishedSourceId;
+
+  /// Whether [duration] is the clip's real length rather than an estimate
+  /// for a clip that is still being made.
+  bool get durationIsFinal => available == null;
 
   /// Human-readable error detail, set only when [status] is
   /// [TtsPlaybackStatus.error].
   final String? errorMessage;
 
-  /// True while the player is doing work for some source — used to disable
-  /// re-entrant play taps and to show a busy affordance.
+  /// True while the player holds an utterance for some source — preparing,
+  /// playing or paused — used to disable re-entrant play taps and to show a
+  /// busy affordance.
   bool get isBusy =>
       status == TtsPlaybackStatus.downloadingModel ||
       status == TtsPlaybackStatus.synthesizing ||
-      status == TtsPlaybackStatus.playing;
+      status == TtsPlaybackStatus.playing ||
+      status == TtsPlaybackStatus.paused;
 
   /// Whether [candidateSourceId] is the source this state is currently
   /// busy with.
@@ -103,6 +124,8 @@ class TtsPlaybackState {
     Duration? position,
     Duration? duration,
     Object? clip = _undefined,
+    Object? available = _undefined,
+    Object? finishedSourceId = _undefined,
     Object? errorMessage = _undefined,
   }) {
     return TtsPlaybackState(
@@ -112,6 +135,12 @@ class TtsPlaybackState {
       position: position ?? this.position,
       duration: duration ?? this.duration,
       clip: clip == _undefined ? this.clip : clip as TtsClip?,
+      available: available == _undefined
+          ? this.available
+          : available as Duration?,
+      finishedSourceId: finishedSourceId == _undefined
+          ? this.finishedSourceId
+          : finishedSourceId as String?,
       errorMessage: errorMessage == _undefined
           ? this.errorMessage
           : errorMessage as String?,
@@ -127,6 +156,8 @@ class TtsPlaybackState {
       other.position == position &&
       other.duration == duration &&
       other.clip == clip &&
+      other.available == available &&
+      other.finishedSourceId == finishedSourceId &&
       other.errorMessage == errorMessage;
 
   @override
@@ -137,6 +168,16 @@ class TtsPlaybackState {
     position,
     duration,
     clip,
+    available,
+    finishedSourceId,
     errorMessage,
   );
 }
+
+/// About how long a voice takes to say [text] at its natural pace, from the
+/// fifteen or so characters a second speech runs at: the length shown for a
+/// passage before it is spoken, and while its clip is still being made.
+// shortcut: one rate for every voice and language; time each voice's clips
+// if the guess misleads.
+Duration estimatedSpeechLength(String text) =>
+    Duration(milliseconds: text.length * 1000 ~/ 15);

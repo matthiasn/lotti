@@ -5883,6 +5883,15 @@
       }
     }
   },
+  "readAloudBack": "Recuar 15 segundos",
+  "readAloudContinue": "Continuar a leitura",
+  "readAloudFollow": "Acompanhar a leitura",
+  "readAloudForward": "Avançar 15 segundos",
+  "readAloudListen": "Ouvir · cerca de {minutes} min",
+  "readAloudPause": "Pausar a leitura",
+  "readAloudPlayAgain": "Ouvir de novo",
+  "readAloudPosition": "Posição da leitura",
+  "readAloudSpeed": "Velocidade de leitura {speed}×",
   "recordingStripBackTo": "Voltar a {subject}",
   "recordingStripFoldRecorder": "Recolher o gravador",
   "recordingStripOpenRecorder": "Abrir o gravador",

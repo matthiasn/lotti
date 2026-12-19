@@ -23377,6 +23377,60 @@ abstract class AppLocalizations {
   /// **'Retry failed: {reason}'**
   String queueSkippedRetryAllError(String reason);
 
+  /// No description provided for @readAloudBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 15 seconds'**
+  String get readAloudBack;
+
+  /// No description provided for @readAloudContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get readAloudContinue;
+
+  /// Scrolls the read-along text back to the sentence being read.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow along'**
+  String get readAloudFollow;
+
+  /// No description provided for @readAloudForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 15 seconds'**
+  String get readAloudForward;
+
+  /// Starts reading a summary aloud; minutes is how long it roughly runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen · about {minutes} min'**
+  String readAloudListen(int minutes);
+
+  /// No description provided for @readAloudPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause reading'**
+  String get readAloudPause;
+
+  /// No description provided for @readAloudPlayAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get readAloudPlayAgain;
+
+  /// No description provided for @readAloudPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading position'**
+  String get readAloudPosition;
+
+  /// Cycles the read-aloud speed; speed is the current rate, e.g. 1.25.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading speed {speed}×'**
+  String readAloudSpeed(String speed);
+
   /// Screen-reader label of the recording strip's way back to the page the take started on.
   ///
   /// In en, this message translates to:

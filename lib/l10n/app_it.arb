@@ -5884,6 +5884,15 @@
       }
     }
   },
+  "readAloudBack": "Indietro di 15 secondi",
+  "readAloudContinue": "Continua la lettura",
+  "readAloudFollow": "Segui la lettura",
+  "readAloudForward": "Avanti di 15 secondi",
+  "readAloudListen": "Ascolta · circa {minutes} min",
+  "readAloudPause": "Metti in pausa la lettura",
+  "readAloudPlayAgain": "Riproduci di nuovo",
+  "readAloudPosition": "Posizione di lettura",
+  "readAloudSpeed": "Velocità di lettura {speed}×",
   "recordingStripBackTo": "Torna a {subject}",
   "recordingStripFoldRecorder": "Chiudi il registratore",
   "recordingStripOpenRecorder": "Apri il registratore",
