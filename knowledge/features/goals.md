@@ -2117,9 +2117,11 @@ journal in full and remain playable.
 can be missing while the transcript is there: its compaction failed and is
 backing off, three failures stopped it for those words, or the wake is a chat
 turn, which compacts nothing. `_reconcileCheckIns` then carries the check-in
-as said — `goalOwnWordsCheckIn` builds a stand-in for the wake, never stored,
-cut to `goalOwnWordsTokenBudget` (300 tokens) and rendered with `ownWords` in
-place of `whatHappened`. It takes the id and source digest its summary will
+as said — `goalOwnWordsCheckIn` builds a stand-in for the wake, never stored
+as a summary, cut to `goalOwnWordsTokenBudget` (300 tokens) and rendered with
+`ownWords` in place of `whatHappened`. An automatic wake saves the FACTS it
+was sent (`_persistFacts`), so that record keeps the excerpt, as it keeps the
+charter and the recent dialogue word for word. It takes the id and source digest its summary will
 carry, so it rides the same token-bounded selection, is marked
 `sinceLastReport` like any other, and a report that answered it is not held
 to it again when the summary lands. A span digest is keyed apart for a

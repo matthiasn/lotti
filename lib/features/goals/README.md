@@ -385,8 +385,8 @@ whose transcript is deliberately never merged into the typed note.
 
 The agent reads a **compacted** form: on automatic report
 wakes, each check-in is distilled into what happened, what the user committed
-to, blockers, mood and asks. Interactive chat only reads summaries already on
-disk, so a background compaction cannot delay a reply. Failed compactions write
+to, blockers, mood and asks. A chat turn compacts nothing, so a compaction
+cannot delay a reply. Failed compactions write
 a durable retry marker with bounded backoff and stop after three failed
 attempts for the same source digest until the transcript changes. A check-in
 that has words and no summary — a failed compaction, or a chat turn — is
