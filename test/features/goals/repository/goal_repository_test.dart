@@ -253,21 +253,37 @@ void main() {
       verifyNever(() => mockDb.getJournalEntitiesForIds(any()));
     });
 
-    test('offers only the check-ins that carry words', () async {
+    test('offers what the timeline shows: a recording by its transcript, a '
+        'written note by its text, and a recording with no transcript yet '
+        'without words', () async {
       when(() => mockDb.linksFromIds(any())).thenReturn(
         MockSelectable<LinkedDbEntry>([
           link('with-words'),
+          link('written'),
           link('still-transcribing'),
+          link('blank-transcript'),
+          link('blank-note'),
           link('deleted'),
           link('not-a-checkin'),
         ]),
       );
       when(() => mockDb.getJournalEntitiesForIds(any())).thenAnswer(
         (_) async => [
-          audio('with-words', transcript: 'Skipped the lunch walk.'),
-          // Saved but not yet transcribed: compacting silence would produce a
-          // summary of nothing.
+          // A recording's words are its transcript, on the entry's text.
+          audio('with-words', transcript: '  Skipped the lunch walk.\n'),
+          JournalEntry(
+            meta: meta('written'),
+            entryText: const EntryText(plainText: 'Walked the long way.'),
+          ),
+          // Saved but not yet transcribed: the user made it, so the agent is
+          // told it exists — with nothing to read into it.
           audio('still-transcribing'),
+          audio('blank-transcript', transcript: '   '),
+          // A note without words is no check-in at all.
+          JournalEntry(
+            meta: meta('blank-note'),
+            entryText: const EntryText(plainText: '  '),
+          ),
           audio('deleted', transcript: 'gone', deletedAt: testDate),
           goalEntry(id: 'not-a-checkin'),
         ],
@@ -275,10 +291,24 @@ void main() {
 
       final sources = await repository.checkInSources('agent-1');
 
-      expect(sources.map((s) => s.entryId), ['with-words']);
-      expect(sources.single.text, 'Skipped the lunch walk.');
+      expect(
+        {for (final s in sources) s.entryId: s.text},
+        {
+          'with-words': 'Skipped the lunch walk.',
+          'written': 'Walked the long way.',
+          'still-transcribing': '',
+          'blank-transcript': '',
+        },
+      );
+      expect(
+        [
+          for (final s in sources)
+            if (!s.hasWords) s.entryId,
+        ],
+        ['still-transcribing', 'blank-transcript'],
+      );
       // The moment the user spoke, not the moment this was read.
-      expect(sources.single.recordedAt, testDate);
+      expect(sources.first.recordedAt, testDate);
     });
   });
 

@@ -30,6 +30,7 @@ import 'package:lotti/features/goals/evaluation/goal_today_portion.dart';
 import 'package:lotti/features/goals/logic/goal_briefing_language.dart';
 import 'package:lotti/features/goals/logic/goal_charter.dart';
 import 'package:lotti/features/goals/logic/goal_checkin_compaction_strategy.dart';
+import 'package:lotti/features/goals/logic/goal_user_voice.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
@@ -1482,15 +1483,20 @@ void main() {
     // digest still matches is reused rather than paid for again.
     expect(compacted, ['audio-1']);
     expect(sentFacts, isNotNull);
-    // The transcript itself never reaches the prompt; the compacted record
-    // does, with its commitment intact.
-    expect(sentFacts, isNot(contains('Skipped the lunch walk.')));
+    // A summarised check-in reaches the prompt as its compacted record, with
+    // its commitment intact, and never a second time as its transcript.
     expect(sentFacts, contains('userVoice'));
     expect(sentFacts, contains('walk after lunch tomorrow'));
+    expect(
+      RegExp('Walked the long way home.').allMatches(sentFacts!),
+      hasLength(1),
+    );
+    // The one whose compaction produced nothing is carried as said: counted
+    // without its words, it read as a check-in with nothing in it.
+    expect(sentFacts, contains('"ownWords": "Skipped the lunch walk."'));
     // The block says how far back the check-ins go — what a recall can
     // ask for beyond the entries shown.
     expect(sentFacts, contains('"history": {'));
-    // Both live check-ins count, though only one has a summary so far.
     expect(sentFacts, contains('"checkIns": 2'));
     expect(sentFacts, contains('"firstLocalDay": "'));
   });
@@ -2878,6 +2884,9 @@ void main() {
 
         expect(compacted, [('chat-injury', GoalCheckInWeight.substance)]);
         expect(messages.first, contains('"via": "chat"'));
+        // A chat turn with no summary is not repeated as a check-in in the
+        // user's own words: the dialogue already carries it.
+        expect(messages.first, isNot(contains('"ownWords"')));
         expect(messages.first, contains('the physio ruled out the ridge'));
         expect(messages.first, isNot(contains('sinceLastReport')));
         expect(messages.first, isNot(contains('newCheckInsSinceLastReport')));
@@ -2950,6 +2959,248 @@ void main() {
         expect(messages.last, isNot(contains('habit day')));
       },
     );
+
+    group('a check-in the wake has no summary for', () {
+      // What `stubJournal` gives entry-0: its words, and when it was made.
+      const said = 'Wrote about the ridge, day 0.';
+      final saidAt = DateTime.utc(2026, 8, 8, 20);
+
+      Map<String, dynamic> factsOf(String message) {
+        final start = message.indexOf('```json\n') + '```json\n'.length;
+        return jsonDecode(
+          message.substring(start, message.indexOf('\n```', start)),
+        ) as Map<String, dynamic>;
+      }
+
+      Map<String, dynamic> voiceOf(String message) =>
+          factsOf(message)['userVoice'] as Map<String, dynamic>;
+
+      test('reaches the agent as it was said when its compaction produced '
+          'nothing, marked as new to the report', () async {
+        wire(
+          stubJournal(
+            count: 0,
+            weight: GoalCheckInWeight.context,
+            unsummarised: 1,
+          ),
+          checkInsAreSubstance: false,
+        );
+        final messages = converse();
+
+        await run();
+
+        // The compaction ran and came back with nothing, as a failed one
+        // does: before, that left the agent a count and no words.
+        expect(compacted, [('entry-0', GoalCheckInWeight.context)]);
+        final voice = voiceOf(messages.first);
+        expect(voice['history'], {
+          'checkIns': 1,
+          'firstLocalDay': saidAt.toLocal().toIso8601String().substring(0, 10),
+          'lastLocalDay': saidAt.toLocal().toIso8601String().substring(0, 10),
+        });
+        expect(voice['entries'], [
+          {
+            'recordedAtLocal': saidAt.toLocal().toIso8601String(),
+            'sourceEntryId': 'entry-0',
+            'ownWords': said,
+            'sinceLastReport': true,
+          },
+        ]);
+        expect(
+          voice['interpretationPolicy'],
+          goalUserVoiceInterpretationPolicy,
+        );
+        expect(
+          (factsOf(messages.first)['reporting']
+              as Map<String, dynamic>)['newCheckInsSinceLastReport'],
+          1,
+        );
+      });
+
+      test('is still carried once its failures stop any further '
+          'compaction', () async {
+        wire(
+          stubJournal(
+            count: 0,
+            weight: GoalCheckInWeight.substance,
+            unsummarised: 1,
+            blocked: 1,
+          ),
+        );
+        final messages = converse();
+
+        await run();
+
+        expect(compacted, isEmpty, reason: 'blocked after its failures');
+        expect(
+          (voiceOf(messages.first)['entries'] as List).single,
+          containsPair('ownWords', said),
+        );
+      });
+
+      test('is read on a chat turn, which compacts nothing', () async {
+        wire(
+          stubJournal(
+            count: 0,
+            weight: GoalCheckInWeight.context,
+            unsummarised: 1,
+          ),
+          checkInsAreSubstance: false,
+        );
+        final messages = converse(
+          onFirst: (strategy) => strategy.processToolCalls(
+            toolCalls: [
+              toolCall(GoalAgentToolNames.replyToUser, {
+                'message': 'You wrote about the ridge yesterday.',
+              }),
+            ],
+            manager: conversationManager,
+          ),
+        );
+
+        final result = await withClock(
+          fixedClock,
+          () => workflow.execute(
+            agentIdentity: identity,
+            runKey: 'run-chat-own-words',
+            triggerTokens: const {},
+            threadId: 'thread-chat-own-words',
+            pendingUserMessage: 'What did I say yesterday?',
+            chatMessageId: 'chat-own-words',
+          ),
+        );
+
+        expect(result.success, isTrue, reason: result.error);
+        expect(compacted, isEmpty);
+        // Shown, and not held against a report a chat turn does not owe.
+        expect(voiceOf(messages.first)['entries'], [
+          {
+            'recordedAtLocal': saidAt.toLocal().toIso8601String(),
+            'sourceEntryId': 'entry-0',
+            'ownWords': said,
+          },
+        ]);
+      });
+
+      test('sits beside a summarised one, each shown once', () async {
+        wire(
+          stubJournal(
+            count: 1,
+            weight: GoalCheckInWeight.context,
+            unsummarised: 1,
+          ),
+          checkInsAreSubstance: false,
+        );
+        final messages = converse();
+
+        await run();
+
+        // Oldest first: entry-1 has no summary, entry-0 has one.
+        expect(
+          [
+            for (final entry in voiceOf(messages.first)['entries'] as List)
+              (entry as Map<String, dynamic>)..remove('recordedAtLocal'),
+          ],
+          [
+            {
+              'sourceEntryId': 'entry-1',
+              'ownWords': 'Wrote about the ridge, day 1.',
+              'sinceLastReport': true,
+            },
+            {
+              'sourceEntryId': 'entry-0',
+              'whatHappened': 'Weighed the north ridge, day 0.',
+              'sinceLastReport': true,
+            },
+          ],
+        );
+        // The summarised one is not repeated in its own words.
+        expect(messages.first, isNot(contains(said)));
+      });
+
+      test('answered by a report, is recorded under the key its summary '
+          'will carry — so the summary landing later is not new', () async {
+        wire(
+          stubJournal(
+            count: 0,
+            weight: GoalCheckInWeight.substance,
+            unsummarised: 1,
+          ),
+        );
+        converse(
+          onFirst: (strategy) => report(
+            strategy,
+            reflection: 'You wrote about the ridge.',
+            cited: ['entry-0'],
+          ),
+        );
+
+        final result = await run();
+
+        expect(result.success, isTrue, reason: result.error);
+        final written = upserts.whereType<AgentReportEntity>().single;
+        expect(
+          written.provenance[GoalReportProvenanceKeys.checkInsReflected],
+          [
+            'entry-0:${goalCheckInSourceDigest(said, weight: GoalCheckInWeight.substance)}',
+          ],
+        );
+        expect(
+          written.provenance[GoalReportProvenanceKeys.checkInsAnswered],
+          [saidAt.toIso8601String()],
+        );
+      });
+
+      test(
+        'a recording with no transcript yet is named as one the agent '
+        'cannot read — not compacted, not quoted, not counted as said',
+        () async {
+          final recordedAt = DateTime.utc(2026, 8, 9, 9);
+          wire(
+            [
+              GoalCheckInSource(
+                entryId: 'audio-unread',
+                recordedAt: recordedAt,
+                text: '',
+              ),
+            ],
+            checkInsAreSubstance: false,
+          );
+          final messages = converse();
+
+          await run();
+
+          expect(compacted, isEmpty);
+          expect(voiceOf(messages.first), {
+            'history': {
+              'checkIns': 0,
+              'recordingsWithoutTranscript': {
+                'count': 1,
+                'lastRecordedAtLocal': recordedAt.toLocal().toIso8601String(),
+              },
+            },
+            'entries': <Object?>[],
+            'interpretationPolicy': goalUserVoiceInterpretationPolicy,
+          });
+          expect(
+            factsOf(messages.first)['reporting'] as Map<String, dynamic>,
+            isNot(contains('newCheckInsSinceLastReport')),
+          );
+        },
+      );
+
+      test(
+        'and a goal nobody checked in on carries no user voice at all',
+        () async {
+          wire(const [], checkInsAreSubstance: false);
+          final messages = converse();
+
+          await run();
+
+          expect(factsOf(messages.first), isNot(contains('userVoice')));
+        },
+      );
+    });
   });
 
   group("the agent's own question (ADR 0146)", () {

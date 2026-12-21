@@ -39,7 +39,9 @@ String goalCheckInDigestId(String agentId, String periodLabel) =>
 /// it, and the digest is rewritten instead of standing stale. So does the
 /// [weight] the digest is written for: it decides what the digest keeps.
 /// [GoalCheckInWeight.context] leaves the key as it always was, so no other
-/// goal's stored digests are rewritten.
+/// goal's stored digests are rewritten. A check-in standing in its own words
+/// is keyed apart from its summary, though both carry one source digest: a
+/// span written from the cut stand-in is rewritten once the summary lands.
 String goalCheckInDigestSourceKey(
   GoalCheckInDigestRequest request, {
   GoalCheckInWeight weight = GoalCheckInWeight.context,
@@ -54,6 +56,7 @@ String goalCheckInDigestSourceKey(
       ..write(c.sourceEntryId)
       ..write('|')
       ..write(c.sourceDigest ?? c.whatHappened);
+    if (c.ownWords) buffer.write('|ownWords');
   }
   return sha256.convert(utf8.encode(buffer.toString())).toString();
 }

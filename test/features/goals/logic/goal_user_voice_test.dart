@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:lotti/features/goals/logic/goal_user_voice.dart';
+import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
 
 void main() {
@@ -116,12 +118,96 @@ void main() {
     );
   });
 
+  test('a recording without a transcript is counted apart from the '
+      'check-ins with words, with when the latest was made', () {
+    final first = DateTime(2026, 8, 17, 23, 40);
+    final latest = DateTime(2026, 8, 18, 7, 5);
+
+    // Alone: the goal has a check-in, and nothing of it can be read.
+    expect(goalUserVoiceHistory(const [], withoutTranscript: [latest, first]), {
+      'checkIns': 0,
+      'recordingsWithoutTranscript': {
+        'count': 2,
+        'lastRecordedAtLocal': latest.toIso8601String(),
+      },
+    });
+    // Beside check-ins with words, it never joins their count.
+    expect(
+      goalUserVoiceHistory(
+        [DateTime(2026, 8, 18, 9)],
+        withoutTranscript: [first],
+      ),
+      {
+        'checkIns': 1,
+        'firstLocalDay': '2026-08-18',
+        'lastLocalDay': '2026-08-18',
+        'recordingsWithoutTranscript': {
+          'count': 1,
+          'lastRecordedAtLocal': first.toIso8601String(),
+        },
+      },
+    );
+  });
+
+  group("a check-in in the user's own words", () {
+    GoalCheckInSummary standIn(String text) => goalOwnWordsCheckIn(
+      GoalCheckInSource(entryId: 'audio-1', recordedAt: base, text: text),
+      id: 'summary-id',
+      sourceDigest: 'digest-of-the-words',
+    );
+
+    test('reads as what was said, under the id and digest its summary '
+        'would carry', () {
+      const said = 'Counted the colony twice and lost track at the ice shelf.';
+      final summary = standIn(said);
+
+      expect(summary.id, 'summary-id');
+      expect(summary.sourceDigest, 'digest-of-the-words');
+      expect(goalUserVoiceEntry(summary), {
+        'recordedAtLocal': base.toLocal().toIso8601String(),
+        'sourceEntryId': 'audio-1',
+        'ownWords': said,
+      });
+    });
+
+    test('is cut to its budget, so one long recording cannot take the '
+        'whole slice', () {
+      final long = List.filled(2000, 'waddle').join(' ');
+      final words = goalUserVoiceEntry(standIn(long))['ownWords']! as String;
+
+      expect(words, endsWith('…'));
+      expect(
+        TextChunker.estimateTokens(words),
+        lessThanOrEqualTo(goalOwnWordsTokenBudget),
+      );
+      // Cut, not dropped: most of the budget is the user's words.
+      expect(
+        TextChunker.estimateTokens(words),
+        greaterThan(goalOwnWordsTokenBudget ~/ 2),
+      );
+    });
+
+    test('a distilled summary keeps its own shape', () {
+      final entry = goalUserVoiceEntry(summary('a', base));
+
+      expect(entry['whatHappened'], 'Walked after lunch.');
+      expect(entry.containsKey('ownWords'), isFalse);
+    });
+  });
+
   test('the interpretation policy states what the voice may not do', () {
     // Without it, a model weighing "I felt great about it" against a measured
     // miss will sometimes pick the feeling.
     expect(
       goalUserVoiceInterpretationPolicy,
       contains('never override deterministic'),
+    );
+    // And a recording it cannot read yet is neither an empty check-in nor a
+    // day without one.
+    expect(goalUserVoiceInterpretationPolicy, contains('never call it empty'));
+    expect(
+      goalUserVoiceInterpretationPolicy,
+      contains('never say the user did not check in'),
     );
   });
 }

@@ -312,6 +312,56 @@ void main() {
     expect(goalCheckInDigestSourceKey(aged), isNot(base));
   });
 
+  test('a span written from a check-in in its own words is rewritten once '
+      'its summary lands, though both carry one source digest', () async {
+    GoalCheckInDigestRequest withDayThree(GoalCheckInSummary third) =>
+        GoalCheckInDigestRequest(
+          periodLabel: '2025-Q1',
+          layer: GoalCheckInDigestLayer.quarter,
+          from: DateTime.utc(2025, 3),
+          to: DateTime.utc(2025, 3, 5),
+          checkIns: [
+            for (var d = 1; d <= 5; d++)
+              if (d == 3) third else summary(d),
+          ],
+        );
+    final standIn = withDayThree(
+      GoalCheckInSummary(
+        id: 'summary-3',
+        sourceEntryId: 'entry-3',
+        recordedAt: DateTime.utc(2025, 3, 3, 9),
+        whatHappened: 'Walked the loop and then the long way round the…',
+        sourceDigest: 'digest-3',
+        ownWords: true,
+      ),
+    );
+
+    // Same entry, same source digest — the key the report's reflection
+    // record relies on — and still a different span.
+    expect(
+      goalCheckInDigestSourceKey(standIn),
+      isNot(goalCheckInDigestSourceKey(request())),
+    );
+
+    // Stored from the stand-in, the span is not current for the summary.
+    stubStored(
+      GoalCheckInDigest(
+        periodLabel: '2025-Q1',
+        layer: 'quarter',
+        sourceKey: goalCheckInDigestSourceKey(standIn),
+        checkInCount: 5,
+        text: 'Written from the cut words.',
+        writtenAt: now.subtract(const Duration(days: 30)),
+      ),
+    );
+    scripted = ['Rewritten from the summary.'];
+
+    final text = await writer().write(request());
+
+    expect(text, 'Rewritten from the summary.');
+    expect(prompts, hasLength(1));
+  });
+
   test(
     'an interactive wake never infers: stored text or a placeholder',
     () async {

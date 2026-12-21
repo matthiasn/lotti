@@ -474,7 +474,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
       pendingUserMessage: pendingUserMessage,
       recentDialogue: recentDialogue,
       userVoice: unreflected > 0 ? reflection.mark(userVoice) : userVoice,
-      userVoiceHistory: goalUserVoiceHistory(reconciled.recordedAt),
+      userVoiceHistory: reconciled.history,
       refreshCause: refreshCause,
       userRequestedReport: userRequestedReport,
       userRequestedAd: userRequestedAd,

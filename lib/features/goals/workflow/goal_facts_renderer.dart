@@ -292,11 +292,12 @@ class GoalFactsRenderer {
           'firstMonth': observationDigestMonthsNotShown.last,
           'lastMonth': observationDigestMonthsNotShown.first,
         },
-      // What the USER said, compacted — never their raw transcripts. Named to
-      // make the distinction unmistakable: `observations` are the agent's own
-      // notes, this is the person talking.
-      // The history line stands alone when no check-in is summarised yet:
-      // a recall still reaches them.
+      // What the USER said, compacted — a check-in with no summary in its
+      // own words, cut to a budget. Named to make the distinction
+      // unmistakable: `observations` are the agent's own notes, this is the
+      // person talking.
+      // The history line stands alone when the goal's only check-ins are
+      // recordings without a transcript yet.
       if (userVoice.isNotEmpty || userVoiceHistory != null)
         'userVoice': {
           'history': ?userVoiceHistory,
