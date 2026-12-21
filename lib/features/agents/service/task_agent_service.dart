@@ -93,8 +93,10 @@ class TaskAgentService {
 
   /// Create a new Task Agent for [taskId].
   ///
-  /// [automaticUpdatesEnabled] seeds the per-task preference. Later category
-  /// changes leave it alone. [awaitContent] gates the first wake on content.
+  /// [automaticUpdatesEnabled] seeds the per-task preference. Editing the
+  /// category later leaves it alone; moving the task to another category sets
+  /// it to that category's seed (`assignStoredTaskCategoryAgent`).
+  /// [awaitContent] gates the first wake on content.
   ///
   /// If sync fails after commit, finish local setup for this assignment
   /// before propagating the delivery error.
