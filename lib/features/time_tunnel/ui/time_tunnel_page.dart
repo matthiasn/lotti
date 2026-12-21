@@ -7,6 +7,7 @@ import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
@@ -146,7 +147,24 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
-    final steps = switch (event.logicalKey) {
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
+      // The keys that travel bring a card to the front; these open it.
+      final scene = _scene;
+      final size = node.context?.size;
+      if (scene == null || size == null || event is KeyRepeatEvent) {
+        return KeyEventResult.ignored;
+      }
+      final front = tunnelFrontCard(
+        scene.moments,
+        TunnelProjection(size: size, cameraZ: _motion.cameraZ),
+        _motion.depths,
+      );
+      if (front == null) return KeyEventResult.ignored;
+      _open(front);
+      return KeyEventResult.handled;
+    }
+    final steps = switch (key) {
       LogicalKeyboardKey.arrowUp => 1,
       LogicalKeyboardKey.arrowDown => -1,
       LogicalKeyboardKey.pageUp => 4,

@@ -53,6 +53,7 @@ void main() {
           body: Center(
             child: TunnelCard(
               placed: placed,
+              order: 0,
               whenLine: 'Nov 5',
               onTap: onTap ?? () {},
             ),
@@ -141,7 +142,6 @@ void main() {
     testWidgets('is one button, labelled with its title and date', (
       tester,
     ) async {
-      final handle = tester.ensureSemantics();
       var taps = 0;
       await pump(tester, _placed(), onTap: () => taps++);
 
@@ -157,7 +157,6 @@ void main() {
         find.semantics.byLabel('The far shelf at sunrise, Nov 5'),
       );
       expect(taps, 2);
-      handle.dispose();
     });
   });
 
@@ -258,7 +257,6 @@ void main() {
 
     testWidgets('keeps every card of the year as a button for a screen '
         'reader, newest first', (tester) async {
-      final handle = tester.ensureSemantics();
       await pump(tester);
       for (final moment in scene.moments) {
         expect(
@@ -276,7 +274,17 @@ void main() {
           card.placed.tau,
       ];
       expect(order, [...order]..sort());
-      handle.dispose();
+      // The reading order is pinned to the dates: on screen the cards float
+      // wherever the projection puts them.
+      final orders = [
+        for (final moment in scene.moments)
+          (tester.getSemantics(find.byKey(ValueKey(moment.moment.id))).sortKey!
+                  as OrdinalSortKey)
+              .order,
+      ];
+      expect(orders, [
+        for (var i = 0; i < scene.moments.length; i++) i.toDouble(),
+      ]);
     });
 
     testWidgets('the delegate repaints with travel and lays out per year', (

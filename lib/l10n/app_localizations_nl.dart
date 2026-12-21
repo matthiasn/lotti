@@ -19246,7 +19246,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get timeTunnelEmpty =>
-      'Dit jaar is nog open, donkere ruimte. Gebeurtenissen, projecten en mensen die je toevoegt laten het oplichten.';
+      'Dit jaar is nog open, donkere ruimte. Gebeurtenissen die je vastlegt, tijd die je aan een project besteedt en check-ins met mensen laten het oplichten.';
 
   @override
   String get timeTunnelHint => 'Trek omlaag om terug te drijven';
@@ -19257,7 +19257,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get timeTunnelMarkNote =>
-      'Herinneringen die je markeert krijgen meer ruimte in herinneringstijd.';
+      'Een markering verandert hoeveel ruimte een herinnering krijgt in herinneringstijd.';
 
   @override
   String get timeTunnelMattered => 'Dit deed ertoe';

@@ -31736,7 +31736,7 @@ abstract class AppLocalizations {
   /// No description provided for @timeTunnelEmpty.
   ///
   /// In en, this message translates to:
-  /// **'This year is still open dark space. Events, projects and people you add will light it up.'**
+  /// **'This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.'**
   String get timeTunnelEmpty;
 
   /// No description provided for @timeTunnelHint.
@@ -31754,7 +31754,7 @@ abstract class AppLocalizations {
   /// No description provided for @timeTunnelMarkNote.
   ///
   /// In en, this message translates to:
-  /// **'Memories you mark get more room in memory time.'**
+  /// **'A mark changes how much room a memory takes in memory time.'**
   String get timeTunnelMarkNote;
 
   /// No description provided for @timeTunnelMattered.

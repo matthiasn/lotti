@@ -148,7 +148,6 @@ void main() {
     });
 
     testWidgets('is a slider whose value reads as a date', (tester) async {
-      final handle = tester.ensureSemantics();
       build(tester, penguinTunnelYear());
       await pumpStrip(tester);
       final slider = find.semantics.byLabel('Position in the year');
@@ -170,7 +169,6 @@ void main() {
       tester.semantics.increase(slider);
       await tester.pump();
       expect(motion.tau, 0);
-      handle.dispose();
     });
 
     group('painter', () {

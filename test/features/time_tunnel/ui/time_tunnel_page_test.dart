@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
@@ -28,6 +29,7 @@ class _Year {
   final List<Future<TunnelYear> Function()> loads;
   int loaded = 0;
   final List<(String, TunnelMark)> marks = [];
+  bool saves = true;
 }
 
 class _FakeYearController extends TunnelYearController {
@@ -45,8 +47,10 @@ class _FakeYearController extends TunnelYearController {
   }
 
   @override
-  Future<void> setMark(String id, TunnelMark mark) async =>
-      _year.marks.add((id, mark));
+  Future<bool> setMark(String id, TunnelMark mark) async {
+    _year.marks.add((id, mark));
+    return _year.saves;
+  }
 }
 
 const _phone = Size(390, 844);
@@ -90,7 +94,6 @@ void main() {
   final closeButton = find.byTooltip('Close');
 
   testWidgets('opens on now, with the controls over the scene', (tester) async {
-    final handle = tester.ensureSemantics();
     await pump(tester);
 
     expect(find.text('Dec 22, 2026'), findsOneWidget);
@@ -118,7 +121,6 @@ void main() {
     expect(find.semantics.byLabel('Time tunnel'), findsAny);
     // On a phone the scene fills the screen.
     expect(find.byType(AspectRatio), findsNothing);
-    handle.dispose();
   });
 
   testWidgets("the switch shares the readout's line when both fit", (
@@ -269,6 +271,68 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(TunnelOpenedCard), findsNothing);
+  });
+
+  testWidgets('Enter and Space open the card in front', (tester) async {
+    // Regression: the keys could travel but not open a memory.
+    await pump(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(TunnelOpenedCard),
+        matching: find.text('Winter market with Pebble'),
+      ),
+      findsOneWidget,
+    );
+    // Its buttons take the keyboard from here.
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    // After travelling, another card is in front.
+    await tester.drag(find.byType(TimeTunnelPage), const Offset(0, 380));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(find.byType(TunnelOpenedCard), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TunnelOpenedCard),
+        matching: find.text('Winter market with Pebble'),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('Enter does nothing where no card is drawn', (tester) async {
+    await pump(
+      tester,
+      loads: [
+        () async => buildTunnelYear(TunnelSources(now: penguinTunnelNow)),
+      ],
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(TunnelOpenedCard), findsNothing);
+  });
+
+  testWidgets('a mark that is not saved is not left chosen', (tester) async {
+    await pump(tester);
+    year.saves = false;
+    await tester.tap(find.text('Winter market with Pebble'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('This one mattered'));
+    await tester.pump();
+    await tester.pump();
+    expect(year.marks, [('market', TunnelMark.mattered)]);
+    expect(
+      tester
+          .widget<DesignSystemButton>(
+            find.byKey(const ValueKey('timeTunnelMark_mattered')),
+          )
+          .variant,
+      DesignSystemButtonVariant.outlined,
+    );
   });
 
   testWidgets('a moment on no current opens with its date alone', (

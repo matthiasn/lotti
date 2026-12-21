@@ -19075,7 +19075,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeTunnelEmpty =>
-      'This year is still open dark space. Events, projects and people you add will light it up.';
+      'This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.';
 
   @override
   String get timeTunnelHint => 'Pull down to drift back';
@@ -19086,7 +19086,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeTunnelMarkNote =>
-      'Memories you mark get more room in memory time.';
+      'A mark changes how much room a memory takes in memory time.';
 
   @override
   String get timeTunnelMattered => 'This one mattered';

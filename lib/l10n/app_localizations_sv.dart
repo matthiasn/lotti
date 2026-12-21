@@ -19210,7 +19210,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelEmpty =>
-      'Det här året är fortfarande öppen, mörk rymd. Händelser, projekt och människor du lägger till lyser upp det.';
+      'Det här året är fortfarande öppen, mörk rymd. Händelser du sparar, tid du lägger på ett projekt och avstämningar med människor lyser upp det.';
 
   @override
   String get timeTunnelHint => 'Dra nedåt för att driva tillbaka';
@@ -19220,7 +19220,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelMarkNote =>
-      'Minnen du markerar får mer plats i minnestid.';
+      'En markering ändrar hur mycket plats ett minne får i minnestid.';
 
   @override
   String get timeTunnelMattered => 'Det här betydde något';

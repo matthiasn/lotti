@@ -19551,7 +19551,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelEmpty =>
-      'Acest an este încă un spațiu întunecat și deschis. Evenimentele, proiectele și persoanele pe care le adăugați îl vor lumina.';
+      'Acest an este încă un spațiu întunecat și deschis. Evenimentele pe care le înregistrați, timpul dedicat unui proiect și check-in-urile cu oamenii îl vor lumina.';
 
   @override
   String get timeTunnelHint => 'Trageți în jos pentru a merge înapoi';
@@ -19562,7 +19562,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelMarkNote =>
-      'Amintirile pe care le marcați primesc mai mult loc în timpul memoriei.';
+      'Un marcaj schimbă cât loc ocupă o amintire în timpul memoriei.';
 
   @override
   String get timeTunnelMattered => 'Aceasta a contat';

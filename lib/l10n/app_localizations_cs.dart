@@ -19446,7 +19446,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelEmpty =>
-      'Tento rok je zatím otevřený temný prostor. Události, projekty a lidé, které přidáš, ho rozsvítí.';
+      'Tento rok je zatím otevřený temný prostor. Události, které zaznamenáš, čas, který věnuješ projektu, a check-iny s lidmi ho rozsvítí.';
 
   @override
   String get timeTunnelHint => 'Táhni dolů a vrať se v čase';
@@ -19457,7 +19457,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelMarkNote =>
-      'Vzpomínky, které označíš, dostanou v čase paměti víc místa.';
+      'Označení mění, kolik místa vzpomínka dostane v čase paměti.';
 
   @override
   String get timeTunnelMattered => 'Tohle bylo důležité';

@@ -19420,7 +19420,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get timeTunnelEmpty =>
-      'Quest’anno è ancora spazio buio e aperto. Gli eventi, i progetti e le persone che aggiungi lo illumineranno.';
+      'Quest’anno è ancora spazio buio e aperto. Gli eventi che registri, il tempo che dedichi a un progetto e i check-in con le persone lo illumineranno.';
 
   @override
   String get timeTunnelHint => 'Trascina verso il basso per tornare indietro';
@@ -19431,7 +19431,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get timeTunnelMarkNote =>
-      'I ricordi che segni hanno più spazio nel tempo della memoria.';
+      'Un segno cambia quanto spazio occupa un ricordo nel tempo della memoria.';
 
   @override
   String get timeTunnelMattered => 'Questo ha contato';

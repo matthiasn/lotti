@@ -14,11 +14,13 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/utils/color.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -401,6 +403,60 @@ void main() {
       expect(project(sources, 'ice-shelf').weekSeconds, everyElement(0));
     });
 
+    test('take time only from a project task, whatever else links to the '
+        'entry', () async {
+      // Regression: the first link source by id won, so an event linked to
+      // the same entry could push the project task out and lose the time.
+      await save(_project('waddle', DateTime(2026, 2, 2)));
+      await save(_task('task-z'));
+      await link('waddle', 'task-z', type: 'project');
+      await save(_event('a-meeting', DateTime(2026, 12, 21)));
+      await save(_task('a-loose-task'));
+      await save(
+        _time('t1', DateTime(2026, 12, 21, 10), DateTime(2026, 12, 21, 12)),
+      );
+      // Both sort before the project task.
+      await link('a-meeting', 't1');
+      await link('a-loose-task', 't1');
+      await link('task-z', 't1');
+
+      final sources = await repository.load(_today);
+      expect(project(sources, 'waddle').weekSeconds.first, 2 * 3600);
+    });
+
+    test('take no time from a private task while private entries are '
+        'hidden', () async {
+      await save(_project('waddle', DateTime(2026, 2, 2)));
+      await save(
+        JournalEntity.task(
+          meta: _meta('task-secret', DateTime(2026, 2, 3), private: true),
+          data: (_task('task-secret') as Task).data,
+        ),
+      );
+      await link('waddle', 'task-secret', type: 'project');
+      await save(
+        _time('t1', DateTime(2026, 12, 21, 10), DateTime(2026, 12, 21, 12)),
+      );
+      await link('task-secret', 't1');
+
+      Future<void> showPrivateEntries({required bool value}) =>
+          bench.journalDb.upsertConfigFlag(
+            ConfigFlag(
+              name: privateFlag,
+              description: 'Show private entries?',
+              status: value,
+            ),
+          );
+
+      await showPrivateEntries(value: false);
+      final hidden = await repository.load(_today);
+      expect(project(hidden, 'waddle').weekSeconds, everyElement(0));
+
+      await showPrivateEntries(value: true);
+      final shown = await repository.load(_today);
+      expect(project(shown, 'waddle').weekSeconds.first, 2 * 3600);
+    });
+
     test('carry the one-liner and summary of their agent', () async {
       await save(_project('waddle', DateTime(2026, 2, 2)));
       await save(_project('silent', DateTime(2026, 2, 2)));
@@ -596,6 +652,39 @@ void main() {
       expect((await repository.load(_today)).marks, isEmpty);
       final cleared = await bench.journalDb.journalEntityById('liftoff');
       expect(cleared!.meta.memoryMark, isNull);
+    });
+
+    test('the mark goes on the entry as it is stored at the write', () async {
+      // Regression: the mark was written on a copy read before an await, so
+      // an edit landing in between was replaced by the older copy.
+      final persistence = MockPersistenceLogic();
+      when(
+        () => persistence.updateEntity(any(), any()),
+      ).thenAnswer((_) async => true);
+      final marking = TimeTunnelRepository(
+        journalDb: bench.journalDb,
+        agentRepository: agents,
+        persistenceLogic: persistence,
+        showPrivate: () => false,
+      );
+
+      expect(await marking.setMark('liftoff', TunnelMark.mattered), isTrue);
+      final change =
+          verify(
+                () => persistence.updateEntity('liftoff', captureAny()),
+              ).captured.single
+              as JournalEntity? Function(JournalEntity);
+
+      // Whatever the stored entry holds by then, only the mark changes.
+      final edited = _event('liftoff', DateTime(2026, 5, 14), categoryId: 'c');
+      expect(
+        change(edited),
+        edited.copyWith(
+          meta: edited.meta.copyWith(memoryMark: MemoryMark.mattered),
+        ),
+      );
+      // Nothing else of the persistence layer is used for a mark.
+      verifyNever(() => persistence.updateDbEntity(any()));
     });
 
     test('a mark on an entry that is gone is not saved', () async {

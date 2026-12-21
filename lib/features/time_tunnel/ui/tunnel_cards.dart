@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
@@ -15,12 +16,16 @@ import 'package:material_ui/material_ui.dart';
 class TunnelCard extends StatelessWidget {
   const new({
     required this.placed,
+    required this.order,
     required this.whenLine,
     required this.onTap,
     super.key,
   });
 
   final TunnelPlacedMoment placed;
+
+  /// Its place among the year's cards, newest first.
+  final int order;
 
   /// The date of an event, or the kind and length of a finished project.
   final String whenLine;
@@ -40,6 +45,8 @@ class TunnelCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: '${moment.title}, $whenLine',
+      // Read in date order, wherever the cards float on screen.
+      sortKey: OrdinalSortKey(order.toDouble()),
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
@@ -168,10 +175,11 @@ class TunnelCardLayer extends StatelessWidget {
     return Flow(
       delegate: TunnelCardFlowDelegate(scene: scene, motion: motion),
       children: [
-        for (final placed in scene.moments)
+        for (final (order, placed) in scene.moments.indexed)
           TunnelCard(
             key: ValueKey(placed.moment.id),
             placed: placed,
+            order: order,
             whenLine: whenLineFor(placed.moment),
             onTap: () => onOpen(placed),
           ),

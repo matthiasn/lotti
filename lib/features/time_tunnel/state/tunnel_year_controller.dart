@@ -39,22 +39,37 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     return buildTunnelYear(sources);
   }
 
-  /// Marks the moment [id] and saves the mark on its entry.
-  Future<void> setMark(String id, TunnelMark mark) async {
-    final sources = _sources;
-    if (sources == null) return;
-    final marked = sources.withMark(id, mark);
-    _sources = marked;
-    state = AsyncData(buildTunnelYear(marked));
+  /// Marks the moment [id] and saves the mark on its entry. The year shows
+  /// the mark at once. Returns whether it was saved; when it was not, the
+  /// year shows the mark the moment had before.
+  Future<bool> setMark(String id, TunnelMark mark) async {
+    final before = _sources;
+    if (before == null) return false;
+    final previous = before.marks[id] ?? TunnelMark.none;
+    _show(before.withMark(id, mark));
+    final logging = ref.read(loggingServiceProvider);
     var saved = false;
     try {
       saved = await ref.read(timeTunnelRepositoryProvider).setMark(id, mark);
-    } finally {
-      // Not saved: show the year as it is stored again.
-      if (!saved) {
-        _sources = sources;
-        state = AsyncData(buildTunnelYear(sources));
-      }
+    } on Object catch (error, stackTrace) {
+      logging.captureException(
+        error,
+        domain: 'TIME_TUNNEL',
+        subDomain: 'setMark',
+        stackTrace: stackTrace,
+      );
     }
+    // Only this mark goes back, and only while it is still the one shown: a
+    // later mark on any memory stays, and a closed screen is left alone.
+    final shown = _sources;
+    if (!saved && ref.mounted && shown != null && shown.marks[id] == mark) {
+      _show(shown.withMark(id, previous));
+    }
+    return saved;
+  }
+
+  void _show(TunnelSources sources) {
+    _sources = sources;
+    state = AsyncData(buildTunnelYear(sources));
   }
 }

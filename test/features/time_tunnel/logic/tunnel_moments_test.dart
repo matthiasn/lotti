@@ -197,4 +197,45 @@ void main() {
       );
     });
   });
+
+  group('tunnelFrontCard', () {
+    final depths = TunnelDepths(List.filled(52, 0.75));
+    final placed = _place([
+      _moment('near', DateTime(2026, 12, 15)),
+      _moment('middle', DateTime(2026, 12)),
+      _moment('far', DateTime(2026, 6)),
+    ]);
+    TunnelPlacedMoment byId(String id) =>
+        placed.singleWhere((p) => p.moment.id == id);
+
+    TunnelPlacedMoment? front(double cameraZ) => tunnelFrontCard(
+      placed,
+      TunnelProjection(size: tunnelDesignSize, cameraZ: cameraZ),
+      depths,
+    );
+
+    test('is the card in focus', () {
+      for (final id in ['near', 'middle', 'far']) {
+        expect(front(depths.zOf(byId(id).tau))?.moment.id, id);
+      }
+    });
+
+    test('of two cards equally legible, is the nearer', () {
+      // From now, both recent cards are fully opaque; "far" is not drawn.
+      expect(front(0)?.moment.id, 'near');
+    });
+
+    test('is none where no card is drawn', () {
+      // Far behind the last card: every card has passed the camera.
+      expect(front(depths.total), isNull);
+      expect(
+        tunnelFrontCard(
+          const [],
+          TunnelProjection(size: tunnelDesignSize, cameraZ: 0),
+          depths,
+        ),
+        isNull,
+      );
+    });
+  });
 }

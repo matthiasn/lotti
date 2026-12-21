@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +43,9 @@ final Finder _turning = find.byWidgetPredicate(
 void main() {
   late List<TunnelMark> marks;
 
+  /// What the save of the next mark answers; set per test.
+  late Future<bool> Function() save;
+
   Future<void> open(
     WidgetTester tester,
     TunnelPlacedMoment placed, {
@@ -48,6 +53,7 @@ void main() {
     bool settle = true,
   }) async {
     marks = [];
+    save = () async => true;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         Scaffold(
@@ -57,7 +63,10 @@ void main() {
                 context,
                 placed: placed,
                 kindLine: 'Ice shelf expedition · November 5, 2026',
-                onMark: marks.add,
+                onMark: (mark) {
+                  marks.add(mark);
+                  return save();
+                },
               ),
               child: const Text('open'),
             ),
@@ -97,7 +106,7 @@ void main() {
     expect(find.text('This one mattered'), findsOneWidget);
     expect(find.text('Shrink this'), findsOneWidget);
     expect(
-      find.text('Memories you mark get more room in memory time.'),
+      find.text('A mark changes how much room a memory takes in memory time.'),
       findsOneWidget,
     );
     // Paper is light even in the dark app.
@@ -150,8 +159,70 @@ void main() {
     expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
   });
 
+  testWidgets('a mark that was not saved goes back to what is stored', (
+    tester,
+  ) async {
+    // Regression: the card kept showing the unsaved mark as chosen, so the
+    // next tap on it sent "none" instead of trying again.
+    await open(tester, _placed(mark: TunnelMark.shrink));
+    save = () async => false;
+
+    await tester.tap(_mattered);
+    await tester.pump();
+    await tester.pump();
+    expect(marks, [TunnelMark.mattered]);
+    expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
+    expect(variant(tester, _shrink), DesignSystemButtonVariant.primary);
+
+    // The same tap again is the same request again.
+    save = () async => true;
+    await tester.tap(_mattered);
+    await tester.pump();
+    await tester.pump();
+    expect(marks, [TunnelMark.mattered, TunnelMark.mattered]);
+    expect(variant(tester, _mattered), DesignSystemButtonVariant.primary);
+  });
+
+  testWidgets('one mark is saved at a time', (tester) async {
+    await open(tester, _placed());
+    final saving = Completer<bool>();
+    save = () => saving.future;
+
+    await tester.tap(_mattered);
+    await tester.pump();
+    // Shown at once, while the save is still running.
+    expect(variant(tester, _mattered), DesignSystemButtonVariant.primary);
+
+    // A tap during the save is dropped, so two saves cannot cross.
+    await tester.tap(_shrink);
+    await tester.pump();
+    expect(marks, [TunnelMark.mattered]);
+    expect(variant(tester, _shrink), DesignSystemButtonVariant.outlined);
+
+    saving.complete(true);
+    await tester.pump();
+    await tester.tap(_shrink);
+    await tester.pump();
+    expect(marks, [TunnelMark.mattered, TunnelMark.shrink]);
+  });
+
+  testWidgets('a save that ends after the card closed is ignored', (
+    tester,
+  ) async {
+    await open(tester, _placed());
+    final saving = Completer<bool>();
+    save = () => saving.future;
+    await tester.tap(_mattered);
+    await tester.pump();
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    saving.complete(false);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('says which mark is on to a screen reader', (tester) async {
-    final handle = tester.ensureSemantics();
     await open(tester, _placed(mark: TunnelMark.shrink));
     Tristate toggled(Finder button) => tester
         .getSemantics(
@@ -163,7 +234,6 @@ void main() {
     expect(toggled(_shrink), Tristate.isTrue);
     expect(toggled(_mattered), Tristate.isFalse);
     expect(find.semantics.byLabel('The far shelf at sunrise'), findsAny);
-    handle.dispose();
   });
 
   testWidgets('closes from its button and from the dark around it', (

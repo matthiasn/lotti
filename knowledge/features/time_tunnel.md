@@ -5,7 +5,7 @@ description: One year of the journal as a scene to travel through. Where each dr
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-12-21T18:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-21T19:35:00Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -69,17 +69,11 @@ flowchart LR
   Year --> Scene["TunnelScene"]
   Scene --> Painter["TunnelLightPainter"]
   Scene --> Cards["TunnelCardLayer"]
-  Year --> Motion["TunnelMotionController"]
-  Motion --> Painter
-  Motion --> Cards
-  Opened["TunnelOpenedCard"] -- "setMark" --> Controller["TunnelYearController"]
-  Controller --> Repo
-  Controller --> Build
 ```
 
 </details>
 
-- **`TimeTunnelRepository.load`** is the only code that touches a database. It
+- **`TimeTunnelRepository.load`** is the only code that reads a database. It
   returns `TunnelSources`: plain values with no entity types in them.
 - **`buildTunnelYear`** is pure. Same sources, same year: nothing in it reads
   a clock, a random number or a platform hash.
@@ -88,14 +82,14 @@ flowchart LR
 - **`TunnelScene`** is built once per loaded year and holds what does not
   change while travelling: the current paths, the placed moments, the month
   starts and the dust.
-- **`TunnelMotionController`** owns the position in time and repaints the
-  painter and the card layer through `Listenable`, without rebuilding widgets.
+- **`TunnelMotionController`** owns the position in time. The painter and the
+  card layer repaint from it through `Listenable`, without rebuilding widgets.
 
 # What each drawn thing reads
 
 | Drawn | Read from |
 |-------|-----------|
-| Project current | A `ProjectEntry` that was open at some point in the year. It ends at the `createdAt` of its completed or archived status. Its brightness per week is the time logged on the project's tasks that week |
+| Project current | A `ProjectEntry` that was open at some point in the year. It ends at the `createdAt` of its completed or archived status. Its brightness per week is the time logged on the project's tasks that week. Only a live task the owner may see right now counts, so time on a hidden private task lights up nothing |
 | Trip current | A project whose category carries the travel or the airplane icon. A trip has no dates of its own, so it runs from its first to its last event |
 | Person current | A `RelationshipEntry` with at least one contact in the year |
 | Contact | A `CheckInEntry` for the person, or an event linked to the person that took place ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)) |
@@ -108,7 +102,8 @@ flowchart LR
 
 Private entries are read only while the private switch is on. At most ten
 project and trip currents and six people are drawn: the ones with the most
-time and the most contacts.
+time and the most contacts. A project outside the ten leaves no summary card
+either: a summary sits where its current ends.
 
 **There is no step goal in the app**, so warmth is relative: the level of a
 week is its average against the year's 90th-percentile week. A week without
@@ -154,6 +149,13 @@ the week depths from one set to the other while `tau` stays, so the date in
 focus does not move. A drag moves `tau` directly; on release the velocity
 decays. A frame step is capped, so a stalled frame cannot throw the scene.
 
+The camera stops a fixed *depth* short of the year's end (`maxTau`), not a
+share of the last week. A last week made deep by marks would otherwise keep
+its oldest cards too far away to ever turn from a point of light into a card.
+
+Arrow and page keys travel. Enter and Space open `tunnelFrontCard`: of the
+cards drawn right now the most legible one, and of two alike the nearer.
+
 With reduced motion the release velocity is dropped and a mode switch applies
 at once.
 
@@ -169,7 +171,9 @@ Cards are widgets, because they hold text that must scale, wrap and be read by
 a screen reader. `TunnelCardLayer` is a `Flow`: its delegate positions, scales
 and fades each card from the same projection the painter uses, in the paint
 phase, so travelling lays out nothing. A card that is not on screen stays in
-the semantics tree, so a screen reader reaches every memory in date order.
+the semantics tree, and each card carries an `OrdinalSortKey` of its place in
+the year, so a screen reader reaches every memory in date order wherever the
+cards float on screen.
 
 On a window wider than a phone the scene keeps an upright shape and is
 centred, with its sides fading into the dark.
@@ -195,13 +199,35 @@ stateDiagram-v2
 </details>
 
 The mark is `Metadata.memoryMark` on the event, or on the project behind a
-summary. It is written through `PersistenceLogic.updateMetadata` and
-`updateDbEntity`, so it gets a vector clock and syncs like any other change to
-an entry. Unset is stored as an absent key.
+summary. Unset is stored as an absent key.
 
-`TunnelYearController.setMark` rebuilds the year from the sources it already
-holds, so the scene responds before the write returns, and rebuilds it back
-when the write is not saved.
+![The memory mark](diagrams/time_tunnel-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+flowchart LR
+  Card["TunnelOpenedCard"] -- "tap a mark" --> Controller["TunnelYearController.setMark"]
+  Controller -- "shows it at once" --> Year["TunnelYear"]
+  Controller --> Repo["TimeTunnelRepository.setMark"]
+  Repo --> Update["PersistenceLogic.updateEntity"]
+  Update -- "saved or not" --> Controller
+  Controller -- "saved or not" --> Card
+```
+
+</details>
+
+- **The write is `PersistenceLogic.updateEntity`.** It puts the mark on the
+  entry as it is stored at the moment of the write, under a new vector clock,
+  so the mark syncs and an edit that lands meanwhile is kept.
+- **The scene responds before the write returns.** `setMark` rebuilds the
+  year from the sources it already holds.
+- **A failed save takes back only its own mark**, to the mark the moment had
+  before, and only while that mark is still the one shown. A later mark on
+  any memory stays. An error is logged, not thrown: nobody awaits a tap.
+- **The opened card saves one mark at a time** and shows the stored mark
+  again when a save fails, so the next tap repeats the request.
 
 # Pitfalls
 

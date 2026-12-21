@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 
@@ -45,6 +46,30 @@ void main() {
     expect(motion.maxTau, 51.6);
     expect(motion.hasTravelled, isFalse);
     expect(motion.isAnimating, isFalse);
+  });
+
+  testWidgets('the oldest memory comes up close however deep its week is', (
+    tester,
+  ) async {
+    // Regression: the camera stopped 0.4 of a week short of the end. In a
+    // last week made deep by marks that is several depth units, so a card
+    // at the far end of it never grew out of its point of light.
+    final deepEnd = [...List.filled(51, _week(0.18)), _week(3.6, 0.18)];
+    create(tester, deepEnd);
+    final lastWeek = motion.depths.zOf(52) - motion.depths.zOf(51);
+    expect(lastWeek, greaterThan(10));
+
+    motion.travel(1000);
+    expect(motion.tau, motion.maxTau);
+    // At the end, the camera is a fixed depth from the year's far edge.
+    expect(motion.depths.total - motion.cameraZ, closeTo(0.3, 1e-9));
+    final oldest = motion.depths.zOf(51.99) - motion.cameraZ;
+    expect(TunnelProjection.scaleAt(oldest), greaterThan(0.56));
+
+    // Calendar time keeps its 0.4 of a week.
+    motion.mode = TunnelTimeMode.calendar;
+    await tester.pumpAndSettle();
+    expect(motion.maxTau, closeTo(51.6, 1e-9));
   });
 
   testWidgets('travels by depth and stays inside the year', (tester) async {

@@ -5,7 +5,7 @@ description: One flag-gated tree says what settings exist; one route registry sa
 resource: ../../lib/features/settings
 tags: [settings, navigation, tree, routing, forms]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-21T19:35:00Z }
 stale_after: 2027-04-03
 sources:
   - id: settings
@@ -15,7 +15,7 @@ sources:
   - id: tree
     resource: ../../lib/features/settings/domain/settings_tree_data.dart
     title: buildSettingsTree — what exists and which flags gate it
-    last_modified: 2026-10-03
+    last_modified: 2026-12-21
   - id: registry
     resource: ../../lib/features/settings/routing/settings_routes.dart
     title: settingsRoutes — every settings destination, declared once

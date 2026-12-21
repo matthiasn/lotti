@@ -21,6 +21,7 @@ class _MockRepository extends Mock implements TimeTunnelRepository;
 
 void main() {
   late _MockRepository repository;
+  late MockLoggingService logging;
   late ProviderContainer container;
 
   setUpAll(() => registerFallbackValue(TunnelMark.none));
@@ -31,8 +32,12 @@ void main() {
       () => repository.load(any()),
     ).thenAnswer((_) async => penguinTunnelSources());
     when(() => repository.setMark(any(), any())).thenAnswer((_) async => true);
+    logging = MockLoggingService();
     container = ProviderContainer(
-      overrides: [timeTunnelRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        timeTunnelRepositoryProvider.overrideWithValue(repository),
+        loggingServiceProvider.overrideWithValue(logging),
+      ],
     );
     addTearDown(container.dispose);
   });
@@ -86,7 +91,7 @@ void main() {
     expect(year.weeks[week].unmarkedWeight, before);
 
     saving.complete(true);
-    await done;
+    expect(await done, isTrue);
     expect(moment('liftoff').mark, TunnelMark.mattered);
     verify(() => repository.setMark('liftoff', TunnelMark.mattered)).called(1);
   });
@@ -111,36 +116,93 @@ void main() {
     when(
       () => repository.setMark('liftoff', any()),
     ).thenAnswer((_) async => false);
-    await notifier.setMark('liftoff', TunnelMark.mattered);
+    expect(await notifier.setMark('liftoff', TunnelMark.mattered), isFalse);
     expect(moment('liftoff').mark, TunnelMark.none);
     // The mark saved earlier is still there.
     expect(moment('snow').mark, TunnelMark.shrink);
   });
 
+  test('a failed save puts back the mark the moment had, not none', () async {
+    await load();
+    final notifier = container.read(tunnelYearControllerProvider.notifier);
+    await notifier.setMark('liftoff', TunnelMark.shrink);
+
+    when(
+      () => repository.setMark('liftoff', TunnelMark.mattered),
+    ).thenAnswer((_) async => false);
+    await notifier.setMark('liftoff', TunnelMark.mattered);
+    expect(moment('liftoff').mark, TunnelMark.shrink);
+  });
+
+  test('a save that fails late leaves a newer mark alone', () async {
+    // Regression: the failed save restored the whole year from before it
+    // started, wiping a mark that was set and saved in the meantime.
+    await load();
+    final notifier = container.read(tunnelYearControllerProvider.notifier);
+    final first = Completer<bool>();
+    when(
+      () => repository.setMark('liftoff', TunnelMark.mattered),
+    ).thenAnswer((_) => first.future);
+
+    final slow = notifier.setMark('liftoff', TunnelMark.mattered);
+    // Meanwhile: the same memory is marked again, and another one too.
+    expect(await notifier.setMark('liftoff', TunnelMark.shrink), isTrue);
+    expect(await notifier.setMark('snow', TunnelMark.mattered), isTrue);
+
+    first.complete(false);
+    expect(await slow, isFalse);
+    expect(moment('liftoff').mark, TunnelMark.shrink);
+    expect(moment('snow').mark, TunnelMark.mattered);
+  });
+
   test(
-    'a mark whose save throws is taken back and the error passed on',
+    'a save that ends after the screen has closed changes nothing',
     () async {
       await load();
+      final notifier = container.read(tunnelYearControllerProvider.notifier);
+      final saving = Completer<bool>();
       when(
-        () => repository.setMark('liftoff', any()),
-      ).thenThrow(StateError('disk full'));
-      await expectLater(
-        container
-            .read(tunnelYearControllerProvider.notifier)
-            .setMark('liftoff', TunnelMark.mattered),
-        throwsStateError,
-      );
-      expect(moment('liftoff').mark, TunnelMark.none);
+        () => repository.setMark('liftoff', TunnelMark.mattered),
+      ).thenAnswer((_) => saving.future);
+      final done = notifier.setMark('liftoff', TunnelMark.mattered);
+
+      container.dispose();
+      saving.complete(false);
+      // Regression: the roll-back wrote to a disposed notifier and threw.
+      expect(await done, isFalse);
     },
   );
+
+  test('a mark whose save throws is taken back and the error logged', () async {
+    await load();
+    final error = StateError('disk full');
+    when(() => repository.setMark('liftoff', any())).thenThrow(error);
+
+    // Nobody awaits a tap: the error must not escape as an unhandled one.
+    final saved = await container
+        .read(tunnelYearControllerProvider.notifier)
+        .setMark('liftoff', TunnelMark.mattered);
+
+    expect(saved, isFalse);
+    expect(moment('liftoff').mark, TunnelMark.none);
+    verify(
+      () => logging.captureException(
+        error,
+        domain: 'TIME_TUNNEL',
+        subDomain: 'setMark',
+        stackTrace: any<dynamic>(named: 'stackTrace'),
+      ),
+    ).called(1);
+  });
 
   test('a mark set before the year has loaded is ignored', () async {
     final loading = Completer<Never>();
     when(() => repository.load(any())).thenAnswer((_) => loading.future);
     container.listen(tunnelYearControllerProvider, (_, _) {});
-    await container
+    final saved = await container
         .read(tunnelYearControllerProvider.notifier)
         .setMark('liftoff', TunnelMark.mattered);
+    expect(saved, isFalse);
     verifyNever(() => repository.setMark(any(), any()));
     expect(container.read(tunnelYearControllerProvider).isLoading, isTrue);
   });
@@ -186,7 +248,7 @@ void main() {
     var showPrivate = false;
     when(() => cache.showPrivateEntries).thenAnswer((_) => showPrivate);
 
-    Future<Iterable<String>> eventIds({required bool withCache}) async {
+    ProviderContainer wire({required bool withCache}) {
       final wired = ProviderContainer(
         overrides: [
           journalDbProvider.overrideWithValue(db),
@@ -196,20 +258,28 @@ void main() {
         ],
       );
       addTearDown(wired.dispose);
-      final sources = await wired
-          .read(timeTunnelRepositoryProvider)
-          .load(DateTime(2026, 12, 21));
+      return wired;
+    }
+
+    Future<Iterable<String>> eventIds(TimeTunnelRepository repository) async {
+      final sources = await repository.load(DateTime(2026, 12, 21));
       return sources.events.map((e) => e.id);
     }
 
-    expect(await eventIds(withCache: true), ['shared']);
-    // The switch is read on every load, not once when the provider is built.
+    // One repository throughout: the switch is read on every load, not once
+    // when the provider is built.
+    final wired = wire(withCache: true).read(timeTunnelRepositoryProvider);
+    expect(await eventIds(wired), ['shared']);
+    showPrivate = true;
+    expect(await eventIds(wired), unorderedEquals(['shared', 'secret']));
+    showPrivate = false;
+    expect(await eventIds(wired), ['shared']);
+
+    // Before the cache is up, private entries stay out.
     showPrivate = true;
     expect(
-      await eventIds(withCache: true),
-      unorderedEquals(['shared', 'secret']),
+      await eventIds(wire(withCache: false).read(timeTunnelRepositoryProvider)),
+      ['shared'],
     );
-    // Before the cache is up, private entries stay out.
-    expect(await eventIds(withCache: false), ['shared']);
   });
 }

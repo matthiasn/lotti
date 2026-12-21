@@ -127,6 +127,27 @@ double tunnelCardNearness(double screenScale) => tunnelSmoothStep(
   (screenScale - tunnelCardAppearScale) / tunnelCardAppearRange,
 );
 
+/// The card to open from the keyboard: of the cards drawn right now, the
+/// most legible one, and of two alike the nearer. Null when none is drawn.
+TunnelPlacedMoment? tunnelFrontCard(
+  List<TunnelPlacedMoment> moments,
+  TunnelProjection projection,
+  TunnelDepths depths,
+) {
+  TunnelPlacedMoment? front;
+  var best = (opacity: 0.0, depth: double.infinity);
+  for (final placed in moments) {
+    final placement = tunnelCardPlacement(placed, projection, depths);
+    if (placement == null) continue;
+    if (placement.opacity > best.opacity ||
+        (placement.opacity == best.opacity && placement.depth < best.depth)) {
+      front = placed;
+      best = (opacity: placement.opacity, depth: placement.depth);
+    }
+  }
+  return front;
+}
+
 /// Where a card is drawn, or null while its moment is out of view or still
 /// only a point of light.
 ({Offset centre, double scale, double opacity, double depth})?

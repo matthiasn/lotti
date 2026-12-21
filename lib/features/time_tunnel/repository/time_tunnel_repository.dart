@@ -153,24 +153,22 @@ class TimeTunnelRepository {
   }
 
   /// Saves the owner's [mark] on the event or project [entryId]. It syncs
-  /// like any other edit of the entry.
-  Future<bool> setMark(String entryId, TunnelMark mark) async {
-    final entity = await _db.journalEntityById(entryId);
-    if (entity == null) return false;
-    final meta = await _persistence.updateMetadata(entity.meta);
-    final saved = await _persistence.updateDbEntity(
-      entity.copyWith(
-        meta: meta.copyWith(
-          memoryMark: switch (mark) {
-            TunnelMark.none => null,
-            TunnelMark.mattered => MemoryMark.mattered,
-            TunnelMark.shrink => MemoryMark.shrink,
-          },
+  /// like any other edit of the entry. The mark is put on the entry as it is
+  /// stored at the moment of the write, so an edit that lands meanwhile is
+  /// kept.
+  Future<bool> setMark(String entryId, TunnelMark mark) =>
+      _persistence.updateEntity(
+        entryId,
+        (stored) => stored.copyWith(
+          meta: stored.meta.copyWith(
+            memoryMark: switch (mark) {
+              TunnelMark.none => null,
+              TunnelMark.mattered => MemoryMark.mattered,
+              TunnelMark.shrink => MemoryMark.shrink,
+            },
+          ),
         ),
-      ),
-    );
-    return saved ?? false;
-  }
+      );
 
   TunnelProjectSource _projectSource(
     ProjectEntry project,
@@ -258,7 +256,8 @@ class TimeTunnelRepository {
   }
 
   /// The recorded spans of each project: a time entry belongs to the project
-  /// of the task it is logged on.
+  /// of the task it is logged on. Only a task the owner may see right now
+  /// counts, so time on a hidden private task lights up nothing.
   Future<Map<String, List<({DateTime from, DateTime to})>>> _projectSpans(
     List<InsightsTimeRowRecord> rows,
   ) async {
@@ -266,17 +265,25 @@ class TimeTunnelRepository {
     final links = await _db.basicLinksForEntryIds({
       for (final row in rows) row.entryId,
     });
-    // An entry linked from several tasks counts once, for the first by id.
+    // A link can come from anything; the lookup returns only what is live
+    // and visible under the private switch.
+    final taskIds = <String>{};
+    for (final chunk in _chunks({for (final l in links) l.fromId}.toList())) {
+      final sources = await _db.getJournalEntitiesForIdsUnordered(
+        chunk.toSet(),
+      );
+      taskIds.addAll(sources.whereType<Task>().map((task) => task.meta.id));
+    }
+    final projectByTask = await _db.getProjectIdMapForTasks(taskIds);
+    // An entry on several project tasks counts once, for the first by id.
     final taskByEntry = <String, String>{};
     for (final link in links) {
+      if (!projectByTask.containsKey(link.fromId)) continue;
       final current = taskByEntry[link.toId];
       if (current == null || link.fromId.compareTo(current) < 0) {
         taskByEntry[link.toId] = link.fromId;
       }
     }
-    final projectByTask = await _db.getProjectIdMapForTasks(
-      taskByEntry.values.toSet(),
-    );
     final spans = <String, List<({DateTime from, DateTime to})>>{};
     for (final row in rows) {
       final projectId = projectByTask[taskByEntry[row.entryId]];

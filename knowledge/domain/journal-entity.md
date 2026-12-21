@@ -5,13 +5,13 @@ description: The twenty-two-variant union every recorded journal entry is, what 
 resource: ../../lib/classes/journal_entities.dart
 tags: [domain, journal-entity, metadata, freezed]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-03T00:50:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-21T19:35:00Z }
 stale_after: 2027-07-12
 sources:
   - id: entities
     resource: ../../lib/classes/journal_entities.dart
     title: JournalEntity union and Metadata
-    last_modified: 2026-07-22
+    last_modified: 2026-12-21
   - id: db
     resource: ../../lib/database/database.dart
     title: JournalDb — the storage side

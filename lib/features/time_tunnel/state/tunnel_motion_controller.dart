@@ -62,7 +62,11 @@ class TunnelMotionController extends ChangeNotifier {
 
   double get cameraZ => _depths.zOf(_tau);
 
-  double get maxTau => math.max(0, _depths.weekCount - _farMargin);
+  /// The furthest back the camera goes: a fixed depth short of the year's
+  /// end, so the oldest memories come up close however deep their week is.
+  double get maxTau => _depths.tauOf(
+    math.max(0, _depths.total - _farMargin * tunnelCalendarWeekDepth),
+  );
 
   /// Whether the traveller has moved yet; the hint leaves once they have.
   bool get hasTravelled => _hasTravelled;

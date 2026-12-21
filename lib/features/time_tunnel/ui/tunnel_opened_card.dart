@@ -10,12 +10,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// Turns the card of [placed] to face the reader: its full text, and the
 /// two marks that give the memory more or less room. [onMark] is called
-/// each time the mark changes; the week stretches behind the card.
+/// each time the mark changes and answers whether it was saved; the week
+/// stretches behind the card.
 Future<void> showTunnelOpenedCard(
   BuildContext context, {
   required TunnelPlacedMoment placed,
   required String kindLine,
-  required ValueChanged<TunnelMark> onMark,
+  required Future<bool> Function(TunnelMark mark) onMark,
 }) {
   final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return showGeneralDialog<void>(
@@ -68,7 +69,7 @@ class TunnelOpenedCard extends StatefulWidget {
   /// The current the moment hangs on and its date, or the kind and length
   /// of a finished project.
   final String kindLine;
-  final ValueChanged<TunnelMark> onMark;
+  final Future<bool> Function(TunnelMark mark) onMark;
 
   @override
   State<TunnelOpenedCard> createState() => _TunnelOpenedCardState();
@@ -80,10 +81,23 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
   /// The widest the opened card gets, in logical pixels.
   static const double _maxWidth = 340;
 
-  void _toggle(TunnelMark mark) {
-    final next = _mark == mark ? TunnelMark.none : mark;
-    setState(() => _mark = next);
-    widget.onMark(next);
+  /// True while a mark is being saved: one change at a time.
+  bool _saving = false;
+
+  Future<void> _toggle(TunnelMark mark) async {
+    if (_saving) return;
+    final previous = _mark;
+    setState(() {
+      _mark = previous == mark ? TunnelMark.none : mark;
+      _saving = true;
+    });
+    final saved = await widget.onMark(_mark);
+    if (!mounted) return;
+    setState(() {
+      // Not saved: the buttons show what is stored again.
+      if (!saved) _mark = previous;
+      _saving = false;
+    });
   }
 
   @override
