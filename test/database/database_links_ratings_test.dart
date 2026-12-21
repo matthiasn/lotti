@@ -302,6 +302,29 @@ void main() {
             (await db!.getLinkedEntities(parent.meta.id)).map((e) => e.meta.id),
             ['public-child'],
           );
+          // Bookkeeping reads past the filter while private entries hide.
+          expect(
+            (await db!.getLinkedEntitiesIncludingPrivate(
+              parent.meta.id,
+            )).map((e) => e.meta.id),
+            ['private-child', 'public-child'],
+          );
+          expect(
+            (await db!.getBulkLinkedEntities({
+              parent.meta.id,
+            }))[parent.meta.id]!.map((e) => e.meta.id),
+            ['public-child'],
+          );
+          expect(
+            (await db!.getBulkLinkedEntitiesIncludingPrivate({
+              parent.meta.id,
+            }))[parent.meta.id]!.map((e) => e.meta.id),
+            ['private-child', 'public-child'],
+          );
+          expect(
+            await db!.getBulkLinkedEntitiesIncludingPrivate({'no-links'}),
+            {'no-links': isEmpty},
+          );
 
           await db!.upsertConfigFlag(privateConfig.copyWith(status: true));
           expect(

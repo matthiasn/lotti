@@ -5,7 +5,7 @@ description: How the images and recordings of a task or event that never got the
 resource: ../../../lib/features/ai/backfill
 tags: [ai, backfill, image-analysis, transcription, audio-summary, suggestions, agents]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-10-20T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-21T18:00:00Z }
 stale_after: 2026-12-26
 sources:
   - id: rule
@@ -15,11 +15,11 @@ sources:
   - id: detector
     resource: ../../../lib/features/ai/backfill/inference_backfill_detector.dart
     title: InferenceBackfillDetector
-    last_modified: 2026-12-11
+    last_modified: 2026-12-21
   - id: queue
     resource: ../../../lib/features/ai/backfill/inference_backfill_queue.dart
     title: InferenceBackfillQueue
-    last_modified: 2026-12-11
+    last_modified: 2026-12-21
   - id: providers
     resource: ../../../lib/features/ai/backfill/inference_backfill_providers.dart
     title: Scan, dismissals and the suggestion list
@@ -263,7 +263,15 @@ The detector and the queue take an **event** as their subject as well as a
 task. Besides the rows on its agent card, three moments are themselves the
 yes, each calling
 `InferenceBackfillQueue.enqueueAllMissing`, which scans the event and queues
-every candidate at once:
+every candidate at once. That scan reads past the private filter
+(`scan(includePrivate: true)`): it shows nothing, and the automatic triggers
+analyse a private photo the moment it is added, so a memo marked private is
+not left out while private entries are hidden. The suggestion list still
+scans with the filter, so it never shows an entry the user hid. Whatever the
+scan, the AI responses that decide whether an entry still misses its inference
+are read unfiltered (`getBulkLinkedEntitiesIncludingPrivate`), in the scan and
+in `isStillMissing`: a private photo's analysis is private too, and must not
+make the photo look unanalysed:
 
 - assigning an agent to an existing event by hand
   (`showAssignEventAgentPicker`), once `createEventAgent` succeeds;
@@ -280,7 +288,23 @@ every candidate at once:
   subscription (`EventAgentService.restoreSubscriptions`) and then — awaiting only
   each scan, one event at a time — catches up the events it restored — a photo or
   voice memo whose run the app closed before, or that synced in while it was
-  closed, is picked up without the user doing anything. The consent gate and every run-time check above still
+  closed, is picked up without the user doing anything.
+
+A fourth moment queues one photo rather than the whole event: a gallery photo
+the journal already held, picked again for an event or a task. Its entry id
+is a v5 uuid of the asset, so the import links the existing row instead of
+creating one, and `AutomaticImageAnalysisTrigger` — which fires only for a
+row the import created — never sees it. The picker's `onExisting` hands it to
+`EntryCreationService.catchUpExistingImage`, which calls
+`enqueueAllMissing(subject, entryId: photo)`: queued only when that photo
+misses its analysis and the subject's automation would run it. Before that,
+the same callback files the photo in the subject's category when it has none
+(`EntryCategoryMove.adoptInto` → `JournalRepository.adoptCategoryOf`): the
+import itself cannot, since `createDbEntity` writes with `overwrite: false`
+and leaves an existing row as it is. A photo already in a category keeps it.
+The adoption runs in turn with the subject's category moves, so a move that
+clears the subject between its read and its write cannot leave the photo in
+the category the subject left. The consent gate and every run-time check above still
 apply, so a category with automatic inference off catches up on nothing, and
 the queue stays sequential. Text needs no backfill: the agent's creation wake
 reads the event's notes itself.
@@ -297,8 +321,9 @@ flowchart LR
   Category["category given to an event"] -->|no agent, category default| Create
   Category -->|always| All
   Start["app start: restoreSubscriptions"] --> All
+  Again["photo picked again<br/>(onExisting)"] -->|that photo only| All
   Create --> All["enqueueAllMissing(eventId)"]
-  All --> Scan["detector.scan(eventId)<br/>gate per kind"]
+  All --> Scan["detector.scan(eventId)<br/>private included, gate per kind"]
   Scan --> Queue["InferenceBackfillQueue<br/>one job at a time"]
   Queue --> Runs["image analysis framed by the event<br/>transcription, summary"]
   Runs --> Wake["event agent reads the results"]

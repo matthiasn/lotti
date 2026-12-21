@@ -74,6 +74,17 @@ class EntryCategoryMove {
         return true;
       });
 
+  /// Files [entryId], just linked to [subjectId], in [subjectId]'s category
+  /// when it is in none ([JournalRepository.adoptCategoryOf]) — in turn with
+  /// [subjectId]'s moves, so a move that clears or changes the subject's
+  /// category cannot land between that read and the write and leave the
+  /// entry in the category the subject left.
+  Future<void> adoptInto(String entryId, {required String subjectId}) =>
+      _oneAtATime(
+        subjectId,
+        () => _journalRepository.adoptCategoryOf(entryId, subjectId: subjectId),
+      );
+
   /// Finishes every move the app died in the middle of. A recorded move is
   /// finished while its entry holds the recorded category — the entry's own
   /// write landed — and dropped otherwise: one never begun, or overtaken by
@@ -139,8 +150,9 @@ class EntryCategoryMove {
     }
   }
 
-  /// Writes [categoryId] on everything that follows [entryId], each write
-  /// skipped where the row already holds it, then drops the project links
+  /// Writes [categoryId] on everything that follows [entryId] — private
+  /// entries too, whether or not they are shown — each write skipped where
+  /// the row already holds it, then drops the project links
   /// the move left across categories. Whether every row that is still
   /// there took the category.
   Future<bool> _follow(String entryId, String? categoryId) async {
@@ -149,9 +161,12 @@ class EntryCategoryMove {
     final subject = entry is RelationshipEntry || entry is GoalEntry;
     final tasks = <Task>[if (entry is Task) entry];
     final checkIns = <CheckInEntry>[];
-    for (final linked in await _journalRepository.getLinkedEntities(
-      linkedTo: entryId,
-    )) {
+    // Unfiltered: an entry marked private belongs to what it is linked from
+    // just as much while private entries are hidden from view.
+    for (final linked
+        in await _journalRepository.getLinkedEntitiesIncludingPrivate(
+          linkedTo: entryId,
+        )) {
       if (subject && _isOwnFiling(linked)) continue;
       switch (await _setCategory(linked, categoryId)) {
         case true:
@@ -219,9 +234,10 @@ class EntryCategoryMove {
   /// not held, and keeps its own category.
   Future<bool> _heldFollow(CheckInEntry checkIn, String? categoryId) async {
     var complete = true;
-    for (final held in await _journalRepository.getLinkedEntities(
-      linkedTo: checkIn.meta.id,
-    )) {
+    for (final held
+        in await _journalRepository.getLinkedEntitiesIncludingPrivate(
+          linkedTo: checkIn.meta.id,
+        )) {
       if (!isCheckInEntryKind(held)) continue;
       if (await _setCategory(held, categoryId) == false) complete = false;
     }

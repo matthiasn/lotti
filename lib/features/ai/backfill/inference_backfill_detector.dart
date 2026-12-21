@@ -45,7 +45,14 @@ class InferenceBackfillDetector {
   /// ([ProfileAutomationService.hasAutomatedSkillType]). That is the consent
   /// the automatic triggers rely on; a backfill offers what they would have
   /// done, not more.
-  Future<InferenceBackfillScan> scan(String subjectId) async {
+  ///
+  /// Entries marked private are left out while private entries are hidden,
+  /// since a scan feeds suggestions the user sees — unless [includePrivate]
+  /// asks for them, for a catch-up that runs without showing anything.
+  Future<InferenceBackfillScan> scan(
+    String subjectId, {
+    bool includePrivate = false,
+  }) async {
     final subject = await _db.journalEntityById(subjectId);
     if (subject == null ||
         subject.meta.deletedAt != null ||
@@ -53,7 +60,10 @@ class InferenceBackfillDetector {
       return InferenceBackfillScan.empty;
     }
 
-    final media = (await _db.getLinkedEntities(subjectId))
+    final linked = includePrivate
+        ? await _db.getLinkedEntitiesIncludingPrivate(subjectId)
+        : await _db.getLinkedEntities(subjectId);
+    final media = linked
         .where((entry) => entry is JournalImage || entry is JournalAudio)
         .toList();
     final mediaIds = {for (final entry in media) entry.meta.id};
@@ -106,11 +116,14 @@ class InferenceBackfillDetector {
         candidate.kind;
   }
 
-  /// The AI responses linked from each of [entryIds], in one bulk read.
+  /// The AI responses linked from each of [entryIds], in one bulk read,
+  /// private ones included whether or not they are shown.
   Future<Map<String, List<AiResponseEntry>>> _responsesByEntryId(
     Set<String> entryIds,
   ) async {
-    final linked = await _db.getBulkLinkedEntities(entryIds);
+    // Unfiltered: an analysis hidden as private, as a private photo's is,
+    // still exists, and running it again would only pay twice.
+    final linked = await _db.getBulkLinkedEntitiesIncludingPrivate(entryIds);
     return {
       for (final MapEntry(:key, :value) in linked.entries)
         key: value.whereType<AiResponseEntry>().toList(),

@@ -38,10 +38,12 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   assigned, the agent catches up: photos and voice memos the event already
   holds are analysed and transcribed straight away. Setting the category of
   an event that already holds photos does the same, with or without an
-  agent, and a photo whose analysis never ran is offered in the agent's card
-  as a row to run it. When the category's automatic inference is off, or no AI
-  profile analyses photos or transcribes recordings on its own, the card
-  says so and offers **Edit category** — nothing runs until that changes.
+  agent, after filing its notes, photos and voice memos in it; a photo added
+  later takes it too, as does one picked again from the gallery with none of
+  its own. A photo whose analysis never ran is offered in the agent's card as
+  a row to run it. When the category's automatic inference is off, or no AI
+  profile analyses photos or transcribes recordings on its own, the card says
+  so and offers **Edit category** — nothing runs until that changes.
   While anything on the event is being analysed or transcribed, the bar at
   the bottom shows the same AI running animation as a task's.
 - **Describes a photo for what it shows.** A photo added to an event is

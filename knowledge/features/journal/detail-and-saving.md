@@ -5,7 +5,7 @@ description: The two-state detail machine, Markdown-aware rich-text paste, the s
 resource: ../../../lib/features/journal/state/entry_controller.dart
 tags: [journal, entry-controller, editor, drafts, datetime]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-04T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-21T18:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: controller
@@ -15,7 +15,7 @@ sources:
   - id: category-move
     resource: ../../../lib/logic/repositories/entry_category_move.dart
     title: EntryCategoryMove — an entry and what belongs to it, moved across a crash
-    last_modified: 2026-10-04
+    last_modified: 2026-12-21
   - id: category-move-spec
     resource: ../../../specs/tla/TaskCategoryMove.tla
     title: TaskCategoryMove — a task's category move, model-checked
@@ -175,7 +175,8 @@ or sync set since the page loaded is kept (see
 
 - **Updating a category from the detail controller moves everything that
   belongs to the entry with it** (`EntryCategoryMove`): the entries linked from
-  it, a task's checklists and their items — not one another task shows too —
+  it — private ones too, whether or not private entries are shown, since the
+  flag only changes what browsing surfaces — a task's checklists and their items — not one another task shows too —
   and, last, the project link of a moved task whose project is not in the new
   category. The move is recorded in the settings database before its first
   write and finished at the next start if the app died in it, while the entry

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
 import 'package:lotti/features/journal/create/create_entry.dart'
     as create_entry;
 import 'package:lotti/features/journal/ui/widgets/create/create_entry_action_modal.dart';
@@ -12,6 +13,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/image_analysis_trigger.dart';
 import 'package:lotti/logic/image_import.dart' as image_import;
 import 'package:lotti/logic/repositories/checklist_repository.dart';
+import 'package:lotti/logic/repositories/entry_category_move.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -139,7 +141,9 @@ class EntryCreationService {
     return result.checklist;
   }
 
-  /// Opens the platform image picker and imports the selected images.
+  /// Opens the platform image picker and imports the selected images. A
+  /// photo the journal already held is linked to [linkedId] again rather
+  /// than imported, and catches up through [catchUpExistingImage].
   Future<void> importImage(
     BuildContext context, {
     String? linkedId,
@@ -151,7 +155,47 @@ class EntryCreationService {
       linkedId: linkedId,
       categoryId: categoryId,
       analysisTrigger: analysisTrigger,
+      onExisting: catchUpExistingImage(linkedId),
     );
+  }
+
+  /// What a picture the journal already held, linked to [subjectId] again by
+  /// an import, goes through to catch up with a new one: it is filed in
+  /// [subjectId]'s category when it is in none, in turn with the subject's
+  /// category moves ([EntryCategoryMove.adoptInto]), then gets the analysis
+  /// [subjectId]'s automation would have run, when it has none — the
+  /// automatic trigger only fires for a picture an import created. Only that
+  /// picture is queued, and only what the subject's category consents to
+  /// ([InferenceBackfillQueue.enqueueAllMissing]). Null without a subject,
+  /// or without a [Ref].
+  Future<void> Function(String entryId)? catchUpExistingImage(
+    String? subjectId,
+  ) {
+    final ref = _ref;
+    if (ref == null || subjectId == null) return null;
+    // Read when a picked photo turns out to exist, not when the picker opens.
+    // A scope torn down before or during a step (a profile switch), or any
+    // other failure, ends this photo's catch-up quietly and is logged, so the
+    // picker carries on with the photos left.
+    return (entryId) async {
+      try {
+        if (!ref.mounted) return;
+        await ref
+            .read(entryCategoryMoveProvider)
+            .adoptInto(entryId, subjectId: subjectId);
+        if (!ref.mounted) return;
+        await ref
+            .read(inferenceBackfillQueueProvider.notifier)
+            .enqueueAllMissing(subjectId, entryId: entryId);
+      } catch (exception, stackTrace) {
+        _domainLogger.error(
+          LogDomain.persistence,
+          exception,
+          stackTrace: stackTrace,
+          subDomain: 'catchUpExistingImage',
+        );
+      }
+    };
   }
 
   /// Opens the "create entry" menu modal — the long-tail items the task
