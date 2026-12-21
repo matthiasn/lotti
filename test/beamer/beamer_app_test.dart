@@ -3852,10 +3852,25 @@ void main() {
       );
     });
 
+    test('a person editor slides the bar away, adding someone included', () {
+      expect(
+        peopleRouteHidesBottomNav(peopleLocationFor('/people/anna/edit')),
+        isTrue,
+      );
+      expect(
+        peopleRouteHidesBottomNav(peopleLocationFor('/people/new')),
+        isTrue,
+      );
+      expect(
+        peopleRouteHidesBottomNav(peopleLocationFor('/people//edit')),
+        isFalse,
+      );
+    });
+
     // Malformed shapes render the list, and the list must keep its tab bar.
     test('unknown sub-routes and deeper paths keep the bar', () {
       expect(
-        peopleRouteHidesBottomNav(peopleLocationFor('/people/anna/edit')),
+        peopleRouteHidesBottomNav(peopleLocationFor('/people/anna/unknown')),
         isFalse,
       );
       expect(

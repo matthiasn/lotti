@@ -528,6 +528,7 @@ state decide what the bottom edge belongs to, following one product rule:
 | `settingsRouteHidesBottomNav` | AI and Agents sections, settings leaves (except Sections), entity editors | Bar **slides away** |
 | `projectsRouteHidesBottomNav` | `/projects/<id>` | Bar **slides away** |
 | `goalsRouteHidesBottomNav` | `/goals/create`, `/goals/details/<id>[/chat\|/edit]` | Bar **slides away** |
+| `peopleRouteHidesBottomNav` | `/people/<id>[/chat\|/edit]`, `/people/new`, `/people/<id>/check-ins/<id>` | Bar **slides away** — launcher row with its add-person and assistant buttons goes with it |
 
 Removal and slide-away differ on purpose: a page that docks its own bar can
 swap instantly, while a page that replaces the bar with nothing would read as a
