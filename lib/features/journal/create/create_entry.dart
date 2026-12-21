@@ -1,4 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/agents/agent_config.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
@@ -371,14 +375,10 @@ Future<void> autoAssignCategoryAgentWith(
   Task task, {
   required DomainLogger domainLogger,
 }) async {
-  final categoryId = task.meta.categoryId;
-  final category = categoryId == null
-      ? null
-      : getIt<EntitiesCacheService>().getCategoryById(categoryId);
   final result = await assignCategoryDefaultTaskAgent(
     service: service,
     task: task,
-    category: category,
+    category: _categoryById(task.meta.categoryId),
   );
   if (result.status == TaskAgentAssignmentStatus.failed) {
     domainLogger.error(
@@ -397,21 +397,31 @@ Future<void> autoAssignCategoryAgentWith(
 /// from one without an agent — and after a task linked to an entry took
 /// that entry's category, which only the stored copy carries. With
 /// [categoryId] nothing happens once a later move has taken the task out of
-/// that category meanwhile. Nothing happens either when the task has an
-/// agent already or is no longer a task. A failure is reported to
-/// [domainLogger]: the task itself has landed.
+/// that category meanwhile. Nothing happens either when the task is no
+/// longer a task. A task that has an agent already keeps it; when [moved]
+/// into [categoryId] from another, the agent's automatic-updates switch is
+/// set to the category's `automaticAgentWakesEnabled`, the value an agent
+/// created there starts with ([_followCategoryAutomaticUpdates]). A failure
+/// is reported to [domainLogger]: the task itself has landed.
 Future<void> assignStoredTaskCategoryAgent(
   TaskAgentService service,
   JournalDb journalDb,
   String taskId, {
   required DomainLogger domainLogger,
   String? categoryId,
+  bool moved = false,
 }) async {
   try {
-    if (await service.getTaskAgentForTask(taskId) != null) return;
+    final agent = await service.getTaskAgentForTask(taskId);
     final task = await journalDb.journalEntityById(taskId);
     if (task is! Task) return;
     if (categoryId != null && task.meta.categoryId != categoryId) return;
+    if (agent != null) {
+      if (moved && categoryId != null) {
+        await _followCategoryAutomaticUpdates(service, agent, categoryId);
+      }
+      return;
+    }
     await autoAssignCategoryAgentWith(
       service,
       task,
@@ -426,6 +436,34 @@ Future<void> assignStoredTaskCategoryAgent(
       message: 'Failed to assign the category agent of a stored task',
     );
   }
+}
+
+CategoryDefinition? _categoryById(String? categoryId) => categoryId == null
+    ? null
+    : getIt<EntitiesCacheService>().getCategoryById(categoryId);
+
+/// Sets [agent]'s automatic-updates switch to [categoryId]'s
+/// `automaticAgentWakesEnabled`, through [TaskAgentService.updateAutomaticUpdates]
+/// so the agent's runtime follows the switch. Nothing is written when the
+/// switch already matches, the category is unknown, or turning it on would
+/// need an inference setup the user switched off for this agent.
+Future<void> _followCategoryAutomaticUpdates(
+  TaskAgentService service,
+  AgentIdentityEntity agent,
+  String categoryId,
+) async {
+  final category = _categoryById(categoryId);
+  if (category == null) return;
+  final enabled = category.automaticAgentWakesEnabledEffective;
+  if (agent.config.automaticUpdatesEnabledEffective == enabled) return;
+  if (enabled &&
+      agent.config.inferenceSetup?.mode == AgentInferenceSetupMode.disabled) {
+    return;
+  }
+  await service.updateAutomaticUpdates(
+    agentId: agent.agentId,
+    enabled: enabled,
+  );
 }
 
 /// File → New → Task, from the menu bar or its shortcut: a task linked to

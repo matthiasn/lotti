@@ -169,7 +169,9 @@ only when asked.
 
 **It is a seed, not a gate.** The per-task switch in the agent's internals panel
 owns the preference afterwards, so turning this on later does **not** reach back
-into tasks that already exist.
+into tasks that already exist. A task moved into the category is re-seeded,
+as if its agent had been created there
+([task agents](agents/task-agents.md#the-category-seeds-automatic-updates)).
 
 `agentWakeCadence`, the picker under that switch, is the opposite: **live**. It
 decides how often enabled task agents in the category wake on their own — every

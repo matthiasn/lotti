@@ -10,7 +10,9 @@ import 'package:flutter_quill/flutter_quill.dart' show QuillController;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
@@ -63,6 +65,7 @@ import '../../../helpers/target_platform.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../../test_utils/clipboard_test_context.dart';
+import '../../agents/test_data/constants.dart';
 import '../../agents/test_data/entity_factories.dart';
 import '../../agents/ui/ai_summary_card/test_bench.dart';
 import '../../categories/test_utils.dart';
@@ -1385,10 +1388,15 @@ void main() {
           // Every category has a default agent, so only the controller's own
           // checks decide whether one starts.
           when(() => cache.getCategoryById(any())).thenAnswer(
-            (call) => CategoryTestUtils.createTestCategory(
-              id: call.positionalArguments.single as String,
-              defaultTemplateId: 'template-1',
-            ),
+            (call) {
+              final id = call.positionalArguments.single as String;
+              return CategoryTestUtils.createTestCategory(
+                id: id,
+                defaultTemplateId: 'template-1',
+                // Only 'cat_wakes' starts its agents waking on their own.
+                automaticAgentWakesEnabled: id == 'cat_wakes',
+              );
+            },
           );
           getIt.registerSingleton<EntitiesCacheService>(cache);
         });
@@ -1457,6 +1465,114 @@ void main() {
 
           expect(await notifier.updateCategoryId('cat_agent'), isTrue);
           verifyNoAgentCreated();
+        });
+
+        group("a task with an agent follows the new category's automatic "
+            'updates', () {
+          final fromCategory = testTask.copyWith(
+            meta: testTask.meta.copyWith(categoryId: 'cat_before'),
+          );
+
+          void agentWith({bool? automaticUpdates, AgentInferenceSetup? setup}) {
+            when(() => agents.getTaskAgentForTask(taskId)).thenAnswer(
+              (_) async => makeTestIdentity(
+                config: AgentConfig(
+                  automaticUpdatesEnabled: automaticUpdates,
+                  inferenceSetup: setup,
+                ),
+              ),
+            );
+            when(
+              () => agents.updateAutomaticUpdates(
+                agentId: any(named: 'agentId'),
+                enabled: any(named: 'enabled'),
+              ),
+            ).thenAnswer((_) async {});
+          }
+
+          void verifyNoSwitch() => verifyNever(
+            () => agents.updateAutomaticUpdates(
+              agentId: any(named: 'agentId'),
+              enabled: any(named: 'enabled'),
+            ),
+          );
+
+          test(
+            'switches it on when the new category wakes its agents',
+            () async {
+              agentWith(automaticUpdates: false);
+              final notifier = await controllerFor(fromCategory);
+
+              expect(await notifier.updateCategoryId('cat_wakes'), isTrue);
+              verify(
+                () => agents.updateAutomaticUpdates(
+                  agentId: kTestAgentId,
+                  enabled: true,
+                ),
+              ).called(1);
+              verifyNoAgentCreated();
+            },
+          );
+
+          test(
+            "switches it off when the new category doesn't wake its agents",
+            () async {
+              agentWith(automaticUpdates: true);
+              final notifier = await controllerFor(
+                testTask.copyWith(
+                  meta: testTask.meta.copyWith(categoryId: 'cat_wakes'),
+                ),
+              );
+
+              expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+              verify(
+                () => agents.updateAutomaticUpdates(
+                  agentId: kTestAgentId,
+                  enabled: false,
+                ),
+              ).called(1);
+            },
+          );
+
+          test('writes nothing when the switch already matches', () async {
+            agentWith(automaticUpdates: true);
+            final notifier = await controllerFor(fromCategory);
+
+            expect(await notifier.updateCategoryId('cat_wakes'), isTrue);
+            verifyNoSwitch();
+          });
+
+          test(
+            'keeps the per-task choice when the same category is picked again',
+            () async {
+              agentWith(automaticUpdates: false);
+              final notifier = await controllerFor(
+                testTask.copyWith(
+                  meta: testTask.meta.copyWith(categoryId: 'cat_wakes'),
+                ),
+              );
+
+              expect(await notifier.updateCategoryId('cat_wakes'), isTrue);
+              verifyNoSwitch();
+            },
+          );
+
+          test(
+            'leaves it off when the agent has its inference switched off',
+            () async {
+              agentWith(
+                automaticUpdates: false,
+                setup: const AgentInferenceSetup(
+                  mode: AgentInferenceSetupMode.disabled,
+                  origin: AgentInferenceSetupOrigin.user,
+                ),
+              );
+              final notifier = await controllerFor(fromCategory);
+
+              expect(await notifier.updateCategoryId('cat_wakes'), isTrue);
+              verifyNoSwitch();
+            },
+          );
         });
 
         test('moved from another category without an agent, starts the new '

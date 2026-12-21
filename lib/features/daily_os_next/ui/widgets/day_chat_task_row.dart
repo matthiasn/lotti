@@ -61,6 +61,8 @@ class DayChatTaskRow extends ConsumerWidget {
                   container.read(journalDbProvider),
                   taskId,
                   categoryId: categoryId,
+                  // The crumb reports only a change of category.
+                  moved: true,
                   domainLogger: container.read(domainLoggerProvider),
                 );
               },

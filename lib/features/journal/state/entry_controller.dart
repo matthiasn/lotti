@@ -251,7 +251,8 @@ class EntryController extends AsyncNotifier<EntryState?> {
   /// recorded first, so one the app dies in is finished at the next start.
   /// A task moved into a category — its first, or from one without an
   /// agent — gets that category's default task agent, as it would have had
-  /// it been created there, unless it has an agent already
+  /// it been created there; one that has an agent already keeps it, its
+  /// automatic-updates switch set to the new category's
   /// ([assignStoredTaskCategoryAgent]). An event given a category gets that category's default
   /// event agent the same way, and its media catch up
   /// ([_assignCategoryEventAgent]). Returns whether this entry's own write
@@ -268,6 +269,7 @@ class EntryController extends AsyncNotifier<EntryState?> {
           _journalDb,
           id,
           categoryId: categoryId,
+          moved: before.meta.categoryId != categoryId,
           domainLogger: ref.read(domainLoggerProvider),
         );
       } else if (before is JournalEvent) {

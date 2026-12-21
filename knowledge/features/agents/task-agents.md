@@ -285,6 +285,15 @@ dropped and which only a transcript wake can then title.
 the agent's internals panel owns it from then on, and a later category edit does
 not reach back into existing agents.
 
+**Moving the task to another category re-seeds it.** A task that keeps its
+agent through a move gets the switch an agent created in the new category would
+start with (`_followCategoryAutomaticUpdates`, from
+`assignStoredTaskCategoryAgent`). The write goes through
+`TaskAgentService.updateAutomaticUpdates`, so the orchestrator follows the
+switch, and switching on owes the usual single catch-up wake when the report is
+stale or missing. Re-picking the task's own category changes nothing, and an
+agent whose inference setup the user switched off is not switched on.
+
 **How often an enabled agent wakes is a different, live setting** — its wake
 cadence: the task's own choice under that switch, else the category's, else the
 device default (*at most hourly*). Unlike the seed, a category's cadence reaches
