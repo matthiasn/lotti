@@ -191,7 +191,8 @@ bool habitsRouteHidesBottomNav(BeamLocation<dynamic>? location) {
 
 /// True when the PEOPLE beamer location points at one person's own pages —
 /// their detail page (`/people/<id>`), their agent chat
-/// (`/people/<id>/chat`) or one of their check-ins
+/// (`/people/<id>/chat`), their editor (`/people/<id>/edit`, and
+/// `/people/new` for adding someone) or one of their check-ins
 /// (`/people/<id>/check-ins/<checkInId>`).
 ///
 /// Both are terminal pages you navigate *to*, so they slide the bar away for
@@ -215,7 +216,9 @@ bool peopleRouteHidesBottomNav(BeamLocation<dynamic>? location) {
   if (segments.isEmpty || segments.first != 'people') return false;
   return switch (segments.length) {
     2 => segments[1].isNotEmpty,
-    3 => segments[1].isNotEmpty && segments[2] == 'chat',
+    3 =>
+      segments[1].isNotEmpty &&
+          (segments[2] == 'chat' || segments[2] == 'edit'),
     4 =>
       segments[1].isNotEmpty &&
           segments[2] == 'check-ins' &&
