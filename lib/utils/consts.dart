@@ -30,6 +30,8 @@ const enableQueryChatFlag = 'enable_query_chat';
 const enableAiSummaryTtsFlag = 'enable_ai_summary_tts';
 const enableCompanionFlag = 'enable_companion';
 const enableFrontAgentFlag = 'enable_front_agent';
+const enableHomeWidgetsFlag = 'enable_home_widgets';
+const homeWidgetTitlesFlag = 'home_widget_titles';
 const resendAttachments = 'resend_attachments';
 const enableLoggingFlag = 'enable_logging';
 

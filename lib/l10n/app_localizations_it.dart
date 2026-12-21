@@ -4418,6 +4418,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mostra la pagina Habits nella navigazione principale. Traccia e gestisci le tue abitudini quotidiane qui.';
 
   @override
+  String get configFlagEnableHomeWidgets => 'Widget della schermata Home';
+
+  @override
+  String get configFlagEnableHomeWidgetsDescription =>
+      'Mostra i pulsanti di cattura, le attività in scadenza e le abitudini di oggi nei widget della schermata Home di iPhone e iPad.';
+
+  @override
   String get configFlagEnableLogging => 'Abilita la registrazione';
 
   @override
@@ -4492,6 +4499,13 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get configFlagEnableWhatsNewDescription =>
       'Evidenzia nuove funzionalità e modifiche all\'interno dell\'albero Impostazioni.';
+
+  @override
+  String get configFlagHomeWidgetTitles => 'Titoli delle attività nei widget';
+
+  @override
+  String get configFlagHomeWidgetTitlesDescription =>
+      'Mostra i titoli delle attività in scadenza nei widget della schermata Home, dove chiunque veda il telefono può leggerli.';
 
   @override
   String get configFlagPrivate => 'Mostrare voci private?';
@@ -10405,6 +10419,53 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get historyUntitled => 'Senza titolo';
+
+  @override
+  String get homeWidgetHabits => 'Abitudini di oggi';
+
+  @override
+  String homeWidgetMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count altre',
+      one: '+$count altra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeWidgetNoHabits => 'Nessuna abitudine oggi';
+
+  @override
+  String get homeWidgetNote => 'Nota';
+
+  @override
+  String get homeWidgetNothingDue => 'Niente in scadenza';
+
+  @override
+  String get homeWidgetOff => 'Attiva i widget in Lotti';
+
+  @override
+  String get homeWidgetOverdue => 'In ritardo';
+
+  @override
+  String get homeWidgetPhoto => 'Foto';
+
+  @override
+  String get homeWidgetStale => 'Apri Lotti per aggiornare';
+
+  @override
+  String get homeWidgetTask => 'Attività';
+
+  @override
+  String get homeWidgetTasksDue => 'Attività in scadenza';
+
+  @override
+  String get homeWidgetToday => 'Oggi';
+
+  @override
+  String get homeWidgetVoice => 'Voce';
 
   @override
   String get imageGenerationError => 'Non è riuscito a generare immagine';

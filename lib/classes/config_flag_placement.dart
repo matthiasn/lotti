@@ -93,6 +93,8 @@ const Map<ConfigFlagGroup, List<String>> configFlagGroups = {
     enableAiStreamingFlag,
     enableAiSummaryTtsFlag,
     enableMatrixFlag,
+    enableHomeWidgetsFlag,
+    homeWidgetTitlesFlag,
   ],
   ConfigFlagGroup.advanced: [
     enableQueryChatFlag,

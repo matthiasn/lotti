@@ -4360,6 +4360,13 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vis siden Vaner i hovednavigationen. Følg og styr dine daglige vaner her.';
 
   @override
+  String get configFlagEnableHomeWidgets => 'Widgets på hjemmeskærmen';
+
+  @override
+  String get configFlagEnableHomeWidgetsDescription =>
+      'Vis optageknapper, forfaldne opgaver og dagens vaner i widgets på hjemmeskærmen på iPhone og iPad.';
+
+  @override
   String get configFlagEnableLogging => 'Aktiver logning';
 
   @override
@@ -4432,6 +4439,13 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get configFlagEnableWhatsNewDescription =>
       'Fremhæv nye funktioner og ændringer i indstillingstræet.';
+
+  @override
+  String get configFlagHomeWidgetTitles => 'Opgavetitler i widgets';
+
+  @override
+  String get configFlagHomeWidgetTitlesDescription =>
+      'Vis titlerne på dine forfaldne opgaver i widgets på hjemmeskærmen, hvor alle, der ser din telefon, kan læse dem.';
 
   @override
   String get configFlagPrivate => 'Vise private indsendelser?';
@@ -10280,6 +10294,47 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get historyUntitled => 'Uden titel';
+
+  @override
+  String get homeWidgetHabits => 'Vaner i dag';
+
+  @override
+  String homeWidgetMore(int count) {
+    return '+$count mere';
+  }
+
+  @override
+  String get homeWidgetNoHabits => 'Ingen vaner i dag';
+
+  @override
+  String get homeWidgetNote => 'Note';
+
+  @override
+  String get homeWidgetNothingDue => 'Intet forfalder';
+
+  @override
+  String get homeWidgetOff => 'Slå widgets til i Lotti';
+
+  @override
+  String get homeWidgetOverdue => 'Forsinket';
+
+  @override
+  String get homeWidgetPhoto => 'Foto';
+
+  @override
+  String get homeWidgetStale => 'Åbn Lotti for at opdatere';
+
+  @override
+  String get homeWidgetTask => 'Opgave';
+
+  @override
+  String get homeWidgetTasksDue => 'Forfaldne opgaver';
+
+  @override
+  String get homeWidgetToday => 'I dag';
+
+  @override
+  String get homeWidgetVoice => 'Tale';
 
   @override
   String get imageGenerationError => 'Kunne ikke generere billede';

@@ -4344,6 +4344,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show the Habits page in the main navigation. Track and manage your daily habits here.';
 
   @override
+  String get configFlagEnableHomeWidgets => 'Home screen widgets';
+
+  @override
+  String get configFlagEnableHomeWidgetsDescription =>
+      'Show capture buttons, due tasks and today\'s habits in widgets on the iPhone and iPad home screen.';
+
+  @override
   String get configFlagEnableLogging => 'Enable logging';
 
   @override
@@ -4416,6 +4423,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get configFlagEnableWhatsNewDescription =>
       'Highlight new features and changes inside the Settings tree.';
+
+  @override
+  String get configFlagHomeWidgetTitles => 'Task titles in widgets';
+
+  @override
+  String get configFlagHomeWidgetTitlesDescription =>
+      'Show the titles of your due tasks in home screen widgets, where anyone who sees your phone can read them.';
 
   @override
   String get configFlagPrivate => 'Show private entries?';
@@ -10245,6 +10259,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyUntitled => 'Untitled';
+
+  @override
+  String get homeWidgetHabits => 'Habits today';
+
+  @override
+  String homeWidgetMore(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get homeWidgetNoHabits => 'No habits today';
+
+  @override
+  String get homeWidgetNote => 'Note';
+
+  @override
+  String get homeWidgetNothingDue => 'Nothing due';
+
+  @override
+  String get homeWidgetOff => 'Turn on widgets in Lotti';
+
+  @override
+  String get homeWidgetOverdue => 'Overdue';
+
+  @override
+  String get homeWidgetPhoto => 'Photo';
+
+  @override
+  String get homeWidgetStale => 'Open Lotti to refresh';
+
+  @override
+  String get homeWidgetTask => 'Task';
+
+  @override
+  String get homeWidgetTasksDue => 'Tasks due';
+
+  @override
+  String get homeWidgetToday => 'Today';
+
+  @override
+  String get homeWidgetVoice => 'Voice';
 
   @override
   String get imageGenerationError => 'Failed to generate image';

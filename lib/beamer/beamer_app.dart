@@ -12,6 +12,7 @@ import 'package:lotti/beamer/chrome/recording_strip_shell.dart';
 import 'package:lotti/beamer/chrome/sidebar_activity_summary.dart';
 import 'package:lotti/beamer/desktop_menu.dart';
 import 'package:lotti/beamer/drawer_first_back_button_dispatcher.dart';
+import 'package:lotti/beamer/home_widget_host.dart';
 import 'package:lotti/beamer/locations/calendar_location.dart';
 import 'package:lotti/beamer/locations/events_location.dart';
 import 'package:lotti/beamer/locations/goals_location.dart';

@@ -1,5 +1,10 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-22
+* **Creation**: [Home screen widgets](features/home_widget.md) — the snapshot
+  the app writes into the App Group for the iOS WidgetKit extension, and how
+  widget taps come back into the app.
+
 ## 2026-12-18
 * **Update**: [Processing outbox](features/daily_os_next/processing-outbox.md),
   [Capture and planning](features/daily_os_next/capture-and-planning.md),

@@ -41,7 +41,7 @@ PODS:
     - FlutterMacOS
   - health (13.3.1):
     - Flutter
-  - image_picker_ios (0.0.1):
+  - home_widget (0.0.1):
     - Flutter
   - integration_test (0.0.1):
     - Flutter
@@ -134,7 +134,7 @@ DEPENDENCIES:
   - gal (from `.symlinks/plugins/gal/darwin`)
   - geolocator_apple (from `.symlinks/plugins/geolocator_apple/darwin`)
   - health (from `.symlinks/plugins/health/ios`)
-  - image_picker_ios (from `.symlinks/plugins/image_picker_ios/ios`)
+  - home_widget (from `.symlinks/plugins/home_widget/ios`)
   - integration_test (from `.symlinks/plugins/integration_test/ios`)
   - is_ios_simulator (from `.symlinks/plugins/is_ios_simulator/ios`)
   - just_audio (from `.symlinks/plugins/just_audio/darwin`)
@@ -201,8 +201,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/geolocator_apple/darwin"
   health:
     :path: ".symlinks/plugins/health/ios"
-  image_picker_ios:
-    :path: ".symlinks/plugins/image_picker_ios/ios"
+  home_widget:
+    :path: ".symlinks/plugins/home_widget/ios"
   integration_test:
     :path: ".symlinks/plugins/integration_test/ios"
   is_ios_simulator:
@@ -265,7 +265,7 @@ SPEC CHECKSUMS:
   gal: 49b4e48d0ffca13a414561eff9716a990c6260b6
   geolocator_apple: ab36aa0e8b7d7a2d7639b3b4e48308394e8cef5e
   health: 4decf5d74e8f54c58a8c07a385fc72f629a831d9
-  image_picker_ios: 872ad7b7cb44bf470e7324191b51ee0e26f45cb9
+  home_widget: 54b4f6b36ed8d64cfee594a476225c35c3e45091
   integration_test: 4a889634ef21a45d28d50d622cf412dc6d9f586e
   is_ios_simulator: 1125d89fceb232f353d3ec3602c9a67da6e6aada
   just_audio: 4e391f57b79cad2b0674030a00453ca5ce817eed

@@ -51,6 +51,7 @@ what it does for a user; these describe how it runs.
 * [History](history.md) - the device-local log of opened tasks, entries and other entities, searchable by their current titles.
 * [Keyboard](keyboard.md) - the desktop command layer.
 * [Lockdown](lockdown.md) - the hidden logo menu that narrows the desktop app to one category for demos.
+* [Home screen widgets](home_widget.md) - the iOS widgets, the snapshot they read and how their taps come back.
 * [Onboarding](onboarding.md) - the first-run path and its measurement substrate.
 * [Demo mode](demo.md) - the seeded penguin-logistics play world: manifest lifecycle, exit copy-over, the real-AI nudge.
 * [Recent searches](recent_searches.md) - the device-local list of searches from every section that the mobile sidebar drawer offers again.

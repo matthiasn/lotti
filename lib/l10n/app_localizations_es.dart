@@ -4408,6 +4408,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mostrar la página Hábitos en la navegación principal. Rastrea y administra tus hábitos diarios aquí.';
 
   @override
+  String get configFlagEnableHomeWidgets => 'Widgets de la pantalla de inicio';
+
+  @override
+  String get configFlagEnableHomeWidgetsDescription =>
+      'Muestra botones de captura, las tareas que vencen y los hábitos de hoy en widgets de la pantalla de inicio del iPhone y el iPad.';
+
+  @override
   String get configFlagEnableLogging => 'Habilitar registro';
 
   @override
@@ -4483,6 +4490,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get configFlagEnableWhatsNewDescription =>
       'Resalta nuevas funciones y cambios dentro del árbol de Ajustes.';
+
+  @override
+  String get configFlagHomeWidgetTitles => 'Títulos de tareas en widgets';
+
+  @override
+  String get configFlagHomeWidgetTitlesDescription =>
+      'Muestra los títulos de tus tareas que vencen en los widgets de inicio, donde cualquiera que vea tu teléfono puede leerlos.';
 
   @override
   String get configFlagPrivate => '¿Mostrar entradas privadas?';
@@ -10418,6 +10432,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyUntitled => 'Sin título';
+
+  @override
+  String get homeWidgetHabits => 'Hábitos de hoy';
+
+  @override
+  String homeWidgetMore(int count) {
+    return '+$count más';
+  }
+
+  @override
+  String get homeWidgetNoHabits => 'Sin hábitos hoy';
+
+  @override
+  String get homeWidgetNote => 'Nota';
+
+  @override
+  String get homeWidgetNothingDue => 'Nada vence hoy';
+
+  @override
+  String get homeWidgetOff => 'Activa los widgets en Lotti';
+
+  @override
+  String get homeWidgetOverdue => 'Atrasadas';
+
+  @override
+  String get homeWidgetPhoto => 'Foto';
+
+  @override
+  String get homeWidgetStale => 'Abre Lotti para actualizar';
+
+  @override
+  String get homeWidgetTask => 'Tarea';
+
+  @override
+  String get homeWidgetTasksDue => 'Tareas que vencen';
+
+  @override
+  String get homeWidgetToday => 'Hoy';
+
+  @override
+  String get homeWidgetVoice => 'Voz';
 
   @override
   String get imageGenerationError => 'Error al generar imagen';

@@ -21,6 +21,16 @@ final expectedFlags = <ConfigFlag>{
     status: true,
   ),
   const ConfigFlag(
+    name: enableHomeWidgetsFlag,
+    description: 'Enable home screen widgets?',
+    status: false,
+  ),
+  const ConfigFlag(
+    name: homeWidgetTitlesFlag,
+    description: 'Show task titles in home screen widgets?',
+    status: false,
+  ),
+  const ConfigFlag(
     name: recordLocationFlag,
     description: 'Record geolocation?',
     status: false,

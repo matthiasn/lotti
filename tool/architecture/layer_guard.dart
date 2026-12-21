@@ -78,6 +78,7 @@ const featureOrder = <String>[
   'documents',
   'tasks',
   'habits',
+  'home_widget',
   'goals',
   'projects',
   'daily_os_next',

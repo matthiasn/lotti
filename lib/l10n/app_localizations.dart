@@ -7350,6 +7350,18 @@ abstract class AppLocalizations {
   /// **'Show the Habits page in the main navigation. Track and manage your daily habits here.'**
   String get configFlagEnableHabitsPageDescription;
 
+  /// No description provided for @configFlagEnableHomeWidgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen widgets'**
+  String get configFlagEnableHomeWidgets;
+
+  /// No description provided for @configFlagEnableHomeWidgetsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show capture buttons, due tasks and today\'s habits in widgets on the iPhone and iPad home screen.'**
+  String get configFlagEnableHomeWidgetsDescription;
+
   /// No description provided for @configFlagEnableLogging.
   ///
   /// In en, this message translates to:
@@ -7475,6 +7487,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Highlight new features and changes inside the Settings tree.'**
   String get configFlagEnableWhatsNewDescription;
+
+  /// No description provided for @configFlagHomeWidgetTitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Task titles in widgets'**
+  String get configFlagHomeWidgetTitles;
+
+  /// No description provided for @configFlagHomeWidgetTitlesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the titles of your due tasks in home screen widgets, where anyone who sees your phone can read them.'**
+  String get configFlagHomeWidgetTitlesDescription;
 
   /// No description provided for @configFlagPrivate.
   ///
@@ -17069,6 +17093,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Untitled'**
   String get historyUntitled;
+
+  /// No description provided for @homeWidgetHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits today'**
+  String get homeWidgetHabits;
+
+  /// Last line of the tasks-due home screen widget: how many due tasks the rows above leave out.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String homeWidgetMore(int count);
+
+  /// No description provided for @homeWidgetNoHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits today'**
+  String get homeWidgetNoHabits;
+
+  /// No description provided for @homeWidgetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get homeWidgetNote;
+
+  /// No description provided for @homeWidgetNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due'**
+  String get homeWidgetNothingDue;
+
+  /// No description provided for @homeWidgetOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on widgets in Lotti'**
+  String get homeWidgetOff;
+
+  /// No description provided for @homeWidgetOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get homeWidgetOverdue;
+
+  /// No description provided for @homeWidgetPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get homeWidgetPhoto;
+
+  /// No description provided for @homeWidgetStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Lotti to refresh'**
+  String get homeWidgetStale;
+
+  /// No description provided for @homeWidgetTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get homeWidgetTask;
+
+  /// No description provided for @homeWidgetTasksDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks due'**
+  String get homeWidgetTasksDue;
+
+  /// No description provided for @homeWidgetToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get homeWidgetToday;
+
+  /// No description provided for @homeWidgetVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get homeWidgetVoice;
 
   /// No description provided for @imageGenerationError.
   ///

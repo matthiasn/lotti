@@ -4405,6 +4405,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostre a página Hábitos na navegação principal. Acompanhe e gerencie seus hábitos diários aqui.';
 
   @override
+  String get configFlagEnableHomeWidgets => 'Widgets do ecrã principal';
+
+  @override
+  String get configFlagEnableHomeWidgetsDescription =>
+      'Mostra botões de captura, as tarefas para hoje e os hábitos de hoje em widgets no ecrã principal do iPhone e do iPad.';
+
+  @override
   String get configFlagEnableLogging => 'Habilitar registro';
 
   @override
@@ -4479,6 +4486,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get configFlagEnableWhatsNewDescription =>
       'Destaque novos recursos e alterações na árvore Configurações.';
+
+  @override
+  String get configFlagHomeWidgetTitles => 'Títulos de tarefas nos widgets';
+
+  @override
+  String get configFlagHomeWidgetTitlesDescription =>
+      'Mostra os títulos das tuas tarefas para hoje nos widgets do ecrã principal, onde quem vir o teu telemóvel os pode ler.';
 
   @override
   String get configFlagPrivate => 'Mostrar entradas privadas?';
@@ -10386,6 +10400,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get historyUntitled => 'Sem título';
+
+  @override
+  String get homeWidgetHabits => 'Hábitos de hoje';
+
+  @override
+  String homeWidgetMore(int count) {
+    return '+$count mais';
+  }
+
+  @override
+  String get homeWidgetNoHabits => 'Sem hábitos hoje';
+
+  @override
+  String get homeWidgetNote => 'Nota';
+
+  @override
+  String get homeWidgetNothingDue => 'Nada para hoje';
+
+  @override
+  String get homeWidgetOff => 'Ativa os widgets no Lotti';
+
+  @override
+  String get homeWidgetOverdue => 'Atrasadas';
+
+  @override
+  String get homeWidgetPhoto => 'Foto';
+
+  @override
+  String get homeWidgetStale => 'Abre a Lotti para atualizar';
+
+  @override
+  String get homeWidgetTask => 'Tarefa';
+
+  @override
+  String get homeWidgetTasksDue => 'Tarefas para hoje';
+
+  @override
+  String get homeWidgetToday => 'Hoje';
+
+  @override
+  String get homeWidgetVoice => 'Voz';
 
   @override
   String get imageGenerationError => 'Falha ao gerar imagem';
