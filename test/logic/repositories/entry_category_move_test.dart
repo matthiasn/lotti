@@ -33,6 +33,7 @@ import 'package:lotti/services/notification_service.dart';
 import 'package:lotti/services/outbox_service.dart';
 import 'package:lotti/services/time_service.dart';
 import 'package:lotti/services/vector_clock_service.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -82,7 +83,7 @@ void main() {
   ).thenAnswer((_) async => entity);
 
   void linkedFrom(String id, List<JournalEntity> entries) => when(
-    () => journalRepository.getLinkedEntities(linkedTo: id),
+    () => journalRepository.getLinkedEntitiesIncludingPrivate(linkedTo: id),
   ).thenAnswer((_) async => entries);
 
   void inProject(String taskId, {String? categoryId = projectCategoryId}) =>
@@ -117,7 +118,7 @@ void main() {
       ),
     ).thenAnswer((_) async => true);
     when(
-      () => journalRepository.getLinkedEntities(
+      () => journalRepository.getLinkedEntitiesIncludingPrivate(
         linkedTo: any(named: 'linkedTo'),
       ),
     ).thenAnswer((_) async => const []);
@@ -375,7 +376,9 @@ void main() {
       verifyWrote('memo', otherCategoryId);
       // Only the category is written: no entry is replaced or unlinked.
       verify(
-        () => journalRepository.getLinkedEntities(linkedTo: event.meta.id),
+        () => journalRepository.getLinkedEntitiesIncludingPrivate(
+          linkedTo: event.meta.id,
+        ),
       ).called(1);
       verifyNoMoreInteractions(journalRepository);
       expect(await intents.pending(), isEmpty);
@@ -427,7 +430,7 @@ void main() {
       expect(await categoryMove.move(task.meta.id, otherCategoryId), isFalse);
 
       verifyNever(
-        () => journalRepository.getLinkedEntities(
+        () => journalRepository.getLinkedEntitiesIncludingPrivate(
           linkedTo: any(named: 'linkedTo'),
         ),
       );
@@ -501,6 +504,43 @@ void main() {
         },
       );
     }
+
+    test('a photo picked again for an entry is filed after a move of that '
+        'entry in flight, never between its read and its write', () async {
+      linkedFrom(testTask.meta.id, const []);
+      final steps = <String>[];
+      final taskWrite = Completer<bool>();
+      when(
+        () => journalRepository.updateCategoryId(
+          testTask.meta.id,
+          categoryId: any(named: 'categoryId'),
+        ),
+      ).thenAnswer((_) {
+        steps.add('move the task');
+        return taskWrite.future;
+      });
+      stored(taskIn(null));
+      when(
+        () => journalRepository.adoptCategoryOf(
+          'photo',
+          subjectId: testTask.meta.id,
+        ),
+      ).thenAnswer((_) async => steps.add('file the photo'));
+
+      final clearing = categoryMove.move(testTask.meta.id, null);
+      final adopting = categoryMove.adoptInto(
+        'photo',
+        subjectId: testTask.meta.id,
+      );
+      await pumpEventQueue();
+
+      expect(steps, ['move the task']);
+
+      taskWrite.complete(true);
+      await Future.wait([clearing, adopting]);
+
+      expect(steps, ['move the task', 'file the photo']);
+    });
 
     test('a second move of the entry waits for the first, and its record '
         'stands', () async {
@@ -894,7 +934,7 @@ void main() {
       await categoryMove.replay();
 
       verifyNever(
-        () => journalRepository.getLinkedEntities(
+        () => journalRepository.getLinkedEntitiesIncludingPrivate(
           linkedTo: any(named: 'linkedTo'),
         ),
       );
@@ -912,7 +952,7 @@ void main() {
       await categoryMove.replay();
 
       verifyNever(
-        () => journalRepository.getLinkedEntities(
+        () => journalRepository.getLinkedEntitiesIncludingPrivate(
           linkedTo: any(named: 'linkedTo'),
         ),
       );
@@ -923,7 +963,9 @@ void main() {
       stored(taskIn(otherCategoryId));
       await intents.record(testTask.meta.id, otherCategoryId);
       when(
-        () => journalRepository.getLinkedEntities(linkedTo: testTask.meta.id),
+        () => journalRepository.getLinkedEntitiesIncludingPrivate(
+          linkedTo: testTask.meta.id,
+        ),
       ).thenThrow(StateError('database closed'));
 
       await categoryMove.replay();

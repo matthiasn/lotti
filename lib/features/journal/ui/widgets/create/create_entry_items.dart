@@ -354,6 +354,9 @@ class ImportImageItem extends ConsumerWidget {
           analysisTrigger:
               analysisTrigger ??
               ref.read(automaticImageAnalysisTriggerProvider),
+          onExisting: ref
+              .read(entryCreationServiceProvider)
+              .catchUpExistingImage(linkedFromId),
         );
         if (context.mounted) {
           Navigator.of(context).pop();

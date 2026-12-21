@@ -802,9 +802,15 @@ allowlist holds:
   habit-completion and quantitative reads used by the search reindex, the
   sleep repair sweep and the auto-completion write guard — a guard that could
   not see a private skip would write a second completion over it — and the
-  linked-entries twin (`getLinkedEntitiesIncludingPrivate`) the event agent's
-  follow-up guard reads, so a private linked task still counts as one the
-  agent must not suggest again. The chart
+  linked-entries twin (`getLinkedEntitiesIncludingPrivate`, on `JournalDb`
+  and `JournalRepository`) read by the event agent's follow-up guard, so a
+  private linked task still counts as one the agent must not suggest again;
+  by a category move (`EntryCategoryMove`), so a private note or memo moves
+  with what it is linked from while private entries are hidden; and by the
+  inference catch-up (`InferenceBackfillQueue.enqueueAllMissing`), which
+  shows nothing. Its bulk twin (`getBulkLinkedEntitiesIncludingPrivate`) is
+  how the backfill detector reads what a photo or recording already has, so
+  an analysis hidden as private still counts and is never paid for twice. The chart
   controllers and the Daily OS activity projection refetch on
   `PRIVATE_FLAG_TOGGLED`, so a cached chart does not keep showing rows the
   user just hid.

@@ -333,7 +333,7 @@ class RecordingBackfillQueue extends InferenceBackfillQueue {
   final caughtUp = <String>[];
 
   @override
-  Future<void> enqueueAllMissing(String subjectId) async =>
+  Future<void> enqueueAllMissing(String subjectId, {String? entryId}) async =>
       caughtUp.add(subjectId);
 }
 

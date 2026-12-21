@@ -2,9 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai/skill_assignment.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/conversions.dart';
+import 'package:lotti/database/database.dart';
+import 'package:lotti/database/journal_db/config_flags.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill_detector.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
@@ -16,11 +21,13 @@ import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/entity_factories.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
 import '../test_utils.dart';
 import 'backfill_fixtures.dart';
 
@@ -245,7 +252,7 @@ void main() {
 
   group('enqueueAllMissing', () {
     test('queues every candidate the scan finds, without asking', () async {
-      when(() => detector.scan(_eventId)).thenAnswer(
+      when(() => detector.scan(_eventId, includePrivate: true)).thenAnswer(
         (_) async => InferenceBackfillScan(
           candidates: [_candidate('a'), _candidate('b')],
           watchedIds: const {_eventId, 'a', 'b'},
@@ -268,7 +275,7 @@ void main() {
 
     test('a catch-up replayed while the first is queued — the category set '
         'twice in a row — runs each photo once', () async {
-      when(() => detector.scan(_eventId)).thenAnswer(
+      when(() => detector.scan(_eventId, includePrivate: true)).thenAnswer(
         (_) async => InferenceBackfillScan(
           candidates: [_candidate('a')],
           watchedIds: const {_eventId, 'a'},
@@ -302,9 +309,36 @@ void main() {
       ).called(1);
     });
 
+    test('with an entry, queues that entry alone', () async {
+      when(() => detector.scan(_eventId, includePrivate: true)).thenAnswer(
+        (_) async => InferenceBackfillScan(
+          candidates: [_candidate('a'), _candidate('b')],
+          watchedIds: const {_eventId, 'a', 'b'},
+        ),
+      );
+
+      await queue().enqueueAllMissing(_eventId, entryId: 'b');
+      await queue().idle;
+
+      verify(
+        () => runner.runImageAnalysis(
+          imageEntryId: 'b',
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: _eventId,
+        ),
+      ).called(1);
+      verifyNever(
+        () => runner.runImageAnalysis(
+          imageEntryId: 'a',
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: any(named: 'linkedTaskId'),
+        ),
+      );
+    });
+
     test('an event without photos queues nothing', () async {
       when(
-        () => detector.scan(_eventId),
+        () => detector.scan(_eventId, includePrivate: true),
       ).thenAnswer((_) async => InferenceBackfillScan.empty);
 
       await queue().enqueueAllMissing(_eventId);
@@ -321,7 +355,8 @@ void main() {
     });
 
     test('logs a failed scan instead of throwing', () async {
-      when(() => detector.scan(_eventId)).thenThrow(StateError('db closed'));
+      when(() => detector.scan(_eventId, includePrivate: true))
+          .thenThrow(StateError('db closed'));
 
       await queue().enqueueAllMissing(_eventId);
 
@@ -545,7 +580,7 @@ void main() {
       () => db.getLinkedEntities(_taskId),
     ).thenAnswer((_) async => [backfillImage(id: 'img')]);
     when(
-      () => db.getBulkLinkedEntities({'img'}),
+      () => db.getBulkLinkedEntitiesIncludingPrivate({'img'}),
     ).thenAnswer((_) async => const {});
     when(
       () => service.hasAutomatedSkillType(
@@ -561,5 +596,256 @@ void main() {
         );
 
     expect(scan.candidates.map((c) => c.entryId), ['img']);
+  });
+
+  group('an event given its category late, against a real database', () {
+    const category = 'cat-late';
+    late JournalDb realDb;
+    late MockProfileAutomationResolver resolver;
+    late MockSkillInferenceRunner realRunner;
+    late ProviderContainer wired;
+
+    InferenceBackfillQueue wiredQueue() =>
+        wired.read(inferenceBackfillQueueProvider.notifier);
+
+    Future<void> put(JournalEntity entity, {String? linkedFrom}) async {
+      await realDb.upsertJournalDbEntity(toDbEntity(entity));
+      if (linkedFrom == null) return;
+      await realDb.upsertEntryLink(
+        EntryLink.basic(
+          id: 'link-${entity.meta.id}',
+          fromId: linkedFrom,
+          toId: entity.meta.id,
+          createdAt: testFixedDate,
+          updatedAt: testFixedDate,
+          vectorClock: null,
+        ),
+      );
+    }
+
+    /// The category, its automatic-inference switch at [automatic].
+    Future<void> fileIn({required bool? automatic}) =>
+        realDb.upsertCategoryDefinition(
+          categoryMindfulness.copyWith(
+            id: category,
+            automaticInferenceEnabled: automatic,
+          ),
+        );
+
+    /// The event's profile automates image analysis and transcription.
+    void profileAutomatesBoth() {
+      when(() => resolver.resolveForSubject(_eventId)).thenAnswer(
+        (_) async => ResolvedProfile(
+          thinkingModelId: 'thinking-model',
+          thinkingProvider: AiTestDataFactory.createTestProvider(),
+          imageRecognitionModelId: 'vision-model',
+          imageRecognitionProvider: AiTestDataFactory.createTestProvider(),
+          transcriptionModelId: 'speech-model',
+          transcriptionProvider: AiTestDataFactory.createTestProvider(),
+          skillAssignments: const [
+            SkillAssignment(skillId: skillImageAnalysisId, automate: true),
+            SkillAssignment(skillId: skillTranscribeId, automate: true),
+          ],
+        ),
+      );
+    }
+
+    void verifyNothingRan() {
+      verifyNever(
+        () => realRunner.runImageAnalysis(
+          imageEntryId: any(named: 'imageEntryId'),
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: any(named: 'linkedTaskId'),
+        ),
+      );
+      verifyNever(
+        () => realRunner.runTranscription(
+          audioEntryId: any(named: 'audioEntryId'),
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: any(named: 'linkedTaskId'),
+        ),
+      );
+    }
+
+    setUp(() async {
+      realDb = JournalDb(inMemoryDatabase: true);
+      await initConfigFlags(realDb, inMemoryDatabase: true);
+      resolver = MockProfileAutomationResolver();
+      realRunner = MockSkillInferenceRunner();
+      final aiConfig = MockAiConfigRepository();
+      // No profile beyond what a test gives the event, and no Settings
+      // default or category profile to transcribe through instead.
+      when(
+        () => resolver.resolveForSubject(any()),
+      ).thenAnswer((_) async => null);
+      when(
+        () => resolver.resolveAutomationFallbacks(any()),
+      ).thenAnswer((_) async => const []);
+      when(() => resolver.categoryOfSubject(any())).thenAnswer(
+        (_) async => category,
+      );
+      when(
+        () => resolver.resolveTranscriptionProfile(
+          categoryId: any(named: 'categoryId'),
+          subjectId: any(named: 'subjectId'),
+        ),
+      ).thenAnswer((_) async => null);
+      when(resolver.resolveDefaultProfile).thenAnswer((_) async => null);
+      when(
+        () => realRunner.runImageAnalysis(
+          imageEntryId: any(named: 'imageEntryId'),
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: any(named: 'linkedTaskId'),
+        ),
+      ).thenAnswer((invocation) async {
+        // What the run leaves: an analysis linked from the photo.
+        await put(
+          backfillResponse(AiResponseType.imageAnalysis, id: 'analysis'),
+          linkedFrom: invocation.namedArguments[#imageEntryId] as String,
+        );
+      });
+      when(
+        () => realRunner.runTranscription(
+          audioEntryId: any(named: 'audioEntryId'),
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: any(named: 'linkedTaskId'),
+        ),
+      ).thenAnswer((invocation) async {
+        // What the run leaves: the memo's transcript.
+        await put(
+          backfillAudio(
+            id: invocation.namedArguments[#audioEntryId] as String,
+            transcript: longTranscript,
+          ),
+        );
+      });
+      wired = ProviderContainer(
+        overrides: [
+          journalDbProvider.overrideWithValue(realDb),
+          profileAutomationResolverProvider.overrideWithValue(resolver),
+          aiConfigRepositoryProvider.overrideWithValue(aiConfig),
+          skillInferenceRunnerProvider.overrideWithValue(realRunner),
+          domainLoggerProvider.overrideWithValue(logger),
+        ],
+      );
+
+      // What the category move leaves: the event, its note, photo and voice
+      // memo — the memo marked private while private entries are hidden —
+      // all in the category, the media never analysed or transcribed.
+      JournalEntity filed(JournalEntity entity, {bool private = false}) =>
+          entity.copyWith(
+            meta: entity.meta.copyWith(categoryId: category, private: private),
+          );
+      await put(filed(_event));
+      await put(
+        filed(
+          testTextEntryNoGeo.copyWith(
+            meta: testTextEntryNoGeo.meta.copyWith(id: 'note'),
+          ),
+        ),
+        linkedFrom: _eventId,
+      );
+      await put(filed(backfillImage(id: 'photo')), linkedFrom: _eventId);
+      await put(
+        filed(backfillAudio(id: 'memo'), private: true),
+        linkedFrom: _eventId,
+      );
+      final shown = await realDb.getConfigFlagByName(privateFlag);
+      await realDb.upsertConfigFlag(shown!.copyWith(status: false));
+    });
+
+    tearDown(() async {
+      wired.dispose();
+      await realDb.close();
+    });
+
+    test('analyses the photo and transcribes the memo, each once however '
+        'often it is caught up', () async {
+      await fileIn(automatic: true);
+      profileAutomatesBoth();
+
+      await wiredQueue().enqueueAllMissing(_eventId);
+      await wiredQueue().enqueueAllMissing(_eventId);
+      await wiredQueue().idle;
+      await wiredQueue().enqueueAllMissing(_eventId);
+      await wiredQueue().idle;
+
+      verify(
+        () => realRunner.runImageAnalysis(
+          imageEntryId: 'photo',
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: _eventId,
+        ),
+      ).called(1);
+      verify(
+        () => realRunner.runTranscription(
+          audioEntryId: 'memo',
+          automationResult: any(named: 'automationResult'),
+          // ignore: avoid_redundant_argument_values
+          linkedTaskId: null,
+        ),
+      ).called(1);
+    });
+
+    for (final automatic in [false, null]) {
+      test('runs nothing while the category has automatic inference '
+          '${automatic == null ? 'unset' : 'off'}', () async {
+        await fileIn(automatic: automatic);
+        profileAutomatesBoth();
+
+        await wiredQueue().enqueueAllMissing(_eventId);
+        await wiredQueue().idle;
+
+        verifyNothingRan();
+        verifyNever(() => resolver.resolveForSubject(any()));
+      });
+    }
+
+    test('a private photo already analysed — its analysis private too, while '
+        'private entries are hidden — is not analysed again', () async {
+      await fileIn(automatic: true);
+      profileAutomatesBoth();
+      final photo = await realDb.journalEntityById('photo');
+      await put(
+        photo!.copyWith(meta: photo.meta.copyWith(private: true)),
+      );
+      final analysis = backfillResponse(
+        AiResponseType.imageAnalysis,
+        id: 'earlier-analysis',
+      );
+      await put(
+        analysis.copyWith(meta: analysis.meta.copyWith(private: true)),
+        linkedFrom: 'photo',
+      );
+
+      await wiredQueue().enqueueAllMissing(_eventId);
+      await wiredQueue().idle;
+
+      verifyNever(
+        () => realRunner.runImageAnalysis(
+          imageEntryId: any(named: 'imageEntryId'),
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: any(named: 'linkedTaskId'),
+        ),
+      );
+      // The memo, private and never transcribed, still catches up.
+      verify(
+        () => realRunner.runTranscription(
+          audioEntryId: 'memo',
+          automationResult: any(named: 'automationResult'),
+          // ignore: avoid_redundant_argument_values
+          linkedTaskId: null,
+        ),
+      ).called(1);
+    });
+
+    test('runs nothing when no profile automates either', () async {
+      await fileIn(automatic: true);
+
+      await wiredQueue().enqueueAllMissing(_eventId);
+      await wiredQueue().idle;
+
+      verifyNothingRan();
+    });
   });
 }

@@ -30,6 +30,15 @@ mixin _JournalDbLinksRatings
     return dbEntities.map(fromDbEntity).toList();
   }
 
+  /// [getLinkedEntities] without the private-entry filter, for bookkeeping
+  /// that must reach every entry [linkedFrom] links to and shows none of them.
+  Future<List<JournalEntity>> getLinkedEntitiesIncludingPrivate(
+    String linkedFrom,
+  ) async {
+    final dbEntities = await linkedJournalEntitiesAllPrivate(linkedFrom).get();
+    return dbEntities.map(fromDbEntity).toList();
+  }
+
   Future<List<JournalDbEntity>> getLinkedToEntities(String linkedTo) {
     return _queryWithPrivateFilter(
       allPrivate: () => linkedToJournalEntities(linkedTo).get(),
@@ -41,6 +50,23 @@ mixin _JournalDbLinksRatings
   /// Get linked entities for multiple parent IDs in bulk to avoid N+1 queries
   Future<Map<String, List<JournalEntity>>> getBulkLinkedEntities(
     Set<String> fromIds,
+  ) => _bulkLinkedEntities(fromIds, getJournalEntitiesForIdsUnordered);
+
+  /// [getBulkLinkedEntities] without the private-entry filter, for checks
+  /// that must see every linked entry and show none of them — whether a
+  /// photo hidden as private already has its analysis, say.
+  Future<Map<String, List<JournalEntity>>>
+  getBulkLinkedEntitiesIncludingPrivate(Set<String> fromIds) =>
+      _bulkLinkedEntities(fromIds, (ids) async {
+        final rows = await journalEntitiesByIdsUnorderedAllPrivate(
+          ids.toList(growable: false),
+        ).get();
+        return rows.map(fromDbEntity).toList();
+      });
+
+  Future<Map<String, List<JournalEntity>>> _bulkLinkedEntities(
+    Set<String> fromIds,
+    Future<List<JournalEntity>> Function(Set<String> ids) fetch,
   ) async {
     // Early return for empty set
     if (fromIds.isEmpty) {
@@ -55,7 +81,9 @@ mixin _JournalDbLinksRatings
     final targetIds = links.map((link) => link.toId).toSet();
 
     // Fetch all linked entities in one query
-    final entities = await getJournalEntitiesForIdsUnordered(targetIds);
+    final entities = targetIds.isEmpty
+        ? const <JournalEntity>[]
+        : await fetch(targetIds);
 
     // Group by parent ID with deduplication tracking
     final result = <String, List<JournalEntity>>{

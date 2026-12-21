@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-21T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-21T18:00:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -428,10 +428,17 @@ entry, where it can be analysed again. A photo without an analysis yet opens
 its entry straight away. The rest of the row still opens the entry.
 
 A photo added **before** the event had a category is analysed once the
-category is set: `EntryController.updateCategoryId` queues the event's
-missing media under the new category's automation, with or without an agent
-([inference backfill](ai/inference-backfill.md)). One whose analysis still
-never ran, or failed, is offered as a backfill row in the agent's card.
+category is set: `EntryController.updateCategoryId` moves the event's notes,
+photos and voice memos into the category (`EntryCategoryMove`, private ones
+included while private entries are hidden) and queues their missing media
+under the new category's automation, with or without an agent
+([inference backfill](ai/inference-backfill.md)). A photo added **after**
+takes the event's category as it is created. A gallery photo the journal held
+already, picked again for the event, is linked rather than created: it takes
+the event's category when it has none, and its missing analysis is queued on
+its own. Nothing runs while the category's automatic inference is off or no
+profile automates the skill. One whose analysis still never ran, or failed,
+is offered as a backfill row in the agent's card.
 
 The overview controller refreshes its loaded window for event entity
 notifications and for `LINK_CHANGED` notifications whose endpoint ids include

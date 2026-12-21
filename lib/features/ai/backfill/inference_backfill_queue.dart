@@ -62,13 +62,20 @@ class InferenceBackfillQueue extends Notifier<Set<String>> {
   /// moment the user already said yes, such as assigning an agent to an
   /// event that holds photos and recordings from before it had one.
   ///
+  /// Private entries count too: nothing here is shown, and the automatic
+  /// triggers analyse a private photo as soon as it is added. With
+  /// [entryId], only that entry is queued — a photo already in the journal,
+  /// linked to [subjectId] again, catches up without the rest of
+  /// [subjectId]'s media being queued along.
+  ///
   /// Never throws: callers fire it and move on, so a failed scan is logged.
-  Future<void> enqueueAllMissing(String subjectId) async {
+  Future<void> enqueueAllMissing(String subjectId, {String? entryId}) async {
     try {
       final scan = await ref
           .read(inferenceBackfillDetectorProvider)
-          .scan(subjectId);
+          .scan(subjectId, includePrivate: true);
       for (final candidate in scan.candidates) {
+        if (entryId != null && candidate.entryId != entryId) continue;
         enqueue(subjectId: subjectId, candidate: candidate);
       }
     } catch (exception, stackTrace) {

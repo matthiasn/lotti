@@ -161,6 +161,35 @@ class JournalRepository {
     }
   }
 
+  /// Files [entryId] in [subjectId]'s category when it is in none — a photo
+  /// the journal already held, linked to [subjectId] again by an import, filed
+  /// as a newly imported one would be. One already in a category keeps it: it
+  /// belongs there as well. A failure is logged: the link has landed.
+  Future<void> adoptCategoryOf(
+    String entryId, {
+    required String subjectId,
+  }) async {
+    try {
+      final category = (await _journalDb.journalEntityById(
+        subjectId,
+      ))?.categoryId;
+      if (category == null) return;
+      await _services.persistenceLogic().updateEntity(
+        entryId,
+        (stored) => stored.categoryId != null || stored.isDeleted
+            ? null
+            : stored.copyWith(meta: stored.meta.copyWith(categoryId: category)),
+      );
+    } catch (exception, stackTrace) {
+      _services.domainLogger().error(
+        LogDomain.persistence,
+        exception,
+        stackTrace: stackTrace,
+        subDomain: 'adoptCategoryOf',
+      );
+    }
+  }
+
   /// Applies [change] to the data of the stored event [eventId] and writes
   /// the result on that row — the event's note and every field [change]
   /// leaves alone stay as stored (MetaOnStored). [change] answers `null`
@@ -791,12 +820,7 @@ class JournalRepository {
   /// list the user or a model reads.
   Future<List<JournalEntity>> getLinkedEntitiesIncludingPrivate({
     required String linkedTo,
-  }) async {
-    final rows = await _journalDb
-        .linkedJournalEntitiesAllPrivate(linkedTo)
-        .get();
-    return rows.map(fromDbEntity).toList();
-  }
+  }) => _journalDb.getLinkedEntitiesIncludingPrivate(linkedTo);
 
   /// The entities each of [fromIds] links *to*, keyed by that id, in one
   /// read — the outgoing direction of [getLinkedEntities] for many parents at

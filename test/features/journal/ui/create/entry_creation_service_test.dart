@@ -12,6 +12,7 @@ import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/database/journal_db/config_flags.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
@@ -24,6 +25,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
+import 'package:lotti/logic/repositories/entry_category_move.dart';
 import 'package:lotti/logic/services/geolocation_service.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -515,6 +517,101 @@ void main() {
     );
   });
 
+  group('catchUpExistingImage', () {
+    late List<String> steps;
+    late ProviderContainer container;
+    late MockEntryCategoryMove categoryMove;
+    late MockDomainLogger logger;
+
+    setUp(() {
+      steps = [];
+      logger = MockDomainLogger();
+      categoryMove = MockEntryCategoryMove();
+      when(
+        () => categoryMove.adoptInto(any(), subjectId: any(named: 'subjectId')),
+      ).thenAnswer((invocation) async {
+        steps.add(
+          'file ${invocation.positionalArguments.single} in '
+          "${invocation.namedArguments[#subjectId]}'s category",
+        );
+      });
+      container = ProviderContainer(
+        overrides: withServiceOverrides([
+          entryCategoryMoveProvider.overrideWithValue(categoryMove),
+          inferenceBackfillQueueProvider.overrideWith(
+            () => _RecordingQueue(steps),
+          ),
+          domainLoggerProvider.overrideWithValue(logger),
+        ]),
+      );
+    });
+
+    tearDown(() => container.dispose());
+
+    test("files that photo in its subject's category, then queues its "
+        'catch-up alone', () async {
+      final catchUp = container
+          .read(entryCreationServiceProvider)
+          .catchUpExistingImage('event-1');
+
+      await catchUp!('photo-1');
+
+      expect(steps, [
+        "file photo-1 in event-1's category",
+        'catch up photo-1 for event-1',
+      ]);
+    });
+
+    test('a step that fails partway — its scope torn down mid-write, say — '
+        'is logged, and the picker is not stopped', () async {
+      when(
+        () => categoryMove.adoptInto(any(), subjectId: any(named: 'subjectId')),
+      ).thenAnswer((_) async => throw StateError('scope disposed'));
+      final catchUp = container
+          .read(entryCreationServiceProvider)
+          .catchUpExistingImage('event-1');
+
+      await expectLater(catchUp!('photo-1'), completes);
+
+      expect(steps, isEmpty);
+      verify(
+        () => logger.error(
+          LogDomain.persistence,
+          any<Object>(that: isA<StateError>()),
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
+          subDomain: 'catchUpExistingImage',
+        ),
+      ).called(1);
+    });
+
+    test(
+      'ends quietly once its scope is gone — a profile switch mid-pick',
+      () async {
+        final catchUp = container
+            .read(entryCreationServiceProvider)
+            .catchUpExistingImage('event-1');
+        container.dispose();
+
+        await catchUp!('photo-1');
+
+        expect(steps, isEmpty);
+      },
+    );
+
+    test('has nothing to run without a subject or without a Ref', () {
+      expect(
+        container.read(entryCreationServiceProvider).catchUpExistingImage(null),
+        isNull,
+      );
+      expect(
+        EntryCreationService(
+          domainLogger: MockDomainLogger(),
+        ).catchUpExistingImage('event-1'),
+        isNull,
+      );
+    });
+  });
+
   // These tests exercise the thin UI-delegating methods of the service
   // (startRecording / importImage / showCreateEntryModal). They need a
   // real BuildContext, so they live in their own group with widget-test
@@ -733,4 +830,15 @@ void main() {
       },
     );
   });
+}
+
+/// Records which photos are caught up, running no inference.
+class _RecordingQueue extends InferenceBackfillQueue {
+  new(this.steps);
+
+  final List<String> steps;
+
+  @override
+  Future<void> enqueueAllMissing(String subjectId, {String? entryId}) async =>
+      steps.add('catch up $entryId for $subjectId');
 }

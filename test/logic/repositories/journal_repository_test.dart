@@ -1648,6 +1648,97 @@ void main() {
       );
     });
 
+    group('adoptCategoryOf — a photo imported before, linked again', () {
+      final image = testImageEntry.copyWith(
+        meta: testImageEntry.meta.copyWith(id: 'photo', categoryId: null),
+      );
+      late List<JournalEntity? Function(JournalEntity)> changes;
+
+      void subjectIn(String? category) =>
+          when(() => mockJournalDb.journalEntityById('event-1')).thenAnswer(
+            (_) async => testRehearsalEvent.copyWith(
+              meta: testRehearsalEvent.meta.copyWith(
+                id: 'event-1',
+                categoryId: category,
+              ),
+            ),
+          );
+
+      setUp(() {
+        changes = [];
+        when(
+          () => mockPersistenceLogic.updateEntity(any(), any()),
+        ).thenAnswer((invocation) async {
+          changes.add(
+            invocation.positionalArguments[1]
+                as JournalEntity? Function(JournalEntity),
+          );
+          return true;
+        });
+      });
+
+      test("takes the subject's category when it has none, and keeps its "
+          'own, or a deleted one, as stored', () async {
+        subjectIn('cat-event');
+
+        await repository.adoptCategoryOf('photo', subjectId: 'event-1');
+
+        verify(
+          () => mockPersistenceLogic.updateEntity('photo', any()),
+        ).called(1);
+        expect(changes.single(image)?.meta.categoryId, 'cat-event');
+        expect(
+          changes.single(
+            image.copyWith(
+              meta: image.meta.copyWith(categoryId: 'cat-own'),
+            ),
+          ),
+          isNull,
+          reason: 'a photo filed in a category belongs to it as well',
+        );
+        expect(
+          changes.single(
+            image.copyWith(
+              meta: image.meta.copyWith(deletedAt: DateTime(2024)),
+            ),
+          ),
+          isNull,
+        );
+      });
+
+      test(
+        'writes nothing when the subject has no category, or is gone',
+        () async {
+          subjectIn(null);
+          await repository.adoptCategoryOf('photo', subjectId: 'event-1');
+          when(
+            () => mockJournalDb.journalEntityById('event-1'),
+          ).thenAnswer((_) async => null);
+          await repository.adoptCategoryOf('photo', subjectId: 'event-1');
+
+          verifyNever(() => mockPersistenceLogic.updateEntity(any(), any()));
+        },
+      );
+
+      test('logs a failed write instead of throwing', () async {
+        subjectIn('cat-event');
+        when(
+          () => mockPersistenceLogic.updateEntity(any(), any()),
+        ).thenAnswer((_) async => throw StateError('db closed'));
+
+        await repository.adoptCategoryOf('photo', subjectId: 'event-1');
+
+        verify(
+          () => mockDomainLogger.error(
+            LogDomain.persistence,
+            any<Object>(that: isA<StateError>()),
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
+            subDomain: 'adoptCategoryOf',
+          ),
+        ).called(1);
+      });
+    });
+
     test('getLinkedEntitiesIncludingPrivate reads past the private filter, '
         'as entities', () async {
       final private = TestTaskFactory.create(
@@ -1656,8 +1747,8 @@ void main() {
         private: true,
       );
       when(
-        () => mockJournalDb.linkedJournalEntitiesAllPrivate('event-1'),
-      ).thenReturn(MockSelectable([toDbEntity(private)]));
+        () => mockJournalDb.getLinkedEntitiesIncludingPrivate('event-1'),
+      ).thenAnswer((_) async => [private]);
 
       final result = await repository.getLinkedEntitiesIncludingPrivate(
         linkedTo: 'event-1',

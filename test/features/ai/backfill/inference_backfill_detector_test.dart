@@ -37,7 +37,7 @@ void main() {
   }) {
     when(() => db.getLinkedEntities(_taskId)).thenAnswer((_) async => linked);
     when(
-      () => db.getBulkLinkedEntities(any()),
+      () => db.getBulkLinkedEntitiesIncludingPrivate(any()),
     ).thenAnswer((_) async => responses);
   }
 
@@ -90,7 +90,7 @@ void main() {
         () => db.getLinkedEntities(eventId),
       ).thenAnswer((_) async => [backfillImage(id: 'photo')]);
       when(
-        () => db.getBulkLinkedEntities(any()),
+        () => db.getBulkLinkedEntitiesIncludingPrivate(any()),
       ).thenAnswer((_) async => const {});
       allowKinds(SkillType.values.toSet());
 
@@ -106,6 +106,28 @@ void main() {
           skillType: SkillType.imageAnalysis,
         ),
       ).called(1);
+    });
+
+    test('reads private entries only when asked to include them', () async {
+      final task = TestTaskFactory.create(id: _taskId);
+      when(() => db.journalEntityById(_taskId)).thenAnswer((_) async => task);
+      when(() => db.getLinkedEntities(_taskId)).thenAnswer((_) async => []);
+      when(
+        () => db.getLinkedEntitiesIncludingPrivate(_taskId),
+      ).thenAnswer((_) async => [backfillImage(id: 'private-photo')]);
+      when(
+        () => db.getBulkLinkedEntitiesIncludingPrivate(any()),
+      ).thenAnswer((_) async => const {});
+      allowKinds(SkillType.values.toSet());
+
+      expect((await detector.scan(_taskId)).candidates, isEmpty);
+      expect(
+        (await detector.scan(
+          _taskId,
+          includePrivate: true,
+        )).candidates.map((c) => c.entryId),
+        ['private-photo'],
+      );
     });
 
     test('finds nothing for a deleted task', () async {
@@ -130,7 +152,7 @@ void main() {
 
       expect(scan.candidates, isEmpty);
       expect(scan.watchedIds, {_taskId});
-      verifyNever(() => db.getBulkLinkedEntities(any()));
+      verifyNever(() => db.getBulkLinkedEntitiesIncludingPrivate(any()));
       verifyNever(
         () => automation.hasAutomatedSkillType(
           subjectId: any(named: 'subjectId'),
@@ -223,7 +245,7 @@ void main() {
 
     void stubEntry(JournalEntity? entry, [List<JournalEntity>? responses]) {
       when(() => db.journalEntityById('rec')).thenAnswer((_) async => entry);
-      when(() => db.getBulkLinkedEntities({'rec'})).thenAnswer(
+      when(() => db.getBulkLinkedEntitiesIncludingPrivate({'rec'})).thenAnswer(
         (_) async => {'rec': ?responses},
       );
     }
