@@ -3229,6 +3229,8 @@
   "eventAgentAssignHint": "Skriver en sammanfattning utifrån evenemangets foton och notiser med inbyggd AI.",
   "eventNameLabel": "Evenemang:",
   "eventsAddCoverPhoto": "Lägg till omslagsfoto",
+  "eventsAutomaticInferenceNoProfile": "Den här händelsens kategori har ingen AI-profil som automatiskt analyserar foton eller transkriberar röstmemon, så dess foton och röstmemon bearbetas inte av sig själva.",
+  "eventsAutomaticInferenceOff": "Automatisk inferens är avstängd för den här händelsens kategori, så dess foton analyseras inte och dess röstmemon transkriberas inte av sig själva.",
   "eventsChangeCover": "Byt omslag",
   "eventsDeleteEvent": "Ta bort händelsen",
   "eventsFilterTooltip": "Filtrera evenemang",

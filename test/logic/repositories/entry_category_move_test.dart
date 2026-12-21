@@ -353,6 +353,34 @@ void main() {
       expect(await intents.pending(), isEmpty);
     });
 
+    test('an event given a category late carries its notes, photos and '
+        'voice memos with it, and moves nothing off the event', () async {
+      final event = testRehearsalEvent.copyWith(
+        meta: testRehearsalEvent.meta.copyWith(categoryId: otherCategoryId),
+      );
+      stored(event);
+      // Added before the event had a category.
+      JournalEntity uncategorized(JournalEntity entry, String id) =>
+          entry.copyWith(meta: entry.meta.copyWith(id: id, categoryId: null));
+      final note = uncategorized(testTextEntryNoGeo, 'note');
+      final photo = uncategorized(testImageEntry, 'photo');
+      final memo = uncategorized(testAudioEntry, 'memo');
+      linkedFrom(event.meta.id, [note, photo, memo]);
+
+      expect(await categoryMove.move(event.meta.id, otherCategoryId), isTrue);
+
+      verifyWrote(event.meta.id, otherCategoryId);
+      verifyWrote('note', otherCategoryId);
+      verifyWrote('photo', otherCategoryId);
+      verifyWrote('memo', otherCategoryId);
+      // Only the category is written: no entry is replaced or unlinked.
+      verify(
+        () => journalRepository.getLinkedEntities(linkedTo: event.meta.id),
+      ).called(1);
+      verifyNoMoreInteractions(journalRepository);
+      expect(await intents.pending(), isEmpty);
+    });
+
     test('clears the category of the entry and its linked entries', () async {
       final task = taskIn(null);
       stored(task);

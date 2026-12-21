@@ -7172,6 +7172,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsAddCoverPhoto => 'Adăugați o fotografie de copertă';
 
   @override
+  String get eventsAutomaticInferenceNoProfile =>
+      'Categoria acestui eveniment nu are niciun profil AI care să analizeze fotografii sau să transcrie note vocale automat, așa că fotografiile și notele vocale nu sunt procesate automat.';
+
+  @override
+  String get eventsAutomaticInferenceOff =>
+      'Inferența automată este dezactivată pentru categoria acestui eveniment, așa că fotografiile sale nu vor fi analizate, iar notele vocale nu vor fi transcrise automat.';
+
+  @override
   String get eventsChangeCover => 'Schimbați coperta';
 
   @override

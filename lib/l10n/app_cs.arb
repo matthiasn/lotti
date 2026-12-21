@@ -2956,6 +2956,8 @@
   "eventAgentAssignHint": "Sepíše shrnutí z fotek a poznámek události pomocí vestavěné AI.",
   "eventNameLabel": "Událost:",
   "eventsAddCoverPhoto": "Přidat titulní fotku",
+  "eventsAutomaticInferenceNoProfile": "Kategorie této události nemá žádný AI profil, který by automaticky analyzoval fotky nebo přepisoval hlasové poznámky, takže se její fotky a hlasové poznámky samy nezpracují.",
+  "eventsAutomaticInferenceOff": "Automatická inference je pro kategorii této události vypnutá, takže její fotky se samy neanalyzují a hlasové poznámky se samy nepřepíšou.",
   "eventsChangeCover": "Změnit obálku",
   "eventsDeleteEvent": "Smazat událost",
   "eventsFilterTooltip": "Filtrovat události",

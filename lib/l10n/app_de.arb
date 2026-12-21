@@ -2949,6 +2949,8 @@
   "eventAgentAssignHint": "Schreibt mit eingebauter KI eine Zusammenfassung aus den Fotos und Notizen des Ereignisses.",
   "eventNameLabel": "Ereignis:",
   "eventsAddCoverPhoto": "Titelbild hinzufügen",
+  "eventsAutomaticInferenceNoProfile": "Die Kategorie dieses Events hat kein KI-Profil, das Fotos automatisch analysiert oder Sprachnotizen transkribiert, daher werden seine Fotos und Sprachnotizen nicht von selbst verarbeitet.",
+  "eventsAutomaticInferenceOff": "Die automatische Inferenz ist für die Kategorie dieses Events aus, daher werden seine Fotos nicht von selbst analysiert und seine Sprachnotizen nicht von selbst transkribiert.",
   "eventsChangeCover": "Titelbild ändern",
   "eventsDeleteEvent": "Ereignis löschen",
   "eventsFilterTooltip": "Ereignisse filtern",

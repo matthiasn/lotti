@@ -7070,6 +7070,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventsAddCoverPhoto => 'Hoesfoto toevoegen';
 
   @override
+  String get eventsAutomaticInferenceNoProfile =>
+      'De categorie van dit evenement heeft geen AI-profiel dat foto\'s automatisch analyseert of spraakmemo\'s transcribeert, dus de foto\'s en spraakmemo\'s worden niet vanzelf verwerkt.';
+
+  @override
+  String get eventsAutomaticInferenceOff =>
+      'Automatische inferentie staat uit voor de categorie van dit evenement, dus de foto\'s worden niet vanzelf geanalyseerd en de spraakmemo\'s niet vanzelf getranscribeerd.';
+
+  @override
   String get eventsChangeCover => 'Omslag wijzigen';
 
   @override

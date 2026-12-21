@@ -2949,6 +2949,8 @@
   "eventAgentAssignHint": "Rédige un récap à partir des photos et des notes de l'événement avec l'IA intégrée.",
   "eventNameLabel": "Événement :",
   "eventsAddCoverPhoto": "Ajouter une photo de couverture",
+  "eventsAutomaticInferenceNoProfile": "La catégorie de cet événement n'a aucun profil IA qui analyse les photos ou transcrit les mémos vocaux automatiquement : ses photos et mémos vocaux ne sont pas traités d'eux-mêmes.",
+  "eventsAutomaticInferenceOff": "L'inférence automatique est désactivée pour la catégorie de cet événement : ses photos ne seront pas analysées et ses mémos vocaux ne seront pas transcrits d'eux-mêmes.",
   "eventsChangeCover": "Changer la couverture",
   "eventsDeleteEvent": "Supprimer l'événement",
   "eventsFilterTooltip": "Filtrer les événements",

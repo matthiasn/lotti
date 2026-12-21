@@ -16,8 +16,11 @@ import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
+import 'package:lotti/features/ai/state/inference_status_controller.dart';
+import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
+import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_image.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
@@ -1066,6 +1069,86 @@ void main() {
         );
         expect(textItem.linkedFromId, _eventId);
         expect(textItem.categoryId, 'cat-1');
+        // A photo imported from it is filed under the event's category too.
+        final imageItem = tester.widget<ImportImageItem>(
+          find.byType(ImportImageItem),
+        );
+        expect(imageItem.linkedFromId, _eventId);
+        expect(imageItem.categoryId, 'cat-1');
+      });
+
+      group('AI running', () {
+        // A second entry id: the shared fixtures' image and audio share one.
+        final memo = testAudioEntry.copyWith(
+          meta: testAudioEntry.meta.copyWith(id: 'memo-1'),
+        );
+
+        InferenceStatusController statusOf(
+          WidgetTester tester,
+          String id,
+          AiResponseType type,
+        ) =>
+            ProviderScope.containerOf(
+              tester.element(find.byType(EventDetailPage)),
+            ).read(
+              inferenceStatusControllerProvider((
+                id: id,
+                aiResponseType: type,
+              )).notifier,
+            );
+
+        AiThinkingShaderPresence bars(WidgetTester tester) =>
+            tester.widget<AiThinkingShaderPresence>(
+              find.descendant(
+                of: find.byKey(EntryActionBar.topSlotKey),
+                matching: find.byType(AiThinkingShaderPresence),
+              ),
+            );
+
+        testWidgets('a voice memo transcribing runs the bar, named for the '
+            'memo, and the bar settles when it ends', (tester) async {
+          await pumpResolved(tester, linked: [testImageEntry, memo]);
+          expect(bars(tester).isRunning, isFalse);
+
+          final status = statusOf(
+            tester,
+            'memo-1',
+            AiResponseType.audioTranscription,
+          )..begin();
+          await tester.pump();
+
+          expect(bars(tester).isRunning, isTrue);
+          expect(
+            tester
+                .widget<AiRunningDecoderBars>(
+                  find.byType(AiRunningDecoderBars),
+                )
+                .entryId,
+            'memo-1',
+          );
+          expect(find.text('Transcribing audio'), findsOneWidget);
+
+          status.end(InferenceStatus.idle);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+
+          expect(bars(tester).isRunning, isFalse);
+          expect(find.text('Transcribing audio'), findsNothing);
+        });
+
+        testWidgets('a photo being analysed runs the bar too', (tester) async {
+          await pumpResolved(tester, linked: [testImageEntry, memo]);
+
+          statusOf(
+            tester,
+            testImageEntry.meta.id,
+            AiResponseType.imageAnalysis,
+          ).begin();
+          await tester.pump();
+
+          expect(bars(tester).isRunning, isTrue);
+          expect(find.text('Analyzing image'), findsOneWidget);
+        });
       });
 
       testWidgets("the bar's record button is scoped to this event", (
@@ -1210,6 +1293,67 @@ void main() {
           ),
         );
       });
+    });
+
+    group('unlink from the timeline', () {
+      Future<FakeLinkedEntriesController> pumpWithLinks(
+        WidgetTester tester,
+      ) async {
+        final links = FakeLinkedEntriesController(id: _eventId);
+        await pumpResolved(
+          tester,
+          linked: [testImageEntry],
+          extraOverrides: [
+            linkedEntriesControllerProvider(
+              _eventId,
+            ).overrideWith(() => links),
+          ],
+        );
+        await tester.tap(find.byIcon(LottiIcons.moreVertical));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Unlink'));
+        await tester.pumpAndSettle();
+        return links;
+      }
+
+      testWidgets('confirming removes only the link from the event to the '
+          'photo', (tester) async {
+        final links = await pumpWithLinks(tester);
+
+        expect(
+          find.text('Are you sure you want to unlink this entry?'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byIcon(LottiIcons.linkOff));
+        await tester.pumpAndSettle();
+
+        expect(links.removeLinkCalls, [testImageEntry.meta.id]);
+        // Nothing is written to an entry: the photo and the event stay as
+        // they were.
+        verifyZeroInteractions(persistence);
+      });
+
+      testWidgets('dismissing the question unlinks nothing', (tester) async {
+        final links = await pumpWithLinks(tester);
+
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(links.removeLinkCalls, isEmpty);
+      });
+    });
+
+    testWidgets("the AI card reads the event's category for its callout", (
+      tester,
+    ) async {
+      await pumpResolved(tester, linked: const []);
+
+      expect(
+        tester
+            .widget<EventAiSummaryCard>(find.byType(EventAiSummaryCard))
+            .categoryId,
+        'cat-1',
+      );
     });
 
     testWidgets('tapping a linked task opens its task detail page', (

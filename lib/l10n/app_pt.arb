@@ -3228,6 +3228,8 @@
   "eventAgentAssignHint": "Escreve uma recapitulação a partir das fotos e notas do evento com IA integrada.",
   "eventNameLabel": "Evento:",
   "eventsAddCoverPhoto": "Adicionar foto de capa",
+  "eventsAutomaticInferenceNoProfile": "A categoria deste evento não tem nenhum perfil de IA que analise fotos ou transcreva notas de voz automaticamente, então suas fotos e notas de voz não são processadas sozinhas.",
+  "eventsAutomaticInferenceOff": "A inferência automática está desativada para a categoria deste evento, então as fotos não serão analisadas e as notas de voz não serão transcritas sozinhas.",
   "eventsChangeCover": "Alterar capa",
   "eventsDeleteEvent": "Excluir evento",
   "eventsFilterTooltip": "Filtrar eventos",

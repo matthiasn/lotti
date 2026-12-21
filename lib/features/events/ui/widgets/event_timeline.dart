@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
+import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -31,11 +34,16 @@ import 'package:material_ui/material_ui.dart';
 /// caption are their own target when [onOpenPhoto] is set: they open what
 /// the photo was seen as — its full analysis — while the rest of the row
 /// still opens the entry.
+///
+/// With [onUnlinkEntry] set, each row with an entry id ends in a
+/// triple-dot menu whose one row, *Unlink*, takes the entry off the event —
+/// for the wrong photo added — leaving the entry itself as it was.
 class EventTimeline extends StatelessWidget {
   const new({
     required this.entries,
     this.onOpenEntry,
     this.onOpenPhoto,
+    this.onUnlinkEntry,
     super.key,
   });
 
@@ -46,6 +54,9 @@ class EventTimeline extends StatelessWidget {
 
   /// Opens a photo's analysis (receives the image's entry id).
   final ValueChanged<String>? onOpenPhoto;
+
+  /// Takes a row's entry off the event (receives the entry id).
+  final ValueChanged<String>? onUnlinkEntry;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +85,7 @@ class EventTimeline extends StatelessWidget {
               last: index == entries.length - 1,
               onOpenEntry: onOpenEntry,
               onOpenPhoto: onOpenPhoto,
+              onUnlinkEntry: onUnlinkEntry,
             ),
         ],
       ),
@@ -87,6 +99,7 @@ class _EventTimelineRow extends StatelessWidget {
     required this.last,
     required this.onOpenEntry,
     required this.onOpenPhoto,
+    required this.onUnlinkEntry,
     super.key,
   });
 
@@ -94,6 +107,7 @@ class _EventTimelineRow extends StatelessWidget {
   final bool last;
   final ValueChanged<String>? onOpenEntry;
   final ValueChanged<String>? onOpenPhoto;
+  final ValueChanged<String>? onUnlinkEntry;
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +177,7 @@ class _EventTimelineRow extends StatelessWidget {
         : null;
 
     final open = onOpenEntry;
+    final unlink = onUnlinkEntry;
     // A voice memo's length rides on its meta line, where a player showed it.
     final length = entry.kind == EventTimelineKind.audio
         ? entry.durationLabel
@@ -181,6 +196,23 @@ class _EventTimelineRow extends StatelessWidget {
       semanticsLabel: [kind, entry.timeLabel, ?length].join(', '),
       body: body,
       footer: footer,
+      trailing: unlink == null || entryId == null
+          ? null
+          : AgentSurfaceMenuButton(
+              semanticsLabel: messages.entryActions,
+              items: [
+                DesignSystemContextMenuItem(
+                  icon: LottiIcons.linkOff,
+                  label: messages.journalUnlinkHint,
+                  onTap: () => unlink(entryId),
+                ),
+              ],
+              triggerBuilder: (context, open) => DesignSystemIconAction(
+                icon: LottiIcons.moreVertical,
+                tooltip: messages.entryActions,
+                onPressed: open,
+              ),
+            ),
       onTap: open == null || entryId == null ? null : () => open(entryId),
       last: last,
     );

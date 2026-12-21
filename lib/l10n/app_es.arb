@@ -2949,6 +2949,8 @@
   "eventAgentAssignHint": "Escribe un resumen a partir de las fotos y notas del evento con la IA integrada.",
   "eventNameLabel": "Evento:",
   "eventsAddCoverPhoto": "Añadir foto de portada",
+  "eventsAutomaticInferenceNoProfile": "La categoría de este evento no tiene ningún perfil de IA que analice fotos o transcriba notas de voz automáticamente, así que sus fotos y notas de voz no se procesan solas.",
+  "eventsAutomaticInferenceOff": "La inferencia automática está desactivada para la categoría de este evento, así que sus fotos no se analizarán ni sus notas de voz se transcribirán solas.",
   "eventsChangeCover": "Cambiar portada",
   "eventsDeleteEvent": "Eliminar evento",
   "eventsFilterTooltip": "Filtrar eventos",

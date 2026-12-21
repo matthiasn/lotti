@@ -151,28 +151,38 @@ Future<void> captureScreenshot(
   });
 }
 
-/// Fails a manual capture instead of quietly publishing simplified shader
-/// fallbacks. The fallbacks remain useful for unsupported runtime platforms,
-/// but documentation imagery must show the same fragment programs as the app.
+/// Fails a manual capture whose thinking-line shader has not loaded: until
+/// it has, the animation draws nothing, and the documentation imagery must
+/// show the same fragment program as the app.
 void _expectProductionShaderPainters(
   WidgetTester tester, {
   required String screenshotName,
 }) {
-  final fallbackPainters = find
-      .byType(CustomPaint)
+  final unloaded = find
+      .byType(AiThinkingLineShader)
       .evaluate()
-      .map((element) => (element.widget as CustomPaint).painter)
-      .whereType<AiThinkingLineFallbackPainter>()
-      .map((painter) => painter.runtimeType)
-      .toList(growable: false);
+      .where(
+        (shader) => find
+            .descendant(
+              of: find.byWidget(shader.widget),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is CustomPaint &&
+                    widget.painter is AiThinkingLineShaderPainter,
+              ),
+            )
+            .evaluate()
+            .isEmpty,
+      )
+      .length;
 
   expect(
-    fallbackPainters,
-    isEmpty,
+    unloaded,
+    0,
     reason:
-        'Manual screenshot "$screenshotName" contains simplified shader '
-        'fallbacks ($fallbackPainters). Preload and render the bundled '
-        'fragment programs before capture.',
+        'Manual screenshot "$screenshotName" has $unloaded thinking-line '
+        'shader(s) whose fragment program has not loaded. Preload and render '
+        'the bundled fragment programs before capture.',
   );
 }
 

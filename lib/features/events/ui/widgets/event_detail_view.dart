@@ -58,6 +58,7 @@ class EventDetailView extends StatelessWidget {
     this.onDelete,
     this.onOpenTimelineEntry,
     this.onOpenPhoto,
+    this.onUnlinkTimelineEntry,
     this.onOpenTask,
     this.aiSummaryCard,
     this.bottomBar,
@@ -117,6 +118,10 @@ class EventDetailView extends StatelessWidget {
   /// Opens a timeline photo's analysis (receives the image's entry id). When
   /// null the photo is part of its row and opens the entry like the rest.
   final ValueChanged<String>? onOpenPhoto;
+
+  /// Takes a timeline entry off the event (receives the entry id). When
+  /// null the rows carry no menu.
+  final ValueChanged<String>? onUnlinkTimelineEntry;
 
   /// Opens a linked task's detail page (receives the task id). When null a
   /// row opens its task the way the task page's linked tasks do
@@ -296,6 +301,7 @@ class EventDetailView extends StatelessWidget {
           entries: data.timeline,
           onOpenEntry: onOpenTimelineEntry,
           onOpenPhoto: onOpenPhoto,
+          onUnlinkEntry: onUnlinkTimelineEntry,
         ),
     ];
   }
