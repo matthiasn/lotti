@@ -38,52 +38,60 @@ void main() {
   );
 
   group('DesignSystemTextInput', () {
-    testWidgets(
-      'a rounded field seats its emphasized action inside the border, '
-      'concentric with its corners',
-      (tester) async {
-        await _pumpInput(
-          tester,
-          DesignSystemTextInput(
-            emphasizeTrailingIcon: true,
-            trailingIcon: LottiIcons.link,
-            trailingIconTooltip: 'Link',
-            onTrailingIconTap: () {},
-          ),
-        );
-        final tokens = tester
-            .element(find.byType(DesignSystemTextInput))
-            .designTokens;
-        final style = tester.widget<IconButton>(find.byType(IconButton)).style!;
-        final inset = tokens.spacing.step2;
+    for (final focused in [false, true]) {
+      testWidgets(
+        'a rounded field seats its emphasized action a step2 clear of the '
+        'border it sees, ${focused ? 'thickened in focus' : 'at rest'}',
+        (tester) async {
+          await _pumpInput(
+            tester,
+            DesignSystemTextInput(
+              autofocus: focused,
+              emphasizeTrailingIcon: true,
+              trailingIcon: LottiIcons.link,
+              trailingIconTooltip: 'Link',
+              onTrailingIconTap: () {},
+            ),
+          );
+          await tester.pump();
+          final tokens = tester
+              .element(find.byType(DesignSystemTextInput))
+              .designTokens;
+          final style = tester
+              .widget<IconButton>(find.byType(IconButton))
+              .style!;
+          // The border is painted inside the field, so the clear gap is
+          // counted from its inner edge, however wide it is.
+          final inset = (focused ? 2.0 : 1.0) + tokens.spacing.step2;
 
-        expect(
-          (style.shape!.resolve({})! as RoundedRectangleBorder).borderRadius,
-          BorderRadius.circular(tokens.radii.l - inset),
-        );
-        // The painted fill, not the style that asks for it: the decorator's
-        // minimum suffix size stretched it over the border while the style
-        // still read as a seated square.
-        final field = tester.getRect(find.byType(TextField));
-        final fill = tester.getRect(
-          find.descendant(
-            of: find.byType(IconButton),
-            matching: find.byType(Material),
-          ),
-        );
-        expect(field.height, tokens.spacing.step9);
-        expect(
-          fill,
-          Rect.fromLTRB(
-            field.right - field.height + inset,
-            field.top + inset,
-            field.right - inset,
-            field.bottom - inset,
-          ),
-          reason: 'inset from the border by the same step on every side',
-        );
-      },
-    );
+          expect(
+            (style.shape!.resolve({})! as RoundedRectangleBorder).borderRadius,
+            BorderRadius.circular(tokens.radii.l - inset),
+          );
+          // The painted fill, not the style that asks for it: the decorator's
+          // minimum suffix size stretched it over the border while the style
+          // still read as a seated square.
+          final field = tester.getRect(find.byType(TextField));
+          final fill = tester.getRect(
+            find.descendant(
+              of: find.byType(IconButton),
+              matching: find.byType(Material),
+            ),
+          );
+          expect(field.height, tokens.spacing.step9);
+          expect(
+            fill,
+            Rect.fromLTRB(
+              field.right - field.height + inset,
+              field.top + inset,
+              field.right - inset,
+              field.bottom - inset,
+            ),
+            reason: 'the same clear gap to the border on every side',
+          );
+        },
+      );
+    }
 
     testWidgets('a pill composer keeps its round send action', (tester) async {
       await _pumpInput(

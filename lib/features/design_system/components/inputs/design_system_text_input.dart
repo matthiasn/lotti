@@ -256,7 +256,7 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
               ),
               border: Border.all(
                 color: borderColor,
-                width: _focused && !widget.readOnly ? 2 : 1,
+                width: _borderWidth,
               ),
             ),
             child: ConstrainedBox(
@@ -351,6 +351,12 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
     );
   }
 
+  /// The border is painted inside the field, so its width is part of how much
+  /// room an action seated in the field has.
+  double get _borderWidth => _focused && !widget.readOnly ? 2 : 1;
+
+  double _actionInset(DsTokens tokens) => _borderWidth + tokens.spacing.step2;
+
   bool get _hasExtraInfo =>
       widget.helperText != null || widget.errorText != null;
 
@@ -404,12 +410,12 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
           message: label,
           excludeFromSemantics: true,
           child: switch ((widget.emphasizeTrailingIcon, widget.shape)) {
-            // A rounded field seats its action: inset by step2 all round,
-            // its corners the field's less that inset, so the border runs
-            // unbroken around it instead of the fill jamming into the focus
-            // ring. Centred in its slot, because the decorator hands its
-            // suffix a minimum square that would otherwise stretch the fill
-            // over that border.
+            // A rounded field seats its action a step2 clear of the border's
+            // inner edge all round, whichever width the border has (it
+            // thickens in focus), its corners the field's less that inset so
+            // the gap is the same at the corners too. Centred in its slot,
+            // because the decorator hands its suffix a minimum square that
+            // would otherwise stretch the fill over that border.
             (true, DesignSystemTextInputShape.rounded) => Center(
               widthFactor: 1,
               heightFactor: 1,
@@ -418,14 +424,14 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
                   backgroundColor: tokens.colors.interactive.enabled,
                   foregroundColor: tokens.colors.text.onInteractiveAlert,
                   fixedSize: Size.square(
-                    spec.fieldHeight - tokens.spacing.step2 * 2,
+                    spec.fieldHeight - _actionInset(tokens) * 2,
                   ),
                   minimumSize: Size.square(
-                    spec.fieldHeight - tokens.spacing.step2 * 2,
+                    spec.fieldHeight - _actionInset(tokens) * 2,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(
-                      spec.borderRadius - tokens.spacing.step2,
+                      spec.borderRadius - _actionInset(tokens),
                     ),
                   ),
                 ),
