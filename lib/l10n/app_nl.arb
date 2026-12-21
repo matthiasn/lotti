@@ -3228,6 +3228,8 @@
   "eventAgentAssignHint": "Schrijft met ingebouwde AI een samenvatting op basis van de foto's en notities van de gebeurtenis.",
   "eventNameLabel": "Gebeurtenis:",
   "eventsAddCoverPhoto": "Hoesfoto toevoegen",
+  "eventsAutomaticInferenceNoProfile": "De categorie van dit evenement heeft geen AI-profiel dat foto's automatisch analyseert of spraakmemo's transcribeert, dus de foto's en spraakmemo's worden niet vanzelf verwerkt.",
+  "eventsAutomaticInferenceOff": "Automatische inferentie staat uit voor de categorie van dit evenement, dus de foto's worden niet vanzelf geanalyseerd en de spraakmemo's niet vanzelf getranscribeerd.",
   "eventsChangeCover": "Omslag wijzigen",
   "eventsDeleteEvent": "Gebeurtenis verwijderen",
   "eventsFilterTooltip": "Gebeurtenissen filteren",

@@ -7152,6 +7152,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsAddCoverPhoto => 'Přidat titulní fotku';
 
   @override
+  String get eventsAutomaticInferenceNoProfile =>
+      'Kategorie této události nemá žádný AI profil, který by automaticky analyzoval fotky nebo přepisoval hlasové poznámky, takže se její fotky a hlasové poznámky samy nezpracují.';
+
+  @override
+  String get eventsAutomaticInferenceOff =>
+      'Automatická inference je pro kategorii této události vypnutá, takže její fotky se samy neanalyzují a hlasové poznámky se samy nepřepíšou.';
+
+  @override
   String get eventsChangeCover => 'Změnit obálku';
 
   @override

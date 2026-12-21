@@ -7140,6 +7140,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsAddCoverPhoto => 'Aggiungi foto di copertina';
 
   @override
+  String get eventsAutomaticInferenceNoProfile =>
+      'La categoria di questo evento non ha un profilo IA che analizzi le foto o trascriva i memo vocali automaticamente, quindi le sue foto e i suoi memo vocali non vengono elaborati da soli.';
+
+  @override
+  String get eventsAutomaticInferenceOff =>
+      'L\'inferenza automatica è disattivata per la categoria di questo evento, quindi le sue foto non verranno analizzate e i suoi memo vocali non verranno trascritti da soli.';
+
+  @override
   String get eventsChangeCover => 'Cambia la copertina';
 
   @override

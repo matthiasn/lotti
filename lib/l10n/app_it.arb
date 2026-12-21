@@ -3229,6 +3229,8 @@
   "eventAgentAssignHint": "Scrive un recap dalle foto e dalle note dell'evento con l'IA integrata.",
   "eventNameLabel": "Evento:",
   "eventsAddCoverPhoto": "Aggiungi foto di copertina",
+  "eventsAutomaticInferenceNoProfile": "La categoria di questo evento non ha un profilo IA che analizzi le foto o trascriva i memo vocali automaticamente, quindi le sue foto e i suoi memo vocali non vengono elaborati da soli.",
+  "eventsAutomaticInferenceOff": "L'inferenza automatica è disattivata per la categoria di questo evento, quindi le sue foto non verranno analizzate e i suoi memo vocali non verranno trascritti da soli.",
   "eventsChangeCover": "Cambia la copertina",
   "eventsDeleteEvent": "Elimina evento",
   "eventsFilterTooltip": "Filtra eventi",

@@ -7057,6 +7057,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventsAddCoverPhoto => 'Lägg till omslagsfoto';
 
   @override
+  String get eventsAutomaticInferenceNoProfile =>
+      'Den här händelsens kategori har ingen AI-profil som automatiskt analyserar foton eller transkriberar röstmemon, så dess foton och röstmemon bearbetas inte av sig själva.';
+
+  @override
+  String get eventsAutomaticInferenceOff =>
+      'Automatisk inferens är avstängd för den här händelsens kategori, så dess foton analyseras inte och dess röstmemon transkriberas inte av sig själva.';
+
+  @override
   String get eventsChangeCover => 'Byt omslag';
 
   @override

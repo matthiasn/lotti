@@ -7152,6 +7152,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get eventsAddCoverPhoto => 'Ajouter une photo de couverture';
 
   @override
+  String get eventsAutomaticInferenceNoProfile =>
+      'La catégorie de cet événement n\'a aucun profil IA qui analyse les photos ou transcrit les mémos vocaux automatiquement : ses photos et mémos vocaux ne sont pas traités d\'eux-mêmes.';
+
+  @override
+  String get eventsAutomaticInferenceOff =>
+      'L\'inférence automatique est désactivée pour la catégorie de cet événement : ses photos ne seront pas analysées et ses mémos vocaux ne seront pas transcrits d\'eux-mêmes.';
+
+  @override
   String get eventsChangeCover => 'Changer la couverture';
 
   @override

@@ -1471,18 +1471,17 @@ Fragment-shader captures have two additional requirements, enforced by the
 shared `test/features/daily_os_next/screenshot_harness.dart` helper:
 
 - Runtime fragment programs must be awaited inside the active `testWidgets`
-  render context before rasterization. Capturing the first `FutureBuilder`
-  frame records the CPU fallback instead of the production thinking-line
-  imagery.
+  render context before rasterization. Until its program has loaded, the
+  thinking line draws nothing, so capturing the first `FutureBuilder` frame
+  records an empty strip instead of the production imagery.
 - `AiStateShaderProgramCache` scopes memoized programs to the active
   `testWidgets` zone. A `FragmentProgram` belongs to one `flutter_tester`
   render context; sharing one across test cases can hang
   `RenderRepaintBoundary.toImage`.
 
-`captureScreenshot` rejects any tree that still contains an
-`AiThinkingLineFallbackPainter`. Manual media
-must show the same bundled runtime effects as the app, not simplified test
-stand-ins.
+`captureScreenshot` rejects any tree with an `AiThinkingLineShader` whose
+program has not loaded. Manual media must show the same bundled runtime
+effects as the app.
 
 `loadScreenshotFonts` also registers the Linux runner's Noto Color Emoji face.
 Without that explicit registration, device-verification SAS rows render

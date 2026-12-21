@@ -7014,6 +7014,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventsAddCoverPhoto => 'Add cover photo';
 
   @override
+  String get eventsAutomaticInferenceNoProfile =>
+      'This event\'s category has no AI profile that analyzes photos or transcribes voice memos automatically, so its photos and voice memos aren\'t processed on their own.';
+
+  @override
+  String get eventsAutomaticInferenceOff =>
+      'Automatic inference is off for this event\'s category, so its photos won\'t be analyzed and its voice memos won\'t be transcribed on their own.';
+
+  @override
   String get eventsChangeCover => 'Change cover';
 
   @override
@@ -19307,6 +19315,14 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get eventNameLabel => 'Event:';
+
+  @override
+  String get eventsAutomaticInferenceNoProfile =>
+      'This event\'s category has no AI profile that analyses photos or transcribes voice memos automatically, so its photos and voice memos aren\'t processed on their own.';
+
+  @override
+  String get eventsAutomaticInferenceOff =>
+      'Automatic inference is off for this event\'s category, so its photos won\'t be analysed and its voice memos won\'t be transcribed on their own.';
 
   @override
   String get favoriteLabel => 'Favourite';

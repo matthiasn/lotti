@@ -11891,6 +11891,18 @@ abstract class AppLocalizations {
   /// **'Add cover photo'**
   String get eventsAddCoverPhoto;
 
+  /// Warning on an event's AI card when its category allows automatic inference but no AI profile automates image analysis or transcription.
+  ///
+  /// In en, this message translates to:
+  /// **'This event\'s category has no AI profile that analyzes photos or transcribes voice memos automatically, so its photos and voice memos aren\'t processed on their own.'**
+  String get eventsAutomaticInferenceNoProfile;
+
+  /// Warning on an event's AI card when its category's Automatic inference switch is off: its photos and voice memos are not processed on their own.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic inference is off for this event\'s category, so its photos won\'t be analyzed and its voice memos won\'t be transcribed on their own.'**
+  String get eventsAutomaticInferenceOff;
+
   /// No description provided for @eventsChangeCover.
   ///
   /// In en, this message translates to:

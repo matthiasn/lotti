@@ -3229,6 +3229,8 @@
   "eventAgentAssignHint": "Skriver et resumé ud fra begivenhedens billeder og noter med indbygget AI.",
   "eventNameLabel": "Begivenhed:",
   "eventsAddCoverPhoto": "Tilføj forsidefoto",
+  "eventsAutomaticInferenceNoProfile": "Denne begivenheds kategori har ingen AI-profil, der automatisk analyserer billeder eller transskriberer stemmenoter, så dens billeder og stemmenoter behandles ikke af sig selv.",
+  "eventsAutomaticInferenceOff": "Automatisk inferens er slået fra for denne begivenheds kategori, så dens billeder bliver ikke analyseret og dens stemmenoter ikke transskriberet af sig selv.",
   "eventsChangeCover": "Skift omslag",
   "eventsDeleteEvent": "Slet-begivenhed",
   "eventsFilterTooltip": "Filtrer begivenheder",

@@ -2949,6 +2949,8 @@
   "eventAgentAssignHint": "Redactează un rezumat din fotografiile și notițele evenimentului cu IA încorporată.",
   "eventNameLabel": "Eveniment:",
   "eventsAddCoverPhoto": "Adăugați o fotografie de copertă",
+  "eventsAutomaticInferenceNoProfile": "Categoria acestui eveniment nu are niciun profil AI care să analizeze fotografii sau să transcrie note vocale automat, așa că fotografiile și notele vocale nu sunt procesate automat.",
+  "eventsAutomaticInferenceOff": "Inferența automată este dezactivată pentru categoria acestui eveniment, așa că fotografiile sale nu vor fi analizate, iar notele vocale nu vor fi transcrise automat.",
   "eventsChangeCover": "Schimbați coperta",
   "eventsDeleteEvent": "Ștergeți evenimentul",
   "eventsFilterTooltip": "Filtrați evenimentele",

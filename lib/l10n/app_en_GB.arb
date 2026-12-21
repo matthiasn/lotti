@@ -63,6 +63,8 @@
   "entryLabelsActionSubtitle": "Assign labels to organise this entry",
   "entryTypeLabelChecklistItem": "To Do",
   "eventNameLabel": "Event:",
+  "eventsAutomaticInferenceNoProfile": "This event's category has no AI profile that analyses photos or transcribes voice memos automatically, so its photos and voice memos aren't processed on their own.",
+  "eventsAutomaticInferenceOff": "Automatic inference is off for this event's category, so its photos won't be analysed and its voice memos won't be transcribed on their own.",
   "favoriteLabel": "Favourite",
   "fileMenuNewEllipsis": "New ...",
   "fileMenuNewEntry": "New Entry",

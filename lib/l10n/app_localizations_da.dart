@@ -7043,6 +7043,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsAddCoverPhoto => 'Tilføj forsidefoto';
 
   @override
+  String get eventsAutomaticInferenceNoProfile =>
+      'Denne begivenheds kategori har ingen AI-profil, der automatisk analyserer billeder eller transskriberer stemmenoter, så dens billeder og stemmenoter behandles ikke af sig selv.';
+
+  @override
+  String get eventsAutomaticInferenceOff =>
+      'Automatisk inferens er slået fra for denne begivenheds kategori, så dens billeder bliver ikke analyseret og dens stemmenoter ikke transskriberet af sig selv.';
+
+  @override
   String get eventsChangeCover => 'Skift omslag';
 
   @override

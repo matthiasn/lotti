@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T22:39:31Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-21T12:00:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -14,8 +14,12 @@ sources:
     last_modified: 2026-11-01
   - id: timeline
     resource: ../../lib/features/events/ui/widgets/event_timeline.dart
-    title: EventTimeline — the event's rows on DesignSystemTimelineRow, and its photo thumbnail
-    last_modified: 2026-12-07
+    title: EventTimeline — the event's rows on DesignSystemTimelineRow, its photo thumbnail and the unlink menu
+    last_modified: 2026-12-21
+  - id: inference-withheld
+    resource: ../../lib/features/events/state/event_inference_setting.dart
+    title: eventInferenceWithheldProvider — why a category's settings keep automatic inference off an event
+    last_modified: 2026-12-21
   - id: framing
     resource: ../../lib/features/ai/helpers/image_analysis_framing.dart
     title: frameImageAnalysis — which skill an image runs, and the event it is read in
@@ -260,6 +264,23 @@ default event agent can still be given one; it appears only once
 `eventAgentProvider` has settled on "no agent", never while that lookup loads
 or after it fails.
 
+**A category that withholds automatic inference says so on the card.**
+Under the recap, or under *Assign Agent*, `EventInferenceWithheldCallout`
+reads `eventInferenceWithheldProvider` for the event and its category: the
+category's *Automatic inference* switch off (an unset switch reads as off),
+or on with no profile the event resolves to that automates image analysis or
+transcription — the same `ProfileAutomationService.hasAutomatedSkillType`
+consent the automatic triggers and the catch-up answer to. It is a design-
+system inline callout naming which of the two it is, with *Edit category*
+beaming to `/settings/categories/<id>`; it never changes the setting. The
+provider watches `categoriesStreamProvider`, the event's agent and the
+inference profiles, models, providers and skills and the Settings default
+profile, so a category edit, an agent assigned or a profile changed clears
+or raises it in place; the recap
+keeps one parent either way, so an open recap stays open; an event without a category, or a category the app
+cannot read, shows none. This is how a photo that was never analysed reads
+as a choice, not as a propagation failure.
+
 **Cover art becomes automatic then explicit**: while there is no linked photo,
 an "add cover photo" action opens the create-entry menu; the **first photo
 added** (`defaultEventCover`: the earliest *link* to this event — the page
@@ -315,7 +336,12 @@ its `RecordingTranscript` led by the one-liner of its newest audio summary
 transcript folded when there is no summary; it plays from its entry — a recorded
 span as its `TimeSpanBar`, one spoken sentence per row, and the whole row as
 the door to its entry (`onOpenTimelineEntry`, inert without one). A recording
-missing its span labels reads as a note. The rows sit in one
+missing its span labels reads as a note. With `onUnlinkTimelineEntry` set, each row
+with an entry ends in a triple-dot menu (`AgentSurfaceMenuButton`) whose one
+row, *Unlink*, asks the entry page's confirmation and then removes only the
+link from the event (`LinkedEntriesController.removeLink`): the entry keeps
+its category, analyses and other links, and the link notification drops the
+row — for the wrong photo added. The rows sit in one
 `DesignSystemSectionCard`, as a goal's day and a person's section hold theirs,
 so the timeline is the same card material as the rest of the page.
 
@@ -539,6 +565,15 @@ trailing `SliverPadding`, exactly as `EntryDetailsPage` does. Left to right:
   here is the event's voice memo.
 * **Plus** — the Add sheet (`CreateEntryModal`) with `linkedFromId` set to the
   event, for photos, notes and the long tail.
+
+Above the actions the bar carries the task bar's **AI running** bars and,
+under them, the line naming the run (`AiRunningDecoderBars`,
+`AiRunningLabel`) while anything the event holds is in image analysis,
+audio transcription or audio summary — the runs an event's media go
+through; an image generation on a linked entry does not show there. A transcription
+reports its status on the recording alone (its `linkedTaskId` is null outside
+a task), so the page watches every linked entry's id and then the event's,
+and points both at the first one running; they collapse when none is.
 
 The sections carry **no add buttons of their own** any more, and the **Tasks
 section exists only once a task is linked** — on a wide body the tasks rail

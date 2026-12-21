@@ -7089,6 +7089,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventsAddCoverPhoto => 'Titelbild hinzufügen';
 
   @override
+  String get eventsAutomaticInferenceNoProfile =>
+      'Die Kategorie dieses Events hat kein KI-Profil, das Fotos automatisch analysiert oder Sprachnotizen transkribiert, daher werden seine Fotos und Sprachnotizen nicht von selbst verarbeitet.';
+
+  @override
+  String get eventsAutomaticInferenceOff =>
+      'Die automatische Inferenz ist für die Kategorie dieses Events aus, daher werden seine Fotos nicht von selbst analysiert und seine Sprachnotizen nicht von selbst transkribiert.';
+
+  @override
   String get eventsChangeCover => 'Titelbild ändern';
 
   @override

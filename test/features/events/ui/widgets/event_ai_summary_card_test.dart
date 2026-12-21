@@ -22,8 +22,10 @@ import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
+import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/events/state/event_inference_setting.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_suggestions_band.dart';
@@ -32,6 +34,7 @@ import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_model_repository.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_play_button.dart';
+import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -112,10 +115,15 @@ void main() {
     WidgetTester tester, {
     required List<Override> overrides,
     String? fallbackSummary,
+    String? categoryId,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
-        EventAiSummaryCard(eventId: eventId, fallbackSummary: fallbackSummary),
+        EventAiSummaryCard(
+          eventId: eventId,
+          categoryId: categoryId,
+          fallbackSummary: fallbackSummary,
+        ),
         overrides: overrides,
       ),
     );
@@ -619,6 +627,130 @@ void main() {
       );
       expect(stage.sourceId, eventId);
       expect(stage.spokenText, 'A warm rooftop birthday.');
+    });
+  });
+
+  group('automatic inference withheld by the category', () {
+    const switchedOffText =
+        "Automatic inference is off for this event's category, so its photos "
+        "won't be analyzed and its voice memos won't be transcribed on their "
+        'own.';
+    const noProfileText =
+        "This event's category has no AI profile that analyzes photos or "
+        'transcribes voice memos automatically, so its photos and voice memos '
+        "aren't processed on their own.";
+
+    Override withheld(EventInferenceWithheld? answer) =>
+        eventInferenceWithheldProvider((
+          eventId: eventId,
+          categoryId: 'cat-1',
+        )).overrideWith((ref) async => answer);
+
+    testWidgets('the switch off is said under the Assign Agent row, and Edit '
+        'category opens that category', (tester) async {
+      final paths = <String>[];
+      beamToNamedOverride = paths.add;
+      addTearDown(() => beamToNamedOverride = null);
+      await pumpCard(
+        tester,
+        categoryId: 'cat-1',
+        overrides: [
+          ...agentOverrides(),
+          withheld(EventInferenceWithheld.switchedOff),
+        ],
+      );
+      await tester.pump();
+
+      expect(find.text(switchedOffText), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byType(DesignSystemInlineCallout)).dy,
+        greaterThan(tester.getTopLeft(find.byType(AssignAgentCta)).dy),
+      );
+
+      await tester.tap(find.text('Edit category'));
+      expect(paths, ['/settings/categories/cat-1']);
+    });
+
+    testWidgets('no profile automating either kind is said under the recap', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        categoryId: 'cat-1',
+        overrides: [
+          ...agentOverrides(agent: agentIdentity),
+          withheld(EventInferenceWithheld.noProfile),
+        ],
+      );
+      await tester.pump();
+
+      expect(find.text(noProfileText), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byType(DesignSystemInlineCallout)).dy,
+        greaterThan(
+          tester.getTopLeft(find.byType(AgentSummaryCardSurface)).dy,
+        ),
+      );
+    });
+
+    testWidgets('an open recap stays open when the event is given a '
+        'category', (tester) async {
+      final overrides = [
+        ...agentOverrides(
+          agent: agentIdentity,
+          report: () => makeTestReport(
+            agentId: agentId,
+            tldr: 'A warm rooftop birthday.',
+            content: '# The night\nThe long recap.',
+          ),
+        ),
+        withheld(EventInferenceWithheld.switchedOff),
+      ];
+      await pumpCard(tester, overrides: overrides);
+      await tester.tap(
+        find.byKey(const ValueKey('eventAgentReportDisclosure')),
+      );
+      await tester.pump();
+      expect(tester.widget<TldrBody>(find.byType(TldrBody)).expanded, isTrue);
+
+      await pumpCard(tester, categoryId: 'cat-1', overrides: overrides);
+      await tester.pump();
+
+      expect(find.text(switchedOffText), findsOneWidget);
+      expect(tester.widget<TldrBody>(find.byType(TldrBody)).expanded, isTrue);
+    });
+
+    testWidgets('automatic inference that runs shows no callout', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        categoryId: 'cat-1',
+        overrides: [
+          ...agentOverrides(agent: agentIdentity),
+          withheld(null),
+        ],
+      );
+      await tester.pump();
+
+      expect(find.byType(DesignSystemInlineCallout), findsNothing);
+      expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
+    });
+
+    testWidgets('an event without a category shows no callout', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        overrides: [
+          ...agentOverrides(),
+          withheld(EventInferenceWithheld.switchedOff),
+        ],
+      );
+      await tester.pump();
+
+      expect(find.byType(DesignSystemInlineCallout), findsNothing);
+      expect(find.byType(AssignAgentCta), findsOneWidget);
     });
   });
 }

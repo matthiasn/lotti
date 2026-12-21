@@ -86,6 +86,7 @@ void main() {
     List<EventTimelineEntry> entries, {
     ValueChanged<String>? onOpenEntry,
     ValueChanged<String>? onOpenPhoto,
+    ValueChanged<String>? onUnlinkEntry,
     double width = 400,
   }) async {
     await tester.pumpWidget(
@@ -98,6 +99,7 @@ void main() {
               entries: entries,
               onOpenEntry: onOpenEntry,
               onOpenPhoto: onOpenPhoto,
+              onUnlinkEntry: onUnlinkEntry,
             ),
           ),
         ),
@@ -834,6 +836,41 @@ void main() {
       await pumpTimeline(tester, [note, photo]);
 
       expect(rows(tester).every((row) => row.onTap == null), isTrue);
+    });
+  });
+
+  group('unlink menu', () {
+    testWidgets("a row's triple-dot menu unlinks that entry, and only it", (
+      tester,
+    ) async {
+      final unlinked = <String>[];
+      await pumpTimeline(tester, [note, photo], onUnlinkEntry: unlinked.add);
+
+      final triggers = find.byIcon(LottiIcons.moreVertical);
+      expect(triggers, findsNWidgets(2));
+
+      // The photo's row is the second.
+      await tester.tap(triggers.last);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('Unlink'));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(unlinked, ['photo-1']);
+    });
+
+    testWidgets('without the callback, or for a row without an entry, there '
+        'is no menu', (tester) async {
+      await pumpTimeline(tester, [note, photo]);
+      expect(find.byIcon(LottiIcons.moreVertical), findsNothing);
+
+      await pumpTimeline(tester, [
+        const EventTimelineEntry(
+          timeLabel: '20:10',
+          kind: EventTimelineKind.note,
+          text: 'No entry behind this row.',
+        ),
+      ], onUnlinkEntry: (_) {});
+      expect(find.byIcon(LottiIcons.moreVertical), findsNothing);
     });
   });
 }

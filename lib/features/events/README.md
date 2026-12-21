@@ -39,7 +39,11 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   holds are analysed and transcribed straight away. Setting the category of
   an event that already holds photos does the same, with or without an
   agent, and a photo whose analysis never ran is offered in the agent's card
-  as a row to run it.
+  as a row to run it. When the category's automatic inference is off, or no AI
+  profile analyses photos or transcribes recordings on its own, the card
+  says so and offers **Edit category** — nothing runs until that changes.
+  While anything on the event is being analysed or transcribed, the bar at
+  the bottom shows the same AI running animation as a task's.
 - **Describes a photo for what it shows.** A photo added to an event is
   analysed in the light of the event — its title, time and note — never as
   if it belonged to a task, and a tap on it in the timeline opens the whole
@@ -56,6 +60,9 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
 - **Can be found by asking.** With on-device search on, an event and its
   recap are indexed, so the journal's questions can find it by what happened
   and who was there.
+- **Takes back a wrong photo.** Each timeline row has a **⋮** menu with
+  **Unlink**, which removes the entry from the event after a confirmation;
+  the photo itself stays in the logbook.
 - **Picks its own cover, until told otherwise.** The first photo added stands
   in as the cover until the user chooses one, and photos added later — pasted
   or picked from the camera roll — never replace it — from the full-screen viewer with

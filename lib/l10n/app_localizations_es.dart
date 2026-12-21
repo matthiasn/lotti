@@ -7139,6 +7139,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventsAddCoverPhoto => 'Añadir foto de portada';
 
   @override
+  String get eventsAutomaticInferenceNoProfile =>
+      'La categoría de este evento no tiene ningún perfil de IA que analice fotos o transcriba notas de voz automáticamente, así que sus fotos y notas de voz no se procesan solas.';
+
+  @override
+  String get eventsAutomaticInferenceOff =>
+      'La inferencia automática está desactivada para la categoría de este evento, así que sus fotos no se analizarán ni sus notas de voz se transcribirán solas.';
+
+  @override
   String get eventsChangeCover => 'Cambiar portada';
 
   @override

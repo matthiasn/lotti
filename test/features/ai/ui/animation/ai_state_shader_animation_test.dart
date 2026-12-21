@@ -101,7 +101,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('renders a deterministic fallback when shader loading fails', (
+    testWidgets('draws nothing when the shader fails to load', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -123,15 +123,13 @@ void main() {
       );
       await tester.pump();
 
-      final customPaint = tester.widget<CustomPaint>(
+      expect(
         find.descendant(
           of: find.byType(AiThinkingLineShader),
           matching: find.byType(CustomPaint),
         ),
+        findsNothing,
       );
-
-      expect(customPaint.painter, isNotNull);
-      expect(customPaint.painter, isA<AiThinkingLineFallbackPainter>());
       expect(tester.takeException(), isNull);
     });
 

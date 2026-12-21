@@ -37,8 +37,8 @@ cache and the shared `aiSetShaderColor` uniform helper, and re-exports the
 thinking widget/painter family from its standalone library. `AiThinkingLineShader`
 creates one `FragmentShader` per loaded program and reuses it while the animation
 time and the presence envelope change, rather than allocating a native shader
-every frame. When the program cannot load, `AiThinkingLineFallbackPainter` draws
-a CPU approximation.
+every frame. Until the program has loaded, or when it cannot load, nothing is
+drawn: there is no CPU stand-in.
 
 No voice shader exists, and no voice button of its own either: the round
 Daily OS microphone button has been removed. The recorder draws no orb: its

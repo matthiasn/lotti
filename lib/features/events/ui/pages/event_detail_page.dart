@@ -7,6 +7,10 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
+import 'package:lotti/features/ai/state/consts.dart';
+import 'package:lotti/features/ai/state/inference_status_controller.dart';
+import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
+import 'package:lotti/features/ai/ui/animation/ai_running_label.dart';
 import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -280,6 +284,11 @@ class EventDetailPage extends ConsumerWidget {
     // linked photo — so the picker always has something to choose from.
     final linkedImages = linked.whereType<JournalImage>().toList();
 
+    // Whose runs the action bar shows: each entry on the timeline — a
+    // recording's transcription is reported on the recording alone — then
+    // the event, which an image analysis framed by it reports on too.
+    final aiRunIds = [for (final item in linked) item.meta.id, eventId];
+
     // Opens a sheet to pick a different linked photo as the cover (or add a new
     // one).
     void changeCover() {
@@ -321,6 +330,30 @@ class EventDetailPage extends ConsumerWidget {
     void openTimelineEntry(String entryId) =>
         beamToNamed('/events/$eventId/entries/$entryId');
 
+    // Takes an entry off the event — the wrong photo added — once confirmed,
+    // with the question the entry page's Unlink asks. Only the link goes:
+    // the entry keeps its category, its analyses and its other links, and
+    // the timeline drops its row as the links re-read.
+    Future<void> confirmUnlink(String entryId) async {
+      const unlinkKey = 'unlinkKey';
+      final result = await showModalActionSheet<String>(
+        context: context,
+        title: context.messages.journalUnlinkQuestion,
+        actions: [
+          ModalSheetAction(
+            icon: LottiIcons.linkOff,
+            label: context.messages.journalUnlinkConfirm,
+            key: unlinkKey,
+            isDestructiveAction: true,
+          ),
+        ],
+      );
+      if (result != unlinkKey) return;
+      await ref
+          .read(linkedEntriesControllerProvider(eventId).notifier)
+          .removeLink(toId: entryId);
+    }
+
     // A photo opens what it was seen as — its newest analysis — with the
     // photo's entry one tap further; a photo not analysed yet opens its entry
     // straight away, where the analysis can be run.
@@ -356,6 +389,7 @@ class EventDetailPage extends ConsumerWidget {
       // share, with its proposals below.
       aiSummaryCard: EventAiSummaryCard(
         eventId: eventId,
+        categoryId: entry.meta.categoryId,
         fallbackSummary: data.summary,
       ),
       onBack: () => Navigator.of(context).maybePop(),
@@ -372,11 +406,55 @@ class EventDetailPage extends ConsumerWidget {
       onDelete: confirmDelete,
       onOpenTimelineEntry: openTimelineEntry,
       onOpenPhoto: openPhoto,
+      onUnlinkTimelineEntry: confirmUnlink,
       onOpenTask: (taskId) => beamToNamed('/tasks/$taskId'),
       // The one place the event grows from: a task linked to it, a voice
       // memo, or the Add sheet for the rest — the same bar an entry's page
       // ends in, so what was learnt there carries over.
-      bottomBar: EntryActionBar(entry: entry),
+      bottomBar: EntryActionBar(
+        entry: entry,
+        // The task bar's AI bars and their caption, for a run on anything
+        // the event holds: a photo analysed, a voice memo transcribed.
+        topSlot: Consumer(
+          builder: (context, ref, _) => AiRunningDecoderBars(
+            entryId: _runningEntryId(ref, aiRunIds),
+            isInteractive: true,
+            responseTypes: _aiRunningTypes,
+          ),
+        ),
+        bottomSlot: Consumer(
+          builder: (context, ref, _) => AiRunningLabel(
+            entryId: _runningEntryId(ref, aiRunIds),
+            responseTypes: _aiRunningTypes,
+          ),
+        ),
+      ),
     );
   }
+
+  /// The first of [ids] with a run in flight, else the event's own id, so
+  /// the bars and their caption follow whichever entry is being worked on.
+  /// Every id is watched on every build, so the subscriptions never depend
+  /// on which one runs.
+  String _runningEntryId(WidgetRef ref, List<String> ids) {
+    final running = [
+      for (final id in ids)
+        if (ref.watch(
+          inferenceRunningControllerProvider((
+            id: id,
+            responseTypes: _aiRunningTypes,
+          )),
+        ))
+          id,
+    ];
+    return running.firstOrNull ?? eventId;
+  }
 }
+
+/// The runs the event's action bar shows: what its photos and voice memos
+/// are put through.
+const Set<AiResponseType> _aiRunningTypes = {
+  AiResponseType.imageAnalysis,
+  AiResponseType.audioTranscription,
+  AiResponseType.audioSummary,
+};
