@@ -195,11 +195,11 @@ bool habitsRouteHidesBottomNav(BeamLocation<dynamic>? location) {
 /// `/people/new` for adding someone) or one of their check-ins
 /// (`/people/<id>/check-ins/<checkInId>`).
 ///
-/// Both are terminal pages you navigate *to*, so they slide the bar away for
+/// These are terminal pages you navigate *to*, so they slide the bar away for
 /// the same reason as [goalsRouteHidesBottomNav]. The chat is the pointed
 /// case: `AgentChatView` docks its message composer on the bottom edge, and
 /// the blurred nav pill would sit on top of the field the page exists for —
-/// as it would on a check-in's add bar.
+/// as it would on a check-in's add bar, or on the editor's Cancel/Save bar.
 /// Pure function of router state.
 ///
 /// The `/people` list root keeps the bar — it is a tab you navigate *from*,
