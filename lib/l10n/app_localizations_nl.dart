@@ -4430,6 +4430,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Taken kunnen Markdown-documenten bevatten; de taakagent en de chat van de taak schrijven en herzien ze wanneer je erom vraagt. Experimenteel.';
 
   @override
+  String get configFlagEnableTimeTunnel => 'Tijdtunnel';
+
+  @override
+  String get configFlagEnableTimeTunnelDescription =>
+      'Drijf terug door je afgelopen jaar: projecten, reizen en mensen stromen voorbij als lichtstromen. Opent vanuit de instellingen.';
+
+  @override
   String get configFlagEnableTooltip => 'Hulpballonnen inschakelen';
 
   @override
@@ -16870,6 +16877,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsThemingTitle => 'Thema';
 
   @override
+  String get settingsTimeTunnelSubtitle => 'Drijf terug door je afgelopen jaar';
+
+  @override
   String get settingsTreeCategoryEmptyBody =>
       'Kies een subset aan de linkerkant.';
 
@@ -19233,6 +19243,102 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get timelineTranscriptMissing => 'Niet getranscribeerd';
+
+  @override
+  String get timeTunnelEmpty =>
+      'Dit jaar is nog open, donkere ruimte. Gebeurtenissen, projecten en mensen die je toevoegt laten het oplichten.';
+
+  @override
+  String get timeTunnelHint => 'Trek omlaag om terug te drijven';
+
+  @override
+  String get timeTunnelLoadError =>
+      'Het jaar kon op dit apparaat niet worden gelezen.';
+
+  @override
+  String get timeTunnelMarkNote =>
+      'Herinneringen die je markeert krijgen meer ruimte in herinneringstijd.';
+
+  @override
+  String get timeTunnelMattered => 'Dit deed ertoe';
+
+  @override
+  String get timeTunnelModeCalendar => 'Kalender';
+
+  @override
+  String get timeTunnelModeMemory => 'Herinnering';
+
+  @override
+  String get timeTunnelShrink => 'Dit kleiner maken';
+
+  @override
+  String timeTunnelStepsPerDay(String steps) {
+    return '$steps stappen per dag';
+  }
+
+  @override
+  String timeTunnelSummaryProjectDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Project, $count dagen',
+      one: 'Project, één dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryProjectWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Project, $count weken',
+      one: 'Project, één week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryTripDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reis, $count dagen',
+      one: 'Reis, één dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryTripWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reis, $count weken',
+      one: 'Reis, één week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeTunnelThisWeek => 'Deze week';
+
+  @override
+  String get timeTunnelTitle => 'Tijdtunnel';
+
+  @override
+  String timeTunnelWeeksBack(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weken terug',
+      one: 'Eén week terug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeTunnelYearStripLabel => 'Positie in het jaar';
 
   @override
   String transcriptLanguageLabel(String language) {

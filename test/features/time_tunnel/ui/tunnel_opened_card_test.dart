@@ -1,0 +1,208 @@
+import 'dart:ui' show Tristate;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/test_app.dart';
+
+const _pink = Color(0xFFF27DB5);
+
+TunnelPlacedMoment _placed({
+  String cue = 'Eleven seals before breakfast.',
+  String? body = 'Four hours at the far shelf from first light.',
+  TunnelMark mark = TunnelMark.none,
+}) => TunnelPlacedMoment(
+  moment: TunnelMoment(
+    id: 'seals',
+    at: DateTime(2026, 11, 5),
+    title: 'The far shelf at sunrise',
+    cue: cue,
+    body: body,
+    weight: 0.8,
+    mark: mark,
+  ),
+  tau: 6,
+  anchor: Offset.zero,
+  color: _pink,
+);
+
+final Finder _mattered = find.byKey(const ValueKey('timeTunnelMark_mattered'));
+final Finder _shrink = find.byKey(const ValueKey('timeTunnelMark_shrink'));
+
+/// A perspective transform: the card turning to face the reader.
+final Finder _turning = find.byWidgetPredicate(
+  (widget) => widget is Transform && widget.transform.entry(3, 2) != 0,
+);
+
+void main() {
+  late List<TunnelMark> marks;
+
+  Future<void> open(
+    WidgetTester tester,
+    TunnelPlacedMoment placed, {
+    bool reduceMotion = false,
+    bool settle = true,
+  }) async {
+    marks = [];
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showTunnelOpenedCard(
+                context,
+                placed: placed,
+                kindLine: 'Ice shelf expedition · November 5, 2026',
+                onMark: marks.add,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        theme: ThemeData.dark(),
+        mediaQueryData: MediaQueryData(
+          size: const Size(390, 780),
+          disableAnimations: reduceMotion,
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    if (settle) await tester.pumpAndSettle();
+  }
+
+  DesignSystemButtonVariant variant(WidgetTester tester, Finder button) =>
+      tester.widget<DesignSystemButton>(button).variant;
+
+  testWidgets('shows the full text of the memory on light paper', (
+    tester,
+  ) async {
+    await open(tester, _placed());
+
+    expect(
+      find.text('Ice shelf expedition · November 5, 2026'),
+      findsOneWidget,
+    );
+    expect(find.text('The far shelf at sunrise'), findsOneWidget);
+    expect(
+      find.text('Four hours at the far shelf from first light.'),
+      findsOneWidget,
+    );
+    // The body replaces the cue; it is not shown twice.
+    expect(find.text('Eleven seals before breakfast.'), findsNothing);
+    expect(find.text('This one mattered'), findsOneWidget);
+    expect(find.text('Shrink this'), findsOneWidget);
+    expect(
+      find.text('Memories you mark get more room in memory time.'),
+      findsOneWidget,
+    );
+    // Paper is light even in the dark app.
+    final context = tester.element(find.byType(TunnelOpenedCard));
+    expect(Theme.of(context).brightness, Brightness.light);
+  });
+
+  testWidgets('falls back to the cue, or shows the title alone', (
+    tester,
+  ) async {
+    await open(tester, _placed(body: null));
+    expect(find.text('Eleven seals before breakfast.'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    await open(tester, _placed(body: null, cue: ''));
+    expect(find.byType(SingleChildScrollView), findsNothing);
+    expect(find.text('The far shelf at sunrise'), findsOneWidget);
+  });
+
+  testWidgets('a mark is set with one tap and taken back with another', (
+    tester,
+  ) async {
+    await open(tester, _placed());
+    expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
+    expect(variant(tester, _shrink), DesignSystemButtonVariant.outlined);
+
+    await tester.tap(_mattered);
+    await tester.pump();
+    expect(marks, [TunnelMark.mattered]);
+    expect(variant(tester, _mattered), DesignSystemButtonVariant.primary);
+
+    await tester.tap(_mattered);
+    await tester.pump();
+    expect(marks, [TunnelMark.mattered, TunnelMark.none]);
+    expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
+    // Marking keeps the card open.
+    expect(find.byType(TunnelOpenedCard), findsOneWidget);
+  });
+
+  testWidgets('the two marks replace each other', (tester) async {
+    await open(tester, _placed(mark: TunnelMark.mattered));
+    // The mark the memory already carries is shown as chosen.
+    expect(variant(tester, _mattered), DesignSystemButtonVariant.primary);
+
+    await tester.tap(_shrink);
+    await tester.pump();
+    expect(marks, [TunnelMark.shrink]);
+    expect(variant(tester, _shrink), DesignSystemButtonVariant.primary);
+    expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
+  });
+
+  testWidgets('says which mark is on to a screen reader', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester, _placed(mark: TunnelMark.shrink));
+    Tristate toggled(Finder button) => tester
+        .getSemantics(
+          find.ancestor(of: button, matching: find.byType(Semantics)).first,
+        )
+        .getSemanticsData()
+        .flagsCollection
+        .isToggled;
+    expect(toggled(_shrink), Tristate.isTrue);
+    expect(toggled(_mattered), Tristate.isFalse);
+    expect(find.semantics.byLabel('The far shelf at sunrise'), findsAny);
+    handle.dispose();
+  });
+
+  testWidgets('closes from its button and from the dark around it', (
+    tester,
+  ) async {
+    await open(tester, _placed());
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TunnelOpenedCard), findsNothing);
+    expect(marks, isEmpty);
+
+    await open(tester, _placed());
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+    expect(find.byType(TunnelOpenedCard), findsNothing);
+  });
+
+  testWidgets('turns to face the reader as it opens', (tester) async {
+    await open(tester, _placed(), settle: false);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(_turning, findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(TunnelOpenedCard), findsOneWidget);
+  });
+
+  testWidgets('with reduced motion it opens with a plain fade', (
+    tester,
+  ) async {
+    await open(tester, _placed(), reduceMotion: true, settle: false);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(_turning, findsNothing);
+    expect(
+      find.ancestor(
+        of: find.byType(TunnelOpenedCard),
+        matching: find.byType(FadeTransition),
+      ),
+      findsWidgets,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('The far shelf at sunrise'), findsOneWidget);
+  });
+}

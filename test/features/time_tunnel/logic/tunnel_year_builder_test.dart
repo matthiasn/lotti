@@ -1,0 +1,750 @@
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+
+import '../test_utils.dart';
+
+final _now = DateTime(2026, 12, 22);
+const _blue = Color(0xFF7FA8FF);
+const _pink = Color(0xFFF27DB5);
+const _mint = Color(0xFF62E0B8);
+const _hour = 3600;
+
+List<int> _seconds(Map<int, int> byWeek) => [
+  for (var week = 0; week < tunnelWeekCount; week++) byWeek[week] ?? 0,
+];
+
+TunnelProjectSource _project(
+  String id, {
+  Map<int, int> seconds = const {0: _hour},
+  DateTime? createdAt,
+  DateTime? endedAt,
+  bool completed = false,
+  bool isTrip = false,
+  String? categoryId,
+  String? oneLiner,
+  String? summary,
+}) => TunnelProjectSource(
+  id: id,
+  title: 'Project $id',
+  color: _blue,
+  createdAt: createdAt ?? DateTime(2026, 6),
+  endedAt: endedAt,
+  completed: completed,
+  isTrip: isTrip,
+  categoryId: categoryId,
+  oneLiner: oneLiner,
+  summary: summary,
+  weekSeconds: _seconds(seconds),
+);
+
+TunnelEventSource _event(
+  String id,
+  DateTime at, {
+  String? projectId,
+  String? categoryId,
+  List<String> personIds = const [],
+  int mediaCount = 0,
+}) => TunnelEventSource(
+  id: id,
+  at: at,
+  title: 'Event $id',
+  projectId: projectId,
+  categoryId: categoryId,
+  personIds: personIds,
+  mediaCount: mediaCount,
+);
+
+TunnelPersonSource _person(String id, [List<DateTime> checkIns = const []]) =>
+    TunnelPersonSource(
+      id: id,
+      name: 'Penguin $id',
+      color: _mint,
+      checkIns: checkIns,
+    );
+
+TunnelYear _build({
+  List<TunnelProjectSource> projects = const [],
+  List<TunnelPersonSource> people = const [],
+  List<TunnelEventSource> events = const [],
+  Map<DateTime, num> goalByDay = const {},
+  Map<String, TunnelMark> marks = const {},
+}) => buildTunnelYear(
+  TunnelSources(
+    now: _now,
+    projects: projects,
+    people: people,
+    events: events,
+    goalByDay: goalByDay,
+    marks: marks,
+  ),
+);
+
+TunnelCurrent _current(TunnelYear year, String id) =>
+    year.currents.singleWhere((current) => current.id == id);
+
+TunnelMoment _moment(TunnelYear year, String id) =>
+    year.moments.singleWhere((moment) => moment.id == id);
+
+void main() {
+  group('tunnelWeekSeconds', () {
+    test('files a span under the week it falls in', () {
+      final seconds = tunnelWeekSeconds([
+        (from: DateTime(2026, 12, 21, 10), to: DateTime(2026, 12, 21, 12)),
+        (from: DateTime(2026, 12, 9, 9), to: DateTime(2026, 12, 9, 10)),
+      ], _now);
+      expect(seconds, hasLength(52));
+      expect(seconds[0], 2 * _hour);
+      expect(seconds[1], _hour);
+      expect(seconds.skip(2), everyElement(0));
+    });
+
+    test('splits a span over the weeks it touches', () {
+      // Regression: the part after a week boundary used to be dropped.
+      final overnight = tunnelWeekSeconds([
+        (from: DateTime(2026, 12, 14, 23), to: DateTime(2026, 12, 15, 1)),
+      ], _now);
+      expect(overnight[1], _hour);
+      expect(overnight[0], _hour);
+
+      final threeWeeks = tunnelWeekSeconds([
+        (from: DateTime(2026, 12), to: DateTime(2026, 12, 22)),
+      ], _now);
+      expect(threeWeeks.take(3), everyElement(7 * 24 * _hour));
+      expect(threeWeeks.skip(3), everyElement(0));
+    });
+
+    test('clips a span to the year', () {
+      final seconds = tunnelWeekSeconds([
+        (from: DateTime(2025, 12, 22, 12), to: DateTime(2025, 12, 23, 12)),
+        (from: DateTime(2026, 12, 21, 23), to: DateTime(2026, 12, 22, 5)),
+        (from: DateTime(2025), to: DateTime(2025, 1, 2)),
+        (from: DateTime(2027), to: DateTime(2027, 1, 2)),
+      ], _now);
+      expect(seconds[51], 12 * _hour);
+      expect(seconds[0], _hour);
+      expect(seconds.fold(0, (a, b) => a + b), 13 * _hour);
+    });
+
+    test('counts as many weeks as asked for', () {
+      final seconds = tunnelWeekSeconds(
+        [(from: DateTime(2026, 11), to: DateTime(2026, 12, 22))],
+        _now,
+        weekCount: 4,
+      );
+      expect(seconds, List.filled(4, 7 * 24 * _hour));
+    });
+  });
+
+  test('an event weighs more with each recording or photo, up to 1', () {
+    expect(tunnelEventWeight(-2), 0.5);
+    expect(tunnelEventWeight(0), 0.5);
+    expect(tunnelEventWeight(1), 0.6);
+    expect(tunnelEventWeight(2), 0.7);
+    expect(tunnelEventWeight(3), 0.8);
+    expect(tunnelEventWeight(5), closeTo(0.9, 1e-12));
+    expect(tunnelEventWeight(7), 1);
+    expect(tunnelEventWeight(50), 1);
+  });
+
+  test('withMark sets one mark and keeps everything else', () {
+    final sources = penguinTunnelSources(marks: {'snow': TunnelMark.shrink});
+    final marked = sources
+        .withMark('liftoff', TunnelMark.mattered)
+        .withMark('snow', TunnelMark.none);
+    expect(marked.marks, {
+      'snow': TunnelMark.none,
+      'liftoff': TunnelMark.mattered,
+    });
+    expect(sources.marks, {'snow': TunnelMark.shrink});
+    expect(marked.now, sources.now);
+    expect(marked.projects, same(sources.projects));
+    expect(marked.people, same(sources.people));
+    expect(marked.events, same(sources.events));
+    expect(marked.goalByDay, same(sources.goalByDay));
+  });
+
+  group('buildTunnelYear', () {
+    test('an empty year is fifty-two routine weeks of open space', () {
+      final year = _build();
+      expect(year.now, _now);
+      expect(year.weeks, hasLength(52));
+      expect(year.currents, isEmpty);
+      expect(year.moments, isEmpty);
+      for (final week in year.weeks) {
+        expect(week.weight, 0.18);
+        expect(week.unmarkedWeight, 0.18);
+        expect(week.goalLevel, tunnelNeutralGoalLevel);
+        expect(week.goalValue, isNull);
+      }
+    });
+
+    test('builds the same year from the same sources', () {
+      final a = penguinTunnelYear();
+      final b = penguinTunnelYear();
+      expect(a.currents.map((c) => c.id), [
+        'sardine-run',
+        'scrubber',
+        'waddle',
+        'iceberg',
+        'colony-talk',
+        'ice-shelf',
+        'pebble',
+        'flaps',
+        'krill',
+      ]);
+      expect(b.currents.map((c) => c.home), a.currents.map((c) => c.home));
+      expect(
+        a.moments.where((m) => m.isSummary).map((m) => m.id),
+        unorderedEquals([
+          'waddle',
+          'colony-talk',
+          'scrubber',
+          'ice-shelf',
+          'iceberg',
+        ]),
+      );
+    });
+
+    test('keeps only the events of the year, oldest first', () {
+      final year = _build(
+        events: [
+          _event('recent', DateTime(2026, 12, 20)),
+          _event('tomorrow', DateTime(2026, 12, 23)),
+          _event('long-ago', DateTime(2025, 6)),
+          _event('spring', DateTime(2026, 4, 4)),
+        ],
+      );
+      expect(year.moments.map((m) => m.id), ['spring', 'recent']);
+    });
+
+    test('carries an event over as a moment', () {
+      final year = _build(
+        events: [
+          TunnelEventSource(
+            id: 'seals',
+            at: DateTime(2026, 11, 5, 6),
+            title: 'The far shelf at sunrise',
+            oneLiner: 'Eleven seals before breakfast.',
+            summary: 'Four hours at the far shelf.',
+            mediaCount: 6,
+            color: _pink,
+          ),
+          _event('bare', DateTime(2026, 11, 6)),
+        ],
+      );
+      final seals = _moment(year, 'seals');
+      expect(seals.title, 'The far shelf at sunrise');
+      expect(seals.cue, 'Eleven seals before breakfast.');
+      expect(seals.body, 'Four hours at the far shelf.');
+      expect(seals.weight, closeTo(0.95, 1e-12));
+      expect(seals.color, _pink);
+      expect(seals.isSummary, isFalse);
+      expect(seals.currentId, isNull);
+      expect(_moment(year, 'bare').cue, '');
+      expect(_moment(year, 'bare').body, isNull);
+    });
+
+    group('projects', () {
+      test('an event hangs on the project of its linked task', () {
+        final year = _build(
+          projects: [_project('waddle')],
+          events: [
+            _event('liftoff', DateTime(2026, 12, 10), projectId: 'waddle'),
+            _event('stray', DateTime(2026, 12, 11), projectId: 'unknown'),
+          ],
+        );
+        expect(_moment(year, 'liftoff').currentId, 'waddle');
+        expect(_moment(year, 'stray').currentId, isNull);
+      });
+
+      test('lights each week relative to its own busiest week', () {
+        final year = _build(
+          projects: [
+            _project('big', seconds: {0: 20 * _hour, 1: 40 * _hour}),
+            _project('small', seconds: {0: 2 * _hour, 1: _hour}),
+          ],
+        );
+        expect(_current(year, 'big').intensity.take(3), [0.5, 1, 0]);
+        expect(_current(year, 'small').intensity.take(3), [1, 0.5, 0]);
+        expect(_current(year, 'big').kind, TunnelCurrentKind.project);
+        expect(_current(year, 'big').name, 'Project big');
+        expect(_current(year, 'big').color, _blue);
+      });
+
+      test('is open on the far side when it began before the year', () {
+        final year = _build(
+          projects: [
+            _project('old', createdAt: DateTime(2024, 3)),
+            _project(
+              'new',
+              createdAt: DateTime(2026, 9),
+              endedAt: DateTime(2026, 11),
+            ),
+          ],
+        );
+        expect(_current(year, 'old').start, isNull);
+        expect(_current(year, 'old').end, isNull);
+        expect(_current(year, 'new').start, DateTime(2026, 9));
+        expect(_current(year, 'new').end, DateTime(2026, 11));
+      });
+
+      test('leaves out a project with nothing to show', () {
+        final year = _build(
+          projects: [
+            _project('idle', seconds: const {}),
+            _project(
+              'done-long-ago',
+              seconds: const {},
+              endedAt: DateTime(2025, 2),
+              completed: true,
+            ),
+          ],
+          people: [_person('pebble')],
+          events: [
+            _event(
+              'meeting',
+              DateTime(2026, 12, 10),
+              projectId: 'idle',
+              personIds: ['pebble'],
+            ),
+          ],
+        );
+        expect(year.currents.map((c) => c.id), ['pebble']);
+        // With its project not drawn, the event hangs on the person, and
+        // the person has no current to run alongside.
+        expect(_moment(year, 'meeting').currentId, 'pebble');
+        expect(_current(year, 'pebble').joins, isEmpty);
+      });
+
+      test('draws the ten with the most time, in order of their start', () {
+        final year = _build(
+          projects: [
+            for (var i = 1; i <= 12; i++)
+              _project(
+                'p${i.toString().padLeft(2, '0')}',
+                seconds: {0: i * _hour},
+                createdAt: DateTime(2026, 6, 13 - i),
+              ),
+          ],
+        );
+        expect(year.currents, hasLength(tunnelMaxProjectCurrents));
+        expect(year.currents.map((c) => c.id), [
+          for (var i = 12; i >= 3; i--) 'p${i.toString().padLeft(2, '0')}',
+        ]);
+      });
+
+      test('a finished project leaves a summary where it ended', () {
+        final year = _build(
+          projects: [
+            _project(
+              'waddle',
+              seconds: {40: 10 * _hour},
+              createdAt: DateTime(2026, 2, 2),
+              endedAt: DateTime(2026, 5, 14),
+              completed: true,
+              oneLiner: 'Launched a week late.',
+              summary: 'Fifteen weeks to lift-off.',
+            ),
+            _project(
+              'sardine-run',
+              seconds: {0: 30 * _hour, 1: 10 * _hour},
+            ),
+            _project(
+              'shelved',
+              endedAt: DateTime(2026, 8),
+            ),
+          ],
+        );
+        final summary = _moment(year, 'waddle');
+        expect(summary.isSummary, isTrue);
+        expect(summary.summaryKind, TunnelCurrentKind.project);
+        expect(summary.at, DateTime(2026, 5, 14));
+        expect(summary.currentId, 'waddle');
+        expect(summary.title, 'Project waddle');
+        expect(summary.cue, 'Launched a week late.');
+        expect(summary.body, 'Fifteen weeks to lift-off.');
+        expect(
+          summary.span,
+          DateTime(2026, 5, 14).difference(DateTime(2026, 2, 2)),
+        );
+        // A quarter of the busiest project's time: 0.8 + 0.2 * 10 / 40.
+        expect(summary.weight, closeTo(0.85, 1e-12));
+        // Archived without being completed: its current ends, no summary.
+        expect(year.moments, hasLength(1));
+        expect(_current(year, 'shelved').end, DateTime(2026, 8));
+      });
+
+      test('a finished project with no recorded time still gets one', () {
+        final year = _build(
+          projects: [
+            _project(
+              'quiet',
+              seconds: const {},
+              createdAt: DateTime(2026, 3),
+              endedAt: DateTime(2026, 4),
+              completed: true,
+            ),
+          ],
+        );
+        expect(_moment(year, 'quiet').weight, 0.8);
+        expect(_moment(year, 'quiet').cue, '');
+        expect(_current(year, 'quiet').intensity, everyElement(0));
+      });
+    });
+
+    group('trips', () {
+      TunnelProjectSource trip(
+        String id, {
+        DateTime? createdAt,
+        DateTime? endedAt,
+      }) => _project(
+        id,
+        seconds: const {},
+        isTrip: true,
+        categoryId: 'expeditions',
+        createdAt: createdAt ?? DateTime(2026, 10),
+        endedAt: endedAt,
+        completed: endedAt != null,
+      );
+
+      test('take the events of their category while they are open', () {
+        final year = _build(
+          projects: [trip('ice-shelf', endedAt: DateTime(2026, 11, 20))],
+          events: [
+            _event('early', DateTime(2026, 9, 20), categoryId: 'expeditions'),
+            _event(
+              'ridge',
+              DateTime(2026, 10, 28, 12),
+              categoryId: 'expeditions',
+            ),
+            _event(
+              'seals',
+              DateTime(2026, 11, 5, 12),
+              categoryId: 'expeditions',
+            ),
+            _event('late', DateTime(2026, 11, 25), categoryId: 'expeditions'),
+            _event('other', DateTime(2026, 10, 30), categoryId: 'colony'),
+            _event('filed-nowhere', DateTime(2026, 10, 30)),
+          ],
+        );
+        expect(_moment(year, 'ridge').currentId, 'ice-shelf');
+        expect(_moment(year, 'seals').currentId, 'ice-shelf');
+        for (final id in ['early', 'late', 'other', 'filed-nowhere']) {
+          expect(_moment(year, id).currentId, isNull, reason: id);
+        }
+        expect(_current(year, 'ice-shelf').kind, TunnelCurrentKind.trip);
+        expect(_moment(year, 'ice-shelf').summaryKind, TunnelCurrentKind.trip);
+      });
+
+      test('are under way from their first event to their last', () {
+        final year = _build(
+          projects: [trip('ice-shelf')],
+          events: [
+            _event(
+              'ridge',
+              DateTime(2026, 10, 28, 12),
+              categoryId: 'expeditions',
+            ),
+            _event(
+              'seals',
+              DateTime(2026, 11, 5, 12),
+              categoryId: 'expeditions',
+            ),
+          ],
+        );
+        // 28 October is in week 7, 5 November in week 6.
+        final intensity = _current(year, 'ice-shelf').intensity;
+        expect(intensity[5], 0);
+        expect(intensity[6], 1);
+        expect(intensity[7], 1);
+        expect(intensity[8], 0);
+        // Base 0.18, one bare event 0.5, trip under way 0.25.
+        expect(year.weeks[6].weight, closeTo(0.93, 1e-12));
+        expect(year.weeks[7].weight, closeTo(0.93, 1e-12));
+        expect(year.weeks[5].weight, 0.18);
+        expect(year.weeks[8].weight, 0.18);
+      });
+
+      test('the trip created last wins an event two could take', () {
+        final year = _build(
+          projects: [
+            trip('first', createdAt: DateTime(2026, 10)),
+            trip('second', createdAt: DateTime(2026, 10, 15)),
+            // A project in the same category is not a trip.
+            _project('plain', categoryId: 'expeditions'),
+          ],
+          events: [
+            _event('before', DateTime(2026, 10, 10), categoryId: 'expeditions'),
+            _event('after', DateTime(2026, 10, 20), categoryId: 'expeditions'),
+          ],
+        );
+        expect(_moment(year, 'before').currentId, 'first');
+        expect(_moment(year, 'after').currentId, 'second');
+      });
+    });
+
+    group('people', () {
+      test('are in contact through check-ins and shared events', () {
+        final year = _build(
+          people: [
+            _person('pebble', [DateTime(2026, 8, 15), DateTime(2025, 3)]),
+            _person('flaps'),
+            _person('krill'),
+          ],
+          events: [
+            _event(
+              'dinner',
+              DateTime(2026, 5, 16),
+              personIds: ['flaps', 'stranger'],
+            ),
+          ],
+        );
+        expect(year.currents.map((c) => c.id), ['flaps', 'pebble']);
+        expect(_current(year, 'pebble').contacts, [DateTime(2026, 8, 15)]);
+        expect(_current(year, 'flaps').contacts, [DateTime(2026, 5, 16)]);
+        expect(_current(year, 'flaps').kind, TunnelCurrentKind.person);
+        expect(_current(year, 'flaps').name, 'Penguin flaps');
+        expect(_current(year, 'flaps').color, _mint);
+        expect(_moment(year, 'dinner').currentId, 'flaps');
+      });
+
+      test('contacts are listed oldest first', () {
+        final year = _build(
+          people: [
+            _person('pebble', [DateTime(2026, 8, 15), DateTime(2026, 2)]),
+          ],
+          events: [
+            _event('picnic', DateTime(2026, 4, 4), personIds: ['pebble']),
+          ],
+        );
+        expect(_current(year, 'pebble').contacts, [
+          DateTime(2026, 2),
+          DateTime(2026, 4, 4),
+          DateTime(2026, 8, 15),
+        ]);
+      });
+
+      test('draws the six with the most contact', () {
+        final year = _build(
+          people: [
+            for (var i = 1; i <= 8; i++)
+              _person('p$i', [
+                for (var n = 0; n < i; n++) DateTime(2026, 6, 1 + n),
+              ]),
+          ],
+          events: [
+            _event('with-p1', DateTime(2026, 7), personIds: ['p1', 'p8']),
+          ],
+        );
+        expect(year.currents.map((c) => c.id), [
+          'p8',
+          'p7',
+          'p6',
+          'p5',
+          'p4',
+          'p3',
+        ]);
+        // The first tagged person with a current takes the moment.
+        expect(_moment(year, 'with-p1').currentId, 'p8');
+      });
+
+      test('run alongside a project between their shared events', () {
+        final year = _build(
+          projects: [_project('waddle')],
+          people: [_person('flaps')],
+          events: [
+            _event(
+              'liftoff',
+              DateTime(2026, 5, 13),
+              projectId: 'waddle',
+              personIds: ['flaps'],
+            ),
+            _event(
+              'clearance',
+              DateTime(2026, 3, 20),
+              projectId: 'waddle',
+              personIds: ['flaps'],
+            ),
+            _event('dinner', DateTime(2026, 5, 16), personIds: ['flaps']),
+          ],
+        );
+        final join = _current(year, 'flaps').joins.single;
+        expect(join.hostId, 'waddle');
+        expect(join.from, DateTime(2026, 3, 20));
+        expect(join.to, DateTime(2026, 5, 13));
+        expect(join.strength, 1);
+        // The project takes the moment before the person does.
+        expect(_moment(year, 'liftoff').currentId, 'waddle');
+      });
+
+      test('run alongside a trip for all of it', () {
+        final year = _build(
+          projects: [
+            _project(
+              'ice-shelf',
+              seconds: const {},
+              isTrip: true,
+              categoryId: 'expeditions',
+              createdAt: DateTime(2026, 10),
+            ),
+          ],
+          people: [_person('pebble')],
+          events: [
+            _event('ridge', DateTime(2026, 10, 28), categoryId: 'expeditions'),
+            _event(
+              'seals',
+              DateTime(2026, 11, 5),
+              categoryId: 'expeditions',
+              personIds: ['pebble'],
+            ),
+            _event('feast', DateTime(2026, 11, 11), categoryId: 'expeditions'),
+          ],
+        );
+        final join = _current(year, 'pebble').joins.single;
+        expect(join.hostId, 'ice-shelf');
+        expect(join.from, DateTime(2026, 10, 28));
+        expect(join.to, DateTime(2026, 11, 11));
+      });
+    });
+
+    group('marks', () {
+      final sources = TunnelSources(
+        now: _now,
+        projects: [
+          _project(
+            'waddle',
+            createdAt: DateTime(2026, 2, 2),
+            endedAt: DateTime(2026, 5, 14),
+            completed: true,
+          ),
+        ],
+        events: [
+          _event('snow', DateTime(2026, 12, 18)),
+          _event('market', DateTime(2026, 12, 19), mediaCount: 1),
+        ],
+      );
+
+      test('"This one mattered" deepens the week of its moment', () {
+        final year = buildTunnelYear(
+          sources.withMark('snow', TunnelMark.mattered),
+        );
+        expect(_moment(year, 'snow').mark, TunnelMark.mattered);
+        expect(_moment(year, 'market').mark, TunnelMark.none);
+        expect(year.weeks[0].unmarkedWeight, closeTo(1.28, 1e-12));
+        expect(year.weeks[0].weight, closeTo(2.48, 1e-12));
+        expect(year.weeks[1].weight, year.weeks[1].unmarkedWeight);
+      });
+
+      test('"Shrink this" makes its moment count for little', () {
+        final year = buildTunnelYear(
+          sources.withMark('market', TunnelMark.shrink),
+        );
+        expect(year.weeks[0].unmarkedWeight, closeTo(1.28, 1e-12));
+        expect(year.weeks[0].weight, closeTo(0.78, 1e-12));
+      });
+
+      test('a summary takes the mark set on its project', () {
+        final year = buildTunnelYear(
+          sources.withMark('waddle', TunnelMark.mattered),
+        );
+        expect(_moment(year, 'waddle').mark, TunnelMark.mattered);
+        final week = year.weeksBack(DateTime(2026, 5, 14)).floor();
+        expect(
+          year.weeks[week].weight,
+          closeTo(year.weeks[week].unmarkedWeight + 1.2, 1e-12),
+        );
+      });
+    });
+
+    group('the scene goal', () {
+      Map<DateTime, num> days(Map<int, num> byWeek) => {
+        for (final entry in byWeek.entries)
+          for (var day = 1; day <= 7; day++)
+            DateTime(2026, 12, 22 - 7 * entry.key - day): entry.value,
+      };
+
+      test('reads each week against a strong week of the year', () {
+        final year = _build(goalByDay: days({0: 10000, 1: 5000, 2: 2000}));
+        expect(year.weeks[0].goalValue, 10000);
+        expect(year.weeks[1].goalValue, 5000);
+        expect(year.weeks[2].goalValue, 2000);
+        expect(year.weeks[0].goalLevel, 1);
+        expect(year.weeks[1].goalLevel, 0.5);
+        expect(year.weeks[2].goalLevel, 0.2);
+        // A week with no reading takes the year's middle, and says so.
+        expect(year.weeks[3].goalValue, isNull);
+        expect(year.weeks[3].goalLevel, 0.5);
+      });
+
+      test('a week above the strong week is simply full', () {
+        final year = _build(
+          goalByDay: days({
+            for (var week = 0; week < 20; week++) week: 4000,
+            20: 30000,
+          }),
+        );
+        expect(year.weeks[20].goalLevel, 1);
+        expect(year.weeks[0].goalLevel, 1);
+      });
+
+      test('averages the days it has and ignores days outside the year', () {
+        final year = _build(
+          goalByDay: {
+            // The first instant of week 0 still belongs to its day.
+            DateTime(2026, 12, 15): 6000,
+            DateTime(2026, 12, 16, 23, 59): 8000,
+            DateTime(2026, 12, 25): 99999,
+            DateTime(2025, 6): 99999,
+          },
+        );
+        expect(year.weeks[0].goalValue, 7000);
+        expect(year.weeks[0].goalLevel, 1);
+        expect(
+          year.weeks.skip(1).map((w) => w.goalValue),
+          everyElement(isNull),
+        );
+      });
+
+      test('stays neutral when every reading is zero', () {
+        final year = _build(goalByDay: days({0: 0, 1: 0}));
+        expect(year.weeks[0].goalValue, 0);
+        expect(year.weeks.map((w) => w.goalLevel), everyElement(0.5));
+      });
+    });
+
+    test('gives each kind of current its own region of the scene', () {
+      final year = penguinTunnelYear();
+      for (final current in year.currents) {
+        expect(current.home.distance, inInclusiveRange(60, 230));
+        switch (current.kind) {
+          case TunnelCurrentKind.project:
+            expect(current.home.dy, lessThan(0), reason: current.id);
+          case TunnelCurrentKind.trip:
+            expect(current.home.dx, lessThan(0), reason: current.id);
+          case TunnelCurrentKind.person:
+            expect(current.home.dx, greaterThan(0), reason: current.id);
+            expect(current.home.dy, greaterThan(0), reason: current.id);
+        }
+      }
+      expect({for (final c in year.currents) c.home}, hasLength(9));
+    });
+
+    test('builds a shorter year when asked', () {
+      final year = buildTunnelYear(
+        TunnelSources(
+          now: _now,
+          events: [
+            _event('recent', DateTime(2026, 12, 20)),
+            _event('autumn', DateTime(2026, 10)),
+          ],
+        ),
+        weekCount: 4,
+      );
+      expect(year.weeks, hasLength(4));
+      expect(year.moments.map((m) => m.id), ['recent']);
+    });
+  });
+}

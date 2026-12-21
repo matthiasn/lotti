@@ -96,6 +96,48 @@ void main() {
     });
   });
 
+  group('Metadata.memoryMark', () {
+    final meta = Metadata(
+      id: 'event-1',
+      createdAt: DateTime(2026, 5, 13),
+      updatedAt: DateTime(2026, 5, 13),
+      dateFrom: DateTime(2026, 5, 13),
+      dateTo: DateTime(2026, 5, 13),
+    );
+
+    Map<String, dynamic> wire(Metadata value) =>
+        jsonDecode(jsonEncode(value.toJson())) as Map<String, dynamic>;
+
+    test(
+      'an unmarked entry serializes exactly as before the field existed',
+      () {
+        expect(meta.memoryMark, isNull);
+        expect(wire(meta).containsKey('memoryMark'), isFalse);
+        expect(Metadata.fromJson(wire(meta)), meta);
+      },
+    );
+
+    test('both marks survive a round trip', () {
+      for (final mark in MemoryMark.values) {
+        final marked = meta.copyWith(memoryMark: mark);
+        expect(wire(marked)['memoryMark'], mark.name);
+        expect(Metadata.fromJson(wire(marked)).memoryMark, mark);
+      }
+    });
+
+    test('a mark is cleared by setting it to null', () {
+      final marked = meta.copyWith(memoryMark: MemoryMark.mattered);
+      expect(marked.copyWith(memoryMark: null), meta);
+      // Any other change keeps it.
+      expect(marked.copyWith(starred: true).memoryMark, MemoryMark.mattered);
+    });
+
+    test('a mark this build does not know reads as unset, not as an error', () {
+      final fromNewerBuild = wire(meta)..['memoryMark'] = 'treasured';
+      expect(Metadata.fromJson(fromNewerBuild).memoryMark, isNull);
+    });
+  });
+
   group('JournalEntityTombstone', () {
     final deletedAt = DateTime(2024, 3, 15, 9);
     final purgedAt = DateTime(2024, 4, 1, 10);

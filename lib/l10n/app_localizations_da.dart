@@ -4406,6 +4406,13 @@ class AppLocalizationsDa extends AppLocalizations {
       'Opgaver kan indeholde Markdown-dokumenter; opgavens agent og chat skriver og reviderer dem, når du beder om det. Eksperimentelt.';
 
   @override
+  String get configFlagEnableTimeTunnel => 'Tidstunnel';
+
+  @override
+  String get configFlagEnableTimeTunnelDescription =>
+      'Driv tilbage gennem dit seneste år: projekter, rejser og mennesker flyder forbi som lysstrømme. Åbnes fra indstillingerne.';
+
+  @override
   String get configFlagEnableTooltip => 'Aktivér tooltips';
 
   @override
@@ -16816,6 +16823,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsThemingTitle => 'Tematisering';
 
   @override
+  String get settingsTimeTunnelSubtitle => 'Driv tilbage gennem dit seneste år';
+
+  @override
   String get settingsTreeCategoryEmptyBody =>
       'Vælg en underindstilling til venstre.';
 
@@ -19166,6 +19176,101 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timelineTranscriptMissing => 'Ikke transskriberet';
+
+  @override
+  String get timeTunnelEmpty =>
+      'Dette år er stadig åbent, mørkt rum. Begivenheder, projekter og mennesker, du tilføjer, får det til at lyse.';
+
+  @override
+  String get timeTunnelHint => 'Træk nedad for at drive tilbage';
+
+  @override
+  String get timeTunnelLoadError => 'Året kunne ikke læses på denne enhed.';
+
+  @override
+  String get timeTunnelMarkNote =>
+      'Minder, du markerer, får mere plads i erindringstid.';
+
+  @override
+  String get timeTunnelMattered => 'Det her betød noget';
+
+  @override
+  String get timeTunnelModeCalendar => 'Kalender';
+
+  @override
+  String get timeTunnelModeMemory => 'Erindring';
+
+  @override
+  String get timeTunnelShrink => 'Gør det her mindre';
+
+  @override
+  String timeTunnelStepsPerDay(String steps) {
+    return '$steps skridt om dagen';
+  }
+
+  @override
+  String timeTunnelSummaryProjectDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Projekt, $count dage',
+      one: 'Projekt, en dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryProjectWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Projekt, $count uger',
+      one: 'Projekt, en uge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryTripDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rejse, $count dage',
+      one: 'Rejse, en dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryTripWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rejse, $count uger',
+      one: 'Rejse, en uge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeTunnelThisWeek => 'Denne uge';
+
+  @override
+  String get timeTunnelTitle => 'Tidstunnel';
+
+  @override
+  String timeTunnelWeeksBack(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uger tilbage',
+      one: 'En uge tilbage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeTunnelYearStripLabel => 'Position i året';
 
   @override
   String transcriptLanguageLabel(String language) {

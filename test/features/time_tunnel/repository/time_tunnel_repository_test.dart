@@ -1,0 +1,617 @@
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_constants.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_link.dart';
+import 'package:lotti/classes/category_icon/category_icon.dart';
+import 'package:lotti/classes/check_in_data.dart';
+import 'package:lotti/classes/entry_link.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/health.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/project_data.dart';
+import 'package:lotti/classes/relationship_data.dart';
+import 'package:lotti/classes/task.dart';
+import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
+import 'package:lotti/utils/color.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/fallbacks.dart';
+import '../../../helpers/real_journal_persistence.dart';
+import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
+import '../../categories/test_utils.dart';
+
+final _today = DateTime(2026, 12, 21, 15);
+final _now = DateTime(2026, 12, 22);
+
+Metadata _meta(
+  String id,
+  DateTime from, {
+  DateTime? to,
+  String? categoryId,
+  bool private = false,
+  MemoryMark? mark,
+}) => Metadata(
+  id: id,
+  createdAt: from,
+  updatedAt: from,
+  dateFrom: from,
+  dateTo: to ?? from,
+  categoryId: categoryId,
+  private: private,
+  memoryMark: mark,
+);
+
+JournalEntity _project(
+  String id,
+  DateTime createdAt, {
+  String? categoryId,
+  ProjectStatus? status,
+  List<ProjectStatus> history = const [],
+  MemoryMark? mark,
+}) => JournalEntity.project(
+  meta: _meta(id, createdAt, categoryId: categoryId, mark: mark),
+  data: ProjectData(
+    title: 'Project $id',
+    status:
+        status ??
+        ProjectStatus.open(id: 's-$id', createdAt: createdAt, utcOffset: 0),
+    statusHistory: history,
+    dateFrom: createdAt,
+    dateTo: createdAt,
+  ),
+);
+
+JournalEntity _task(String id) => JournalEntity.task(
+  meta: _meta(id, DateTime(2026, 2, 3)),
+  data: TaskData(
+    title: 'Task $id',
+    status: TaskStatus.open(
+      id: 's-$id',
+      createdAt: DateTime(2026, 2, 3),
+      utcOffset: 0,
+    ),
+    statusHistory: const [],
+    dateFrom: DateTime(2026, 2, 3),
+    dateTo: DateTime(2026, 2, 3),
+  ),
+);
+
+JournalEntity _event(
+  String id,
+  DateTime at, {
+  EventStatus status = EventStatus.completed,
+  String? categoryId,
+  bool private = false,
+  MemoryMark? mark,
+}) => JournalEntity.event(
+  meta: _meta(id, at, categoryId: categoryId, private: private, mark: mark),
+  data: EventData(title: 'Event $id', stars: 0, status: status),
+);
+
+JournalEntity _person(String id) => JournalEntity.relationship(
+  meta: _meta(id, DateTime(2024, 5)),
+  data: RelationshipData(
+    title: 'Penguin $id',
+    status: RelationshipStatus.active(
+      id: 's-$id',
+      createdAt: DateTime(2024, 5),
+      utcOffset: 0,
+    ),
+  ),
+);
+
+JournalEntity _checkIn(String id, String personId, DateTime at) =>
+    JournalEntity.checkIn(
+      meta: _meta(id, at),
+      data: CheckInData(
+        relationshipId: personId,
+        interactionType: CheckInInteractionType.call,
+      ),
+    );
+
+JournalEntity _time(String id, DateTime from, DateTime to) =>
+    JournalEntity.journalEntry(meta: _meta(id, from, to: to));
+
+JournalEntity _steps(String id, DateTime at, num value) =>
+    JournalEntity.quantitative(
+      meta: _meta(id, at),
+      data: QuantitativeData.cumulativeQuantityData(
+        dateFrom: at,
+        dateTo: at,
+        value: value,
+        dataType: tunnelStepCountType,
+        unit: 'count',
+      ),
+    );
+
+AgentReportEntity _report(String agentId, {String? oneLiner, String? tldr}) =>
+    AgentDomainEntity.agentReport(
+      id: 'report-$agentId',
+      agentId: agentId,
+      scope: AgentReportScopes.current,
+      createdAt: DateTime(2026, 12),
+      vectorClock: null,
+      oneLiner: oneLiner,
+      tldr: tldr,
+    ) as AgentReportEntity;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(registerAllFallbackValues);
+
+  final bench = RealJournalPersistence();
+  late MockAgentRepository agents;
+  late bool showPrivate;
+  late TimeTunnelRepository repository;
+  var linkCount = 0;
+
+  Future<void> save(JournalEntity entity) =>
+      bench.journalDb.updateJournalEntity(entity);
+
+  Future<void> link(
+    String fromId,
+    String toId, {
+    String type = 'basic',
+  }) {
+    final id = 'link-${linkCount++}';
+    final at = DateTime(2026, 6);
+    return bench.journalDb.upsertEntryLink(switch (type) {
+      'project' => EntryLink.project(
+        id: id,
+        fromId: fromId,
+        toId: toId,
+        createdAt: at,
+        updatedAt: at,
+        vectorClock: null,
+      ),
+      'person' => EntryLink.relationship(
+        id: id,
+        fromId: fromId,
+        toId: toId,
+        createdAt: at,
+        updatedAt: at,
+        vectorClock: null,
+      ),
+      _ => EntryLink.basic(
+        id: id,
+        fromId: fromId,
+        toId: toId,
+        createdAt: at,
+        updatedAt: at,
+        vectorClock: null,
+      ),
+    });
+  }
+
+  void stubReports({
+    Map<String, String> eventAgents = const {},
+    Map<String, String> projectAgents = const {},
+    Map<String, AgentReportEntity> reports = const {},
+  }) {
+    Map<String, List<AgentLink>> links(
+      Map<String, String> agentByEntry,
+      AgentLink Function(String agentId, String entryId) build,
+    ) => {
+      for (final entry in agentByEntry.entries)
+        entry.key: [build(entry.value, entry.key)],
+      // An entry the agent database knows, with no agent on it.
+      'nobody': const [],
+    };
+    when(
+      () => agents.getLinksToMultiple(any(), type: AgentLinkTypes.agentEvent),
+    ).thenAnswer(
+      (_) async => links(
+        eventAgents,
+        (agentId, entryId) => AgentLink.agentEvent(
+          id: 'l-$entryId',
+          fromId: agentId,
+          toId: entryId,
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+          vectorClock: null,
+        ),
+      ),
+    );
+    when(
+      () => agents.getLinksToMultiple(any(), type: AgentLinkTypes.agentProject),
+    ).thenAnswer(
+      (_) async => links(
+        projectAgents,
+        (agentId, entryId) => AgentLink.agentProject(
+          id: 'l-$entryId',
+          fromId: agentId,
+          toId: entryId,
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+          vectorClock: null,
+        ),
+      ),
+    );
+    when(
+      () => agents.getLatestReportsByAgentIds(any(), AgentReportScopes.current),
+    ).thenAnswer((_) async => reports);
+  }
+
+  setUp(() async {
+    await bench.setUp();
+    agents = MockAgentRepository();
+    showPrivate = false;
+    linkCount = 0;
+    stubReports();
+    repository = TimeTunnelRepository(
+      journalDb: bench.journalDb,
+      agentRepository: agents,
+      persistenceLogic: bench.persistenceLogic,
+      showPrivate: () => showPrivate,
+    );
+  });
+
+  tearDown(bench.tearDown);
+
+  TunnelProjectSource project(TunnelSources sources, String id) =>
+      sources.projects.singleWhere((p) => p.id == id);
+  TunnelEventSource event(TunnelSources sources, String id) =>
+      sources.events.singleWhere((e) => e.id == id);
+
+  test('an empty database gives an empty year ending tomorrow', () async {
+    final sources = await repository.load(_today);
+    expect(sources.now, _now);
+    expect(sources.projects, isEmpty);
+    expect(sources.people, isEmpty);
+    expect(sources.events, isEmpty);
+    expect(sources.goalByDay, isEmpty);
+    expect(sources.marks, isEmpty);
+    // Nothing to look up, so the agent reports are never asked for.
+    verifyNever(() => agents.getLatestReportsByAgentIds(any(), any()));
+  });
+
+  group('projects', () {
+    test('take colour and kind from their category', () async {
+      final db = bench.journalDb;
+      await db.upsertCategoryDefinition(
+        CategoryTestUtils.createTestCategory(
+          id: 'colony',
+          name: 'Colony',
+          color: '#7FA8FF',
+        ),
+      );
+      await db.upsertCategoryDefinition(
+        CategoryTestUtils.createTestCategory(
+          id: 'expeditions',
+          name: 'Expeditions',
+          color: '#F27DB5',
+          icon: CategoryIcon.travel,
+        ),
+      );
+      await db.upsertCategoryDefinition(
+        CategoryTestUtils.createTestCategory(
+          id: 'flights',
+          name: 'Flights',
+          icon: CategoryIcon.airplane,
+        ),
+      );
+      await save(
+        _project('waddle', DateTime(2026, 2, 2), categoryId: 'colony'),
+      );
+      await save(
+        _project('ice-shelf', DateTime(2026, 10), categoryId: 'expeditions'),
+      );
+      await save(_project('air', DateTime(2026, 9), categoryId: 'flights'));
+      await save(_project('loose', DateTime(2026, 8)));
+
+      final sources = await repository.load(_today);
+
+      final waddle = project(sources, 'waddle');
+      expect(waddle.title, 'Project waddle');
+      expect(waddle.color, const Color(0xFF7FA8FF));
+      expect(waddle.isTrip, isFalse);
+      expect(waddle.categoryId, 'colony');
+      expect(waddle.createdAt, DateTime(2026, 2, 2));
+      expect(waddle.endedAt, isNull);
+      expect(waddle.completed, isFalse);
+      expect(waddle.weekSeconds, List.filled(52, 0));
+      expect(project(sources, 'ice-shelf').isTrip, isTrue);
+      expect(project(sources, 'ice-shelf').color, const Color(0xFFF27DB5));
+      expect(project(sources, 'air').isTrip, isTrue);
+      expect(
+        project(sources, 'loose').color,
+        colorFromCssHex(defaultCategoryColorHex),
+      );
+      expect(project(sources, 'loose').isTrip, isFalse);
+    });
+
+    test('end when they are completed or archived', () async {
+      final done = ProjectStatus.completed(
+        id: 'done',
+        createdAt: DateTime(2026, 5, 14),
+        utcOffset: 0,
+      );
+      final archived = ProjectStatus.archived(
+        id: 'archived',
+        createdAt: DateTime(2026, 9),
+        utcOffset: 0,
+      );
+      await save(_project('finished', DateTime(2026, 2), status: done));
+      await save(
+        _project(
+          'finished-then-archived',
+          DateTime(2026, 2),
+          status: archived,
+          history: [done],
+        ),
+      );
+      await save(_project('shelved', DateTime(2026, 2), status: archived));
+
+      final sources = await repository.load(_today);
+
+      expect(project(sources, 'finished').endedAt, DateTime(2026, 5, 14));
+      expect(project(sources, 'finished').completed, isTrue);
+      // Archived after it was completed: it ended when it was completed.
+      final both = project(sources, 'finished-then-archived');
+      expect(both.endedAt, DateTime(2026, 5, 14));
+      expect(both.completed, isTrue);
+      expect(project(sources, 'shelved').endedAt, DateTime(2026, 9));
+      expect(project(sources, 'shelved').completed, isFalse);
+    });
+
+    test('get the time recorded on their tasks, week by week', () async {
+      await save(_project('waddle', DateTime(2026, 2, 2)));
+      await save(_project('ice-shelf', DateTime(2026, 10)));
+      for (final id in ['task-a', 'task-b', 'task-loose']) {
+        await save(_task(id));
+      }
+      await link('waddle', 'task-a', type: 'project');
+      await link('ice-shelf', 'task-b', type: 'project');
+      await save(
+        _time('t1', DateTime(2026, 12, 21, 10), DateTime(2026, 12, 21, 12)),
+      );
+      await save(
+        _time('t2', DateTime(2026, 12, 9, 9), DateTime(2026, 12, 9, 10)),
+      );
+      await save(
+        _time('t3', DateTime(2026, 12, 10, 9), DateTime(2026, 12, 10, 10)),
+      );
+      await save(
+        _time('t4', DateTime(2026, 12, 11, 9), DateTime(2026, 12, 11, 10)),
+      );
+      await save(
+        _time('t5', DateTime(2026, 12, 12, 9), DateTime(2026, 12, 12, 10)),
+      );
+      await link('task-a', 't1');
+      await link('task-a', 't2');
+      // Linked from two tasks: counts once, for the first task by id.
+      await link('task-b', 't3');
+      await link('task-a', 't3');
+      // A task in no project, and an entry on no task at all.
+      await link('task-loose', 't4');
+
+      final sources = await repository.load(_today);
+
+      final waddle = project(sources, 'waddle').weekSeconds;
+      expect(waddle[0], 2 * 3600);
+      expect(waddle[1], 2 * 3600);
+      expect(waddle.skip(2), everyElement(0));
+      expect(project(sources, 'ice-shelf').weekSeconds, everyElement(0));
+    });
+
+    test('carry the one-liner and summary of their agent', () async {
+      await save(_project('waddle', DateTime(2026, 2, 2)));
+      await save(_project('silent', DateTime(2026, 2, 2)));
+      await save(_project('blank', DateTime(2026, 2, 2)));
+      stubReports(
+        projectAgents: {
+          'waddle': 'agent-w',
+          'silent': 'agent-s',
+          'blank': 'agent-b',
+        },
+        reports: {
+          'agent-w': _report(
+            'agent-w',
+            oneLiner: '  Launched a week late. ',
+            tldr: 'Fifteen weeks to lift-off.',
+          ),
+          'agent-b': _report('agent-b', oneLiner: '   ', tldr: ''),
+        },
+      );
+
+      final sources = await repository.load(_today);
+
+      expect(project(sources, 'waddle').oneLiner, 'Launched a week late.');
+      expect(project(sources, 'waddle').summary, 'Fifteen weeks to lift-off.');
+      // An agent that has not reported yet, and a report with no text.
+      expect(project(sources, 'silent').oneLiner, isNull);
+      expect(project(sources, 'blank').oneLiner, isNull);
+      expect(project(sources, 'blank').summary, isNull);
+    });
+  });
+
+  group('events', () {
+    test('are the ones of the year that took place', () async {
+      await save(_event('liftoff', DateTime(2026, 5, 13)));
+      await save(
+        _event('planned', DateTime(2026, 12, 20), status: EventStatus.planned),
+      );
+      await save(
+        _event('called-off', DateTime(2026, 6), status: EventStatus.cancelled),
+      );
+      await save(
+        _event('missed', DateTime(2026, 6), status: EventStatus.missed),
+      );
+      await save(_event('last-year', DateTime(2025, 6)));
+      await save(_event('next-week', DateTime(2026, 12, 29)));
+      await save(_event('secret', DateTime(2026, 7), private: true));
+
+      final sources = await repository.load(_today);
+      expect(sources.events.map((e) => e.id), ['planned', 'liftoff']);
+
+      showPrivate = true;
+      final withPrivate = await repository.load(_today);
+      expect(withPrivate.events.map((e) => e.id), [
+        'planned',
+        'secret',
+        'liftoff',
+      ]);
+    });
+
+    test('know their project, people, media and agent text', () async {
+      await bench.journalDb.upsertCategoryDefinition(
+        CategoryTestUtils.createTestCategory(
+          id: 'colony',
+          name: 'Colony',
+          color: '#7FA8FF',
+        ),
+      );
+      await save(_project('waddle', DateTime(2026, 2, 2)));
+      await save(_task('task-a'));
+      await link('waddle', 'task-a', type: 'project');
+      await save(_person('flaps'));
+      await save(_person('pebble'));
+      await save(
+        _event('liftoff', DateTime(2026, 5, 13), categoryId: 'colony'),
+      );
+      await save(_event('quiet', DateTime(2026, 6)));
+      await save(
+        testImageEntry.copyWith(meta: _meta('photo', DateTime(2026, 5, 13))),
+      );
+      await save(
+        testAudioEntry.copyWith(meta: _meta('memo', DateTime(2026, 5, 13))),
+      );
+      await link('liftoff', 'task-a');
+      await link('liftoff', 'photo');
+      await link('liftoff', 'memo');
+      await link('pebble', 'liftoff', type: 'person');
+      await link('flaps', 'liftoff', type: 'person');
+      // A person on a task is not a person at an event.
+      await link('pebble', 'task-a', type: 'person');
+      stubReports(
+        eventAgents: {'liftoff': 'agent-l'},
+        reports: {
+          'agent-l': _report(
+            'agent-l',
+            oneLiner: 'Every pod reached the cold ring.',
+            tldr: ' ',
+          ),
+        },
+      );
+
+      final sources = await repository.load(_today);
+
+      final liftoff = event(sources, 'liftoff');
+      expect(liftoff.title, 'Event liftoff');
+      expect(liftoff.at, DateTime(2026, 5, 13));
+      expect(liftoff.projectId, 'waddle');
+      expect(liftoff.categoryId, 'colony');
+      expect(liftoff.color, const Color(0xFF7FA8FF));
+      expect(liftoff.personIds, ['flaps', 'pebble']);
+      expect(liftoff.mediaCount, 2);
+      expect(liftoff.oneLiner, 'Every pod reached the cold ring.');
+      expect(liftoff.summary, isNull);
+      final quiet = event(sources, 'quiet');
+      expect(quiet.projectId, isNull);
+      expect(quiet.color, isNull);
+      expect(quiet.personIds, isEmpty);
+      expect(quiet.mediaCount, 0);
+      expect(quiet.oneLiner, isNull);
+    });
+  });
+
+  test('people carry their check-ins and a colour of their own', () async {
+    await save(_person('pebble'));
+    await save(_person('flaps'));
+    await save(_checkIn('c1', 'pebble', DateTime(2026, 8, 15)));
+    await save(_checkIn('c2', 'pebble', DateTime(2026, 3, 14)));
+    await save(_checkIn('c3', 'flaps', DateTime(2026, 9, 5)));
+
+    final sources = await repository.load(_today);
+
+    final pebble = sources.people.singleWhere((p) => p.id == 'pebble');
+    expect(pebble.name, 'Penguin pebble');
+    expect(pebble.checkIns, [DateTime(2026, 8, 15), DateTime(2026, 3, 14)]);
+    expect(pebble.color, PersonaAccentHues.forId('pebble', Brightness.dark));
+    final flaps = sources.people.singleWhere((p) => p.id == 'flaps');
+    expect(flaps.checkIns, [DateTime(2026, 9, 5)]);
+  });
+
+  test('the scene goal is the steps of each day', () async {
+    await save(_steps('s1', DateTime(2026, 12, 20, 9), 3000));
+    await save(_steps('s2', DateTime(2026, 12, 20, 21), 9000));
+    await save(_steps('s3', DateTime(2026, 12, 19, 21), 7000));
+    await save(_steps('s4', DateTime(2025, 6), 12345));
+
+    final sources = await repository.load(_today);
+
+    // Keyed by calendar day; the builder reads the day, not the instant.
+    expect(sources.goalByDay, {
+      DateTime.utc(2026, 12, 20): 9000,
+      DateTime.utc(2026, 12, 19): 7000,
+    });
+    final year = buildTunnelYear(sources);
+    expect(year.weeks[0].goalValue, 8000);
+  });
+
+  group('marks', () {
+    test('are read from the events and projects that carry one', () async {
+      await save(
+        _event('liftoff', DateTime(2026, 5, 13), mark: MemoryMark.mattered),
+      );
+      await save(_event('snow', DateTime(2026, 11, 29)));
+      await save(
+        _project('waddle', DateTime(2026, 2, 2), mark: MemoryMark.shrink),
+      );
+
+      final sources = await repository.load(_today);
+
+      expect(sources.marks, {
+        'liftoff': TunnelMark.mattered,
+        'waddle': TunnelMark.shrink,
+      });
+    });
+
+    test('a mark is saved on the entry and read back', () async {
+      await save(_event('liftoff', DateTime(2026, 5, 13)));
+
+      expect(await repository.setMark('liftoff', TunnelMark.mattered), isTrue);
+      final stored = await bench.journalDb.journalEntityById('liftoff');
+      expect(stored!.meta.memoryMark, MemoryMark.mattered);
+      // The rest of the entry is as it was.
+      expect((stored as JournalEvent).data.title, 'Event liftoff');
+      expect(stored.meta.dateFrom, DateTime(2026, 5, 13));
+      expect((await repository.load(_today)).marks, {
+        'liftoff': TunnelMark.mattered,
+      });
+
+      expect(await repository.setMark('liftoff', TunnelMark.shrink), isTrue);
+      expect((await repository.load(_today)).marks, {
+        'liftoff': TunnelMark.shrink,
+      });
+
+      expect(await repository.setMark('liftoff', TunnelMark.none), isTrue);
+      expect((await repository.load(_today)).marks, isEmpty);
+      final cleared = await bench.journalDb.journalEntityById('liftoff');
+      expect(cleared!.meta.memoryMark, isNull);
+    });
+
+    test('a mark on an entry that is gone is not saved', () async {
+      expect(await repository.setMark('gone', TunnelMark.mattered), isFalse);
+    });
+  });
+
+  test('reads a year with more events than one page', () async {
+    for (var i = 0; i < 501; i++) {
+      await save(
+        _event('e${i.toString().padLeft(3, '0')}', DateTime(2026, 6, 1, 0, i)),
+      );
+    }
+
+    final sources = await repository.load(_today);
+
+    expect(sources.events, hasLength(501));
+  });
+}

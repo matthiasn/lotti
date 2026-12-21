@@ -4465,6 +4465,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les tâches peuvent contenir des documents Markdown ; l’agent de la tâche et son chat les rédigent et les révisent quand tu le demandes. Expérimental.';
 
   @override
+  String get configFlagEnableTimeTunnel => 'Tunnel du temps';
+
+  @override
+  String get configFlagEnableTimeTunnelDescription =>
+      'Remonte ta dernière année : projets, voyages et personnes défilent comme des courants de lumière. S’ouvre depuis les réglages.';
+
+  @override
   String get configFlagEnableTooltip => 'Activer les info-bulles';
 
   @override
@@ -17086,6 +17093,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsThemingTitle => 'Thème';
 
   @override
+  String get settingsTimeTunnelSubtitle => 'Remonte ta dernière année';
+
+  @override
   String get settingsTreeCategoryEmptyBody =>
       'Choisis un sous-réglage à gauche.';
 
@@ -19466,6 +19476,102 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get timelineTranscriptMissing => 'Non transcrit';
+
+  @override
+  String get timeTunnelEmpty =>
+      'Cette année est encore un espace sombre et ouvert. Les événements, projets et personnes que tu ajoutes l’éclaireront.';
+
+  @override
+  String get timeTunnelHint => 'Tire vers le bas pour remonter le temps';
+
+  @override
+  String get timeTunnelLoadError =>
+      'L’année n’a pas pu être lue sur cet appareil.';
+
+  @override
+  String get timeTunnelMarkNote =>
+      'Les souvenirs que tu marques prennent plus de place dans le temps de la mémoire.';
+
+  @override
+  String get timeTunnelMattered => 'Celui-ci a compté';
+
+  @override
+  String get timeTunnelModeCalendar => 'Calendrier';
+
+  @override
+  String get timeTunnelModeMemory => 'Mémoire';
+
+  @override
+  String get timeTunnelShrink => 'Réduire celui-ci';
+
+  @override
+  String timeTunnelStepsPerDay(String steps) {
+    return '$steps pas par jour';
+  }
+
+  @override
+  String timeTunnelSummaryProjectDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Projet, $count jours',
+      one: 'Projet, un jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryProjectWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Projet, $count semaines',
+      one: 'Projet, une semaine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryTripDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Voyage, $count jours',
+      one: 'Voyage, un jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryTripWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Voyage, $count semaines',
+      one: 'Voyage, une semaine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeTunnelThisWeek => 'Cette semaine';
+
+  @override
+  String get timeTunnelTitle => 'Tunnel du temps';
+
+  @override
+  String timeTunnelWeeksBack(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Il y a $count semaines',
+      one: 'Il y a une semaine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeTunnelYearStripLabel => 'Position dans l’année';
 
   @override
   String transcriptLanguageLabel(String language) {

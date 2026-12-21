@@ -248,6 +248,14 @@ Future<void> initConfigFlags(
     ),
   );
 
+  await db.insertFlagIfNotExists(
+    const ConfigFlag(
+      name: enableTimeTunnelFlag,
+      description: 'Enable the time tunnel?',
+      status: false,
+    ),
+  );
+
   // No additional flags for label guardrails: always-on behavior.
 
   for (final flagName in retiredConfigFlags) {

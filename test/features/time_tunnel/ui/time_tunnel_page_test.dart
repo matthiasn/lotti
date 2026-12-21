@@ -1,0 +1,522 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
+import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/test_app.dart';
+import '../test_utils.dart';
+
+/// What the fake controller answers and what it was asked to save.
+class _Year {
+  new(this.loads);
+
+  /// One answer per load; the last one repeats.
+  final List<Future<TunnelYear> Function()> loads;
+  int loaded = 0;
+  final List<(String, TunnelMark)> marks = [];
+}
+
+class _FakeYearController extends TunnelYearController {
+  new(this._year);
+
+  final _Year _year;
+
+  @override
+  Future<TunnelYear> build() {
+    final index = _year.loaded < _year.loads.length
+        ? _year.loaded
+        : _year.loads.length - 1;
+    _year.loaded++;
+    return _year.loads[index]();
+  }
+
+  @override
+  Future<void> setMark(String id, TunnelMark mark) async =>
+      _year.marks.add((id, mark));
+}
+
+const _phone = Size(390, 844);
+
+void main() {
+  late _Year year;
+  late ProviderContainer container;
+
+  Future<void> pump(
+    WidgetTester tester, {
+    List<Future<TunnelYear> Function()>? loads,
+    Size size = _phone,
+    bool reduceMotion = false,
+    Widget page = const TimeTunnelPage(),
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    year = _Year(loads ?? [() async => penguinTunnelYear()]);
+    final app = makeTestableWidgetWithContainer(
+      page,
+      overrides: [
+        tunnelYearControllerProvider.overrideWith(
+          () => _FakeYearController(year),
+        ),
+      ],
+      mediaQueryData: MediaQueryData(
+        size: size,
+        disableAnimations: reduceMotion,
+      ),
+      // A failed load stays failed, so the test sees the error state.
+      retry: (_, _) => null,
+    );
+    container = app.container;
+    addTearDown(container.dispose);
+    await tester.pumpWidget(app.widget);
+    await tester.pump();
+  }
+
+  final closeButton = find.byTooltip('Close');
+
+  testWidgets('opens on now, with the controls over the scene', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester);
+
+    expect(find.text('Dec 22, 2026'), findsOneWidget);
+    expect(find.text('This week'), findsOneWidget);
+    expect(find.text('Memory'), findsWidgets);
+    expect(find.text('Calendar'), findsWidgets);
+    expect(find.text('Pull down to drift back'), findsOneWidget);
+    expect(find.byType(TunnelYearStrip), findsOneWidget);
+    expect(closeButton, findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is TunnelLightPainter,
+      ),
+      findsOneWidget,
+    );
+    // The scene is dark whatever the app theme.
+    expect(
+      Theme.of(tester.element(find.byType(TunnelReadout))).brightness,
+      Brightness.dark,
+    );
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      TunnelSceneHues.space,
+    );
+    expect(find.semantics.byLabel('Time tunnel'), findsAny);
+    // On a phone the scene fills the screen.
+    expect(find.byType(AspectRatio), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets("the switch shares the readout's line when both fit", (
+    tester,
+  ) async {
+    // Wide enough for both in the test font, still an upright phone shape.
+    await pump(tester, size: const Size(720, 1200));
+    final toggle = tester.getRect(
+      find.byType(DsSegmentedToggle<TunnelTimeMode>),
+    );
+    expect(toggle.top, tester.getRect(find.byType(TunnelReadout)).top);
+    expect(toggle.right, 720 - 16);
+    expect(find.byType(AspectRatio), findsNothing);
+  });
+
+  testWidgets('pulling down drifts back in time', (tester) async {
+    await pump(tester);
+    await tester.drag(find.byType(TimeTunnelPage), const Offset(0, 300));
+    await tester.pumpAndSettle();
+
+    expect(find.text('This week'), findsNothing);
+    expect(find.text('Dec 22, 2026'), findsNothing);
+    expect(find.textContaining('weeks back'), findsOneWidget);
+    expect(
+      tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
+      0,
+    );
+
+    // Pushing up comes forward again, and stops at now.
+    await tester.drag(find.byType(TimeTunnelPage), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(find.text('This week'), findsOneWidget);
+  });
+
+  testWidgets('a released drag carries on, unless motion is reduced', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.fling(find.byType(TimeTunnelPage), const Offset(0, 200), 1500);
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pumpAndSettle();
+
+    await pump(tester, reduceMotion: true);
+    await tester.fling(find.byType(TimeTunnelPage), const Offset(0, 200), 1500);
+    await tester.pump();
+    // Travel stops on release; only the hint is still fading.
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.textContaining('weeks back'), findsOneWidget);
+  });
+
+  testWidgets('the wheel and the keys travel too', (tester) async {
+    await pump(tester);
+    final centre = tester.getCenter(find.byType(TimeTunnelPage));
+
+    await tester.sendEventToBinding(
+      PointerScrollEvent(position: centre, scrollDelta: const Offset(0, 600)),
+    );
+    await tester.pump();
+    expect(find.text('This week'), findsNothing);
+    await tester.sendEventToBinding(
+      PointerScrollEvent(position: centre, scrollDelta: const Offset(0, -900)),
+    );
+    await tester.pump();
+    expect(find.text('This week'), findsOneWidget);
+    // Another pointer signal, such as a trackpad scale, is not travel.
+    await tester.sendEventToBinding(
+      PointerScaleEvent(position: centre, scale: 2),
+    );
+    await tester.pump();
+    expect(find.text('This week'), findsOneWidget);
+
+    String date() => tester
+        .widget<Text>(
+          find
+              .descendant(
+                of: find.byType(TunnelReadout),
+                matching: find.byType(Text),
+              )
+              .first,
+        )
+        .data!;
+    final now = date();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    final oneStep = date();
+    expect(oneStep, isNot(now));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+    await tester.pump();
+    final fiveSteps = date();
+    expect(fiveSteps, isNot(oneStep));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pump();
+    expect(date(), oneStep);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(date(), now);
+
+    // Any other key is left alone.
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.pump();
+    expect(date(), now);
+  });
+
+  testWidgets('switches between memory time and calendar time', (tester) async {
+    await pump(tester);
+    DsSegmentedToggle<TunnelTimeMode> toggle() => tester.widget(
+      find.byType(DsSegmentedToggle<TunnelTimeMode>),
+    );
+    expect(toggle().selected, TunnelTimeMode.memory);
+
+    await tester.tap(find.text('Calendar').hitTestable().first);
+    await tester.pump();
+    expect(toggle().selected, TunnelTimeMode.calendar);
+    // The depths ease over; the date in focus stays.
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('This week'), findsOneWidget);
+
+    await tester.tap(find.text('Memory').hitTestable().first);
+    await tester.pumpAndSettle();
+    expect(toggle().selected, TunnelTimeMode.memory);
+  });
+
+  testWidgets('a card opens to its full text, and a mark is saved', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('Dec 12'), findsOneWidget);
+
+    await tester.tap(find.text('Winter market with Pebble'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TunnelOpenedCard), findsOneWidget);
+    // The current it hangs on, then the full date.
+    expect(find.text('Pebble · December 12, 2026'), findsOneWidget);
+    expect(
+      find.textContaining('found each other again at the carousel'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('This one mattered'));
+    await tester.pump();
+    expect(year.marks, [('market', TunnelMark.mattered)]);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TunnelOpenedCard), findsNothing);
+  });
+
+  testWidgets('a moment on no current opens with its date alone', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.drag(find.byType(TimeTunnelPage), const Offset(0, 60));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('First snow, ridge walk'));
+    await tester.pumpAndSettle();
+    expect(find.text('November 29, 2026'), findsOneWidget);
+  });
+
+  testWidgets('a summary says what ended and how long it ran', (tester) async {
+    await pump(tester);
+    // Every card of the year is built; only the lines differ.
+    expect(find.text('Project, 14 weeks'), findsOneWidget);
+    expect(find.text('Project, 8 weeks'), findsOneWidget);
+    expect(find.text('Project, 7 weeks'), findsOneWidget);
+    expect(find.text('Trip, 7 weeks'), findsOneWidget);
+    expect(find.text('Trip, 7 days'), findsOneWidget);
+
+    // A summary opens under the same line instead of a date.
+    final summary = tester
+        .widgetList<TunnelCard>(find.byType(TunnelCard))
+        .firstWhere((card) => card.placed.moment.id == 'ice-shelf');
+    summary.onTap();
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(TunnelOpenedCard),
+        matching: find.text('Trip, 7 weeks'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a thing that ended within the day ran one day', (tester) async {
+    TunnelProjectSource ended(String id, {required bool isTrip}) =>
+        TunnelProjectSource(
+          id: id,
+          title: id,
+          color: const Color(0xFF7FA8FF),
+          isTrip: isTrip,
+          createdAt: DateTime(2026, 12, 10, 9),
+          endedAt: DateTime(2026, 12, 10, 17),
+          completed: true,
+          weekSeconds: List.filled(tunnelWeekCount, 0),
+        );
+    await pump(
+      tester,
+      loads: [
+        () async => buildTunnelYear(
+          TunnelSources(
+            now: penguinTunnelNow,
+            projects: [
+              ended('errand', isTrip: false),
+              ended('outing', isTrip: true),
+            ],
+          ),
+        ),
+      ],
+    );
+    expect(find.text('Project, one day'), findsOneWidget);
+    expect(find.text('Trip, one day'), findsOneWidget);
+  });
+
+  testWidgets('the close button leaves the tunnel', (tester) async {
+    await pump(
+      tester,
+      page: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const TimeTunnelPage()),
+          ),
+          child: const Text('enter'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('enter'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TimeTunnelPage), findsOneWidget);
+
+    await tester.tap(closeButton);
+    await tester.pumpAndSettle();
+    expect(find.byType(TimeTunnelPage), findsNothing);
+  });
+
+  testWidgets('before the year has loaded there is only dark space', (
+    tester,
+  ) async {
+    final loading = Completer<TunnelYear>();
+    await pump(tester, loads: [() => loading.future]);
+
+    expect(find.byType(TunnelReadout), findsNothing);
+    expect(find.byType(TunnelYearStrip), findsNothing);
+    expect(
+      find.text('The year could not be read on this device.'),
+      findsNothing,
+    );
+    expect(closeButton, findsOneWidget);
+
+    loading.complete(penguinTunnelYear());
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(TunnelReadout), findsOneWidget);
+  });
+
+  testWidgets('a year that cannot be read says so and can be left', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      loads: [() async => throw StateError('no database')],
+      page: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const TimeTunnelPage()),
+          ),
+          child: const Text('enter'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('enter'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('The year could not be read on this device.'),
+      findsOneWidget,
+    );
+    expect(find.byType(TunnelReadout), findsNothing);
+    await tester.tap(closeButton);
+    await tester.pumpAndSettle();
+    expect(find.byType(TimeTunnelPage), findsNothing);
+  });
+
+  testWidgets('an empty year invites the first memories', (tester) async {
+    await pump(
+      tester,
+      loads: [
+        () async => buildTunnelYear(TunnelSources(now: penguinTunnelNow)),
+      ],
+    );
+    expect(find.textContaining('still open dark space'), findsOneWidget);
+    // The controls are there all the same.
+    expect(find.byType(TunnelYearStrip), findsOneWidget);
+    expect(find.byType(TunnelCard), findsNothing);
+  });
+
+  testWidgets('the scene stays up while the year reloads, and when a reload '
+      'fails', (tester) async {
+    final reload = Completer<TunnelYear>();
+    await pump(
+      tester,
+      loads: [
+        () async => penguinTunnelYear(),
+        () => reload.future,
+        () async => throw StateError('no database'),
+      ],
+    );
+    await tester.drag(find.byType(TimeTunnelPage), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    final layer = tester.element(find.byType(TunnelCardLayer));
+    final date = find.textContaining('weeks back');
+    expect(date, findsOneWidget);
+
+    // Reloading: nothing is swapped for a loading state.
+    container.invalidate(tunnelYearControllerProvider);
+    await tester.pump();
+    expect(container.read(tunnelYearControllerProvider).isLoading, isTrue);
+    expect(tester.element(find.byType(TunnelCardLayer)), same(layer));
+    expect(date, findsOneWidget);
+    expect(find.text('Winter market with Pebble'), findsOneWidget);
+
+    // The fresh year replaces the old one in place, at the same date.
+    reload.complete(
+      penguinTunnelYear(marks: {'market': TunnelMark.mattered}),
+    );
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(tester.element(find.byType(TunnelCardLayer)), same(layer));
+    expect(date, findsOneWidget);
+    final market = tester
+        .widgetList<TunnelCard>(find.byType(TunnelCard))
+        .firstWhere((card) => card.placed.moment.id == 'market');
+    expect(market.placed.moment.mark, TunnelMark.mattered);
+
+    // A failed reload leaves what is shown.
+    container.invalidate(tunnelYearControllerProvider);
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(tunnelYearControllerProvider).hasError, isTrue);
+    expect(tester.element(find.byType(TunnelCardLayer)), same(layer));
+    expect(
+      find.text('The year could not be read on this device.'),
+      findsNothing,
+    );
+    expect(year.loaded, 3);
+  });
+
+  testWidgets('in a wide window the scene is an upright column', (
+    tester,
+  ) async {
+    await pump(tester, size: const Size(1280, 800));
+    final column = tester.getRect(find.byType(AspectRatio));
+    expect(column.height, 800);
+    expect(column.width, closeTo(800 * 9 / 18.5, 0.01));
+    expect(column.center.dx, 640);
+    // The controls stay inside the column.
+    final strip = tester.getRect(find.byType(TunnelYearStrip));
+    expect(strip.left, greaterThan(column.left));
+    expect(strip.right, lessThan(column.right));
+    expect(find.text('Dec 22, 2026'), findsOneWidget);
+  });
+
+  testWidgets('follows a change of text size', (tester) async {
+    await pump(tester);
+    final before = tester.getSize(find.text('Dec 22, 2026'));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: makeTestableWidget2(
+          const TimeTunnelPage(),
+          mediaQueryData: const MediaQueryData(
+            size: _phone,
+            textScaler: TextScaler.linear(1.6),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(
+      tester.getSize(find.text('Dec 22, 2026')).height,
+      greaterThan(before.height),
+    );
+    // Regression: the header used to overflow. The switch now sits under
+    // the readout, inside the screen.
+    final toggle = tester.getRect(
+      find.byType(DsSegmentedToggle<TunnelTimeMode>),
+    );
+    expect(
+      toggle.top,
+      greaterThan(tester.getRect(find.byType(TunnelReadout)).top + 20),
+    );
+    expect(toggle.right, lessThanOrEqualTo(_phone.width));
+    expect(tester.takeException(), isNull);
+  });
+}

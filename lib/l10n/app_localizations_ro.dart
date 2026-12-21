@@ -4476,6 +4476,13 @@ class AppLocalizationsRo extends AppLocalizations {
       'Sarcinile pot conține documente Markdown; agentul sarcinii și chatul acesteia le scriu și le revizuiesc atunci când cereți. Experimental.';
 
   @override
+  String get configFlagEnableTimeTunnel => 'Tunelul timpului';
+
+  @override
+  String get configFlagEnableTimeTunnelDescription =>
+      'Parcurgeți înapoi ultimul dvs. an: proiectele, călătoriile și oamenii trec ca niște curenți de lumină. Se deschide din setări.';
+
+  @override
   String get configFlagEnableTooltip => 'Activați sfaturile';
 
   @override
@@ -17144,6 +17151,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get settingsThemingTitle => 'Tematică';
 
   @override
+  String get settingsTimeTunnelSubtitle => 'Parcurgeți înapoi ultimul dvs. an';
+
+  @override
   String get settingsTreeCategoryEmptyBody =>
       'Selectați o sub-setare din stânga.';
 
@@ -19538,6 +19548,107 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timelineTranscriptMissing => 'Netranscris';
+
+  @override
+  String get timeTunnelEmpty =>
+      'Acest an este încă un spațiu întunecat și deschis. Evenimentele, proiectele și persoanele pe care le adăugați îl vor lumina.';
+
+  @override
+  String get timeTunnelHint => 'Trageți în jos pentru a merge înapoi';
+
+  @override
+  String get timeTunnelLoadError =>
+      'Anul nu a putut fi citit pe acest dispozitiv.';
+
+  @override
+  String get timeTunnelMarkNote =>
+      'Amintirile pe care le marcați primesc mai mult loc în timpul memoriei.';
+
+  @override
+  String get timeTunnelMattered => 'Aceasta a contat';
+
+  @override
+  String get timeTunnelModeCalendar => 'Calendar';
+
+  @override
+  String get timeTunnelModeMemory => 'Memorie';
+
+  @override
+  String get timeTunnelShrink => 'Micșorați aceasta';
+
+  @override
+  String timeTunnelStepsPerDay(String steps) {
+    return '$steps pași pe zi';
+  }
+
+  @override
+  String timeTunnelSummaryProjectDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Proiect, $count de zile',
+      few: 'Proiect, $count zile',
+      one: 'Proiect, o zi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryProjectWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Proiect, $count de săptămâni',
+      few: 'Proiect, $count săptămâni',
+      one: 'Proiect, o săptămână',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryTripDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Călătorie, $count de zile',
+      few: 'Călătorie, $count zile',
+      one: 'Călătorie, o zi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryTripWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Călătorie, $count de săptămâni',
+      few: 'Călătorie, $count săptămâni',
+      one: 'Călătorie, o săptămână',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeTunnelThisWeek => 'Săptămâna aceasta';
+
+  @override
+  String get timeTunnelTitle => 'Tunelul timpului';
+
+  @override
+  String timeTunnelWeeksBack(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Acum $count de săptămâni',
+      few: 'Acum $count săptămâni',
+      one: 'Acum o săptămână',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeTunnelYearStripLabel => 'Poziția în an';
 
   @override
   String transcriptLanguageLabel(String language) {

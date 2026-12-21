@@ -200,6 +200,11 @@ final expectedFlags = <ConfigFlag>{
     description: 'Enable agent fork healing?',
     status: false,
   ),
+  const ConfigFlag(
+    name: enableTimeTunnelFlag,
+    description: 'Enable the time tunnel?',
+    status: false,
+  ),
 };
 
 void main() {

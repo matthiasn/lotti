@@ -1,19 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lotti/database/state/config_flag_provider.dart';
-import 'package:lotti/features/profiles/state/profile_providers.dart';
 import 'package:lotti/features/settings/domain/settings_node.dart';
-import 'package:lotti/features/settings/domain/settings_tree_data.dart';
 import 'package:lotti/features/settings/domain/settings_tree_index.dart';
-import 'package:lotti/features/settings/ui/labels/settings_tree_labels.dart';
-import 'package:lotti/utils/consts.dart';
+import 'package:lotti/features/settings/ui/settings_tree_builder.dart';
 
 /// Shared tree + index for the settings tree views.
 ///
 /// `SettingsDesktopPage` hosts a [SettingsTreeScopeHost] that watches the
-/// gating feature flags once, calls [buildSettingsTree] with the
-/// locale-aware label resolver, and publishes the resulting tree and
-/// [SettingsTreeIndex] through this inherited widget. Descendant
+/// gating feature flags once through [watchSettingsTree], and publishes the
+/// resulting tree and [SettingsTreeIndex] through this inherited widget.
+/// Descendant
 /// consumers (`SettingsTreeView`, `SettingsDetailPane`) read both
 /// values via [SettingsTreeScope.maybeOf] instead of rebuilding their
 /// own copy. Tests that pump the tree view in isolation can fall back
@@ -63,29 +59,7 @@ class SettingsTreeScopeHost extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final enableHabits =
-        ref.watch(configFlagProvider(enableHabitsPageFlag)).value ?? false;
-    final enableDashboards =
-        ref.watch(configFlagProvider(enableDashboardsPageFlag)).value ?? false;
-    final enableMatrix =
-        ref.watch(configFlagProvider(enableMatrixFlag)).value ?? false;
-    final enableWhatsNew =
-        ref.watch(configFlagProvider(enableWhatsNewFlag)).value ?? false;
-    final enableSpeechTts =
-        ref.watch(configFlagProvider(enableAiSummaryTtsFlag)).value ?? false;
-    final enableCompanion =
-        ref.watch(configFlagProvider(enableCompanionFlag)).value ?? false;
-
-    final tree = buildSettingsTree(
-      labels: settingsTreeLabelsFor(context),
-      enableHabits: enableHabits,
-      enableDashboards: enableDashboards,
-      enableMatrix: enableMatrix,
-      enableWhatsNew: enableWhatsNew,
-      enableSpeechTts: enableSpeechTts,
-      enableCompanion: enableCompanion,
-      syncFeatureAvailable: ref.watch(syncFeatureAvailableProvider),
-    );
+    final tree = watchSettingsTree(context, ref);
     final index = SettingsTreeIndex.build(tree);
 
     return SettingsTreeScope(

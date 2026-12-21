@@ -3,8 +3,9 @@ import 'package:flutter/widgets.dart';
 
 /// An immediate action a Settings tree row performs instead of opening a
 /// settings page: the Manual leaves the app for the browser, What's New opens
-/// its release-notes modal over whatever is on screen.
-enum SettingsNodeAction { openManual, openWhatsNew }
+/// its release-notes modal over whatever is on screen, and the time tunnel
+/// opens full screen.
+enum SettingsNodeAction { openManual, openWhatsNew, openTimeTunnel }
 
 /// One node in the Settings tree. Branch nodes carry [children]; action
 /// leaves carry [action]. What a navigable node shows — its URL, its mobile

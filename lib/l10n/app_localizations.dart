@@ -7440,6 +7440,18 @@ abstract class AppLocalizations {
   /// **'Tasks can hold markdown documents, and the task agent and the task\'s chat write and revise them when you ask. Experimental.'**
   String get configFlagEnableTaskDocumentsDescription;
 
+  /// No description provided for @configFlagEnableTimeTunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time tunnel'**
+  String get configFlagEnableTimeTunnel;
+
+  /// No description provided for @configFlagEnableTimeTunnelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Drift back through your last year: projects, trips and people flow past as currents of light. Opens from Settings.'**
+  String get configFlagEnableTimeTunnelDescription;
+
   /// No description provided for @configFlagEnableTooltip.
   ///
   /// In en, this message translates to:
@@ -27797,6 +27809,12 @@ abstract class AppLocalizations {
   /// **'Theming'**
   String get settingsThemingTitle;
 
+  /// No description provided for @settingsTimeTunnelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drift back through your last year'**
+  String get settingsTimeTunnelSubtitle;
+
   /// No description provided for @settingsTreeCategoryEmptyBody.
   ///
   /// In en, this message translates to:
@@ -31714,6 +31732,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not transcribed'**
   String get timelineTranscriptMissing;
+
+  /// No description provided for @timeTunnelEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This year is still open dark space. Events, projects and people you add will light it up.'**
+  String get timeTunnelEmpty;
+
+  /// No description provided for @timeTunnelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull down to drift back'**
+  String get timeTunnelHint;
+
+  /// No description provided for @timeTunnelLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The year could not be read on this device.'**
+  String get timeTunnelLoadError;
+
+  /// No description provided for @timeTunnelMarkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Memories you mark get more room in memory time.'**
+  String get timeTunnelMarkNote;
+
+  /// No description provided for @timeTunnelMattered.
+  ///
+  /// In en, this message translates to:
+  /// **'This one mattered'**
+  String get timeTunnelMattered;
+
+  /// No description provided for @timeTunnelModeCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get timeTunnelModeCalendar;
+
+  /// No description provided for @timeTunnelModeMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get timeTunnelModeMemory;
+
+  /// No description provided for @timeTunnelShrink.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrink this'**
+  String get timeTunnelShrink;
+
+  /// No description provided for @timeTunnelStepsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{steps} steps a day'**
+  String timeTunnelStepsPerDay(String steps);
+
+  /// No description provided for @timeTunnelSummaryProjectDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Project, one day} other{Project, {count} days}}'**
+  String timeTunnelSummaryProjectDays(int count);
+
+  /// No description provided for @timeTunnelSummaryProjectWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Project, one week} other{Project, {count} weeks}}'**
+  String timeTunnelSummaryProjectWeeks(int count);
+
+  /// No description provided for @timeTunnelSummaryTripDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Trip, one day} other{Trip, {count} days}}'**
+  String timeTunnelSummaryTripDays(int count);
+
+  /// No description provided for @timeTunnelSummaryTripWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Trip, one week} other{Trip, {count} weeks}}'**
+  String timeTunnelSummaryTripWeeks(int count);
+
+  /// No description provided for @timeTunnelThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get timeTunnelThisWeek;
+
+  /// No description provided for @timeTunnelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time tunnel'**
+  String get timeTunnelTitle;
+
+  /// No description provided for @timeTunnelWeeksBack.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One week back} other{{count} weeks back}}'**
+  String timeTunnelWeeksBack(int count);
+
+  /// No description provided for @timeTunnelYearStripLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Position in the year'**
+  String get timeTunnelYearStripLabel;
 
   /// No description provided for @transcriptLanguageLabel.
   ///

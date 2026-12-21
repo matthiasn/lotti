@@ -3102,6 +3102,8 @@
   "configFlagEnableSessionRatingsDescription": "Prompt for a quick session rating when you stop a timer.",
   "configFlagEnableTaskDocuments": "Task documents",
   "configFlagEnableTaskDocumentsDescription": "Tasks can hold markdown documents, and the task agent and the task's chat write and revise them when you ask. Experimental.",
+  "configFlagEnableTimeTunnel": "Time tunnel",
+  "configFlagEnableTimeTunnelDescription": "Drift back through your last year: projects, trips and people flow past as currents of light. Opens from Settings.",
   "configFlagEnableTooltip": "Enable tooltips",
   "configFlagEnableTooltipDescription": "Show helpful tooltips throughout the app to guide you through features.",
   "configFlagEnableUnifiedGoals": "Enable unified Goals page",
@@ -11584,6 +11586,7 @@
   "settingsThemingLight": "Light Appearance",
   "settingsThemingSubtitle": "Customize app appearance and themes",
   "settingsThemingTitle": "Theming",
+  "settingsTimeTunnelSubtitle": "Drift back through your last year",
   "settingsTreeCategoryEmptyBody": "Pick a sub-setting on the left.",
   "settingsTreeEmptyStateBody": "Pick a section on the left to begin.",
   "settingsTreeResizeHandleLabel": "Resize settings tree",
@@ -13047,6 +13050,65 @@
   "@timelineTranscriptMissing": {
     "description": "Timeline label for a recording that was never picked up for transcription — no job ran and none failed"
   },
+  "timeTunnelEmpty": "This year is still open dark space. Events, projects and people you add will light it up.",
+  "timeTunnelHint": "Pull down to drift back",
+  "timeTunnelLoadError": "The year could not be read on this device.",
+  "timeTunnelMarkNote": "Memories you mark get more room in memory time.",
+  "timeTunnelMattered": "This one mattered",
+  "timeTunnelModeCalendar": "Calendar",
+  "timeTunnelModeMemory": "Memory",
+  "timeTunnelShrink": "Shrink this",
+  "timeTunnelStepsPerDay": "{steps} steps a day",
+  "@timeTunnelStepsPerDay": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelSummaryProjectDays": "{count, plural, =1{Project, one day} other{Project, {count} days}}",
+  "@timeTunnelSummaryProjectDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeTunnelSummaryProjectWeeks": "{count, plural, =1{Project, one week} other{Project, {count} weeks}}",
+  "@timeTunnelSummaryProjectWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeTunnelSummaryTripDays": "{count, plural, =1{Trip, one day} other{Trip, {count} days}}",
+  "@timeTunnelSummaryTripDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeTunnelSummaryTripWeeks": "{count, plural, =1{Trip, one week} other{Trip, {count} weeks}}",
+  "@timeTunnelSummaryTripWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeTunnelThisWeek": "This week",
+  "timeTunnelTitle": "Time tunnel",
+  "timeTunnelWeeksBack": "{count, plural, =1{One week back} other{{count} weeks back}}",
+  "@timeTunnelWeeksBack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeTunnelYearStripLabel": "Position in the year",
   "transcriptLanguageLabel": "Language: {language}",
   "@transcriptLanguageLabel": {
     "placeholders": {

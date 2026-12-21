@@ -69,6 +69,21 @@ Future<void> _pumpView(
 }
 
 void main() {
+  testWidgets(
+    'without a scope, shows the time tunnel row when its flag is on',
+    (
+      tester,
+    ) async {
+      await _pumpView(tester);
+      expect(find.text('Time tunnel'), findsNothing);
+
+      // Regression: the view's own tree left the flag out.
+      await _pumpView(tester, flags: {enableTimeTunnelFlag: true});
+      expect(find.text('Time tunnel'), findsOneWidget);
+      expect(find.text('Drift back through your last year'), findsOneWidget);
+    },
+  );
+
   group('SettingsTreeView — flag-off baseline', () {
     testWidgets(
       'renders every always-on top-level section (ai, definitions, '
