@@ -163,6 +163,13 @@ abstract class AudioData with _$AudioData {
     @Default(<String, AudioTranscriptTiming>{})
     Map<String, AudioTranscriptTiming> transcriptTimings,
     DayAudioContext? dayContext,
+
+    /// The calendar day the recording is about, as that day's UTC midnight
+    /// (`GoalWindow.dayUtc`), when someone said so: the user on the
+    /// recording's row, or a goal's coach from a recording that names one
+    /// earlier day. Never derived from when it was made, which `dateFrom`
+    /// keeps. Null for a recording nobody filed, which reads as its own day.
+    @JsonKey(includeIfNull: false) DateTime? referencedDay,
   }) = _AudioData;
 
   factory fromJson(Map<String, dynamic> json) => _$AudioDataFromJson(json);

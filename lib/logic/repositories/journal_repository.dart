@@ -432,6 +432,49 @@ class JournalRepository {
     }
   }
 
+  /// Files the recording [journalEntityId] under the calendar [day] it is
+  /// about (`AudioData.referencedDay`); when it was made stays as it is.
+  /// [onlyIfUnset] keeps a day someone already filed, and [onlyIf] declines
+  /// a stored entry it answers false for. Returns whether [day] is now
+  /// stored: false for no recording, a declined or a failed write.
+  Future<bool> setAudioReferencedDay(
+    String journalEntityId,
+    DateTime day, {
+    bool onlyIfUnset = false,
+    bool Function(JournalAudio stored)? onlyIf,
+  }) async {
+    try {
+      // Reset per run: the update can call this again on a newer version.
+      var taken = false;
+      final written = await _services.persistenceLogic().updateEntity(
+        journalEntityId,
+        (stored) {
+          taken = false;
+          if (stored is! JournalAudio ||
+              (onlyIfUnset && stored.data.referencedDay != null) ||
+              !(onlyIf?.call(stored) ?? true)) {
+            return null;
+          }
+          taken = true;
+          return stored.copyWith(
+            data: stored.data.copyWith(
+              referencedDay: DateTime.utc(day.year, day.month, day.day),
+            ),
+          );
+        },
+      );
+      return taken && written;
+    } catch (exception, stackTrace) {
+      _services.domainLogger().error(
+        LogDomain.persistence,
+        exception,
+        stackTrace: stackTrace,
+        subDomain: 'setAudioReferencedDay',
+      );
+      return false;
+    }
+  }
+
   /// Creates a new text journal entry from `entryText`, optionally linked to
   /// `linkedId` and tagged with `categoryId`. Returns the created entity, or
   /// null on a logged failure.

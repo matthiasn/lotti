@@ -195,17 +195,6 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
           _GoalBannerShellReturnCountdown(hiddenUntil: hiddenUntil),
         ],
       ],
-      // Gated on there BEING a change set, not merely on the agent being
-      // active. The card renders nothing when nothing is pending, so an
-      // active goal with no proposal still paid a full card gap here — the
-      // one broken interval in an otherwise even stack.
-      if (isActive && (health?.pendingProposals ?? 0) > 0) ...[
-        SizedBox(height: tokens.spacing.cardItemSpacing),
-        ChangeSetSummaryCard.selfTargeted(
-          agentId: agentId,
-          confirmationProvider: goalChangeSetConfirmationServiceProvider,
-        ),
-      ],
       if (progress != null) ...[
         SizedBox(height: tokens.spacing.cardItemSpacing),
         KeyedSubtree(

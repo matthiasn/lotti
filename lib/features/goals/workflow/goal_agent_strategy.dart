@@ -10,14 +10,18 @@ import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/workflow/agent_message_recording.dart';
 import 'package:lotti/features/agents/workflow/agent_tool_arg_parsing.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
+import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
+import 'package:lotti/features/goals/workflow/goal_habit_done_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_question.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
+
+part 'goal_agent_strategy_proposals.dart';
 
 /// A banner brief accumulated from one `create_goal_ad` call.
 typedef GoalAdRequest = ({NudgeBrief brief, String? reasonSummary});
@@ -65,6 +69,7 @@ class GoalAgentStrategy extends ConversationStrategy
     this._memorySearcher,
     this.userMessage,
     this.unreflectedCheckInIds = const {},
+    this._habitDays,
   }) : _knownAdIds = knownAdIds,
        _activeAdIds = activeAdIds ?? knownAdIds;
 
@@ -119,6 +124,7 @@ class GoalAgentStrategy extends ConversationStrategy
   String? _reportContent;
   Map<String, Object?>? _reportSections;
   List<String> _reportReflectedCheckIns = const [];
+  List<GoalSurfaceBlock> _reportBlocks = const [];
   String? _finalResponse;
   String? _replyToUser;
   var _bannerRequested = false;
@@ -130,6 +136,14 @@ class GoalAgentStrategy extends ConversationStrategy
 
   /// The next step this wake proposed (ADR 0194), if any.
   GoalNextStepProposal? nextStepProposal;
+
+  /// The goal's habits over the days this wake may propose a check-off for;
+  /// null on a wake that was not shown them.
+  final GoalHabitDays? _habitDays;
+
+  /// The habit check-offs this wake proposed (ADR 0201), each habit and day
+  /// once.
+  final habitDoneProposals = <GoalHabitDoneProposal>[];
   final _observations = <ObservationRecord>[];
   final _unresolvedRejectedTools = <String>{};
   final _rejectedToolBatchByName = <String, int>{};
@@ -172,6 +186,10 @@ class GoalAgentStrategy extends ConversationStrategy
   /// The report's sections as data, for the card to render under localized
   /// headings. Null for a free-form report, which has none.
   Map<String, Object?>? get reportSections => _reportSections;
+
+  /// The blocks the report shows above its words (ADR 0201); none for a
+  /// read that is words alone.
+  List<GoalSurfaceBlock> get reportBlocks => _reportBlocks;
 
   /// The check-ins the accepted report's reflection names, as written.
   List<String> get reportReflectedCheckIns => _reportReflectedCheckIns;
@@ -270,6 +288,8 @@ class GoalAgentStrategy extends ConversationStrategy
           await _handleQuestion(call, args, manager);
         case GoalAgentToolNames.proposeGoalNextStep:
           await _handleNextStep(call, args, manager);
+        case GoalAgentToolNames.proposeGoalHabitDone:
+          await _handleHabitDone(call, args, manager);
         default:
           await _reject(
             call: call,
@@ -397,6 +417,11 @@ class GoalAgentStrategy extends ConversationStrategy
     // tripped (and recovered from) by every other model too. Reporting them
     // together costs nothing and lets one retry fix everything.
     final problems = <String>[];
+    final (:blocks, error: blocksError) = parseGoalReportBlocks(
+      args['blocks'],
+      goalId: agentId,
+    );
+    if (blocksError != null) problems.add(blocksError);
     if (status == null || oneLiner.isEmpty || tldr.isEmpty) {
       problems.add(
         hasStructuredReport
@@ -418,6 +443,8 @@ class GoalAgentStrategy extends ConversationStrategy
     final tokenInProse = _statusTokenIn([
       oneLiner,
       tldr,
+      // A callout is prose the user reads first.
+      for (final block in blocks) ?block.text,
       if (checkable != null) ...[
         checkable.tldr,
         checkable.reflection,
@@ -538,6 +565,7 @@ class GoalAgentStrategy extends ConversationStrategy
       allowedCurrentActionCriterionIds: _allowedCurrentActionCriterionIds,
     );
     _reportReflectedCheckIns = structured?.reflectedCheckIns ?? const [];
+    _reportBlocks = blocks;
     await _accept(call, manager, 'Goal report updated.');
   }
 
@@ -624,52 +652,6 @@ class GoalAgentStrategy extends ConversationStrategy
     }
     _createdAds.add((brief: brief, reasonSummary: null));
     await _accept(call, manager, 'Banner ad queued for rendering.');
-  }
-
-  /// `ask_goal_question`: one per wake, validated here; persistence decides
-  /// whether its banner may still be raised.
-  Future<void> _handleQuestion(
-    ToolCall call,
-    Map<String, dynamic> args,
-    ConversationManager manager,
-  ) async {
-    if (_question != null) {
-      await _reject(
-        call: call,
-        manager: manager,
-        error: 'Error: ask_goal_question at most once per wake.',
-      );
-      return;
-    }
-    final (:request, :error) = parseGoalQuestion(args);
-    if (request == null) {
-      await _reject(call: call, manager: manager, error: error!);
-      return;
-    }
-    _question = request;
-    await _accept(
-      call,
-      manager,
-      'Question posted to the goal chat; the user answers when they choose.',
-    );
-  }
-
-  Future<void> _handleNextStep(
-    ToolCall call,
-    Map<String, dynamic> args,
-    ConversationManager manager,
-  ) async {
-    final (:proposal, :error) = parseGoalNextStep(args);
-    if (proposal == null || nextStepProposal != null) {
-      await _reject(
-        call: call,
-        manager: manager,
-        error: error ?? 'Error: propose_goal_next_step at most once per wake.',
-      );
-      return;
-    }
-    nextStepProposal = proposal;
-    await _accept(call, manager, 'Next step queued for the user to accept.');
   }
 
   Future<void> _handleAdAction(

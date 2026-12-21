@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
@@ -6,7 +7,9 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/service/goal_spec_revision_service.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
@@ -248,6 +251,189 @@ void main() {
       final result = await bare.dispatch(
         GoalAgentToolNames.proposeGoalNextStep,
         {'title': 'Buy running shoes'},
+        agentId,
+      );
+
+      expect(result.success, isFalse);
+      expect(result.nonRetryable, isFalse);
+    });
+  });
+
+  group('propose_goal_habit_done (ADR 0201)', () {
+    late MockGoalHabitCompletionService habits;
+    const args = {
+      'habitId': 'habit-walk',
+      'day': '2027-03-03',
+      'title': 'Evening walk',
+    };
+
+    setUp(() {
+      habits = MockGoalHabitCompletionService();
+      dispatcher = GoalToolDispatcher(
+        revisionService: GoalSpecRevisionService(
+          repository: repository,
+          syncService: syncService,
+        ),
+        habitCompletionService: habits,
+      );
+      when(
+        () => habits.canRecord(
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) async => true);
+      when(() => habits.knowsHabit(any())).thenAnswer((_) async => true);
+    });
+
+    void refuseDay() => when(
+      () => habits.canRecord(
+        habitId: any(named: 'habitId'),
+        day: any(named: 'day'),
+      ),
+    ).thenAnswer((_) async => false);
+
+    // The evening of the day after the proposed one.
+    Future<ToolExecutionResult> acceptOn(DateTime now) => withClock(
+      Clock.fixed(now),
+      () => dispatcher.dispatch(
+        GoalAgentToolNames.proposeGoalHabitDone,
+        {...args},
+        agentId,
+      ),
+    );
+
+    void stubWrite(GoalHabitWriteResult result) => when(
+      () => habits.markDoneIfOpen(
+        agentId: any(named: 'agentId'),
+        habitId: any(named: 'habitId'),
+        day: any(named: 'day'),
+      ),
+    ).thenAnswer((_) async => result);
+
+    test('accepting marks the habit done for the proposed day through the '
+        "page's own write, never for the day it is accepted on", () async {
+      stubWrite(GoalHabitWriteResult.saved);
+
+      final result = await dispatcher.dispatch(
+        GoalAgentToolNames.proposeGoalHabitDone,
+        const ChangeEffect(key: 'set-1:0').addTo({...args}),
+        agentId,
+      );
+
+      expect(result.success, isTrue);
+      expect(result.output, 'Marked done for 2027-03-03');
+      expect(result.mutatedEntityId, 'habit-walk');
+      verify(
+        () => habits.markDoneIfOpen(
+          agentId: agentId,
+          habitId: 'habit-walk',
+          day: DateTime(2027, 3, 3),
+        ),
+      ).called(1);
+    });
+
+    test('a day that got an outcome meanwhile keeps it, and the proposal is '
+        'settled', () async {
+      stubWrite(GoalHabitWriteResult.alreadyRecorded);
+
+      final result = await dispatcher.dispatch(
+        GoalAgentToolNames.proposeGoalHabitDone,
+        {...args},
+        agentId,
+      );
+
+      expect(result.success, isTrue);
+      expect(result.output, 'Already recorded for 2027-03-03');
+      expect(result.mutatedEntityId, isNull);
+    });
+
+    test('a write that failed leaves the proposal for another try', () async {
+      stubWrite(GoalHabitWriteResult.failed);
+
+      final result = await dispatcher.dispatch(
+        GoalAgentToolNames.proposeGoalHabitDone,
+        {...args},
+        agentId,
+      );
+
+      expect(result.success, isFalse);
+      expect(result.nonRetryable, isFalse);
+      expect(result.errorMessage, 'Habit completion failed');
+    });
+
+    test('a day that is still tomorrow on this device stays for another '
+        'try: the proposal was made where it was already today', () async {
+      refuseDay();
+
+      final result = await acceptOn(DateTime(2027, 3, 2, 23, 30));
+
+      expect(result.success, isFalse);
+      expect(result.nonRetryable, isFalse);
+      expect(result.errorMessage, 'Habit not recordable on that day');
+    });
+
+    test('a habit that has not synced to this device yet stays for another '
+        'try', () async {
+      refuseDay();
+      when(() => habits.knowsHabit('habit-walk'))
+          .thenAnswer((_) async => false);
+
+      final result = await acceptOn(DateTime(2027, 3, 4, 21));
+
+      expect(result.success, isFalse);
+      expect(result.nonRetryable, isFalse);
+    });
+
+    test('a habit that can never take that day is refused for good, and '
+        'nothing is written', () async {
+      refuseDay();
+
+      final result = await acceptOn(DateTime(2027, 3, 4, 21));
+
+      expect(result.success, isFalse);
+      expect(result.nonRetryable, isTrue);
+      expect(result.errorMessage, 'Habit not recordable on that day');
+      verifyNever(
+        () => habits.markDoneIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      );
+    });
+
+    test('an item without a habit or a real day is refused for good', () async {
+      for (final malformed in <Map<String, dynamic>>[
+        {'day': '2027-03-03'},
+        {'habitId': '', 'day': '2027-03-03'},
+        {'habitId': 'habit-walk'},
+        {'habitId': 'habit-walk', 'day': 'yesterday'},
+        {'habitId': 'habit-walk', 'day': '2027-02-31'},
+      ]) {
+        final result = await dispatcher.dispatch(
+          GoalAgentToolNames.proposeGoalHabitDone,
+          malformed,
+          agentId,
+        );
+
+        expect(result.success, isFalse, reason: '$malformed');
+        expect(result.nonRetryable, isTrue, reason: '$malformed');
+        expect(result.errorMessage, 'Invalid habit check-off');
+      }
+      verifyZeroInteractions(habits);
+    });
+
+    test('without a journal stack accepting stays retryable', () async {
+      final bare = GoalToolDispatcher(
+        revisionService: GoalSpecRevisionService(
+          repository: repository,
+          syncService: syncService,
+        ),
+      );
+
+      final result = await bare.dispatch(
+        GoalAgentToolNames.proposeGoalHabitDone,
+        {...args},
         agentId,
       );
 

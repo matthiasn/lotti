@@ -1,14 +1,17 @@
 import 'package:clock/clock.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_data.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/goals/logic/goal_charter.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_entry_ids.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/workflow/goal_criterion_names.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
@@ -115,13 +118,76 @@ class GoalRepository {
     final entities = await _journalDb.getJournalEntitiesForIds(ids);
     return [
       for (final entity in entities)
-        if (goalCheckInFrom(entity) != null)
-          GoalCheckInSource(
-            entryId: entity.meta.id,
-            recordedAt: entity.meta.dateFrom,
-            text: entity.entryText?.plainText.trim() ?? '',
-          ),
+        if (goalCheckInFrom(entity) != null) checkInSourceOf(entity),
     ];
+  }
+
+  /// [entity] as the check-in the workflow reads: its words, when it was
+  /// made and the day it is filed under.
+  static GoalCheckInSource checkInSourceOf(JournalEntity entity) =>
+      GoalCheckInSource(
+        entryId: entity.meta.id,
+        recordedAt: entity.meta.dateFrom,
+        text: entity.entryText?.plainText.trim() ?? '',
+        filedDay: entity is JournalAudio ? entity.data.referencedDay : null,
+      );
+
+  /// What each of [habitIds] holds from [from] through [to], by calendar
+  /// day (`GoalWindow.dayUtc`). `outcomes` is the latest outcome of a day,
+  /// private ones included: this decides what may still be recorded, as the
+  /// write path's own check does, and is not a screen. A day without one is
+  /// absent. `closed` are the days the habit takes no completion for
+  /// ([GoalHabitCompletionService.isRecordableDay]): before it started,
+  /// after it ended, all of them for one that is inactive or unknown here.
+  Future<
+    Map<
+      String,
+      ({Map<DateTime, HabitCompletionType> outcomes, Set<DateTime> closed})
+    >
+  >
+  habitOutcomes(
+    Set<String> habitIds, {
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final held =
+        <
+          String,
+          ({Map<DateTime, HabitCompletionType> outcomes, Set<DateTime> closed})
+        >{};
+    for (final habitId in habitIds) {
+      final definition = await _journalDb.getHabitById(habitId);
+      final entries = await _journalDb
+          .getHabitCompletionsByHabitIdIncludingPrivate(
+            habitId: habitId,
+            // The database range uses instants. Allow for the writer's time
+            // zone, then key each by its recorded calendar day, as the write
+            // path's own check does (`GoalHabitCompletionService`).
+            rangeStart: DateTime.utc(from.year, from.month, from.day - 1),
+            rangeEnd: DateTime.utc(to.year, to.month, to.day + 2),
+          );
+      held[habitId] = (
+        outcomes: {
+          for (final entry in entries.whereType<HabitCompletionEntry>())
+            GoalWindow.dayUtc(entry.meta.dateFrom): ?entry.data.completionType,
+        },
+        closed: {
+          for (
+            var day = DateTime(from.year, from.month, from.day);
+            !day.isAfter(to);
+            day = DateTime(day.year, day.month, day.day + 1)
+          )
+            if (definition == null ||
+                !GoalHabitCompletionService.isRecordableDay(
+                  definition,
+                  day: day,
+                  now: to,
+                ))
+              GoalWindow.dayUtc(day),
+        },
+      );
+    }
+    return held;
   }
 
   /// The goal's charter (ADR 0140): the live entries linked into [agentId]'s

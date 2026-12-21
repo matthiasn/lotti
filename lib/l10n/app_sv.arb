@@ -729,7 +729,6 @@
   "agentTokenUsageThoughtsTokens": "Tankar",
   "agentTokenUsageTotalTokens": "Totalt",
   "agentTokenUsageWakeCount": "Väckningar",
-  "agentToolGoalRevisionLabel": "Förslag på måljustering",
   "agentUpdateIntervalDaily": "En gång om dagen",
   "agentUpdateIntervalDecrease": "Uppdatera oftare",
   "agentUpdateIntervalHelp": "En ändring i projektet markerar sammanfattningen som inaktuell; en av dina enheter uppdaterar den vid nästa uppdateringstillfälle. Uppdatera nu gör det direkt.",
@@ -1683,14 +1682,6 @@
   "categorySearchPlaceholder": "Sökkategorier…",
   "changeSetCardTitle": "Föreslagna förändringar",
   "changeSetConfirmAll": "Bekräfta allt",
-  "changeSetConfirmAllPartialIssues": "{count, plural, =1{1 föremål hade delvisa problem} other{{count} föremål hade delvisa problem}}",
-  "@changeSetConfirmAllPartialIssues": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "changeSetConfirmError": "Misslyckades med att ansöka om ändring",
   "changeSetItemConfirmed": "Förändring applicerad",
   "changeSetItemConfirmedWithWarning": "Applicerad med varning: {warning}",
@@ -3667,6 +3658,10 @@
   "goalCheckInAddTime": "Lägg till tid",
   "goalCheckInAddVoiceNote": "Lägg till en röstanteckning",
   "goalCheckInClose": "Stäng",
+  "goalCheckInDayAction": "Ändra dag",
+  "goalCheckInDayChange": "Ändra vilken dag avstämningen gäller",
+  "goalCheckInDayRecorded": "Dagen då det spelades in",
+  "goalCheckInDayTitle": "Vilken dag gäller det?",
   "goalCheckInDimensionsRated": "{count, plural, =1{1 dimension betygsatt} other{{count} dimensioner betygsatta}}",
   "goalCheckInDiscardDraft": "Släng utkast",
   "goalCheckInDraftLocal": "När du stänger sparas utkastet på den här enheten.",
@@ -3677,6 +3672,7 @@
   "goalCheckInKindVoice": "Röstavstämning",
   "goalCheckInMinutes": "{count} min",
   "goalCheckInNoteKeptSeparate": "Hålls skild från din skrivna anteckning",
+  "goalCheckInRecordedOn": "Inspelat {date}, {time}",
   "goalCheckInRecorderBusyBody": "Stoppa den här så sparas den där den startades. Sedan kan du prata.",
   "goalCheckInSave": "Spara avstämning",
   "goalCheckInsEmptyInvitation": "Berätta för din coach vad som faktiskt pågår — trettio sekunder, med dina egna ord, när det känns värt det.",
@@ -3763,6 +3759,9 @@
   "goalDimensionRecordedByAgentDetails": "Sagt av dig, inspelat av {agentName}, {recordedAt}",
   "goalDimensionRollingAverageRow": "{name} · 7-dagarsgenomsnitt",
   "goalDominantIssueBadge": "{dimensionName} behöver uppmärksamhet",
+  "goalEarlierDayAction": "Tidigare dag",
+  "goalEarlierDayMarked": "Markerat som klart för {day}",
+  "goalEarlierDaysTitle": "Markera en tidigare dag som klar",
   "goalFormAddDimension": "Lägg till dimension",
   "goalFormAddSignal": "Lägg till något att följa",
   "goalFormBloodPressureSource": "Systoliskt och diastoliskt · mmHg · 7-dagarsgenomsnitt",
@@ -3858,6 +3857,7 @@
   "goalFormYourMeasurables": "Dina mätbara saker",
   "goalHabitCheckOffAction": "Markera klart",
   "goalHabitCheckOffSuggestion": "{dimension} registrerat i dag — bocka av vanan?",
+  "goalHabitDoneProposalSummary": "Markera som klart: {title}, {day}",
   "goalHealthTrendDown": "Minskar",
   "goalHealthTrendFlat": "Håller sig stabil",
   "goalHealthTrendUp": "Ökar",

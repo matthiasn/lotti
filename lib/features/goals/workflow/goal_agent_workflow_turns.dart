@@ -157,6 +157,24 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
       for (final summary in stored) summary.sourceEntryId: summary,
     };
     final live = {for (final source in sources) source.entryId: source};
+    // A summary is current while the words it was made from stand and the
+    // recording is still on the day its `aboutDays` were resolved from: an
+    // edited recording time moves what "yesterday" means. The local day
+    // and not the instant, because a stored time carries no zone.
+    bool current(GoalCheckInSummary? existing, GoalCheckInSource source) =>
+        existing != null &&
+        existing.sourceDigest ==
+            goalCheckInSourceDigest(source.text, weight: weight) &&
+        goalCheckInSameDay(existing.recordedAt, source.recordedAt);
+
+    // A filing that failed after its summary was stored is tried again by
+    // every wake, a reply to the user included: the summary is reused, so
+    // it asks no model. Costs nothing once it is filed. Chat turns are
+    // never filed.
+    for (final source in checkIns) {
+      final existing = byEntryId[source.entryId];
+      if (current(existing, source)) await _fileCheckIn(source, existing!);
+    }
 
     if (compactMissing) {
       var compacted = false;
@@ -171,7 +189,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
         // coached from words that no longer existed. A summary predating the
         // digest has none, so it is refreshed once and then carries one.
         final digest = goalCheckInSourceDigest(source.text, weight: weight);
-        if (existing != null && existing.sourceDigest == digest) continue;
+        if (current(existing, source)) continue;
         if (state.failuresByEntryId[source.entryId]?.blocks(
               digest,
               clock.now(),
@@ -186,7 +204,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
             recompactions++ >= goalCheckInRecompactionsPerWake) {
           continue;
         }
-        await compactor.compact(
+        final summary = await compactor.compact(
           agentId: agentId,
           entryId: source.entryId,
           recordedAt: source.recordedAt,
@@ -197,6 +215,9 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
           weight: weight,
         );
         compacted = true;
+        if (summary != null && !chatEntryIds.contains(source.entryId)) {
+          await _fileCheckIn(source, summary);
+        }
       }
       if (compacted) {
         try {
@@ -215,7 +236,10 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
     // them, and the agent's view must not disagree with what the user sees.
     final summaries = [
       for (final summary in stored)
-        if (live.containsKey(summary.sourceEntryId)) summary,
+        if (live[summary.sourceEntryId] case final source?)
+          // The day the user filed it under is a day it is about, whatever
+          // its words say.
+          summary.filedUnder(source.filedDay),
     ];
     final summarised = {for (final s in summaries) s.sourceEntryId};
     return (
@@ -244,6 +268,32 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
       ),
       sources: sources,
     );
+  }
+
+  /// Files [source] under the one earlier day [summary] says it is about
+  /// ([goalCheckInDayToFile]), unless it was filed already: a day the user
+  /// chose is never replaced. Words about several days, or about no clear
+  /// day, leave the check-in on the day it was made. Contained: a check-in
+  /// that could not be filed is still read by this wake.
+  Future<void> _fileCheckIn(
+    GoalCheckInSource source,
+    GoalCheckInSummary summary,
+  ) async {
+    final filer = _checkInDayFiler;
+    final day = goalCheckInDayToFile(
+      recordedAt: source.recordedAt,
+      aboutDays: summary.aboutDays,
+    );
+    if (filer == null || day == null || source.filedDay != null) return;
+    try {
+      await filer(source, day);
+    } catch (error, stackTrace) {
+      logError(
+        'goal check-in not filed under its day',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   /// The user's substantive goal-chat turns as compaction sources, or none

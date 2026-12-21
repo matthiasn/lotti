@@ -728,7 +728,6 @@
   "agentTokenUsageThoughtsTokens": "Pensamentos",
   "agentTokenUsageTotalTokens": "Total",
   "agentTokenUsageWakeCount": "Ativações",
-  "agentToolGoalRevisionLabel": "Proposta de revisão da meta",
   "agentUpdateIntervalDaily": "Uma vez por dia",
   "agentUpdateIntervalDecrease": "Atualizar com mais frequência",
   "agentUpdateIntervalHelp": "Uma alteração no projeto marca o resumo como desatualizado; um dos teus dispositivos atualiza-o na próxima janela de atualização. Atualizar agora atualiza-o de imediato.",
@@ -1682,14 +1681,6 @@
   "categorySearchPlaceholder": "Pesquisar categorias…",
   "changeSetCardTitle": "Mudanças propostas",
   "changeSetConfirmAll": "Confirme tudo",
-  "changeSetConfirmAllPartialIssues": "{count, plural, =1{1 item teve problemas parciais} other{{count} itens tiveram problemas parciais}}",
-  "@changeSetConfirmAllPartialIssues": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "changeSetConfirmError": "Falha ao aplicar a alteração",
   "changeSetItemConfirmed": "Alteração aplicada",
   "changeSetItemConfirmedWithWarning": "Aplicado com aviso: {warning}",
@@ -3666,6 +3657,10 @@
   "goalCheckInAddTime": "Adicionar tempo",
   "goalCheckInAddVoiceNote": "Adicionar uma nota de voz",
   "goalCheckInClose": "Fechar",
+  "goalCheckInDayAction": "Alterar dia",
+  "goalCheckInDayChange": "Alterar o dia de que trata este registo",
+  "goalCheckInDayRecorded": "O dia da gravação",
+  "goalCheckInDayTitle": "De que dia se trata?",
   "goalCheckInDimensionsRated": "{count, plural, =1{1 dimensão avaliada} other{{count} dimensões avaliadas}}",
   "goalCheckInDiscardDraft": "Descartar rascunho",
   "goalCheckInDraftLocal": "Ao fechar, o rascunho fica neste dispositivo.",
@@ -3676,6 +3671,7 @@
   "goalCheckInKindVoice": "Registo de voz",
   "goalCheckInMinutes": "{count} min",
   "goalCheckInNoteKeptSeparate": "Guardado à parte da tua nota escrita",
+  "goalCheckInRecordedOn": "Gravado em {date}, {time}",
   "goalCheckInRecorderBusyBody": "Para-a aqui e fica guardada onde foi iniciada. Depois podes falar.",
   "goalCheckInSave": "Guardar registo",
   "goalCheckInsEmptyInvitation": "Conta ao teu coach o que se passa mesmo — trinta segundos, nas tuas palavras, sempre que valer a pena.",
@@ -3762,6 +3758,9 @@
   "goalDimensionRecordedByAgentDetails": "Dito por você, gravado por {agentName}, {recordedAt}",
   "goalDimensionRollingAverageRow": "{name} · média de 7 dias",
   "goalDominantIssueBadge": "{dimensionName} precisa de atenção",
+  "goalEarlierDayAction": "Dia anterior",
+  "goalEarlierDayMarked": "Marcado como feito para {day}",
+  "goalEarlierDaysTitle": "Marcar um dia anterior como feito",
   "goalFormAddDimension": "Adicionar dimensão",
   "goalFormAddSignal": "Adicionar algo para acompanhar",
   "goalFormBloodPressureSource": "Sistólica e diastólica · mmHg · média de 7 dias",
@@ -3857,6 +3856,7 @@
   "goalFormYourMeasurables": "Seus mensuráveis",
   "goalHabitCheckOffAction": "Marcar feito",
   "goalHabitCheckOffSuggestion": "{dimension} registrado hoje — marcar este hábito?",
+  "goalHabitDoneProposalSummary": "Marcar como feito: {title}, {day}",
   "goalHealthTrendDown": "Em queda",
   "goalHealthTrendFlat": "Estável",
   "goalHealthTrendUp": "Em subida",

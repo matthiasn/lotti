@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/ui/pages/goal_report_sections.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/l10n/app_localizations_en.dart';
@@ -8,6 +9,7 @@ AgentReportEntity _report({
   String? tldr,
   String content = '',
   Map<String, Object?>? sections,
+  Map<String, Object?>? surface,
 }) => AgentDomainEntity.agentReport(
   id: 'report-1',
   agentId: 'goal-1',
@@ -18,6 +20,7 @@ AgentReportEntity _report({
   tldr: tldr,
   provenance: {
     GoalReportProvenanceKeys.sections: ?sections,
+    GoalReportProvenanceKeys.surface: ?surface,
   },
 ) as AgentReportEntity;
 
@@ -153,15 +156,80 @@ void main() {
           GoalReportSectionKeys.latestChange: 'A walk on Monday.',
         },
       );
+      // Collapsed, the card shows the summary and the first thing that
+      // comes next, and the voice reads no more than that.
       expect(
         spoken(report),
-        'Two of three.\n\n'
-        'From your check-ins.\n\nMornings are hard\n\n'
-        "What's next.\n\nWalk at noon.\n\nRest?",
+        "Two of three.\n\nWhat's next.\n\nWalk at noon.",
       );
+      // Open, the rest in the card's order: the other actions, what it made
+      // of the check-ins, the sections.
       expect(
         spoken(report, expanded: true),
-        endsWith('Latest change.\n\nA walk on Monday.'),
+        'Two of three.\n\n'
+        "What's next.\n\nWalk at noon.\n\nRest?\n\n"
+        'From your check-ins.\n\nMornings are hard\n\n'
+        'Latest change.\n\nA walk on Monday.',
+      );
+    });
+
+    test("what the read's blocks say comes first, blank left out", () {
+      final report = _report(tldr: 'Two of three.');
+
+      expect(
+        goalReportSpokenText(
+          report: report,
+          fallback: null,
+          expanded: false,
+          messages: messages,
+          surfaceSpoken: ' Three walks in a row. 2 of 3 this week ',
+        ),
+        'Three walks in a row. 2 of 3 this week\n\nTwo of three.',
+      );
+      expect(
+        goalReportSpokenText(
+          report: report,
+          fallback: null,
+          expanded: false,
+          messages: messages,
+          surfaceSpoken: '  ',
+        ),
+        'Two of three.',
+      );
+    });
+  });
+
+  group('goalReportStoredSurface', () {
+    test('reads the surface a report keeps', () {
+      final surface = goalReportSurface(
+        surfaceId: goalReportSurfaceId,
+        blocks: [
+          (
+            component: GoalBlockComponents.callout,
+            goalId: 'goal-1',
+            text: 'Three walks in a row.',
+            tone: GoalCalloutTones.celebrate,
+          ),
+        ],
+      );
+      final report = _report(tldr: 'Two of three.', surface: surface.message);
+
+      expect(goalReportStoredSurface(report)?.surfaceId, goalReportSurfaceId);
+      expect(
+        goalSurfaceBlocks(goalReportStoredSurface(report)!).single.text,
+        'Three walks in a row.',
+      );
+    });
+
+    test('is absent for a read of words alone, and for a shape this build '
+        'does not know', () {
+      expect(goalReportStoredSurface(null), isNull);
+      expect(goalReportStoredSurface(_report(tldr: 'Words.')), isNull);
+      expect(
+        goalReportStoredSurface(
+          _report(tldr: 'Words.', surface: const {'blocks': 'later'}),
+        ),
+        isNull,
       );
     });
   });

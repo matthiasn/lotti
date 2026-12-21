@@ -1062,7 +1062,6 @@
   "agentTokenUsageThoughtsTokens": "Thoughts",
   "agentTokenUsageTotalTokens": "Total",
   "agentTokenUsageWakeCount": "Wakes",
-  "agentToolGoalRevisionLabel": "Goal revision proposal",
   "agentUpdateIntervalDaily": "Once a day",
   "@agentUpdateIntervalDaily": {
     "description": "The daily update interval inside the stepper."
@@ -2406,14 +2405,6 @@
   "categorySearchPlaceholder": "Search categories…",
   "changeSetCardTitle": "Proposed changes",
   "changeSetConfirmAll": "Confirm all",
-  "changeSetConfirmAllPartialIssues": "{count, plural, =1{1 item had partial issues} other{{count} items had partial issues}}",
-  "@changeSetConfirmAllPartialIssues": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "changeSetConfirmError": "Failed to apply change",
   "changeSetItemConfirmed": "Change applied",
   "changeSetItemConfirmedWithWarning": "Applied with warning: {warning}",
@@ -5807,6 +5798,19 @@
   },
   "goalCheckInAddVoiceNote": "Add a voice note",
   "goalCheckInClose": "Close",
+  "goalCheckInDayAction": "Change day",
+  "goalCheckInDayChange": "Change the day this check-in is about",
+  "@goalCheckInDayChange": {
+    "description": "Tooltip of the control on a goal check-in that changes the day it is filed under."
+  },
+  "goalCheckInDayRecorded": "The day it was recorded",
+  "@goalCheckInDayRecorded": {
+    "description": "Subtitle on the day a check-in was recorded, in the sheet that picks the day it is filed under."
+  },
+  "goalCheckInDayTitle": "Which day is this about?",
+  "@goalCheckInDayTitle": {
+    "description": "Title of the sheet that picks which day a goal check-in is filed under."
+  },
   "goalCheckInDimensionsRated": "{count, plural, =1{1 dimension rated} other{{count} dimensions rated}}",
   "@goalCheckInDimensionsRated": {
     "placeholders": {
@@ -5832,6 +5836,18 @@
     }
   },
   "goalCheckInNoteKeptSeparate": "Kept separate from your typed note",
+  "goalCheckInRecordedOn": "Recorded {date}, {time}",
+  "@goalCheckInRecordedOn": {
+    "description": "When a goal check-in filed under another day was recorded.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "goalCheckInRecorderBusyBody": "Stop it here and it is saved where it was started. Then you can speak.",
   "@goalCheckInRecorderBusyBody": {
     "description": "Body of the goal check-in sheet's callout when another recording is already running elsewhere in the app. Sits under the title 'A recording is already running'."
@@ -6248,6 +6264,23 @@
     }
   },
   "goalDominantIssueBadge": "{dimensionName} needs attention",
+  "goalEarlierDayAction": "Earlier day",
+  "@goalEarlierDayAction": {
+    "description": "Button on the goal page's top card that opens the sheet for marking an earlier day done."
+  },
+  "goalEarlierDayMarked": "Marked done for {day}",
+  "@goalEarlierDayMarked": {
+    "description": "Announced when a goal's habit was marked done for an earlier day; day is the full date.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "goalEarlierDaysTitle": "Mark an earlier day done",
+  "@goalEarlierDaysTitle": {
+    "description": "Title of the sheet that marks a goal's habit done for one of the last days."
+  },
   "goalFormAddDimension": "Add dimension",
   "goalFormAddSignal": "Add something to track",
   "@goalFormAddSignal": {
@@ -6563,6 +6596,18 @@
     "description": "Inline suggestion to check off a habit because matching data was recorded today.",
     "placeholders": {
       "dimension": {
+        "type": "String"
+      }
+    }
+  },
+  "goalHabitDoneProposalSummary": "Mark done: {title}, {day}",
+  "@goalHabitDoneProposalSummary": {
+    "description": "The goal agent's proposal to mark a habit done for a day, on the card where the user accepts or declines it.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "day": {
         "type": "String"
       }
     }

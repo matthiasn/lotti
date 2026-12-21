@@ -41,6 +41,7 @@ import 'package:lotti/features/goals/service/goal_checkin_compactor.dart';
 import 'package:lotti/features/goals/service/goal_checkin_digest_service.dart';
 import 'package:lotti/features/goals/service/goal_checkin_notifier.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/service/goal_mirror_service.dart';
 import 'package:lotti/features/goals/service/goal_next_step_service.dart';
 import 'package:lotti/features/goals/service/goal_off_track_alert_service.dart';
@@ -61,6 +62,7 @@ import 'package:lotti/features/nudges/model/nudge_banner_entry.dart';
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -253,6 +255,25 @@ final Provider<GoalCheckInSourceReader?> goalCheckInSourceReaderProvider =
       return repository.checkInSources;
     }, name: 'goalCheckInSourceReaderProvider');
 
+/// Files a recording under the day its words name, for the wake, null
+/// without a journal stack. Only a recording nobody filed (a day the user
+/// chose stands), and only while it still holds the words and the day the
+/// wake read: one edited while the model ran is left for the next wake.
+final Provider<GoalCheckInDayFiler?> goalCheckInDayFilerProvider = Provider((
+  ref,
+) {
+  if (ref.watch(goalRepositoryProvider) == null) return null;
+  return (source, day) => ref
+      .read(journalRepositoryProvider)
+      .setAudioReferencedDay(
+        source.entryId,
+        day,
+        onlyIfUnset: true,
+        onlyIf: (stored) =>
+            source.sameWordsAndDay(GoalRepository.checkInSourceOf(stored)),
+      );
+}, name: 'goalCheckInDayFilerProvider');
+
 /// Names for the entities a goal's criteria refer to, from the journal —
 /// null without a journal stack, in which case untitled criteria stay
 /// unnamed in FACTS rather than the wake failing.
@@ -327,6 +348,8 @@ final goalAgentWorkflowProvider = Provider<GoalAgentWorkflow>(
     criterionNameReader: ref.watch(goalCriterionNameReaderProvider),
     charterReader: ref.watch(goalCharterReaderProvider),
     workReader: ref.watch(goalWorkReaderProvider),
+    habitOutcomeReader: ref.watch(goalRepositoryProvider)?.habitOutcomes,
+    checkInDayFiler: ref.watch(goalCheckInDayFilerProvider),
     journalLanguageReader: ref.watch(goalJournalLanguageReaderProvider),
     categoryProfileLookup: ref.watch(categoryProfileLookupProvider),
     domainLogger: ref.watch(domainLoggerProvider),
@@ -497,6 +520,10 @@ final goalChangeSetConfirmationServiceProvider =
         toolDispatcher: GoalToolDispatcher(
           revisionService: ref.watch(goalSpecRevisionServiceProvider),
           nextStepService: ref.watch(goalNextStepServiceProvider),
+          // Absent without a journal stack, like the next-step service.
+          habitCompletionService: ref.watch(goalRepositoryProvider) == null
+              ? null
+              : ref.watch(goalHabitCompletionServiceProvider),
         ).dispatch,
         labelsRepository: ref.watch(labelsRepositoryProvider),
         domainLogger: ref.watch(domainLoggerProvider),

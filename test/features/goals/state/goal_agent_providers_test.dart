@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
@@ -33,6 +34,7 @@ import 'package:lotti/features/goals/runtime/goal_runtime_maintenance.dart';
 import 'package:lotti/features/goals/service/goal_agent_service.dart';
 import 'package:lotti/features/goals/service/goal_chat_service.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/service/goal_off_track_alert_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
@@ -75,6 +77,7 @@ void main() {
   late MockUpdateNotifications updateNotifications;
   late MockWakeOrchestrator wakeOrchestrator;
   late ProviderContainer container;
+  late List<Override> baseOverrides;
   late MockDomainLogger logger;
 
   /// What the composition root would register for a followed goal done.
@@ -144,30 +147,31 @@ void main() {
     ).thenAnswer((_) async => []);
     logger = MockDomainLogger();
     followedDone = null;
+    baseOverrides = [
+      aiConfigRepositoryProvider.overrideWithValue(aiConfigRepository),
+      // The banner provider is gated on the unified-Goals rollout flag.
+      configFlagProvider(
+        enableUnifiedGoalsFlag,
+      ).overrideWith((ref) => Stream.value(true)),
+      cloudInferenceRepositoryProvider.overrideWithValue(
+        MockCloudInferenceRepository(),
+      ),
+      journalDbProvider.overrideWithValue(journalDb),
+      agentRepositoryProvider.overrideWithValue(repository),
+      agentSyncServiceProvider.overrideWithValue(syncService),
+      agentServiceProvider.overrideWithValue(agentService),
+      labelsRepositoryProvider.overrideWithValue(MockLabelsRepository()),
+      wakeOrchestratorProvider.overrideWithValue(wakeOrchestrator),
+      updateNotificationsProvider.overrideWithValue(updateNotifications),
+      domainLoggerProvider.overrideWithValue(logger),
+      goalFollowedDoneHandlerProvider.overrideWith(
+        (ref) =>
+            (agentId, followedAgentId) async =>
+                followedDone?.call(agentId, followedAgentId),
+      ),
+    ];
     container = ProviderContainer(
-      overrides: withServiceOverrides([
-        aiConfigRepositoryProvider.overrideWithValue(aiConfigRepository),
-        // The banner provider is gated on the unified-Goals rollout flag.
-        configFlagProvider(
-          enableUnifiedGoalsFlag,
-        ).overrideWith((ref) => Stream.value(true)),
-        cloudInferenceRepositoryProvider.overrideWithValue(
-          MockCloudInferenceRepository(),
-        ),
-        journalDbProvider.overrideWithValue(journalDb),
-        agentRepositoryProvider.overrideWithValue(repository),
-        agentSyncServiceProvider.overrideWithValue(syncService),
-        agentServiceProvider.overrideWithValue(agentService),
-        labelsRepositoryProvider.overrideWithValue(MockLabelsRepository()),
-        wakeOrchestratorProvider.overrideWithValue(wakeOrchestrator),
-        updateNotificationsProvider.overrideWithValue(updateNotifications),
-        domainLoggerProvider.overrideWithValue(logger),
-        goalFollowedDoneHandlerProvider.overrideWith(
-          (ref) =>
-              (agentId, followedAgentId) async =>
-                  followedDone?.call(agentId, followedAgentId),
-        ),
-      ]),
+      overrides: withServiceOverrides(baseOverrides),
     );
     addTearDown(container.dispose);
   });
@@ -1168,6 +1172,113 @@ void main() {
             as AgentSubscription;
     expect(subscription.agentId, agentId);
     expect(subscription.matchEntityIds, {'gym-habit'});
+  });
+
+  group('accepting a habit check-off for a named day (ADR 0201)', () {
+    const agentId = 'goal-walk';
+    final changeSet = AgentDomainEntity.changeSet(
+      id: 'cs-habit',
+      agentId: agentId,
+      taskId: agentId,
+      threadId: 'thread-1',
+      runKey: 'run-1',
+      status: ChangeSetStatus.pending,
+      items: const [
+        ChangeItem(
+          toolName: GoalAgentToolNames.proposeGoalHabitDone,
+          args: {
+            'habitId': 'habit-walk',
+            'day': '2026-08-08',
+            'title': 'Evening walk',
+          },
+          humanSummary: 'Mark done: Evening walk on 2026-08-08',
+        ),
+      ],
+      createdAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+    ) as ChangeSetEntity;
+    late List<AgentDomainEntity> upserted;
+
+    setUp(() {
+      upserted = [];
+      when(
+        () => repository.getEntity(agentId),
+      ).thenAnswer((_) async => goalIdentity(agentId));
+      // The set as last written, so a claim and its undo are both seen.
+      when(() => repository.getEntity('cs-habit')).thenAnswer(
+        (_) async =>
+            upserted.whereType<ChangeSetEntity>().lastOrNull ?? changeSet,
+      );
+      when(() => syncService.upsertEntity(any())).thenAnswer((
+        invocation,
+      ) async {
+        upserted.add(invocation.positionalArguments.first as AgentDomainEntity);
+      });
+      when(() => syncService.repository).thenReturn(repository);
+    });
+
+    test('records the habit for the proposed day through the write the '
+        'page itself uses, and only then', () async {
+      final habits = MockGoalHabitCompletionService();
+      when(
+        () => habits.canRecord(
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) async => true);
+      when(
+        () => habits.markDoneIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) async => GoalHabitWriteResult.saved);
+      final withJournal = ProviderContainer(
+        overrides: withServiceOverrides([
+          ...baseOverrides,
+          goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
+          goalNextStepServiceProvider.overrideWithValue(null),
+          goalHabitCompletionServiceProvider.overrideWithValue(habits),
+        ]),
+      );
+      addTearDown(withJournal.dispose);
+      final service = withJournal.read(
+        goalChangeSetConfirmationServiceProvider,
+      );
+      // Reading the proposal wrote nothing.
+      verifyZeroInteractions(habits);
+
+      final result = await service.confirmItem(changeSet, 0);
+
+      expect(result.success, isTrue, reason: result.errorMessage ?? '');
+      verify(
+        () => habits.markDoneIfOpen(
+          agentId: agentId,
+          habitId: 'habit-walk',
+          day: DateTime(2026, 8, 8),
+        ),
+      ).called(1);
+      expect(
+        upserted.whereType<ChangeDecisionEntity>().single.verdict,
+        ChangeDecisionVerdict.confirmed,
+      );
+    });
+
+    test('without a journal stack the proposal is not settled: nothing is '
+        'recorded and it can be accepted again', () async {
+      final service = container.read(goalChangeSetConfirmationServiceProvider);
+
+      final result = await service.confirmItem(changeSet, 0);
+
+      expect(result.success, isFalse);
+      // Kept for another try, never settled as refused.
+      expect(result.nonRetryable, isFalse);
+      expect(result.errorMessage, 'Habit completion unavailable');
+      expect(
+        upserted.whereType<ChangeSetEntity>().last.items.single.status,
+        ChangeItemStatus.pending,
+      );
+    });
   });
 
   test('a confirmed revision whose spec cannot be read back logs the '

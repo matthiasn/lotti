@@ -14,7 +14,9 @@ import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge.dart';
 import 'package:lotti/features/agents/memory/memory_search.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
+import 'package:lotti/features/goals/workflow/goal_habit_done_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_question.dart';
 
@@ -52,6 +54,11 @@ class GoalAgentToolNames {
   /// The one next step toward the goal, proposed as a task the user
   /// accepts (ADR 0194). Offered only while the goal has none.
   static const String proposeGoalNextStep = goalNextStepToolName;
+
+  /// A habit of the goal marked done for a day the user said they did it
+  /// on, proposed for them to accept (ADR 0201). Offered only on a wake
+  /// whose FACTS carry `habitDays`.
+  static const String proposeGoalHabitDone = goalHabitDoneToolName;
 
   static bool isGoalRevisionProposal(String toolName) =>
       toolName == proposeGoalRevision || toolName == legacyProposeGoalRevision;
@@ -110,6 +117,10 @@ abstract final class GoalReportSectionKeys {
 /// Same pattern the project agent uses for its health verdict: structured
 /// facts ride on the report as provenance so the UI never reparses markdown.
 abstract final class GoalReportProvenanceKeys {
+  /// The A2UI surface that draws the read's blocks above its words
+  /// (ADR 0201); absent on a read that is words alone.
+  static const surface = 'surface';
+
   static const sections = 'goal_report_sections';
 
   /// Source digests of the check-ins the report's wake showed verbatim — the
@@ -654,6 +665,42 @@ final List<AgentToolDefinition> goalAgentTools = [
           },
           'required': GoalReportSectionKeys.values,
         },
+        'blocks': {
+          'type': 'array',
+          'maxItems': goalReportMaxBlocks,
+          'description':
+              'What the read shows above its words, so the user gets it at '
+              'a glance instead of from a paragraph. Send a callout on every '
+              'report: the single thing this read is about, in one short, '
+              'warm line in the FACTS language — celebrate what went well '
+              '(tone celebrate), say where things stand (steady), or name '
+              'the one thing that would help (nudge). Never a number FACTS '
+              'do not carry, and never only praise when the goal is off '
+              'track. Add progress when the goal is counted by one habit: '
+              'the app draws the bar and the week from its own numbers.',
+          'items': {
+            'type': 'object',
+            'additionalProperties': false,
+            'properties': {
+              'kind': {
+                'type': 'string',
+                'enum': goalReportBlockKinds.keys.toList(),
+              },
+              'tone': {
+                'type': 'string',
+                'enum': GoalCalloutTones.values,
+                'description': 'For a callout.',
+              },
+              'text': {
+                'type': 'string',
+                'description':
+                    'For a callout: at most $goalCalloutMaxLength '
+                    'characters, no Markdown.',
+              },
+            },
+            'required': ['kind'],
+          },
+        },
         'content': {
           'type': 'string',
           'description':
@@ -908,6 +955,7 @@ final List<AgentToolDefinition> goalAgentTools = [
       'required': ['title'],
     },
   ),
+  goalHabitDoneTool,
   const AgentToolDefinition(
     name: GoalAgentToolNames.rememberGoalFact,
     description:

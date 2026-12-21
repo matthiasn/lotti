@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
@@ -7,6 +9,7 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_event.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/goals/service/goal_checkin_compactor.dart';
@@ -223,6 +226,126 @@ void main() {
     final message = written.whereType<AgentMessageEntity>().single;
     expect(message.metadata.toolName, goalCheckInSummaryToolName);
     expect(message.contentEntryId, payload.id);
+  });
+
+  group('the days a check-in is about', () {
+    final recorded = recordedAt.toLocal();
+    String dayBack(int days) => goalDayKey(
+      DateTime(recorded.year, recorded.month, recorded.day - days),
+    );
+
+    test(
+      'the model is told the day and weekday it was recorded on, which '
+      'is what "yesterday" is counted back from, and how to name the days',
+      () async {
+        scripted = ['{"whatHappened":"Walked."}'];
+        await compact();
+
+        const weekdays = [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday',
+        ];
+        expect(
+          prompts.single,
+          contains(
+            'Recorded: ${dayBack(0)} (${weekdays[recorded.weekday - 1]})',
+          ),
+        );
+        expect(
+          systemMessages.single,
+          allOf(
+            contains('"aboutDays"'),
+            contains('worked out from the Recorded line'),
+            // An unclear day is no day: nothing is filed by guessing.
+            contains('[] when they name no day, or you cannot tell'),
+          ),
+        );
+      },
+    );
+
+    test('keeps the days the words name, and stores them', () async {
+      scripted = [
+        jsonEncode({
+          'whatHappened': 'Walked on both days.',
+          'aboutDays': [dayBack(1), dayBack(3)],
+        }),
+      ];
+
+      final summary = await compact();
+
+      expect(summary!.aboutDays.map(goalDayKey), [dayBack(3), dayBack(1)]);
+      expect(
+        written
+            .whereType<AgentMessagePayloadEntity>()
+            .single
+            .content['aboutDays'],
+        [dayBack(3), dayBack(1)],
+      );
+    });
+
+    test('drops anything that is no day, and keeps a day further back than '
+        'a check-in is filed under: words about two days must not become '
+        'words about one', () async {
+      scripted = [
+        jsonEncode({
+          'whatHappened': 'Walked.',
+          'aboutDays': [dayBack(9), 'Saturday', dayBack(2), 7],
+        }),
+      ];
+
+      final summary = await compact();
+
+      expect(summary!.aboutDays.map(goalDayKey), [dayBack(9), dayBack(2)]);
+      // Two days named, so the wake files it under neither.
+      expect(
+        goalCheckInDayToFile(
+          recordedAt: summary.recordedAt,
+          aboutDays: summary.aboutDays,
+        ),
+        isNull,
+      );
+    });
+
+    test('a day ahead of the recording means the days were worked out '
+        'wrong: none is kept, so an earlier day named beside it is not '
+        'filed as if it were the only one', () async {
+      scripted = [
+        jsonEncode({
+          'whatHappened': 'Walked.',
+          'aboutDays': [dayBack(1), dayBack(-1)],
+        }),
+      ];
+      final beside = await compact();
+      expect(beside!.aboutDays, isEmpty);
+      expect(
+        goalCheckInDayToFile(
+          recordedAt: beside.recordedAt,
+          aboutDays: beside.aboutDays,
+        ),
+        isNull,
+      );
+
+      scripted = [
+        jsonEncode({
+          'whatHappened': 'Walked.',
+          'aboutDays': [dayBack(-1)],
+        }),
+      ];
+      expect((await compact(entryId: 'audio-2'))!.aboutDays, isEmpty);
+    });
+
+    test('words that name no day are about no other day', () async {
+      scripted = ['{"whatHappened":"Walked.","aboutDays":[]}'];
+      expect((await compact())!.aboutDays, isEmpty);
+
+      scripted = ['{"whatHappened":"Walked.","aboutDays":"yesterday"}'];
+      expect((await compact(entryId: 'audio-2'))!.aboutDays, isEmpty);
+    });
   });
 
   test('tolerates a fenced JSON response', () async {

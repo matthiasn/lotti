@@ -115,7 +115,7 @@ void main() {
     );
   });
 
-  test('the tool surface includes the shared reply carrier and eleven '
+  test('the tool surface includes the shared reply carrier and twelve '
       'goal tools', () {
     expect(
       [for (final tool in goalAgentTools) tool.name],
@@ -131,6 +131,7 @@ void main() {
         GoalAgentToolNames.searchGoalMemory,
         GoalAgentToolNames.askGoalQuestion,
         GoalAgentToolNames.proposeGoalNextStep,
+        GoalAgentToolNames.proposeGoalHabitDone,
         GoalAgentToolNames.rememberGoalFact,
       ],
     );
@@ -556,6 +557,73 @@ void main() {
         expect(loose.rollingWindow, isNotEmpty);
       });
     });
+  });
+
+  test('a habit check-off names a habit and a day, and its rules keep it a '
+      'proposal: open days only, no guessed day, an honest limit '
+      '(ADR 0201)', () {
+    final tool = goalAgentTools.singleWhere(
+      (tool) => tool.name == GoalAgentToolNames.proposeGoalHabitDone,
+    );
+    final properties = tool.parameters['properties'] as Map<String, dynamic>;
+
+    expect(tool.name, 'propose_goal_habit_done');
+    expect(tool.parameters['additionalProperties'], isFalse);
+    expect(properties.keys, ['criterionId', 'day']);
+    expect(tool.parameters['required'], ['criterionId', 'day']);
+    expect(
+      tool.description,
+      allOf([
+        contains('FACTS habitDays lists as "open"'),
+        contains('aboutLocalDays'),
+        contains('only once the user accepts it'),
+        contains('never say it is recorded'),
+        contains('do not guess a day: ask them'),
+        contains('cannot be marked done from here; say so'),
+      ]),
+    );
+    // A reply that says it proposed one is held to the call.
+    expect(
+      goalAnnounceableToolNames,
+      contains(GoalAgentToolNames.proposeGoalHabitDone),
+    );
+  });
+
+  test("the report names the blocks its read shows: at most two, a callout's "
+      'line capped, never a number of its own (ADR 0201)', () {
+    final reportTool = goalAgentTools.singleWhere(
+      (tool) => tool.name == GoalAgentToolNames.updateGoalReport,
+    );
+    final properties =
+        reportTool.parameters['properties'] as Map<String, dynamic>;
+    final blocks = properties['blocks'] as Map<String, dynamic>;
+    final item = blocks['items'] as Map<String, dynamic>;
+    final itemProperties = item['properties'] as Map<String, dynamic>;
+
+    expect(blocks['type'], 'array');
+    expect(blocks['maxItems'], 2);
+    expect(item['required'], ['kind']);
+    expect((itemProperties['kind'] as Map)['enum'], ['callout', 'progress']);
+    expect((itemProperties['tone'] as Map)['enum'], [
+      'celebrate',
+      'steady',
+      'nudge',
+    ]);
+    expect(
+      (itemProperties['text'] as Map)['description'],
+      contains('at most 120 characters'),
+    );
+    expect(
+      blocks['description'],
+      allOf([
+        contains('callout on every report'),
+        contains('Never a number FACTS do not carry'),
+        contains('never only praise when the goal is off track'),
+        contains('the app draws the bar and the week from its own numbers'),
+      ]),
+    );
+    // Optional: a model that sends none still writes a valid report.
+    expect(reportTool.parameters['required'], isNot(contains('blocks')));
   });
 
   test('the reply declares the writes it announces, optional and limited to '

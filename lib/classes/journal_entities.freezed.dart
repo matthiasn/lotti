@@ -688,7 +688,12 @@ $AiWorkAttributionCopyWith<$Res>? get aiAttribution {
 /// @nodoc
 mixin _$AudioData {
 
- DateTime get dateFrom; DateTime get dateTo; String get audioFile; String get audioDirectory; Duration get duration; bool get autoTranscribeWasActive; String? get language; List<AudioTranscript>? get transcripts; Map<String, AudioTranscriptTiming> get transcriptTimings; DayAudioContext? get dayContext;
+ DateTime get dateFrom; DateTime get dateTo; String get audioFile; String get audioDirectory; Duration get duration; bool get autoTranscribeWasActive; String? get language; List<AudioTranscript>? get transcripts; Map<String, AudioTranscriptTiming> get transcriptTimings; DayAudioContext? get dayContext;/// The calendar day the recording is about, as that day's UTC midnight
+/// (`GoalWindow.dayUtc`), when someone said so: the user on the
+/// recording's row, or a goal's coach from a recording that names one
+/// earlier day. Never derived from when it was made, which `dateFrom`
+/// keeps. Null for a recording nobody filed, which reads as its own day.
+@JsonKey(includeIfNull: false) DateTime? get referencedDay;
 /// Create a copy of AudioData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -702,20 +707,20 @@ $AudioDataCopyWith<AudioData> get copyWith => _$AudioDataCopyWithImpl<AudioData>
 @override
 bool operator ==(Object other) {
   final _this = this as AudioData;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioData&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&(identical(other.audioFile, _this.audioFile) || other.audioFile == _this.audioFile)&&(identical(other.audioDirectory, _this.audioDirectory) || other.audioDirectory == _this.audioDirectory)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.autoTranscribeWasActive, _this.autoTranscribeWasActive) || other.autoTranscribeWasActive == _this.autoTranscribeWasActive)&&(identical(other.language, _this.language) || other.language == _this.language)&&const DeepCollectionEquality().equals(other.transcripts, _this.transcripts)&&const DeepCollectionEquality().equals(other.transcriptTimings, _this.transcriptTimings)&&(identical(other.dayContext, _this.dayContext) || other.dayContext == _this.dayContext));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioData&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&(identical(other.audioFile, _this.audioFile) || other.audioFile == _this.audioFile)&&(identical(other.audioDirectory, _this.audioDirectory) || other.audioDirectory == _this.audioDirectory)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.autoTranscribeWasActive, _this.autoTranscribeWasActive) || other.autoTranscribeWasActive == _this.autoTranscribeWasActive)&&(identical(other.language, _this.language) || other.language == _this.language)&&const DeepCollectionEquality().equals(other.transcripts, _this.transcripts)&&const DeepCollectionEquality().equals(other.transcriptTimings, _this.transcriptTimings)&&(identical(other.dayContext, _this.dayContext) || other.dayContext == _this.dayContext)&&(identical(other.referencedDay, _this.referencedDay) || other.referencedDay == _this.referencedDay));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AudioData;
-  return Object.hash(runtimeType,_this.dateFrom,_this.dateTo,_this.audioFile,_this.audioDirectory,_this.duration,_this.autoTranscribeWasActive,_this.language,const DeepCollectionEquality().hash(_this.transcripts),const DeepCollectionEquality().hash(_this.transcriptTimings),_this.dayContext);
+  return Object.hash(runtimeType,_this.dateFrom,_this.dateTo,_this.audioFile,_this.audioDirectory,_this.duration,_this.autoTranscribeWasActive,_this.language,const DeepCollectionEquality().hash(_this.transcripts),const DeepCollectionEquality().hash(_this.transcriptTimings),_this.dayContext,_this.referencedDay);
 }
 
 @override
 String toString() {
   final _this = this as AudioData;
-  return 'AudioData(dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, audioFile: ${_this.audioFile}, audioDirectory: ${_this.audioDirectory}, duration: ${_this.duration}, autoTranscribeWasActive: ${_this.autoTranscribeWasActive}, language: ${_this.language}, transcripts: ${_this.transcripts}, transcriptTimings: ${_this.transcriptTimings}, dayContext: ${_this.dayContext})';
+  return 'AudioData(dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, audioFile: ${_this.audioFile}, audioDirectory: ${_this.audioDirectory}, duration: ${_this.duration}, autoTranscribeWasActive: ${_this.autoTranscribeWasActive}, language: ${_this.language}, transcripts: ${_this.transcripts}, transcriptTimings: ${_this.transcriptTimings}, dayContext: ${_this.dayContext}, referencedDay: ${_this.referencedDay})';
 }
 
 
@@ -726,7 +731,7 @@ abstract mixin class $AudioDataCopyWith<$Res>  {
   factory $AudioDataCopyWith(AudioData value, $Res Function(AudioData) _then) = _$AudioDataCopyWithImpl;
 @useResult
 $Res call({
- DateTime dateFrom, DateTime dateTo, String audioFile, String audioDirectory, Duration duration, bool autoTranscribeWasActive, String? language, List<AudioTranscript>? transcripts, Map<String, AudioTranscriptTiming> transcriptTimings, DayAudioContext? dayContext
+ DateTime dateFrom, DateTime dateTo, String audioFile, String audioDirectory, Duration duration, bool autoTranscribeWasActive, String? language, List<AudioTranscript>? transcripts, Map<String, AudioTranscriptTiming> transcriptTimings, DayAudioContext? dayContext,@JsonKey(includeIfNull: false) DateTime? referencedDay
 });
 
 
@@ -743,7 +748,7 @@ class _$AudioDataCopyWithImpl<$Res>
 
 /// Create a copy of AudioData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? dateFrom = null,Object? dateTo = null,Object? audioFile = null,Object? audioDirectory = null,Object? duration = null,Object? autoTranscribeWasActive = null,Object? language = freezed,Object? transcripts = freezed,Object? transcriptTimings = null,Object? dayContext = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? dateFrom = null,Object? dateTo = null,Object? audioFile = null,Object? audioDirectory = null,Object? duration = null,Object? autoTranscribeWasActive = null,Object? language = freezed,Object? transcripts = freezed,Object? transcriptTimings = null,Object? dayContext = freezed,Object? referencedDay = freezed,}) {
   return _then(AudioData(
 dateFrom: null == dateFrom ? _self.dateFrom : dateFrom // ignore: cast_nullable_to_non_nullable
 as DateTime,dateTo: null == dateTo ? _self.dateTo : dateTo // ignore: cast_nullable_to_non_nullable
@@ -755,7 +760,8 @@ as bool,language: freezed == language ? _self.language : language // ignore: cas
 as String?,transcripts: freezed == transcripts ? _self.transcripts : transcripts // ignore: cast_nullable_to_non_nullable
 as List<AudioTranscript>?,transcriptTimings: null == transcriptTimings ? _self.transcriptTimings : transcriptTimings // ignore: cast_nullable_to_non_nullable
 as Map<String, AudioTranscriptTiming>,dayContext: freezed == dayContext ? _self.dayContext : dayContext // ignore: cast_nullable_to_non_nullable
-as DayAudioContext?,
+as DayAudioContext?,referencedDay: freezed == referencedDay ? _self.referencedDay : referencedDay // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 /// Create a copy of AudioData
@@ -852,10 +858,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime dateFrom,  DateTime dateTo,  String audioFile,  String audioDirectory,  Duration duration,  bool autoTranscribeWasActive,  String? language,  List<AudioTranscript>? transcripts,  Map<String, AudioTranscriptTiming> transcriptTimings,  DayAudioContext? dayContext)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime dateFrom,  DateTime dateTo,  String audioFile,  String audioDirectory,  Duration duration,  bool autoTranscribeWasActive,  String? language,  List<AudioTranscript>? transcripts,  Map<String, AudioTranscriptTiming> transcriptTimings,  DayAudioContext? dayContext, @JsonKey(includeIfNull: false)  DateTime? referencedDay)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AudioData() when $default != null:
-return $default(_that.dateFrom,_that.dateTo,_that.audioFile,_that.audioDirectory,_that.duration,_that.autoTranscribeWasActive,_that.language,_that.transcripts,_that.transcriptTimings,_that.dayContext);case _:
+return $default(_that.dateFrom,_that.dateTo,_that.audioFile,_that.audioDirectory,_that.duration,_that.autoTranscribeWasActive,_that.language,_that.transcripts,_that.transcriptTimings,_that.dayContext,_that.referencedDay);case _:
   return orElse();
 
 }
@@ -873,10 +879,10 @@ return $default(_that.dateFrom,_that.dateTo,_that.audioFile,_that.audioDirectory
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime dateFrom,  DateTime dateTo,  String audioFile,  String audioDirectory,  Duration duration,  bool autoTranscribeWasActive,  String? language,  List<AudioTranscript>? transcripts,  Map<String, AudioTranscriptTiming> transcriptTimings,  DayAudioContext? dayContext)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime dateFrom,  DateTime dateTo,  String audioFile,  String audioDirectory,  Duration duration,  bool autoTranscribeWasActive,  String? language,  List<AudioTranscript>? transcripts,  Map<String, AudioTranscriptTiming> transcriptTimings,  DayAudioContext? dayContext, @JsonKey(includeIfNull: false)  DateTime? referencedDay)  $default,) {final _that = this;
 switch (_that) {
 case _AudioData():
-return $default(_that.dateFrom,_that.dateTo,_that.audioFile,_that.audioDirectory,_that.duration,_that.autoTranscribeWasActive,_that.language,_that.transcripts,_that.transcriptTimings,_that.dayContext);case _:
+return $default(_that.dateFrom,_that.dateTo,_that.audioFile,_that.audioDirectory,_that.duration,_that.autoTranscribeWasActive,_that.language,_that.transcripts,_that.transcriptTimings,_that.dayContext,_that.referencedDay);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -893,10 +899,10 @@ return $default(_that.dateFrom,_that.dateTo,_that.audioFile,_that.audioDirectory
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime dateFrom,  DateTime dateTo,  String audioFile,  String audioDirectory,  Duration duration,  bool autoTranscribeWasActive,  String? language,  List<AudioTranscript>? transcripts,  Map<String, AudioTranscriptTiming> transcriptTimings,  DayAudioContext? dayContext)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime dateFrom,  DateTime dateTo,  String audioFile,  String audioDirectory,  Duration duration,  bool autoTranscribeWasActive,  String? language,  List<AudioTranscript>? transcripts,  Map<String, AudioTranscriptTiming> transcriptTimings,  DayAudioContext? dayContext, @JsonKey(includeIfNull: false)  DateTime? referencedDay)?  $default,) {final _that = this;
 switch (_that) {
 case _AudioData() when $default != null:
-return $default(_that.dateFrom,_that.dateTo,_that.audioFile,_that.audioDirectory,_that.duration,_that.autoTranscribeWasActive,_that.language,_that.transcripts,_that.transcriptTimings,_that.dayContext);case _:
+return $default(_that.dateFrom,_that.dateTo,_that.audioFile,_that.audioDirectory,_that.duration,_that.autoTranscribeWasActive,_that.language,_that.transcripts,_that.transcriptTimings,_that.dayContext,_that.referencedDay);case _:
   return null;
 
 }
@@ -908,7 +914,7 @@ return $default(_that.dateFrom,_that.dateTo,_that.audioFile,_that.audioDirectory
 @JsonSerializable()
 
 class _AudioData implements AudioData {
-  const _AudioData({required this.dateFrom, required this.dateTo, required this.audioFile, required this.audioDirectory, required this.duration, this.autoTranscribeWasActive = false, this.language,  List<AudioTranscript>? transcripts,  Map<String, AudioTranscriptTiming> transcriptTimings = const <String, AudioTranscriptTiming>{}, this.dayContext}): _transcripts = transcripts,_transcriptTimings = transcriptTimings;
+  const _AudioData({required this.dateFrom, required this.dateTo, required this.audioFile, required this.audioDirectory, required this.duration, this.autoTranscribeWasActive = false, this.language,  List<AudioTranscript>? transcripts,  Map<String, AudioTranscriptTiming> transcriptTimings = const <String, AudioTranscriptTiming>{}, this.dayContext, @JsonKey(includeIfNull: false) this.referencedDay}): _transcripts = transcripts,_transcriptTimings = transcriptTimings;
   factory _AudioData.fromJson(Map<String, dynamic> json) => _$AudioDataFromJson(json);
 
 @override final  DateTime dateFrom;
@@ -935,6 +941,12 @@ class _AudioData implements AudioData {
 }
 
 @override final  DayAudioContext? dayContext;
+/// The calendar day the recording is about, as that day's UTC midnight
+/// (`GoalWindow.dayUtc`), when someone said so: the user on the
+/// recording's row, or a goal's coach from a recording that names one
+/// earlier day. Never derived from when it was made, which `dateFrom`
+/// keeps. Null for a recording nobody filed, which reads as its own day.
+@override@JsonKey(includeIfNull: false) final  DateTime? referencedDay;
 
 /// Create a copy of AudioData
 /// with the given fields replaced by the non-null parameter values.
@@ -949,18 +961,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.audioFile, audioFile) || other.audioFile == audioFile)&&(identical(other.audioDirectory, audioDirectory) || other.audioDirectory == audioDirectory)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.autoTranscribeWasActive, autoTranscribeWasActive) || other.autoTranscribeWasActive == autoTranscribeWasActive)&&(identical(other.language, language) || other.language == language)&&const DeepCollectionEquality().equals(other.transcripts, _transcripts)&&const DeepCollectionEquality().equals(other.transcriptTimings, _transcriptTimings)&&(identical(other.dayContext, dayContext) || other.dayContext == dayContext));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.audioFile, audioFile) || other.audioFile == audioFile)&&(identical(other.audioDirectory, audioDirectory) || other.audioDirectory == audioDirectory)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.autoTranscribeWasActive, autoTranscribeWasActive) || other.autoTranscribeWasActive == autoTranscribeWasActive)&&(identical(other.language, language) || other.language == language)&&const DeepCollectionEquality().equals(other.transcripts, _transcripts)&&const DeepCollectionEquality().equals(other.transcriptTimings, _transcriptTimings)&&(identical(other.dayContext, dayContext) || other.dayContext == dayContext)&&(identical(other.referencedDay, referencedDay) || other.referencedDay == referencedDay));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,dateFrom,dateTo,audioFile,audioDirectory,duration,autoTranscribeWasActive,language,const DeepCollectionEquality().hash(_transcripts),const DeepCollectionEquality().hash(_transcriptTimings),dayContext);
+    return Object.hash(runtimeType,dateFrom,dateTo,audioFile,audioDirectory,duration,autoTranscribeWasActive,language,const DeepCollectionEquality().hash(_transcripts),const DeepCollectionEquality().hash(_transcriptTimings),dayContext,referencedDay);
 }
 
 @override
 String toString() {
-    return 'AudioData(dateFrom: $dateFrom, dateTo: $dateTo, audioFile: $audioFile, audioDirectory: $audioDirectory, duration: $duration, autoTranscribeWasActive: $autoTranscribeWasActive, language: $language, transcripts: $transcripts, transcriptTimings: $transcriptTimings, dayContext: $dayContext)';
+    return 'AudioData(dateFrom: $dateFrom, dateTo: $dateTo, audioFile: $audioFile, audioDirectory: $audioDirectory, duration: $duration, autoTranscribeWasActive: $autoTranscribeWasActive, language: $language, transcripts: $transcripts, transcriptTimings: $transcriptTimings, dayContext: $dayContext, referencedDay: $referencedDay)';
 }
 
 
@@ -971,7 +983,7 @@ abstract mixin class _$AudioDataCopyWith<$Res> implements $AudioDataCopyWith<$Re
   factory _$AudioDataCopyWith(_AudioData value, $Res Function(_AudioData) _then) = __$AudioDataCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime dateFrom, DateTime dateTo, String audioFile, String audioDirectory, Duration duration, bool autoTranscribeWasActive, String? language, List<AudioTranscript>? transcripts, Map<String, AudioTranscriptTiming> transcriptTimings, DayAudioContext? dayContext
+ DateTime dateFrom, DateTime dateTo, String audioFile, String audioDirectory, Duration duration, bool autoTranscribeWasActive, String? language, List<AudioTranscript>? transcripts, Map<String, AudioTranscriptTiming> transcriptTimings, DayAudioContext? dayContext,@JsonKey(includeIfNull: false) DateTime? referencedDay
 });
 
 
@@ -988,7 +1000,7 @@ class __$AudioDataCopyWithImpl<$Res>
 
 /// Create a copy of AudioData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? dateFrom = null,Object? dateTo = null,Object? audioFile = null,Object? audioDirectory = null,Object? duration = null,Object? autoTranscribeWasActive = null,Object? language = freezed,Object? transcripts = freezed,Object? transcriptTimings = null,Object? dayContext = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? dateFrom = null,Object? dateTo = null,Object? audioFile = null,Object? audioDirectory = null,Object? duration = null,Object? autoTranscribeWasActive = null,Object? language = freezed,Object? transcripts = freezed,Object? transcriptTimings = null,Object? dayContext = freezed,Object? referencedDay = freezed,}) {
   return _then(_AudioData(
 dateFrom: null == dateFrom ? _self.dateFrom : dateFrom // ignore: cast_nullable_to_non_nullable
 as DateTime,dateTo: null == dateTo ? _self.dateTo : dateTo // ignore: cast_nullable_to_non_nullable
@@ -1000,7 +1012,8 @@ as bool,language: freezed == language ? _self.language : language // ignore: cas
 as String?,transcripts: freezed == transcripts ? _self._transcripts : transcripts // ignore: cast_nullable_to_non_nullable
 as List<AudioTranscript>?,transcriptTimings: null == transcriptTimings ? _self._transcriptTimings : transcriptTimings // ignore: cast_nullable_to_non_nullable
 as Map<String, AudioTranscriptTiming>,dayContext: freezed == dayContext ? _self.dayContext : dayContext // ignore: cast_nullable_to_non_nullable
-as DayAudioContext?,
+as DayAudioContext?,referencedDay: freezed == referencedDay ? _self.referencedDay : referencedDay // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

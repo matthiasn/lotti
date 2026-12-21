@@ -602,7 +602,6 @@
   "agentTokenUsageThoughtsTokens": "Úvahy",
   "agentTokenUsageTotalTokens": "Celkem",
   "agentTokenUsageWakeCount": "Probuzení",
-  "agentToolGoalRevisionLabel": "Návrh úpravy cíle",
   "agentUpdateIntervalDaily": "Jednou denně",
   "agentUpdateIntervalDecrease": "Aktualizovat častěji",
   "agentUpdateIntervalHelp": "Změna v projektu označí souhrn jako neaktuální; jedno z tvých zařízení ho obnoví v příštím termínu aktualizace. Aktualizovat nyní ho obnoví hned.",
@@ -1468,14 +1467,6 @@
   "categorySearchPlaceholder": "Vyhledávat kategorie…",
   "changeSetCardTitle": "Navržené změny",
   "changeSetConfirmAll": "Potvrdit vše",
-  "changeSetConfirmAllPartialIssues": "{count, plural, =1{1 položka měla dílčí potíže} few{{count} položky měly dílčí potíže} other{{count} položek mělo dílčí potíže}}",
-  "@changeSetConfirmAllPartialIssues": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "changeSetConfirmError": "Nepodařilo se použít změnu",
   "changeSetItemConfirmed": "Změna použita",
   "changeSetItemConfirmedWithWarning": "Použito s upozorněním: {warning}",
@@ -3380,6 +3371,10 @@
   "goalCheckInAddTime": "Přidat čas",
   "goalCheckInAddVoiceNote": "Přidat hlasovou poznámku",
   "goalCheckInClose": "Zavřít",
+  "goalCheckInDayAction": "Změnit den",
+  "goalCheckInDayChange": "Změnit den, o kterém toto hlášení je",
+  "goalCheckInDayRecorded": "Den nahrávky",
+  "goalCheckInDayTitle": "O který den jde?",
   "goalCheckInDimensionsRated": "{count, plural, =1{Ohodnocena 1 dimenze} few{Ohodnoceny {count} dimenze} other{Ohodnoceno {count} dimenzí}}",
   "goalCheckInDiscardDraft": "Zahodit koncept",
   "goalCheckInDraftLocal": "Po zavření zůstane koncept na tomto zařízení.",
@@ -3390,6 +3385,7 @@
   "goalCheckInKindVoice": "Hlasové hlášení",
   "goalCheckInMinutes": "{count} min",
   "goalCheckInNoteKeptSeparate": "Uchováno odděleně od napsané poznámky",
+  "goalCheckInRecordedOn": "Nahráno {date}, {time}",
   "goalCheckInRecorderBusyBody": "Zastav ji tady a uloží se tam, kde začala. Pak můžeš mluvit.",
   "goalCheckInSave": "Uložit hlášení",
   "goalCheckInsEmptyInvitation": "Řekni svému kouči, co se skutečně děje — třicet sekund, vlastními slovy, kdykoli to stojí za řeč.",
@@ -3476,6 +3472,9 @@
   "goalDimensionRecordedByAgentDetails": "Řekl(a) jsi to ty, zaznamenal(a) {agentName}, {recordedAt}",
   "goalDimensionRollingAverageRow": "{name} · 7denní průměr",
   "goalDominantIssueBadge": "{dimensionName} vyžaduje pozornost",
+  "goalEarlierDayAction": "Dřívější den",
+  "goalEarlierDayMarked": "Označeno jako hotové pro {day}",
+  "goalEarlierDaysTitle": "Označit dřívější den jako hotový",
   "goalFormAddDimension": "Přidat rozměr",
   "goalFormAddSignal": "Přidat, co sledovat",
   "goalFormBloodPressureSource": "Systolický a diastolický · mmHg · 7denní průměr",
@@ -3571,6 +3570,7 @@
   "goalFormYourMeasurables": "Tvoje měřitelné veličiny",
   "goalHabitCheckOffAction": "Hotovo",
   "goalHabitCheckOffSuggestion": "{dimension} dnes zaznamenáno — odškrtnout tento návyk?",
+  "goalHabitDoneProposalSummary": "Označit jako hotové: {title}, {day}",
   "goalHealthTrendDown": "Klesá",
   "goalHealthTrendFlat": "Drží se",
   "goalHealthTrendUp": "Roste",

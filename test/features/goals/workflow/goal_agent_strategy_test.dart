@@ -3,12 +3,17 @@ import 'dart:convert';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/database/logging_types.dart';
+import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_strategy.dart';
 import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
+import 'package:lotti/features/goals/workflow/goal_habit_done_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -2334,6 +2339,219 @@ void main() {
       await propose({'title': ''}, id: 'call-n2');
       expect(strategy.nextStepProposal, isNull);
       expect(rejection(), contains('"title"'));
+    });
+  });
+
+  group('propose_goal_habit_done (ADR 0201)', () {
+    // Wednesday, 2027-03-03 is done; the other three days are open.
+    GoalAgentStrategy withHabitDays() => GoalAgentStrategy(
+      domainLogger: domainLogger,
+      syncService: syncService,
+      agentId: 'goal-1',
+      threadId: 'thread-1',
+      runKey: 'run-1',
+      knownAdIds: const {},
+      habitDays: goalHabitDays(
+        criteria: const GoalCriterion.habit(
+          criterionId: 'walk',
+          habitId: 'habit-walk',
+          window: GoalWindow.rollingDays(count: 7),
+          targetCount: 5,
+          title: 'Evening walk',
+        ),
+        recorded: {
+          'habit-walk': (
+            outcomes: {DateTime.utc(2027, 3, 3): HabitCompletionType.success},
+            closed: const {},
+          ),
+        },
+        names: const {},
+        proposals: const [],
+        now: DateTime(2027, 3, 4, 21),
+      ),
+    );
+
+    Future<void> propose(
+      GoalAgentStrategy on,
+      Map<String, dynamic> args, {
+      String id = 'call-h',
+    }) => on.processToolCalls(
+      toolCalls: [
+        _call(
+          name: GoalAgentToolNames.proposeGoalHabitDone,
+          args: args,
+          id: id,
+        ),
+      ],
+      manager: manager,
+    );
+
+    test('keeps a proposal for each open day the user named, and tells the '
+        'model none of it is recorded yet', () async {
+      final on = withHabitDays();
+
+      await propose(on, {'criterionId': 'walk', 'day': '2027-03-02'});
+      await propose(
+        on,
+        {'criterionId': 'walk', 'day': '2027-03-01'},
+        id: 'call-h2',
+      );
+
+      expect(on.habitDoneProposals, [
+        (
+          criterionId: 'walk',
+          habitId: 'habit-walk',
+          title: 'Evening walk',
+          day: DateTime(2027, 3, 2),
+        ),
+        (
+          criterionId: 'walk',
+          habitId: 'habit-walk',
+          title: 'Evening walk',
+          day: DateTime(2027, 3),
+        ),
+      ]);
+      expect(
+        rejection(),
+        'Proposed for the user to accept on the goal page; not recorded yet.',
+      );
+    });
+
+    test('the same habit and day twice is one proposal', () async {
+      final on = withHabitDays();
+
+      await propose(on, {'criterionId': 'walk', 'day': '2027-03-02'});
+      await propose(
+        on,
+        {'criterionId': 'walk', 'day': '2027-03-02'},
+        id: 'call-h2',
+      );
+
+      expect(on.habitDoneProposals, hasLength(1));
+    });
+
+    test('refuses a day that is not open, a day it was not shown and a '
+        'habit the goal does not have, keeping nothing', () async {
+      final on = withHabitDays();
+
+      await propose(on, {'criterionId': 'walk', 'day': '2027-03-03'});
+      expect(rejection(), contains('2027-03-03 is "done"'));
+
+      await propose(
+        on,
+        {'criterionId': 'walk', 'day': '2027-02-20'},
+        id: 'call-h2',
+      );
+      expect(rejection(), contains('one of the days FACTS habitDays lists'));
+
+      await propose(
+        on,
+        {'criterionId': 'run', 'day': '2027-03-02'},
+        id: 'call-h3',
+      );
+      expect(rejection(), contains('must be a habit of this goal'));
+
+      expect(on.habitDoneProposals, isEmpty);
+    });
+
+    test('on a wake that was shown no habit days it says so honestly '
+        'instead of proposing blind', () async {
+      await propose(strategy, {'criterionId': 'walk', 'day': '2027-03-02'});
+
+      expect(strategy.habitDoneProposals, isEmpty);
+      expect(
+        rejection(),
+        allOf(
+          contains('no habit that can be marked done from here'),
+          contains('Tell the user so'),
+        ),
+      );
+      // Answered, not left as a rejected tool: an interactive turn with one
+      // unresolved fails and discards the reply that tells the user so.
+      expect(strategy.unresolvedRejectedTools, isEmpty);
+      // And not counted as made, so a reply claiming the check-off is still
+      // caught.
+      strategy.announcements
+        ..offered = {GoalAgentToolNames.proposeGoalHabitDone}
+        ..announced = [GoalAgentToolNames.proposeGoalHabitDone];
+      expect(
+        strategy.announcements.continuationPrompt(),
+        contains(GoalAgentToolNames.proposeGoalHabitDone),
+      );
+    });
+  });
+
+  group("the read's blocks (ADR 0201)", () {
+    Future<void> report(Object? blocks) => strategy.processToolCalls(
+      toolCalls: [
+        _call(
+          name: GoalAgentToolNames.updateGoalReport,
+          args: {
+            'status': 'onTrack',
+            'oneLiner': 'Three walks this week.',
+            'tldr': 'Three of five walks are done.',
+            'blocks': ?blocks,
+          },
+        ),
+      ],
+      manager: manager,
+    );
+
+    test('are kept with the report, for this goal', () async {
+      await report([
+        {'kind': 'callout', 'tone': 'celebrate', 'text': 'Three in a row.'},
+        {'kind': 'progress'},
+      ]);
+
+      expect(strategy.hasReport, isTrue);
+      expect(strategy.reportBlocks, [
+        (
+          component: GoalBlockComponents.callout,
+          goalId: 'goal-1',
+          text: 'Three in a row.',
+          tone: 'celebrate',
+        ),
+        (
+          component: GoalBlockComponents.progress,
+          goalId: 'goal-1',
+          text: null,
+          tone: null,
+        ),
+      ]);
+    });
+
+    test('a report without blocks is still a report: words alone', () async {
+      await report(null);
+
+      expect(strategy.hasReport, isTrue);
+      expect(strategy.reportBlocks, isEmpty);
+    });
+
+    test('a block the card could not draw at a glance refuses the report, '
+        'with the reason', () async {
+      await report([
+        {'kind': 'callout', 'tone': 'celebrate', 'text': 'x' * 200},
+      ]);
+
+      expect(strategy.hasReport, isFalse);
+      expect(strategy.reportBlocks, isEmpty);
+      expect(rejection(), contains('at most 120 characters'));
+    });
+
+    test('a status name in a callout refuses the report, as it does in '
+        'every other line the user reads', () async {
+      await report([
+        {'kind': 'callout', 'tone': 'nudge', 'text': 'Your goal is offTrack.'},
+      ]);
+
+      expect(strategy.hasReport, isFalse);
+      expect(
+        rejection(),
+        allOf(
+          contains('"offTrack" is a status field value, not prose'),
+          contains('Your goal is offTrack.'),
+        ),
+      );
     });
   });
 

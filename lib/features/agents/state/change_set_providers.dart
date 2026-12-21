@@ -147,28 +147,9 @@ eventSuggestionListProvider = FutureProvider.autoDispose
       bool isShown(String toolName, Map<String, dynamic> args) =>
           toolName != EventAgentToolNames.suggestPerson ||
           shown.contains(args[EventAgentPersonToolArgs.personId]);
-      final seen = <String>{};
-      final open = <PendingSuggestion>[];
-      for (final set in ledger.pendingSets) {
-        for (var index = 0; index < set.items.length; index++) {
-          final item = set.items[index];
-          if (item.status != ChangeItemStatus.pending) continue;
-          if (!isShown(item.toolName, item.args)) continue;
-          final fingerprint = ChangeItem.fingerprint(item);
-          if (!seen.add(fingerprint)) continue;
-          open.add(
-            PendingSuggestion(
-              changeSet: set,
-              itemIndex: index,
-              item: item,
-              fingerprint: fingerprint,
-            ),
-          );
-        }
-      }
       return UnifiedSuggestionList(
         open: [
-          ...open,
+          ..._openRows(ledger, isShown: isShown),
           for (final candidate in backfill)
             PendingSuggestion.backfill(
               candidate: candidate,
@@ -204,16 +185,50 @@ Future<Set<String>> _shownPeople(Ref ref, ProposalLedger ledger) async {
   };
 }
 
-/// Pending change sets an agent targets at ITSELF (`taskId == agentId`) —
-/// the shape self-owned agents (goal agents today) use for proposals like
-/// spec revisions, where the agent is the subject being changed.
-final FutureProviderFamily<List<AgentDomainEntity>, String>
-selfTargetedPendingChangeSetsProvider = FutureProvider.autoDispose
-    .family<List<AgentDomainEntity>, String>((ref, agentId) async {
+/// One row per pending item of [ledger], a repeat of the same proposal shown
+/// once.
+List<PendingSuggestion> _openRows(
+  ProposalLedger ledger, {
+  bool Function(String toolName, Map<String, dynamic> args)? isShown,
+}) {
+  final seen = <String>{};
+  final open = <PendingSuggestion>[];
+  for (final set in ledger.pendingSets) {
+    for (var index = 0; index < set.items.length; index++) {
+      final item = set.items[index];
+      if (item.status != ChangeItemStatus.pending) continue;
+      if (isShown != null && !isShown(item.toolName, item.args)) continue;
+      final fingerprint = ChangeItem.fingerprint(item);
+      if (!seen.add(fingerprint)) continue;
+      open.add(
+        PendingSuggestion(
+          changeSet: set,
+          itemIndex: index,
+          item: item,
+          fingerprint: fingerprint,
+        ),
+      );
+    }
+  }
+  return open;
+}
+
+/// What an agent proposes about ITSELF (`taskId == agentId`) — the shape
+/// self-owned agents (goal agents today) use for a revision, a next step or
+/// a habit check-off — in the task card's shape: the open rows and the
+/// resolved ledger, so its card draws them with the same `ProposalsSection`
+/// and `ProposalRow`.
+final FutureProviderFamily<UnifiedSuggestionList, String>
+selfTargetedSuggestionListProvider = FutureProvider.autoDispose
+    .family<UnifiedSuggestionList, String>((ref, agentId) async {
       ref.watch(agentUpdateStreamProvider(agentId));
-      final repo = ref.watch(agentRepositoryProvider);
-      final sets = await repo.getPendingChangeSets(agentId, taskId: agentId);
-      return deduplicateChangeSets(sets);
+      final ledger = await ref
+          .watch(agentRepositoryProvider)
+          .getProposalLedger(agentId, taskId: agentId);
+      return UnifiedSuggestionList(
+        open: _openRows(ledger),
+        activity: ledger.resolved,
+      );
     });
 
 /// Event-scoped confirmation service. Confirmed event-agent proposals

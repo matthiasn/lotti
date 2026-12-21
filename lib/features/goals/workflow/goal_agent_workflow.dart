@@ -7,6 +7,7 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/goal_criterion.dart';
@@ -47,9 +48,11 @@ import 'package:lotti/features/goals/logic/goal_briefing_language.dart';
 import 'package:lotti/features/goals/logic/goal_charter.dart';
 import 'package:lotti/features/goals/logic/goal_checkin_compaction_strategy.dart';
 import 'package:lotti/features/goals/logic/goal_user_voice.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
+import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
 import 'package:lotti/features/goals/runtime/goal_wake_facts.dart';
 import 'package:lotti/features/goals/service/goal_chat_history_service.dart';
@@ -63,6 +66,7 @@ import 'package:lotti/features/goals/workflow/goal_check_in_reflection.dart';
 import 'package:lotti/features/goals/workflow/goal_criterion_names.dart';
 import 'package:lotti/features/goals/workflow/goal_daily_briefing.dart';
 import 'package:lotti/features/goals/workflow/goal_facts_renderer.dart';
+import 'package:lotti/features/goals/workflow/goal_habit_done_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
@@ -137,6 +141,8 @@ class GoalAgentWorkflow with AgentErrorLogging {
     this._alertCopy,
     this._charterReader,
     this._workReader,
+    this._habitOutcomeReader,
+    this._checkInDayFiler,
     this._journalLanguageReader,
     this._categoryProfileLookup,
     AppLocalizations Function()? messages,
@@ -207,6 +213,16 @@ class GoalAgentWorkflow with AgentErrorLogging {
 
   /// The `work` FACTS section (ADR 0194); without it a wake carries none.
   final Future<Map<String, Object?>> Function(String agentId)? _workReader;
+
+  /// Reads what the goal's habits recorded on the last days, for the
+  /// `habitDays` FACTS section (ADR 0201). Without it a wake carries none
+  /// and is not offered `propose_goal_habit_done`.
+  final GoalHabitOutcomeReader? _habitOutcomeReader;
+
+  /// Files a check-in under the one earlier day its words name (ADR 0201);
+  /// answers whether it did. Without it a check-in stays on the day it was
+  /// made.
+  final GoalCheckInDayFiler? _checkInDayFiler;
 
   /// The goal's journal language, for a goal nobody picked one for (ADR
   /// 0158). Optional like [_charterReader]: without it such a goal writes in
@@ -457,6 +473,9 @@ class GoalAgentWorkflow with AgentErrorLogging {
       escalationPeriod: escalationPeriod,
     );
     final work = await _workFacts(agentId);
+    // The real day, also on a wake that evaluates a past one: a check-off
+    // is proposed for a day the user can still be asked about.
+    final habitDays = await _habitDays(agentId, version, now);
     final factsBlock = await _composeFactsBlock(
       version: version,
       facts: facts,
@@ -466,6 +485,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
       charter: await _charterFacts(agentId),
       knowledge: await _knowledgeFacts(agentId),
       work: work,
+      habitDays: habitDays?.toFacts(),
       language: await _briefingLanguage(agentIdentity),
       derivation: derivation,
       nudges: nudges,
@@ -493,6 +513,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
       unreflectedCheckInIds: pendingUserMessage == null
           ? reflection.unreflectedEntryIds
           : const {},
+      habitDays: habitDays,
     );
 
     final allTools = [
@@ -512,6 +533,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
         newCheckIns: unreflected,
       ),
       nextStepAllowed: await _nextStepAllowed(agentId, work),
+      habitDoneAllowed: habitDays != null,
     );
     strategy.announcements.offered = {for (final t in tools) t.function.name};
     final inferenceRepo = CloudInferenceWrapper(
@@ -821,33 +843,6 @@ class GoalAgentWorkflow with AgentErrorLogging {
   /// How long a Phase B wake that failed on a refused API key or an empty
   /// provider balance waits before its escalation is retried.
   static const authenticationFailureRetryDelay = Duration(hours: 6);
-
-  /// Whether a nudge row belongs in THIS wake's view: rows from another
-  /// spec version are invisible (they neither count as fresh actives nor
-  /// enter the reuse pool), except dismissals — the user's quiet window
-  /// binds the whole goal. Legacy rows without provenance pass.
-  bool _specScopedRow(GoalNudgeEntity nudge, String versionId) {
-    if (nudge.status == NudgeStatus.dismissed) return true;
-    final origin = nudge.provenance['specVersionId'];
-    return origin == null || origin == versionId;
-  }
-
-  /// Whether the deterministic facts permit ad activity at all: offTrack
-  /// always; atRisk on the first evaluation or a worsening trend (policy
-  /// rows P4/P5 plus the initial-goal acknowledgement). Every other status
-  /// forbids ads — succeeding, recovering or data-gapped users are never
-  /// chided.
-  bool _adsEligible(GoalWakeFacts facts, List<GoalProgressEntity> priors) =>
-      automaticGoalAdEligible(facts, priors);
-
-  bool _isCooldownRefusal(String? message) {
-    if (message == null) return false;
-    final normalized = message.toLowerCase();
-    return normalized.contains('cooldown') &&
-        RegExp(
-          r"\b(?:can't|cannot|unable|refuse|blocked|no banner)\b",
-        ).hasMatch(normalized);
-  }
 
   /// The deterministic ad requirement (policy rows P4/P5): an eligible
   /// status, no fresh active ad surviving this wake's retires, and no

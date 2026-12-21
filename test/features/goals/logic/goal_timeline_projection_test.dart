@@ -18,18 +18,23 @@ void main() {
     dateTo: at,
   );
 
-  JournalAudio audio(String id, DateTime at, {String? transcript}) =>
-      JournalAudio(
-        meta: meta(id, at),
-        data: AudioData(
-          dateFrom: at,
-          dateTo: at.add(const Duration(seconds: 42)),
-          audioFile: '$id.m4a',
-          audioDirectory: '/audio/',
-          duration: const Duration(seconds: 42),
-        ),
-        entryText: transcript == null ? null : EntryText(plainText: transcript),
-      );
+  JournalAudio audio(
+    String id,
+    DateTime at, {
+    String? transcript,
+    DateTime? referencedDay,
+  }) => JournalAudio(
+    meta: meta(id, at),
+    data: AudioData(
+      dateFrom: at,
+      dateTo: at.add(const Duration(seconds: 42)),
+      audioFile: '$id.m4a',
+      audioDirectory: '/audio/',
+      duration: const Duration(seconds: 42),
+      referencedDay: referencedDay,
+    ),
+    entryText: transcript == null ? null : EntryText(plainText: transcript),
+  );
 
   JournalEntry note(String id, DateTime at, String text) => JournalEntry(
     meta: meta(id, at),
@@ -258,6 +263,57 @@ void main() {
         'today-early',
       ]);
       expect(groups.last.items.single.id, 'yesterday');
+    });
+
+    test('a recording filed under an earlier day sits under that day, with '
+        "that day's own check-ins, while when it was made stays its own", () {
+      final items = goalTimelineItems(
+        entries: [
+          // Told this morning about two days ago.
+          audio(
+            'told-late',
+            day.add(const Duration(hours: 8)),
+            referencedDay: DateTime.utc(2026, 8, 16),
+          ),
+          audio('today', day.add(const Duration(hours: 7))),
+          audio('that-day', DateTime(2026, 8, 16, 19)),
+          audio('yesterday', DateTime(2026, 8, 17, 12)),
+        ],
+        assessments: const [],
+      );
+
+      final groups = groupGoalItemsByDay(
+        items,
+        labelForDay: (d) => '${d.year}-${d.month}-${d.day}',
+      );
+
+      expect(groups.map((g) => g.label), [
+        '2026-8-18',
+        '2026-8-17',
+        '2026-8-16',
+      ]);
+      expect(groups[0].items.single.id, 'today');
+      expect(groups[1].items.single.id, 'yesterday');
+      // Within its day, newest first by when it was made.
+      expect(groups[2].items.map((i) => i.id), ['told-late', 'that-day']);
+      final late = items.singleWhere(
+        (item) => item.id == 'told-late',
+      ) as GoalAudioCheckIn;
+      expect(late.at, day.add(const Duration(hours: 8)));
+      expect(late.backfilled, isTrue);
+    });
+
+    test('a recording without a filed day stays on the day it was made', () {
+      final items = goalTimelineItems(
+        entries: [audio('plain', day.add(const Duration(hours: 23)))],
+        assessments: const [],
+      );
+
+      expect(
+        groupGoalItemsByDay(items, labelForDay: (d) => '${d.day}').single.label,
+        '18',
+      );
+      expect((items.single as GoalAudioCheckIn).backfilled, isFalse);
     });
 
     test('no items means no groups, not an empty day', () {

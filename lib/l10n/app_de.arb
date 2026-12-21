@@ -595,7 +595,6 @@
   "agentTokenUsageThoughtsTokens": "Gedanken",
   "agentTokenUsageTotalTokens": "Gesamt",
   "agentTokenUsageWakeCount": "Aufwachvorgänge",
-  "agentToolGoalRevisionLabel": "Vorschlag zur Zielanpassung",
   "agentUpdateIntervalDaily": "Einmal täglich",
   "agentUpdateIntervalDecrease": "Öfter aktualisieren",
   "agentUpdateIntervalHelp": "Eine Änderung am Projekt markiert die Zusammenfassung als veraltet; eines deiner Geräte aktualisiert sie im nächsten Aktualisierungsfenster. Jetzt aktualisieren tut es sofort.",
@@ -1461,14 +1460,6 @@
   "categorySearchPlaceholder": "Kategorien suchen…",
   "changeSetCardTitle": "Vorgeschlagene Änderungen",
   "changeSetConfirmAll": "Alle bestätigen",
-  "changeSetConfirmAllPartialIssues": "{count, plural, =1{1 Element hatte Teilprobleme} other{{count} Elemente hatten Teilprobleme}}",
-  "@changeSetConfirmAllPartialIssues": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "changeSetConfirmError": "Änderung konnte nicht angewendet werden",
   "changeSetItemConfirmed": "Änderung angewendet",
   "changeSetItemConfirmedWithWarning": "Angewendet mit Warnung: {warning}",
@@ -3373,6 +3364,10 @@
   "goalCheckInAddTime": "Zeit hinzufügen",
   "goalCheckInAddVoiceNote": "Sprachnotiz hinzufügen",
   "goalCheckInClose": "Schließen",
+  "goalCheckInDayAction": "Tag ändern",
+  "goalCheckInDayChange": "Tag ändern, um den es in diesem Check-in geht",
+  "goalCheckInDayRecorded": "Der Tag der Aufnahme",
+  "goalCheckInDayTitle": "Um welchen Tag geht es?",
   "goalCheckInDimensionsRated": "{count, plural, =1{1 Dimension bewertet} other{{count} Dimensionen bewertet}}",
   "goalCheckInDiscardDraft": "Entwurf verwerfen",
   "goalCheckInDraftLocal": "Beim Schließen bleibt der Entwurf auf diesem Gerät.",
@@ -3383,6 +3378,7 @@
   "goalCheckInKindVoice": "Sprach-Check-in",
   "goalCheckInMinutes": "{count} Min.",
   "goalCheckInNoteKeptSeparate": "Getrennt von deiner getippten Notiz",
+  "goalCheckInRecordedOn": "Aufgenommen am {date}, {time}",
   "goalCheckInRecorderBusyBody": "Stoppe sie hier, dann wird sie dort gespeichert, wo sie gestartet wurde. Danach kannst du sprechen.",
   "goalCheckInSave": "Check-in speichern",
   "goalCheckInsEmptyInvitation": "Erzähl deinem Coach, was gerade wirklich los ist — dreißig Sekunden, in deinen eigenen Worten, wann immer es sich lohnt.",
@@ -3469,6 +3465,9 @@
   "goalDimensionRecordedByAgentDetails": "Von dir gesagt, von {agentName} aufgezeichnet, {recordedAt}",
   "goalDimensionRollingAverageRow": "{name} · 7-Tage-Durchschnitt",
   "goalDominantIssueBadge": "{dimensionName} braucht Aufmerksamkeit",
+  "goalEarlierDayAction": "Früherer Tag",
+  "goalEarlierDayMarked": "Als erledigt markiert für {day}",
+  "goalEarlierDaysTitle": "Früheren Tag als erledigt markieren",
   "goalFormAddDimension": "Dimension hinzufügen",
   "goalFormAddSignal": "Etwas zum Erfassen hinzufügen",
   "goalFormBloodPressureSource": "Systolisch und diastolisch · mmHg · 7-Tage-Durchschnitt",
@@ -3564,6 +3563,7 @@
   "goalFormYourMeasurables": "Deine Messgrößen",
   "goalHabitCheckOffAction": "Erledigt",
   "goalHabitCheckOffSuggestion": "{dimension} heute erfasst — Gewohnheit abhaken?",
+  "goalHabitDoneProposalSummary": "Als erledigt markieren: {title}, {day}",
   "goalHealthTrendDown": "Fällt ab",
   "goalHealthTrendFlat": "Bleibt stabil",
   "goalHealthTrendUp": "Steigt",

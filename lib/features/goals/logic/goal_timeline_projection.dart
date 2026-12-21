@@ -8,7 +8,8 @@ import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 /// [entries] are the journal entries linked to the goal; [assessments] are the
 /// agent-side daily reflections. Result is **newest first**, which is the way a
 /// goal's story is read — the opposite of an event's, which runs forward
-/// through a single day.
+/// through a single day. Newest by the day an item is filed under
+/// ([GoalTimelineItem.day]), then by when it was said.
 ///
 /// Only the reflection standing for each day appears — a day reflected on
 /// three times is one beat — but the history is NOT scoped to
@@ -37,6 +38,10 @@ List<GoalTimelineItem> goalTimelineItems({
   ];
 
   return items..sort((a, b) {
+    // The day first: a recording about Saturday made on Monday sits with
+    // Saturday's, in the order it was said.
+    final byDay = b.day.compareTo(a.day);
+    if (byDay != 0) return byDay;
     final byTime = b.at.compareTo(a.at);
     // Two things recorded in the same second still need a stable order, or
     // the rail reshuffles itself between rebuilds.
@@ -44,8 +49,8 @@ List<GoalTimelineItem> goalTimelineItems({
   });
 }
 
-/// One labelled run of items per local calendar day, in the order [items]
-/// arrived, with the day itself — a stable identity, where the label changes
+/// One labelled run of items per day they are filed under
+/// ([GoalTimelineItem.day]), in the order [items] arrived, with the day itself — a stable identity, where the label changes
 /// when the day turns.
 ///
 /// The label is produced by [labelForDay] so this stays locale-agnostic; the
@@ -60,8 +65,7 @@ groupGoalItemsByDay(
   DateTime? currentDay;
 
   for (final item in items) {
-    final local = item.at.toLocal();
-    final day = DateTime(local.year, local.month, local.day);
+    final day = item.day;
     if (currentDay == null || day != currentDay) {
       currentDay = day;
       groups.add((

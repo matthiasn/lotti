@@ -230,12 +230,15 @@ class GoalAgentPhaseA {
     // substance those words are the point, and any minutes they add are the
     // least of it — a transcript that lands after the recording moves no
     // number at all, so without this the agent first read it on the next
-    // morning's briefing.
+    // morning's briefing. A goal that counts a habit reads them at once too:
+    // "I walked yesterday" is a day to offer to mark done (ADR 0201), and
+    // the offer is no use a day later.
     final goalEntryId = _goalEntryIdFor?.call(agentId);
     final checkInWritten =
         goalEntryId != null &&
         triggerTokens.contains(goalEntryId) &&
-        GoalCheckInWeight.of(version) == GoalCheckInWeight.substance;
+        (GoalCheckInWeight.of(version) == GoalCheckInWeight.substance ||
+            goalCriteriaCountHabit(version.criteria));
 
     final startDate = version.startDate;
     if (startDate != null &&

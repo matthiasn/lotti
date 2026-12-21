@@ -1,4 +1,5 @@
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 
@@ -25,11 +26,19 @@ Map<String, Object?>? goalReportSections(AgentReportEntity? report) {
   return renderable ? sections : null;
 }
 
+/// The A2UI surface that draws the report's blocks above its words
+/// (ADR 0201), or null for a report that is words alone — one written
+/// before blocks existed, or by a model that sent none.
+AgentReplySurface? goalReportStoredSurface(AgentReportEntity? report) =>
+    AgentReplySurface.fromJson(
+      report?.provenance[GoalReportProvenanceKeys.surface],
+    );
+
 /// The report's current actions, or null when it has none.
 ///
-/// The card shows them with the summary rather than inside the expandable
-/// body: an action reachable only behind "Show more" is an action most
-/// readers never see.
+/// The card shows the first with the summary rather than inside the
+/// expandable body: an action reachable only behind "Show more" is an action
+/// most readers never see.
 List<String>? goalReportActions(Map<String, Object?>? sections) {
   if (sections == null) return null;
   final actions = <String>[
@@ -42,7 +51,7 @@ List<String>? goalReportActions(Map<String, Object?>? sections) {
 /// The report's reflection on what the user said in their check-ins, or null
 /// when it has none.
 ///
-/// Shown with the summary, like the actions, and never among the expanded
+/// The first thing "Show more" opens on, and never among the expanded
 /// sections, so it is not repeated below.
 String? goalReportReflection(Map<String, Object?>? sections) =>
     _text(sections?[GoalReportSectionKeys.reflection]);
@@ -82,11 +91,13 @@ List<(String heading, String body)> goalReportExpandedSections(
 /// What the read-aloud control speaks for a goal report: everything the card
 /// shows, in the card's order, so the voice never stops at the summary.
 ///
-/// The summary ([fallback] while there is no report), then what the agent
-/// made of the user's check-ins and what comes next — both always on the
-/// card — and, while the card is [expanded], the sections behind "Show more"
-/// (or the full text, for a report without sections). Collapsed again, the
-/// voice reads what the card shows collapsed, as the task card's does.
+/// What its blocks say ([surfaceSpoken]), the summary ([fallback] while
+/// there is no report) and the first thing that comes next — always on the
+/// card — and, while the card is [expanded], what is behind "Show more": the
+/// other actions, what the agent made of the user's check-ins, and the
+/// sections (or the full text, for a report without sections). Collapsed
+/// again, the voice reads what the card shows collapsed, as the task card's
+/// does.
 ///
 /// Each heading is spoken as a sentence of its own: the voice runs line
 /// breaks together, and a heading without a stop would run into its body.
@@ -95,6 +106,7 @@ String goalReportSpokenText({
   required String? fallback,
   required bool expanded,
   required AppLocalizations messages,
+  String? surfaceSpoken,
 }) {
   final tldr = _text(report?.tldr);
   final content = _text(report?.content);
@@ -102,17 +114,19 @@ String goalReportSpokenText({
   final summary = tldr ?? content ?? _text(fallback);
   final reflection = goalReportReflection(sections);
   final actions = goalReportActions(sections);
+  final open = expanded && goalReportExpandable(report);
   return [
+    ?_text(surfaceSpoken),
     ?summary,
-    if (reflection != null) ...[
-      _sentence(messages.goalReportSectionReflection),
-      reflection,
-    ],
     if (actions != null) ...[
       _sentence(messages.goalReportSectionNext),
-      for (final action in actions) _sentence(action),
+      for (final action in open ? actions : actions.take(1)) _sentence(action),
     ],
-    if (expanded && goalReportExpandable(report))
+    if (open) ...[
+      if (reflection != null) ...[
+        _sentence(messages.goalReportSectionReflection),
+        reflection,
+      ],
       if (sections != null)
         for (final (heading, body) in goalReportExpandedSections(
           sections,
@@ -120,6 +134,7 @@ String goalReportSpokenText({
         )) ...[_sentence(heading), body]
       else
         ?content,
+    ],
   ].join('\n\n');
 }
 

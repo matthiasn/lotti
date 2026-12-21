@@ -146,11 +146,24 @@ message says so. Should the journal itself refuse a dictated take, its audio
 file is left on the device rather than deleted, and the message then says
 only that transcribing failed. The check-ins sit
 on the page as a section under the read, one card per day.
+A recording is shown under the day it is about. Each recording's row has a
+day control for the day it was made and the three days before it. The agent
+files a recording itself only when its words name exactly one of those
+earlier days and nobody chose a day before. A goal that counts a habit also
+gets an offer from the agent to mark the habit done for a day the user
+named. The offer waits as a row in the agent's card on the goal page, with
+the same confirm and dismiss controls as a task agent's proposals, and is
+recorded only when the user accepts it. *Earlier day* on the card at the top of the page
+marks one of the last three days done by hand through the same write.
+The agent's read may open with up to two blocks, a one-line callout and the
+week's progress, drawn from an A2UI v1.0 surface the app builds. The card
+then shows the summary and the first action, with the rest behind Show more
+([ADR 0201](../../../docs/adr/0201-a-check-in-is-about-a-day-and-the-agent-offers-to-mark-it.md)).
 Asking the agent in chat to change its report — shorter, sectioned, less
 repetitive — rewrites the standing report itself rather than only answering in
 chat, and an explicit refusal to change it is respected.
 The report answers what the user said: a "From your check-ins" reflection
-sits with the summary, names the days of the check-ins it answers, and a
+sits behind the card's Show more, names the days of the check-ins it answers, and a
 wake that has check-ins the report never answered must answer at least one
 of them by name; the rest stay waiting for the next report (ADR 0152). For
 a goal whose check-ins are the point — a journal, whether measured by
@@ -461,6 +474,7 @@ Decisions: ADRs
 [0140](../../../docs/adr/0140-a-goal-is-constituted-by-its-charter-entries.md),
 [0141](../../../docs/adr/0141-a-goal-agent-keeps-a-fact-only-from-the-users-own-turn.md),
 [0194](../../../docs/adr/0194-a-goal-link-ties-a-task-to-the-goal-it-serves.md),
-[0195](../../../docs/adr/0195-a-promise-is-a-habit-with-a-cue.md).
+[0195](../../../docs/adr/0195-a-promise-is-a-habit-with-a-cue.md),
+[0201](../../../docs/adr/0201-a-check-in-is-about-a-day-and-the-agent-offers-to-mark-it.md).
 The runtime's knowledge concept is
 [knowledge/features/goals.md](../../../knowledge/features/goals.md).

@@ -1672,4 +1672,41 @@ void main() {
       },
     );
   });
+  test('goalCriteriaCountHabit finds a habit anywhere in the criteria, and '
+      'none in criteria that count something else', () {
+    const habit = GoalCriterion.habit(
+      criterionId: 'walk',
+      habitId: 'habit-walk',
+      window: GoalWindow.rollingDays(count: 7),
+      targetCount: 5,
+    );
+    const metric = GoalCriterion.metric(
+      criterionId: 'steps',
+      dataType: 'cumulative_step_count',
+      window: GoalWindow.rollingDays(count: 7),
+      aggregation: GoalAggregation.dailySumThenAverage,
+      target: 10000,
+    );
+
+    expect(goalCriteriaCountHabit(habit), isTrue);
+    expect(
+      goalCriteriaCountHabit(
+        const GoalCriterion.allOf(
+          criterionId: 'all',
+          criteria: [
+            metric,
+            GoalCriterion.anyOf(criterionId: 'any', criteria: [habit]),
+          ],
+        ),
+      ),
+      isTrue,
+    );
+    expect(goalCriteriaCountHabit(metric), isFalse);
+    expect(
+      goalCriteriaCountHabit(
+        const GoalCriterion.allOf(criterionId: 'all', criteria: [metric]),
+      ),
+      isFalse,
+    );
+  });
 }

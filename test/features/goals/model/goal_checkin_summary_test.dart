@@ -91,6 +91,98 @@ void main() {
     });
   });
 
+  group('the days a check-in is about', () {
+    GoalCheckInSummary about(List<DateTime> days) => GoalCheckInSummary(
+      id: 'goal-1:audio-1',
+      sourceEntryId: 'audio-1',
+      recordedAt: recordedAt,
+      whatHappened: 'Walked on Sunday and on Monday.',
+      aboutDays: days,
+    );
+
+    test('survive storage as calendar days', () {
+      final original = about([DateTime(2026, 8, 16), DateTime(2026, 8, 17)]);
+
+      expect(original.toContent()['aboutDays'], ['2026-08-16', '2026-08-17']);
+      expect(
+        GoalCheckInSummary.fromContent(
+          original.id,
+          jsonDecode(jsonEncode(original.toContent())) as Map<String, Object?>,
+        )!.aboutDays,
+        original.aboutDays,
+      );
+    });
+
+    test('are left out of what is stored when the words name none, and a '
+        'summary stored before the field existed reads as naming none', () {
+      final content = summary().toContent();
+
+      expect(content.containsKey('aboutDays'), isFalse);
+      expect(
+        GoalCheckInSummary.fromContent('goal-1:audio-1', content)!.aboutDays,
+        isEmpty,
+      );
+    });
+
+    test('are read once each, oldest first, and anything that is no day is '
+        'left out rather than failing the read', () {
+      expect(
+        goalAboutDays([
+          '2026-08-17',
+          'yesterday',
+          '2026-08-16',
+          '2026-08-17',
+          '2026-02-31',
+          17,
+          null,
+        ]),
+        [DateTime(2026, 8, 16), DateTime(2026, 8, 17)],
+      );
+      for (final value in <Object?>[
+        null,
+        '2026-08-17',
+        7,
+        const <String, Object?>{},
+      ]) {
+        expect(goalAboutDays(value), isEmpty, reason: '$value');
+      }
+    });
+
+    test('filedUnder adds the day the check-in is filed under, keeping '
+        'every slot and the days its words name', () {
+      final original = GoalCheckInSummary(
+        id: 'goal-1:audio-1',
+        sourceEntryId: 'audio-1',
+        recordedAt: recordedAt,
+        whatHappened: 'Walked.',
+        committedTo: 'walk again',
+        blockers: 'rain',
+        mood: 'glad',
+        asks: 'remind me',
+        sourceDigest: 'digest',
+        ownWords: true,
+        aboutDays: [DateTime(2026, 8, 17)],
+      );
+
+      final filed = original.filedUnder(DateTime.utc(2026, 8, 15));
+
+      expect(filed.aboutDays, [DateTime(2026, 8, 15), DateTime(2026, 8, 17)]);
+      expect(filed.toContent()..remove('aboutDays'), {
+        ...original.toContent()..remove('aboutDays'),
+      });
+      expect(filed.ownWords, isTrue);
+      expect(filed.id, original.id);
+    });
+
+    test('filedUnder changes nothing without a filed day, or for a day the '
+        'words already name', () {
+      final original = about([DateTime(2026, 8, 17)]);
+
+      expect(original.filedUnder(null), same(original));
+      expect(original.filedUnder(DateTime.utc(2026, 8, 17)), same(original));
+    });
+  });
+
   group('decoding a payload that cannot be trusted', () {
     Map<String, Object?> content({
       Object? source = 'audio-1',

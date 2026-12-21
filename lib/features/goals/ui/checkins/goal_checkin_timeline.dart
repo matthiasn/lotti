@@ -20,6 +20,7 @@ import 'package:lotti/features/goals/logic/goal_timeline_projection.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
+import 'package:lotti/features/goals/ui/checkins/goal_checkin_day.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_duration.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording_playback.dart';
@@ -303,13 +304,21 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
               : _nextGraceExpiry;
         }
         final kind = messages.goalCheckInKindVoice;
+        // Under another day than the one it was made on, the row says when
+        // it was recorded: its time alone would read as that day's.
+        final when = checkIn.backfilled
+            ? messages.goalCheckInRecordedOn(
+                DateFormat.MMMd(locale).format(checkIn.at.toLocal()),
+                time,
+              )
+            : time;
         return DesignSystemTimelineRow(
           key: ValueKey('goal-checkin-row-${checkIn.id}'),
           leading: const DesignSystemTimelineTile(icon: LottiIcons.mic),
-          meta: _meta(context, time, kind),
+          meta: _meta(context, when, kind),
           semanticsLabel: messages.goalTimelineRowLabel(
             kind,
-            time,
+            when,
             checkIn.transcript?.trim() ?? '',
           ),
           // The time this check-in counts for, correctable in place — the
@@ -319,7 +328,13 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              RecordingPlayback(checkIn.audio),
+              RecordingPlayback(
+                checkIn.audio,
+                // The day it is about, for a recording made a day or two
+                // late. On the play line, so it takes no width from the
+                // words.
+                trailing: GoalCheckInDayAction(checkIn: checkIn),
+              ),
               RecordingTranscript(
                 id: checkIn.id,
                 status: transcriptStatusOf(

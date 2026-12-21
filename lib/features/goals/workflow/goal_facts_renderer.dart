@@ -86,6 +86,7 @@ class GoalFactsRenderer {
     Map<String, Object?>? charter,
     Map<String, Object?>? knowledge,
     Map<String, Object?>? work,
+    Map<String, Object?>? habitDays,
     GoalBriefingLanguage? language,
   }) {
     final now = clock.now();
@@ -166,6 +167,9 @@ class GoalFactsRenderer {
       'knowledge': ?knowledge,
       // The tasks serving the goal, its next step first (ADR 0194).
       'work': ?work,
+      // Each habit over the last days, so the agent knows which days are
+      // open before it proposes marking one done (ADR 0201).
+      'habitDays': ?habitDays,
       'evaluation': {
         'referenceIsCurrentDay': _isToday(evaluationReference, now),
         'todayGuidance': _todayGuidanceJson(

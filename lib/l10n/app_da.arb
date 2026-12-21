@@ -729,7 +729,6 @@
   "agentTokenUsageThoughtsTokens": "Tanker",
   "agentTokenUsageTotalTokens": "Total",
   "agentTokenUsageWakeCount": "Vækninger",
-  "agentToolGoalRevisionLabel": "Forslag til måljustering",
   "agentUpdateIntervalDaily": "Én gang om dagen",
   "agentUpdateIntervalDecrease": "Opdater oftere",
   "agentUpdateIntervalHelp": "En ændring i projektet markerer resuméet som forældet; en af dine enheder opdaterer det ved næste opdateringstidspunkt. Opdater nu opdaterer det med det samme.",
@@ -1683,14 +1682,6 @@
   "categorySearchPlaceholder": "Søgekategorier…",
   "changeSetCardTitle": "Foreslåede ændringer",
   "changeSetConfirmAll": "Bekræft alt",
-  "changeSetConfirmAllPartialIssues": "{count, plural, =1{1 genstand havde delvise problemer} other{{count} genstande havde delvise problemer}}",
-  "@changeSetConfirmAllPartialIssues": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "changeSetConfirmError": "Undlod at ansøge om ændring",
   "changeSetItemConfirmed": "Ændring anvendt",
   "changeSetItemConfirmedWithWarning": "Anvendt med advarsel: {warning}",
@@ -3667,6 +3658,10 @@
   "goalCheckInAddTime": "Tilføj tid",
   "goalCheckInAddVoiceNote": "Tilføj en stemmenote",
   "goalCheckInClose": "Luk",
+  "goalCheckInDayAction": "Skift dag",
+  "goalCheckInDayChange": "Skift den dag, dette check-in handler om",
+  "goalCheckInDayRecorded": "Dagen for optagelsen",
+  "goalCheckInDayTitle": "Hvilken dag handler det om?",
   "goalCheckInDimensionsRated": "{count, plural, =1{1 dimension vurderet} other{{count} dimensioner vurderet}}",
   "goalCheckInDiscardDraft": "Kassér kladde",
   "goalCheckInDraftLocal": "Når du lukker, gemmes kladden på denne enhed.",
@@ -3677,6 +3672,7 @@
   "goalCheckInKindVoice": "Stemme-check-in",
   "goalCheckInMinutes": "{count} min",
   "goalCheckInNoteKeptSeparate": "Holdes adskilt fra din skrevne note",
+  "goalCheckInRecordedOn": "Optaget {date}, {time}",
   "goalCheckInRecorderBusyBody": "Stop den her, så gemmes den der, hvor den blev startet. Derefter kan du tale.",
   "goalCheckInSave": "Gem check-in",
   "goalCheckInsEmptyInvitation": "Fortæl din coach, hvad der faktisk sker — tredive sekunder, med dine egne ord, når det er værd at sige.",
@@ -3763,6 +3759,9 @@
   "goalDimensionRecordedByAgentDetails": "Sagt af dig, optaget af {agentName}, {recordedAt}",
   "goalDimensionRollingAverageRow": "{name} · 7-dages gennemsnit",
   "goalDominantIssueBadge": "{dimensionName} har brug for opmærksomhed",
+  "goalEarlierDayAction": "Tidligere dag",
+  "goalEarlierDayMarked": "Markeret som gjort for {day}",
+  "goalEarlierDaysTitle": "Markér en tidligere dag som gjort",
   "goalFormAddDimension": "Tilføj dimension",
   "goalFormAddSignal": "Tilføj noget at følge",
   "goalFormBloodPressureSource": "Systolisk og diastolisk · mmHg · 7-dages gennemsnit",
@@ -3858,6 +3857,7 @@
   "goalFormYourMeasurables": "Dine målbare",
   "goalHabitCheckOffAction": "Markér som gjort",
   "goalHabitCheckOffSuggestion": "{dimension} registreret i dag — vil du markere vanen som gjort?",
+  "goalHabitDoneProposalSummary": "Markér som gjort: {title}, {day}",
   "goalHealthTrendDown": "Falder",
   "goalHealthTrendFlat": "Holder stabilt",
   "goalHealthTrendUp": "Stiger",

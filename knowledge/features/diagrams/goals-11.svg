@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 432" width="584" height="432" role="img" aria-labelledby="goals-11-title goals-11-desc" data-source-hash="f9859edaacad702d">
-<title id="goals-11-title">Recall</title>
-<desc id="goals-11-desc">State machine covering Undigested, Digested, Outdated.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 628 800" width="628" height="800" role="img" aria-labelledby="goals-11-title goals-11-desc" data-source-hash="2df51d0762ce9f93">
+<title id="goals-11-title">The briefing language</title>
+<desc id="goals-11-desc">Flowchart covering AgentConfig.languageCode, a supported, chosen: e.g. fr (French), GoalRepository.journalLanguage:, a supported, journal: e.g. de (German) and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,19 +83,26 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="584" height="432" rx="10"/>
-<path class="edge" d="M216,40 L216,148" marker-end="url(#ah)"/>
-<path class="edge" d="M216,188 L216,360" marker-end="url(#ah)"/>
-<path class="edge" d="M240,360 L240,328 Q240,320 248,320 L381,320 Q389,320 389,312 L389,216 Q389,208 381,208 L378,208 Q370,208 370,200 L370,188" marker-end="url(#ah)"/>
-<path class="edge" d="M404,188 L404,326 Q404,334 396,334 L272,334 Q264,334 264,342 L264,360" marker-end="url(#ah)"/>
-<path class="edge focal" d="M192,373.3 L180.7,373.3 Q174,373.3 174,380 L174,380 Q174,386.7 180.7,386.7 L192,386.7" marker-end="url(#ahf)"/>
-<rect class="mask" x="66" y="84" width="144" height="20" rx="3"/><text class="label" x="138" y="97.2" text-anchor="middle">first note of the month</text>
-<rect class="mask" x="58" y="232" width="152" height="68" rx="3"/><text class="label" x="134" y="245.2" text-anchor="middle">automatic wake, month</text><text class="label" x="134" y="261.2" text-anchor="middle">finished</text><text class="label" x="134" y="277.2" text-anchor="middle">or notes beyond the</text><text class="label" x="134" y="293.2" text-anchor="middle">verbatim ones</text>
-<rect class="mask" x="231" y="240" width="152" height="52" rx="3"/><text class="label" x="307" y="253.2" text-anchor="middle">a note it has not seen</text><text class="label" x="307" y="269.2" text-anchor="middle">or a check-in it was not</text><text class="label" x="307" y="285.2" text-anchor="middle">checked against</text>
-<rect class="mask" x="411" y="232" width="148" height="68" rx="3"/><text class="label" x="485" y="245.2" text-anchor="middle">automatic wake</text><text class="label" x="485" y="261.2" text-anchor="middle">rewrites it</text><text class="label" x="485" y="277.2" text-anchor="middle">from notes, earlier text</text><text class="label" x="485" y="293.2" text-anchor="middle">and the month's words</text>
-<rect class="mask" x="24" y="354" width="144" height="52" rx="3"/><text class="label" x="96" y="367.2" text-anchor="middle">notes pruned after 180</text><text class="label" x="96" y="383.2" text-anchor="middle">days</text><text class="label" x="96" y="399.2" text-anchor="middle">(text and ids stay)</text>
-<circle class="dot" cx="216" cy="32" r="7"/>
-<rect class="node" x="158" y="148" width="116" height="40" rx="6"/><text class="name" x="216" y="171.8" text-anchor="middle">Undigested</text>
-<rect class="node focal" x="192" y="360" width="96" height="40" rx="6"/><text class="name" x="240" y="383.8" text-anchor="middle">Digested</text>
-<rect class="node" x="337" y="148" width="100" height="40" rx="6"/><text class="name" x="387" y="171.8" text-anchor="middle">Outdated</text>
+<rect class="bg" x="0" y="0" width="628" height="800" rx="10"/>
+<path class="edge" d="M297,100 L297,144" marker-end="url(#ah)"/>
+<path class="edge" d="M270,204 L270,216 Q270,224 262,224 L221,224 Q213,224 213,232 L213,416 Q213,424 205,424 L134,424 Q126,424 126,432 L126,458" marker-end="url(#ah)"/>
+<path class="edge" d="M324,204 L324,312" marker-end="url(#ah)"/>
+<path class="edge" d="M324,404 L324,448" marker-end="url(#ah)"/>
+<path class="edge" d="M300,508 L300,520 Q300,528 292,528 L261,528 Q253,528 253,536 L253,634" marker-end="url(#ah)"/>
+<path class="edge" d="M348,508 L348,520 Q348,528 356,528 L485,528 Q493,528 493,536 L493,616" marker-end="url(#ah)"/>
+<path class="edge" d="M126,498 L126,704 Q126,712 134,712 L207,712 Q215,712 215,720 L215,736" marker-end="url(#ah)"/>
+<path class="edge" d="M253,674 L253,736" marker-end="url(#ah)"/>
+<path class="edge" d="M493,692 L493,704 Q493,712 485,712 L299,712 Q291,712 291,720 L291,736" marker-end="url(#ah)"/>
+<rect class="mask" x="175" y="248" width="32" height="20" rx="3"/><text class="label" x="191" y="261.2" text-anchor="middle">yes</text>
+<rect class="mask" x="331" y="248" width="124" height="20" rx="3"/><text class="label" x="393" y="261.2" text-anchor="middle">no / unknown code</text>
+<rect class="mask" x="215" y="552" width="32" height="20" rx="3"/><text class="label" x="231" y="565.2" text-anchor="middle">yes</text>
+<rect class="mask" x="335" y="552" width="152" height="20" rx="3"/><text class="label" x="411" y="565.2" text-anchor="middle">no / read failed (logged)</text>
+<rect class="node" x="205" y="24" width="184" height="76" rx="6"/><text class="name mono" style="font-size:13px" x="297" y="48.3" text-anchor="middle">AgentConfig.</text><text class="name mono" style="font-size:13px" x="297" y="67.3" text-anchor="middle">languageCode</text><text class="sub" x="297" y="84.2" text-anchor="middle">(the goal's agent identity)</text>
+<path class="node" d="M237,144 L357,144 L377,174 L357,204 L237,204 L217,174 z"/><text class="name" x="297" y="169.8" text-anchor="middle">a supported</text><text class="sub" x="297" y="186.7" text-anchor="middle">language picked?</text>
+<rect class="node" x="24" y="458" width="204" height="40" rx="6"/><text class="name" x="126" y="481.8" text-anchor="middle">chosen: e.g. fr (French)</text>
+<rect class="node" x="234" y="312" width="180" height="92" rx="6"/><text class="name mono" style="font-size:13px" x="324" y="336.3" text-anchor="middle">GoalRepository.</text><text class="name mono" style="font-size:13px" x="324" y="355.3" text-anchor="middle">journalLanguage:</text><text class="sub" x="324" y="372.2" text-anchor="middle">goal row → its category →</text><text class="sub mono" style="font-size:11px" x="324" y="388.2" text-anchor="middle">defaultLanguageCode</text>
+<path class="node" d="M272,448 L376,448 L396,478 L376,508 L272,508 L252,478 z"/><text class="name" x="324" y="473.8" text-anchor="middle">a supported</text><text class="sub" x="324" y="490.7" text-anchor="middle">language?</text>
+<rect class="node" x="147" y="634" width="212" height="40" rx="6"/><text class="name" x="253" y="657.8" text-anchor="middle">journal: e.g. de (German)</text>
+<rect class="node" x="383" y="616" width="220" height="76" rx="6"/><text class="name" x="493" y="640.3" text-anchor="middle">unset: the language of the</text><text class="name" x="493" y="659.3" text-anchor="middle">user's</text><text class="sub" x="493" y="676.2" text-anchor="middle">own words; English when none</text>
+<rect class="node focal" x="177" y="736" width="152" height="40" rx="6"/><text class="name" x="253" y="759.8" text-anchor="middle">FACTS language</text>
 </svg>

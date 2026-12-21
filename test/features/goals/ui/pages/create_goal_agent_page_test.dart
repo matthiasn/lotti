@@ -17,6 +17,7 @@ import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
+import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/categories/repository/categories_repository.dart';
 import 'package:lotti/features/categories/state/categories_list_controller.dart';
 import 'package:lotti/features/categories/ui/widgets/category_field_row.dart';
@@ -4302,15 +4303,15 @@ void main() {
       const CreateGoalAgentPage(agentId: 'goal-1'),
       overrides: [
         ...overrides(editSpec: current),
-        selfTargetedPendingChangeSetsProvider('goal-1').overrideWith((ref) {
+        selfTargetedSuggestionListProvider('goal-1').overrideWith((ref) {
           pendingReads++;
-          return Future.syncValue([]);
+          return Future.syncValue(const UnifiedSuggestionList.empty());
         }),
       ],
     );
     addTearDown(harness.container.dispose);
     final subscription = harness.container.listen(
-      selfTargetedPendingChangeSetsProvider('goal-1'),
+      selfTargetedSuggestionListProvider('goal-1'),
       (_, _) {},
       fireImmediately: true,
     );
