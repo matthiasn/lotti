@@ -10,7 +10,8 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
 - **Opens on now, with the year receding.** Pulling down drifts back in time;
   the wheel, the arrow and page keys, and the year strip at the bottom travel
   too. A readout says which date is in focus and how many weeks back it is.
-  Enter or Space opens the card in front.
+  Left and right pick among the cards in view, and Enter or Space opens the
+  pick, or the card in front.
 - **Shows what ran through the year.** A project or a trip is a current that
   brightens in the weeks it took time and ends where it was finished. A person
   is a current that lights up at each contact and joins a trip they came

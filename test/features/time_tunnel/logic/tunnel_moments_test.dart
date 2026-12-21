@@ -225,6 +225,39 @@ void main() {
       expect(front(0)?.moment.id, 'near');
     });
 
+    test('the drawn cards are the ones with a placement, in date order', () {
+      List<String> drawn(double cameraZ) => [
+        for (final card in tunnelDrawnCards(
+          placed,
+          TunnelProjection(size: tunnelDesignSize, cameraZ: cameraZ),
+          depths,
+        ))
+          card.moment.id,
+      ];
+      expect(drawn(0), ['near', 'middle']);
+      expect(drawn(depths.zOf(byId('far').tau)), ['far']);
+      expect(drawn(depths.total), isEmpty);
+    });
+
+    test(
+      'two cards at one timestamp are both drawn; the first is in front',
+      () {
+        final twins = _place([
+          _moment('first', DateTime(2026, 12, 15)),
+          _moment('second', DateTime(2026, 12, 15)),
+        ]);
+        final projection = TunnelProjection(
+          size: tunnelDesignSize,
+          cameraZ: depths.zOf(twins.first.tau),
+        );
+        expect(
+          tunnelDrawnCards(twins, projection, depths).map((c) => c.moment.id),
+          ['first', 'second'],
+        );
+        expect(tunnelFrontCard(twins, projection, depths)?.moment.id, 'first');
+      },
+    );
+
     test('is none where no card is drawn', () {
       // Far behind the last card: every card has passed the camera.
       expect(front(depths.total), isNull);

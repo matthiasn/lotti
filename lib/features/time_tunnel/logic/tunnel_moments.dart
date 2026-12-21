@@ -127,6 +127,16 @@ double tunnelCardNearness(double screenScale) => tunnelSmoothStep(
   (screenScale - tunnelCardAppearScale) / tunnelCardAppearRange,
 );
 
+/// The cards drawn right now, in the order of [moments].
+List<TunnelPlacedMoment> tunnelDrawnCards(
+  List<TunnelPlacedMoment> moments,
+  TunnelProjection projection,
+  TunnelDepths depths,
+) => [
+  for (final placed in moments)
+    if (tunnelCardPlacement(placed, projection, depths) != null) placed,
+];
+
 /// The card to open from the keyboard: of the cards drawn right now, the
 /// most legible one, and of two alike the nearer. Null when none is drawn.
 TunnelPlacedMoment? tunnelFrontCard(

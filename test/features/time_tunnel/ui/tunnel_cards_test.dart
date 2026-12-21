@@ -47,6 +47,7 @@ void main() {
       WidgetTester tester,
       TunnelPlacedMoment placed, {
       VoidCallback? onTap,
+      bool chosen = false,
     }) => tester.pumpWidget(
       makeTestableWidgetNoScroll(
         Scaffold(
@@ -54,6 +55,7 @@ void main() {
             child: TunnelCard(
               placed: placed,
               order: 0,
+              chosen: chosen,
               whenLine: 'Nov 5',
               onTap: onTap ?? () {},
             ),
@@ -137,6 +139,39 @@ void main() {
       expect(_dot, findsOneWidget);
       await pump(tester, _placed(mark: TunnelMark.shrink));
       expect(_dot, findsNothing);
+    });
+
+    testWidgets('wears a ring while the keyboard has picked it', (
+      tester,
+    ) async {
+      Container card() => tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byType(TunnelCard),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      await pump(tester, _placed());
+      expect(card().foregroundDecoration, isNull);
+      expect(
+        tester.getSemantics(find.byType(TunnelCard)),
+        isNot(isSemantics(isSelected: true)),
+      );
+      final size = tester.getSize(find.byType(TunnelCard));
+
+      await pump(tester, _placed(), chosen: true);
+      final ring = card().foregroundDecoration! as BoxDecoration;
+      expect(
+        (ring.border! as Border).top.color,
+        dsTokensLight.colors.interactive.enabled,
+      );
+      expect(
+        tester.getSemantics(find.byType(TunnelCard)),
+        isSemantics(isSelected: true, isButton: true),
+      );
+      // Drawn over the card: the ring moves nothing.
+      expect(tester.getSize(find.byType(TunnelCard)), size);
     });
 
     testWidgets('is one button, labelled with its title and date', (

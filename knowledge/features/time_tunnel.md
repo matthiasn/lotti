@@ -5,7 +5,7 @@ description: One year of the journal as a scene to travel through. Where each dr
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-12-21T19:35:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-21T20:20:00Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -153,8 +153,12 @@ The camera stops a fixed *depth* short of the year's end (`maxTau`), not a
 share of the last week. A last week made deep by marks would otherwise keep
 its oldest cards too far away to ever turn from a point of light into a card.
 
-Arrow and page keys travel. Enter and Space open `tunnelFrontCard`: of the
-cards drawn right now the most legible one, and of two alike the nearer.
+Up, down and the page keys travel. Left and right pick among
+`tunnelDrawnCards`, the cards drawn right now, and the pick wears a ring; that
+is how two cards at the same depth are both reached. The first press rings the
+card in front. Enter and Space open the
+pick. With no pick, or one that has left the scene, they open
+`tunnelFrontCard`: the most legible card, and of two alike the nearer.
 
 With reduced motion the release velocity is dropped and a mode switch applies
 at once.
@@ -223,9 +227,12 @@ flowchart LR
   so the mark syncs and an edit that lands meanwhile is kept.
 - **The scene responds before the write returns.** `setMark` rebuilds the
   year from the sources it already holds.
-- **A failed save takes back only its own mark**, to the mark the moment had
-  before, and only while that mark is still the one shown. A later mark on
-  any memory stays. An error is logged, not thrown: nobody awaits a tap.
+- **Saves run one after another**, in the order asked, so storage ends on
+  the mark asked for last whichever card instance asked.
+- **Only the latest request for a memory rolls back**, and to the mark that
+  is stored, not to an earlier unsaved one. An older save that fails late
+  changes nothing, even when the newer request set the same mark again. An
+  error is logged, not thrown: nobody awaits a tap.
 - **The opened card saves one mark at a time** and shows the stored mark
   again when a save fails, so the next tap repeats the request.
 

@@ -136,7 +136,7 @@ void main() {
 
   test('a save that fails late leaves a newer mark alone', () async {
     // Regression: the failed save restored the whole year from before it
-    // started, wiping a mark that was set and saved in the meantime.
+    // started, wiping a mark that was set in the meantime.
     await load();
     final notifier = container.read(tunnelYearControllerProvider.notifier);
     final first = Completer<bool>();
@@ -146,13 +146,87 @@ void main() {
 
     final slow = notifier.setMark('liftoff', TunnelMark.mattered);
     // Meanwhile: the same memory is marked again, and another one too.
-    expect(await notifier.setMark('liftoff', TunnelMark.shrink), isTrue);
-    expect(await notifier.setMark('snow', TunnelMark.mattered), isTrue);
+    final again = notifier.setMark('liftoff', TunnelMark.shrink);
+    final other = notifier.setMark('snow', TunnelMark.mattered);
+    expect(moment('liftoff').mark, TunnelMark.shrink);
+    expect(moment('snow').mark, TunnelMark.mattered);
 
     first.complete(false);
     expect(await slow, isFalse);
+    expect(await again, isTrue);
+    expect(await other, isTrue);
     expect(moment('liftoff').mark, TunnelMark.shrink);
     expect(moment('snow').mark, TunnelMark.mattered);
+  });
+
+  test('the same mark set again survives an older save of it that '
+      'fails', () async {
+    // Regression: the roll-back compared mark values, so a failed first
+    // "mattered" took back a later "mattered" that was saved.
+    await load();
+    final notifier = container.read(tunnelYearControllerProvider.notifier);
+    final answers = [Completer<bool>(), Completer<bool>()];
+    var asked = 0;
+    when(
+      () => repository.setMark('liftoff', TunnelMark.mattered),
+    ).thenAnswer((_) => answers[asked++].future);
+
+    final first = notifier.setMark('liftoff', TunnelMark.mattered);
+    final cleared = notifier.setMark('liftoff', TunnelMark.none);
+    final second = notifier.setMark('liftoff', TunnelMark.mattered);
+
+    answers[0].complete(false);
+    expect(await first, isFalse);
+    expect(await cleared, isTrue);
+    answers[1].complete(true);
+    expect(await second, isTrue);
+    expect(moment('liftoff').mark, TunnelMark.mattered);
+  });
+
+  test('saves reach storage one after another, in the order asked', () async {
+    await load();
+    final notifier = container.read(tunnelYearControllerProvider.notifier);
+    final first = Completer<bool>();
+    final order = <TunnelMark>[];
+    when(() => repository.setMark('liftoff', any())).thenAnswer((invocation) {
+      final mark = invocation.positionalArguments[1] as TunnelMark;
+      order.add(mark);
+      return mark == TunnelMark.mattered
+          ? first.future
+          : Future.syncValue(true);
+    });
+
+    final slow = notifier.setMark('liftoff', TunnelMark.mattered);
+    final next = notifier.setMark('liftoff', TunnelMark.shrink);
+    await pumpEventQueue();
+    // The second save waits for the first, so storage cannot end on the
+    // older mark.
+    expect(order, [TunnelMark.mattered]);
+
+    first.complete(true);
+    expect(await slow, isTrue);
+    expect(await next, isTrue);
+    expect(order, [TunnelMark.mattered, TunnelMark.shrink]);
+  });
+
+  test('when the latest save fails, the year shows the last mark that was '
+      'stored', () async {
+    await load();
+    final notifier = container.read(tunnelYearControllerProvider.notifier);
+    await notifier.setMark('liftoff', TunnelMark.shrink);
+    when(
+      () => repository.setMark('liftoff', TunnelMark.mattered),
+    ).thenAnswer((_) async => false);
+    when(
+      () => repository.setMark('liftoff', TunnelMark.none),
+    ).thenAnswer((_) async => false);
+
+    // Two failures in a row: not back to the first one's unsaved mark.
+    final first = notifier.setMark('liftoff', TunnelMark.mattered);
+    final second = notifier.setMark('liftoff', TunnelMark.none);
+    expect(await first, isFalse);
+    expect(await second, isFalse);
+    expect(moment('liftoff').mark, TunnelMark.shrink);
   });
 
   test(

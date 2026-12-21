@@ -19,10 +19,14 @@ class TunnelCard extends StatelessWidget {
     required this.order,
     required this.whenLine,
     required this.onTap,
+    this.chosen = false,
     super.key,
   });
 
   final TunnelPlacedMoment placed;
+
+  /// Whether the keyboard has picked this card: it wears a ring.
+  final bool chosen;
 
   /// Its place among the year's cards, newest first.
   final int order;
@@ -47,6 +51,7 @@ class TunnelCard extends StatelessWidget {
       label: '${moment.title}, $whenLine',
       // Read in date order, wherever the cards float on screen.
       sortKey: OrdinalSortKey(order.toDouble()),
+      selected: chosen,
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
@@ -54,6 +59,16 @@ class TunnelCard extends StatelessWidget {
         onTap: onTap,
         child: Container(
           width: placed.cardWidth,
+          // Over the card, so the ring moves no text.
+          foregroundDecoration: chosen
+              ? BoxDecoration(
+                  border: Border.all(
+                    color: paper.colors.interactive.enabled,
+                    width: paper.spacing.step1,
+                  ),
+                  borderRadius: BorderRadius.all(radius),
+                )
+              : null,
           decoration: BoxDecoration(
             color: placed.color,
             borderRadius: BorderRadius.all(radius),
@@ -162,8 +177,12 @@ class TunnelCardLayer extends StatelessWidget {
     required this.motion,
     required this.whenLineFor,
     required this.onOpen,
+    this.chosenId,
     super.key,
   });
+
+  /// The moment the keyboard has picked, if any.
+  final String? chosenId;
 
   final TunnelScene scene;
   final TunnelMotionController motion;
@@ -180,6 +199,7 @@ class TunnelCardLayer extends StatelessWidget {
             key: ValueKey(placed.moment.id),
             placed: placed,
             order: order,
+            chosen: placed.moment.id == chosenId,
             whenLine: whenLineFor(placed.moment),
             onTap: () => onOpen(placed),
           ),

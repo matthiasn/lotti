@@ -43,6 +43,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   final FocusNode _focus = FocusNode(debugLabel: 'timeTunnel');
   final TunnelStyle _style = TunnelStyle.fromTokens(dsTokensDark);
   TunnelScene? _scene;
+
+  /// The card the left and right keys picked; Enter opens it.
+  String? _chosenId;
   TunnelLabels? _labels;
   Object? _labelsKey;
 
@@ -148,20 +151,42 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
-      // The keys that travel bring a card to the front; these open it.
+    final opens =
+        key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space;
+    final older = key == LogicalKeyboardKey.arrowLeft;
+    if (opens || older || key == LogicalKeyboardKey.arrowRight) {
+      // Up and down travel and bring cards to the front. Left and right pick
+      // among the cards drawn, so two at the same depth can both be reached;
+      // Enter and Space open the pick, or the card in front.
       final scene = _scene;
       final size = node.context?.size;
-      if (scene == null || size == null || event is KeyRepeatEvent) {
-        return KeyEventResult.ignored;
-      }
-      final front = tunnelFrontCard(
+      if (scene == null || size == null) return KeyEventResult.ignored;
+      final projection = TunnelProjection(
+        size: size,
+        cameraZ: _motion.cameraZ,
+      );
+      final drawn = tunnelDrawnCards(
         scene.moments,
-        TunnelProjection(size: size, cameraZ: _motion.cameraZ),
+        projection,
         _motion.depths,
       );
-      if (front == null) return KeyEventResult.ignored;
-      _open(front);
+      if (drawn.isEmpty) return KeyEventResult.ignored;
+      final picked = drawn.indexWhere((p) => p.moment.id == _chosenId);
+      final at = picked >= 0
+          ? picked
+          : drawn.indexOf(
+              tunnelFrontCard(drawn, projection, _motion.depths)!,
+            );
+      if (opens) {
+        if (event is! KeyRepeatEvent) _open(drawn[at]);
+      } else {
+        // The first press shows where the pick is: on the card in front.
+        // The cards run newest first.
+        final next = picked < 0
+            ? at
+            : (at + (older ? 1 : -1)).clamp(0, drawn.length - 1);
+        setState(() => _chosenId = drawn[next].moment.id);
+      }
       return KeyEventResult.handled;
     }
     final steps = switch (key) {
@@ -272,6 +297,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                         motion: _motion,
                         whenLineFor: (moment) => _whenLine(context, moment),
                         onOpen: _open,
+                        chosenId: _chosenId,
                       ),
                     ),
                   ],

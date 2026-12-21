@@ -304,6 +304,102 @@ void main() {
     );
   });
 
+  testWidgets('left and right pick among the cards drawn, so two at one '
+      'timestamp can both be opened', (tester) async {
+    // Regression: two cards at the same depth tie for the front, so Enter
+    // only ever opened the first of them.
+    final at = DateTime(2026, 12, 15, 12);
+    await pump(
+      tester,
+      loads: [
+        () async => buildTunnelYear(
+          TunnelSources(
+            now: penguinTunnelNow,
+            events: [
+              TunnelEventSource(id: 'dive', at: at, title: 'Morning dive'),
+              TunnelEventSource(id: 'nap', at: at, title: 'Long nap'),
+            ],
+          ),
+        ),
+      ],
+    );
+    final order = [
+      for (final card in tester.widgetList<TunnelCard>(find.byType(TunnelCard)))
+        card.placed.moment.id,
+    ];
+    String title(String id) => id == 'dive' ? 'Morning dive' : 'Long nap';
+    String? chosen() => tester
+        .widgetList<TunnelCard>(find.byType(TunnelCard))
+        .where((card) => card.chosen)
+        .map((card) => card.placed.moment.id)
+        .singleOrNull;
+    Future<void> opens(String id) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(TunnelOpenedCard),
+          matching: find.text(title(id)),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+    }
+
+    // Nothing picked: Enter opens the card in front, and no card has a ring.
+    expect(chosen(), isNull);
+    await opens(order.first);
+
+    // The first press rings the card in front; the next one moves on.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(chosen(), order.first);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(chosen(), order.last);
+    await opens(order.last);
+
+    // The ends hold.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(chosen(), order.last);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(chosen(), order.first);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(chosen(), order.first);
+    await opens(order.first);
+  });
+
+  testWidgets('a pick that has left the scene falls back to the card in '
+      'front', (tester) async {
+    await pump(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    final picked = tester
+        .widgetList<TunnelCard>(find.byType(TunnelCard))
+        .singleWhere((card) => card.chosen)
+        .placed
+        .moment;
+
+    // Half a year on, that card is long gone.
+    await tester.drag(find.byType(TimeTunnelPage), const Offset(0, 1700));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(TunnelOpenedCard), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TunnelOpenedCard),
+        matching: find.text(picked.title),
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('Enter does nothing where no card is drawn', (tester) async {
     await pump(
       tester,
