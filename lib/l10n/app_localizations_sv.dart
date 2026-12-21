@@ -6659,6 +6659,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String documentProposalDefaultValue(String value) {
+    return '$value · standard';
+  }
+
+  @override
   String get documentProposalDismiss => 'Avfärda';
 
   @override
@@ -6717,6 +6722,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get documentProposalSourcesLabel => 'Källor';
+
+  @override
+  String get documentProposalThinkingHint =>
+      'Högre nivåer tänker längre: bättre svar, men långsammare och dyrare.';
 
   @override
   String get documentProposalWritten => 'Dokumentet är skrivet';

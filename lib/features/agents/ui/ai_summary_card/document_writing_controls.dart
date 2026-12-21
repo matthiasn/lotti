@@ -11,6 +11,7 @@ import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
 import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_widget.dart';
 import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
+import 'package:lotti/features/ai/ui/inference_profile_thinking_level_field.dart';
 import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_labels.dart';
 import 'package:lotti/features/ai/util/image_processing_utils.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
@@ -38,11 +39,17 @@ abstract final class DocumentWritingControlsKeys {
 /// What a document will be written with, as the writing call resolves it:
 /// the skill, and the model the user chose or else the default — the
 /// skill's own model, else the high-end thinking model of profile
-/// `profileId` (ADR 0187).
+/// `profileId` (ADR 0187) — with where it runs and how hard it thinks.
+///
+/// `defaultThinkingMode` is the level the call uses when the user picks
+/// none: the profile's own for its high-end slot, else null for the model
+/// row's saved one.
 typedef DocumentWriting = ({
   DocumentSkill? skill,
   AiConfigModel? model,
+  AiConfigInferenceProvider? provider,
   String? defaultModelName,
+  GeminiThinkingMode? defaultThinkingMode,
 });
 
 /// Reads the [DocumentWriting] of [skillId] with [modelId] chosen (null for
@@ -69,12 +76,65 @@ DocumentWriting watchDocumentWriting(
         _ => null,
       };
   final defaultModel = model(defaultModelId);
+  final writer = model(modelId) ?? defaultModel;
+  final provider = writer == null
+      ? null
+      : ref.watch(aiConfigByIdProvider(writer.inferenceProviderId)).value;
+  // The profile's level belongs to the model of its high-end slot, wherever
+  // the choice came from: a card names its model even when it is the default.
+  // Any other model is its row, at its saved level.
+  final usesProfileSlot =
+      writer != null &&
+      profile is AiConfigInferenceProfile &&
+      writer.id == profile.thinkingHighEndModelId;
   return (
     skill: skill,
-    model: model(modelId) ?? defaultModel,
+    model: writer,
+    provider: provider is AiConfigInferenceProvider ? provider : null,
     defaultModelName: defaultModel?.name,
+    defaultThinkingMode: usesProfileSlot
+        ? profile.thinkingLevels[ProfileThinkingSlot.thinkingHighEnd]
+        : null,
   );
 }
+
+/// The thinking levels [writing]'s model takes, none when Lotti does not set
+/// its thinking.
+List<GeminiThinkingMode> documentWritingThinkingLevels(
+  DocumentWriting writing,
+) {
+  final model = writing.model;
+  return model == null
+      ? const []
+      : thinkingLevelsFor(
+          writing.provider?.inferenceProviderType,
+          model.providerModelId,
+        );
+}
+
+/// The thinking level the user chose, or null to leave the default — also
+/// when [chosen] is not one [writing]'s model takes, as after the model
+/// changed.
+GeminiThinkingMode? documentWritingThinkingChoice(
+  DocumentWriting writing,
+  GeminiThinkingMode? chosen,
+) => chosen != null && documentWritingThinkingLevels(writing).contains(chosen)
+    ? chosen
+    : null;
+
+/// The level to write with, which a call records with its other choices: the
+/// user's choice, else the profile's own for the high-end slot, else the model
+/// row's saved level as it is now — so a saved draft keeps showing the level
+/// it was written with, however the row changes after. Null where Lotti does
+/// not set the model's thinking.
+GeminiThinkingMode? documentWritingThinkingToSend(
+  DocumentWriting writing,
+  GeminiThinkingMode? chosen,
+) => documentWritingThinkingLevels(writing).isEmpty
+    ? null
+    : documentWritingThinkingChoice(writing, chosen) ??
+          writing.defaultThinkingMode ??
+          writing.model?.geminiThinkingMode;
 
 /// Whether [writing]'s model can be shown the task's images.
 bool documentWritingTakesImages(DocumentWriting writing) =>
@@ -173,7 +233,8 @@ class DocumentSkillField extends ConsumerWidget {
 }
 
 /// What a new document is written with besides its skill — the model with
-/// where it runs, what besides the task it reads, and, for a model that
+/// where it runs and, for a model whose thinking Lotti sets, how hard it
+/// thinks, what besides the task it reads, and, for a model that
 /// takes images, which of the task's images it is shown — shared by a
 /// proposal's review card and the new-document sheet (ADR 0187, ADR 0188).
 ///
@@ -189,8 +250,10 @@ class DocumentWritingControls extends ConsumerWidget {
     required this.sources,
     required this.imageIds,
     required this.onModelChanged,
+    required this.onThinkingModeChanged,
     required this.onSourcesChanged,
     required this.onImagesChanged,
+    this.thinkingMode,
     this.enabled = true,
     this.locked = false,
     super.key,
@@ -205,6 +268,11 @@ class DocumentWritingControls extends ConsumerWidget {
   final Set<DocumentSource> sources;
   final Set<String> imageIds;
   final ValueChanged<String?> onModelChanged;
+
+  /// The thinking level chosen for this document; null writes with the
+  /// default. [onThinkingModeChanged] hands back a new choice.
+  final GeminiThinkingMode? thinkingMode;
+  final ValueChanged<GeminiThinkingMode> onThinkingModeChanged;
   final ValueChanged<Set<DocumentSource>> onSourcesChanged;
   final ValueChanged<Set<String>> onImagesChanged;
   final bool enabled;
@@ -222,10 +290,8 @@ class DocumentWritingControls extends ConsumerWidget {
     );
     final defaultName = writing.defaultModelName;
     final model = writing.model;
-    final provider = model == null
-        ? null
-        : ref.watch(aiConfigByIdProvider(model.inferenceProviderId)).value;
-    final runsWhere = provider is AiConfigInferenceProvider
+    final provider = writing.provider;
+    final runsWhere = provider != null
         ? ProviderConfig.runsOnThisDevice(provider)
               ? messages.documentProposalRunsLocally(provider.name)
               : messages.documentProposalRunsInCloud(provider.name)
@@ -274,6 +340,33 @@ class DocumentWritingControls extends ConsumerWidget {
             required: defaultName == null,
             onModelSelected: onModelChanged,
           ),
+        // Only for a model whose thinking Lotti sets. The card spaces it as
+        // a field of its own, and eases it in or out when another model
+        // changes whether there is one, so what follows does not jump.
+        AnimatedSize(
+          duration: MotionDurations.short4,
+          alignment: Alignment.topCenter,
+          child: documentWritingThinkingLevels(writing).isEmpty
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: EdgeInsets.only(top: tokens.spacing.step4),
+                  child: ProfileThinkingLevelField(
+                    modelId: model?.id,
+                    level: documentWritingThinkingChoice(
+                      writing,
+                      thinkingMode,
+                    ),
+                    // The same snapshot Generate sends, not the field's own
+                    // read of the model list.
+                    defaultLevel:
+                        writing.defaultThinkingMode ??
+                        writing.model?.geminiThinkingMode,
+                    enabled: editable,
+                    inCard: true,
+                    onChanged: onThinkingModeChanged,
+                  ),
+                ),
+        ),
         SizedBox(height: tokens.spacing.step5),
         // Labelled as the fields above are.
         Text(

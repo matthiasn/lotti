@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
@@ -65,6 +66,9 @@ class NewDocumentDraft extends ChangeNotifier {
   /// another; null writes the document by hand.
   String? skillId = documentSkillGeneralId;
   String? modelId;
+
+  /// The thinking level chosen for the model on show; null keeps the default.
+  GeminiThinkingMode? thinkingMode;
   Set<DocumentSource>? sources;
   Set<String> imageIds = const {};
   bool busy = false;
@@ -252,11 +256,18 @@ class _NewDocumentSheetState extends ConsumerState<NewDocumentSheet> {
         skillId: _draft.skillId,
         modelId: _draft.modelId,
         profileId: profileId,
+        thinkingMode: _draft.thinkingMode,
         sources: _draft.sources ?? DocumentSource.values.toSet(),
         imageIds: _draft.imageIds,
         enabled: !_draft.busy,
         locked: draftSaved,
-        onModelChanged: (id) => _draft.update(() => _draft.modelId = id),
+        onModelChanged: (id) => _draft.update(() {
+          _draft.modelId = id;
+          // Each model takes its own levels.
+          _draft.thinkingMode = null;
+        }),
+        onThinkingModeChanged: (mode) =>
+            _draft.update(() => _draft.thinkingMode = mode),
         onSourcesChanged: (next) => _draft.update(() => _draft.sources = next),
         onImagesChanged: (next) => _draft.update(() => _draft.imageIds = next),
       ),
@@ -288,6 +299,10 @@ class _NewDocumentSheetState extends ConsumerState<NewDocumentSheet> {
                   imageIds: documentWritingTakesImages(writing)
                       ? _draft.imageIds
                       : const {},
+                  thinkingMode: documentWritingThinkingToSend(
+                    writing,
+                    _draft.thinkingMode,
+                  ),
                 )
               : null,
         ),
@@ -297,6 +312,8 @@ class _NewDocumentSheetState extends ConsumerState<NewDocumentSheet> {
 
   void _chooseSkill(String? id) => _draft.update(() {
     _draft.skillId = id;
+    // Another skill may write with another model.
+    _draft.thinkingMode = null;
     _draft.error = null;
   });
 
@@ -367,6 +384,7 @@ class _NewDocumentSheetState extends ConsumerState<NewDocumentSheet> {
   Future<void> _generate(
     String? profileId, {
     required Set<String> imageIds,
+    required GeminiThinkingMode? thinkingMode,
   }) async {
     final messages = context.messages;
     final messenger = ScaffoldMessenger.of(context);
@@ -378,6 +396,9 @@ class _NewDocumentSheetState extends ConsumerState<NewDocumentSheet> {
     _draft.update(() {
       _draft.busy = true;
       _draft.error = null;
+      // Kept with the draft, so a retry after a failed save still shows the
+      // level the text was written with, whatever the model row says by then.
+      _draft.thinkingMode = thinkingMode;
     });
     String? documentId;
     try {
@@ -392,6 +413,7 @@ class _NewDocumentSheetState extends ConsumerState<NewDocumentSheet> {
           'request': _draft.request.text,
           'skillId': ?_draft.skillId,
           'modelId': ?_draft.modelId,
+          'thinkingMode': ?thinkingMode?.name,
           'profileId': ?profileId,
           // Left out while every source is on: the call reads them all.
           if (sources != null)

@@ -227,6 +227,7 @@ abstract final class AgentToolRegistry {
     TaskAgentToolNames.proposeDocument: {
       'skillId',
       'modelId',
+      'thinkingMode',
       'profileId',
       'sources',
       'imageIds',

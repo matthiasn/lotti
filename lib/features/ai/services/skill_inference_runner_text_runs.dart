@@ -19,6 +19,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
     required AiArtifactReference output,
     Set<DocumentSource>? sources,
     List<String>? imageIds,
+    GeminiThinkingMode? thinkingMode,
   }) async {
     final target = await _documentTarget(skill, profile);
     final task = await _aiInputRepository.getEntity(taskId);
@@ -39,7 +40,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
         skill: framed,
       ),
       target: target,
-      thinkingMode: _thinkingModeForTarget(target, null),
+      thinkingMode: _thinkingModeForTarget(target, thinkingMode),
       source: task,
       entryContent: request,
       taskId: taskId,

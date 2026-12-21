@@ -16,6 +16,7 @@ abstract final class GeminiThinkingModePickerModal {
     required GeminiThinkingMode selectedMode,
     String? title,
     List<GeminiThinkingMode> modes = GeminiThinkingMode.values,
+    GeminiThinkingMode? defaultMode,
   }) {
     return ModalUtils.showSinglePageModal<GeminiThinkingMode>(
       context: context,
@@ -24,6 +25,7 @@ abstract final class GeminiThinkingModePickerModal {
       builder: (modalContext) => GeminiThinkingModePickerContent(
         selectedMode: selectedMode,
         modes: modes,
+        defaultMode: defaultMode,
         onChanged: (mode) => Navigator.of(modalContext).pop(mode),
       ),
     );
@@ -35,6 +37,7 @@ class GeminiThinkingModePickerContent extends StatelessWidget {
     required this.selectedMode,
     required this.onChanged,
     this.modes = GeminiThinkingMode.values,
+    this.defaultMode,
     super.key,
   });
 
@@ -43,6 +46,9 @@ class GeminiThinkingModePickerContent extends StatelessWidget {
 
   /// The levels to offer: a model takes only some of them.
   final List<GeminiThinkingMode> modes;
+
+  /// The level a choice starts at, marked as the default in its row.
+  final GeminiThinkingMode? defaultMode;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +60,11 @@ class GeminiThinkingModePickerContent extends StatelessWidget {
           for (final mode in modes)
             DesignSystemSelectionRow(
               key: ValueKey('gemini-thinking-${mode.name}'),
-              title: label(context, mode),
+              title: mode == defaultMode
+                  ? context.messages.documentProposalDefaultValue(
+                      label(context, mode),
+                    )
+                  : label(context, mode),
               subtitle: description(context, mode),
               type: DesignSystemSelectionRowType.singleSelect,
               selected: mode == selectedMode,

@@ -21,8 +21,10 @@ import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_widget.dart';
+import 'package:lotti/features/ai/ui/inference_profile_thinking_level_field.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
@@ -308,6 +310,7 @@ void main() {
         'skillId': documentSkillMeetingSummaryId,
         'modelId': 'm-writer',
         'profileId': 'profile-1',
+        'thinkingMode': null,
         'sources': null,
         'imageIds': null,
       });
@@ -439,6 +442,7 @@ void main() {
         'skillId': skillPromptGenId,
         'modelId': 'm-writer',
         'profileId': 'profile-1',
+        'thinkingMode': null,
         'sources': null,
         'imageIds': null,
       });
@@ -850,6 +854,297 @@ void main() {
         expect(find.byType(ReferenceImageTile), findsNothing);
         expect(find.textContaining('Images to show the model'), findsNothing);
         expect(await confirmedImageIds(tester), isNull);
+      },
+    );
+  });
+
+  group('thinking level', () {
+    final mistral = AiTestDataFactory.createTestProvider(
+      id: 'p-mistral',
+      name: 'Penguin Mistral',
+      type: InferenceProviderType.mistral,
+    );
+    AiConfigModel mistralModel(
+      String id,
+      String name,
+      String providerModelId, {
+      GeminiThinkingMode saved = GeminiThinkingMode.low,
+    }) =>
+        (model(
+          id,
+          name,
+          provider: 'p-mistral',
+        ) as AiConfigModel).copyWith(
+          providerModelId: providerModelId,
+          geminiThinkingMode: saved,
+        );
+    // Always reasons: levels low and high, a picker.
+    final flash = mistralModel('m-flash', 'Flash Five', 'mistral-5-flash');
+    // Off or on: a switch.
+    final medium = mistralModel(
+      'm-medium',
+      'Medium Three',
+      'mistral-medium-3-5',
+    );
+    // Graded: low, medium and high.
+    final large = mistralModel(
+      'm-large',
+      'Large Four',
+      'mistral-large-4-0',
+      saved: GeminiThinkingMode.medium,
+    );
+    final thinkingProfile = AiConfig.inferenceProfile(
+      id: 'profile-thinking',
+      name: 'Thinking profile',
+      createdAt: DateTime(2026, 12, 13),
+      thinkingModelId: 'm-fast',
+      thinkingHighEndModelId: 'm-flash',
+      thinkingLevels: const {
+        ProfileThinkingSlot.thinkingHighEnd: GeminiThinkingMode.high,
+      },
+    );
+
+    setUp(() {
+      final byId = <String, AiConfig>{
+        'profile-thinking': thinkingProfile,
+        'm-flash': flash,
+        'm-medium': medium,
+        'm-large': large,
+        'm-writer': writer,
+        'p-mistral': mistral,
+        'p1': cloud,
+      };
+      when(() => repository.getConfigById(any())).thenAnswer(
+        (invocation) async => byId[invocation.positionalArguments.first],
+      );
+      when(
+        () => repository.watchConfigsByType(AiConfigType.model),
+      ).thenAnswer((_) => Stream.value([flash, medium, large, writer]));
+      when(
+        () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
+      ).thenAnswer((_) => Stream.value([mistral, cloud]));
+    });
+
+    PendingSuggestion thinkingProposal({
+      String? modelId,
+      String? thinkingMode,
+    }) {
+      final base = proposal(profileId: 'profile-thinking', modelId: modelId);
+      final item = base.item.copyWith(
+        args: {
+          ...base.item.args,
+          'thinkingMode': ?thinkingMode,
+        },
+      );
+      return PendingSuggestion(
+        changeSet: base.changeSet.copyWith(items: [item]),
+        itemIndex: 0,
+        item: item,
+        fingerprint: 'fp-doc',
+      );
+    }
+
+    Future<Map<String, Object?>> confirmedChoices(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+      return verify(
+            () => service.confirmItem(
+              any(),
+              0,
+              choices: captureAny(named: 'choices'),
+            ),
+          ).captured.single
+          as Map<String, Object?>;
+    }
+
+    // Two providers: the picker asks for the provider first.
+    Future<void> chooseModel(
+      WidgetTester tester,
+      String providerName,
+      String name,
+    ) async {
+      await tester.tap(find.text('Flash Five · default'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(providerName).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      "shows the profile's own level for the default model, and confirms it "
+      'although the model is named',
+      (tester) async {
+        await pump(tester, thinkingProposal());
+
+        expect(find.text('Thinking level'), findsOneWidget);
+        expect(find.text('High · default'), findsOneWidget);
+        final choices = await confirmedChoices(tester);
+        expect(choices['modelId'], 'm-flash');
+        expect(choices['thinkingMode'], 'high');
+      },
+    );
+
+    testWidgets(
+      'the card spaces the level as a field of its own, a step4 below the '
+      "model's helper line, and the level says what it costs",
+      (tester) async {
+        await pump(tester, thinkingProposal());
+
+        final tokens = tester
+            .element(find.byType(ProfileThinkingLevelField))
+            .designTokens;
+        final padding = tester.widget<Padding>(
+          find
+              .ancestor(
+                of: find.byType(ProfileThinkingLevelField),
+                matching: find.byType(Padding),
+              )
+              .first,
+        );
+        expect(padding.padding, EdgeInsets.only(top: tokens.spacing.step4));
+        expect(find.byType(AnimatedSize), findsWidgets);
+        expect(
+          find.text(
+            'Higher levels think longer: better answers, but slower and '
+            'costlier.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'a level picked from the model takes over, and is what is confirmed',
+      (tester) async {
+        await pump(tester, thinkingProposal());
+
+        await tester.tap(find.text('High · default'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Low').last);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Low'), findsOneWidget);
+        expect((await confirmedChoices(tester))['thinkingMode'], 'low');
+      },
+    );
+
+    testWidgets(
+      'choosing the default model again keeps the profile level it had',
+      (tester) async {
+        await pump(tester, thinkingProposal());
+
+        await chooseModel(tester, 'Penguin Mistral', 'Flash Five');
+
+        expect(find.text('High · default'), findsOneWidget);
+        final choices = await confirmedChoices(tester);
+        expect(choices['modelId'], 'm-flash');
+        expect(choices['thinkingMode'], 'high');
+      },
+    );
+
+    testWidgets(
+      'a model that thinks off or on gets a switch, flipped for this '
+      'document only',
+      (tester) async {
+        await pump(tester, thinkingProposal());
+        await chooseModel(tester, 'Penguin Mistral', 'Medium Three');
+
+        expect(find.text('Think before answering · default'), findsOneWidget);
+        // The model row's saved level: off.
+        await tester.tap(find.text('Think before answering · default'));
+        await tester.pumpAndSettle();
+
+        expect((await confirmedChoices(tester))['thinkingMode'], 'high');
+      },
+    );
+
+    testWidgets(
+      'a model the row saved a level for shows it where the profile has none',
+      (tester) async {
+        await pump(tester, thinkingProposal());
+        await chooseModel(tester, 'Penguin Mistral', 'Large Four');
+        expect(find.text('Medium · default'), findsOneWidget);
+        // The row's level, recorded so a saved draft keeps showing it.
+        expect((await confirmedChoices(tester))['thinkingMode'], 'medium');
+      },
+    );
+
+    testWidgets(
+      'choosing another model drops the level picked for the first',
+      (tester) async {
+        await pump(tester, thinkingProposal());
+        await tester.tap(find.text('High · default'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Low').last);
+        await tester.pumpAndSettle();
+
+        await chooseModel(tester, 'Penguin Mistral', 'Large Four');
+
+        // The saved level of the model row, not the profile's or the pick.
+        expect(find.text('Medium · default'), findsOneWidget);
+        final choices = await confirmedChoices(tester);
+        expect(choices['modelId'], 'm-large');
+        expect(choices['thinkingMode'], 'medium');
+      },
+    );
+
+    testWidgets(
+      'choosing another skill drops the level picked for the model',
+      (tester) async {
+        await pump(tester, thinkingProposal());
+        await tester.tap(find.text('High · default'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Low').last);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(DocumentWritingControlsKeys.skillField));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(DocumentWritingControlsKeys.skill(skillPromptGenId)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('High · default'), findsOneWidget);
+        expect((await confirmedChoices(tester))['thinkingMode'], 'high');
+      },
+    );
+
+    testWidgets(
+      'a model whose thinking Lotti does not set has no level to show or send',
+      (tester) async {
+        await pump(tester, thinkingProposal());
+        await chooseModel(tester, 'Penguin Cloud', 'Writer Pro');
+
+        expect(find.text('Thinking level'), findsNothing);
+        expect(find.text('Think before answering · default'), findsNothing);
+        expect((await confirmedChoices(tester))['thinkingMode'], isNull);
+      },
+    );
+
+    testWidgets(
+      'a saved draft shows the level it was written with, fixed, and sends '
+      'no choices',
+      (tester) async {
+        await pump(
+          tester,
+          thinkingProposal(modelId: 'm-large', thinkingMode: 'medium'),
+          draftSaved: true,
+        );
+
+        expect(find.text('Medium'), findsOneWidget);
+        await tester.tap(find.text('Medium'));
+        await tester.pumpAndSettle();
+        expect(find.text('High · default'), findsNothing);
+
+        await tester.ensureVisible(
+          find.byKey(DocumentProposalCardKeys.generate),
+        );
+        await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+        await tester.pumpAndSettle();
+        verify(() => service.confirmItem(any(), 0)).called(1);
       },
     );
   });

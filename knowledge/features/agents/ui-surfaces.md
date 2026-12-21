@@ -5,7 +5,7 @@ description: The AI summary card and its proposal choreography, the internals pa
 resource: ../../../lib/features/agents/ui
 tags: [agents, ui, motion, accessibility]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T02:15:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-21T12:45:00Z }
 stale_after: 2027-03-13
 sources:
   - id: document-writing-controls
@@ -225,7 +225,8 @@ Contents:
   Generate waits for both recovery reads. If either fails, Try again
   repeats only the local reads. A new generation also requires a skill
   and model. The card confirms the skill, the displayed model ID (even
-  for the default), the profile ID and any source selection. A chat
+  for the default), its thinking level where Lotti sets one for the model,
+  the profile ID and any source selection. A chat
   proposal without a profile uses the task's profile. A failure leaves
   the card with a toast. The success toast offers Copy for the written
   text. When an earlier attempt stopped before

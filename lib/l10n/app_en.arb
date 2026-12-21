@@ -4424,6 +4424,15 @@
       }
     }
   },
+  "documentProposalDefaultValue": "{value} · default",
+  "@documentProposalDefaultValue": {
+    "description": "A value a proposed document starts with when the user picks none, such as its thinking level; {value} is the value",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "documentProposalDismiss": "Dismiss",
   "@documentProposalDismiss": {
     "description": "Button that rejects a proposed document"
@@ -4507,6 +4516,10 @@
   "documentProposalSourcesLabel": "Sources",
   "@documentProposalSourcesLabel": {
     "description": "Label over what a proposed document is written from"
+  },
+  "documentProposalThinkingHint": "Higher levels think longer: better answers, but slower and costlier.",
+  "@documentProposalThinkingHint": {
+    "description": "One line under a proposed document's thinking level: what a higher level costs"
   },
   "documentProposalWritten": "Document written",
   "@documentProposalWritten": {

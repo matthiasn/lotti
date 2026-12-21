@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
@@ -115,6 +116,10 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
   /// with the default displayed when Generate is pressed.
   String? _modelId;
 
+  /// The thinking level the user chose here, for the model on show; null
+  /// writes with the default level.
+  GeminiThinkingMode? _thinkingMode;
+
   /// The sources the user left on; null keeps every one.
   Set<DocumentSource>? _sources;
 
@@ -151,6 +156,8 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
         _arg('profileId') ??
         ref.watch(subjectProfileIdProvider(widget.taskId)).value;
     final modelId = draftSaved ? _arg('modelId') : _modelId;
+    final savedThinkingMode = GeminiThinkingMode.values
+        .asNameMap()[_arg('thinkingMode')];
     final writing = watchDocumentWriting(
       ref,
       skillId: skillId,
@@ -213,7 +220,11 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
           DocumentSkillField(
             skillId: skillId,
             enabled: !_busy && !draftSaved,
-            onChanged: (id) => setState(() => _skillId = id),
+            onChanged: (id) => setState(() {
+              _skillId = id;
+              // Another skill may write with another model.
+              _thinkingMode = null;
+            }),
           ),
           SizedBox(height: tokens.spacing.step4),
           DocumentWritingControls(
@@ -221,11 +232,18 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
             skillId: skillId,
             modelId: modelId,
             profileId: profileId,
+            thinkingMode: draftSaved ? savedThinkingMode : _thinkingMode,
             sources: sources,
             imageIds: imageIds,
             enabled: !_busy,
             locked: draftSaved,
-            onModelChanged: (id) => setState(() => _modelId = id),
+            onModelChanged: (id) => setState(() {
+              _modelId = id;
+              // Each model takes its own levels.
+              _thinkingMode = null;
+            }),
+            onThinkingModeChanged: (mode) =>
+                setState(() => _thinkingMode = mode),
             onSourcesChanged: (next) => setState(() => _sources = next),
             onImagesChanged: (next) => setState(() => _imageIds = next),
           ),
@@ -273,6 +291,10 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
                             : {
                                 'skillId': skillId,
                                 'modelId': resolvedModelId,
+                                'thinkingMode': documentWritingThinkingToSend(
+                                  writing,
+                                  _thinkingMode,
+                                )?.name,
                                 'profileId': profileId,
                                 'sources': _sources
                                     ?.map((source) => source.name)

@@ -6757,6 +6757,11 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String documentProposalDefaultValue(String value) {
+    return '$value · výchozí';
+  }
+
+  @override
   String get documentProposalDismiss => 'Zahodit';
 
   @override
@@ -6815,6 +6820,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get documentProposalSourcesLabel => 'Zdroje';
+
+  @override
+  String get documentProposalThinkingHint =>
+      'Vyšší úrovně přemýšlejí déle: lepší odpovědi, ale pomaleji a dráž.';
 
   @override
   String get documentProposalWritten => 'Dokument je napsaný';

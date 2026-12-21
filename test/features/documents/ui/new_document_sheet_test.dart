@@ -88,6 +88,7 @@ void main() {
       versionId: any(named: 'versionId'),
       sources: any(named: 'sources'),
       imageIds: any(named: 'imageIds'),
+      thinkingMode: any(named: 'thinkingMode'),
     ),
   ).thenAnswer((_) => outcome());
 
@@ -935,4 +936,175 @@ void main() {
       expect(find.text('elsewhere'), findsOneWidget);
     },
   );
+
+  group('thinking level', () {
+    final mistral = AiTestDataFactory.createTestProvider(
+      id: 'p-mistral',
+      name: 'Penguin Mistral',
+      type: InferenceProviderType.mistral,
+    );
+    AiConfigModel mistralModel(
+      String id,
+      String name,
+      String providerModelId,
+    ) => AiConfig.model(
+      id: id,
+      name: name,
+      providerModelId: providerModelId,
+      inferenceProviderId: 'p-mistral',
+      createdAt: DateTime(2026, 12, 13),
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: true,
+    ) as AiConfigModel;
+    final flash = mistralModel('m-flash', 'Flash Five', 'mistral-5-flash');
+    final large = mistralModel(
+      'm-large',
+      'Large Four',
+      'mistral-large-4-0',
+    ).copyWith(geminiThinkingMode: GeminiThinkingMode.medium);
+    final thinkingProfile = AiConfig.inferenceProfile(
+      id: 'profile-thinking',
+      name: 'Thinking profile',
+      createdAt: DateTime(2026, 12, 13),
+      thinkingModelId: 'm-fast',
+      thinkingHighEndModelId: 'm-flash',
+      thinkingLevels: const {
+        ProfileThinkingSlot.thinkingHighEnd: GeminiThinkingMode.high,
+      },
+    );
+
+    setUp(() {
+      final byId = <String, AiConfig>{
+        'profile-thinking': thinkingProfile,
+        'm-flash': flash,
+        'm-large': large,
+        'p-mistral': mistral,
+      };
+      when(() => repository.getConfigById(any())).thenAnswer(
+        (invocation) async => byId[invocation.positionalArguments.first],
+      );
+      when(
+        () => repository.watchConfigsByType(AiConfigType.model),
+      ).thenAnswer((_) => Stream.value([flash, large]));
+      when(
+        () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
+      ).thenAnswer((_) => Stream.value([mistral]));
+    });
+
+    Future<GeminiThinkingMode?> generatedWith(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(NewDocumentSheetKeys.generate));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
+      await tester.pumpAndSettle();
+      return verify(
+            () => generator.generate(
+              taskId: any(named: 'taskId'),
+              skillId: any(named: 'skillId'),
+              modelId: any(named: 'modelId'),
+              profileId: any(named: 'profileId'),
+              request: any(named: 'request'),
+              versionId: any(named: 'versionId'),
+              sources: any(named: 'sources'),
+              imageIds: any(named: 'imageIds'),
+              thinkingMode: captureAny(named: 'thinkingMode'),
+            ),
+          ).captured.single
+          as GeminiThinkingMode?;
+    }
+
+    Future<void> pickLow(WidgetTester tester) async {
+      await tester.tap(find.text('High · default'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Low').last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      "the profile's level shows and is written with, until another is "
+      'picked',
+      (tester) async {
+        await open(tester, profileId: 'profile-thinking');
+        await fill(tester);
+        expect(find.text('Thinking level'), findsOneWidget);
+        expect(find.text('High · default'), findsOneWidget);
+
+        await pickLow(tester);
+
+        expect(find.text('Low'), findsOneWidget);
+        expect(await generatedWith(tester), GeminiThinkingMode.low);
+      },
+    );
+
+    testWidgets(
+      "with none picked, the profile's level is what is written with",
+      (tester) async {
+        await open(tester, profileId: 'profile-thinking');
+        await fill(tester);
+
+        expect(await generatedWith(tester), GeminiThinkingMode.high);
+      },
+    );
+
+    testWidgets('another skill drops the level picked', (tester) async {
+      await open(tester, profileId: 'profile-thinking');
+      await fill(tester);
+      await pickLow(tester);
+
+      await chooseSkill(tester, documentSkillMeetingSummaryId);
+      await tester.enterText(
+        find.byKey(NewDocumentSheetKeys.requestField),
+        'Sum up the roll-call.',
+      );
+      await tester.pump();
+
+      expect(find.text('High · default'), findsOneWidget);
+      expect(await generatedWith(tester), GeminiThinkingMode.high);
+    });
+
+    testWidgets('another model drops the level picked', (tester) async {
+      await open(tester, profileId: 'profile-thinking');
+      await fill(tester);
+      await pickLow(tester);
+
+      await tester.tap(find.text('Flash Five · default'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Large Four').last);
+      await tester.pumpAndSettle();
+
+      // Large Four's row saves medium and the profile's high is Flash's alone.
+      expect(find.text('Medium · default'), findsOneWidget);
+      expect(await generatedWith(tester), GeminiThinkingMode.medium);
+    });
+
+    testWidgets(
+      'a generate that does not finish keeps the level it was written with',
+      (tester) async {
+        when(
+          () => generator.generate(
+            taskId: any(named: 'taskId'),
+            skillId: any(named: 'skillId'),
+            modelId: any(named: 'modelId'),
+            profileId: any(named: 'profileId'),
+            request: any(named: 'request'),
+            versionId: any(named: 'versionId'),
+            sources: any(named: 'sources'),
+            imageIds: any(named: 'imageIds'),
+            thinkingMode: any(named: 'thinkingMode'),
+          ),
+        ).thenThrow(StateError('writing failed'));
+        await open(tester, profileId: 'profile-thinking');
+        await fill(tester);
+        expect(find.text('High · default'), findsOneWidget);
+
+        await tester.ensureVisible(find.byKey(NewDocumentSheetKeys.generate));
+        await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
+        await tester.pumpAndSettle();
+
+        // Recorded with the draft: the level in force, no longer "default".
+        expect(find.text('High'), findsOneWidget);
+        expect(find.text('High · default'), findsNothing);
+      },
+    );
+  });
 }

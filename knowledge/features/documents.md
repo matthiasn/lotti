@@ -5,7 +5,7 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-12-17T22:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-21T12:45:00Z }
 stale_after: 2027-04-03
 sources:
   - id: skill-sheet
@@ -464,6 +464,20 @@ flowchart TD
   task profile's high-end thinking model, and every source on, so a clear
   choice is one tap; the user can change any of them and presses Generate;
   the sources left on there are the only ones the call reads (ADR 0188).
+  Under the model, for a model whose thinking Lotti sets
+  (`thinkingLevelsFor`: Mistral, DeepSeek V4.1 Flash on Melious, Gemini 3), a
+  switch or a level picker (`ProfileThinkingLevelField`, `inCard`) shows how
+  hard it thinks, with a line on what a higher level costs. It reads
+  "· default" until the user picks a level — the profile's level for its
+  high-end slot where that slot's model writes, else the model row's saved
+  one — and the picker's sheet marks the same row. A level picked there goes
+  out as the `thinkingMode` choice, is dropped if the model does not take
+  it, and reaches the runner as the per-call override of
+  `_thinkingModeForTarget`; choosing another skill or model drops the pick,
+  and none is sent for a model whose thinking Lotti does not set. The level in force, the model row's included, is recorded with the other choices, so a saved draft keeps the level it was written with. The card
+  owns the field's spacing (a step4 gap above, like its other fields) and
+  eases it in and out (`AnimatedSize`) so what follows does not jump. The New
+  document sheet has the same field.
   The task itself is always read, so it is said under Sources, not offered
   as a chip. For a model that takes images, the task's linked images
   (`taskDocumentImagesProvider`) follow as thumbnails, none picked, at most
