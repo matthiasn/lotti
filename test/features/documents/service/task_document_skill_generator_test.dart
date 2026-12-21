@@ -51,6 +51,7 @@ void main() {
         output: any(named: 'output'),
         sources: any(named: 'sources'),
         imageIds: any(named: 'imageIds'),
+        thinkingMode: any(named: 'thinkingMode'),
       ),
     ).thenAnswer(
       (_) async => const SkillDocumentDraft(
@@ -76,6 +77,7 @@ void main() {
     String? modelId,
     Set<DocumentSource>? sources,
     List<String>? imageIds,
+    GeminiThinkingMode? thinkingMode,
   }) => generator().generate(
     taskId: 'task-1',
     skillId: skillId,
@@ -85,6 +87,7 @@ void main() {
     versionId: 'version-9',
     sources: sources,
     imageIds: imageIds,
+    thinkingMode: thinkingMode,
   );
 
   AiConfigSkill writtenWith() =>
@@ -136,6 +139,25 @@ void main() {
       ),
     ).captured.single;
     expect(sources, {DocumentSource.linkedTasks});
+  });
+
+  test('the thinking level the user chose goes to the writing call', () async {
+    await generate(thinkingMode: GeminiThinkingMode.high);
+    await generate();
+
+    final levels = verify(
+      () => runner.generateTaskDocument(
+        skill: any(named: 'skill'),
+        profile: any(named: 'profile'),
+        taskId: any(named: 'taskId'),
+        request: any(named: 'request'),
+        output: any(named: 'output'),
+        sources: any(named: 'sources'),
+        imageIds: any(named: 'imageIds'),
+        thinkingMode: captureAny(named: 'thinkingMode'),
+      ),
+    ).captured;
+    expect(levels, [GeminiThinkingMode.high, null]);
   });
 
   test('the images the user picked are the ones the call is shown', () async {

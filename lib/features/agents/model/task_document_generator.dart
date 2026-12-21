@@ -1,3 +1,4 @@
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/model/skill_document_draft.dart';
 
 /// What writes a proposed document once the user starts it: the writing
@@ -11,8 +12,9 @@ abstract interface class TaskDocumentGenerator {
   /// [profileId] names. [versionId] is the version the text will be stored
   /// as, so the call's cost is attributed to it. [sources] narrows what the
   /// call reads besides the task; null reads everything the skill reads.
-  /// [imageIds] are task images the model is shown as well; null shows it
-  /// none.
+  /// [thinkingMode] is how hard the model thinks for this run, where Lotti
+  /// sets that; null keeps the profile's or the model's own level. [imageIds]
+  /// are task images the model is shown as well; null shows it none.
   ///
   /// Every choice is checked again here: a skill or model gone since the
   /// user reviewed the proposal refuses, and the proposal goes back to them.
@@ -25,6 +27,7 @@ abstract interface class TaskDocumentGenerator {
     required String versionId,
     Set<DocumentSource>? sources,
     List<String>? imageIds,
+    GeminiThinkingMode? thinkingMode,
   });
 }
 

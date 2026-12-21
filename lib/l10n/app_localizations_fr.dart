@@ -6755,6 +6755,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String documentProposalDefaultValue(String value) {
+    return '$value · par défaut';
+  }
+
+  @override
   String get documentProposalDismiss => 'Ignorer';
 
   @override
@@ -6814,6 +6819,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get documentProposalSourcesLabel => 'Sources';
+
+  @override
+  String get documentProposalThinkingHint =>
+      'Les niveaux élevés réfléchissent plus longtemps : de meilleures réponses, mais plus lentes et plus coûteuses.';
 
   @override
   String get documentProposalWritten => 'Document écrit';

@@ -43,6 +43,93 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
     ).resolvedProfile!;
 
     group('generateTaskDocument', () {
+      group('thinking level', () {
+        final mistral = testInferenceProvider(
+          id: 'p-mistral',
+          inferenceProviderType: InferenceProviderType.mistral,
+          name: 'Mistral',
+        );
+        ResolvedProfile flashProfile() => ResolvedProfile(
+          thinkingModelId: 'models/gemini-flash',
+          thinkingProvider: testInferenceProvider(id: 'p-flash'),
+          thinkingHighEndModelId: 'mistral-5-flash',
+          thinkingHighEndProvider: mistral,
+          // The profile's level for this slot, as ProfileResolver puts it
+          // on the model.
+          thinkingHighEndModel: AiConfig.model(
+            id: 'm-flash',
+            name: 'Flash Five',
+            providerModelId: 'mistral-5-flash',
+            inferenceProviderId: 'p-mistral',
+            createdAt: DateTime(2026, 12, 13),
+            inputModalities: const [Modality.text],
+            outputModalities: const [Modality.text],
+            isReasoningModel: true,
+            geminiThinkingMode: GeminiThinkingMode.medium,
+          ) as AiConfigModel,
+        );
+
+        Future<GeminiThinkingMode?> sentLevel({
+          GeminiThinkingMode? thinkingMode,
+        }) async {
+          stubTaskContext();
+          stubLoggingEvent();
+          when(
+            () => mockCloudRepo.generate(
+              any(),
+              model: any(named: 'model'),
+              temperature: any(named: 'temperature'),
+              baseUrl: any(named: 'baseUrl'),
+              apiKey: any(named: 'apiKey'),
+              provider: any(named: 'provider'),
+              systemMessage: any(named: 'systemMessage'),
+              geminiThinkingMode: any(named: 'geminiThinkingMode'),
+              impactCollector: any(named: 'impactCollector'),
+            ),
+          ).thenAnswer(
+            (_) => Stream.value(
+              makeStreamChunk('## Summary\nS\n\n## Document\nD'),
+            ),
+          );
+          await runner.generateTaskDocument(
+            skill: testPromptGenSkill,
+            profile: flashProfile(),
+            taskId: 'task-doc',
+            request: 'Notes.',
+            output: output,
+            thinkingMode: thinkingMode,
+          );
+          return verify(
+                () => mockCloudRepo.generate(
+                  any(),
+                  model: any(named: 'model'),
+                  temperature: any(named: 'temperature'),
+                  baseUrl: any(named: 'baseUrl'),
+                  apiKey: any(named: 'apiKey'),
+                  provider: any(named: 'provider'),
+                  systemMessage: any(named: 'systemMessage'),
+                  geminiThinkingMode: captureAny(named: 'geminiThinkingMode'),
+                  impactCollector: any(named: 'impactCollector'),
+                ),
+              ).captured.single
+              as GeminiThinkingMode?;
+        }
+
+        test(
+          'the level the user chose is the one the model is asked for',
+          () async {
+            expect(
+              await sentLevel(thinkingMode: GeminiThinkingMode.high),
+              GeminiThinkingMode.high,
+            );
+          },
+        );
+
+        test("with none chosen, the model's own level is asked for", () async {
+          expect(await sentLevel(), GeminiThinkingMode.medium);
+        });
+      });
+
       test(
         'an image file that cannot be read is logged and left out, and the '
         'document is still written, from the text alone',

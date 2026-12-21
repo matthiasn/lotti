@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/database/settings_db.dart';
@@ -79,6 +80,7 @@ void main() {
           versionId: any(named: 'versionId'),
           sources: any(named: 'sources'),
           imageIds: any(named: 'imageIds'),
+          thinkingMode: any(named: 'thinkingMode'),
         ),
       ).thenAnswer((invocation) async {
         generatedVersionIds.add(
@@ -155,6 +157,37 @@ void main() {
         {DocumentSource.linkedTasks},
         null,
       ]);
+    },
+  );
+
+  test(
+    'the thinking level the user chose goes to the writing call; a name '
+    'that is no level, or none, sends none',
+    () async {
+      await apply(withArgs: {...args, 'thinkingMode': 'high'});
+      await apply(
+        withEffect: const ChangeEffect(key: 'set-1:1'),
+        withArgs: {...args, 'thinkingMode': 'extreme'},
+      );
+      await apply(
+        withEffect: const ChangeEffect(key: 'set-1:2'),
+        withArgs: {...args}..remove('thinkingMode'),
+      );
+
+      final levels = verify(
+        () => generator.generate(
+          taskId: any(named: 'taskId'),
+          skillId: any(named: 'skillId'),
+          modelId: any(named: 'modelId'),
+          profileId: any(named: 'profileId'),
+          request: any(named: 'request'),
+          versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
+          imageIds: any(named: 'imageIds'),
+          thinkingMode: captureAny(named: 'thinkingMode'),
+        ),
+      ).captured;
+      expect(levels, [GeminiThinkingMode.high, null, null]);
     },
   );
 

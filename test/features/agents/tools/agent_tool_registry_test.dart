@@ -380,6 +380,7 @@ void main() {
           {
             'skillId': null,
             'modelId': 'm-writer',
+            'thinkingMode': 'high',
             'sources': ['linkedTasks'],
             'imageIds': ['image-1'],
           },
@@ -387,6 +388,7 @@ void main() {
         {
           'newTitle': 'Notes',
           'modelId': 'm-writer',
+          'thinkingMode': 'high',
           'sources': ['linkedTasks'],
           'imageIds': ['image-1'],
         },

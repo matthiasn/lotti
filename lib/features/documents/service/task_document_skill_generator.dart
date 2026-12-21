@@ -1,3 +1,4 @@
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/features/agents/model/task_document_generator.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
@@ -35,6 +36,7 @@ class TaskDocumentSkillGenerator implements TaskDocumentGenerator {
     required String versionId,
     Set<DocumentSource>? sources,
     List<String>? imageIds,
+    GeminiThinkingMode? thinkingMode,
   }) async {
     if (skillId == null) {
       return const TaskDocumentGenerationRefused('no writing skill is chosen');
@@ -68,6 +70,7 @@ class TaskDocumentSkillGenerator implements TaskDocumentGenerator {
         ),
         sources: sources,
         imageIds: imageIds,
+        thinkingMode: thinkingMode,
       );
     } on DocumentModelUnavailable {
       return const TaskDocumentGenerationRefused(

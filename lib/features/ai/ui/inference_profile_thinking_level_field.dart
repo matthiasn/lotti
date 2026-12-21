@@ -56,12 +56,30 @@ class ProfileThinkingLevelField extends ConsumerWidget {
     required this.modelId,
     required this.level,
     required this.onChanged,
+    this.defaultLevel,
+    this.enabled = true,
+    this.inCard = false,
     super.key,
   });
 
   final String? modelId;
+
+  /// The level picked here; null while none is, which shows [defaultLevel],
+  /// else the model row's saved level.
   final GeminiThinkingMode? level;
   final ValueChanged<GeminiThinkingMode> onChanged;
+
+  /// The level used while none is picked, where that is not the model row's:
+  /// a profile slot's own. Only a card says so, see [inCard].
+  final GeminiThinkingMode? defaultLevel;
+
+  /// Whether the level can be changed; off shows it fixed.
+  final bool enabled;
+
+  /// Sets the field as one of a card's: the card's type, a line saying what a
+  /// higher level costs, the level marked as the default while none is
+  /// picked, and no space of its own above — the card spaces its fields.
+  final bool inCard;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,7 +111,10 @@ class ProfileThinkingLevelField extends ConsumerWidget {
     if (levels.isEmpty) return const SizedBox.shrink();
 
     final messages = context.messages;
-    final current = level ?? model.geminiThinkingMode;
+    final tokens = context.designTokens;
+    final inherited = defaultLevel ?? model.geminiThinkingMode;
+    final current = level ?? inherited;
+    final isDefault = inCard && level == null;
     // Gemini 3 Pro's and Mistral 5's two levels both think: they get the
     // picker, since a switch shown off would still send a reasoning request.
     if (levels.length == 2 &&
@@ -102,43 +123,96 @@ class ProfileThinkingLevelField extends ConsumerWidget {
       final thinks = current.index >= GeminiThinkingMode.medium.index;
       void toggle(bool value) =>
           onChanged(value ? GeminiThinkingMode.high : GeminiThinkingMode.low);
-      return ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(messages.inferenceProfileThinkBeforeAnswering),
-        subtitle: Text(
-          messages.inferenceProfileThinkBeforeAnsweringDescription,
+      if (!inCard) {
+        return ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(messages.inferenceProfileThinkBeforeAnswering),
+          subtitle: Text(
+            messages.inferenceProfileThinkBeforeAnsweringDescription,
+          ),
+          trailing: DesignSystemToggle(
+            value: thinks,
+            semanticsLabel: messages.inferenceProfileThinkBeforeAnswering,
+            enabled: enabled,
+            onChanged: toggle,
+          ),
+          enabled: enabled,
+          onTap: () => toggle(!thinks),
+        );
+      }
+      final title = isDefault
+          ? messages.documentProposalDefaultValue(
+              messages.inferenceProfileThinkBeforeAnswering,
+            )
+          : messages.inferenceProfileThinkBeforeAnswering;
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: enabled ? () => toggle(!thinks) : null,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+                      color: tokens.colors.text.highEmphasis,
+                    ),
+                  ),
+                  SizedBox(height: tokens.spacing.step1),
+                  Text(
+                    messages.documentProposalThinkingHint,
+                    style: tokens.typography.styles.others.caption.copyWith(
+                      color: tokens.colors.text.mediumEmphasis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: tokens.spacing.step4),
+            DesignSystemToggle(
+              value: thinks,
+              semanticsLabel: title,
+              enabled: enabled,
+              onChanged: toggle,
+            ),
+          ],
         ),
-        trailing: DesignSystemToggle(
-          value: thinks,
-          semanticsLabel: messages.inferenceProfileThinkBeforeAnswering,
-          onChanged: toggle,
-        ),
-        onTap: () => toggle(!thinks),
       );
     }
 
     // A saved level the model does not take reads as the one it gets sent.
-    final shown = levels.contains(current)
-        ? current
-        : current.index >= GeminiThinkingMode.medium.index
+    GeminiThinkingMode sent(GeminiThinkingMode mode) => levels.contains(mode)
+        ? mode
+        : mode.index >= GeminiThinkingMode.medium.index
         ? levels.last
         : levels.first;
+    final shown = sent(current);
+    final shownLabel = GeminiThinkingModePickerContent.label(context, shown);
     final field = SettingsPickerField(
       label: messages.inferenceProfileThinkingLevel,
-      valueText: GeminiThinkingModePickerContent.label(context, shown),
+      valueText: isDefault
+          ? messages.documentProposalDefaultValue(shownLabel)
+          : shownLabel,
+      helperText: inCard ? messages.documentProposalThinkingHint : null,
+      enabled: enabled,
       onTap: () async {
         final picked = await GeminiThinkingModePickerModal.show(
           context: context,
           selectedMode: shown,
+          defaultMode: inCard ? sent(inherited) : null,
           title: messages.inferenceProfileThinkingLevel,
           modes: levels,
         );
         if (picked != null) onChanged(picked);
       },
     );
-    return Padding(
-      padding: EdgeInsets.only(top: context.designTokens.spacing.step3),
-      child: field,
-    );
+    return inCard
+        ? field
+        : Padding(
+            padding: EdgeInsets.only(top: tokens.spacing.step3),
+            child: field,
+          );
   }
 }

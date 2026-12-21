@@ -1,3 +1,4 @@
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/model/task_document_generator.dart';
@@ -110,6 +111,8 @@ Future<ToolExecutionResult> applyProposedDocument({
         taskId: taskId,
         skillId: text('skillId'),
         modelId: text('modelId'),
+        thinkingMode: GeminiThinkingMode.values
+            .asNameMap()[text('thinkingMode')],
         profileId: text('profileId'),
         request: request,
         versionId: MetadataService.deterministicId(

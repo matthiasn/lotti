@@ -11201,6 +11201,12 @@ abstract class AppLocalizations {
   /// **'{model} · default'**
   String documentProposalDefaultModel(String model);
 
+  /// A value a proposed document starts with when the user picks none, such as its thinking level; {value} is the value
+  ///
+  /// In en, this message translates to:
+  /// **'{value} · default'**
+  String documentProposalDefaultValue(String value);
+
   /// Button that rejects a proposed document
   ///
   /// In en, this message translates to:
@@ -11296,6 +11302,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sources'**
   String get documentProposalSourcesLabel;
+
+  /// One line under a proposed document's thinking level: what a higher level costs
+  ///
+  /// In en, this message translates to:
+  /// **'Higher levels think longer: better answers, but slower and costlier.'**
+  String get documentProposalThinkingHint;
 
   /// Toast after a proposed document was written; its action copies the text
   ///

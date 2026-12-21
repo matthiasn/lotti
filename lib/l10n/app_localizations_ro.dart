@@ -6774,6 +6774,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String documentProposalDefaultValue(String value) {
+    return '$value · implicit';
+  }
+
+  @override
   String get documentProposalDismiss => 'Renunțați';
 
   @override
@@ -6834,6 +6839,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get documentProposalSourcesLabel => 'Surse';
+
+  @override
+  String get documentProposalThinkingHint =>
+      'Nivelurile mai înalte gândesc mai mult: răspunsuri mai bune, dar mai lente și mai costisitoare.';
 
   @override
   String get documentProposalWritten => 'Documentul a fost scris';
