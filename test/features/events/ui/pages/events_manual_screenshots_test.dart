@@ -198,6 +198,8 @@ AiResponseEntry _imageAnalysis(
 /// analysis sheet reach. A capture asserts its pictures decoded, so a layout
 /// change that moves these fails loudly rather than rendering blank.
 const List<double> _thumbnailExtents = [
+  // A phone row, narrowed by its menu button.
+  EventTimelinePhotoThumbnail.minExtent,
   128.8,
   EventTimelinePhotoThumbnail.maxExtent,
 ];
