@@ -12,6 +12,7 @@ import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/logic/event_cover.dart';
@@ -74,6 +75,8 @@ class TimeTunnelRepository {
     ).wait;
 
     final categoryById = {for (final c in categories) c.id: c};
+    final places = await _givePlaces();
+    final categorySeconds = _secondsByCategory(timeRows, now);
     final events = [
       for (final entry in eventEntries.whereType<JournalEvent>())
         if (eventTookPlace(entry) &&
@@ -84,13 +87,13 @@ class TimeTunnelRepository {
     final eventIds = {for (final event in events) event.meta.id};
 
     final (
-      projectSeconds,
+      projectRows,
       linked,
       peopleByEvent,
       eventReports,
       projectReports,
     ) = await (
-      _projectSpans(timeRows),
+      _rowsByProject(timeRows),
       _linkedEntries(eventIds),
       _peopleByEvent(eventIds),
       _reports(eventIds.toList(), AgentLinkTypes.agentEvent),
@@ -117,16 +120,24 @@ class TimeTunnelRepository {
               MemoryMark.quiet => TunnelMark.quiet,
             },
       },
+      categories: [
+        for (final category in categories)
+          TunnelCategorySource(
+            id: category.id,
+            name: category.name,
+            color: colorFromCssHex(category.color ?? defaultCategoryColorHex),
+            place: places[category.id] ?? 0,
+            weekSeconds: categorySeconds[category.id] ?? const [],
+          ),
+      ],
       projects: [
         for (final project in projects)
           _projectSource(
             project,
             categoryById[project.meta.categoryId],
             projectReports[project.meta.id],
-            tunnelWeekSeconds(
-              projectSeconds[project.meta.id] ?? const [],
-              now,
-            ),
+            projectRows[project.meta.id] ?? const [],
+            now,
           ),
       ],
       people: [
@@ -157,6 +168,33 @@ class TimeTunnelRepository {
     );
   }
 
+  /// The place of every category in the tunnel, hidden ones included, so that
+  /// showing private entries moves nothing. A new place goes on the category as
+  /// it is stored by then, with its old `updatedAt`, which the save moves by a
+  /// millisecond only: an edit made on another device meanwhile is later and
+  /// wins, and the category gets its place on the next visit.
+  Future<Map<String, int>> _givePlaces() async {
+    final categories = await _db.getAllCategoriesIncludingPrivate();
+    final places = tunnelPlaces(categories);
+    for (final category in categories) {
+      final place = places[category.id];
+      if (category.tunnelPlace == place) continue;
+      await _persistence.updateCategory(
+        category.id,
+        (stored) {
+          final meanwhile = stored.tunnelPlace;
+          if (meanwhile == category.tunnelPlace) {
+            return stored.copyWith(tunnelPlace: place);
+          }
+          // One that got a place meanwhile keeps it, on this visit too.
+          if (meanwhile != null) places[category.id] = meanwhile;
+          return null;
+        },
+      );
+    }
+    return places;
+  }
+
   /// Saves the owner's [mark] on the event or project [entryId]. It syncs
   /// like any other edit of the entry. The mark is put on the entry as it is
   /// stored at the moment of the write, so an edit that lands meanwhile is
@@ -179,7 +217,8 @@ class TimeTunnelRepository {
     ProjectEntry project,
     CategoryDefinition? category,
     AgentReportEntity? report,
-    List<int> weekSeconds,
+    List<InsightsTimeRowRecord> timeRows,
+    DateTime now,
   ) {
     final status = project.data.status;
     // A project archived after it was completed ended when it was completed.
@@ -201,7 +240,8 @@ class TimeTunnelRepository {
       createdAt: project.meta.dateFrom,
       endedAt: ended?.createdAt,
       completed: completed != null,
-      weekSeconds: weekSeconds,
+      weekSeconds: _weekSeconds(timeRows, now),
+      categorySeconds: _secondsByCategory(timeRows, now),
       oneLiner: _text(report?.oneLiner),
       summary: _text(report?.tldr),
     );
@@ -297,10 +337,32 @@ class TimeTunnelRepository {
     return entries;
   }
 
-  /// The recorded spans of each project: a time entry belongs to the project
+  List<int> _weekSeconds(List<InsightsTimeRowRecord> rows, DateTime now) =>
+      tunnelWeekSeconds([
+        for (final row in rows) (from: row.dateFrom, to: row.dateTo),
+      ], now);
+
+  /// The seconds per week of [rows] for each category they count for.
+  Map<String, List<int>> _secondsByCategory(
+    List<InsightsTimeRowRecord> rows,
+    DateTime now,
+  ) {
+    final byCategory = <String, List<InsightsTimeRowRecord>>{};
+    for (final row in rows) {
+      if (row.categoryId case final id?) {
+        byCategory.putIfAbsent(id, () => []).add(row);
+      }
+    }
+    return {
+      for (final MapEntry(:key, :value) in byCategory.entries)
+        key: _weekSeconds(value, now),
+    };
+  }
+
+  /// The recorded time of each project: a time entry belongs to the project
   /// of the task it is logged on. Only a task the owner may see right now
   /// counts, so time on a hidden private task lights up nothing.
-  Future<Map<String, List<({DateTime from, DateTime to})>>> _projectSpans(
+  Future<Map<String, List<InsightsTimeRowRecord>>> _rowsByProject(
     List<InsightsTimeRowRecord> rows,
   ) async {
     if (rows.isEmpty) return const {};
@@ -326,16 +388,13 @@ class TimeTunnelRepository {
         taskByEntry[link.toId] = link.fromId;
       }
     }
-    final spans = <String, List<({DateTime from, DateTime to})>>{};
+    final byProject = <String, List<InsightsTimeRowRecord>>{};
     for (final row in rows) {
       final projectId = projectByTask[taskByEntry[row.entryId]];
       if (projectId == null) continue;
-      spans.putIfAbsent(projectId, () => []).add((
-        from: row.dateFrom,
-        to: row.dateTo,
-      ));
+      byProject.putIfAbsent(projectId, () => []).add(row);
     }
-    return spans;
+    return byProject;
   }
 
   Future<Map<String, List<JournalEntity>>> _linkedEntries(

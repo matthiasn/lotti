@@ -65,7 +65,20 @@ TunnelPersonSource _person(String id, [List<DateTime> checkIns = const []]) =>
       checkIns: checkIns,
     );
 
+TunnelCategorySource _category(
+  String id, {
+  int place = 0,
+  Map<int, int> seconds = const {},
+}) => TunnelCategorySource(
+  id: id,
+  name: 'Category $id',
+  color: _pink,
+  place: place,
+  weekSeconds: _seconds(seconds),
+);
+
 TunnelYear _build({
+  List<TunnelCategorySource> categories = const [],
   List<TunnelProjectSource> projects = const [],
   List<TunnelPersonSource> people = const [],
   List<TunnelEventSource> events = const [],
@@ -74,6 +87,7 @@ TunnelYear _build({
 }) => buildTunnelYear(
   TunnelSources(
     now: _now,
+    categories: categories,
     projects: projects,
     people: people,
     events: events,
@@ -200,6 +214,11 @@ void main() {
       final a = penguinTunnelYear();
       final b = penguinTunnelYear();
       expect(a.currents.map((c) => c.id), [
+        // The threads, the busiest first, then what runs beside them.
+        'colony',
+        'habitat',
+        'expeditions',
+        'weekends',
         'sardine-run',
         'scrubber',
         'waddle',
@@ -746,21 +765,168 @@ void main() {
       });
     });
 
-    test('gives each kind of current its own region of the scene', () {
+    group('threads', () {
+      test('all of a category’s time sets its width, on one scale', () {
+        final year = _build(
+          categories: [
+            _category('work', seconds: {0: 40 * _hour, 1: 10 * _hour}),
+            _category('garden', place: 1, seconds: {1: 4 * _hour}),
+          ],
+          projects: [
+            _project('p', categoryId: 'work', seconds: {0: 5 * _hour}),
+          ],
+        );
+        final work = _current(year, 'work');
+        expect(work.kind, TunnelCurrentKind.thread);
+        expect(work.intensity.take(3), [1, 0.25, 0]);
+        // Against the busiest week of any thread, so the two compare.
+        expect(_current(year, 'garden').intensity[1], 0.1);
+      });
+
+      test('a category that held nothing this year is not drawn', () {
+        final year = _build(
+          categories: [
+            _category('empty'),
+            _category('events', place: 1),
+            _category('projects', place: 2),
+          ],
+          projects: [_project('p', categoryId: 'projects')],
+          events: [
+            _event('e', DateTime(2026, 12), categoryId: 'events'),
+          ],
+        );
+        expect(
+          [
+            for (final current in year.currents)
+              if (current.kind == TunnelCurrentKind.thread) current.id,
+          ],
+          ['events', 'projects'],
+        );
+        expect(_current(year, 'events').intensity, everyElement(0));
+      });
+
+      test('the busiest take the light, and the rest stay faint', () {
+        final year = _build(
+          categories: [
+            for (var i = 0; i < tunnelMaxBrightThreads + 2; i++)
+              _category('c$i', place: i, seconds: {0: (i + 1) * _hour}),
+          ],
+        );
+        expect(
+          [
+            for (final current in year.currents)
+              if (current.isFaint) current.id,
+          ],
+          ['c1', 'c0'],
+        );
+      });
+
+      test('its place alone decides where it runs', () {
+        final alone = _build(
+          categories: [
+            _category('work', place: 3, seconds: {0: _hour}),
+          ],
+        );
+        final among = _build(
+          categories: [
+            for (var i = 0; i < 6; i++)
+              _category(i == 3 ? 'work' : 'c$i', place: i, seconds: {0: 60}),
+          ],
+        );
+        expect(_current(among, 'work').home, _current(alone, 'work').home);
+      });
+
+      test(
+        'an event sits by its project, else its category, else a person',
+        () {
+          final year = _build(
+            categories: [
+              _category('work', seconds: {0: _hour}),
+            ],
+            projects: [_project('p', categoryId: 'work')],
+            people: [_person('pebble')],
+            events: [
+              for (final (id, project, category) in [
+                ('on project', 'p', 'work'),
+                ('in category', null, 'work'),
+                ('with person', null, null),
+              ])
+                _event(
+                  id,
+                  DateTime(2026, 12),
+                  projectId: project,
+                  categoryId: category,
+                  personIds: const ['pebble'],
+                ),
+            ],
+          );
+          expect(_moment(year, 'on project').currentId, 'p');
+          expect(_moment(year, 'in category').currentId, 'work');
+          expect(_moment(year, 'with person').currentId, 'pebble');
+        },
+      );
+
+      test('a project never lies on its thread, wherever that runs', () {
+        for (var place = 0; place < 48; place++) {
+          final year = _build(
+            categories: [_category('work', place: place)],
+            projects: [
+              for (final id in [
+                // None of the derived spots fits beside place 11.
+                '00000000-0000-4000-8000-000000000c31',
+                for (var i = 0; i < 9; i++) 'p$i',
+              ])
+                _project(id, categoryId: 'work'),
+            ],
+          );
+          for (final current in year.currents) {
+            if (current.kind == TunnelCurrentKind.thread) continue;
+            final reason = '${current.id} at place $place';
+            expect(
+              current.branch.distance,
+              inInclusiveRange(20, 60),
+              reason: reason,
+            );
+            expect(
+              current.home.distance,
+              inInclusiveRange(60, 230),
+              reason: reason,
+            );
+          }
+        }
+      });
+
+      test('a project without a category runs on its own', () {
+        final current = _current(_build(projects: [_project('p')]), 'p');
+        expect(current.threadId, isNull);
+        expect(current.branch, Offset.zero);
+      });
+    });
+
+    test('streams run beside their thread, and people have a region', () {
       final year = penguinTunnelYear();
+      final byId = {for (final c in year.currents) c.id: c};
       for (final current in year.currents) {
         expect(current.home.distance, inInclusiveRange(60, 230));
         switch (current.kind) {
+          case TunnelCurrentKind.thread:
+            expect(current.threadId, isNull);
           case TunnelCurrentKind.project:
-            expect(current.home.dy, lessThan(0), reason: current.id);
           case TunnelCurrentKind.trip:
-            expect(current.home.dx, lessThan(0), reason: current.id);
+            final thread = byId[current.threadId]!;
+            expect(thread.kind, TunnelCurrentKind.thread);
+            expect(current.home, thread.home + current.branch);
+            expect(
+              current.branch.distance,
+              inInclusiveRange(20, 60),
+              reason: current.id,
+            );
           case TunnelCurrentKind.person:
             expect(current.home.dx, greaterThan(0), reason: current.id);
             expect(current.home.dy, greaterThan(0), reason: current.id);
         }
       }
-      expect({for (final c in year.currents) c.home}, hasLength(9));
+      expect({for (final c in year.currents) c.home}, hasLength(13));
     });
 
     test('builds a shorter year when asked', () {

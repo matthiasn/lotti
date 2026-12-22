@@ -96,6 +96,82 @@ void main() {
     });
   });
 
+  group('a thread', () {
+    const branch = Offset(0, -50);
+    TunnelCurrent stream(String id, double from, double to) => TunnelCurrent(
+      id: id,
+      name: id,
+      kind: TunnelCurrentKind.project,
+      color: _blue,
+      home: const Offset(-95, -200),
+      threadId: 'colony',
+      branch: branch,
+      start: _back(from),
+      end: _back(to),
+    );
+    final paths = TunnelCurrentPath.forYear(
+      _year([
+        TunnelCurrent(
+          id: 'colony',
+          name: 'Colony',
+          kind: TunnelCurrentKind.thread,
+          color: _blue,
+          home: const Offset(-95, -150),
+          intensity: [
+            for (var week = 0; week < 52; week++)
+              if (week == 15) 1 else 0,
+          ],
+        ),
+        stream('waddle', 20, 10),
+        stream('hop', 31, 30),
+        TunnelCurrent(
+          id: 'pebble',
+          name: 'Pebble',
+          kind: TunnelCurrentKind.person,
+          color: _mint,
+          home: const Offset(90, 120),
+          joins: [
+            TunnelJoin(hostId: 'waddle', from: _back(18), to: _back(12)),
+          ],
+        ),
+      ]),
+    );
+    final thread = paths['colony']!;
+
+    test('is there all year, and wide where the time went', () {
+      for (final tau in [0.0, 15.5, 30.0, 52.0]) {
+        expect(thread.presenceAt(tau), 1);
+      }
+      expect(thread.intensityAt(15.5), 1);
+      expect(thread.intensityAt(30), 0);
+      expect(thread.baseWidth, 6);
+      expect(thread.baseWidth + thread.widthGain, greaterThan(40));
+      // A quiet thread is still a line, with half the light of a stream.
+      expect(thread.baseOpacity, paths['waddle']!.baseOpacity / 2);
+      expect(thread.opacityGain, paths['waddle']!.opacityGain / 2);
+    });
+
+    test('a stream leaves it, runs beside it and merges back', () {
+      final waddle = paths['waddle']!;
+      expect(waddle.own(10), thread.own(10));
+      expect(waddle.own(20), thread.own(20));
+      expect(waddle.own(15) - thread.own(15), branch);
+      final leaving = (waddle.own(19.2) - thread.own(19.2)).distance;
+      expect(leaving, inExclusiveRange(1, 49));
+    });
+
+    test('a stream of one week still gets all the way out', () {
+      final hop = paths['hop']!;
+      expect((hop.own(30.5) - thread.own(30.5)).distance, closeTo(50, 1e-9));
+      expect(hop.own(30), thread.own(30));
+    });
+
+    test('a person runs beside the stream, not where it would be alone', () {
+      final apart = paths['pebble']!.positionAt(15) - paths['waddle']!.own(15);
+      expect(apart.distance, inInclusiveRange(13, 23));
+    });
+  });
+
   test('a project open on both sides is present all year', () {
     final path = TunnelCurrentPath.forYear(
       _year(const [

@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 /// The most projects and trips, and the most people, drawn as currents. The
@@ -11,8 +12,33 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 const int tunnelMaxProjectCurrents = 10;
 const int tunnelMaxPersonCurrents = 6;
 
+/// The most threads at full strength. The rest stay faint lines.
+const int tunnelMaxBrightThreads = 8;
+
 /// The level a week takes when the scene goal has no reading for it.
 const double tunnelNeutralGoalLevel = 0.5;
+
+/// A category, with all the time tracked in it.
+@immutable
+class TunnelCategorySource {
+  const new({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.place,
+    this.weekSeconds = const [],
+  });
+
+  final String id;
+  final String name;
+  final Color color;
+
+  /// Its stored place around the path; see `tunnelThreadHome`.
+  final int place;
+
+  /// Time recorded per week, on a project or not.
+  final List<int> weekSeconds;
+}
 
 /// A project or trip as the database holds it.
 @immutable
@@ -23,6 +49,7 @@ class TunnelProjectSource {
     required this.color,
     required this.createdAt,
     required this.weekSeconds,
+    this.categorySeconds,
     this.isTrip = false,
     this.categoryId,
     this.endedAt,
@@ -46,6 +73,11 @@ class TunnelProjectSource {
 
   /// Time recorded per week, indexed like [TunnelYear.weeks].
   final List<int> weekSeconds;
+
+  /// The part of [weekSeconds] that counts for each category, by its id. An
+  /// entry can count for another one than the project's. Null when all of it
+  /// counts for [categoryId].
+  final Map<String, List<int>>? categorySeconds;
   final String? oneLiner;
   final String? summary;
 }
@@ -113,6 +145,7 @@ class TunnelEventSource {
 class TunnelSources {
   const new({
     required this.now,
+    this.categories = const [],
     this.projects = const [],
     this.people = const [],
     this.events = const [],
@@ -122,6 +155,7 @@ class TunnelSources {
 
   /// End of week 0: the start of tomorrow, local time.
   final DateTime now;
+  final List<TunnelCategorySource> categories;
   final List<TunnelProjectSource> projects;
   final List<TunnelPersonSource> people;
   final List<TunnelEventSource> events;
@@ -135,6 +169,7 @@ class TunnelSources {
   /// These sources with [mark] on the entry [id].
   TunnelSources withMark(String id, TunnelMark mark) => TunnelSources(
     now: now,
+    categories: categories,
     projects: projects,
     people: people,
     events: events,
@@ -302,9 +337,46 @@ TunnelYear buildTunnelYear(
   final shownPeople = people.take(tunnelMaxPersonCurrents).toList();
   final shownPersonIds = {for (final p in shownPeople) p.id};
 
+  // ── Threads: every category that held something this year ─────────────
+  int tracked(TunnelCategorySource c) => c.weekSeconds.fold(0, (a, b) => a + b);
+  final usedCategories = {
+    for (final project in projects) project.categoryId,
+    for (final event in events) event.categoryId,
+  };
+  final categories =
+      [
+        for (final category in sources.categories)
+          if (tracked(category) > 0 || usedCategories.contains(category.id))
+            category,
+      ]..sort((a, b) {
+        final byTime = tracked(b).compareTo(tracked(a));
+        return byTime != 0 ? byTime : a.id.compareTo(b.id);
+      });
+  // One scale for all of them, so threads compare: the busiest week of any.
+  final busiestWeek = categories.fold(
+    0,
+    (most, category) => category.weekSeconds.fold(most, math.max),
+  );
+  final threads = {
+    for (final (rank, category) in categories.indexed)
+      category.id: TunnelCurrent(
+        id: category.id,
+        name: category.name,
+        kind: TunnelCurrentKind.thread,
+        color: category.color,
+        home: tunnelThreadHome(category.place),
+        weekSeconds: category.weekSeconds,
+        intensity: [
+          for (final seconds in category.weekSeconds)
+            seconds / math.max(1, busiestWeek),
+        ],
+        isFaint: rank >= tunnelMaxBrightThreads,
+      ),
+  };
+
   // ── Currents ──────────────────────────────────────────────────────────
   final homes = _TunnelHomes();
-  final currents = <TunnelCurrent>[];
+  final currents = <TunnelCurrent>[...threads.values];
   final byStart = [...projects]
     ..sort((a, b) {
       final byDate = a.createdAt.compareTo(b.createdAt);
@@ -318,6 +390,14 @@ TunnelYear buildTunnelYear(
     final start = project.createdAt.isBefore(yearStart)
         ? null
         : project.createdAt;
+    final near = project.endedAt == null
+        ? double.negativeInfinity
+        : weeksBack(project.endedAt!);
+    final far = start == null ? double.infinity : weeksBack(start);
+    final thread = threads[project.categoryId];
+    final home = thread == null
+        ? homes.assign(project.id, kind, near: near, far: far)
+        : homes.beside(thread.home, project.id, near: near, far: far);
     currents.add(
       TunnelCurrent(
         id: project.id,
@@ -326,15 +406,13 @@ TunnelYear buildTunnelYear(
         color: project.color,
         start: start,
         end: project.endedAt,
-        home: homes.assign(
-          project.id,
-          kind,
-          near: project.endedAt == null
-              ? double.negativeInfinity
-              : weeksBack(project.endedAt!),
-          far: start == null ? double.infinity : weeksBack(start),
-        ),
+        home: home,
+        threadId: thread?.id,
+        branch: thread == null ? Offset.zero : home - thread.home,
         weekSeconds: project.weekSeconds,
+        categorySeconds:
+            project.categorySeconds ??
+            {project.categoryId ?? '': project.weekSeconds},
         intensity: [
           for (var week = 0; week < weekCount; week++)
             if (tripUnderWay(project.id, week))
@@ -377,6 +455,8 @@ TunnelYear buildTunnelYear(
     String? currentId;
     if (host != null && shownProjectIds.contains(host)) {
       currentId = host;
+    } else if (threads.containsKey(event.categoryId)) {
+      currentId = event.categoryId;
     } else {
       for (final personId in event.personIds) {
         if (shownPersonIds.contains(personId)) {
@@ -542,6 +622,8 @@ class _TunnelHomes {
 
   /// Loose regions: work above, trips to the left, people lower right.
   static Rect _region(TunnelCurrentKind kind) => switch (kind) {
+    // A thread has a stored place and never asks for one here.
+    TunnelCurrentKind.thread ||
     TunnelCurrentKind.project => const Rect.fromLTRB(-150, -225, 150, -95),
     TunnelCurrentKind.trip => const Rect.fromLTRB(-150, -70, -45, 175),
     TunnelCurrentKind.person => const Rect.fromLTRB(25, 35, 150, 235),
@@ -574,6 +656,47 @@ class _TunnelHomes {
         bestGap = gap;
       }
       if (gap >= _clearance) break;
+    }
+    _taken.add((spot: best, near: near, far: far));
+    return best;
+  }
+
+  /// Where a stream may run and still be on a phone.
+  static const Rect _frame = Rect.fromLTRB(-165, -240, 165, 240);
+
+  /// A spot 20 to 60 units beside [thread], clear of the other streams.
+  Offset beside(
+    Offset thread,
+    String id, {
+    required double near,
+    required double far,
+  }) {
+    // Straight in from the thread, or out where it is close in already, in
+    // case no candidate fits.
+    final inward = thread.distance - 40 >= _minRadius;
+    var best = thread * (1 + (inward ? -40 : 40) / thread.distance);
+    var bestGap = double.negativeInfinity;
+    for (var attempt = 0; attempt < _tries; attempt++) {
+      final angle = 2 * math.pi * tunnelUnit(id, 20 + 2 * attempt);
+      final spot =
+          thread +
+          Offset.fromDirection(
+            angle,
+            20 + 40 * tunnelUnit(id, 21 + 2 * attempt),
+          );
+      // Off the screen, or in the way of what is in focus.
+      if (!_frame.contains(spot)) continue;
+      if (spot.distance < _minRadius || spot.distance > _maxRadius) continue;
+      // Clear of the thread as well, or it would hide inside a wide week.
+      var gap = (spot - thread).distance;
+      for (final other in _taken) {
+        if (other.near > far || other.far < near) continue;
+        gap = math.min(gap, (other.spot - spot).distance);
+      }
+      if (gap > bestGap) {
+        best = spot;
+        bestGap = gap;
+      }
     }
     _taken.add((spot: best, near: near, far: far));
     return best;

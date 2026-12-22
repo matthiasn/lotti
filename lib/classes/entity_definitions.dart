@@ -303,6 +303,12 @@ sealed class EntityDefinition with _$EntityDefinition {
     /// Nullable for JSON backward compatibility with already-synced
     /// categories (absent key ⇒ `null` ⇒ not available).
     bool? isAvailableForDayPlan,
+
+    /// Where the category's thread runs in the time tunnel: the number of a
+    /// place around the path, given once and kept for life, so the category
+    /// is found in the same spot on every visit and device. Null until the
+    /// tunnel first shows it.
+    int? tunnelPlace,
   }) = CategoryDefinition;
 
   const factory labelDefinition({

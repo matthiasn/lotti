@@ -36,6 +36,7 @@ features read:
 | `defaultTemplateId`, `defaultEventTemplateId` | Agent auto-attach for tasks and events |
 | `speechDictionary` | Legacy: read only by the migration into `speechDictionaryEntry` |
 | `correctionExamples` | Category-scoped AI guidance from user corrections |
+| `tunnelPlace` | Where the category runs in the [time tunnel](../features/time_tunnel.md); given by the tunnel, not by the user |
 | `automaticInferenceEnabled` | **The consent gate for automatic inference** |
 | `automaticAgentWakesEnabled` | Seeds whether auto-created task agents wake on their own |
 | `agentWakeCadence` | How often enabled task agents here wake — live, for every task without its own cadence; an unknown name reads as unset |

@@ -61,7 +61,9 @@ class TunnelWeek {
   final double? goalValue;
 }
 
-enum TunnelCurrentKind { project, trip, person }
+/// A thread is a category. Projects and trips are the streams that branch off
+/// it.
+enum TunnelCurrentKind { thread, project, trip, person }
 
 /// The line of light of one lasting thing.
 @immutable
@@ -78,6 +80,10 @@ class TunnelCurrent {
     this.end,
     this.contacts = const [],
     this.joins = const [],
+    this.categorySeconds = const {},
+    this.threadId,
+    this.branch = Offset.zero,
+    this.isFaint = false,
   });
 
   final String id;
@@ -88,11 +94,12 @@ class TunnelCurrent {
   /// Home spot in design units, relative to the scene origin.
   final Offset home;
 
-  /// Projects and trips: light per week, 0 to 1, indexed like
-  /// [TunnelYear.weeks].
+  /// Threads, projects and trips: light and width per week, 0 to 1, indexed
+  /// like [TunnelYear.weeks].
   final List<double> intensity;
 
-  /// Projects and trips: the time tracked per week, in seconds.
+  /// Threads, projects and trips: the time tracked per week, in seconds. A
+  /// thread counts all the time of its category, on a project or not.
   final List<int> weekSeconds;
 
   /// Projects and trips: when the thing was alive. Null means open on that
@@ -105,6 +112,20 @@ class TunnelCurrent {
 
   /// People: the spans spent alongside a project or trip.
   final List<TunnelJoin> joins;
+
+  /// Projects and trips: the part of [weekSeconds] each thread counts too, by
+  /// its id.
+  final Map<String, List<int>> categorySeconds;
+
+  /// Projects and trips: the thread this branches off and merges back into.
+  /// Null when its category has none.
+  final String? threadId;
+
+  /// Where it runs beside its thread, in design units.
+  final Offset branch;
+
+  /// Threads: whether busier ones take the light, so this stays a faint line.
+  final bool isFaint;
 }
 
 @immutable

@@ -363,6 +363,7 @@ CategoryDefinition _$CategoryDefinitionFromJson(Map<String, dynamic> json) =>
       ),
       defaultEventTemplateId: json['defaultEventTemplateId'] as String?,
       isAvailableForDayPlan: json['isAvailableForDayPlan'] as bool?,
+      tunnelPlace: (json['tunnelPlace'] as num?)?.toInt(),
       $type: json['runtimeType'] as String?,
     );
 
@@ -392,6 +393,7 @@ Map<String, dynamic> _$CategoryDefinitionToJson(CategoryDefinition instance) =>
       'agentWakeCadence': _$AgentWakeCadenceEnumMap[instance.agentWakeCadence],
       'defaultEventTemplateId': instance.defaultEventTemplateId,
       'isAvailableForDayPlan': instance.isAvailableForDayPlan,
+      'tunnelPlace': instance.tunnelPlace,
       'runtimeType': instance.$type,
     };
 

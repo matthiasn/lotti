@@ -78,6 +78,58 @@ TunnelSources penguinTunnelSources({
     now: penguinTunnelNow,
     goalByDay: steps,
     marks: marks,
+    categories: [
+      // All the time of the colony: its projects, and a little outside them.
+      TunnelCategorySource(
+        id: 'colony',
+        name: 'Colony',
+        color: _work,
+        place: 0,
+        weekSeconds: _weekSeconds([
+          (_d(2025, 12, 1), 0.36),
+          (_d(2026, 2, 2), 0.55),
+          (_d(2026, 3, 15), 0.85),
+          (_d(2026, 4, 20), 1.2),
+          (_d(2026, 5, 14), 1.4),
+          (_d(2026, 5, 24), 0.4),
+          (_d(2026, 8, 23), 0.36),
+          (_d(2026, 9, 28), 0.9),
+          (_d(2026, 10, 10), 1.4),
+          (_d(2026, 10, 20), 0.36),
+          (_d(2026, 12, 21), 0.4),
+        ]),
+      ),
+      TunnelCategorySource(
+        id: 'habitat',
+        name: 'Habitat',
+        color: _life,
+        place: 1,
+        weekSeconds: _weekSeconds([
+          (_d(2026, 1, 12), 0.55),
+          (_d(2026, 1, 17), 0.95),
+          (_d(2026, 2, 10), 0.4),
+          (_d(2026, 3, 7), 0.85),
+          (_d(2026, 3, 20), 0.1),
+          (_d(2026, 12, 21), 0.06),
+        ]),
+      ),
+      TunnelCategorySource(
+        id: 'expeditions',
+        name: 'Expeditions',
+        color: _lagoon,
+        place: 2,
+        weekSeconds: _weekSeconds([
+          (_d(2026, 9, 28), 0.12),
+          (_d(2026, 10, 25), 0.35),
+        ]),
+      ),
+      const TunnelCategorySource(
+        id: 'weekends',
+        name: 'Weekends',
+        color: _citron,
+        place: 4,
+      ),
+    ],
     projects: [
       TunnelProjectSource(
         id: 'sardine-run',
@@ -148,7 +200,7 @@ TunnelSources penguinTunnelSources({
       TunnelProjectSource(
         id: 'ice-shelf',
         title: 'Ice shelf expedition',
-        color: _life,
+        color: _lagoon,
         isTrip: true,
         categoryId: 'expeditions',
         createdAt: _d(2026, 9, 28),
@@ -167,7 +219,7 @@ TunnelSources penguinTunnelSources({
       TunnelProjectSource(
         id: 'iceberg',
         title: 'Iceberg weekend',
-        color: _life,
+        color: _citron,
         isTrip: true,
         categoryId: 'weekends',
         createdAt: _d(2026, 6, 14),

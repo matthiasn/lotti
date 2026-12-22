@@ -7,6 +7,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/category_icon/category_icon.dart';
 import 'package:lotti/classes/check_in_data.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
@@ -673,6 +674,175 @@ void main() {
     expect(pebble.color, PersonaAccentHues.forId('pebble', Brightness.dark));
     final flaps = sources.people.singleWhere((p) => p.id == 'flaps');
     expect(flaps.checkIns, [DateTime(2026, 9, 5)]);
+  });
+
+  group('categories', () {
+    Future<void> category(
+      String id,
+      int day, {
+      bool private = false,
+      int? place,
+    }) => bench.journalDb.upsertCategoryDefinition(
+      CategoryTestUtils.createTestCategory(
+        id: id,
+        name: id,
+        createdAt: DateTime(2024, 1, day),
+        private: private,
+      ).copyWith(tunnelPlace: place),
+    );
+    Future<Map<String, int?>> stored() async => {
+      for (final c in await bench.journalDb.getAllCategoriesIncludingPrivate())
+        c.id: c.tunnelPlace,
+    };
+
+    test('get a place once and keep it, hidden ones included', () async {
+      await category('colony', 1);
+      await category('secret', 2, private: true);
+      await category('habitat', 3);
+      await bench.journalDb.upsertConfigFlag(
+        const ConfigFlag(
+          name: privateFlag,
+          description: 'Show private entries?',
+          status: false,
+        ),
+      );
+
+      final sources = await repository.load(_today);
+      expect(
+        {for (final c in sources.categories) c.id: c.place},
+        {'colony': 0, 'habitat': 2},
+      );
+      expect(await stored(), {'colony': 0, 'secret': 1, 'habitat': 2});
+
+      // An older category that arrives later moves nobody.
+      await category('ancient', 1);
+      final before = await bench.journalDb.getCategoryById('colony');
+      await repository.load(_today);
+      expect(await stored(), {
+        'colony': 0,
+        'secret': 1,
+        'habitat': 2,
+        'ancient': 3,
+      });
+      // One that has its place is not written again.
+      expect(await bench.journalDb.getCategoryById('colony'), before);
+    });
+
+    test('an edit made elsewhere meanwhile stays the newer one', () async {
+      await category('colony', 1);
+      final before = await bench.journalDb.getCategoryById('colony');
+      await repository.load(_today);
+      final after = await bench.journalDb.getCategoryById('colony');
+      expect(after!.tunnelPlace, 0);
+      expect(
+        after.updatedAt.difference(before!.updatedAt),
+        lessThan(const Duration(seconds: 1)),
+      );
+      expect(after.copyWith(tunnelPlace: null).name, before.name);
+    });
+
+    test('get their place on what is stored by the time it is saved', () async {
+      final persistence = MockPersistenceLogic();
+      when(
+        () => persistence.updateCategory(any(), any()),
+      ).thenAnswer((_) async => true);
+      await category('colony', 1);
+      await TimeTunnelRepository(
+        journalDb: bench.journalDb,
+        agentRepository: agents,
+        persistenceLogic: persistence,
+        showPrivate: () => true,
+      ).load(_today);
+      final change =
+          verify(
+                () => persistence.updateCategory('colony', captureAny()),
+              ).captured.single
+              as CategoryDefinition? Function(CategoryDefinition);
+
+      final renamed = CategoryTestUtils.createTestCategory(
+        id: 'colony',
+        name: 'Renamed elsewhere',
+      );
+      expect(change(renamed), renamed.copyWith(tunnelPlace: 0));
+      // One that got a place meanwhile keeps it.
+      expect(change(renamed.copyWith(tunnelPlace: 7)), isNull);
+    });
+
+    test('show at once in a place they got meanwhile', () async {
+      final persistence = MockPersistenceLogic();
+      await category('colony', 1);
+      when(() => persistence.updateCategory('colony', any())).thenAnswer((
+        call,
+      ) async {
+        final change =
+            call.positionalArguments[1]
+                as CategoryDefinition? Function(CategoryDefinition);
+        final stored = CategoryTestUtils.createTestCategory(
+          id: 'colony',
+        ).copyWith(tunnelPlace: 7);
+        return change(stored) != null;
+      });
+      final sources = await TimeTunnelRepository(
+        journalDb: bench.journalDb,
+        agentRepository: agents,
+        persistenceLogic: persistence,
+        showPrivate: () => true,
+      ).load(_today);
+      expect(sources.categories.single.place, 7);
+    });
+
+    test('tell which of them the time on a project counts for', () async {
+      await category('colony', 1);
+      await category('habitat', 2);
+      await save(_project('waddle', DateTime(2026, 2), categoryId: 'colony'));
+      JournalEntity task(String id, String categoryId, DateTime from) {
+        final task = _task(id);
+        return task.copyWith(
+          meta: task.meta.copyWith(categoryId: categoryId, dateFrom: from),
+        );
+      }
+
+      await save(task('task-a', 'colony', DateTime(2026, 6)));
+      await link('waddle', 'task-a', type: 'project');
+      await save(task('task-b', 'habitat', DateTime(2026, 7)));
+      // Logged on both; the newer task decides the category.
+      final day = DateTime(2026, 12, 20, 8);
+      await save(_time('shared', day, day.add(const Duration(hours: 1))));
+      await link('task-a', 'shared');
+      await link('task-b', 'shared');
+
+      final sources = await repository.load(_today);
+      final project = sources.projects.single;
+      expect(project.weekSeconds.first, 3600);
+      expect(project.categorySeconds!.keys, ['habitat']);
+      expect(project.categorySeconds!['habitat']!.first, 3600);
+    });
+
+    test('count all their time, on a project or not', () async {
+      await category('colony', 1);
+      await save(_project('waddle', DateTime(2026, 2), categoryId: 'colony'));
+      final task = _task('task-a');
+      await save(task.copyWith(meta: task.meta.copyWith(categoryId: 'colony')));
+      await link('waddle', 'task-a', type: 'project');
+      final day = DateTime(2026, 12, 20);
+      JournalEntity time(String id, int from, int to, {String? categoryId}) =>
+          JournalEntity.journalEntry(
+            meta: _meta(
+              id,
+              day.add(Duration(hours: from)),
+              to: day.add(Duration(hours: to)),
+              categoryId: categoryId,
+            ),
+          );
+      await save(time('on-task', 8, 10));
+      await link('task-a', 'on-task');
+      await save(time('loose', 12, 15, categoryId: 'colony'));
+      await save(time('nowhere', 16, 17));
+
+      final sources = await repository.load(_today);
+      expect(sources.categories.single.weekSeconds.first, 5 * 3600);
+      expect(sources.projects.single.weekSeconds.first, 2 * 3600);
+    });
   });
 
   test('the scene goal is the steps of each day', () async {

@@ -445,6 +445,12 @@ class PersistenceLogic implements PersistenceLogicContract {
   Future<int> seedEntityDefinition(EntityDefinition definition) =>
       _definitions.seedEntityDefinitionImpl(definition);
 
+  /// See [PersistenceDefinitionOps.updateCategoryImpl].
+  Future<bool> updateCategory(
+    String id,
+    CategoryDefinition? Function(CategoryDefinition stored) change,
+  ) => _definitions.updateCategoryImpl(id, change);
+
   @override
   Future<int> upsertDashboardDefinition(DashboardDefinition dashboard) =>
       _updates.upsertDashboardDefinition(dashboard);

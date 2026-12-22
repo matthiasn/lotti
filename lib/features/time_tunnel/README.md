@@ -1,9 +1,9 @@
 # Time tunnel
 
 The time tunnel shows the last year as a place to travel through instead of a
-list to scroll. Projects, trips and people run through dark space as currents
-of light, and the events that happened along them float past as cards, with their
-photo where they have one. The walls glow in the colours of the season. It is
+list to scroll. Categories run through dark space as threads of light, with
+projects and trips branching off them and people alongside. The events that
+happened along them float past as cards, with their photo where they have one. The walls glow in the colours of the season. It is
 read-only, works offline, and sits behind the **Time tunnel** config flag.
 
 ## What it does for the user
@@ -21,10 +21,12 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
 - **Comes to rest on memories.** A flick ends on an event where there is one
   near, not between two. The event's stars and the user's mark decide which
   one, here and for the stops of the ride.
-- **Shows what ran through the year.** A project or a trip is a current that
-  brightens in the weeks it took time and ends where it was finished. A person
-  is a current that lights up at each contact and joins a trip they came
-  along on.
+- **Shows what ran through the year.** A category is a soft band that is there
+  all year. It is as wide as the time tracked in it that week, on a project or
+  not, and always runs in the same place. A project or a trip is a brighter
+  line that leaves its category when it begins, lights up in the weeks it took
+  time and merges back where it was finished. A person is a line that lights
+  up at each contact and joins a trip they came along on.
 - **Lets a memory be read.** A card carries a title and one cue line, over the
   event's cover photo when it has one; tapping it opens the full text under
   the photo. One memory at a time grows to fill the screen, and its words step
@@ -47,8 +49,9 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   walls drift from winter blue through spring green and summer coral to autumn
   violet.
 - **Shows where the time went.** Each bar of the year strip is as high as the
-  time tracked that week, in the colours of the projects it went to. The line
-  above it names the two largest, with their time, for the week in focus.
+  time tracked that week, in the colours of the projects it went to. Time on no
+  project counts for its category. The line above it names the two largest,
+  with their time, for the week in focus.
 - **Follows the steps of the week.** The readout gives the week's average a
   day, without today. The light at the far end is warmer in weeks with more
   walking and cooler in weeks with less.
@@ -64,8 +67,9 @@ the year strip is a slider whose value is a date.
 
 Reading one year from the local databases, turning it into the view model,
 the depth and projection math, the scene painter, the cards and the controls.
-It stores two values: the memory mark on an entry's metadata, and the *Calm*
-choice, which stays on the device.
+It stores three values: the memory mark on an entry's metadata, the place of a
+category's thread on the category, and the *Calm* choice, which stays on the
+device.
 
 It does not write summaries. The cue and the full text on a card come from the
 reports the event and project agents already keep; without one, a card shows
@@ -76,7 +80,7 @@ its title alone.
 ```text
 lib/features/time_tunnel/
 ├── model/        the year as the screen needs it
-├── logic/        depth, projection, currents, card placement, the ride, the builder
+├── logic/        depth, projection, threads, currents, cards, the ride, the builder
 ├── repository/   reads the year, saves a mark
 ├── state/        the loaded year, travel through it, the Calm choice
 └── ui/           page, light painter, cards, photo, opened card, controls

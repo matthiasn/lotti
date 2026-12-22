@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Time tunnel
-description: One year of the journal as a scene to travel through. Where each drawn thing comes from in the schema, how a date becomes a depth in memory time and calendar time, what is painted and what is a widget, and how a memory mark is stored.
+description: One year of the journal as a scene to travel through. Where each drawn thing comes from in the schema, how a date becomes a depth in memory time and calendar time, what is painted and what is a widget, and how a memory mark and the place of a thread are stored.
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
@@ -14,7 +14,15 @@ sources:
     last_modified: 2026-12-22
   - id: repository
     resource: ../../lib/features/time_tunnel/repository/time_tunnel_repository.dart
-    title: TimeTunnelRepository — what is read, and the mark write
+    title: TimeTunnelRepository — what is read, and the two writes
+    last_modified: 2026-12-22
+  - id: threads
+    resource: ../../lib/features/time_tunnel/logic/tunnel_threads.dart
+    title: tunnelPlaces and tunnelThreadHome — where a category runs
+    last_modified: 2026-12-22
+  - id: currents
+    resource: ../../lib/features/time_tunnel/logic/tunnel_currents.dart
+    title: TunnelCurrentPath — where a line runs, how wide and how bright
     last_modified: 2026-12-22
   - id: depth
     resource: ../../lib/features/time_tunnel/logic/tunnel_depth.dart
@@ -106,17 +114,18 @@ flowchart LR
 
 | Drawn | Read from |
 |-------|-----------|
+| Thread | A `CategoryDefinition` with tracked time, a project or an event in the year. Its width per week is **all** the time tracked in the category, on a project or not |
 | Project current | A `ProjectEntry` that was open at some point in the year. It ends at the `createdAt` of its completed or archived status. Its brightness per week is the time logged on the project's tasks that week. Only a live task the owner may see right now counts, so time on a hidden private task lights up nothing |
 | Trip current | A project whose category carries the travel or the airplane icon. A trip has no dates of its own, so it runs from its first to its last event |
 | Person current | A `RelationshipEntry` with at least one contact in the year |
 | Contact | A `CheckInEntry` for the person, or an event linked to the person that took place ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)) |
 | Moment | A `JournalEvent` that took place in the year |
-| Moment on a current | The event is linked to a task of the project. For a trip, the event shares the trip's category while the trip is under way |
+| Moment on a current | The event is linked to a task of the project. For a trip, the event shares the trip's category while the trip is under way. An event with neither sits on the thread of its category, and one without a category beside a person who was there |
 | Summary | The end of a project or trip inside the year |
 | Cue and full text | `oneLiner` and `tldr` of the current report of the entry's event or project agent |
 | Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
 | Colour of the walls | The date in focus alone: `TunnelStyle.season` blends the four `TunnelSceneHues.seasons` |
-| Bar of a week on the year strip, and the line above it | `TunnelScene.weekTimes`: the time tracked that week on each project drawn as a current. A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
+| Bar of a week on the year strip, and the line above it | `TunnelScene.weekTimes`: the time tracked that week on each project drawn as a current, and per category what its drawn projects do not account for, so no hour counts twice (`categorySeconds`: an hour can count for another category than its project's). A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
 | Scene warmth | Daily `cumulative_step_count` entries, as a weekly average a day; today is left out, since it is not over |
 | Colour | A project or trip takes its category colour; a person takes `PersonaAccentHues.forId` |
 
@@ -129,14 +138,34 @@ either: a summary sits where its current ends.
 week is its average against the year's 90th-percentile week. A week without
 data takes the median, and a year without data sits at the neutral middle.
 
-**Brightness is relative to the project itself**: its busiest week is full
-brightness, so a small project is as visible as a large one.
+**Brightness of a project is relative to itself**: its busiest week is full
+brightness, so a small project is as visible as a large one. **The width of a
+thread is relative to all threads**: the busiest week of any category is full
+width, so two threads can be compared. The eight with the most time
+(`tunnelMaxBrightThreads`) take the light; the rest stay faint lines.
 
-**A home spot is derived, not stored.** `_TunnelHomes` hashes the id (FNV-1a,
-so it is the same on every device) into a region for the kind — projects
-above, trips to the left, people to the lower right — and takes the first
-candidate that keeps clear of every current alive at the same time, or the
-clearest of twelve when none does.
+# Where things run
+
+**The place of a thread is stored, so a category is always found in the same
+spot.** `CategoryDefinition.tunnelPlace` is a number, which `tunnelThreadHome`
+turns into a spot. `tunnelPlaces` gives places away by age when the tunnel
+opens, to every category, hidden ones included: showing private entries moves
+nothing. Two devices can give one place away twice; the older category keeps
+it. `_givePlaces` puts the place on the category as it is stored at the moment
+of the write (`PersistenceLogic.updateCategory`) and keeps the old `updatedAt`,
+so an edit made on another device meanwhile wins and the place is given again
+on the next visit.
+
+**A stream follows its thread.** A project or trip runs 20 to 60 units beside
+the thread of its category (`TunnelCurrent.branch`) and lies on it where it
+begins and ends. While it is open at the edge of the year it stays beside it.
+
+**All other spots are derived.** `_TunnelHomes` hashes the id (FNV-1a, so it is
+the same on every device) into candidates — around the thread for a stream, in
+the lower right for people, above or to the left for a project or trip without
+a category. It takes the first that keeps clear of every current alive at the
+same time, or the clearest of twelve when none does. A stream always takes the
+clearest.
 
 # Depth
 
@@ -262,7 +291,8 @@ memory is announced. The stops are the ones of the ride.
 month rings, the dust, the currents, the contact beads, the points of light
 with their threads, the month names and the current names. The walls, their
 strands, each ring and each ribbon are one `drawVertices` call of added light,
-with the soft edge in the vertex colours instead of a blur. A fling draws the
+with the soft edge in the vertex colours instead of a blur. A thread is lit
+evenly across, so its width reads; a stream is bright in the middle. A fling draws the
 dust out into streaks by its speed. Text is laid out once per scene in `TunnelLabels`, not per
 frame.
 
@@ -294,7 +324,8 @@ and the keyboard all read its result.
 - **A quiet memory never becomes a card.** Near enough, its point takes a tap
   (`tunnelIsOpenPoint`) and says only that it is a quiet memory and when.
 - **The nearer card wins.** A card that would lie under it stays a point until
-  the nearer one is nearly gone. Names give way to cards by the same rule.
+  the nearer one is nearly gone. Names give way to cards by the same rule, and
+  month names to the names of the lines.
 - **Memories of the same days are placed side by side**, by
   `placeTunnelMoments`: finished projects first, since they are few, then
   events by rank, each on the first spot that is clear of every card within a

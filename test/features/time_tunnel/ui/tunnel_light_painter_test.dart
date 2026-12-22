@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -115,6 +116,57 @@ void main() {
     );
     // Its name is the one text more than the month names alone.
     expect(canvas.texts, hasLength(without.paint().texts.length + 1));
+  });
+
+  testWidgets('a thread is broader the more time went into its category', (
+    tester,
+  ) async {
+    TunnelCategorySource category(String id, int place, int hours) =>
+        TunnelCategorySource(
+          id: id,
+          name: id,
+          color: _blue,
+          place: place,
+          weekSeconds: List.filled(tunnelWeekCount, hours * 3600),
+        );
+    Future<List<int>> pixels(List<TunnelCategorySource> categories) async {
+      final bench = _Bench(
+        tester,
+        buildTunnelYear(TunnelSources(now: _now, categories: categories)),
+      );
+      final recorder = ui.PictureRecorder();
+      bench.painter.paint(Canvas(recorder), _size);
+      final picture = recorder.endRecording();
+      final data = await tester.runAsync(() async {
+        final image = await picture.toImage(
+          _size.width.round(),
+          _size.height.round(),
+        );
+        final bytes = await image.toByteData();
+        image.dispose();
+        return bytes!.buffer.asUint8List().toList();
+      });
+      picture.dispose();
+      return data!;
+    }
+
+    // The scale is set by a second category, the same in all three.
+    final other = category('habitat', 1, 40);
+    final without = await pixels([other]);
+    Future<int> lit(int hours) async {
+      final drawn = await pixels([other, category('colony', 0, hours)]);
+      final light = [
+        for (var i = 2; i < drawn.length; i += 4) (drawn[i] - without[i]).abs(),
+      ];
+      // Against its own brightest spot, so more light alone is not width.
+      final half = light.reduce(math.max) / 2;
+      return light.where((value) => value > half).length;
+    }
+
+    final quiet = await lit(2);
+    final busy = await lit(36);
+    expect(quiet, greaterThan(0));
+    expect(busy, greaterThan(2 * quiet));
   });
 
   testWidgets('a finished project shows only where it was alive', (
@@ -379,6 +431,59 @@ void main() {
       if ((b.top - a.bottom).abs() < 1e-6) together++;
     }
     expect(together, greaterThan(0));
+  });
+
+  testWidgets('a month gives way to the name of a line', (tester) async {
+    TunnelYear year(List<TunnelCurrent> currents) => TunnelYear(
+      now: _now,
+      weeks: List.filled(
+        52,
+        const TunnelWeek(
+          weight: 1,
+          unmarkedWeight: 1,
+          goalLevel: 0.5,
+          goalValue: null,
+        ),
+      ),
+      currents: currents,
+      moments: const [],
+    );
+    // In the upper left, where the months pass.
+    final named = _Bench(
+      tester,
+      year([
+        TunnelCurrent(
+          id: 'colony',
+          name: 'Colony',
+          kind: TunnelCurrentKind.thread,
+          color: _blue,
+          home: const Offset(-95, -150),
+          intensity: List.filled(52, 1),
+        ),
+      ]),
+    );
+    final bare = _Bench(tester, year(const []));
+    final label = named.labels.names['colony']!.size;
+    var hidden = 0;
+    for (var step = 0; step < 120; step++) {
+      for (final bench in [named, bare]) {
+        bench.motion
+          ..travel(0.1)
+          ..stop();
+      }
+      final texts = named.paint().texts;
+      final name = (texts.removeLast() & label).deflate(3);
+      // Written nowhere on the name; the other months are where they were.
+      final months = bare.paint().texts;
+      for (final month in months) {
+        if (texts.contains(month)) {
+          expect(name.contains(month), isFalse, reason: 'step $step');
+        } else {
+          hidden++;
+        }
+      }
+    }
+    expect(hidden, greaterThan(0));
   });
 
   testWidgets('a name gives way to a card in front of it', (tester) async {
