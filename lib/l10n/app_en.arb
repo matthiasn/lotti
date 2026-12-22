@@ -13061,10 +13061,12 @@
   "timeTunnelModeCalendar": "Calendar",
   "timeTunnelModeMemory": "Memory",
   "timeTunnelNextMemory": "Next memory",
+  "timeTunnelOpenEvent": "Open event",
+  "timeTunnelOpenProject": "Open project",
   "timeTunnelPlay": "Play my year",
   "timeTunnelQuieted": "Kept quiet. It stays a point of light until you tap it.",
   "timeTunnelQuietMemory": "Quiet memory",
-  "timeTunnelStepsPerDay": "{steps} steps a day",
+  "timeTunnelStepsPerDay": "Avg. {steps} steps a day",
   "@timeTunnelStepsPerDay": {
     "placeholders": {
       "steps": {

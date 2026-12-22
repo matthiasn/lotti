@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/insights/ui/widgets/insights_format.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
@@ -43,7 +44,11 @@ class TunnelReadout extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              DateFormat.yMMMd(locale).format(scene.year.dateAt(tau)),
+              // Days would run too fast to read on a ride.
+              (motion.isRiding
+                      ? DateFormat.yMMM(locale)
+                      : DateFormat.yMMMd(locale))
+                  .format(scene.year.dateAt(tau)),
               style: styles.heading.heading3.copyWith(
                 color: tokens.colors.text.highEmphasis,
               ),
@@ -85,9 +90,61 @@ class TunnelReadout extends StatelessWidget {
   }
 }
 
+/// Where the tracked time of the week in focus went: the projects that make up
+/// its bar on the strip below, by name, colour and time.
+class TunnelWeekTimeLine extends StatelessWidget {
+  const new({required this.scene, required this.motion, super.key});
+
+  final TunnelScene scene;
+  final TunnelMotionController motion;
+
+  /// More names than this do not fit on one line of a phone.
+  static const int _most = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final style = tokens.typography.styles.others.caption.copyWith(
+      color: tokens.colors.text.highEmphasis,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return ListenableBuilder(
+      listenable: motion,
+      builder: (context, _) => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (final (index, (:current, :seconds))
+              in scene.timeAt(motion.tau).take(_most).indexed) ...[
+            if (index > 0) SizedBox(width: tokens.spacing.step4),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: current.color,
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox.square(dimension: tokens.spacing.step3),
+            ),
+            SizedBox(width: tokens.spacing.step2),
+            Flexible(
+              child: Text(
+                current.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
+            ),
+            SizedBox(width: tokens.spacing.step2),
+            Text(formatDurationCompact(seconds), style: style),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// The whole year at a glance: one bar per week, as wide as the week is
-/// deep, so the playhead always matches the bars, and in the colour of what
-/// filled the week. Drag along it to jump.
+/// deep, so the playhead always matches the bars, as high as the time tracked
+/// in it, and in the colours of the projects that took it. Drag along it to
+/// jump.
 class TunnelYearStrip extends StatelessWidget {
   const new({
     required this.scene,
@@ -171,9 +228,6 @@ class TunnelYearStripPainter extends CustomPainter {
   final double barsHeight;
   final double labelGap;
 
-  /// Month names closer together than this are left out.
-  static const double _minLabelGap = 24;
-
   @override
   void paint(Canvas canvas, Size size) {
     final depths = motion.depths;
@@ -183,40 +237,61 @@ class TunnelYearStripPainter extends CustomPainter {
 
     final weeks = scene.year.weeks;
     final paint = Paint();
+    final hours = [
+      for (final week in scene.weekTimes)
+        week.fold(0, (sum, time) => sum + time.seconds),
+    ];
+    final busiest = hours.fold(0, math.max);
     for (var i = 0; i < weeks.length; i++) {
       final left = xOf(depths.boundaries[i + 1]);
       final right = xOf(depths.boundaries[i]);
-      final weight = weeks[i].weight;
-      final height = barsHeight * ((14 + weight * 30).clamp(14.0, 100.0) / 100);
-      final color = scene.weekColors[i];
-      // A routine week takes the colour of its season, dimmed.
-      paint.color = color == null
-          ? style
-                .season(scene.year.dateAt(i + 0.5))
-                .crest
-                .withValues(alpha: 0.4)
-          : style.lifted(color, 0.12);
       final wide = math.max(0.5, right - left - 1);
+      // The time tracked in the week, or how much it holds in a year without
+      // any. A week without either is a low bar in the colour of its season.
+      final share = busiest > 0
+          ? hours[i] / busiest
+          : (weeks[i].weight / 3).clamp(0.0, 1.0);
+      final height = barsHeight * (0.14 + 0.86 * share);
+      final corner = Radius.circular(math.min(3, wide / 2));
+      final times = scene.weekTimes[i];
+      // The whole bar in the colour at its top, then the others over it.
       canvas.drawRRect(
         RRect.fromRectAndCorners(
           Rect.fromLTWH(left, barsHeight - height, wide, height),
-          topLeft: Radius.circular(math.min(3, wide / 2)),
-          topRight: Radius.circular(math.min(3, wide / 2)),
+          topLeft: corner,
+          topRight: corner,
         ),
-        paint,
+        paint
+          ..color = times.isEmpty
+              ? style
+                    .season(scene.year.dateAt(i + 0.5))
+                    .crest
+                    .withValues(alpha: 0.4)
+              : style.lifted(times.last.current.color, 0.12),
       );
+      var bottom = barsHeight;
+      for (final (:current, :seconds) in times.take(
+        math.max(0, times.length - 1),
+      )) {
+        final part = height * seconds / hours[i];
+        canvas.drawRect(
+          Rect.fromLTWH(left, bottom - part, wide, part),
+          paint..color = style.lifted(current.color, 0.12),
+        );
+        bottom -= part;
+      }
     }
 
     // Newest month first, so walk right to left and drop crowded names.
-    var lastX = double.infinity;
+    var free = double.infinity;
     for (var i = 0; i < scene.monthStarts.length; i++) {
       final x = xOf(depths.zOf(scene.monthStarts[i].tau));
       final label = labels.stripMonths[i];
       final half = label.width / 2;
-      if (lastX - x <= _minLabelGap) continue;
+      if (x + half + labelGap > free) continue;
       if (x - half < 0 || x + half > size.width) continue;
       label.paint(canvas, Offset(x - half, barsHeight + labelGap));
-      lastX = x;
+      free = x - half;
     }
 
     final x = xOf(depths.zOf(motion.tau));

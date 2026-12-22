@@ -23,6 +23,7 @@ TunnelPlacedMoment _placed({
   TunnelMark mark = TunnelMark.none,
   String title = 'The far shelf at sunrise',
   String? photoPath,
+  bool isCrowded = false,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: 'seals',
@@ -37,6 +38,7 @@ TunnelPlacedMoment _placed({
   tau: 6,
   anchor: Offset.zero,
   color: _pink,
+  isCrowded: isCrowded,
 );
 
 final Finder _dot = find.byWidgetPredicate(
@@ -226,6 +228,20 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('without room for a card it is a point that says its name', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pump(tester, _placed(isCrowded: true), onTap: () => taps++);
+      expect(find.byType(Text), findsNothing);
+      expect(
+        find.semantics.byLabel('The far shelf at sunrise, Nov 5'),
+        findsOne,
+      );
+      await tester.tap(find.byType(TunnelCard));
+      expect(taps, 1);
+    });
+
     testWidgets('a long press and a screen reader can keep it quiet', (
       tester,
     ) async {
@@ -325,13 +341,13 @@ void main() {
     late TunnelMotionController motion;
     late List<TunnelPlacedMoment> opened;
 
-    Future<void> pump(WidgetTester tester) async {
+    Future<void> pump(WidgetTester tester, {TunnelYear? year}) async {
       tester.view
         ..physicalSize = _stage
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       scene = TunnelScene(
-        penguinTunnelYear(),
+        year ?? penguinTunnelYear(),
         freeMomentColor: const Color(0xFFFFFFFF),
       );
       motion = TunnelMotionController(vsync: tester)
@@ -355,6 +371,68 @@ void main() {
 
     TunnelPlacedMoment placed(String id) =>
         scene.moments.singleWhere((p) => p.moment.id == id);
+
+    testWidgets('of many memories of one moment each can be tapped', (
+      tester,
+    ) async {
+      // Regression: the points without a card shared six places, so only the
+      // one on top could be opened.
+      await pump(
+        tester,
+        year: TunnelYear(
+          now: DateTime(2026, 12, 22),
+          weeks: List.filled(
+            52,
+            const TunnelWeek(
+              weight: 1,
+              unmarkedWeight: 1,
+              goalLevel: 0.5,
+              goalValue: null,
+            ),
+          ),
+          currents: const [
+            TunnelCurrent(
+              id: 'trip',
+              name: 'Ice shelf expedition',
+              kind: TunnelCurrentKind.trip,
+              color: _pink,
+              home: Offset(-60, 40),
+            ),
+          ],
+          moments: [
+            for (var i = 0; i < 40; i++)
+              TunnelMoment(
+                id: 'm$i',
+                at: DateTime(2026, 10, 20, 12),
+                title: 'm$i',
+                cue: '',
+                weight: 0.5,
+                currentId: 'trip',
+                photoPath: '/nowhere/$i.jpg',
+              ),
+          ],
+        ),
+      );
+      final z = scene.moments.first.depthIn(motion.depths);
+      final points = scene.moments.where((p) => p.isPoint).toList();
+      expect(points.length, greaterThan(30));
+      motion
+        ..travel(z - 0.2)
+        ..stop();
+      await tester.pump();
+      final layout = tunnelLayout(
+        scene.moments,
+        TunnelProjection(size: _stage, cameraZ: motion.cameraZ),
+        motion.depths,
+      );
+      for (final point in points) {
+        await tester.tapAt(layout[point.moment.id]!.centre);
+      }
+      expect(
+        opened.map((p) => p.moment.id).toSet(),
+        points.map((p) => p.moment.id).toSet(),
+      );
+    });
 
     testWidgets('draws each card in view where its moment floats', (
       tester,

@@ -52,7 +52,7 @@ void main() {
       expect(steps, inInclusiveRange(6000, 9000));
       final shown =
           '${steps ~/ 1000},${(steps % 1000).toString().padLeft(3, '0')}';
-      expect(find.text('$shown steps a day'), findsOneWidget);
+      expect(find.text('Avg. $shown steps a day'), findsOneWidget);
 
       motion.stepWeeks(1);
       await tester.pump();
@@ -64,7 +64,7 @@ void main() {
       expect(find.text('Nov 10, 2026'), findsOneWidget);
       expect(find.text('6 weeks back'), findsOneWidget);
       // The expedition weeks were the strongest of the year.
-      expect(find.text('12,600 steps a day'), findsOneWidget);
+      expect(find.text('Avg. 12,600 steps a day'), findsOneWidget);
     });
 
     testWidgets('rounds to the nearest week', (tester) async {
@@ -114,6 +114,46 @@ void main() {
         ..stop();
       await tester.pump();
       expect(opacity(), 0);
+    });
+  });
+
+  group('TunnelWeekTimeLine', () {
+    testWidgets('names the projects of the week in focus, with their time', (
+      tester,
+    ) async {
+      build(tester, penguinTunnelYear());
+      await pump(tester, TunnelWeekTimeLine(scene: scene, motion: motion));
+      expect(find.text('Sardine supply run'), findsOneWidget);
+      expect(find.text('11h 12m'), findsOneWidget);
+
+      // Mid-September: the two with the most time, the most first.
+      motion
+        ..travel(motion.depths.zOf(13.5))
+        ..stop();
+      await tester.pump();
+      final times = scene.timeAt(motion.tau);
+      expect(times.length, greaterThanOrEqualTo(2));
+      final names = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((text) => text.data);
+      expect(names.first, times.first.current.name);
+      expect(names, hasLength(4));
+      expect(names.elementAt(2), times[1].current.name);
+      final dots = tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
+              of: find.byType(TunnelWeekTimeLine),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((box) => (box.decoration as BoxDecoration).color);
+      expect(dots, [for (final time in times.take(2)) time.current.color]);
+    });
+
+    testWidgets('says nothing for a week without tracked time', (tester) async {
+      build(tester, buildTunnelYear(TunnelSources(now: penguinTunnelNow)));
+      await pump(tester, TunnelWeekTimeLine(scene: scene, motion: motion));
+      expect(find.byType(Text), findsNothing);
     });
   });
 
@@ -194,18 +234,44 @@ void main() {
         return canvas;
       }
 
+      TunnelYear yearOf(List<TunnelCurrent> currents) => TunnelYear(
+        now: penguinTunnelNow,
+        weeks: [
+          for (final weight in [0.3, 3.0, 0.3])
+            TunnelWeek(
+              weight: weight,
+              unmarkedWeight: weight,
+              goalLevel: 0.5,
+              goalValue: null,
+            ),
+        ],
+        currents: currents,
+        moments: const [],
+      );
+      TunnelCurrent project(String id, Color color, List<int> seconds) =>
+          TunnelCurrent(
+            id: id,
+            name: id,
+            kind: TunnelCurrentKind.project,
+            color: color,
+            home: Offset.zero,
+            weekSeconds: seconds,
+          );
+      int seasonOf(int week) => _style
+          .season(scene.year.dateAt(week + 0.5))
+          .crest
+          .withValues(alpha: 0.4)
+          .toARGB32();
+
       testWidgets('draws a bar per week, as wide as the week is deep', (
         tester,
       ) async {
-        build(tester, penguinTunnelYear());
+        build(tester, yearOf(const []));
         const size = Size(358, 64);
-        final canvas = paint(size);
-        final bars = canvas.rects;
-        expect(bars, hasLength(52));
-
+        final bars = paint(size).rects;
+        expect(bars, hasLength(3));
         final depths = motion.depths;
-        final weeks = scene.year.weeks;
-        for (var week = 0; week < 52; week++) {
+        for (var week = 0; week < 3; week++) {
           final bar = bars[week].rect;
           // This week is at the right end, a year ago at the left.
           final right =
@@ -215,25 +281,41 @@ void main() {
           expect(bar.left, closeTo(left, 1e-6));
           expect(bar.right, lessThanOrEqualTo(right));
           expect(bar.bottom, 40);
-          expect(bar.height, inInclusiveRange(40 * 0.14, 40));
-          // What stood out that week, or else its season, dimmed.
-          final own = scene.weekColors[week];
-          final season = _style.season(scene.year.dateAt(week + 0.5)).crest;
-          expect(
-            bars[week].color.toARGB32(),
-            (own == null
-                    ? season.withValues(alpha: 0.4)
-                    : _style.lifted(own, 0.12))
-                .toARGB32(),
-          );
+          // In a year without tracked time: its season, dimmed.
+          expect(bars[week].color.toARGB32(), seasonOf(week));
         }
-        // A full week stands taller than a routine one.
-        final rich = weeks.indexWhere((w) => w.weight > 2);
-        final quiet = weeks.indexWhere((w) => w.weight == tunnelBaseWeekWeight);
-        expect(bars[rich].rect.height, greaterThan(bars[quiet].rect.height));
-        expect(bars[rich].rect.width, greaterThan(bars[quiet].rect.width));
-        expect(bars.first.rect.right, lessThanOrEqualTo(size.width));
-        expect(bars.last.rect.left, closeTo(0, 1e-6));
+        // And as high as what the week holds.
+        expect(bars[1].rect.height, 40);
+        expect(bars[0].rect.height, lessThan(12));
+        expect(bars[1].rect.width, greaterThan(bars[0].rect.width));
+      });
+
+      testWidgets('a bar is as high as the time tracked in the week, in the '
+          'colours of its projects', (tester) async {
+        const blue = Color(0xFF7FA8FF);
+        const pink = Color(0xFFF27DB5);
+        build(
+          tester,
+          yearOf([
+            project('ice', blue, [3600, 0, 7200]),
+            project('krill', pink, [10800, 0, 0]),
+          ]),
+        );
+        final bars = paint(const Size(358, 64)).rects;
+        int lit(Color color) => _style.lifted(color, 0.12).toARGB32();
+        // The busiest week: its smaller part on top, the larger below.
+        expect(bars[0].rect.height, 40);
+        expect(bars[0].color.toARGB32(), lit(blue));
+        expect(bars[1].color.toARGB32(), lit(pink));
+        expect(bars[1].rect.height, closeTo(30, 1e-6));
+        expect(bars[1].rect.bottom, 40);
+        expect(bars[1].rect.width, bars[0].rect.width);
+        // Nothing tracked, however much the week holds: low, in its season.
+        expect(bars[2].rect.height, closeTo(40 * 0.14, 1e-6));
+        expect(bars[2].color.toARGB32(), seasonOf(1));
+        // Half the time of the busiest.
+        expect(bars[3].rect.height, closeTo(40 * (0.14 + 0.86 / 2), 1e-6));
+        expect(bars[3].color.toARGB32(), lit(blue));
       });
 
       testWidgets('in calendar time every bar is as wide as the next', (
@@ -244,6 +326,7 @@ void main() {
           ..setReduceMotion(value: true)
           ..mode = TunnelTimeMode.calendar;
         final bars = paint(const Size(520, 64)).rects;
+        expect({for (final bar in bars) bar.rect.left}, hasLength(52));
         for (final bar in bars) {
           expect(bar.rect.width, closeTo(9, 1e-6));
         }

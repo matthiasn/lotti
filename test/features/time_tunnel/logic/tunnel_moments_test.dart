@@ -123,7 +123,7 @@ void main() {
             isSummary: i.isEven,
           ),
       ]);
-      for (final moment in placed) {
+      for (final moment in placed.where((p) => !p.isPoint)) {
         final half = moment.cardSize.width / 2;
         expect(moment.cardSize.width, moment.moment.isSummary ? 212 : 184);
         expect(moment.anchor.dx - half, greaterThanOrEqualTo(-195 + 8));
@@ -143,73 +143,101 @@ void main() {
     ]);
   });
 
-  test('memories of one day are kept apart, so every one gets its turn', () {
-    // Regression: two cards at one time and place cover each other for
-    // good, since neither passes before the other.
-    for (final (day, away) in [
-      (DateTime(2026, 11, 20), 1),
-      (DateTime(2026, 1, 5), -1),
-      // The last day of the year, where the camera stops short of the end.
-      (DateTime(2025, 12, 23, 12), -1),
-    ]) {
-      for (final currentId in [null, 'waddle']) {
-        for (final (mode, week) in [('calendar', 0.75), ('memory', 2.0)]) {
-          final depths = TunnelDepths(List.filled(52, week));
-          for (var trial = 0; trial < 5; trial++) {
-            final placed = _place([
-              for (var i = 0; i < 7; i++)
-                _moment(
-                  'm$trial-$i',
-                  day.add(Duration(hours: i)),
-                  currentId: currentId,
-                  photoPath: '/a.jpg',
-                ),
-            ]);
-            // What does not fit moves away from the nearer end of the year.
-            expect(placed.map((p) => p.shift.sign), contains(away));
-            for (final size in const [
-              Size(390, 844),
-              Size(375, 667),
-              Size(1280, 800),
-            ]) {
-              final best = <String, double>{};
-              for (var z = 0.0; z <= depths.total - 0.3; z += 0.05) {
-                final layout = tunnelLayout(
-                  placed,
-                  TunnelProjection(size: size, cameraZ: z),
-                  depths,
-                );
-                for (final MapEntry(:key, :value) in layout.entries) {
-                  best[key] = math.max(best[key] ?? 0, value.opacity);
-                }
-              }
-              expect(best, hasLength(7));
-              for (final MapEntry(:key, :value) in best.entries) {
-                expect(
-                  value,
-                  greaterThan(0.95),
-                  reason: '$key on $currentId in $mode time at $size',
-                );
-              }
-            }
-          }
-        }
-      }
+  test('every memory lies at its own date, however full the days are', () {
+    // Regression: one that found no room was moved up to half a year along
+    // the path, so September turned up in May.
+    final moments = [
+      for (var i = 0; i < 300; i++)
+        _moment(
+          'm$i',
+          _now.subtract(Duration(hours: 3 + i * 29)),
+          photoPath: i % 3 == 0 ? '/a.jpg' : null,
+        ),
+      for (var i = 0; i < 40; i++)
+        _moment('day$i', DateTime(2026, 5, 20, 12), photoPath: '/a.jpg'),
+    ];
+    final placed = _place(moments);
+    expect(placed, hasLength(340));
+    final depths = TunnelDepths(List.filled(52, 0.75));
+    for (final it in placed) {
+      expect(
+        it.depthIn(depths) / 0.75,
+        closeTo(_now.difference(it.moment.at).inMinutes / (7 * 24 * 60), 1e-9),
+      );
     }
+    final dates = placed.map((p) => p.moment.at).toList();
+    expect(dates, [...dates]..sort((a, b) => b.compareTo(a)));
   });
 
-  test('a day with more memories than fit still places every one', () {
-    List<TunnelPlacedMoment> day(int count) => _place([
-      for (var i = 0; i < count; i++)
-        _moment('m$i', DateTime(2026, 11, 20), photoPath: '/a.jpg'),
+  test('where the days are full the strongest get the cards, clear of each '
+      'other, and the rest stay points', () {
+    TunnelMoment photo(int i, {TunnelMark mark = TunnelMark.none}) =>
+        TunnelMoment(
+          id: 'm$i',
+          at: DateTime(2026, 5, 20, 12),
+          title: 'm$i',
+          cue: '',
+          weight: 0.3 + i / 100,
+          photoPath: '/a.jpg',
+          mark: mark,
+        );
+    final placed = _place([
+      for (var i = 0; i < 20; i++) photo(i),
+      photo(90, mark: TunnelMark.quiet),
     ]);
-    // Forty photos of one day: each has a place of its own.
-    final forty = day(40);
-    expect(forty.map((p) => (p.shift, p.anchor)).toSet(), hasLength(40));
-    // Past half a year of steps the rest share a spot, but none is dropped.
-    final many = day(120);
-    expect(many, hasLength(120));
-    expect(many.map((p) => p.shift).reduce(math.max), 26 * 0.75);
+    final cards = placed.where((p) => !p.isPoint).toList();
+    expect(cards.length, inInclusiveRange(2, tunnelMostCards));
+    final weakest = cards.map((p) => p.moment.weight).reduce(math.min);
+    final points = placed.where((p) => p.isCrowded);
+    expect(points, hasLength(20 - cards.length));
+    // A quiet one takes no room, and is not one that found none.
+    expect(points.where((p) => p.moment.isQuiet), isEmpty);
+    for (final point in points) {
+      expect(point.moment.weight, lessThan(weakest));
+    }
+    for (final a in cards) {
+      for (final b in cards) {
+        if (identical(a, b)) continue;
+        Rect rect(TunnelPlacedMoment p) => Rect.fromCenter(
+          center: p.anchor,
+          width: p.cardSize.width,
+          height: p.cardSize.height,
+        );
+        expect(tunnelOverlap(rect(a), rect(b)), 0);
+      }
+    }
+    // It never turns into a card, but takes a tap when near.
+    final depths = TunnelDepths(List.filled(52, 0.75));
+    final point = points.first;
+    final at = tunnelLayout(
+      placed,
+      TunnelProjection(
+        size: const Size(390, 844),
+        cameraZ: point.depthIn(depths) - 0.3,
+      ),
+      depths,
+    )[point.moment.id];
+    expect(tunnelIsCard(at), isFalse);
+    expect(tunnelIsOpenPoint(point, at), isTrue);
+  });
+
+  test('a finished project keeps its card among the events', () {
+    final placed = _place([
+      TunnelMoment(
+        id: 'project',
+        at: DateTime(2026, 5, 20),
+        title: 'project',
+        cue: '',
+        weight: 0.6,
+        isSummary: true,
+      ),
+      for (var i = 0; i < 12; i++)
+        _moment('m$i', DateTime(2026, 5, 20), photoPath: '/a.jpg'),
+    ]);
+    expect(
+      placed.singleWhere((p) => p.moment.isSummary).isCrowded,
+      isFalse,
+    );
   });
 
   test('a moment turns from a point into a card as it comes near', () {
@@ -240,7 +268,7 @@ void main() {
       // Words alone grow a little, into the middle of the free space.
       expect(card.scale, closeTo(1.4, 1e-9));
       expect(card.takeover, 1);
-      expect(card.centre, const Offset(195, (780 + 96 - 128) / 2));
+      expect(card.centre, const Offset(195, (780 + 96 - 148) / 2));
       expect(card.card, 1);
       expect(card.opacity, 1);
       expect(card.depth, 0);
@@ -482,6 +510,27 @@ void main() {
       }
     });
 
+    test('with a focus only its memories are cards; the others ease away', () {
+      final stop = memory('stop', 5);
+      final other = memory('other', 5.2, weight: 1);
+      Map<String, TunnelPlacement> at(TunnelFocus? focus) => tunnelLayout(
+        [stop, other],
+        TunnelProjection(size: const Size(390, 844), cameraZ: 5),
+        depths,
+        focus: focus,
+      );
+      // The stronger one next to it has the screen, but not on a ride.
+      expect(at(null)['stop']!.takeover, lessThan(0.01));
+      expect(at(null)['other']!.takeover, greaterThan(0.5));
+      final ride = at((ids: {'stop'}, others: 0));
+      expect(ride['stop']!.takeover, 1);
+      expect(ride['stop']!.opacity, 1);
+      expect(ride['other']!.card, 0);
+      expect(ride['other']!.takeover, 0);
+      final half = at((ids: {'stop'}, others: 0.5))['other']!.takeover;
+      expect(half, closeTo(at(null)['other']!.takeover / 2, 1e-9));
+    });
+
     test('a quiet memory stays a point of light and moves nobody', () {
       final quiet = memory('quiet', 5, weight: 5, mark: TunnelMark.quiet);
       final other = memory('other', 5.4);
@@ -494,10 +543,10 @@ void main() {
       final focused = from([quiet, other], 5.4);
       expect(focused['other']!.takeover, 1);
       // Near enough it takes a tap; from afar it does not.
-      expect(tunnelIsQuietPoint(quiet, from([quiet], 4.5)['quiet']), isTrue);
-      expect(tunnelIsQuietPoint(quiet, from([quiet], 0)['quiet']), isFalse);
-      expect(tunnelIsQuietPoint(quiet, null), isFalse);
-      expect(tunnelIsQuietPoint(other, focused['other']), isFalse);
+      expect(tunnelIsOpenPoint(quiet, from([quiet], 4.5)['quiet']), isTrue);
+      expect(tunnelIsOpenPoint(quiet, from([quiet], 0)['quiet']), isFalse);
+      expect(tunnelIsOpenPoint(quiet, null), isFalse);
+      expect(tunnelIsOpenPoint(other, focused['other']), isFalse);
     });
   });
 

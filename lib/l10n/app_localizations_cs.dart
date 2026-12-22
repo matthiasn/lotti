@@ -19481,6 +19481,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelNextMemory => 'Další vzpomínka';
 
   @override
+  String get timeTunnelOpenEvent => 'Otevřít událost';
+
+  @override
+  String get timeTunnelOpenProject => 'Otevřít projekt';
+
+  @override
   String get timeTunnelPlay => 'Přehrát můj rok';
 
   @override
@@ -19492,7 +19498,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String timeTunnelStepsPerDay(String steps) {
-    return '$steps kroků denně';
+    return 'Ø $steps kroků denně';
   }
 
   @override

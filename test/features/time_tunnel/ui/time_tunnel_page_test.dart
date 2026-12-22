@@ -21,6 +21,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -71,6 +72,13 @@ void main() {
   late _Year year;
   late ProviderContainer container;
 
+  final nav = MockNavService();
+  setUp(() => when(() => nav.canBeamTo(any())).thenReturn(true));
+  tearDown(() {
+    reset(nav);
+    beamToNamedOverride = null;
+  });
+
   Future<void> pump(
     WidgetTester tester, {
     List<Future<TunnelYear> Function()>? loads,
@@ -87,6 +95,7 @@ void main() {
     final app = makeTestableWidgetWithContainer(
       page,
       overrides: [
+        navServiceProvider.overrideWithValue(nav),
         tunnelYearControllerProvider.overrideWith(
           () => _FakeYearController(year),
         ),
@@ -318,6 +327,52 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(TunnelOpenedCard), findsNothing);
+  });
+
+  testWidgets('an opened card leads to the event or project itself, and the '
+      'tunnel makes way', (tester) async {
+    final went = <String>[];
+    beamToNamedOverride = went.add;
+    for (final (id, label, path) in [
+      ('market', 'Open event', '/events/market'),
+      ('ice-shelf', 'Open project', '/projects/ice-shelf'),
+    ]) {
+      await pump(
+        tester,
+        page: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TimeTunnelPage()),
+            ),
+            child: const Text('settings'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('settings'));
+      await tester.pumpAndSettle();
+      tester
+          .widgetList<TunnelCard>(find.byType(TunnelCard))
+          .singleWhere((card) => card.placed.moment.id == id)
+          .onTap();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(went.removeLast(), path);
+      expect(find.byType(TimeTunnelPage), findsNothing);
+      expect(find.text('settings'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('an opened card leads nowhere while the Events tab is off', (
+    tester,
+  ) async {
+    when(() => nav.canBeamTo('/events/market')).thenReturn(false);
+    await pump(tester);
+    await tester.tap(find.text('Winter market with Pebble'));
+    await tester.pumpAndSettle();
+    expect(find.text('This one mattered'), findsOneWidget);
+    expect(find.text('Open event'), findsNothing);
   });
 
   testWidgets('Enter on a focused button presses it, not the card in front', (
@@ -760,8 +815,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Play my year flies to the oldest memory and home, with the '
-      'controls out of the way', (tester) async {
+  testWidgets('Play my year flies to the oldest memory and fades home, with '
+      'the controls out of the way', (tester) async {
     await pump(tester);
     expect(controls(tester), 1);
     await tester.tap(find.text('Play my year'));
@@ -769,15 +824,32 @@ void main() {
     final motion = layer(tester).motion;
     expect(motion.isRiding, isTrue);
 
+    final veil = find.byWidgetPredicate(
+      (widget) =>
+          widget is FadeTransition &&
+          widget.child is ColoredBox &&
+          (widget.child! as ColoredBox).color == TunnelSceneHues.space,
+    );
+    double dark() => tester.widget<FadeTransition>(veil).opacity.value;
     var furthest = 0.0;
+    var darkest = 0.0;
     var hidden = true;
-    for (var frame = 0; frame < 1200 && motion.isRiding; frame++) {
+    var backwards = false;
+    for (var frame = 0; frame < 1400 && motion.isRiding; frame++) {
+      final before = motion.tau;
       await tester.pump(const Duration(milliseconds: 50));
+      backwards |= motion.isRiding && motion.tau < before;
       furthest = furthest < motion.tau ? motion.tau : furthest;
-      if (frame > 20 && motion.isRiding) hidden &= controls(tester) == 0;
+      if (frame > 20 && motion.isRiding) {
+        hidden &= controls(tester) == 0;
+        darkest = dark();
+      }
     }
     expect(motion.isRiding, isFalse);
     expect(hidden, isTrue);
+    // The way home is a fade, not a flight through the year again.
+    expect(backwards, isFalse);
+    expect(darkest, greaterThan(0.9));
     final oldest = layer(tester).scene.moments
         .where((placed) => !placed.moment.isSummary)
         .last;
@@ -787,6 +859,37 @@ void main() {
     expect(find.text('This week'), findsOneWidget);
     expect(controls(tester), 1);
     expect(find.text('Play my year').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a touch while the end of the ride fades keeps the traveller '
+      'there', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Play my year'));
+    await tester.pump();
+    final motion = layer(tester).motion;
+    // The veil is the only thing that runs once the oldest is reached.
+    final oldest = layer(tester).scene.moments
+        .where((placed) => !placed.moment.isSummary)
+        .last;
+    final end = motion.depths.tauOf(oldest.depthIn(motion.depths));
+    for (var i = 0; i < 1400 && (motion.tau - end).abs() > 1e-9; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await fly(tester, 0.4);
+    expect(motion.isRiding, isTrue);
+
+    await tester.tapAt(const Offset(195, 60));
+    await tester.pumpAndSettle();
+    expect(motion.isRiding, isFalse);
+    expect(motion.tau, closeTo(end, 1e-6));
+    expect(controls(tester), 1);
+    expect(find.text('Back to today').hitTestable(), findsOneWidget);
+    final veil = tester.widget<FadeTransition>(
+      find.byWidgetPredicate(
+        (widget) => widget is FadeTransition && widget.child is ColoredBox,
+      ),
+    );
+    expect(veil.opacity.value, 0);
   });
 
   testWidgets('a touch or any key takes over from a ride', (tester) async {
@@ -884,7 +987,7 @@ void main() {
     }
     expect(places.length, greaterThan(4));
     expect(spoken, hasLength(places.length));
-    expect(spoken.first, 'Winter market with Pebble, Dec 12');
+    expect(spoken.first, 'The far shelf at sunrise, Nov 5');
 
     await tester.tap(find.text('Back to today'));
     await tester.pumpAndSettle();

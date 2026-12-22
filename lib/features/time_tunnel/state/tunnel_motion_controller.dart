@@ -44,6 +44,9 @@ class TunnelMotionController extends ChangeNotifier {
 
   static const double _restSpeed = 0.03;
 
+  /// Memories a ride does not stop at leave and return at this pace.
+  static const double _othersEase = 4;
+
   /// How quickly the speed of a drag, a wheel or a key is forgotten.
   static const double _pushDecay = 5;
 
@@ -81,6 +84,9 @@ class TunnelMotionController extends ChangeNotifier {
   List<TunnelPlacedMoment> _moments = const [];
   TunnelRide? _ride;
   double _rideTime = 0;
+  VoidCallback? _onRideEnd;
+  Set<String> _stops = const {};
+  double _others = 1;
   double _rideSpeed = 0;
   double _push = 0;
   double _heading = 1;
@@ -123,8 +129,8 @@ class TunnelMotionController extends ChangeNotifier {
   /// 0 with animations disabled.
   double get speed => _ride != null ? _rideSpeed : _velocity.abs() + _push;
 
-  /// The speed the dust shows. A calm ride has no streaks.
-  double get streakSpeed => _calm ? 0 : speed;
+  /// The speed the dust shows. A ride has no streaks, nor has calm travel.
+  double get streakSpeed => _calm || isRiding ? 0 : speed;
 
   /// Whether travel is too fast to read by. It has to slow down well below
   /// the speed that made it fast, so words do not flicker.
@@ -133,12 +139,17 @@ class TunnelMotionController extends ChangeNotifier {
   /// 1 while travelling back in time, -1 toward now.
   double get heading => _heading;
 
-  /// Whether [play] or [goHome] is flying.
+  /// On a ride, the memories it stops at, and in fast travel the one it lands
+  /// on: the others are points of light meanwhile, so nothing flashes past.
+  /// They ease away and back.
+  TunnelFocus? get focus =>
+      _others == 1 ? null : (ids: _stops, others: _others);
+
+  /// Whether [play] is flying.
   bool get isRiding => _ride != null;
 
   /// Whether there is a memory for [play] to stop at.
-  bool get canPlay =>
-      _moments.any((m) => !m.moment.isSummary && !m.moment.isQuiet);
+  bool get canPlay => _moments.any((m) => !m.moment.isSummary && !m.isPoint);
 
   /// How much of the path's meander shows; none of it on a calm ride.
   double get sway => _sway;
@@ -167,6 +178,7 @@ class TunnelMotionController extends ChangeNotifier {
     // A fling that stops takes its dust streaks with it.
     final redraw =
         isRiding ||
+        _others != 1 ||
         speed > 0 ||
         !identical(_depths, _target) ||
         _sway != _swayTarget;
@@ -174,6 +186,7 @@ class TunnelMotionController extends ChangeNotifier {
     _halt();
     _depths = _target;
     _sway = _swayTarget;
+    _others = 1;
     if (redraw) notifyListeners();
     _stopIfIdle();
   }
@@ -249,6 +262,7 @@ class TunnelMotionController extends ChangeNotifier {
     final landing = to <= 0
         ? null
         : tunnelLanding(_moments, _depths, from: z, to: to, limit: limit);
+    _stops = {?landing?.moment.id};
     _glide(landing?.depthIn(_depths).clamp(0.0, limit) ?? to);
   }
 
@@ -284,30 +298,24 @@ class TunnelMotionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Flies through the whole year and back to now, slowing down for the
-  /// memories that mattered most.
-  void play() {
+  /// Flies through the whole year to its oldest memory, slowing down for the
+  /// ones that mattered most. [onEnd] runs when it gets there, not when the
+  /// traveller takes over; the ride then rests there until something else
+  /// moves the camera.
+  void play({required VoidCallback onEnd}) {
     final limit = _target.zOf(maxTau);
-    final stops = [
-      for (final placed in tunnelRideStops(_moments, _target, limit: limit))
-        placed.depthIn(_target).clamp(0.0, limit),
-    ];
+    final stops = tunnelRideStops(_moments, _target, limit: limit);
     if (stops.isEmpty) return;
-    _fly(
-      TunnelRide.throughYear(
-        from: _target.zOf(_tau),
-        stops: stops,
-        calm: _calm,
-      ),
-    );
-  }
-
-  /// Flies back to now.
-  void goHome() => _fly(TunnelRide.home(from: _target.zOf(_tau), calm: _calm));
-
-  void _fly(TunnelRide ride) {
     _halt();
-    _ride = ride;
+    _stops = {for (final placed in stops) placed.moment.id};
+    _onRideEnd = onEnd;
+    _ride = TunnelRide.throughYear(
+      from: _target.zOf(_tau),
+      stops: [
+        for (final placed in stops) placed.depthIn(_target).clamp(0.0, limit),
+      ],
+      calm: _calm,
+    );
     _rideTime = 0;
     _hasTravelled = true;
     _start();
@@ -345,11 +353,13 @@ class TunnelMotionController extends ChangeNotifier {
   /// Goes to [placed] at once, or to now without one.
   void jumpTo(TunnelPlacedMoment? placed) {
     _halt();
+    _others = 1;
     _setTau(placed == null ? 0 : _depths.tauOf(placed.depthIn(_depths)));
   }
 
   void _halt() {
     _ride = null;
+    _onRideEnd = null;
     _rideSpeed = 0;
     _velocity = 0;
     _push = 0;
@@ -360,6 +370,8 @@ class TunnelMotionController extends ChangeNotifier {
   /// every way to travel.
   void _pushed(double depth) {
     if (_reduceMotion || depth == 0) return;
+    // The stops of a ride that is over mean nothing to a new movement.
+    if (_others == 1) _stops = const {};
     _push = math.min(maxFlingSpeed, _push + _pushDecay * depth.abs());
     _heading = depth.sign;
     _updateFast();
@@ -394,6 +406,8 @@ class TunnelMotionController extends ChangeNotifier {
 
   double get _maxSpeed => _calm ? maxCalmFlingSpeed : maxFlingSpeed;
 
+  double get _othersTarget => isRiding || _isFast ? 0 : 1;
+
   double get _swayTarget => _calm ? 0 : 1;
 
   void _start() {
@@ -405,6 +419,7 @@ class TunnelMotionController extends ChangeNotifier {
   void _stopIfIdle() {
     final moving = _ride != null || _velocity != 0 || _push != 0;
     if (moving || _sway != _swayTarget || !identical(_depths, _target)) return;
+    if (_others != _othersTarget) return;
     _ticker.stop();
   }
 
@@ -431,6 +446,13 @@ class TunnelMotionController extends ChangeNotifier {
           : _sway + gap * math.min(1, seconds * depthEase);
       changed = true;
     }
+    if (_others != _othersTarget) {
+      final gap = _othersTarget - _others;
+      _others = gap.abs() < 0.001
+          ? _othersTarget
+          : _others + gap * math.min(1, seconds * _othersEase);
+      changed = true;
+    }
     if (_ride case final ride?) {
       _rideTime += seconds;
       final before = _target.zOf(_tau);
@@ -438,7 +460,11 @@ class TunnelMotionController extends ChangeNotifier {
       _tau = _target.tauOf(z).clamp(0.0, _limit);
       if (seconds > 0) _rideSpeed = (z - before).abs() / seconds;
       if (z != before) _heading = (z - before).sign;
-      if (_rideTime >= ride.seconds) _halt();
+      if (_rideTime >= ride.seconds) {
+        final onEnd = _onRideEnd;
+        _onRideEnd = null;
+        onEnd?.call();
+      }
       changed = true;
     } else if (_velocity != 0) {
       final before = _tau;

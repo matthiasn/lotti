@@ -72,7 +72,8 @@ class TunnelLightPainter extends CustomPainter {
   final TunnelStyle style;
   final TunnelLabels labels;
 
-  /// How much of the names and months shows: none while travelling fast.
+  /// How much of the names and months shows: none while travelling fast, and
+  /// none on a ride.
   final Animation<double> words;
 
   @override
@@ -90,7 +91,12 @@ class TunnelLightPainter extends CustomPainter {
       ..save()
       ..clipRect(Offset.zero & size)
       ..drawRect(Offset.zero & size, Paint()..color = style.space);
-    final layout = tunnelLayout(scene.moments, projection, depths);
+    final layout = tunnelLayout(
+      scene.moments,
+      projection,
+      depths,
+      focus: motion.focus,
+    );
     _paintGlow(canvas, size, projection, depths, tau);
     _paintWalls(canvas, projection, depths);
     _paintStrands(canvas, projection, depths);
@@ -508,8 +514,8 @@ class TunnelLightPainter extends CustomPainter {
       final end = projection.project(
         threadEnd.dx,
         threadEnd.dy,
-        // Where the current was at the time itself, or just out of view.
-        projection.cameraZ + math.max(tunnelNearDepth, at.depth - placed.shift),
+        // Just out of view once passed.
+        projection.cameraZ + math.max(tunnelNearDepth, at.depth),
       );
       canvas.drawLine(
         at.centre,
@@ -521,7 +527,8 @@ class TunnelLightPainter extends CustomPainter {
       );
     }
     if (at.card >= 1) return;
-    final light = (1 - at.card) * fade;
+    // Hundreds of them at full light would burn out the middle.
+    final light = (1 - at.card) * fade * (placed.isCrowded ? 0.4 : 1);
     final radius = placed.moment.isSummary
         ? tunnelSummaryPointRadius
         : tunnelPointRadius;

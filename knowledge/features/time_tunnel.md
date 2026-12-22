@@ -97,8 +97,8 @@ flowchart LR
   watch the databases; a change made elsewhere shows on the next visit.
 - **`TunnelScene`** is built once per loaded year and holds what does not
   change while travelling: the current paths, the placed moments, the month
-  starts, the dust, the strands on the walls and the colour of each week on
-  the year strip.
+  starts, the dust, the strands on the walls and where the tracked time of
+  each week went.
 - **`TunnelMotionController`** owns the position in time. The painter and the
   card layer repaint from it through `Listenable`, without rebuilding widgets.
 
@@ -116,8 +116,8 @@ flowchart LR
 | Cue and full text | `oneLiner` and `tldr` of the current report of the entry's event or project agent |
 | Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
 | Colour of the walls | The date in focus alone: `TunnelStyle.season` blends the four `TunnelSceneHues.seasons` |
-| Colour of a week on the year strip | Its weightiest moment, else a trip under way, else its season, dimmed |
-| Scene warmth | Daily `cumulative_step_count` entries, as a weekly average |
+| Bar of a week on the year strip, and the line above it | `TunnelScene.weekTimes`: the time tracked that week on each project drawn as a current. A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
+| Scene warmth | Daily `cumulative_step_count` entries, as a weekly average a day; today is left out, since it is not over |
 | Colour | A project or trip takes its category colour; a person takes `PersonaAccentHues.forId` |
 
 Private entries are read only while the private switch is on. At most ten
@@ -191,9 +191,19 @@ calm); one whose memory lies past that reach slows down more gently instead. A s
 settles only on a memory right beside it.
 
 **The ride** (`TunnelRide`) is a function from seconds to depth, computed once
-when it starts. `tunnelRideStops` takes the oldest event, the best of each
-quarter, then the best of the rest, at most twelve and with room between
-them. Travel eases between the stops and drifts slowly past each one.
+when it starts. `tunnelRideStops` takes the oldest event, those marked as
+having mattered, the best of each eighth of the year, then the best of the
+rest, at most eight and with room between them. Travel eases between the stops
+and drifts slowly past each one. A longer way takes longer, so the top speed
+has a ceiling however full the year is.
+
+**Between the stops nothing pops up.** While riding, `focus` names the stops,
+and `tunnelLayout` keeps every other memory a point of light; the dust draws no
+streaks. In fast manual travel the same holds for all but the memory a flick
+lands on. The others ease back in once it is over.
+
+The ride ends on the oldest memory and rests there. The page then fades to dark
+and jumps to now; *Back to today* does the same.
 
 ![Travel](diagrams/time_tunnel-2.svg)
 
@@ -207,8 +217,9 @@ stateDiagram-v2
   Gliding --> Resting: on a memory
   Gliding --> Resting: touch
   Resting --> Riding: Play my year
-  Resting --> Riding: Back to today
-  Riding --> Resting: arrives at now
+  Riding --> Fading: rests on the oldest
+  Resting --> Fading: Back to today
+  Fading --> Resting: at now
   Riding --> Gliding: touch or key
 ```
 
@@ -218,12 +229,13 @@ A ride that is taken over ends where it is, or glides to a memory right beside
 it.
 
 **Words leave while travel is fast.** `isFast` goes on above one speed and off
-below a lower one, so words do not flicker. The page fades the names, the
-months and the words on photos with it, and hides the controls for the whole
-of a ride. A hidden control takes no taps but stays in the semantics tree.
+below a lower one, so words do not flicker. The page fades the words on photos
+and the line of tracked time with it. The controls, and the names and months
+on the light, stay away for the whole of a ride. A hidden control takes no taps but stays in the semantics tree.
 
 **Calm** (`tunnelCalmProvider`, stored on the device) lowers the flick cap,
-slows the ride, straightens the path (`sway` 0) and drops the streaks.
+slows the ride further, straightens the path (`sway` 0) and drops the streaks
+of manual travel too.
 
 The camera stops a fixed *depth* short of the year's end (`maxTau`), not a
 share of the last week. A last week made deep by marks would otherwise keep
@@ -280,15 +292,23 @@ and the keyboard all read its result.
   others give way. Equals of one day do not grow and stay side by side.
   Summaries never grow, and make room for an event that comes into focus.
 - **A quiet memory never becomes a card.** Near enough, its point takes a tap
-  (`tunnelIsQuietPoint`) and says only that it is a quiet memory and when.
+  (`tunnelIsOpenPoint`) and says only that it is a quiet memory and when.
 - **The nearer card wins.** A card that would lie under it stays a point until
   the nearer one is nearly gone. Names give way to cards by the same rule.
-- **Memories of the same days are placed apart**, by `placeTunnelMoments`: the
-  first spot that is clear of every card near it in depth. When the screen is
-  full there, the card moves a step along the path (`TunnelPlacedMoment.shift`)
-  and gets its turn after the others. Without this two memories of one day
-  could hide each other for good, since neither passes first. The shift points
-  away from the nearer end of the year, so the camera can always get there.
+- **Memories of the same days are placed side by side**, by
+  `placeTunnelMoments`: finished projects first, since they are few, then
+  events by rank, each on the first spot that is clear of every card within a
+  week of it. One that finds none, or that has `tunnelMostCards` around it
+  already, is `isCrowded`: a dimmer point of light for good, which opens on a
+  tap like a quiet one but says its title. `_pointSpot` puts each point beside
+  the cards and the other points of its days, so none hides another's tap.
+- **Depth is the date and nothing else.** A crowded memory is never moved along
+  the path to make room. That was tried, and put memories months from their
+  date in a full year.
+
+An opened card leads to `/events/<id>` or `/projects/<id>` while that tab is
+on (`NavService.canBeamTo`). The tunnel covers the whole window, so it closes
+first.
 
 # The memory mark
 

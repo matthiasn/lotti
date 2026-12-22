@@ -19110,6 +19110,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelNextMemory => 'Next memory';
 
   @override
+  String get timeTunnelOpenEvent => 'Open event';
+
+  @override
+  String get timeTunnelOpenProject => 'Open project';
+
+  @override
   String get timeTunnelPlay => 'Play my year';
 
   @override
@@ -19121,7 +19127,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String timeTunnelStepsPerDay(String steps) {
-    return '$steps steps a day';
+    return 'Avg. $steps steps a day';
   }
 
   @override

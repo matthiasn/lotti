@@ -11,6 +11,9 @@
 * **Creation**: [Home screen widgets](features/home_widget.md) — the snapshot
   the app writes into the App Group for the iOS WidgetKit extension, and how
   widget taps come back into the app.
+* **Update**: [Time tunnel](features/time_tunnel.md) — depth is the date
+  alone, crowded memories stay points, a ride shows only its stops and fades
+  home, the year strip is tracked time, and a card leads to its event.
 * **Update**: [Time tunnel](features/time_tunnel.md) — the ride through the
   year, what a flick lands on, which memory takes the screen, quiet memories,
   and how the year is walked without motion.

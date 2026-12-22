@@ -241,6 +241,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
     await tester.pump(const Duration(milliseconds: 16));
     expect(motion.tau, held);
+    // Only the cards still come back.
+    await tester.pumpAndSettle();
+    expect(motion.tau, held);
     expect(motion.isAnimating, isFalse);
   });
 
@@ -556,52 +559,91 @@ void main() {
       expect(seen.last, (false, 0.0));
     });
 
-    testWidgets('a ride stops at the memories, never the project, and comes '
-        'home', (tester) async {
-      withMemories(tester).play();
+    testWidgets('a ride stops at the memories, never the project, and rests '
+        'on the oldest until it is told where to go', (tester) async {
+      var ends = 0;
+      withMemories(tester).play(onEnd: () => ends++);
       expect(motion.isRiding, isTrue);
       expect(motion.hasTravelled, isTrue);
       await tester.pump();
       final slow = <int>{};
-      var furthest = 0.0;
-      for (var i = 0; i < 1500 && motion.isRiding; i++) {
+      for (var i = 0; i < 1500 && ends == 0; i++) {
         await tester.pump(const Duration(milliseconds: 40));
-        if (i > 5 && !motion.isFast && motion.isRiding) {
-          slow.add(motion.tau.round());
-        }
-        furthest = math.max(furthest, motion.tau);
+        if (i > 5 && !motion.isFast) slow.add(motion.tau.round());
+        // No streaks, and nothing but the stops turns into a card.
+        expect(motion.streakSpeed, 0);
+        expect(motion.focus!.ids, {'near', 'middle', 'oldest'});
+        if (i > 60) expect(motion.focus!.others, 0);
       }
-      expect(motion.isRiding, isFalse);
-      expect(motion.tau, 0);
-      expect(furthest, closeTo(51.2, 0.4));
+      expect(motion.tau, closeTo(51, 1e-6));
       expect(slow, containsAll([4, 20, 51]));
       expect(slow, isNot(contains(6)));
+      await tester.pump(const Duration(seconds: 1));
+      expect(motion.isRiding, isTrue);
+      expect(motion.tau, closeTo(51, 1e-6));
+      expect(ends, 1);
+      motion.jumpTo(null);
+      expect(motion.isRiding, isFalse);
+      expect(motion.tau, 0);
+      expect(motion.focus, isNull);
+      await tester.pumpAndSettle();
       expect(motion.isAnimating, isFalse);
     });
 
-    testWidgets('a ride can be taken over, and flown home from anywhere', (
+    testWidgets('a ride can be taken over, and the other memories come back', (
       tester,
     ) async {
-      withMemories(tester)
-        ..play()
-        ..stopRide();
-      expect(motion.isRiding, isFalse);
-      await tester.pumpAndSettle();
-
-      motion
-        ..jumpTo(moments.last)
-        ..goHome();
-      expect(motion.isRiding, isTrue);
+      var ends = 0;
+      withMemories(tester).play(onEnd: () => ends++);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(motion.heading, -1);
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(motion.focus!.others, 0);
       // The wheel takes over too.
       motion.travel(-0.1);
       expect(motion.isRiding, isFalse);
-      motion.goHome();
-      await tester.pumpAndSettle(const Duration(milliseconds: 50));
-      expect(motion.tau, 0);
+      // They ease in, all the way, and do not pop up.
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(motion.focus!.others, inExclusiveRange(0, 0.5));
+      await tester.pumpAndSettle();
+      expect(motion.focus, isNull);
+      expect(ends, 0);
+    });
+
+    testWidgets('a ride that is over leaves nothing behind for the wheel', (
+      tester,
+    ) async {
+      // Regression: its stops stayed cards while all others became points.
+      withMemories(tester)
+        ..play(onEnd: () {})
+        ..jumpTo(null);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 6; i++) {
+        motion.travel(1);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(motion.isFast, isTrue);
+      expect(motion.focus!.ids, isEmpty);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a fast flick shows only the memory it lands on', (
+      tester,
+    ) async {
+      // Regression: with hundreds of events their cards flickered past.
+      withMemories(tester)
+        ..dragStart()
+        ..dragEnd(4000);
+      await tester.pump();
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(motion.isFast, isTrue);
+      expect(motion.focus!.ids, isNot(contains('near')));
+      expect(motion.focus!.others, lessThan(0.5));
+      await tester.pumpAndSettle();
+      expect(motion.focus, isNull);
     });
 
     testWidgets('there is nothing to play without a memory to stop at', (
@@ -609,7 +651,7 @@ void main() {
     ) async {
       create(tester, _even)
         ..setWeeks(_even, moments: [moments[1]])
-        ..play();
+        ..play(onEnd: () {});
       expect(motion.canPlay, isFalse);
       expect(motion.isRiding, isFalse);
       expect(motion.nextStop, isNull);
@@ -647,7 +689,7 @@ void main() {
     });
 
     testWidgets('reduced motion ends a ride where it is', (tester) async {
-      withMemories(tester).play();
+      withMemories(tester).play(onEnd: () {});
       await tester.pump();
       for (var i = 0; i < 40; i++) {
         await tester.pump(const Duration(milliseconds: 50));
@@ -671,7 +713,7 @@ void main() {
       ]) {
         withMemories(tester);
         await tester.pumpAndSettle();
-        motion.play();
+        motion.play(onEnd: () {});
         notifications = 0;
         end();
         expect(motion.isRiding, isFalse);
@@ -706,21 +748,17 @@ void main() {
     testWidgets('a ride that starts while the depths still ease starts on the '
         'date in focus', (tester) async {
       // Regression: it began at another date.
-      for (final start in <void Function()>[
-        () => motion.goHome(),
-        () => motion.play(),
-      ]) {
-        create(tester, _uneven)
-          ..setWeeks(_uneven, moments: moments)
-          ..jumpToFraction(1 - 39 * 3 / 54 / 39)
-          ..mode = TunnelTimeMode.calendar;
-        expect(motion.tau, closeTo(1, 1e-9));
-        start();
-        motion.advance(0);
-        expect(motion.tau, closeTo(1, 1e-9));
-        motion.stop();
-        await tester.pumpAndSettle();
-      }
+      create(tester, _uneven)
+        ..setWeeks(_uneven, moments: moments)
+        ..jumpToFraction(1 - 39 * 3 / 54 / 39)
+        ..mode = TunnelTimeMode.calendar;
+      expect(motion.tau, closeTo(1, 1e-9));
+      motion
+        ..play(onEnd: () {})
+        ..advance(0);
+      expect(motion.tau, closeTo(1, 1e-9));
+      motion.stop();
+      await tester.pumpAndSettle();
     });
   });
 }

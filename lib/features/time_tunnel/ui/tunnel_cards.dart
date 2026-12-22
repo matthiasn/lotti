@@ -57,7 +57,7 @@ class TunnelCard extends StatelessWidget {
     const tokens = dsTokensDark;
     final moment = placed.moment;
     final photo = moment.photoPath;
-    if (moment.isQuiet) return _quiet(context, tokens);
+    if (placed.isPoint) return _point(context, tokens);
     final radius = BorderRadius.circular(tokens.radii.m);
     final glass = Color.lerp(
       tokens.colors.background.level01,
@@ -150,11 +150,14 @@ class TunnelCard extends StatelessWidget {
     );
   }
 
-  /// Nothing to see but the point of light the painter draws, and nothing to
-  /// read or hear but that a memory is here.
-  Widget _quiet(BuildContext context, DsTokens tokens) => Semantics(
+  /// Nothing to see but the point of light the painter draws. A quiet memory
+  /// says no more than that it is there; one without room for a card has its
+  /// title for a screen reader.
+  Widget _point(BuildContext context, DsTokens tokens) => Semantics(
     button: true,
-    label: '${context.messages.timeTunnelQuietMemory}, $whenLine',
+    label:
+        '${placed.moment.isQuiet ? context.messages.timeTunnelQuietMemory : placed.moment.title}, '
+        '$whenLine',
     sortKey: OrdinalSortKey(order.toDouble()),
     selected: chosen,
     excludeSemantics: true,
@@ -163,8 +166,8 @@ class TunnelCard extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        width: tunnelQuietTarget,
-        height: tunnelQuietTarget,
+        width: tunnelPointTarget,
+        height: tunnelPointTarget,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: chosen
@@ -184,8 +187,8 @@ class TunnelCard extends StatelessWidget {
 /// the opened card follows the system size without a limit.
 const double tunnelCardTextScale = 1.3;
 
-/// The side of the space that takes a tap on a quiet memory.
-const double tunnelQuietTarget = kMinInteractiveDimension;
+/// The side of the space that takes a tap on a memory that is a point.
+const double tunnelPointTarget = kMinInteractiveDimension;
 
 class _Words extends StatelessWidget {
   const new({
@@ -393,8 +396,8 @@ class TunnelCardFlowDelegate extends FlowDelegate {
   @override
   BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
       BoxConstraints.tightFor(
-        width: scene.moments[i].moment.isQuiet
-            ? tunnelQuietTarget
+        width: scene.moments[i].isPoint
+            ? tunnelPointTarget
             : scene.moments[i].cardSize.width,
       );
 
@@ -409,10 +412,11 @@ class TunnelCardFlowDelegate extends FlowDelegate {
         sway: motion.sway,
       ),
       depths,
+      focus: motion.focus,
     );
     for (final (index, placed) in scene.moments.indexed) {
       final at = layout[placed.moment.id];
-      if (!tunnelIsQuietPoint(placed, at)) continue;
+      if (!tunnelIsOpenPoint(placed, at)) continue;
       final size = context.getChildSize(index)!;
       final corner = at!.centre - size.center(Offset.zero);
       context.paintChild(

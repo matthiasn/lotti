@@ -119,44 +119,38 @@ void main() {
       expect(brightest, greaterThan(0.8));
     });
 
-    test('a week takes the colour of what stood out in it', () {
-      const pink = Color(0xFFF27DB5);
-      const blue = Color(0xFF7FA8FF);
-      TunnelMoment moment(String id, double weight, Color color) =>
-          TunnelMoment(
-            id: id,
-            at: penguinTunnelNow.subtract(const Duration(days: 3)),
-            title: id,
-            cue: '',
-            weight: weight,
-            color: color,
-          );
-      TunnelCurrent current(String id, TunnelCurrentKind kind, int week) =>
-          TunnelCurrent(
-            id: id,
-            name: id,
-            kind: kind,
-            color: blue,
-            home: Offset.zero,
-            start: penguinTunnelNow.subtract(Duration(days: 7 * week + 7)),
-            end: penguinTunnelNow.subtract(Duration(days: 7 * week)),
-            intensity: List.filled(5, 1),
-          );
-      final colors = TunnelScene(
+    test('says where the tracked time of a week went, the most first', () {
+      TunnelCurrent current(String id, List<int> seconds) => TunnelCurrent(
+        id: id,
+        name: id,
+        kind: TunnelCurrentKind.project,
+        color: _white,
+        home: Offset.zero,
+        weekSeconds: seconds,
+      );
+      final scene = TunnelScene(
         TunnelYear(
           now: penguinTunnelNow,
-          weeks: List.filled(5, _week(0.5)),
+          weeks: List.filled(3, _week(0.5)),
           currents: [
-            current('trip', TunnelCurrentKind.trip, 2),
-            current('project', TunnelCurrentKind.project, 3),
+            current('ice', [3600, 0]),
+            current('krill', [7200, 0, 60]),
+            // A person has no tracked time.
+            current('pebble', const []),
           ],
-          moments: [moment('small', 0.3, _white), moment('big', 0.9, pink)],
+          moments: const [],
         ),
         freeMomentColor: _white,
-      ).weekColors;
-      // The weightier memory, a trip under way, and nothing for a project
-      // that merely ran.
-      expect(colors, [pink, null, blue, null, null]);
+      );
+      List<(String, int)> at(double tau) => [
+        for (final time in scene.timeAt(tau)) (time.current.id, time.seconds),
+      ];
+      expect(at(0.9), [('krill', 7200), ('ice', 3600)]);
+      expect(at(1), isEmpty);
+      expect(at(2.5), [('krill', 60)]);
+      expect(at(-1), at(0));
+      expect(at(40), at(2));
+      expect(_scene([]).timeAt(0), isEmpty);
     });
 
     test('eases between the centres of neighbouring weeks', () {
