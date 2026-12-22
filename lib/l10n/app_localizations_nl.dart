@@ -4369,6 +4369,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Toon de Habits pagina in de hoofdnavigatie. Volg en beheer uw dagelijkse gewoonten hier.';
 
   @override
+  String get configFlagEnableHomeWidgets => 'Widgets op het beginscherm';
+
+  @override
+  String get configFlagEnableHomeWidgetsDescription =>
+      'Toon vastlegknoppen, vervallende taken en de gewoontes van vandaag in widgets op het beginscherm van iPhone en iPad.';
+
+  @override
   String get configFlagEnableLogging => 'Loggen inschakelen';
 
   @override
@@ -4443,6 +4450,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get configFlagEnableWhatsNewDescription =>
       'Nieuwe functies en wijzigingen in de instellingenboom markeren.';
+
+  @override
+  String get configFlagHomeWidgetTitles => 'Taaktitels in widgets';
+
+  @override
+  String get configFlagHomeWidgetTitlesDescription =>
+      'Toon de titels van je vervallende taken in widgets op het beginscherm, waar iedereen die je telefoon ziet ze kan lezen.';
 
   @override
   String get configFlagPrivate => 'Privé-items tonen?';
@@ -10329,6 +10343,47 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get historyUntitled => 'Zonder titel';
+
+  @override
+  String get homeWidgetHabits => 'Gewoontes vandaag';
+
+  @override
+  String homeWidgetMore(int count) {
+    return '+$count meer';
+  }
+
+  @override
+  String get homeWidgetNoHabits => 'Geen gewoontes vandaag';
+
+  @override
+  String get homeWidgetNote => 'Notitie';
+
+  @override
+  String get homeWidgetNothingDue => 'Niets vervalt vandaag';
+
+  @override
+  String get homeWidgetOff => 'Zet widgets aan in Lotti';
+
+  @override
+  String get homeWidgetOverdue => 'Te laat';
+
+  @override
+  String get homeWidgetPhoto => 'Foto';
+
+  @override
+  String get homeWidgetStale => 'Open Lotti om te vernieuwen';
+
+  @override
+  String get homeWidgetTask => 'Taak';
+
+  @override
+  String get homeWidgetTasksDue => 'Vervallende taken';
+
+  @override
+  String get homeWidgetToday => 'Vandaag';
+
+  @override
+  String get homeWidgetVoice => 'Spraak';
 
   @override
   String get imageGenerationError => 'Kon afbeelding niet aanmaken';

@@ -4352,6 +4352,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa sidan Vanor i huvudnavigeringen. Följ och hantera dina dagliga vanor här.';
 
   @override
+  String get configFlagEnableHomeWidgets => 'Widgetar på hemskärmen';
+
+  @override
+  String get configFlagEnableHomeWidgetsDescription =>
+      'Visa fångstknappar, förfallna uppgifter och dagens vanor i widgetar på hemskärmen på iPhone och iPad.';
+
+  @override
   String get configFlagEnableLogging => 'Aktivera loggning';
 
   @override
@@ -4424,6 +4431,13 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get configFlagEnableWhatsNewDescription =>
       'Lyft fram nya funktioner och förändringar i Inställningar-trädet.';
+
+  @override
+  String get configFlagHomeWidgetTitles => 'Uppgiftstitlar i widgetar';
+
+  @override
+  String get configFlagHomeWidgetTitlesDescription =>
+      'Visa titlarna på dina förfallande uppgifter i widgetar på hemskärmen, där alla som ser din telefon kan läsa dem.';
 
   @override
   String get configFlagPrivate => 'Visa privata bidrag?';
@@ -10321,6 +10335,47 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get historyUntitled => 'Utan titel';
+
+  @override
+  String get homeWidgetHabits => 'Dagens vanor';
+
+  @override
+  String homeWidgetMore(int count) {
+    return '+$count till';
+  }
+
+  @override
+  String get homeWidgetNoHabits => 'Inga vanor idag';
+
+  @override
+  String get homeWidgetNote => 'Anteckning';
+
+  @override
+  String get homeWidgetNothingDue => 'Inget förfaller';
+
+  @override
+  String get homeWidgetOff => 'Slå på widgetar i Lotti';
+
+  @override
+  String get homeWidgetOverdue => 'Försenade';
+
+  @override
+  String get homeWidgetPhoto => 'Foto';
+
+  @override
+  String get homeWidgetStale => 'Öppna Lotti för att uppdatera';
+
+  @override
+  String get homeWidgetTask => 'Uppgift';
+
+  @override
+  String get homeWidgetTasksDue => 'Uppgifter som förfaller';
+
+  @override
+  String get homeWidgetToday => 'Idag';
+
+  @override
+  String get homeWidgetVoice => 'Röst';
 
   @override
   String get imageGenerationError => 'Misslyckades med att generera bilden';

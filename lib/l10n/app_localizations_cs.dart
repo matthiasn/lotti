@@ -4405,6 +4405,13 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zobrazit stránku Návyky v hlavní navigaci. Zde sledujte a spravujte své denní návyky.';
 
   @override
+  String get configFlagEnableHomeWidgets => 'Widgety na ploše';
+
+  @override
+  String get configFlagEnableHomeWidgetsDescription =>
+      'Zobrazuj tlačítka pro záznam, úkoly s termínem a dnešní návyky ve widgetech na ploše iPhonu a iPadu.';
+
+  @override
   String get configFlagEnableLogging => 'Povolit protokolování';
 
   @override
@@ -4477,6 +4484,13 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get configFlagEnableWhatsNewDescription =>
       'Zvýrazňuje nové funkce a změny ve stromu Nastavení.';
+
+  @override
+  String get configFlagHomeWidgetTitles => 'Názvy úkolů ve widgetech';
+
+  @override
+  String get configFlagHomeWidgetTitlesDescription =>
+      'Zobrazuj názvy úkolů s termínem ve widgetech na ploše, kde si je přečte každý, kdo uvidí tvůj telefon.';
 
   @override
   String get configFlagPrivate => 'Zobrazit soukromé záznamy?';
@@ -10444,6 +10458,54 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get historyUntitled => 'Bez názvu';
+
+  @override
+  String get homeWidgetHabits => 'Dnešní návyky';
+
+  @override
+  String homeWidgetMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count dalších',
+      few: '+$count další',
+      one: '+$count další',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeWidgetNoHabits => 'Dnes žádné návyky';
+
+  @override
+  String get homeWidgetNote => 'Poznámka';
+
+  @override
+  String get homeWidgetNothingDue => 'Nic na dnešek';
+
+  @override
+  String get homeWidgetOff => 'Zapni widgety v Lotti';
+
+  @override
+  String get homeWidgetOverdue => 'Po termínu';
+
+  @override
+  String get homeWidgetPhoto => 'Fotka';
+
+  @override
+  String get homeWidgetStale => 'Otevři Lotti pro obnovení';
+
+  @override
+  String get homeWidgetTask => 'Úkol';
+
+  @override
+  String get homeWidgetTasksDue => 'Úkoly s termínem';
+
+  @override
+  String get homeWidgetToday => 'Dnes';
+
+  @override
+  String get homeWidgetVoice => 'Hlas';
 
   @override
   String get imageGenerationError => 'Nepodařilo se vygenerovat obrázek';

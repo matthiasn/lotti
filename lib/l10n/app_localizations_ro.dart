@@ -4416,6 +4416,13 @@ class AppLocalizationsRo extends AppLocalizations {
       'Afișează pagina Obiceiuri în navigarea principală. Urmăriți și gestionați-vă obiceiurile zilnice aici.';
 
   @override
+  String get configFlagEnableHomeWidgets => 'Widgeturi pe ecranul principal';
+
+  @override
+  String get configFlagEnableHomeWidgetsDescription =>
+      'Afișează butoanele de captură, sarcinile scadente și obiceiurile de azi în widgeturi pe ecranul principal de pe iPhone și iPad.';
+
+  @override
   String get configFlagEnableLogging => 'Activați jurnalizarea';
 
   @override
@@ -4489,6 +4496,13 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get configFlagEnableWhatsNewDescription =>
       'Evidențiază funcțiile și modificările noi în arborele Setărilor.';
+
+  @override
+  String get configFlagHomeWidgetTitles => 'Titlurile sarcinilor în widgeturi';
+
+  @override
+  String get configFlagHomeWidgetTitlesDescription =>
+      'Afișează titlurile sarcinilor scadente în widgeturile de pe ecranul principal, unde le poate citi oricine vă vede telefonul.';
 
   @override
   String get configFlagPrivate => 'Afișați intrările private?';
@@ -10502,6 +10516,47 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get historyUntitled => 'Fără titlu';
+
+  @override
+  String get homeWidgetHabits => 'Obiceiurile de azi';
+
+  @override
+  String homeWidgetMore(int count) {
+    return '+$count în plus';
+  }
+
+  @override
+  String get homeWidgetNoHabits => 'Niciun obicei azi';
+
+  @override
+  String get homeWidgetNote => 'Notiță';
+
+  @override
+  String get homeWidgetNothingDue => 'Nimic scadent';
+
+  @override
+  String get homeWidgetOff => 'Activați widgeturile în Lotti';
+
+  @override
+  String get homeWidgetOverdue => 'Întârziate';
+
+  @override
+  String get homeWidgetPhoto => 'Fotografie';
+
+  @override
+  String get homeWidgetStale => 'Deschideți Lotti pentru actualizare';
+
+  @override
+  String get homeWidgetTask => 'Sarcină';
+
+  @override
+  String get homeWidgetTasksDue => 'Sarcini scadente';
+
+  @override
+  String get homeWidgetToday => 'Azi';
+
+  @override
+  String get homeWidgetVoice => 'Voce';
 
   @override
   String get imageGenerationError => 'Generarea imaginii a eșuat';

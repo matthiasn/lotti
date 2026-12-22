@@ -3085,6 +3085,8 @@
   "configFlagEnableFrontAgentDescription": "One place to ask anything: the companion finds the task, goal, project or person agent that knows and brings back its answer. Experimental.",
   "configFlagEnableHabitsPage": "Enable Habits page",
   "configFlagEnableHabitsPageDescription": "Show the Habits page in the main navigation. Track and manage your daily habits here.",
+  "configFlagEnableHomeWidgets": "Home screen widgets",
+  "configFlagEnableHomeWidgetsDescription": "Show capture buttons, due tasks and today's habits in widgets on the iPhone and iPad home screen.",
   "configFlagEnableLogging": "Enable logging",
   "configFlagEnableLoggingDescription": "Enable detailed logging for debugging purposes. This may impact performance.",
   "configFlagEnableMatrix": "Enable Matrix sync",
@@ -3112,6 +3114,8 @@
   },
   "configFlagEnableWhatsNew": "Show What's New",
   "configFlagEnableWhatsNewDescription": "Highlight new features and changes inside the Settings tree.",
+  "configFlagHomeWidgetTitles": "Task titles in widgets",
+  "configFlagHomeWidgetTitlesDescription": "Show the titles of your due tasks in home screen widgets, where anyone who sees your phone can read them.",
   "configFlagPrivate": "Show private entries?",
   "configFlagPrivateDescription": "Enable this to make your entries private by default. Private entries are only visible to you.",
   "configFlagRecordLocation": "Record location",
@@ -7806,6 +7810,28 @@
   "@historyUntitled": {
     "description": "Placeholder for a history row whose item has no title yet."
   },
+  "homeWidgetHabits": "Habits today",
+  "homeWidgetMore": "+{count} more",
+  "@homeWidgetMore": {
+    "description": "Last line of the tasks-due home screen widget: how many due tasks the rows above leave out.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "homeWidgetNoHabits": "No habits today",
+  "homeWidgetNote": "Note",
+  "homeWidgetNothingDue": "Nothing due",
+  "homeWidgetOff": "Turn on widgets in Lotti",
+  "homeWidgetOverdue": "Overdue",
+  "homeWidgetPhoto": "Photo",
+  "homeWidgetStale": "Open Lotti to refresh",
+  "homeWidgetTask": "Task",
+  "homeWidgetTasksDue": "Tasks due",
+  "homeWidgetToday": "Today",
+  "homeWidgetVoice": "Voice",
   "imageGenerationError": "Failed to generate image",
   "imageGenerationGenerating": "Generating image...",
   "imageGenerationProviderRejectedTitle": "The image provider rejected this request",

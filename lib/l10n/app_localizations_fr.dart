@@ -4404,6 +4404,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher la page Habitudes dans la navigation principale. Suis et gère tes habitudes quotidiennes ici.';
 
   @override
+  String get configFlagEnableHomeWidgets => 'Widgets de l’écran d’accueil';
+
+  @override
+  String get configFlagEnableHomeWidgetsDescription =>
+      'Affiche les boutons de capture, les tâches à échéance et les habitudes du jour dans des widgets sur l’écran d’accueil de l’iPhone et de l’iPad.';
+
+  @override
   String get configFlagEnableLogging => 'Activer la journalisation';
 
   @override
@@ -4478,6 +4485,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get configFlagEnableWhatsNewDescription =>
       'Met en évidence les nouvelles fonctionnalités et modifications dans l\'arborescence des Réglages.';
+
+  @override
+  String get configFlagHomeWidgetTitles => 'Titres des tâches dans les widgets';
+
+  @override
+  String get configFlagHomeWidgetTitlesDescription =>
+      'Affiche les titres de tes tâches à échéance dans les widgets de l’écran d’accueil, où quiconque voit ton téléphone peut les lire.';
 
   @override
   String get configFlagPrivate => 'Afficher les entrées privées ?';
@@ -10455,6 +10469,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get historyUntitled => 'Sans titre';
+
+  @override
+  String get homeWidgetHabits => 'Habitudes du jour';
+
+  @override
+  String homeWidgetMore(int count) {
+    return '+$count de plus';
+  }
+
+  @override
+  String get homeWidgetNoHabits => 'Aucune habitude aujourd’hui';
+
+  @override
+  String get homeWidgetNote => 'Note';
+
+  @override
+  String get homeWidgetNothingDue => 'Rien à échéance';
+
+  @override
+  String get homeWidgetOff => 'Active les widgets dans Lotti';
+
+  @override
+  String get homeWidgetOverdue => 'En retard';
+
+  @override
+  String get homeWidgetPhoto => 'Photo';
+
+  @override
+  String get homeWidgetStale => 'Ouvre Lotti pour actualiser';
+
+  @override
+  String get homeWidgetTask => 'Tâche';
+
+  @override
+  String get homeWidgetTasksDue => 'Tâches à échéance';
+
+  @override
+  String get homeWidgetToday => 'Aujourd’hui';
+
+  @override
+  String get homeWidgetVoice => 'Voix';
 
   @override
   String get imageGenerationError => 'Échec de la génération d\'image';

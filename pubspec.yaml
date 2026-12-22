@@ -85,6 +85,7 @@ dependencies:
   google_fonts: ^9.0.0
   gpt_markdown: ^1.4.1
   health: ^13.3.1
+  home_widget: ^0.11.0
   http: ^1.6.0
   image: ^4.13.1
   infinite_scroll_pagination: ^6.0.0

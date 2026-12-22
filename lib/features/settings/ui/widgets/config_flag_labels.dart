@@ -57,6 +57,9 @@ abstract final class ConfigFlagLabels {
         return LottiIcons.focus;
       case enableDailyOsPageFlag:
         return LottiIcons.today;
+      case enableHomeWidgetsFlag:
+      case homeWidgetTitlesFlag:
+        return LottiIcons.dashboard;
       case enableEventsFlag:
         return LottiIcons.calendar;
       case enableRelationshipsFlag:
@@ -100,6 +103,10 @@ abstract final class ConfigFlagLabels {
         return context.messages.configFlagEnableLogging;
       case enableMatrixFlag:
         return context.messages.configFlagEnableMatrix;
+      case enableHomeWidgetsFlag:
+        return context.messages.configFlagEnableHomeWidgets;
+      case homeWidgetTitlesFlag:
+        return context.messages.configFlagHomeWidgetTitles;
       case resendAttachments:
         return context.messages.configFlagResendAttachments;
       case enableHabitsPageFlag:
@@ -153,6 +160,10 @@ abstract final class ConfigFlagLabels {
         return context.messages.configFlagEnableLoggingDescription;
       case enableMatrixFlag:
         return context.messages.configFlagEnableMatrixDescription;
+      case enableHomeWidgetsFlag:
+        return context.messages.configFlagEnableHomeWidgetsDescription;
+      case homeWidgetTitlesFlag:
+        return context.messages.configFlagHomeWidgetTitlesDescription;
       case resendAttachments:
         return context.messages.configFlagResendAttachmentsDescription;
       case enableHabitsPageFlag:
