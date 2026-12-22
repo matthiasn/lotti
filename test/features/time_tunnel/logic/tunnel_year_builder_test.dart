@@ -866,6 +866,36 @@ void main() {
         },
       );
 
+      test('a project never lies on its thread, wherever that runs', () {
+        for (var place = 0; place < 48; place++) {
+          final year = _build(
+            categories: [_category('work', place: place)],
+            projects: [
+              for (final id in [
+                // None of the derived spots fits beside place 11.
+                '00000000-0000-4000-8000-000000000c31',
+                for (var i = 0; i < 9; i++) 'p$i',
+              ])
+                _project(id, categoryId: 'work'),
+            ],
+          );
+          for (final current in year.currents) {
+            if (current.kind == TunnelCurrentKind.thread) continue;
+            final reason = '${current.id} at place $place';
+            expect(
+              current.branch.distance,
+              inInclusiveRange(20, 60),
+              reason: reason,
+            );
+            expect(
+              current.home.distance,
+              inInclusiveRange(60, 230),
+              reason: reason,
+            );
+          }
+        }
+      });
+
       test('a project without a category runs on its own', () {
         final current = _current(_build(projects: [_project('p')]), 'p');
         expect(current.threadId, isNull);

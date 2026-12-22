@@ -671,7 +671,10 @@ class _TunnelHomes {
     required double near,
     required double far,
   }) {
-    var best = thread;
+    // Straight in from the thread, or out where it is close in already, in
+    // case no candidate fits.
+    final inward = thread.distance - 40 >= _minRadius;
+    var best = thread * (1 + (inward ? -40 : 40) / thread.distance);
     var bestGap = double.negativeInfinity;
     for (var attempt = 0; attempt < _tries; attempt++) {
       final angle = 2 * math.pi * tunnelUnit(id, 20 + 2 * attempt);
