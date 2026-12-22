@@ -777,13 +777,15 @@ void main() {
     });
 
     test('a next step is offered only to a wake that shows the work', () {
-      // No scenario's FACTS carry a `work` section yet, so outside the
-      // restraint scenarios, which keep the whole surface, none is handed
-      // the tool. Production withholds it the same way.
+      // One scenario's FACTS carry a `work` section: an open step, and a
+      // message asking for another. Outside it and the restraint scenarios,
+      // which keep the whole surface, none is handed the tool. Production
+      // withholds it the same way.
       for (final scenario in goalAgentEvalScenarios) {
         expect(
           scenario.nextStepToolOffered,
-          scenario.expectsNoToolCalls,
+          scenario.expectsNoToolCalls ||
+              scenario.id == 'wk_step_asked_beside_open',
           reason: scenario.id,
         );
       }

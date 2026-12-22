@@ -29,6 +29,173 @@ void main() {
     },
   );
 
+  group('the status of a week as it goes by', () {
+    // Monday 3 to Sunday 9 August 2026.
+    GoalCriterion quota(String id, int target) => GoalCriterion.habit(
+      criterionId: id,
+      habitId: id,
+      window: const GoalWindow.calendarWeek(),
+      targetCount: target,
+    );
+
+    List<GoalTrackStatus> week(
+      GoalCriterion criterion,
+      Map<String, List<int>> done,
+    ) {
+      final priors = <double>[];
+      return [
+        for (var day = 3; day <= 9; day++)
+          () {
+            final evaluation = evaluator.evaluate(
+              criterion,
+              GoalSignalWindow(
+                habitSuccessesByDay: {
+                  for (final MapEntry(:key, :value) in done.entries)
+                    key: {
+                      for (final on in value)
+                        if (on <= day) d(on): 1,
+                    },
+                },
+              ),
+              d(day),
+            );
+            final status = const GoalTrackPolicy().derive(
+              evaluation: evaluation,
+              priorAttainments: priors.reversed.toList(),
+            );
+            priors.add(
+              status == GoalTrackStatus.onTrack ? 1 : evaluation.attainment,
+            );
+            return status;
+          }(),
+      ];
+    }
+
+    test('three walks on Monday, Wednesday and Friday are on track all '
+        'week', () {
+      expect(
+        week(quota('walk', 3), {
+          'walk': [3, 5, 7],
+        }),
+        everyElement(GoalTrackStatus.onTrack),
+      );
+    });
+
+    test('so are two such habits in one goal', () {
+      expect(
+        week(
+          GoalCriterion.allOf(
+            criterionId: 'both',
+            criteria: [quota('walk', 3), quota('swim', 2)],
+          ),
+          {
+            'walk': [3, 5, 7],
+            'swim': [4, 8],
+          },
+        ),
+        everyElement(GoalTrackStatus.onTrack),
+      );
+    });
+
+    test('nothing done is on track until every day left is needed, and '
+        'behind once the week cannot be made up', () {
+      expect(week(quota('walk', 3), const {}), [
+        GoalTrackStatus.onTrack,
+        GoalTrackStatus.onTrack,
+        GoalTrackStatus.onTrack,
+        GoalTrackStatus.onTrack,
+        GoalTrackStatus.atRisk,
+        GoalTrackStatus.offTrack,
+        GoalTrackStatus.offTrack,
+      ]);
+    });
+
+    test('an everyday quota kept so far is on track before today is '
+        'logged', () {
+      final evaluation = evaluator.evaluate(
+        quota('tablet', 7),
+        GoalSignalWindow(
+          habitSuccessesByDay: {
+            'tablet': {d(3): 1, d(4): 1},
+          },
+        ),
+        d(5),
+      );
+
+      expect(evaluation.pacedAttainment, 1);
+      expect(evaluation.lastChance, isFalse);
+    });
+  });
+
+  group('an everyday rolling habit', () {
+    GoalEvaluation tablet(Iterable<int> done) => evaluator.evaluate(
+      const GoalCriterion.habit(
+        criterionId: 'tablet',
+        habitId: 'tablet',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 7,
+      ),
+      GoalSignalWindow(
+        habitSuccessesByDay: {
+          'tablet': {for (final day in done) d(day): 1},
+        },
+      ),
+      saturday,
+    );
+
+    test('does not count today as missed while today lasts', () {
+      final evaluation = tablet([2, 3, 4, 5, 6, 7]);
+
+      expect(evaluation.attainment, closeTo(6 / 7, 1e-12));
+      expect(evaluation.pacedAttainment, 1);
+    });
+
+    test('still counts a day that is over', () {
+      expect(tablet([2, 3, 4, 5, 6]).pacedAttainment, closeTo(6 / 7, 1e-12));
+      expect(tablet([2, 3, 4, 5, 6, 8]).pacedAttainment, closeTo(6 / 7, 1e-12));
+    });
+
+    test('counted on some days only gets no such credit', () {
+      final evaluation = evaluator.evaluate(
+        const GoalCriterion.habit(
+          criterionId: 'walk',
+          habitId: 'walk',
+          window: GoalWindow.rollingDays(count: 7),
+          targetCount: 4,
+        ),
+        GoalSignalWindow(
+          habitSuccessesByDay: {
+            'walk': {d(3): 1, d(4): 1, d(5): 1},
+          },
+        ),
+        saturday,
+      );
+
+      expect(evaluation.pacedAttainment, 0.75);
+    });
+  });
+
+  test('a weekly check-in is open until the last day of its week', () {
+    const criterion = GoalCriterion.checkInTime(
+      criterionId: 'check-in',
+      window: GoalWindow.calendarWeek(),
+      aggregation: GoalAggregation.sum,
+      targetMinutes: 5,
+    );
+    GoalTrackStatus on(int day) => const GoalTrackPolicy().derive(
+      evaluation: evaluator.evaluate(
+        criterion,
+        const GoalSignalWindow(),
+        d(day),
+      ),
+      priorAttainments: [0],
+    );
+
+    expect(on(4), GoalTrackStatus.onTrack);
+    expect(on(8), GoalTrackStatus.onTrack);
+    expect(on(9), GoalTrackStatus.atRisk);
+  });
+
   group('metric leaf — dailySumThenAverage', () {
     test('full week averages all seven days', () {
       // (7120+6890+5980+6410+6205+5740+6555)/7 = 44900/7 ≈ 6414.29

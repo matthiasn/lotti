@@ -115,6 +115,96 @@ void main() {
     );
   });
 
+  group('what the period can still make up is not missed', () {
+    GoalEvaluation open({bool lastChance = false, double paced = 1}) =>
+        GoalEvaluation(
+          attainment: 0.33,
+          satisfied: false,
+          dataCoverage: 1,
+          results: const {},
+          paceFeasible: true,
+          pacedAttainment: paced,
+          lastChance: lastChance,
+        );
+
+    test('a quota with days to spare is onTrack, even after a day that '
+        'counted as bad', () {
+      expect(
+        policy.derive(evaluation: open(), priorAttainments: [0.33]),
+        GoalTrackStatus.onTrack,
+      );
+    });
+
+    test('a quota that needs every day left is atRisk, never offTrack', () {
+      expect(
+        policy.derive(
+          evaluation: open(lastChance: true),
+          priorAttainments: [0.33, 0.33],
+        ),
+        GoalTrackStatus.atRisk,
+      );
+    });
+
+    test('the rest of the goal still counts', () {
+      expect(
+        policy.derive(
+          evaluation: open(paced: 0.6),
+          priorAttainments: [0.33],
+        ),
+        GoalTrackStatus.offTrack,
+      );
+    });
+  });
+
+  group('a goal in its first week', () {
+    test('has no verdict on days before it existed', () {
+      expect(
+        policy.derive(
+          evaluation: eval(attainment: 0.1),
+          priorAttainments: [0.1],
+          justStarted: true,
+        ),
+        GoalTrackStatus.insufficientData,
+      );
+      expect(
+        policy.derive(
+          evaluation: eval(attainment: 0.2, paceFeasible: false),
+          justStarted: true,
+        ),
+        GoalTrackStatus.insufficientData,
+      );
+    });
+
+    test('has none either when it was made too late to have a day to '
+        'spare', () {
+      expect(
+        policy.derive(
+          evaluation: const GoalEvaluation(
+            attainment: 0,
+            satisfied: false,
+            dataCoverage: 1,
+            results: {},
+            paceFeasible: true,
+            pacedAttainment: 1,
+            lastChance: true,
+          ),
+          justStarted: true,
+        ),
+        GoalTrackStatus.insufficientData,
+      );
+    });
+
+    test('that is already met says so', () {
+      expect(
+        policy.derive(
+          evaluation: eval(attainment: 1, satisfied: true),
+          justStarted: true,
+        ),
+        GoalTrackStatus.onTrack,
+      );
+    });
+  });
+
   group('below threshold — grace then offTrack', () {
     test('the first bad period gets grace as atRisk', () {
       // 6414/10000 with a good prior period.
@@ -217,6 +307,18 @@ void main() {
           final coverages = [0.0, cov - 0.01, cov, 1.0];
           final attainments = [0.0, thr - 0.01, thr, 0.99, 1.0];
           final shortTerms = <double?>[null, 0, 0.99, 1];
+          // What the period can still make up, whether that needs every day
+          // left, and whether the goal is in its first week.
+          final standings = [
+            (paced: null, last: false, started: false),
+            (paced: null, last: false, started: true),
+            (paced: thr, last: false, started: false),
+            (paced: thr, last: true, started: false),
+            (paced: 1.0, last: false, started: false),
+            (paced: 1.0, last: true, started: false),
+            (paced: 1.0, last: false, started: true),
+            (paced: 1.0, last: true, started: true),
+          ];
           final priorValues = [thr - 0.01, thr];
           final priorLists = <List<double>>[
             const [],
@@ -239,7 +341,11 @@ void main() {
                   for (final trend in [false, true]) {
                     for (final pace in const <bool?>[null, true, false]) {
                       for (final shortTerm in shortTerms) {
-                        for (final priors in priorLists) {
+                        for (final (priors, standing) in [
+                          for (final priors in priorLists)
+                            for (final standing in standings)
+                              (priors, standing),
+                        ]) {
                           cases++;
                           final status = policy.derive(
                             evaluation: GoalEvaluation(
@@ -249,16 +355,24 @@ void main() {
                               results: const {},
                               paceFeasible: pace,
                               onTrackByTrend: trend,
+                              pacedAttainment: standing.paced,
+                              lastChance: standing.last,
                             ),
                             shortTermAttainment: shortTerm,
                             priorAttainments: priors,
                             targetDatePassed: passed,
+                            justStarted: standing.started,
                           );
 
                           final covered = coverage >= cov;
                           final live = covered && !passed;
+                          final paced = standing.paced ?? attainment;
+                          final met = satisfied || attainment >= 1 || trend;
                           final meetsNow =
-                              satisfied || attainment >= 1 || trend;
+                              met || (paced >= 1 && !standing.last);
+                          final tooNew = !meetsNow && standing.started;
+                          final tight = !meetsNow && !tooNew && paced >= 1;
+                          final judged = live && !meetsNow && !tight && !tooNew;
                           final recovers =
                               pace != false &&
                               shortTerm != null &&
@@ -267,34 +381,33 @@ void main() {
                               .takeWhile((prior) => prior < thr)
                               .length;
                           final graceSpent =
-                              attainment < thr &&
+                              paced < thr &&
                               badStreak >= policy.priorBadPeriodsForOffTrack;
 
                           final expected = {
-                            GoalTrackStatus.insufficientData: !covered,
+                            GoalTrackStatus.insufficientData:
+                                !covered || (live && tooNew),
                             GoalTrackStatus.achieved:
                                 covered && passed && satisfied,
                             GoalTrackStatus.onTrack: live && meetsNow,
-                            GoalTrackStatus.recovering:
-                                live && !meetsNow && recovers,
+                            GoalTrackStatus.recovering: judged && recovers,
                             GoalTrackStatus.offTrack:
                                 (covered && passed && !satisfied) ||
-                                (live &&
-                                    !meetsNow &&
+                                (judged &&
                                     (pace == false ||
                                         (!recovers && graceSpent))),
                             GoalTrackStatus.atRisk:
-                                live &&
-                                !meetsNow &&
-                                pace != false &&
-                                !recovers &&
-                                !graceSpent,
+                                (live && tight) ||
+                                (judged &&
+                                    pace != false &&
+                                    !recovers &&
+                                    !graceSpent),
                           };
                           final input =
                               'coverage $coverage passed $passed satisfied '
                               '$satisfied attainment $attainment trend '
                               '$trend pace $pace short $shortTerm priors '
-                              '$priors';
+                              '$priors standing $standing';
                           expect(
                             expected.values.where((holds) => holds),
                             hasLength(1),
@@ -313,7 +426,7 @@ void main() {
               }
             }
           }
-          expect(cases, 4 * 2 * 2 * 5 * 2 * 3 * 4 * 15);
+          expect(cases, 4 * 2 * 2 * 5 * 2 * 3 * 4 * 15 * 8);
         },
       );
     }

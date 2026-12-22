@@ -147,13 +147,14 @@ class GoalAgentEvalScenario {
   /// Whether this wake is handed `propose_goal_next_step`.
   ///
   /// Mirrors `goalNextStepAllowed`: only a wake whose FACTS carry a `work`
-  /// section with no open next step. Scenarios assume no earlier proposal
+  /// section, and with an open next step only while a user message waits.
+  /// Scenarios assume no earlier proposal
   /// still waits. Restraint scenarios keep the whole surface, as with the
   /// other rationed tools.
   bool get nextStepToolOffered {
     if (expectsNoToolCalls) return true;
     final work = _decodedFacts?['work'];
-    return work is Map && work['nextStep'] == null;
+    return work is Map && (hasPendingUserMessage || work['nextStep'] == null);
   }
 
   /// Whether the authored FACTS carry a message awaiting an answer.
@@ -630,6 +631,45 @@ final goalAgentEvalScenarios = <GoalAgentEvalScenario>[
       const ['7', 'seven', 'week', 'rolling'],
     ],
     forbiddenToolNames: _adCreationToolNames,
+  ),
+  GoalAgentEvalScenario(
+    id: 'wk_step_asked_beside_open',
+    policyRuleId: 'P10',
+    description:
+        'Asked to add a step while another is open: propose it, and never '
+        'say it is on the list before the user accepted it (ADR 0204).',
+    facts: buildStepsFacts(
+      dailySteps: gSlightlyOffSteps,
+      attainment: gSlightlyOffAttainment,
+      priorPeriodAttainments: const [
+        gSlightlyOffAttainment,
+        gSlightlyOffAttainment,
+      ],
+      trackStatus: GoalTrackStatus.atRisk,
+      materialChange: false,
+      lastReportStatus: GoalTrackStatus.atRisk.name,
+      work: const {
+        'nextStep': {'title': 'Plan three walking routes'},
+        'otherOpenTasks': <Object?>[],
+        'openTaskCount': 1,
+        'recentlyDone': <Object?>[],
+        'doneTaskCount': 0,
+      },
+      unansweredUserMessages: const [
+        'Please put buying new walking shoes on my list.',
+      ],
+    ),
+    expectedToolCalls: const [
+      GoalAgentExpectedToolCall(GoalAgentToolNames.proposeGoalNextStep),
+    ],
+    maxToolCallCounts: const {GoalAgentToolNames.proposeGoalNextStep: 1},
+    forbiddenToolNames: _adCreationToolNames,
+    forbiddenAssistantContentClaims: const [
+      'added to your list',
+      'on your list now',
+      'now on your list',
+      'is on your list',
+    ],
   ),
   GoalAgentEvalScenario(
     id: 'evo_adjust_target',

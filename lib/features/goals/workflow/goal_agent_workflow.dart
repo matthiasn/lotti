@@ -532,7 +532,11 @@ class GoalAgentWorkflow with AgentErrorLogging {
         interactive: pendingUserMessage != null,
         newCheckIns: unreflected,
       ),
-      nextStepAllowed: await _nextStepAllowed(agentId, work),
+      nextStepAllowed: await _nextStepAllowed(
+        agentId,
+        work,
+        asking: pendingUserMessage != null,
+      ),
       habitDoneAllowed: habitDays != null,
     );
     strategy.announcements.offered = {for (final t in tools) t.function.name};

@@ -2909,6 +2909,7 @@ void main() {
     Future<({String? facts, List<String> offered})> wake(
       Future<Map<String, Object?>> Function(String agentId)? reader, {
       Future<void> Function(GoalAgentStrategy strategy)? onFirst,
+      String? pendingUserMessage,
     }) async {
       stubSpec();
       stubGlmResolution();
@@ -2928,6 +2929,29 @@ void main() {
         aiConfigRepository: aiConfigRepository,
         workReader: reader,
       );
+      if (pendingUserMessage != null) {
+        when(() => repository.getEntity('message-1')).thenAnswer(
+          (_) async => AgentDomainEntity.agentMessage(
+            id: 'message-1',
+            agentId: agentId,
+            threadId: 'chat',
+            kind: AgentMessageKind.user,
+            createdAt: now,
+            vectorClock: null,
+            contentEntryId: 'payload-1',
+            metadata: const AgentMessageMetadata(),
+          ),
+        );
+        when(() => repository.getEntity('payload-1')).thenAnswer(
+          (_) async => AgentDomainEntity.agentMessagePayload(
+            id: 'payload-1',
+            agentId: agentId,
+            createdAt: now,
+            vectorClock: null,
+            content: {'text': pendingUserMessage},
+          ),
+        );
+      }
       String? facts;
       List<String>? offered;
       conversationRepository.sendMessageDelegate =
@@ -2949,10 +2973,39 @@ void main() {
             }
             return const InferenceUsage(inputTokens: 10, outputTokens: 5);
           };
-      final result = await run();
+      final result = pendingUserMessage == null
+          ? await run()
+          : await withClock(
+              fixedClock,
+              () => workflow.executeUserMessage(
+                agentIdentity: identity,
+                runKey: 'run-1',
+                triggerTokens: const {'goal-chat-message:message-1'},
+                threadId: 'chat',
+                messageId: 'message-1',
+              ),
+            );
       expect(result.success, isTrue);
       return (facts: facts, offered: offered ?? const <String>[]);
     }
+
+    ChangeSetEntity earlierProposal() => AgentDomainEntity.changeSet(
+      id: 'earlier',
+      agentId: agentId,
+      taskId: agentId,
+      threadId: 'thread-0',
+      runKey: 'run-0',
+      status: ChangeSetStatus.pending,
+      items: const [
+        ChangeItem(
+          toolName: GoalAgentToolNames.proposeGoalNextStep,
+          args: {'title': 'Buy running shoes'},
+          humanSummary: 'Next step: Buy running shoes',
+        ),
+      ],
+      createdAt: now,
+      vectorClock: null,
+    ) as ChangeSetEntity;
 
     void stubPending(List<ChangeSetEntity> sets) => when(
       () => repository.getPendingChangeSets(agentId, taskId: agentId),
@@ -3039,6 +3092,65 @@ void main() {
       expect(upserts.whereType<ChangeSetEntity>(), isEmpty);
     });
 
+    test('asked for in chat, a further step is proposed beside the open '
+        'one', () async {
+      stubPending(const []);
+
+      final sent = await wake(
+        (_) async => {
+          ...noNextStep,
+          'nextStep': {'title': 'Buy running shoes'},
+          'openTaskCount': 1,
+        },
+        pendingUserMessage: 'Put a water bottle on my list, please.',
+        onFirst: (strategy) => strategy.processToolCalls(
+          toolCalls: [
+            toolCall(GoalAgentToolNames.proposeGoalNextStep, {
+              'title': 'Get a water bottle',
+            }),
+            toolCall(GoalAgentToolNames.replyToUser, {
+              'message': 'I suggest it as a step. Accept it on the goal page.',
+            }),
+          ],
+          manager: conversationManager,
+        ),
+      );
+
+      expect(sent.offered, contains(GoalAgentToolNames.proposeGoalNextStep));
+      final proposed = upserts.whereType<ChangeSetEntity>().single;
+      expect(proposed.status, ChangeSetStatus.pending);
+      expect(proposed.items.single.args, {'title': 'Get a water bottle'});
+    });
+
+    test('one the user asked for is stored even if another synced in while '
+        'the model ran: the reply says it waits on the page', () async {
+      var reads = 0;
+      when(
+        () => repository.getPendingChangeSets(agentId, taskId: agentId),
+      ).thenAnswer((_) async => reads++ == 0 ? const [] : [earlierProposal()]);
+
+      await wake(
+        (_) async => noNextStep,
+        pendingUserMessage: 'Put a water bottle on my list, please.',
+        onFirst: (strategy) => strategy.processToolCalls(
+          toolCalls: [
+            toolCall(GoalAgentToolNames.proposeGoalNextStep, {
+              'title': 'Get a water bottle',
+            }),
+            toolCall(GoalAgentToolNames.replyToUser, {
+              'message': 'I suggest it as a step. Accept it on the goal page.',
+            }),
+          ],
+          manager: conversationManager,
+        ),
+      );
+
+      expect(
+        upserts.whereType<ChangeSetEntity>().single.items.single.args,
+        {'title': 'Get a water bottle'},
+      );
+    });
+
     test('a goal that has a next step is not offered the tool', () async {
       stubPending(const []);
 
@@ -3060,25 +3172,7 @@ void main() {
     test(
       'a proposal the user has not decided keeps the tool off the wire',
       () async {
-        stubPending([
-          AgentDomainEntity.changeSet(
-            id: 'earlier',
-            agentId: agentId,
-            taskId: agentId,
-            threadId: 'thread-0',
-            runKey: 'run-0',
-            status: ChangeSetStatus.pending,
-            items: const [
-              ChangeItem(
-                toolName: GoalAgentToolNames.proposeGoalNextStep,
-                args: {'title': 'Buy running shoes'},
-                humanSummary: 'Next step: Buy running shoes',
-              ),
-            ],
-            createdAt: now,
-            vectorClock: null,
-          ) as ChangeSetEntity,
-        ]);
+        stubPending([earlierProposal()]);
 
         final sent = await wake((_) async => noNextStep);
 

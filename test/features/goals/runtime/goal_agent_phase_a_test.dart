@@ -776,6 +776,51 @@ void main() {
     expect(staleCalls, [agentId]);
   });
 
+  group('a goal in its first week', () {
+    Future<GoalTrackStatus> statusOf({
+      required DateTime createdAt,
+      DateTime? startDate,
+    }) async {
+      stubSpec();
+      when(() => repository.getEntity(agentId)).thenAnswer(
+        (_) async => identity.copyWith(createdAt: createdAt),
+      );
+      final derivation = await withClock(
+        fixedClock,
+        () => phaseA(badWeek()).deriveWakeFacts(
+          agentId: agentId,
+          version: (specVersion as GoalSpecVersionEntity).copyWith(
+            startDate: startDate,
+          ),
+          now: now,
+        ),
+      );
+      return derivation.facts.trackStatus;
+    }
+
+    test('is not judged on the days before it, and is from the eighth day '
+        'on', () async {
+      expect(
+        await statusOf(createdAt: DateTime(2026, 8, 2, 20)),
+        GoalTrackStatus.insufficientData,
+      );
+      expect(
+        await statusOf(createdAt: DateTime(2026, 8, 1, 20)),
+        isNot(GoalTrackStatus.insufficientData),
+      );
+    });
+
+    test('counts from its start day when that is later', () async {
+      expect(
+        await statusOf(
+          createdAt: DateTime(2026),
+          startDate: DateTime(2026, 8, 6),
+        ),
+        GoalTrackStatus.insufficientData,
+      );
+    });
+  });
+
   test('an identical recomputation leaves the report fresh', () async {
     stubSpec();
     final derivation = await withClock(

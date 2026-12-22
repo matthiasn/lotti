@@ -213,9 +213,10 @@ bool _pressing(GoalHabitProgressView habit, DateTime today, {int owed = 0}) {
   final window = habit.window;
   return switch (window) {
     GoalWindowDay() => true,
-    // A rolling window has no last day to run out of; only falling behind
-    // makes today the day.
-    GoalWindowRollingDays() => false,
+    // A rolling window has no last day to run out of, so only falling behind
+    // makes today the day — unless every day of it counts, which is a daily
+    // habit in all but name.
+    GoalWindowRollingDays(:final count) => habit.targetCount >= count,
     GoalWindowCalendarWeek() || GoalWindowCalendarMonth() =>
       habit.deficit + owed >=
           window.lengthInDays(today) - window.elapsedDays(today) + 1,

@@ -3543,7 +3543,7 @@
   "goalFormLabelTimeCadence": "{labelName}: {direction} {target} {target, select, 1{hodinu} 2{hodiny} 3{hodiny} 4{hodiny} other{hodin}} denně",
   "goalFormLabelTimeSource": "Zaznamenaný čas s tímto štítkem · hodiny denně",
   "goalFormLabelTimeTarget": "Hodiny denně",
-  "goalFormMappingIntro": "Zkontroluj navržené hodnoty a uprav je podle svého cíle.",
+  "goalFormMappingIntro": "Vyber, co se má počítat, a zadej hodnoty, které odpovídají tvému cíli.",
   "goalFormMappingTitle": "Tohle můžu sledovat",
   "goalFormMeasurableCadence": "{measurableName}: {target} za válcovaný týden",
   "goalFormMeasurableSource": "Tvoje měřitelná veličina · {unitName}",

@@ -927,14 +927,16 @@ final List<AgentToolDefinition> goalAgentTools = [
     // The system prompt is at its size cap, so the rules live here, as the
     // question tool's do.
     description:
-        'Propose the ONE next step toward this goal. Offered only while '
-        'FACTS work.nextStep is null: `work` lists the tasks the user tied '
-        'to this goal, and none of them is open. Propose one small, '
+        'Propose the ONE next step toward this goal. `work` lists the tasks '
+        'the user tied to it. While FACTS work.nextStep is not null, call '
+        'this only when the message asks for something to be put on their '
+        'list or says they will do it. Propose one small, '
         'concrete action the user can finish within a few days, in their '
         'own words where they said what they intend. Never restate the '
         'goal, and never a habit that is already counted. It becomes a '
-        'task only once the user accepts it on the goal page. At most once '
-        'per wake.',
+        'task only once the user accepts it on the goal page: say you '
+        'suggest it and they can accept it there, never that it is added or '
+        'on their list. At most once per wake.',
     parameters: {
       'type': 'object',
       'additionalProperties': false,

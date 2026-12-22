@@ -36,7 +36,8 @@ const Set<String> _bannerTools = {
 /// the reply listed them.
 ///
 /// Only tools in [offered] count: a tool the wake withheld cannot be called,
-/// and a turn asking for it would only invite a rejected call. Anything in
+/// and a turn asking for it would only invite a rejected call
+/// ([goalWithheldAnnouncedActions] has those). Anything in
 /// [announced] that is not a list of announceable tool names is ignored.
 List<String> goalUnmadeAnnouncedActions({
   required Object? announced,
@@ -54,6 +55,32 @@ List<String> goalUnmadeAnnouncedActions({
         name,
   ];
 }
+
+/// The tools [announced] names that this wake could not call, so what the
+/// reply says about them did not happen.
+///
+/// Banners are left out: a reply asking for one is how a wake without the
+/// banner tools learns the user wanted one (`userAskedForBanner`).
+List<String> goalWithheldAnnouncedActions({
+  required Object? announced,
+  required Set<String> offered,
+}) => announced is! List || offered.isEmpty
+    ? const []
+    : [
+        for (final name in {...announced.whereType<String>()})
+          if (goalAnnounceableToolNames.contains(name) &&
+              !offered.contains(name) &&
+              !_bannerTools.contains(name))
+            name,
+      ];
+
+/// The one turn to take back what [withheld] tools did not do.
+String goalCorrectReplyPrompt(List<String> withheld) =>
+    'Your reply told the user about ${withheld.join(', ')}, which this wake '
+    'cannot do: it has not happened and will not. Call '
+    '${GoalAgentToolNames.replyToUser} once more with the whole reply, '
+    'without that claim. If they asked for it, say plainly that you have not '
+    'done it.';
 
 /// The one continuation turn for [missing], as named by
 /// [goalUnmadeAnnouncedActions].
@@ -75,10 +102,15 @@ class GoalAnnouncedActions {
   Object? announced;
   var _asked = false;
 
+  /// Whether the reply claimed what the wake cannot do and was asked for
+  /// again. Whoever holds the reply takes it back and clears this.
+  bool correctingReply = false;
+
   /// Records an accepted call.
   void made(String toolName) => _made.add(toolName);
 
-  /// The one continuation turn for announced actions not yet made, or null.
+  /// The one continuation turn for announced actions not yet made, or for a
+  /// reply to correct, or null.
   ///
   /// Asked once a wake: a model that still does not make the call after being
   /// told has decided not to, and the wake ends as it would have.
@@ -89,9 +121,18 @@ class GoalAnnouncedActions {
       made: _made,
       offered: offered ?? {...goalAnnounceableToolNames},
     );
-    if (missing.isEmpty) return null;
+    final withheld = goalWithheldAnnouncedActions(
+      announced: announced,
+      offered: offered ?? const {},
+    );
+    if (missing.isEmpty && withheld.isEmpty) return null;
     _asked = true;
-    return goalAnnouncedActionsPrompt(missing);
+    if (withheld.isEmpty) return goalAnnouncedActionsPrompt(missing);
+    correctingReply = true;
+    return [
+      if (missing.isNotEmpty) 'Make these calls now: ${missing.join(', ')}.',
+      goalCorrectReplyPrompt(withheld),
+    ].join('\n\n');
   }
 
   /// [prompt] for a turn the wake takes anyway (a memory recall), with the

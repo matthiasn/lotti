@@ -127,6 +127,9 @@ class GoalAgentStrategy extends ConversationStrategy
   List<GoalSurfaceBlock> _reportBlocks = const [];
   String? _finalResponse;
   String? _replyToUser;
+
+  /// Text said beside a reply taken back: it may repeat the claim.
+  String? _withdrawnProse;
   var _bannerRequested = false;
   final _createdAds = <GoalAdRequest>[];
   final _rerunRequests = <GoalAdAction>[];
@@ -216,7 +219,8 @@ class GoalAgentStrategy extends ConversationStrategy
 
   /// Called by the workflow after the loop with the last assistant text.
   void recordFinalResponse(String? content) {
-    if (content != null && content.isNotEmpty) _finalResponse = content;
+    if (content == null || content.isEmpty) return;
+    if (content != _withdrawnProse) _finalResponse = content;
   }
 
   /// Drops a reply the deterministic workflow proved stale so a pinned
@@ -313,9 +317,18 @@ class GoalAgentStrategy extends ConversationStrategy
   /// make it (ADR 0199).
   @override
   String? getContinuationPrompt(ConversationManager manager) {
-    if (!_recalledThisBatch) return announcements.continuationPrompt();
+    final prompt = _recalledThisBatch
+        ? announcements.withContinuationPrompt(goalMemoryContinuationPrompt)
+        : announcements.continuationPrompt();
     _recalledThisBatch = false;
-    return announcements.withContinuationPrompt(goalMemoryContinuationPrompt);
+    if (announcements.correctingReply) {
+      // Taken back now, so a wake that ends without a corrected reply is
+      // asked for one like any other silent wake, and never sends the claim.
+      announcements.correctingReply = false;
+      _replyToUser = null;
+      _withdrawnProse = manager.finalAssistantContent;
+    }
+    return prompt;
   }
 
   /// The report, with any section the model wrote beside it moved inside.
@@ -632,7 +645,10 @@ class GoalAgentStrategy extends ConversationStrategy
       return;
     }
     _replyToUser = message;
-    _bannerRequested = args['userAskedForBanner'] == true;
+    // Kept from a reply taken back, unless the new one says otherwise.
+    if (args['userAskedForBanner'] case final bool asked) {
+      _bannerRequested = asked;
+    }
     announcements.announced = args['announcedActions'];
     await _accept(call, manager, 'Reply delivered.');
   }

@@ -3830,7 +3830,7 @@
   "goalFormLabelTimeCadence": "{labelName}: {direction} {target} {target, select, 1{timme} other{timmar}} per dag",
   "goalFormLabelTimeSource": "Registrerad tid med den här etiketten · timmar per dag",
   "goalFormLabelTimeTarget": "Timmar per dag",
-  "goalFormMappingIntro": "Kontrollera förslagen och anpassa dem efter ditt mål.",
+  "goalFormMappingIntro": "Välj vad som räknas och ange de värden som passar ditt mål.",
   "goalFormMappingTitle": "Det här kan jag följa",
   "goalFormMeasurableCadence": "{measurableName}: {target} per rullande vecka",
   "goalFormMeasurableSource": "Din mätbara · {unitName}",

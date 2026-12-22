@@ -185,6 +185,38 @@ void main() {
     expect(behind.catchUp, isTrue);
   });
 
+  group('a rolling habit that counts every day', () {
+    const rolling = GoalWindow.rollingDays(count: 7);
+
+    test('is due today, however good the week was', () {
+      final row = rowOf(
+        habit(
+          window: rolling,
+          target: 7,
+          doneDaysAgo: {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1},
+        ),
+      );
+
+      expect(row.group, GoalHomeGroup.today);
+      expect(row.needsYou, isTrue);
+      expect(row.catchUp, isFalse);
+    });
+
+    test('stays under Today once done, and no longer asks', () {
+      final row = rowOf(
+        habit(
+          window: rolling,
+          target: 7,
+          doneDaysAgo: {0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1},
+        ),
+      );
+
+      expect(row.group, GoalHomeGroup.today);
+      expect(row.needsYou, isFalse);
+      expect(row.doneToday?.habitId, 'run');
+    });
+  });
+
   test('a monthly habit presses only when the month runs out', () {
     const month = GoalWindow.calendarMonth();
     // 7 January: twenty-five days left.

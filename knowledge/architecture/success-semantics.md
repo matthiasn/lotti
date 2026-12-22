@@ -11,11 +11,11 @@ sources:
   - id: evaluator
     resource: ../../lib/features/goals/evaluation/goal_progress_evaluator.dart
     title: GoalProgressEvaluator — the criteria-tree fold
-    last_modified: 2026-09-25
+    last_modified: 2026-12-22
   - id: policy
     resource: ../../lib/features/goals/evaluation/goal_track_policy.dart
     title: GoalTrackPolicy — status derivation
-    last_modified: 2026-08-12
+    last_modified: 2026-12-22
   - id: validator
     resource: ../../lib/classes/goal_spec_validator.dart
     title: GoalSpecValidator — decode and authoring layers
@@ -149,6 +149,23 @@ An unmet composite reports a ratio of at most `1 − 2⁻⁵³`. The binary mean
 `(1 + (1 − 2⁻⁵³)) / 2` rounds to exactly 1.0, which would read as full attainment
 for a goal that is not met.
 
+## What can still be made up
+
+The **paced ratio** is the ratio with everything counted as kept that the period
+can still make up ([ADR 0203](../../docs/adr/0203-a-goal-is-behind-only-on-what-it-missed.md)).
+It decides the status and is never shown. It equals `ratio` except in three leaves,
+all of them unsatisfied:
+
+| Leaf | Paced ratio | Last chance |
+|---|---|---|
+| Habit, calendar week or month, `paceFeasible` | 1 | the days left are exactly the days needed, and `T` is below the length of the period |
+| Check-in time, a minimum over a calendar week or month | 1 | today is the last day of the period |
+| Habit, rolling, `T ≥ k`, today uncredited | `min(1, (\|D\| + 1) / T)` | never |
+
+A composite folds the paced ratios as it folds the ratios, and stays at or below
+`1 − 2⁻⁵³` unless enough children are at 1. `lastChance` passes only through
+`allOf`: in the other two another branch may still carry the goal.
+
 Coverage is the minimum over the leaves. For a numeric leaf it is sampled days
 divided by elapsed days. Habit and tracked-time leaves always have coverage 1,
 because a missing completion or a missing timer row is itself a real signal.
@@ -156,7 +173,10 @@ because a missing completion or a missing timer row is itself a real signal.
 ## Status
 
 `GoalTrackPolicy.derive` takes the root evaluation, the short-term attainment `s`,
-the prior attainments (most recent first) and whether the target date has passed.
+the prior attainments (most recent first), whether the target date has passed and
+whether the goal is in its first week. Phase A counts that week from the day the
+goal was made, or its start day if later (`goalFirstWeekDays`), and passes a prior
+day that was on track as 1.
 The first matching rule wins:
 
 ![Status](diagrams/success-semantics-2.svg)
@@ -173,11 +193,17 @@ flowchart TD
     DS -- no --> OFF1[offTrack]
     D -- no --> M{satisfied, ratio 1,<br/>or on track by trend?}
     M -- yes --> ON[onTrack]
-    M -- no --> PF{pace infeasible?}
+    M -- no --> P{paced ratio 1,<br/>not the last chance?}
+    P -- yes --> ON
+    P -- no --> NEW{first week?}
+    NEW -- yes --> ID2[insufficientData]
+    NEW -- no --> LC{paced ratio 1?}
+    LC -- yes --> RISK0[atRisk]
+    LC -- no --> PF{pace infeasible?}
     PF -- yes --> OFF2[offTrack]
     PF -- no --> R{short-term s ≥ 1?}
     R -- yes --> REC[recovering]
-    R -- no --> T{ratio ≥ threshold?}
+    R -- no --> T{paced ratio ≥ threshold?}
     T -- yes --> RISK1[atRisk]
     T -- no --> G{leading bad streak ≥<br/>grace periods?}
     G -- yes --> OFF3[offTrack]
@@ -221,9 +247,10 @@ The checks use three methods:
 
 | Claim | Method | Check |
 |---|---|---|
-| Each status holds **iff** its declarative characterisation does, and the six characterisations partition the input space. `derive` reads each real input only through a threshold comparison, so the representatives on each side of every threshold (and the threshold itself) cover all behaviour. | exhaustive, 28,800 cases × 2 configurations | [policy test](../../test/features/goals/evaluation/goal_track_policy_test.dart) |
+| Each status holds **iff** its declarative characterisation does, and the six characterisations partition the input space. `derive` reads each real input only through a threshold comparison, so the representatives on each side of every threshold (and the threshold itself) cover all behaviour. | exhaustive, 230,400 cases × 2 configurations | [policy test](../../test/features/goals/evaluation/goal_track_policy_test.dart) |
 | Rolling habit leaves: `satisfied`, `actual`, `ratio`, days to recover and buffer match a day-by-day calendar simulation, and every accepted quota is recoverable | exhaustive over windows of 1–8 days, all success patterns and targets (3,586 cases) | [evaluator test](../../test/features/goals/evaluation/goal_progress_evaluator_test.dart) |
 | Calendar-week pace is feasible **iff** perfect adherence from today reaches the quota | exhaustive over every weekday, pattern and target (1,778 cases) | evaluator test |
+| Walks done on plan stay on track all week, alone and in an `allOf`; none done turns at risk on the last day they fit and off track the day after | directed, day by day | evaluator test |
 | `anyOf ≡ atLeastCount(1)` on satisfaction, ratio and pace; `allOf ≡ atLeastCount(n)` on satisfaction and dead pace; `anyOf` and `atLeastCount` do not depend on child order | property | evaluator test |
 | At every node `ratio ∈ [0, 1]` and `ratio = 1 ⇔ satisfied`; results do not depend on the order signals were recorded in — for integer and decimal inputs | property + directed rounding witness | evaluator test |
 | A total logged in tenths meets a target of exactly that total, in both directions, and for day and rolling windows | property | evaluator test |

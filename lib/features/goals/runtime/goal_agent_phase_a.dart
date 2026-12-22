@@ -637,10 +637,24 @@ class GoalAgentPhaseA {
     );
     final priors = await _priorRegisterRows(agentId, now, version.id);
     final targetDate = version.targetDate;
+    final identity = await _repository.getEntity(agentId);
+    final justStarted =
+        identity is AgentIdentityEntity &&
+        goalInFirstWeek(
+          createdAt: identity.createdAt,
+          startDate: version.startDate,
+          now: now,
+        );
     final trackStatus = _policy.derive(
       evaluation: evaluation,
       shortTermAttainment: shortTerm,
-      priorAttainments: [for (final row in priors) row.attainment],
+      // A day judged on track was not a bad one, however little of a weekly
+      // quota it had counted by then.
+      priorAttainments: [
+        for (final row in priors)
+          if (row.trackStatus == GoalTrackStatus.onTrack) 1 else row.attainment,
+      ],
+      justStarted: justStarted,
       targetDatePassed:
           targetDate != null &&
           GoalWindow.dayUtc(now).isAfter(GoalWindow.dayUtc(targetDate)),
@@ -659,6 +673,7 @@ class GoalAgentPhaseA {
       facts: GoalWakeFacts(
         trackStatus: trackStatus,
         previousStatus: previousStatus,
+        justStarted: justStarted,
         evaluation: evaluation,
         shortTermAttainment: shortTerm,
         quantitativeObservationsByType: signals.quantitativeObservationsByType,

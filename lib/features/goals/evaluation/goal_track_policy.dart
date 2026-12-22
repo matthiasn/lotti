@@ -1,5 +1,23 @@
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/goals/evaluation/goal_evaluation.dart';
+
+/// How long a new goal goes without a verdict on what it has missed.
+const goalFirstWeekDays = 7;
+
+/// Whether a goal made at [createdAt] is in its first [goalFirstWeekDays]
+/// days, or in those after a later [startDate]: what it is judged on still
+/// reaches back before it existed.
+bool goalInFirstWeek({
+  required DateTime createdAt,
+  required DateTime? startDate,
+  required DateTime now,
+}) {
+  final created = GoalWindow.dayUtc(createdAt);
+  final start = startDate == null ? created : GoalWindow.dayUtc(startDate);
+  final first = start.isAfter(created) ? start : created;
+  return GoalWindow.dayUtc(now).difference(first).inDays < goalFirstWeekDays;
+}
 
 /// Deterministic derivation of [GoalTrackStatus] from evaluator output.
 ///
@@ -40,12 +58,19 @@ class GoalTrackPolicy {
   /// 3. Satisfied (or attainment at 100%) → [GoalTrackStatus.onTrack].
   /// 4. A supported health trajectory projected to reach its target within
   ///    the bounded horizon → [GoalTrackStatus.onTrack].
-  /// 5. A calendar quota that can no longer be completed →
+  /// 5. Nothing missed that the period cannot still make up
+  ///    ([GoalEvaluation.pacedAttainment] at 100%), with a day to spare →
+  ///    [GoalTrackStatus.onTrack].
+  /// 6. [justStarted] → [GoalTrackStatus.insufficientData]: the days being
+  ///    judged lie before the goal.
+  /// 7. The same without a day to spare → [GoalTrackStatus.atRisk].
+  /// 8. A calendar quota that can no longer be completed →
   ///    [GoalTrackStatus.offTrack] regardless of attainment so far.
-  /// 6. Behind overall but the trailing [shortTermDays] days are at or above
+  /// 9. Behind overall but the trailing [shortTermDays] days are at or above
   ///    pace → [GoalTrackStatus.recovering] (retires "you're behind" nudges).
-  /// 7. Attainment at or above [offTrackThreshold] → [GoalTrackStatus.atRisk].
-  /// 8. Below threshold: [GoalTrackStatus.offTrack] once
+  /// 10. Paced attainment at or above [offTrackThreshold] →
+  ///    [GoalTrackStatus.atRisk].
+  /// 11. Below threshold: [GoalTrackStatus.offTrack] once
   ///    [priorBadPeriodsForOffTrack] consecutive prior periods were also bad
   ///    ([priorAttainments] ordered most recent first), else one period of
   ///    grace as [GoalTrackStatus.atRisk].
@@ -54,6 +79,7 @@ class GoalTrackPolicy {
     double? shortTermAttainment,
     List<double> priorAttainments = const [],
     bool targetDatePassed = false,
+    bool justStarted = false,
   }) {
     if (evaluation.dataCoverage < minDataCoverage) {
       return GoalTrackStatus.insufficientData;
@@ -67,13 +93,17 @@ class GoalTrackPolicy {
       return GoalTrackStatus.onTrack;
     }
     if (evaluation.onTrackByTrend) return GoalTrackStatus.onTrack;
+    final onPace = evaluation.pacedAttainment >= 1;
+    if (onPace && !evaluation.lastChance) return GoalTrackStatus.onTrack;
+    if (justStarted) return GoalTrackStatus.insufficientData;
+    if (onPace) return GoalTrackStatus.atRisk;
     if (evaluation.paceFeasible == false) {
       return GoalTrackStatus.offTrack;
     }
     if (shortTermAttainment != null && shortTermAttainment >= 1) {
       return GoalTrackStatus.recovering;
     }
-    if (evaluation.attainment >= offTrackThreshold) {
+    if (evaluation.pacedAttainment >= offTrackThreshold) {
       return GoalTrackStatus.atRisk;
     }
     var priorBad = 0;

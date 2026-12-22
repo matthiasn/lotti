@@ -349,6 +349,7 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
   Set<String>? offeredToolNames;
   var _announcements = GoalAnnouncedActions();
   var _repliedThisExchange = false;
+  GoalAgentEvalToolCall? _acceptedReply;
 
   List<GoalAgentEvalToolCall> get toolCalls => List.unmodifiable(_toolCalls);
 
@@ -401,11 +402,12 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
     final rejection = _productionRejection(call.name, arguments);
     if (rejection == null) _announcements.made(call.name);
     // Only a reply production would accept announces anything: the first of
-    // the wake, with a message.
+    // the wake or its one correction, with a message.
     if (call.name == GoalAgentToolNames.replyToUser &&
         !_repliedThisExchange &&
         _nonBlank(arguments['message'])) {
       _repliedThisExchange = true;
+      _acceptedReply = call;
       _announcements.announced = arguments['announcedActions'];
     }
     if (call.name == GoalAgentToolNames.searchGoalMemory) {
@@ -436,12 +438,21 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
 
   /// Mirrors `GoalAgentStrategy`: never nags, except that a batch which
   /// recalled memory takes one more turn to read what it recalled, and a
-  /// reply that announced a call not made gets one turn to make it.
+  /// reply that announced a call not made gets one turn to make it or to take
+  /// it back.
   @override
   String? getContinuationPrompt(ConversationManager manager) {
-    if (!_recalledThisBatch) return _announcements.continuationPrompt();
+    final prompt = _recalledThisBatch
+        ? _announcements.withContinuationPrompt(goalMemoryContinuationPrompt)
+        : _announcements.continuationPrompt();
     _recalledThisBatch = false;
-    return _announcements.withContinuationPrompt(goalMemoryContinuationPrompt);
+    if (_announcements.correctingReply) {
+      // Taken back: nobody reads it, so it is not scored either.
+      _announcements.correctingReply = false;
+      _repliedThisExchange = false;
+      _toolCalls.removeWhere((call) => identical(call, _acceptedReply));
+    }
+    return prompt;
   }
 
   /// The error `GoalAgentStrategy` would answer this write with, by the same

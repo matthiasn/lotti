@@ -13,14 +13,6 @@ String _plainName(String name) => name
     .replaceAll(RegExp(r'\s+'), ' ')
     .trim();
 
-/// A picked health signal starts from a sensible default target instead of
-/// an empty value the form would reject one step later.
-num? _defaultHealthTarget(String dataType) => switch (dataType) {
-  GoalHealthDataTypes.bloodPressureSystolic => 130,
-  GoalHealthDataTypes.bloodPressureDiastolic => 80,
-  _ => null,
-};
-
 /// Form helpers of the goal create and edit page that read or adjust its state without rebuilding it: intention-word matching, catalog fingerprints, criteria assembly and save-time target reconciliation.
 extension _GoalFormHelpers on _CreateGoalAgentPageState {
   /// Drops numeric goal targets whose measurable has since been converted to

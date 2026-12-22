@@ -28,6 +28,10 @@ class CloudInferenceRequestHelpers {
     ),
   );
 
+  /// GPT-5.1 and later refuse `minimal`. They do not think unless asked, so
+  /// leaving the effort out gives what `minimal` is after.
+  static final _rejectsMinimalEffort = RegExp(r'^(openai/)?gpt-5\.\d');
+
   /// Set [streamingBaseUrl] only for streaming chat completions. A custom
   /// OpenAI-compatible endpoint may reject stream_options, even when the
   /// user selected the OpenAI provider type. Never probe by replaying a call.
@@ -64,7 +68,11 @@ class CloudInferenceRequestHelpers {
       temperature: temperature,
       maxCompletionTokens: maxCompletionTokens,
       maxTokens: maxTokens,
-      reasoningEffort: reasoningEffort,
+      reasoningEffort:
+          reasoningEffort == ReasoningEffort.minimal &&
+              _rejectsMinimalEffort.hasMatch(model)
+          ? null
+          : reasoningEffort,
       tools: tools,
       toolChoice: effectiveToolChoice,
     );

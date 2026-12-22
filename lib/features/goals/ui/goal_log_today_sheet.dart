@@ -381,7 +381,9 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
                     )
                   else if (_status(habit) == _TodayStatus.done)
                     Semantics(
-                      label: context.messages.completeHabitSuccessButton,
+                      label:
+                          '${context.messages.completeHabitSuccessButton}: '
+                          '${habit.name}',
                       child: Icon(
                         LottiIcons.confirmCircled,
                         key: ValueKey('goal-log-today-done-${habit.habitId}'),
@@ -393,6 +395,9 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
                     DesignSystemButton(
                       key: ValueKey('goal-log-today-mark-${habit.habitId}'),
                       label: context.messages.goalHabitCheckOffAction,
+                      semanticsLabel:
+                          '${context.messages.goalHabitCheckOffAction}: '
+                          '${habit.name}',
                       onPressed: _saving.contains(habit.habitId)
                           ? null
                           : () => _markDone(habit),

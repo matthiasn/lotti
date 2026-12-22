@@ -331,6 +331,9 @@ class _HabitProgressRowState extends State<_HabitProgressRow> {
                 trailing: DesignSystemButton(
                   key: ValueKey('goal-habit-checkoff-${habit.habitId}'),
                   label: context.messages.goalHabitCheckOffAction,
+                  semanticsLabel:
+                      '${context.messages.goalHabitCheckOffAction}: '
+                      '${habit.name}',
                   onPressed: _savingDay != null
                       ? null
                       : () => _recordOutcome(

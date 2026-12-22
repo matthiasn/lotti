@@ -8957,7 +8957,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Check the suggested targets and adjust them to fit your goal.';
+      'Choose what counts and set the targets that fit your goal.';
 
   @override
   String get goalFormMappingTitle => 'Here’s what I can watch';

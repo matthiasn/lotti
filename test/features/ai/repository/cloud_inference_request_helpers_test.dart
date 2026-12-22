@@ -96,6 +96,28 @@ void main() {
     });
   });
 
+  test('minimal effort is left out for the models that refuse it', () {
+    ReasoningEffort? sent(String model, ReasoningEffort effort) => helpers
+        .createBaseRequest(
+          messages: [ChatMessage.user('Hi')],
+          model: model,
+          reasoningEffort: effort,
+        )
+        .reasoningEffort;
+
+    for (final model in ['gpt-5.1', 'gpt-5.2', 'openai/gpt-5.2-pro']) {
+      expect(sent(model, ReasoningEffort.minimal), isNull, reason: model);
+      expect(sent(model, ReasoningEffort.high), ReasoningEffort.high);
+    }
+    for (final model in ['gpt-5-nano', 'deepseek-v4.1-flash-1214']) {
+      expect(
+        sent(model, ReasoningEffort.minimal),
+        ReasoningEffort.minimal,
+        reason: model,
+      );
+    }
+  });
+
   group('geminiReasoningEffort', () {
     test('maps modes directly for Gemini 3 Flash (no collapsing)', () {
       const flash = 'models/gemini-3-flash-preview';

@@ -323,6 +323,12 @@ sources:
   - id: adr-0201
     resource: ../../docs/adr/0201-a-check-in-is-about-a-day-and-the-agent-offers-to-mark-it.md
     title: ADR 0201 — A check-in is about a day, and the agent offers to mark it
+  - id: adr-0203
+    resource: ../../docs/adr/0203-a-goal-is-behind-only-on-what-it-missed.md
+    title: ADR 0203 — A goal is behind only on what it missed
+  - id: adr-0204
+    resource: ../../docs/adr/0204-a-reply-takes-back-what-the-wake-could-not-do.md
+    title: ADR 0204 — A reply takes back what the wake could not do
     last_modified: 2026-12-21
 ---
 
@@ -335,7 +341,7 @@ every wake; Phase B is the lease-elected LLM tier that consumes the
 escalation wakes Phase A arms, speaking the contract that was validated
 in the eval harness *before* this runtime existed (the prompt and tool
 definitions live in `goal_agent_contract.dart` and the eval suite imports
-them — one artifact, zero drift). A Phase B wake is **one response**: after its tool calls the loop sends no further turn (`GoalAgentStrategy.getContinuationPrompt`, [ADR 0199](../../docs/adr/0199-a-goal-wake-makes-the-calls-its-reply-announces.md)), and the prompt's closing lines say so, since a model that makes one call per turn otherwise makes the first of several and loses the rest (Mistral 5, [evaluation](../../docs/evaluations/2026-12-18_mistral_5_nano_flash.md)). Two exceptions take one more turn each: a batch that searched memory, to read what it recalled, and a reply whose `announcedActions` names a write tool the wake offered but has not made, to make it (`GoalAnnouncedActions`, once a wake). A reply that announces nothing missing ends the wake with no added request. The banner surface, unified Goals tab,
+them — one artifact, zero drift). A Phase B wake is **one response**: after its tool calls the loop sends no further turn (`GoalAgentStrategy.getContinuationPrompt`, [ADR 0199](../../docs/adr/0199-a-goal-wake-makes-the-calls-its-reply-announces.md)), and the prompt's closing lines say so, since a model that makes one call per turn otherwise makes the first of several and loses the rest (Mistral 5, [evaluation](../../docs/evaluations/2026-12-18_mistral_5_nano_flash.md)). The exceptions take one more turn each: a batch that searched memory, to read what it recalled, and a reply whose `announcedActions` names a write tool the wake offered but has not made, to make it (`GoalAnnouncedActions`, once a wake). A reply that names a tool the wake did not offer gets that turn to send the whole reply again without the claim, and the first is dropped at once with any text beside it: if no new one comes, the reply is forced as for a silent wake ([ADR 0204](../../docs/adr/0204-a-reply-takes-back-what-the-wake-could-not-do.md)); banner tools are left out. A reply that announces nothing missing ends the wake with no added request. The banner surface, unified Goals tab,
 rolling progress detail, and the first durable two-way chat slice are
 on by default; the `enable_unified_goals` flag (Settings → Sections) hides
 them ([ADR 0197](../../docs/adr/0197-goal-coaching-is-on-by-default.md)).
@@ -1956,7 +1962,7 @@ handler would retract it; that wiring is a follow-up.
   Goals row and the goal page's own today block, so the two cannot disagree.
 
   In order: a habit that is open and recordable today puts the goal under
-  *Today* when it is daily or when the days left in its period no longer
+  *Today* when it is daily, a rolling week that counts every day included, or when the days left in its period no longer
   exceed what is still to do, under *Today* as a catch-up when only the
   goal being behind makes today the day, and under *Any day this week*
   when it can still wait; a next step due today or overdue puts it under
@@ -3340,10 +3346,12 @@ fails costs the wake its `work` section and is logged; it never fails the
 wake.
 
 **The agent may propose one.** `propose_goal_next_step` (`title`, optional
-`due`) is on the wire only while `work.nextStep` is null and no earlier
-proposal waits (`goalNextStepAllowed`), and the strategy takes it once per
-wake. The same check runs again before the proposal is stored, so a step the
-user added while the model ran drops it. Its rules live in the tool description, because the system prompt is at
+`due`) is on the wire only while no earlier proposal waits and either
+`work.nextStep` is null or the wake answers a user message
+(`goalNextStepAllowed`, `asking`; [ADR 0204](../../docs/adr/0204-a-reply-takes-back-what-the-wake-could-not-do.md)), and the strategy takes it once per
+wake. On a wake nobody asked for the same check runs again before the proposal
+is stored, so a step the user added while the model ran drops it. One the user
+asked for is stored regardless, since the reply says it waits there. Its rules live in the tool description, because the system prompt is at
 its size cap.
 
 ![Tasks that serve a goal](diagrams/goals-17.svg)
@@ -3354,7 +3362,7 @@ its size cap.
 ```mermaid
 stateDiagram-v2
   %% draw: {"focal":["pending"]}
-    [*] --> offered: no open task serves the goal\nand no proposal waits
+    [*] --> offered: no proposal waits, and no open task\nserves the goal or the user is asking
     offered --> pending: a wake calls\npropose_goal_next_step
     pending --> offered: the user rejects it
     pending --> open: the user confirms it\n(task made and linked)
@@ -3542,7 +3550,9 @@ went back is dropped. Nothing is written before *Yes, start*.
 sends the four answers and today's date with one forced tool,
 `propose_goal_setup`, on the profile `ProfileResolver.resolveDefaultProfile`
 returns. Without one the session says that no model is set up and offers the
-form; it never picks a model itself. `parseGoalSetupToolCall` refuses a
+form; it never picks a model itself. The call asks for minimal thinking and
+allows `goalSetupMaxTokens`: some models otherwise spend the whole answer on
+thinking and return no proposal. `parseGoalSetupToolCall` refuses a
 proposal without a title and drops what is half there: a routine without a
 name or outside one to seven times a week, a promise missing either part.
 

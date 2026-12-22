@@ -119,6 +119,23 @@ void main() {
       );
     });
 
+    test('beside an open next step when the user is asking', () {
+      expect(
+        goalNextStepAllowed(
+          work: const {
+            'nextStep': {'title': 'Buy shoes'},
+          },
+          pending: const [],
+          asking: true,
+        ),
+        isTrue,
+      );
+      expect(
+        goalNextStepAllowed(work: null, pending: const [], asking: true),
+        isFalse,
+      );
+    });
+
     test('not without the work section: the agent would propose blind', () {
       expect(goalNextStepAllowed(work: null, pending: const []), isFalse);
     });

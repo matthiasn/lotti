@@ -1328,6 +1328,46 @@ void main() {
       expect(strategy.getContinuationPrompt(manager), isNotNull);
     });
 
+    test('a corrected reply replaces the one that claimed too much', () async {
+      ToolCall reply(String message, [List<String>? announced]) => ToolCall(
+        id: 'call-reply',
+        type: 'function',
+        function: FunctionCall(
+          name: GoalAgentToolNames.replyToUser,
+          arguments: jsonEncode({
+            'message': message,
+            'announcedActions': ?announced,
+          }),
+        ),
+      );
+      final strategy = GoalAgentEvalStrategy()
+        ..offeredToolNames = {GoalAgentToolNames.replyToUser}
+        ..beginExchange(0);
+      await strategy.processToolCalls(
+        toolCalls: [
+          reply(' '),
+          reply("It's on your list.", [GoalAgentToolNames.proposeGoalNextStep]),
+        ],
+        manager: manager,
+      );
+      expect(
+        strategy.getContinuationPrompt(manager),
+        goalCorrectReplyPrompt([GoalAgentToolNames.proposeGoalNextStep]),
+      );
+
+      await strategy.processToolCalls(
+        toolCalls: [reply('I have not added it.')],
+        manager: manager,
+      );
+
+      expect(
+        strategy.toolCalls.map((call) => call.argumentsJson),
+        [contains('" "'), contains('I have not added it.')],
+        reason: 'a rejected attempt stays in the trace',
+      );
+      expect(strategy.getContinuationPrompt(manager), isNull);
+    });
+
     group('credits only what production keeps (ADR 0199)', () {
       ToolCall call(String name, Map<String, Object?> args, {String? id}) =>
           ToolCall(

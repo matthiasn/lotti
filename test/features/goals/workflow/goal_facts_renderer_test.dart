@@ -55,6 +55,7 @@ void main() {
     int? buffer,
     int? projectedDaysToTarget,
     bool onTrackByTrend = false,
+    bool justStarted = false,
     num actual = 6400,
     Map<String, List<GoalCategoryTimeSession>> categoryTimeSessions = const {},
     DateTime? categoryTimeEvidenceStart,
@@ -87,6 +88,7 @@ void main() {
       },
     ),
     shortTermAttainment: 0.5,
+    justStarted: justStarted,
     categoryTimeSessionsByCategory: categoryTimeSessions,
     categoryTimeEvidenceStart: categoryTimeEvidenceStart,
     categoryTimeEvidenceEnd: categoryTimeEvidenceEnd,
@@ -394,6 +396,19 @@ void main() {
             as Map<String, dynamic>;
     expect(spoken['materialChangeSinceLastReport'], isTrue);
     expect(spoken['newCheckInsSinceLastReport'], 2);
+  });
+
+  test('tells the coach that days before a new goal do not count against it, '
+      'and says nothing once its first week is over', () {
+    Object? firstWeek({required bool justStarted}) =>
+        (renderedJson(wakeFacts: facts(justStarted: justStarted))['evaluation']
+            as Map<String, dynamic>)['firstWeek'];
+
+    expect(
+      firstWeek(justStarted: true),
+      'The goal is new: earlier days do not count against it.',
+    );
+    expect(firstWeek(justStarted: false), isNull);
   });
 
   test('marks a delayed evaluation reference as historical', () {

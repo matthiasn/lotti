@@ -47,6 +47,7 @@ void main() {
   setUp(() {
     syncService = MockAgentSyncService();
     manager = MockConversationManager();
+    when(() => manager.messages).thenReturn(const []);
     when(() => syncService.upsertEntity(any())).thenAnswer((_) async {});
     domainLogger = MockDomainLogger();
     strategy = GoalAgentStrategy(
@@ -1855,7 +1856,99 @@ void main() {
       expect(recalling.getContinuationPrompt(manager), isNull);
     });
 
-    test('gets no turn for a tool the wake withheld', () async {
+    test('may be sent once more when it claimed what the wake could not '
+        'do', () async {
+      strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
+      await reply([GoalAgentToolNames.proposeGoalNextStep]);
+      expect(
+        strategy.getContinuationPrompt(manager),
+        goalCorrectReplyPrompt([GoalAgentToolNames.proposeGoalNextStep]),
+      );
+
+      Future<void> again(String message) => strategy.processToolCalls(
+        toolCalls: [
+          _call(
+            name: GoalAgentToolNames.replyToUser,
+            args: {
+              'message': message,
+            },
+          ),
+        ],
+        manager: manager,
+      );
+      expect(
+        strategy.replyToUser,
+        isNull,
+        reason: 'a wake that ends here must not send the claim',
+      );
+      await again('I have not added it yet.');
+      expect(strategy.replyToUser, 'I have not added it yet.');
+
+      await again('And another thing.');
+      expect(strategy.replyToUser, 'I have not added it yet.');
+    });
+
+    test('takes the text said beside it back too, and keeps what is said '
+        'after', () async {
+      const claim = "I've put it on your list.";
+      when(() => manager.messages).thenReturn([
+        ChatMessage.assistant(content: claim),
+      ]);
+      strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
+      await reply([GoalAgentToolNames.proposeGoalNextStep]);
+      strategy
+        ..getContinuationPrompt(manager)
+        ..recordFinalResponse(claim);
+      expect(strategy.finalResponse, isNull);
+
+      strategy.recordFinalResponse('I have not added it yet.');
+      expect(strategy.finalResponse, 'I have not added it yet.');
+    });
+
+    test('a next step the wake did not offer is not queued', () async {
+      strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
+      await strategy.processToolCalls(
+        toolCalls: [
+          _call(
+            name: GoalAgentToolNames.proposeGoalNextStep,
+            args: {'title': 'Get a water bottle'},
+          ),
+        ],
+        manager: manager,
+      );
+
+      expect(strategy.nextStepProposal, isNull);
+      expect(
+        strategy.unresolvedRejectedTools,
+        isEmpty,
+        reason: 'the reply is where the user is told',
+      );
+      await reply([GoalAgentToolNames.proposeGoalNextStep]);
+      expect(
+        strategy.getContinuationPrompt(manager),
+        goalCorrectReplyPrompt([GoalAgentToolNames.proposeGoalNextStep]),
+      );
+    });
+
+    test('keeps the banner the user asked for when it is sent again '
+        'without saying so', () async {
+      strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
+      Future<void> send(Map<String, Object?> args) => strategy.processToolCalls(
+        toolCalls: [_call(name: GoalAgentToolNames.replyToUser, args: args)],
+        manager: manager,
+      );
+      await send({
+        'message': "It's on your list, and here comes your banner.",
+        'userAskedForBanner': true,
+        'announcedActions': [GoalAgentToolNames.proposeGoalNextStep],
+      });
+      strategy.getContinuationPrompt(manager);
+      await send({'message': 'I have not added it yet.'});
+
+      expect(strategy.bannerRequested, isTrue);
+    });
+
+    test('gets no turn for a banner tool the wake withheld', () async {
       strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
       await reply([GoalAgentToolNames.createGoalAd]);
 

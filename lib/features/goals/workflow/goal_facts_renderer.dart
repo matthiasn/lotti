@@ -189,6 +189,8 @@ class GoalFactsRenderer {
         'reference': evaluationReference.toIso8601String(),
         'attainment': facts.evaluation.attainment,
         'trackStatus': facts.trackStatus.name,
+        if (facts.justStarted)
+          'firstWeek': 'The goal is new: earlier days do not count against it.',
         'dataCoverage': facts.evaluation.dataCoverage,
         'onTrackByTrend': facts.evaluation.onTrackByTrend,
         if (facts.evaluation.deficit != null)
