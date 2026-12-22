@@ -341,7 +341,7 @@ every wake; Phase B is the lease-elected LLM tier that consumes the
 escalation wakes Phase A arms, speaking the contract that was validated
 in the eval harness *before* this runtime existed (the prompt and tool
 definitions live in `goal_agent_contract.dart` and the eval suite imports
-them — one artifact, zero drift). A Phase B wake is **one response**: after its tool calls the loop sends no further turn (`GoalAgentStrategy.getContinuationPrompt`, [ADR 0199](../../docs/adr/0199-a-goal-wake-makes-the-calls-its-reply-announces.md)), and the prompt's closing lines say so, since a model that makes one call per turn otherwise makes the first of several and loses the rest (Mistral 5, [evaluation](../../docs/evaluations/2026-12-18_mistral_5_nano_flash.md)). The exceptions take one more turn each: a batch that searched memory, to read what it recalled, and a reply whose `announcedActions` names a write tool the wake offered but has not made, to make it (`GoalAnnouncedActions`, once a wake). A reply that names a tool the wake did not offer gets that turn to send the whole reply again without the claim, and the new reply replaces the first ([ADR 0204](../../docs/adr/0204-a-reply-takes-back-what-the-wake-could-not-do.md)); banner tools are left out. A reply that announces nothing missing ends the wake with no added request. The banner surface, unified Goals tab,
+them — one artifact, zero drift). A Phase B wake is **one response**: after its tool calls the loop sends no further turn (`GoalAgentStrategy.getContinuationPrompt`, [ADR 0199](../../docs/adr/0199-a-goal-wake-makes-the-calls-its-reply-announces.md)), and the prompt's closing lines say so, since a model that makes one call per turn otherwise makes the first of several and loses the rest (Mistral 5, [evaluation](../../docs/evaluations/2026-12-18_mistral_5_nano_flash.md)). The exceptions take one more turn each: a batch that searched memory, to read what it recalled, and a reply whose `announcedActions` names a write tool the wake offered but has not made, to make it (`GoalAnnouncedActions`, once a wake). A reply that names a tool the wake did not offer gets that turn to send the whole reply again without the claim, and the first is dropped at once: if no new one comes, the reply is forced as for a silent wake ([ADR 0204](../../docs/adr/0204-a-reply-takes-back-what-the-wake-could-not-do.md)); banner tools are left out. A reply that announces nothing missing ends the wake with no added request. The banner surface, unified Goals tab,
 rolling progress detail, and the first durable two-way chat slice are
 on by default; the `enable_unified_goals` flag (Settings → Sections) hides
 them ([ADR 0197](../../docs/adr/0197-goal-coaching-is-on-by-default.md)).
@@ -3349,8 +3349,9 @@ wake.
 `due`) is on the wire only while no earlier proposal waits and either
 `work.nextStep` is null or the wake answers a user message
 (`goalNextStepAllowed`, `asking`; [ADR 0204](../../docs/adr/0204-a-reply-takes-back-what-the-wake-could-not-do.md)), and the strategy takes it once per
-wake. The same check runs again before the proposal is stored, so a step the
-user added while the model ran drops it. Its rules live in the tool description, because the system prompt is at
+wake. On a wake nobody asked for the same check runs again before the proposal
+is stored, so a step the user added while the model ran drops it. One the user
+asked for is stored regardless, since the reply says it waits there. Its rules live in the tool description, because the system prompt is at
 its size cap.
 
 ![Tasks that serve a goal](diagrams/goals-17.svg)

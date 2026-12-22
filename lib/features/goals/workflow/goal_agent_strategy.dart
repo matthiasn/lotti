@@ -313,9 +313,17 @@ class GoalAgentStrategy extends ConversationStrategy
   /// make it (ADR 0199).
   @override
   String? getContinuationPrompt(ConversationManager manager) {
-    if (!_recalledThisBatch) return announcements.continuationPrompt();
+    final prompt = _recalledThisBatch
+        ? announcements.withContinuationPrompt(goalMemoryContinuationPrompt)
+        : announcements.continuationPrompt();
     _recalledThisBatch = false;
-    return announcements.withContinuationPrompt(goalMemoryContinuationPrompt);
+    if (announcements.correctingReply) {
+      // Taken back now, so a wake that ends without a corrected reply is
+      // asked for one like any other silent wake, and never sends the claim.
+      announcements.correctingReply = false;
+      _replyToUser = null;
+    }
+    return prompt;
   }
 
   /// The report, with any section the model wrote beside it moved inside.
@@ -623,7 +631,7 @@ class GoalAgentStrategy extends ConversationStrategy
       );
       return;
     }
-    if (_replyToUser != null && !announcements.correctingReply) {
+    if (_replyToUser != null) {
       await _reject(
         call: call,
         manager: manager,
@@ -631,9 +639,11 @@ class GoalAgentStrategy extends ConversationStrategy
       );
       return;
     }
-    announcements.correctingReply = false;
     _replyToUser = message;
-    _bannerRequested = args['userAskedForBanner'] == true;
+    // Kept from a reply taken back, unless the new one says otherwise.
+    if (args['userAskedForBanner'] case final bool asked) {
+      _bannerRequested = asked;
+    }
     announcements.announced = args['announcedActions'];
     await _accept(call, manager, 'Reply delivered.');
   }

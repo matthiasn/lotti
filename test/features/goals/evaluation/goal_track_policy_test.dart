@@ -175,6 +175,25 @@ void main() {
       );
     });
 
+    test('has none either when it was made too late to have a day to '
+        'spare', () {
+      expect(
+        policy.derive(
+          evaluation: const GoalEvaluation(
+            attainment: 0,
+            satisfied: false,
+            dataCoverage: 1,
+            results: {},
+            paceFeasible: true,
+            pacedAttainment: 1,
+            lastChance: true,
+          ),
+          justStarted: true,
+        ),
+        GoalTrackStatus.insufficientData,
+      );
+    });
+
     test('that is already met says so', () {
       expect(
         policy.derive(
@@ -349,10 +368,10 @@ void main() {
                           final live = covered && !passed;
                           final paced = standing.paced ?? attainment;
                           final met = satisfied || attainment >= 1 || trend;
-                          final tight = !met && paced >= 1 && standing.last;
-                          final meetsNow = met || (paced >= 1 && !tight);
-                          final tooNew =
-                              !meetsNow && !tight && standing.started;
+                          final meetsNow =
+                              met || (paced >= 1 && !standing.last);
+                          final tooNew = !meetsNow && standing.started;
+                          final tight = !meetsNow && !tooNew && paced >= 1;
                           final judged = live && !meetsNow && !tight && !tooNew;
                           final recovers =
                               pace != false &&

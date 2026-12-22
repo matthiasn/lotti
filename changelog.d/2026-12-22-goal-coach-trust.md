@@ -7,10 +7,10 @@
   week it tells you when you are on track and otherwise waits.
 - **A habit for every day is due today, every day.** It could wait under *Any
   day this week* on the Goals page, although today was the day.
-- **The coach no longer says something is on your list when it is not.** If
-  you ask for a further step while one is still open, it now suggests the
-  step and you accept it. If it claims something it could not do, it corrects
-  the answer before you see it.
+- **You can ask your coach for a further step while one is still open.** It
+  used to answer that the step was on your list although nothing was added.
+  It now suggests the step and you accept it. When the coach names something
+  it could not do, it is asked to correct the answer before you see it.
 - **The blood pressure form no longer fills in a target for you.** The fields
   start empty, so the numbers are yours or your doctor's.
 - **Setting up a goal and the day briefing fail less often on some models.**

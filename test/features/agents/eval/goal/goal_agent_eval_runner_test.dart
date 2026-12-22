@@ -1345,6 +1345,7 @@ void main() {
         ..beginExchange(0);
       await strategy.processToolCalls(
         toolCalls: [
+          reply(' '),
           reply("It's on your list.", [GoalAgentToolNames.proposeGoalNextStep]),
         ],
         manager: manager,
@@ -1360,8 +1361,9 @@ void main() {
       );
 
       expect(
-        strategy.toolCalls.single.argumentsJson,
-        contains('I have not added it.'),
+        strategy.toolCalls.map((call) => call.argumentsJson),
+        [contains('" "'), contains('I have not added it.')],
+        reason: 'a rejected attempt stays in the trace',
       );
       expect(strategy.getContinuationPrompt(manager), isNull);
     });

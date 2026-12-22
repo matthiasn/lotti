@@ -697,14 +697,16 @@ extension _GoalOutputPersistence on GoalAgentWorkflow {
       //
       // Asked again here: the tool was offered against the goal's work as
       // the wake began, and the user may have added a step, or a proposal
-      // may have synced in, while the model ran.
+      // may have synced in, while the model ran. One the user asked for is
+      // stored regardless: the reply tells them it waits on the goal page.
       final proposal = strategy.nextStepProposal;
       if (proposal != null &&
-          await _nextStepAllowed(
-            agentId,
-            await _workFacts(agentId),
-            asking: strategy.userMessage != null,
-          )) {
+          (strategy.userMessage != null ||
+              await _nextStepAllowed(
+                agentId,
+                await _workFacts(agentId),
+                asking: false,
+              ))) {
         await _syncService.upsertEntity(
           AgentDomainEntity.changeSet(
             id: GoalAgentWorkflow._uuid.v4(),

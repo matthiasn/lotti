@@ -193,13 +193,13 @@ flowchart TD
     DS -- no --> OFF1[offTrack]
     D -- no --> M{satisfied, ratio 1,<br/>or on track by trend?}
     M -- yes --> ON[onTrack]
-    M -- no --> P{paced ratio 1?}
-    P -- yes --> LC{last chance?}
-    LC -- no --> ON
-    LC -- yes --> RISK0[atRisk]
+    M -- no --> P{paced ratio 1,<br/>not the last chance?}
+    P -- yes --> ON
     P -- no --> NEW{first week?}
     NEW -- yes --> ID2[insufficientData]
-    NEW -- no --> PF{pace infeasible?}
+    NEW -- no --> LC{paced ratio 1?}
+    LC -- yes --> RISK0[atRisk]
+    LC -- no --> PF{pace infeasible?}
     PF -- yes --> OFF2[offTrack]
     PF -- no --> R{short-term s ≥ 1?}
     R -- yes --> REC[recovering]

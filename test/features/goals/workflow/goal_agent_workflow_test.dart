@@ -2989,6 +2989,24 @@ void main() {
       return (facts: facts, offered: offered ?? const <String>[]);
     }
 
+    ChangeSetEntity earlierProposal() => AgentDomainEntity.changeSet(
+      id: 'earlier',
+      agentId: agentId,
+      taskId: agentId,
+      threadId: 'thread-0',
+      runKey: 'run-0',
+      status: ChangeSetStatus.pending,
+      items: const [
+        ChangeItem(
+          toolName: GoalAgentToolNames.proposeGoalNextStep,
+          args: {'title': 'Buy running shoes'},
+          humanSummary: 'Next step: Buy running shoes',
+        ),
+      ],
+      createdAt: now,
+      vectorClock: null,
+    ) as ChangeSetEntity;
+
     void stubPending(List<ChangeSetEntity> sets) => when(
       () => repository.getPendingChangeSets(agentId, taskId: agentId),
     ).thenAnswer((_) async => sets);
@@ -3104,6 +3122,35 @@ void main() {
       expect(proposed.items.single.args, {'title': 'Get a water bottle'});
     });
 
+    test('one the user asked for is stored even if another synced in while '
+        'the model ran: the reply says it waits on the page', () async {
+      var reads = 0;
+      when(
+        () => repository.getPendingChangeSets(agentId, taskId: agentId),
+      ).thenAnswer((_) async => reads++ == 0 ? const [] : [earlierProposal()]);
+
+      await wake(
+        (_) async => noNextStep,
+        pendingUserMessage: 'Put a water bottle on my list, please.',
+        onFirst: (strategy) => strategy.processToolCalls(
+          toolCalls: [
+            toolCall(GoalAgentToolNames.proposeGoalNextStep, {
+              'title': 'Get a water bottle',
+            }),
+            toolCall(GoalAgentToolNames.replyToUser, {
+              'message': 'I suggest it as a step. Accept it on the goal page.',
+            }),
+          ],
+          manager: conversationManager,
+        ),
+      );
+
+      expect(
+        upserts.whereType<ChangeSetEntity>().single.items.single.args,
+        {'title': 'Get a water bottle'},
+      );
+    });
+
     test('a goal that has a next step is not offered the tool', () async {
       stubPending(const []);
 
@@ -3125,25 +3172,7 @@ void main() {
     test(
       'a proposal the user has not decided keeps the tool off the wire',
       () async {
-        stubPending([
-          AgentDomainEntity.changeSet(
-            id: 'earlier',
-            agentId: agentId,
-            taskId: agentId,
-            threadId: 'thread-0',
-            runKey: 'run-0',
-            status: ChangeSetStatus.pending,
-            items: const [
-              ChangeItem(
-                toolName: GoalAgentToolNames.proposeGoalNextStep,
-                args: {'title': 'Buy running shoes'},
-                humanSummary: 'Next step: Buy running shoes',
-              ),
-            ],
-            createdAt: now,
-            vectorClock: null,
-          ) as ChangeSetEntity,
-        ]);
+        stubPending([earlierProposal()]);
 
         final sent = await wake((_) async => noNextStep);
 

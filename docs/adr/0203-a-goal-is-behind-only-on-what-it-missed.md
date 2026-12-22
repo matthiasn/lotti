@@ -35,7 +35,8 @@ A goal's status compared what was counted so far with the whole target.
    left out: it never had a day to spare.
 4. **The first seven days have no verdict on misses.** They count from the
    day the goal was made, or its start day if that is later. A goal that is
-   met or on pace says so. Anything else is `insufficientData`.
+   met, or on pace with a day to spare, says so. Anything else is
+   `insufficientData`, a goal made too late in its week included.
 5. **An earlier day that was on track is not a bad day** for the streak that
    leads to `offTrack`.
 

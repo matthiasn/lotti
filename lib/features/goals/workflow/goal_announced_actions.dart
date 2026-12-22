@@ -102,8 +102,8 @@ class GoalAnnouncedActions {
   Object? announced;
   var _asked = false;
 
-  /// Whether the reply may be sent once more, because it claimed what the
-  /// wake cannot do.
+  /// Whether the reply claimed what the wake cannot do and was asked for
+  /// again. Whoever holds the reply takes it back and clears this.
   bool correctingReply = false;
 
   /// Records an accepted call.

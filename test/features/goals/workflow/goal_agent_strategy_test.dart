@@ -1875,11 +1875,34 @@ void main() {
         ],
         manager: manager,
       );
+      expect(
+        strategy.replyToUser,
+        isNull,
+        reason: 'a wake that ends here must not send the claim',
+      );
       await again('I have not added it yet.');
       expect(strategy.replyToUser, 'I have not added it yet.');
 
       await again('And another thing.');
       expect(strategy.replyToUser, 'I have not added it yet.');
+    });
+
+    test('keeps the banner the user asked for when it is sent again '
+        'without saying so', () async {
+      strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
+      Future<void> send(Map<String, Object?> args) => strategy.processToolCalls(
+        toolCalls: [_call(name: GoalAgentToolNames.replyToUser, args: args)],
+        manager: manager,
+      );
+      await send({
+        'message': "It's on your list, and here comes your banner.",
+        'userAskedForBanner': true,
+        'announcedActions': [GoalAgentToolNames.proposeGoalNextStep],
+      });
+      strategy.getContinuationPrompt(manager);
+      await send({'message': 'I have not added it yet.'});
+
+      expect(strategy.bannerRequested, isTrue);
     });
 
     test('gets no turn for a banner tool the wake withheld', () async {

@@ -22,11 +22,13 @@ call only for tools the wake offered, so the claim stood.
    message is being answered, `propose_goal_next_step` is offered beside an
    open step. A wake nobody asked for still proposes one only when the goal
    has none. A proposal that waits for a decision keeps the tool off in both
-   cases.
+   cases. One the user asked for is stored even if another proposal synced in
+   while the model ran, because the reply says it waits on the goal page.
 2. **A claim about a withheld tool is corrected.** If `announcedActions`
    names a tool the wake did not offer, the wake takes its one extra turn to
-   ask for the whole reply again without that claim. The new reply replaces
-   the first, which nobody has seen yet.
+   ask for the whole reply again without that claim. The first reply is
+   dropped at once, before anyone has seen it. If no new one comes, the wake
+   forces a reply as it does for any silent wake.
 3. **Banner tools stay as they were.** Naming one without being offered it is
    how a wake learns that the user wants a banner.
 
