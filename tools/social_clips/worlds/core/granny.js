@@ -2,13 +2,14 @@
 // tortoiseshell glasses, pearls, mustard cardigan, teal dress, red dotted
 // scarf), sculpted in code. About 1.5 units tall, feet at y = 0, facing +z.
 import * as THREE from 'three';
+import { hairGeometry, hairMaterial } from './hair.js';
 import { ball, egg, relief, rod, sculpt, smax, smin } from './sculpt.js';
 import { clamp01, smooth } from './util.js';
 
 const C = Object.fromEntries(
   Object.entries({
     skin: '#eab596', blush: '#e5806f', deep: '#c98468', lip: '#c96a68',
-    hair: '#dcd9d6', brow: '#8d8783', dress: '#167480', dressDark: '#0b4a53',
+    brow: '#8d8783', dress: '#167480', dressDark: '#0b4a53',
     wool: '#e09a14', woolDark: '#b87608', scarf: '#b8203e', dot: '#f8ead0', shoe: '#5c1424',
   }).map(([k, v]) => [k, new THREE.Color(v)]),
 );
@@ -42,26 +43,11 @@ function headColor(x, y, z) {
   return c;
 }
 
-// ---- Hair: swept back from a side parting to a low bun --------------------
-const BUN = [-0.62, -0.36, -0.72];
-const chain = (x, y, z, pts, k) => {
-  let d = 9;
-  for (let i = 0; i + 1 < pts.length; i++) d = smin(d, rod(x, y, z, pts[i], pts[i + 1], pts[i][3], pts[i + 1][3]), k);
-  return d;
-};
-const SWEEP = [[0.26, 0.86, 0.4, 0.13], [-0.12, 0.8, 0.52, 0.17], [-0.5, 0.56, 0.45, 0.17], [-0.77, 0.16, 0.22, 0.14], [-0.8, -0.24, 0.02, 0.1]];
-const SIDE = [[0.3, 0.86, 0.38, 0.12], [0.58, 0.56, 0.42, 0.15], [0.78, 0.14, 0.22, 0.13], [0.8, -0.24, 0.02, 0.09]];
-function hair(x, y, z) {
-  const a = Math.atan2(x - 0.2, y - 0.1 + z * 0.15);
-  const locks = 0.013 * Math.sin(a * 9 + 1.5 * Math.sin(z * 2 + a)) + 0.006 * Math.sin(a * 21 + z * 1.5);
-  let d = egg(x, y - 0.28, z + 0.17, 0.93, 0.9, 0.93) + locks;
-  d = smax(d, -egg(x, y + 0.12, z - 0.85, 0.72, 0.86, 0.7), 0.08);
-  d = smax(d, -(y + 0.36 + 0.3 * z), 0.12);
-  d = smin(d, chain(x, y, z, SWEEP, 0.1) + locks * 0.9, 0.09);
-  d = smin(d, chain(x, y, z, SIDE, 0.1) + locks * 0.9, 0.09);
-  const [bx, by, bz] = [x - BUN[0], y - BUN[1], z - BUN[2]];
-  const twist = Math.atan2(by, bx);
-  return smin(d, egg(bx, by, bz, 0.35, 0.34, 0.3) + 0.016 * Math.sin(Math.hypot(bx, by) * 30 - twist * 2), 0.06);
+// Under the locks of hair.js: a plain dark cap, so no scalp shows between them.
+function cap(x, y, z) {
+  let d = egg(x, y - 0.22, z + 0.12, 0.885, 0.885, 0.905);
+  d = smax(d, -egg(x, y + 0.1, z - 0.85, 0.82, 0.92, 0.74), 0.06);
+  return smax(d, -(y + 0.32 + 0.3 * z), 0.1);
 }
 
 /** Two soft rolls, the lower one fuller and shorter, meeting in a crease. */
@@ -180,7 +166,8 @@ function materials(sway) {
   return {
     face: skin(),
     hand: skin({ name: 'hand' }),
-    hair: relief(new THREE.MeshPhysicalMaterial({ color: C.hair, roughness: 0.4, sheen: 0.8, sheenRoughness: 0.35, sheenColor: new THREE.Color(0.8, 0.85, 1).multiplyScalar(0.5) }), 'float a=atan(p.x,p.y-.12+p.z*.12);float w=noiseR(p*vec3(3.,3.,2.))*5.;return sin(a*60.+w)*.5+sin(a*97.+w*1.7)*.3;', { depth: 0.0022, unit: S }),
+    hair: hairMaterial(),
+    cap: new THREE.MeshStandardMaterial({ color: '#c4bfbc', roughness: 0.9 }),
     knit: knit(C.wool),
     sleeve: knit(C.wool, 4, 92),
     dress: relief(new THREE.MeshPhysicalMaterial({ color: C.dress, roughness: 0.62, sheen: 0.8, sheenRoughness: 0.4, sheenColor: new THREE.Color(0.2, 0.7, 0.75).multiplyScalar(0.5) }), 'return noiseR(p*vec3(260.,90.,260.));', { depth: 0.0007, sway }),
@@ -229,7 +216,8 @@ const shapes = () =>
     head: sculpt({ min: [-1, -1.05, -1.05], max: [1, 1.15, 1.05], cell: 0.0175, field: face, paint: headColor }),
     lips: sculpt({ min: [-0.36, -0.72, 0.3], max: [0.36, -0.28, 0.88], cell: 0.0075, field: lips }),
     brows: sculpt({ min: [-0.65, 0.3, 0.4], max: [0.65, 0.65, 0.9], cell: 0.014, field: brows }),
-    hair: sculpt({ min: [-1.1, -0.65, -1.6], max: [1.1, 1.3, 0.95], cell: 0.0165, field: hair }),
+    hair: hairGeometry(),
+    cap: sculpt({ min: [-1, -0.6, -1.15], max: [1, 1.2, 0.95], cell: 0.03, field: cap }),
     dress: sculpt({ min: [-0.38, 0.26, -0.36], max: [0.38, 1.2, 0.36], cell: 0.0085, field: dress }),
     cardigan: sculpt({ min: [-0.32, 0.54, -0.3], max: [0.32, 1.2, 0.3], cell: 0.0066, field: cardigan }),
     scarf: sculpt({ min: [-0.16, 0.92, -0.16], max: [0.17, 1.22, 0.2], cell: 0.0032, field: scarf, paint: scarfColor }),
@@ -293,6 +281,7 @@ export function createGranny({ hands = {} } = {}) {
   neck.add(skull);
   add(skull, s.head, m.face);
   add(skull, s.hair, m.hair);
+  add(skull, s.cap, m.cap);
   add(skull, s.brows, new THREE.MeshPhysicalMaterial({ color: C.brow, roughness: 0.75, sheen: 1, sheenColor: new THREE.Color(0.5, 0.5, 0.5) }));
   add(skull, s.lips, new THREE.MeshPhysicalMaterial({ color: C.lip, roughness: 0.38, clearcoat: 0.3, clearcoatRoughness: 0.3 }));
 
