@@ -227,7 +227,8 @@ class EventDurationEvidence {
     final slack = statedAt == null ? photoSlack : Duration.zero;
     bool same(DateTime? a, DateTime b) =>
         a != null && a.difference(b).abs() <= slack;
-    if (same(current?.start, start) && same(current?.end, end) ||
+    final hasDuration = current != null && current!.end.isAfter(current!.start);
+    if (hasDuration && same(current?.start, start) && same(current?.end, end) ||
         earlier.any(
           (e) => e.pending && same(e.start, start) && same(e.end, end),
         )) {

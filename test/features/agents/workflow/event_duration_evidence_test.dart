@@ -338,6 +338,19 @@ void main() {
       );
     });
 
+    test('an event without a duration does not already have a short one', () {
+      final created = DateTime(2026, 12, 19, 15, 15);
+      final result = evidence(
+        photoTimes: [
+          DateTime(2026, 12, 19, 15),
+          DateTime(2026, 12, 19, 15, 30),
+        ],
+        current: (start: created, end: created),
+      ).assess(call(end: '2026-12-19T15:30'));
+
+      expect(result.refusal, isNull);
+    });
+
     test('the time the event already has is not suggested', () {
       final result = evidence(
         current: (
