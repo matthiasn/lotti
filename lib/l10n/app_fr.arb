@@ -482,6 +482,7 @@
   "agentSummarySetProject": "Déplacer vers le projet « {project} »",
   "agentSummarySetStatus": "Définir le statut sur {status}",
   "agentSummarySetTitle": "Définir le titre sur « {title} »",
+  "agentSummarySuggestEventTime": "Définir l'heure de l'événement : {range}",
   "agentSummarySuggestFollowUpTask": "Proposer une tâche de suivi",
   "agentSummarySuggestNote": "Ajouter cette note à l'événement",
   "agentSummarySuggestPerson": "{name} était là",

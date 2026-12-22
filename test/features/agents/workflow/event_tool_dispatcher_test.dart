@@ -676,6 +676,96 @@ void main() {
     });
   });
 
+  group('suggest_event_duration', () {
+    final start = DateTime(2026, 6, 20, 15);
+    final end = DateTime(2026, 6, 20, 18, 15);
+
+    Future<bool> write() => mockJournalRepository.updateJournalEntityDate(
+      eventId,
+      dateFrom: any(named: 'dateFrom'),
+      dateTo: any(named: 'dateTo'),
+    );
+
+    Future<ToolExecutionResult> accept([Map<String, dynamic>? args]) =>
+        dispatcher.dispatch(
+          EventAgentToolNames.suggestEventDuration,
+          args ??
+              {
+                'startTime': start.toIso8601String(),
+                'endTime': end.toIso8601String(),
+                'rationale': 'x',
+              },
+          eventId,
+        );
+
+    setUp(() => when(write).thenAnswer((_) async => true));
+
+    test("sets the event's start and end on confirm", () async {
+      final logger = MockDomainLogger();
+      dispatcher = EventToolDispatcher(
+        journalDb: mockJournalDb,
+        journalRepository: mockJournalRepository,
+        persistenceLogic: mockPersistenceLogic,
+        entitiesCacheService: mockCache,
+        domainLogger: logger,
+      );
+
+      final result = await accept();
+
+      verify(
+        () => logger.log(
+          LogDomain.agentRuntime,
+          any(that: contains('set the suggested time')),
+          subDomain: 'event-duration',
+        ),
+      ).called(1);
+
+      expect(result.success, isTrue);
+      expect(result.mutatedEntityId, eventId);
+      verify(
+        () => mockJournalRepository.updateJournalEntityDate(
+          eventId,
+          dateFrom: start,
+          dateTo: end,
+        ),
+      ).called(1);
+    });
+
+    test('refuses a time it cannot read, writing nothing', () async {
+      for (final args in <Map<String, dynamic>>[
+        {'startTime': start.toIso8601String()},
+        {'startTime': 'noon', 'endTime': end.toIso8601String()},
+        {
+          'startTime': end.toIso8601String(),
+          'endTime': start.toIso8601String(),
+        },
+      ]) {
+        final result = await accept(args);
+        expect(result.success, isFalse);
+        expect(result.errorMessage, 'Missing or invalid event time');
+      }
+      verifyNever(write);
+    });
+
+    test('refuses while the event is gone, writing nothing', () async {
+      when(
+        () => mockJournalRepository.getJournalEntityById(eventId),
+      ).thenAnswer((_) async => null);
+
+      final result = await accept();
+
+      expect(result.success, isFalse);
+      expect(result.errorMessage, contains('time not set'));
+      verifyNever(write);
+    });
+
+    test('a refused write leaves the suggestion to retry', () async {
+      when(write).thenAnswer((_) async => false);
+
+      expect((await accept()).success, isFalse);
+    });
+  });
+
   group('suggest_note', () {
     const effect = ChangeEffect(key: 'event-set:1');
     final derivedId = effect.entityId('note');

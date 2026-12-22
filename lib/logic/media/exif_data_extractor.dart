@@ -25,6 +25,10 @@ abstract final class ExifDataExtractor {
   static const String exifGpsLatitudeRefKey = 'GPS GPSLatitudeRef';
   static const String exifGpsLongitudeRefKey = 'GPS GPSLongitudeRef';
 
+  // The satellite clock's UTC date and time of day
+  static const String exifGpsDateKey = 'GPS GPSDate';
+  static const String exifGpsTimeKey = 'GPS GPSTimeStamp';
+
   // EXIF timestamp keys in order of preference
   static const List<String> exifTimestampKeys = [
     'EXIF DateTimeOriginal', // Preferred for photos
@@ -175,6 +179,22 @@ abstract final class ExifDataExtractor {
       }
     }
     return null;
+  }
+
+  /// The UTC instant the satellite clock recorded, or null unless the EXIF
+  /// data holds both its date and its time of day. Coordinates alone are no
+  /// timestamp.
+  static DateTime? extractGpsTimestamp(Map<String, IfdTag>? exifData) {
+    final day = exifData?[exifGpsDateKey]?.toString().trim();
+    final date = parseExifDateString(day == null ? null : '$day 00:00:00Z');
+    // Hours, minutes and seconds are three rationals, as degrees are.
+    final hours = parseGpsCoordinate(exifData?[exifGpsTimeKey], 'N');
+    if (date == null || hours == null || hours < 0 || hours >= 24) return null;
+    // An impossible date ("0000:00:00") parses to another day.
+    if (!date.toIso8601String().startsWith(day!.replaceAll(':', '-'))) {
+      return null;
+    }
+    return date.add(Duration(seconds: (hours * 3600).round()));
   }
 
   /// Extracts GPS coordinates from EXIF data.

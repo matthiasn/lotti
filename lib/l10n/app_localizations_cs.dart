@@ -1153,6 +1153,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get agentSummarySuggestFollowUpTask => 'Navrhnout navazující úkol';
 
   @override
+  String agentSummarySuggestEventTime(String range) {
+    return 'Nastavit čas události na $range';
+  }
+
+  @override
   String get agentSummarySuggestNote => 'Přidat tuto poznámku k události';
 
   @override

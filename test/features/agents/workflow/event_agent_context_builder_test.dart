@@ -4,6 +4,7 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
@@ -46,14 +47,26 @@ void main() {
     );
   }
 
-  JournalEntity image({String id = 'img-1', String? caption}) {
+  JournalEntity image({
+    String id = 'img-1',
+    String? caption,
+    DateTime? capturedAt,
+    DateTime? gpsTimestamp,
+  }) {
     return JournalEntity.journalImage(
       meta: meta(id),
       data: ImageData(
-        capturedAt: eventTime,
+        capturedAt: capturedAt ?? eventTime,
         imageId: id,
         imageFile: '$id.jpg',
         imageDirectory: '/images/',
+        gpsTimestamp: gpsTimestamp,
+        geolocation: Geolocation(
+          createdAt: eventTime,
+          latitude: 52.520008,
+          longitude: 13.404954,
+          geohashString: 'u33dc0cpke7v',
+        ),
       ),
       entryText: caption == null
           ? null
@@ -61,12 +74,16 @@ void main() {
     );
   }
 
-  JournalEntity audio({required String transcript, String id = 'aud-1'}) {
+  JournalEntity audio({
+    required String transcript,
+    String id = 'aud-1',
+    DateTime? recordedAt,
+  }) {
     return JournalEntity.journalAudio(
       meta: meta(id),
       data: AudioData(
-        dateFrom: eventTime,
-        dateTo: eventTime,
+        dateFrom: recordedAt ?? eventTime,
+        dateTo: recordedAt ?? eventTime,
         audioFile: '$id.m4a',
         audioDirectory: '/audio/',
         duration: const Duration(seconds: 30),
@@ -161,6 +178,20 @@ void main() {
       expect(prompt, isNot(contains('## Your Personality')));
     });
 
+    test('allows a duration only from a named day, trusted photo times and '
+        'what the user says', () {
+      final prompt = builder.buildSystemPrompt(
+        version: null,
+        soulVersion: null,
+      );
+
+      expect(prompt, contains('## Duration'));
+      expect(prompt, contains('No voice memo names a day: suggest nothing.'));
+      expect(prompt, contains('What the user says comes first'));
+      expect(prompt, contains('never use a screenshot'));
+      expect(prompt, contains('do not make a birthday last longer'));
+    });
+
     test('defines the complete record by the tools that reach it, and when '
         'to stop', () {
       final prompt = builder.buildSystemPrompt(
@@ -210,11 +241,11 @@ void main() {
   });
 
   group('buildToolDefinitions', () {
-    test('exposes the narrate, observe, people, language, note and '
-        'follow-up tools', () {
+    test('exposes the narrate, observe, people, language, note, '
+        'follow-up and duration tools', () {
       final tools = builder.buildToolDefinitions();
 
-      expect(tools, hasLength(8));
+      expect(tools, hasLength(9));
       final names = tools.map((t) => t.function.name).toSet();
       expect(names, {
         EventAgentToolNames.updateReport,
@@ -225,6 +256,7 @@ void main() {
         EventAgentToolNames.suggestPerson,
         EventAgentToolNames.suggestFollowUpTask,
         EventAgentToolNames.suggestNote,
+        EventAgentToolNames.suggestEventDuration,
       });
     });
   });
@@ -285,6 +317,27 @@ void main() {
       expect(message, contains('- **Language**: de (German)'));
     });
 
+    test('says when the event has no duration yet', () {
+      String when_(JournalEntity event) => builder.buildUserMessage(
+        eventEntity: event,
+        lastReport: null,
+        observations: const [],
+        linkedEntriesContext: '',
+        triggerTokens: const {},
+      );
+      final event = eventEntity();
+
+      expect(when_(event), isNot(contains('(no duration recorded)')));
+      expect(
+        when_(
+          event.copyWith(
+            meta: event.meta.copyWith(dateTo: event.meta.dateFrom),
+          ),
+        ),
+        contains('(no duration recorded)'),
+      );
+    });
+
     test('eventLanguageLine keeps a code this build does not know', () {
       expect(EventAgentContextBuilder.eventLanguageLine('tlh'), 'tlh');
       expect(EventAgentContextBuilder.eventLanguageLine(' '), 'not set');
@@ -331,7 +384,7 @@ void main() {
         ).thenAnswer(
           (_) async => [
             image(caption: 'toast on the rooftop'),
-            image(id: 'img-2'), // no caption → only counted
+            image(id: 'img-2'), // no caption → only its time
             note(text: 'best night in months'),
             audio(transcript: 'we sang happy birthday twice'),
             taskEntity(),
@@ -341,15 +394,72 @@ void main() {
         final context = await builder.buildLinkedEntriesContext('event-001');
 
         expect(context, contains('### Photos (2)'));
-        expect(context, contains('- toast on the rooftop'));
+        expect(context, contains('] toast on the rooftop'));
         expect(context, contains('### Notes'));
         expect(context, contains('- best night in months'));
         expect(context, contains('### Voice memos'));
-        expect(context, contains('- we sang happy birthday twice'));
+        expect(context, contains('] we sang happy birthday twice'));
         expect(context, contains('### Linked tasks'));
         expect(context, contains('- Book the venue (done)'));
       },
     );
+
+    test('each photo carries whether its time is from GPS, and never '
+        'where it was taken', () async {
+      final taken = DateTime(2026, 6, 20, 18, 5);
+      when(
+        () => journalRepository.getLinkedEntities(linkedTo: 'event-001'),
+      ).thenAnswer(
+        (_) async => [
+          // Has a location like the other, but no GPS time.
+          image(id: 'saved', caption: 'saved from the chat'),
+          image(
+            id: 'camera',
+            caption: 'the cake',
+            capturedAt: DateTime(2026, 6, 23, 9),
+            gpsTimestamp: taken.toUtc(),
+          ),
+        ],
+      );
+
+      final context = await builder.buildLinkedEntriesContext('event-001');
+
+      // Oldest first, and the GPS time rather than the one it was saved at.
+      expect(
+        context,
+        contains(
+          '- [2026-06-20T18:05, isTimestampFromGps: true] the cake\n'
+          '- [2026-06-20T19:30, isTimestampFromGps: false] '
+          'saved from the chat\n',
+        ),
+      );
+      for (final location in ['52.5', '13.4', 'u33dc', 'atitude', 'geo']) {
+        expect(context, isNot(contains(location)));
+      }
+    });
+
+    test('voice memos say when they were recorded, oldest first', () async {
+      when(
+        () => journalRepository.getLinkedEntities(linkedTo: 'event-001'),
+      ).thenAnswer(
+        (_) async => [
+          audio(
+            id: 'correction',
+            transcript: 'actually, it started earlier',
+            recordedAt: DateTime(2026, 6, 22, 8),
+          ),
+          audio(transcript: 'the party was on the 20th'),
+        ],
+      );
+
+      expect(
+        await builder.buildLinkedEntriesContext('event-001'),
+        contains(
+          '- [recorded 2026-06-20T19:30] the party was on the 20th\n'
+          '- [recorded 2026-06-22T08:00] actually, it started earlier\n',
+        ),
+      );
+    });
 
     group('photo analyses', () {
       AiResponseEntry analysis({
@@ -403,15 +513,18 @@ void main() {
         expect(
           context,
           contains(
-            '- toast on the rooftop (photo shows: Four friends raising glasses)',
+            '] toast on the rooftop (photo shows: Four friends raising glasses)',
           ),
         );
-        expect(context, contains('- Photo shows: A cake with thirty candles'));
+        expect(context, contains('] Photo shows: A cake with thirty candles'));
         // The full analysis is the photo's own record; the digest stays short.
         expect(context, isNot(contains('never rendered in the digest')));
-        // img-3 has neither caption nor analysis: counted, not listed — and
-        // named as waiting for its analysis, which the card offers.
-        expect('- '.allMatches(context).length, 2);
+        // img-3 has neither caption nor analysis: only its time is listed —
+        // and it is named as waiting for its analysis, which the card offers.
+        expect(
+          context,
+          contains('- [2026-06-20T19:30, isTimestampFromGps: false]\n'),
+        );
         expect(
           context,
           contains(
@@ -434,7 +547,7 @@ void main() {
 
         final context = await builder.buildLinkedEntriesContext('event-001');
 
-        expect(context, contains('- the cake\n'));
+        expect(context, contains('] the cake\n'));
         expect(context, isNot(contains('Not analysed yet')));
       });
 
@@ -464,7 +577,7 @@ void main() {
 
         expect(
           context,
-          contains('- Photo shows: Guests dancing under string lights.'),
+          contains('] Photo shows: Guests dancing under string lights.'),
         );
         expect(context, isNot(contains('An earlier reading')));
       });
@@ -487,7 +600,7 @@ void main() {
 
         final context = await builder.buildLinkedEntriesContext('event-001');
 
-        expect(context, contains('- the cake\n'));
+        expect(context, contains('] the cake\n'));
         expect(context, isNot(contains('A generated prompt')));
       });
 
@@ -503,7 +616,7 @@ void main() {
         final context = await builder.buildLinkedEntriesContext('event-001');
 
         expect(context, contains('### Photos (1)'));
-        expect(context, contains('- toast on the rooftop'));
+        expect(context, contains('] toast on the rooftop'));
         expect(context, contains('- kept'));
         // Unknown, so not claimed missing.
         expect(context, isNot(contains('Not analysed yet')));

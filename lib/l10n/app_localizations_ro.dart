@@ -1162,6 +1162,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Propuneți o sarcină ulterioară';
 
   @override
+  String agentSummarySuggestEventTime(String range) {
+    return 'Setați ora evenimentului: $range';
+  }
+
+  @override
   String get agentSummarySuggestNote => 'Adăugați această notă la eveniment';
 
   @override

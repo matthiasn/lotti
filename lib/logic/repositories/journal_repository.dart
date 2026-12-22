@@ -563,7 +563,9 @@ class JournalRepository {
         meta: await persistenceLogic.createMetadata(
           dateFrom: imageData.capturedAt,
           dateTo: imageData.capturedAt,
-          uuidV5Input: json.encode(imageData),
+          // Left out of the id: a photo first imported before it was read
+          // must still land on its own row.
+          uuidV5Input: json.encode(imageData.copyWith(gpsTimestamp: null)),
           flag: EntryFlag.import,
           categoryId: categoryId,
         ),

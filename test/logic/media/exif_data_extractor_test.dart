@@ -802,6 +802,51 @@ void main() {
       });
     });
 
+    group('extractGpsTimestamp', () {
+      Map<String, IfdTag> gps({String? date, String? time}) => {
+        'EXIF DateTimeOriginal': _createMockIfdTag('2026:12:22 09:00:00'),
+        'GPS GPSLatitude': _createMockIfdTag('[37/1, 46/1, 2964/100]'),
+        'GPS GPSLongitude': _createMockIfdTag('[122/1, 25/1, 984/100]'),
+        'GPS GPSLatitudeRef': _createMockIfdTag('N'),
+        'GPS GPSLongitudeRef': _createMockIfdTag('W'),
+        if (date != null) 'GPS GPSDate': _createMockIfdTag(date),
+        if (time != null) 'GPS GPSTimeStamp': _createMockIfdTag(time),
+      };
+
+      test('is the satellite date and time of day, in UTC', () {
+        expect(
+          ExifDataExtractor.extractGpsTimestamp(
+            gps(date: '2026:12:19', time: '[14, 4, 61/2]'),
+          ),
+          DateTime.utc(2026, 12, 19, 14, 4, 31),
+        );
+      });
+
+      test('a location is no timestamp, nor is half of one', () {
+        for (final data in [
+          null,
+          <String, IfdTag>{},
+          gps(),
+          gps(date: '2026:12:19'),
+          gps(time: '[14, 4, 30]'),
+        ]) {
+          expect(ExifDataExtractor.extractGpsTimestamp(data), isNull);
+        }
+      });
+
+      test('an impossible date or time is none', () {
+        for (final data in [
+          gps(date: '0000:00:00', time: '[0, 0, 0]'),
+          gps(date: '2026:13:40', time: '[14, 4, 30]'),
+          gps(date: 'unknown', time: '[14, 4, 30]'),
+          gps(date: '2026:12:19', time: '[24, 0, 0]'),
+          gps(date: '2026:12:19', time: '[0/0, 0/0, 0/0]'),
+        ]) {
+          expect(ExifDataExtractor.extractGpsTimestamp(data), isNull);
+        }
+      });
+    });
+
     group('constants', () {
       test('GPS keys are correctly defined', () {
         expect(ExifDataExtractor.exifGpsLatitudeKey, 'GPS GPSLatitude');

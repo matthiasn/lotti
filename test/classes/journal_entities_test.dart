@@ -242,6 +242,24 @@ void main() {
     });
   });
 
+  test('ImageData.gpsTimestamp round-trips through JSON as an instant, and a '
+      'photo stored without one has none', () {
+    final data = ImageData(
+      capturedAt: fixedDate,
+      imageId: 'img-1',
+      imageFile: 'photo.jpg',
+      imageDirectory: '/photos',
+      gpsTimestamp: DateTime.utc(2026, 12, 19, 14, 4, 31),
+    );
+    final json = jsonDecode(jsonEncode(data.toJson())) as Map<String, dynamic>;
+
+    expect(ImageData.fromJson(json), data);
+    expect(ImageData.fromJson(json).gpsTimestamp!.isUtc, isTrue);
+
+    json.remove('gpsTimestamp');
+    expect(ImageData.fromJson(json).gpsTimestamp, isNull);
+  });
+
   group('ImageData.thumbHash', () {
     const hash = 'EMYFFIIHmId8iIZwh4a1kF0J6A==';
 

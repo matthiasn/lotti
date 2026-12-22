@@ -200,7 +200,7 @@
     "lib/features/theming/state/theming_controller.dart": {"isRegistered": 1},
     "lib/logic/blocks_cycle_guard.dart": {"lookups": 1},
     "lib/logic/health_import.dart": {"lookups": 1},
-    "lib/logic/image_import.dart": {"lookups": 7},
+    "lib/logic/image_import.dart": {"lookups": 6},
     "lib/logic/repositories/checklist_membership_intents.dart": {"lookups": 1},
     "lib/logic/repositories/checklist_repository.dart": {"lookups": 5, "isRegistered": 1},
     "lib/logic/repositories/journal_repository.dart": {"lookups": 4},

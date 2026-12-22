@@ -508,6 +508,7 @@
   "agentSummarySetProject": "Flyt til projektet \"{project}\"",
   "agentSummarySetStatus": "Sæt status til {status}",
   "agentSummarySetTitle": "Sæt titlen til \"{title}\"",
+  "agentSummarySuggestEventTime": "Sæt begivenhedens tid til {range}",
   "agentSummarySuggestFollowUpTask": "Foreslå en opfølgningsopgave",
   "agentSummarySuggestNote": "Tilføj denne note til begivenheden",
   "agentSummarySuggestPerson": "{name} var med",

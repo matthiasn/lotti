@@ -1963,6 +1963,12 @@ abstract class AppLocalizations {
   /// **'Suggest a follow-up task'**
   String get agentSummarySuggestFollowUpTask;
 
+  /// Proposal row on an event's page: confirming sets when the event started and ended. {range} is a localized day and time range.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the event\'s time to {range}'**
+  String agentSummarySuggestEventTime(String range);
+
   /// Proposal row sentence: the event agent wrote a note of what happened; confirming adds it to the event's timeline.
   ///
   /// In en, this message translates to:

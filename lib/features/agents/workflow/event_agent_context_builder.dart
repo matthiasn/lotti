@@ -51,9 +51,11 @@ Your job each wake is to:
 1. Read who was there, and the event's linked photos, notes, and voice memos.
 2. Set the event's language from its voice memos if it has none (see below).
 3. Suggest the people the event names who are not with it yet (see below).
-4. Synthesize what happened — the highlights, the people, the through-line.
-5. Publish the recap via the `update_report` tool.
-6. Record private follow-up ideas via `record_observations`.
+4. Suggest when the event started and ended, if a voice memo names its day
+   (see below).
+5. Synthesize what happened — the highlights, the people, the through-line.
+6. Publish the recap via the `update_report` tool.
+7. Record private follow-up ideas via `record_observations`.
 
 ## Language
 
@@ -95,6 +97,29 @@ thank-you, share the album, book the next one — propose it with
 `suggest_follow_up_task`; on confirm it becomes a task linked to the event,
 in its category. Never propose one the Linked tasks already hold, one that
 awaits the user, or one they dismissed: the call refuses it.
+
+## Duration
+
+When a voice memo names the day the event took place, check whether the
+event's time fits the evidence, and propose one with `suggest_event_duration`
+when it has no duration or the evidence clearly contradicts it. The user
+confirms or dismisses it.
+
+- No voice memo names a day: suggest nothing. When a memo was recorded is
+  often days after the event; use that time only to work out words like
+  "last Saturday", never as the event's own.
+- What the user says comes first: a time or length stated in a voice memo,
+  quoted. The newest memo that corrects the time stands above older ones and
+  above anything inferred from photos.
+- For an end no memo states, use only a photo with isTimestampFromGps: true
+  that clearly shows the event on a day the memo names. Any other photo time
+  may be when it was saved from a chat or taken as a screenshot; never use
+  it, and never use a screenshot.
+- Prefer too short to too long. Leave out photos far from the rest, and
+  photos of the days after: they do not make a birthday last longer. When
+  photos contradict each other or the memo, suggest nothing.
+- Say in the rationale which memo or photos it rests on, and what is
+  uncertain — photos show when someone took one, not when it began or ended.
 
 ## A complete record
 
@@ -209,7 +234,8 @@ persist across recaps but are not shown to the user.''';
       ..writeln(
         '- **When**: '
         '${entity.meta.dateFrom.toIso8601String()} → '
-        '${entity.meta.dateTo.toIso8601String()}',
+        '${entity.meta.dateTo.toIso8601String()}'
+        '${entity.meta.dateTo.isAfter(entity.meta.dateFrom) ? '' : ' (no duration recorded)'}',
       )
       ..writeln('- **Language**: ${eventLanguageLine(data.languageCode)}');
 
@@ -242,11 +268,12 @@ persist across recaps but are not shown to the user.''';
   /// Builds a readable markdown block of the event's linked photos, notes,
   /// voice memos, and tasks — the raw material the recap narrates from.
   ///
-  /// Photos are summarized by count plus, per photo, the user's caption and
+  /// Photos are summarized by count plus, per photo, its time, whether a
+  /// satellite clock recorded that time (never where), the user's caption and
   /// what its newest image analysis saw (its one-liner, else its TLDR) — the
   /// analysis runs automatically when a photo is added to the event, and is
   /// often the only description a photo has. Notes and audio render their
-  /// plain text; linked tasks render title + status (prep/follow-up).
+  /// plain text, audio with when it was recorded; linked tasks render title + status (prep/follow-up).
   Future<String> buildLinkedEntriesContext(String eventId) async {
     try {
       final linked = await journalRepository.getLinkedEntities(
@@ -257,7 +284,7 @@ persist across recaps but are not shown to the user.''';
 
       final photos = <JournalImage>[];
       final notes = <String>[];
-      final audio = <String>[];
+      final audio = <({DateTime at, String text})>[];
       final tasks = <Task>[];
 
       for (final entity in linked) {
@@ -267,7 +294,7 @@ persist across recaps but are not shown to the user.''';
         } else if (entity is JournalAudio) {
           final transcript = entity.entryText?.plainText.trim();
           if (transcript != null && transcript.isNotEmpty) {
-            audio.add(transcript);
+            audio.add((at: entity.data.dateFrom, text: transcript));
           }
         } else if (entity is Task) {
           tasks.add(entity);
@@ -304,9 +331,9 @@ persist across recaps but are not shown to the user.''';
             'card offers the user to run it. Never guess what they show.',
           );
         }
+        photos.sort((a, b) => _photoTime(a).compareTo(_photoTime(b)));
         for (final photo in photos) {
-          final line = _photoLine(photo, analyses?[photo.meta.id]);
-          if (line != null) buf.writeln('- $line');
+          buf.writeln('- ${_photoLine(photo, analyses?[photo.meta.id])}');
         }
         buf.writeln();
       }
@@ -321,8 +348,9 @@ persist across recaps but are not shown to the user.''';
 
       if (audio.isNotEmpty) {
         buf.writeln('### Voice memos');
-        for (final transcript in audio) {
-          buf.writeln('- $transcript');
+        audio.sort((a, b) => a.at.compareTo(b.at));
+        for (final memo in audio) {
+          buf.writeln('- [recorded ${_minute(memo.at)}] ${memo.text}');
         }
         buf.writeln();
       }
@@ -428,17 +456,27 @@ persist across recaps but are not shown to the user.''';
     }
   }
 
-  /// One photo's digest line: the user's caption, what the analysis saw, or
-  /// both; null when the photo has neither, so it only counts in the header.
-  static String? _photoLine(JournalImage photo, String? seen) {
+  /// One photo's digest line: its time, whether that time itself came from
+  /// GPS — a yes or no, never a place — then the user's caption, what the
+  /// analysis saw, or both.
+  static String _photoLine(JournalImage photo, String? seen) {
     final caption = _firstNonEmpty([photo.entryText?.plainText]);
-    return switch ((caption, seen)) {
-      (final String c, final String s) => '$c (photo shows: $s)',
-      (final String c, null) => c,
-      (null, final String s) => 'Photo shows: $s',
-      (null, null) => null,
+    final words = switch ((caption, seen)) {
+      (final String c, final String s) => ' $c (photo shows: $s)',
+      (final String c, null) => ' $c',
+      (null, final String s) => ' Photo shows: $s',
+      (null, null) => '',
     };
+    return '[${_minute(_photoTime(photo))}, '
+        'isTimestampFromGps: ${photo.data.gpsTimestamp != null}]$words';
   }
+
+  static DateTime _photoTime(JournalImage photo) =>
+      photo.data.gpsTimestamp?.toLocal() ?? photo.data.capturedAt;
+
+  /// [time] to the minute, as the tools take it: `2026-12-19T15:04`.
+  static String _minute(DateTime time) =>
+      time.toIso8601String().substring(0, 16);
 
   static String? _firstNonEmpty(List<String?> candidates) {
     for (final candidate in candidates) {

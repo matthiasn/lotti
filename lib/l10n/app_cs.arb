@@ -489,6 +489,7 @@
   "agentSummarySetProject": "Přesunout do projektu „{project}“",
   "agentSummarySetStatus": "Nastavit stav na {status}",
   "agentSummarySetTitle": "Nastavit název na „{title}“",
+  "agentSummarySuggestEventTime": "Nastavit čas události na {range}",
   "agentSummarySuggestFollowUpTask": "Navrhnout navazující úkol",
   "agentSummarySuggestNote": "Přidat tuto poznámku k události",
   "agentSummarySuggestPerson": "{name} tam byl/a",

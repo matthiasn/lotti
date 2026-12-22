@@ -482,6 +482,7 @@
   "agentSummarySetProject": "Mutați în proiectul „{project}”",
   "agentSummarySetStatus": "Setați starea la {status}",
   "agentSummarySetTitle": "Setați titlul la „{title}”",
+  "agentSummarySuggestEventTime": "Setați ora evenimentului: {range}",
   "agentSummarySuggestFollowUpTask": "Propuneți o sarcină ulterioară",
   "agentSummarySuggestNote": "Adăugați această notă la eveniment",
   "agentSummarySuggestPerson": "{name} a fost acolo",

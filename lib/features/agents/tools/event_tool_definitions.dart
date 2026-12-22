@@ -18,6 +18,7 @@ abstract final class EventAgentToolNames {
   static const suggestPerson = 'suggest_person';
   static const setEventLanguage = 'set_event_language';
   static const suggestNote = 'suggest_note';
+  static const suggestEventDuration = 'suggest_event_duration';
 }
 
 /// Wire argument name for `set_event_language`.
@@ -28,6 +29,23 @@ abstract final class EventAgentLanguageToolArgs {
 /// Wire argument name for `suggest_note`.
 abstract final class EventAgentNoteToolArgs {
   static const text = 'text';
+}
+
+/// Wire argument names for `suggest_event_duration`.
+abstract final class EventAgentDurationToolArgs {
+  static const startTime = 'startTime';
+  static const endTime = 'endTime';
+  static const firstDay = 'firstDay';
+  static const lastDay = 'lastDay';
+  static const dateQuote = 'dateQuote';
+  static const startQuote = 'startQuote';
+  static const endQuote = 'endQuote';
+  static const rationale = 'rationale';
+
+  /// Added when a suggestion is queued — when the recording it quotes a time
+  /// from was made; absent when it rests on photos alone. Never sent by the
+  /// model.
+  static const statedAt = 'statedAt';
 }
 
 /// Wire argument names for `list_people` and `suggest_person`.
@@ -56,8 +74,9 @@ abstract final class EventAgentReportToolArgs {
 /// Narrating (`update_report`, `record_observations`), two reads
 /// (`list_people`, `list_event_people`), one immediate write that only fills
 /// an empty field
-/// (`set_event_language`), and three deferred proposals the user confirms or
-/// dismisses (`suggest_follow_up_task`, `suggest_person`, `suggest_note`).
+/// (`set_event_language`), and four deferred proposals the user confirms or
+/// dismisses (`suggest_follow_up_task`, `suggest_person`, `suggest_note`,
+/// `suggest_event_duration`).
 /// Rating and cover selection are human-only and are deliberately absent —
 /// the event agent has no tool that can touch them.
 final eventAgentTools = <AgentToolDefinition>[
@@ -241,6 +260,75 @@ final eventAgentTools = <AgentToolDefinition>[
       'required': ['title'],
     },
   ),
+  const AgentToolDefinition(
+    name: EventAgentToolNames.suggestEventDuration,
+    description:
+        'Suggest when the event started and ended. This is a deferred tool: '
+        'the user confirms or dismisses it, only on confirm does the '
+        "event's time change, and they can edit it afterwards. Only when a "
+        'voice memo names the day the event took place. Each end rests either '
+        'on words of a voice memo that state it (quote them), or on a photo '
+        'marked isTimestampFromGps: true. When the evidence is thin or '
+        'contradicts itself, do not call it.',
+    parameters: {
+      'type': 'object',
+      'properties': {
+        EventAgentDurationToolArgs.startTime: {
+          'type': 'string',
+          'description': 'Local start, yyyy-MM-ddTHH:mm, without a zone.',
+        },
+        EventAgentDurationToolArgs.endTime: {
+          'type': 'string',
+          'description': 'Local end, yyyy-MM-ddTHH:mm, without a zone.',
+        },
+        EventAgentDurationToolArgs.firstDay: {
+          'type': 'string',
+          'description':
+              'The first day the voice memo names for the event, yyyy-MM-dd.',
+        },
+        EventAgentDurationToolArgs.lastDay: {
+          'type': 'string',
+          'description':
+              'The last day the voice memo names, yyyy-MM-dd; the same as '
+              'firstDay for a one-day event.',
+        },
+        EventAgentDurationToolArgs.dateQuote: {
+          'type': 'string',
+          'description':
+              'The words of a voice memo that name the day or days, copied '
+              'exactly.',
+        },
+        EventAgentDurationToolArgs.startQuote: {
+          'type': 'string',
+          'description':
+              'The words of a voice memo that state the start, copied '
+              'exactly. Leave out when the start comes from a photo.',
+        },
+        EventAgentDurationToolArgs.endQuote: {
+          'type': 'string',
+          'description':
+              'The words of a voice memo that state the end or the length, '
+              'copied exactly. Leave out when the end comes from a photo.',
+        },
+        EventAgentDurationToolArgs.rationale: {
+          'type': 'string',
+          'description':
+              'One or two short sentences for the user, in the event '
+              'language: which recording or photos this rests on, and what '
+              'is uncertain.',
+        },
+      },
+      'required': [
+        EventAgentDurationToolArgs.startTime,
+        EventAgentDurationToolArgs.endTime,
+        EventAgentDurationToolArgs.firstDay,
+        EventAgentDurationToolArgs.lastDay,
+        EventAgentDurationToolArgs.dateQuote,
+        EventAgentDurationToolArgs.rationale,
+      ],
+      'additionalProperties': false,
+    },
+  ),
 ];
 
 /// Event agent tools whose mutations require user confirmation before being
@@ -249,4 +337,5 @@ const eventDeferredTools = <String>{
   EventAgentToolNames.suggestFollowUpTask,
   EventAgentToolNames.suggestPerson,
   EventAgentToolNames.suggestNote,
+  EventAgentToolNames.suggestEventDuration,
 };

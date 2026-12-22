@@ -114,6 +114,7 @@ String? localizedChangeSummary(
   // The note itself is the row's detail; the sentence says what confirming
   // does with it.
   EventAgentToolNames.suggestNote => messages.agentSummarySuggestNote,
+  EventAgentToolNames.suggestEventDuration => _suggestEventTime(messages, args),
 
   // Batch tools reach the row already exploded into singular items, each
   // carrying the model's own element as its args.
@@ -492,6 +493,21 @@ String _createTimeEntry(AppLocalizations messages, Map<String, dynamic> args) {
         )
       : messages.agentSummaryTimeRangeFrom(start);
   return messages.agentSummaryTimeEntry(range, _trimmed(args['summary']));
+}
+
+String _suggestEventTime(
+  AppLocalizations messages,
+  Map<String, dynamic> args,
+) {
+  final ends = _timeEntryEnds(messages, args);
+  return messages.agentSummarySuggestEventTime(
+    _timeRangeBetween(
+      messages,
+      ends.start ?? '?',
+      ends.end ?? '?',
+      endNamesDay: ends.endNamesDay,
+    ),
+  );
 }
 
 String _updateTimeEntry(AppLocalizations messages, Map<String, dynamic> args) {

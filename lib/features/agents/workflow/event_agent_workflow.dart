@@ -10,6 +10,7 @@ import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
 import 'package:lotti/features/agents/service/soul_document_service.dart';
+import 'package:lotti/features/agents/service/suggestion_retraction_service.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/tools/event_language_handler.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
@@ -23,6 +24,7 @@ import 'package:lotti/features/agents/workflow/carrierless_attribution.dart';
 import 'package:lotti/features/agents/workflow/deferred_change_items.dart';
 import 'package:lotti/features/agents/workflow/event_agent_context_builder.dart';
 import 'package:lotti/features/agents/workflow/event_agent_strategy.dart';
+import 'package:lotti/features/agents/workflow/event_duration_evidence.dart';
 import 'package:lotti/features/agents/workflow/event_people_directory.dart';
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/agents/workflow/wake_token_usage.dart';
@@ -272,6 +274,12 @@ class EventAgentWorkflow with AgentErrorLogging {
           agentId: agentId,
           eventId: eventId,
         ),
+        loadDurationEvidence: () => EventDurationEvidence.load(
+          journalRepository: journalRepository,
+          agentRepository: agentRepository,
+          agentId: agentId,
+          eventId: eventId,
+        ),
       );
 
       final tools = _contextBuilder.buildToolDefinitions();
@@ -466,6 +474,13 @@ class EventAgentWorkflow with AgentErrorLogging {
           now: now,
           observations: extractedObservations,
         );
+
+        // In the same transaction as the proposal that replaces it, so the
+        // card never shows two times for the event, or none.
+        await SuggestionRetractionService(
+          syncService: syncService,
+          domainLogger: domainLogger,
+        ).applyStaged(strategy.extractSupersededItems());
 
         // Persist deferred proposals (follow-up tasks) as a pending change set
         // keyed by the event id, so the detail page can surface them for
@@ -766,6 +781,10 @@ class EventAgentWorkflow with AgentErrorLogging {
         return text is String && text.trim().isNotEmpty
             ? 'Add a note: ${text.trim()}'
             : 'Suggest a note for the event';
+      case EventAgentToolNames.suggestEventDuration:
+        return "Set the event's time to "
+            '${args[EventAgentDurationToolArgs.startTime]} – '
+            '${args[EventAgentDurationToolArgs.endTime]}';
       default:
         return 'Deferred: $toolName';
     }

@@ -160,6 +160,39 @@ void main() {
     verify(() => service.confirmItem(row.changeSet, 0)).called(1);
   });
 
+  testWidgets('a suggested time shows what it rests on, and changes nothing '
+      'until it is confirmed', (tester) async {
+    const why =
+        'From your first to your last photo on Saturday. When it really '
+        'began and ended is uncertain.';
+    final row = proposal(
+      'set-time',
+      const ChangeItem(
+        toolName: EventAgentToolNames.suggestEventDuration,
+        args: {
+          'startTime': '2020-12-19T15:00:00.000',
+          'endTime': '2020-12-19T18:15:00.000',
+          'rationale': why,
+        },
+        humanSummary: 'x',
+      ),
+    );
+    when(() => service.confirmItem(row.changeSet, 0)).thenAnswer(
+      (_) async => const ToolExecutionResult(success: true, output: 'ok'),
+    );
+
+    await pump(tester, UnifiedSuggestionList(open: [row], activity: const []));
+
+    expect(find.textContaining("Set the event's time to"), findsOneWidget);
+    expect(tester.widget<FoldedWords>(find.byType(FoldedWords)).words, why);
+    verifyNever(() => service.confirmItem(any(), any()));
+
+    await tester.tap(find.byIcon(LottiIcons.confirm));
+    await tester.pump();
+
+    verify(() => service.confirmItem(row.changeSet, 0)).called(1);
+  });
+
   testWidgets('nothing proposed, no section', (tester) async {
     await pump(tester, const UnifiedSuggestionList.empty());
 

@@ -243,9 +243,7 @@ Future<ImportedImage?> _importAsset(
     return null;
   }
 
-  final bytes = _requiresConversion(sourceExtension)
-      ? await file.readAsBytes()
-      : null;
+  final bytes = await file.readAsBytes();
   final idNamePart = asset.id.split('/').first;
   final targetFileExtension = _targetImageExtension(
     sourceExtension,
@@ -271,6 +269,7 @@ Future<ImportedImage?> _importAsset(
     imageDirectory: relativePath,
     capturedAt: createdAt,
     geolocation: geolocation,
+    gpsTimestamp: await _extractGpsTimestamp(bytes),
   );
 
   final imported = await JournalRepository.createImageEntryTracked(
@@ -409,6 +408,7 @@ Future<ImportedImage?> _importXFile(
       imageDirectory: relativePath,
       capturedAt: capturedAt,
       geolocation: geolocation,
+      gpsTimestamp: await _extractGpsTimestamp(bytes),
     );
 
     final imported = await JournalRepository.createImageEntryTracked(
@@ -691,6 +691,25 @@ bool _containsAsciiString(Uint8List data, String value) {
   return false;
 }
 
+/// Reads [data]'s EXIF tags, or null when they cannot be read — logged under
+/// [subDomain] and never thrown: a photo without readable EXIF still imports.
+Future<Map<String, IfdTag>?> _readExif(
+  Uint8List data, {
+  required String subDomain,
+}) async {
+  try {
+    return await readExifFromBytes(data);
+  } catch (exception, stackTrace) {
+    getIt<DomainLogger>().error(
+      LogDomain.ai,
+      exception,
+      stackTrace: stackTrace,
+      subDomain: subDomain,
+    );
+    return null;
+  }
+}
+
 /// Extracts original timestamp from image EXIF data
 ///
 /// Attempts to read DateTimeOriginal or DateTime from EXIF metadata.
@@ -699,26 +718,18 @@ bool _containsAsciiString(Uint8List data, String value) {
 Future<DateTime> _extractImageTimestamp(
   Uint8List data, {
   DateTime? fallback,
-}) async {
-  try {
-    final exifData = await readExifFromBytes(data);
-    final timestamp = ExifDataExtractor.extractTimestamp(exifData);
-    if (timestamp != null) {
-      return timestamp;
-    }
-  } catch (exception, stackTrace) {
-    // Log but don't fail - return the fallback timestamp instead.
-    getIt<DomainLogger>().error(
-      LogDomain.ai,
-      exception,
-      stackTrace: stackTrace,
-      subDomain: 'extractImageTimestamp',
-    );
-  }
+}) async =>
+    ExifDataExtractor.extractTimestamp(
+      await _readExif(data, subDomain: 'extractImageTimestamp'),
+    ) ??
+    fallback ??
+    clock.now();
 
-  // Fallback when no EXIF timestamp is available.
-  return fallback ?? clock.now();
-}
+/// The satellite clock's capture time in [data]'s EXIF, or null without one.
+Future<DateTime?> _extractGpsTimestamp(Uint8List data) async =>
+    ExifDataExtractor.extractGpsTimestamp(
+      await _readExif(data, subDomain: 'extractGpsTimestamp'),
+    );
 
 /// Extracts GPS coordinates from image EXIF data
 ///
@@ -731,21 +742,10 @@ Future<DateTime> _extractImageTimestamp(
 Future<Geolocation?> extractGpsCoordinates(
   Uint8List data,
   DateTime createdAt,
-) async {
-  try {
-    final exifData = await readExifFromBytes(data);
-    return ExifDataExtractor.extractGpsCoordinates(exifData, createdAt);
-  } catch (exception, stackTrace) {
-    // Log but don't fail - missing/invalid GPS is common
-    getIt<DomainLogger>().error(
-      LogDomain.ai,
-      exception,
-      stackTrace: stackTrace,
-      subDomain: 'extractGpsCoordinates',
-    );
-    return null;
-  }
-}
+) async => ExifDataExtractor.extractGpsCoordinates(
+  await _readExif(data, subDomain: 'extractGpsCoordinates'),
+  createdAt,
+);
 
 /// Imports pasted image data from clipboard and creates journal entry.
 ///
@@ -804,6 +804,7 @@ Future<ImportedImage?> importPastedImages({
     imageDirectory: relativePath,
     capturedAt: capturedAt,
     geolocation: geolocation,
+    gpsTimestamp: await _extractGpsTimestamp(data),
   );
 
   final result = await JournalRepository.createImageEntryTracked(

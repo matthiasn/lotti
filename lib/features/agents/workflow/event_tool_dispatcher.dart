@@ -7,6 +7,7 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/service/task_agent_assignment.dart';
 import 'package:lotti/features/agents/service/task_agent_service.dart';
+import 'package:lotti/features/agents/time_entry_datetime.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/tools/ensure_link.dart';
@@ -19,7 +20,7 @@ import 'package:uuid/uuid.dart';
 
 /// Applies confirmed event-agent proposals.
 ///
-/// Three deferred proposals reach it on accept:
+/// Four deferred proposals reach it on accept:
 /// - `suggest_follow_up_task` creates a follow-up task linked to the event
 ///   (inheriting the event's category and default profile), mirroring the
 ///   manual "add task" flow on the event detail page.
@@ -29,6 +30,8 @@ import 'package:uuid/uuid.dart';
 /// - `suggest_note` adds the note to the event's timeline as the user's own:
 ///   a text entry linked from the event, in its category, as the Add sheet's
 ///   note would be.
+/// - `suggest_event_duration` sets when the event started and ended, as the
+///   date line of its page does; the user can change it there again.
 ///
 /// The dispatcher never touches the event's rating or cover — there is no tool
 /// that can, by design.
@@ -71,6 +74,8 @@ class EventToolDispatcher {
         return _handleSuggestPerson(toolArgs, eventId);
       case EventAgentToolNames.suggestNote:
         return _handleSuggestNote(toolArgs, eventId, effect);
+      case EventAgentToolNames.suggestEventDuration:
+        return _handleSuggestDuration(toolArgs, eventId);
       default:
         return ToolExecutionResult(
           success: false,
@@ -317,6 +322,58 @@ class EventToolDispatcher {
       success: true,
       output: 'Added the note to the event (${note.meta.id})',
       mutatedEntityId: note.meta.id,
+    );
+  }
+
+  /// Sets the event's start and end to the confirmed ones. Refuses while the
+  /// event is gone, so the proposal stays unresolved.
+  Future<ToolExecutionResult> _handleSuggestDuration(
+    Map<String, dynamic> args,
+    String eventId,
+  ) async {
+    DateTime? time(String key) => switch (args[key]) {
+      final String value => parseTimeEntryLocalDateTime(value),
+      _ => null,
+    };
+    final start = time(EventAgentDurationToolArgs.startTime);
+    final end = time(EventAgentDurationToolArgs.endTime);
+    if (start == null || end == null || !end.isAfter(start)) {
+      return const ToolExecutionResult(
+        success: false,
+        output: 'Error: "startTime" must be a local time before "endTime"',
+        errorMessage: 'Missing or invalid event time',
+      );
+    }
+
+    final event = await journalRepository.getJournalEntityById(eventId);
+    if (event == null || event.meta.deletedAt != null) {
+      return ToolExecutionResult(
+        success: false,
+        output: 'Error: event $eventId no longer exists',
+        errorMessage: 'Event missing or deleted; time not set',
+      );
+    }
+    if (!await journalRepository.updateJournalEntityDate(
+      eventId,
+      dateFrom: start,
+      dateTo: end,
+    )) {
+      return const ToolExecutionResult(
+        success: false,
+        output: "Error: the event's time could not be stored",
+        errorMessage: 'Event time write failed',
+      );
+    }
+
+    domainLogger?.log(
+      LogDomain.agentRuntime,
+      'set the suggested time of event ${DomainLogger.sanitizeId(eventId)}',
+      subDomain: 'event-duration',
+    );
+    return ToolExecutionResult(
+      success: true,
+      output: "Set the event's time",
+      mutatedEntityId: eventId,
     );
   }
 

@@ -54,6 +54,10 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   first voice memo; the recap, its suggestions, the photo analyses and the
   recording summaries are written in it. It shows beside the status, where
   the user can pick another — a choice the agent never overrides.
+- **Suggests when it was.** When a voice memo names the day, the agent can
+  suggest the event's start and end from what you said, or from photos whose
+  time comes from GPS. Nothing changes until you confirm, you can edit it
+  after, and a later recording that corrects it wins.
 - **Suggests what you did not write down.** Besides the people the event
   names and follow-up tasks, the agent can suggest a note of what happened,
   shown in full under the recap; confirming adds it to the timeline as the
