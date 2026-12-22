@@ -27,6 +27,9 @@ const List<({double at, double light})> _ribbonLanes = [
   (at: 1, light: 0),
 ];
 
+/// The name of a current, where it is written this frame.
+typedef _PlacedName = ({TextPainter label, Rect rect, double opacity});
+
 /// The halo is this many times as wide as the ribbon itself.
 const double _haloWidth = 5.5;
 
@@ -114,7 +117,8 @@ class TunnelLightPainter extends CustomPainter {
     _paintGlow(canvas, size, projection, depths, tau);
     _paintWalls(canvas, projection, depths);
     _paintStrands(canvas, projection, depths);
-    _paintMonths(canvas, projection, depths);
+    final names = _placeNames(size, projection, tau, layout);
+    _paintMonths(canvas, projection, depths, names);
     _paintDust(canvas, size, projection, depths);
     for (final path in scene.paths.values) {
       _paintCurrent(canvas, projection, depths, path);
@@ -122,7 +126,15 @@ class TunnelLightPainter extends CustomPainter {
     for (final moment in scene.moments) {
       _paintMoment(canvas, projection, moment, layout[moment.moment.id]);
     }
-    _paintNames(canvas, size, projection, tau, layout);
+    for (final name in names) {
+      _paintLabel(
+        canvas,
+        name.label,
+        name.rect.center,
+        alignment: Alignment.center,
+        opacity: name.opacity,
+      );
+    }
     canvas.restore();
   }
 
@@ -574,6 +586,7 @@ class TunnelLightPainter extends CustomPainter {
     Canvas canvas,
     TunnelProjection projection,
     TunnelDepths depths,
+    List<_PlacedName> names,
   ) {
     final base = style.monthStyle.fontSize ?? 12;
     for (var i = 0; i < scene.monthStarts.length; i++) {
@@ -587,13 +600,25 @@ class TunnelLightPainter extends CustomPainter {
         z,
       );
       if (q.scale < 0.16) continue;
+      final at = Offset(q.x, q.y);
+      final scale = (7 + 8 * q.scale).clamp(8.0, 15.0) / base;
+      final rect = Rect.fromCenter(
+        center: at,
+        width: labels.months[i].width * scale,
+        height: labels.months[i].height * scale,
+      );
+      // The date in focus is written at the top, so a month gives way.
+      var free = 1.0;
+      for (final name in names) {
+        free *= tunnelFree(rect, name.rect, name.opacity);
+      }
       _paintLabel(
         canvas,
         labels.months[i],
-        Offset(q.x, q.y),
+        at,
         alignment: Alignment.center,
-        scale: (7 + 8 * q.scale).clamp(8.0, 15.0) / base,
-        opacity: 0.85 * _wallFade(r) * words.value,
+        scale: scale,
+        opacity: 0.85 * free * _wallFade(r) * words.value,
       );
     }
   }
@@ -641,16 +666,15 @@ class TunnelLightPainter extends CustomPainter {
 
   /// The name of every current that is alive in focus, upright beside the
   /// place it crosses the plane in focus. A card in front takes its place.
-  void _paintNames(
-    Canvas canvas,
+  List<_PlacedName> _placeNames(
     Size size,
     TunnelProjection projection,
     double tau,
     Map<String, TunnelPlacement> layout,
   ) {
     // No room between the bands the controls own: no names.
-    if (size.width <= 20) return;
-    if (size.height <= tunnelTopBand + tunnelBottomBand) return;
+    if (size.width <= 20) return const [];
+    if (size.height <= tunnelTopBand + tunnelBottomBand) return const [];
     final cards = [
       for (final placed in scene.moments)
         if (layout[placed.moment.id] case final at? when tunnelIsCard(at))
@@ -659,7 +683,7 @@ class TunnelLightPainter extends CustomPainter {
             opacity: at.opacity,
           ),
     ];
-    final names = <Rect>[];
+    final names = <_PlacedName>[];
     for (final path in scene.paths.values) {
       final light = path.intensityAt(tau);
       if (light <= tunnelNameThreshold) continue;
@@ -688,7 +712,7 @@ class TunnelLightPainter extends CustomPainter {
       );
       // Two names in one place go one below the other, sliding there as they
       // come together.
-      for (final name in names) {
+      for (final (rect: name, label: _, opacity: _) in names) {
         final shared = rect.intersect(name);
         if (shared.width <= 0 || shared.height <= 0) continue;
         rect = rect.translate(
@@ -696,24 +720,22 @@ class TunnelLightPainter extends CustomPainter {
           (name.bottom - rect.top) * tunnelSmoothStep(shared.width / 6),
         );
       }
-      names.add(rect);
       var free = 1.0;
       for (final card in cards) {
         free *= tunnelFree(rect, card.rect, card.opacity);
       }
-      _paintLabel(
-        canvas,
-        label,
-        Offset(start, rect.center.dy),
-        alignment: onLeft ? Alignment.centerRight : Alignment.centerLeft,
+      names.add((
+        label: label,
+        rect: rect,
         // What is going on leads; the category is where it belongs.
         opacity:
             (path.isThread ? 0.6 : 0.95) *
             free *
             words.value *
             tunnelSmoothStep((light - tunnelNameThreshold) / 0.1),
-      );
+      ));
     }
+    return names;
   }
 
   /// Paints [label] with its [alignment] point at [at].

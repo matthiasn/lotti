@@ -322,7 +322,8 @@ and the keyboard all read its result.
 - **A quiet memory never becomes a card.** Near enough, its point takes a tap
   (`tunnelIsOpenPoint`) and says only that it is a quiet memory and when.
 - **The nearer card wins.** A card that would lie under it stays a point until
-  the nearer one is nearly gone. Names give way to cards by the same rule.
+  the nearer one is nearly gone. Names give way to cards by the same rule, and
+  month names to the names of the lines.
 - **Memories of the same days are placed side by side**, by
   `placeTunnelMoments`: finished projects first, since they are few, then
   events by rank, each on the first spot that is clear of every card within a

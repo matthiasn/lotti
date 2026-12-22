@@ -433,6 +433,59 @@ void main() {
     expect(together, greaterThan(0));
   });
 
+  testWidgets('a month gives way to the name of a line', (tester) async {
+    TunnelYear year(List<TunnelCurrent> currents) => TunnelYear(
+      now: _now,
+      weeks: List.filled(
+        52,
+        const TunnelWeek(
+          weight: 1,
+          unmarkedWeight: 1,
+          goalLevel: 0.5,
+          goalValue: null,
+        ),
+      ),
+      currents: currents,
+      moments: const [],
+    );
+    // In the upper left, where the months pass.
+    final named = _Bench(
+      tester,
+      year([
+        TunnelCurrent(
+          id: 'colony',
+          name: 'Colony',
+          kind: TunnelCurrentKind.thread,
+          color: _blue,
+          home: const Offset(-95, -150),
+          intensity: List.filled(52, 1),
+        ),
+      ]),
+    );
+    final bare = _Bench(tester, year(const []));
+    final label = named.labels.names['colony']!.size;
+    var hidden = 0;
+    for (var step = 0; step < 120; step++) {
+      for (final bench in [named, bare]) {
+        bench.motion
+          ..travel(0.1)
+          ..stop();
+      }
+      final texts = named.paint().texts;
+      final name = (texts.removeLast() & label).deflate(3);
+      // Written nowhere on the name; the other months are where they were.
+      final months = bare.paint().texts;
+      for (final month in months) {
+        if (texts.contains(month)) {
+          expect(name.contains(month), isFalse, reason: 'step $step');
+        } else {
+          hidden++;
+        }
+      }
+    }
+    expect(hidden, greaterThan(0));
+  });
+
   testWidgets('a name gives way to a card in front of it', (tester) async {
     TunnelYear year({required bool withCard}) => TunnelYear(
       now: _now,
