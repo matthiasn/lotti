@@ -23,6 +23,7 @@ import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/signals/signal_day_buckets.dart';
 import 'package:lotti/utils/color.dart';
 import 'package:lotti/utils/image_utils.dart';
+import 'package:lotti/utils/time_range_utils.dart';
 
 /// The stored key of the daily step count, the first scene goal.
 const String tunnelStepCountType = 'cumulative_step_count';
@@ -424,6 +425,7 @@ class TimeTunnelRepository {
         entry.meta.id: entry,
     };
     final entries = <(String, String?), TunnelDayEntry>{};
+    final ranges = <(String, String?), List<TimeRange>>{};
     for (final row in rows) {
       final task = taskByEntry[row.entryId];
       final title =
@@ -434,12 +436,15 @@ class TimeTunnelRepository {
       final to = row.dateTo.isAfter(end) ? end : row.dateTo;
       final id = task?.meta.id ?? row.entryId;
       final key = (id, row.categoryId);
+      final tracked = ranges.putIfAbsent(key, () => [])
+        ..add(TimeRange(start: from, end: to));
       entries[key] = (
         id: id,
         title: title,
         categoryId: row.categoryId,
         isTask: task != null,
-        seconds: (entries[key]?.seconds ?? 0) + to.difference(from).inSeconds,
+        // Two timers at once are one here too, as in the total above it.
+        seconds: intervalSeconds(mergeOverlappingRanges(tracked)),
       );
     }
     return entries.values.toList()

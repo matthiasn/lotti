@@ -881,8 +881,10 @@ void main() {
       await save(task('newest', month: 9));
       await save(note('one', 8, 9));
       await save(note('two', 10, 12));
+      // At the same time as part of the second, so it adds one hour.
+      await save(note('three', 11, 13));
       // On three tasks: the newest that has a category counts, as for the time.
-      for (final id in ['one', 'two']) {
+      for (final id in ['one', 'two', 'three']) {
         await link('old', id);
         await link('new', id);
         await link('newest', id);
@@ -896,7 +898,7 @@ void main() {
           title: 'Task new',
           categoryId: 'choir',
           isTask: true,
-          seconds: 3 * 3600,
+          seconds: 4 * 3600,
         ),
         (
           id: 'soup',

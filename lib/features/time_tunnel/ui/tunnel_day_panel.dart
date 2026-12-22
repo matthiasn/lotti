@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/insights/ui/widgets/insights_format.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
@@ -53,9 +54,6 @@ class TunnelDayPanel extends StatelessWidget {
   /// The most of the screen the summary takes.
   static const double _summaryShare = 0.2;
 
-  /// The widest it gets on a desktop, in logical pixels.
-  static const double _maxWidth = 640;
-
   @override
   Widget build(BuildContext context) {
     // A year without any tracked time has nothing to add to its events.
@@ -75,7 +73,7 @@ class TunnelDayPanel extends StatelessWidget {
         final full = detail == TunnelDayDetail.full;
         return ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: _maxWidth,
+            maxWidth: kActionListContentMaxWidth,
             maxHeight: full
                 ? fullHeight
                 : MediaQuery.sizeOf(context).height * _summaryShare,
@@ -320,16 +318,16 @@ class _DayCategories extends StatelessWidget {
 
   final List<TunnelTime> times;
 
-  /// Narrower than this a name and its time no longer fit.
-  static const double _leastWidth = 140;
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final gap = tokens.spacing.step5;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final least = MediaQuery.textScalerOf(context).scale(_leastWidth);
+        // Narrower than this a name and its time no longer fit.
+        final least = MediaQuery.textScalerOf(
+          context,
+        ).scale(tokens.spacing.step10 + tokens.spacing.step11);
         final columns = math.max(
           1,
           (constraints.maxWidth + gap) ~/ (least + gap),
