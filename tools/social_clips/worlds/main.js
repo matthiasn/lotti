@@ -91,6 +91,10 @@ function live() {
   orbit.addEventListener('start', () => {
     const { index, t } = at(seconds, worlds.length);
     if (free === index) return;
+    // An undamped update drops what is left of the last drag's momentum.
+    orbit.enableDamping = false;
+    orbit.update();
+    orbit.enableDamping = true;
     // Pick the camera up exactly where the tour left it, and circle what is
     // ahead of it, at her distance.
     worlds[index].aim(eye, t);
