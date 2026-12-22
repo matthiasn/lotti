@@ -542,11 +542,11 @@ class JournalRepository {
 
   /// [createImageEntry], also saying whether this call *inserted* the entry.
   ///
-  /// An image entry's id is a v5 uuid of its `ImageData`, and a gallery
-  /// asset's data is the same on every import, so importing a photo a second
-  /// time lands on the row that already exists: `createDbEntity` declines the
-  /// write and `created` is false. A caller that imported the picture for one
-  /// purpose — a person's photo, say — may take it back out of the journal on
+  /// An image entry's id is a v5 uuid of its `ImageData`, less the
+  /// `gpsTimestamp` older rows lack. A gallery asset's data is the same on every
+  /// import, so a second import lands on the existing row: `createDbEntity`
+  /// declines the write and `created` is false. A caller that imported the
+  /// picture for one purpose — a person's photo, say — may take it back out on
   /// cancel only when it created it; the existing row is somebody's already.
   static Future<ImageEntryResult?> createImageEntryTracked(
     ImageData imageData, {
@@ -563,8 +563,6 @@ class JournalRepository {
         meta: await persistenceLogic.createMetadata(
           dateFrom: imageData.capturedAt,
           dateTo: imageData.capturedAt,
-          // Left out of the id: a photo first imported before it was read
-          // must still land on its own row.
           uuidV5Input: json.encode(imageData.copyWith(gpsTimestamp: null)),
           flag: EntryFlag.import,
           categoryId: categoryId,
