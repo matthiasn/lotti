@@ -1,6 +1,10 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-22
+* **Update**: [Time tunnel](features/time_tunnel.md) — categories are threads
+  as wide as their tracked time, with projects and trips branching off them;
+  a thread's place is stored.
+  [Entity definitions](domain/entity-definitions.md) — `tunnelPlace`.
 * **Update**: [Speech dictionary](features/speech/dictionary.md),
   [AI execution paths](features/ai/execution-paths.md),
   [Batch transcription](features/ai/batch-transcription.md),

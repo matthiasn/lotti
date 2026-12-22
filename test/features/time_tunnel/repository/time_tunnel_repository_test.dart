@@ -675,6 +675,98 @@ void main() {
     expect(flaps.checkIns, [DateTime(2026, 9, 5)]);
   });
 
+  group('categories', () {
+    Future<void> category(
+      String id,
+      int day, {
+      bool private = false,
+      int? place,
+    }) => bench.journalDb.upsertCategoryDefinition(
+      CategoryTestUtils.createTestCategory(
+        id: id,
+        name: id,
+        createdAt: DateTime(2024, 1, day),
+        private: private,
+      ).copyWith(tunnelPlace: place),
+    );
+    Future<Map<String, int?>> stored() async => {
+      for (final c in await bench.journalDb.getAllCategoriesIncludingPrivate())
+        c.id: c.tunnelPlace,
+    };
+
+    test('get a place once and keep it, hidden ones included', () async {
+      await category('colony', 1);
+      await category('secret', 2, private: true);
+      await category('habitat', 3);
+      await bench.journalDb.upsertConfigFlag(
+        const ConfigFlag(
+          name: privateFlag,
+          description: 'Show private entries?',
+          status: false,
+        ),
+      );
+
+      final sources = await repository.load(_today);
+      expect(
+        {for (final c in sources.categories) c.id: c.place},
+        {'colony': 0, 'habitat': 2},
+      );
+      expect(await stored(), {'colony': 0, 'secret': 1, 'habitat': 2});
+
+      // An older category that arrives later moves nobody.
+      await category('ancient', 1);
+      final before = await bench.journalDb.getCategoryById('colony');
+      await repository.load(_today);
+      expect(await stored(), {
+        'colony': 0,
+        'secret': 1,
+        'habitat': 2,
+        'ancient': 3,
+      });
+      // One that has its place is not written again.
+      expect(await bench.journalDb.getCategoryById('colony'), before);
+    });
+
+    test('an edit made elsewhere meanwhile stays the newer one', () async {
+      await category('colony', 1);
+      final before = await bench.journalDb.getCategoryById('colony');
+      await repository.load(_today);
+      final after = await bench.journalDb.getCategoryById('colony');
+      expect(after!.tunnelPlace, 0);
+      expect(
+        after.updatedAt.difference(before!.updatedAt),
+        lessThan(const Duration(seconds: 1)),
+      );
+      expect(after.copyWith(tunnelPlace: null).name, before.name);
+    });
+
+    test('count all their time, on a project or not', () async {
+      await category('colony', 1);
+      await save(_project('waddle', DateTime(2026, 2), categoryId: 'colony'));
+      final task = _task('task-a');
+      await save(task.copyWith(meta: task.meta.copyWith(categoryId: 'colony')));
+      await link('waddle', 'task-a', type: 'project');
+      final day = DateTime(2026, 12, 20);
+      JournalEntity time(String id, int from, int to, {String? categoryId}) =>
+          JournalEntity.journalEntry(
+            meta: _meta(
+              id,
+              day.add(Duration(hours: from)),
+              to: day.add(Duration(hours: to)),
+              categoryId: categoryId,
+            ),
+          );
+      await save(time('on-task', 8, 10));
+      await link('task-a', 'on-task');
+      await save(time('loose', 12, 15, categoryId: 'colony'));
+      await save(time('nowhere', 16, 17));
+
+      final sources = await repository.load(_today);
+      expect(sources.categories.single.weekSeconds.first, 5 * 3600);
+      expect(sources.projects.single.weekSeconds.first, 2 * 3600);
+    });
+  });
+
   test('the scene goal is the steps of each day', () async {
     await save(_steps('s1', DateTime(2026, 12, 20, 9), 3000));
     await save(_steps('s2', DateTime(2026, 12, 20, 21), 9000));

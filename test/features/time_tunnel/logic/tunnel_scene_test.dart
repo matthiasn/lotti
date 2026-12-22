@@ -153,6 +153,46 @@ void main() {
       expect(_scene([]).timeAt(0), isEmpty);
     });
 
+    test('counts the time of a project once, not again for its category', () {
+      TunnelCurrent current(
+        String id,
+        TunnelCurrentKind kind,
+        List<int> seconds, {
+        String? threadId,
+      }) => TunnelCurrent(
+        id: id,
+        name: id,
+        kind: kind,
+        color: _white,
+        home: const Offset(0, -100),
+        weekSeconds: seconds,
+        threadId: threadId,
+      );
+      final scene = TunnelScene(
+        TunnelYear(
+          now: DateTime(2026, 12, 22),
+          weeks: [_week(0.2), _week(0.2)],
+          currents: [
+            current('colony', TunnelCurrentKind.thread, [5000, 3600]),
+            current(
+              'waddle',
+              TunnelCurrentKind.project,
+              [3600, 3600],
+              threadId: 'colony',
+            ),
+            current('loose', TunnelCurrentKind.project, [60, 0]),
+          ],
+          moments: const [],
+        ),
+        freeMomentColor: _white,
+      );
+      List<(String, int)> at(double tau) => [
+        for (final time in scene.timeAt(tau)) (time.current.id, time.seconds),
+      ];
+      expect(at(0), [('waddle', 3600), ('colony', 1400), ('loose', 60)]);
+      expect(at(1), [('waddle', 3600)]);
+    });
+
     test('eases between the centres of neighbouring weeks', () {
       final scene = _scene([_week(0.2, 4000), _week(0.8, 9000), _week(0.4)]);
       expect(scene.levelAt(0), 0.2);

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -115,6 +116,56 @@ void main() {
     );
     // Its name is the one text more than the month names alone.
     expect(canvas.texts, hasLength(without.paint().texts.length + 1));
+  });
+
+  testWidgets('a thread is broader the more time went into its category', (
+    tester,
+  ) async {
+    TunnelCategorySource category(String id, int place, int hours) =>
+        TunnelCategorySource(
+          id: id,
+          name: id,
+          color: _blue,
+          place: place,
+          weekSeconds: List.filled(tunnelWeekCount, hours * 3600),
+        );
+    Future<List<int>> pixels(List<TunnelCategorySource> categories) async {
+      final bench = _Bench(
+        tester,
+        buildTunnelYear(TunnelSources(now: _now, categories: categories)),
+      );
+      final recorder = ui.PictureRecorder();
+      bench.painter.paint(Canvas(recorder), _size);
+      final picture = recorder.endRecording();
+      final data = await tester.runAsync(() async {
+        final image = await picture.toImage(
+          _size.width.round(),
+          _size.height.round(),
+        );
+        final bytes = await image.toByteData();
+        image.dispose();
+        return bytes!.buffer.asUint8List().toList();
+      });
+      picture.dispose();
+      return data!;
+    }
+
+    // The scale is set by a second category, the same in all three.
+    final other = category('habitat', 1, 40);
+    final without = await pixels([other]);
+    Future<int> lit(int hours) async {
+      final drawn = await pixels([other, category('colony', 0, hours)]);
+      var count = 0;
+      for (var i = 0; i < drawn.length; i += 4) {
+        if ((drawn[i + 2] - without[i + 2]).abs() > 4) count++;
+      }
+      return count;
+    }
+
+    final quiet = await lit(2);
+    final busy = await lit(36);
+    expect(quiet, greaterThan(0));
+    expect(busy, greaterThan(3 * quiet));
   });
 
   testWidgets('a finished project shows only where it was alive', (
