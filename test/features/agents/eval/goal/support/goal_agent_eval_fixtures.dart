@@ -424,6 +424,7 @@ String buildStepsFacts({
   bool dismissalCooldownActive = false,
   List<String> unansweredUserMessages = const [],
   List<String> observations = const [],
+  Map<String, Object?>? work,
 }) {
   assert(dailySteps.length == 7, 'one entry per window day');
   return _factsBlock({
@@ -455,6 +456,7 @@ String buildStepsFacts({
       'trendWorsening3PlusDays': trendWorsening,
       'priorPeriodAttainments': priorPeriodAttainments,
     },
+    'work': ?work,
     'reporting': {
       'materialChangeSinceLastReport': materialChange,
       'lastReportStatus': lastReportStatus,
