@@ -22,17 +22,20 @@ void main() {
     final path = File('assets/icon/app_icon_1024.png').absolute.path;
     // Waits for this photo only: in a CI bundle another file may have left an
     // image in the shared cache that never loads.
-    await tester.runAsync(() {
+    await tester.runAsync(() async {
       final loaded = Completer<void>();
-      TunnelPhoto.providerFor(path)
-          .resolve(ImageConfiguration.empty)
-          .addListener(
-            ImageStreamListener((image, _) {
-              image.dispose();
-              loaded.complete();
-            }, onError: loaded.completeError),
-          );
-      return loaded.future;
+      final stream = TunnelPhoto.providerFor(path)
+          .resolve(ImageConfiguration.empty);
+      final listener = ImageStreamListener((image, _) {
+        image.dispose();
+        loaded.complete();
+      }, onError: loaded.completeError);
+      stream.addListener(listener);
+      try {
+        await loaded.future;
+      } finally {
+        stream.removeListener(listener);
+      }
     });
     await pump(tester, path);
     await tester.pump();
