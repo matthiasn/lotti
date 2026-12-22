@@ -3125,6 +3125,7 @@
   },
   "configFlagEnableWhatsNew": "Show What's New",
   "configFlagEnableWhatsNewDescription": "Highlight new features and changes inside the Settings tree.",
+  "configFlagEnableYearInSpaceDescription": "Fly through your last year in 3D with your companion: a ring for every month, your memories on panes of glass. Opens from Settings.",
   "configFlagHomeWidgetTitles": "Task titles in widgets",
   "configFlagHomeWidgetTitlesDescription": "Show the titles of your due tasks in home screen widgets, where anyone who sees your phone can read them.",
   "configFlagPrivate": "Show private entries?",
@@ -11717,6 +11718,7 @@
   "settingsTreeRootCrumb": "Settings",
   "settingsWhatsNewSubtitle": "See the latest updates and features",
   "settingsWhatsNewTitle": "What's New",
+  "settingsYearInSpaceSubtitle": "Fly through your last year in 3D",
   "sherpaAllFamilies": "All families",
   "sherpaCatalogMatches": "{count} of {total} models",
   "@sherpaCatalogMatches": {
@@ -13385,5 +13387,7 @@
     "description": "Badge displayed on the newest release in the What's New view."
   },
   "whatsNewDoneButton": "Done",
-  "whatsNewSkipButton": "Skip"
+  "whatsNewSkipButton": "Skip",
+  "yearInSpaceTitle": "Year in space",
+  "yearInSpaceUnavailable": "The year in space needs 3D graphics, which did not start on this device."
 }

@@ -205,6 +205,11 @@ final expectedFlags = <ConfigFlag>{
     description: 'Enable the time tunnel?',
     status: false,
   ),
+  const ConfigFlag(
+    name: enableYearInSpaceFlag,
+    description: 'Enable the year in space?',
+    status: false,
+  ),
 };
 
 void main() {

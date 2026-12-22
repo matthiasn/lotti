@@ -1,0 +1,51 @@
+// Soft light on a plane. `kind` picks its shape: 0 fog in the tunnel, 1 the
+// wash under the disc, 2 the wake she leaves behind.
+material {
+  name: "YearGlow",
+  shading_model: unlit,
+  blending: additive,
+  culling: none,
+  parameters: [
+    { name: "time", type: float, default: 0.0 },
+    { name: "kind", type: float, default: 0.0 },
+    { name: "seed", type: float, default: 0.0 },
+    { name: "color", type: vec4, default: [1.0, 1.0, 1.0, 1.0] },
+  ],
+}
+
+fragment {
+  float hash11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+  float hash31(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+  float noise3(vec3 x) {
+    vec3 i = floor(x), f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash31(i), hash31(i + vec3(1.0, 0.0, 0.0)), f.x),
+                   mix(hash31(i + vec3(0.0, 1.0, 0.0)), hash31(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+               mix(mix(hash31(i + vec3(0.0, 0.0, 1.0)), hash31(i + vec3(1.0, 0.0, 1.0)), f.x),
+                   mix(hash31(i + vec3(0.0, 1.0, 1.0)), hash31(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+  }
+  float fbm(vec3 p) {
+    float a = 0.5, s = 0.0;
+    for (int i = 0; i < 5; i++) { s += a * noise3(p); p = p * 2.03 + 7.1; a *= 0.5; }
+    return s;
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec2 p = GetUV0();
+    float t = material_params.time;
+    float a = 0.0;
+    float r = length(p - 0.5) * 2.0;
+    if (material_params.kind < 0.5) {
+      float body = smoothstep(1.0, 0.25, r) * smoothstep(0.08, 0.55, r);
+      if (body > 0.0) a = 0.42 * body * pow(fbm(vec3(p * 3.4 + material_params.seed, t * 0.12)), 1.8);
+    } else if (material_params.kind < 1.5) {
+      a = 0.75 * pow(max(0.0, 1.0 - r), 2.4);
+    } else {
+      float x = abs(p.x - 0.5) * 2.0, along = 1.0 - p.y;
+      a = 0.5 * pow(max(0.0, 1.0 - x / (0.25 + 0.75 * along)), 2.0) * pow(along, 1.4) *
+          (0.5 + 0.7 * noise3(vec3(p.x * 16.0, along * 6.0 + t * 7.0, 1.0)));
+    }
+    a = clamp(a, 0.0, 1.0) * smoothstep(0.2, 1.6, length(v_viewvector));
+    material.base_color = vec4(material_params.color.rgb * a, 1.0);
+  }
+}

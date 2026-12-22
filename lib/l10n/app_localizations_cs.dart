@@ -4498,6 +4498,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zvýrazňuje nové funkce a změny ve stromu Nastavení.';
 
   @override
+  String get configFlagEnableYearInSpaceDescription =>
+      'Proleť se společníkem svým posledním rokem ve 3D: prstenec za každý měsíc a tvé vzpomínky na skle. Otevírá se z nastavení.';
+
+  @override
   String get configFlagHomeWidgetTitles => 'Názvy úkolů ve widgetech';
 
   @override
@@ -17185,6 +17189,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsWhatsNewTitle => 'Co je nového';
 
   @override
+  String get settingsYearInSpaceSubtitle => 'Proleť svým posledním rokem ve 3D';
+
+  @override
   String get sherpaAllFamilies => 'Všechny rodiny';
 
   @override
@@ -19819,4 +19826,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Přeskočit';
+
+  @override
+  String get yearInSpaceTitle => 'Rok ve vesmíru';
+
+  @override
+  String get yearInSpaceUnavailable =>
+      'Rok ve vesmíru potřebuje 3D grafiku, která se na tomto zařízení nespustila.';
 }

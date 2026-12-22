@@ -15,6 +15,7 @@ List<SettingsNode> _tree({
   bool enableSpeechTts = false,
   bool enableCompanion = false,
   bool enableTimeTunnel = false,
+  bool enableYearInSpace = false,
   bool enableHealthImport = false,
   bool syncFeatureAvailable = true,
 }) => buildSettingsTree(
@@ -26,6 +27,7 @@ List<SettingsNode> _tree({
   enableSpeechTts: enableSpeechTts,
   enableCompanion: enableCompanion,
   enableTimeTunnel: enableTimeTunnel,
+  enableYearInSpace: enableYearInSpace,
   enableHealthImport: enableHealthImport,
   syncFeatureAvailable: syncFeatureAvailable,
 );
@@ -110,6 +112,29 @@ void main() {
         _tree(enableTimeTunnel: true, enableWhatsNew: false).first.id,
         'time-tunnel',
       );
+    });
+  });
+
+  group('buildSettingsTree — enableYearInSpace', () {
+    test('adds its own row right after the tunnel, whichever is on', () {
+      expect(_ids(_tree()), isNot(contains('year-in-space')));
+      expect(
+        _ids(_tree(enableTimeTunnel: true)),
+        isNot(contains('year-in-space')),
+      );
+
+      final both = _tree(enableTimeTunnel: true, enableYearInSpace: true);
+      expect(both.map((n) => n.id).take(4), [
+        'whats-new',
+        'time-tunnel',
+        'year-in-space',
+        'onboarding',
+      ]);
+      final alone = _tree(enableYearInSpace: true);
+      expect(_ids(alone), isNot(contains('time-tunnel')));
+      final space = alone.firstWhere((n) => n.id == 'year-in-space');
+      expect(space.action, SettingsNodeAction.openYearInSpace);
+      expect(space.hasChildren, isFalse);
     });
   });
 

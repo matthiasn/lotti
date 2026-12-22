@@ -5,7 +5,7 @@ description: One year of the journal as a scene to travel through. Where each dr
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-23T09:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-23T12:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -56,6 +56,10 @@ sources:
     resource: ../../lib/features/time_tunnel/logic/tunnel_scene.dart
     title: TunnelScene — what does not change while travelling
     last_modified: 2026-12-22
+  - id: space
+    resource: ../../lib/features/time_tunnel/ui/space/year_space_world.dart
+    title: YearSpaceWorld — the same year as a 3D world
+    last_modified: 2026-12-23
   - id: cover
     resource: ../../lib/logic/event_cover.dart
     title: defaultEventCover — the cover rule shared with Events
@@ -75,6 +79,9 @@ covers the desktop sidebar. The scene is always dark, whatever the app theme.
 
 Product behaviour is in the
 [feature README](../../lib/features/time_tunnel/README.md).
+
+A second renderer draws the same year in 3D; see
+[the year in space](#the-year-in-space).
 
 # From the databases to the screen
 
@@ -437,6 +444,56 @@ year without tracked time has no line, so there is no way in.
 
 Only `full` reads the task lines, so opening it is what writes the missing ones
 of a day.
+
+# The year in space
+
+`YearInSpacePage` is a second renderer for the same year: a 3D world on the
+graphics card with the companion riding along. It is a prototype with its own
+flag, `enable_year_in_space`, and its own Settings row beside the tunnel's.
+Neither needs the other, and the canvas tunnel does not know about it.
+
+![The year in space](diagrams/time_tunnel-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+flowchart LR
+  Year["tunnelYearControllerProvider"] --> Scene["TunnelScene"]
+  Scene --> Canvas["TimeTunnelPage — canvas and cards"]
+  Scene --> Space["YearInSpacePage"]
+  Motion["TunnelMotionController, one per page"] --> Canvas
+  Motion --> Space
+  Space --> View["YearSpaceView — gestures, SceneView"]
+  View --> World["YearSpaceWorld — rings, panes, camera"]
+  Animator["CompanionAnimator and CompanionPainter"] -->|"WidgetTexture"| World
+```
+
+</details>
+
+- **What is shared.** The year, the depths, the ride and its stops, *Calm*, the
+  readout, the buttons and the opened card (`openTunnelMoment`). A memory mark
+  set on either page is the same mark.
+- **What is drawn.** A ring per month with a tick per day, and memories as panes
+  of glass. `yearSpaceMemories` keeps the strongest and leaves 0.6 of depth
+  between two; the others, and the quiet ones, do not show yet. At most 26 panes
+  are up at once.
+- **Her.** Nothing about her is modelled in 3D. The app's own painter draws her
+  into a texture every frame, and `companion.fmat` lights it, so she wears what
+  the companion settings say.
+- **A refresh keeps what is up.** `YearSpaceWorld.show` keeps every ring and pane
+  both years hold, and paints a face again only when it reads differently.
+- **The camera** rests behind her shoulder and flies a 26-second round about
+  her during a ride (`yearSpaceRound`). In calm mode it stays put.
+- **Shaders** are the `.fmat` files in `assets/shaders/year_in_space/`. The build
+  hook in `hook/build.dart` compiles them into `flutter_scene_generated/`, which
+  is not checked in. A compile error is in
+  `.dart_tool/hooks_runner/lotti/*/stderr.txt`, not in the build output.
+- **Flutter GPU** has to be on for the engine, which each platform's runner or
+  manifest does. It opens the API and changes nothing for the rest of the app.
+  Where the world cannot start, the page says so in one line.
+- **No lens blur.** `flutter_scene`'s depth of field works in tiles, and their
+  edges show as squares in this scene.
 
 # Pitfalls
 

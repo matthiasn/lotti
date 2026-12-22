@@ -1,0 +1,72 @@
+// A memory as a pane of glass: its face, a bright rim, the sky mirrored in it
+// and a slow sheen. The vertex colour is red on the cut edge.
+material {
+  name: "YearGlassCard",
+  shading_model: unlit,
+  blending: alpha,
+  culling: back,
+  depth_write: true,
+  parameters: [
+    { name: "time", type: float, default: 0.0 },
+    { name: "lit", type: float, default: 0.0 },
+    { name: "alpha", type: float, default: 1.0 },
+    { name: "size", type: vec2, default: [1.0, 0.75] },
+    { name: "edge", type: vec4, default: [0.125, 0.723, 1.0, 1.0] },
+    { name: "face", type: sampler2D, hint: default_white },
+  ],
+}
+
+fragment {
+  float hash11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+  float hash31(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+  float noise3(vec3 x) {
+    vec3 i = floor(x), f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash31(i), hash31(i + vec3(1.0, 0.0, 0.0)), f.x),
+                   mix(hash31(i + vec3(0.0, 1.0, 0.0)), hash31(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+               mix(mix(hash31(i + vec3(0.0, 0.0, 1.0)), hash31(i + vec3(1.0, 0.0, 1.0)), f.x),
+                   mix(hash31(i + vec3(0.0, 1.0, 1.0)), hash31(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+  }
+  float fbm(vec3 p) {
+    float a = 0.5, s = 0.0;
+    for (int i = 0; i < 5; i++) { s += a * noise3(p); p = p * 2.03 + 7.1; a *= 0.5; }
+    return s;
+  }
+
+  // What the pane mirrors: the colours of the sky without its detail.
+  vec3 Mirror(vec3 d) {
+    float m = fbm(d * 3.1 + 7.0);
+    vec3 c = vec3(0.004, 0.007, 0.020) + vec3(0.05, 0.16, 0.42) * pow(m, 2.2) * 1.4;
+    c += vec3(0.10, 0.42, 0.50) * pow(max(0.0, 1.0 - abs(d.y * 1.8 + m - 0.6)), 4.0) * 0.6;
+    c += vec3(0.62, 0.16, 0.10) * smoothstep(0.45, 0.8, m) * 0.5;
+    return c * 1.4;
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec3 V = GetViewDirection(), N = GetWorldNormal();
+    float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0);
+    vec3 mirror = Mirror(reflect(-V, N));
+    vec3 edge = material_params.edge.rgb;
+    float lit = material_params.lit, alpha = material_params.alpha;
+    if (GetVertexColor().r > 0.5) {
+      material.base_color = vec4(edge * 1.5 * (1.0 + lit * 2.0) * (0.7 + 0.6 * N.y * N.y) + mirror * 0.6, alpha);
+      return;
+    }
+    vec2 uv = GetUV0();
+    bool back = GetVertexColor().g < 0.5;
+    vec4 t = texture(face, vec2(back ? 1.0 - uv.x : uv.x, 1.0 - uv.y));
+    // Letter edges filter to more than full brightness, which would glow.
+    vec3 ink = t.a > 0.001 ? SRGBToLinear(min(t.rgb / t.a, vec3(1.0))) : vec3(0.0);
+    float cover = back ? t.a * 0.35 : t.a;
+    vec2 size = material_params.size;
+    vec2 q = abs(uv - 0.5) * size - (size * 0.5 - 0.045);
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.045;
+    float rim = smoothstep(-0.02, 0.0, d), line = smoothstep(-0.0075, -0.003, d);
+    vec3 color = mix(vec3(0.003, 0.016, 0.037) * (0.75 + 0.5 * uv.y), ink * 1.05, cover);
+    float a = mix(0.5, 1.0, cover);
+    float sweep = smoothstep(0.12, 0.0, abs(fract(uv.x * 0.6 + uv.y * 0.35 - material_params.time * 0.09 + GetWorldPosition().z * 0.13) - 0.5));
+    color += mirror * (0.10 + fres * 0.9) + edge * (line * 1.2 + rim * 0.18 + sweep * 0.05 + lit * 0.10);
+    a = clamp(a + line * 0.5 + fres * 0.35 + lit * 0.15, 0.0, 1.0);
+    material.base_color = vec4(color, a * alpha);
+  }
+}

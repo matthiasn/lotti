@@ -22,11 +22,9 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
-import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/providers/service_providers.dart';
-import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The time tunnel: drift back through the last year. Projects, trips and
@@ -192,27 +190,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     );
   }
 
-  String _whenLine(BuildContext context, TunnelMoment moment) {
-    final span = moment.span;
-    if (!moment.isSummary || span == null) {
-      return DateFormat.MMMd(
-        Localizations.localeOf(context).toString(),
-      ).format(moment.at);
-    }
-    final messages = context.messages;
-    final trip = moment.summaryKind == TunnelCurrentKind.trip;
-    final days = span.inDays < 1 ? 1 : span.inDays;
-    if (days < 14) {
-      return trip
-          ? messages.timeTunnelSummaryTripDays(days)
-          : messages.timeTunnelSummaryProjectDays(days);
-    }
-    final weeks = (days / 7).round();
-    return trip
-        ? messages.timeTunnelSummaryTripWeeks(weeks)
-        : messages.timeTunnelSummaryProjectWeeks(weeks);
-  }
-
   bool get _stepwise => _reduceMotion || _spoken;
 
   void _endRide() {
@@ -232,7 +209,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     if (placed != null) {
       await SemanticsService.sendAnnouncement(
         View.of(context),
-        '${placed.moment.title}, ${_whenLine(context, placed.moment)}',
+        '${placed.moment.title}, ${tunnelWhenLine(context, placed.moment)}',
         Directionality.of(context),
       );
       if (!mounted) return;
@@ -265,45 +242,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   void _open(TunnelPlacedMoment placed) {
     _motion.stop();
-    final moment = placed.moment;
-    final when = moment.isSummary
-        ? _whenLine(context, moment)
-        : DateFormat.yMMMMd(
-            Localizations.localeOf(context).toString(),
-          ).format(moment.at);
-    final current = placed.current;
-    final path = '/${moment.isSummary ? 'projects' : 'events'}/${moment.id}';
-    final mark = ValueNotifier(moment.mark);
-    _opened = (id: moment.id, mark: mark);
-    showTunnelOpenedCard(
-      context,
-      placed: placed,
-      mark: mark,
-      kindLine: current == null || moment.isSummary
-          ? when
-          : '${current.name} · $when',
-      onMark: (mark) => ref
-          .read(tunnelYearControllerProvider.notifier)
-          .setMark(moment.id, mark),
-      onGo: switch (_goTo(path)) {
-        null => null,
-        final go => () {
-          Navigator.of(context, rootNavigator: true).pop();
-          go();
-        },
-      },
-    );
+    final mark = ValueNotifier(placed.moment.mark);
+    _opened = (id: placed.moment.id, mark: mark);
+    openTunnelMoment(context, ref, placed, mark);
   }
-
-  /// The way to the page at [path], or null while its tab is off. The tunnel
-  /// covers the whole window, so it closes first.
-  VoidCallback? _goTo(String path) =>
-      ref.read(navServiceProvider).canBeamTo(path)
-      ? () {
-          Navigator.of(context, rootNavigator: true).pop();
-          beamToNamed(path);
-        }
-      : null;
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
@@ -472,7 +414,8 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                       child: TunnelCardLayer(
                         scene: scene,
                         motion: _motion,
-                        whenLineFor: (moment) => _whenLine(context, moment),
+                        whenLineFor: (moment) =>
+                            tunnelWhenLine(context, moment),
                         onOpen: _open,
                         onQuiet: _keepQuiet,
                         words: _words,
@@ -614,7 +557,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                       onDetail: _showDay,
                       fullHeight: fullHeight,
                       onOpenMoment: _open,
-                      goTo: _goTo,
+                      goTo: (path) => tunnelGoTo(context, ref, path),
                     ),
                   ),
                   if (_day != TunnelDayDetail.line)

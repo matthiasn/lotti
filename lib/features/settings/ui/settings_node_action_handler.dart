@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/settings/domain/settings_node.dart';
+import 'package:lotti/features/time_tunnel/ui/space/year_in_space_page.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:lotti/features/whats_new/ui/whats_new_modal.dart';
 import 'package:lotti/providers/manual_language_controller.dart';
@@ -32,6 +33,14 @@ bool handleSettingsNodeAction(
         MaterialPageRoute<void>(
           fullscreenDialog: true,
           builder: (_) => const TimeTunnelPage(),
+        ),
+      );
+      return true;
+    case SettingsNodeAction.openYearInSpace:
+      Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (_) => const YearInSpacePage(),
         ),
       );
       return true;

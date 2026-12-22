@@ -4477,6 +4477,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hebt neue Funktionen und Änderungen im Einstellungsbaum hervor.';
 
   @override
+  String get configFlagEnableYearInSpaceDescription =>
+      'Flieg mit deiner Begleitung in 3D durch dein letztes Jahr: ein Ring für jeden Monat, deine Erinnerungen auf Glas. Öffnet sich aus den Einstellungen.';
+
+  @override
   String get configFlagHomeWidgetTitles => 'Aufgabentitel in Widgets';
 
   @override
@@ -17060,6 +17064,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsWhatsNewTitle => 'Was gibt\'s Neues';
 
   @override
+  String get settingsYearInSpaceSubtitle =>
+      'Flieg in 3D durch dein letztes Jahr';
+
+  @override
   String get sherpaAllFamilies => 'Alle Familien';
 
   @override
@@ -19682,4 +19690,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Überspringen';
+
+  @override
+  String get yearInSpaceTitle => 'Jahr im Weltraum';
+
+  @override
+  String get yearInSpaceUnavailable =>
+      'Das Jahr im Weltraum braucht 3D-Grafik, die auf diesem Gerät nicht gestartet ist.';
 }

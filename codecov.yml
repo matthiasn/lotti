@@ -61,6 +61,12 @@ ignore:
   # carry their own extensive tests and pull the whole app's provider/getIt
   # graph, so the embedding shell isn't meaningfully unit-testable here.
   - "lib/features/knowledge_graph/ui/entry_detail_sidebar.dart"
+  # The year in space: `Scene()` and its textures need a live Flutter GPU
+  # context and throw on the headless CI runner. The page, its fallback, the
+  # camera and which memories show are tested and stay included.
+  - "lib/features/time_tunnel/ui/space/year_space_world.dart"
+  - "lib/features/time_tunnel/ui/space/year_space_companion.dart"
+  - "lib/features/time_tunnel/ui/space/year_space_meshes.dart"
   # Drift table DSL: the column getters in this part file are compile-time
   # markers consumed by the drift code generator. At runtime the generated
   # `$...Table` classes override every getter (invoking the originals would

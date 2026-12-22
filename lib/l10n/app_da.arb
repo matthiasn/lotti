@@ -2028,6 +2028,7 @@
   "configFlagEnableUnifiedGoalsDescription": "Vis den samlede målside i hovednavigationen. Mål og deres vaner vises der sammen på én side.",
   "configFlagEnableWhatsNew": "Vis hvad der er nyt",
   "configFlagEnableWhatsNewDescription": "Fremhæv nye funktioner og ændringer i indstillingstræet.",
+  "configFlagEnableYearInSpaceDescription": "Flyv gennem dit seneste år i 3D sammen med din følgesvend: en ring for hver måned, dine minder på glas. Åbnes fra indstillingerne.",
   "configFlagHomeWidgetTitles": "Opgavetitler i widgets",
   "configFlagHomeWidgetTitlesDescription": "Vis titlerne på dine forfaldne opgaver i widgets på hjemmeskærmen, hvor alle, der ser din telefon, kan læse dem.",
   "configFlagPrivate": "Vise private indsendelser?",
@@ -6912,6 +6913,7 @@
   "settingsTreeRootCrumb": "Indstillinger",
   "settingsWhatsNewSubtitle": "Se de seneste opdateringer og funktioner",
   "settingsWhatsNewTitle": "Hvad er nyt",
+  "settingsYearInSpaceSubtitle": "Flyv gennem dit seneste år i 3D",
   "sherpaAllFamilies": "Alle familier",
   "sherpaCatalogMatches": "{count} af {total} modeller",
   "sherpaDeleteModel": "Fjern {model} fra denne enhed",
@@ -7960,5 +7962,7 @@
     "description": "Badge displayed on the newest release in the What's New view."
   },
   "whatsNewDoneButton": "Færdig",
-  "whatsNewSkipButton": "Spring over"
+  "whatsNewSkipButton": "Spring over",
+  "yearInSpaceTitle": "Året i rummet",
+  "yearInSpaceUnavailable": "Året i rummet kræver 3D-grafik, som ikke startede på denne enhed."
 }

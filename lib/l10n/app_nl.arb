@@ -2027,6 +2027,7 @@
   "configFlagEnableUnifiedGoalsDescription": "Toon de uniforme doelenpagina in de hoofdnavigatie. Doelen en hun gewoontes verschijnen daar samen op één pagina.",
   "configFlagEnableWhatsNew": "Toon wat nieuw is",
   "configFlagEnableWhatsNewDescription": "Nieuwe functies en wijzigingen in de instellingenboom markeren.",
+  "configFlagEnableYearInSpaceDescription": "Vlieg in 3D door je afgelopen jaar, samen met je metgezel: een ring voor elke maand, je herinneringen op glas. Opent vanuit de instellingen.",
   "configFlagHomeWidgetTitles": "Taaktitels in widgets",
   "configFlagHomeWidgetTitlesDescription": "Toon de titels van je vervallende taken in widgets op het beginscherm, waar iedereen die je telefoon ziet ze kan lezen.",
   "configFlagPrivate": "Privé-items tonen?",
@@ -6911,6 +6912,7 @@
   "settingsTreeRootCrumb": "Instellingen",
   "settingsWhatsNewSubtitle": "Zie de laatste updates en functies",
   "settingsWhatsNewTitle": "Wat is er nieuw",
+  "settingsYearInSpaceSubtitle": "Vlieg in 3D door je afgelopen jaar",
   "sherpaAllFamilies": "Alle families",
   "sherpaCatalogMatches": "{count} van {total} modellen",
   "sherpaDeleteModel": "{model} van dit apparaat verwijderen",
@@ -7959,5 +7961,7 @@
     "description": "Badge displayed on the newest release in the What's New view."
   },
   "whatsNewDoneButton": "Klaar",
-  "whatsNewSkipButton": "Overslaan"
+  "whatsNewSkipButton": "Overslaan",
+  "yearInSpaceTitle": "Jaar in de ruimte",
+  "yearInSpaceUnavailable": "Het jaar in de ruimte heeft 3D-graphics nodig, die op dit apparaat niet zijn gestart."
 }

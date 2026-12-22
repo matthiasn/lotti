@@ -32,6 +32,7 @@ List<SettingsNode> buildSettingsTree({
   bool enableSpeechTts = false,
   bool enableCompanion = false,
   bool enableTimeTunnel = false,
+  bool enableYearInSpace = false,
   bool enableHealthImport = false,
   bool syncFeatureAvailable = true,
 }) {
@@ -81,6 +82,12 @@ List<SettingsNode> buildSettingsTree({
         'time-tunnel',
         LottiIcons.route,
         action: SettingsNodeAction.openTimeTunnel,
+      ),
+    if (enableYearInSpace)
+      leaf(
+        'year-in-space',
+        LottiIcons.night,
+        action: SettingsNodeAction.openYearInSpace,
       ),
     // Top-level entry point back to the FTUE welcome flow. Unconditional: the
     // welcome itself is always on, and this is the only way back to it once the

@@ -1806,6 +1806,7 @@
   "configFlagEnableUnifiedGoalsDescription": "Zeigt die einheitliche Zielseite in der Hauptnavigation. Ziele und ihre Gewohnheiten erscheinen dort gemeinsam auf einer Seite.",
   "configFlagEnableWhatsNew": "„Neu\"-Hinweise anzeigen",
   "configFlagEnableWhatsNewDescription": "Hebt neue Funktionen und Änderungen im Einstellungsbaum hervor.",
+  "configFlagEnableYearInSpaceDescription": "Flieg mit deiner Begleitung in 3D durch dein letztes Jahr: ein Ring für jeden Monat, deine Erinnerungen auf Glas. Öffnet sich aus den Einstellungen.",
   "configFlagHomeWidgetTitles": "Aufgabentitel in Widgets",
   "configFlagHomeWidgetTitlesDescription": "Zeige die Titel deiner fälligen Aufgaben in Homescreen-Widgets, wo jeder sie lesen kann, der dein Handy sieht.",
   "configFlagPrivate": "Private Einträge anzeigen?",
@@ -6320,6 +6321,7 @@
   "settingsTreeRootCrumb": "Einstellungen",
   "settingsWhatsNewSubtitle": "Sieh dir die neuesten Neuigkeiten und Funktionen an",
   "settingsWhatsNewTitle": "Was gibt's Neues",
+  "settingsYearInSpaceSubtitle": "Flieg in 3D durch dein letztes Jahr",
   "sherpaAllFamilies": "Alle Familien",
   "sherpaCatalogMatches": "{count} von {total} Modellen",
   "sherpaDeleteModel": "{model} von diesem Gerät entfernen",
@@ -7282,5 +7284,7 @@
   "viewMenuZoomReset": "Originalgröße",
   "whatsNewBadgeNew": "NEU",
   "whatsNewDoneButton": "Fertig",
-  "whatsNewSkipButton": "Überspringen"
+  "whatsNewSkipButton": "Überspringen",
+  "yearInSpaceTitle": "Jahr im Weltraum",
+  "yearInSpaceUnavailable": "Das Jahr im Weltraum braucht 3D-Grafik, die auf diesem Gerät nicht gestartet ist."
 }

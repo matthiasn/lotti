@@ -4423,6 +4423,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Highlight new features and changes inside the Settings tree.';
 
   @override
+  String get configFlagEnableYearInSpaceDescription =>
+      'Fly through your last year in 3D with your companion: a ring for every month, your memories on panes of glass. Opens from Settings.';
+
+  @override
   String get configFlagHomeWidgetTitles => 'Task titles in widgets';
 
   @override
@@ -16847,6 +16851,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsWhatsNewTitle => 'What\'s New';
 
   @override
+  String get settingsYearInSpaceSubtitle => 'Fly through your last year in 3D';
+
+  @override
   String get sherpaAllFamilies => 'All families';
 
   @override
@@ -19432,6 +19439,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Skip';
+
+  @override
+  String get yearInSpaceTitle => 'Year in space';
+
+  @override
+  String get yearInSpaceUnavailable =>
+      'The year in space needs 3D graphics, which did not start on this device.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

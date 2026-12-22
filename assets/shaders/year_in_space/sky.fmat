@@ -1,0 +1,73 @@
+// Deep space: a nebula, the planet she heads past, and stars. With `boxes`
+// at 1 it also holds three bright panels, which only the reflections show.
+material {
+  name: "YearSky",
+  parameters: [
+    { name: "boxes", type: float, default: 0.0 },
+  ],
+}
+
+sky {
+  float hash11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+  float hash31(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+  float noise3(vec3 x) {
+    vec3 i = floor(x), f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash31(i), hash31(i + vec3(1.0, 0.0, 0.0)), f.x),
+                   mix(hash31(i + vec3(0.0, 1.0, 0.0)), hash31(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+               mix(mix(hash31(i + vec3(0.0, 0.0, 1.0)), hash31(i + vec3(1.0, 0.0, 1.0)), f.x),
+                   mix(hash31(i + vec3(0.0, 1.0, 1.0)), hash31(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+  }
+  float fbm(vec3 p) {
+    float a = 0.5, s = 0.0;
+    for (int i = 0; i < 5; i++) { s += a * noise3(p); p = p * 2.03 + 7.1; a *= 0.5; }
+    return s;
+  }
+
+  // A bright panel facing the middle of the scene.
+  vec3 Panel(vec3 d, vec3 at, vec2 size, vec3 color) {
+    vec3 n = normalize(at);
+    float facing = dot(d, n);
+    if (facing <= 0.0) return vec3(0.0);
+    vec3 hit = d * length(at) / facing - at;
+    vec3 u = normalize(cross(vec3(0.0, 1.0, 0.0), n)), v = cross(n, u);
+    vec2 q = abs(vec2(dot(hit, u), dot(hit, v))) - size * 0.5;
+    return color * smoothstep(0.3, -0.3, max(q.x, q.y));
+  }
+
+  vec3 Sky(vec3 direction) {
+    vec3 d = normalize(direction);
+    vec3 p = d * 2.1;
+    float n = fbm(p * 1.6 + vec3(3.0, 1.0, 0.0)), m = fbm(p * 2.7 + n * 2.4 + 7.0);
+    vec3 c = vec3(0.004, 0.007, 0.020);
+    c += vec3(0.05, 0.16, 0.42) * pow(m, 3.4) * 1.1;
+    c += vec3(0.62, 0.16, 0.10) * pow(n * m * 1.7, 4.2) * 1.3;
+    c += vec3(0.10, 0.42, 0.50) * pow(max(0.0, 1.0 - abs(d.y * 1.8 + n - 0.6)), 5.0) * 0.34;
+    vec3 at = normalize(vec3(-0.58, 0.24, -0.78));
+    float q = dot(d, at), R = 0.952;
+    if (q > R) {
+      vec3 u = normalize(cross(at, vec3(0.0, 1.0, 0.0))), v = cross(u, at);
+      vec2 s = vec2(dot(d, u), dot(d, v)) / sqrt(1.0 - R * R);
+      float z = sqrt(max(0.0, 1.0 - dot(s, s)));
+      float l = max(dot(vec3(s, z), normalize(vec3(-0.8, 0.45, 0.25))), 0.0);
+      float band = fbm(vec3(s.y * 7.0 + fbm(vec3(s * 3.0, 1.0)) * 1.6, s.x * 0.8, 2.0));
+      c = mix(vec3(0.12, 0.34, 0.50), vec3(0.95, 0.62, 0.42), band) * l * 0.42 +
+          vec3(0.2, 0.7, 1.0) * pow(1.0 - z, 3.0) * (0.05 + l * 0.8);
+    } else {
+      c += vec3(0.2, 0.6, 1.0) * exp(-(R - q) * 85.0) * 0.18;
+      vec3 g = floor(d * 170.0);
+      float h = hash31(g);
+      if (h > 0.9972) {
+        vec3 f = fract(d * 170.0) - 0.5;
+        c += mix(vec3(0.6, 0.8, 1.0), vec3(1.0, 0.8, 0.6), hash31(g + 3.0)) *
+             smoothstep(0.42, 0.0, length(f)) * (h - 0.9972) * 900.0;
+      }
+    }
+    if (material_params.boxes > 0.5) {
+      c += Panel(d, vec3(-7.0, 3.0, 2.0), vec2(3.0, 9.0), vec3(0.78, 3.58, 5.0));
+      c += Panel(d, vec3(7.0, 1.0, -4.0), vec2(2.5, 8.0), vec3(6.0, 1.95, 0.64));
+      c += Panel(d, vec3(2.0, 7.0, 7.0), vec2(6.0, 3.0), vec3(2.2, 2.7, 3.0));
+    }
+    return c;
+  }
+}

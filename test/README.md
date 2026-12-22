@@ -263,6 +263,15 @@ a subsequent capture completes; killing a parent need not close a child’s pipe
 Entry-creation tests inject `createScreenshot(capture: ...)` and assert the saved
 image, link, category and geolocation request using the real journal database.
 
+### A 3D surface
+
+The test engine has Flutter GPU off, so `flutter_scene` throws *No GPU backend is
+installed* and the year in space shows its fallback line. To capture or drive the
+real world, call `FlutterScene.ensureInitialized()` in `setUpAll`, let real time
+pass with `runAsync` between pumps, and run the scratch test with
+`--enable-impeller --enable-flutter-gpu`. It draws in software: right for what is
+where, wrong for speed.
+
 ## Simulating a platform without a directory watch
 
 `FileWatcherMixin` polls where `FileSystemEntity.isWatchSupported` is false

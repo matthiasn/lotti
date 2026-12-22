@@ -58,6 +58,10 @@ const enableForkHealingFlag = 'enable_fork_healing';
 /// stay stored and keep syncing.
 const enableTimeTunnelFlag = 'enable_time_tunnel';
 
+/// Shows "Year in space" in Settings, beside the time tunnel: the same year,
+/// drawn as a 3D world with the companion in it.
+const enableYearInSpaceFlag = 'enable_year_in_space';
+
 const logSlowQueriesFlag = 'log_slow_queries';
 
 const kDefaultScrollAlignment = 0.3;

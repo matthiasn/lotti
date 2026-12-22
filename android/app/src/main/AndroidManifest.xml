@@ -106,6 +106,10 @@
         </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <!-- The year in space draws with flutter_scene, which needs it. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableFlutterGPU"
+            android:value="true" />
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

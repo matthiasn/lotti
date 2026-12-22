@@ -4464,6 +4464,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Nieuwe functies en wijzigingen in de instellingenboom markeren.';
 
   @override
+  String get configFlagEnableYearInSpaceDescription =>
+      'Vlieg in 3D door je afgelopen jaar, samen met je metgezel: een ring voor elke maand, je herinneringen op glas. Opent vanuit de instellingen.';
+
+  @override
   String get configFlagHomeWidgetTitles => 'Taaktitels in widgets';
 
   @override
@@ -16990,6 +16994,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsWhatsNewTitle => 'Wat is er nieuw';
 
   @override
+  String get settingsYearInSpaceSubtitle =>
+      'Vlieg in 3D door je afgelopen jaar';
+
+  @override
   String get sherpaAllFamilies => 'Alle families';
 
   @override
@@ -19603,4 +19611,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Overslaan';
+
+  @override
+  String get yearInSpaceTitle => 'Jaar in de ruimte';
+
+  @override
+  String get yearInSpaceUnavailable =>
+      'Het jaar in de ruimte heeft 3D-graphics nodig, die op dit apparaat niet zijn gestart.';
 }

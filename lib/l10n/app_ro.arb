@@ -1806,6 +1806,7 @@
   "configFlagEnableUnifiedGoalsDescription": "Afișează pagina unificată de Obiective în navigarea principală – obiective cu obiceiurile lor, o singură suprafață pentru ambele.",
   "configFlagEnableWhatsNew": "Afișează „Noutăți\"",
   "configFlagEnableWhatsNewDescription": "Evidențiază funcțiile și modificările noi în arborele Setărilor.",
+  "configFlagEnableYearInSpaceDescription": "Zburați în 3D prin ultimul dvs. an, împreună cu însoțitorul dvs.: un inel pentru fiecare lună, amintirile dvs. pe panouri de sticlă. Se deschide din setări.",
   "configFlagHomeWidgetTitles": "Titlurile sarcinilor în widgeturi",
   "configFlagHomeWidgetTitlesDescription": "Afișează titlurile sarcinilor scadente în widgeturile de pe ecranul principal, unde le poate citi oricine vă vede telefonul.",
   "configFlagPrivate": "Afișați intrările private?",
@@ -6320,6 +6321,7 @@
   "settingsTreeRootCrumb": "Setări",
   "settingsWhatsNewSubtitle": "Vedeți cele mai recente actualizări și funcționalități",
   "settingsWhatsNewTitle": "Ce este nou",
+  "settingsYearInSpaceSubtitle": "Zburați în 3D prin ultimul dvs. an",
   "sherpaAllFamilies": "Toate familiile",
   "sherpaCatalogMatches": "{count} din {total} modele",
   "sherpaDeleteModel": "Eliminați {model} de pe acest dispozitiv",
@@ -7282,5 +7284,7 @@
   "viewMenuZoomReset": "Dimensiune reală",
   "whatsNewBadgeNew": "NOU",
   "whatsNewDoneButton": "Gata",
-  "whatsNewSkipButton": "Omiteți"
+  "whatsNewSkipButton": "Omiteți",
+  "yearInSpaceTitle": "Anul în spațiu",
+  "yearInSpaceUnavailable": "Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv."
 }

@@ -7494,6 +7494,12 @@ abstract class AppLocalizations {
   /// **'Highlight new features and changes inside the Settings tree.'**
   String get configFlagEnableWhatsNewDescription;
 
+  /// No description provided for @configFlagEnableYearInSpaceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Fly through your last year in 3D with your companion: a ring for every month, your memories on panes of glass. Opens from Settings.'**
+  String get configFlagEnableYearInSpaceDescription;
+
   /// No description provided for @configFlagHomeWidgetTitles.
   ///
   /// In en, this message translates to:
@@ -27995,6 +28001,12 @@ abstract class AppLocalizations {
   /// **'What\'s New'**
   String get settingsWhatsNewTitle;
 
+  /// No description provided for @settingsYearInSpaceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fly through your last year in 3D'**
+  String get settingsYearInSpaceSubtitle;
+
   /// No description provided for @sherpaAllFamilies.
   ///
   /// In en, this message translates to:
@@ -32224,6 +32236,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip'**
   String get whatsNewSkipButton;
+
+  /// No description provided for @yearInSpaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Year in space'**
+  String get yearInSpaceTitle;
+
+  /// No description provided for @yearInSpaceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The year in space needs 3D graphics, which did not start on this device.'**
+  String get yearInSpaceUnavailable;
 }
 
 class _AppLocalizationsDelegate

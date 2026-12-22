@@ -4510,6 +4510,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Evidențiază funcțiile și modificările noi în arborele Setărilor.';
 
   @override
+  String get configFlagEnableYearInSpaceDescription =>
+      'Zburați în 3D prin ultimul dvs. an, împreună cu însoțitorul dvs.: un inel pentru fiecare lună, amintirile dvs. pe panouri de sticlă. Se deschide din setări.';
+
+  @override
   String get configFlagHomeWidgetTitles => 'Titlurile sarcinilor în widgeturi';
 
   @override
@@ -17265,6 +17269,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get settingsWhatsNewTitle => 'Ce este nou';
 
   @override
+  String get settingsYearInSpaceSubtitle =>
+      'Zburați în 3D prin ultimul dvs. an';
+
+  @override
   String get sherpaAllFamilies => 'Toate familiile';
 
   @override
@@ -19921,4 +19929,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Omiteți';
+
+  @override
+  String get yearInSpaceTitle => 'Anul în spațiu';
+
+  @override
+  String get yearInSpaceUnavailable =>
+      'Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv.';
 }
