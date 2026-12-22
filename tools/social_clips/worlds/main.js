@@ -68,7 +68,7 @@ function live() {
 
   const eye = new THREE.PerspectiveCamera(45, 1, 0.05, 400);
   const orbit = new OrbitControls(eye, canvas);
-  Object.assign(orbit, { enableDamping: true, dampingFactor: 0.06, minDistance: 0.7, maxDistance: 9, maxPolarAngle: 1.75, enabled: true });
+  Object.assign(orbit, { enableDamping: true, dampingFactor: 0.06, minDistance: 0.7, maxDistance: 9, enabled: true });
 
   const play = document.querySelector('#play');
   const buttons = worlds.map(({ name }, i) => {
@@ -100,6 +100,8 @@ function live() {
     worlds[index].aim(eye, t);
     const far = Math.min(8, Math.max(1, eye.position.distanceTo(worlds[index].target(t))));
     eye.getWorldDirection(orbit.target).multiplyScalar(far).add(eye.position);
+    // Not below the floor, but never tighter than a view the tour itself takes.
+    orbit.maxPolarAngle = Math.max(1.75, eye.position.clone().sub(orbit.target).angleTo(THREE.Object3D.DEFAULT_UP) + 0.001);
     setPlaying(false);
     free = index;
   });
