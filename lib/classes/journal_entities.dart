@@ -36,6 +36,10 @@ enum EntryFlag {
 /// up by itself. Unset on almost every entry.
 enum MemoryMark {
   mattered,
+
+  /// Stored under the name it had in 1.1.145, so marks set there stay and that
+  /// build keeps the ones set here.
+  @JsonValue('shrink')
   quiet,
 }
 

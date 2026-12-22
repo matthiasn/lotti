@@ -10,7 +10,8 @@
   go first.
 - **Keep a memory quiet.** Press and hold a card in the time tunnel, or open
   it, to keep it quiet: it stays a point of light, without words or photo,
-  until you tap it, and *Play my year* passes it by.
+  until you tap it, and *Play my year* passes it by. This replaces *Shrink
+  this*: what you shrank before is a quiet memory now.
 - **A calmer way through the time tunnel.** *Calm* flies slower and straight
   ahead, without streaks. With reduced motion or a screen reader on, the year
   is walked memory by memory instead of flown.

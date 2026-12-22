@@ -310,7 +310,8 @@ stateDiagram-v2
 </details>
 
 The mark is `Metadata.memoryMark` on the event, or on the project behind a
-summary. Unset is stored as an absent key. A long press on a card, or its
+summary. Unset is stored as an absent key, and *quiet* as `shrink`, its name in
+1.1.145. A long press on a card, or its
 semantics action, sets *quiet* straight away with an undo in the toast.
 
 ![The memory mark](diagrams/time_tunnel-4.svg)

@@ -130,7 +130,7 @@ concerns live:
 | `flag` | `EntryFlag` — **three-valued, and not a nullable bool**. `import` is the only member the app ever sets, and the only one every reader treats as *flagged*. Clearing the flag writes `none`, so `flag != null` is **not** "is flagged" |
 | `starred`, `private` | User-facing markers |
 | `purgedAt` | Set only on a purge's tombstone (below). Left out of the JSON while null |
-| `memoryMark` | `mattered` or `quiet`: whether the entry comes first in the [time tunnel](../features/time_tunnel.md), or stays a point of light there. Left out of the JSON while unset; a value this build does not know reads as unset |
+| `memoryMark` | `mattered` or `quiet`: whether the entry comes first in the [time tunnel](../features/time_tunnel.md), or stays a point of light there. `quiet` is stored as `shrink`, its name in the first release. Left out of the JSON while unset; a value this build does not know reads as unset |
 
 A few consequences worth stating:
 
