@@ -198,6 +198,17 @@ void main() {
     }
   });
 
+  test('a day with more memories than fit still places every one', () {
+    final placed = _place([
+      for (var i = 0; i < 40; i++)
+        _moment('m$i', DateTime(2026, 11, 20), photoPath: '/a.jpg'),
+    ]);
+    expect(placed, hasLength(40));
+    // None is carried further than four weeks of calendar time.
+    expect(placed.map((p) => p.shift).reduce(math.max), 4 * 0.75);
+    expect(placed.last.shift, 0);
+  });
+
   test('a moment turns from a point into a card as it comes near', () {
     expect(tunnelCardNearness(0.2), 0);
     expect(tunnelCardNearness(0.44), 0);
