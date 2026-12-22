@@ -112,9 +112,9 @@ type ramp), and Inter is bundled into the extension through `UIAppFonts`.
   binary. On a simulator, seeded data shows only after `chronod` restarts.
 - Both targets need the App Group on their provisioning profiles, and the
   extension needs its own bundle id (`…lotti.widgets`). The TestFlight
-  workflow (`.github/workflows/flutter-ios-testflight.yml`) signs only Runner
-  today: before a release it has to install the extension's profile, set its
-  Release signing, and add its bundle id to the export mapping.
+  workflow (`.github/workflows/flutter-ios-testflight.yml`) signs each target
+  with its own profile, from the secrets `IOS_APPSTORE_PROFILE_BASE64` and
+  `IOS_WIDGETS_APPSTORE_PROFILE_BASE64`.
 - The embed phase must stay before Flutter's "Thin Binary" script, or Xcode
   reports a dependency cycle.
 - A change made while the app is not running reaches no widget until the app

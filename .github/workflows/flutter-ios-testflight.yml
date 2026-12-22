@@ -26,6 +26,7 @@ jobs:
       KEYCHAIN_NAME: ios-build.keychain-db
       EXPORT_PATH: build/ios/ipa
       BUNDLE_ID: com.matthiasn.lotti
+      WIDGETS_BUNDLE_ID: com.matthiasn.lotti.widgets
     steps:
       - name: Record build start time
         id: start_time
@@ -128,30 +129,40 @@ jobs:
           security find-identity -v -p codesigning "$KEYCHAIN_PATH"
           rm -f "$CERT_PATH"
 
-      - name: Install App Store provisioning profile
+      - name: Install App Store provisioning profiles
         env:
           IOS_APPSTORE_PROFILE_BASE64: ${{ secrets.IOS_APPSTORE_PROFILE_BASE64 }}
+          IOS_WIDGETS_APPSTORE_PROFILE_BASE64: ${{ secrets.IOS_WIDGETS_APPSTORE_PROFILE_BASE64 }}
         run: |
           set -euo pipefail
-          STAGED_PROFILE="$RUNNER_TEMP/lotti_appstore.mobileprovision"
-          echo "$IOS_APPSTORE_PROFILE_BASE64" | base64 --decode > "$STAGED_PROFILE"
+          # install_profile <base64> <secret name> <env prefix>
+          install_profile() {
+            if [ -z "$1" ]; then
+              echo "::error::Secret $2 is not set"
+              exit 1
+            fi
+            local staged="$RUNNER_TEMP/$3.mobileprovision"
+            local plist="$RUNNER_TEMP/$3.plist"
+            echo "$1" | base64 --decode > "$staged"
+            security cms -D -i "$staged" > "$plist"
+            local name uuid
+            name="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$plist")"
+            uuid="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$plist")"
 
-          PROFILE_PLIST="$RUNNER_TEMP/profile.plist"
-          security cms -D -i "$STAGED_PROFILE" > "$PROFILE_PLIST"
-          PROFILE_NAME="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$PROFILE_PLIST")"
-          PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$PROFILE_PLIST")"
+            for d in \
+              "$HOME/Library/MobileDevice/Provisioning Profiles" \
+              "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+              mkdir -p "$d"
+              cp "$staged" "$d/$uuid.mobileprovision"
+            done
 
-          for d in \
-            "$HOME/Library/MobileDevice/Provisioning Profiles" \
-            "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
-            mkdir -p "$d"
-            cp "$STAGED_PROFILE" "$d/$PROFILE_UUID.mobileprovision"
-          done
+            echo "$3_NAME=$name" >> "$GITHUB_ENV"
+            echo "$3_UUID=$uuid" >> "$GITHUB_ENV"
+          }
+          install_profile "$IOS_APPSTORE_PROFILE_BASE64" IOS_APPSTORE_PROFILE_BASE64 PROFILE
+          install_profile "$IOS_WIDGETS_APPSTORE_PROFILE_BASE64" IOS_WIDGETS_APPSTORE_PROFILE_BASE64 WIDGETS_PROFILE
 
-          echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
-          echo "PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
-
-      - name: Patch Runner target Release signing for App Store
+      - name: Patch Runner and LottiWidgets Release signing for App Store
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
@@ -162,21 +173,24 @@ jobs:
           ruby -r xcodeproj <<'RUBY'
           project_path = 'ios/Runner.xcodeproj'
           project = Xcodeproj::Project.open(project_path)
-          target = project.targets.find { |t| t.name == 'Runner' } \
-            or abort 'Runner target not found in Runner.xcodeproj'
-          config = target.build_configurations.find { |c| c.name == 'Release' } \
-            or abort "Runner target has no Release build configuration"
+          { 'Runner' => 'PROFILE_NAME', 'LottiWidgets' => 'WIDGETS_PROFILE_NAME' }.each do |target_name, profile_env|
+            target = project.targets.find { |t| t.name == target_name } \
+              or abort "#{target_name} target not found in Runner.xcodeproj"
+            config = target.build_configurations.find { |c| c.name == 'Release' } \
+              or abort "#{target_name} target has no Release build configuration"
 
-          config.build_settings['CODE_SIGN_STYLE']                = 'Manual'
-          config.build_settings['CODE_SIGN_IDENTITY']             = 'Apple Distribution'
-          config.build_settings['DEVELOPMENT_TEAM']               = ENV.fetch('APPLE_TEAM_ID')
-          config.build_settings['PROVISIONING_PROFILE_SPECIFIER'] = ENV.fetch('PROFILE_NAME')
+            config.build_settings['CODE_SIGN_STYLE']                = 'Manual'
+            config.build_settings['CODE_SIGN_IDENTITY']             = 'Apple Distribution'
+            config.build_settings['DEVELOPMENT_TEAM']               = ENV.fetch('APPLE_TEAM_ID')
+            config.build_settings['PROVISIONING_PROFILE_SPECIFIER'] = ENV.fetch(profile_env)
+
+            puts "Patched #{target_name} Release signing:"
+            %w[CODE_SIGN_STYLE CODE_SIGN_IDENTITY DEVELOPMENT_TEAM PROVISIONING_PROFILE_SPECIFIER].each do |k|
+              puts "  #{k} = #{config.build_settings[k].inspect}"
+            end
+          end
 
           project.save
-          puts "Patched Runner Release signing:"
-          %w[CODE_SIGN_STYLE CODE_SIGN_IDENTITY DEVELOPMENT_TEAM PROVISIONING_PROFILE_SPECIFIER].each do |k|
-            puts "  #{k} = #{config.build_settings[k].inspect}"
-          end
           RUBY
 
       - name: Write App Store exportOptions.plist
@@ -204,6 +218,8 @@ jobs:
             <dict>
               <key>${BUNDLE_ID}</key>
               <string>${PROFILE_NAME}</string>
+              <key>${WIDGETS_BUNDLE_ID}</key>
+              <string>${WIDGETS_PROFILE_NAME}</string>
             </dict>
             <key>uploadSymbols</key>
             <true/>
@@ -268,7 +284,9 @@ jobs:
           rm -rf "$HOME/.appstoreconnect/private_keys" || true
           if [ -n "${PROFILE_UUID:-}" ]; then
             rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision" || true
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/${WIDGETS_PROFILE_UUID:-}.mobileprovision" || true
             rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/${PROFILE_UUID}.mobileprovision" || true
+            rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/${WIDGETS_PROFILE_UUID:-}.mobileprovision" || true
           fi
 
       - name: Report build duration
