@@ -12,6 +12,7 @@ import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/logic/event_cover.dart';
@@ -74,6 +75,16 @@ class TimeTunnelRepository {
     ).wait;
 
     final categoryById = {for (final c in categories) c.id: c};
+    final places = await _givePlaces();
+    final categorySpans = <String, List<({DateTime from, DateTime to})>>{};
+    for (final row in timeRows) {
+      if (row.categoryId case final id?) {
+        categorySpans.putIfAbsent(id, () => []).add((
+          from: row.dateFrom,
+          to: row.dateTo,
+        ));
+      }
+    }
     final events = [
       for (final entry in eventEntries.whereType<JournalEvent>())
         if (eventTookPlace(entry) &&
@@ -117,6 +128,19 @@ class TimeTunnelRepository {
               MemoryMark.quiet => TunnelMark.quiet,
             },
       },
+      categories: [
+        for (final category in categories)
+          TunnelCategorySource(
+            id: category.id,
+            name: category.name,
+            color: colorFromCssHex(category.color ?? defaultCategoryColorHex),
+            place: places[category.id] ?? 0,
+            weekSeconds: tunnelWeekSeconds(
+              categorySpans[category.id] ?? const [],
+              now,
+            ),
+          ),
+      ],
       projects: [
         for (final project in projects)
           _projectSource(
@@ -155,6 +179,24 @@ class TimeTunnelRepository {
           ),
       ],
     );
+  }
+
+  /// The place of every category in the tunnel, hidden ones included, so that
+  /// showing private entries moves nothing. A new place is stored with the old
+  /// `updatedAt`, which the save moves by a millisecond only: an edit made on
+  /// another device meanwhile is later and wins, and the category gets its
+  /// place on the next visit.
+  Future<Map<String, int>> _givePlaces() async {
+    final categories = await _db.getAllCategoriesIncludingPrivate();
+    final places = tunnelPlaces(categories);
+    for (final category in categories) {
+      final place = places[category.id];
+      if (category.tunnelPlace == place) continue;
+      await _persistence.upsertEntityDefinition(
+        category.copyWith(tunnelPlace: place),
+      );
+    }
+    return places;
   }
 
   /// Saves the owner's [mark] on the event or project [entryId]. It syncs

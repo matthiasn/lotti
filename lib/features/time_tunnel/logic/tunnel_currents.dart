@@ -33,6 +33,9 @@ const double tunnelDarkThreshold = 0.006;
 /// A current's name shows while its light in focus is above this.
 const double tunnelNameThreshold = 0.07;
 
+/// How long a stream takes to leave its thread and to merge back.
+const double _branchWeeks = 1.6;
+
 const double _contactSpreadWeeks = 0.6;
 const double _joinEaseWeeks = 1.6;
 const double _rampWeeks = 0.3;
@@ -87,6 +90,7 @@ class TunnelCurrentPath {
         current.id: TunnelCurrentPath._(current, year),
     };
     for (final path in paths.values) {
+      path._thread = paths[path.current.threadId];
       var index = 0;
       for (final join in path.current.joins) {
         final host = paths[join.hostId];
@@ -119,22 +123,58 @@ class TunnelCurrentPath {
   final double _near;
   final double _far;
   final List<_ResolvedJoin> _joins = [];
+  TunnelCurrentPath? _thread;
 
   /// Weeks back of each contact; people only.
   final List<double> contactTaus;
 
   bool get isPerson => current.kind == TunnelCurrentKind.person;
+  bool get isThread => current.kind == TunnelCurrentKind.thread;
 
   /// Ribbon width in design units is `baseWidth + widthGain * v`.
-  double get baseWidth => isPerson ? 1 : 1.2;
-  double get widthGain => isPerson ? 2.6 : 7;
+  double get baseWidth => switch (current.kind) {
+    TunnelCurrentKind.thread => 6,
+    TunnelCurrentKind.person => 1,
+    _ => 1.2,
+  };
+  double get widthGain => switch (current.kind) {
+    TunnelCurrentKind.thread => 44,
+    TunnelCurrentKind.person => 2.6,
+    _ => 7,
+  };
 
   /// Ribbon opacity is `baseOpacity * presence + opacityGain * v`.
-  double get baseOpacity => isPerson ? 0 : 0.16;
-  double get opacityGain => isPerson ? 1.1 : 0.8;
+  /// A thread has half the light of a stream.
+  double get baseOpacity => switch (current.kind) {
+    TunnelCurrentKind.thread => 0.08,
+    TunnelCurrentKind.person => 0,
+    _ => 0.16,
+  };
+  double get opacityGain => switch (current.kind) {
+    TunnelCurrentKind.thread => current.isFaint ? 0.1 : 0.4,
+    TunnelCurrentKind.person => 1.1,
+    _ => 0.8,
+  };
 
-  /// Where the current runs on its own: a slow wander around its home spot.
-  Offset own(double tau) => Offset(
+  /// Where the current runs on its own: a slow wander around its home spot. A
+  /// stream follows its thread instead, beside it while it is alive and on it
+  /// where it begins and ends.
+  Offset own(double tau) {
+    final thread = _thread;
+    if (thread == null) return _wander(tau);
+    return thread.own(tau) + current.branch * _branchedAt(tau);
+  }
+
+  /// How far a stream has left its thread at [tau], 0 to 1.
+  double _branchedAt(double tau) {
+    // A short one still gets all the way out.
+    final ease = math.min(_branchWeeks, (_far - _near) / 2);
+    if (ease <= 0) return 0;
+    return tunnelSmoothStep((tau - _near) / ease) *
+        tunnelSmoothStep((_far - tau) / ease);
+  }
+
+  Offset _wander(double tau) => Offset(
     current.home.dx +
         _amplitude * math.sin(tau * 0.23 + _phaseA) +
         _amplitude * 0.5 * math.sin(tau * 0.61 + _phaseB),
@@ -169,6 +209,7 @@ class TunnelCurrentPath {
   /// Whether the thing is alive at [tau], easing in and out at its ends;
   /// 0 to 1. A person is present wherever their current is lit.
   double presenceAt(double tau) {
+    if (isThread) return 1;
     if (isPerson) return intensityAt(tau) > tunnelDarkThreshold ? 1 : 0;
     return tunnelSmoothStep((tau - _near + _rampLead) / _rampWeeks) *
         tunnelSmoothStep((_far + _rampLead - tau) / _rampWeeks);

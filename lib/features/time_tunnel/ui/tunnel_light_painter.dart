@@ -7,6 +7,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +29,19 @@ const List<({double at, double light})> _ribbonLanes = [
 
 /// The halo is this many times as wide as the ribbon itself.
 const double _haloWidth = 5.5;
+
+/// A thread is a broad band instead: even light across, soft at the edges, so
+/// its width can be read.
+const List<({double at, double light})> _threadLanes = [
+  (at: -1, light: 0),
+  (at: -0.72, light: 0.5),
+  (at: -0.4, light: 0.9),
+  (at: 0, light: 1),
+  (at: 0.4, light: 0.9),
+  (at: 0.72, light: 0.5),
+  (at: 1, light: 0),
+];
+const double _threadHaloWidth = 1.4;
 
 /// How finely the walls are drawn: steps around, and depths along.
 const int _wallSteps = 72;
@@ -464,8 +478,11 @@ class TunnelLightPainter extends CustomPainter {
     final normals = [
       for (var i = 0; i < count; i++) tunnelRunNormal(points, i),
     ];
-    final lanes = _ribbonLanes.length;
-    final core = style.lifted(path.current.color, 0.7);
+    final profile = path.isThread ? _threadLanes : _ribbonLanes;
+    final lanes = profile.length;
+    final core = path.isThread
+        ? path.current.color
+        : style.lifted(path.current.color, 0.7);
     final positions = Float32List(count * lanes * 2);
     final colors = Int32List(count * lanes);
     for (var i = 0; i < count; i++) {
@@ -477,7 +494,7 @@ class TunnelLightPainter extends CustomPainter {
             sample.scale *
             unitX /
             2 *
-            _haloWidth *
+            (path.isThread ? _threadHaloWidth : _haloWidth) *
             tunnelSmoothStep(sample.presence),
       );
       final opacity =
@@ -485,7 +502,7 @@ class TunnelLightPainter extends CustomPainter {
               path.opacityGain * sample.light) *
           sample.fade;
       for (var lane = 0; lane < lanes; lane++) {
-        final (:at, :light) = _ribbonLanes[lane];
+        final (:at, :light) = profile[lane];
         final v = i * lanes + lane;
         final point = points[i] + normals[i] * (half * at);
         positions[v * 2] = point.dx;
@@ -510,7 +527,10 @@ class TunnelLightPainter extends CustomPainter {
     if (at == null) return;
     final fade = tunnelCardFade(at.depth);
     final threadEnd = placed.threadEnd;
-    if (threadEnd != null) {
+    // In a full week the strings to the category would hide it.
+    final isLoose =
+        placed.isCrowded && placed.current?.kind == TunnelCurrentKind.thread;
+    if (threadEnd != null && !isLoose) {
       final end = projection.project(
         threadEnd.dx,
         threadEnd.dy,
@@ -686,8 +706,9 @@ class TunnelLightPainter extends CustomPainter {
         label,
         Offset(start, rect.center.dy),
         alignment: onLeft ? Alignment.centerRight : Alignment.centerLeft,
+        // What is going on leads; the category is where it belongs.
         opacity:
-            0.95 *
+            (path.isThread ? 0.6 : 0.95) *
             free *
             words.value *
             tunnelSmoothStep((light - tunnelNameThreshold) / 0.1),

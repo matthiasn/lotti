@@ -200,6 +200,11 @@ void main() {
       final a = penguinTunnelYear();
       final b = penguinTunnelYear();
       expect(a.currents.map((c) => c.id), [
+        // The threads, the busiest first, then what runs beside them.
+        'colony',
+        'habitat',
+        'expeditions',
+        'weekends',
         'sardine-run',
         'scrubber',
         'waddle',
@@ -746,21 +751,30 @@ void main() {
       });
     });
 
-    test('gives each kind of current its own region of the scene', () {
+    test('streams run beside their thread, and people have a region', () {
       final year = penguinTunnelYear();
+      final byId = {for (final c in year.currents) c.id: c};
       for (final current in year.currents) {
         expect(current.home.distance, inInclusiveRange(60, 230));
         switch (current.kind) {
+          case TunnelCurrentKind.thread:
+            expect(current.threadId, isNull);
           case TunnelCurrentKind.project:
-            expect(current.home.dy, lessThan(0), reason: current.id);
           case TunnelCurrentKind.trip:
-            expect(current.home.dx, lessThan(0), reason: current.id);
+            final thread = byId[current.threadId]!;
+            expect(thread.kind, TunnelCurrentKind.thread);
+            expect(current.home, thread.home + current.branch);
+            expect(
+              current.branch.distance,
+              inInclusiveRange(20, 60),
+              reason: current.id,
+            );
           case TunnelCurrentKind.person:
             expect(current.home.dx, greaterThan(0), reason: current.id);
             expect(current.home.dy, greaterThan(0), reason: current.id);
         }
       }
-      expect({for (final c in year.currents) c.home}, hasLength(9));
+      expect({for (final c in year.currents) c.home}, hasLength(13));
     });
 
     test('builds a shorter year when asked', () {

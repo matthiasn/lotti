@@ -49,7 +49,8 @@ double tunnelAurora(double angle, double z) {
   return light.clamp(0.0, 1.0);
 }
 
-/// The time tracked on one project or trip in one week.
+/// The time tracked in one week on one project or trip, or in a category
+/// outside of them.
 typedef TunnelWeekTime = ({TunnelCurrent current, int seconds});
 
 /// Everything about a year that does not change while travelling: where each
@@ -106,8 +107,7 @@ class TunnelScene {
     return weeks[tau.floor().clamp(0, weeks.length - 1)].goalValue;
   }
 
-  /// The projects with tracked time in the week in focus at [tau], the most
-  /// first.
+  /// Where the time of the week in focus at [tau] went, the most first.
   List<TunnelWeekTime> timeAt(double tau) => weekTimes.isEmpty
       ? const []
       : weekTimes[tau.floor().clamp(0, weekTimes.length - 1)];
@@ -116,11 +116,23 @@ class TunnelScene {
     weekCount,
     (week) => [
       for (final current in year.currents)
-        if (current.weekSeconds.elementAtOrNull(week) case final seconds?
+        if (_secondsOutsideStreams(current, week) case final seconds
             when seconds > 0)
           (current: current, seconds: seconds),
     ]..sort((a, b) => b.seconds.compareTo(a.seconds)),
   );
+
+  /// The time of [current] in [week], for a thread without what its streams
+  /// show already.
+  int _secondsOutsideStreams(TunnelCurrent current, int week) {
+    var seconds = current.weekSeconds.elementAtOrNull(week) ?? 0;
+    if (current.kind != TunnelCurrentKind.thread) return seconds;
+    for (final stream in year.currents) {
+      if (stream.threadId != current.id) continue;
+      seconds -= stream.weekSeconds.elementAtOrNull(week) ?? 0;
+    }
+    return seconds;
+  }
 
   static List<({double tau, DateTime date})> _monthStarts(TunnelYear year) {
     final starts = <({double tau, DateTime date})>[];
