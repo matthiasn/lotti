@@ -47,6 +47,7 @@ void main() {
   setUp(() {
     syncService = MockAgentSyncService();
     manager = MockConversationManager();
+    when(() => manager.messages).thenReturn(const []);
     when(() => syncService.upsertEntity(any())).thenAnswer((_) async {});
     domainLogger = MockDomainLogger();
     strategy = GoalAgentStrategy(
@@ -1885,6 +1886,48 @@ void main() {
 
       await again('And another thing.');
       expect(strategy.replyToUser, 'I have not added it yet.');
+    });
+
+    test('takes the text said beside it back too, and keeps what is said '
+        'after', () async {
+      const claim = "I've put it on your list.";
+      when(() => manager.messages).thenReturn([
+        ChatMessage.assistant(content: claim),
+      ]);
+      strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
+      await reply([GoalAgentToolNames.proposeGoalNextStep]);
+      strategy
+        ..getContinuationPrompt(manager)
+        ..recordFinalResponse(claim);
+      expect(strategy.finalResponse, isNull);
+
+      strategy.recordFinalResponse('I have not added it yet.');
+      expect(strategy.finalResponse, 'I have not added it yet.');
+    });
+
+    test('a next step the wake did not offer is not queued', () async {
+      strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
+      await strategy.processToolCalls(
+        toolCalls: [
+          _call(
+            name: GoalAgentToolNames.proposeGoalNextStep,
+            args: {'title': 'Get a water bottle'},
+          ),
+        ],
+        manager: manager,
+      );
+
+      expect(strategy.nextStepProposal, isNull);
+      expect(
+        strategy.unresolvedRejectedTools,
+        isEmpty,
+        reason: 'the reply is where the user is told',
+      );
+      await reply([GoalAgentToolNames.proposeGoalNextStep]);
+      expect(
+        strategy.getContinuationPrompt(manager),
+        goalCorrectReplyPrompt([GoalAgentToolNames.proposeGoalNextStep]),
+      );
     });
 
     test('keeps the banner the user asked for when it is sent again '

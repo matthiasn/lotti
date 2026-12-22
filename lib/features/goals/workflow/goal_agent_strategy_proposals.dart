@@ -37,6 +37,17 @@ extension _GoalAgentStrategyProposals on GoalAgentStrategy {
     Map<String, dynamic> args,
     ConversationManager manager,
   ) async {
+    if (announcements.offered?.contains(call.function.name) == false) {
+      // Answered, not rejected, and not kept, as for a habit check-off below.
+      await _accept(
+        call,
+        manager,
+        'Nothing was proposed: this wake cannot suggest a next step. Tell the '
+        'user so instead of implying it was added.',
+        kept: false,
+      );
+      return;
+    }
     final (:proposal, :error) = parseGoalNextStep(args);
     if (proposal == null || nextStepProposal != null) {
       await _reject(

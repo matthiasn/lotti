@@ -127,6 +127,9 @@ class GoalAgentStrategy extends ConversationStrategy
   List<GoalSurfaceBlock> _reportBlocks = const [];
   String? _finalResponse;
   String? _replyToUser;
+
+  /// Text said beside a reply taken back: it may repeat the claim.
+  String? _withdrawnProse;
   var _bannerRequested = false;
   final _createdAds = <GoalAdRequest>[];
   final _rerunRequests = <GoalAdAction>[];
@@ -216,7 +219,8 @@ class GoalAgentStrategy extends ConversationStrategy
 
   /// Called by the workflow after the loop with the last assistant text.
   void recordFinalResponse(String? content) {
-    if (content != null && content.isNotEmpty) _finalResponse = content;
+    if (content == null || content.isEmpty) return;
+    if (content != _withdrawnProse) _finalResponse = content;
   }
 
   /// Drops a reply the deterministic workflow proved stale so a pinned
@@ -322,6 +326,7 @@ class GoalAgentStrategy extends ConversationStrategy
       // asked for one like any other silent wake, and never sends the claim.
       announcements.correctingReply = false;
       _replyToUser = null;
+      _withdrawnProse = manager.finalAssistantContent;
     }
     return prompt;
   }
