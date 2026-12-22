@@ -782,6 +782,38 @@ void main() {
       expect(decoded.id, 'week_rollup:2026-05-18');
     });
 
+    test('the task lines of a day come back from their row, by day', () {
+      final entity = AgentDomainEntity.dayTaskNotes(
+        id: 'day_task_notes:dayplan-2026-06-08',
+        agentId: 'daily_os_planner',
+        dayId: 'dayplan-2026-06-08',
+        lines: const {'task-1': 'Patched the feeder.', 'task-2': ''},
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        vectorClock: const VectorClock({'node-a': 5}),
+      );
+
+      final companion = AgentDbConversions.toEntityCompanion(entity);
+      expect(companion.type, const Value('day_task_notes'));
+      expect(companion.subtype, const Value('dayplan-2026-06-08'));
+      expect(companion.createdAt, Value(createdAt));
+      expect(companion.updatedAt, Value(updatedAt));
+
+      final result = AgentDbConversions.fromEntityRow(
+        AgentEntity(
+          id: entity.id,
+          agentId: 'daily_os_planner',
+          type: 'day_task_notes',
+          subtype: 'dayplan-2026-06-08',
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          serialized: companion.serialized.value,
+          schemaVersion: 1,
+        ),
+      );
+      expect(result, entity);
+    });
+
     test('daySummary writes type/subtype and roundtrips through a row', () {
       final entity = AgentDomainEntity.daySummary(
         id: 'day_agent_summary:dayplan-2026-06-08',

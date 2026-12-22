@@ -408,6 +408,21 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
     DateTime? deletedAt,
   }) = EveningPlanEntity;
 
+  /// What was done on each task the user tracked time on during [dayId], one
+  /// line per task id, id `day_task_notes:<dayId>` (ADR 0206). Written once
+  /// the day is over; an empty line means the task's records said nothing
+  /// worth one, so it is not asked for again. Newest `updatedAt` wins.
+  const factory dayTaskNotes({
+    required String id,
+    required String agentId,
+    required String dayId,
+    required Map<String, String> lines,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required VectorClock? vectorClock,
+    DateTime? deletedAt,
+  }) = DayTaskNotesEntity;
+
   /// Coordinator-issued directive for one day (ADR 0032 §2, phase 3).
   ///
   /// Keyed `day_directive:<dayId>` — a deterministic per-day register the

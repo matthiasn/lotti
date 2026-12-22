@@ -282,6 +282,7 @@ DayAgentWorkflow workflow({
   MockDayAgentChatContextService? chatContextService,
   TaskDependencyResolver? dependencyResolver,
   DayAudioEntryContextService? dayAudioEntryContextService,
+  void Function(DateTime day)? onDayOver,
   DayAgentOutputTokenBudgetPolicy outputTokenBudgets =
       const DayAgentOutputTokenBudgetPolicy(),
 }) {
@@ -301,6 +302,7 @@ DayAgentWorkflow workflow({
     chatContextService: chatContextService,
     dependencyResolver: dependencyResolver,
     dayAudioEntryContextService: dayAudioEntryContextService,
+    onDayOver: onDayOver,
     outputTokenBudgets: outputTokenBudgets,
     domainLogger: domainLogger,
     onPersistedStateChanged: changedTokens.add,

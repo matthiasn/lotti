@@ -102,6 +102,7 @@ class DayAgentWorkflow with AgentErrorLogging {
     this.dependencyResolver,
     this.soulDocumentService,
     this.dayAudioEntryContextService,
+    this.onDayOver,
     this.onPersistedStateChanged,
     this.config = const DayAgentConfig(),
     this.logSummarizer,
@@ -164,6 +165,11 @@ class DayAgentWorkflow with AgentErrorLogging {
   /// Structured logger.
   @override
   final DomainLogger domainLogger;
+
+  /// Called with the day before by each morning digest: the one job of the
+  /// day change that a single elected device runs. It must not throw, and the
+  /// wake does not wait for what it starts.
+  final void Function(DateTime day)? onDayOver;
 
   /// Callback fired when persisted state changes.
   final void Function(String agentId)? onPersistedStateChanged;
@@ -237,6 +243,9 @@ class DayAgentWorkflow with AgentErrorLogging {
       traceSlot.finish(succeeded: false, error: e.toString());
       rethrow;
     } finally {
+      if (maintainsDigestCadence) {
+        onDayOver?.call(DateTime(now.year, now.month, now.day - 1));
+      }
       // A scheduled digest wake is consumed before execution starts. Protect
       // its next-morning cadence across every failure boundary, including
       // early validation returns and context/persistence exceptions that

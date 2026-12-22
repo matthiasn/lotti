@@ -123,6 +123,7 @@ still has a previous value, that value is rendered rather than a spinner.
 * [Capture and planning](capture-and-planning.md) - the planner's tools, the draft/refine services and the review fence.
 * [Planning chat](planning-chat.md) - each day's plan as a conversation with its planner.
 * [Processing outbox](processing-outbox.md) - the device-local job table, claiming order, retention and the job executor.
+* [Task lines of a day](task-lines.md) - one line per task and past day.
 * [Coordination protocol](coordination-protocol.md) - directives, status events, the digest wake and week rollups.
 * [Dependency-aware planning](dependency-aware-planning.md) - how typed `blocks` links reach the planner.
 * [UI surfaces](ui-surfaces.md) - the Day page, the chat beside it, timeline editing and the onboarding walkthrough substrate.

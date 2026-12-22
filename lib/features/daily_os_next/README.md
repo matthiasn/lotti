@@ -45,6 +45,11 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   titles, statuses, minutes, checklist items and goals only; no recording,
   transcript or note is sent
   ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md)).
+- **Remembers what you did on each task.** Once a day is over, each task you
+  tracked time on gets one line on what you did, from that day's notes,
+  recordings and checked-off items, wherever its category allows automatic AI.
+  The time tunnel shows it
+  ([Task lines of a day](../../../knowledge/features/daily_os_next/task-lines.md)).
 - **Changes a day under way only with your say.** A day still ahead is
   redrafted as you talk; once it has begun, what you ask for comes back as
   proposed changes under the chat, each with Accept and Reject. A plan

@@ -18,6 +18,7 @@ import 'package:lotti/features/daily_os_next/agents/state/day_agent_workflow_pro
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_processing_runtime_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
@@ -102,6 +103,18 @@ void main() {
       addTearDown(container.dispose);
       return container;
     }
+
+    test('a day that is over gets its task lines', () {
+      final notes = MockDayTaskNotesService();
+      when(() => notes.ensure(any())).thenAnswer((_) async => const {});
+      final container = buildContainer([
+        dayTaskNotesServiceProvider.overrideWithValue(notes),
+      ]);
+
+      container.read(dayAgentWorkflowProvider).onDayOver!(DateTime(2026, 6, 8));
+
+      verify(() => notes.ensure(DateTime(2026, 6, 8))).called(1);
+    });
 
     test('resolves dependencies and wires persisted-state notifications', () {
       final container = buildContainer();

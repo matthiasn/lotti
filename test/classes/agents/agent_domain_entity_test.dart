@@ -88,6 +88,21 @@ void main() {
       expect(original.toJson()['runtimeType'], 'eveningPlan');
     });
 
+    test('the lines of a day keep their task and their day', () {
+      final original = AgentDomainEntity.dayTaskNotes(
+        id: 'day_task_notes:dayplan-2026-05-26',
+        agentId: 'daily_os_planner',
+        dayId: 'dayplan-2026-05-26',
+        lines: const {'task-1': 'Patched the feeder.', 'task-2': ''},
+        createdAt: createdAt,
+        updatedAt: createdAt,
+        vectorClock: const VectorClock({'node-1': 1}),
+      );
+
+      expect(roundtrip(original), original);
+      expect(original.toJson()['runtimeType'], 'dayTaskNotes');
+    });
+
     group('AgentIdentityEntity (agent variant)', () {
       test('roundtrips all fields', () {
         final original = AgentDomainEntity.agent(

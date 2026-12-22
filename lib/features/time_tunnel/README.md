@@ -43,7 +43,8 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   a fifth of the screen at most: the total and every category with its time.
   It follows the traveller. Pulled up or expanded it lists all the day held:
   its events, the people met, and per category the tasks worked on, each a way
-  to the original.
+  to the original. Under a task stands one line on what was done on it that
+  day, written by Daily OS once the day is over.
 - **Stretches the weeks that held more.** In memory time a full week takes
   more room than an empty one; calendar time gives every week the same room.
   The date in focus stays put when switching.

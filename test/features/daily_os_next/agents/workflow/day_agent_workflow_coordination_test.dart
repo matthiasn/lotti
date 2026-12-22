@@ -982,6 +982,22 @@ void main() {
         });
       }
 
+      test('hands over the day before, also when the digest fails, and no '
+          'other wake does', () async {
+        final over = <DateTime>[];
+        conversationRepository.errorToThrow = Exception('model failed');
+        final sut = workflow(
+          directiveService: directiveService,
+          onDayOver: over.add,
+        );
+
+        await executeDigest(sut);
+        expect(over, [DateTime(2026, 5, 24)]);
+
+        await execute(sut);
+        expect(over, hasLength(1));
+      });
+
       test('re-arms the next digest when provider execution fails', () async {
         conversationRepository.errorToThrow = Exception('model failed');
 
