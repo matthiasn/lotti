@@ -4,9 +4,11 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
@@ -19,12 +21,15 @@ TunnelPlacedMoment _placed({
   String cue = 'Eleven seals before breakfast.',
   bool isSummary = false,
   TunnelMark mark = TunnelMark.none,
+  String title = 'The far shelf at sunrise',
+  String? photoPath,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: 'seals',
     at: DateTime(2026, 11, 5),
-    title: 'The far shelf at sunrise',
+    title: title,
     cue: cue,
+    photoPath: photoPath,
     weight: 0.8,
     isSummary: isSummary,
     mark: mark,
@@ -71,54 +76,70 @@ void main() {
       final cue = tester.widget<Text>(
         find.text('Eleven seals before breakfast.'),
       );
-      expect(cue.style!.fontStyle, FontStyle.italic);
-      expect(tester.getSize(find.byType(TunnelCard)).width, tunnelCardWidth);
-      // Light paper, edged on the left in the colour of its current.
-      final card = tester.getRect(find.byType(TunnelCard));
-      final paper = tester.getRect(
+      expect(cue.style!.color, dsTokensDark.colors.text.mediumEmphasis);
+      expect(
+        tester.getSize(find.byType(TunnelCard)).width,
+        tunnelCardSize.width,
+      );
+      // Dark glass, edged in the colour of its current.
+      final card = tester.widget<Container>(
         find
             .descendant(
               of: find.byType(TunnelCard),
-              matching: find.byWidgetPredicate(
-                (w) =>
-                    w is Container &&
-                    (w.decoration as BoxDecoration?)?.color ==
-                        dsTokensLight.colors.background.level01,
-              ),
+              matching: find.byType(Container),
             )
             .first,
       );
-      expect(paper.left - card.left, dsTokensLight.spacing.step2);
-      expect(paper.top, card.top);
+      final glass = (card.decoration! as BoxDecoration).color!;
+      expect(glass.computeLuminance(), lessThan(0.1));
+      final edge = card.foregroundDecoration! as BoxDecoration;
+      expect((edge.border! as Border).top.color, _pink.withValues(alpha: 0.55));
+      expect(find.byType(TunnelPhoto), findsNothing);
       expect(_dot, findsNothing);
     });
 
-    testWidgets('a summary is wider, with its band across the top', (
-      tester,
-    ) async {
+    testWidgets('a summary is wider and its title larger', (tester) async {
       await pump(tester, _placed(isSummary: true));
-      final card = tester.getRect(find.byType(TunnelCard));
-      expect(card.width, tunnelSummaryCardWidth);
+      expect(
+        tester.getSize(find.byType(TunnelCard)).width,
+        tunnelSummaryCardSize.width,
+      );
       final title = tester.widget<Text>(find.text('The far shelf at sunrise'));
       expect(
         title.style!.fontSize,
-        dsTokensLight.typography.styles.subtitle.subtitle1.fontSize,
+        dsTokensDark.typography.styles.subtitle.subtitle1.fontSize,
       );
-      final paper = tester.getRect(
-        find
-            .descendant(
-              of: find.byType(TunnelCard),
-              matching: find.byWidgetPredicate(
-                (w) =>
-                    w is Container &&
-                    (w.decoration as BoxDecoration?)?.color ==
-                        dsTokensLight.colors.background.level01,
-              ),
-            )
-            .first,
-      );
-      expect(paper.left, card.left);
-      expect(paper.top - card.top, 6);
+    });
+
+    testWidgets('an event with a cover is its photo, words along the foot', (
+      tester,
+    ) async {
+      await pump(tester, _placed(photoPath: '/nowhere/seals.jpg'));
+      final card = tester.getRect(find.byType(TunnelCard));
+      expect(card.size, tunnelPhotoCardSize);
+      final photo = find.byType(TunnelPhoto);
+      expect(tester.widget<TunnelPhoto>(photo).path, '/nowhere/seals.jpg');
+      expect(tester.getSize(photo), tunnelPhotoCardSize);
+      final title = tester.getRect(find.text('The far shelf at sunrise'));
+      expect(title.top, greaterThan(card.center.dy));
+      expect(title.bottom, lessThan(card.bottom));
+    });
+
+    testWidgets('faces stay within the room the layout keeps for them', (
+      tester,
+    ) async {
+      const long =
+          'A very long line that certainly runs on past the second '
+          'line of any card it is put on, and then some more';
+      for (final summary in [false, true]) {
+        final placed = _placed(cue: long, title: long, isSummary: summary);
+        await pump(tester, placed);
+        expect(
+          tester.getSize(find.byType(TunnelCard)).height,
+          lessThanOrEqualTo(placed.cardSize.height),
+          reason: 'summary: $summary',
+        );
+      }
     });
 
     testWidgets('leaves the cue line out when there is none', (tester) async {
@@ -153,7 +174,11 @@ void main() {
             .first,
       );
       await pump(tester, _placed());
-      expect(card().foregroundDecoration, isNull);
+      final plain = card().foregroundDecoration! as BoxDecoration;
+      expect(
+        (plain.border! as Border).top.color,
+        isNot(dsTokensDark.colors.interactive.enabled),
+      );
       expect(
         tester.getSemantics(find.byType(TunnelCard)),
         isNot(isSemantics(isSelected: true)),
@@ -164,7 +189,7 @@ void main() {
       final ring = card().foregroundDecoration! as BoxDecoration;
       expect(
         (ring.border! as Border).top.color,
-        dsTokensLight.colors.interactive.enabled,
+        dsTokensDark.colors.interactive.enabled,
       );
       expect(
         tester.getSemantics(find.byType(TunnelCard)),
@@ -237,11 +262,11 @@ void main() {
       expect(find.byType(TunnelCard), findsNWidgets(scene.moments.length));
       expect(find.text('on market'), findsOneWidget);
 
-      final placement = tunnelCardPlacement(
-        placed('market'),
+      final placement = tunnelLayout(
+        scene.moments,
         TunnelProjection(size: _stage, cameraZ: motion.cameraZ),
         motion.depths,
-      )!;
+      )['market']!;
       final card = find.byKey(const ValueKey('market'));
       final centre = tester.getCenter(card);
       expect(centre.dx, closeTo(placement.centre.dx, 0.01));
@@ -250,8 +275,77 @@ void main() {
       expect(placement.scale, lessThan(1));
       expect(
         tester.getRect(card).width,
-        closeTo(tunnelCardWidth * placement.scale, 0.01),
+        closeTo(tunnelCardSize.width * placement.scale, 0.01),
       );
+    });
+
+    testWidgets('a photo is held only while its card is near', (tester) async {
+      tester.view
+        ..physicalSize = _stage
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      TunnelScene sceneOf(String path) => TunnelScene(
+        buildTunnelYear(
+          TunnelSources(
+            now: penguinTunnelNow,
+            events: [
+              for (final (id, weeks) in [('new', 1), ('old', 30)])
+                TunnelEventSource(
+                  id: id,
+                  at: penguinTunnelNow.subtract(Duration(days: 7 * weeks)),
+                  title: id,
+                  photoPath: '$path/$id.jpg',
+                ),
+            ],
+          ),
+        ),
+        freeMomentColor: _pink,
+      );
+      TunnelMotionController motionFor(TunnelScene scene) {
+        final motion = TunnelMotionController(vsync: tester)
+          ..setWeeks(scene.year.weeks);
+        addTearDown(motion.dispose);
+        return motion;
+      }
+
+      Future<void> show(TunnelScene scene, TunnelMotionController motion) =>
+          tester.pumpWidget(
+            makeTestableWidgetNoScroll(
+              Scaffold(
+                body: TunnelCardLayer(
+                  scene: scene,
+                  motion: motion,
+                  whenLineFor: (moment) => '',
+                  onOpen: (_) {},
+                ),
+              ),
+            ),
+          );
+      List<String> held() => [
+        for (final photo in tester.widgetList<TunnelPhoto>(
+          find.byType(TunnelPhoto),
+        ))
+          photo.path,
+      ];
+
+      final scene = sceneOf('/a');
+      final motion = motionFor(scene);
+      await show(scene, motion);
+      expect(held(), ['/a/new.jpg']);
+
+      motion.jumpToFraction(0);
+      motion.travel(motion.depths.zOf(30) - motion.cameraZ);
+      await tester.pump();
+      expect(held(), ['/a/old.jpg']);
+
+      // A new motion takes over; the old one no longer counts.
+      final second = motionFor(scene);
+      await show(scene, second);
+      expect(held(), ['/a/new.jpg']);
+      motion.jumpToFraction(1);
+      second.travel(second.depths.zOf(30));
+      await tester.pump();
+      expect(held(), ['/a/old.jpg']);
     });
 
     testWidgets('only a card in view takes a tap', (tester) async {
@@ -284,7 +378,7 @@ void main() {
       // In focus the card is at its design size.
       expect(
         tester.getRect(find.byKey(const ValueKey('wedding'))).width,
-        closeTo(tunnelCardWidth, 0.01),
+        closeTo(tunnelCardSize.width, 0.01),
       );
       await tester.tap(title);
       expect(opened.single.moment.id, 'wedding');
@@ -329,7 +423,7 @@ void main() {
       final delegate = TunnelCardFlowDelegate(scene: scene, motion: motion);
       expect(
         delegate.getConstraintsForChild(0, const BoxConstraints()),
-        BoxConstraints.tightFor(width: scene.moments.first.cardWidth),
+        BoxConstraints.tightFor(width: scene.moments.first.cardSize.width),
       );
       expect(delegate.getSize(BoxConstraints.tight(_stage)), _stage);
       final same = TunnelCardFlowDelegate(scene: scene, motion: motion);

@@ -323,6 +323,9 @@ void main() {
         ),
       ],
     );
+    // Travel until both are cards.
+    await tester.drag(find.byType(TimeTunnelPage), const Offset(0, 250));
+    await tester.pumpAndSettle();
     final order = [
       for (final card in tester.widgetList<TunnelCard>(find.byType(TunnelCard)))
         card.placed.moment.id,
@@ -629,18 +632,15 @@ void main() {
     expect(year.loaded, 3);
   });
 
-  testWidgets('in a wide window the scene is an upright column', (
-    tester,
-  ) async {
+  testWidgets('a wide window is filled from edge to edge', (tester) async {
     await pump(tester, size: const Size(1280, 800));
-    final column = tester.getRect(find.byType(AspectRatio));
-    expect(column.height, 800);
-    expect(column.width, closeTo(800 * 9 / 18.5, 0.01));
-    expect(column.center.dx, 640);
-    // The controls stay inside the column.
+    expect(
+      tester.getSize(find.byType(TunnelCardLayer)),
+      const Size(1280, 800),
+    );
     final strip = tester.getRect(find.byType(TunnelYearStrip));
-    expect(strip.left, greaterThan(column.left));
-    expect(strip.right, lessThan(column.right));
+    expect(strip.left, lessThan(40));
+    expect(strip.right, greaterThan(1240));
     expect(find.text('Dec 22, 2026'), findsOneWidget);
   });
 

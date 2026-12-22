@@ -207,9 +207,14 @@ void main() {
           expect(bar.right, lessThanOrEqualTo(right));
           expect(bar.bottom, 40);
           expect(bar.height, inInclusiveRange(40 * 0.14, 40));
+          // What stood out that week, or else its season, dimmed.
+          final own = scene.weekColors[week];
+          final season = _style.season(scene.year.dateAt(week + 0.5)).crest;
           expect(
             bars[week].color.toARGB32(),
-            (weeks[week].weight > 0.5 ? _style.richBar : _style.quietBar)
+            (own == null
+                    ? season.withValues(alpha: 0.4)
+                    : _style.lifted(own, 0.12))
                 .toARGB32(),
           );
         }

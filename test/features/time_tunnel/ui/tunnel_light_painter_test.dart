@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
@@ -85,15 +86,19 @@ void main() {
     expect(canvas.rects.first.rect, Offset.zero & _size);
     expect(canvas.rects.first.color.toARGB32(), _style.space.toARGB32());
     expect(canvas.rects.first.shaded, isFalse);
-    // Then the light of the week in focus, as a gradient.
-    expect(canvas.rects[1].rect, Offset.zero & _size);
-    expect(canvas.rects[1].shaded, isTrue);
-    expect(canvas.ribbons, isEmpty);
-    expect(canvas.lines, isEmpty);
+    // Then the light at the far end, in three soft gradients.
+    for (final glow in canvas.rects.skip(1)) {
+      expect(glow.rect, Offset.zero & _size);
+      expect(glow.shaded, isTrue);
+    }
+    expect(canvas.rects, hasLength(4));
+    // The walls and their strands, all added light; no month in two weeks.
+    expect(canvas.meshes, [BlendMode.plus, BlendMode.plus]);
+    expect(canvas.circles, isEmpty);
     expect(canvas.texts, isEmpty);
   });
 
-  testWidgets('a current is a ribbon of four layers of added light', (
+  testWidgets('a current is one ribbon of added light', (
     tester,
   ) async {
     final bench = _Bench(
@@ -104,10 +109,12 @@ void main() {
 
     final canvas = bench.paint();
 
-    expect(canvas.ribbons, List.filled(4, BlendMode.plus));
+    expect(
+      canvas.meshes,
+      List.filled(without.paint().meshes.length + 1, BlendMode.plus),
+    );
     // Its name is the one text more than the month names alone.
     expect(canvas.texts, hasLength(without.paint().texts.length + 1));
-    expect(without.paint().ribbons, isEmpty);
   });
 
   testWidgets('a finished project shows only where it was alive', (
@@ -128,24 +135,29 @@ void main() {
       return of.paint().texts.length - plain.paint().texts.length;
     }
 
+    int ribbons() {
+      months.motion.jumpToFraction(bench.motion.fraction);
+      return bench.paint().meshes.length - months.paint().meshes.length;
+    }
+
     // From now it lies beyond the far end.
-    expect(bench.paint().ribbons, isEmpty);
+    expect(ribbons(), 0);
     expect(names(bench, months), 0);
 
     // Coming closer it is a ribbon ahead, not yet named.
     bench.motion.travel(0.75 * 24);
-    expect(bench.paint().ribbons, hasLength(4));
+    expect(ribbons(), 1);
     expect(names(bench, months), 0);
 
     // Inside its life it is named.
     bench.motion.travel(0.75 * 11);
     expect(bench.motion.tau, closeTo(35, 1e-9));
-    expect(bench.paint().ribbons, hasLength(4));
+    expect(ribbons(), 1);
     expect(names(bench, months), 1);
 
     // Past its start there is nothing of it ahead.
     bench.motion.travel(0.75 * 8);
-    expect(bench.paint().ribbons, isEmpty);
+    expect(ribbons(), 0);
     expect(names(bench, months), 0);
   });
 
@@ -182,7 +194,7 @@ void main() {
     final far = bench.onScreen(path.positionAt(40), 40);
     expect(canvas.circles.where((c) => _near(c.centre, far.at)), isEmpty);
     // A lit stretch around each contact in view.
-    expect(canvas.ribbons.length, greaterThanOrEqualTo(4));
+    expect(canvas.meshes.length, greaterThan(3));
   });
 
   testWidgets('a far moment is a point on a thread; up close the card takes '
@@ -209,27 +221,33 @@ void main() {
     final far = bench.paint();
     final point = bench.onScreen(placed.anchor, placed.tau);
     final end = bench.onScreen(placed.threadEnd!, placed.tau);
-    expect(point.scale, lessThan(0.34));
-    final dot = far.circles.where((c) => _near(c.centre, point.at));
-    expect(dot, hasLength(1));
-    expect(dot.single.radius, closeTo(10 * (0.55 + point.scale), 1e-9));
-    final thread = far.lines.single;
-    expect(_near(thread.from, point.at), isTrue);
+    expect(point.scale, lessThan(tunnelCardAppearScale));
+    // A glow in the colour of the current around a white core.
+    final dot = far.circles.where((c) => _near(c.centre, point.at)).toList();
+    expect(dot, hasLength(2));
+    expect(dot.first.radius, closeTo(10 * (0.7 + 1.3 * point.scale), 1e-9));
+    expect(dot.last.radius, lessThan(dot.first.radius));
+    final thread = far.lines.singleWhere((l) => _near(l.from, point.at));
     expect(_near(thread.to, end.at), isTrue);
-    expect(thread.color.a, closeTo(0.45 * tunnelCardFade(8 * 0.75 - 0), 0.2));
 
     // In focus: the card is there, so no point; the thread still ties it.
     bench.motion.travel(bench.motion.depths.zOf(placed.tau));
     final near = bench.paint();
-    final focused = bench.onScreen(placed.anchor, placed.tau);
+    final focused = tunnelLayout(
+      bench.scene.moments,
+      bench.projection,
+      bench.motion.depths,
+    )[placed.moment.id]!;
     expect(focused.scale, 1);
-    expect(near.circles.where((c) => _near(c.centre, focused.at)), isEmpty);
-    expect(_near(near.lines.single.from, focused.at), isTrue);
-    expect(near.lines.single.width, closeTo(1.1, 1e-6));
+    expect(near.circles.where((c) => _near(c.centre, focused.centre)), isEmpty);
+    expect(
+      near.lines.singleWhere((l) => _near(l.from, focused.centre)).width,
+      closeTo(1.1, 1e-6),
+    );
 
     // Once passed, it is gone altogether.
     bench.motion.travel(1);
-    expect(bench.paint().lines, isEmpty);
+    expect(bench.paint().circles, isEmpty);
   });
 
   testWidgets('a summary shows as a larger point than an event', (
@@ -256,10 +274,10 @@ void main() {
     );
     final placed = bench.scene.moments.single;
     final point = bench.onScreen(placed.anchor, placed.tau);
-    final dot = bench.paint().circles.singleWhere(
+    final dot = bench.paint().circles.firstWhere(
       (c) => _near(c.centre, point.at),
     );
-    expect(dot.radius, closeTo(15 * (0.55 + point.scale), 1e-9));
+    expect(dot.radius, closeTo(15 * (0.7 + 1.3 * point.scale), 1e-9));
   });
 
   testWidgets('dust is denser where the weeks were strong', (tester) async {
@@ -277,14 +295,119 @@ void main() {
       currents: const [],
       moments: const [],
     );
-    int motes(TunnelRecordingCanvas canvas) =>
-        canvas.rects.length + canvas.circles.length;
+    int motes(TunnelRecordingCanvas canvas) => canvas.lines.length;
 
     final weak = motes(_Bench(tester, year(0)).paint());
     final strong = motes(_Bench(tester, year(1)).paint());
 
     expect(weak, greaterThan(3));
     expect(strong, greaterThan(weak * 2));
+  });
+
+  testWidgets('a fling draws the dust out into streaks', (tester) async {
+    final bench = _Bench(tester, buildTunnelYear(TunnelSources(now: _now)));
+    double longest() => bench
+        .paint()
+        .lines
+        .map((l) => (l.to - l.from).distance)
+        .reduce(math.max);
+    bench.motion.travel(6);
+    final still = longest();
+    bench.motion.dragEnd(1200);
+    expect(bench.motion.speed, closeTo(16.8, 1e-9));
+    expect(longest(), greaterThan(still * 3));
+    // A finger on the screen holds the scene still again.
+    bench.motion.dragStart();
+    expect(bench.motion.speed, 0);
+    expect(longest(), still);
+  });
+
+  testWidgets('names in one place are written one below the other', (
+    tester,
+  ) async {
+    TunnelCurrent current(String name) => TunnelCurrent(
+      id: name,
+      name: name,
+      kind: TunnelCurrentKind.project,
+      color: _blue,
+      home: const Offset(0, 40),
+      intensity: List.filled(52, 1),
+    );
+    final bench = _Bench(
+      tester,
+      TunnelYear(
+        now: _now,
+        weeks: List.filled(
+          52,
+          const TunnelWeek(
+            weight: 1,
+            unmarkedWeight: 1,
+            goalLevel: 0.5,
+            goalValue: null,
+          ),
+        ),
+        currents: [current('Project a'), current('Project b')],
+        moments: const [],
+      ),
+    );
+    final size = bench.labels.names['Project a']!.size;
+    var together = 0;
+    for (var step = 0; step < 300; step++) {
+      bench.motion.travel(0.1);
+      // The names are painted last, after the months.
+      final texts = bench.paint().texts;
+      final [a, b] = [
+        for (final at in texts.sublist(texts.length - 2)) at & size,
+      ];
+      final shared = a.intersect(b);
+      if (shared.width < 6) continue;
+      expect(shared.height, lessThanOrEqualTo(1e-6), reason: 'step $step');
+      if ((b.top - a.bottom).abs() < 1e-6) together++;
+    }
+    expect(together, greaterThan(0));
+  });
+
+  testWidgets('a name gives way to a card in front of it', (tester) async {
+    TunnelYear year({required bool withCard}) => TunnelYear(
+      now: _now,
+      weeks: List.filled(
+        52,
+        const TunnelWeek(
+          weight: 1,
+          unmarkedWeight: 1,
+          goalLevel: 0.5,
+          goalValue: null,
+        ),
+      ),
+      currents: [
+        TunnelCurrent(
+          id: 'waddle',
+          name: 'Project Waddle',
+          kind: TunnelCurrentKind.project,
+          color: _blue,
+          home: const Offset(0, 40),
+          intensity: List.filled(52, 1),
+        ),
+      ],
+      moments: [
+        if (withCard)
+          for (var i = 0; i < 6; i++)
+            TunnelMoment(
+              id: 'm$i',
+              at: _back(4 + i * 0.01),
+              title: 'm$i',
+              cue: '',
+              weight: 1,
+            ),
+      ],
+    );
+    final open = _Bench(tester, year(withCard: false));
+    final covered = _Bench(tester, year(withCard: true));
+    for (final bench in [open, covered]) {
+      bench.motion.travel(bench.motion.depths.zOf(4));
+    }
+    // Six cards of one hour fill the screen, the name's place included.
+    expect(covered.paint().texts.length, open.paint().texts.length - 1);
   });
 
   testWidgets('month names come into view along the path', (tester) async {
@@ -318,7 +441,7 @@ void main() {
       ),
     );
     bench.motion.travel(12);
-    expect(bench.paint().ribbons, isNotEmpty);
+    expect(bench.paint().meshes, isNotEmpty);
   });
 
   testWidgets('repaints only when the year, style or labels change', (

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +88,77 @@ void main() {
   });
 
   group('the scene goal', () {
+    test('holds the same strands on every visit, all on the wall', () {
+      expect(TunnelScene.strands, hasLength(tunnelStrandCount));
+      for (final strand in TunnelScene.strands) {
+        expect(strand.z, inInclusiveRange(0, tunnelStrandPeriod));
+        expect(strand.angle, inInclusiveRange(0, 2 * math.pi));
+        expect(strand.inset, inInclusiveRange(0.72, 1));
+        expect(strand.light, inInclusiveRange(0.25, 1));
+      }
+      expect(TunnelScene.strands.first.angle, closeTo(0.1743, 1e-3));
+    });
+
+    test('the aurora is soft, varied and joins up around the wall', () {
+      var darkest = 1.0;
+      var brightest = 0.0;
+      for (var z = 0.0; z < 40; z += 0.5) {
+        for (var angle = 0.0; angle < 6.28; angle += 0.1) {
+          final light = tunnelAurora(angle, z);
+          expect(light, inInclusiveRange(0, 1));
+          expect((tunnelAurora(angle + 0.02, z) - light).abs(), lessThan(0.1));
+          darkest = math.min(darkest, light);
+          brightest = math.max(brightest, light);
+        }
+        expect(
+          tunnelAurora(2 * math.pi, z),
+          closeTo(tunnelAurora(0, z), 1e-9),
+        );
+      }
+      expect(darkest, lessThan(0.05));
+      expect(brightest, greaterThan(0.8));
+    });
+
+    test('a week takes the colour of what stood out in it', () {
+      const pink = Color(0xFFF27DB5);
+      const blue = Color(0xFF7FA8FF);
+      TunnelMoment moment(String id, double weight, Color color) =>
+          TunnelMoment(
+            id: id,
+            at: penguinTunnelNow.subtract(const Duration(days: 3)),
+            title: id,
+            cue: '',
+            weight: weight,
+            color: color,
+          );
+      TunnelCurrent current(String id, TunnelCurrentKind kind, int week) =>
+          TunnelCurrent(
+            id: id,
+            name: id,
+            kind: kind,
+            color: blue,
+            home: Offset.zero,
+            start: penguinTunnelNow.subtract(Duration(days: 7 * week + 7)),
+            end: penguinTunnelNow.subtract(Duration(days: 7 * week)),
+            intensity: List.filled(5, 1),
+          );
+      final colors = TunnelScene(
+        TunnelYear(
+          now: penguinTunnelNow,
+          weeks: List.filled(5, _week(0.5)),
+          currents: [
+            current('trip', TunnelCurrentKind.trip, 2),
+            current('project', TunnelCurrentKind.project, 3),
+          ],
+          moments: [moment('small', 0.3, _white), moment('big', 0.9, pink)],
+        ),
+        freeMomentColor: _white,
+      ).weekColors;
+      // The weightier memory, a trip under way, and nothing for a project
+      // that merely ran.
+      expect(colors, [pink, null, blue, null, null]);
+    });
+
     test('eases between the centres of neighbouring weeks', () {
       final scene = _scene([_week(0.2, 4000), _week(0.8, 9000), _week(0.4)]);
       expect(scene.levelAt(0), 0.2);

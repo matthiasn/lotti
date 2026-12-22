@@ -5,6 +5,7 @@ import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,8 +29,8 @@ Future<void> showTunnelOpenedCard(
         ? MotionDurations.short3
         : MotionDurations.medium4,
     pageBuilder: (context, _, _) => Theme(
-      // Paper: the opened card is light whatever the app theme.
-      data: DesignSystemTheme.light(),
+      // Part of the scene, so dark whatever the app theme.
+      data: DesignSystemTheme.dark(),
       child: TunnelOpenedCard(
         placed: placed,
         kindLine: kindLine,
@@ -106,6 +107,7 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
     final moment = widget.placed.moment;
     final styles = tokens.typography.styles;
     final radius = Radius.circular(tokens.radii.m);
+    final photo = moment.photoPath;
     final body = moment.body ?? (moment.cue.isEmpty ? null : moment.cue);
     return SafeArea(
       minimum: EdgeInsets.all(tokens.spacing.step6),
@@ -118,78 +120,92 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
             explicitChildNodes: true,
             label: moment.title,
             child: Material(
-              color: widget.placed.color,
-              borderRadius: BorderRadius.all(radius),
+              color: tokens.colors.background.level01,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(radius),
+                side: BorderSide(
+                  color: widget.placed.color.withValues(alpha: 0.55),
+                ),
+              ),
               clipBehavior: Clip.antiAlias,
-              child: Padding(
-                padding: EdgeInsets.only(top: tokens.spacing.step3),
-                child: ColoredBox(
-                  color: tokens.colors.background.level01,
-                  child: Padding(
-                    padding: EdgeInsets.all(tokens.spacing.cardPadding),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.kindLine,
-                          style: styles.others.caption.copyWith(
-                            color: tokens.colors.text.mediumEmphasis,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (photo != null)
+                    Flexible(
+                      child: AspectRatio(
+                        aspectRatio: 16 / 10,
+                        child: TunnelPhoto(path: photo),
+                      ),
+                    ),
+                  Flexible(
+                    flex: photo == null ? 1 : 2,
+                    child: Padding(
+                      padding: EdgeInsets.all(tokens.spacing.cardPadding),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.kindLine,
+                            style: styles.others.caption.copyWith(
+                              color: tokens.colors.text.mediumEmphasis,
+                            ),
                           ),
-                        ),
-                        SizedBox(height: tokens.spacing.step2),
-                        Text(
-                          moment.title,
-                          style: styles.heading.heading3.copyWith(
-                            color: tokens.colors.text.highEmphasis,
+                          SizedBox(height: tokens.spacing.step2),
+                          Text(
+                            moment.title,
+                            style: styles.heading.heading3.copyWith(
+                              color: tokens.colors.text.highEmphasis,
+                            ),
                           ),
-                        ),
-                        if (body != null) ...[
-                          SizedBox(height: tokens.spacing.step4),
-                          Flexible(
-                            child: SingleChildScrollView(
-                              child: Text(
-                                body,
-                                style: styles.body.bodyMedium.copyWith(
-                                  color: tokens.colors.text.highEmphasis,
+                          if (body != null) ...[
+                            SizedBox(height: tokens.spacing.step4),
+                            Flexible(
+                              child: SingleChildScrollView(
+                                child: Text(
+                                  body,
+                                  style: styles.body.bodyMedium.copyWith(
+                                    color: tokens.colors.text.highEmphasis,
+                                  ),
                                 ),
                               ),
                             ),
+                          ],
+                          SizedBox(height: tokens.spacing.step5),
+                          Wrap(
+                            spacing: tokens.spacing.step3,
+                            runSpacing: tokens.spacing.step3,
+                            children: [
+                              _markButton(
+                                TunnelMark.mattered,
+                                context.messages.timeTunnelMattered,
+                              ),
+                              _markButton(
+                                TunnelMark.shrink,
+                                context.messages.timeTunnelShrink,
+                              ),
+                              DesignSystemButton(
+                                label: MaterialLocalizations.of(
+                                  context,
+                                ).closeButtonLabel,
+                                variant: DesignSystemButtonVariant.quiet,
+                                onPressed: () => Navigator.of(context).pop(),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: tokens.spacing.step3),
+                          Text(
+                            context.messages.timeTunnelMarkNote,
+                            style: styles.others.caption.copyWith(
+                              color: tokens.colors.text.mediumEmphasis,
+                            ),
                           ),
                         ],
-                        SizedBox(height: tokens.spacing.step5),
-                        Wrap(
-                          spacing: tokens.spacing.step3,
-                          runSpacing: tokens.spacing.step3,
-                          children: [
-                            _markButton(
-                              TunnelMark.mattered,
-                              context.messages.timeTunnelMattered,
-                            ),
-                            _markButton(
-                              TunnelMark.shrink,
-                              context.messages.timeTunnelShrink,
-                            ),
-                            DesignSystemButton(
-                              label: MaterialLocalizations.of(
-                                context,
-                              ).closeButtonLabel,
-                              variant: DesignSystemButtonVariant.quiet,
-                              onPressed: () => Navigator.of(context).pop(),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: tokens.spacing.step3),
-                        Text(
-                          context.messages.timeTunnelMarkNote,
-                          style: styles.others.caption.copyWith(
-                            color: tokens.colors.text.mediumEmphasis,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),

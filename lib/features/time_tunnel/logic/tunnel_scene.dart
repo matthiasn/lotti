@@ -16,7 +16,38 @@ typedef TunnelMote = ({
 });
 
 /// The number of motes the scene holds.
-const int tunnelMoteCount = 420;
+const int tunnelMoteCount = 900;
+
+/// One strand of light along the wall: where it sits on the round, where it
+/// starts and how long it runs, how bright it is, and how far in from the
+/// wall, as a share of the wall's radius.
+typedef TunnelStrand = ({
+  double angle,
+  double z,
+  double length,
+  double light,
+  double inset,
+});
+
+const int tunnelStrandCount = 420;
+
+/// The strands repeat after this depth, so a year of any length has walls.
+const double tunnelStrandPeriod = 40;
+
+/// The walls, in design units around the path: just outside the screen at
+/// the plane in focus.
+const Size tunnelWallRadius = Size(235, 440);
+
+/// The aurora on the walls at [angle] and depth [z], 0 to 1: curtains that
+/// hang in the tunnel, so they stream past while travelling.
+double tunnelAurora(double angle, double z) {
+  final sway = 1.1 * math.sin(0.31 * z);
+  final folds =
+      0.5 + 0.5 * math.sin(2 * angle + 0.42 * z + sway) * math.cos(0.23 * z);
+  final fine = 0.5 + 0.5 * math.sin(5 * angle - 0.6 * z + 2 * sway);
+  final light = folds * folds * (0.55 + 0.45 * fine);
+  return light.clamp(0.0, 1.0);
+}
 
 /// Everything about a year that does not change while travelling: where each
 /// current runs, where each moment floats, the dust and the month starts.
@@ -27,6 +58,7 @@ class TunnelScene {
     : paths = TunnelCurrentPath.forYear(year) {
     moments = placeTunnelMoments(year, paths, freeColor: freeMomentColor);
     monthStarts = _monthStarts(year);
+    weekColors = _weekColors();
   }
 
   final TunnelYear year;
@@ -38,8 +70,15 @@ class TunnelScene {
   /// The first day of each month inside the year, as weeks back from now.
   late final List<({double tau, DateTime date})> monthStarts;
 
+  /// The colour of what stands out in each week: its weightiest moment, or
+  /// else a trip under way. Null for a routine week.
+  late final List<Color?> weekColors;
+
   /// The same dust on every device and visit: a fixed seed, not the clock.
   static final List<TunnelMote> motes = _motes();
+
+  /// The fine strands of light that run along the walls.
+  static final List<TunnelStrand> strands = _strands();
 
   int get weekCount => year.weeks.length;
 
@@ -65,6 +104,24 @@ class TunnelScene {
     return weeks[tau.floor().clamp(0, weeks.length - 1)].goalValue;
   }
 
+  List<Color?> _weekColors() => List.generate(weekCount, (week) {
+    TunnelPlacedMoment? heaviest;
+    for (final placed in moments) {
+      if (placed.tau.floor() != week) continue;
+      if (placed.moment.weight > (heaviest?.moment.weight ?? 0)) {
+        heaviest = placed;
+      }
+    }
+    if (heaviest != null) return heaviest.color;
+    for (final path in paths.values) {
+      if (path.current.kind == TunnelCurrentKind.trip &&
+          path.presenceAt(week + 0.5) > 0.5) {
+        return path.current.color;
+      }
+    }
+    return null;
+  });
+
   static List<({double tau, DateTime date})> _monthStarts(TunnelYear year) {
     final starts = <({double tau, DateTime date})>[];
     var month = DateTime(year.now.year, year.now.month);
@@ -77,14 +134,32 @@ class TunnelScene {
     return starts;
   }
 
-  static List<TunnelMote> _motes() {
-    // Park–Miller, as in the sketch: plain arithmetic, so the dust is the
-    // same on every platform.
-    var seed = 99;
-    double next() {
+  /// Park–Miller, as in the sketch: plain arithmetic, so the dust and the
+  /// strands are the same on every platform.
+  static double Function() _random(int start) {
+    var seed = start;
+    return () {
       seed = seed * 48271 % 2147483647;
       return seed / 2147483647;
-    }
+    };
+  }
+
+  static List<TunnelStrand> _strands() {
+    final next = _random(1234);
+    return List.generate(
+      tunnelStrandCount,
+      (_) => (
+        angle: next() * 2 * math.pi,
+        z: next() * tunnelStrandPeriod,
+        length: 1.5 + 5 * next(),
+        light: 0.25 + 0.75 * next() * next(),
+        inset: 0.72 + 0.28 * next(),
+      ),
+    );
+  }
+
+  static List<TunnelMote> _motes() {
+    final next = _random(99);
 
     return List.generate(tunnelMoteCount, (_) {
       final x = (next() * 2 - 1) * 300;

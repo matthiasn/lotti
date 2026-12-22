@@ -65,7 +65,8 @@ class TunnelReadout extends StatelessWidget {
 }
 
 /// The whole year at a glance: one bar per week, as wide as the week is
-/// deep, so the playhead always matches the bars. Drag along it to jump.
+/// deep, so the playhead always matches the bars, and in the colour of what
+/// filled the week. Drag along it to jump.
 class TunnelYearStrip extends StatelessWidget {
   const new({
     required this.scene,
@@ -166,13 +167,20 @@ class TunnelYearStripPainter extends CustomPainter {
       final right = xOf(depths.boundaries[i]);
       final weight = weeks[i].weight;
       final height = barsHeight * ((14 + weight * 30).clamp(14.0, 100.0) / 100);
-      paint.color = weight > 0.5 ? style.richBar : style.quietBar;
-      canvas.drawRect(
-        Rect.fromLTRB(
-          left,
-          barsHeight - height,
-          math.max(left + 0.5, right - 1),
-          barsHeight,
+      final color = scene.weekColors[i];
+      // A routine week takes the colour of its season, dimmed.
+      paint.color = color == null
+          ? style
+                .season(scene.year.dateAt(i + 0.5))
+                .crest
+                .withValues(alpha: 0.4)
+          : style.lifted(color, 0.12);
+      final wide = math.max(0.5, right - left - 1);
+      canvas.drawRRect(
+        RRect.fromRectAndCorners(
+          Rect.fromLTWH(left, barsHeight - height, wide, height),
+          topLeft: Radius.circular(math.min(3, wide / 2)),
+          topRight: Radius.circular(math.min(3, wide / 2)),
         ),
         paint,
       );

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,7 @@ TunnelMoment _moment(
   String? currentId,
   bool isSummary = false,
   Color? color,
+  String? photoPath,
 }) => TunnelMoment(
   id: id,
   at: at,
@@ -34,6 +36,7 @@ TunnelMoment _moment(
   currentId: currentId,
   isSummary: isSummary,
   color: color,
+  photoPath: photoPath,
 );
 
 List<TunnelPlacedMoment> _place(List<TunnelMoment> moments) {
@@ -84,8 +87,8 @@ void main() {
       for (final moment in placed) {
         expect(moment.current, isNull);
         expect(moment.threadEnd, isNull);
-        expect(moment.anchor.dx.abs(), lessThanOrEqualTo(102));
-        expect(moment.anchor.dy, inInclusiveRange(-228, 205));
+        expect(moment.anchor.dx.abs(), lessThanOrEqualTo(95));
+        expect(moment.anchor.dy, inInclusiveRange(-217, 232));
       }
       // The same id lands in the same place on every visit.
       expect(
@@ -103,7 +106,7 @@ void main() {
         expect(moment.current!.id, 'waddle');
         expect(moment.color, _blue);
         expect(moment.threadEnd, isNotNull);
-        expect(moment.anchor.dy, inInclusiveRange(-228, 205));
+        expect(moment.anchor.dy, inInclusiveRange(-217, 232));
       }
       // One to the right of the line, the next to the left.
       expect(placed[0].anchor.dx, greaterThan(placed[0].threadEnd!.dx));
@@ -121,154 +124,273 @@ void main() {
           ),
       ]);
       for (final moment in placed) {
-        final half = moment.cardWidth / 2;
-        expect(moment.cardWidth, moment.moment.isSummary ? 204 : 170);
+        final half = moment.cardSize.width / 2;
+        expect(moment.cardSize.width, moment.moment.isSummary ? 212 : 184);
         expect(moment.anchor.dx - half, greaterThanOrEqualTo(-195 + 8));
         expect(moment.anchor.dx + half, lessThanOrEqualTo(195 - 8));
       }
     });
   });
 
+  test('a card with a photo has room for it', () {
+    final placed = _place([
+      _moment('plain', DateTime(2026, 11)),
+      _moment('photo', DateTime(2026, 10), photoPath: '/a.jpg'),
+    ]);
+    expect(placed.map((p) => p.cardSize), [
+      tunnelCardSize,
+      tunnelPhotoCardSize,
+    ]);
+  });
+
+  test('memories of one day are kept apart, so every one gets its turn', () {
+    // Regression: two cards at one time and place cover each other for
+    // good, since neither passes before the other.
+    for (final (day, away) in [
+      (DateTime(2026, 11, 20), 1),
+      (DateTime(2026, 1, 5), -1),
+      // The last day of the year, where the camera stops short of the end.
+      (DateTime(2025, 12, 23, 12), -1),
+    ]) {
+      for (final currentId in [null, 'waddle']) {
+        for (final (mode, week) in [('calendar', 0.75), ('memory', 2.0)]) {
+          final depths = TunnelDepths(List.filled(52, week));
+          for (var trial = 0; trial < 5; trial++) {
+            final placed = _place([
+              for (var i = 0; i < 7; i++)
+                _moment(
+                  'm$trial-$i',
+                  day.add(Duration(hours: i)),
+                  currentId: currentId,
+                  photoPath: '/a.jpg',
+                ),
+            ]);
+            // What does not fit moves away from the nearer end of the year.
+            expect(placed.map((p) => p.shift.sign), contains(away));
+            for (final size in const [
+              Size(390, 844),
+              Size(375, 667),
+              Size(1280, 800),
+            ]) {
+              final best = <String, double>{};
+              for (var z = 0.0; z <= depths.total - 0.3; z += 0.05) {
+                final layout = tunnelLayout(
+                  placed,
+                  TunnelProjection(size: size, cameraZ: z),
+                  depths,
+                );
+                for (final MapEntry(:key, :value) in layout.entries) {
+                  best[key] = math.max(best[key] ?? 0, value.opacity);
+                }
+              }
+              expect(best, hasLength(7));
+              for (final MapEntry(:key, :value) in best.entries) {
+                expect(
+                  value,
+                  greaterThan(0.95),
+                  reason: '$key on $currentId in $mode time at $size',
+                );
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+
   test('a moment turns from a point into a card as it comes near', () {
     expect(tunnelCardNearness(0.2), 0);
-    expect(tunnelCardNearness(0.34), 0);
-    expect(tunnelCardNearness(0.45), closeTo(0.5, 1e-9));
-    expect(tunnelCardNearness(0.56), 1);
+    expect(tunnelCardNearness(0.44), 0);
+    expect(tunnelCardNearness(0.51), closeTo(0.5, 1e-9));
+    expect(tunnelCardNearness(0.58), closeTo(1, 1e-9));
     expect(tunnelCardNearness(1), 1);
   });
 
-  group('tunnelCardPlacement', () {
-    final depths = TunnelDepths(List.filled(52, 0.75));
+  final depths = TunnelDepths(List.filled(52, 0.75));
+
+  group('tunnelLayout', () {
     final placed = _place([
       _moment('m', DateTime(2026, 12, 8), currentId: 'waddle'),
-    ]).single;
-    final z = depths.zOf(placed.tau);
+    ]);
+    final z = depths.zOf(placed.single.tau);
 
-    ({Offset centre, double scale, double opacity, double depth})? at(
-      double cameraZ, {
-      Size size = tunnelDesignSize,
-    }) => tunnelCardPlacement(
-      placed,
-      TunnelProjection(size: size, cameraZ: cameraZ),
-      depths,
-    );
+    TunnelPlacement? at(double cameraZ, {Size size = tunnelDesignSize}) =>
+        tunnelLayout(
+          placed,
+          TunnelProjection(size: size, cameraZ: cameraZ),
+          depths,
+        )['m'];
 
-    test('in focus the card is full size, opaque and on its anchor', () {
+    test('in focus the card is full size and opaque', () {
       final card = at(z)!;
       expect(card.scale, 1);
+      expect(card.card, 1);
       expect(card.opacity, 1);
       expect(card.depth, 0);
-      expect(card.centre.dx, closeTo(195 + placed.anchor.dx, 1e-9));
-      expect(card.centre.dy, closeTo(366.6 + placed.anchor.dy, 1e-9));
+      expect(tunnelIsCard(card), isTrue);
     });
 
     test('scales with the screen', () {
-      final card = at(z, size: const Size(780, 1560))!;
-      expect(card.scale, 2);
+      expect(at(z, size: const Size(780, 1560))!.scale, 2);
     });
 
-    test('is only a point of light while far away', () {
-      // Scale 2.4 / (r + 2.4) reaches 0.34 at r of about 4.66.
-      expect(at(z - 5), isNull);
-      final appearing = at(z - 3)!;
+    test('is only a point of light, at its own place, while far away', () {
+      final far = at(z - 5)!;
+      expect(far.card, 0);
+      expect(tunnelIsCard(far), isFalse);
+      final q = TunnelProjection(
+        size: tunnelDesignSize,
+        cameraZ: z - 5,
+      ).project(placed.single.anchor.dx, placed.single.anchor.dy, z);
+      expect(far.centre, Offset(q.x, q.y));
+      final appearing = at(z - 2.4)!;
       expect(appearing.opacity, inExclusiveRange(0, 1));
-      expect(appearing.scale, closeTo(2.4 / 5.4, 1e-9));
+      expect(appearing.card, inExclusiveRange(0, 1));
     });
 
-    test('fades out once it has passed, then is gone', () {
-      final passing = at(z + 0.36)!;
-      expect(passing.depth, closeTo(-0.36, 1e-9));
-      expect(passing.opacity, closeTo(0.625, 1e-9));
-      expect(passing.scale, greaterThan(1));
-      expect(at(z + 0.72), isNull);
-      expect(at(z + 3), isNull);
+    test('leaves quickly once it has passed', () {
+      expect(at(z + 0.1)!.opacity, 1);
+      expect(at(z + 0.5)!.opacity, inExclusiveRange(0, 1));
+      expect(at(z + 0.75), isNull);
     });
 
     test('is out of view past the far end', () {
-      final far = TunnelDepths(List.filled(52, 3));
-      final moment = _place([_moment('m', DateTime(2026, 6))]).single;
       expect(
-        tunnelCardPlacement(
-          moment,
+        tunnelLayout(
+          _place([_moment('m', DateTime(2026, 6))]),
           TunnelProjection(size: tunnelDesignSize, cameraZ: 0),
-          far,
+          TunnelDepths(List.filled(52, 3)),
         ),
-        isNull,
+        isEmpty,
       );
     });
-  });
 
-  group('tunnelFrontCard', () {
-    final depths = TunnelDepths(List.filled(52, 0.75));
-    final placed = _place([
-      _moment('near', DateTime(2026, 12, 15)),
-      _moment('middle', DateTime(2026, 12)),
-      _moment('far', DateTime(2026, 6)),
-    ]);
-    TunnelPlacedMoment byId(String id) =>
-        placed.singleWhere((p) => p.moment.id == id);
-
-    TunnelPlacedMoment? front(double cameraZ) => tunnelFrontCard(
-      placed,
-      TunnelProjection(size: tunnelDesignSize, cameraZ: cameraZ),
-      depths,
-    );
-
-    test('is the card in focus', () {
-      for (final id in ['near', 'middle', 'far']) {
-        expect(front(depths.zOf(byId(id).tau))?.moment.id, id);
+    test('keeps a card whole between the controls until it passes', () {
+      const phone = Size(390, 844);
+      for (final id in ['a', 'b', 'c', 'd', 'e', 'f', 'g']) {
+        final moments = _place([
+          _moment(id, DateTime(2026, 12), photoPath: '/a.jpg'),
+        ]);
+        final card = tunnelLayout(
+          moments,
+          TunnelProjection(
+            size: phone,
+            cameraZ: depths.zOf(moments.single.tau) - 0.2,
+          ),
+          depths,
+        )[id]!;
+        final rect = Rect.fromCenter(
+          center: card.centre,
+          width: tunnelPhotoCardSize.width * card.scale,
+          height: tunnelPhotoCardSize.height * card.scale,
+        );
+        expect(rect.left, greaterThanOrEqualTo(10 - 1e-9));
+        expect(rect.right, lessThanOrEqualTo(380 + 1e-9));
+        expect(rect.top, greaterThanOrEqualTo(tunnelTopBand - 1e-9));
+        expect(rect.bottom, lessThanOrEqualTo(844 - tunnelBottomBand + 1e-9));
       }
     });
 
-    test('of two cards equally legible, is the nearer', () {
-      // From now, both recent cards are fully opaque; "far" is not drawn.
-      expect(front(0)?.moment.id, 'near');
+    test('even a tiny screen has room for the card', () {
+      for (final size in const [Size(120, 80), Size(60, 500), Size.zero]) {
+        final card = at(z, size: size)!;
+        final half = tunnelCardSize.height * card.scale / 2;
+        expect(card.centre.dy - half, greaterThanOrEqualTo(0));
+        expect(card.centre.dy + half, lessThanOrEqualTo(size.height));
+      }
     });
 
-    test('the drawn cards are the ones with a placement, in date order', () {
-      List<String> drawn(double cameraZ) => [
-        for (final card in tunnelDrawnCards(
-          placed,
-          TunnelProjection(size: tunnelDesignSize, cameraZ: cameraZ),
-          depths,
-        ))
-          card.moment.id,
+    test('a card under a nearer one waits as a point until it has gone', () {
+      final pair = [
+        for (final (id, tau) in [('near', 2.0), ('behind', 2.6)])
+          TunnelPlacedMoment(
+            moment: _moment(id, DateTime(2026, 12, 8)),
+            tau: tau,
+            anchor: Offset.zero,
+            color: _pink,
+          ),
       ];
-      expect(drawn(0), ['near', 'middle']);
-      expect(drawn(depths.zOf(byId('far').tau)), ['far']);
-      expect(drawn(depths.total), isEmpty);
-    });
+      Map<String, TunnelPlacement> from(double cameraZ) => tunnelLayout(
+        pair,
+        TunnelProjection(size: tunnelDesignSize, cameraZ: cameraZ),
+        depths,
+      );
+      final near = depths.zOf(2);
+      final before = from(near);
+      expect(before['near']!.opacity, 1);
+      expect(tunnelIsCard(before['behind']), isFalse);
+      expect(before['behind']!.card, 0);
 
-    test(
-      'two cards at one timestamp are both drawn; the first is in front',
-      () {
-        final twins = _place([
-          _moment('first', DateTime(2026, 12, 15)),
-          _moment('second', DateTime(2026, 12, 15)),
-        ]);
-        final projection = TunnelProjection(
-          size: tunnelDesignSize,
-          cameraZ: depths.zOf(twins.first.tau),
+      final after = from(near + 0.73);
+      expect(after['near'], isNull);
+      expect(after['behind']!.opacity, greaterThan(0.5));
+
+      // Travelling through the hand-over, no card jumps.
+      var previous = before;
+      for (var step = 1; step <= 300; step++) {
+        final now = from(near + step * 0.0025);
+        for (final id in ['near', 'behind']) {
+          expect(
+            ((now[id]?.opacity ?? 0) - (previous[id]?.opacity ?? 0)).abs(),
+            lessThan(0.05),
+            reason: '$id at step $step',
+          );
+        }
+        previous = now;
+      }
+    });
+  });
+
+  test('overlap counts from nothing to a tenth of the covered card', () {
+    const card = Rect.fromLTWH(0, 0, 10, 10);
+    expect(tunnelOverlap(card, const Rect.fromLTWH(20, 0, 10, 10)), 0);
+    expect(tunnelOverlap(card, const Rect.fromLTWH(9.5, 0, 10, 10)), 0.5);
+    expect(tunnelOverlap(card, const Rect.fromLTWH(5, 0, 10, 10)), 1);
+    expect(tunnelOverlap(Rect.zero, card), 0);
+    // What lies under a card is dark until the card is nearly gone.
+    const over = Rect.fromLTWH(5, 0, 10, 10);
+    expect(tunnelFree(card, over, 1), 0);
+    expect(tunnelFree(card, over, 0.4), 0);
+    expect(tunnelFree(card, over, 0.2), 0.5);
+    expect(tunnelFree(card, over, 0), 1);
+  });
+
+  group('tunnelFrontCard', () {
+    TunnelPlacedMoment card(String id, double tau, double y) =>
+        TunnelPlacedMoment(
+          moment: _moment(id, DateTime(2026, 12)),
+          tau: tau,
+          anchor: Offset(0, y),
+          color: _pink,
         );
-        expect(
-          tunnelDrawnCards(twins, projection, depths).map((c) => c.moment.id),
-          ['first', 'second'],
-        );
-        expect(tunnelFrontCard(twins, projection, depths)?.moment.id, 'first');
-      },
+    final moments = [
+      card('near', 1, -140),
+      card('middle', 3, 120),
+      card('twin', 3, -10),
+      card('far', 29, 0),
+    ];
+    Map<String, TunnelPlacement> layout(double tau) => tunnelLayout(
+      moments,
+      TunnelProjection(size: tunnelDesignSize, cameraZ: depths.zOf(tau)),
+      depths,
     );
+    List<String> drawn(double tau) => [
+      for (final placed in tunnelDrawnCards(moments, layout(tau)))
+        placed.moment.id,
+    ];
+
+    test('of the cards drawn, is the most legible, then the nearer', () {
+      expect(drawn(0.5), ['near', 'middle', 'twin']);
+      expect(tunnelFrontCard(moments, layout(0.5))?.moment.id, 'near');
+      expect(drawn(3), ['middle', 'twin']);
+      expect(tunnelFrontCard(moments, layout(3))?.moment.id, 'middle');
+      expect(tunnelFrontCard(moments, layout(29))?.moment.id, 'far');
+    });
 
     test('is none where no card is drawn', () {
-      // Far behind the last card: every card has passed the camera.
-      expect(front(depths.total), isNull);
-      expect(
-        tunnelFrontCard(
-          const [],
-          TunnelProjection(size: tunnelDesignSize, cameraZ: 0),
-          depths,
-        ),
-        isNull,
-      );
+      expect(drawn(52), isEmpty);
+      expect(tunnelFrontCard(moments, layout(52)), isNull);
+      expect(tunnelFrontCard(const [], const {}), isNull);
     });
   });
 }

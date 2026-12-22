@@ -402,20 +402,31 @@ TunnelLabels tunnelTestLabels(TunnelScene scene, TunnelStyle style) =>
 /// Records what a tunnel painter draws, with the paint values as they were
 /// at the call (painters reuse their `Paint`).
 class TunnelRecordingCanvas implements Canvas {
-  /// The blend mode of each ribbon layer's paint.
-  final List<BlendMode> ribbons = [];
+  /// The blend mode of each mesh of light: walls, strands, month rings and
+  /// one ribbon per lit stretch of a current.
+  final List<BlendMode> meshes = [];
   final List<({Offset centre, double radius, BlendMode blendMode})> circles =
       [];
   final List<({Rect rect, Color color, bool shaded})> rects = [];
   final List<({Offset from, Offset to, Color color, double width})> lines = [];
 
-  /// Where each piece of text was painted, in the canvas at that moment.
+  /// Where each piece of text was painted, as moved by [translate].
   final List<Offset> texts = [];
   int layers = 0;
+  final List<Offset> _origins = [Offset.zero];
+
+  @override
+  void save() => _origins.add(_origins.last);
+
+  @override
+  void restore() => _origins.removeLast();
+
+  @override
+  void translate(double dx, double dy) => _origins.last += Offset(dx, dy);
 
   @override
   void drawVertices(Vertices vertices, BlendMode blendMode, Paint paint) =>
-      ribbons.add(paint.blendMode);
+      meshes.add(paint.blendMode);
 
   @override
   void drawCircle(Offset c, double radius, Paint paint) =>
@@ -428,6 +439,10 @@ class TunnelRecordingCanvas implements Canvas {
     shaded: paint.shader != null,
   ));
 
+  /// A bar of the year strip counts as its rectangle.
+  @override
+  void drawRRect(RRect rrect, Paint paint) => drawRect(rrect.outerRect, paint);
+
   @override
   void drawLine(Offset p1, Offset p2, Paint paint) => lines.add((
     from: p1,
@@ -437,10 +452,14 @@ class TunnelRecordingCanvas implements Canvas {
   ));
 
   @override
-  void drawParagraph(Paragraph paragraph, Offset offset) => texts.add(offset);
+  void drawParagraph(Paragraph paragraph, Offset offset) =>
+      texts.add(_origins.last + offset);
 
   @override
-  void saveLayer(Rect? bounds, Paint paint) => layers++;
+  void saveLayer(Rect? bounds, Paint paint) {
+    layers++;
+    save();
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;

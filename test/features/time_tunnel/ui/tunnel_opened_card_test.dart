@@ -7,6 +7,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
@@ -17,6 +18,7 @@ TunnelPlacedMoment _placed({
   String cue = 'Eleven seals before breakfast.',
   String? body = 'Four hours at the far shelf from first light.',
   TunnelMark mark = TunnelMark.none,
+  String? photoPath,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: 'seals',
@@ -26,6 +28,7 @@ TunnelPlacedMoment _placed({
     body: body,
     weight: 0.8,
     mark: mark,
+    photoPath: photoPath,
   ),
   tau: 6,
   anchor: Offset.zero,
@@ -72,7 +75,7 @@ void main() {
             ),
           ),
         ),
-        theme: ThemeData.dark(),
+        theme: ThemeData.light(),
         mediaQueryData: MediaQueryData(
           size: const Size(390, 780),
           disableAnimations: reduceMotion,
@@ -87,7 +90,7 @@ void main() {
   DesignSystemButtonVariant variant(WidgetTester tester, Finder button) =>
       tester.widget<DesignSystemButton>(button).variant;
 
-  testWidgets('shows the full text of the memory on light paper', (
+  testWidgets('shows the full text of the memory, dark like the scene', (
     tester,
   ) async {
     await open(tester, _placed());
@@ -109,9 +112,27 @@ void main() {
       find.text('A mark changes how much room a memory takes in memory time.'),
       findsOneWidget,
     );
-    // Paper is light even in the dark app.
     final context = tester.element(find.byType(TunnelOpenedCard));
-    expect(Theme.of(context).brightness, Brightness.light);
+    expect(Theme.of(context).brightness, Brightness.dark);
+    expect(find.byType(TunnelPhoto), findsNothing);
+  });
+
+  testWidgets('an event with a cover opens under its photo, on any screen', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    for (final size in [const Size(390, 844), const Size(700, 360)]) {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      await open(tester, _placed(photoPath: '/nowhere/seals.jpg'));
+      final photo = tester.getRect(find.byType(TunnelPhoto));
+      final title = tester.getRect(find.text('The far shelf at sunrise'));
+      expect(photo.height, greaterThan(40), reason: '$size');
+      expect(photo.bottom, lessThanOrEqualTo(title.top), reason: '$size');
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('falls back to the cue, or shows the title alone', (

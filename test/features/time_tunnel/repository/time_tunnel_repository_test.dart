@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +22,7 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/utils/color.dart';
 import 'package:lotti/utils/consts.dart';
+import 'package:lotti/utils/image_utils.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -92,9 +94,15 @@ JournalEntity _event(
   String? categoryId,
   bool private = false,
   MemoryMark? mark,
+  String? cover,
 }) => JournalEntity.event(
   meta: _meta(id, at, categoryId: categoryId, private: private, mark: mark),
-  data: EventData(title: 'Event $id', stars: 0, status: status),
+  data: EventData(
+    title: 'Event $id',
+    stars: 0,
+    status: status,
+    coverArtId: cover,
+  ),
 );
 
 JournalEntity _person(String id) => JournalEntity.relationship(
@@ -161,9 +169,10 @@ void main() {
     String fromId,
     String toId, {
     String type = 'basic',
+    DateTime? linkedAt,
   }) {
     final id = 'link-${linkCount++}';
-    final at = DateTime(2026, 6);
+    final at = linkedAt ?? DateTime(2026, 6);
     return bench.journalDb.upsertEntryLink(switch (type) {
       'project' => EntryLink.project(
         id: id,
@@ -575,6 +584,76 @@ void main() {
       expect(quiet.personIds, isEmpty);
       expect(quiet.mediaCount, 0);
       expect(quiet.oneLiner, isNull);
+    });
+
+    group('photo', () {
+      final day = DateTime(2026, 5, 13);
+
+      Future<String> photo(
+        String id, {
+        bool onDevice = true,
+        bool private = false,
+      }) async {
+        final image = testImageEntry.copyWith(
+          meta: _meta(id, day, private: private),
+          data: testImageEntry.data.copyWith(
+            imageDirectory: '/images/',
+            imageFile: '$id.jpg',
+          ),
+        );
+        await save(image);
+        final file = File(getFullImagePath(image));
+        if (onDevice) {
+          await file.create(recursive: true);
+          addTearDown(file.delete);
+        }
+        return file.path;
+      }
+
+      Future<String?> shown() async =>
+          event(await repository.load(_today), 'liftoff').photoPath;
+
+      test('is the one linked first, or the one the owner picked', () async {
+        await save(_event('liftoff', day));
+        final late = await photo('a-late');
+        final first = await photo('b-first');
+        await link('liftoff', 'a-late', linkedAt: DateTime(2026, 7));
+        await link('liftoff', 'b-first', linkedAt: DateTime(2026, 6));
+        expect(await shown(), first);
+
+        await save(_event('dinner', day, cover: 'a-late'));
+        await link('dinner', 'a-late', linkedAt: DateTime(2026, 7));
+        await link('dinner', 'b-first', linkedAt: DateTime(2026, 6));
+        final sources = await repository.load(_today);
+        expect(event(sources, 'dinner').photoPath, late);
+      });
+
+      test('is left out until its file is on this device', () async {
+        await save(_event('liftoff', day));
+        await photo('missing', onDevice: false);
+        await link('liftoff', 'missing');
+        expect(await shown(), isNull);
+      });
+
+      test('that is private shows only with private entries', () async {
+        await save(_event('liftoff', day));
+        final path = await photo('secret', private: true);
+        await link('liftoff', 'secret');
+        Future<void> showPrivateEntries({required bool status}) =>
+            bench.journalDb.upsertConfigFlag(
+              ConfigFlag(
+                name: privateFlag,
+                description: 'Show private entries?',
+                status: status,
+              ),
+            );
+        await showPrivateEntries(status: false);
+        expect(await shown(), isNull);
+
+        await showPrivateEntries(status: true);
+        showPrivate = true;
+        expect(await shown(), path);
+      });
     });
   });
 

@@ -5,11 +5,12 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The face of a moment up close: a date or kind line, the title and one
-/// cue line. A sheet of light paper in the dark, edged in the colour of the
-/// current it hangs on.
+/// cue line on dark glass, edged in the colour of the current it hangs on.
+/// An event with a cover photo is the photo, with its words along the foot.
 ///
 /// Laid out at its width in design units; the card layer scales it with
 /// distance, so the text stays crisp and upright.
@@ -19,11 +20,15 @@ class TunnelCard extends StatelessWidget {
     required this.order,
     required this.whenLine,
     required this.onTap,
+    this.loadPhoto = true,
     this.chosen = false,
     super.key,
   });
 
   final TunnelPlacedMoment placed;
+
+  /// Whether the card is near enough for its photo to be worth decoding.
+  final bool loadPhoto;
 
   /// Whether the keyboard has picked this card: it wears a ring.
   final bool chosen;
@@ -37,15 +42,23 @@ class TunnelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Paper is the light theme's surface, whatever the app theme: the card
-    // is the one lit thing you read.
-    const paper = dsTokensLight;
+    // The scene is dark whatever the app theme, and so are its cards.
+    const tokens = dsTokensDark;
     final moment = placed.moment;
-    final styles = paper.typography.styles;
-    final edge = moment.isSummary
-        ? paper.spacing.step3 - paper.spacing.step1
-        : paper.spacing.step2;
-    final radius = Radius.circular(paper.radii.s);
+    final photo = moment.photoPath;
+    final radius = BorderRadius.circular(tokens.radii.m);
+    final glass = Color.lerp(
+      tokens.colors.background.level01,
+      placed.color,
+      moment.isSummary ? 0.2 : 0.1,
+    )!;
+    final words = Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: tokens.spacing.step4,
+        vertical: tokens.spacing.step3,
+      ),
+      child: _Words(moment: moment, whenLine: whenLine, color: placed.color),
+    );
     return Semantics(
       button: true,
       label: '${moment.title}, $whenLine',
@@ -55,112 +68,137 @@ class TunnelCard extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          width: placed.cardWidth,
-          // Over the card, so the ring moves no text.
-          foregroundDecoration: chosen
-              ? BoxDecoration(
-                  border: Border.all(
-                    color: paper.colors.interactive.enabled,
-                    width: paper.spacing.step1,
-                  ),
-                  borderRadius: BorderRadius.all(radius),
-                )
-              : null,
+          width: placed.cardSize.width,
+          height: photo == null ? null : placed.cardSize.height,
+          clipBehavior: Clip.antiAlias,
+          // Over the card, so neither edge nor ring moves any text.
+          foregroundDecoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(
+              color: chosen
+                  ? tokens.colors.interactive.enabled
+                  : placed.color.withValues(alpha: 0.55),
+              width: chosen ? tokens.spacing.step1 : 1,
+            ),
+          ),
           decoration: BoxDecoration(
-            color: placed.color,
-            borderRadius: BorderRadius.all(radius),
+            color: glass.withValues(alpha: 0.92),
+            borderRadius: radius,
             boxShadow: [
               BoxShadow(
-                color: placed.color.withValues(alpha: 0.5),
-                blurRadius: 34,
-              ),
-              BoxShadow(
-                color: TunnelSceneHues.space.withValues(alpha: 0.45),
-                blurRadius: 30,
-                offset: const Offset(0, 10),
+                color: placed.color.withValues(alpha: 0.28),
+                blurRadius: 28,
               ),
             ],
           ),
-          // The edge in the current's colour: on the left of an event, a
-          // wider band across the top of a summary.
-          padding: moment.isSummary
-              ? EdgeInsets.only(top: edge)
-              : EdgeInsets.only(left: edge),
-          child: Container(
-            decoration: BoxDecoration(
-              color: paper.colors.background.level01,
-              borderRadius: moment.isSummary
-                  ? BorderRadius.vertical(bottom: radius)
-                  : BorderRadius.horizontal(right: radius),
-            ),
-            padding: EdgeInsets.symmetric(
-              horizontal: paper.spacing.step4,
-              vertical: paper.spacing.step3,
-            ),
-            child: Stack(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+          child: photo == null
+              ? words
+              : Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Text(
-                      whenLine,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: styles.others.caption.copyWith(
-                        color: paper.colors.text.mediumEmphasis,
-                      ),
-                    ),
-                    SizedBox(height: paper.spacing.step1),
-                    Text(
-                      moment.title,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          (moment.isSummary
-                                  ? styles.subtitle.subtitle1
-                                  : styles.subtitle.subtitle2)
-                              .copyWith(color: paper.colors.text.highEmphasis),
-                    ),
-                    if (moment.cue.isNotEmpty) ...[
-                      SizedBox(height: paper.spacing.step1),
-                      Text(
-                        moment.cue,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: styles.others.caption.copyWith(
-                          color: paper.colors.text.highEmphasis,
-                          fontStyle: FontStyle.italic,
+                    if (loadPhoto) TunnelPhoto(path: photo),
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              TunnelSceneHues.space.withValues(alpha: 0),
+                              TunnelSceneHues.space.withValues(alpha: 0.72),
+                              TunnelSceneHues.space.withValues(alpha: 0.9),
+                            ],
+                            stops: const [0, 0.45, 1],
+                          ),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.only(top: tokens.spacing.step5),
+                          child: words,
                         ),
                       ),
-                    ],
+                    ),
                   ],
                 ),
-                if (moment.mark == TunnelMark.mattered)
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    child: Container(
-                      width: paper.spacing.step3,
-                      height: paper.spacing.step3,
-                      decoration: BoxDecoration(
-                        color: placed.color,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: paper.colors.text.highEmphasis,
-                          width: paper.spacing.step1,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
         ),
       ),
+    );
+  }
+}
+
+class _Words extends StatelessWidget {
+  const new({
+    required this.moment,
+    required this.whenLine,
+    required this.color,
+  });
+
+  final TunnelMoment moment;
+  final String whenLine;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    const tokens = dsTokensDark;
+    final styles = tokens.typography.styles;
+    final onPhoto = moment.photoPath != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                whenLine,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: styles.others.caption.copyWith(
+                  color: Color.lerp(
+                    color,
+                    tokens.colors.text.highEmphasis,
+                    0.35,
+                  ),
+                ),
+              ),
+            ),
+            if (moment.mark == TunnelMark.mattered)
+              Container(
+                width: tokens.spacing.step3,
+                height: tokens.spacing.step3,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: tokens.colors.text.highEmphasis),
+                ),
+              ),
+          ],
+        ),
+        SizedBox(height: tokens.spacing.step1),
+        Text(
+          moment.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style:
+              (moment.isSummary
+                      ? styles.subtitle.subtitle1
+                      : styles.subtitle.subtitle2)
+                  .copyWith(color: tokens.colors.text.highEmphasis),
+        ),
+        if (moment.cue.isNotEmpty) ...[
+          SizedBox(height: tokens.spacing.step1),
+          Text(
+            moment.cue,
+            maxLines: onPhoto ? 1 : 2,
+            overflow: TextOverflow.ellipsis,
+            style: styles.others.caption.copyWith(
+              color: tokens.colors.text.mediumEmphasis,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -195,17 +233,82 @@ class TunnelCardLayer extends StatelessWidget {
       delegate: TunnelCardFlowDelegate(scene: scene, motion: motion),
       children: [
         for (final (order, placed) in scene.moments.indexed)
-          TunnelCard(
+          _NearCard(
             key: ValueKey(placed.moment.id),
             placed: placed,
-            order: order,
-            chosen: placed.moment.id == chosenId,
-            whenLine: whenLineFor(placed.moment),
-            onTap: () => onOpen(placed),
+            motion: motion,
+            builder: (near) => TunnelCard(
+              placed: placed,
+              order: order,
+              loadPhoto: near,
+              chosen: placed.moment.id == chosenId,
+              whenLine: whenLineFor(placed.moment),
+              onTap: () => onOpen(placed),
+            ),
           ),
       ],
     );
   }
+}
+
+/// Rebuilds its card only when it comes near enough to need its photo, or
+/// has gone far enough to let it go: a year of photos is never in memory at
+/// once.
+class _NearCard extends StatefulWidget {
+  const new({
+    required this.placed,
+    required this.motion,
+    required this.builder,
+    super.key,
+  });
+
+  final TunnelPlacedMoment placed;
+  final TunnelMotionController motion;
+  final Widget Function(bool near) builder;
+
+  @override
+  State<_NearCard> createState() => _NearCardState();
+}
+
+class _NearCardState extends State<_NearCard> {
+  late bool _near = _isNear();
+
+  bool _isNear() {
+    if (widget.placed.moment.photoPath == null) return false;
+    final motion = widget.motion;
+    final r = widget.placed.depthIn(motion.depths) - motion.cameraZ;
+    return r > -tunnelEyeDistance && r < tunnelFarDepth / 2;
+  }
+
+  void _check() {
+    final near = _isNear();
+    if (near != _near) setState(() => _near = near);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.motion.addListener(_check);
+  }
+
+  @override
+  void didUpdateWidget(_NearCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.motion != widget.motion) {
+      oldWidget.motion.removeListener(_check);
+      widget.motion.addListener(_check);
+    }
+    _near = _isNear();
+  }
+
+  @override
+  void dispose() {
+    widget.motion.removeListener(_check);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_near);
 }
 
 class TunnelCardFlowDelegate extends FlowDelegate {
@@ -219,51 +322,34 @@ class TunnelCardFlowDelegate extends FlowDelegate {
 
   @override
   BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
-      BoxConstraints.tightFor(width: scene.moments[i].cardWidth);
+      BoxConstraints.tightFor(width: scene.moments[i].cardSize.width);
 
   @override
   void paintChildren(FlowPaintingContext context) {
     final depths = motion.depths;
-    final projection = TunnelProjection(
-      size: context.size,
-      cameraZ: depths.zOf(motion.tau),
+    final layout = tunnelLayout(
+      scene.moments,
+      TunnelProjection(
+        size: context.size,
+        cameraZ: depths.zOf(motion.tau),
+      ),
+      depths,
     );
-    final visible =
-        <
-          ({
-            int index,
-            Offset centre,
-            double scale,
-            double opacity,
-            double depth,
-          })
-        >[];
-    for (var i = 0; i < scene.moments.length; i++) {
-      final placement = tunnelCardPlacement(
-        scene.moments[i],
-        projection,
-        depths,
-      );
-      if (placement == null) continue;
-      visible.add((
-        index: i,
-        centre: placement.centre,
-        scale: placement.scale,
-        opacity: placement.opacity,
-        depth: placement.depth,
-      ));
-    }
-    // Far cards first, so the nearest lies on top and takes the tap.
-    visible.sort((a, b) => b.depth.compareTo(a.depth));
-    for (final card in visible) {
-      final size = context.getChildSize(card.index)!;
+    final visible = [
+      for (final (index, placed) in scene.moments.indexed)
+        if (layout[placed.moment.id] case final at? when tunnelIsCard(at))
+          (index: index, at: at),
+      // Far cards first, so the nearest lies on top and takes the tap.
+    ]..sort((a, b) => b.at.depth.compareTo(a.at.depth));
+    for (final (:index, :at) in visible) {
+      final size = context.getChildSize(index)!;
       context.paintChild(
-        card.index,
-        opacity: card.opacity,
-        transform: Matrix4.diagonal3Values(card.scale, card.scale, 1)
+        index,
+        opacity: at.opacity,
+        transform: Matrix4.diagonal3Values(at.scale, at.scale, 1)
           ..setTranslationRaw(
-            card.centre.dx - size.width * card.scale / 2,
-            card.centre.dy - size.height * card.scale / 2,
+            at.centre.dx - size.width * at.scale / 2,
+            at.centre.dy - size.height * at.scale / 2,
             0,
           ),
       );

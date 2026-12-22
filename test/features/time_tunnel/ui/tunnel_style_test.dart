@@ -20,8 +20,6 @@ void main() {
     // A dark halo keeps a name readable over its own ribbon.
     expect(style.nameStyle.shadows, hasLength(2));
     expect(style.monthStyle.color, dsTokensDark.colors.text.mediumEmphasis);
-    expect(style.quietBar, dsTokensDark.colors.text.lowEmphasis);
-    expect(style.richBar, isNot(style.quietBar));
   });
 
   test('a week is lit cool when weak and warm when strong', () {
@@ -33,6 +31,36 @@ void main() {
     expect(middle.r, inExclusiveRange(style.cool.r, style.warm.r));
     expect(middle.b, inExclusiveRange(style.warm.b, style.cool.b));
     expect(style.ambient(0.4, gain: 2), isNot(middle));
+  });
+
+  test('each season has its own walls, blended without going grey', () {
+    for (final (season, date) in [
+      (0, DateTime(2026, 1, 16)),
+      (1, DateTime(2026, 4, 17)),
+      (2, DateTime(2026, 7, 17)),
+      (3, DateTime(2026, 10, 16)),
+    ]) {
+      final walls = style.season(date);
+      final own = TunnelSceneHues.seasons[season];
+      expect(walls.body.r, closeTo(own.body.r, 0.03), reason: '$date');
+      expect(walls.body.g, closeTo(own.body.g, 0.03), reason: '$date');
+      expect(walls.crest.b, closeTo(own.crest.b, 0.03), reason: '$date');
+    }
+    var previous = style.season(DateTime(2025, 12, 31));
+    for (var day = 0; day < 366; day++) {
+      final walls = style.season(DateTime(2026, 1, 1 + day));
+      // Clear all year, and with no jump from one day to the next, the turn
+      // of the year included.
+      expect(HSVColor.fromColor(walls.body).saturation, greaterThan(0.6));
+      for (final (a, b) in [
+        (walls.body.r, previous.body.r),
+        (walls.body.g, previous.body.g),
+        (walls.body.b, previous.body.b),
+      ]) {
+        expect((a - b).abs(), lessThan(0.08), reason: 'day $day');
+      }
+      previous = walls;
+    }
   });
 
   test('a colour is lifted toward white light', () {

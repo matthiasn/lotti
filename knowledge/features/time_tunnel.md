@@ -5,7 +5,7 @@ description: One year of the journal as a scene to travel through. Where each dr
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-12-21T20:20:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-22T12:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -36,6 +36,18 @@ sources:
     resource: ../../lib/features/time_tunnel/ui/tunnel_light_painter.dart
     title: TunnelLightPainter — everything made of light
     last_modified: 2026-12-21
+  - id: moments
+    resource: ../../lib/features/time_tunnel/logic/tunnel_moments.dart
+    title: placeTunnelMoments and tunnelLayout — where a memory sits, and which ones are cards
+    last_modified: 2026-12-22
+  - id: scene
+    resource: ../../lib/features/time_tunnel/logic/tunnel_scene.dart
+    title: TunnelScene — what does not change while travelling
+    last_modified: 2026-12-22
+  - id: cover
+    resource: ../../lib/logic/event_cover.dart
+    title: defaultEventCover — the cover rule shared with Events
+    last_modified: 2026-12-22
   - id: metadata
     resource: ../../lib/classes/journal_entities.dart
     title: Metadata.memoryMark
@@ -81,7 +93,8 @@ flowchart LR
   watch the databases; a change made elsewhere shows on the next visit.
 - **`TunnelScene`** is built once per loaded year and holds what does not
   change while travelling: the current paths, the placed moments, the month
-  starts and the dust.
+  starts, the dust, the strands on the walls and the colour of each week on
+  the year strip.
 - **`TunnelMotionController`** owns the position in time. The painter and the
   card layer repaint from it through `Listenable`, without rebuilding widgets.
 
@@ -97,6 +110,9 @@ flowchart LR
 | Moment on a current | The event is linked to a task of the project. For a trip, the event shares the trip's category while the trip is under way |
 | Summary | The end of a project or trip inside the year |
 | Cue and full text | `oneLiner` and `tldr` of the current report of the entry's event or project agent |
+| Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
+| Colour of the walls | The date in focus alone: `TunnelStyle.season` blends the four `TunnelSceneHues.seasons` |
+| Colour of a week on the year strip | Its weightiest moment, else a trip under way, else its season, dimmed |
 | Scene warmth | Daily `cumulative_step_count` entries, as a weekly average |
 | Colour | A project or trip takes its category colour; a person takes `PersonaAccentHues.forId` |
 
@@ -137,6 +153,10 @@ front of the plane in focus, so that plane projects at scale 1. The whole scene
 sways on two slow sines of depth, which is what makes it read as a tunnel
 instead of a straight corridor.
 
+**A window wider than a phone is filled, not stretched.** One scale serves
+both axes. The walls and the dust reach out to the edges (`projectWall`);
+currents and memories take part of the extra width (`project`).
+
 The property tests in `tunnel_depth_test.dart` and
 `tunnel_projection_test.dart` hold the invariants: `zOf` and `tauOf` are
 inverses, depth never decreases with time, both modes have the same total, and
@@ -165,10 +185,12 @@ at once.
 
 # What is painted and what is a widget
 
-`TunnelLightPainter` paints space, the glow, the dust, the currents, the
-contact beads, the threads from a moment to its card, the month names and the
-current names. A current is four additive ribbon passes drawn with
-`drawVertices`. Text is laid out once per scene in `TunnelLabels`, not per
+`TunnelLightPainter` paints space, the light at the far end, the walls, the
+month rings, the dust, the currents, the contact beads, the points of light
+with their threads, the month names and the current names. The walls, their
+strands, each ring and each ribbon are one `drawVertices` call of added light,
+with the soft edge in the vertex colours instead of a blur. A fling draws the
+dust out into streaks by its speed. Text is laid out once per scene in `TunnelLabels`, not per
 frame.
 
 Cards are widgets, because they hold text that must scale, wrap and be read by
@@ -179,8 +201,26 @@ the semantics tree, and each card carries an `OrdinalSortKey` of its place in
 the year, so a screen reader reaches every memory in date order wherever the
 cards float on screen.
 
-On a window wider than a phone the scene keeps an upright shape and is
-centred, with its sides fading into the dark.
+Cards are dark glass in both app themes, because the scene is always dark.
+`TunnelPhoto` decodes a cover at 1080 px at most, and a card holds its photo
+only while it is within half the far depth, so a year of photos is never in
+memory at once.
+
+# Which memories are cards
+
+`tunnelLayout` is the one place that decides it. The card layer, the painter
+and the keyboard all read its result.
+
+- A memory is a point of light until it is near (`tunnelCardAppearScale`),
+  then turns into its card, and flies off once passed.
+- **The nearer card wins.** A card that would lie under it stays a point until
+  the nearer one is nearly gone. Names give way to cards by the same rule.
+- **Memories of the same days are placed apart**, by `placeTunnelMoments`: the
+  first spot that is clear of every card near it in depth. When the screen is
+  full there, the card moves a step along the path (`TunnelPlacedMoment.shift`)
+  and gets its turn after the others. Without this two memories of one day
+  could hide each other for good, since neither passes first. The shift points
+  away from the nearer end of the year, so the camera can always get there.
 
 # The memory mark
 
@@ -247,3 +287,7 @@ flowchart LR
   year, month and day.
 - **Work and private projects look alike.** Nothing in the schema tells them
   apart.
+- **More than about a dozen memories within a week** use up the steps along
+  the path, and some then share a spot.
+- **A large text size** makes a card taller than the room the layout keeps for
+  it, so its lower edge can reach over a neighbour.

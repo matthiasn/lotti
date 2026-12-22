@@ -26,8 +26,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A stack of three layers: a painter for everything made of light, real
 /// widgets for the cards, and the controls on top. The scene is dark
-/// whatever the app theme, and phone-shaped: on a wide window it stays an
-/// upright column in the middle.
+/// whatever the app theme and fills any window.
 class TimeTunnelPage extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -48,10 +47,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   String? _chosenId;
   TunnelLabels? _labels;
   Object? _labelsKey;
-
-  /// A window wider than this is pillarboxed to [_stageAspect].
-  static const double _widestFullBleedAspect = 0.62;
-  static const double _stageAspect = 9 / 18.5;
 
   @override
   void initState() {
@@ -161,22 +156,17 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       final scene = _scene;
       final size = node.context?.size;
       if (scene == null || size == null) return KeyEventResult.ignored;
-      final projection = TunnelProjection(
-        size: size,
-        cameraZ: _motion.cameraZ,
-      );
-      final drawn = tunnelDrawnCards(
+      final layout = tunnelLayout(
         scene.moments,
-        projection,
+        TunnelProjection(size: size, cameraZ: _motion.cameraZ),
         _motion.depths,
       );
+      final drawn = tunnelDrawnCards(scene.moments, layout);
       if (drawn.isEmpty) return KeyEventResult.ignored;
       final picked = drawn.indexWhere((p) => p.moment.id == _chosenId);
       final at = picked >= 0
           ? picked
-          : drawn.indexOf(
-              tunnelFrontCard(drawn, projection, _motion.depths)!,
-            );
+          : drawn.indexOf(tunnelFrontCard(drawn, layout)!);
       if (opens) {
         if (event is! KeyRepeatEvent) _open(drawn[at]);
       } else {
@@ -223,25 +213,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
           label: context.messages.timeTunnelTitle,
           child: Scaffold(
             backgroundColor: TunnelSceneHues.space,
-            body: LayoutBuilder(
-              builder: (context, constraints) {
-                final wide =
-                    constraints.maxWidth / constraints.maxHeight >
-                    _widestFullBleedAspect;
-                final stage = Builder(
-                  builder: (context) => scene == null
-                      ? _TunnelPlaceholder(failed: year.hasError)
-                      : _stage(context, scene, fadeSides: wide),
-                );
-                return wide
-                    ? Center(
-                        child: AspectRatio(
-                          aspectRatio: _stageAspect,
-                          child: ClipRect(child: stage),
-                        ),
-                      )
-                    : stage;
-              },
+            body: Builder(
+              builder: (context) => scene == null
+                  ? _TunnelPlaceholder(failed: year.hasError)
+                  : _stage(context, scene),
             ),
           ),
         ),
@@ -249,11 +224,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     );
   }
 
-  Widget _stage(
-    BuildContext context,
-    TunnelScene scene, {
-    required bool fadeSides,
-  }) {
+  Widget _stage(BuildContext context, TunnelScene scene) {
     final tokens = context.designTokens;
     final labels = _labelsFor(context, scene);
     final inset = MediaQuery.paddingOf(context);
@@ -304,26 +275,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                 ),
               ),
             ),
-            // As a column in a wide window, the light and the cards fade
-            // out at the sides instead of ending on an edge.
-            if (fadeSides)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          TunnelSceneHues.space,
-                          TunnelSceneHues.space.withValues(alpha: 0),
-                          TunnelSceneHues.space.withValues(alpha: 0),
-                          TunnelSceneHues.space,
-                        ],
-                        stops: const [0, 0.14, 0.86, 1],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             // The controls sit over soft dark gradients, which let drags
             // through to the scene.
             _shade(top: true, height: inset.top + tokens.spacing.step12),

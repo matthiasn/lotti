@@ -14,8 +14,6 @@ class TunnelStyle {
     required this.light,
     required this.nameStyle,
     required this.monthStyle,
-    required this.quietBar,
-    required this.richBar,
   });
 
   /// The scene is dark whatever the app theme, so it reads the dark tokens.
@@ -34,12 +32,6 @@ class TunnelStyle {
         ],
       ),
       monthStyle: caption.copyWith(color: tokens.colors.text.mediumEmphasis),
-      quietBar: tokens.colors.text.lowEmphasis,
-      richBar: Color.lerp(
-        TunnelSceneHues.cool,
-        tokens.colors.text.highEmphasis,
-        0.6,
-      )!,
     );
   }
 
@@ -53,14 +45,40 @@ class TunnelStyle {
   final TextStyle nameStyle;
   final TextStyle monthStyle;
 
-  /// The year strip's bars: a routine week, and a week with something in it.
-  final Color quietBar;
-  final Color richBar;
-
   /// The light of a week at [level]: cool and thin when low, warm when
   /// strong.
   Color ambient(double level, {double gain = 1.15}) =>
       Color.lerp(cool, warm, tunnelSmoothStep(level * gain))!;
+
+  /// The colours of the walls on [date]: each season's own in its middle,
+  /// blended in between.
+  ({Color body, Color crest}) season(DateTime date) {
+    const seasons = TunnelSceneHues.seasons;
+    final day = date.difference(DateTime(date.year)).inHours / 24;
+    // The first season peaks in mid-January.
+    final at = (day - 15) / 365 * seasons.length;
+    final from = seasons[at.floor() % seasons.length];
+    final to = seasons[(at.floor() + 1) % seasons.length];
+    final f = tunnelSmoothStep(at - at.floor());
+    return (
+      body: _alongTheHues(from.body, to.body, f),
+      crest: _alongTheHues(from.crest, to.crest, f),
+    );
+  }
+
+  /// Blends the short way around the colour wheel, so the colours between
+  /// two seasons are as clear as the seasons; a plain blend goes grey.
+  static Color _alongTheHues(Color from, Color to, double t) {
+    final a = HSVColor.fromColor(from);
+    final b = HSVColor.fromColor(to);
+    final turn = (b.hue - a.hue + 540) % 360 - 180;
+    return HSVColor.fromAHSV(
+      1,
+      (a.hue + turn * t) % 360,
+      a.saturation + (b.saturation - a.saturation) * t,
+      a.value + (b.value - a.value) * t,
+    ).toColor();
+  }
 
   /// [color] lifted the share [amount] toward white light.
   Color lifted(Color color, double amount) => Color.lerp(color, light, amount)!;

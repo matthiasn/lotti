@@ -79,6 +79,9 @@ class TunnelMotionController extends ChangeNotifier {
 
   bool get isAnimating => _ticker.isActive;
 
+  /// How fast a fling is carrying the traveller, in depth per second.
+  double get speed => _dragging ? 0 : _velocity.abs();
+
   /// With animations disabled in system settings, travel stops on release
   /// and depth changes apply at once.
   void setReduceMotion({required bool value}) {

@@ -33,6 +33,7 @@ import 'package:lotti/features/relationships/state/entry_people_providers.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_picker_sheet.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/logic/event_cover.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/themes/theme.dart';

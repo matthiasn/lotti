@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:lotti/classes/agents/agent_constants.dart';
@@ -13,9 +14,11 @@ import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/logic/event_cover.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/signals/signal_day_buckets.dart';
 import 'package:lotti/utils/color.dart';
+import 'package:lotti/utils/image_utils.dart';
 
 /// The stored key of the daily step count, the first scene goal.
 const String tunnelStepCountType = 'cumulative_step_count';
@@ -101,6 +104,7 @@ class TimeTunnelRepository {
         for (final task in entries.whereType<Task>()) task.meta.id,
     };
     final projectByTask = await _db.getProjectIdMapForTasks(taskIds);
+    final photoLinks = await _photoLinkTimes(linked);
 
     return TunnelSources(
       now: now,
@@ -147,6 +151,7 @@ class TimeTunnelRepository {
             projectByTask,
             peopleByEvent[event.meta.id] ?? const [],
             eventReports[event.meta.id],
+            photoLinks[event.meta.id] ?? const {},
           ),
       ],
     );
@@ -209,7 +214,16 @@ class TimeTunnelRepository {
     Map<String, String> projectByTask,
     List<String> personIds,
     AgentReportEntity? report,
+    Map<String, DateTime> photoLinkedAt,
   ) {
+    final images = linked.whereType<JournalImage>();
+    // The cover the Events pages show: the owner's pick, or the photo linked
+    // first.
+    final cover =
+        images
+            .where((image) => image.meta.id == event.data.coverArtId)
+            .firstOrNull ??
+        defaultEventCover(images, linkedAt: photoLinkedAt);
     String? projectId;
     var media = 0;
     for (final entry in linked) {
@@ -227,7 +241,34 @@ class TimeTunnelRepository {
       summary: _text(report?.tldr),
       mediaCount: media,
       color: category?.color == null ? null : colorFromCssHex(category!.color),
+      photoPath: cover == null ? null : _photoOnDevice(cover),
     );
+  }
+
+  /// Where [image] is stored, or null while its file has not synced: the
+  /// event then keeps its plain card.
+  String? _photoOnDevice(JournalImage image) {
+    final path = getFullImagePath(image);
+    return File(path).existsSync() ? path : null;
+  }
+
+  /// When each photo was linked to each event that has more than one.
+  Future<Map<String, Map<String, DateTime>>> _photoLinkTimes(
+    Map<String, List<JournalEntity>> linked,
+  ) async {
+    final several = [
+      for (final MapEntry(:key, :value) in linked.entries)
+        if (value.whereType<JournalImage>().length > 1) key,
+    ];
+    final times = <String, List<(String, DateTime)>>{};
+    for (final chunk in _chunks(several)) {
+      for (final link in await _db.linksFromIds(chunk).get()) {
+        if (entryLinkedAt(link) case final linkedAt?) {
+          times.putIfAbsent(link.fromId, () => []).add((link.toId, linkedAt));
+        }
+      }
+    }
+    return times.map((id, links) => MapEntry(id, earliestLinkTimes(links)));
   }
 
   static String? _text(String? value) {

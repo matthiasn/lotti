@@ -80,6 +80,7 @@ class TunnelEventSource {
     this.summary,
     this.mediaCount = 0,
     this.color,
+    this.photoPath,
   });
 
   final String id;
@@ -98,6 +99,9 @@ class TunnelEventSource {
 
   /// Recordings and photos linked to the event.
   final int mediaCount;
+
+  /// The event's cover photo on this device.
+  final String? photoPath;
 }
 
 /// Everything read from the device for one year.
@@ -379,6 +383,7 @@ TunnelYear buildTunnelYear(
         body: event.summary,
         weight: tunnelEventWeight(event.mediaCount),
         color: event.color,
+        photoPath: event.photoPath,
         mark: sources.marks[event.id] ?? TunnelMark.none,
       ),
     );

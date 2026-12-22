@@ -2,7 +2,8 @@
 
 The time tunnel shows the last year as a place to travel through instead of a
 list to scroll. Projects, trips and people run through dark space as currents
-of light, and the events that happened along them float past as cards. It is
+of light, and the events that happened along them float past as cards, with their
+photo where they have one. The walls glow in the colours of the season. It is
 read-only, works offline, and sits behind the **Time tunnel** config flag.
 
 ## What it does for the user
@@ -16,8 +17,10 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   brightens in the weeks it took time and ends where it was finished. A person
   is a current that lights up at each contact and joins a trip they came
   along on.
-- **Lets a memory be read.** A card carries a title and one cue line; tapping
-  it opens the full text. A finished project or trip leaves a summary card
+- **Lets a memory be read.** A card carries a title and one cue line, over the
+  event's cover photo when it has one; tapping it opens the full text under
+  the photo. Cards never lie over each other: a memory behind another waits as
+  a point of light until its turn. A finished project or trip leaves a summary card
   where it ends.
 - **Stretches the weeks that held more.** In memory time a full week takes
   more room than an empty one; calendar time gives every week the same room.
@@ -25,8 +28,11 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
 - **Lets the user say what mattered.** A memory can be marked *This one
   mattered* or *Shrink this*. The mark changes the room its week takes in
   memory time, and it travels to the user's other devices with the entry.
-- **Follows the steps of the week.** The scene is warmer in weeks with more
-  walking and cooler in weeks with less.
+- **Shows where in the year you are.** Rings of light mark the months, the
+  walls drift from winter blue through spring green and summer coral to autumn
+  violet, and the year strip takes the colour of what stood out each week.
+- **Follows the steps of the week.** The light at the far end is warmer in
+  weeks with more walking and cooler in weeks with less.
 
 With **reduce motion** on, travel stops when the finger lifts, the switch
 between memory and calendar time applies at once, and a card opens with a
@@ -51,7 +57,7 @@ lib/features/time_tunnel/
 ├── logic/        depth, projection, currents, card placement, the builder
 ├── repository/   reads the year, saves a mark
 ├── state/        the loaded year, and travel through it
-└── ui/           page, light painter, cards, opened card, controls
+└── ui/           page, light painter, cards, photo, opened card, controls
 ```
 
 How it works at runtime is in the

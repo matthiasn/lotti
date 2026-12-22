@@ -57,6 +57,30 @@ void main() {
     expect(origin.y, closeTo(733.2, 1e-9));
   });
 
+  test('a wide window spreads the scene out without stretching it', () {
+    final phone = TunnelProjection(size: tunnelDesignSize, cameraZ: 3);
+    expect(phone.wallSpread, 1);
+    expect(phone.spread, 1);
+    expect(phone.projectWall(50, 20, 6), phone.project(50, 20, 6));
+
+    // Three design frames side by side.
+    final wide = TunnelProjection(size: const Size(1170, 780), cameraZ: 3);
+    expect(wide.unitX, 1);
+    expect(wide.unitX, wide.unitY);
+    expect(wide.wallSpread, 3);
+    expect(wide.spread, closeTo(1.9, 1e-9));
+    // The walls reach the edges; what floats inside keeps closer.
+    expect(wide.projectWall(195, 0, 3).x, closeTo(1170, 1e-9));
+    expect(wide.project(195, 0, 3).x, closeTo(585 + 195 * 1.9, 1e-9));
+
+    // A tall screen is set by its width.
+    expect(
+      TunnelProjection(size: const Size(195, 780), cameraZ: 0).unitX,
+      0.5,
+    );
+    expect(TunnelProjection(size: Size.zero, cameraZ: 0).wallSpread, 1);
+  });
+
   test('farther things are smaller and drift with the bend', () {
     final projection = TunnelProjection(size: tunnelDesignSize, cameraZ: 0);
     final near = projection.project(100, 0, 0);

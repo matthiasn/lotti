@@ -283,7 +283,8 @@ as a choice, not as a propagation failure.
 
 **Cover art becomes automatic then explicit**: while there is no linked photo,
 an "add cover photo" action opens the create-entry menu; the **first photo
-added** (`defaultEventCover`: the earliest *link* to this event — the page
+added** (`defaultEventCover` in `lib/logic/event_cover.dart`, which the time
+tunnel shares: the earliest *link* to this event — the page
 and `LinkedEventCard` read their links' `createdAt` from
 `linkedEntriesControllerProvider`, the overview the same serialized
 `EntryLink` time from its `LinkedDbEntry` rows (the `created_at` column keeps

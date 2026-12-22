@@ -125,4 +125,14 @@ abstract final class TunnelSceneHues {
 
   /// The glow and dust of a week at the goal.
   static const Color warm = Color(0xFFFFC480);
+
+  /// The aurora on the walls, by season from mid-January on: the body of
+  /// the curtain and its crest. Hand-authored with the scene; the walls
+  /// blend from one season into the next.
+  static const List<({Color body, Color crest})> seasons = [
+    (body: Color(0xFF2F6BFF), crest: Color(0xFF8E7BFF)),
+    (body: Color(0xFF17C39A), crest: Color(0xFF4FD8FF)),
+    (body: Color(0xFFFF8A4C), crest: Color(0xFFFFD27A)),
+    (body: Color(0xFFB13DFF), crest: Color(0xFFFF6BA8)),
+  ];
 }

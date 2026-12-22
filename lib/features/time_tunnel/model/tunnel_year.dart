@@ -139,6 +139,7 @@ class TunnelMoment {
     this.summaryKind,
     this.span,
     this.color,
+    this.photoPath,
     this.mark = TunnelMark.none,
   });
 
@@ -164,6 +165,9 @@ class TunnelMoment {
   /// The colour of a moment that hangs on no current. Null takes the
   /// scene's neutral light.
   final Color? color;
+
+  /// The event's cover photo on this device. Null without one.
+  final String? photoPath;
 
   /// Computed weight before the owner's mark, 0.5 to 1.
   final double weight;
