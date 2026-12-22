@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
 import 'package:lotti/features/agents/state/template_query_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
@@ -115,51 +115,43 @@ dailyOsTranscriptionTargetProvider = FutureProvider(
   name: 'dailyOsTranscriptionTargetProvider',
 );
 
-/// The model that corrects a Daily OS capture's transcript against the
+/// The model that checks a Daily OS capture's transcript against the
 /// speech dictionary: the planner profile's audio post-processing route —
 /// its own slot, or its thinking model — when that model can call the
 /// correction tool. Null otherwise, and when the profile names a
-/// post-processing model this device cannot resolve: the capture then keeps
-/// the engine's words, corrected by sound and spelling only.
+/// post-processing model this device cannot resolve: corrections are then
+/// proposed by sound and spelling only.
 final FutureProvider<DailyOsTranscriptionTarget?>
 dailyOsTranscriptCorrectionTargetProvider = FutureProvider(
   (ref) async => (await _dayAgentProfile(ref))?.transcriptCorrectionRoute,
   name: 'dailyOsTranscriptCorrectionTargetProvider',
 );
 
-/// [transcript] corrected against the speech dictionary when a speech-to-text
-/// engine heard it — such an engine cannot read the dictionary, while a
-/// multimodal model spelled its terms as given — and [correctionTarget]
-/// names a model to correct it with. [heardBy] is the explicit target the
-/// transcription ran on; without one, the route discovery chose is read
-/// back from [transcriber]. Otherwise, or when anything fails, the words as
-/// heard. Shared by the foreground capture and the outbox's retries, so a
-/// retried capture is corrected too. [attributionSession] is the
-/// transcription's, which the correction's cost joins.
-Future<String> correctHeardTranscript({
+/// The corrections proposed for [transcript], for the user to decide on: by
+/// sound and spelling always, and by a model when a speech-to-text engine
+/// heard it — such an engine cannot read the speech dictionary, while a
+/// multimodal model spelled its terms as given — and [correctionTarget] names
+/// one. [heardBy] is the explicit target the transcription ran on; without
+/// one, the route discovery chose is read back from [transcriber].
+Future<List<TranscriptCorrection>> proposeHeardCorrections({
   required AudioTranscriptionService transcriber,
   required String transcript,
   required DailyOsTranscriptionTarget? heardBy,
   required Future<DailyOsTranscriptionTarget?> Function() correctionTarget,
-  AiAttributionSession? attributionSession,
 }) async {
-  final DailyOsTranscriptionTarget? target;
-  final DailyOsTranscriptionTarget route;
+  DailyOsTranscriptionTarget? target;
   try {
     target = await correctionTarget();
-    if (target == null) return transcript;
-    route = heardBy ?? await transcriber.discoverTarget();
+    if (target != null) {
+      final route = heardBy ?? await transcriber.discoverTarget();
+      if (!routesToSpeechToText(route.provider, route.model.providerModelId)) {
+        target = null;
+      }
+    }
   } catch (_) {
-    return transcript;
+    target = null;
   }
-  if (!routesToSpeechToText(route.provider, route.model.providerModelId)) {
-    return transcript;
-  }
-  return transcriber.correctTranscript(
-    transcript,
-    target: target,
-    attributionSession: attributionSession,
-  );
+  return transcriber.proposeCorrections(transcript, target: target);
 }
 
 /// The planner profile for callers outside this file.

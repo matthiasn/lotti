@@ -31871,6 +31871,36 @@ abstract class AppLocalizations {
   /// **'Position in the year'**
   String get timeTunnelYearStripLabel;
 
+  /// Error toast when accepting or rejecting a transcript correction could not be stored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer could not be saved. Try again.'**
+  String get transcriptCorrectionNotSaved;
+
+  /// Screen reader label of one proposed transcript correction.
+  ///
+  /// In en, this message translates to:
+  /// **'{heard}, suggested correction: {term}'**
+  String transcriptCorrectionSemantics(String heard, String term);
+
+  /// Under transcriptCorrectionsTitle: nothing was changed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your words stay as they are until you accept a correction.'**
+  String get transcriptCorrectionsHint;
+
+  /// Under transcriptCorrectionsTitle when the recording's AI summary is held back until every correction is decided.
+  ///
+  /// In en, this message translates to:
+  /// **'Your words stay as they are until you accept a correction. The summary waits for your answer.'**
+  String get transcriptCorrectionsHintSummaryWaits;
+
+  /// Heading above the corrections proposed for what the user dictated, each with what was heard and what would replace it, to accept or reject.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Did I hear this right?} other{Did I hear these right?}}'**
+  String transcriptCorrectionsTitle(int count);
+
   /// No description provided for @transcriptLanguageLabel.
   ///
   /// In en, this message translates to:

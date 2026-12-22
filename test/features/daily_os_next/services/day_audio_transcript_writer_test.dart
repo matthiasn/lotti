@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/day_audio_context.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/daily_os_next/services/day_audio_transcript_writer.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:mocktail/mocktail.dart';
@@ -10,6 +11,13 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
 void main() {
+  const gym = TranscriptCorrection(
+    id: 'c1',
+    heard: 'Gym',
+    term: 'Jim',
+    offsets: [0],
+  );
+
   final now = DateTime.utc(2026, 7, 18, 8);
   late MockJournalDb journalDb;
   late MockPersistenceLogic persistenceLogic;
@@ -98,6 +106,7 @@ void main() {
     final attached = await writer.attach(
       job: job(),
       transcript: '  Gym first, then finish the proposal. ',
+      corrections: const [gym],
     );
 
     expect(attached, isTrue);
@@ -110,6 +119,8 @@ void main() {
       persisted!.data.transcripts!.single.processingJobId,
       'transcribe_session-1',
     );
+    // Proposed, not applied.
+    expect(persisted!.pendingCorrections, [gym]);
   });
 
   test('receipt dedupe avoids a second journal write', () async {
@@ -170,11 +181,13 @@ void main() {
     final attached = await writer.attach(
       job: job(),
       transcript: 'Provider guess',
+      corrections: const [gym],
     );
 
     expect(attached, isTrue);
     expect(persisted!.entryText?.plainText, ' My own wording. ');
     expect(persisted!.data.transcripts!.single.transcript, 'Provider guess');
+    expect(persisted!.pendingCorrections, isEmpty);
   });
 
   test('journalAudioReviewedText derives authorship from machine facts', () {

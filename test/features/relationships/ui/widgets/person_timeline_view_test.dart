@@ -12,6 +12,7 @@ import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/features/ai/services/transcript_correction_service.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_card.dart';
@@ -26,9 +27,11 @@ import 'package:lotti/widgets/transcript/folded_words.dart';
 import 'package:lotti/widgets/transcript/recording_transcript.dart';
 import 'package:lotti/widgets/transcript/transcript_status.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
+import '../../../../test_data/transcript_corrections.dart';
 import '../../../../widget_test_utils.dart';
 
 void main() {
@@ -105,6 +108,8 @@ void main() {
     unlinkTask: (t) => opened.add('unlink ${t.meta.id}'),
     sortVoiceNote: (a) => opened.add('sort ${a.meta.id}'),
     retryTranscript: (a) => opened.add('retry ${a.meta.id}'),
+    correctionsSettled: (a, {required summaryComing}) async =>
+        opened.add('settled ${a.meta.id} summary $summaryComing'),
   );
 
   setUp(() => opened = []);
@@ -381,6 +386,39 @@ void main() {
             : testTask.data.status,
       ),
     );
+
+    testWidgets('a voice note asks about the words it may have misheard, '
+        'and says when all are decided', (tester) async {
+      final service = MockTranscriptCorrectionService();
+      when(
+        () => service.decide(
+          audioId: 'audio-1',
+          correctionId: 'version',
+          accept: false,
+        ),
+      ).thenAnswer((_) async => TranscriptCorrectionOutcome.settled);
+      final asked = correctedRecording();
+      await pump(
+        tester,
+        timeline(
+          entries: [
+            asked.copyWith(meta: meta('audio-1', DateTime(2026, 8, 11, 9))),
+          ],
+        ),
+        overrides: [
+          transcriptCorrectionServiceProvider.overrideWithValue(service),
+        ],
+      );
+      final reject = find.descendant(
+        of: find.byKey(const ValueKey('transcript-correction-version')),
+        matching: find.byIcon(LottiIcons.close),
+      );
+      await tester.ensureVisible(reject);
+      await tester.tap(reject);
+      await tester.pump();
+
+      expect(opened, ['settled audio-1 summary false']);
+    });
 
     testWidgets('a voice note says how long it ran and what was said — or, '
         'through the shared status, that its words are coming while they '

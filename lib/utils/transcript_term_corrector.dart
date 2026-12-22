@@ -1,12 +1,13 @@
-/// Corrects misheard proper names in a transcript against the terms the user
-/// has told us to expect.
+/// Finds misheard proper names in a transcript against the terms the user
+/// has told us to expect, and proposes a correction for each. Nothing here
+/// changes the transcript: the user accepts or rejects every proposal.
 ///
 /// Transcription providers disagree on whether they honour a vocabulary hint:
 /// Melious' Whisper endpoints accept the OpenAI `prompt` field and ignore it,
 /// so a category speech dictionary alone never reaches the words. This runs
 /// after the transcript arrives, on every provider alike.
 ///
-/// A word is replaced by a known term only when all of these hold:
+/// A known term is proposed for a word only when all of these hold:
 ///
 /// * it is capitalised in the transcript — a name, or in German any noun —
 ///   so ordinary lower-case words are never touched;
@@ -21,23 +22,15 @@
 ///   the start of a sentence does not make "Dann" a misheard "Dan";
 /// * exactly one known term qualifies — an ambiguous match is left alone.
 ///
-/// "Vanja" becomes "Wanja", "Frieda Kellsen" becomes "Frida Kjellsen"; "Weg"
-/// does not become "Wiggo" although the two share a code, because their
-/// spellings are too far apart.
+/// "Wanja" is proposed for "Vanja", "Frida" and "Kjellsen" for "Frieda
+/// Kellsen"; "Wiggo" is not proposed for "Weg" although the two share a code,
+/// because their spellings are too far apart.
 library;
 
 import 'dart:math' as math;
 
-/// One word the corrector replaced: what the provider heard, and the known
-/// term it became.
-typedef TranscriptTermCorrection = ({String heard, String term});
-
-/// A corrected transcript and the replacements that produced it, in
-/// transcript order.
-typedef TranscriptTermCorrectionResult = ({
-  String text,
-  List<TranscriptTermCorrection> corrections,
-});
+import 'package:lotti/classes/transcript_correction.dart';
+import 'package:uuid/uuid.dart';
 
 final _word = RegExp(r'\p{L}+', unicode: true);
 
@@ -60,13 +53,14 @@ List<String> mergeSpeechTerms(Iterable<String> first, Iterable<String> rest) {
   ];
 }
 
-/// Replaces misheard occurrences of [terms] in [transcript].
+/// A pending correction for each word of [transcript] that is one of [terms]
+/// misheard, in transcript order. A word misheard the same way more than once
+/// is one proposal, covering every occurrence.
 ///
 /// Multi-word terms contribute each of their words, so "Frida Kjellsen" corrects
-/// the first and the last name independently. The replacement is the term's
-/// own spelling. Returns the transcript unchanged, with no corrections, when
-/// nothing qualifies.
-TranscriptTermCorrectionResult correctTranscriptTerms(
+/// the first and the last name independently. The proposal is the term's own
+/// spelling.
+List<TranscriptCorrection> proposeTermCorrections(
   String transcript,
   Iterable<String> terms,
 ) {
@@ -78,7 +72,7 @@ TranscriptTermCorrectionResult correctTranscriptTerms(
       known.putIfAbsent(word.toLowerCase(), () => word);
     }
   }
-  if (known.isEmpty) return (text: transcript, corrections: const []);
+  if (known.isEmpty) return const [];
 
   final byCode = <String, List<String>>{};
   for (final word in known.values) {
@@ -87,15 +81,22 @@ TranscriptTermCorrectionResult correctTranscriptTerms(
     (byCode[code] ??= []).add(word);
   }
 
-  final corrections = <TranscriptTermCorrection>[];
-  final text = transcript.replaceAllMapped(_word, (match) {
+  final found = <String, ({String term, List<int> offsets})>{};
+  for (final match in _word.allMatches(transcript)) {
     final heard = match.group(0)!;
-    final replacement = _replacementFor(heard, known, byCode);
-    if (replacement == null) return heard;
-    corrections.add((heard: heard, term: replacement));
-    return replacement;
-  });
-  return (text: text, corrections: List.unmodifiable(corrections));
+    final term = _replacementFor(heard, known, byCode);
+    if (term == null) continue;
+    (found[heard] ??= (term: term, offsets: [])).offsets.add(match.start);
+  }
+  return [
+    for (final MapEntry(key: heard, value: (:term, :offsets)) in found.entries)
+      TranscriptCorrection(
+        id: const Uuid().v4(),
+        heard: heard,
+        term: term,
+        offsets: offsets,
+      ),
+  ];
 }
 
 /// Everyday German and English words that a sentence can start with and

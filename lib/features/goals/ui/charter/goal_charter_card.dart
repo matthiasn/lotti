@@ -15,6 +15,7 @@ import 'package:lotti/features/goals/state/goal_charter_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_recording.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_sheet.dart';
+import 'package:lotti/features/journal/ui/widgets/recording_corrections.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/transcript/recording_transcript.dart';
@@ -314,6 +315,7 @@ class _GoalCharterRecordingTileState
               )).future,
             ),
           ),
+        RecordingCorrections(recording),
       ],
     );
   }

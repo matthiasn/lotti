@@ -19670,6 +19670,35 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelYearStripLabel => 'Poziția în an';
 
   @override
+  String get transcriptCorrectionNotSaved =>
+      'Răspunsul dumneavoastră nu a putut fi salvat. Încercați din nou.';
+
+  @override
+  String transcriptCorrectionSemantics(String heard, String term) {
+    return '$heard, corectură propusă: $term';
+  }
+
+  @override
+  String get transcriptCorrectionsHint =>
+      'Cuvintele dumneavoastră rămân neschimbate până când acceptați o corectură.';
+
+  @override
+  String get transcriptCorrectionsHintSummaryWaits =>
+      'Cuvintele dumneavoastră rămân neschimbate până când acceptați o corectură. Rezumatul așteaptă răspunsul dumneavoastră.';
+
+  @override
+  String transcriptCorrectionsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Am auzit corect toate acestea?',
+      few: 'Am auzit corect toate acestea?',
+      one: 'Am auzit corect?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String transcriptLanguageLabel(String language) {
     return 'Limbă: $language';
   }

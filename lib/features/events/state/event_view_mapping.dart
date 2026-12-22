@@ -64,6 +64,7 @@ EventTimelineEntry? eventTimelineEntryFor(
       timeLabel: timeLabel,
       kind: EventTimelineKind.audio,
       entryId: audio.meta.id,
+      recording: audio,
       durationLabel: _formatDuration(
         audio.data.dateTo.difference(audio.data.dateFrom),
       ),

@@ -356,6 +356,14 @@ class _RelationshipDetailsPageState
             relationshipId: relationshipId,
             summarize: true,
           ),
+      correctionsSettled: (JournalAudio audio, {required bool summaryComing}) =>
+          ref
+              .read(checkInTranscriptionServiceProvider)
+              .correctionsSettled(
+                audioEntryId: audio.meta.id,
+                relationshipId: relationshipId,
+                summarize: !summaryComing,
+              ),
     );
 
     Future<void> create() async {

@@ -150,6 +150,7 @@ class EventTimelineEntry {
     this.durationLabel,
     this.endTimeLabel,
     this.summary,
+    this.recording,
   });
 
   final String timeLabel;
@@ -171,6 +172,10 @@ class EventTimelineEntry {
   /// its newest audio summary — shown in place of its transcript until the
   /// reader asks for the whole of it; null when it has none.
   final String? summary;
+
+  /// The recording behind an [EventTimelineKind.audio] beat, whose transcript
+  /// corrections the row asks about.
+  final JournalAudio? recording;
 }
 
 /// A person the event was with: someone on the People page whose timeline

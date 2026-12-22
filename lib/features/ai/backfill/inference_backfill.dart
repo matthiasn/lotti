@@ -107,7 +107,8 @@ class InferenceBackfillCandidate {
 ///   summary run to accept it ([hasSummarizableContent]). A transcript with
 ///   no text and no summary is a composite step that never finished — the
 ///   summary run is what writes its text — so it misses its summary at any
-///   length; with a summary, the empty text is the user's.
+///   length; with a summary, the empty text is the user's. A summary held
+///   back for corrections the user has not decided is not missing.
 ///
 /// At most one kind per entry: a recording without a transcript gets its
 /// summary from the transcription run itself.
@@ -131,6 +132,7 @@ InferenceBackfillKind? missingInferenceFor(
         return InferenceBackfillKind.transcription;
       }
       if (hasResponse(AiResponseType.audioSummary)) return null;
+      if (entry.pendingCorrections.isNotEmpty) return null;
       if (!hasText) return InferenceBackfillKind.audioSummary;
       if (!hasSummarizableContent(entry)) {
         return null;

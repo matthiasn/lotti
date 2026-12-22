@@ -6,21 +6,31 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/agent_typing_indicator.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
+import 'package:lotti/features/agents/ui/transcript_correction_rows.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/speech_dictionary/repository/speech_dictionary_repository.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fallbacks.dart';
+import '../../../../mocks/mocks.dart';
+import '../../../../test_data/transcript_corrections.dart';
 import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
 import '../evolution/widgets/evolution_recorder_test_utils.dart';
 
 void main() {
+  setUpAll(registerAllFallbackValues);
+
   setUpAll(loadAppFonts);
 
   // A person's briefing agent is named after the person; the consumer must
@@ -1949,8 +1959,10 @@ void main() {
       late IdleCallbackController recorder;
       Future<ResolvedInferenceProvider> resolveTarget() async =>
           throw UnimplementedError();
-      Future<String> correct(String words, ResolvedInferenceProvider _) async =>
-          words;
+      Future<List<TranscriptCorrection>> correct(
+        String words,
+        ResolvedInferenceProvider _,
+      ) async => const [];
       Future<String?> category() async => 'family';
       await tester.pumpWidget(
         makeTestableWidgetNoScroll(
@@ -1964,7 +1976,7 @@ void main() {
               onSend: () {},
               onRetry: () {},
               resolveTranscriptionTarget: resolveTarget,
-              correctTranscript: correct,
+              proposeCorrections: correct,
               resolveDictionaryCategory: category,
             ),
           ),
@@ -1991,7 +2003,7 @@ void main() {
       expect(startCalled, isTrue);
       // The host's route and its correction belong to the take it starts.
       expect(recorder.lastTranscriptionTargetResolver, same(resolveTarget));
-      expect(recorder.lastTranscriptCorrector, same(correct));
+      expect(recorder.lastCorrectionProposer, same(correct));
       expect(recorder.lastDictionaryCategoryResolver, same(category));
     });
 
@@ -2160,6 +2172,74 @@ void main() {
       );
       expect(draft, 'I walked this morning.');
       expect(find.byKey(DesignSystemChatInputKeys.send), findsOneWidget);
+    });
+
+    testWidgets('dictated words land as heard, and a correction reaches '
+        'the draft only when accepted', (tester) async {
+      late TranscriptEmittingController controller;
+      final dictionary = MockSpeechDictionaryRepository();
+      when(
+        () => dictionary.forgetMisheardForm(any()),
+      ).thenAnswer((_) async {});
+      when(
+        () => dictionary.learnMisheardForms(any()),
+      ).thenAnswer((_) async => 1);
+      var draft = '';
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          StatefulBuilder(
+            builder: (context, setState) => Scaffold(
+              body: AgentChatView(
+                agentId: 'goal-1',
+                agentName: 'Juno',
+                draft: draft,
+                isSending: false,
+                onDraftChanged: (v) => setState(() => draft = v),
+                onSend: () {},
+                onRetry: () {},
+              ),
+            ),
+          ),
+          overrides: [
+            agentChatProjectionProvider(
+              'goal-1',
+            ).overrideWith((ref) async => const []),
+            chatRecorderControllerProvider.overrideWith(
+              () => controller = TranscriptEmittingController(),
+            ),
+            speechDictionaryRepositoryProvider.overrideWithValue(dictionary),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      controller.emitTranscript(
+        correctedRecordingWords,
+        corrections: correctedRecording().pendingCorrections,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(draft, correctedRecordingWords);
+      expect(find.text('Opus 5.6 → Opus 4.5'), findsOneWidget);
+
+      Future<void> decide(String id, IconData verdict) async {
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(ValueKey('transcript-correction-$id')),
+            matching: find.byIcon(verdict),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      await decide('version', LottiIcons.close);
+      expect(draft, correctedRecordingWords);
+      await decide('name', LottiIcons.confirm);
+      expect(draft, 'Wanja wants Opus 5.6 for the review bot.');
+      expect(find.byType(TranscriptCorrectionRows), findsNothing);
     });
 
     testWidgets('a view covered by another route leaves the transcript '

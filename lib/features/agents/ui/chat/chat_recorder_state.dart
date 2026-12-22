@@ -1,3 +1,5 @@
+import 'package:lotti/classes/transcript_correction.dart';
+
 /// Lifecycle of the shared voice recorder used by AI-assisted input surfaces.
 ///
 /// `recording` captures audio to a file; `processing` covers post-stop batch
@@ -43,6 +45,7 @@ class ChatRecorderState {
     required this.status,
     required this.amplitudeHistory,
     this.transcript,
+    this.corrections = const [],
     this.partialTranscript,
     this.error,
     this.errorKind,
@@ -54,6 +57,7 @@ class ChatRecorderState {
     : status = ChatRecorderStatus.idle,
       amplitudeHistory = const <double>[],
       transcript = null,
+      corrections = const [],
       partialTranscript = null,
       error = null,
       errorKind = null,
@@ -67,6 +71,10 @@ class ChatRecorderState {
   final Duration elapsed;
   final List<double> amplitudeHistory; // dBFS history
   final String? transcript; // last finished transcript waiting to be consumed
+
+  /// The corrections proposed for [transcript], which holds the words as
+  /// heard; their offsets are into it.
+  final List<TranscriptCorrection> corrections;
   final String? partialTranscript; // in-progress transcript during streaming
   final String? error;
 
@@ -79,7 +87,7 @@ class ChatRecorderState {
   final bool keptInJournal;
 
   // Methods
-  /// Footgun: [transcript], [partialTranscript], [error], [errorKind] and
+  /// Footgun: [transcript], [corrections], [partialTranscript], [error], [errorKind] and
   /// [keptInJournal] are
   /// NOT preserved when omitted — passing nothing resets them to null. This is
   /// deliberate (each new status implies a fresh result), so callers that want
@@ -90,6 +98,7 @@ class ChatRecorderState {
     ChatRecorderStatus? status,
     List<double>? amplitudeHistory,
     String? transcript,
+    List<TranscriptCorrection> corrections = const [],
     String? partialTranscript,
     String? error,
     ChatRecorderErrorKind? errorKind,
@@ -101,6 +110,7 @@ class ChatRecorderState {
       elapsed: elapsed ?? this.elapsed,
       amplitudeHistory: amplitudeHistory ?? this.amplitudeHistory,
       transcript: transcript,
+      corrections: corrections,
       partialTranscript: partialTranscript,
       error: error,
       errorKind: errorKind,

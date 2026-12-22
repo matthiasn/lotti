@@ -35,9 +35,10 @@
 (*               then _finalizeAttribution                                *)
 (*   Summary     _runFollowUpSummary                                      *)
 (*   FillRead /  _writeTranscriptText: with Held, the text the composite  *)
-(*   FillWrite   step writes once the summary corrected the transcript    *)
-(*               (abstracted: the corrected text is the transcript's own  *)
-(*               value, so only the write and its guards are modelled)    *)
+(*   FillWrite   step writes after the summary call: the corrections      *)
+(*               proposed for the text, or an empty text's raw words      *)
+(*               (abstracted: the text is the transcript's own value,     *)
+(*               so only the write and its guards are modelled)           *)
 (*   Return      the caller after the call: the agent nudge, onError      *)
 (*   WaiterSees  the check-in waiter re-reading on a notification         *)
 (*   PeerEdit    a synced edit of the recording from another device       *)
@@ -66,15 +67,15 @@
 (*                      it re-read                                         *)
 (*   RawFirst           a held run's transcript writes its raw text at    *)
 (*                      once, so the reader has words while the summary   *)
-(*                      runs; the corrected text then replaces it only    *)
-(*                      while the text is still what that write left       *)
+(*                      runs; proposals are then stored only while the    *)
+(*                      text is still what that write left                 *)
 (*                                                                         *)
 (* Held is the composite step: a speech-to-text engine's transcript is    *)
-(* corrected by the post-processing that follows it -- for every such     *)
+(* checked by the post-processing that follows it -- for every such       *)
 (* transcription, whatever the recording belongs to, so a check-in's      *)
 (* Waiter waits through the fill too. Without RawFirst the transcript     *)
 (* joins the history without touching the text, which is written only    *)
-(* after the correction.                                                  *)
+(* after the summary call.                                                *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets
 
@@ -331,7 +332,7 @@ FillRead(r) ==
                    summarized, nudged, waiter, editLost, peerEdits, userEdits,
                    inferFails, throws>>
 
-(* The text the corrected text may replace: with RawFirst, the raw text   *)
+(* The text the second write may act on: with RawFirst, the raw text      *)
 (* the run's own write stored -- or, where that write kept an edit, the    *)
 (* text at the first read, which the edit no longer is.                    *)
 FillBase(r) ==

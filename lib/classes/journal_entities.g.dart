@@ -153,6 +153,10 @@ _AudioTranscript _$AudioTranscriptFromJson(Map<String, dynamic> json) =>
               json['aiAttribution'] as Map<String, dynamic>,
             ),
       processingJobId: json['processingJobId'] as String?,
+      corrections: (json['corrections'] as List<dynamic>?)
+          ?.map((e) => TranscriptCorrection.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      summaryAwaitsReview: json['summaryAwaitsReview'] as bool?,
     );
 
 Map<String, dynamic> _$AudioTranscriptToJson(_AudioTranscript instance) =>
@@ -166,6 +170,8 @@ Map<String, dynamic> _$AudioTranscriptToJson(_AudioTranscript instance) =>
       'id': instance.id,
       'aiAttribution': instance.aiAttribution,
       'processingJobId': instance.processingJobId,
+      'corrections': ?instance.corrections,
+      'summaryAwaitsReview': ?instance.summaryAwaitsReview,
     };
 
 _SurveyData _$SurveyDataFromJson(Map<String, dynamic> json) => _SurveyData(

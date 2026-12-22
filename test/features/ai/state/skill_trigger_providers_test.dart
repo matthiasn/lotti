@@ -49,6 +49,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../../../test_data/transcript_corrections.dart';
 import '../../../widget_test_utils.dart';
 import '../../ai_consumption/test_utils.dart';
 import '../../projects/test_utils.dart';
@@ -1074,6 +1075,32 @@ void main() {
         'skill-transcribe-plain',
         'skill-audio-summary',
       ]);
+
+      // Corrections the user has yet to decide hold the summary back.
+      final undecided = correctedRecording(id: audioEntity.id);
+      final reviewContainer = ProviderContainer(
+        overrides: withServiceOverrides([
+          skillRegistryProvider.overrideWithValue([
+            plainTranscribe,
+            audioSummary,
+          ]),
+          skillEntityProvider.overrideWith(skillEntityFromJournal),
+          createEntryControllerOverride(undecided),
+        ]),
+      );
+      containersToDispose.add(reviewContainer);
+      await reviewContainer.read(
+        entryControllerProvider(undecided.id).future,
+      );
+      expect(
+        (await reviewContainer.read(
+          availableSkillsForEntityProvider((
+            entityId: undecided.id,
+            linkedFromId: null,
+          )).future,
+        )).map((s) => s.id),
+        ['skill-transcribe-plain'],
+      );
 
       // With a linked task, the full-task skills are no longer hidden — the
       // text-only cover-art skill still passes for an audio entity because

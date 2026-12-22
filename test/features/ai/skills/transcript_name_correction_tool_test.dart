@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/ai/skills/transcript_name_correction_tool.dart';
 import 'package:openai_dart/openai_dart.dart';
 
+import '../../../helpers/transcript_corrections.dart';
+
 void main() {
   /// The tool the proposals ride on; any tool may carry them.
   const tool = 'publish_recording_summary';
@@ -71,24 +73,28 @@ void main() {
     });
   });
 
-  group('applyTranscriptNameCorrections', () {
+  group('proposeNameCorrections', () {
     const terms = ['Commander Pip Frostbeak', 'Frida Kjellsen', 'Wanja', 'Mae'];
 
     test('replaces the occurrence its quote names, and only that one', () {
       // CodeRabbit review on #4374: one proposal must not rewrite an
       // occurrence the model never looked at.
-      final result = applyTranscriptNameCorrections(
+      final result = proposeNameCorrections(
         'May called me in May.',
         const [(heard: 'May', term: 'Mae', context: 'May called')],
         terms,
       );
 
-      expect(result.text, 'Mae called me in May.');
-      expect(result.corrections, [(heard: 'May', term: 'Mae')]);
+      expect(
+        acceptingAll('May called me in May.', result),
+        'Mae called me in May.',
+      );
+      expect(proposalsOf(result), [(heard: 'May', term: 'Mae')]);
+      expect(result.single.isPending, isTrue);
     });
 
     test('a quote per occurrence corrects each of them', () {
-      final result = applyTranscriptNameCorrections(
+      final result = proposeNameCorrections(
         'Frostbite called. Later Frostbite wrote, said Frida Kelson.',
         const [
           (heard: 'Frostbite', term: 'Frostbeak', context: 'Frostbite called'),
@@ -103,30 +109,36 @@ void main() {
       );
 
       expect(
-        result.text,
+        acceptingAll(
+          'Frostbite called. Later Frostbite wrote, said Frida Kelson.',
+          result,
+        ),
         'Frostbeak called. Later Frostbeak wrote, said Frida Kjellsen.',
       );
-      expect(result.corrections, hasLength(3));
+      expect(result, hasLength(3));
     });
 
     test('without a quote, a word that occurs once is corrected and one '
         'that repeats is left alone', () {
       expect(
-        applyTranscriptNameCorrections(
+        acceptingAll(
           'We met Kjell Sen today.',
-          const [(heard: 'Kjell Sen', term: 'Kjellsen', context: null)],
-          terms,
-        ).text,
+          proposeNameCorrections(
+            'We met Kjell Sen today.',
+            const [(heard: 'Kjell Sen', term: 'Kjellsen', context: null)],
+            terms,
+          ),
+        ),
         'We met Kjellsen today.',
       );
       const repeated = 'May called me in May.';
       expect(
-        applyTranscriptNameCorrections(
+        proposeNameCorrections(
           repeated,
           const [(heard: 'May', term: 'Mae', context: null)],
           terms,
-        ).text,
-        repeated,
+        ),
+        isEmpty,
       );
     });
 
@@ -173,25 +185,27 @@ void main() {
       test('is refused when $reason', () {
         const text =
             'Wanja saw frostbite at The Big Blue Door with Pip Frostbeak.';
-        final result = applyTranscriptNameCorrections(text, [proposal], terms);
+        final result = proposeNameCorrections(text, [proposal], terms);
 
-        expect(result.text, text);
-        expect(result.corrections, isEmpty);
+        expect(result, isEmpty);
       });
     }
 
     test('matches whole words only, never inside another word', () {
-      final result = applyTranscriptNameCorrections(
+      final result = proposeNameCorrections(
         'Waddleton and Waddle',
         const [(heard: 'Waddle', term: 'Wanja', context: 'and Waddle')],
         terms,
       );
 
-      expect(result.text, 'Waddleton and Wanja');
+      expect(
+        acceptingAll('Waddleton and Waddle', result),
+        'Waddleton and Wanja',
+      );
     });
   });
 
-  group('reading and applying for another tool', () {
+  group('reading and proposing for another tool', () {
     test('parses the proposals another tool carries', () {
       final calls = [
         ToolCall(
@@ -226,7 +240,7 @@ void main() {
     });
 
     test('a known misheard spelling is replaced in any casing', () {
-      final result = applyTranscriptNameCorrections(
+      final result = proposeNameCorrections(
         'deploy to cuban eddies',
         [(heard: 'cuban eddies', term: 'Kubernetes', context: null)],
         ['Kubernetes'],
@@ -235,7 +249,10 @@ void main() {
         },
       );
 
-      expect(result.text, 'deploy to Kubernetes');
+      expect(
+        acceptingAll('deploy to cuban eddies', result),
+        'deploy to Kubernetes',
+      );
     });
   });
 }

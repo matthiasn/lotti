@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/services/audio_transcription_service.dart';
@@ -28,31 +29,31 @@ const _logTag = 'SubjectDictation';
 class SubjectDictation {
   const new({
     required this.resolveTarget,
-    required this.correct,
+    required this.proposeCorrections,
     required this.dictionaryCategory,
   });
 
   /// Dictation for a subject that cannot be named yet: every take fails as
-  /// "no audio model" — never a discovered one — and nothing is corrected.
+  /// "no audio model" — never a discovered one — and nothing is proposed.
   new unavailable()
     : resolveTarget = (() async => throw _unavailable()),
-      correct = ((transcript, _) async => transcript),
+      proposeCorrections = ((_, _) async => const []),
       dictionaryCategory = (() async => null);
 
   /// The transcription slot's provider and model, resolved when a take
   /// stops. Throws a [TranscriptionException] when nothing can transcribe.
   final Future<ResolvedInferenceProvider> Function() resolveTarget;
 
-  /// The words `heardBy` produced, corrected against the speech dictionary
-  /// by the profile's post-processing model — the step a check-in's
-  /// recording gets. Only a speech-to-text engine is corrected: a multimodal
-  /// model spelled the dictionary's terms as given. Never throws; anything
-  /// that fails keeps the words as heard.
-  final Future<String> Function(
+  /// The corrections proposed for the words `heardBy` produced: by sound and
+  /// spelling, and — for a speech-to-text engine only, since a multimodal
+  /// model spelled the dictionary's terms as given — by the profile's
+  /// post-processing model, the step a check-in's recording gets. Never
+  /// throws; anything that fails proposes nothing.
+  final Future<List<TranscriptCorrection>> Function(
     String transcript,
     ResolvedInferenceProvider heardBy,
   )
-  correct;
+  proposeCorrections;
 
   /// The category whose speech dictionary the transcription request carries
   /// — the subject's — so a multimodal model reads its terms in the prompt
@@ -105,22 +106,18 @@ subjectDictationProvider = Provider.family<SubjectDictation, String>((
           );
       return _transcriptionSlotOf(ref, profile);
     },
-    correct: (transcript, heardBy) async {
-      if (!routesToSpeechToText(
-        heardBy.provider,
-        heardBy.model.providerModelId,
-      )) {
-        return transcript;
-      }
+    proposeCorrections: (transcript, heardBy) async {
       try {
         final (:profile, :categoryId) = await resolve();
-        final route = profile?.transcriptCorrectionRoute;
-        if (route == null) return transcript;
+        final speechToText = routesToSpeechToText(
+          heardBy.provider,
+          heardBy.model.providerModelId,
+        );
         return await ref
             .read(audioTranscriptionServiceProvider)
-            .correctTranscript(
+            .proposeCorrections(
               transcript,
-              target: route,
+              target: speechToText ? profile?.transcriptCorrectionRoute : null,
               dictionaryCategoryId: categoryId,
             );
       } catch (error, stackTrace) {
@@ -132,10 +129,10 @@ subjectDictationProvider = Provider.family<SubjectDictation, String>((
               stackTrace: stackTrace,
               subDomain: _logTag,
               message:
-                  'Could not correct dictation for '
+                  'Could not check dictation for '
                   '${DomainLogger.sanitizeId(subjectId)}',
             );
-        return transcript;
+        return const [];
       }
     },
   );

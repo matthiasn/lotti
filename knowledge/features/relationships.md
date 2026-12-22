@@ -2743,10 +2743,13 @@ Ordinary audio keeps its existing automation policy. A new recording also
 clears the previous category when its category is null.
 
 `transcribe` answers from its own finished run, not from the first text that
-lands: a speech-to-text transcript writes its raw words at once and its
-correction after the summary call
+lands: a speech-to-text transcript writes its words at once and stores the
+corrections proposed for them after the summary call
 ([ADR 0168](../../docs/adr/0168-a-stopped-recording-shows-its-words-at-once.md)),
-and a check-in sorts and keeps the corrected words. Once `runTranscription`
+so the take's row can ask about them from the start. A check-in sorts and
+keeps the words as heard; the row on its timeline asks about each correction,
+and `correctionsSettled` marks the check-in changed after the last answer and
+summarizes the recording when no other run does. Once `runTranscription`
 returns it reads the recording's text back. The wait ends on those words, on a
 run that left none, missing configuration, inference failure, cancellation, or
 the five-minute `checkInTranscriptTimeout`.
@@ -2844,7 +2847,7 @@ over the facts says so (`checkInSourceDictation`), as the post-call strip
 does for a call. Words that land after the composer closed fill nothing: the
 check-in was saved with the values the user had when they pressed Save.
 
-Name accuracy comes from **correcting the transcript**, because the route
+Name accuracy comes from **proposed corrections**, because the route
 most people use cannot be biased: Melious' Whisper endpoints accept a
 vocabulary `prompt` and ignore it (see
 [speech dictionaries](ai/provider-routing.md#speech-dictionaries)).
@@ -2858,14 +2861,14 @@ terms leave the device with the recording; the subject always does. The
 runner puts these ahead of the speech dictionary terms that reach the
 recording (by the audio entry's category, which the recording inherits from
 the person; see [speech dictionary](speech/dictionary.md)) and
-corrects the finished transcript against both — by sound and spelling, and,
+proposes corrections against both — by sound and spelling, and,
 on a speech-to-text engine, in the post-processing that follows every such
 transcription, framed by the person and their relationship briefing
-([execution paths](ai/execution-paths.md#audio-summaries)) — so a misheard
-name reaches the field already spelled the way the user writes it. That step
-also summarizes the recording, and the names it corrects are never learned
-into the dictionary. A failed read of the terms costs the correction, never
-the transcript.
+([execution paths](ai/execution-paths.md#audio-summaries)). Each waits for the
+user ([the life of a correction](speech/dictionary.md#the-life-of-a-correction)).
+That step also summarizes the recording, and the names it proposes are never
+learned into the dictionary. A failed read of the terms costs the proposals,
+never the transcript.
 # Reaching a user who has not opened the app (plan v2 phase 8)
 
 A banner needs the app running. The case a check-in reminder exists for is the
@@ -3170,8 +3173,8 @@ stateDiagram-v2
   timeline will not take stops the capture there, saying it is in the
   journal: sorting and filing what the person's page would never show helps
   no one.
-- **Words.** `CheckInTranscriptionService` transcribes it, with the person's
-  names corrected. The transcript becomes the voice note's own words
+- **Words.** `CheckInTranscriptionService` transcribes it, and
+  corrections of the person's names are proposed on its row. The transcript becomes the voice note's own words
   (`entryText`).
 - **Its line on the timeline.** A voice note's row
   ([`FoldedWords`](../../lib/widgets/transcript/folded_words.dart))

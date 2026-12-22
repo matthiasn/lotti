@@ -187,23 +187,27 @@ extension _TranscriptionCases on _SkillInferenceTestSetup {
       expect(updatedEntity.data.transcripts!.last.model, 'whisper-1');
     });
 
-    // The dictionary alone never rewrites words: only a caller that knows
-    // who the recording is about opts into correction.
-    for (final (knownTerms, sentTerms, storedText) in [
+    // Sound and spelling alone propose nothing for the dictionary: only a
+    // caller that knows who the recording is about asks for them.
+    for (final (knownTerms, sentTerms, asked) in [
       (
         const ['Frida Kjellsen', 'Wanja'],
         const ['Frida Kjellsen', 'Wanja', 'Waddle One'],
-        'Wanja war mit Frida Kjellsen auf der Waddle One.',
+        const [
+          (heard: 'Vanja', term: 'Wanja'),
+          (heard: 'Frieda', term: 'Frida'),
+          (heard: 'Kellsen', term: 'Kjellsen'),
+        ],
       ),
       (
         const <String>[],
         const ['Waddle One', 'wanja'],
-        'Vanja war mit Frieda Kellsen auf der Waddle One.',
+        const <({String heard, String term})>[],
       ),
     ]) {
       test(
-        'with ${knownTerms.length} known terms, sends $sentTerms and stores '
-        '"$storedText"',
+        'with ${knownTerms.length} known terms, sends $sentTerms and asks '
+        'about ${asked.length} words, keeping the text as heard',
         () async {
           const heard = 'Vanja war mit Frieda Kellsen auf der Waddle One.';
           final audioEntity = makeAudioEntity();
@@ -266,18 +270,15 @@ extension _TranscriptionCases on _SkillInferenceTestSetup {
                     ),
                   ).captured.single
                   as JournalAudio;
-          expect(saved.entryText?.plainText, storedText);
-          expect(
-            saved.data.transcripts!.last.transcript,
-            heard,
-            reason: 'history keeps what the provider returned',
-          );
+          expect(saved.entryText?.plainText, heard);
+          expect(saved.data.transcripts!.last.transcript, heard);
+          expect(proposalsOf(saved.pendingCorrections), asked);
         },
       );
     }
 
     test(
-      'known terms on a multimodal model are corrected by sound and spelling '
+      'known terms on a multimodal model are asked about by sound and spelling '
       'only — the model read them in its own prompt, so no second call is '
       'made and no summary follows a run started by hand',
       () async {
@@ -333,10 +334,10 @@ extension _TranscriptionCases on _SkillInferenceTestSetup {
                 ).captured.single
                 as JournalAudio;
         // The phonetic pass reaches "Vanja"; "Frostbite" is beyond it.
-        expect(
-          saved.entryText?.plainText,
-          'Wanja traf Commander Pip Frostbite.',
-        );
+        expect(saved.entryText?.plainText, heard);
+        expect(proposalsOf(saved.pendingCorrections), [
+          (heard: 'Vanja', term: 'Wanja'),
+        ]);
         verifyNever(
           () => mockCloudRepo.generate(
             any(),

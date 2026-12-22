@@ -6,6 +6,7 @@ import 'package:lotti/features/agents/ui/ai_summary_card/companion_report_layout
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_error_message.dart';
+import 'package:lotti/features/agents/ui/chat/dictation_review.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -73,6 +74,9 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
 
   final _text = TextEditingController();
 
+  /// The corrections proposed for what was dictated into the field.
+  late final _review = DictationReview(_text);
+
   /// The shared voice recorder, read once so [dispose] can still reach it.
   late final ChatRecorderController _recorder;
 
@@ -118,6 +122,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
           _text
             ..text = current.isEmpty ? transcript : '$current $transcript'
             ..selection = TextSelection.collapsed(offset: _text.text.length);
+          _review.add(transcript, next.corrections);
           setState(() {
             _heard = true;
             _ownsRecording = false;
@@ -170,6 +175,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
       _ownsRecording = false;
       Future.microtask(_recorder.cancel);
     }
+    _review.dispose();
     _text
       ..removeListener(_typed)
       ..dispose();
@@ -476,6 +482,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
             if (question != null)
               _AnswerBar(
                 controller: _text,
+                review: _review,
                 owned: _ownsRecording,
                 helperText: _heard ? messages.goalSetupHeardRight : null,
                 errorText: _error,
@@ -495,6 +502,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
 class _AnswerBar extends ConsumerWidget {
   const new({
     required this.controller,
+    required this.review,
     required this.owned,
     required this.onSend,
     required this.onStartRecording,
@@ -503,6 +511,9 @@ class _AnswerBar extends ConsumerWidget {
   });
 
   final TextEditingController controller;
+
+  /// Shown above the field while it has corrections to decide.
+  final DictationReview review;
 
   /// Whether the recorder's take is this page's; another consumer's reads
   /// as idle here.
@@ -533,27 +544,37 @@ class _AnswerBar extends ConsumerWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: kProseMeasureWidth),
-            child: DesignSystemChatInput(
-              key: const ValueKey('goal-setup-answer'),
-              controller: controller,
-              hintText: context.messages.goalSetupWriteHere,
-              helperText: helperText,
-              errorText: errorText,
-              phase: switch (status) {
-                ChatRecorderStatus.recording =>
-                  DesignSystemChatInputPhase.recording,
-                ChatRecorderStatus.processing =>
-                  DesignSystemChatInputPhase.transcribing,
-                ChatRecorderStatus.idle => DesignSystemChatInputPhase.compose,
-              },
-              levels: recorder.getNormalizedAmplitudeHistory(),
-              elapsed: recorderState.elapsed,
-              partialTranscript: owned ? recorderState.partialTranscript : null,
-              onSend: onSend,
-              onStartRecording: onStartRecording,
-              onFinishRecording: recorder.stopAndTranscribe,
-              onCancelRecording: recorder.cancel,
-              autofocus: isDesktopLayout(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DictationReviewRows(review: review),
+                DesignSystemChatInput(
+                  key: const ValueKey('goal-setup-answer'),
+                  controller: controller,
+                  hintText: context.messages.goalSetupWriteHere,
+                  helperText: helperText,
+                  errorText: errorText,
+                  phase: switch (status) {
+                    ChatRecorderStatus.recording =>
+                      DesignSystemChatInputPhase.recording,
+                    ChatRecorderStatus.processing =>
+                      DesignSystemChatInputPhase.transcribing,
+                    ChatRecorderStatus.idle =>
+                      DesignSystemChatInputPhase.compose,
+                  },
+                  levels: recorder.getNormalizedAmplitudeHistory(),
+                  elapsed: recorderState.elapsed,
+                  partialTranscript: owned
+                      ? recorderState.partialTranscript
+                      : null,
+                  onSend: onSend,
+                  onStartRecording: onStartRecording,
+                  onFinishRecording: recorder.stopAndTranscribe,
+                  onCancelRecording: recorder.cancel,
+                  autofocus: isDesktopLayout(context),
+                ),
+              ],
             ),
           ),
         ),

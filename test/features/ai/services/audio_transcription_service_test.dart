@@ -22,6 +22,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/transcript_corrections.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../ai_consumption/test_utils.dart';
@@ -1033,7 +1034,7 @@ void main() {
 
     test(
       'hints the engine with the expected words, then the entries that '
-      'reach the category, and corrects each chunk by sound and spelling',
+      'reach the category, and yields the words as it heard them',
       () async {
         final file = await audioFile();
         final mockCloud = MockCloudInferenceRepository();
@@ -1061,7 +1062,7 @@ void main() {
           _verifyGenerateWithAudio(mockCloud).speechDictionaryTerms,
           ['Wanja', 'Frida Kjellsen', 'Floe Survey'],
         );
-        expect(chunks, ['Wanja met ', 'Frida Kjellsen.']);
+        expect(chunks, ['Vanja met ', 'Frieda Kellsen.']);
       },
     );
 
@@ -1103,7 +1104,7 @@ void main() {
     );
 
     test(
-      'hints and corrects with the names of the categories too, before the '
+      'hints and proposes the names of the categories too, before the '
       'dictionary — never a private or inactive one',
       () async {
         final file = await audioFile();
@@ -1140,43 +1141,12 @@ void main() {
           _verifyGenerateWithAudio(mockCloud).speechDictionaryTerms,
           ['Lotti', 'Waddle'],
         );
-        expect(words, 'What is overdue in Lotti?');
+        expect(words, 'What is overdue in Lotty?');
+        final proposed = await svc.proposeCorrections(words);
+        expect(proposalsOf(proposed), [(heard: 'Lotty', term: 'Lotti')]);
+        expect(proposed.single.isPending, isTrue);
       },
     );
-
-    for (final (chunks, expected) in [
-      (['Van', 'ja met Frieda Kel', 'lsen.'], 'Wanja met Frida Kjellsen.'),
-      (['Vanja met Frieda Kel', 'lsen'], 'Wanja met Frida Kjellsen'),
-    ]) {
-      test(
-        'corrects a word a provider split across chunks — $chunks',
-        () async {
-          final file = await audioFile();
-          final mockCloud = MockCloudInferenceRepository();
-          _stubGenerateWithAudio(mockCloud, chunks);
-          final svc = buildService(
-            repo: sharedRepo,
-            cloud: mockCloud,
-            journalDb: dictionaryOf([entry('Frida Kjellsen')]),
-          );
-
-          final yielded = await svc
-              .transcribeStream(
-                file.path,
-                knownTerms: const ['Wanja'],
-                target: (provider: provider, model: model),
-              )
-              .toList();
-
-          expect(yielded.join(), expected);
-          expect(
-            yielded.where((chunk) => chunk.isEmpty),
-            isEmpty,
-            reason: 'a chunk that only starts a word yields nothing yet',
-          );
-        },
-      );
-    }
 
     test(
       'without a category only the entries for every category reach it, and '
@@ -1218,7 +1188,7 @@ void main() {
             target: (provider: provider, model: model),
           ),
           'Vanja.',
-          reason: 'no terms, so nothing to correct against',
+          reason: 'no terms, so no hint',
         );
         expect(
           _verifyGenerateWithAudio(mockCloud).speechDictionaryTerms,
@@ -1227,7 +1197,7 @@ void main() {
       },
     );
 
-    group('correctTranscript', () {
+    group('proposeCorrections', () {
       final editor = (_audioModel(
         id: 'm-editor',
         providerId: 'p-dict',
@@ -1306,16 +1276,13 @@ void main() {
       };
 
       test(
-        'applies the quoted corrections in code, learns them, and records '
-        'the call with the transcription spend',
+        'answers with the quoted corrections as proposals, learns nothing, '
+        'and records the call with the transcription spend',
         () async {
           final bench = registerInteractionCapture();
           final mockCloud = MockCloudInferenceRepository();
           stubCorrection(mockCloud, [kubernetesCorrection]);
           final dictionary = MockSpeechDictionaryRepository();
-          when(
-            () => dictionary.learnMisheardForms(any()),
-          ).thenAnswer((_) async => 1);
           final svc = buildService(
             repo: sharedRepo,
             cloud: mockCloud,
@@ -1323,17 +1290,20 @@ void main() {
             dictionary: dictionary,
           );
 
-          final corrected = await svc.correctTranscript(
+          final proposed = await svc.proposeCorrections(
             heard,
             target: (provider: provider, model: editor),
           );
 
-          expect(corrected, 'We moved the build to Kubernetes today.');
-          verify(
-            () => dictionary.learnMisheardForms([
-              (from: 'Cuban Eddies', to: 'Kubernetes'),
-            ]),
-          ).called(1);
+          expect(proposalsOf(proposed), [
+            (heard: 'Cuban Eddies', term: 'Kubernetes'),
+          ]);
+          expect(proposed.single.isPending, isTrue);
+          expect(
+            acceptingAll(heard, proposed),
+            'We moved the build to Kubernetes today.',
+          );
+          verifyZeroInteractions(dictionary);
           final sent =
               verify(
                     () => mockCloud.generate(
@@ -1362,7 +1332,7 @@ void main() {
       );
 
       test(
-        'corrects a misheard name of a person in the category even when the '
+        'proposes a misheard name of a person in the category even when the '
         'category has no dictionary entries',
         () async {
           final mockCloud = MockCloudInferenceRepository();
@@ -1389,18 +1359,20 @@ void main() {
             journalDb: db,
           );
 
-          final corrected = await svc.correctTranscript(
+          final proposed = await svc.proposeCorrections(
             'Commander Pip Frost Peak called.',
             target: (provider: provider, model: editor),
             dictionaryCategoryId: 'cat-ice',
           );
 
-          expect(corrected, 'Commander Pip Frostbeak called.');
+          expect(proposalsOf(proposed), [
+            (heard: 'Frost Peak', term: 'Frostbeak'),
+          ]);
         },
       );
 
       test(
-        'keeps the words as heard when no entry reaches them, the text is '
+        'proposes nothing when no entry reaches the words, the text is '
         'empty, the call fails, or the model reports nothing usable',
         () async {
           final mockCloud = MockCloudInferenceRepository();
@@ -1412,11 +1384,11 @@ void main() {
             ]),
           );
           expect(
-            await empty.correctTranscript(
+            await empty.proposeCorrections(
               heard,
               target: (provider: provider, model: editor),
             ),
-            heard,
+            isEmpty,
           );
           verifyZeroInteractions(mockCloud);
 
@@ -1426,11 +1398,11 @@ void main() {
             journalDb: dictionaryOf([entry('Kubernetes')]),
           );
           expect(
-            await svc.correctTranscript(
+            await svc.proposeCorrections(
               '  ',
               target: (provider: provider, model: editor),
             ),
-            '  ',
+            isEmpty,
           );
           verifyZeroInteractions(mockCloud);
 
@@ -1439,11 +1411,11 @@ void main() {
             {...kubernetesCorrection, 'context': 'not in the transcript'},
           ]);
           expect(
-            await svc.correctTranscript(
+            await svc.proposeCorrections(
               heard,
               target: (provider: provider, model: editor),
             ),
-            heard,
+            isEmpty,
           );
 
           when(
@@ -1461,11 +1433,11 @@ void main() {
             ),
           ).thenAnswer((_) => Stream.error(Exception('offline')));
           expect(
-            await svc.correctTranscript(
+            await svc.proposeCorrections(
               heard,
               target: (provider: provider, model: editor),
             ),
-            heard,
+            isEmpty,
           );
         },
       );
@@ -1487,11 +1459,11 @@ void main() {
           );
 
           expect(
-            await svc.correctTranscript(
+            await svc.proposeCorrections(
               heard,
               target: (provider: melious, model: editor),
             ),
-            'We moved the build to Kubernetes today.',
+            hasLength(1),
           );
           verify(
             () => mockCloud.generate(
@@ -1517,18 +1489,13 @@ void main() {
           final bench = registerInteractionCapture();
           final mockCloud = MockCloudInferenceRepository();
           stubCorrection(mockCloud, [kubernetesCorrection]);
-          final dictionary = MockSpeechDictionaryRepository();
-          when(
-            () => dictionary.learnMisheardForms(any()),
-          ).thenAnswer((_) async => 1);
           final svc = buildService(
             repo: sharedRepo,
             cloud: mockCloud,
             journalDb: dictionaryOf([entry('Kubernetes')]),
-            dictionary: dictionary,
           );
 
-          await svc.correctTranscript(
+          await svc.proposeCorrections(
             heard,
             target: (provider: provider, model: editor),
             attributionSession: AiAttributionSession(
@@ -1565,27 +1532,22 @@ void main() {
         },
       );
 
-      test('a correction it cannot learn is still applied', () async {
+      test('without a model, sound and spelling still propose', () async {
         final mockCloud = MockCloudInferenceRepository();
-        stubCorrection(mockCloud, [kubernetesCorrection]);
-        final dictionary = MockSpeechDictionaryRepository();
-        when(
-          () => dictionary.learnMisheardForms(any()),
-        ).thenThrow(StateError('dictionary closed'));
         final svc = buildService(
           repo: sharedRepo,
           cloud: mockCloud,
-          journalDb: dictionaryOf([entry('Kubernetes')]),
-          dictionary: dictionary,
+          journalDb: dictionaryOf([entry('Frida Kjellsen')]),
         );
 
         expect(
-          await svc.correctTranscript(
-            heard,
-            target: (provider: provider, model: editor),
-          ),
-          'We moved the build to Kubernetes today.',
+          proposalsOf(await svc.proposeCorrections('Mit Frieda Kellsen.')),
+          [
+            (heard: 'Frieda', term: 'Frida'),
+            (heard: 'Kellsen', term: 'Kjellsen'),
+          ],
         );
+        verifyZeroInteractions(mockCloud);
       });
     });
   });

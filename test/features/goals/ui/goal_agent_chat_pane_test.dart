@@ -185,7 +185,7 @@ void main() {
       tester.element(find.byType(AgentChatView)),
     ).read(goalDictationProvider('goal-1'));
     expect(view.resolveTranscriptionTarget, same(dictation.resolveTarget));
-    expect(view.correctTranscript, same(dictation.correct));
+    expect(view.proposeCorrections, same(dictation.proposeCorrections));
     expect(
       view.resolveDictionaryCategory,
       same(dictation.dictionaryCategory),

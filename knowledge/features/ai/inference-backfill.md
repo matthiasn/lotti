@@ -92,6 +92,9 @@ would do harm:
 - **The summary floor is the run's own.** `hasSummarizableContent` reads the
   same content `runAudioSummary` reads (an edit before the transcript) against
   the same minimum. A suggestion the run would skip would never go away.
+- **A summary that waits for the user is not missing.** A recording with an
+  [undecided correction](../speech/dictionary.md#the-life-of-a-correction)
+  gets no suggestion; the last decision starts its summary.
 
 Deleted entries and deleted responses count for nothing.
 
@@ -157,7 +160,7 @@ resurrect the suggestion. A background rescan that fails keeps the last list.
 - **entries still settling** — created less than `inferenceBackfillGrace`
   (ten minutes) ago, by `meta.createdAt` on whichever device created them,
   unless a run of theirs failed on this device. A fresh recording is still
-  being transcribed, corrected and summarized, here or on the device that
+  being transcribed, checked and summarized, here or on the device that
   recorded it, and that work is invisible to this device's status; offering
   it would offer work already under way. The provider arms a timer for the
   earliest window still open and re-evaluates when it closes;

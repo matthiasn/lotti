@@ -184,7 +184,7 @@ class GoalAgentChatPane extends ConsumerWidget {
             onRetry: controller.retry,
             attachmentBuilder: attachmentBuilder,
             resolveTranscriptionTarget: dictation.resolveTarget,
-            correctTranscript: dictation.correct,
+            proposeCorrections: dictation.proposeCorrections,
             resolveDictionaryCategory: dictation.dictionaryCategory,
           ),
         ),

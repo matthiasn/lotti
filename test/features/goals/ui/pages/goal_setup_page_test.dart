@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
@@ -25,6 +26,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
+import '../../../../test_data/transcript_corrections.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/ui/evolution/widgets/evolution_recorder_test_utils.dart';
 import '../../../companion/companion_overrides.dart';
@@ -657,6 +659,23 @@ void main() {
       await tester.pump();
 
       expect(answerField(tester).controller!.text, 'Teach the chicks to dive');
+    });
+
+    testWidgets('what may be misheard is asked about, not changed', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
+      await tester.pump();
+      recorder.emitTranscript(
+        correctedRecordingWords,
+        corrections: correctedRecording().pendingCorrections,
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(answerField(tester).controller!.text, correctedRecordingWords);
+      expect(find.text('Opus 5.6 → Opus 4.5'), findsOneWidget);
     });
 
     testWidgets('a take that fails says why under the field, until the '

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/audio_note.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/ai/database/ai_config_db.dart';
@@ -774,22 +775,28 @@ void main() {
       verifyNever(() => service.transcribeStream(any(), target: target));
     });
 
-    test('a correction rewrites the words its route heard, and is told '
-        'which route that was', () async {
+    const correction = TranscriptCorrection(
+      id: 'c1',
+      heard: 'model',
+      term: 'Modell',
+      offsets: [9],
+    );
+
+    test('hands back the words as heard, with what is proposed for them — '
+        'asked with the route that heard them', () async {
       final heardBy = <ResolvedInferenceProvider>[];
       await controller.start(
         resolveTranscriptionTarget: () async => target,
-        correctTranscript: (transcript, route) async {
+        proposeCorrections: (transcript, route) async {
           heardBy.add(route);
-          return '$transcript, corrected';
+          return const [correction];
         },
       );
       await controller.stopAndTranscribe();
 
-      expect(
-        container.read(chatRecorderControllerProvider).transcript,
-        'Category model result, corrected',
-      );
+      final state = container.read(chatRecorderControllerProvider);
+      expect(state.transcript, 'Category model result');
+      expect(state.corrections, [correction]);
       expect(heardBy, [target]);
     });
 
@@ -831,43 +838,56 @@ void main() {
       );
     });
 
-    test('a correction that throws keeps the words as heard', () async {
+    test('a check that throws proposes nothing and keeps the words', () async {
       await controller.start(
         resolveTranscriptionTarget: () async => target,
-        correctTranscript: (_, _) async => throw StateError('offline'),
+        proposeCorrections: (_, _) async => throw StateError('offline'),
       );
       await controller.stopAndTranscribe();
 
       final state = container.read(chatRecorderControllerProvider);
       expect(state.transcript, 'Category model result');
+      expect(state.corrections, isEmpty);
       expect(state.error, isNull);
     });
 
-    test('no correction runs on discovered words, nor on silence', () async {
+    test('discovered words are checked by sound alone, silence not at '
+        'all', () async {
       var corrections = 0;
-      Future<String> count(
+      Future<List<TranscriptCorrection>> count(
         String transcript,
         ResolvedInferenceProvider _,
       ) async {
         corrections++;
-        return transcript;
+        return const [];
       }
 
-      // Without an explicit route there is no profile to correct with.
-      await controller.start(correctTranscript: count);
+      when(
+        () => service.proposeCorrections('Automatic model result'),
+      ).thenAnswer((_) async => const [correction]);
+      // Without an explicit route there is no profile to ask with.
+      await controller.start(proposeCorrections: count);
       await controller.stopAndTranscribe();
       expect(
         container.read(chatRecorderControllerProvider).transcript,
         'Automatic model result',
       );
+      expect(
+        container.read(chatRecorderControllerProvider).corrections,
+        [correction],
+      );
       controller.clearResult();
+      expect(
+        container.read(chatRecorderControllerProvider).corrections,
+        isEmpty,
+      );
 
       when(
         () => service.transcribeStream(any(), target: target),
       ).thenAnswer((_) => Stream.value('  '));
       await controller.start(
         resolveTranscriptionTarget: () async => target,
-        correctTranscript: count,
+        proposeCorrections: count,
       );
       await controller.stopAndTranscribe();
 

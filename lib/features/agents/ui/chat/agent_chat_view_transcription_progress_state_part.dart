@@ -67,7 +67,7 @@ class AgentChatView extends ConsumerStatefulWidget {
     this.replyTextStyle,
     this.onLinkTap,
     this.resolveTranscriptionTarget,
-    this.correctTranscript,
+    this.proposeCorrections,
     this.resolveDictionaryCategory,
     this.conversational = false,
     this.voiceFirst = false,
@@ -204,8 +204,8 @@ class AgentChatView extends ConsumerStatefulWidget {
   /// Resolves the host's explicit transcription setup before uploading audio.
   final ChatTranscriptionTargetResolver? resolveTranscriptionTarget;
 
-  /// Post-processes the words that setup heard before they reach the draft.
-  final ChatTranscriptCorrector? correctTranscript;
+  /// Proposes corrections for the words that setup heard.
+  final ChatCorrectionProposer? proposeCorrections;
 
   /// Names the speech dictionary that setup's request carries.
   final ChatDictionaryCategoryResolver? resolveDictionaryCategory;
@@ -225,6 +225,7 @@ class AgentChatView extends ConsumerStatefulWidget {
 class _ChatComposer extends ConsumerWidget {
   const new({
     required this.controller,
+    required this.review,
     required this.hintText,
     required this.isSending,
     required this.allowDraftWhileSending,
@@ -236,7 +237,7 @@ class _ChatComposer extends ConsumerWidget {
     this.voiceFirst = false,
     this.contentMaxWidth,
     this.resolveTranscriptionTarget,
-    this.correctTranscript,
+    this.proposeCorrections,
     this.resolveDictionaryCategory,
     this.textStyle,
   });
@@ -251,6 +252,9 @@ class _ChatComposer extends ConsumerWidget {
   /// width.
   final double? contentMaxWidth;
   final TextEditingController controller;
+
+  /// Shown above the field while it has corrections to decide.
+  final DictationReview review;
   final String hintText;
   final Widget? leading;
   final List<DesignSystemChatInputMention> mentionOptions;
@@ -260,7 +264,7 @@ class _ChatComposer extends ConsumerWidget {
   final VoidCallback onSend;
   final VoidCallback? onStop;
   final ChatTranscriptionTargetResolver? resolveTranscriptionTarget;
-  final ChatTranscriptCorrector? correctTranscript;
+  final ChatCorrectionProposer? proposeCorrections;
   final ChatDictionaryCategoryResolver? resolveDictionaryCategory;
 
   @override
@@ -271,7 +275,7 @@ class _ChatComposer extends ConsumerWidget {
     // Sending blocks the next draft unless the host lets it be prepared;
     // then only Send waits.
     final blocked = isSending && !allowDraftWhileSending;
-    final input = DesignSystemChatInput(
+    final field = DesignSystemChatInput(
       controller: controller,
       hintText: hintText,
       textStyle: textStyle,
@@ -291,7 +295,7 @@ class _ChatComposer extends ConsumerWidget {
       onStop: isSending ? onStop : null,
       onStartRecording: () => recorder.start(
         resolveTranscriptionTarget: resolveTranscriptionTarget,
-        correctTranscript: correctTranscript,
+        proposeCorrections: proposeCorrections,
         resolveDictionaryCategory: resolveDictionaryCategory,
       ),
       // Done hands the take back: its words land in the field to be read.
@@ -300,6 +304,14 @@ class _ChatComposer extends ConsumerWidget {
       // Where there is a keyboard, it types at once; a phone keeps its
       // keyboard down until the field is tapped, so talking stays one tap.
       autofocus: voiceFirst && isDesktopLayout(context),
+    );
+    final input = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DictationReviewRows(review: review),
+        field,
+      ],
     );
     final maxWidth = contentMaxWidth;
     return DecoratedBox(

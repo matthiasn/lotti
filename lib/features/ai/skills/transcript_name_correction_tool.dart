@@ -1,7 +1,8 @@
 import 'dart:convert';
 
-import 'package:lotti/utils/transcript_term_corrector.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:openai_dart/openai_dart.dart';
+import 'package:uuid/uuid.dart';
 
 /// Wire argument names of the corrections a recording's post-processing
 /// reports (`recordingSummaryTool`): which misheard words became which
@@ -26,8 +27,8 @@ final _word = RegExp(r'\p{L}+', unicode: true);
 final _upperInitial = RegExp(r'^\p{Lu}', unicode: true);
 
 /// Decodes the proposals out of [toolCalls]; empty when there is no usable
-/// call. A failed check is no correction, never an error: the transcript is
-/// then written as it was heard.
+/// call. A failed check is no correction, never an error: the transcript
+/// stays as it was heard either way.
 ///
 /// [toolName] is the tool that carries the proposals under
 /// [TranscriptNameCorrectionToolArgs.corrections] alongside its own result.
@@ -64,9 +65,9 @@ List<TranscriptNameProposal> parseTranscriptNameCorrections(
   }
 }
 
-/// Applies the [proposals] the model made for [transcript], keeping only
-/// those a check in code can stand behind — the model proposes, it never
-/// writes freely:
+/// The [proposals] the model made for [transcript] as pending corrections,
+/// keeping only those a check in code can stand behind. The model proposes
+/// and the user decides; this only spares them the ones that make no sense:
 ///
 /// * the replacement is one of [terms], or one word of a multi-word term,
 ///   spelled exactly as listed;
@@ -78,13 +79,11 @@ List<TranscriptNameProposal> parseTranscriptNameCorrections(
 /// * what it replaces is not itself a known name, so a correct name is never
 ///   swapped for another;
 /// * it names its occurrence: only the occurrence inside the proposal's
-///   quoted context is replaced, and a context that is not in the transcript
-///   rejects the proposal. Without a context, a word that occurs more than
-///   once is left alone — one proposal must not rewrite an occurrence the
+///   quoted context is meant, and a context that is not in the transcript
+///   drops the proposal. Without a context, a word that occurs more than
+///   once is left alone — one proposal must not cover an occurrence the
 ///   model never looked at ("May called me in May").
-///
-/// Returns the text and the proposals that were applied, in the order given.
-TranscriptTermCorrectionResult applyTranscriptNameCorrections(
+List<TranscriptCorrection> proposeNameCorrections(
   String transcript,
   List<TranscriptNameProposal> proposals,
   List<String> terms, {
@@ -105,38 +104,33 @@ TranscriptTermCorrectionResult applyTranscriptNameCorrections(
     }
   }
 
-  var text = transcript;
-  final applied = <TranscriptTermCorrection>[];
-  for (final proposal in proposals) {
-    final heard = proposal.heard;
-    if (!targets.contains(proposal.term)) continue;
-    if (heard.isEmpty || heard == proposal.term) continue;
+  final found = <TranscriptCorrection>[];
+  for (final (:heard, :term, :context) in proposals) {
+    if (!targets.contains(term)) continue;
+    if (heard.isEmpty || heard == term) continue;
     final misheardBefore =
-        knownMisheard[proposal.term]?.contains(heard.toLowerCase()) ?? false;
+        knownMisheard[term]?.contains(heard.toLowerCase()) ?? false;
     if (!misheardBefore && !_upperInitial.hasMatch(heard)) continue;
     if (knownLower.contains(heard.toLowerCase())) continue;
     if (_word.allMatches(heard).length >
         transcriptNameCorrectionMaxHeardWords) {
       continue;
     }
-    final pattern = RegExp(
-      '(?<![\\p{L}\\p{N}])${RegExp.escape(heard)}(?![\\p{L}\\p{N}])',
-      unicode: true,
+    final at = context == null ? 0 : transcript.indexOf(context);
+    if (at < 0) continue;
+    final offsets = [
+      for (final match in wholeWords(heard).allMatches(context ?? transcript))
+        at + match.start,
+    ];
+    if (offsets.isEmpty || (context == null && offsets.length != 1)) continue;
+    found.add(
+      TranscriptCorrection(
+        id: const Uuid().v4(),
+        heard: heard,
+        term: term,
+        offsets: offsets,
+      ),
     );
-    final context = proposal.context;
-    if (context == null) {
-      if (pattern.allMatches(text).length != 1) continue;
-      text = text.replaceFirst(pattern, proposal.term);
-    } else {
-      final at = text.indexOf(context);
-      if (at < 0 || !pattern.hasMatch(context)) continue;
-      text = text.replaceRange(
-        at,
-        at + context.length,
-        context.replaceAll(pattern, proposal.term),
-      );
-    }
-    applied.add((heard: heard, term: proposal.term));
   }
-  return (text: text, corrections: applied);
+  return mergeCorrections(const [], found);
 }

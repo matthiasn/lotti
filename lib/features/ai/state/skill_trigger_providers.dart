@@ -107,6 +107,12 @@ final availableSkillsForEntityProvider = FutureProvider.autoDispose
               skill.skillType != SkillType.audioSummary) {
             return false;
           }
+          // Its summary waits for the corrections the user has yet to decide.
+          if (skill.skillType == SkillType.audioSummary &&
+              entity is JournalAudio &&
+              entity.pendingCorrections.isNotEmpty) {
+            return false;
+          }
           final modalities = skill.requiredInputModalities;
           if (modalities.contains(Modality.audio) && entity is! JournalAudio) {
             return false;

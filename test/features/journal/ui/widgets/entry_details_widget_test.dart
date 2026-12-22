@@ -75,6 +75,7 @@ import '../../../../helpers/path_provider.dart';
 import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
+import '../../../../test_data/transcript_corrections.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../ai_consumption/test_utils.dart';
 import '../../../design_system/test_utils.dart';
@@ -3856,6 +3857,40 @@ void main() {
         );
         expect(sizeTransition.sizeFactor.value, 0.0);
       });
+
+      for (final collapsed in [true, false]) {
+        testWidgets('a ${collapsed ? 'collapsed' : 'open'} recording asks '
+            'about the words it may have misheard', (tester) async {
+          final asked = correctedRecording(id: testAudioEntry.meta.id);
+          when(
+            () => mockJournalDb.journalEntityById(asked.meta.id),
+          ).thenAnswer((_) async => asked);
+
+          await tester.pumpWidget(
+            makeTestableWidgetWithScaffold(
+              ProviderScope(
+                overrides: getItServiceOverrides(),
+                child: EntryDetailsWidget(
+                  itemId: asked.meta.id,
+                  showAiEntry: false,
+                  linkedFrom: testTask,
+                  link: testAudioLinkStruct.copyWith(collapsed: collapsed),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          await tester.pump(AppTheme.chevronRotationDuration);
+
+          // Outside the fold, so nothing hides that an answer is awaited.
+          final row = find.text('Opus 5.6 → Opus 4.5');
+          expect(row, findsOneWidget);
+          expect(
+            find.ancestor(of: row, matching: find.byType(SizeTransition)),
+            findsNothing,
+          );
+        });
+      }
     });
 
     group('task audio timeline', () {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -37,7 +38,8 @@ String? journalAudioReviewedText(JournalAudio entity) {
 bool journalAudioHasReviewedText(JournalAudio entity) =>
     journalAudioReviewedText(entity) != null;
 
-/// Idempotently commits one durable processing result to its JournalAudio.
+/// Idempotently commits one durable processing result to its JournalAudio:
+/// the words as heard, with the corrections proposed for them.
 class DayAudioTranscriptWriter {
   new({
     required this.journalDb,
@@ -53,6 +55,7 @@ class DayAudioTranscriptWriter {
   Future<bool> attach({
     required DayProcessingJob job,
     required String transcript,
+    List<TranscriptCorrection> corrections = const [],
   }) => _serialize(() async {
     final audioId = job.audioId;
     if (audioId == null) return false;
@@ -82,6 +85,10 @@ class DayAudioTranscriptWriter {
             detectedLanguage: '-',
             transcript: trimmed,
             processingJobId: job.id,
+            // Reviewed text is the user's own wording: nothing to propose.
+            corrections: hasReviewedText || corrections.isEmpty
+                ? null
+                : corrections,
           ),
         ],
       ),

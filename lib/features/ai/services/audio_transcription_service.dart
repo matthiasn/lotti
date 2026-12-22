@@ -8,6 +8,7 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_enums.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/gemini_thinking_config.dart';
@@ -23,7 +24,6 @@ import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dart';
 import 'package:lotti/features/speech_dictionary/domain/speech_dictionary_terms.dart';
-import 'package:lotti/features/speech_dictionary/repository/speech_dictionary_repository.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart' show journalDbProvider;
 import 'package:lotti/utils/transcript_term_corrector.dart';
@@ -31,8 +31,6 @@ import 'package:openai_dart/openai_dart.dart';
 
 const _kDefaultAudioModel = 'gemini-2.5-flash';
 
-/// The letters a chunk ends in: possibly a word the next chunk completes.
-final _trailingWord = RegExp(r'\p{L}+$', unicode: true);
 const _kTranscriptionPrompt = 'Transcribe the audio to natural text.';
 
 /// Whether a failed attributed transcription definitely published its single
@@ -65,9 +63,9 @@ class _ProviderTranscriptionFailure implements Exception {
 /// It serves the callers that take the words back rather than leaving them
 /// on a recording — Daily OS capture, onboarding, chat voice input — so the
 /// speech dictionary reaches them here: its terms are sent to the engine as
-/// a vocabulary hint and the words are corrected against them by sound and
-/// spelling, and [correctTranscript] adds a model's correction for a caller
-/// that can wait for one.
+/// a vocabulary hint, and [proposeCorrections] says where the words may have
+/// been misheard. The words themselves always come back as heard: the user
+/// decides on each proposal.
 class AudioTranscriptionService {
   /// Creates an [AudioTranscriptionService] backed by Riverpod [Ref].
   new(this.ref);
@@ -217,9 +215,8 @@ class AudioTranscriptionService {
   /// [knownTerms] — words the caller expects — and the names of the user's
   /// categories ([_categoryNames]) lead the speech dictionary
   /// entries that reach [dictionaryCategoryId] (with none, those that apply
-  /// to every category). Together they are the engine's vocabulary hint, and
-  /// each chunk is corrected against them by sound and spelling
-  /// ([correctTranscriptTerms]) before it is yielded.
+  /// to every category). Together they are the engine's vocabulary hint; the
+  /// words are yielded as the engine heard them.
   Stream<String> transcribeStream(
     String filePath, {
     List<String> knownTerms = const [],
@@ -319,28 +316,11 @@ class AudioTranscriptionService {
             categoryId: attributionSession?.categoryId,
           );
 
-    // A provider may split a word across chunks ("Van", "ja"), so the
-    // trailing letters of each chunk wait for the next one: only complete
-    // words are corrected and yielded, and the rest flushes at the end.
-    final pending = StringBuffer();
-    String corrected(String text) =>
-        correctTranscriptTerms(text, speechDictionaryTerms).text;
     try {
       await for (final chunk in stream) {
         final content = chunk.textDelta ?? '';
-        if (content.isEmpty) continue;
-        if (speechDictionaryTerms.isEmpty) {
-          yield content;
-          continue;
-        }
-        final text = '$pending$content';
-        final cut = _trailingWord.firstMatch(text)?.start ?? text.length;
-        pending
-          ..clear()
-          ..write(text.substring(cut));
-        if (cut > 0) yield corrected(text.substring(0, cut));
+        if (content.isNotEmpty) yield content;
       }
-      if (pending.isNotEmpty) yield corrected(pending.toString());
     } on _ProviderTranscriptionFailure catch (failure) {
       if (capture == null) {
         final cause = failure.cause;
@@ -360,29 +340,38 @@ class AudioTranscriptionService {
     }
   }
 
-  /// [transcript] with the speech dictionary terms it misheard corrected by
-  /// [target] — a model that can call tools — in one pinned tool call.
+  /// The corrections proposed for [transcript], for the user to decide on:
+  /// words that sound and are spelled like one of the terms
+  /// [transcribeStream] hinted ([proposeTermCorrections]), and, with a
+  /// [target] — a model that can call tools — what one pinned tool call
+  /// reports misheard.
   ///
   /// The entries are those that reach [dictionaryCategoryId] (with none,
   /// those that apply to every category). The model reports quoted edits
-  /// that code applies ([applyRecordingCorrections]), never a rewritten
-  /// text, and every applied edit is learned as a misheard spelling of its
-  /// term. Returns [transcript] unchanged when no entry reaches it or the
-  /// call fails: a correction improves the words, and must never cost them.
+  /// ([proposeRecordingCorrections]), never a rewritten text. A call that
+  /// fails proposes nothing: a correction improves the words, and must never
+  /// cost them.
   ///
   /// With [attributionSession] — the transcription's own — the call is
   /// recorded as part of that work, on its task and category, and left for
   /// the caller to finalize with the transcript; its cost then sits beside
   /// the transcription's instead of in a work item of its own.
-  Future<String> correctTranscript(
+  Future<List<TranscriptCorrection>> proposeCorrections(
     String transcript, {
-    required ({AiConfigInferenceProvider provider, AiConfigModel model}) target,
+    ({AiConfigInferenceProvider provider, AiConfigModel model})? target,
     String? dictionaryCategoryId,
     AiAttributionSession? attributionSession,
   }) async {
-    if (transcript.trim().isEmpty) return transcript;
-    final entries = await _dictionaryEntries(dictionaryCategoryId);
-    if (entries.isEmpty) return transcript;
+    if (transcript.trim().isEmpty) return const [];
+    final (entries, categoryNames) = await (
+      _dictionaryEntries(dictionaryCategoryId),
+      _categoryNames(),
+    ).wait;
+    final bySound = proposeTermCorrections(
+      transcript,
+      mergeSpeechTerms(categoryNames, [for (final e in entries) e.term]),
+    );
+    if (target == null || entries.isEmpty) return bySound;
 
     final messages = transcriptCorrectionMessages(
       transcript: transcript,
@@ -444,27 +433,19 @@ class AudioTranscriptionService {
                       categoryId: attributionSession?.categoryId,
                     ))
               .toList();
-      final corrected = applyRecordingCorrections(
-        transcript,
-        parseTranscriptNameCorrections(
-          _toolCallsOf(chunks),
-          toolName: transcriptCorrectionToolName,
+      return mergeCorrections(
+        bySound,
+        proposeRecordingCorrections(
+          transcript,
+          parseTranscriptNameCorrections(
+            _toolCallsOf(chunks),
+            toolName: transcriptCorrectionToolName,
+          ),
+          entries,
         ),
-        entries,
       );
-      if (corrected.applied.isNotEmpty) {
-        try {
-          await ref
-              .read(speechDictionaryRepositoryProvider)
-              .learnMisheardForms(corrected.applied);
-        } catch (_) {
-          // The corrected words are what matters; the next correction can
-          // teach the same spelling.
-        }
-      }
-      return corrected.text;
     } catch (_) {
-      return transcript;
+      return bySound;
     }
   }
 }

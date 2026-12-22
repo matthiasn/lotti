@@ -1,3 +1,4 @@
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -95,10 +96,14 @@ class TranscriptEmittingController extends ChatRecorderController {
     );
   }
 
-  void emitTranscript(String transcript) {
+  void emitTranscript(
+    String transcript, {
+    List<TranscriptCorrection> corrections = const [],
+  }) {
     state = state.copyWith(
       status: ChatRecorderStatus.idle,
       transcript: transcript,
+      corrections: corrections,
     );
   }
 
@@ -135,7 +140,7 @@ class IdleCallbackController extends ChatRecorderController {
 
   final VoidCallback? onStartCalled;
   ChatTranscriptionTargetResolver? lastTranscriptionTargetResolver;
-  ChatTranscriptCorrector? lastTranscriptCorrector;
+  ChatCorrectionProposer? lastCorrectionProposer;
   ChatDictionaryCategoryResolver? lastDictionaryCategoryResolver;
 
   @override
@@ -149,11 +154,11 @@ class IdleCallbackController extends ChatRecorderController {
   @override
   Future<void> start({
     ChatTranscriptionTargetResolver? resolveTranscriptionTarget,
-    ChatTranscriptCorrector? correctTranscript,
+    ChatCorrectionProposer? proposeCorrections,
     ChatDictionaryCategoryResolver? resolveDictionaryCategory,
   }) async {
     lastTranscriptionTargetResolver = resolveTranscriptionTarget;
-    lastTranscriptCorrector = correctTranscript;
+    lastCorrectionProposer = proposeCorrections;
     lastDictionaryCategoryResolver = resolveDictionaryCategory;
     onStartCalled?.call();
   }
@@ -169,18 +174,18 @@ class StartableTranscriptController extends TranscriptEmittingController {
 
   /// The route and correction the last take was started with.
   ChatTranscriptionTargetResolver? lastTranscriptionTargetResolver;
-  ChatTranscriptCorrector? lastTranscriptCorrector;
+  ChatCorrectionProposer? lastCorrectionProposer;
   ChatDictionaryCategoryResolver? lastDictionaryCategoryResolver;
 
   @override
   Future<void> start({
     ChatTranscriptionTargetResolver? resolveTranscriptionTarget,
-    ChatTranscriptCorrector? correctTranscript,
+    ChatCorrectionProposer? proposeCorrections,
     ChatDictionaryCategoryResolver? resolveDictionaryCategory,
   }) async {
     startCalls++;
     lastTranscriptionTargetResolver = resolveTranscriptionTarget;
-    lastTranscriptCorrector = correctTranscript;
+    lastCorrectionProposer = proposeCorrections;
     lastDictionaryCategoryResolver = resolveDictionaryCategory;
     emitRecording();
   }

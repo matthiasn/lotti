@@ -29,6 +29,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fake_entry_controller.dart';
 import '../../../../mocks/mocks.dart';
+import '../../../../test_data/transcript_corrections.dart';
 import '../../../../widget_test_utils.dart';
 
 void main() {
@@ -553,6 +554,45 @@ void main() {
       expect(find.text('Reviewed wording'), findsNothing);
     },
   );
+
+  testWidgets('a recording asks about the words it may have misheard', (
+    tester,
+  ) async {
+    await setUpTestGetIt(
+      additionalSetup: () {
+        getIt.registerSingleton<EditorStateService>(MockEditorStateService());
+      },
+    );
+    addTearDown(tearDownTestGetIt);
+    final audio = correctedRecording();
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        DayActivityView(
+          date: date,
+          hasPlan: false,
+          actualBlocks: const [],
+          onUseEntry: (_) {},
+        ),
+        overrides: [
+          dayActivityProvider.overrideWith(
+            (ref, date) async => [
+              DayActivityEntry(
+                id: 'asked',
+                kind: DayActivityEntryKind.recording,
+                createdAt: DateTime(2026, 7, 18, 9),
+                audio: audio,
+                audioPath: '/nowhere/missing.wav',
+              ),
+            ],
+          ),
+          createEntryControllerOverride(audio),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Opus 5.6 → Opus 4.5'), findsOneWidget);
+  });
 
   testWidgets(
     'keeps the pending status line and editor for a not-yet-transcribed '

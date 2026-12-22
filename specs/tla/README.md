@@ -3095,13 +3095,14 @@ What the model leaves out:
   tools; for a multimodal transcription, an automated transcription and an
   automated summary skill) and its failures, which never reach the
   transcription run. `TranscriptionRunHeld` keeps the `Waiter`: a check-in's
-  speech-to-text transcript is corrected like any other since post-processing
+  speech-to-text transcript is checked like any other since post-processing
   follows every speech-to-text transcription, so `WaiterResolves` is checked
   through the fill.
-- **The corrected text's own value.** It equals the raw transcript in the
-  model, so the model checks that the correction's write respects edits and
-  versions, not that it changes the words; the runner suite checks the raw
-  text, then the corrected one.
+- **What the second write stores.** It is the corrections proposed for the
+  text, which stays as heard until the user decides
+  ([ADR 0202](../../docs/adr/0202-the-user-decides-each-transcript-correction.md)).
+  The model checks that this write respects edits and versions; the runner
+  suite checks the proposals, the decisions and the summary that waits.
 - **Daily OS capture**, which transcribes through `AudioTranscriptionService`,
   not this runner.
 

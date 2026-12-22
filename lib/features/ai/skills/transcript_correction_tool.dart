@@ -50,8 +50,9 @@ const Map<String, Object> transcriptCorrectionsProperty = {
 };
 
 /// The correction-only tool: the corrections of [recordingSummaryTool]
-/// without the summary, for a transcript nothing summarizes. Code applies
-/// them ([applyRecordingCorrections]); the model never rewrites the text.
+/// without the summary, for a transcript nothing summarizes. The user
+/// decides on each ([proposeRecordingCorrections]); the model never rewrites
+/// the text.
 const Tool transcriptCorrectionTool = Tool(
   type: 'function',
   function: FunctionDefinition(

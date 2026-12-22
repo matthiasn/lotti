@@ -128,10 +128,10 @@ for again without recording again, or left out. When the words say when it
 happened, for how long or how you connected — "a video call at 3, about 45
 minutes" — those facts fill in from them, read on the device, unless you
 already picked them yourself; a caption says so, and every fact stays
-editable. A missing transcription model is explained before recording. Dictated words are corrected against
+editable. A missing transcription model is explained before recording. Dictated words are checked against
 the person's name and nickname, the names that come up with them (set in the
 person editor), the other people in their category and the category's speech
-dictionary, so a misheard name arrives spelled the way the user writes it.
+dictionary; a name that may be misheard is asked about on the timeline.
 Editing a saved check-in edits its own fields; recordings are added from its
 timeline. Closing the composer with unsaved words, a recording, or while one
 is running, asks first; confirming discards a running recording too, while

@@ -10,16 +10,14 @@ list for the whole app, and each term knows where it belongs.
   applies to, on every device.
 - **Keeps niche words where they belong.** A term can be limited to some areas;
   with none chosen it applies everywhere. A word from one project never
-  "corrects" a recording about another.
+  is suggested for a recording about another.
 - **Remembers how a word gets misheard.** Each term can list the spellings it
-  tends to come out as. The user can type them, and corrections the app makes
-  are added automatically. They help the correction recognise the term; they
-  are never replaced without looking at the context, because the heard word
-  may be the one that was meant.
-- **Fixes the transcript before anyone reads it.** For a recording in a task,
-  transcribed by a speech-to-text engine such as Whisper, the summary step
-  also corrects misheard terms, and the recording's text appears once,
-  already corrected. The user can still edit it afterwards.
+  tends to come out as. The user can type them, and each correction the user
+  accepts is added; a rejected one is removed. They help recognise the term.
+- **Suggests corrections, never makes them.** The text shows what was heard.
+  Where a term may have been misheard, the recording shows the original, the
+  replacement and the words around it, and the user accepts or rejects each
+  one. The recording's summary waits for the last answer.
 - **Is editable from the text itself.** Selecting a word in the editor and
   choosing *Add to Dictionary* adds it for that entry's area.
 - **Keeps what the areas held before.** Terms that were kept on areas are
@@ -49,7 +47,7 @@ lib/features/speech_dictionary/
 ## How it works
 
 How entries sync, how the migration avoids undoing edits, and how a
-transcript is corrected in the summary call are documented in the knowledge
+correction is proposed and decided are documented in the knowledge
 bundle:
 
 **→ [knowledge/features/speech/dictionary.md](../../../knowledge/features/speech/dictionary.md)**

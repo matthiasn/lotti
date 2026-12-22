@@ -19,6 +19,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
+import '../../../../test_data/transcript_corrections.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/ui/evolution/widgets/evolution_recorder_test_utils.dart';
 
@@ -327,7 +328,10 @@ void main() {
         recorder.lastTranscriptionTargetResolver,
         same(dictation.resolveTarget),
       );
-      expect(recorder.lastTranscriptCorrector, same(dictation.correct));
+      expect(
+        recorder.lastCorrectionProposer,
+        same(dictation.proposeCorrections),
+      );
       expect(
         recorder.lastDictionaryCategoryResolver,
         same(dictation.dictionaryCategory),
@@ -352,6 +356,23 @@ void main() {
         'This goal is my journal.\n\nAsk me one question each morning.',
       );
       expect(recorder.clearResultCalls, 1);
+    });
+
+    testWidgets('what may be misheard is asked about, not changed', (
+      tester,
+    ) async {
+      await openWithRecorder(tester);
+      await dictate(tester);
+
+      recorder.emitTranscript(
+        correctedRecordingWords,
+        corrections: correctedRecording().pendingCorrections,
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(fieldText(tester), correctedRecordingWords);
+      expect(find.text('Opus 5.6 → Opus 4.5'), findsOneWidget);
     });
 
     testWidgets('a take another surface started never lands in the charter, '

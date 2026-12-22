@@ -2,32 +2,44 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/utils/transcript_term_corrector.dart';
 
+import '../helpers/transcript_corrections.dart';
+
 void main() {
-  group('correctTranscriptTerms', () {
-    test('restores the names Whisper misheard', () {
-      final result = correctTranscriptTerms(
-        'Ich war mit Vanja bei Frieda Kellsen.',
+  String accepted(String transcript, List<String> terms) => acceptingAll(
+    transcript,
+    proposeTermCorrections(transcript, terms),
+  );
+
+  group('proposeTermCorrections', () {
+    test('proposes the names Whisper misheard', () {
+      const heard = 'Ich war mit Vanja bei Frieda Kellsen.';
+      final result = proposeTermCorrections(
+        heard,
         ['Frida Kjellsen', 'Wanja'],
       );
 
-      expect(result.text, 'Ich war mit Wanja bei Frida Kjellsen.');
-      expect(result.corrections, [
+      expect(
+        acceptingAll(heard, result),
+        'Ich war mit Wanja bei Frida Kjellsen.',
+      );
+      expect(result.every((correction) => correction.isPending), isTrue);
+      expect(proposalsOf(result), [
         (heard: 'Vanja', term: 'Wanja'),
         (heard: 'Frieda', term: 'Frida'),
         (heard: 'Kellsen', term: 'Kjellsen'),
       ]);
     });
 
-    test('still corrects a name that starts a sentence', () {
+    test('still proposes a name that starts a sentence', () {
       expect(
-        correctTranscriptTerms('Vanja kommt auch.', ['Wanja']).text,
+        accepted('Vanja kommt auch.', ['Wanja']),
         'Wanja kommt auch.',
       );
     });
 
     test('folds umlauts both ways', () {
       expect(
-        correctTranscriptTerms('Bjoern kommt.', ['Björn']).text,
+        accepted('Bjoern kommt.', ['Björn']),
         'Björn kommt.',
       );
     });
@@ -46,18 +58,27 @@ void main() {
       ('an English one', 'Will you come?', ['Wil']),
     ]) {
       test('leaves $label alone', () {
-        final result = correctTranscriptTerms(transcript, terms);
-
-        expect(result.text, transcript);
-        expect(result.corrections, isEmpty);
+        expect(proposeTermCorrections(transcript, terms), isEmpty);
       });
     }
 
-    test('returns the transcript untouched without terms', () {
-      final result = correctTranscriptTerms('Vanja war da.', const []);
+    test('proposes nothing without terms', () {
+      expect(proposeTermCorrections('Vanja war da.', const []), isEmpty);
+    });
 
-      expect(result.text, 'Vanja war da.');
-      expect(result.corrections, isEmpty);
+    test('asks once about a word misheard the same way twice', () {
+      const heard = 'Vanja kam. Dann ging Vanja.';
+      final result = proposeTermCorrections(heard, ['Wanja']);
+
+      expect(result.single.offsets, [0, 21]);
+      expect(acceptingAll(heard, result), 'Wanja kam. Dann ging Wanja.');
+    });
+
+    test('never proposes one version number for another', () {
+      expect(
+        proposeTermCorrections('Wir nehmen Opus 5.6.', ['Opus 4.5']),
+        isEmpty,
+      );
     });
 
     glados.Glados2(
@@ -68,8 +89,9 @@ void main() {
       'only ever swaps a word for a known term, and is idempotent',
       (words, terms) {
         final transcript = words.join(' ');
-        final result = correctTranscriptTerms(transcript, terms);
-        final outWords = result.text.split(' ');
+        final result = proposeTermCorrections(transcript, terms);
+        final corrected = acceptingAll(transcript, result);
+        final outWords = corrected.split(' ');
         final knownWords = {
           for (final term in terms) term.toLowerCase(),
         };
@@ -81,13 +103,13 @@ void main() {
           }
         }
         expect(
-          result.corrections.length,
+          [for (final correction in result) ...correction.offsets].length,
           [
             for (var i = 0; i < words.length; i++)
               if (outWords[i] != words[i]) i,
           ].length,
         );
-        expect(correctTranscriptTerms(result.text, terms).text, result.text);
+        expect(proposeTermCorrections(corrected, terms), isEmpty);
       },
       tags: 'glados',
     );

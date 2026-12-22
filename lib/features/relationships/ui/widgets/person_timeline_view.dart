@@ -14,6 +14,7 @@ import 'package:lotti/features/design_system/components/timeline/design_system_t
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/card_image_widget.dart';
+import 'package:lotti/features/journal/ui/widgets/recording_corrections.dart';
 import 'package:lotti/features/relationships/model/person_timeline.dart';
 import 'package:lotti/features/relationships/state/relationship_proposal_providers.dart';
 import 'package:lotti/features/relationships/ui/shared/ds_choice_pills.dart';
@@ -47,6 +48,11 @@ typedef PersonTimelineActions = ({
   /// *Retry* on a recording whose words never came: ask for them again, as
   /// a goal's rail does.
   void Function(JournalAudio audio) retryTranscript,
+
+  /// The last proposed correction of a recording's words was decided;
+  /// `summaryComing` when its summary is already being written.
+  Future<void> Function(JournalAudio audio, {required bool summaryComing})
+  correctionsSettled,
 });
 
 /// The newest recording [entries] hold, or null — the one a check-in row
@@ -538,7 +544,7 @@ class PersonTimelineRow extends StatelessWidget {
         ),
         tailStyle: metaStyle,
       ),
-      body: _withPlayback(_recordingOf(item), switch (item) {
+      body: _withPlayback(_recordingOf(item), actions, switch (item) {
         // A recording whose words are not here yet says where they are the
         // way every check-in recording does — and, past the grace window
         // with nothing on the way, that they are not coming.
@@ -699,14 +705,28 @@ JournalAudio? _recordingOf(PersonTimelineItem item) => switch (item) {
 };
 
 /// [words] under the row's [recording], played lightly in place
-/// ([RecordingPlayback]), as a goal's rail carries its recordings.
-Widget? _withPlayback(JournalAudio? recording, Widget? words) =>
-    recording == null
+/// ([RecordingPlayback]), as a goal's rail carries its recordings, with the
+/// corrections proposed for its words underneath.
+Widget? _withPlayback(
+  JournalAudio? recording,
+  PersonTimelineActions actions,
+  Widget? words,
+) => recording == null
     ? words
     : Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
-        children: [RecordingPlayback(recording), ?words],
+        children: [
+          RecordingPlayback(recording),
+          ?words,
+          RecordingCorrections(
+            recording,
+            onSettled: ({required summaryComing}) => actions.correctionsSettled(
+              recording,
+              summaryComing: summaryComing,
+            ),
+          ),
+        ],
       );
 
 /// How a check-in felt and what it was about, as one caption line: the

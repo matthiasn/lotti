@@ -41,17 +41,18 @@ seleção, aplica-se a todas as categorias.
 ## Mal ouvido como
 
 Indica as grafias com que um termo costuma sair, separadas por ponto e vírgula.
-A Lotti acrescenta também as que corrige. São pistas, nunca substituições
-automáticas: uma grafia mal ouvida também pode ser uma palavra real que se
-queria dizer, e decide o contexto.
+A Lotti acrescenta também aquelas cuja correção aceitas. São pistas, nunca
+substituições automáticas: uma grafia mal ouvida também pode ser uma palavra
+real que se queria dizer, e decide o contexto.
 
 ## Como as transcrições são corrigidas
 
-Quando uma gravação de uma tarefa é transcrita por um motor de reconhecimento
-como o Whisper, o passo que escreve o resumo numa linha e o resumo também
-corrige os termos do dicionário mal ouvidos. O texto da gravação aparece uma só
-vez, já corrigido, e continua editável. Um modelo multimodal que ouve o áudio
-por si lê o dicionário no seu próprio prompt.
+Quando uma gravação é transcrita por um motor de reconhecimento como o Whisper,
+o texto mostra o que foi ouvido. Onde um termo do dicionário pode ter sido mal
+ouvido, a Lotti mostra o original, a substituição e as palavras à volta, e tu
+aceitas ou rejeitas cada proposta em separado. Nada muda antes de aceitares, e o
+resumo da gravação espera pela tua resposta. Um modelo multimodal que ouve o
+áudio por si lê o dicionário no seu próprio prompt.
 
 Os termos que as tuas categorias tinham antes foram transferidos
 automaticamente, cada um limitado às categorias que o tinham.

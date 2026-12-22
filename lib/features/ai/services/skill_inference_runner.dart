@@ -13,6 +13,7 @@ import 'package:lotti/classes/ai_consumption/ai_consumption_event.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/ai/helpers/automatic_image_analysis_trigger.dart';
 import 'package:lotti/features/ai/helpers/entity_state_helper.dart';
@@ -50,7 +51,6 @@ import 'package:lotti/features/ai/util/speech_to_text_route.dart';
 import 'package:lotti/features/ai/util/think_blocks.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_identity_resolver.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
-import 'package:lotti/features/speech_dictionary/repository/speech_dictionary_repository.dart';
 import 'package:lotti/logic/image_import.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -237,7 +237,8 @@ class SkillInferenceRunner {
 
     return 'IMPORTANT - SPEECH DICTIONARY (MUST USE):\n'
         'The following terms are domain-specific and MUST be spelled exactly '
-        'as shown when they appear in the audio.\n'
+        'as shown when they appear in the audio. Never write one in place of '
+        'a different word, number or version that was said.\n'
         'Required spellings: [$termsJson]';
   }
 
@@ -273,13 +274,12 @@ class SkillInferenceRunner {
   /// [knownTerms] are words the caller knows the recording is likely to
   /// contain — a person's name and the people around them. They lead the
   /// provider's vocabulary hint ahead of the category speech dictionary, and,
-  /// because not every provider honours that hint, the finished transcript is
-  /// also corrected against both lists by sound and spelling
-  /// ([correctTranscriptTerms]), and the post-processing that follows a
-  /// speech-to-text engine corrects them like dictionary terms. The audio's
-  /// transcript history keeps what the provider actually returned; only its
-  /// text carries the correction. Without [knownTerms] the transcript is
-  /// stored as returned until that post-processing corrects it.
+  /// because not every provider honours that hint, corrections of the
+  /// finished transcript against both lists are also proposed by sound and
+  /// spelling ([proposeTermCorrections]), and the post-processing that
+  /// follows a speech-to-text engine proposes them like dictionary terms.
+  /// The transcript and the recording's text hold what the provider returned
+  /// until the user accepts a proposal ([TranscriptCorrection]).
   Future<void> runTranscription({
     required String audioEntryId,
     required AutomationResult automationResult,
@@ -400,7 +400,9 @@ class SkillInferenceRunner {
   ///
   /// A recording whose text is still empty although it has a transcript — a
   /// transcription whose composite step never finished — gets its text here:
-  /// the transcript, corrected against the speech dictionary by this call.
+  /// the transcript, with corrections against the speech dictionary proposed
+  /// by this call. A recording with a correction still pending gets no
+  /// summary; deciding the last one writes it.
   Future<void> runAudioSummary({
     required String audioEntryId,
     required AutomationResult automationResult,
