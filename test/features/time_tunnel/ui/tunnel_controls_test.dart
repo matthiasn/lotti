@@ -1,5 +1,6 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
@@ -69,10 +70,14 @@ void main() {
     testWidgets('rounds to the nearest week', (tester) async {
       build(tester, penguinTunnelYear());
       await pump(tester, TunnelReadout(scene: scene, motion: motion));
-      motion.travel(motion.depths.zOf(0.4));
+      motion
+        ..travel(motion.depths.zOf(0.4))
+        ..stop();
       await tester.pump();
       expect(find.text('This week'), findsOneWidget);
-      motion.travel(motion.depths.zOf(1.6) - motion.cameraZ);
+      motion
+        ..travel(motion.depths.zOf(1.6) - motion.cameraZ)
+        ..stop();
       await tester.pump();
       expect(find.text('2 weeks back'), findsOneWidget);
     });
@@ -97,12 +102,16 @@ void main() {
       expect(find.text('Pull down to drift back'), findsOneWidget);
       expect(opacity(), 1);
 
-      motion.travel(0.5);
+      motion
+        ..travel(0.5)
+        ..stop();
       await tester.pump();
       expect(opacity(), 0);
       await tester.pumpAndSettle();
       // Coming back to now does not bring it back.
-      motion.travel(-0.5);
+      motion
+        ..travel(-0.5)
+        ..stop();
       await tester.pump();
       expect(opacity(), 0);
     });
@@ -316,6 +325,77 @@ void main() {
           isTrue,
         );
       });
+    });
+  });
+
+  group('TunnelActions', () {
+    late List<String> calls;
+
+    Future<void> show(WidgetTester tester, {bool stepwise = false}) {
+      calls = [];
+      motion.setWeeks(scene.year.weeks, moments: scene.moments);
+      return pump(
+        tester,
+        TunnelActions(
+          motion: motion,
+          stepwise: stepwise,
+          onPlay: () => calls.add('play'),
+          onNext: () => calls.add('next'),
+          onHome: () => calls.add('home'),
+          onCalm: () => calls.add('calm'),
+        ),
+      );
+    }
+
+    testWidgets('at now the year can be played, calmly if picked', (
+      tester,
+    ) async {
+      build(tester, penguinTunnelYear());
+      await show(tester);
+      expect(find.text('Back to today'), findsNothing);
+      await tester.tap(find.text('Play my year'));
+      await tester.tap(find.text('Calm'));
+      expect(calls, ['play', 'calm']);
+      DesignSystemChip chip() => tester.widget(find.byType(DesignSystemChip));
+      expect(chip().selected, isFalse);
+      motion.calm = true;
+      await tester.pumpAndSettle();
+      expect(chip().selected, isTrue);
+    });
+
+    testWidgets('further back there is a way home', (tester) async {
+      build(tester, penguinTunnelYear());
+      await show(tester);
+      motion.stepWeeks(5);
+      await tester.pump();
+      expect(find.text('Play my year'), findsNothing);
+      expect(find.text('Next memory'), findsNothing);
+      await tester.tap(find.text('Back to today'));
+      expect(calls, ['home']);
+    });
+
+    testWidgets('stepwise, the next memory is offered until the last', (
+      tester,
+    ) async {
+      build(tester, penguinTunnelYear());
+      await show(tester, stepwise: true);
+      expect(find.text('Calm'), findsNothing);
+      await tester.tap(find.text('Play my year'));
+      motion.stepWeeks(5);
+      await tester.pump();
+      await tester.tap(find.text('Next memory'));
+      expect(calls, ['next', 'next']);
+      motion.jumpToFraction(0);
+      await tester.pump();
+      expect(find.text('Next memory'), findsNothing);
+      expect(find.text('Back to today'), findsOneWidget);
+    });
+
+    testWidgets('an empty year has nothing to play', (tester) async {
+      build(tester, buildTunnelYear(TunnelSources(now: penguinTunnelNow)));
+      await show(tester);
+      expect(find.text('Play my year'), findsNothing);
+      expect(find.text('Calm'), findsNothing);
     });
   });
 }

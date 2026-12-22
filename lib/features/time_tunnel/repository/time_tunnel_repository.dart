@@ -114,7 +114,7 @@ class TimeTunnelRepository {
           if (entry.meta.memoryMark != null)
             entry.meta.id: switch (entry.meta.memoryMark!) {
               MemoryMark.mattered => TunnelMark.mattered,
-              MemoryMark.shrink => TunnelMark.shrink,
+              MemoryMark.quiet => TunnelMark.quiet,
             },
       },
       projects: [
@@ -169,7 +169,7 @@ class TimeTunnelRepository {
             memoryMark: switch (mark) {
               TunnelMark.none => null,
               TunnelMark.mattered => MemoryMark.mattered,
-              TunnelMark.shrink => MemoryMark.shrink,
+              TunnelMark.quiet => MemoryMark.quiet,
             },
           ),
         ),
@@ -240,6 +240,7 @@ class TimeTunnelRepository {
       oneLiner: _text(report?.oneLiner),
       summary: _text(report?.tldr),
       mediaCount: media,
+      stars: event.data.stars,
       color: category?.color == null ? null : colorFromCssHex(category!.color),
       photoPath: cover == null ? null : _photoOnDevice(cover),
     );

@@ -19478,6 +19478,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get timelineTranscriptMissing => 'Non transcrit';
 
   @override
+  String get timeTunnelBackToToday => 'Revenir à aujourd’hui';
+
+  @override
+  String get timeTunnelCalm => 'Calme';
+
+  @override
   String get timeTunnelEmpty =>
       'Cette année est encore un espace sombre et ouvert. Les événements que tu enregistres, le temps que tu consacres à un projet et les points que tu fais avec les gens l’éclaireront.';
 
@@ -19485,12 +19491,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get timeTunnelHint => 'Tire vers le bas pour remonter le temps';
 
   @override
+  String get timeTunnelKeepQuiet => 'Garder discret';
+
+  @override
   String get timeTunnelLoadError =>
       'L’année n’a pas pu être lue sur cet appareil.';
 
   @override
   String get timeTunnelMarkNote =>
-      'Une marque change la place qu’un souvenir prend dans le temps de la mémoire.';
+      'Un souvenir important prend plus de place. Un souvenir discret reste un point de lumière jusqu’à ce que tu le touches.';
 
   @override
   String get timeTunnelMattered => 'Celui-ci a compté';
@@ -19502,7 +19511,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get timeTunnelModeMemory => 'Mémoire';
 
   @override
-  String get timeTunnelShrink => 'Réduire celui-ci';
+  String get timeTunnelNextMemory => 'Souvenir suivant';
+
+  @override
+  String get timeTunnelPlay => 'Revivre mon année';
+
+  @override
+  String get timeTunnelQuieted =>
+      'Gardé discret : il reste un point de lumière jusqu’à ce que tu le touches.';
+
+  @override
+  String get timeTunnelQuietMemory => 'Souvenir discret';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

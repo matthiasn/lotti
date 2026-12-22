@@ -13,21 +13,31 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   too. A readout says which date is in focus and how many weeks back it is.
   Left and right pick among the cards in view, and Enter or Space opens the
   pick, or the card in front.
+- **Plays the year.** *Play my year* flies through it by itself in about half a
+  minute: it races past thin weeks, slows down for up to twelve memories,
+  rests on the oldest and comes home. Any touch or key takes over. *Calm*
+  flies slower and straight, without streaks.
+- **Comes to rest on memories.** A flick ends on an event where there is one
+  near, not between two. The event's stars and the user's mark decide which
+  one, here and for the stops of the ride.
 - **Shows what ran through the year.** A project or a trip is a current that
   brightens in the weeks it took time and ends where it was finished. A person
   is a current that lights up at each contact and joins a trip they came
   along on.
 - **Lets a memory be read.** A card carries a title and one cue line, over the
   event's cover photo when it has one; tapping it opens the full text under
-  the photo. Cards never lie over each other: a memory behind another waits as
-  a point of light until its turn. A finished project or trip leaves a summary card
+  the photo. One memory at a time grows to fill the screen, and its words step
+  aside while the travel is too fast to read. Cards never lie over each
+  other: a memory behind another waits as a point of light until its turn. A finished project or trip leaves a summary card
   where it ends.
 - **Stretches the weeks that held more.** In memory time a full week takes
   more room than an empty one; calendar time gives every week the same room.
   The date in focus stays put when switching.
 - **Lets the user say what mattered.** A memory can be marked *This one
-  mattered* or *Shrink this*. The mark changes the room its week takes in
-  memory time, and it travels to the user's other devices with the entry.
+  mattered*, which gives its week more room in memory time and puts it first
+  among the stops. *Keep this quiet*, also a long press on the card, leaves it
+  a point of light with no words or photo until it is tapped. The mark
+  travels to the user's other devices with the entry.
 - **Shows where in the year you are.** Rings of light mark the months, the
   walls drift from winter blue through spring green and summer coral to autumn
   violet, and the year strip takes the colour of what stood out each week.
@@ -36,14 +46,17 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
 
 With **reduce motion** on, travel stops when the finger lifts, the switch
 between memory and calendar time applies at once, and a card opens with a
-plain fade. Every card is a button, read in date order by a screen reader, and
+plain fade. With that or a screen reader on, the year is not flown but walked:
+*Next memory* goes to the next stop through a moment of dark and says where it
+is. Every card is a button, read in date order by a screen reader, and
 the year strip is a slider whose value is a date.
 
 ## What it owns
 
 Reading one year from the local databases, turning it into the view model,
 the depth and projection math, the scene painter, the cards and the controls.
-It owns one stored value: the memory mark on an entry's metadata.
+It stores two values: the memory mark on an entry's metadata, and the *Calm*
+choice, which stays on the device.
 
 It does not write summaries. The cue and the full text on a card come from the
 reports the event and project agents already keep; without one, a card shows
@@ -54,9 +67,9 @@ its title alone.
 ```text
 lib/features/time_tunnel/
 ├── model/        the year as the screen needs it
-├── logic/        depth, projection, currents, card placement, the builder
+├── logic/        depth, projection, currents, card placement, the ride, the builder
 ├── repository/   reads the year, saves a mark
-├── state/        the loaded year, and travel through it
+├── state/        the loaded year, travel through it, the Calm choice
 └── ui/           page, light painter, cards, photo, opened card, controls
 ```
 

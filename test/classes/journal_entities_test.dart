@@ -118,9 +118,14 @@ void main() {
     );
 
     test('both marks survive a round trip', () {
-      for (final mark in MemoryMark.values) {
+      // 'shrink' is what 1.1.145 wrote: its marks stay readable, and it can
+      // read the ones written here.
+      for (final (mark, name) in [
+        (MemoryMark.mattered, 'mattered'),
+        (MemoryMark.quiet, 'shrink'),
+      ]) {
         final marked = meta.copyWith(memoryMark: mark);
-        expect(wire(marked)['memoryMark'], mark.name);
+        expect(wire(marked)['memoryMark'], name);
         expect(Metadata.fromJson(wire(marked)).memoryMark, mark);
       }
     });

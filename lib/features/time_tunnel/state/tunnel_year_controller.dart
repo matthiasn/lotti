@@ -20,11 +20,37 @@ final timeTunnelRepositoryProvider = Provider<TimeTunnelRepository>(
 /// The saves of marks, one after another across visits: a save still running
 /// when the screen closes is waited for by the next visit.
 class TunnelMarkSaves {
+  new(this._ref);
+
+  final Ref _ref;
   Future<void> last = Future.value();
+
+  /// Saves [mark] on the entry [id] after every save asked for before it.
+  /// Works without the screen, such as for an undo after it has closed.
+  Future<bool> save(String id, TunnelMark mark) {
+    final repository = _ref.read(timeTunnelRepositoryProvider);
+    final logging = _ref.read(loggingServiceProvider);
+    final save = last.then((_) async {
+      try {
+        return await repository.setMark(id, mark);
+      } on Object catch (error, stackTrace) {
+        // Logged, not thrown: nobody awaits a tap.
+        logging.captureException(
+          error,
+          domain: 'TIME_TUNNEL',
+          subDomain: 'setMark',
+          stackTrace: stackTrace,
+        );
+        return false;
+      }
+    });
+    last = save;
+    return save;
+  }
 }
 
 final tunnelMarkSavesProvider = Provider<TunnelMarkSaves>(
-  (ref) => TunnelMarkSaves(),
+  TunnelMarkSaves.new,
   name: 'tunnelMarkSavesProvider',
 );
 
@@ -66,27 +92,9 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     if (before == null) return false;
     _show(before.withMark(id, mark));
     final request = _requests[id] = (_requests[id] ?? 0) + 1;
-    final repository = ref.read(timeTunnelRepositoryProvider);
-    final logging = ref.read(loggingServiceProvider);
     // One after another, so storage ends on the mark asked for last and
     // [_stored] follows it.
-    final saves = ref.read(tunnelMarkSavesProvider);
-    final save = saves.last.then((_) async {
-      try {
-        return await repository.setMark(id, mark);
-      } on Object catch (error, stackTrace) {
-        // Logged, not thrown: nobody awaits a tap.
-        logging.captureException(
-          error,
-          domain: 'TIME_TUNNEL',
-          subDomain: 'setMark',
-          stackTrace: stackTrace,
-        );
-        return false;
-      }
-    });
-    saves.last = save;
-    final saved = await save;
+    final saved = await ref.read(tunnelMarkSavesProvider).save(id, mark);
     final shown = _sources;
     if (saved) {
       _stored = {..._stored, id: mark};

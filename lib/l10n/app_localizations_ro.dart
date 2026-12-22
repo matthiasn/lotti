@@ -19550,6 +19550,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timelineTranscriptMissing => 'Netranscris';
 
   @override
+  String get timeTunnelBackToToday => 'Înapoi la astăzi';
+
+  @override
+  String get timeTunnelCalm => 'Calm';
+
+  @override
   String get timeTunnelEmpty =>
       'Acest an este încă un spațiu întunecat și deschis. Evenimentele pe care le înregistrați, timpul dedicat unui proiect și check-in-urile cu oamenii îl vor lumina.';
 
@@ -19557,12 +19563,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelHint => 'Trageți în jos pentru a merge înapoi';
 
   @override
+  String get timeTunnelKeepQuiet => 'Păstrați discret';
+
+  @override
   String get timeTunnelLoadError =>
       'Anul nu a putut fi citit pe acest dispozitiv.';
 
   @override
   String get timeTunnelMarkNote =>
-      'Un marcaj schimbă cât loc ocupă o amintire în timpul memoriei.';
+      'O amintire importantă primește mai mult spațiu. Una discretă rămâne un punct de lumină până când o atingeți.';
 
   @override
   String get timeTunnelMattered => 'Aceasta a contat';
@@ -19574,7 +19583,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelModeMemory => 'Memorie';
 
   @override
-  String get timeTunnelShrink => 'Micșorați aceasta';
+  String get timeTunnelNextMemory => 'Amintirea următoare';
+
+  @override
+  String get timeTunnelPlay => 'Redați anul meu';
+
+  @override
+  String get timeTunnelQuieted =>
+      'Păstrată discret: rămâne un punct de lumină până când o atingeți.';
+
+  @override
+  String get timeTunnelQuietMemory => 'Amintire discretă';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

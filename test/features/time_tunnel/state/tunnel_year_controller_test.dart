@@ -100,18 +100,18 @@ void main() {
     await load();
     final notifier = container.read(tunnelYearControllerProvider.notifier);
     await notifier.setMark('liftoff', TunnelMark.mattered);
-    await notifier.setMark('snow', TunnelMark.shrink);
+    await notifier.setMark('snow', TunnelMark.quiet);
     expect(moment('liftoff').mark, TunnelMark.mattered);
-    expect(moment('snow').mark, TunnelMark.shrink);
+    expect(moment('snow').mark, TunnelMark.quiet);
     await notifier.setMark('liftoff', TunnelMark.none);
     expect(moment('liftoff').mark, TunnelMark.none);
-    expect(moment('snow').mark, TunnelMark.shrink);
+    expect(moment('snow').mark, TunnelMark.quiet);
   });
 
   test('a mark that could not be saved is taken back', () async {
     await load();
     final notifier = container.read(tunnelYearControllerProvider.notifier);
-    await notifier.setMark('snow', TunnelMark.shrink);
+    await notifier.setMark('snow', TunnelMark.quiet);
 
     when(
       () => repository.setMark('liftoff', any()),
@@ -119,19 +119,19 @@ void main() {
     expect(await notifier.setMark('liftoff', TunnelMark.mattered), isFalse);
     expect(moment('liftoff').mark, TunnelMark.none);
     // The mark saved earlier is still there.
-    expect(moment('snow').mark, TunnelMark.shrink);
+    expect(moment('snow').mark, TunnelMark.quiet);
   });
 
   test('a failed save puts back the mark the moment had, not none', () async {
     await load();
     final notifier = container.read(tunnelYearControllerProvider.notifier);
-    await notifier.setMark('liftoff', TunnelMark.shrink);
+    await notifier.setMark('liftoff', TunnelMark.quiet);
 
     when(
       () => repository.setMark('liftoff', TunnelMark.mattered),
     ).thenAnswer((_) async => false);
     await notifier.setMark('liftoff', TunnelMark.mattered);
-    expect(moment('liftoff').mark, TunnelMark.shrink);
+    expect(moment('liftoff').mark, TunnelMark.quiet);
   });
 
   test('a save that fails late leaves a newer mark alone', () async {
@@ -146,16 +146,16 @@ void main() {
 
     final slow = notifier.setMark('liftoff', TunnelMark.mattered);
     // Meanwhile: the same memory is marked again, and another one too.
-    final again = notifier.setMark('liftoff', TunnelMark.shrink);
+    final again = notifier.setMark('liftoff', TunnelMark.quiet);
     final other = notifier.setMark('snow', TunnelMark.mattered);
-    expect(moment('liftoff').mark, TunnelMark.shrink);
+    expect(moment('liftoff').mark, TunnelMark.quiet);
     expect(moment('snow').mark, TunnelMark.mattered);
 
     first.complete(false);
     expect(await slow, isFalse);
     expect(await again, isTrue);
     expect(await other, isTrue);
-    expect(moment('liftoff').mark, TunnelMark.shrink);
+    expect(moment('liftoff').mark, TunnelMark.quiet);
     expect(moment('snow').mark, TunnelMark.mattered);
   });
 
@@ -197,7 +197,7 @@ void main() {
     });
 
     final slow = notifier.setMark('liftoff', TunnelMark.mattered);
-    final next = notifier.setMark('liftoff', TunnelMark.shrink);
+    final next = notifier.setMark('liftoff', TunnelMark.quiet);
     await pumpEventQueue();
     // The second save waits for the first, so storage cannot end on the
     // older mark.
@@ -206,14 +206,14 @@ void main() {
     first.complete(true);
     expect(await slow, isTrue);
     expect(await next, isTrue);
-    expect(order, [TunnelMark.mattered, TunnelMark.shrink]);
+    expect(order, [TunnelMark.mattered, TunnelMark.quiet]);
   });
 
   test('when the latest save fails, the year shows the last mark that was '
       'stored', () async {
     await load();
     final notifier = container.read(tunnelYearControllerProvider.notifier);
-    await notifier.setMark('liftoff', TunnelMark.shrink);
+    await notifier.setMark('liftoff', TunnelMark.quiet);
     when(
       () => repository.setMark('liftoff', TunnelMark.mattered),
     ).thenAnswer((_) async => false);
@@ -226,7 +226,7 @@ void main() {
     final second = notifier.setMark('liftoff', TunnelMark.none);
     expect(await first, isFalse);
     expect(await second, isFalse);
-    expect(moment('liftoff').mark, TunnelMark.shrink);
+    expect(moment('liftoff').mark, TunnelMark.quiet);
   });
 
   test(

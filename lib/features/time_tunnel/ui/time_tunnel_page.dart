@@ -1,8 +1,11 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
@@ -10,6 +13,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
@@ -35,10 +39,35 @@ class TimeTunnelPage extends ConsumerStatefulWidget {
 }
 
 class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final TunnelMotionController _motion = TunnelMotionController(
     vsync: this,
   );
+
+  /// How much of the words on the light and the photos shows. They leave while
+  /// the travel is too fast to read by.
+  late final AnimationController _words = AnimationController(
+    vsync: this,
+    value: 1,
+    duration: MotionDurations.medium2,
+  );
+
+  /// How much of the controls shows. They leave for the whole of a ride.
+  late final AnimationController _controls = AnimationController(
+    vsync: this,
+    value: 1,
+    duration: MotionDurations.medium4,
+  );
+
+  /// The dark between two places, for a traveller who is not to be flown.
+  late final AnimationController _veil = AnimationController(
+    vsync: this,
+    duration: MotionDurations.medium2,
+  );
+  bool _reduceMotion = false;
+
+  /// Whether a screen reader is on: nothing hides, and nothing flies.
+  bool _spoken = false;
   final FocusNode _focus = FocusNode(debugLabel: 'timeTunnel');
   final TunnelStyle _style = TunnelStyle.fromTokens(dsTokensDark);
   TunnelScene? _scene;
@@ -48,6 +77,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   /// The card the left and right keys picked; Enter opens it.
   String? _chosenId;
+
+  /// Whether the touch that is down ended a ride. Holding on to a memory that
+  /// flies by is a wish to look at it, not to keep it quiet.
+  bool _tookOver = false;
   TunnelLabels? _labels;
   Object? _labelsKey;
 
@@ -62,21 +95,40 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       setState(() {
         _scene = TunnelScene(year, freeMomentColor: _style.light);
       });
-      _motion.setWeeks(year.weeks);
+      _motion.setWeeks(year.weeks, moments: _scene!.moments);
       if (_opened case (:final id, :final mark)) {
         for (final moment in year.moments) {
           if (moment.id == id) mark.value = moment.mark;
         }
       }
     }, fireImmediately: true);
+    ref.listenManual(
+      tunnelCalmProvider,
+      (_, calm) => _motion.calm = calm,
+      fireImmediately: true,
+    );
+    _motion.addListener(_onMotion);
+  }
+
+  void _onMotion() {
+    final still = _spoken || !_motion.isFast;
+    _show(_words, still);
+    _show(_controls, still && !_motion.isRiding);
+  }
+
+  void _show(AnimationController controller, bool visible) {
+    if (controller.isForwardOrCompleted == visible) return;
+    visible ? controller.forward() : controller.reverse();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _motion.setReduceMotion(
-      value: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
-    );
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _spoken = MediaQuery.maybeAccessibleNavigationOf(context) ?? false;
+    // Neither of them is flown, and a ride under way ends with them.
+    _motion.setReduceMotion(value: _stepwise);
+    _onMotion();
   }
 
   @override
@@ -84,6 +136,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     _labels?.dispose();
     _focus.dispose();
     _motion.dispose();
+    _words.dispose();
+    _controls.dispose();
+    _veil.dispose();
     super.dispose();
   }
 
@@ -131,7 +186,50 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
         : messages.timeTunnelSummaryProjectWeeks(weeks);
   }
 
+  bool get _stepwise => _reduceMotion || _spoken;
+
+  /// Goes to [placed], or to now without one, through a moment of dark.
+  Future<void> _stepTo(TunnelPlacedMoment? placed) async {
+    if (_veil.isAnimating) return;
+    await _veil.forward();
+    if (!mounted) return;
+    _motion.jumpTo(placed);
+    if (placed != null) {
+      await SemanticsService.sendAnnouncement(
+        View.of(context),
+        '${placed.moment.title}, ${_whenLine(context, placed.moment)}',
+        Directionality.of(context),
+      );
+      if (!mounted) return;
+    }
+    await _veil.reverse();
+  }
+
+  /// Keeps a memory quiet from its card, with a way back. The card is gone at
+  /// once, so it says where it went.
+  Future<void> _keepQuiet(TunnelPlacedMoment placed) async {
+    if (_tookOver) return;
+    final controller = ref.read(tunnelYearControllerProvider.notifier);
+    final saves = ref.read(tunnelMarkSavesProvider);
+    final before = placed.moment.mark;
+    final saved = await controller.setMark(placed.moment.id, TunnelMark.quiet);
+    if (!saved || !mounted) return;
+    context.showToast(
+      tone: DesignSystemToastTone.success,
+      title: context.messages.timeTunnelQuieted,
+      replaceCurrent: true,
+      action: ToastAction(
+        label: context.messages.designSystemUndoLabel,
+        // The toast can outlive the screen, and the undo with it.
+        onPressed: () => mounted
+            ? controller.setMark(placed.moment.id, before)
+            : saves.save(placed.moment.id, before),
+      ),
+    );
+  }
+
   void _open(TunnelPlacedMoment placed) {
+    _motion.stop();
     final moment = placed.moment;
     final when = moment.isSummary
         ? _whenLine(context, moment)
@@ -156,6 +254,11 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
+    if (_motion.isRiding) {
+      // Any key takes over, and does no more than that.
+      _motion.stopRide();
+      return KeyEventResult.handled;
+    }
     final key = event.logicalKey;
     final opens =
         key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space;
@@ -171,15 +274,27 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       if (scene == null || size == null) return KeyEventResult.ignored;
       final layout = tunnelLayout(
         scene.moments,
-        TunnelProjection(size: size, cameraZ: _motion.cameraZ),
+        TunnelProjection(
+          size: size,
+          cameraZ: _motion.cameraZ,
+          sway: _motion.sway,
+        ),
         _motion.depths,
       );
-      final drawn = tunnelDrawnCards(scene.moments, layout);
+      final drawn = [
+        for (final placed in scene.moments)
+          if (tunnelIsCard(layout[placed.moment.id]) ||
+              tunnelIsQuietPoint(placed, layout[placed.moment.id]))
+            placed,
+      ];
       if (drawn.isEmpty) return KeyEventResult.ignored;
+      final front = tunnelFrontCard(drawn, layout);
       final picked = drawn.indexWhere((p) => p.moment.id == _chosenId);
       final at = picked >= 0
           ? picked
-          : drawn.indexOf(tunnelFrontCard(drawn, layout)!);
+          : front == null
+          ? 0
+          : drawn.indexOf(front);
       if (opens) {
         if (event is! KeyRepeatEvent) _open(drawn[at]);
       } else {
@@ -248,6 +363,13 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       onKeyEvent: _onKey,
       child: Listener(
         onPointerSignal: _onPointerSignal,
+        // Any touch takes over from a ride.
+        onPointerDown: (_) {
+          _tookOver = _motion.isRiding;
+          _motion.stopRide();
+        },
+        onPointerUp: (_) => _tookOver = false,
+        onPointerCancel: (_) => _tookOver = false,
         child: Stack(
           children: [
             Positioned.fill(
@@ -270,6 +392,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                               motion: _motion,
                               style: _style,
                               labels: labels,
+                              words: _words,
                             ),
                           ),
                         ),
@@ -281,6 +404,8 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                         motion: _motion,
                         whenLineFor: (moment) => _whenLine(context, moment),
                         onOpen: _open,
+                        onQuiet: _keepQuiet,
+                        words: _words,
                         chosenId: _chosenId,
                       ),
                     ),
@@ -335,7 +460,11 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                       Flexible(
                         child: Padding(
                           padding: EdgeInsets.only(top: tokens.spacing.step2),
-                          child: TunnelReadout(scene: scene, motion: _motion),
+                          child: TunnelReadout(
+                            scene: scene,
+                            motion: _motion,
+                            controls: _controls,
+                          ),
                         ),
                       ),
                     ],
@@ -346,25 +475,27 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                       left: tokens.spacing.step3,
                     ),
                     // Scaled down sooner than cut off, at the largest text.
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: ListenableBuilder(
-                        listenable: _motion,
-                        builder: (context, _) =>
-                            DsSegmentedToggle<TunnelTimeMode>(
-                              segments: [
-                                DsSegment(
-                                  TunnelTimeMode.memory,
-                                  context.messages.timeTunnelModeMemory,
-                                ),
-                                DsSegment(
-                                  TunnelTimeMode.calendar,
-                                  context.messages.timeTunnelModeCalendar,
-                                ),
-                              ],
-                              selected: _motion.mode,
-                              onChanged: (mode) => _motion.mode = mode,
-                            ),
+                    child: _fading(
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ListenableBuilder(
+                          listenable: _motion,
+                          builder: (context, _) =>
+                              DsSegmentedToggle<TunnelTimeMode>(
+                                segments: [
+                                  DsSegment(
+                                    TunnelTimeMode.memory,
+                                    context.messages.timeTunnelModeMemory,
+                                  ),
+                                  DsSegment(
+                                    TunnelTimeMode.calendar,
+                                    context.messages.timeTunnelModeCalendar,
+                                  ),
+                                ],
+                                selected: _motion.mode,
+                                onChanged: (mode) => _motion.mode = mode,
+                              ),
+                        ),
                       ),
                     ),
                   ),
@@ -375,17 +506,44 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
               left: 0,
               right: 0,
               bottom: inset.bottom + tokens.spacing.step12,
-              child: Center(child: TunnelHint(motion: _motion)),
+              child: _fading(
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TunnelHint(motion: _motion),
+                    SizedBox(height: tokens.spacing.step3),
+                    TunnelActions(
+                      motion: _motion,
+                      stepwise: _stepwise,
+                      onPlay: _motion.play,
+                      onNext: () => _stepTo(_motion.nextStop),
+                      onHome: _stepwise ? () => _stepTo(null) : _motion.goHome,
+                      onCalm: ref.read(tunnelCalmProvider.notifier).toggle,
+                    ),
+                  ],
+                ),
+              ),
             ),
             Positioned(
               left: edge,
               right: edge,
               bottom: inset.bottom + tokens.spacing.step3,
-              child: TunnelYearStrip(
-                scene: scene,
-                motion: _motion,
-                style: _style,
-                labels: labels,
+              child: FadeTransition(
+                opacity: _controls.drive(Tween(begin: 0.35, end: 1)),
+                child: TunnelYearStrip(
+                  scene: scene,
+                  motion: _motion,
+                  style: _style,
+                  labels: labels,
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: FadeTransition(
+                  opacity: _veil,
+                  child: const ColoredBox(color: TunnelSceneHues.space),
+                ),
               ),
             ),
           ],
@@ -393,6 +551,21 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       ),
     );
   }
+
+  /// A control that leaves while there is nothing to read or press, but stays
+  /// where a keyboard and a screen reader find it.
+  Widget _fading(Widget child) => ListenableBuilder(
+    listenable: _controls,
+    builder: (context, child) => IgnorePointer(
+      ignoring: !_controls.isForwardOrCompleted,
+      child: child,
+    ),
+    child: FadeTransition(
+      opacity: _controls,
+      alwaysIncludeSemantics: true,
+      child: child,
+    ),
+  );
 
   Widget _shade({required bool top, required double height}) => Positioned(
     top: top ? 0 : null,

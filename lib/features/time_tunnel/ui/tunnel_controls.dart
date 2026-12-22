@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:intl/intl.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
@@ -9,12 +11,21 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The date in focus, how far back it is, and the scene goal's value for
-/// that week. Three short lines that follow the traveller.
+/// that week. Three short lines that follow the traveller; only the date
+/// stays while the controls are out of the way.
 class TunnelReadout extends StatelessWidget {
-  const new({required this.scene, required this.motion, super.key});
+  const new({
+    required this.scene,
+    required this.motion,
+    this.controls = kAlwaysCompleteAnimation,
+    super.key,
+  });
 
   final TunnelScene scene;
   final TunnelMotionController motion;
+
+  /// How much of the controls shows.
+  final Animation<double> controls;
 
   @override
   Widget build(BuildContext context) {
@@ -37,26 +48,36 @@ class TunnelReadout extends StatelessWidget {
                 color: tokens.colors.text.highEmphasis,
               ),
             ),
-            Text(
-              weeks < 1
-                  ? context.messages.timeTunnelThisWeek
-                  : context.messages.timeTunnelWeeksBack(weeks),
-              style: styles.others.caption.copyWith(
-                color: tokens.colors.text.mediumEmphasis,
+            FadeTransition(
+              opacity: controls,
+              alwaysIncludeSemantics: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    weeks < 1
+                        ? context.messages.timeTunnelThisWeek
+                        : context.messages.timeTunnelWeeksBack(weeks),
+                    style: styles.others.caption.copyWith(
+                      color: tokens.colors.text.mediumEmphasis,
+                    ),
+                  ),
+                  if (goal != null)
+                    Text(
+                      context.messages.timeTunnelStepsPerDay(
+                        NumberFormat.decimalPattern(
+                          locale,
+                        ).format((goal / 100).round() * 100),
+                      ),
+                      style: styles.others.caption.copyWith(
+                        color: TunnelSceneHues.warm,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (goal != null)
-              Text(
-                context.messages.timeTunnelStepsPerDay(
-                  NumberFormat.decimalPattern(
-                    locale,
-                  ).format((goal / 100).round() * 100),
-                ),
-                style: styles.others.caption.copyWith(
-                  color: TunnelSceneHues.warm,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
           ],
         );
       },
@@ -224,6 +245,77 @@ class TunnelYearStripPainter extends CustomPainter {
       oldDelegate.style != style ||
       oldDelegate.labels != labels ||
       oldDelegate.motion != motion;
+}
+
+/// What to do from here: at now, set off on a ride through the year, calmly
+/// or not; anywhere else, go back to now.
+///
+/// [stepwise] is for a traveller who is not to be flown: the ride becomes one
+/// memory after the other, each at a tap.
+class TunnelActions extends StatelessWidget {
+  const new({
+    required this.motion,
+    required this.stepwise,
+    required this.onPlay,
+    required this.onNext,
+    required this.onHome,
+    required this.onCalm,
+    super.key,
+  });
+
+  final TunnelMotionController motion;
+  final bool stepwise;
+  final VoidCallback onPlay;
+  final VoidCallback onNext;
+  final VoidCallback onHome;
+  final VoidCallback onCalm;
+
+  /// Within this depth of now the traveller has arrived.
+  static const double _atNow = 0.3;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    return ListenableBuilder(
+      listenable: motion,
+      builder: (context, _) {
+        final atNow = motion.cameraZ < _atNow;
+        return Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: tokens.spacing.step3,
+          children: [
+            if (atNow && motion.canPlay)
+              DesignSystemButton(
+                label: messages.timeTunnelPlay,
+                leadingIcon: LottiIcons.play,
+                onPressed: stepwise ? onNext : onPlay,
+              ),
+            if (atNow && motion.canPlay && !stepwise)
+              DesignSystemChip(
+                label: messages.timeTunnelCalm,
+                leadingIcon: LottiIcons.eco,
+                selected: motion.calm,
+                size: DesignSystemChipSize.compactPillTouch,
+                onPressed: onCalm,
+              ),
+            if (!atNow && stepwise && motion.nextStop != null)
+              DesignSystemButton(
+                label: messages.timeTunnelNextMemory,
+                onPressed: onNext,
+              ),
+            if (!atNow)
+              DesignSystemButton(
+                label: messages.timeTunnelBackToToday,
+                variant: DesignSystemButtonVariant.outlined,
+                onPressed: onHome,
+              ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 /// "Pull down to drift back": shown until the traveller first moves.

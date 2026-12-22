@@ -19245,6 +19245,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timelineTranscriptMissing => 'Niet getranscribeerd';
 
   @override
+  String get timeTunnelBackToToday => 'Terug naar vandaag';
+
+  @override
+  String get timeTunnelCalm => 'Rustig';
+
+  @override
   String get timeTunnelEmpty =>
       'Dit jaar is nog open, donkere ruimte. Gebeurtenissen die je vastlegt, tijd die je aan een project besteedt en check-ins met mensen laten het oplichten.';
 
@@ -19252,12 +19258,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelHint => 'Trek omlaag om terug te drijven';
 
   @override
+  String get timeTunnelKeepQuiet => 'Laten rusten';
+
+  @override
   String get timeTunnelLoadError =>
       'Het jaar kon op dit apparaat niet worden gelezen.';
 
   @override
   String get timeTunnelMarkNote =>
-      'Een markering verandert hoeveel ruimte een herinnering krijgt in herinneringstijd.';
+      'Een belangrijke herinnering krijgt meer ruimte. Een rustende blijft een lichtpunt tot je erop tikt.';
 
   @override
   String get timeTunnelMattered => 'Dit deed ertoe';
@@ -19269,7 +19278,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelModeMemory => 'Herinnering';
 
   @override
-  String get timeTunnelShrink => 'Dit kleiner maken';
+  String get timeTunnelNextMemory => 'Volgende herinnering';
+
+  @override
+  String get timeTunnelPlay => 'Mijn jaar afspelen';
+
+  @override
+  String get timeTunnelQuieted => 'Rust nu: een lichtpunt tot je erop tikt.';
+
+  @override
+  String get timeTunnelQuietMemory => 'Rustende herinnering';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

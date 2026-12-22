@@ -237,7 +237,10 @@ void main() {
 
     test('in focus the card is full size and opaque', () {
       final card = at(z)!;
-      expect(card.scale, 1);
+      // Words alone grow a little, into the middle of the free space.
+      expect(card.scale, closeTo(1.4, 1e-9));
+      expect(card.takeover, 1);
+      expect(card.centre, const Offset(195, (780 + 96 - 128) / 2));
       expect(card.card, 1);
       expect(card.opacity, 1);
       expect(card.depth, 0);
@@ -245,7 +248,10 @@ void main() {
     });
 
     test('scales with the screen', () {
-      expect(at(z, size: const Size(780, 1560))!.scale, 2);
+      expect(
+        at(z, size: const Size(780, 1560))!.scale,
+        closeTo(2.8, 1e-9),
+      );
     });
 
     test('is only a point of light, at its own place, while far away', () {
@@ -355,6 +361,146 @@ void main() {
     });
   });
 
+  group('coming into focus', () {
+    TunnelPlacedMoment memory(
+      String id,
+      double z, {
+      double weight = 0.5,
+      String? photo = '/a.jpg',
+      TunnelMark mark = TunnelMark.none,
+      bool isSummary = false,
+      Offset anchor = Offset.zero,
+    }) => TunnelPlacedMoment(
+      moment: TunnelMoment(
+        id: id,
+        at: DateTime(2026, 12).subtract(Duration(hours: (z * 100).round())),
+        title: id,
+        cue: '',
+        weight: weight,
+        photoPath: photo,
+        mark: mark,
+        isSummary: isSummary,
+      ),
+      tau: z / 0.75,
+      anchor: anchor,
+      color: _pink,
+    );
+    Map<String, TunnelPlacement> from(
+      List<TunnelPlacedMoment> moments,
+      double cameraZ, {
+      Size size = const Size(390, 844),
+    }) => tunnelLayout(
+      moments,
+      TunnelProjection(size: size, cameraZ: cameraZ),
+      depths,
+    );
+
+    test(
+      'a photo grows until it has the screen, and leaves past its edges',
+      () {
+        final photo = memory('photo', 5, anchor: const Offset(80, 100));
+        double width(double cameraZ, {Size size = const Size(390, 844)}) {
+          final at = from([photo], cameraZ, size: size)['photo']!;
+          return tunnelCardRect(photo, at).width;
+        }
+
+        expect(width(5), closeTo(0.92 * 390, 0.01));
+        expect(width(3.5), lessThan(212));
+        expect(width(5.3), greaterThan(390));
+        // On a wide window the height is what it fills.
+        const wide = Size(1280, 800);
+        final at = from([photo], 5, size: wide)['photo']!;
+        final rect = tunnelCardRect(photo, at);
+        expect(rect.height, closeTo(0.66 * 800, 0.01));
+        expect(rect.center.dx, 640);
+        // Wider than the screen while it passes, and still in its middle.
+        expect(from([photo], 5.3)['photo']!.centre.dx, 195);
+      },
+    );
+
+    test('a weaker memory next to it gives way; equals stay side by side', () {
+      const left = Offset(-80, -100);
+      const right = Offset(80, 100);
+      final strong = from([
+        memory('best', 5, weight: 1, anchor: left),
+        memory('other', 5, anchor: right),
+      ], 5);
+      expect(strong['best']!.takeover, 1);
+      expect(strong['other']!.takeover, 0);
+      expect(tunnelIsCard(strong['other']), isFalse);
+
+      final equal = from([
+        memory('one', 5, anchor: left),
+        memory('two', 5.05, anchor: right),
+      ], 5);
+      for (final id in ['one', 'two']) {
+        expect(equal[id]!.takeover, 0, reason: id);
+        expect(equal[id]!.opacity, greaterThan(0.95), reason: id);
+      }
+      // Far enough apart, each has the frame in its turn.
+      final pair = [memory('first', 5), memory('second', 6.5)];
+      expect(from(pair, 5)['first']!.takeover, 1);
+      expect(from(pair, 6.5)['second']!.takeover, 1);
+    });
+
+    test('a finished project neither takes the frame nor covers a memory', () {
+      final pair = [
+        memory('project', 5, isSummary: true, weight: 0.6, photo: null),
+        memory('memory', 5.2, photo: null),
+      ];
+      final focused = from(pair, 5.2);
+      expect(focused['project']!.takeover, 0);
+      expect(focused['memory']!.opacity, greaterThan(0.95));
+      expect(tunnelIsCard(focused['project']), isFalse);
+    });
+
+    test('nothing jumps on the way', () {
+      final moments = [
+        memory('a', 4, weight: 0.9),
+        memory('b', 4.4, photo: null, anchor: const Offset(60, 120)),
+        memory('project', 4.6, isSummary: true, photo: null),
+        memory('c', 5.3, anchor: const Offset(-60, -120)),
+      ];
+      var before = from(moments, 0);
+      for (var step = 1; step <= 3000; step++) {
+        final now = from(moments, step * 0.002);
+        for (final MapEntry(:key, :value) in now.entries) {
+          final last = before[key];
+          if (last == null) continue;
+          expect(
+            (value.opacity - last.opacity).abs(),
+            lessThan(0.05),
+            reason: '$key at $step',
+          );
+          expect(
+            (value.centre - last.centre).distance,
+            lessThan(6),
+            reason: '$key at $step',
+          );
+        }
+        before = now;
+      }
+    });
+
+    test('a quiet memory stays a point of light and moves nobody', () {
+      final quiet = memory('quiet', 5, weight: 5, mark: TunnelMark.quiet);
+      final other = memory('other', 5.4);
+      for (var z = 3.0; z < 5.7; z += 0.1) {
+        final at = from([quiet, other], z)['quiet'];
+        expect(at?.card ?? 0, 0);
+        expect(at?.takeover ?? 0, 0);
+        expect(tunnelIsCard(at), isFalse);
+      }
+      final focused = from([quiet, other], 5.4);
+      expect(focused['other']!.takeover, 1);
+      // Near enough it takes a tap; from afar it does not.
+      expect(tunnelIsQuietPoint(quiet, from([quiet], 4.5)['quiet']), isTrue);
+      expect(tunnelIsQuietPoint(quiet, from([quiet], 0)['quiet']), isFalse);
+      expect(tunnelIsQuietPoint(quiet, null), isFalse);
+      expect(tunnelIsQuietPoint(other, focused['other']), isFalse);
+    });
+  });
+
   test('overlap counts from nothing to a tenth of the covered card', () {
     const card = Rect.fromLTWH(0, 0, 10, 10);
     expect(tunnelOverlap(card, const Rect.fromLTWH(20, 0, 10, 10)), 0);
@@ -372,7 +518,8 @@ void main() {
   group('tunnelFrontCard', () {
     TunnelPlacedMoment card(String id, double tau, double y) =>
         TunnelPlacedMoment(
-          moment: _moment(id, DateTime(2026, 12)),
+          // A finished project keeps its place and size in focus.
+          moment: _moment(id, DateTime(2026, 12), isSummary: true),
           tau: tau,
           anchor: Offset(0, y),
           color: _pink,

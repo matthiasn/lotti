@@ -18,9 +18,6 @@ const double tunnelTripWeekBonus = 0.25;
 /// Added for each moment marked "This one mattered".
 const double tunnelMatteredBonus = 1.2;
 
-/// What a moment marked "Shrink this" weighs.
-const double tunnelShrunkMomentWeight = 0.1;
-
 enum TunnelTimeMode { memory, calendar }
 
 double tunnelSmoothStep(double x) {
@@ -28,15 +25,17 @@ double tunnelSmoothStep(double x) {
   return t * t * (3 - 2 * t);
 }
 
-/// What one moment adds to its week, with or without the owner's mark.
-double tunnelMomentWeight(TunnelMoment moment, {bool withMark = true}) {
-  if (!withMark) return moment.weight;
-  return switch (moment.mark) {
-    TunnelMark.none => moment.weight,
-    TunnelMark.mattered => moment.weight + tunnelMatteredBonus,
-    TunnelMark.shrink => tunnelShrunkMomentWeight,
-  };
-}
+/// What one moment adds to its week, with or without the owner's mark. A
+/// quiet one keeps its room: the year does not pretend nothing happened.
+double tunnelMomentWeight(TunnelMoment moment, {bool withMark = true}) =>
+    withMark && moment.mark == TunnelMark.mattered
+    ? moment.weight + tunnelMatteredBonus
+    : moment.weight;
+
+/// Which memory comes first where only one can: what it weighs, and a little
+/// more with a photo, which lands faster than words.
+double tunnelMomentRank(TunnelMoment moment) =>
+    tunnelMomentWeight(moment) + (moment.photoPath == null ? 0 : 0.3);
 
 /// Memory-time weight of a week from the weights of its moments.
 double tunnelWeekWeight({

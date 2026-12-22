@@ -52,6 +52,8 @@ void main() {
       WidgetTester tester,
       TunnelPlacedMoment placed, {
       VoidCallback? onTap,
+      VoidCallback? onQuiet,
+      Animation<double> words = kAlwaysCompleteAnimation,
       bool chosen = false,
     }) => tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -63,6 +65,8 @@ void main() {
               chosen: chosen,
               whenLine: 'Nov 5',
               onTap: onTap ?? () {},
+              onQuiet: onQuiet ?? () {},
+              words: words,
             ),
           ),
         ),
@@ -121,7 +125,7 @@ void main() {
       expect(tester.widget<TunnelPhoto>(photo).path, '/nowhere/seals.jpg');
       expect(tester.getSize(photo), tunnelPhotoCardSize);
       final title = tester.getRect(find.text('The far shelf at sunrise'));
-      expect(title.top, greaterThan(card.center.dy));
+      expect(title.top, greaterThan(card.top + card.height * 0.4));
       expect(title.bottom, lessThan(card.bottom));
     });
 
@@ -142,6 +146,46 @@ void main() {
       }
     });
 
+    testWidgets('the words fit on the photo at the largest text size', (
+      tester,
+    ) async {
+      // Regression: they ran out of the card at the bottom.
+      final long = 'word ' * 40;
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Scaffold(
+            body: Center(
+              child: Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: const TextScaler.linear(3)),
+                  child: TunnelCard(
+                    placed: _placed(
+                      cue: long,
+                      title: long,
+                      photoPath: '/nowhere/seals.jpg',
+                    ),
+                    order: 0,
+                    whenLine: 'Nov 5',
+                    onTap: () {},
+                    onQuiet: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final card = tester.getRect(find.byType(TunnelCard));
+      for (final text in tester.widgetList<Text>(find.byType(Text))) {
+        final words = tester.getRect(find.byWidget(text));
+        expect(card.contains(words.topLeft), isTrue, reason: text.data);
+        expect(card.contains(words.bottomRight), isTrue, reason: text.data);
+      }
+    });
+
     testWidgets('leaves the cue line out when there is none', (tester) async {
       await pump(tester, _placed(cue: ''));
       expect(
@@ -158,8 +202,64 @@ void main() {
     ) async {
       await pump(tester, _placed(mark: TunnelMark.mattered));
       expect(_dot, findsOneWidget);
-      await pump(tester, _placed(mark: TunnelMark.shrink));
+      await pump(tester, _placed());
       expect(_dot, findsNothing);
+    });
+
+    testWidgets('kept quiet it shows and says no more than that it is there', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pump(
+        tester,
+        _placed(mark: TunnelMark.quiet, photoPath: '/nowhere/seals.jpg'),
+        onTap: () => taps++,
+      );
+      expect(find.byType(Text), findsNothing);
+      expect(find.byType(TunnelPhoto), findsNothing);
+      expect(find.semantics.byLabel('Quiet memory, Nov 5'), findsOne);
+      expect(
+        find.semantics.byLabel(RegExp('The far shelf')),
+        findsNothing,
+      );
+      await tester.tap(find.byType(TunnelCard));
+      expect(taps, 1);
+    });
+
+    testWidgets('a long press and a screen reader can keep it quiet', (
+      tester,
+    ) async {
+      var quiets = 0;
+      await pump(tester, _placed(), onQuiet: () => quiets++);
+      await tester.longPress(find.byType(TunnelCard));
+      expect(quiets, 1);
+      tester.semantics.customAction(
+        find.semantics.byLabel('The far shelf at sunrise, Nov 5'),
+        const CustomSemanticsAction(label: 'Keep this quiet'),
+      );
+      expect(quiets, 2);
+    });
+
+    testWidgets('a photo stands alone while its words are away', (
+      tester,
+    ) async {
+      double shown() => tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: find.text('The far shelf at sunrise'),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+      final photo = _placed(photoPath: '/nowhere/seals.jpg');
+      await pump(tester, photo, words: const AlwaysStoppedAnimation(0));
+      expect(shown(), 0);
+      expect(find.byType(TunnelPhoto), findsOneWidget);
+      await pump(tester, photo);
+      expect(shown(), 1);
     });
 
     testWidgets('wears a ring while the keyboard has picked it', (
@@ -246,6 +346,7 @@ void main() {
               motion: motion,
               whenLineFor: (moment) => 'on ${moment.id}',
               onOpen: opened.add,
+              onQuiet: (_) {},
             ),
           ),
         ),
@@ -317,6 +418,7 @@ void main() {
                   motion: motion,
                   whenLineFor: (moment) => '',
                   onOpen: (_) {},
+                  onQuiet: (_) {},
                 ),
               ),
             ),
@@ -334,7 +436,9 @@ void main() {
       expect(held(), ['/a/new.jpg']);
 
       motion.jumpToFraction(0);
-      motion.travel(motion.depths.zOf(30) - motion.cameraZ);
+      motion
+        ..travel(motion.depths.zOf(30) - motion.cameraZ)
+        ..stop();
       await tester.pump();
       expect(held(), ['/a/old.jpg']);
 
@@ -343,7 +447,9 @@ void main() {
       await show(scene, second);
       expect(held(), ['/a/new.jpg']);
       motion.jumpToFraction(1);
-      second.travel(second.depths.zOf(30));
+      second
+        ..travel(second.depths.zOf(30))
+        ..stop();
       await tester.pump();
       expect(held(), ['/a/old.jpg']);
     });
@@ -366,7 +472,9 @@ void main() {
     ) async {
       await pump(tester);
       final wedding = placed('wedding');
-      motion.travel(motion.depths.zOf(wedding.tau));
+      motion
+        ..travel(motion.depths.zOf(wedding.tau))
+        ..stop();
       await tester.pump();
 
       final title = find.text('Pebble’s wedding');
@@ -375,10 +483,10 @@ void main() {
         find.text('Winter market with Pebble').hitTestable(),
         findsNothing,
       );
-      // In focus the card is at its design size.
+      // In focus it has grown into the middle.
       expect(
         tester.getRect(find.byKey(const ValueKey('wedding'))).width,
-        closeTo(tunnelCardSize.width, 0.01),
+        closeTo(tunnelCardSize.width * 1.4, 0.01),
       );
       await tester.tap(title);
       expect(opened.single.moment.id, 'wedding');

@@ -19414,6 +19414,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timelineTranscriptMissing => 'Sin transcribir';
 
   @override
+  String get timeTunnelBackToToday => 'Volver a hoy';
+
+  @override
+  String get timeTunnelCalm => 'Tranquilo';
+
+  @override
   String get timeTunnelEmpty =>
       'Este año es todavía espacio oscuro y abierto. Los eventos que registres, el tiempo que dediques a un proyecto y los check-ins con personas lo iluminarán.';
 
@@ -19421,12 +19427,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timeTunnelHint => 'Desliza hacia abajo para retroceder';
 
   @override
+  String get timeTunnelKeepQuiet => 'Mantener en silencio';
+
+  @override
   String get timeTunnelLoadError =>
       'No se pudo leer el año en este dispositivo.';
 
   @override
   String get timeTunnelMarkNote =>
-      'Una marca cambia cuánto espacio ocupa un recuerdo en el tiempo de la memoria.';
+      'Un recuerdo importante recibe más espacio. Uno en silencio queda como un punto de luz hasta que lo tocas.';
 
   @override
   String get timeTunnelMattered => 'Esto importó';
@@ -19438,7 +19447,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timeTunnelModeMemory => 'Memoria';
 
   @override
-  String get timeTunnelShrink => 'Encoger esto';
+  String get timeTunnelNextMemory => 'Siguiente recuerdo';
+
+  @override
+  String get timeTunnelPlay => 'Reproducir mi año';
+
+  @override
+  String get timeTunnelQuieted =>
+      'En silencio: queda como un punto de luz hasta que lo tocas.';
+
+  @override
+  String get timeTunnelQuietMemory => 'Recuerdo en silencio';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

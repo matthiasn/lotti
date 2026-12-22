@@ -79,6 +79,7 @@ class TunnelEventSource {
     this.oneLiner,
     this.summary,
     this.mediaCount = 0,
+    this.stars = 0,
     this.color,
     this.photoPath,
   });
@@ -99,6 +100,9 @@ class TunnelEventSource {
 
   /// Recordings and photos linked to the event.
   final int mediaCount;
+
+  /// The owner's own rating, 1 to 5. 0 without one.
+  final double stars;
 
   /// The event's cover photo on this device.
   final String? photoPath;
@@ -168,11 +172,18 @@ List<int> tunnelWeekSeconds(
   return seconds;
 }
 
-/// What an event weighs in memory time: 0.5 for a bare event, more with
-/// each recording or photo, 0.8 to 1 with several.
-double tunnelEventWeight(int mediaCount) => mediaCount < 3
-    ? 0.5 + 0.1 * math.max(0, mediaCount)
-    : math.min(1, 0.8 + 0.05 * (mediaCount - 3));
+/// What an event weighs in memory time. The owner's [stars] decide, from 0.2
+/// for one to 1 for five; an unrated event counts as an ordinary one, 0.5.
+/// People who were there add a little, and recordings and photos only settle
+/// a tie.
+double tunnelEventWeight({
+  double stars = 0,
+  int peopleCount = 0,
+  int mediaCount = 0,
+}) =>
+    (stars <= 0 ? 0.5 : 0.2 * stars.clamp(1, 5)) +
+    (peopleCount > 0 ? 0.1 : 0) +
+    0.03 * mediaCount.clamp(0, 3);
 
 /// Builds the year the tunnel draws. Pure: the same sources give the same
 /// year on every device.
@@ -381,7 +392,11 @@ TunnelYear buildTunnelYear(
         title: event.title,
         cue: event.oneLiner ?? '',
         body: event.summary,
-        weight: tunnelEventWeight(event.mediaCount),
+        weight: tunnelEventWeight(
+          stars: event.stars,
+          peopleCount: event.personIds.length,
+          mediaCount: event.mediaCount,
+        ),
         color: event.color,
         photoPath: event.photoPath,
         mark: sources.marks[event.id] ?? TunnelMark.none,
@@ -405,9 +420,10 @@ TunnelYear buildTunnelYear(
             ? TunnelCurrentKind.trip
             : TunnelCurrentKind.project,
         span: project.endedAt!.difference(start),
+        // Below an event the owner rated well: work ended here, no more.
         weight: busiestProject == 0
-            ? 0.8
-            : 0.8 + 0.2 * total(project) / busiestProject,
+            ? 0.5
+            : 0.5 + 0.1 * total(project) / busiestProject,
         mark: sources.marks[project.id] ?? TunnelMark.none,
       ),
     );

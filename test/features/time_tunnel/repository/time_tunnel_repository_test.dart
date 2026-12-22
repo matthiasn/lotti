@@ -95,11 +95,12 @@ JournalEntity _event(
   bool private = false,
   MemoryMark? mark,
   String? cover,
+  double stars = 0,
 }) => JournalEntity.event(
   meta: _meta(id, at, categoryId: categoryId, private: private, mark: mark),
   data: EventData(
     title: 'Event $id',
-    stars: 0,
+    stars: stars,
     status: status,
     coverArtId: cover,
   ),
@@ -691,6 +692,16 @@ void main() {
     expect(year.weeks[0].goalValue, 8000);
   });
 
+  test('the stars of an event decide its weight', () async {
+    await save(_event('great', DateTime(2026, 5, 13), stars: 5));
+    await save(_event('dull', DateTime(2026, 6, 13), stars: 1));
+    final year = buildTunnelYear(await repository.load(_today));
+    double weight(String id) =>
+        year.moments.singleWhere((m) => m.id == id).weight;
+    expect(weight('great'), closeTo(1, 1e-12));
+    expect(weight('dull'), closeTo(0.2, 1e-12));
+  });
+
   group('marks', () {
     test('are read from the events and projects that carry one', () async {
       await save(
@@ -698,14 +709,14 @@ void main() {
       );
       await save(_event('snow', DateTime(2026, 11, 29)));
       await save(
-        _project('waddle', DateTime(2026, 2, 2), mark: MemoryMark.shrink),
+        _project('waddle', DateTime(2026, 2, 2), mark: MemoryMark.quiet),
       );
 
       final sources = await repository.load(_today);
 
       expect(sources.marks, {
         'liftoff': TunnelMark.mattered,
-        'waddle': TunnelMark.shrink,
+        'waddle': TunnelMark.quiet,
       });
     });
 
@@ -722,9 +733,9 @@ void main() {
         'liftoff': TunnelMark.mattered,
       });
 
-      expect(await repository.setMark('liftoff', TunnelMark.shrink), isTrue);
+      expect(await repository.setMark('liftoff', TunnelMark.quiet), isTrue);
       expect((await repository.load(_today)).marks, {
-        'liftoff': TunnelMark.shrink,
+        'liftoff': TunnelMark.quiet,
       });
 
       expect(await repository.setMark('liftoff', TunnelMark.none), isTrue);

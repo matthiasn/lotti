@@ -4,6 +4,11 @@
 * **Creation**: [Home screen widgets](features/home_widget.md) — the snapshot
   the app writes into the App Group for the iOS WidgetKit extension, and how
   widget taps come back into the app.
+* **Update**: [Time tunnel](features/time_tunnel.md) — the ride through the
+  year, what a flick lands on, which memory takes the screen, quiet memories,
+  and how the year is walked without motion.
+  [JournalEntity](domain/journal-entity.md) — the second memory mark is
+  `quiet`.
 
 ## 2026-12-21
 * **Creation**: [Time tunnel](features/time_tunnel.md) — one year as a scene:

@@ -19323,6 +19323,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timelineTranscriptMissing => 'Nicht transkribiert';
 
   @override
+  String get timeTunnelBackToToday => 'Zurück zu heute';
+
+  @override
+  String get timeTunnelCalm => 'Ruhig';
+
+  @override
   String get timeTunnelEmpty =>
       'Dieses Jahr ist noch offener, dunkler Raum. Ereignisse, die du festhältst, Zeit, die du für ein Projekt erfasst, und Check-ins mit Menschen bringen es zum Leuchten.';
 
@@ -19330,12 +19336,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeTunnelHint => 'Zieh nach unten, um zurückzutreiben';
 
   @override
+  String get timeTunnelKeepQuiet => 'Ruhen lassen';
+
+  @override
   String get timeTunnelLoadError =>
       'Das Jahr konnte auf diesem Gerät nicht gelesen werden.';
 
   @override
   String get timeTunnelMarkNote =>
-      'Eine Markierung ändert, wie viel Raum eine Erinnerung in der Erinnerungszeit bekommt.';
+      'Eine wichtige Erinnerung bekommt mehr Raum. Eine ruhende bleibt ein Lichtpunkt, bis du sie antippst.';
 
   @override
   String get timeTunnelMattered => 'Das war wichtig';
@@ -19347,7 +19356,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeTunnelModeMemory => 'Erinnerung';
 
   @override
-  String get timeTunnelShrink => 'Kleiner machen';
+  String get timeTunnelNextMemory => 'Nächste Erinnerung';
+
+  @override
+  String get timeTunnelPlay => 'Mein Jahr abspielen';
+
+  @override
+  String get timeTunnelQuieted =>
+      'Ruht jetzt: ein Lichtpunkt, bis du ihn antippst.';
+
+  @override
+  String get timeTunnelQuietMemory => 'Ruhende Erinnerung';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

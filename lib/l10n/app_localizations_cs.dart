@@ -19445,6 +19445,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timelineTranscriptMissing => 'Nepřepsáno';
 
   @override
+  String get timeTunnelBackToToday => 'Zpět na dnešek';
+
+  @override
+  String get timeTunnelCalm => 'Klidně';
+
+  @override
   String get timeTunnelEmpty =>
       'Tento rok je zatím otevřený temný prostor. Události, které zaznamenáš, čas, který věnuješ projektu, a check-iny s lidmi ho rozsvítí.';
 
@@ -19452,12 +19458,15 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelHint => 'Táhni dolů a vrať se v čase';
 
   @override
+  String get timeTunnelKeepQuiet => 'Nechat v tichosti';
+
+  @override
   String get timeTunnelLoadError =>
       'Rok se na tomto zařízení nepodařilo načíst.';
 
   @override
   String get timeTunnelMarkNote =>
-      'Označení mění, kolik místa vzpomínka dostane v čase paměti.';
+      'Důležitá vzpomínka dostane víc místa. Tichá zůstane světelným bodem, dokud na ni neklepneš.';
 
   @override
   String get timeTunnelMattered => 'Tohle bylo důležité';
@@ -19469,7 +19478,17 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelModeMemory => 'Paměť';
 
   @override
-  String get timeTunnelShrink => 'Zmenšit';
+  String get timeTunnelNextMemory => 'Další vzpomínka';
+
+  @override
+  String get timeTunnelPlay => 'Přehrát můj rok';
+
+  @override
+  String get timeTunnelQuieted =>
+      'V tichosti: zůstane světelným bodem, dokud na něj neklepneš.';
+
+  @override
+  String get timeTunnelQuietMemory => 'Tichá vzpomínka';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
