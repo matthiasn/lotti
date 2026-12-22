@@ -780,6 +780,13 @@ void main() {
   testWidgets('a touch or any key takes over from a ride', (tester) async {
     for (final takeOver in <Future<void> Function()>[
       () => tester.tapAt(const Offset(195, 60)),
+      () async {
+        // A finger that rests on a card, before it is a tap or a long press.
+        final card = find.byType(TunnelCard).hitTestable().first;
+        final touch = await tester.startGesture(tester.getCenter(card));
+        expect(layer(tester).motion.isRiding, isFalse);
+        await touch.cancel();
+      },
       () => tester.sendKeyEvent(LogicalKeyboardKey.enter),
       () => tester.sendKeyEvent(LogicalKeyboardKey.arrowUp),
     ]) {
