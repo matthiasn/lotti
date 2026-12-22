@@ -146,6 +146,46 @@ void main() {
       }
     });
 
+    testWidgets('the words fit on the photo at the largest text size', (
+      tester,
+    ) async {
+      // Regression: they ran out of the card at the bottom.
+      final long = 'word ' * 40;
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Scaffold(
+            body: Center(
+              child: Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: const TextScaler.linear(3)),
+                  child: TunnelCard(
+                    placed: _placed(
+                      cue: long,
+                      title: long,
+                      photoPath: '/nowhere/seals.jpg',
+                    ),
+                    order: 0,
+                    whenLine: 'Nov 5',
+                    onTap: () {},
+                    onQuiet: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final card = tester.getRect(find.byType(TunnelCard));
+      for (final text in tester.widgetList<Text>(find.byType(Text))) {
+        final words = tester.getRect(find.byWidget(text));
+        expect(card.contains(words.topLeft), isTrue, reason: text.data);
+        expect(card.contains(words.bottomRight), isTrue, reason: text.data);
+      }
+    });
+
     testWidgets('leaves the cue line out when there is none', (tester) async {
       await pump(tester, _placed(cue: ''));
       expect(

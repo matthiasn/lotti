@@ -69,7 +69,10 @@ class TunnelCard extends StatelessWidget {
         horizontal: tokens.spacing.step4,
         vertical: tokens.spacing.step3,
       ),
-      child: _Words(moment: moment, whenLine: whenLine, color: placed.color),
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: tunnelCardTextScale,
+        child: _Words(moment: moment, whenLine: whenLine, color: placed.color),
+      ),
     );
     return Semantics(
       button: true,
@@ -175,6 +178,11 @@ class TunnelCard extends StatelessWidget {
     ),
   );
 }
+
+/// The most a card enlarges its words for the system text size: what a full
+/// photo card still holds. In focus the whole card grows on top of that, and
+/// the opened card follows the system size without a limit.
+const double tunnelCardTextScale = 1.3;
 
 /// The side of the space that takes a tap on a quiet memory.
 const double tunnelQuietTarget = kMinInteractiveDimension;

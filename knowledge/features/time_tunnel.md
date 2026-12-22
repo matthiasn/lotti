@@ -362,5 +362,6 @@ flowchart LR
   apart.
 - **More than about eighty memories within a few days** use up the steps along
   the path, and some then share a spot.
-- **A large text size** makes a card taller than the room the layout keeps for
-  it, so its lower edge can reach over a neighbour.
+- **A large text size** makes a card without a photo taller than the room the
+  layout keeps for it, so its lower edge can reach over a neighbour. Cards stop
+  at `tunnelCardTextScale`; the opened card follows the system size.
