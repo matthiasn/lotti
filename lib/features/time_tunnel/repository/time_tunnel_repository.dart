@@ -181,10 +181,15 @@ class TimeTunnelRepository {
       if (category.tunnelPlace == place) continue;
       await _persistence.updateCategory(
         category.id,
-        // One that got a place meanwhile keeps it.
-        (stored) => stored.tunnelPlace == category.tunnelPlace
-            ? stored.copyWith(tunnelPlace: place)
-            : null,
+        (stored) {
+          final meanwhile = stored.tunnelPlace;
+          if (meanwhile == category.tunnelPlace) {
+            return stored.copyWith(tunnelPlace: place);
+          }
+          // One that got a place meanwhile keeps it, on this visit too.
+          if (meanwhile != null) places[category.id] = meanwhile;
+          return null;
+        },
       );
     }
     return places;

@@ -768,6 +768,29 @@ void main() {
       expect(change(renamed.copyWith(tunnelPlace: 7)), isNull);
     });
 
+    test('show at once in a place they got meanwhile', () async {
+      final persistence = MockPersistenceLogic();
+      await category('colony', 1);
+      when(() => persistence.updateCategory('colony', any())).thenAnswer((
+        call,
+      ) async {
+        final change =
+            call.positionalArguments[1]
+                as CategoryDefinition? Function(CategoryDefinition);
+        final stored = CategoryTestUtils.createTestCategory(
+          id: 'colony',
+        ).copyWith(tunnelPlace: 7);
+        return change(stored) != null;
+      });
+      final sources = await TimeTunnelRepository(
+        journalDb: bench.journalDb,
+        agentRepository: agents,
+        persistenceLogic: persistence,
+        showPrivate: () => true,
+      ).load(_today);
+      expect(sources.categories.single.place, 7);
+    });
+
     test('tell which of them the time on a project counts for', () async {
       await category('colony', 1);
       await category('habitat', 2);
