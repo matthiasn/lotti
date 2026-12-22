@@ -263,9 +263,11 @@ The decision that settles the last one clears the mark and starts the
 summary. That run has no dictionary in its prompt: the text is settled.
 
 A summary that came back beside proposals is dropped, because it cannot be
-trusted to keep to what was said. So is one that uses a dictionary term found
-in neither the words nor their frame (`_usesUnsaidTerm`): the model corrected
-without reporting it. It is written again without the dictionary.
+trusted to keep to what was said. So is one that uses a dictionary term the
+words do not contain (`_usesUnsaidTerm`): the model may have corrected without
+reporting it. That the task's report contains the term does not count, since
+an earlier correction may have put it there. The summary is written again
+without the dictionary.
 
 **The words as heard show at once.** The transcript's own write sets the
 text, so the reader has the words while the summary runs

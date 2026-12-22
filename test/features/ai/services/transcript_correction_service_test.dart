@@ -197,6 +197,27 @@ void main() {
     expect(summaries, isEmpty);
   });
 
+  test('an earlier transcript in the history is left as it is', () async {
+    final earlier = AudioTranscript(
+      created: DateTime(2026, 2),
+      library: 'whisper',
+      model: 'whisper-1',
+      detectedLanguage: '-',
+      transcript: 'An earlier take on it.',
+    );
+    stored = stored!.copyWith(
+      data: stored!.data.copyWith(
+        transcripts: [earlier, ...stored!.data.transcripts!],
+      ),
+    );
+
+    await decide('version', accept: true);
+
+    expect(stored!.data.transcripts, hasLength(2));
+    expect(stored!.data.transcripts!.first, earlier);
+    expect(statuses()['version'], TranscriptCorrectionStatus.accepted);
+  });
+
   test('a decision is made once: a second answer changes nothing', () async {
     await decide('version', accept: false);
 

@@ -19,6 +19,7 @@ import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
+import 'package:lotti/features/ai/services/transcript_correction_service.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
@@ -58,6 +59,7 @@ import '../../../../helpers/fallbacks.dart';
 import '../../../../helpers/fts5_stubs.dart';
 import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
+import '../../../../test_data/transcript_corrections.dart';
 import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../categories/test_utils.dart';
@@ -1317,6 +1319,50 @@ void main() {
       expect(transcription.transcribeCalls, ['voice-stale']);
       expect(transcription.transcribePeople, ['rel-1']);
       expect(transcription.summarizeCalls, ['voice-stale']);
+    });
+
+    testWidgets("the last answer about a voice note's words marks the "
+        'check-ins that hold it, and asks for its summary', (tester) async {
+      final asked = correctedRecording(id: 'voice-asked');
+      when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
+        (_) async => relationship(),
+      );
+      when(
+        () => mockRepository.getCheckInsForRelationship('rel-1'),
+      ).thenAnswer((_) async => []);
+      final decisions = MockTranscriptCorrectionService();
+      when(
+        () => decisions.decide(
+          audioId: 'voice-asked',
+          correctionId: 'version',
+          accept: false,
+        ),
+      ).thenAnswer((_) async => TranscriptCorrectionOutcome.settled);
+      final transcription = StubCheckInTranscriptionService();
+      setTestSurfaceSize(tester, phone);
+      await pumpPage(
+        tester,
+        timelineEntries: [
+          asked.copyWith(meta: at('voice-asked', DateTime(2026, 8, 1, 9))),
+        ],
+        mediaQueryData: const MediaQueryData(size: phone),
+        overrides: [
+          checkInTranscriptionServiceProvider.overrideWithValue(transcription),
+          transcriptCorrectionServiceProvider.overrideWithValue(decisions),
+        ],
+      );
+
+      final reject = find.descendant(
+        of: find.byKey(const ValueKey('transcript-correction-version')),
+        matching: find.byIcon(LottiIcons.close),
+      );
+      await tester.ensureVisible(reject);
+      await tester.tap(reject);
+      await tester.pump();
+
+      expect(transcription.settledCalls, [
+        (audioId: 'voice-asked', summarize: true),
+      ]);
     });
 
     testWidgets('Sort this on a voice note opens Speak about the person on '

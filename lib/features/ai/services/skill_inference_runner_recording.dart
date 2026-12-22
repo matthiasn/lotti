@@ -441,12 +441,7 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
           // be trusted to keep to the words that were said.
           stands =
               withheld ||
-              (!asks &&
-                  !_usesUnsaidTerm(summary, entries, [
-                    entryContent,
-                    ?context?.headerJson,
-                    ?context?.report,
-                  ]));
+              (!asks && !_usesUnsaidTerm(summary, entries, entryContent));
           if (withheld || !stands) {
             await _finalizeAttribution(attributionEnvelope);
             return;
@@ -653,17 +648,18 @@ JournalAudio _withTranscript(JournalAudio audio, AudioTranscript transcript) {
   );
 }
 
-/// Whether [summary] uses one of the [entries]' terms that none of [sources]
-/// — the words said and what frames them — contains: a correction made
-/// without being reported.
+/// Whether [summary] uses one of the [entries]' terms that the [transcript]
+/// does not contain: a correction made without being reported. What frames
+/// the recording does not vouch for a term: a report may hold one that an
+/// earlier correction put there.
 bool _usesUnsaidTerm(
   EntrySummary summary,
   List<SpeechDictionaryEntry> entries,
-  List<String> sources,
+  String transcript,
 ) {
   final written = '${summary.oneLiner}\n${summary.tldr}\n${summary.summary}'
       .toLowerCase();
-  final said = sources.join('\n').toLowerCase();
+  final said = transcript.toLowerCase();
   return entries.any((entry) {
     final term = entry.term.toLowerCase();
     return wholeWords(term).hasMatch(written) && !said.contains(term);

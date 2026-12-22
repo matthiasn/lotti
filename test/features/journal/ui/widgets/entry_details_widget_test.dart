@@ -3858,6 +3858,30 @@ void main() {
         expect(sizeTransition.sizeFactor.value, 0.0);
       });
 
+      testWidgets('a recording on its own page asks about the words it may '
+          'have misheard', (tester) async {
+        final asked = correctedRecording(id: testAudioEntry.meta.id);
+        when(
+          () => mockJournalDb.journalEntityById(asked.meta.id),
+        ).thenAnswer((_) async => asked);
+
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            ProviderScope(
+              overrides: getItServiceOverrides(),
+              child: EntryDetailsWidget(
+                itemId: asked.meta.id,
+                showAiEntry: false,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.text('Opus 5.6 → Opus 4.5'), findsOneWidget);
+      });
+
       for (final collapsed in [true, false]) {
         testWidgets('a ${collapsed ? 'collapsed' : 'open'} recording asks '
             'about the words it may have misheard', (tester) async {

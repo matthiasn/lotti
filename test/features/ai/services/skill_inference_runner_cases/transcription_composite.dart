@@ -1183,6 +1183,35 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
           expect(stored.pendingCorrections, isEmpty);
         });
 
+        test(
+          'a term that only frames the recording was not said either',
+          () async {
+            await stubRun(transcript: said, dictionary: [opus]);
+            stubEchoingSummary(reports: false);
+            final person = fallbackRelationshipEntry.copyWith(
+              data: fallbackRelationshipEntry.data.copyWith(title: 'Opus 4.5'),
+            );
+            when(
+              () => mockJournalRepo.getLinkedToEntities(linkedTo: 'audio-1'),
+            ).thenAnswer((_) async => [person]);
+            when(
+              () => mockAiInputRepo.getEntity(person.meta.id),
+            ).thenAnswer((_) async => person);
+
+            await runner.runTranscription(
+              audioEntryId: 'audio-1',
+              automationResult: transcriptionFor(
+                transcriptionProvider: whisper(),
+                automated: false,
+              ),
+            );
+
+            final prompt = lastSummaryCall!.positionalArguments.first as String;
+            expect(prompt, contains('**Person Context:**'));
+            expect(prompt, isNot(contains('**Speech Dictionary:**')));
+          },
+        );
+
         test('words that became unsettled while the summary was written '
             'withdraw it', () async {
           await stubRun(transcript: said);
@@ -1245,6 +1274,37 @@ extension _TranscriptionCompositeCases on _SkillInferenceTestSetup {
         expect(stored.newestTranscript?.summaryAwaitsReview, isTrue);
         verify(
           () => mockJournalRepo.deleteJournalEntity('old-summary'),
+        ).called(1);
+      });
+
+      test('a summary that cannot be withdrawn is logged; the transcript and '
+          'its questions stay', () async {
+        await stubRun(transcript: 'Vanja said the cluster moves on Monday.');
+        when(
+          () => mockJournalRepo.getLinkedEntitiesIncludingPrivate(
+            linkedTo: 'audio-1',
+          ),
+        ).thenThrow(StateError('database locked'));
+
+        await runner.runTranscription(
+          audioEntryId: 'audio-1',
+          automationResult: transcriptionFor(
+            transcriptionProvider: testInferenceProvider(id: 'p-omni'),
+            automated: false,
+          ),
+          knownTerms: const ['Wanja'],
+        );
+
+        expect(proposalsOf(stored.pendingCorrections), [
+          (heard: 'Vanja', term: 'Wanja'),
+        ]);
+        verify(
+          () => mockLoggingService.error(
+            LogDomain.ai,
+            any<Object>(that: isA<StateError>()),
+            stackTrace: any(named: 'stackTrace'),
+            subDomain: 'runTranscription.holdSummary',
+          ),
         ).called(1);
       });
     });
