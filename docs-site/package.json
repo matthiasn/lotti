@@ -50,12 +50,13 @@
     ]
   },
   "engines": {
-    "node": ">=20.0"
+    "node": "^20.19.0 || >=22.12"
   },
   "overrides": {
     "serialize-javascript": "7.0.5",
     "js-yaml": "^4.3.2",
     "nanoid": "^3.3.17",
+    "parse5": "^8.1.1",
     "tinypool": "^2.1.2",
     "websocket-driver": "^0.8.1"
   }
