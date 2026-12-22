@@ -829,6 +829,16 @@ void main() {
       expect(detail(tester), TunnelDayDetail.line);
     });
 
+    testWidgets('is at its size at once with reduced motion', (tester) async {
+      await pump(tester, reduceMotion: true);
+      await tester.tap(line);
+      await tester.pump();
+      final opened = tester.getSize(find.byType(TunnelDayPanel));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.getSize(find.byType(TunnelDayPanel)), opened);
+      expect(opened.height, greaterThan(100));
+    });
+
     testWidgets('Escape closes it, and a ride has the screen to itself', (
       tester,
     ) async {
