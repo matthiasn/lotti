@@ -160,6 +160,9 @@ class TunnelJoin {
 /// comes up by itself: it stays a point of light until it is tapped.
 enum TunnelMark { none, mattered, quiet }
 
+/// The light of a moment the owner has not rated.
+const double tunnelUnratedGlow = 0.7;
+
 /// One thing worth remembering: an event, or the summary of a finished
 /// project or trip.
 @immutable
@@ -177,6 +180,8 @@ class TunnelMoment {
     this.span,
     this.color,
     this.photoPath,
+    this.glow = tunnelUnratedGlow,
+    this.edge = 0,
     this.mark = TunnelMark.none,
   });
 
@@ -206,8 +211,15 @@ class TunnelMoment {
   /// The event's cover photo on this device. Null without one.
   final String? photoPath;
 
-  /// Computed weight before the owner's mark, 0.2 to about 1.2.
+  /// The room it gives its week before the owner's mark, 0.2 to 1: how new
+  /// it was.
   final double weight;
+
+  /// How bright it is far away, 0.5 to 1: how much the owner liked it.
+  final double glow;
+
+  /// What puts it before or after its equals where only one can show.
+  final double edge;
   final TunnelMark mark;
 
   bool get isQuiet => mark == TunnelMark.quiet;

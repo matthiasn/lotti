@@ -1158,13 +1158,13 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get agentSummarySuggestFollowUpTask =>
-      'Propuneți o sarcină ulterioară';
-
-  @override
   String agentSummarySuggestEventTime(String range) {
     return 'Setați ora evenimentului: $range';
   }
+
+  @override
+  String get agentSummarySuggestFollowUpTask =>
+      'Propuneți o sarcină ulterioară';
 
   @override
   String get agentSummarySuggestNote => 'Adăugați această notă la eveniment';
@@ -7231,6 +7231,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get eventsNoResults => 'Niciun eveniment corespunzător';
+
+  @override
+  String get eventsNoveltyDifferent => 'Puțin diferit';
+
+  @override
+  String get eventsNoveltyFirstTime => 'Prima dată';
+
+  @override
+  String get eventsNoveltyQuestion => 'Cât de nou a fost?';
+
+  @override
+  String get eventsNoveltyRoutine => 'Rutină';
 
   @override
   String get eventsPageTitle => 'Evenimente';

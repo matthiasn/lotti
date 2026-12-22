@@ -14,6 +14,7 @@ class _HeroSliver extends StatelessWidget {
     this.onTapLanguage,
     this.onTapDateTime,
     this.onSetRating,
+    this.onSetNovelty,
     this.onAddCover,
   });
 
@@ -29,6 +30,7 @@ class _HeroSliver extends StatelessWidget {
   final VoidCallback? onTapLanguage;
   final VoidCallback? onTapDateTime;
   final ValueChanged<double>? onSetRating;
+  final ValueChanged<EventNovelty?>? onSetNovelty;
   final VoidCallback? onAddCover;
 
   @override
@@ -73,6 +75,7 @@ class _HeroSliver extends StatelessWidget {
                   onTapLanguage: onTapLanguage,
                   onTapDateTime: onTapDateTime,
                   onSetRating: onSetRating,
+                  onSetNovelty: onSetNovelty,
                   onAddCover: onAddCover,
                 ),
               ),
@@ -95,6 +98,7 @@ class _HeroContent extends StatelessWidget {
     this.onTapLanguage,
     this.onTapDateTime,
     this.onSetRating,
+    this.onSetNovelty,
     this.onAddCover,
   });
 
@@ -114,6 +118,7 @@ class _HeroContent extends StatelessWidget {
   final VoidCallback? onTapLanguage;
   final VoidCallback? onTapDateTime;
   final ValueChanged<double>? onSetRating;
+  final ValueChanged<EventNovelty?>? onSetNovelty;
   final VoidCallback? onAddCover;
 
   @override
@@ -127,10 +132,8 @@ class _HeroContent extends StatelessWidget {
         : styles.display.display2;
     final fade = Colors.white.withValues(alpha: 0.85);
     // The hero carries the single, authoritative date/time (the body no longer
-    // repeats it). A rating only makes sense once an event has happened, so a
-    // fresh/tentative one isn't pushed gold stars.
+    // repeats it).
     final dateText = whenLabel ?? card.dateLabel;
-    final showRating = card.status == EventStatus.completed || card.stars > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,10 +192,18 @@ class _HeroContent extends StatelessWidget {
                 label: context.messages.eventsLanguageLabel,
                 onTap: onTapLanguage,
               ),
-            if (showRating)
+            if (card.canBeRated)
               EventStarRating(
                 rating: card.stars,
                 onRatingChanged: onSetRating,
+              ),
+            // A tap takes the answer back, and the question returns below.
+            if (card.novelty case final novelty?)
+              _TappablePill(
+                onTap: onSetNovelty == null ? null : () => onSetNovelty!(null),
+                child: EventOverlayPill(
+                  label: eventNoveltyLabel(context, novelty),
+                ),
               ),
           ],
         ),

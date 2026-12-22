@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
@@ -31,6 +32,7 @@ class EventCardData {
     this.photoCount = 0,
     this.taskCount = 0,
     this.languageCode,
+    this.novelty,
   });
 
   final String id;
@@ -44,6 +46,9 @@ class EventCardData {
 
   final EventStatus status;
   final double stars;
+
+  /// How new it was, in the user's word. Null while they have not said.
+  final EventNovelty? novelty;
 
   final String? categoryName;
   final Color categoryColor;
@@ -62,6 +67,10 @@ class EventCardData {
   /// The language the event's record is kept in (`EventData.languageCode`),
   /// named in the reader's locale where it is shown.
   final String? languageCode;
+
+  /// Whether to ask how it was. That only makes sense once an event has
+  /// happened, so a fresh or tentative one is not pushed gold stars.
+  bool get canBeRated => status == EventStatus.completed || stars > 0;
 
   bool get isUpcoming =>
       status == EventStatus.planned || status == EventStatus.tentative;

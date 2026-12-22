@@ -215,6 +215,14 @@ across the row as a whole; the third-party `StarRating` it replaced gave every
 star an ink radius as wide as the star itself, so its hover spilled over the
 neighbours and read as one highlight around the group.
 
+**Under the hero, the event asks how new it was**: *Routine*, *A bit
+different* or *First time* (`EventNoveltyQuestion`, `EventData.novelty`), from
+the moment it can be rated until it is answered. It is a second question on
+purpose: the stars say how much the user liked it, and a dear habit can be
+routine. One tap answers. The word then stands beside the stars, and a tap on
+it takes the answer back. It is optional and never guessed. The
+[time tunnel](time_tunnel.md#depth) turns it into room for that week.
+
 **Under the title, the event agent says what happened.** The hero carries the
 `oneLiner` of the agent's newest report; the recap card below the hero carries
 its `tldr`. Both are tiers of the one report the agent writes (see

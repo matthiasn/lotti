@@ -242,6 +242,21 @@ void main() {
       expect(data.title, 'Untitled event');
     });
 
+    test('carries how new it was', () {
+      final event = _event();
+      expect(
+        eventCardDataFromEvent(
+          event.copyWith(
+            data: event.data.copyWith(novelty: EventNovelty.different),
+          ),
+          dateLabel: '12 May',
+          categoryColor: const Color(0xFF112233),
+          fallbackTitle: 'Untitled event',
+        ).novelty,
+        EventNovelty.different,
+      );
+    });
+
     test("carries the event's language, for the hero to name", () {
       final event = _event();
       final data = eventCardDataFromEvent(

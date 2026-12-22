@@ -1,5 +1,12 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-23
+* **Update**: [Events](features/events.md) and
+  [Time tunnel](features/time_tunnel.md) — an event carries how new it was;
+  in the tunnel that is its room and the stars are its light (ADR 0207).
+  [Project and event agents](features/agents/project-and-event-agents.md) —
+  no agent sets it.
+
 ## 2026-12-22
 * **Update**: [Time tunnel](features/time_tunnel.md) — the day in focus opens
   above the year strip, and the strip's bars are the tracked time per category.

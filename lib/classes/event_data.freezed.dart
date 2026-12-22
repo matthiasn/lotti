@@ -29,7 +29,9 @@ mixin _$EventData {
 /// The agent only ever fills an empty language; the user can change it
 /// any time. Defaults to [ChangeSource.user], the safe reading for a
 /// value whose author is unknown.
-@JsonKey(unknownEnumValue: ChangeSource.user) ChangeSource get languageSource;
+@JsonKey(unknownEnumValue: ChangeSource.user) ChangeSource get languageSource;/// How new it was. Null while the user has not said; a value a newer
+/// build wrote and this one does not know reads as that too.
+@JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue) EventNovelty? get novelty;
 /// Create a copy of EventData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -43,20 +45,20 @@ $EventDataCopyWith<EventData> get copyWith => _$EventDataCopyWithImpl<EventData>
 @override
 bool operator ==(Object other) {
   final _this = this as EventData;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EventData&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.stars, _this.stars) || other.stars == _this.stars)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.coverArtId, _this.coverArtId) || other.coverArtId == _this.coverArtId)&&(identical(other.coverArtCropX, _this.coverArtCropX) || other.coverArtCropX == _this.coverArtCropX)&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode)&&(identical(other.languageSource, _this.languageSource) || other.languageSource == _this.languageSource));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EventData&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.stars, _this.stars) || other.stars == _this.stars)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.coverArtId, _this.coverArtId) || other.coverArtId == _this.coverArtId)&&(identical(other.coverArtCropX, _this.coverArtCropX) || other.coverArtCropX == _this.coverArtCropX)&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode)&&(identical(other.languageSource, _this.languageSource) || other.languageSource == _this.languageSource)&&(identical(other.novelty, _this.novelty) || other.novelty == _this.novelty));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as EventData;
-  return Object.hash(runtimeType,_this.title,_this.stars,_this.status,_this.coverArtId,_this.coverArtCropX,_this.languageCode,_this.languageSource);
+  return Object.hash(runtimeType,_this.title,_this.stars,_this.status,_this.coverArtId,_this.coverArtCropX,_this.languageCode,_this.languageSource,_this.novelty);
 }
 
 @override
 String toString() {
   final _this = this as EventData;
-  return 'EventData(title: ${_this.title}, stars: ${_this.stars}, status: ${_this.status}, coverArtId: ${_this.coverArtId}, coverArtCropX: ${_this.coverArtCropX}, languageCode: ${_this.languageCode}, languageSource: ${_this.languageSource})';
+  return 'EventData(title: ${_this.title}, stars: ${_this.stars}, status: ${_this.status}, coverArtId: ${_this.coverArtId}, coverArtCropX: ${_this.coverArtCropX}, languageCode: ${_this.languageCode}, languageSource: ${_this.languageSource}, novelty: ${_this.novelty})';
 }
 
 
@@ -67,7 +69,7 @@ abstract mixin class $EventDataCopyWith<$Res>  {
   factory $EventDataCopyWith(EventData value, $Res Function(EventData) _then) = _$EventDataCopyWithImpl;
 @useResult
 $Res call({
- String title, double stars, EventStatus status, String? coverArtId, double coverArtCropX, String? languageCode,@JsonKey(unknownEnumValue: ChangeSource.user) ChangeSource languageSource
+ String title, double stars, EventStatus status, String? coverArtId, double coverArtCropX, String? languageCode,@JsonKey(unknownEnumValue: ChangeSource.user) ChangeSource languageSource,@JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue) EventNovelty? novelty
 });
 
 
@@ -84,7 +86,7 @@ class _$EventDataCopyWithImpl<$Res>
 
 /// Create a copy of EventData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? stars = null,Object? status = null,Object? coverArtId = freezed,Object? coverArtCropX = null,Object? languageCode = freezed,Object? languageSource = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? stars = null,Object? status = null,Object? coverArtId = freezed,Object? coverArtCropX = null,Object? languageCode = freezed,Object? languageSource = null,Object? novelty = freezed,}) {
   return _then(EventData(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,stars: null == stars ? _self.stars : stars // ignore: cast_nullable_to_non_nullable
@@ -93,7 +95,8 @@ as EventStatus,coverArtId: freezed == coverArtId ? _self.coverArtId : coverArtId
 as String?,coverArtCropX: null == coverArtCropX ? _self.coverArtCropX : coverArtCropX // ignore: cast_nullable_to_non_nullable
 as double,languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String?,languageSource: null == languageSource ? _self.languageSource : languageSource // ignore: cast_nullable_to_non_nullable
-as ChangeSource,
+as ChangeSource,novelty: freezed == novelty ? _self.novelty : novelty // ignore: cast_nullable_to_non_nullable
+as EventNovelty?,
   ));
 }
 
@@ -178,10 +181,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  double stars,  EventStatus status,  String? coverArtId,  double coverArtCropX,  String? languageCode, @JsonKey(unknownEnumValue: ChangeSource.user)  ChangeSource languageSource)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  double stars,  EventStatus status,  String? coverArtId,  double coverArtCropX,  String? languageCode, @JsonKey(unknownEnumValue: ChangeSource.user)  ChangeSource languageSource, @JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  EventNovelty? novelty)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EventData() when $default != null:
-return $default(_that.title,_that.stars,_that.status,_that.coverArtId,_that.coverArtCropX,_that.languageCode,_that.languageSource);case _:
+return $default(_that.title,_that.stars,_that.status,_that.coverArtId,_that.coverArtCropX,_that.languageCode,_that.languageSource,_that.novelty);case _:
   return orElse();
 
 }
@@ -199,10 +202,10 @@ return $default(_that.title,_that.stars,_that.status,_that.coverArtId,_that.cove
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  double stars,  EventStatus status,  String? coverArtId,  double coverArtCropX,  String? languageCode, @JsonKey(unknownEnumValue: ChangeSource.user)  ChangeSource languageSource)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  double stars,  EventStatus status,  String? coverArtId,  double coverArtCropX,  String? languageCode, @JsonKey(unknownEnumValue: ChangeSource.user)  ChangeSource languageSource, @JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  EventNovelty? novelty)  $default,) {final _that = this;
 switch (_that) {
 case _EventData():
-return $default(_that.title,_that.stars,_that.status,_that.coverArtId,_that.coverArtCropX,_that.languageCode,_that.languageSource);case _:
+return $default(_that.title,_that.stars,_that.status,_that.coverArtId,_that.coverArtCropX,_that.languageCode,_that.languageSource,_that.novelty);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -219,10 +222,10 @@ return $default(_that.title,_that.stars,_that.status,_that.coverArtId,_that.cove
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  double stars,  EventStatus status,  String? coverArtId,  double coverArtCropX,  String? languageCode, @JsonKey(unknownEnumValue: ChangeSource.user)  ChangeSource languageSource)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  double stars,  EventStatus status,  String? coverArtId,  double coverArtCropX,  String? languageCode, @JsonKey(unknownEnumValue: ChangeSource.user)  ChangeSource languageSource, @JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  EventNovelty? novelty)?  $default,) {final _that = this;
 switch (_that) {
 case _EventData() when $default != null:
-return $default(_that.title,_that.stars,_that.status,_that.coverArtId,_that.coverArtCropX,_that.languageCode,_that.languageSource);case _:
+return $default(_that.title,_that.stars,_that.status,_that.coverArtId,_that.coverArtCropX,_that.languageCode,_that.languageSource,_that.novelty);case _:
   return null;
 
 }
@@ -234,7 +237,7 @@ return $default(_that.title,_that.stars,_that.status,_that.coverArtId,_that.cove
 @JsonSerializable()
 
 class _EventData implements EventData {
-  const _EventData({required this.title, required this.stars, required this.status, this.coverArtId, this.coverArtCropX = 0.5, this.languageCode, @JsonKey(unknownEnumValue: ChangeSource.user) this.languageSource = ChangeSource.user});
+  const _EventData({required this.title, required this.stars, required this.status, this.coverArtId, this.coverArtCropX = 0.5, this.languageCode, @JsonKey(unknownEnumValue: ChangeSource.user) this.languageSource = ChangeSource.user, @JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.novelty});
   factory _EventData.fromJson(Map<String, dynamic> json) => _$EventDataFromJson(json);
 
 @override final  String title;
@@ -257,6 +260,9 @@ class _EventData implements EventData {
 /// any time. Defaults to [ChangeSource.user], the safe reading for a
 /// value whose author is unknown.
 @override@JsonKey(unknownEnumValue: ChangeSource.user) final  ChangeSource languageSource;
+/// How new it was. Null while the user has not said; a value a newer
+/// build wrote and this one does not know reads as that too.
+@override@JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  EventNovelty? novelty;
 
 /// Create a copy of EventData
 /// with the given fields replaced by the non-null parameter values.
@@ -271,18 +277,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EventData&&(identical(other.title, title) || other.title == title)&&(identical(other.stars, stars) || other.stars == stars)&&(identical(other.status, status) || other.status == status)&&(identical(other.coverArtId, coverArtId) || other.coverArtId == coverArtId)&&(identical(other.coverArtCropX, coverArtCropX) || other.coverArtCropX == coverArtCropX)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.languageSource, languageSource) || other.languageSource == languageSource));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EventData&&(identical(other.title, title) || other.title == title)&&(identical(other.stars, stars) || other.stars == stars)&&(identical(other.status, status) || other.status == status)&&(identical(other.coverArtId, coverArtId) || other.coverArtId == coverArtId)&&(identical(other.coverArtCropX, coverArtCropX) || other.coverArtCropX == coverArtCropX)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.languageSource, languageSource) || other.languageSource == languageSource)&&(identical(other.novelty, novelty) || other.novelty == novelty));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,title,stars,status,coverArtId,coverArtCropX,languageCode,languageSource);
+    return Object.hash(runtimeType,title,stars,status,coverArtId,coverArtCropX,languageCode,languageSource,novelty);
 }
 
 @override
 String toString() {
-    return 'EventData(title: $title, stars: $stars, status: $status, coverArtId: $coverArtId, coverArtCropX: $coverArtCropX, languageCode: $languageCode, languageSource: $languageSource)';
+    return 'EventData(title: $title, stars: $stars, status: $status, coverArtId: $coverArtId, coverArtCropX: $coverArtCropX, languageCode: $languageCode, languageSource: $languageSource, novelty: $novelty)';
 }
 
 
@@ -293,7 +299,7 @@ abstract mixin class _$EventDataCopyWith<$Res> implements $EventDataCopyWith<$Re
   factory _$EventDataCopyWith(_EventData value, $Res Function(_EventData) _then) = __$EventDataCopyWithImpl;
 @override @useResult
 $Res call({
- String title, double stars, EventStatus status, String? coverArtId, double coverArtCropX, String? languageCode,@JsonKey(unknownEnumValue: ChangeSource.user) ChangeSource languageSource
+ String title, double stars, EventStatus status, String? coverArtId, double coverArtCropX, String? languageCode,@JsonKey(unknownEnumValue: ChangeSource.user) ChangeSource languageSource,@JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue) EventNovelty? novelty
 });
 
 
@@ -310,7 +316,7 @@ class __$EventDataCopyWithImpl<$Res>
 
 /// Create a copy of EventData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? stars = null,Object? status = null,Object? coverArtId = freezed,Object? coverArtCropX = null,Object? languageCode = freezed,Object? languageSource = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? stars = null,Object? status = null,Object? coverArtId = freezed,Object? coverArtCropX = null,Object? languageCode = freezed,Object? languageSource = null,Object? novelty = freezed,}) {
   return _then(_EventData(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,stars: null == stars ? _self.stars : stars // ignore: cast_nullable_to_non_nullable
@@ -319,7 +325,8 @@ as EventStatus,coverArtId: freezed == coverArtId ? _self.coverArtId : coverArtId
 as String?,coverArtCropX: null == coverArtCropX ? _self.coverArtCropX : coverArtCropX // ignore: cast_nullable_to_non_nullable
 as double,languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String?,languageSource: null == languageSource ? _self.languageSource : languageSource // ignore: cast_nullable_to_non_nullable
-as ChangeSource,
+as ChangeSource,novelty: freezed == novelty ? _self.novelty : novelty // ignore: cast_nullable_to_non_nullable
+as EventNovelty?,
   ));
 }
 

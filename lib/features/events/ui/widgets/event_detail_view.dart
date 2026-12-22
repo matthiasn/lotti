@@ -1,4 +1,4 @@
-import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/supported_language.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
@@ -8,6 +8,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_image.dart';
+import 'package:lotti/features/events/ui/widgets/event_novelty_question.dart';
 import 'package:lotti/features/events/ui/widgets/event_overlay_pill.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_people_row.dart';
@@ -52,6 +53,7 @@ class EventDetailView extends StatelessWidget {
     this.onTapLanguage,
     this.onTapDateTime,
     this.onSetRating,
+    this.onSetNovelty,
     this.onAddCover,
     this.onChangeCover,
     this.onSetCover,
@@ -94,6 +96,7 @@ class EventDetailView extends StatelessWidget {
   final VoidCallback? onTapLanguage;
   final VoidCallback? onTapDateTime;
   final ValueChanged<double>? onSetRating;
+  final ValueChanged<EventNovelty?>? onSetNovelty;
 
   /// Adds a cover photo (shown only while the event has no cover).
   final VoidCallback? onAddCover;
@@ -176,6 +179,7 @@ class EventDetailView extends StatelessWidget {
               onTapLanguage: onTapLanguage,
               onTapDateTime: onTapDateTime,
               onSetRating: onSetRating,
+              onSetNovelty: onSetNovelty,
               onAddCover: onAddCover,
             ),
             SliverToBoxAdapter(
@@ -260,8 +264,13 @@ class EventDetailView extends StatelessWidget {
   List<Widget> _mainColumn(BuildContext context) {
     return [
       // The date/time lives in the hero now (single source); the body opens
-      // straight into the summary + sections. The page injects the agent-backed
+      // into the summary + sections, after at most one question. The page injects the agent-backed
       // recap card when events are enabled; otherwise the passive summary shows.
+      if (onSetNovelty case final answer?
+          when data.card.canBeRated && data.card.novelty == null) ...[
+        EventNoveltyQuestion(onAnswer: answer),
+        SizedBox(height: context.designTokens.spacing.step4),
+      ],
       if (aiSummaryCard != null)
         aiSummaryCard!
       else if (data.summary != null)

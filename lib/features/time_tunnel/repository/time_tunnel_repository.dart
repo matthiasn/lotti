@@ -298,6 +298,7 @@ class TimeTunnelRepository {
           (oneLiner == null ? _text(event.entryText?.plainText) : null),
       mediaCount: media,
       stars: event.data.stars,
+      novelty: event.data.novelty,
       color: category?.color == null ? null : colorFromCssHex(category!.color),
       photoPath: cover == null ? null : _photoOnDevice(cover),
     );

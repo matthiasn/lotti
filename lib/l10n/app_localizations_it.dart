@@ -1155,13 +1155,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get agentSummarySuggestFollowUpTask =>
-      'Proponi un’attività di follow-up';
-
-  @override
   String agentSummarySuggestEventTime(String range) {
     return 'Imposta l\'orario dell\'evento: $range';
   }
+
+  @override
+  String get agentSummarySuggestFollowUpTask =>
+      'Proponi un’attività di follow-up';
 
   @override
   String get agentSummarySuggestNote => 'Aggiungi questa nota all\'evento';
@@ -7197,6 +7197,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get eventsNoResults => 'Nessun evento corrispondente';
+
+  @override
+  String get eventsNoveltyDifferent => 'Un po\' diverso';
+
+  @override
+  String get eventsNoveltyFirstTime => 'Prima volta';
+
+  @override
+  String get eventsNoveltyQuestion => 'Quanto è stato nuovo?';
+
+  @override
+  String get eventsNoveltyRoutine => 'Routine';
 
   @override
   String get eventsPageTitle => 'Eventi';

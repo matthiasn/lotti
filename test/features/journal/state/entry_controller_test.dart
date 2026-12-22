@@ -2926,6 +2926,38 @@ void main() {
       expect(capturedData.status, testEventEntry.data.status);
     });
 
+    test('stores how new an event was, and takes it back', () async {
+      final container = makeProviderContainer();
+      final entryId = testEventEntry.meta.id;
+      final testEntryProvider = entryControllerProvider(entryId);
+      final notifier = container.read(testEntryProvider.notifier);
+
+      await container.read(testEntryProvider.future);
+
+      when(
+        () => mockPersistenceLogic.updateEvent(
+          entryText: any(named: 'entryText'),
+          journalEntityId: entryId,
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer((_) async => true);
+
+      await notifier.updateEventNovelty(EventNovelty.firstTime);
+      await notifier.updateEventNovelty(null);
+
+      final stored = verify(
+        () => mockPersistenceLogic.updateEvent(
+          entryText: any(named: 'entryText'),
+          journalEntityId: entryId,
+          data: captureAny(named: 'data'),
+        ),
+      ).captured.cast<EventData>();
+      expect(stored, [
+        testEventEntry.data.copyWith(novelty: EventNovelty.firstTime),
+        testEventEntry.data,
+      ]);
+    });
+
     test('does nothing when entry is not a JournalEvent', () async {
       final container = makeProviderContainer();
       final entryId = testTextEntry.meta.id;

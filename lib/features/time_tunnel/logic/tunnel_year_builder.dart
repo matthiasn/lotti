@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
@@ -106,6 +107,7 @@ class TunnelEventSource {
     this.summary,
     this.mediaCount = 0,
     this.stars = 0,
+    this.novelty,
     this.color,
     this.photoPath,
   });
@@ -129,6 +131,9 @@ class TunnelEventSource {
 
   /// The owner's own rating, 1 to 5. 0 without one.
   final double stars;
+
+  /// How new it was, in the owner's word.
+  final EventNovelty? novelty;
 
   /// The event's cover photo on this device.
   final String? photoPath;
@@ -206,18 +211,23 @@ List<int> tunnelWeekSeconds(
   return seconds;
 }
 
-/// What an event weighs in memory time. The owner's [stars] decide, from 0.2
-/// for one to 1 for five; an unrated event counts as an ordinary one, 0.5.
-/// People who were there add a little, and recordings and photos only settle
-/// a tie.
-double tunnelEventWeight({
-  double stars = 0,
-  int peopleCount = 0,
-  int mediaCount = 0,
-}) =>
-    (stars <= 0 ? 0.5 : 0.2 * stars.clamp(1, 5)) +
-    (peopleCount > 0 ? 0.1 : 0) +
-    0.03 * mediaCount.clamp(0, 3);
+/// The room an event gives its week in memory time: how new it was. One the
+/// owner has not rated counts as slightly less than a bit different.
+double tunnelEventWeight(EventNovelty? novelty) => switch (novelty) {
+  EventNovelty.routine => 0.2,
+  EventNovelty.different => 0.6,
+  EventNovelty.firstTime => 1.0,
+  null => 0.5,
+};
+
+/// The light of an event: how much the owner liked it, by its [stars].
+double tunnelEventGlow(double stars) =>
+    stars <= 0 ? tunnelUnratedGlow : 0.5 + 0.5 * stars.clamp(0, 5) / 5;
+
+/// What settles a tie between events that are as new and as liked: people who
+/// were there, then recordings and photos.
+double tunnelEventEdge({int peopleCount = 0, int mediaCount = 0}) =>
+    (peopleCount > 0 ? 0.1 : 0) + 0.03 * mediaCount.clamp(0, 3);
 
 /// Builds the year the tunnel draws. Pure: the same sources give the same
 /// year on every device.
@@ -469,8 +479,9 @@ TunnelYear buildTunnelYear(
         title: event.title,
         cue: event.oneLiner ?? '',
         body: event.summary,
-        weight: tunnelEventWeight(
-          stars: event.stars,
+        weight: tunnelEventWeight(event.novelty),
+        glow: tunnelEventGlow(event.stars),
+        edge: tunnelEventEdge(
           peopleCount: event.personIds.length,
           mediaCount: event.mediaCount,
         ),
@@ -497,10 +508,11 @@ TunnelYear buildTunnelYear(
             ? TunnelCurrentKind.trip
             : TunnelCurrentKind.project,
         span: project.endedAt!.difference(start),
-        // Below an event the owner rated well: work ended here, no more.
         weight: busiestProject == 0
-            ? 0.5
-            : 0.5 + 0.1 * total(project) / busiestProject,
+            ? 0.8
+            : 0.8 + 0.2 * total(project) / busiestProject,
+        // It takes the room, and still lets an event come up before it.
+        edge: -0.3,
         mark: sources.marks[project.id] ?? TunnelMark.none,
       ),
     );
@@ -518,7 +530,10 @@ TunnelYear buildTunnelYear(
     weeks.add(
       TunnelWeek(
         weight: tunnelWeekWeight(
-          momentWeights: inWeek.map(tunnelMomentWeight),
+          momentWeights: inWeek.map((m) => m.weight),
+          matteredCount: inWeek
+              .where((m) => m.mark == TunnelMark.mattered)
+              .length,
           tripUnderWay: trip,
         ),
         unmarkedWeight: tunnelWeekWeight(

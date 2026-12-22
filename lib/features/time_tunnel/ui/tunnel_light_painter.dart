@@ -560,7 +560,11 @@ class TunnelLightPainter extends CustomPainter {
     }
     if (at.card >= 1) return;
     // Hundreds of them at full light would burn out the middle.
-    final light = (1 - at.card) * fade * (placed.isCrowded ? 0.4 : 1);
+    final light =
+        (1 - at.card) *
+        fade *
+        (placed.isCrowded ? 0.4 : 1) *
+        placed.moment.glow;
     final radius = placed.moment.isSummary
         ? tunnelSummaryPointRadius
         : tunnelPointRadius;
@@ -569,7 +573,7 @@ class TunnelLightPainter extends CustomPainter {
       at.centre,
       radius * (0.7 + 1.3 * at.scale),
       placed.color,
-      light * (0.6 + 0.3 * placed.moment.weight),
+      light,
     );
     _glowDot(
       canvas,

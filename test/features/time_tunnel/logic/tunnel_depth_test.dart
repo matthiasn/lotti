@@ -45,24 +45,34 @@ void main() {
     );
     // A quiet one keeps its room.
     expect(tunnelMomentWeight(_moment(0.7, TunnelMark.quiet)), 0.7);
-    // Without the mark every moment weighs what was computed for it.
-    for (final mark in TunnelMark.values) {
-      expect(tunnelMomentWeight(_moment(0.7, mark), withMark: false), 0.7);
-    }
   });
 
   test('a mark ranks before stars, and a photo before words', () {
-    TunnelMoment moment(double weight, {TunnelMark? mark, String? photo}) =>
-        TunnelMoment(
-          id: 'm',
-          at: DateTime(2026),
-          title: 'm',
-          cue: '',
-          weight: weight,
-          photoPath: photo,
-          mark: mark ?? TunnelMark.none,
-        );
+    TunnelMoment moment(
+      double weight, {
+      TunnelMark? mark,
+      String? photo,
+      double glow = tunnelUnratedGlow,
+      double edge = 0,
+    }) => TunnelMoment(
+      id: 'm',
+      at: DateTime(2026),
+      title: 'm',
+      cue: '',
+      weight: weight,
+      photoPath: photo,
+      glow: glow,
+      edge: edge,
+      mark: mark ?? TunnelMark.none,
+    );
     expect(tunnelMomentRank(moment(0.5)), 0.5);
+    // Loved, it comes before one with a photo; disliked, after its equals.
+    expect(
+      tunnelMomentRank(moment(0.5, glow: 1)),
+      greaterThan(tunnelMomentRank(moment(0.5, photo: '/a.jpg'))),
+    );
+    expect(tunnelMomentRank(moment(0.5, glow: 0.6)), lessThan(0.5));
+    expect(tunnelMomentRank(moment(0.5, edge: 0.1)), greaterThan(0.5));
     expect(
       tunnelMomentRank(moment(0.5, photo: '/a.jpg')),
       greaterThan(tunnelMomentRank(moment(0.7))),
@@ -75,16 +85,36 @@ void main() {
 
   test('a week weighs its moments, a trip bonus, and never above the cap', () {
     expect(tunnelWeekWeight(momentWeights: [], tripUnderWay: false), 0.18);
-    expect(
-      tunnelWeekWeight(momentWeights: [0.5, 0.8], tripUnderWay: false),
-      closeTo(1.48, 1e-12),
-    );
+    // The heaviest in full, each further one half as much as the one before,
+    // in whatever order they come.
+    for (final weights in [
+      [1.0, 0.6, 0.2],
+      [0.2, 1.0, 0.6],
+    ]) {
+      expect(
+        tunnelWeekWeight(momentWeights: weights, tripUnderWay: false),
+        closeTo(0.18 + 1 + 0.3 + 0.05, 1e-12),
+      );
+    }
     expect(
       tunnelWeekWeight(momentWeights: [0.5], tripUnderWay: true),
       closeTo(0.93, 1e-12),
     );
+    // Marks are not halved.
     expect(
-      tunnelWeekWeight(momentWeights: [1, 1, 1, 1, 1], tripUnderWay: true),
+      tunnelWeekWeight(
+        momentWeights: [0.5, 0.5],
+        tripUnderWay: false,
+        matteredCount: 2,
+      ),
+      closeTo(0.18 + 0.75 + 2.4, 1e-12),
+    );
+    expect(
+      tunnelWeekWeight(
+        momentWeights: [1, 1, 1],
+        tripUnderWay: true,
+        matteredCount: 2,
+      ),
       3.6,
     );
   });

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
@@ -43,6 +44,7 @@ EventCardData buildEventCardData({
   int photoCount = 24,
   int taskCount = 2,
   String? languageCode,
+  EventNovelty? novelty,
 }) {
   return EventCardData(
     id: id,
@@ -60,6 +62,7 @@ EventCardData buildEventCardData({
     photoCount: photoCount,
     taskCount: taskCount,
     languageCode: languageCode,
+    novelty: novelty,
   );
 }
 

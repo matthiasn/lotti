@@ -1150,12 +1150,12 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get agentSummarySuggestFollowUpTask => 'Navrhnout navazující úkol';
-
-  @override
   String agentSummarySuggestEventTime(String range) {
     return 'Nastavit čas události na $range';
   }
+
+  @override
+  String get agentSummarySuggestFollowUpTask => 'Navrhnout navazující úkol';
 
   @override
   String get agentSummarySuggestNote => 'Přidat tuto poznámku k události';
@@ -7211,6 +7211,18 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventsNoResults => 'Žádné odpovídající události';
+
+  @override
+  String get eventsNoveltyDifferent => 'Trochu jiné';
+
+  @override
+  String get eventsNoveltyFirstTime => 'Poprvé';
+
+  @override
+  String get eventsNoveltyQuestion => 'Jak nové to bylo?';
+
+  @override
+  String get eventsNoveltyRoutine => 'Rutina';
 
   @override
   String get eventsPageTitle => 'Události';

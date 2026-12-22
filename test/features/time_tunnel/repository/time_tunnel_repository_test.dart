@@ -98,11 +98,13 @@ JournalEntity _event(
   MemoryMark? mark,
   String? cover,
   double stars = 0,
+  EventNovelty? novelty,
 }) => JournalEntity.event(
   meta: _meta(id, at, categoryId: categoryId, private: private, mark: mark),
   data: EventData(
     title: 'Event $id',
     stars: stars,
+    novelty: novelty,
     status: status,
     coverArtId: cover,
   ),
@@ -936,14 +938,31 @@ void main() {
     expect(year.weeks[0].goalValue, 8000);
   });
 
-  test('the stars of an event decide its weight', () async {
-    await save(_event('great', DateTime(2026, 5, 13), stars: 5));
-    await save(_event('dull', DateTime(2026, 6, 13), stars: 1));
+  test('an event brings how new and how liked it was', () async {
+    await save(
+      _event(
+        'great',
+        DateTime(2026, 5, 13),
+        stars: 5,
+        novelty: EventNovelty.routine,
+      ),
+    );
+    await save(
+      _event(
+        'messy',
+        DateTime(2026, 6, 13),
+        stars: 1,
+        novelty: EventNovelty.firstTime,
+      ),
+    );
     final year = buildTunnelYear(await repository.load(_today));
-    double weight(String id) =>
-        year.moments.singleWhere((m) => m.id == id).weight;
-    expect(weight('great'), closeTo(1, 1e-12));
-    expect(weight('dull'), closeTo(0.2, 1e-12));
+    (double, double) of(String id) {
+      final moment = year.moments.singleWhere((m) => m.id == id);
+      return (moment.weight, moment.glow);
+    }
+
+    expect(of('great'), (0.2, 1.0));
+    expect(of('messy'), (1.0, 0.6));
   });
 
   group('marks', () {

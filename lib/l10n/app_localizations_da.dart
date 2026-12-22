@@ -1144,12 +1144,12 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get agentSummarySuggestFollowUpTask => 'Foreslå en opfølgningsopgave';
-
-  @override
   String agentSummarySuggestEventTime(String range) {
     return 'Sæt begivenhedens tid til $range';
   }
+
+  @override
+  String get agentSummarySuggestFollowUpTask => 'Foreslå en opfølgningsopgave';
 
   @override
   String get agentSummarySuggestNote => 'Tilføj denne note til begivenheden';
@@ -7101,6 +7101,18 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get eventsNoResults => 'Ingen matchende begivenheder';
+
+  @override
+  String get eventsNoveltyDifferent => 'Lidt anderledes';
+
+  @override
+  String get eventsNoveltyFirstTime => 'Første gang';
+
+  @override
+  String get eventsNoveltyQuestion => 'Hvor nyt var det?';
+
+  @override
+  String get eventsNoveltyRoutine => 'Hverdag';
 
   @override
   String get eventsPageTitle => 'Begivenheder';

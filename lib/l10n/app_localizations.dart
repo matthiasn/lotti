@@ -1957,17 +1957,17 @@ abstract class AppLocalizations {
   /// **'Set title to \"{title}\"'**
   String agentSummarySetTitle(Object title);
 
-  /// No description provided for @agentSummarySuggestFollowUpTask.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggest a follow-up task'**
-  String get agentSummarySuggestFollowUpTask;
-
   /// Proposal row on an event's page: confirming sets when the event started and ended. {range} is a localized day and time range.
   ///
   /// In en, this message translates to:
   /// **'Set the event\'s time to {range}'**
   String agentSummarySuggestEventTime(String range);
+
+  /// No description provided for @agentSummarySuggestFollowUpTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a follow-up task'**
+  String get agentSummarySuggestFollowUpTask;
 
   /// Proposal row sentence: the event agent wrote a note of what happened; confirming adds it to the event's timeline.
   ///
@@ -11980,6 +11980,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No matching events'**
   String get eventsNoResults;
+
+  /// No description provided for @eventsNoveltyDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'A bit different'**
+  String get eventsNoveltyDifferent;
+
+  /// No description provided for @eventsNoveltyFirstTime.
+  ///
+  /// In en, this message translates to:
+  /// **'First time'**
+  String get eventsNoveltyFirstTime;
+
+  /// No description provided for @eventsNoveltyQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How new was it?'**
+  String get eventsNoveltyQuestion;
+
+  /// No description provided for @eventsNoveltyRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get eventsNoveltyRoutine;
 
   /// No description provided for @eventsPageTitle.
   ///

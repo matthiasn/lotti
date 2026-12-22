@@ -92,6 +92,7 @@ class _RecordingEntryController extends FakeEntryController {
 
   final titles = <String>[];
   final ratings = <double>[];
+  final novelties = <EventNovelty?>[];
   final categories = <String?>[];
   final statuses = <EventStatus>[];
   final covers = <String?>[];
@@ -101,6 +102,12 @@ class _RecordingEntryController extends FakeEntryController {
   @override
   Future<bool> updateEventTitle(String title) async {
     titles.add(title);
+    return true;
+  }
+
+  @override
+  Future<bool> updateEventNovelty(EventNovelty? novelty) async {
+    novelties.add(novelty);
     return true;
   }
 
@@ -435,6 +442,22 @@ void main() {
       await tester.pump();
 
       expect(rec.ratings, [3.0]);
+    });
+
+    testWidgets('sets how new it was with one tap', (
+      tester,
+    ) async {
+      final rec = _RecordingEntryController(_event());
+      await pumpResolved(
+        tester,
+        linked: const [],
+        controllerBuilder: () => rec,
+      );
+
+      await tester.tap(find.text('First time'));
+      await tester.pump();
+
+      expect(rec.novelties, [EventNovelty.firstTime]);
     });
 
     group('event agent recap', () {
