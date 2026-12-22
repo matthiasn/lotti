@@ -10,9 +10,9 @@
   stay on your devices.
 
 ### Changed
-- **A change of medicine never becomes a goal step.** If you mention stopping a
-  medicine or changing its dose, the coach leaves it out of the plan and asks
-  you to talk to your doctor or pharmacist first.
+- **The coach keeps a change of medicine out of a new goal.** When she notices
+  that you want to stop a medicine or change its dose, she leaves it out of the
+  plan and asks you to talk to your doctor or pharmacist first.
 
 ### Fixed
 - **Goals made with the coach can be edited.** Their targets now open in the

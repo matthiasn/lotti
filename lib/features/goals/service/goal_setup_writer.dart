@@ -422,9 +422,16 @@ GoalSetupProposal parseGoalSetupToolCall(
       suggested: {if (!isGroundedIn(title, said)) GoalSetupPart.title},
     );
   }
-  final countQuote = _squashed(text('routine_count_quote'));
+  final countQuote = text('routine_count_quote');
+  final countsQuoted = {
+    for (final match in _weeklyCount.allMatches(countQuote))
+      int.parse(match[0]!),
+  };
   final countSaid =
-      countQuote.trim().isNotEmpty && _squashed(said).contains(countQuote);
+      _standsIn(countQuote, said) &&
+      // shortcut: only digits are compared, so "twice" beside a count of 3 is
+      // believed; compare number words per language if a model ever does that.
+      (countsQuoted.isEmpty || countsQuoted.contains(perWeek));
   return GoalSetupProposal(
     title: title,
     nextStep: nextStep,
@@ -438,11 +445,12 @@ GoalSetupProposal parseGoalSetupToolCall(
       final List<dynamic> items =>
         items
             .map(_text)
-            // What is good about the goal is saved as its reason.
             .where(
               (item) =>
-                  item.isNotEmpty &&
-                  !_squashed(answers.best).contains(_squashed(item)),
+                  // It is shown and kept as the user's words, so it has to be.
+                  (_standsIn(item, said) || isGroundedIn(item, said)) &&
+                  // What is good about the goal is saved as its reason.
+                  !_standsIn(item, answers.best),
             )
             .toSet()
             .take(goalSetupNotIncludedLimit)
@@ -474,6 +482,15 @@ String _text(Object? value) {
 /// either end so that only whole words match.
 String _squashed(String text) =>
     ' ${text.toLowerCase().replaceAll(_notWord, ' ').trim()} ';
+
+/// Whether [words] stand in [text] as they are, letter case and punctuation
+/// aside. Nothing stands nowhere.
+bool _standsIn(String words, String text) =>
+    _squashed(words).trim().isNotEmpty &&
+    _squashed(text).contains(_squashed(words));
+
+/// A count of 1 to 7 on its own, not a digit of "8,000" or "10".
+final _weeklyCount = RegExp(r'(?<!\d|\d[.,])[1-7](?!\d|[.,]\d)');
 
 final _notWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 

@@ -8903,6 +8903,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String goalFormCalendarWeekNote(String habits) {
+    return 'Compté du lundi au dimanche : $habits.';
+  }
+
+  @override
   String goalFormCategoryTimeCadence(
     String categoryName,
     String direction,
@@ -9184,6 +9189,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get goalFormRollingNote =>
       'Les objectifs hebdomadaires comptent aujourd’hui et les 6 jours précédents.';
+
+  @override
+  String get goalFormRollingNoteOthers =>
+      'Les autres objectifs hebdomadaires comptent aujourd’hui et les 6 jours précédents.';
 
   @override
   String get goalFormSaveChanges => 'Enregistrer la nouvelle version';

@@ -6341,6 +6341,14 @@
       }
     }
   },
+  "goalFormCalendarWeekNote": "Counted Monday to Sunday: {habits}.",
+  "@goalFormCalendarWeekNote": {
+    "placeholders": {
+      "habits": {
+        "type": "String"
+      }
+    }
+  },
   "goalFormCategoryTimeCadence": "{categoryName}: {direction} {target} {target, select, 1{hour} other{hours}} per rolling 7 days",
   "@goalFormCategoryTimeCadence": {
     "placeholders": {
@@ -6560,6 +6568,7 @@
     }
   },
   "goalFormRollingNote": "Weekly targets count today and the previous 6 days.",
+  "goalFormRollingNoteOthers": "Other weekly targets count today and the previous 6 days.",
   "goalFormSaveChanges": "Save new version",
   "goalFormStatementInWordsLabel": "In your words",
   "goalFormStatementLabel": "Your goal, in your words",

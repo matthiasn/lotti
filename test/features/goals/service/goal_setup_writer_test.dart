@@ -274,14 +274,50 @@ void main() {
           'having energy left in the evening',
           '',
           3,
-          'a',
-          'b',
-          'c',
-          'd',
-          'e',
+          // Theirs in other words, theirs in words too short to weigh, and
+          // one nobody said: it would be kept as the user's own.
+          'Walking more steps',
+          '92',
+          'Run a marathon',
+          'Book a check-up',
+          'round the block',
+          'I am tired',
         ],
       }, answers: health);
-      expect(proposal.notIncluded, ['Walk more', 'a', 'b', 'c', 'd']);
+      expect(proposal.notIncluded, [
+        'Walk more',
+        'Walking more steps',
+        '92',
+        'Book a check-up',
+        'round the block',
+      ]);
+    });
+
+    test('a weekly count is theirs only if the words quoted for it do not '
+        'name another', () {
+      for (final (said, count, theirs) in [
+        ('Walk 3 times a week', 3, true),
+        ('Walk 2 times a week', 3, false),
+        ('Walk 2 or 3 times a week', 3, true),
+        ('Walk three times a week', 3, true),
+        // No weekly count: a distance and the digits of a larger number.
+        ('Walk 8,000 steps every day', 7, true),
+        ('Walk 30 minutes every day', 7, true),
+      ]) {
+        expect(
+          _parse(
+            {
+              'goal_title': 'Walk',
+              'routine': 'Walk',
+              'routine_times_per_week': count,
+              'routine_count_quote': said,
+            },
+            answers: (want: said, best: '', firstStep: '', hardDays: ''),
+          ).suggested.contains(GoalSetupPart.routine),
+          !theirs,
+          reason: '$said / $count',
+        );
+      }
     });
 
     test('a part in words of theirs is theirs, any other a suggestion', () {

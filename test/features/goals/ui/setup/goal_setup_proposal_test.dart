@@ -209,6 +209,7 @@ void main() {
         ('135', '140', false),
         ('135', 'low', false),
         ('-3', '', false),
+        ('∞', '', false),
       ]) {
         await tester.enterText(fieldIn('goal-setup-target'), upper);
         await tester.enterText(fieldIn('goal-setup-target-lower'), lower);

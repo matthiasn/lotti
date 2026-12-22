@@ -3563,7 +3563,8 @@ name or outside one to seven times a week, a promise missing either part.
 them, read as either language writes it (`10,000`, `10.000`); pounds become
 kilograms. A part whose words do not stand in them (`isGroundedIn`, the rule
 that also guards remembered facts) goes into `suggested`, and so does a routine
-whose count the model cannot quote from them. When the model sets
+whose count the model cannot quote from them, or whose quote holds another
+digit. A `not_included` item that does not stand in the answers is dropped. When the model sets
 `changes_medicine`, its step, routine, promise and left-out list are thrown
 away, and the answers to the last two questions are listed instead.
 

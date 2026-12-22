@@ -162,6 +162,31 @@ class _MappingStep extends StatelessWidget {
   final void Function(GoalFormCompositeRule rule, int requiredSuccesses)
   onCompositeRuleChanged;
 
+  /// Which days a week is made of. A guided goal's habits keep their calendar
+  /// week here while every other signal counts back from today, so those
+  /// habits are named.
+  String _windowNote(AppLocalizations messages) {
+    bool byCalendarWeek(String habitId) =>
+        mapping.habitWindows[habitId] == const GoalWindow.calendarWeek();
+    final calendarHabits = [
+      for (final habit in habits)
+        if (habitTargets.containsKey(habit.id) && byCalendarWeek(habit.id))
+          _plainName(habit.name),
+    ];
+    if (calendarHabits.isEmpty) return messages.goalFormRollingNote;
+    final countsBackFromToday =
+        watchesSteps ||
+        healthTargets.isNotEmpty ||
+        measurableTargets.isNotEmpty ||
+        categoryTimeTargets.isNotEmpty ||
+        labelTimeTargets.isNotEmpty ||
+        habitTargets.keys.any((id) => !byCalendarWeek(id));
+    return [
+      messages.goalFormCalendarWeekNote(calendarHabits.join(', ')),
+      if (countsBackFromToday) messages.goalFormRollingNoteOthers,
+    ].join(' ');
+  }
+
   /// One habit signal band: provenance glyph, emoji-free name, cadence
   /// stepper trailing on wide rows or on the secondary line on compact ones.
   Widget _habitSignalRow(
@@ -853,7 +878,7 @@ class _MappingStep extends StatelessWidget {
                 SizedBox(width: tokens.spacing.step3),
                 Expanded(
                   child: Text(
-                    messages.goalFormRollingNote,
+                    _windowNote(messages),
                     style: tokens.typography.styles.others.caption.copyWith(
                       color: tokens.colors.text.mediumEmphasis,
                     ),

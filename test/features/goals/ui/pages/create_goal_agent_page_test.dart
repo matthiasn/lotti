@@ -4049,6 +4049,53 @@ void main() {
     expect(find.text('Minutes per week'), findsOneWidget);
     expect(find.text('Minutes per day'), findsNothing);
     expect(find.text('3×/week'), findsOneWidget);
+    // Its own week, and no word of another: nothing here counts back.
+    expect(find.text('Counted Monday to Sunday: Gym.'), findsOneWidget);
+  });
+
+  testWidgets('a guided goal that also watches steps says which days count '
+      'for what', (tester) async {
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        const CreateGoalAgentPage(agentId: 'goal-1'),
+        overrides: withServiceOverrides(
+          overrides(
+            editSpec: _spec(
+              criteria: const GoalCriterion.allOf(
+                criterionId: 'routine-group',
+                criteria: [
+                  GoalCriterion.habit(
+                    criterionId: 'routine',
+                    habitId: 'gym',
+                    window: GoalWindow.calendarWeek(),
+                    targetCount: 3,
+                  ),
+                  GoalCriterion.metric(
+                    criterionId: 'steps',
+                    dataType: GoalHealthDataTypes.steps,
+                    window: GoalWindow.rollingDays(count: 7),
+                    aggregation: GoalAggregation.dailySumThenAverage,
+                    target: 8000,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Counted Monday to Sunday: Gym. Other weekly targets count today '
+        'and the previous 6 days.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('editing preserves an unsupported mapping while renaming', (

@@ -589,7 +589,8 @@ class _MeasurementFormState extends State<_MeasurementForm> {
 
   num? _value(TextEditingController field) {
     final value = _numbers.tryParse(field.text.trim());
-    return value != null && value > 0 ? value : null;
+    // "∞" parses, and no goal can hold it.
+    return value != null && value.isFinite && value > 0 ? value : null;
   }
 
   @override

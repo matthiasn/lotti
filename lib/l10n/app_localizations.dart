@@ -14712,6 +14712,12 @@ abstract class AppLocalizations {
   /// **'Use {language}'**
   String goalFormBriefingLanguageUse(String language);
 
+  /// No description provided for @goalFormCalendarWeekNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted Monday to Sunday: {habits}.'**
+  String goalFormCalendarWeekNote(String habits);
+
   /// No description provided for @goalFormCategoryTimeCadence.
   ///
   /// In en, this message translates to:
@@ -15132,6 +15138,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weekly targets count today and the previous 6 days.'**
   String get goalFormRollingNote;
+
+  /// No description provided for @goalFormRollingNoteOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Other weekly targets count today and the previous 6 days.'**
+  String get goalFormRollingNoteOthers;
 
   /// No description provided for @goalFormSaveChanges.
   ///

@@ -8792,6 +8792,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String goalFormCalendarWeekNote(String habits) {
+    return 'Räknas måndag till söndag: $habits.';
+  }
+
+  @override
   String goalFormCategoryTimeCadence(
     String categoryName,
     String direction,
@@ -9070,6 +9075,10 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get goalFormRollingNote =>
       'Veckomål räknar i dag och de 6 föregående dagarna.';
+
+  @override
+  String get goalFormRollingNoteOthers =>
+      'Andra veckomål räknar i dag och de 6 föregående dagarna.';
 
   @override
   String get goalFormSaveChanges => 'Spara ny version';

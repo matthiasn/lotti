@@ -66,10 +66,9 @@ String goalSetupSpokenLine(AppLocalizations messages, GoalSetupState state) {
     if (proposal.measurements.isNotEmpty) '${messages.goalSetupPartWatch}.',
     for (final measurement in proposal.measurements)
       '${goalSetupMeasurementText(messages, measurement, spoken: true)}.',
-    if (proposal.changesMedicine)
-      messages.goalSetupMedicineCaution
-    else if (proposal.notIncluded.isNotEmpty)
+    if (proposal.notIncluded.isNotEmpty)
       '${messages.goalSetupNotIncluded}: ${proposal.notIncluded.join(', ')}.',
+    if (proposal.changesMedicine) messages.goalSetupMedicineCaution,
     line,
   ].join(' ');
 }

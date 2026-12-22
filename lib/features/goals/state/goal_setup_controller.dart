@@ -11,6 +11,7 @@ import 'package:lotti/features/goals/repository/goal_task_repository.dart';
 import 'package:lotti/features/goals/service/goal_setup_service.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -85,7 +86,10 @@ typedef GoalSetupWrite = Future<GoalSetupProposal> Function(
 /// Settings, never a built-in model.
 final FutureProvider<ResolvedProfile?> goalSetupProfileProvider =
     FutureProvider.autoDispose<ResolvedProfile?>(
-      (ref) => ref.watch(profileResolverProvider).resolveDefaultProfile(),
+      (ref) {
+        watchGoalModelSettings(ref);
+        return ref.watch(profileResolverProvider).resolveDefaultProfile();
+      },
       name: 'goalSetupProfileProvider',
     );
 

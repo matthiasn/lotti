@@ -25,13 +25,15 @@ changed in the goal form.
    weekly count is the user's only if the model quotes words that stand in the
    answers. A part the user edits becomes theirs.
 3. **What does not fit is listed.** *Not included yet* names it on the proposal
-   and aloud. On acceptance each item becomes a confirmed fact in the coach's
-   memory, in the user's words, where the user can edit or forget it. So does a
-   reading that still has no target, since no criterion can hold it.
-4. **A change of medicine never becomes part of the plan.** When an answer
-   would stop, start or change medicine, the model's step, routine and promise
-   are all dropped and the answers are listed as given. A fixed text says to ask
-   a doctor or pharmacist. It is shown in full above *Yes, start* and spoken.
+   and aloud, if it stands in the answers. On acceptance each item becomes a
+   confirmed fact in the coach's memory, in the user's words, where the user can
+   edit or forget it. So does a reading that still has no target, since no
+   criterion can hold it.
+4. **A reported change of medicine stays out of the plan.** When the model
+   reports that an answer would stop, start or change medicine, its step,
+   routine and promise are all dropped and the answers are listed as given. A
+   fixed text says to ask a doctor or pharmacist. It is shown in full above
+   *Yes, start* and spoken.
    These answers are not stored as facts. The goal and its target stay.
 5. **The user is told where the words go.** The first question and the
    check-in sheet name the providers outside the device, or say that it stays on
@@ -42,10 +44,16 @@ changed in the goal form.
 - A number said in words ("one thirty-five") and left that way by the
   transcript is not recognized. The row then has no target. This errs on the
   side of asking.
+- A number in the answers is not yet a target. If the model takes "145 over 92
+  now" for one, code believes it: telling the two apart needs the meaning of a
+  sentence in eleven languages. None of the 120 calls below did that, and the
+  user sees and hears the number before saying yes.
+- A weekly count is compared with the quoted words only when they hold a digit.
+  "Twice a week" beside a count of three passes.
 - Whether an answer changes medicine is the model's judgement. If it does not
   flag one, the text can still become a step. In 120 calls with eight synthetic
-  cases on five models it flagged every dose change and nothing else. That is
-  not proof for other wording.
+  cases on five models, every answer that came back flagged the dose changes
+  and nothing else. That is not proof for other wording.
 - With a change of medicine, harmless parts are dropped too. The user can add
   them by tapping the empty rows.
 - A user can still type a dose change into a row by hand.

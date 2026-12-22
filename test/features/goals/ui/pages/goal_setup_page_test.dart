@@ -202,6 +202,7 @@ void main() {
             lowerTarget: 85,
           ),
         ],
+        notIncluded: ['Halve the dose from tomorrow'],
         changesMedicine: true,
       ),
     );
@@ -212,6 +213,7 @@ void main() {
     expect(
       goalSetupSpokenLine(en, state),
       'What we watch. Blood pressure: at most 135 over 85. '
+      'Not included yet: Halve the dose from tomorrow. '
       '${en.goalSetupMedicineCaution} $question',
     );
     expect(

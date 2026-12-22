@@ -21,11 +21,13 @@ import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
+import 'package:lotti/features/goals/logic/goal_setup_words.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
 import 'package:lotti/features/goals/state/goal_setup_controller.dart';
 import 'package:lotti/features/goals/ui/pages/goal_setup_page.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -189,6 +191,22 @@ Future<void> _capture(
     ),
   );
   await settleFrames(tester, 30);
+  final messages = lookupAppLocalizations(locale ?? const Locale('en'));
+  expect(find.text(goalSetupLine(messages, state)), findsOneWidget);
+  if (state.proposal case final proposal?) {
+    for (final words in [
+      proposal.nextStep,
+      ...proposal.notIncluded,
+      for (final measurement in proposal.measurements)
+        goalSetupMeasurementText(messages, measurement),
+    ].where((words) => words.isNotEmpty)) {
+      expect(find.text(words), findsOneWidget, reason: words);
+    }
+    expect(
+      find.text(messages.goalSetupMedicineCaution),
+      proposal.changesMedicine ? findsOneWidget : findsNothing,
+    );
+  }
   await captureScreenshot(tester, name, subdir: _subdir);
 }
 
