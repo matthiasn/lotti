@@ -829,6 +829,19 @@ void main() {
       expect(detail(tester), TunnelDayDetail.line);
     });
 
+    testWidgets('grows to its size', (tester) async {
+      await pump(tester);
+      double height() => tester.getSize(find.byType(TunnelDayPanel)).height;
+      final before = height();
+      await tester.tap(line);
+      await tester.pump();
+      expect(height(), before);
+      await tester.pump(const Duration(milliseconds: 60));
+      final between = height();
+      await tester.pumpAndSettle();
+      expect(between, inExclusiveRange(before, height()));
+    });
+
     testWidgets('is at its size at once with reduced motion', (tester) async {
       await pump(tester, reduceMotion: true);
       await tester.tap(line);

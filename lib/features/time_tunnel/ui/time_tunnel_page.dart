@@ -601,6 +601,8 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                       ),
                     ),
                   FadeTransition(
+                    // Kept while its neighbours come and go, so it can grow.
+                    key: const ValueKey('timeTunnelDay'),
                     // Open it stays, also while the chart is dragged.
                     opacity: _day == TunnelDayDetail.line
                         ? _words

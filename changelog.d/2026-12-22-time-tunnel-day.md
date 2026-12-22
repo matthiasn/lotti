@@ -8,7 +8,8 @@
 - **A memory in the time tunnel opens on its summary.** *Open event* comes right
   below it, and the marks are small icons. An event without a summary shows what
   you wrote on it.
-- **The bars of the year show all your categories,** always in the same order.
+- **The bars of the year show all your categories.** They keep the same order in
+  every bar.
 
 ### Fixed
-- The newest end of the time tunnel showed tomorrow's date.
+- **The newest end of the time tunnel shows today.** It showed tomorrow's date.

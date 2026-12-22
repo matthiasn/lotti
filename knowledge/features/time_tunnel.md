@@ -405,6 +405,11 @@ flowchart LR
 
 # The day in focus
 
+![The day in focus](diagrams/time_tunnel-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
   [*] --> Line
@@ -415,6 +420,8 @@ stateDiagram-v2
   Summary --> Line: Escape or a ride starts
   Full --> Line: Escape or a ride starts
 ```
+
+</details>
 
 `TunnelDayPanel` shows `TunnelYear.dayAt(tau)` in each of these, so travel
 changes the day and never the size. While it is larger than the line it takes
