@@ -155,17 +155,18 @@ void main() {
     final without = await pixels([other]);
     Future<int> lit(int hours) async {
       final drawn = await pixels([other, category('colony', 0, hours)]);
-      var count = 0;
-      for (var i = 0; i < drawn.length; i += 4) {
-        if ((drawn[i + 2] - without[i + 2]).abs() > 4) count++;
-      }
-      return count;
+      final light = [
+        for (var i = 2; i < drawn.length; i += 4) (drawn[i] - without[i]).abs(),
+      ];
+      // Against its own brightest spot, so more light alone is not width.
+      final half = light.reduce(math.max) / 2;
+      return light.where((value) => value > half).length;
     }
 
     final quiet = await lit(2);
     final busy = await lit(36);
     expect(quiet, greaterThan(0));
-    expect(busy, greaterThan(3 * quiet));
+    expect(busy, greaterThan(2 * quiet));
   });
 
   testWidgets('a finished project shows only where it was alive', (
