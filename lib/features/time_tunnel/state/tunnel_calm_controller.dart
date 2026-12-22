@@ -6,11 +6,10 @@ const tunnelCalmKey = 'TIME_TUNNEL_CALM';
 
 const _source = 'time_tunnel_calm';
 
-/// Whether this device travels the tunnel the calm way. Off until picked.
+/// Whether this device travels the tunnel the calm way. Off until picked. It
+/// outlives the screen, so a pick still being saved holds on the next visit.
 final NotifierProvider<TunnelCalmController, bool> tunnelCalmProvider =
-    NotifierProvider.autoDispose<TunnelCalmController, bool>(
-      TunnelCalmController.new,
-    );
+    NotifierProvider<TunnelCalmController, bool>(TunnelCalmController.new);
 
 class TunnelCalmController extends Notifier<bool> {
   bool? _picked;

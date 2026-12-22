@@ -19336,7 +19336,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeTunnelHint => 'Zieh nach unten, um zurückzutreiben';
 
   @override
-  String get timeTunnelKeepQuiet => 'Still halten';
+  String get timeTunnelKeepQuiet => 'Ruhen lassen';
 
   @override
   String get timeTunnelLoadError =>
@@ -19344,7 +19344,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timeTunnelMarkNote =>
-      'Eine wichtige Erinnerung bekommt mehr Raum. Eine stille bleibt ein Lichtpunkt, bis du sie antippst.';
+      'Eine wichtige Erinnerung bekommt mehr Raum. Eine ruhende bleibt ein Lichtpunkt, bis du sie antippst.';
 
   @override
   String get timeTunnelMattered => 'Das war wichtig';
@@ -19363,10 +19363,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timeTunnelQuieted =>
-      'Bleibt still: ein Lichtpunkt, bis du ihn antippst.';
+      'Ruht jetzt: ein Lichtpunkt, bis du ihn antippst.';
 
   @override
-  String get timeTunnelQuietMemory => 'Stille Erinnerung';
+  String get timeTunnelQuietMemory => 'Ruhende Erinnerung';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

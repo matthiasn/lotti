@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,15 +13,19 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/test_app.dart';
+import '../../../mocks/mocks.dart';
 import '../../../test_utils/screenshot_harness.dart';
 import '../test_utils.dart';
 
@@ -56,6 +61,8 @@ class _FakeYearController extends TunnelYearController {
   }
 }
 
+class _MockRepository extends Mock implements TimeTunnelRepository;
+
 const _phone = Size(390, 844);
 
 void main() {
@@ -70,6 +77,7 @@ void main() {
     Size size = _phone,
     bool reduceMotion = false,
     Widget page = const TimeTunnelPage(),
+    TimeTunnelRepository? repository,
   }) async {
     tester.view
       ..physicalSize = size
@@ -82,6 +90,10 @@ void main() {
         tunnelYearControllerProvider.overrideWith(
           () => _FakeYearController(year),
         ),
+        if (repository != null) ...[
+          timeTunnelRepositoryProvider.overrideWithValue(repository),
+          loggingServiceProvider.overrideWithValue(MockLoggingService()),
+        ],
       ],
       mediaQueryData: MediaQueryData(
         size: size,
@@ -967,5 +979,80 @@ void main() {
     expect(card().chosen, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await opens();
+  });
+
+  testWidgets('a screen reader turned on during a ride ends it and brings the '
+      'controls back', (tester) async {
+    final spoken = ValueNotifier(false);
+    addTearDown(spoken.dispose);
+    await pump(
+      tester,
+      page: ValueListenableBuilder(
+        valueListenable: spoken,
+        builder: (context, value, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(accessibleNavigation: value),
+          child: child!,
+        ),
+        child: const TimeTunnelPage(),
+      ),
+    );
+    await tester.tap(find.text('Play my year'));
+    await fly(tester, 3);
+    expect(controls(tester), 0);
+    spoken.value = true;
+    await tester.pumpAndSettle();
+    expect(layer(tester).motion.isRiding, isFalse);
+    expect(controls(tester), 1);
+    expect(find.text('Next memory'), findsOneWidget);
+  });
+
+  testWidgets('after a touch has ended a ride, the screen reader action still '
+      'keeps a memory quiet', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Play my year'));
+    await fly(tester, 3);
+    await tester.tapAt(const Offset(195, 60));
+    await tester.pumpAndSettle();
+    tester.semantics.customAction(
+      find.semantics.byLabel('Winter market with Pebble, Dec 12'),
+      const CustomSemanticsAction(label: 'Keep this quiet'),
+    );
+    await tester.pump();
+    expect(year.marks, [('market', TunnelMark.quiet)]);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the undo works after the tunnel has closed', (tester) async {
+    final repository = _MockRepository();
+    when(
+      () => repository.setMark('market', TunnelMark.none),
+    ).thenAnswer((_) async => true);
+    await pump(
+      tester,
+      repository: repository,
+      page: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TimeTunnelPage()),
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.longPress(find.text('Winter market with Pebble'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(closeButton);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(TimeTunnelPage), findsNothing);
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    verify(() => repository.setMark('market', TunnelMark.none)).called(1);
+    await tester.pumpAndSettle();
   });
 }

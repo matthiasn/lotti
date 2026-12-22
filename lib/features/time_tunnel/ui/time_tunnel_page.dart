@@ -126,7 +126,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _spoken = MediaQuery.maybeAccessibleNavigationOf(context) ?? false;
-    _motion.setReduceMotion(value: _reduceMotion);
+    // Neither of them is flown, and a ride under way ends with them.
+    _motion.setReduceMotion(value: _stepwise);
+    _onMotion();
   }
 
   @override
@@ -208,6 +210,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   Future<void> _keepQuiet(TunnelPlacedMoment placed) async {
     if (_tookOver) return;
     final controller = ref.read(tunnelYearControllerProvider.notifier);
+    final saves = ref.read(tunnelMarkSavesProvider);
     final before = placed.moment.mark;
     final saved = await controller.setMark(placed.moment.id, TunnelMark.quiet);
     if (!saved || !mounted) return;
@@ -217,7 +220,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       replaceCurrent: true,
       action: ToastAction(
         label: context.messages.designSystemUndoLabel,
-        onPressed: () => controller.setMark(placed.moment.id, before),
+        // The toast can outlive the screen, and the undo with it.
+        onPressed: () => mounted
+            ? controller.setMark(placed.moment.id, before)
+            : saves.save(placed.moment.id, before),
       ),
     );
   }
@@ -362,6 +368,8 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
           _tookOver = _motion.isRiding;
           _motion.stopRide();
         },
+        onPointerUp: (_) => _tookOver = false,
+        onPointerCancel: (_) => _tookOver = false,
         child: Stack(
           children: [
             Positioned.fill(

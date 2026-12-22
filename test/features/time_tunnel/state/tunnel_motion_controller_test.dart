@@ -659,5 +659,68 @@ void main() {
       expect(motion.isAnimating, isFalse);
       expect(motion.tau, at);
     });
+
+    testWidgets('whatever ends a ride says so, even where nothing moves', (
+      tester,
+    ) async {
+      // Regression: at now, before the ride has set off, the controls stayed
+      // hidden.
+      for (final end in <void Function()>[
+        () => motion.travel(-1),
+        () => motion.setReduceMotion(value: true),
+      ]) {
+        withMemories(tester);
+        await tester.pumpAndSettle();
+        motion.play();
+        notifications = 0;
+        end();
+        expect(motion.isRiding, isFalse);
+        expect(motion.tau, 0);
+        expect(notifications, greaterThan(0));
+      }
+    });
+
+    testWidgets('a drag that turns into a flick has the speed of the flick', (
+      tester,
+    ) async {
+      // Regression: the speed of the drag was added on top of the cap.
+      for (final calm in [true, false]) {
+        create(tester, _even)
+          ..calm = calm
+          ..dragStart()
+          ..dragBy(100)
+          ..dragEnd(90000);
+        expect(
+          motion.speed,
+          closeTo(
+            calm
+                ? TunnelMotionController.maxCalmFlingSpeed
+                : TunnelMotionController.maxFlingSpeed,
+            1e-9,
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('a ride that starts while the depths still ease starts on the '
+        'date in focus', (tester) async {
+      // Regression: it began at another date.
+      for (final start in <void Function()>[
+        () => motion.goHome(),
+        () => motion.play(),
+      ]) {
+        create(tester, _uneven)
+          ..setWeeks(_uneven, moments: moments)
+          ..jumpToFraction(1 - 39 * 3 / 54 / 39)
+          ..mode = TunnelTimeMode.calendar;
+        expect(motion.tau, closeTo(1, 1e-9));
+        start();
+        motion.advance(0);
+        expect(motion.tau, closeTo(1, 1e-9));
+        motion.stop();
+        await tester.pumpAndSettle();
+      }
+    });
   });
 }

@@ -19191,14 +19191,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelHint => 'Træk nedad for at drive tilbage';
 
   @override
-  String get timeTunnelKeepQuiet => 'Hold det stille';
+  String get timeTunnelKeepQuiet => 'Lad det hvile';
 
   @override
   String get timeTunnelLoadError => 'Året kunne ikke læses på denne enhed.';
 
   @override
   String get timeTunnelMarkNote =>
-      'Et vigtigt minde får mere plads. Et stille minde bliver ved med at være et lyspunkt, indtil du trykker på det.';
+      'Et vigtigt minde får mere plads. Et hvilende minde bliver ved med at være et lyspunkt, indtil du trykker på det.';
 
   @override
   String get timeTunnelMattered => 'Det her betød noget';
@@ -19217,10 +19217,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelQuieted =>
-      'Holdes stille: et lyspunkt, indtil du trykker på det.';
+      'Hviler nu: et lyspunkt, indtil du trykker på det.';
 
   @override
-  String get timeTunnelQuietMemory => 'Stille minde';
+  String get timeTunnelQuietMemory => 'Hvilende minde';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

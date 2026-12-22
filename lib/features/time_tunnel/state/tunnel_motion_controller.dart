@@ -166,7 +166,10 @@ class TunnelMotionController extends ChangeNotifier {
     if (!value) return;
     // A fling that stops takes its dust streaks with it.
     final redraw =
-        speed > 0 || !identical(_depths, _target) || _sway != _swayTarget;
+        isRiding ||
+        speed > 0 ||
+        !identical(_depths, _target) ||
+        _sway != _swayTarget;
     _ride = null;
     _halt();
     _depths = _target;
@@ -208,9 +211,11 @@ class TunnelMotionController extends ChangeNotifier {
 
   /// A wheel, trackpad or key step of [depth]; positive goes back in time.
   void travel(double depth) {
+    final wasRiding = isRiding;
     _ride = null;
     _velocity = 0;
     _move(depth);
+    if (wasRiding) notifyListeners();
   }
 
   /// A step of whole [weeks], for assistive technology; positive goes back.
@@ -264,6 +269,8 @@ class TunnelMotionController extends ChangeNotifier {
 
   /// Sets off so that the slowing travel ends at depth [z].
   void _glide(double z) {
+    // From here the speed is the one of the glide alone.
+    _push = 0;
     _landing = _depths.tauOf(z);
     final distance = z - cameraZ;
     _velocity = (distance * flingDecay).clamp(-_maxSpeed, _maxSpeed);
@@ -286,11 +293,17 @@ class TunnelMotionController extends ChangeNotifier {
         placed.depthIn(_target).clamp(0.0, limit),
     ];
     if (stops.isEmpty) return;
-    _fly(TunnelRide.throughYear(from: cameraZ, stops: stops, calm: _calm));
+    _fly(
+      TunnelRide.throughYear(
+        from: _target.zOf(_tau),
+        stops: stops,
+        calm: _calm,
+      ),
+    );
   }
 
   /// Flies back to now.
-  void goHome() => _fly(TunnelRide.home(from: cameraZ, calm: _calm));
+  void goHome() => _fly(TunnelRide.home(from: _target.zOf(_tau), calm: _calm));
 
   void _fly(TunnelRide ride) {
     _halt();

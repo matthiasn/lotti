@@ -19258,7 +19258,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelHint => 'Trek omlaag om terug te drijven';
 
   @override
-  String get timeTunnelKeepQuiet => 'Stil houden';
+  String get timeTunnelKeepQuiet => 'Laten rusten';
 
   @override
   String get timeTunnelLoadError =>
@@ -19266,7 +19266,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get timeTunnelMarkNote =>
-      'Een belangrijke herinnering krijgt meer ruimte. Een stille blijft een lichtpunt tot je erop tikt.';
+      'Een belangrijke herinnering krijgt meer ruimte. Een rustende blijft een lichtpunt tot je erop tikt.';
 
   @override
   String get timeTunnelMattered => 'Dit deed ertoe';
@@ -19284,11 +19284,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelPlay => 'Mijn jaar afspelen';
 
   @override
-  String get timeTunnelQuieted =>
-      'Blijft stil: een lichtpunt tot je erop tikt.';
+  String get timeTunnelQuieted => 'Rust nu: een lichtpunt tot je erop tikt.';
 
   @override
-  String get timeTunnelQuietMemory => 'Stille herinnering';
+  String get timeTunnelQuietMemory => 'Rustende herinnering';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

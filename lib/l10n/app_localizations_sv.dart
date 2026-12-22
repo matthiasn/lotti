@@ -19222,14 +19222,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelHint => 'Dra nedåt för att driva tillbaka';
 
   @override
-  String get timeTunnelKeepQuiet => 'Håll det tyst';
+  String get timeTunnelKeepQuiet => 'Låt det vila';
 
   @override
   String get timeTunnelLoadError => 'Året kunde inte läsas på den här enheten.';
 
   @override
   String get timeTunnelMarkNote =>
-      'Ett viktigt minne får mer plats. Ett tyst minne förblir en ljuspunkt tills du trycker på det.';
+      'Ett viktigt minne får mer plats. Ett vilande minne förblir en ljuspunkt tills du trycker på det.';
 
   @override
   String get timeTunnelMattered => 'Det här betydde något';
@@ -19248,10 +19248,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelQuieted =>
-      'Hålls tyst: en ljuspunkt tills du trycker på den.';
+      'Vilar nu: en ljuspunkt tills du trycker på den.';
 
   @override
-  String get timeTunnelQuietMemory => 'Tyst minne';
+  String get timeTunnelQuietMemory => 'Vilande minne';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
