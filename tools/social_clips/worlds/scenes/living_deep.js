@@ -200,7 +200,7 @@ export function createLivingDeep({ renderer }) {
   pink.position.set(-1.5, 1.2, -1.4);
   const teal = new THREE.PointLight('#28ffc4', 8, 7);
   teal.position.set(1.6, 0.4, -1.0);
-  const touchLight = new THREE.PointLight('#a8ffe6', 0, 4);
+  const touchLight = new THREE.PointLight('#d8fff0', 0, 4);
   touchLight.position.set(0.5, 1.5, 0.6);
   const face = new THREE.PointLight('#ffd2b0', 2.6, 4);
   face.position.set(-0.5, 1.7, 1.7);
@@ -259,7 +259,7 @@ export function createLivingDeep({ renderer }) {
         mat.uniforms.uOn.value = smooth(from, from + 0.5, t);
       }
       const flash = t < TOUCH ? 0 : Math.exp(-(t - TOUCH) * 2.4);
-      touchLight.intensity = flash * 3.2 + smooth(TOUCH, TOUCH + 0.6, t) * 0.7;
+      touchLight.intensity = flash * 1.1 + smooth(TOUCH, TOUCH + 0.6, t) * 0.5;
       const reach = smooth(1.2, TOUCH, t) * (1 - 0.35 * smooth(3.0, 3.9, t));
       hand.set(lerp(0.3, 0.38, reach), lerp(0.92, 1.33, reach), lerp(0.18, 0.33, reach));
       other.set(-0.4 + Math.sin(ambient * 0.9) * 0.02, 1.0 + Math.sin(ambient * 0.7) * 0.05, 0.12);

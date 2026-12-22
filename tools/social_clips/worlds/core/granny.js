@@ -7,87 +7,88 @@ import { clamp01, smooth } from './util.js';
 
 const C = Object.fromEntries(
   Object.entries({
-    skin: '#dfa585', blush: '#d9715f', deep: '#a8634c', lip: '#b8444c', mouth: '#3a0c10', teeth: '#fbf3e6',
-    hair: '#d6d3cf', hairDark: '#8f8a86', dress: '#167480', dressDark: '#0b4a53',
+    skin: '#eab596', blush: '#e5806f', deep: '#c98468', lip: '#c96a68', mouth: '#6b1620', tongue: '#d9666c', teeth: '#fffaf2',
+    hair: '#dcd9d6', brow: '#8d8783', dress: '#167480', dressDark: '#0b4a53',
     wool: '#e09a14', woolDark: '#b87608', scarf: '#b8203e', dot: '#f8ead0', shoe: '#5c1424',
   }).map(([k, v]) => [k, new THREE.Color(v)]),
 );
 const mix = (a, b, k) => a.clone().lerp(b, clamp01(k));
-const S = 0.165; // the head is modelled at about ±1 and scaled down
+const S = 0.212; // the head is modelled at about ±1 and scaled down: big, as in the cartoon
 
 // ---- Head -----------------------------------------------------------------
-const mouthAt = (x, y, z) => egg(x, y + 0.5 - 1.25 * x * x, z - 0.72, 0.3, 0.078 * (1 - 1.6 * x * x), 0.3);
+// A cartoon's face, not a portrait: one smooth egg down to a small chin, a
+// button nose, and room for the eyes. Realistic detail here turns her creepy.
+const smile = (x) => -0.45 + 0.8 * x * x; // the upper lip's line
+/** Below 0 inside the open mouth, seen from the front. */
+const mouthAt = (x, y) => smax(y - smile(x), smile(x) - 0.135 * (1 - (x / 0.26) ** 2) - y, 0.05) * 0.85;
 
 function face(x, y, z) {
   const ax = Math.abs(x);
-  let d = egg(x, y - 0.2, z + 0.12, 0.8, 0.86, 0.88);
-  d = smin(d, egg(x, y + 0.36, z - 0.1, 0.655, 0.57, 0.62), 0.34);
-  d = smin(d, ball(ax - 0.4, y + 0.21, z - 0.46, 0.25), 0.18); // cheeks, lifted by the smile
-  d = smin(d, ball(x, y + 0.82, z - 0.48, 0.14), 0.16);
-  d = smin(d, egg(x, y + 0.84, z - 0.12, 0.36, 0.17, 0.36), 0.16); // a little second chin
-  d = smin(d, rod(ax, y, z, [0.1, 0.27, 0.68], [0.42, 0.25, 0.56], 0.07), 0.16); // brow bone
-  d = smin(d, rod(x, y, z, [0, 0.14, 0.7], [0, -0.14, 0.9], 0.055, 0.09), 0.12);
-  d = smin(d, ball(x, y + 0.18, z - 0.9, 0.118), 0.08);
-  d = smin(d, egg(ax - 0.105, y + 0.215, z - 0.81, 0.07, 0.06, 0.08), 0.05);
-  d = smax(d, -ball(ax - 0.3, y - 0.06, z - 0.97, 0.235), 0.14); // eye sockets
-  d = smin(d, egg(ax - 0.8, y + 0.04, z + 0.04, 0.08, 0.2, 0.13), 0.06);
-  // A face that has laughed for eighty years.
-  d = smax(d, -rod(ax, y, z, [0.17, -0.2, 0.83], [0.4, -0.5, 0.63], 0.01), 0.06);
-  const brow = smooth(0.38, 0.46, y) * smooth(0.82, 0.68, y) * smooth(0.4, 0.6, z);
-  d += 0.006 * brow * Math.sin(y * 52 + Math.cos(x * 5) * 0.8);
-  const crow = smooth(0.24, 0.05, Math.hypot(ax - 0.58, y - 0.06, z - 0.5));
-  d += 0.006 * crow * Math.sin(Math.atan2(y - 0.06, ax - 0.34) * 15);
+  let d = egg(x, y - 0.2, z + 0.1, 0.82, 0.85, 0.85);
+  d = smin(d, egg(x, y + 0.32, z - 0.1, 0.55, 0.56, 0.57), 0.42);
+  d = smin(d, ball(ax - 0.37, y + 0.2, z - 0.44, 0.26), 0.24); // cheeks, lifted by the smile
+  d = smin(d, ball(x, y + 0.74, z - 0.4, 0.13), 0.22);
+  d = smin(d, egg(x, y + 0.13, z - 0.79, 0.092, 0.08, 0.1), 0.1);
+  d = smax(d, -ball(ax - 0.31, y - 0.08, z - 1.0, 0.27), 0.16); // room for the eyes
   return d;
 }
 
 function head(x, y, z) {
   let d = face(x, y, z);
-  const m = mouthAt(x, y, z);
-  d = smin(d, smax(m - 0.034, Math.abs(d) - 0.02, 0.04), 0.035); // lips
-  return smax(d, -m, 0.02);
+  if (z < 0.3) return d;
+  const m = mouthAt(x, y);
+  return smax(d, -smax(m, -d - 0.26, 0.05), 0.025);
 }
 
 function headColor(x, y, z) {
   const ax = Math.abs(x);
-  const m = mouthAt(x, y, z);
-  let c = C.skin;
-  c = mix(c, C.blush, 0.55 * smooth(0.3, 0.06, Math.hypot(ax - 0.42, y + 0.2, z - 0.62)));
-  c = mix(c, C.blush, 0.35 * smooth(0.2, 0.05, Math.hypot(x, y + 0.2, z - 0.98)));
-  c = mix(c, C.deep, 0.45 * smooth(0.06, 0, rod(ax, y, z, [0.17, -0.2, 0.83], [0.4, -0.5, 0.63], 0.01)));
-  c = mix(c, C.deep, 0.35 * smooth(0.1, 0, Math.abs(Math.hypot(ax - 0.3, y - 0.05) - 0.2)) * smooth(0.5, 0.7, z));
-  c = mix(c, C.blush, 0.4 * smooth(0.7, 0.85, ax));
-  if (z > 0.35) {
-    c = mix(c, C.lip, 0.82 * smooth(0.042, 0.026, m));
-    c = mix(c, C.mouth, smooth(0.014, 0.003, m));
+  let c = mix(C.skin, C.blush, 0.6 * smooth(0.34, 0.04, Math.hypot(ax - 0.47, y + 0.18, z - 0.62)));
+  c = mix(c, C.blush, 0.4 * smooth(0.16, 0.03, Math.hypot(x, y + 0.13, z - 0.88)));
+  // Eighty years of laughing: a soft line from nose to mouth, drawn, not carved.
+  c = mix(c, C.deep, 0.32 * smooth(0.035, 0.0, Math.abs(Math.hypot(ax - 0.06, y + 0.42) - 0.33)) * smooth(-0.14, -0.24, y) * smooth(-0.5, -0.38, y) * smooth(0.3, 0.5, z));
+  if (z > 0.3) {
+    const m = mouthAt(x, y);
+    c = mix(c, C.mouth, smooth(0.012, 0, m));
   }
   return c;
 }
 
-// ---- Hair: strands run from the forehead to the bun -----------------------
-const BUN = [0, 0.02, -1.12];
+// ---- Hair: swept back from a side parting to a low bun --------------------
+const BUN = [-0.62, -0.36, -0.72];
+const chain = (x, y, z, pts, k) => {
+  let d = 9;
+  for (let i = 0; i + 1 < pts.length; i++) d = smin(d, rod(x, y, z, pts[i], pts[i + 1], pts[i][3], pts[i + 1][3]), k);
+  return d;
+};
+const SWEEP = [[0.26, 0.86, 0.4, 0.13], [-0.12, 0.8, 0.52, 0.17], [-0.5, 0.56, 0.45, 0.17], [-0.77, 0.16, 0.22, 0.14], [-0.8, -0.24, 0.02, 0.1]];
+const SIDE = [[0.3, 0.86, 0.38, 0.12], [0.58, 0.56, 0.42, 0.15], [0.78, 0.14, 0.22, 0.13], [0.8, -0.24, 0.02, 0.09]];
 function hair(x, y, z) {
-  const a = Math.atan2(x, y - 0.12 + z * 0.12);
-  const strands = 0.0055 * Math.sin(a * 46 + 3 * Math.sin(z * 3)) + 0.017 * Math.sin(a * 11 + 1.6 * Math.sin(z * 2.2 + a)) + 0.012 * Math.sin(a * 23 + z * 1.4);
-  let d = egg(x, y - 0.27, z + 0.17, 0.93, 0.89, 0.95) + strands;
-  d = smin(d, egg(Math.abs(x) - 0.76, y - 0.0, z + 0.12, 0.17, 0.36, 0.36) + strands * 0.7, 0.16);
-  d = smax(d, -egg(x, y + 0.17, z - 0.82, 0.69, 0.82, 0.62), 0.09);
-  d = smax(d, -(y + 0.42 + 0.25 * z), 0.12);
+  const a = Math.atan2(x - 0.2, y - 0.1 + z * 0.15);
+  const locks = 0.013 * Math.sin(a * 9 + 1.5 * Math.sin(z * 2 + a)) + 0.006 * Math.sin(a * 21 + z * 1.5);
+  let d = egg(x, y - 0.28, z + 0.17, 0.93, 0.9, 0.93) + locks;
+  d = smax(d, -egg(x, y + 0.12, z - 0.85, 0.72, 0.86, 0.7), 0.08);
+  d = smax(d, -(y + 0.36 + 0.3 * z), 0.12);
+  d = smin(d, chain(x, y, z, SWEEP, 0.1) + locks * 0.9, 0.09);
+  d = smin(d, chain(x, y, z, SIDE, 0.1) + locks * 0.9, 0.09);
   const [bx, by, bz] = [x - BUN[0], y - BUN[1], z - BUN[2]];
   const twist = Math.atan2(by, bx);
-  const coil = 0.022 * Math.sin(Math.hypot(bx, by) * 34 - twist * 2) + 0.007 * Math.sin(twist * 30);
-  return smin(d, egg(bx, by, bz, 0.4, 0.4, 0.34) + coil, 0.05);
+  return smin(d, egg(bx, by, bz, 0.35, 0.34, 0.3) + 0.016 * Math.sin(Math.hypot(bx, by) * 30 - twist * 2), 0.06);
 }
 
+/** Lips: a soft roll round the mouth, fuller in the middle; finer clay than the head. */
+const lips = (x, y, z) => {
+  const full = 0.0185 * Math.sqrt(Math.max(0.12, 1 - (x / 0.31) ** 2));
+  return Math.hypot(mouthAt(x, y) - 0.008, face(x, y, z) + 0.004) - full;
+};
+/** Laid on the forehead, high and round: she is pleased to see you. */
 const brows = (x, y, z) => {
   const ax = Math.abs(x);
-  const d = smin(rod(ax, y, z, [0.16, 0.395, 0.775], [0.33, 0.435, 0.735], 0.026, 0.028), rod(ax, y, z, [0.33, 0.435, 0.735], [0.54, 0.315, 0.6], 0.028, 0.01), 0.03);
-  return d + 0.0035 * Math.sin(ax * 120 - y * 150);
+  const wide = 0.036 * Math.sqrt(Math.max(0, 1 - ((ax - 0.34) / 0.215) ** 2));
+  return smax(Math.abs(y - 0.555 + 1.25 * (ax - 0.29) ** 2) - wide, Math.abs(face(x, y, z)) - 0.032, 0.03);
 };
 const teeth = (x, y, z) => {
-  const m = mouthAt(x, y, z);
-  const row = y + 0.5 - 1.25 * x * x;
-  const gaps = 0.006 * smooth(0.75, 1, Math.abs(Math.cos(x * 30)));
-  return smax(smax(m + 0.012, -(row + 0.004), 0.02), egg(x, y + 0.36, z - 0.12, 0.6, 0.58, 0.6) + 0.045 + gaps, 0.02);
+  const m = mouthAt(x, y);
+  return smax(smax(m + 0.006, smile(x) - 0.06 - y, 0.025), Math.abs(face(x, y, z) + 0.075) - 0.035, 0.03);
 };
 
 // ---- Clothes and hands, in body units -------------------------------------
@@ -178,9 +179,9 @@ function hand(curl, side) {
 function materials(sway) {
   const skin = (extra = {}) =>
     relief(
-      new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.48, sheen: 0.7, sheenRoughness: 0.45, sheenColor: new THREE.Color(0.75, 0.22, 0.14), clearcoat: 0.12, clearcoatRoughness: 0.45, ...extra }),
+      new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.5, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color(0.8, 0.3, 0.2), ...extra }),
       'return noiseR(p*SCALE)+.5*noiseR(p*SCALE*2.3);'.replaceAll('SCALE', extra.name === 'hand' ? '420.' : '62.'),
-      { depth: extra.name === 'hand' ? 0.00022 : 0.0011, unit: extra.name === 'hand' ? 1 : S },
+      { depth: extra.name === 'hand' ? 0.00015 : 0.0002, unit: extra.name === 'hand' ? 1 : S },
     );
   // `cols` and `rows` suit the size of the piece: a sleeve has fewer stitches round.
   const knit = (color, cols = 13, rows = 105) =>
@@ -193,7 +194,7 @@ function materials(sway) {
   return {
     face: skin(),
     hand: skin({ name: 'hand' }),
-    hair: relief(new THREE.MeshPhysicalMaterial({ color: C.hair, roughness: 0.4, sheen: 0.8, sheenRoughness: 0.35, sheenColor: new THREE.Color(0.8, 0.85, 1).multiplyScalar(0.5) }), 'float a=atan(p.x,p.y-.12+p.z*.12);float w=noiseR(p*vec3(3.,3.,2.))*7.;return sin(a*74.+w)*.5+sin(a*121.+w*1.7)*.35;', { depth: 0.0042, unit: S }),
+    hair: relief(new THREE.MeshPhysicalMaterial({ color: C.hair, roughness: 0.4, sheen: 0.8, sheenRoughness: 0.35, sheenColor: new THREE.Color(0.8, 0.85, 1).multiplyScalar(0.5) }), 'float a=atan(p.x,p.y-.12+p.z*.12);float w=noiseR(p*vec3(3.,3.,2.))*5.;return sin(a*60.+w)*.5+sin(a*97.+w*1.7)*.3;', { depth: 0.0022, unit: S }),
     knit: knit(C.wool),
     sleeve: knit(C.wool, 4, 92),
     dress: relief(new THREE.MeshPhysicalMaterial({ color: C.dress, roughness: 0.62, sheen: 0.8, sheenRoughness: 0.4, sheenColor: new THREE.Color(0.2, 0.7, 0.75).multiplyScalar(0.5) }), 'return noiseR(p*vec3(260.,90.,260.));', { depth: 0.0007, sway }),
@@ -211,15 +212,15 @@ function irisTexture() {
   c.width = c.height = 256;
   const g = c.getContext('2d');
   const ring = g.createRadialGradient(128, 128, 30, 128, 128, 128);
-  ring.addColorStop(0, '#a9d8ee');
-  ring.addColorStop(0.45, '#5a9dc4');
-  ring.addColorStop(0.82, '#2c5f86');
-  ring.addColorStop(1, '#122a3e');
+  ring.addColorStop(0, '#bfe6fa');
+  ring.addColorStop(0.5, '#6db4e0');
+  ring.addColorStop(0.84, '#3478ad');
+  ring.addColorStop(1, '#16344e');
   g.fillStyle = ring;
   g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 150; i++) {
     const a = (i / 150) * Math.PI * 2;
-    g.strokeStyle = i % 3 ? 'rgba(220,245,255,.22)' : 'rgba(10,40,70,.3)';
+    g.strokeStyle = i % 3 ? 'rgba(230,248,255,.12)' : 'rgba(20,70,110,.12)';
     g.lineWidth = 1.6;
     g.beginPath();
     g.moveTo(128 + Math.cos(a) * 46, 128 + Math.sin(a) * 46);
@@ -228,7 +229,7 @@ function irisTexture() {
   }
   g.fillStyle = '#05080c';
   g.beginPath();
-  g.arc(128, 128, 52, 0, 7);
+  g.arc(128, 128, 62, 0, 7);
   g.fill();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -239,9 +240,10 @@ function irisTexture() {
 let clay;
 const shapes = () =>
   (clay ??= {
-    head: sculpt({ min: [-1, -1.1, -1.1], max: [1, 1.15, 1.12], cell: 0.0185, field: head, paint: headColor }),
-    teeth: sculpt({ min: [-0.35, -0.65, 0.35], max: [0.35, -0.3, 0.85], cell: 0.011, field: teeth }),
-    brows: sculpt({ min: [-0.65, 0.2, 0.45], max: [0.65, 0.55, 0.95], cell: 0.014, field: brows }),
+    head: sculpt({ min: [-1, -1.05, -1.05], max: [1, 1.15, 1.05], cell: 0.0175, field: head, paint: headColor }),
+    teeth: sculpt({ min: [-0.35, -0.55, 0.35], max: [0.35, -0.25, 0.85], cell: 0.01, field: teeth }),
+    lips: sculpt({ min: [-0.36, -0.72, 0.3], max: [0.36, -0.28, 0.88], cell: 0.0085, field: lips }),
+    brows: sculpt({ min: [-0.65, 0.3, 0.4], max: [0.65, 0.65, 0.9], cell: 0.014, field: brows }),
     hair: sculpt({ min: [-1.1, -0.65, -1.6], max: [1.1, 1.3, 0.95], cell: 0.0165, field: hair }),
     dress: sculpt({ min: [-0.38, 0.26, -0.36], max: [0.38, 1.2, 0.36], cell: 0.0085, field: dress }),
     cardigan: sculpt({ min: [-0.32, 0.54, -0.3], max: [0.32, 1.2, 0.3], cell: 0.0066, field: cardigan }),
@@ -306,39 +308,51 @@ export function createGranny({ hands = {} } = {}) {
   neck.add(skull);
   add(skull, s.head, m.face);
   add(skull, s.hair, m.hair);
-  add(skull, s.brows, new THREE.MeshPhysicalMaterial({ color: '#b9b2ac', roughness: 0.75, sheen: 1, sheenColor: new THREE.Color(0.5, 0.5, 0.5) }));
+  add(skull, s.brows, new THREE.MeshPhysicalMaterial({ color: C.brow, roughness: 0.75, sheen: 1, sheenColor: new THREE.Color(0.5, 0.5, 0.5) }));
   add(skull, s.teeth, new THREE.MeshPhysicalMaterial({ color: C.teeth, roughness: 0.22, clearcoat: 0.6 }));
+
+  add(skull, s.lips, new THREE.MeshPhysicalMaterial({ color: C.lip, roughness: 0.38, clearcoat: 0.3, clearcoatRoughness: 0.3 }));
+  const tongue = add(skull, new THREE.SphereGeometry(1, 32, 20), new THREE.MeshPhysicalMaterial({ color: C.tongue, roughness: 0.4 }), [0, -0.575, 0.46]);
+  tongue.scale.set(0.14, 0.06, 0.14);
 
   const white = new THREE.MeshPhysicalMaterial({ color: '#f3ece6', roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.03 });
   const irisMat = new THREE.MeshPhysicalMaterial({ map: s.iris, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.02, emissiveMap: s.iris, emissive: 0xffffff, emissiveIntensity: 0.18 });
-  const lidMat = new THREE.MeshPhysicalMaterial({ color: '#cf8f72', roughness: 0.5, sheen: 0.5, sheenColor: new THREE.Color(0.8, 0.25, 0.16) });
+  const lidMat = new THREE.MeshPhysicalMaterial({ color: '#e8b092', roughness: 0.5, sheen: 0.5, sheenColor: new THREE.Color(0.8, 0.25, 0.16) });
   const lashMat = new THREE.MeshStandardMaterial({ color: '#2b1c18', roughness: 0.7 });
-  const irisGeo = new THREE.SphereGeometry(0.1985, 40, 16, 0, Math.PI * 2, 0, 0.56);
+  const R = 0.25; // big eyes, mostly iris
+  const irisGeo = new THREE.SphereGeometry(R * 1.015, 48, 20, 0, Math.PI * 2, 0, 0.68);
   {
     // Lay the round picture flat over the cap.
     const [p, uv] = [irisGeo.attributes.position, irisGeo.attributes.uv];
-    const r = 0.1985 * Math.sin(0.56);
+    const r = R * 1.015 * Math.sin(0.68);
     for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + (p.getX(i) / r) * 0.5, 0.5 - (p.getZ(i) / r) * 0.5);
     irisGeo.rotateX(Math.PI / 2);
   }
   const glint = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.2, 2.2) });
   const eyes = [-1, 1].map((side) => {
     const socket = new THREE.Group();
-    socket.position.set(0.3 * side, 0.05, 0.585);
+    socket.position.set(0.31 * side, 0.08, 0.54);
     skull.add(socket);
     const globe = new THREE.Group();
     socket.add(globe);
-    add(globe, new THREE.SphereGeometry(0.195, 40, 28), white);
+    add(globe, new THREE.SphereGeometry(R, 40, 28), white);
     add(globe, irisGeo, irisMat);
     const upper = new THREE.Group();
     const lower = new THREE.Group();
     socket.add(upper, lower);
-    add(upper, new THREE.SphereGeometry(0.21, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), lidMat);
-    const lash = add(upper, new THREE.TorusGeometry(0.21, 0.0085, 10, 40, Math.PI), lashMat);
+    add(upper, new THREE.SphereGeometry(R * 1.06, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), lidMat);
+    const lash = add(upper, new THREE.TorusGeometry(R * 1.065, 0.017, 10, 40, Math.PI), lashMat);
     lash.rotation.x = Math.PI / 2;
-    add(lower, new THREE.SphereGeometry(0.207, 40, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lidMat);
-    const spark = add(socket, new THREE.SphereGeometry(0.017, 12, 8), glint, [-0.05, 0.052, 0.192]);
-    spark.castShadow = false;
+    for (const [a, l] of [[0.42, 0.075], [0.6, 0.08], [0.8, 0.065]]) {
+      const dir = new THREE.Vector3(Math.cos(a) * side, 0, Math.sin(a));
+      const hair = add(upper, new THREE.ConeGeometry(0.014, l, 8), lashMat);
+      hair.position.copy(dir).multiplyScalar(R * 1.05 + l * 0.32).setY(l * 0.18);
+      hair.quaternion.setFromUnitVectors(Y, dir.setY(0.5).normalize());
+    }
+    add(lower, new THREE.SphereGeometry(R * 1.04, 40, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lidMat);
+    const spark = new THREE.Group();
+    socket.add(spark);
+    for (const [px, py, pr] of [[-0.06, 0.07, 0.032], [0.055, -0.055, 0.015]]) add(spark, new THREE.SphereGeometry(pr, 14, 10), glint, [px, py, R * 1.0]).castShadow = false;
     return { globe, upper, lower, spark };
   });
 
@@ -346,17 +360,17 @@ export function createGranny({ hands = {} } = {}) {
   skull.add(glasses);
   const lens = new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.07, roughness: 0.02, clearcoat: 1, envMapIntensity: 1.4, depthWrite: false });
   for (const side of [-1, 1]) {
-    const rim = add(glasses, new THREE.TorusGeometry(0.245, 0.026, 18, 64), m.frame, [0.315 * side, 0.045, 0.9]);
+    const rim = add(glasses, new THREE.TorusGeometry(0.29, 0.024, 18, 64), m.frame, [0.335 * side, 0.065, 0.9]);
     rim.rotation.y = 0.16 * side;
-    const pane = add(glasses, new THREE.CircleGeometry(0.24, 40), lens, [0.315 * side, 0.045, 0.9]);
+    const pane = add(glasses, new THREE.CircleGeometry(0.285, 40), lens, [0.335 * side, 0.065, 0.9]);
     pane.rotation.y = 0.16 * side;
     pane.castShadow = false;
-    const arm = new THREE.CatmullRomCurve3([[0.55, 0.09, 0.86], [0.76, 0.1, 0.6], [0.86, 0.08, 0.1], [0.88, -0.02, -0.1]].map((p) => new THREE.Vector3(p[0] * side, p[1], p[2])));
+    const arm = new THREE.CatmullRomCurve3([[0.61, 0.11, 0.85], [0.78, 0.12, 0.6], [0.84, 0.08, 0.1], [0.84, -0.02, -0.1]].map((p) => new THREE.Vector3(p[0] * side, p[1], p[2])));
     add(glasses, new THREE.TubeGeometry(arm, 24, 0.018, 10), m.frame);
-    add(skull, new THREE.SphereGeometry(0.062, 24, 16), m.pearl, [0.83 * side, -0.34, 0.06]);
-    add(skull, new THREE.SphereGeometry(0.022, 16, 10), m.gold, [0.83 * side, -0.255, 0.07]);
+    add(skull, new THREE.SphereGeometry(0.062, 24, 16), m.pearl, [0.8 * side, -0.46, 0.12]);
+    add(skull, new THREE.SphereGeometry(0.022, 16, 10), m.gold, [0.8 * side, -0.375, 0.12]);
   }
-  add(glasses, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.085, 0.08, 0.935], [0, 0.115, 0.965], [0.085, 0.08, 0.935]].map((p) => new THREE.Vector3(...p))), 16, 0.02, 10), m.frame);
+  add(glasses, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.055, 0.1, 0.935], [0, 0.125, 0.96], [0.055, 0.1, 0.935]].map((p) => new THREE.Vector3(...p))), 16, 0.02, 10), m.frame);
 
   // Arms
   const makeArm = (side, pose) => {
@@ -431,8 +445,8 @@ export function createGranny({ hands = {} } = {}) {
       const shut = smooth(0, 0.07, b) * smooth(0.2, 0.1, b);
       for (const e of eyes) {
         e.globe.rotation.set(pitch * 0.35, Math.max(-0.4, Math.min(0.4, yaw * 0.28)), 0);
-        e.upper.rotation.x = -0.47 + pitch * 0.2 + shut * 0.82;
-        e.lower.rotation.x = 0.4 - shut * 0.06;
+        e.upper.rotation.x = -0.57 + pitch * 0.2 + shut * 1.0;
+        e.lower.rotation.x = 0.66 - shut * 0.2;
         e.spark.visible = shut < 0.4;
       }
       legs.forEach((leg, i) => {
