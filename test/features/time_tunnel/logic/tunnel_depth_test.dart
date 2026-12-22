@@ -10,15 +10,6 @@ TunnelWeek _week(double weight, [double? unmarked]) => TunnelWeek(
   goalValue: null,
 );
 
-TunnelMoment _moment(double weight, TunnelMark mark) => TunnelMoment(
-  id: 'm',
-  at: DateTime(2026, 12),
-  title: 'Lift-off',
-  cue: '',
-  weight: weight,
-  mark: mark,
-);
-
 /// Week weights in hundredths, across the whole range a week can take.
 final glados.Generator<List<int>> _anyWeights = glados.any
     .listWithLengthInRange(
@@ -37,17 +28,7 @@ void main() {
     expect(tunnelSmoothStep(9), 1);
   });
 
-  test('a mark changes what a moment adds to its week', () {
-    expect(tunnelMomentWeight(_moment(0.7, TunnelMark.none)), 0.7);
-    expect(
-      tunnelMomentWeight(_moment(0.7, TunnelMark.mattered)),
-      closeTo(1.9, 1e-12),
-    );
-    // A quiet one keeps its room.
-    expect(tunnelMomentWeight(_moment(0.7, TunnelMark.quiet)), 0.7);
-  });
-
-  test('a mark ranks before stars, and a photo before words', () {
+  test('a mark ranks before all else, and a photo before words', () {
     TunnelMoment moment(
       double weight, {
       TunnelMark? mark,
@@ -77,10 +58,15 @@ void main() {
       tunnelMomentRank(moment(0.5, photo: '/a.jpg')),
       greaterThan(tunnelMomentRank(moment(0.7))),
     );
+    // The least with a mark comes before the most without.
     expect(
-      tunnelMomentRank(moment(0.2, mark: TunnelMark.mattered)),
-      greaterThan(tunnelMomentRank(moment(1))),
+      tunnelMomentRank(moment(0.2, glow: 0.5, mark: TunnelMark.mattered)),
+      greaterThan(
+        tunnelMomentRank(moment(1, glow: 1, edge: 0.19, photo: '/a.jpg')),
+      ),
     );
+    // Being kept quiet changes nothing in the order.
+    expect(tunnelMomentRank(moment(0.5, mark: TunnelMark.quiet)), 0.5);
   });
 
   test('a week weighs its moments, a trip bonus, and never above the cap', () {
