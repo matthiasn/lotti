@@ -30,7 +30,8 @@ class TunnelMotionController extends ChangeNotifier {
   /// as far.
   static const double depthPerKey = 0.7;
 
-  /// A fling decays with `exp(-flingDecay * t)`.
+  /// A fling decays with `exp(-flingDecay * t)`, or slower when a memory it
+  /// lands on is further than the top speed would carry it.
   static const double flingDecay = 3;
 
   /// The fastest a flick carries, in depth per second, and the fastest on a
@@ -71,6 +72,7 @@ class TunnelMotionController extends ChangeNotifier {
   TunnelDepths _target = TunnelDepths(const []);
   double _tau = 0;
   double _velocity = 0;
+  double _decay = flingDecay;
 
   /// The date a fling comes to rest on.
   double _landing = 0;
@@ -226,8 +228,10 @@ class TunnelMotionController extends ChangeNotifier {
   /// and comes to rest on a memory where there is one.
   void dragEnd(double pixelsPerSecond) {
     if (_reduceMotion) return;
-    final most = _calm ? maxCalmFlingSpeed : maxFlingSpeed;
-    final speed = (pixelsPerSecond * depthPerDragPixel).clamp(-most, most);
+    final speed = (pixelsPerSecond * depthPerDragPixel).clamp(
+      -_maxSpeed,
+      _maxSpeed,
+    );
     final z = cameraZ;
     final limit = _depths.zOf(_limit);
     final reach = speed / flingDecay;
@@ -261,7 +265,9 @@ class TunnelMotionController extends ChangeNotifier {
   /// Sets off so that the slowing travel ends at depth [z].
   void _glide(double z) {
     _landing = _depths.tauOf(z);
-    _velocity = (z - cameraZ) * flingDecay;
+    final distance = z - cameraZ;
+    _velocity = (distance * flingDecay).clamp(-_maxSpeed, _maxSpeed);
+    _decay = distance == 0 ? flingDecay : _velocity / distance;
     if (_velocity.abs() > _restSpeed) {
       _heading = _velocity.sign;
       _start();
@@ -373,6 +379,8 @@ class TunnelMotionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  double get _maxSpeed => _calm ? maxCalmFlingSpeed : maxFlingSpeed;
+
   double get _swayTarget => _calm ? 0 : 1;
 
   void _start() {
@@ -423,8 +431,8 @@ class TunnelMotionController extends ChangeNotifier {
       final before = _tau;
       // The exact distance of this frame, so a flick lands on the same spot
       // at any frame rate.
-      final left = math.exp(-flingDecay * seconds);
-      final distance = _velocity * (1 - left) / flingDecay;
+      final left = math.exp(-_decay * seconds);
+      final distance = _velocity * (1 - left) / _decay;
       _tau = _depths.tauOf(cameraZ + distance).clamp(0.0, _limit);
       _velocity *= left;
       if (_velocity.abs() <= _restSpeed) {

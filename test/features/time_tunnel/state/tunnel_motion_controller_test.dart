@@ -524,6 +524,22 @@ void main() {
       }
     });
 
+    testWidgets('a memory past the reach of the cap is landed on without '
+        'breaking it', (tester) async {
+      // Regression: the flick was sped up to reach it, to 15 when calm.
+      create(tester, _even)
+        ..setWeeks(_even, moments: [_memory('far', 5 / 0.75)])
+        ..calm = true
+        ..dragStart()
+        ..dragEnd(90000);
+      expect(
+        motion.speed,
+        closeTo(TunnelMotionController.maxCalmFlingSpeed, 1e-9),
+      );
+      await tester.pumpAndSettle();
+      expect(motion.cameraZ, closeTo(5, 1e-9));
+    });
+
     testWidgets('fast travel stays fast until it is well below that', (
       tester,
     ) async {

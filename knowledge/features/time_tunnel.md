@@ -186,7 +186,8 @@ screen. Quiet memories are left out of all three.
 asks `tunnelLanding` for the best memory around it, and sets the speed that
 decays exactly there. A summary is chosen only with no event near. Each frame
 moves by the exact integral of the decay, so the landing is the same at any
-frame rate. Flicks are capped (`maxFlingSpeed`, lower when calm). A slow release
+frame rate. Flicks are capped (`maxFlingSpeed`, lower when
+calm); one whose memory lies past that reach slows down more gently instead. A slow release
 settles only on a memory right beside it.
 
 **The ride** (`TunnelRide`) is a function from seconds to depth, computed once
