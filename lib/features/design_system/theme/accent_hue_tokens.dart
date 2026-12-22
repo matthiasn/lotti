@@ -89,4 +89,50 @@ abstract final class PersonaAccentHues {
   /// would recolour every person already on screen.
   static List<Color> ramp(Brightness brightness) =>
       brightness == Brightness.dark ? _dark : _light;
+
+  /// The hue of the person with [id]: a deterministic hash of the id, so the
+  /// same person wears the same hue on every device, on every surface that
+  /// shows them, and across reloads.
+  static Color forId(String id, Brightness brightness) {
+    // A stable, well-mixed 32-bit hash of the id. String.hashCode is not
+    // guaranteed stable across Dart versions, so fold the bytes by hand.
+    var hash = 0x811C9DC5; // FNV-1a 32-bit offset basis.
+    for (final byte in id.codeUnits) {
+      hash ^= byte;
+      hash = (hash * 0x01000193) & 0xFFFFFFFF; // FNV-1a prime.
+    }
+    final palette = ramp(brightness);
+    return palette[hash % palette.length];
+  }
+}
+
+/// The light of the time tunnel: the dark it floats in, and the two ends of
+/// the glow that follows the scene goal.
+///
+/// The tunnel is one dark scene whatever the app theme, and everything in it
+/// is light, so its ground is darker than any surface token and its glow is
+/// a blend no semantic colour should lend. The cool and warm ends are the
+/// values of the owner's build spec of 2026-12-21 (`rgb(96,104,230)` for a
+/// weak week, `rgb(255,196,128)` for a strong one); the ground is the
+/// reference sketch's. Hand-authored like [GoalAccentHues], with the same
+/// intent: they graduate into `tokens.json` and this class dissolves.
+abstract final class TunnelSceneHues {
+  /// The open dark space behind everything.
+  static const Color space = Color(0xFF05060E);
+
+  /// The glow and dust of a week far below the goal.
+  static const Color cool = Color(0xFF6068E6);
+
+  /// The glow and dust of a week at the goal.
+  static const Color warm = Color(0xFFFFC480);
+
+  /// The aurora on the walls, by season from mid-January on: the body of
+  /// the curtain and its crest. Hand-authored with the scene; the walls
+  /// blend from one season into the next.
+  static const List<({Color body, Color crest})> seasons = [
+    (body: Color(0xFF2F6BFF), crest: Color(0xFF8E7BFF)),
+    (body: Color(0xFF17C39A), crest: Color(0xFF4FD8FF)),
+    (body: Color(0xFFFF8A4C), crest: Color(0xFFFFD27A)),
+    (body: Color(0xFFB13DFF), crest: Color(0xFFFF6BA8)),
+  ];
 }

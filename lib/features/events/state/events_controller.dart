@@ -2,10 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
-import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/event_cover.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/utils/color.dart';
 import 'package:lotti/utils/image_utils.dart';
@@ -164,7 +163,7 @@ Future<List<ResolvedEvent>> _resolveEventCovers(
       final image = linkedImagesById[link.toId];
       if (image == null) continue;
       imagesByEventId.putIfAbsent(link.fromId, () => []).add(image);
-      if (_linkedAt(link) case final linkedAt?) {
+      if (entryLinkedAt(link) case final linkedAt?) {
         linkTimesByEventId.putIfAbsent(link.fromId, () => []).add((
           image.meta.id,
           linkedAt,
@@ -209,17 +208,4 @@ Future<List<ResolvedEvent>> _resolveEventCovers(
       pendingCoverIds: pendingCoverIds,
     );
   }).toList();
-}
-
-/// When [link] was made, to the fraction of a second: the serialized
-/// `EntryLink` the detail page reads too, so the two order a cover alike —
-/// the `created_at` column keeps whole seconds only. A row whose payload
-/// does not parse falls back to that column; null without either, so the
-/// photo's own `createdAt` stands in ([defaultEventCover]).
-DateTime? _linkedAt(LinkedDbEntry link) {
-  try {
-    return entryLinkFromLinkedDbEntry(link).createdAt;
-  } on Object {
-    return link.createdAt;
-  }
 }

@@ -1,0 +1,403 @@
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:lotti/classes/agents/agent_constants.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_link.dart';
+import 'package:lotti/classes/category_icon/category_icon.dart';
+import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/project_data.dart';
+import 'package:lotti/database/agents/agent_repository.dart';
+import 'package:lotti/database/database.dart';
+import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
+import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/logic/event_cover.dart';
+import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/signals/signal_day_buckets.dart';
+import 'package:lotti/utils/color.dart';
+import 'package:lotti/utils/image_utils.dart';
+
+/// The stored key of the daily step count, the first scene goal.
+const String tunnelStepCountType = 'cumulative_step_count';
+
+const int _pageSize = 500;
+
+/// A year is far below this many events or check-ins; the bound stops a
+/// pathological database from being read whole.
+const int _maxPages = 20;
+
+/// Reads one year for the time tunnel from the databases on the device, and
+/// saves the owner's mark on a memory. Nothing here touches the network.
+class TimeTunnelRepository {
+  new({
+    required JournalDb journalDb,
+    required AgentRepository agentRepository,
+    required PersistenceLogic persistenceLogic,
+    required this._showPrivate,
+  }) : _db = journalDb,
+       _agents = agentRepository,
+       _persistence = persistenceLogic;
+
+  final JournalDb _db;
+  final AgentRepository _agents;
+  final PersistenceLogic _persistence;
+  final bool Function() _showPrivate;
+
+  /// Everything the tunnel draws for the 52 weeks ending with [today].
+  Future<TunnelSources> load(DateTime today) async {
+    final now = DateTime(today.year, today.month, today.day + 1);
+    final yearStart = now.subtract(const Duration(days: 7 * tunnelWeekCount));
+
+    final (
+      categories,
+      projects,
+      people,
+      eventEntries,
+      checkInEntries,
+      timeRows,
+      stepEntries,
+    ) = await (
+      _db.getAllCategories(),
+      _db.getVisibleProjects(),
+      _db.getRelationships(),
+      _entriesSince('JournalEvent', yearStart),
+      _entriesSince('CheckIn', yearStart),
+      _db.insightsTimeRows(start: yearStart, end: now),
+      _db.getQuantitativeByType(
+        type: tunnelStepCountType,
+        rangeStart: yearStart,
+        rangeEnd: now,
+      ),
+    ).wait;
+
+    final categoryById = {for (final c in categories) c.id: c};
+    final events = [
+      for (final entry in eventEntries.whereType<JournalEvent>())
+        if (eventTookPlace(entry) &&
+            !entry.meta.dateFrom.isBefore(yearStart) &&
+            entry.meta.dateFrom.isBefore(now))
+          entry,
+    ];
+    final eventIds = {for (final event in events) event.meta.id};
+
+    final (
+      projectSeconds,
+      linked,
+      peopleByEvent,
+      eventReports,
+      projectReports,
+    ) = await (
+      _projectSpans(timeRows),
+      _linkedEntries(eventIds),
+      _peopleByEvent(eventIds),
+      _reports(eventIds.toList(), AgentLinkTypes.agentEvent),
+      _reports([
+        for (final project in projects) project.meta.id,
+      ], AgentLinkTypes.agentProject),
+    ).wait;
+
+    final taskIds = {
+      for (final entries in linked.values)
+        for (final task in entries.whereType<Task>()) task.meta.id,
+    };
+    final projectByTask = await _db.getProjectIdMapForTasks(taskIds);
+    final photoLinks = await _photoLinkTimes(linked);
+
+    return TunnelSources(
+      now: now,
+      goalByDay: bucketQuantitativeByDay(stepEntries, tunnelStepCountType),
+      marks: {
+        for (final entry in [...projects, ...events])
+          if (entry.meta.memoryMark != null)
+            entry.meta.id: switch (entry.meta.memoryMark!) {
+              MemoryMark.mattered => TunnelMark.mattered,
+              MemoryMark.shrink => TunnelMark.shrink,
+            },
+      },
+      projects: [
+        for (final project in projects)
+          _projectSource(
+            project,
+            categoryById[project.meta.categoryId],
+            projectReports[project.meta.id],
+            tunnelWeekSeconds(
+              projectSeconds[project.meta.id] ?? const [],
+              now,
+            ),
+          ),
+      ],
+      people: [
+        for (final person in people)
+          TunnelPersonSource(
+            id: person.meta.id,
+            name: person.data.title,
+            color: PersonaAccentHues.forId(person.meta.id, Brightness.dark),
+            checkIns: [
+              for (final checkIn in checkInEntries.whereType<CheckInEntry>())
+                if (checkIn.data.relationshipId == person.meta.id)
+                  checkIn.meta.dateFrom,
+            ],
+          ),
+      ],
+      events: [
+        for (final event in events)
+          _eventSource(
+            event,
+            categoryById[event.meta.categoryId],
+            linked[event.meta.id] ?? const [],
+            projectByTask,
+            peopleByEvent[event.meta.id] ?? const [],
+            eventReports[event.meta.id],
+            photoLinks[event.meta.id] ?? const {},
+          ),
+      ],
+    );
+  }
+
+  /// Saves the owner's [mark] on the event or project [entryId]. It syncs
+  /// like any other edit of the entry. The mark is put on the entry as it is
+  /// stored at the moment of the write, so an edit that lands meanwhile is
+  /// kept.
+  Future<bool> setMark(String entryId, TunnelMark mark) =>
+      _persistence.updateEntity(
+        entryId,
+        (stored) => stored.copyWith(
+          meta: stored.meta.copyWith(
+            memoryMark: switch (mark) {
+              TunnelMark.none => null,
+              TunnelMark.mattered => MemoryMark.mattered,
+              TunnelMark.shrink => MemoryMark.shrink,
+            },
+          ),
+        ),
+      );
+
+  TunnelProjectSource _projectSource(
+    ProjectEntry project,
+    CategoryDefinition? category,
+    AgentReportEntity? report,
+    List<int> weekSeconds,
+  ) {
+    final status = project.data.status;
+    // A project archived after it was completed ended when it was completed.
+    final completed = switch (status) {
+      ProjectCompleted() => status,
+      ProjectArchived() =>
+        project.data.statusHistory.whereType<ProjectCompleted>().lastOrNull,
+      _ => null,
+    };
+    final ended = completed ?? (status is ProjectArchived ? status : null);
+    return TunnelProjectSource(
+      id: project.meta.id,
+      title: project.data.title,
+      color: colorFromCssHex(category?.color ?? defaultCategoryColorHex),
+      isTrip:
+          category?.icon == CategoryIcon.travel ||
+          category?.icon == CategoryIcon.airplane,
+      categoryId: project.meta.categoryId,
+      createdAt: project.meta.dateFrom,
+      endedAt: ended?.createdAt,
+      completed: completed != null,
+      weekSeconds: weekSeconds,
+      oneLiner: _text(report?.oneLiner),
+      summary: _text(report?.tldr),
+    );
+  }
+
+  TunnelEventSource _eventSource(
+    JournalEvent event,
+    CategoryDefinition? category,
+    List<JournalEntity> linked,
+    Map<String, String> projectByTask,
+    List<String> personIds,
+    AgentReportEntity? report,
+    Map<String, DateTime> photoLinkedAt,
+  ) {
+    final images = linked.whereType<JournalImage>();
+    // The cover the Events pages show: the owner's pick, or the photo linked
+    // first.
+    final cover =
+        images
+            .where((image) => image.meta.id == event.data.coverArtId)
+            .firstOrNull ??
+        defaultEventCover(images, linkedAt: photoLinkedAt);
+    String? projectId;
+    var media = 0;
+    for (final entry in linked) {
+      if (entry is JournalAudio || entry is JournalImage) media++;
+      if (entry is Task) projectId ??= projectByTask[entry.meta.id];
+    }
+    return TunnelEventSource(
+      id: event.meta.id,
+      at: event.meta.dateFrom,
+      title: event.data.title,
+      projectId: projectId,
+      categoryId: event.meta.categoryId,
+      personIds: personIds,
+      oneLiner: _text(report?.oneLiner),
+      summary: _text(report?.tldr),
+      mediaCount: media,
+      color: category?.color == null ? null : colorFromCssHex(category!.color),
+      photoPath: cover == null ? null : _photoOnDevice(cover),
+    );
+  }
+
+  /// Where [image] is stored, or null while its file has not synced: the
+  /// event then keeps its plain card.
+  String? _photoOnDevice(JournalImage image) {
+    final path = getFullImagePath(image);
+    return File(path).existsSync() ? path : null;
+  }
+
+  /// When each photo was linked to each event that has more than one.
+  Future<Map<String, Map<String, DateTime>>> _photoLinkTimes(
+    Map<String, List<JournalEntity>> linked,
+  ) async {
+    final several = [
+      for (final MapEntry(:key, :value) in linked.entries)
+        if (value.whereType<JournalImage>().length > 1) key,
+    ];
+    final times = <String, List<(String, DateTime)>>{};
+    for (final chunk in _chunks(several)) {
+      for (final link in await _db.linksFromIds(chunk).get()) {
+        if (entryLinkedAt(link) case final linkedAt?) {
+          times.putIfAbsent(link.fromId, () => []).add((link.toId, linkedAt));
+        }
+      }
+    }
+    return times.map((id, links) => MapEntry(id, earliestLinkTimes(links)));
+  }
+
+  static String? _text(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// Entries of [type] from [since] on, newest first, read page by page.
+  Future<List<JournalEntity>> _entriesSince(String type, DateTime since) async {
+    final showPrivate = _showPrivate();
+    final entries = <JournalEntity>[];
+    for (var page = 0; page < _maxPages; page++) {
+      final batch = await _db.getJournalEntities(
+        types: [type],
+        ids: null,
+        starredStatuses: const [true, false],
+        privateStatuses: showPrivate ? const [true, false] : const [false],
+        flaggedStatuses: const [1, 0],
+        offset: page * _pageSize,
+      );
+      entries.addAll(batch);
+      if (batch.length < _pageSize) break;
+      if (batch.last.meta.dateFrom.isBefore(since)) break;
+    }
+    return entries;
+  }
+
+  /// The recorded spans of each project: a time entry belongs to the project
+  /// of the task it is logged on. Only a task the owner may see right now
+  /// counts, so time on a hidden private task lights up nothing.
+  Future<Map<String, List<({DateTime from, DateTime to})>>> _projectSpans(
+    List<InsightsTimeRowRecord> rows,
+  ) async {
+    if (rows.isEmpty) return const {};
+    final links = await _db.basicLinksForEntryIds({
+      for (final row in rows) row.entryId,
+    });
+    // A link can come from anything; the lookup returns only what is live
+    // and visible under the private switch.
+    final taskIds = <String>{};
+    for (final chunk in _chunks({for (final l in links) l.fromId}.toList())) {
+      final sources = await _db.getJournalEntitiesForIdsUnordered(
+        chunk.toSet(),
+      );
+      taskIds.addAll(sources.whereType<Task>().map((task) => task.meta.id));
+    }
+    final projectByTask = await _db.getProjectIdMapForTasks(taskIds);
+    // An entry on several project tasks counts once, for the first by id.
+    final taskByEntry = <String, String>{};
+    for (final link in links) {
+      if (!projectByTask.containsKey(link.fromId)) continue;
+      final current = taskByEntry[link.toId];
+      if (current == null || link.fromId.compareTo(current) < 0) {
+        taskByEntry[link.toId] = link.fromId;
+      }
+    }
+    final spans = <String, List<({DateTime from, DateTime to})>>{};
+    for (final row in rows) {
+      final projectId = projectByTask[taskByEntry[row.entryId]];
+      if (projectId == null) continue;
+      spans.putIfAbsent(projectId, () => []).add((
+        from: row.dateFrom,
+        to: row.dateTo,
+      ));
+    }
+    return spans;
+  }
+
+  Future<Map<String, List<JournalEntity>>> _linkedEntries(
+    Set<String> eventIds,
+  ) async {
+    final linked = <String, List<JournalEntity>>{};
+    for (final chunk in _chunks(eventIds.toList())) {
+      linked.addAll(await _db.getBulkLinkedEntities(chunk.toSet()));
+    }
+    return linked;
+  }
+
+  /// The people each event is on the timeline of.
+  Future<Map<String, List<String>>> _peopleByEvent(Set<String> eventIds) async {
+    final people = <String, List<String>>{};
+    for (final chunk in _chunks(eventIds.toList())) {
+      final links = await _db.typedLinksForTaskIds(
+        chunk.toSet(),
+        types: const {'RelationshipLink'},
+      );
+      for (final link in links) {
+        if (!eventIds.contains(link.toId)) continue;
+        people.putIfAbsent(link.toId, () => []).add(link.fromId);
+      }
+    }
+    for (final ids in people.values) {
+      ids.sort();
+    }
+    return people;
+  }
+
+  /// The latest agent report of each of [entryIds], by entry id.
+  Future<Map<String, AgentReportEntity>> _reports(
+    List<String> entryIds,
+    String linkType,
+  ) async {
+    final agentByEntry = <String, String>{};
+    for (final chunk in _chunks(entryIds)) {
+      final links = await _agents.getLinksToMultiple(chunk, type: linkType);
+      for (final entry in links.entries) {
+        if (entry.value.isEmpty) continue;
+        agentByEntry[entry.key] = entry.value.selectPrimary().fromId;
+      }
+    }
+    if (agentByEntry.isEmpty) return const {};
+    final reports = <String, AgentReportEntity>{};
+    for (final chunk in _chunks(agentByEntry.values.toSet().toList())) {
+      reports.addAll(
+        await _agents.getLatestReportsByAgentIds(
+          chunk,
+          AgentReportScopes.current,
+        ),
+      );
+    }
+    return {
+      for (final entry in agentByEntry.entries)
+        if (reports[entry.value] != null) entry.key: reports[entry.value]!,
+    };
+  }
+
+  static Iterable<List<String>> _chunks(List<String> ids) sync* {
+    for (var i = 0; i < ids.length; i += _pageSize) {
+      yield ids.sublist(i, (i + _pageSize).clamp(0, ids.length));
+    }
+  }
+}

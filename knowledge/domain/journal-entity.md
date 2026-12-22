@@ -5,13 +5,13 @@ description: The twenty-two-variant union every recorded journal entry is, what 
 resource: ../../lib/classes/journal_entities.dart
 tags: [domain, journal-entity, metadata, freezed]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-03T00:50:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-21T19:35:00Z }
 stale_after: 2027-07-12
 sources:
   - id: entities
     resource: ../../lib/classes/journal_entities.dart
     title: JournalEntity union and Metadata
-    last_modified: 2026-07-22
+    last_modified: 2026-12-21
   - id: db
     resource: ../../lib/database/database.dart
     title: JournalDb — the storage side
@@ -61,6 +61,7 @@ classDiagram
     bool? starred
     bool? private
     DateTime? purgedAt
+    MemoryMark? memoryMark
   }
   JournalEntity *-- Metadata : every variant carries one
 
@@ -129,6 +130,7 @@ concerns live:
 | `flag` | `EntryFlag` — **three-valued, and not a nullable bool**. `import` is the only member the app ever sets, and the only one every reader treats as *flagged*. Clearing the flag writes `none`, so `flag != null` is **not** "is flagged" |
 | `starred`, `private` | User-facing markers |
 | `purgedAt` | Set only on a purge's tombstone (below). Left out of the JSON while null |
+| `memoryMark` | `mattered` or `shrink`: how much room the entry takes in the [time tunnel](../features/time_tunnel.md)'s memory time. Left out of the JSON while unset; a value this build does not know reads as unset |
 
 A few consequences worth stating:
 

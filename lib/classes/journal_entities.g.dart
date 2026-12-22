@@ -30,6 +30,11 @@ _Metadata _$MetadataFromJson(Map<String, dynamic> json) => _Metadata(
   purgedAt: json['purgedAt'] == null
       ? null
       : DateTime.parse(json['purgedAt'] as String),
+  memoryMark: $enumDecodeNullable(
+    _$MemoryMarkEnumMap,
+    json['memoryMark'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
+  ),
 );
 
 Map<String, dynamic> _$MetadataToJson(_Metadata instance) => <String, dynamic>{
@@ -48,12 +53,18 @@ Map<String, dynamic> _$MetadataToJson(_Metadata instance) => <String, dynamic>{
   'starred': instance.starred,
   'private': instance.private,
   'purgedAt': ?instance.purgedAt?.toIso8601String(),
+  'memoryMark': ?_$MemoryMarkEnumMap[instance.memoryMark],
 };
 
 const _$EntryFlagEnumMap = {
   EntryFlag.none: 'none',
   EntryFlag.import: 'import',
   EntryFlag.followUpNeeded: 'followUpNeeded',
+};
+
+const _$MemoryMarkEnumMap = {
+  MemoryMark.mattered: 'mattered',
+  MemoryMark.shrink: 'shrink',
 };
 
 _ImageData _$ImageDataFromJson(Map<String, dynamic> json) => _ImageData(

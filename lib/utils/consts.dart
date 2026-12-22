@@ -53,6 +53,11 @@ const enableWhatsNewFlag = 'enable_whats_new';
 const dailyOsOnboardingEnabledFlag = 'daily_os_onboarding_enabled';
 const enableForkHealingFlag = 'enable_fork_healing';
 
+/// The time tunnel: a Settings row that opens a screen for drifting back
+/// through the last year. Off hides the row; marks already set on entries
+/// stay stored and keep syncing.
+const enableTimeTunnelFlag = 'enable_time_tunnel';
+
 const logSlowQueriesFlag = 'log_slow_queries';
 
 const kDefaultScrollAlignment = 0.3;

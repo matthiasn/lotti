@@ -17,17 +17,8 @@ import 'package:material_ui/material_ui.dart';
 /// can press this". A status colour spent on identity stops being a status
 /// colour. The persona ramp is deliberately quieter than the alert ramp so
 /// six of them in a column never read as six warnings.
-Color personaAccentForId(String id, Brightness brightness) {
-  // A stable, well-mixed 32-bit hash of the id. String.hashCode is not
-  // guaranteed stable across Dart versions, so fold the bytes by hand.
-  var hash = 0x811C9DC5; // FNV-1a 32-bit offset basis.
-  for (final byte in id.codeUnits) {
-    hash ^= byte;
-    hash = (hash * 0x01000193) & 0xFFFFFFFF; // FNV-1a prime.
-  }
-  final palette = PersonaAccentHues.ramp(brightness);
-  return palette[hash % palette.length];
-}
+Color personaAccentForId(String id, Brightness brightness) =>
+    PersonaAccentHues.forId(id, brightness);
 
 /// A person's face on every People surface: a photograph inside an
 /// accent-coloured ring, or — for the many people who will never have one —

@@ -955,6 +955,28 @@ void main() {
       ).called(1);
     });
 
+    test('keeps a memory mark set after the editor took its copy', () async {
+      final marked = projectMeta.copyWith(memoryMark: MemoryMark.mattered);
+      final row = toDbEntity(projectEntry.copyWith(meta: marked));
+      when(
+        () => mockDb.entityById(projectEntry.id),
+      ).thenAnswer((_) async => row);
+      when(
+        () => mockPersistence.updateMetadata(any()),
+      ).thenAnswer((call) async => call.positionalArguments.single as Metadata);
+      when(
+        () => mockPersistence.updateDbEntity(any()),
+      ).thenAnswer((_) async => true);
+
+      expect(await repository.updateProject(projectEntry), isTrue);
+      final saved =
+          verify(
+                () => mockPersistence.updateDbEntity(captureAny()),
+              ).captured.single
+              as JournalEntity;
+      expect(saved.meta.memoryMark, MemoryMark.mattered);
+    });
+
     test('returns false when persistence fails', () async {
       final changedProject = projectEntry.copyWith(
         data: projectEntry.data.copyWith(title: 'Changed title'),

@@ -45,6 +45,7 @@ what it does for a user; these describe how it runs.
 # Shell, settings and look
 
 * [Settings](settings.md) - one flag-gated tree for what exists, one route registry for where it leads: how a URL becomes a mobile page stack or a desktop panel, why every page names its pop target, and the shared editor kit.
+* [Time tunnel](time_tunnel.md) - one year as a scene to travel through: where each drawn thing comes from, how a date becomes a depth in memory time and calendar time, what is painted and what is a widget, and how a memory mark is stored.
 * [System health](system_health.md) - the on-demand log report: daily files in, redaction, a bucketed digest, and a model's top three findings out.
 * [Design system](design_system/) - tokens, theming, and the component contracts.
 * [Theming](theming.md) - theme selection and construction.

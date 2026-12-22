@@ -20,7 +20,11 @@ mixin _$Metadata {
 /// tombstone ([JournalEntityTombstone]). Null on every entry that holds
 /// its own fields. Left out of the JSON while null, so every other
 /// entry serializes as it did before the field existed.
-@JsonKey(includeIfNull: false) DateTime? get purgedAt;
+@JsonKey(includeIfNull: false) DateTime? get purgedAt;/// The owner's mark on this entry as a memory, set from an opened card
+/// in the time tunnel. Left out of the JSON while null, like
+/// [purgedAt]; a value a newer build wrote and this one does not know
+/// reads as unset.
+@JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue) MemoryMark? get memoryMark;
 /// Create a copy of Metadata
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,20 +38,20 @@ $MetadataCopyWith<Metadata> get copyWith => _$MetadataCopyWithImpl<Metadata>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Metadata;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Metadata&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&const DeepCollectionEquality().equals(other.labelIds, _this.labelIds)&&(identical(other.utcOffset, _this.utcOffset) || other.utcOffset == _this.utcOffset)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.vectorClock, _this.vectorClock) || other.vectorClock == _this.vectorClock)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&(identical(other.flag, _this.flag) || other.flag == _this.flag)&&(identical(other.starred, _this.starred) || other.starred == _this.starred)&&(identical(other.private, _this.private) || other.private == _this.private)&&(identical(other.purgedAt, _this.purgedAt) || other.purgedAt == _this.purgedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Metadata&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&const DeepCollectionEquality().equals(other.labelIds, _this.labelIds)&&(identical(other.utcOffset, _this.utcOffset) || other.utcOffset == _this.utcOffset)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.vectorClock, _this.vectorClock) || other.vectorClock == _this.vectorClock)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&(identical(other.flag, _this.flag) || other.flag == _this.flag)&&(identical(other.starred, _this.starred) || other.starred == _this.starred)&&(identical(other.private, _this.private) || other.private == _this.private)&&(identical(other.purgedAt, _this.purgedAt) || other.purgedAt == _this.purgedAt)&&(identical(other.memoryMark, _this.memoryMark) || other.memoryMark == _this.memoryMark));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Metadata;
-  return Object.hash(runtimeType,_this.id,_this.createdAt,_this.updatedAt,_this.dateFrom,_this.dateTo,_this.categoryId,const DeepCollectionEquality().hash(_this.labelIds),_this.utcOffset,_this.timezone,_this.vectorClock,_this.deletedAt,_this.flag,_this.starred,_this.private,_this.purgedAt);
+  return Object.hash(runtimeType,_this.id,_this.createdAt,_this.updatedAt,_this.dateFrom,_this.dateTo,_this.categoryId,const DeepCollectionEquality().hash(_this.labelIds),_this.utcOffset,_this.timezone,_this.vectorClock,_this.deletedAt,_this.flag,_this.starred,_this.private,_this.purgedAt,_this.memoryMark);
 }
 
 @override
 String toString() {
   final _this = this as Metadata;
-  return 'Metadata(id: ${_this.id}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, categoryId: ${_this.categoryId}, labelIds: ${_this.labelIds}, utcOffset: ${_this.utcOffset}, timezone: ${_this.timezone}, vectorClock: ${_this.vectorClock}, deletedAt: ${_this.deletedAt}, flag: ${_this.flag}, starred: ${_this.starred}, private: ${_this.private}, purgedAt: ${_this.purgedAt})';
+  return 'Metadata(id: ${_this.id}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, categoryId: ${_this.categoryId}, labelIds: ${_this.labelIds}, utcOffset: ${_this.utcOffset}, timezone: ${_this.timezone}, vectorClock: ${_this.vectorClock}, deletedAt: ${_this.deletedAt}, flag: ${_this.flag}, starred: ${_this.starred}, private: ${_this.private}, purgedAt: ${_this.purgedAt}, memoryMark: ${_this.memoryMark})';
 }
 
 
@@ -58,7 +62,7 @@ abstract mixin class $MetadataCopyWith<$Res>  {
   factory $MetadataCopyWith(Metadata value, $Res Function(Metadata) _then) = _$MetadataCopyWithImpl;
 @useResult
 $Res call({
- String id, DateTime createdAt, DateTime updatedAt, DateTime dateFrom, DateTime dateTo, String? categoryId, List<String>? labelIds, int? utcOffset, String? timezone, VectorClock? vectorClock, DateTime? deletedAt, EntryFlag? flag, bool? starred, bool? private,@JsonKey(includeIfNull: false) DateTime? purgedAt
+ String id, DateTime createdAt, DateTime updatedAt, DateTime dateFrom, DateTime dateTo, String? categoryId, List<String>? labelIds, int? utcOffset, String? timezone, VectorClock? vectorClock, DateTime? deletedAt, EntryFlag? flag, bool? starred, bool? private,@JsonKey(includeIfNull: false) DateTime? purgedAt,@JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue) MemoryMark? memoryMark
 });
 
 
@@ -75,7 +79,7 @@ class _$MetadataCopyWithImpl<$Res>
 
 /// Create a copy of Metadata
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? createdAt = null,Object? updatedAt = null,Object? dateFrom = null,Object? dateTo = null,Object? categoryId = freezed,Object? labelIds = freezed,Object? utcOffset = freezed,Object? timezone = freezed,Object? vectorClock = freezed,Object? deletedAt = freezed,Object? flag = freezed,Object? starred = freezed,Object? private = freezed,Object? purgedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? createdAt = null,Object? updatedAt = null,Object? dateFrom = null,Object? dateTo = null,Object? categoryId = freezed,Object? labelIds = freezed,Object? utcOffset = freezed,Object? timezone = freezed,Object? vectorClock = freezed,Object? deletedAt = freezed,Object? flag = freezed,Object? starred = freezed,Object? private = freezed,Object? purgedAt = freezed,Object? memoryMark = freezed,}) {
   return _then(Metadata(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -92,7 +96,8 @@ as DateTime?,flag: freezed == flag ? _self.flag : flag // ignore: cast_nullable_
 as EntryFlag?,starred: freezed == starred ? _self.starred : starred // ignore: cast_nullable_to_non_nullable
 as bool?,private: freezed == private ? _self.private : private // ignore: cast_nullable_to_non_nullable
 as bool?,purgedAt: freezed == purgedAt ? _self.purgedAt : purgedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,memoryMark: freezed == memoryMark ? _self.memoryMark : memoryMark // ignore: cast_nullable_to_non_nullable
+as MemoryMark?,
   ));
 }
 
@@ -177,10 +182,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  DateTime createdAt,  DateTime updatedAt,  DateTime dateFrom,  DateTime dateTo,  String? categoryId,  List<String>? labelIds,  int? utcOffset,  String? timezone,  VectorClock? vectorClock,  DateTime? deletedAt,  EntryFlag? flag,  bool? starred,  bool? private, @JsonKey(includeIfNull: false)  DateTime? purgedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  DateTime createdAt,  DateTime updatedAt,  DateTime dateFrom,  DateTime dateTo,  String? categoryId,  List<String>? labelIds,  int? utcOffset,  String? timezone,  VectorClock? vectorClock,  DateTime? deletedAt,  EntryFlag? flag,  bool? starred,  bool? private, @JsonKey(includeIfNull: false)  DateTime? purgedAt, @JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  MemoryMark? memoryMark)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Metadata() when $default != null:
-return $default(_that.id,_that.createdAt,_that.updatedAt,_that.dateFrom,_that.dateTo,_that.categoryId,_that.labelIds,_that.utcOffset,_that.timezone,_that.vectorClock,_that.deletedAt,_that.flag,_that.starred,_that.private,_that.purgedAt);case _:
+return $default(_that.id,_that.createdAt,_that.updatedAt,_that.dateFrom,_that.dateTo,_that.categoryId,_that.labelIds,_that.utcOffset,_that.timezone,_that.vectorClock,_that.deletedAt,_that.flag,_that.starred,_that.private,_that.purgedAt,_that.memoryMark);case _:
   return orElse();
 
 }
@@ -198,10 +203,10 @@ return $default(_that.id,_that.createdAt,_that.updatedAt,_that.dateFrom,_that.da
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  DateTime createdAt,  DateTime updatedAt,  DateTime dateFrom,  DateTime dateTo,  String? categoryId,  List<String>? labelIds,  int? utcOffset,  String? timezone,  VectorClock? vectorClock,  DateTime? deletedAt,  EntryFlag? flag,  bool? starred,  bool? private, @JsonKey(includeIfNull: false)  DateTime? purgedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  DateTime createdAt,  DateTime updatedAt,  DateTime dateFrom,  DateTime dateTo,  String? categoryId,  List<String>? labelIds,  int? utcOffset,  String? timezone,  VectorClock? vectorClock,  DateTime? deletedAt,  EntryFlag? flag,  bool? starred,  bool? private, @JsonKey(includeIfNull: false)  DateTime? purgedAt, @JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  MemoryMark? memoryMark)  $default,) {final _that = this;
 switch (_that) {
 case _Metadata():
-return $default(_that.id,_that.createdAt,_that.updatedAt,_that.dateFrom,_that.dateTo,_that.categoryId,_that.labelIds,_that.utcOffset,_that.timezone,_that.vectorClock,_that.deletedAt,_that.flag,_that.starred,_that.private,_that.purgedAt);case _:
+return $default(_that.id,_that.createdAt,_that.updatedAt,_that.dateFrom,_that.dateTo,_that.categoryId,_that.labelIds,_that.utcOffset,_that.timezone,_that.vectorClock,_that.deletedAt,_that.flag,_that.starred,_that.private,_that.purgedAt,_that.memoryMark);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -218,10 +223,10 @@ return $default(_that.id,_that.createdAt,_that.updatedAt,_that.dateFrom,_that.da
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  DateTime createdAt,  DateTime updatedAt,  DateTime dateFrom,  DateTime dateTo,  String? categoryId,  List<String>? labelIds,  int? utcOffset,  String? timezone,  VectorClock? vectorClock,  DateTime? deletedAt,  EntryFlag? flag,  bool? starred,  bool? private, @JsonKey(includeIfNull: false)  DateTime? purgedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  DateTime createdAt,  DateTime updatedAt,  DateTime dateFrom,  DateTime dateTo,  String? categoryId,  List<String>? labelIds,  int? utcOffset,  String? timezone,  VectorClock? vectorClock,  DateTime? deletedAt,  EntryFlag? flag,  bool? starred,  bool? private, @JsonKey(includeIfNull: false)  DateTime? purgedAt, @JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  MemoryMark? memoryMark)?  $default,) {final _that = this;
 switch (_that) {
 case _Metadata() when $default != null:
-return $default(_that.id,_that.createdAt,_that.updatedAt,_that.dateFrom,_that.dateTo,_that.categoryId,_that.labelIds,_that.utcOffset,_that.timezone,_that.vectorClock,_that.deletedAt,_that.flag,_that.starred,_that.private,_that.purgedAt);case _:
+return $default(_that.id,_that.createdAt,_that.updatedAt,_that.dateFrom,_that.dateTo,_that.categoryId,_that.labelIds,_that.utcOffset,_that.timezone,_that.vectorClock,_that.deletedAt,_that.flag,_that.starred,_that.private,_that.purgedAt,_that.memoryMark);case _:
   return null;
 
 }
@@ -233,7 +238,7 @@ return $default(_that.id,_that.createdAt,_that.updatedAt,_that.dateFrom,_that.da
 @JsonSerializable()
 
 class _Metadata implements Metadata {
-  const _Metadata({required this.id, required this.createdAt, required this.updatedAt, required this.dateFrom, required this.dateTo, this.categoryId,  List<String>? labelIds, this.utcOffset, this.timezone, this.vectorClock, this.deletedAt, this.flag, this.starred, this.private, @JsonKey(includeIfNull: false) this.purgedAt}): _labelIds = labelIds;
+  const _Metadata({required this.id, required this.createdAt, required this.updatedAt, required this.dateFrom, required this.dateTo, this.categoryId,  List<String>? labelIds, this.utcOffset, this.timezone, this.vectorClock, this.deletedAt, this.flag, this.starred, this.private, @JsonKey(includeIfNull: false) this.purgedAt, @JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.memoryMark}): _labelIds = labelIds;
   factory _Metadata.fromJson(Map<String, dynamic> json) => _$MetadataFromJson(json);
 
 @override final  String id;
@@ -263,6 +268,11 @@ class _Metadata implements Metadata {
 /// its own fields. Left out of the JSON while null, so every other
 /// entry serializes as it did before the field existed.
 @override@JsonKey(includeIfNull: false) final  DateTime? purgedAt;
+/// The owner's mark on this entry as a memory, set from an opened card
+/// in the time tunnel. Left out of the JSON while null, like
+/// [purgedAt]; a value a newer build wrote and this one does not know
+/// reads as unset.
+@override@JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  MemoryMark? memoryMark;
 
 /// Create a copy of Metadata
 /// with the given fields replaced by the non-null parameter values.
@@ -277,18 +287,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Metadata&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&const DeepCollectionEquality().equals(other.labelIds, _labelIds)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.flag, flag) || other.flag == flag)&&(identical(other.starred, starred) || other.starred == starred)&&(identical(other.private, private) || other.private == private)&&(identical(other.purgedAt, purgedAt) || other.purgedAt == purgedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Metadata&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&const DeepCollectionEquality().equals(other.labelIds, _labelIds)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.flag, flag) || other.flag == flag)&&(identical(other.starred, starred) || other.starred == starred)&&(identical(other.private, private) || other.private == private)&&(identical(other.purgedAt, purgedAt) || other.purgedAt == purgedAt)&&(identical(other.memoryMark, memoryMark) || other.memoryMark == memoryMark));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,createdAt,updatedAt,dateFrom,dateTo,categoryId,const DeepCollectionEquality().hash(_labelIds),utcOffset,timezone,vectorClock,deletedAt,flag,starred,private,purgedAt);
+    return Object.hash(runtimeType,id,createdAt,updatedAt,dateFrom,dateTo,categoryId,const DeepCollectionEquality().hash(_labelIds),utcOffset,timezone,vectorClock,deletedAt,flag,starred,private,purgedAt,memoryMark);
 }
 
 @override
 String toString() {
-    return 'Metadata(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, dateFrom: $dateFrom, dateTo: $dateTo, categoryId: $categoryId, labelIds: $labelIds, utcOffset: $utcOffset, timezone: $timezone, vectorClock: $vectorClock, deletedAt: $deletedAt, flag: $flag, starred: $starred, private: $private, purgedAt: $purgedAt)';
+    return 'Metadata(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, dateFrom: $dateFrom, dateTo: $dateTo, categoryId: $categoryId, labelIds: $labelIds, utcOffset: $utcOffset, timezone: $timezone, vectorClock: $vectorClock, deletedAt: $deletedAt, flag: $flag, starred: $starred, private: $private, purgedAt: $purgedAt, memoryMark: $memoryMark)';
 }
 
 
@@ -299,7 +309,7 @@ abstract mixin class _$MetadataCopyWith<$Res> implements $MetadataCopyWith<$Res>
   factory _$MetadataCopyWith(_Metadata value, $Res Function(_Metadata) _then) = __$MetadataCopyWithImpl;
 @override @useResult
 $Res call({
- String id, DateTime createdAt, DateTime updatedAt, DateTime dateFrom, DateTime dateTo, String? categoryId, List<String>? labelIds, int? utcOffset, String? timezone, VectorClock? vectorClock, DateTime? deletedAt, EntryFlag? flag, bool? starred, bool? private,@JsonKey(includeIfNull: false) DateTime? purgedAt
+ String id, DateTime createdAt, DateTime updatedAt, DateTime dateFrom, DateTime dateTo, String? categoryId, List<String>? labelIds, int? utcOffset, String? timezone, VectorClock? vectorClock, DateTime? deletedAt, EntryFlag? flag, bool? starred, bool? private,@JsonKey(includeIfNull: false) DateTime? purgedAt,@JsonKey(includeIfNull: false, unknownEnumValue: JsonKey.nullForUndefinedEnumValue) MemoryMark? memoryMark
 });
 
 
@@ -316,7 +326,7 @@ class __$MetadataCopyWithImpl<$Res>
 
 /// Create a copy of Metadata
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? createdAt = null,Object? updatedAt = null,Object? dateFrom = null,Object? dateTo = null,Object? categoryId = freezed,Object? labelIds = freezed,Object? utcOffset = freezed,Object? timezone = freezed,Object? vectorClock = freezed,Object? deletedAt = freezed,Object? flag = freezed,Object? starred = freezed,Object? private = freezed,Object? purgedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? createdAt = null,Object? updatedAt = null,Object? dateFrom = null,Object? dateTo = null,Object? categoryId = freezed,Object? labelIds = freezed,Object? utcOffset = freezed,Object? timezone = freezed,Object? vectorClock = freezed,Object? deletedAt = freezed,Object? flag = freezed,Object? starred = freezed,Object? private = freezed,Object? purgedAt = freezed,Object? memoryMark = freezed,}) {
   return _then(_Metadata(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -333,7 +343,8 @@ as DateTime?,flag: freezed == flag ? _self.flag : flag // ignore: cast_nullable_
 as EntryFlag?,starred: freezed == starred ? _self.starred : starred // ignore: cast_nullable_to_non_nullable
 as bool?,private: freezed == private ? _self.private : private // ignore: cast_nullable_to_non_nullable
 as bool?,purgedAt: freezed == purgedAt ? _self.purgedAt : purgedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,memoryMark: freezed == memoryMark ? _self.memoryMark : memoryMark // ignore: cast_nullable_to_non_nullable
+as MemoryMark?,
   ));
 }
 

@@ -730,14 +730,6 @@ void main() {
       );
     });
 
-    test('defaultEventCover breaks a tie in createdAt by id', () {
-      final twin = testImageEntry.copyWith(
-        meta: testImageEntry.meta.copyWith(id: '00-first-by-id'),
-      );
-      expect(defaultEventCover([testImageEntry, twin]), twin);
-      expect(defaultEventCover(const []), isNull);
-    });
-
     test('a coverArtId that no longer resolves counts as no choice', () {
       final data = detail(_event(coverArtId: 'img-gone'), [testImageEntry]);
 

@@ -1,0 +1,384 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
+
+TunnelWeek _week(double weight, [double? unmarked]) => TunnelWeek(
+  weight: weight,
+  unmarkedWeight: unmarked ?? weight,
+  goalLevel: 0.5,
+  goalValue: null,
+);
+
+/// Fifty-two equal weeks: 0.75 deep each in either mode.
+final List<TunnelWeek> _even = List.filled(52, _week(1));
+
+/// A year whose first week is three times as heavy as the others.
+final List<TunnelWeek> _uneven = [_week(3), ...List.filled(51, _week(1))];
+
+void main() {
+  late TunnelMotionController motion;
+  late int notifications;
+
+  TunnelMotionController create(WidgetTester tester, List<TunnelWeek> weeks) {
+    motion = TunnelMotionController(vsync: tester)..setWeeks(weeks);
+    addTearDown(motion.dispose);
+    notifications = 0;
+    motion.addListener(() => notifications++);
+    return motion;
+  }
+
+  testWidgets('starts at now with the year in place', (tester) async {
+    final empty = TunnelMotionController(vsync: tester);
+    addTearDown(empty.dispose);
+    expect(empty.maxTau, 0);
+    expect(empty.fraction, 1);
+    expect(empty.cameraZ, 0);
+
+    create(tester, _even);
+    expect(motion.tau, 0);
+    expect(motion.cameraZ, 0);
+    expect(motion.fraction, 1);
+    expect(motion.mode, TunnelTimeMode.memory);
+    expect(motion.depths.total, closeTo(39, 1e-9));
+    // The camera stops a little short of the far end.
+    expect(motion.maxTau, 51.6);
+    expect(motion.hasTravelled, isFalse);
+    expect(motion.isAnimating, isFalse);
+  });
+
+  testWidgets('the oldest memory comes up close however deep its week is', (
+    tester,
+  ) async {
+    // Regression: the camera stopped 0.4 of a week short of the end. In a
+    // last week made deep by marks that is several depth units, so a card
+    // at the far end of it never grew out of its point of light.
+    final deepEnd = [...List.filled(51, _week(0.18)), _week(3.6, 0.18)];
+    create(tester, deepEnd);
+    final lastWeek = motion.depths.zOf(52) - motion.depths.zOf(51);
+    expect(lastWeek, greaterThan(10));
+
+    motion.travel(1000);
+    expect(motion.tau, motion.maxTau);
+    // At the end, the camera is a fixed depth from the year's far edge.
+    expect(motion.depths.total - motion.cameraZ, closeTo(0.3, 1e-9));
+    final oldest = motion.depths.zOf(51.99) - motion.cameraZ;
+    expect(TunnelProjection.scaleAt(oldest), greaterThan(0.56));
+
+    // Calendar time keeps its 0.4 of a week.
+    motion.mode = TunnelTimeMode.calendar;
+    await tester.pumpAndSettle();
+    expect(motion.maxTau, closeTo(51.6, 1e-9));
+  });
+
+  testWidgets('travels by depth and stays inside the year', (tester) async {
+    create(tester, _even);
+
+    motion.travel(0.75);
+    expect(motion.tau, closeTo(1, 1e-9));
+    expect(motion.hasTravelled, isTrue);
+    expect(notifications, 1);
+
+    motion.travel(-5);
+    expect(motion.tau, 0);
+    // Already at now: nothing moved, nobody is told.
+    motion.travel(-5);
+    expect(notifications, 2);
+
+    motion.travel(1000);
+    expect(motion.tau, 51.6);
+    expect(motion.fraction, closeTo(1 - 51.6 / 52, 1e-9));
+  });
+
+  testWidgets('a deep week takes more travel than a thin one', (tester) async {
+    create(tester, _uneven);
+    // Week 0 holds 3 of 54 parts of the same total depth.
+    const first = 39 * 3 / 54;
+    motion.travel(first / 2);
+    expect(motion.tau, closeTo(0.5, 1e-9));
+    motion.travel(first / 2 + 39 / 54);
+    expect(motion.tau, closeTo(2, 1e-9));
+  });
+
+  testWidgets('a drag moves 0.014 depth a pixel', (tester) async {
+    create(tester, _even);
+    motion
+      ..dragStart()
+      ..dragBy(100);
+    expect(motion.cameraZ, closeTo(1.4, 1e-9));
+    motion.dragBy(-40);
+    expect(motion.cameraZ, closeTo(0.84, 1e-9));
+    expect(motion.isAnimating, isFalse);
+  });
+
+  testWidgets('a fling carries on and dies away', (tester) async {
+    create(tester, _even);
+    motion
+      ..dragStart()
+      ..dragBy(100)
+      ..dragEnd(500);
+    expect(motion.isAnimating, isTrue);
+    final released = motion.cameraZ;
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final early = motion.cameraZ - released;
+    expect(early, closeTo(7 * 0.016, 1e-6));
+
+    for (var frame = 0; frame < 400; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(motion.isAnimating, isFalse);
+    // Velocity 7 decaying at 3 per second covers 7 / 3 in all, less the
+    // tail below the resting speed.
+    expect(motion.cameraZ - released, closeTo(7 / 3, 0.1));
+  });
+
+  testWidgets('a slow release does not fling', (tester) async {
+    create(tester, _even);
+    motion
+      ..dragStart()
+      ..dragBy(100)
+      ..dragEnd(1);
+    expect(motion.isAnimating, isFalse);
+  });
+
+  testWidgets('a long frame advances the fling by one short step', (
+    tester,
+  ) async {
+    create(tester, _even);
+    // Regression: released exactly at now, the fling used to be cancelled
+    // on its first frame.
+    motion
+      ..dragStart()
+      ..dragEnd(500);
+    await tester.pump();
+    expect(motion.isAnimating, isTrue);
+    await tester.pump(const Duration(seconds: 2));
+    expect(motion.cameraZ, closeTo(7 * 0.05, 1e-6));
+    await tester.pumpAndSettle();
+    expect(motion.tau, greaterThan(1));
+  });
+
+  testWidgets('a fling stops at either end of the year', (tester) async {
+    create(tester, _even);
+    motion
+      ..travel(0.3)
+      ..dragStart()
+      ..dragEnd(-2000);
+    await tester.pumpAndSettle();
+    expect(motion.tau, 0);
+    expect(motion.isAnimating, isFalse);
+
+    motion
+      ..travel(38)
+      ..dragStart()
+      ..dragEnd(5000);
+    await tester.pumpAndSettle();
+    expect(motion.tau, 51.6);
+    expect(motion.isAnimating, isFalse);
+  });
+
+  testWidgets('touching the scene stops a fling', (tester) async {
+    create(tester, _even);
+    motion
+      ..dragStart()
+      ..dragEnd(2000);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    motion.dragStart();
+    final held = motion.tau;
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(motion.tau, held);
+    expect(motion.isAnimating, isFalse);
+  });
+
+  testWidgets('the wheel and the keys stop a fling too', (tester) async {
+    create(tester, _even);
+    motion
+      ..dragStart()
+      ..dragEnd(2000);
+    await tester.pump();
+    motion.travel(0.006);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(motion.isAnimating, isFalse);
+  });
+
+  testWidgets('switching time eases the depths while the date stays put', (
+    tester,
+  ) async {
+    create(tester, _uneven);
+    motion.travel(39 * 3 / 54);
+    expect(motion.tau, closeTo(1, 1e-9));
+    final memoryZ = motion.cameraZ;
+
+    motion.mode = TunnelTimeMode.calendar;
+    expect(motion.mode, TunnelTimeMode.calendar);
+    expect(motion.isAnimating, isTrue);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    // Part of the way from 2.17 deep to 0.75 deep, on the same date.
+    expect(motion.tau, closeTo(1, 1e-9));
+    expect(motion.cameraZ, inExclusiveRange(0.75, memoryZ));
+
+    await tester.pumpAndSettle();
+    expect(motion.isAnimating, isFalse);
+    expect(motion.cameraZ, closeTo(0.75, 1e-9));
+    expect(motion.depths.total, closeTo(39, 1e-9));
+
+    // Choosing the mode already shown changes nothing.
+    final before = notifications;
+    motion.mode = TunnelTimeMode.calendar;
+    expect(notifications, before);
+    expect(motion.isAnimating, isFalse);
+  });
+
+  testWidgets('a mark eases its week deeper; a new year snaps in', (
+    tester,
+  ) async {
+    create(tester, _even);
+    motion
+      ..travel(0.75 * 3)
+      ..setWeeks([_week(2.2, 1), ...List.filled(51, _week(1))]);
+    expect(motion.isAnimating, isTrue);
+    expect(motion.depths.total, closeTo(39, 1e-9));
+    await tester.pumpAndSettle();
+    // The marked week is 2.2 times as deep; the rest are untouched.
+    expect(motion.depths.total, closeTo(39 + 0.75 * 1.2, 1e-9));
+    expect(motion.tau, closeTo(3, 1e-9));
+
+    motion.setWeeks(List.filled(2, _week(1)));
+    expect(motion.isAnimating, isFalse);
+    expect(motion.depths.total, closeTo(1.5, 1e-9));
+    expect(motion.tau, 1.6);
+  });
+
+  testWidgets('with reduced motion nothing animates', (tester) async {
+    create(tester, _uneven);
+    motion
+      ..setReduceMotion(value: true)
+      ..dragStart()
+      ..dragBy(100)
+      ..dragEnd(3000);
+    // Travel stops on release.
+    expect(motion.isAnimating, isFalse);
+    final tau = motion.tau;
+
+    // Depth changes apply at once.
+    motion.mode = TunnelTimeMode.calendar;
+    expect(motion.isAnimating, isFalse);
+    expect(motion.depths.zOf(1), 0.75);
+    expect(motion.tau, tau);
+
+    // Asking again changes nothing.
+    final before = notifications;
+    motion.setReduceMotion(value: true);
+    expect(notifications, before);
+  });
+
+  testWidgets('a time switch keeps the date in focus, past the new end too', (
+    tester,
+  ) async {
+    // Regression: the last week is deep in memory time, so the camera gets
+    // further into it than calendar time allows, and switching moved it.
+    final deepEnd = [...List.filled(51, _week(0.18)), _week(3.6, 0.18)];
+    for (final reduceMotion in [true, false]) {
+      create(tester, deepEnd);
+      motion
+        ..setReduceMotion(value: reduceMotion)
+        ..travel(1000);
+      final tau = motion.tau;
+      motion.mode = TunnelTimeMode.calendar;
+      await tester.pumpAndSettle();
+      expect(motion.maxTau, lessThan(tau));
+      expect(motion.tau, tau);
+      // Further back is not possible, and is not a step forward either.
+      motion.travel(0.1);
+      expect(motion.tau, tau);
+      motion.travel(-0.1);
+      expect(motion.tau, lessThan(tau));
+    }
+  });
+
+  testWidgets('turning reduced motion on redraws a fling at rest', (
+    tester,
+  ) async {
+    create(tester, _even)
+      ..dragStart()
+      ..dragEnd(2000);
+    final before = notifications;
+    motion.setReduceMotion(value: true);
+    expect(motion.speed, 0);
+    expect(notifications, before + 1);
+  });
+
+  testWidgets('turning reduced motion on finishes what was moving', (
+    tester,
+  ) async {
+    create(tester, _uneven);
+    motion
+      ..mode = TunnelTimeMode.calendar
+      ..dragStart()
+      ..dragEnd(2000);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(motion.isAnimating, isTrue);
+
+    motion.setReduceMotion(value: true);
+    expect(motion.isAnimating, isFalse);
+    expect(motion.depths.zOf(1), 0.75);
+    final tau = motion.tau;
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(motion.tau, tau);
+
+    // Off again: flings and easing are back.
+    motion
+      ..setReduceMotion(value: false)
+      ..mode = TunnelTimeMode.memory;
+    expect(motion.isAnimating, isTrue);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the year strip jumps to a place in the year', (tester) async {
+    create(tester, _even);
+    motion.jumpToFraction(0.5);
+    expect(motion.cameraZ, closeTo(19.5, 1e-9));
+    expect(motion.fraction, closeTo(0.5, 1e-9));
+    expect(motion.tau, closeTo(26, 1e-9));
+
+    motion.jumpToFraction(4);
+    expect(motion.tau, 0);
+    motion.jumpToFraction(-1);
+    expect(motion.tau, 51.6);
+
+    motion
+      ..dragStart()
+      ..dragEnd(-3000)
+      ..jumpToFraction(0.5);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(motion.tau, closeTo(26, 1e-9));
+    expect(motion.isAnimating, isFalse);
+  });
+
+  testWidgets('steps a whole week at a time for assistive technology', (
+    tester,
+  ) async {
+    create(tester, _uneven);
+    motion.stepWeeks(1);
+    expect(motion.tau, 1);
+    motion.stepWeeks(2);
+    expect(motion.tau, 3);
+    motion.stepWeeks(-9);
+    expect(motion.tau, 0);
+  });
+
+  testWidgets('an idle tick tells nobody', (tester) async {
+    create(tester, _even);
+    motion.advance(0.016);
+    expect(notifications, 0);
+    expect(motion.hasTravelled, isFalse);
+  });
+}

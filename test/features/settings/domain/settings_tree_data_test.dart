@@ -14,6 +14,7 @@ List<SettingsNode> _tree({
   bool enableWhatsNew = true,
   bool enableSpeechTts = false,
   bool enableCompanion = false,
+  bool enableTimeTunnel = false,
   bool enableHealthImport = false,
   bool syncFeatureAvailable = true,
 }) => buildSettingsTree(
@@ -24,6 +25,7 @@ List<SettingsNode> _tree({
   enableWhatsNew: enableWhatsNew,
   enableSpeechTts: enableSpeechTts,
   enableCompanion: enableCompanion,
+  enableTimeTunnel: enableTimeTunnel,
   enableHealthImport: enableHealthImport,
   syncFeatureAvailable: syncFeatureAvailable,
 );
@@ -81,6 +83,32 @@ void main() {
       expect(
         preferences.children!.map((n) => n.id),
         contains('preferences/speech'),
+      );
+    });
+  });
+
+  group('buildSettingsTree — enableTimeTunnel', () {
+    test('is left out while its flag is off', () {
+      expect(_ids(_tree()), isNot(contains('time-tunnel')));
+    });
+
+    test('adds a root row that opens the tunnel instead of a page', () {
+      final tree = _tree(enableTimeTunnel: true);
+      // A place to visit, not a setting: near the top, after what's new.
+      expect(tree.map((n) => n.id).take(3), [
+        'whats-new',
+        'time-tunnel',
+        'onboarding',
+      ]);
+      final tunnel = tree.firstWhere((n) => n.id == 'time-tunnel');
+      expect(tunnel.action, SettingsNodeAction.openTimeTunnel);
+      expect(tunnel.hasChildren, isFalse);
+      expect(tunnel.title, 'title:time-tunnel');
+
+      // It leads the list when what's new is off.
+      expect(
+        _tree(enableTimeTunnel: true, enableWhatsNew: false).first.id,
+        'time-tunnel',
       );
     });
   });

@@ -17,6 +17,11 @@ SettingsTreeLabelResolver settingsTreeLabelsFor(BuildContext context) {
           title: m.settingsWhatsNewTitle,
           desc: m.settingsWhatsNewSubtitle,
         );
+      case 'time-tunnel':
+        return (
+          title: m.timeTunnelTitle,
+          desc: m.settingsTimeTunnelSubtitle,
+        );
       case 'onboarding':
         return (
           title: m.settingsOnboardingTitle,

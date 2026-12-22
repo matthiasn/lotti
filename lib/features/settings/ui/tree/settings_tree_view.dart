@@ -1,13 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/profiles/state/profile_providers.dart';
 import 'package:lotti/features/settings/domain/settings_node.dart';
-import 'package:lotti/features/settings/domain/settings_tree_data.dart';
-import 'package:lotti/features/settings/ui/labels/settings_tree_labels.dart';
+import 'package:lotti/features/settings/ui/settings_tree_builder.dart';
 import 'package:lotti/features/settings/ui/settings_tree_scope.dart';
 import 'package:lotti/features/settings/ui/tree/settings_tree_node_widget.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Scrollable tree of settings sections. Consumes the shared tree
@@ -27,7 +23,7 @@ class SettingsTreeView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final scope = SettingsTreeScope.maybeOf(context);
-    final tree = scope?.tree ?? _fallbackTree(context, ref);
+    final tree = scope?.tree ?? watchSettingsTree(context, ref);
 
     return FocusScope(
       debugLabel: 'settings-tree',
@@ -50,22 +46,6 @@ class SettingsTreeView extends ConsumerWidget {
           ],
         ],
       ),
-    );
-  }
-
-  List<SettingsNode> _fallbackTree(BuildContext context, WidgetRef ref) {
-    return buildSettingsTree(
-      labels: settingsTreeLabelsFor(context),
-      enableHabits:
-          ref.watch(configFlagProvider(enableHabitsPageFlag)).value ?? false,
-      enableDashboards:
-          ref.watch(configFlagProvider(enableDashboardsPageFlag)).value ??
-          false,
-      enableMatrix:
-          ref.watch(configFlagProvider(enableMatrixFlag)).value ?? false,
-      enableWhatsNew:
-          ref.watch(configFlagProvider(enableWhatsNewFlag)).value ?? false,
-      syncFeatureAvailable: ref.watch(syncFeatureAvailableProvider),
     );
   }
 }

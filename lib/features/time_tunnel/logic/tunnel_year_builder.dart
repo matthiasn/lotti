@@ -1,0 +1,562 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+
+/// The most projects and trips, and the most people, drawn as currents. The
+/// busiest win, so the scene keeps its open dark areas.
+const int tunnelMaxProjectCurrents = 10;
+const int tunnelMaxPersonCurrents = 6;
+
+/// The level a week takes when the scene goal has no reading for it.
+const double tunnelNeutralGoalLevel = 0.5;
+
+/// A project or trip as the database holds it.
+@immutable
+class TunnelProjectSource {
+  const new({
+    required this.id,
+    required this.title,
+    required this.color,
+    required this.createdAt,
+    required this.weekSeconds,
+    this.isTrip = false,
+    this.categoryId,
+    this.endedAt,
+    this.completed = false,
+    this.oneLiner,
+    this.summary,
+  });
+
+  final String id;
+  final String title;
+  final Color color;
+  final bool isTrip;
+  final String? categoryId;
+  final DateTime createdAt;
+
+  /// When the project was completed or archived. Null while it is open.
+  final DateTime? endedAt;
+
+  /// Whether it ended by being completed; only then does it get a summary.
+  final bool completed;
+
+  /// Time recorded per week, indexed like [TunnelYear.weeks].
+  final List<int> weekSeconds;
+  final String? oneLiner;
+  final String? summary;
+}
+
+/// A person from relationship tracking, with their dated check-ins.
+@immutable
+class TunnelPersonSource {
+  const new({
+    required this.id,
+    required this.name,
+    required this.color,
+    this.checkIns = const [],
+  });
+
+  final String id;
+  final String name;
+  final Color color;
+  final List<DateTime> checkIns;
+}
+
+/// An event that took place.
+@immutable
+class TunnelEventSource {
+  const new({
+    required this.id,
+    required this.at,
+    required this.title,
+    this.projectId,
+    this.categoryId,
+    this.personIds = const [],
+    this.oneLiner,
+    this.summary,
+    this.mediaCount = 0,
+    this.color,
+    this.photoPath,
+  });
+
+  final String id;
+  final DateTime at;
+  final String title;
+
+  /// The colour of the event's category, for when it hangs on no current.
+  final Color? color;
+
+  /// The project one of the event's tasks belongs to.
+  final String? projectId;
+  final String? categoryId;
+  final List<String> personIds;
+  final String? oneLiner;
+  final String? summary;
+
+  /// Recordings and photos linked to the event.
+  final int mediaCount;
+
+  /// The event's cover photo on this device.
+  final String? photoPath;
+}
+
+/// Everything read from the device for one year.
+@immutable
+class TunnelSources {
+  const new({
+    required this.now,
+    this.projects = const [],
+    this.people = const [],
+    this.events = const [],
+    this.goalByDay = const {},
+    this.marks = const {},
+  });
+
+  /// End of week 0: the start of tomorrow, local time.
+  final DateTime now;
+  final List<TunnelProjectSource> projects;
+  final List<TunnelPersonSource> people;
+  final List<TunnelEventSource> events;
+
+  /// The scene goal's daily value by calendar day, such as steps.
+  final Map<DateTime, num> goalByDay;
+
+  /// The owner's marks, by the id of the event or project they sit on.
+  final Map<String, TunnelMark> marks;
+
+  /// These sources with [mark] on the entry [id].
+  TunnelSources withMark(String id, TunnelMark mark) => TunnelSources(
+    now: now,
+    projects: projects,
+    people: people,
+    events: events,
+    goalByDay: goalByDay,
+    marks: {...marks, id: mark},
+  );
+}
+
+/// Time recorded per week for the year ending at [now]: each span is split
+/// over the weeks it touches. Index 0 is the week ending at [now].
+List<int> tunnelWeekSeconds(
+  Iterable<({DateTime from, DateTime to})> spans,
+  DateTime now, {
+  int weekCount = tunnelWeekCount,
+}) {
+  final seconds = List<int>.filled(weekCount, 0);
+  final yearStart = now.subtract(Duration(days: 7 * weekCount));
+  for (final span in spans) {
+    var from = span.from.isBefore(yearStart) ? yearStart : span.from;
+    final to = span.to.isAfter(now) ? now : span.to;
+    while (from.isBefore(to)) {
+      // A piece that starts exactly on a week boundary runs into the newer
+      // week.
+      final week =
+          (now.difference(from).inMicroseconds - 1) ~/
+          (7 * Duration.microsecondsPerDay);
+      final index = math.min(weekCount - 1, week);
+      final weekEnd = now.subtract(Duration(days: 7 * index));
+      final end = to.isBefore(weekEnd) ? to : weekEnd;
+      if (!end.isAfter(from)) break;
+      seconds[index] += end.difference(from).inSeconds;
+      from = end;
+    }
+  }
+  return seconds;
+}
+
+/// What an event weighs in memory time: 0.5 for a bare event, more with
+/// each recording or photo, 0.8 to 1 with several.
+double tunnelEventWeight(int mediaCount) => mediaCount < 3
+    ? 0.5 + 0.1 * math.max(0, mediaCount)
+    : math.min(1, 0.8 + 0.05 * (mediaCount - 3));
+
+/// Builds the year the tunnel draws. Pure: the same sources give the same
+/// year on every device.
+TunnelYear buildTunnelYear(
+  TunnelSources sources, {
+  int weekCount = tunnelWeekCount,
+}) {
+  final now = sources.now;
+  final yearStart = now.subtract(Duration(days: 7 * weekCount));
+  double weeksBack(DateTime at) =>
+      now.difference(at).inMicroseconds / Duration.microsecondsPerDay / 7;
+  bool inYear(DateTime at) => !at.isBefore(yearStart) && at.isBefore(now);
+
+  final events = [
+    for (final event in sources.events)
+      if (inYear(event.at)) event,
+  ]..sort((a, b) => a.at.compareTo(b.at));
+
+  // ── Which project or trip each event hangs on ─────────────────────────
+  final projectById = {for (final p in sources.projects) p.id: p};
+  final eventProject = <String, String>{};
+  for (final event in events) {
+    final linked = event.projectId;
+    if (linked != null && projectById.containsKey(linked)) {
+      eventProject[event.id] = linked;
+      continue;
+    }
+    // An event filed under a trip's category while that trip is open is
+    // part of the trip; the trip created last wins.
+    TunnelProjectSource? trip;
+    for (final project in sources.projects) {
+      if (!project.isTrip || project.categoryId == null) continue;
+      if (project.categoryId != event.categoryId) continue;
+      if (project.createdAt.isAfter(event.at)) continue;
+      final ended = project.endedAt;
+      if (ended != null && ended.isBefore(event.at)) continue;
+      if (trip == null || project.createdAt.isAfter(trip.createdAt)) {
+        trip = project;
+      }
+    }
+    if (trip != null) eventProject[event.id] = trip.id;
+  }
+
+  // A trip is under way from its first event to its last.
+  final tripSpans = <String, ({DateTime from, DateTime to})>{};
+  for (final event in events) {
+    final project = projectById[eventProject[event.id]];
+    if (project == null || !project.isTrip) continue;
+    final span = tripSpans[project.id];
+    tripSpans[project.id] = span == null
+        ? (from: event.at, to: event.at)
+        : (from: span.from, to: event.at);
+  }
+  bool tripUnderWay(String id, int week) {
+    final span = tripSpans[id];
+    if (span == null) return false;
+    return weeksBack(span.to) < week + 1 && weeksBack(span.from) >= week;
+  }
+
+  // ── Projects and trips ────────────────────────────────────────────────
+  final summaries = {
+    for (final project in sources.projects)
+      if (project.completed &&
+          project.endedAt != null &&
+          inYear(project.endedAt!))
+        project.id,
+  };
+  int total(TunnelProjectSource p) => p.weekSeconds.fold(0, (a, b) => a + b);
+  final shown =
+      [
+        for (final project in sources.projects)
+          if (total(project) > 0 ||
+              summaries.contains(project.id) ||
+              tripSpans.containsKey(project.id))
+            project,
+      ]..sort((a, b) {
+        final byTime = total(b).compareTo(total(a));
+        return byTime != 0 ? byTime : a.id.compareTo(b.id);
+      });
+  final projects = shown.take(tunnelMaxProjectCurrents).toList();
+  final shownProjectIds = {for (final p in projects) p.id};
+
+  // ── People: check-ins and shared events are contact ───────────────────
+  final contacts = <String, List<DateTime>>{};
+  final shared = <String, Map<String, List<DateTime>>>{};
+  for (final person in sources.people) {
+    contacts[person.id] = [
+      for (final at in person.checkIns)
+        if (inYear(at)) at,
+    ];
+  }
+  for (final event in events) {
+    final host = eventProject[event.id];
+    for (final personId in event.personIds) {
+      final list = contacts[personId];
+      if (list == null) continue;
+      list.add(event.at);
+      if (host != null && shownProjectIds.contains(host)) {
+        shared
+            .putIfAbsent(personId, () => {})
+            .putIfAbsent(host, () => [])
+            .add(event.at);
+      }
+    }
+  }
+  final people =
+      [
+        for (final person in sources.people)
+          if (contacts[person.id]!.isNotEmpty) person,
+      ]..sort((a, b) {
+        final byContact = contacts[b.id]!.length.compareTo(
+          contacts[a.id]!.length,
+        );
+        return byContact != 0 ? byContact : a.id.compareTo(b.id);
+      });
+  final shownPeople = people.take(tunnelMaxPersonCurrents).toList();
+  final shownPersonIds = {for (final p in shownPeople) p.id};
+
+  // ── Currents ──────────────────────────────────────────────────────────
+  final homes = _TunnelHomes();
+  final currents = <TunnelCurrent>[];
+  final byStart = [...projects]
+    ..sort((a, b) {
+      final byDate = a.createdAt.compareTo(b.createdAt);
+      return byDate != 0 ? byDate : a.id.compareTo(b.id);
+    });
+  for (final project in byStart) {
+    final busiest = project.weekSeconds.fold(0, math.max);
+    final kind = project.isTrip
+        ? TunnelCurrentKind.trip
+        : TunnelCurrentKind.project;
+    final start = project.createdAt.isBefore(yearStart)
+        ? null
+        : project.createdAt;
+    currents.add(
+      TunnelCurrent(
+        id: project.id,
+        name: project.title,
+        kind: kind,
+        color: project.color,
+        start: start,
+        end: project.endedAt,
+        home: homes.assign(
+          project.id,
+          kind,
+          near: project.endedAt == null
+              ? double.negativeInfinity
+              : weeksBack(project.endedAt!),
+          far: start == null ? double.infinity : weeksBack(start),
+        ),
+        intensity: [
+          for (var week = 0; week < weekCount; week++)
+            if (tripUnderWay(project.id, week))
+              1.0
+            else if (busiest > 0 && week < project.weekSeconds.length)
+              project.weekSeconds[week] / busiest
+            else
+              0.0,
+        ],
+      ),
+    );
+  }
+  for (final person in shownPeople) {
+    final hosts = shared[person.id] ?? const <String, List<DateTime>>{};
+    currents.add(
+      TunnelCurrent(
+        id: person.id,
+        name: person.name,
+        kind: TunnelCurrentKind.person,
+        color: person.color,
+        home: homes.assign(
+          person.id,
+          TunnelCurrentKind.person,
+          near: double.negativeInfinity,
+          far: double.infinity,
+        ),
+        contacts: contacts[person.id]!..sort(),
+        joins: [
+          for (final host in hosts.entries)
+            _join(host.key, host.value, tripSpans[host.key]),
+        ],
+      ),
+    );
+  }
+
+  // ── Moments ───────────────────────────────────────────────────────────
+  final moments = <TunnelMoment>[];
+  for (final event in events) {
+    final host = eventProject[event.id];
+    String? currentId;
+    if (host != null && shownProjectIds.contains(host)) {
+      currentId = host;
+    } else {
+      for (final personId in event.personIds) {
+        if (shownPersonIds.contains(personId)) {
+          currentId = personId;
+          break;
+        }
+      }
+    }
+    moments.add(
+      TunnelMoment(
+        id: event.id,
+        at: event.at,
+        currentId: currentId,
+        title: event.title,
+        cue: event.oneLiner ?? '',
+        body: event.summary,
+        weight: tunnelEventWeight(event.mediaCount),
+        color: event.color,
+        photoPath: event.photoPath,
+        mark: sources.marks[event.id] ?? TunnelMark.none,
+      ),
+    );
+  }
+  final busiestProject = projects.fold(0, (a, p) => math.max(a, total(p)));
+  for (final project in projects) {
+    if (!summaries.contains(project.id)) continue;
+    final start = project.createdAt;
+    moments.add(
+      TunnelMoment(
+        id: project.id,
+        at: project.endedAt!,
+        currentId: project.id,
+        title: project.title,
+        cue: project.oneLiner ?? '',
+        body: project.summary,
+        isSummary: true,
+        summaryKind: project.isTrip
+            ? TunnelCurrentKind.trip
+            : TunnelCurrentKind.project,
+        span: project.endedAt!.difference(start),
+        weight: busiestProject == 0
+            ? 0.8
+            : 0.8 + 0.2 * total(project) / busiestProject,
+        mark: sources.marks[project.id] ?? TunnelMark.none,
+      ),
+    );
+  }
+
+  // ── Weeks ─────────────────────────────────────────────────────────────
+  final goal = _weeklyGoal(sources.goalByDay, now, weekCount);
+  final weeks = <TunnelWeek>[];
+  for (var week = 0; week < weekCount; week++) {
+    final inWeek = [
+      for (final moment in moments)
+        if (weeksBack(moment.at).floor() == week) moment,
+    ];
+    final trip = tripSpans.keys.any((id) => tripUnderWay(id, week));
+    weeks.add(
+      TunnelWeek(
+        weight: tunnelWeekWeight(
+          momentWeights: inWeek.map(tunnelMomentWeight),
+          tripUnderWay: trip,
+        ),
+        unmarkedWeight: tunnelWeekWeight(
+          momentWeights: inWeek.map((m) => m.weight),
+          tripUnderWay: trip,
+        ),
+        goalLevel: goal.levels[week],
+        goalValue: goal.values[week],
+      ),
+    );
+  }
+
+  return TunnelYear(
+    now: now,
+    weeks: weeks,
+    currents: currents,
+    moments: moments,
+  );
+}
+
+/// The span a person runs alongside a host: from the first shared event to
+/// the last, or the whole trip when the host is one.
+TunnelJoin _join(
+  String hostId,
+  List<DateTime> sharedEvents,
+  ({DateTime from, DateTime to})? trip,
+) {
+  var from = sharedEvents.first;
+  var to = sharedEvents.first;
+  for (final at in sharedEvents) {
+    if (at.isBefore(from)) from = at;
+    if (at.isAfter(to)) to = at;
+  }
+  return TunnelJoin(
+    hostId: hostId,
+    from: trip?.from ?? from,
+    to: trip?.to ?? to,
+  );
+}
+
+/// Weekly average of the scene goal and its level against a strong week,
+/// the 90th percentile of the year.
+({List<double> levels, List<double?> values}) _weeklyGoal(
+  Map<DateTime, num> byDay,
+  DateTime now,
+  int weekCount,
+) {
+  final sums = List<double>.filled(weekCount, 0);
+  final days = List<int>.filled(weekCount, 0);
+  for (final entry in byDay.entries) {
+    final day = entry.key;
+    // Noon of the calendar day, so a day never straddles two weeks.
+    final noon = DateTime(day.year, day.month, day.day, 12);
+    final week =
+        (now.difference(noon).inMicroseconds /
+                (7 * Duration.microsecondsPerDay))
+            .floor();
+    if (week < 0 || week >= weekCount) continue;
+    sums[week] += entry.value;
+    days[week]++;
+  }
+  final values = List<double?>.generate(
+    weekCount,
+    (week) => days[week] == 0 ? null : sums[week] / days[week],
+  );
+  final known = values.whereType<double>().toList()..sort();
+  if (known.isEmpty || known.last <= 0) {
+    return (
+      levels: List.filled(weekCount, tunnelNeutralGoalLevel),
+      values: values,
+    );
+  }
+  final strong = math.max(
+    known[((known.length - 1) * 0.9).round()],
+    double.minPositive,
+  );
+  final median = (known[known.length ~/ 2] / strong).clamp(0.0, 1.0);
+  return (
+    levels: values
+        .map((value) => ((value ?? median * strong) / strong).clamp(0.0, 1.0))
+        .toList(),
+    values: values,
+  );
+}
+
+/// Hands out home spots: each derives from the thing's id, inside the region
+/// of its kind, and keeps clear of every current alive at the same time.
+class _TunnelHomes {
+  final List<({Offset spot, double near, double far})> _taken = [];
+
+  static const double _clearance = 46;
+  static const double _minRadius = 60;
+  static const double _maxRadius = 230;
+  static const int _tries = 12;
+
+  /// Loose regions: work above, trips to the left, people lower right.
+  static Rect _region(TunnelCurrentKind kind) => switch (kind) {
+    TunnelCurrentKind.project => const Rect.fromLTRB(-150, -225, 150, -95),
+    TunnelCurrentKind.trip => const Rect.fromLTRB(-150, -70, -45, 175),
+    TunnelCurrentKind.person => const Rect.fromLTRB(25, 35, 150, 235),
+  };
+
+  Offset assign(
+    String id,
+    TunnelCurrentKind kind, {
+    required double near,
+    required double far,
+  }) {
+    final region = _region(kind);
+    var best = Offset.zero;
+    var bestGap = -1.0;
+    for (var attempt = 0; attempt < _tries; attempt++) {
+      final raw = Offset(
+        region.left + region.width * tunnelUnit(id, 20 + 2 * attempt),
+        region.top + region.height * tunnelUnit(id, 21 + 2 * attempt),
+      );
+      // No region holds the centre, so the direction is always defined.
+      final spot =
+          raw / raw.distance * raw.distance.clamp(_minRadius, _maxRadius);
+      var gap = double.infinity;
+      for (final other in _taken) {
+        if (other.near > far || other.far < near) continue;
+        gap = math.min(gap, (other.spot - spot).distance);
+      }
+      if (gap > bestGap) {
+        best = spot;
+        bestGap = gap;
+      }
+      if (gap >= _clearance) break;
+    }
+    _taken.add((spot: best, near: near, far: far));
+    return best;
+  }
+}

@@ -5,6 +5,14 @@
   the app writes into the App Group for the iOS WidgetKit extension, and how
   widget taps come back into the app.
 
+## 2026-12-21
+* **Creation**: [Time tunnel](features/time_tunnel.md) — one year as a scene:
+  the schema behind each drawn thing, depth in memory and calendar time, what
+  is painted, and the memory mark.
+* **Update**: [JournalEntity](domain/journal-entity.md) — `Metadata` gained
+  `memoryMark`. [Settings](features/settings.md) — a third action leaf opens
+  the time tunnel.
+
 ## 2026-12-18
 * **Update**: [Processing outbox](features/daily_os_next/processing-outbox.md),
   [Capture and planning](features/daily_os_next/capture-and-planning.md),

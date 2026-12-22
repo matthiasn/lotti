@@ -1,0 +1,105 @@
+import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
+import 'package:lotti/providers/agent_repository_providers.dart';
+import 'package:lotti/providers/service_providers.dart';
+
+final timeTunnelRepositoryProvider = Provider<TimeTunnelRepository>(
+  (ref) => TimeTunnelRepository(
+    journalDb: ref.watch(journalDbProvider),
+    agentRepository: ref.watch(agentRepositoryProvider),
+    persistenceLogic: ref.watch(persistenceLogicProvider),
+    showPrivate: () =>
+        ref.read(entitiesCacheServiceProvider)?.showPrivateEntries ?? false,
+  ),
+  name: 'timeTunnelRepositoryProvider',
+);
+
+/// The saves of marks, one after another across visits: a save still running
+/// when the screen closes is waited for by the next visit.
+class TunnelMarkSaves {
+  Future<void> last = Future.value();
+}
+
+final tunnelMarkSavesProvider = Provider<TunnelMarkSaves>(
+  (ref) => TunnelMarkSaves(),
+  name: 'tunnelMarkSavesProvider',
+);
+
+/// The year the tunnel shows: read once when the screen opens, then rebuilt
+/// in memory whenever the owner marks a memory, so the week stretches at
+/// once while the mark is saved.
+final AsyncNotifierProvider<TunnelYearController, TunnelYear>
+tunnelYearControllerProvider =
+    AsyncNotifierProvider.autoDispose<TunnelYearController, TunnelYear>(
+      TunnelYearController.new,
+      name: 'tunnelYearControllerProvider',
+    );
+
+class TunnelYearController extends AsyncNotifier<TunnelYear> {
+  TunnelSources? _sources;
+
+  /// The marks as they are stored: what a failed save goes back to.
+  Map<String, TunnelMark> _stored = const {};
+
+  /// The number of the latest request per memory.
+  final Map<String, int> _requests = {};
+
+  @override
+  Future<TunnelYear> build() async {
+    final repository = ref.watch(timeTunnelRepositoryProvider);
+    // A mark from the visit before is stored before the year is read.
+    await ref.watch(tunnelMarkSavesProvider).last;
+    final sources = await repository.load(clock.now());
+    _sources = sources;
+    _stored = sources.marks;
+    return buildTunnelYear(sources);
+  }
+
+  /// Marks the moment [id] and saves the mark on its entry. The year shows
+  /// the mark at once. Returns whether it was saved; when it was not, the
+  /// year shows the stored mark again.
+  Future<bool> setMark(String id, TunnelMark mark) async {
+    final before = _sources;
+    if (before == null) return false;
+    _show(before.withMark(id, mark));
+    final request = _requests[id] = (_requests[id] ?? 0) + 1;
+    final repository = ref.read(timeTunnelRepositoryProvider);
+    final logging = ref.read(loggingServiceProvider);
+    // One after another, so storage ends on the mark asked for last and
+    // [_stored] follows it.
+    final saves = ref.read(tunnelMarkSavesProvider);
+    final save = saves.last.then((_) async {
+      try {
+        return await repository.setMark(id, mark);
+      } on Object catch (error, stackTrace) {
+        // Logged, not thrown: nobody awaits a tap.
+        logging.captureException(
+          error,
+          domain: 'TIME_TUNNEL',
+          subDomain: 'setMark',
+          stackTrace: stackTrace,
+        );
+        return false;
+      }
+    });
+    saves.last = save;
+    final saved = await save;
+    final shown = _sources;
+    if (saved) {
+      _stored = {..._stored, id: mark};
+    } else if (ref.mounted && shown != null && _requests[id] == request) {
+      // Only the latest request for a memory takes its mark back: an
+      // earlier one that fails late leaves the newer mark alone.
+      _show(shown.withMark(id, _stored[id] ?? TunnelMark.none));
+    }
+    return saved;
+  }
+
+  void _show(TunnelSources sources) {
+    _sources = sources;
+    state = AsyncData(buildTunnelYear(sources));
+  }
+}

@@ -1,0 +1,226 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/theme/design_system_theme.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Turns the card of [placed] to face the reader: its full text, and the
+/// two marks that give the memory more or less room. [mark] is the mark as
+/// the year has it; [onMark] asks for another and answers once it is saved or
+/// taken back. The week stretches behind the card.
+Future<void> showTunnelOpenedCard(
+  BuildContext context, {
+  required TunnelPlacedMoment placed,
+  required ValueListenable<TunnelMark> mark,
+  required String kindLine,
+  required Future<bool> Function(TunnelMark mark) onMark,
+}) {
+  final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: TunnelSceneHues.space.withValues(alpha: 0.74),
+    transitionDuration: reduceMotion
+        ? MotionDurations.short3
+        : MotionDurations.medium4,
+    pageBuilder: (context, _, _) => Theme(
+      // Part of the scene, so dark whatever the app theme.
+      data: DesignSystemTheme.dark(),
+      child: TunnelOpenedCard(
+        placed: placed,
+        mark: mark,
+        kindLine: kindLine,
+        onMark: onMark,
+      ),
+    ),
+    transitionBuilder: (context, animation, _, child) {
+      if (reduceMotion) return FadeTransition(opacity: animation, child: child);
+      final t = MotionCurves.emphasizedDecelerate.transform(animation.value);
+      return Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child: Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 1 / 700)
+            ..rotateY((1 - t) * -0.4 * math.pi)
+            ..multiply(
+              Matrix4.diagonal3Values(0.6 + 0.4 * t, 0.6 + 0.4 * t, 1),
+            ),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
+class TunnelOpenedCard extends StatefulWidget {
+  const new({
+    required this.placed,
+    required this.mark,
+    required this.kindLine,
+    required this.onMark,
+    super.key,
+  });
+
+  final TunnelPlacedMoment placed;
+
+  /// Changes at once on a request, and back when a save fails, also one from
+  /// before this card was opened.
+  final ValueListenable<TunnelMark> mark;
+
+  /// The current the moment hangs on and its date, or the kind and length
+  /// of a finished project.
+  final String kindLine;
+  final Future<bool> Function(TunnelMark mark) onMark;
+
+  @override
+  State<TunnelOpenedCard> createState() => _TunnelOpenedCardState();
+}
+
+class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
+  /// The widest the opened card gets, in logical pixels.
+  static const double _maxWidth = 340;
+
+  /// True while a mark is being saved: one change at a time.
+  bool _saving = false;
+
+  Future<void> _toggle(TunnelMark mark) async {
+    if (_saving) return;
+    _saving = true;
+    await widget.onMark(widget.mark.value == mark ? TunnelMark.none : mark);
+    _saving = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final moment = widget.placed.moment;
+    final styles = tokens.typography.styles;
+    final radius = Radius.circular(tokens.radii.m);
+    final photo = moment.photoPath;
+    final body = moment.body ?? (moment.cue.isEmpty ? null : moment.cue);
+    return SafeArea(
+      minimum: EdgeInsets.all(tokens.spacing.step6),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxWidth),
+          child: Semantics(
+            scopesRoute: true,
+            namesRoute: true,
+            explicitChildNodes: true,
+            label: moment.title,
+            child: Material(
+              color: tokens.colors.background.level01,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(radius),
+                side: BorderSide(
+                  color: widget.placed.color.withValues(alpha: 0.55),
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (photo != null)
+                    Flexible(
+                      child: AspectRatio(
+                        aspectRatio: 16 / 10,
+                        child: TunnelPhoto(path: photo),
+                      ),
+                    ),
+                  Flexible(
+                    flex: photo == null ? 1 : 2,
+                    // All of it scrolls, so a short screen or large text
+                    // cuts nothing off.
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.all(tokens.spacing.cardPadding),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.kindLine,
+                            style: styles.others.caption.copyWith(
+                              color: tokens.colors.text.mediumEmphasis,
+                            ),
+                          ),
+                          SizedBox(height: tokens.spacing.step2),
+                          Text(
+                            moment.title,
+                            style: styles.heading.heading3.copyWith(
+                              color: tokens.colors.text.highEmphasis,
+                            ),
+                          ),
+                          if (body != null) ...[
+                            SizedBox(height: tokens.spacing.step4),
+                            Text(
+                              body,
+                              style: styles.body.bodyMedium.copyWith(
+                                color: tokens.colors.text.highEmphasis,
+                              ),
+                            ),
+                          ],
+                          SizedBox(height: tokens.spacing.step5),
+                          Wrap(
+                            spacing: tokens.spacing.step3,
+                            runSpacing: tokens.spacing.step3,
+                            children: [
+                              _markButton(
+                                TunnelMark.mattered,
+                                context.messages.timeTunnelMattered,
+                              ),
+                              _markButton(
+                                TunnelMark.shrink,
+                                context.messages.timeTunnelShrink,
+                              ),
+                              DesignSystemButton(
+                                label: MaterialLocalizations.of(
+                                  context,
+                                ).closeButtonLabel,
+                                variant: DesignSystemButtonVariant.quiet,
+                                onPressed: () => Navigator.of(context).pop(),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: tokens.spacing.step3),
+                          Text(
+                            context.messages.timeTunnelMarkNote,
+                            style: styles.others.caption.copyWith(
+                              color: tokens.colors.text.mediumEmphasis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _markButton(TunnelMark mark, String label) => ValueListenableBuilder(
+    valueListenable: widget.mark,
+    builder: (context, current, _) => Semantics(
+      toggled: current == mark,
+      child: DesignSystemButton(
+        key: ValueKey('timeTunnelMark_${mark.name}'),
+        label: label,
+        variant: current == mark
+            ? DesignSystemButtonVariant.primary
+            : DesignSystemButtonVariant.outlined,
+        onPressed: () => _toggle(mark),
+      ),
+    ),
+  );
+}

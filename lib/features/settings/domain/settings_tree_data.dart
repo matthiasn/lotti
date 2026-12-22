@@ -31,6 +31,7 @@ List<SettingsNode> buildSettingsTree({
   required bool enableWhatsNew,
   bool enableSpeechTts = false,
   bool enableCompanion = false,
+  bool enableTimeTunnel = false,
   bool enableHealthImport = false,
   bool syncFeatureAvailable = true,
 }) {
@@ -72,6 +73,14 @@ List<SettingsNode> buildSettingsTree({
         'whats-new',
         LottiIcons.verified,
         action: SettingsNodeAction.openWhatsNew,
+      ),
+    // The time tunnel is a place to visit, not a setting: an action row
+    // that opens it full screen, shown while its flag is on.
+    if (enableTimeTunnel)
+      leaf(
+        'time-tunnel',
+        LottiIcons.route,
+        action: SettingsNodeAction.openTimeTunnel,
       ),
     // Top-level entry point back to the FTUE welcome flow. Unconditional: the
     // welcome itself is always on, and this is the only way back to it once the

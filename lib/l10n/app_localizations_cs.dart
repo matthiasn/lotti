@@ -4465,6 +4465,13 @@ class AppLocalizationsCs extends AppLocalizations {
       'Úkoly mohou obsahovat dokumenty v Markdownu; agent úkolu a chat úkolu je píšou a upravují, když o to požádáš. Experimentální.';
 
   @override
+  String get configFlagEnableTimeTunnel => 'Tunel času';
+
+  @override
+  String get configFlagEnableTimeTunnelDescription =>
+      'Vrať se zpět svým posledním rokem: projekty, cesty a lidé plynou kolem jako proudy světla. Otevírá se z nastavení.';
+
+  @override
   String get configFlagEnableTooltip => 'Povolit nápovědy';
 
   @override
@@ -17065,6 +17072,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsThemingTitle => 'Vzhled';
 
   @override
+  String get settingsTimeTunnelSubtitle => 'Vrať se zpět svým posledním rokem';
+
+  @override
   String get settingsTreeCategoryEmptyBody => 'Vyber pod-nastavení vlevo.';
 
   @override
@@ -19433,6 +19443,112 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timelineTranscriptMissing => 'Nepřepsáno';
+
+  @override
+  String get timeTunnelEmpty =>
+      'Tento rok je zatím otevřený temný prostor. Události, které zaznamenáš, čas, který věnuješ projektu, a check-iny s lidmi ho rozsvítí.';
+
+  @override
+  String get timeTunnelHint => 'Táhni dolů a vrať se v čase';
+
+  @override
+  String get timeTunnelLoadError =>
+      'Rok se na tomto zařízení nepodařilo načíst.';
+
+  @override
+  String get timeTunnelMarkNote =>
+      'Označení mění, kolik místa vzpomínka dostane v čase paměti.';
+
+  @override
+  String get timeTunnelMattered => 'Tohle bylo důležité';
+
+  @override
+  String get timeTunnelModeCalendar => 'Kalendář';
+
+  @override
+  String get timeTunnelModeMemory => 'Paměť';
+
+  @override
+  String get timeTunnelShrink => 'Zmenšit';
+
+  @override
+  String timeTunnelStepsPerDay(String steps) {
+    return '$steps kroků denně';
+  }
+
+  @override
+  String timeTunnelSummaryProjectDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Projekt, $count dní',
+      many: 'Projekt, $count dne',
+      few: 'Projekt, $count dny',
+      one: 'Projekt, jeden den',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryProjectWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Projekt, $count týdnů',
+      many: 'Projekt, $count týdne',
+      few: 'Projekt, $count týdny',
+      one: 'Projekt, jeden týden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryTripDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cesta, $count dní',
+      many: 'Cesta, $count dne',
+      few: 'Cesta, $count dny',
+      one: 'Cesta, jeden den',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeTunnelSummaryTripWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cesta, $count týdnů',
+      many: 'Cesta, $count týdne',
+      few: 'Cesta, $count týdny',
+      one: 'Cesta, jeden týden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeTunnelThisWeek => 'Tento týden';
+
+  @override
+  String get timeTunnelTitle => 'Tunel času';
+
+  @override
+  String timeTunnelWeeksBack(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Před $count týdny',
+      many: 'Před $count týdne',
+      few: 'Před $count týdny',
+      one: 'Před týdnem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeTunnelYearStripLabel => 'Pozice v roce';
 
   @override
   String transcriptLanguageLabel(String language) {

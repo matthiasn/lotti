@@ -43,6 +43,8 @@ abstract final class ConfigFlagLabels {
         return LottiIcons.moodGood;
       case enableFrontAgentFlag:
         return LottiIcons.assistant;
+      case enableTimeTunnelFlag:
+        return LottiIcons.route;
       case enableLoggingFlag:
         return LottiIcons.bug;
       case enableMatrixFlag:
@@ -99,6 +101,8 @@ abstract final class ConfigFlagLabels {
         return context.messages.configFlagEnableCompanion;
       case enableFrontAgentFlag:
         return context.messages.configFlagEnableFrontAgent;
+      case enableTimeTunnelFlag:
+        return context.messages.configFlagEnableTimeTunnel;
       case enableLoggingFlag:
         return context.messages.configFlagEnableLogging;
       case enableMatrixFlag:
@@ -156,6 +160,8 @@ abstract final class ConfigFlagLabels {
         return context.messages.configFlagEnableCompanionDescription;
       case enableFrontAgentFlag:
         return context.messages.configFlagEnableFrontAgentDescription;
+      case enableTimeTunnelFlag:
+        return context.messages.configFlagEnableTimeTunnelDescription;
       case enableLoggingFlag:
         return context.messages.configFlagEnableLoggingDescription;
       case enableMatrixFlag:

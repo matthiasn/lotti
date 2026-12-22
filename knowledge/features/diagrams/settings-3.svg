@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 2484" width="904" height="2484" role="img" aria-labelledby="settings-3-title settings-3-desc" data-source-hash="32364605b39c6038">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 932 2456" width="932" height="2456" role="img" aria-labelledby="settings-3-title settings-3-desc" data-source-hash="0a362e7216cf5887">
 <title id="settings-3-title">The runtime topology</title>
-<desc id="settings-3-desc">Flowchart covering /settings (tree root), What's New — action, if enableWhatsNew, Onboarding, Sections — the app-section toggles, AI, Agents and more.</desc>
+<desc id="settings-3-desc">Flowchart covering /settings (tree root), What's New — action, if enableWhatsNew, Time tunnel — action, if enableTimeTunnel, Onboarding, Sections — the app-section toggles, AI and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,98 +83,100 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="904" height="2484" rx="10"/>
-<path class="edge" d="M200,606 L212,606 Q220,606 220,598 L220,62 Q220,54 228,54 L296,54" marker-end="url(#ah)"/>
-<path class="edge" d="M200,620 L226,620 Q234,620 234,612 L234,136 Q234,128 242,128 L296,128" marker-end="url(#ah)"/>
-<path class="edge" d="M200,634 L240,634 Q248,634 248,626 L248,210 Q248,202 256,202 L296,202" marker-end="url(#ah)"/>
-<path class="edge" d="M200,648 L254,648 Q262,648 262,640 L262,300 Q262,292 270,292 L427.2,292" marker-end="url(#ah)"/>
-<path class="edge" d="M200,662 L268,662 Q276,662 276,654 L276,507 Q276,499 284,499 L411.2,499" marker-end="url(#ah)"/>
-<path class="edge" d="M200,676 L296,676" marker-end="url(#ah)"/>
-<path class="edge" d="M200,690 L268,690 Q276,690 276,698 L276,768 Q276,776 284,776 L324,776" marker-end="url(#ah)"/>
-<path class="edge" d="M200,704 L254,704 Q262,704 262,712 L262,1172 Q262,1180 270,1180 L392.7,1180" marker-end="url(#ah)"/>
-<path class="edge" d="M200,718 L240,718 Q248,718 248,726 L248,1599 Q248,1607 256,1607 L388.6,1607" marker-end="url(#ah)"/>
-<path class="edge" d="M200,732 L226,732 Q234,732 234,740 L234,2104 Q234,2112 242,2112 L407.6,2112" marker-end="url(#ah)"/>
-<path class="edge" d="M200,746 L212,746 Q220,746 220,754 L220,2228 Q220,2236 228,2236 L296,2236" marker-end="url(#ah)"/>
-<path class="edge" d="M491.2,270 L536,270 Q544,270 544,262 L544,130 Q544,122 552,122 L620,122" marker-end="url(#ah)"/>
-<path class="edge" d="M491.2,285 L550,285 Q558,285 558,277 L558,194 Q558,186 566,186 L620,186" marker-end="url(#ah)"/>
-<path class="edge" d="M491.2,299 L564,299 Q572,299 572,291 L572,258 Q572,250 580,250 L620,250" marker-end="url(#ah)"/>
-<path class="edge" d="M491.2,314 L620,314" marker-end="url(#ah)"/>
-<path class="edge" d="M495.2,477 L536,477 Q544,477 544,469 L544,386 Q544,378 552,378 L620,378" marker-end="url(#ah)"/>
-<path class="edge" d="M495.2,492 L550,492 Q558,492 558,484 L558,450 Q558,442 566,442 L620,442" marker-end="url(#ah)"/>
-<path class="edge" d="M495.2,506 L620,506" marker-end="url(#ah)"/>
-<path class="edge" d="M495.2,521 L536,521 Q544,521 544,529 L544,562 Q544,570 552,570 L620,570" marker-end="url(#ah)"/>
-<path class="edge" d="M520,734 L536,734 Q544,734 544,726 L544,642 Q544,634 552,634 L620,634" marker-end="url(#ah)"/>
-<path class="edge" d="M520,748 L550,748 Q558,748 558,740 L558,706 Q558,698 566,698 L620,698" marker-end="url(#ah)"/>
-<path class="edge" d="M520,762 L620,762" marker-end="url(#ah)"/>
-<path class="edge" d="M520,776 L578,776 Q586,776 586,784 L586,818 Q586,826 594,826 L620,826" marker-end="url(#ah)"/>
-<path class="edge" d="M520,790 L564,790 Q572,790 572,798 L572,882 Q572,890 580,890 L620,890" marker-end="url(#ah)"/>
-<path class="edge" d="M520,804 L550,804 Q558,804 558,812 L558,956 Q558,964 566,964 L620,964" marker-end="url(#ah)"/>
-<path class="edge" d="M520,818 L536,818 Q544,818 544,826 L544,1030 Q544,1038 552,1038 L620,1038" marker-end="url(#ah)"/>
-<path class="edge" d="M504.7,1152 L536,1152 Q544,1152 544,1144 L544,1110 Q544,1102 552,1102 L620,1102" marker-end="url(#ah)"/>
-<path class="edge" d="M504.7,1166 L620,1166" marker-end="url(#ah)"/>
-<path class="edge" d="M504.7,1180 L564,1180 Q572,1180 572,1188 L572,1222 Q572,1230 580,1230 L620,1230" marker-end="url(#ah)"/>
-<path class="edge" d="M504.7,1194 L550,1194 Q558,1194 558,1202 L558,1296 Q558,1304 566,1304 L620,1304" marker-end="url(#ah)"/>
-<path class="edge" d="M504.7,1208 L536,1208 Q544,1208 544,1216 L544,1370 Q544,1378 552,1378 L620,1378" marker-end="url(#ah)"/>
-<path class="edge" d="M508.6,1571 L536,1571 Q544,1571 544,1563 L544,1450 Q544,1442 552,1442 L620,1442" marker-end="url(#ah)"/>
-<path class="edge" d="M508.6,1586 L550,1586 Q558,1586 558,1578 L558,1524 Q558,1516 566,1516 L620,1516" marker-end="url(#ah)"/>
-<path class="edge" d="M508.6,1600 L620,1600" marker-end="url(#ah)"/>
-<path class="edge" d="M508.6,1614 L564,1614 Q572,1614 572,1622 L572,1666 Q572,1674 580,1674 L620,1674" marker-end="url(#ah)"/>
-<path class="edge" d="M508.6,1628 L550,1628 Q558,1628 558,1636 L558,1740 Q558,1748 566,1748 L620,1748" marker-end="url(#ah)"/>
-<path class="edge" d="M508.6,1643 L536,1643 Q544,1643 544,1651 L544,1814 Q544,1822 552,1822 L620,1822" marker-end="url(#ah)"/>
-<path class="edge" d="M511.6,2056 L536,2056 Q544,2056 544,2048 L544,1904 Q544,1896 552,1896 L620,1896" marker-end="url(#ah)"/>
-<path class="edge" d="M511.6,2070 L550,2070 Q558,2070 558,2062 L558,1978 Q558,1970 566,1970 L620,1970" marker-end="url(#ah)"/>
-<path class="edge" d="M511.6,2084 L564,2084 Q572,2084 572,2076 L572,2042 Q572,2034 580,2034 L620,2034" marker-end="url(#ah)"/>
-<path class="edge" d="M511.6,2098 L620,2098" marker-end="url(#ah)"/>
-<path class="edge" d="M511.6,2112 L592,2112 Q600,2112 600,2120 L600,2154 Q600,2162 608,2162 L620,2162" marker-end="url(#ah)"/>
-<path class="edge" d="M511.6,2126 L578,2126 Q586,2126 586,2134 L586,2228 Q586,2236 594,2236 L620,2236" marker-end="url(#ah)"/>
-<path class="edge" d="M511.6,2140 L564,2140 Q572,2140 572,2148 L572,2302 Q572,2310 580,2310 L620,2310" marker-end="url(#ah)"/>
-<path class="edge" d="M511.6,2154 L550,2154 Q558,2154 558,2162 L558,2366 Q558,2374 566,2374 L620,2374" marker-end="url(#ah)"/>
-<path class="edge" d="M511.6,2168 L536,2168 Q544,2168 544,2176 L544,2430 Q544,2438 552,2438 L620,2438" marker-end="url(#ah)"/>
-<rect class="node" x="24" y="592" width="176" height="168" rx="6"/><text class="name" x="112" y="679.8" text-anchor="middle">/settings (tree root)</text>
-<rect class="node" x="296" y="24" width="200" height="60" rx="6"/><text class="name" x="396" y="48.3" text-anchor="middle">What's New — action, if</text><text class="name" x="396" y="67.3" text-anchor="middle">enableWhatsNew</text>
-<rect class="node" x="296" y="108" width="116" height="40" rx="6"/><text class="name" x="354" y="131.8" text-anchor="middle">Onboarding</text>
-<rect class="node" x="296" y="172" width="228" height="60" rx="6"/><text class="name" x="410" y="196.3" text-anchor="middle">Sections — the app-section</text><text class="name" x="410" y="215.3" text-anchor="middle">toggles</text>
-<rect class="node" x="427.2" y="256" width="64" height="72" rx="6"/><text class="name" x="459.2" y="295.8" text-anchor="middle">AI</text>
-<rect class="node" x="411.2" y="463" width="84" height="72" rx="6"/><text class="name" x="453.2" y="502.8" text-anchor="middle">Agents</text>
-<rect class="node" x="296" y="656" width="96" height="40" rx="6"/><text class="name" x="344" y="679.8" text-anchor="middle">Daily OS</text>
-<rect class="node" x="324" y="720" width="196" height="112" rx="6"/><text class="name" x="422" y="779.8" text-anchor="middle">Sync — if enableMatrix</text>
-<rect class="node" x="392.7" y="1138" width="112" height="84" rx="6"/><text class="name" x="448.7" y="1183.8" text-anchor="middle">Definitions</text>
-<rect class="node" x="388.6" y="1557" width="120" height="100" rx="6"/><text class="name" x="448.6" y="1610.8" text-anchor="middle">Preferences</text>
-<rect class="node" x="407.6" y="2042" width="104" height="140" rx="6"/><text class="name" x="459.6" y="2115.8" text-anchor="middle">Advanced</text>
-<rect class="node" x="296" y="2206" width="228" height="60" rx="6"/><text class="name" x="410" y="2230.3" text-anchor="middle">Manual — action, opens the</text><text class="name" x="410" y="2249.3" text-anchor="middle">browser</text>
-<rect class="node" x="620" y="102" width="104" height="40" rx="6"/><text class="name" x="672" y="125.8" text-anchor="middle">Providers</text>
-<rect class="node" x="620" y="166" width="88" height="40" rx="6"/><text class="name" x="664" y="189.8" text-anchor="middle">Models</text>
-<rect class="node" x="620" y="230" width="92" height="40" rx="6"/><text class="name" x="666" y="253.8" text-anchor="middle">Profiles</text>
-<rect class="node" x="620" y="294" width="80" height="40" rx="6"/><text class="name" x="660" y="317.8" text-anchor="middle">Usage</text>
-<rect class="node" x="620" y="358" width="112" height="40" rx="6"/><text class="name" x="676" y="381.8" text-anchor="middle">Templates</text>
-<rect class="node" x="620" y="422" width="108" height="40" rx="6"/><text class="name" x="674" y="445.8" text-anchor="middle">Instances</text>
-<rect class="node" x="620" y="486" width="76" height="40" rx="6"/><text class="name" x="658" y="509.8" text-anchor="middle">Souls</text>
-<rect class="node" x="620" y="550" width="144" height="40" rx="6"/><text class="name" x="692" y="573.8" text-anchor="middle">Pending wakes</text>
-<rect class="node" x="620" y="614" width="92" height="40" rx="6"/><text class="name" x="666" y="637.8" text-anchor="middle">Devices</text>
-<rect class="node" x="620" y="678" width="116" height="40" rx="6"/><text class="name" x="678" y="701.8" text-anchor="middle">This device</text>
-<rect class="node" x="620" y="742" width="120" height="40" rx="6"/><text class="name" x="680" y="765.8" text-anchor="middle">Sync health</text>
-<rect class="node" x="620" y="806" width="72" height="40" rx="6"/><text class="name" x="656" y="829.8" text-anchor="middle">Stats</text>
-<rect class="node" x="620" y="870" width="84" height="40" rx="6"/><text class="name" x="662" y="893.8" text-anchor="middle">Outbox</text>
-<rect class="node" x="620" y="934" width="240" height="60" rx="6"/><text class="name" x="740" y="958.3" text-anchor="middle">Conflicts — URL</text><text class="name" x="740" y="977.3" text-anchor="middle">/settings/advanced/conflicts</text>
-<rect class="node" x="620" y="1018" width="176" height="40" rx="6"/><text class="name" x="708" y="1041.8" text-anchor="middle">Matrix maintenance</text>
-<rect class="node" x="620" y="1082" width="112" height="40" rx="6"/><text class="name" x="676" y="1105.8" text-anchor="middle">Categories</text>
-<rect class="node" x="620" y="1146" width="84" height="40" rx="6"/><text class="name" x="662" y="1169.8" text-anchor="middle">Labels</text>
-<rect class="node" x="620" y="1210" width="204" height="40" rx="6"/><text class="name" x="722" y="1233.8" text-anchor="middle">Habits — if enableHabits</text>
-<rect class="node" x="620" y="1274" width="164" height="60" rx="6"/><text class="name" x="702" y="1298.3" text-anchor="middle">Dashboards — if</text><text class="name" x="702" y="1317.3" text-anchor="middle">enableDashboards</text>
-<rect class="node" x="620" y="1358" width="128" height="40" rx="6"/><text class="name" x="684" y="1381.8" text-anchor="middle">Measurables</text>
-<rect class="node" x="620" y="1422" width="96" height="40" rx="6"/><text class="name" x="668" y="1445.8" text-anchor="middle">Theming</text>
-<rect class="node" x="620" y="1486" width="160" height="60" rx="6"/><text class="name" x="700" y="1510.3" text-anchor="middle">Companion — if</text><text class="name" x="700" y="1529.3" text-anchor="middle">enableCompanion</text>
-<rect class="node" x="620" y="1570" width="260" height="60" rx="6"/><text class="name" x="750" y="1594.3" text-anchor="middle">Animations — URL</text><text class="name" x="750" y="1613.3" text-anchor="middle">/settings/advanced/animations</text>
-<rect class="node" x="620" y="1654" width="128" height="40" rx="6"/><text class="name" x="684" y="1677.8" text-anchor="middle">Notifications</text>
-<rect class="node" x="620" y="1718" width="160" height="60" rx="6"/><text class="name" x="700" y="1742.3" text-anchor="middle">Speech — if</text><text class="name" x="700" y="1761.3" text-anchor="middle">enableSpeechTts</text>
-<rect class="node" x="620" y="1802" width="176" height="40" rx="6"/><text class="name" x="708" y="1825.8" text-anchor="middle">Keyboard shortcuts</text>
-<rect class="node" x="620" y="1866" width="168" height="60" rx="6"/><text class="name" x="704" y="1890.3" text-anchor="middle">Config flags — URL</text><text class="name" x="704" y="1909.3" text-anchor="middle">/settings/flags</text>
-<rect class="node" x="620" y="1950" width="84" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="662" y="1973.8" text-anchor="middle">GitHub</text>
-<rect class="node" x="620" y="2014" width="156" height="40" rx="6"/><text class="name" x="698" y="2037.8" text-anchor="middle">Manual language</text>
-<rect class="node" x="620" y="2078" width="156" height="40" rx="6"/><text class="name" x="698" y="2101.8" text-anchor="middle">Logging domains</text>
-<rect class="node" x="620" y="2142" width="140" height="40" rx="6"/><text class="name" x="690" y="2165.8" text-anchor="middle">System health</text>
-<rect class="node" x="620" y="2206" width="200" height="60" rx="6"/><text class="name" x="720" y="2230.3" text-anchor="middle">Health import — phones</text><text class="name" x="720" y="2249.3" text-anchor="middle">only</text>
-<rect class="node" x="620" y="2290" width="128" height="40" rx="6"/><text class="name" x="684" y="2313.8" text-anchor="middle">Maintenance</text>
-<rect class="node" x="620" y="2354" width="172" height="40" rx="6"/><text class="name" x="706" y="2377.8" text-anchor="middle">Onboarding metrics</text>
-<rect class="node" x="620" y="2418" width="76" height="40" rx="6"/><text class="name" x="658" y="2441.8" text-anchor="middle">About</text>
+<rect class="bg" x="0" y="0" width="932" height="2456" rx="10"/>
+<path class="edge" d="M200,401 L212,401 Q220,401 220,393 L220,62 Q220,54 228,54 L310,54" marker-end="url(#ah)"/>
+<path class="edge" d="M200,415 L226,415 Q234,415 234,407 L234,146 Q234,138 242,138 L310,138" marker-end="url(#ah)"/>
+<path class="edge" d="M200,429 L240,429 Q248,429 248,421 L248,220 Q248,212 256,212 L310,212" marker-end="url(#ah)"/>
+<path class="edge" d="M200,444 L254,444 Q262,444 262,436 L262,294 Q262,286 270,286 L310,286" marker-end="url(#ah)"/>
+<path class="edge" d="M200,458 L268,458 Q276,458 276,450 L276,384 Q276,376 284,376 L441.2,376" marker-end="url(#ah)"/>
+<path class="edge" d="M200,472 L425.2,472" marker-end="url(#ah)"/>
+<path class="edge" d="M200,486 L282,486 Q290,486 290,494 L290,544 Q290,552 298,552 L310,552" marker-end="url(#ah)"/>
+<path class="edge" d="M200,500 L268,500 Q276,500 276,508 L276,741 Q276,749 284,749 L338,749" marker-end="url(#ah)"/>
+<path class="edge" d="M200,514 L254,514 Q262,514 262,522 L262,1145 Q262,1153 270,1153 L406.7,1153" marker-end="url(#ah)"/>
+<path class="edge" d="M200,529 L240,529 Q248,529 248,537 L248,1572 Q248,1580 256,1580 L402.6,1580" marker-end="url(#ah)"/>
+<path class="edge" d="M200,543 L226,543 Q234,543 234,551 L234,2077 Q234,2085 242,2085 L421.6,2085" marker-end="url(#ah)"/>
+<path class="edge" d="M200,557 L212,557 Q220,557 220,565 L220,2201 Q220,2209 228,2209 L310,2209" marker-end="url(#ah)"/>
+<path class="edge" d="M505.2,354 L550,354 Q558,354 558,346 L558,103 Q558,95 566,95 L648,95" marker-end="url(#ah)"/>
+<path class="edge" d="M505.2,369 L564,369 Q572,369 572,361 L572,167 Q572,159 580,159 L648,159" marker-end="url(#ah)"/>
+<path class="edge" d="M505.2,383 L578,383 Q586,383 586,375 L586,231 Q586,223 594,223 L648,223" marker-end="url(#ah)"/>
+<path class="edge" d="M505.2,398 L592,398 Q600,398 600,390 L600,295 Q600,287 608,287 L648,287" marker-end="url(#ah)"/>
+<path class="edge" d="M509.2,450 L606,450 Q614,450 614,442 L614,359 Q614,351 622,351 L648,351" marker-end="url(#ah)"/>
+<path class="edge" d="M509.2,465 L620,465 Q628,465 628,457 L628,423 Q628,415 636,415 L648,415" marker-end="url(#ah)"/>
+<path class="edge" d="M509.2,479 L648,479" marker-end="url(#ah)"/>
+<path class="edge" d="M509.2,494 L550,494 Q558,494 558,502 L558,535 Q558,543 566,543 L648,543" marker-end="url(#ah)"/>
+<path class="edge" d="M534,707 L550,707 Q558,707 558,699 L558,615 Q558,607 566,607 L648,607" marker-end="url(#ah)"/>
+<path class="edge" d="M534,721 L564,721 Q572,721 572,713 L572,679 Q572,671 580,671 L648,671" marker-end="url(#ah)"/>
+<path class="edge" d="M534,735 L648,735" marker-end="url(#ah)"/>
+<path class="edge" d="M534,749 L592,749 Q600,749 600,757 L600,791 Q600,799 608,799 L648,799" marker-end="url(#ah)"/>
+<path class="edge" d="M534,763 L578,763 Q586,763 586,771 L586,855 Q586,863 594,863 L648,863" marker-end="url(#ah)"/>
+<path class="edge" d="M534,777 L564,777 Q572,777 572,785 L572,929 Q572,937 580,937 L648,937" marker-end="url(#ah)"/>
+<path class="edge" d="M534,791 L550,791 Q558,791 558,799 L558,1003 Q558,1011 566,1011 L648,1011" marker-end="url(#ah)"/>
+<path class="edge" d="M518.7,1125 L550,1125 Q558,1125 558,1117 L558,1083 Q558,1075 566,1075 L648,1075" marker-end="url(#ah)"/>
+<path class="edge" d="M518.7,1139 L648,1139" marker-end="url(#ah)"/>
+<path class="edge" d="M518.7,1153 L578,1153 Q586,1153 586,1161 L586,1195 Q586,1203 594,1203 L648,1203" marker-end="url(#ah)"/>
+<path class="edge" d="M518.7,1167 L564,1167 Q572,1167 572,1175 L572,1269 Q572,1277 580,1277 L648,1277" marker-end="url(#ah)"/>
+<path class="edge" d="M518.7,1181 L550,1181 Q558,1181 558,1189 L558,1343 Q558,1351 566,1351 L648,1351" marker-end="url(#ah)"/>
+<path class="edge" d="M522.6,1544 L550,1544 Q558,1544 558,1536 L558,1423 Q558,1415 566,1415 L648,1415" marker-end="url(#ah)"/>
+<path class="edge" d="M522.6,1559 L564,1559 Q572,1559 572,1551 L572,1497 Q572,1489 580,1489 L648,1489" marker-end="url(#ah)"/>
+<path class="edge" d="M522.6,1573 L648,1573" marker-end="url(#ah)"/>
+<path class="edge" d="M522.6,1587 L578,1587 Q586,1587 586,1595 L586,1639 Q586,1647 594,1647 L648,1647" marker-end="url(#ah)"/>
+<path class="edge" d="M522.6,1601 L564,1601 Q572,1601 572,1609 L572,1713 Q572,1721 580,1721 L648,1721" marker-end="url(#ah)"/>
+<path class="edge" d="M522.6,1616 L550,1616 Q558,1616 558,1624 L558,1787 Q558,1795 566,1795 L648,1795" marker-end="url(#ah)"/>
+<path class="edge" d="M525.6,2029 L550,2029 Q558,2029 558,2021 L558,1877 Q558,1869 566,1869 L648,1869" marker-end="url(#ah)"/>
+<path class="edge" d="M525.6,2043 L564,2043 Q572,2043 572,2035 L572,1951 Q572,1943 580,1943 L648,1943" marker-end="url(#ah)"/>
+<path class="edge" d="M525.6,2057 L578,2057 Q586,2057 586,2049 L586,2015 Q586,2007 594,2007 L648,2007" marker-end="url(#ah)"/>
+<path class="edge" d="M525.6,2071 L648,2071" marker-end="url(#ah)"/>
+<path class="edge" d="M525.6,2085 L606,2085 Q614,2085 614,2093 L614,2127 Q614,2135 622,2135 L648,2135" marker-end="url(#ah)"/>
+<path class="edge" d="M525.6,2099 L592,2099 Q600,2099 600,2107 L600,2201 Q600,2209 608,2209 L648,2209" marker-end="url(#ah)"/>
+<path class="edge" d="M525.6,2113 L578,2113 Q586,2113 586,2121 L586,2275 Q586,2283 594,2283 L648,2283" marker-end="url(#ah)"/>
+<path class="edge" d="M525.6,2127 L564,2127 Q572,2127 572,2135 L572,2339 Q572,2347 580,2347 L648,2347" marker-end="url(#ah)"/>
+<path class="edge" d="M525.6,2141 L550,2141 Q558,2141 558,2149 L558,2403 Q558,2411 566,2411 L648,2411" marker-end="url(#ah)"/>
+<rect class="node" x="24" y="387" width="176" height="184" rx="6"/><text class="name" x="112" y="482.8" text-anchor="middle">/settings (tree root)</text>
+<rect class="node" x="310" y="24" width="200" height="60" rx="6"/><text class="name" x="410" y="48.3" text-anchor="middle">What's New — action, if</text><text class="name" x="410" y="67.3" text-anchor="middle">enableWhatsNew</text>
+<rect class="node" x="310" y="108" width="200" height="60" rx="6"/><text class="name" x="410" y="132.3" text-anchor="middle">Time tunnel — action, if</text><text class="name" x="410" y="151.3" text-anchor="middle">enableTimeTunnel</text>
+<rect class="node" x="310" y="192" width="116" height="40" rx="6"/><text class="name" x="368" y="215.8" text-anchor="middle">Onboarding</text>
+<rect class="node" x="310" y="256" width="228" height="60" rx="6"/><text class="name" x="424" y="280.3" text-anchor="middle">Sections — the app-section</text><text class="name" x="424" y="299.3" text-anchor="middle">toggles</text>
+<rect class="node" x="441.2" y="340" width="64" height="72" rx="6"/><text class="name" x="473.2" y="379.8" text-anchor="middle">AI</text>
+<rect class="node" x="425.2" y="436" width="84" height="72" rx="6"/><text class="name" x="467.2" y="475.8" text-anchor="middle">Agents</text>
+<rect class="node" x="310" y="532" width="96" height="40" rx="6"/><text class="name" x="358" y="555.8" text-anchor="middle">Daily OS</text>
+<rect class="node" x="338" y="693" width="196" height="112" rx="6"/><text class="name" x="436" y="752.8" text-anchor="middle">Sync — if enableMatrix</text>
+<rect class="node" x="406.7" y="1111" width="112" height="84" rx="6"/><text class="name" x="462.7" y="1156.8" text-anchor="middle">Definitions</text>
+<rect class="node" x="402.6" y="1530" width="120" height="100" rx="6"/><text class="name" x="462.6" y="1583.8" text-anchor="middle">Preferences</text>
+<rect class="node" x="421.6" y="2015" width="104" height="140" rx="6"/><text class="name" x="473.6" y="2088.8" text-anchor="middle">Advanced</text>
+<rect class="node" x="310" y="2179" width="228" height="60" rx="6"/><text class="name" x="424" y="2203.3" text-anchor="middle">Manual — action, opens the</text><text class="name" x="424" y="2222.3" text-anchor="middle">browser</text>
+<rect class="node" x="648" y="75" width="104" height="40" rx="6"/><text class="name" x="700" y="98.8" text-anchor="middle">Providers</text>
+<rect class="node" x="648" y="139" width="88" height="40" rx="6"/><text class="name" x="692" y="162.8" text-anchor="middle">Models</text>
+<rect class="node" x="648" y="203" width="92" height="40" rx="6"/><text class="name" x="694" y="226.8" text-anchor="middle">Profiles</text>
+<rect class="node" x="648" y="267" width="80" height="40" rx="6"/><text class="name" x="688" y="290.8" text-anchor="middle">Usage</text>
+<rect class="node" x="648" y="331" width="112" height="40" rx="6"/><text class="name" x="704" y="354.8" text-anchor="middle">Templates</text>
+<rect class="node" x="648" y="395" width="108" height="40" rx="6"/><text class="name" x="702" y="418.8" text-anchor="middle">Instances</text>
+<rect class="node" x="648" y="459" width="76" height="40" rx="6"/><text class="name" x="686" y="482.8" text-anchor="middle">Souls</text>
+<rect class="node" x="648" y="523" width="144" height="40" rx="6"/><text class="name" x="720" y="546.8" text-anchor="middle">Pending wakes</text>
+<rect class="node" x="648" y="587" width="92" height="40" rx="6"/><text class="name" x="694" y="610.8" text-anchor="middle">Devices</text>
+<rect class="node" x="648" y="651" width="116" height="40" rx="6"/><text class="name" x="706" y="674.8" text-anchor="middle">This device</text>
+<rect class="node" x="648" y="715" width="120" height="40" rx="6"/><text class="name" x="708" y="738.8" text-anchor="middle">Sync health</text>
+<rect class="node" x="648" y="779" width="72" height="40" rx="6"/><text class="name" x="684" y="802.8" text-anchor="middle">Stats</text>
+<rect class="node" x="648" y="843" width="84" height="40" rx="6"/><text class="name" x="690" y="866.8" text-anchor="middle">Outbox</text>
+<rect class="node" x="648" y="907" width="240" height="60" rx="6"/><text class="name" x="768" y="931.3" text-anchor="middle">Conflicts — URL</text><text class="name" x="768" y="950.3" text-anchor="middle">/settings/advanced/conflicts</text>
+<rect class="node" x="648" y="991" width="176" height="40" rx="6"/><text class="name" x="736" y="1014.8" text-anchor="middle">Matrix maintenance</text>
+<rect class="node" x="648" y="1055" width="112" height="40" rx="6"/><text class="name" x="704" y="1078.8" text-anchor="middle">Categories</text>
+<rect class="node" x="648" y="1119" width="84" height="40" rx="6"/><text class="name" x="690" y="1142.8" text-anchor="middle">Labels</text>
+<rect class="node" x="648" y="1183" width="204" height="40" rx="6"/><text class="name" x="750" y="1206.8" text-anchor="middle">Habits — if enableHabits</text>
+<rect class="node" x="648" y="1247" width="164" height="60" rx="6"/><text class="name" x="730" y="1271.3" text-anchor="middle">Dashboards — if</text><text class="name" x="730" y="1290.3" text-anchor="middle">enableDashboards</text>
+<rect class="node" x="648" y="1331" width="128" height="40" rx="6"/><text class="name" x="712" y="1354.8" text-anchor="middle">Measurables</text>
+<rect class="node" x="648" y="1395" width="96" height="40" rx="6"/><text class="name" x="696" y="1418.8" text-anchor="middle">Theming</text>
+<rect class="node" x="648" y="1459" width="160" height="60" rx="6"/><text class="name" x="728" y="1483.3" text-anchor="middle">Companion — if</text><text class="name" x="728" y="1502.3" text-anchor="middle">enableCompanion</text>
+<rect class="node" x="648" y="1543" width="260" height="60" rx="6"/><text class="name" x="778" y="1567.3" text-anchor="middle">Animations — URL</text><text class="name" x="778" y="1586.3" text-anchor="middle">/settings/advanced/animations</text>
+<rect class="node" x="648" y="1627" width="128" height="40" rx="6"/><text class="name" x="712" y="1650.8" text-anchor="middle">Notifications</text>
+<rect class="node" x="648" y="1691" width="160" height="60" rx="6"/><text class="name" x="728" y="1715.3" text-anchor="middle">Speech — if</text><text class="name" x="728" y="1734.3" text-anchor="middle">enableSpeechTts</text>
+<rect class="node" x="648" y="1775" width="176" height="40" rx="6"/><text class="name" x="736" y="1798.8" text-anchor="middle">Keyboard shortcuts</text>
+<rect class="node" x="648" y="1839" width="168" height="60" rx="6"/><text class="name" x="732" y="1863.3" text-anchor="middle">Config flags — URL</text><text class="name" x="732" y="1882.3" text-anchor="middle">/settings/flags</text>
+<rect class="node" x="648" y="1923" width="84" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="690" y="1946.8" text-anchor="middle">GitHub</text>
+<rect class="node" x="648" y="1987" width="156" height="40" rx="6"/><text class="name" x="726" y="2010.8" text-anchor="middle">Manual language</text>
+<rect class="node" x="648" y="2051" width="156" height="40" rx="6"/><text class="name" x="726" y="2074.8" text-anchor="middle">Logging domains</text>
+<rect class="node" x="648" y="2115" width="140" height="40" rx="6"/><text class="name" x="718" y="2138.8" text-anchor="middle">System health</text>
+<rect class="node" x="648" y="2179" width="200" height="60" rx="6"/><text class="name" x="748" y="2203.3" text-anchor="middle">Health import — phones</text><text class="name" x="748" y="2222.3" text-anchor="middle">only</text>
+<rect class="node" x="648" y="2263" width="128" height="40" rx="6"/><text class="name" x="712" y="2286.8" text-anchor="middle">Maintenance</text>
+<rect class="node" x="648" y="2327" width="172" height="40" rx="6"/><text class="name" x="734" y="2350.8" text-anchor="middle">Onboarding metrics</text>
+<rect class="node" x="648" y="2391" width="76" height="40" rx="6"/><text class="name" x="686" y="2414.8" text-anchor="middle">About</text>
 </svg>

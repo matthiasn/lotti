@@ -5,7 +5,7 @@ description: One flag-gated tree says what settings exist; one route registry sa
 resource: ../../lib/features/settings
 tags: [settings, navigation, tree, routing, forms]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-21T19:35:00Z }
 stale_after: 2027-04-03
 sources:
   - id: settings
@@ -15,7 +15,7 @@ sources:
   - id: tree
     resource: ../../lib/features/settings/domain/settings_tree_data.dart
     title: buildSettingsTree — what exists and which flags gate it
-    last_modified: 2026-10-03
+    last_modified: 2026-12-21
   - id: registry
     resource: ../../lib/features/settings/routing/settings_routes.dart
     title: settingsRoutes — every settings destination, declared once
@@ -210,6 +210,7 @@ A node id must stay one tree segment per level for the same reason:
 ```mermaid
 flowchart LR
   Landing["/settings (tree root)"] --> WhatsNew["What's New — action, if enableWhatsNew"]
+  Landing --> TimeTunnel["Time tunnel — action, if enableTimeTunnel"]
   Landing --> Onboarding["Onboarding"]
   Landing --> Sections["Sections — the app-section toggles"]
   Landing --> AI["AI"]
@@ -271,9 +272,10 @@ explainer tile (`sync-unavailable`). A project opened from a category
 
 AI and Agents have pages of their own on mobile whose tabs are the tree's
 children, so on a phone those children add no page; on desktop each child is a
-panel showing one tab. The two **action** leaves never become pages on either
-surface: `handleSettingsNodeAction` opens the Manual in the browser and What's
-New in its modal.
+panel showing one tab. The three **action** leaves never become pages on either
+surface: `handleSettingsNodeAction` opens the Manual in the browser, What's
+New in its modal, and the [time tunnel](time_tunnel.md) as a full-screen page
+on the root navigator.
 
 # The desktop detail pane
 

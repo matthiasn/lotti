@@ -31,6 +31,14 @@ enum EntryFlag {
   followUpNeeded,
 }
 
+/// How much room the owner gives an entry in the time tunnel's memory
+/// time: a moment that mattered stretches its week, a shrunk one barely
+/// counts. Unset on almost every entry.
+enum MemoryMark {
+  mattered,
+  shrink,
+}
+
 @freezed
 abstract class Metadata with _$Metadata {
   const factory({
@@ -54,6 +62,16 @@ abstract class Metadata with _$Metadata {
     /// its own fields. Left out of the JSON while null, so every other
     /// entry serializes as it did before the field existed.
     @JsonKey(includeIfNull: false) DateTime? purgedAt,
+
+    /// The owner's mark on this entry as a memory, set from an opened card
+    /// in the time tunnel. Left out of the JSON while null, like
+    /// [purgedAt]; a value a newer build wrote and this one does not know
+    /// reads as unset.
+    @JsonKey(
+      includeIfNull: false,
+      unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
+    )
+    MemoryMark? memoryMark,
   }) = _Metadata;
 
   factory fromJson(Map<String, dynamic> json) => _$MetadataFromJson(json);

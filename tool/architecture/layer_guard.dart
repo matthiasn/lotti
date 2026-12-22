@@ -84,6 +84,7 @@ const featureOrder = <String>[
   'daily_os_next',
   'onboarding',
   'system_health',
+  'time_tunnel',
   'settings',
   'relationships',
   'events',

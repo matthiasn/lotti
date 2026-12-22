@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/profiles/model/profile.dart';
@@ -7,6 +8,7 @@ import 'package:lotti/features/profiles/model/profile_context.dart';
 import 'package:lotti/features/profiles/state/profile_providers.dart';
 import 'package:lotti/features/settings/domain/settings_node.dart';
 import 'package:lotti/features/settings/domain/settings_tree_index.dart';
+import 'package:lotti/features/settings/ui/settings_tree_builder.dart';
 import 'package:lotti/features/settings/ui/settings_tree_scope.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -210,6 +212,53 @@ void main() {
         expect(scope.index.findById('advanced/flags'), isNotNull);
         expect(scope.index.findById('definitions'), isNotNull);
         expect(scope.index.findById('definitions/categories'), isNotNull);
+      },
+    );
+
+    testWidgets(
+      'publishes the same tree as the phone, so a flag-gated row cannot be '
+      'missing on desktop',
+      (tester) async {
+        // Regression: the host listed its flags by hand and left out the
+        // newest ones, so a row gated on them showed on phones only.
+        final mockJournalDb = MockJournalDb();
+        when(
+          () => mockJournalDb.watchConfigFlag(any()),
+        ).thenAnswer((_) => Stream.value(true));
+
+        late SettingsTreeScope scope;
+        late List<SettingsNode> shared;
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            SettingsTreeScopeHost(
+              child: Consumer(
+                builder: (context, ref, _) {
+                  scope = SettingsTreeScope.maybeOf(context)!;
+                  shared = watchSettingsTree(context, ref);
+                  return const SizedBox.shrink();
+                },
+              ),
+            ),
+            overrides: [
+              journalDbProvider.overrideWithValue(mockJournalDb),
+            ],
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        List<String> ids(List<SettingsNode> nodes) => [
+          for (final node in nodes) ...[
+            node.id,
+            ...ids(node.children ?? const []),
+          ],
+        ];
+        expect(ids(scope.tree), ids(shared));
+        expect(
+          scope.index.findById('time-tunnel')?.action,
+          SettingsNodeAction.openTimeTunnel,
+        );
+        expect(scope.index.findById('preferences/companion'), isNotNull);
       },
     );
 

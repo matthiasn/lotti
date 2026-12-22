@@ -1,0 +1,137 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+
+/// Depth of one week in calendar time.
+const double tunnelCalendarWeekDepth = 0.75;
+
+/// A routine week with nothing in it.
+const double tunnelBaseWeekWeight = 0.18;
+
+/// No week is deeper than this, however much happened in it.
+const double tunnelMaxWeekWeight = 3.6;
+
+/// Added to a week while a trip is under way.
+const double tunnelTripWeekBonus = 0.25;
+
+/// Added for each moment marked "This one mattered".
+const double tunnelMatteredBonus = 1.2;
+
+/// What a moment marked "Shrink this" weighs.
+const double tunnelShrunkMomentWeight = 0.1;
+
+enum TunnelTimeMode { memory, calendar }
+
+double tunnelSmoothStep(double x) {
+  final t = x.clamp(0.0, 1.0);
+  return t * t * (3 - 2 * t);
+}
+
+/// What one moment adds to its week, with or without the owner's mark.
+double tunnelMomentWeight(TunnelMoment moment, {bool withMark = true}) {
+  if (!withMark) return moment.weight;
+  return switch (moment.mark) {
+    TunnelMark.none => moment.weight,
+    TunnelMark.mattered => moment.weight + tunnelMatteredBonus,
+    TunnelMark.shrink => tunnelShrunkMomentWeight,
+  };
+}
+
+/// Memory-time weight of a week from the weights of its moments.
+double tunnelWeekWeight({
+  required Iterable<double> momentWeights,
+  required bool tripUnderWay,
+}) {
+  var weight = tunnelBaseWeekWeight;
+  for (final w in momentWeights) {
+    weight += w;
+  }
+  if (tripUnderWay) weight += tunnelTripWeekBonus;
+  return math.min(tunnelMaxWeekWeight, weight);
+}
+
+/// Depth of each week in [mode]. With no marks, both modes span the same
+/// total depth; a mark makes memory time longer by what it adds.
+List<double> tunnelWeekDepths(List<TunnelWeek> weeks, TunnelTimeMode mode) {
+  if (mode == TunnelTimeMode.calendar) {
+    return List.filled(weeks.length, tunnelCalendarWeekDepth);
+  }
+  var unmarked = 0.0;
+  for (final week in weeks) {
+    unmarked += week.unmarkedWeight;
+  }
+  if (unmarked <= 0) return List.filled(weeks.length, tunnelCalendarWeekDepth);
+  final scale = weeks.length * tunnelCalendarWeekDepth / unmarked;
+  return [for (final week in weeks) week.weight * scale];
+}
+
+/// The depth of every week boundary: `boundaries[i]` is where week `i`
+/// starts, `boundaries.last` the far end of the year.
+class TunnelDepths {
+  new(List<double> weekDepths)
+    : boundaries = Float64List(weekDepths.length + 1) {
+    for (var i = 0; i < weekDepths.length; i++) {
+      boundaries[i + 1] = boundaries[i] + weekDepths[i];
+    }
+  }
+
+  new _(this.boundaries);
+
+  final Float64List boundaries;
+
+  int get weekCount => boundaries.length - 1;
+
+  double get total => boundaries[weekCount];
+
+  /// Depth at [tau] weeks back: whole weeks plus a linear share of the
+  /// current one.
+  double zOf(double tau) {
+    final n = weekCount;
+    if (n == 0) return 0;
+    final t = tau.clamp(0.0, n.toDouble());
+    final i = math.min(n - 1, t.floor());
+    return boundaries[i] + (t - i) * (boundaries[i + 1] - boundaries[i]);
+  }
+
+  /// The inverse of [zOf], by binary search over the week boundaries.
+  double tauOf(double z) {
+    final n = weekCount;
+    if (n == 0) return 0;
+    final depth = z.clamp(0.0, total);
+    var lo = 0;
+    var hi = n - 1;
+    while (lo < hi) {
+      final mid = (lo + hi) >> 1;
+      if (depth <= boundaries[mid + 1]) {
+        hi = mid;
+      } else {
+        lo = mid + 1;
+      }
+    }
+    final span = boundaries[lo + 1] - boundaries[lo];
+    return span <= 0 ? lo.toDouble() : lo + (depth - boundaries[lo]) / span;
+  }
+
+  /// These depths moved the fraction [k] of the way toward [target]. Returns
+  /// [target] itself once every boundary is within [epsilon] of it.
+  TunnelDepths toward(
+    TunnelDepths target,
+    double k, {
+    double epsilon = 1e-4,
+  }) {
+    if (target.weekCount != weekCount) return target;
+    final next = Float64List(boundaries.length);
+    var moving = false;
+    for (var i = 1; i < boundaries.length; i++) {
+      final delta = target.boundaries[i] - boundaries[i];
+      if (delta.abs() > epsilon) {
+        next[i] = boundaries[i] + delta * k.clamp(0.0, 1.0);
+        moving = true;
+      } else {
+        next[i] = target.boundaries[i];
+      }
+    }
+    return moving ? TunnelDepths._(next) : target;
+  }
+}

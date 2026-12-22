@@ -39,7 +39,11 @@ List<Override> _flags({
   bool whatsNew = false,
   bool speechTts = false,
   bool companion = false,
+  bool timeTunnel = false,
 }) => [
+  configFlagProvider(
+    enableTimeTunnelFlag,
+  ).overrideWith((ref) => Stream.value(timeTunnel)),
   configFlagProvider(
     enableAiSummaryTtsFlag,
   ).overrideWith((ref) => Stream.value(speechTts)),
@@ -200,6 +204,26 @@ void main() {
     // Always-on definition leaves remain.
     expect(ids.contains('definitions/categories'), isTrue);
     expect(ids.contains('definitions/measurables'), isTrue);
+  });
+
+  testWidgets('the time tunnel row is absent while its flag is off', (
+    tester,
+  ) async {
+    final ids = _ids(await _buildTree(tester, overrides: _flags()));
+    expect(ids, isNot(contains('time-tunnel')));
+  });
+
+  testWidgets('the time tunnel row appears when its flag is on', (
+    tester,
+  ) async {
+    final tree = await _buildTree(
+      tester,
+      overrides: _flags(timeTunnel: true),
+    );
+    final tunnel = tree.firstWhere((n) => n.id == 'time-tunnel');
+    expect(tunnel.title, 'Time tunnel');
+    expect(tunnel.desc, 'Drift back through your last year');
+    expect(tunnel.action, SettingsNodeAction.openTimeTunnel);
   });
 
   testWidgets('whats-new is absent when its flag is off', (tester) async {

@@ -330,7 +330,11 @@ class ProjectRepository {
         }
       }
 
-      final updatedMeta = await _persistenceLogic.updateMetadata(project.meta);
+      final updatedMeta = await _persistenceLogic.updateMetadata(
+        // No editor sets the mark, so a snapshot taken before it was set
+        // must not take it back.
+        project.meta.copyWith(memoryMark: persisted.meta.memoryMark),
+      );
       updated = project.copyWith(meta: updatedMeta);
       final result = await _persistenceLogic.updateDbEntity(updated!);
       if (result ?? false) return true;
