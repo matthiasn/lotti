@@ -33,7 +33,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--format", choices=sorted(FORMATS), default="vertical")
-    ap.add_argument("--world", type=int, choices=range(1, 5), help="only this world, instead of the whole tour")
+    ap.add_argument("--world", type=int, help="only this world and its way out, instead of the whole tour")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--samples", type=int, default=4, help="moments per frame: motion blur; 1 is crisp and fastest")
     ap.add_argument("--still", type=float, metavar="SECONDS", help="save one JPEG of that second of the tour")
@@ -58,6 +58,8 @@ def main() -> int:
         except Exception:
             sys.exit("the worlds did not load:\n  " + "\n  ".join(errors or ["no error was reported"]))
         tour = page.evaluate("tour")
+        if args.world is not None and not 1 <= args.world <= len(tour["worlds"]):
+            sys.exit(f"--world is 1 to {len(tour['worlds'])}: {', '.join(tour['worlds'])}")
 
         def picture(seconds: float) -> bytes:
             url = page.evaluate(FRAME, [seconds, args.samples, args.fps])

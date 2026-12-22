@@ -29,12 +29,13 @@ paused.
 ## Record it
 
 ```sh
+uv run --with playwright playwright install firefox   # once
 uv run --with playwright tools/social_clips/worlds/render.py
 # -> build/social_clips/worlds/four_worlds_vertical.mp4
 ```
 
-`--format landscape` or `square`, `--world 3` for one world alone, `--still
-18.6` for one picture, `--samples 1` for a quick run without motion blur. It
+`--format landscape` or `square`, `--world 3` for one world
+with its flight out into the next, `--still 18.6` for one picture, `--samples 1` for a quick run without motion blur. It
 draws every frame however long that takes, so the clip is smooth on any
 machine. It needs `ffmpeg` and a WebGL 2 window; on a box without a screen
 start one first:
@@ -50,8 +51,9 @@ where the machine keeps up.
 ## Take one further
 
 `core/` is shared, a file in `scenes/` is one world, and `worlds.js` is the
-running order. To keep a single world, keep `core/`, its file and its line in
-`worlds.js`. A world is a function that returns:
+running order. To keep a single world, keep `core/` and its file, and take the
+others out of `worlds.js`, imports included; the buttons follow. Its gate then
+leads back to itself. A world is a function that returns:
 
 | | |
 |---|---|

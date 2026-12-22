@@ -169,7 +169,11 @@ export function lightPlane({ size, color, gain = 1, glsl, clock }) {
   return m;
 }
 
-/** Camera keys `[t, x,y,z, lookX,lookY,lookZ, fov, roll]`, with a breath of handheld. */
+/**
+ * Camera keys `[t, x,y,z, lookX,lookY,lookZ, fov, roll]`, with a breath of handheld.
+ * The last key stops 0.1 short of the gate: nearer than the camera's near plane
+ * (0.05) the gate would be clipped, and the old world would flash up.
+ */
 export function cameraPath(keys, { offset = null, shake = 0.006 } = {}) {
   const at = curve(keys);
   const look = new THREE.Vector3();

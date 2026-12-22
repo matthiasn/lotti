@@ -30,10 +30,10 @@ for (const create of WORLDS) {
 }
 const TOTAL = WORLD_SECONDS * worlds.length;
 
-/** What the engine draws at `seconds` of the tour. */
-function frameAt(seconds, ambient = null) {
+/** What the engine draws at `seconds` of the tour; `drift` is how long it has stood paused. */
+function frameAt(seconds, drift = 0) {
   const { index, t, next } = at(seconds, worlds.length);
-  const shot = (w, time) => ({ world: worlds[w], t: time, ambient: ambient ?? time, aim: (c) => worlds[w].aim(c, time) });
+  const shot = (w, time) => ({ world: worlds[w], t: time, ambient: time + drift, aim: (c) => worlds[w].aim(c, time) });
   const left = WORLD_SECONDS - t;
   return {
     shot: { ...shot(index, t), arrival: smooth(PORTAL_SECONDS * 0.55, 0.05, left), rush: smooth(1.5, 0.35, left) + smooth(0.7, 0, t) * 0.7 },
@@ -61,17 +61,23 @@ else live();
 function live() {
   let seconds = Number(query.get('t')) || 0;
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let ambient = 0;
+  let drift = 0; // the things in the air keep moving while the tour stands still
   let free = null; // the world whose camera the visitor has taken
   let last = performance.now();
-  if (!playing) seconds = worlds[0].hero;
+  if (!playing && !query.has('t')) seconds = worlds[0].hero;
 
   const eye = new THREE.PerspectiveCamera(45, 1, 0.05, 400);
   const orbit = new OrbitControls(eye, canvas);
   Object.assign(orbit, { enableDamping: true, dampingFactor: 0.06, minDistance: 0.7, maxDistance: 9, maxPolarAngle: 1.75, enabled: true });
 
   const play = document.querySelector('#play');
-  const buttons = [...document.querySelectorAll('[data-world]')];
+  const buttons = worlds.map(({ name }, i) => {
+    const b = document.createElement('button');
+    b.dataset.world = i + 1;
+    b.append(`${i + 1} `, Object.assign(document.createElement('span'), { textContent: name }));
+    play.before(b);
+    return b;
+  });
   const caption = document.querySelector('#caption');
   const setPlaying = (on) => {
     playing = on;
@@ -85,10 +91,11 @@ function live() {
   orbit.addEventListener('start', () => {
     const { index, t } = at(seconds, worlds.length);
     if (free === index) return;
-    // Pick the camera up exactly where the tour left it.
+    // Pick the camera up exactly where the tour left it, and circle what is
+    // ahead of it, at her distance.
     worlds[index].aim(eye, t);
-    orbit.target.copy(worlds[index].target(t));
-    free = index;
+    const far = Math.min(8, Math.max(1, eye.position.distanceTo(worlds[index].target(t))));
+    eye.getWorldDirection(orbit.target).multiplyScalar(far).add(eye.position);
     setPlaying(false);
     free = index;
   });
@@ -110,20 +117,17 @@ function live() {
   engine.renderer.setAnimationLoop((now) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    ambient += dt;
     if (playing) seconds = (seconds + dt) % TOTAL;
+    else drift += dt;
     const { index, t } = at(seconds, worlds.length);
-    // The things in the air keep moving while the tour stands still.
-    const frame = frameAt(seconds, playing ? null : t + ambient);
-    if (playing) ambient = 0;
+    const frame = frameAt(seconds, drift);
     if (free !== null) {
-      orbit.target.lerp(worlds[index].target(t), 0.05);
       orbit.update();
       Object.assign(frame.shot, { rush: 0, arrival: 0, focus: eye.position.distanceTo(orbit.target), aim: (c) => {
         c.position.copy(eye.position);
         c.quaternion.copy(eye.quaternion);
         c.up.copy(eye.up);
-        c.fov = 45;
+        c.fov = eye.fov;
       } });
       frame.next = null;
     }
