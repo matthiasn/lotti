@@ -1,6 +1,8 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-22
+* **Update**: [Time tunnel](features/time_tunnel.md) — the day in focus opens
+  above the year strip, and the strip's bars are the tracked time per category.
 * **Update**: [Time tunnel](features/time_tunnel.md) — categories are threads
   as wide as their tracked time, with projects and trips branching off them;
   a thread's place is stored.

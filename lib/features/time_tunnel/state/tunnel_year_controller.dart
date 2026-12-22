@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
@@ -53,6 +54,16 @@ final tunnelMarkSavesProvider = Provider<TunnelMarkSaves>(
   TunnelMarkSaves.new,
   name: 'tunnelMarkSavesProvider',
 );
+
+/// What the time of one day was tracked on.
+final FutureProviderFamily<List<TunnelDayEntry>, DateTime>
+tunnelDayEntriesProvider = FutureProvider.autoDispose
+    .family<List<TunnelDayEntry>, DateTime>((ref, day) async {
+      // A day that is only passed on the way to another is not read.
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      if (!ref.mounted) return const [];
+      return ref.read(timeTunnelRepositoryProvider).loadDay(day);
+    }, name: 'tunnelDayEntriesProvider');
 
 /// The year the tunnel shows: read once when the screen opens, then rebuilt
 /// in memory whenever the owner marks a memory, so the week stretches at

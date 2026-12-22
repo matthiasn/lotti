@@ -31769,12 +31769,6 @@ abstract class AppLocalizations {
   /// **'The year could not be read on this device.'**
   String get timeTunnelLoadError;
 
-  /// No description provided for @timeTunnelMarkNote.
-  ///
-  /// In en, this message translates to:
-  /// **'A memory that mattered gets more room. A quiet one stays a point of light until you tap it.'**
-  String get timeTunnelMarkNote;
-
   /// No description provided for @timeTunnelMattered.
   ///
   /// In en, this message translates to:
@@ -31798,6 +31792,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next memory'**
   String get timeTunnelNextMemory;
+
+  /// No description provided for @timeTunnelNothingTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'No time tracked'**
+  String get timeTunnelNothingTracked;
 
   /// No description provided for @timeTunnelOpenEvent.
   ///
@@ -31828,6 +31828,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quiet memory'**
   String get timeTunnelQuietMemory;
+
+  /// No description provided for @timeTunnelShowDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the day'**
+  String get timeTunnelShowDay;
 
   /// No description provided for @timeTunnelStepsPerDay.
   ///
@@ -31870,6 +31876,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time tunnel'**
   String get timeTunnelTitle;
+
+  /// No description provided for @timeTunnelTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} tracked'**
+  String timeTunnelTracked(String time);
 
   /// No description provided for @timeTunnelWeeksBack.
   ///

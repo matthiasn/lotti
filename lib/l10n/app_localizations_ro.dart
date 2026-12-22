@@ -19570,10 +19570,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Anul nu a putut fi citit pe acest dispozitiv.';
 
   @override
-  String get timeTunnelMarkNote =>
-      'O amintire importantă primește mai mult spațiu. Una discretă rămâne un punct de lumină până când o atingeți.';
-
-  @override
   String get timeTunnelMattered => 'Aceasta a contat';
 
   @override
@@ -19584,6 +19580,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelNextMemory => 'Amintirea următoare';
+
+  @override
+  String get timeTunnelNothingTracked => 'Niciun timp înregistrat';
 
   @override
   String get timeTunnelOpenEvent => 'Deschideți evenimentul';
@@ -19600,6 +19599,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelQuietMemory => 'Amintire discretă';
+
+  @override
+  String get timeTunnelShowDay => 'Afișați ziua';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -19659,6 +19661,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelTitle => 'Tunelul timpului';
+
+  @override
+  String timeTunnelTracked(String time) {
+    return '$time înregistrate';
+  }
 
   @override
   String timeTunnelWeeksBack(int count) {

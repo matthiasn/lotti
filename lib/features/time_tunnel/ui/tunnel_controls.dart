@@ -4,8 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/insights/ui/widgets/insights_format.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -48,7 +48,7 @@ class TunnelReadout extends StatelessWidget {
               (motion.isRiding
                       ? DateFormat.yMMM(locale)
                       : DateFormat.yMMMd(locale))
-                  .format(scene.year.dateAt(tau)),
+                  .format(scene.year.dayAt(tau)),
               style: styles.heading.heading3.copyWith(
                 color: tokens.colors.text.highEmphasis,
               ),
@@ -90,60 +90,9 @@ class TunnelReadout extends StatelessWidget {
   }
 }
 
-/// Where the tracked time of the week in focus went: the projects that make up
-/// its bar on the strip below, by name, colour and time.
-class TunnelWeekTimeLine extends StatelessWidget {
-  const new({required this.scene, required this.motion, super.key});
-
-  final TunnelScene scene;
-  final TunnelMotionController motion;
-
-  /// More names than this do not fit on one line of a phone.
-  static const int _most = 2;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final style = tokens.typography.styles.others.caption.copyWith(
-      color: tokens.colors.text.highEmphasis,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    return ListenableBuilder(
-      listenable: motion,
-      builder: (context, _) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (final (index, (:current, :seconds))
-              in scene.timeAt(motion.tau).take(_most).indexed) ...[
-            if (index > 0) SizedBox(width: tokens.spacing.step4),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: current.color,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox.square(dimension: tokens.spacing.step3),
-            ),
-            SizedBox(width: tokens.spacing.step2),
-            Flexible(
-              child: Text(
-                current.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: style,
-              ),
-            ),
-            SizedBox(width: tokens.spacing.step2),
-            Text(formatDurationCompact(seconds), style: style),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 /// The whole year at a glance: one bar per week, as wide as the week is
 /// deep, so the playhead always matches the bars, as high as the time tracked
-/// in it, and in the colours of the projects that took it. Drag along it to
+/// in it, and in the colours of the categories that took it. Drag along it to
 /// jump.
 class TunnelYearStrip extends StatelessWidget {
   const new({
@@ -172,7 +121,7 @@ class TunnelYearStrip extends StatelessWidget {
           builder: (context, child) {
             String dateAt(double tau) => DateFormat.yMMMd(
               locale,
-            ).format(scene.year.dateAt(tau.clamp(0.0, motion.maxTau)));
+            ).format(scene.year.dayAt(tau.clamp(0.0, motion.maxTau)));
             return Semantics(
               slider: true,
               label: context.messages.timeTunnelYearStripLabel,
@@ -237,6 +186,9 @@ class TunnelYearStripPainter extends CustomPainter {
 
     final weeks = scene.year.weeks;
     final paint = Paint();
+    Color colorOf(TunnelCurrent? category) => category == null
+        ? style.light.withValues(alpha: 0.4)
+        : style.lifted(category.color, 0.12);
     final hours = [
       for (final week in scene.weekTimes)
         week.fold(0, (sum, time) => sum + time.seconds),
@@ -267,16 +219,16 @@ class TunnelYearStripPainter extends CustomPainter {
                     .season(scene.year.dateAt(i + 0.5))
                     .crest
                     .withValues(alpha: 0.4)
-              : style.lifted(times.last.current.color, 0.12),
+              : colorOf(times.last.category),
       );
       var bottom = barsHeight;
-      for (final (:current, :seconds) in times.take(
+      for (final (:category, :seconds) in times.take(
         math.max(0, times.length - 1),
       )) {
         final part = height * seconds / hours[i];
         canvas.drawRect(
           Rect.fromLTWH(left, bottom - part, wide, part),
-          paint..color = style.lifted(current.color, 0.12),
+          paint..color = colorOf(category),
         );
         bottom -= part;
       }

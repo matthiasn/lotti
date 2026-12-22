@@ -1,0 +1,325 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/theme/design_system_theme.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/test_app.dart';
+import '../test_utils.dart';
+
+const _blue = Color(0xFF7FA8FF);
+const _pink = Color(0xFFF27DB5);
+const _mint = Color(0xFF5ED4B7);
+
+void main() {
+  final day = DateTime(2026, 12, 21);
+  late TunnelScene scene;
+  late TunnelMotionController motion;
+  late List<TunnelDayDetail> asked;
+  late List<String> went;
+  late List<String> opened;
+
+  TunnelCurrent current(
+    String id,
+    String name,
+    Color color, {
+    TunnelCurrentKind kind = TunnelCurrentKind.thread,
+    List<DateTime> contacts = const [],
+  }) => TunnelCurrent(
+    id: id,
+    name: name,
+    kind: kind,
+    color: color,
+    home: Offset.zero,
+    contacts: contacts,
+  );
+  TunnelMoment moment(String id, DateTime at, {TunnelMark? mark}) =>
+      TunnelMoment(
+        id: id,
+        at: at,
+        title: 'Event $id',
+        cue: '',
+        weight: 0.5,
+        mark: mark ?? TunnelMark.none,
+      );
+
+  TunnelYear yearOf(Map<DateTime, Map<String?, int>> days) => TunnelYear(
+    now: penguinTunnelNow,
+    weeks: List.filled(
+      3,
+      const TunnelWeek(
+        weight: 1,
+        unmarkedWeight: 1,
+        goalLevel: 0.5,
+        goalValue: null,
+      ),
+    ),
+    currents: [
+      current('colony', 'Colony', _blue),
+      current('kitchen', 'Kitchen', _pink),
+      current('choir', 'Choir', _mint),
+      current(
+        'pebble',
+        'Pebble',
+        _mint,
+        kind: TunnelCurrentKind.person,
+        contacts: [day.add(const Duration(hours: 9))],
+      ),
+      current(
+        'flaps',
+        'Sir Flaps-a-Lot',
+        _mint,
+        kind: TunnelCurrentKind.person,
+        contacts: [DateTime(2026, 12, 18)],
+      ),
+    ],
+    moments: [
+      moment('feast', day.add(const Duration(hours: 18))),
+      moment(
+        'quarrel',
+        day.add(const Duration(hours: 19)),
+        mark: TunnelMark.quiet,
+      ),
+      moment('dive', DateTime(2026, 12, 19)),
+    ],
+    daySeconds: days,
+  );
+  final busy = yearOf({
+    day: {'colony': 5400, 'kitchen': 7200, 'choir': 600, null: 300},
+    DateTime(2026, 12, 14): {'choir': 3600},
+  });
+
+  Future<void> pump(
+    WidgetTester tester,
+    TunnelDayDetail detail, {
+    TunnelYear? year,
+    List<TunnelDayEntry> entries = const [],
+    double width = 358,
+  }) async {
+    scene = TunnelScene(year ?? busy, freeMomentColor: _blue);
+    motion = TunnelMotionController(vsync: tester)..setWeeks(scene.year.weeks);
+    addTearDown(motion.dispose);
+    asked = [];
+    went = [];
+    opened = [];
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: width,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TunnelDayPanel(
+                    scene: scene,
+                    motion: motion,
+                    detail: detail,
+                    onDetail: asked.add,
+                    fullHeight: 500,
+                    onOpenMoment: (placed) => opened.add(placed.moment.id),
+                    goTo: (path) => path.startsWith('/journal')
+                        ? null
+                        : () => went.add(path),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        theme: DesignSystemTheme.dark(),
+        overrides: [
+          tunnelDayEntriesProvider.overrideWith(
+            (ref, of) async => of == day ? entries : const [],
+          ),
+        ],
+      ),
+    );
+    // The panel has grown to its size.
+    await tester.pumpAndSettle();
+  }
+
+  List<String?> texts(WidgetTester tester) => [
+    for (final text in tester.widgetList<Text>(find.byType(Text))) text.data,
+  ];
+  List<Color?> dots(WidgetTester tester) => [
+    for (final box in tester.widgetList<DecoratedBox>(
+      find.descendant(
+        of: find.byType(TunnelDayPanel),
+        matching: find.byType(DecoratedBox),
+      ),
+    ))
+      if (box.decoration case BoxDecoration(
+        shape: BoxShape.circle,
+        :final color,
+      ))
+        color,
+  ];
+
+  group('the line', () {
+    testWidgets('names the two largest categories of the day in focus', (
+      tester,
+    ) async {
+      await pump(tester, TunnelDayDetail.line);
+      expect(texts(tester), ['Kitchen', 'Colony']);
+      expect(dots(tester), [_pink, _blue]);
+
+      motion.stepWeeks(1);
+      await tester.pump();
+      // Dec 15 has nothing; the day before it does.
+      expect(texts(tester), ['No time tracked']);
+      motion.jumpTo(
+        scene.moments.singleWhere((placed) => placed.moment.id == 'feast'),
+      );
+      await tester.pumpAndSettle();
+      expect(texts(tester), ['Kitchen', 'Colony']);
+    });
+
+    testWidgets('asks for the summary when tapped, and says so', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, TunnelDayDetail.line);
+      final line = find.byKey(const ValueKey('timeTunnelShowDay'));
+      expect(
+        tester.getSemantics(line),
+        isSemantics(isButton: true, hint: 'Show the day', hasTapAction: true),
+      );
+      await tester.tap(line);
+      expect(asked, [TunnelDayDetail.summary]);
+      semantics.dispose();
+    });
+
+    testWidgets('is not there in a year without tracked time', (tester) async {
+      await pump(tester, TunnelDayDetail.line, year: yearOf(const {}));
+      expect(find.byType(Text), findsNothing);
+    });
+  });
+
+  group('the summary', () {
+    testWidgets('has every category with its time, under their total', (
+      tester,
+    ) async {
+      await pump(tester, TunnelDayDetail.summary);
+      expect(texts(tester), [
+        '3h 45m tracked',
+        'Kitchen',
+        '2h',
+        'Colony',
+        '1h 30m',
+        'Choir',
+        '10m',
+        'Uncategorized',
+        '5m',
+      ]);
+      // The bar: each as wide as its share.
+      final bar = tester
+          .widgetList<ColoredBox>(
+            find.descendant(
+              of: find.byType(ClipRRect),
+              matching: find.byType(ColoredBox),
+            ),
+          )
+          .map((box) => box.color)
+          .toList();
+      expect(bar.take(3), [_pink, _blue, _mint]);
+      expect(find.byType(InkWell), findsWidgets);
+    });
+
+    testWidgets('grows and shrinks by its buttons and by a drag', (
+      tester,
+    ) async {
+      await pump(tester, TunnelDayDetail.summary);
+      await tester.tap(find.byKey(const ValueKey('timeTunnelDayMore')));
+      await tester.tap(find.byKey(const ValueKey('timeTunnelDayLess')));
+      final head = find.text('3h 45m tracked');
+      await tester.fling(head, const Offset(0, -60), 800);
+      await tester.fling(head, const Offset(0, 60), 800);
+      expect(asked, [
+        TunnelDayDetail.full,
+        TunnelDayDetail.line,
+        TunnelDayDetail.full,
+        TunnelDayDetail.line,
+      ]);
+    });
+
+    testWidgets('of a day without tracked time says so', (tester) async {
+      await pump(
+        tester,
+        TunnelDayDetail.summary,
+        year: yearOf({
+          DateTime(2026, 12, 14): {'choir': 3600},
+        }),
+      );
+      expect(texts(tester), ['No time tracked']);
+    });
+  });
+
+  group('all of it', () {
+    const entries = <TunnelDayEntry>[
+      (
+        id: 'menu',
+        title: 'Plan the feast menu',
+        categoryId: 'kitchen',
+        isTask: true,
+        seconds: 5400,
+      ),
+      (
+        id: 'soup',
+        title: 'Soup for twelve',
+        categoryId: 'kitchen',
+        isTask: false,
+        seconds: 1800,
+      ),
+      (
+        id: 'stray',
+        title: 'Sweep the landing pad',
+        categoryId: null,
+        isTask: true,
+        seconds: 300,
+      ),
+    ];
+
+    testWidgets('has the events, people and tasks of that day only', (
+      tester,
+    ) async {
+      await pump(tester, TunnelDayDetail.full, entries: entries);
+      expect(texts(tester), [
+        '3h 45m tracked',
+        'Event feast',
+        'Pebble',
+        'Kitchen',
+        '2h',
+        'Plan the feast menu',
+        '1h 30m',
+        'Soup for twelve',
+        '30m',
+        'Colony',
+        '1h 30m',
+        'Choir',
+        '10m',
+        'Uncategorized',
+        '5m',
+        'Sweep the landing pad',
+        '5m',
+      ]);
+    });
+
+    testWidgets('leads to each original it can open', (tester) async {
+      await pump(tester, TunnelDayDetail.full, entries: entries);
+      await tester.tap(find.text('Event feast'));
+      expect(opened, ['feast']);
+      await tester.tap(find.text('Pebble'));
+      await tester.tap(find.text('Plan the feast menu'));
+      // Its tab is off.
+      await tester.tap(find.text('Soup for twelve'));
+      expect(went, ['/people/pebble', '/tasks/menu']);
+      await tester.tap(find.byKey(const ValueKey('timeTunnelDayLess')));
+      expect(asked, [TunnelDayDetail.summary]);
+    });
+  });
+}

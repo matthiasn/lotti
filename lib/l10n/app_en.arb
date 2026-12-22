@@ -13056,16 +13056,17 @@
   "timeTunnelHint": "Pull down to drift back",
   "timeTunnelKeepQuiet": "Keep this quiet",
   "timeTunnelLoadError": "The year could not be read on this device.",
-  "timeTunnelMarkNote": "A memory that mattered gets more room. A quiet one stays a point of light until you tap it.",
   "timeTunnelMattered": "This one mattered",
   "timeTunnelModeCalendar": "Calendar",
   "timeTunnelModeMemory": "Memory",
   "timeTunnelNextMemory": "Next memory",
+  "timeTunnelNothingTracked": "No time tracked",
   "timeTunnelOpenEvent": "Open event",
   "timeTunnelOpenProject": "Open project",
   "timeTunnelPlay": "Play my year",
   "timeTunnelQuieted": "Kept quiet. It stays a point of light until you tap it.",
   "timeTunnelQuietMemory": "Quiet memory",
+  "timeTunnelShowDay": "Show the day",
   "timeTunnelStepsPerDay": "Avg. {steps} steps a day",
   "@timeTunnelStepsPerDay": {
     "placeholders": {
@@ -13108,6 +13109,14 @@
   },
   "timeTunnelThisWeek": "This week",
   "timeTunnelTitle": "Time tunnel",
+  "timeTunnelTracked": "{time} tracked",
+  "@timeTunnelTracked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "timeTunnelWeeksBack": "{count, plural, =1{One week back} other{{count} weeks back}}",
   "@timeTunnelWeeksBack": {
     "placeholders": {

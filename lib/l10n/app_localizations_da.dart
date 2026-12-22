@@ -19197,10 +19197,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelLoadError => 'Året kunne ikke læses på denne enhed.';
 
   @override
-  String get timeTunnelMarkNote =>
-      'Et vigtigt minde får mere plads. Et hvilende minde bliver ved med at være et lyspunkt, indtil du trykker på det.';
-
-  @override
   String get timeTunnelMattered => 'Det her betød noget';
 
   @override
@@ -19211,6 +19207,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelNextMemory => 'Næste minde';
+
+  @override
+  String get timeTunnelNothingTracked => 'Ingen tid registreret';
 
   @override
   String get timeTunnelOpenEvent => 'Åbn begivenhed';
@@ -19227,6 +19226,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelQuietMemory => 'Hvilende minde';
+
+  @override
+  String get timeTunnelShowDay => 'Vis dagen';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -19282,6 +19284,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelTitle => 'Tidstunnel';
+
+  @override
+  String timeTunnelTracked(String time) {
+    return '$time registreret';
+  }
 
   @override
   String timeTunnelWeeksBack(int count) {

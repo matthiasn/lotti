@@ -19465,10 +19465,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Rok se na tomto zařízení nepodařilo načíst.';
 
   @override
-  String get timeTunnelMarkNote =>
-      'Důležitá vzpomínka dostane víc místa. Tichá zůstane světelným bodem, dokud na ni neklepneš.';
-
-  @override
   String get timeTunnelMattered => 'Tohle bylo důležité';
 
   @override
@@ -19479,6 +19475,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelNextMemory => 'Další vzpomínka';
+
+  @override
+  String get timeTunnelNothingTracked => 'Žádný zaznamenaný čas';
 
   @override
   String get timeTunnelOpenEvent => 'Otevřít událost';
@@ -19495,6 +19494,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelQuietMemory => 'Tichá vzpomínka';
+
+  @override
+  String get timeTunnelShowDay => 'Zobrazit den';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -19558,6 +19560,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelTitle => 'Tunel času';
+
+  @override
+  String timeTunnelTracked(String time) {
+    return 'Zaznamenáno $time';
+  }
 
   @override
   String timeTunnelWeeksBack(int count) {

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
@@ -11,6 +11,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
+import '../../../test_utils/screenshot_harness.dart';
 
 const _pink = Color(0xFFF27DB5);
 
@@ -46,6 +47,9 @@ final Finder _turning = find.byWidgetPredicate(
 );
 
 void main() {
+  // The row fits with the letters of the app, not with those of a test.
+  setUpAll(loadAppFonts);
+
   late List<TunnelMark> marks;
 
   /// The mark as the year has it: changed at once, back when not saved.
@@ -104,8 +108,10 @@ void main() {
     if (settle) await tester.pumpAndSettle();
   }
 
-  DesignSystemButtonVariant variant(WidgetTester tester, Finder button) =>
-      tester.widget<DesignSystemButton>(button).variant;
+  /// The chosen mark is lit; the other is as quiet as the close button.
+  bool chosen(WidgetTester tester, Finder button) =>
+      tester.widget<IconButton>(button).color ==
+      dsTokensDark.colors.interactive.enabled;
 
   testWidgets('leads to the event or the project, where there is a page', (
     tester,
@@ -143,18 +149,35 @@ void main() {
     );
     // The body replaces the cue; it is not shown twice.
     expect(find.text('Eleven seals before breakfast.'), findsNothing);
-    expect(find.text('This one mattered'), findsOneWidget);
-    expect(find.text('Keep this quiet'), findsOneWidget);
-    expect(
-      find.text(
-        'A memory that mattered gets more room. A quiet one stays a point of '
-        'light until you tap it.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.byTooltip('This one mattered'), findsOneWidget);
+    expect(find.byTooltip('Keep this quiet'), findsOneWidget);
     final context = tester.element(find.byType(TunnelOpenedCard));
     expect(Theme.of(context).brightness, Brightness.dark);
     expect(find.byType(TunnelPhoto), findsNothing);
+  });
+
+  testWidgets('keeps the way out, the marks and close on one row', (
+    tester,
+  ) async {
+    await open(tester, _placed(), onGo: () {});
+    final way = tester.getCenter(find.text('Open event'));
+    for (final other in [_mattered, _quiet, find.byTooltip('Close')]) {
+      expect(tester.getCenter(other).dy, closeTo(way.dy, 1));
+      expect(tester.getCenter(other).dx, greaterThan(way.dx));
+    }
+    // Close is at the far edge, away from the way out.
+    final card = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(TunnelOpenedCard),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(
+      card.right - tester.getRect(find.byTooltip('Close')).right,
+      lessThan(24),
+    );
   });
 
   testWidgets('an event with a cover opens under its photo, on any screen', (
@@ -177,7 +200,7 @@ void main() {
   ) async {
     await open(tester, _placed(body: null));
     expect(find.text('Eleven seals before breakfast.'), findsOneWidget);
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
     await open(tester, _placed(body: null, cue: ''));
@@ -212,7 +235,7 @@ void main() {
     await open(tester, _placed(mark: TunnelMark.mattered));
     stored.value = TunnelMark.none;
     await tester.pump();
-    expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
+    expect(chosen(tester, _mattered), isFalse);
     await tester.tap(_mattered);
     await tester.pump();
     expect(marks, [TunnelMark.mattered]);
@@ -222,18 +245,18 @@ void main() {
     tester,
   ) async {
     await open(tester, _placed());
-    expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
-    expect(variant(tester, _quiet), DesignSystemButtonVariant.outlined);
+    expect(chosen(tester, _mattered), isFalse);
+    expect(chosen(tester, _quiet), isFalse);
 
     await tester.tap(_mattered);
     await tester.pump();
     expect(marks, [TunnelMark.mattered]);
-    expect(variant(tester, _mattered), DesignSystemButtonVariant.primary);
+    expect(chosen(tester, _mattered), isTrue);
 
     await tester.tap(_mattered);
     await tester.pump();
     expect(marks, [TunnelMark.mattered, TunnelMark.none]);
-    expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
+    expect(chosen(tester, _mattered), isFalse);
     // Marking keeps the card open.
     expect(find.byType(TunnelOpenedCard), findsOneWidget);
   });
@@ -241,13 +264,13 @@ void main() {
   testWidgets('the two marks replace each other', (tester) async {
     await open(tester, _placed(mark: TunnelMark.mattered));
     // The mark the memory already carries is shown as chosen.
-    expect(variant(tester, _mattered), DesignSystemButtonVariant.primary);
+    expect(chosen(tester, _mattered), isTrue);
 
     await tester.tap(_quiet);
     await tester.pump();
     expect(marks, [TunnelMark.quiet]);
-    expect(variant(tester, _quiet), DesignSystemButtonVariant.primary);
-    expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
+    expect(chosen(tester, _quiet), isTrue);
+    expect(chosen(tester, _mattered), isFalse);
   });
 
   testWidgets('a mark that was not saved goes back to what is stored', (
@@ -262,8 +285,8 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(marks, [TunnelMark.mattered]);
-    expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
-    expect(variant(tester, _quiet), DesignSystemButtonVariant.primary);
+    expect(chosen(tester, _mattered), isFalse);
+    expect(chosen(tester, _quiet), isTrue);
 
     // The same tap again is the same request again.
     save = () async => true;
@@ -271,7 +294,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(marks, [TunnelMark.mattered, TunnelMark.mattered]);
-    expect(variant(tester, _mattered), DesignSystemButtonVariant.primary);
+    expect(chosen(tester, _mattered), isTrue);
   });
 
   testWidgets('one mark is saved at a time', (tester) async {
@@ -282,13 +305,13 @@ void main() {
     await tester.tap(_mattered);
     await tester.pump();
     // Shown at once, while the save is still running.
-    expect(variant(tester, _mattered), DesignSystemButtonVariant.primary);
+    expect(chosen(tester, _mattered), isTrue);
 
     // A tap during the save is dropped, so two saves cannot cross.
     await tester.tap(_quiet);
     await tester.pump();
     expect(marks, [TunnelMark.mattered]);
-    expect(variant(tester, _quiet), DesignSystemButtonVariant.outlined);
+    expect(chosen(tester, _quiet), isFalse);
 
     saving.complete(true);
     await tester.pump();
@@ -305,7 +328,7 @@ void main() {
     save = () => saving.future;
     await tester.tap(_mattered);
     await tester.pump();
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
     saving.complete(false);
@@ -331,7 +354,7 @@ void main() {
     tester,
   ) async {
     await open(tester, _placed());
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(TunnelOpenedCard), findsNothing);
     expect(marks, isEmpty);

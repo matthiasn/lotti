@@ -119,88 +119,61 @@ void main() {
       expect(brightest, greaterThan(0.8));
     });
 
-    test('says where the tracked time of a week went, the most first', () {
-      TunnelCurrent current(String id, List<int> seconds) => TunnelCurrent(
-        id: id,
-        name: id,
-        kind: TunnelCurrentKind.project,
-        color: _white,
-        home: Offset.zero,
-        weekSeconds: seconds,
-      );
-      final scene = TunnelScene(
+    group('the tracked time', () {
+      TunnelScene sceneOf(Map<DateTime, Map<String?, int>> days) => TunnelScene(
         TunnelYear(
           now: penguinTunnelNow,
           weeks: List.filled(3, _week(0.5)),
           currents: [
-            current('ice', [3600, 0]),
-            current('krill', [7200, 0, 60]),
-            // A person has no tracked time.
-            current('pebble', const []),
+            for (final id in ['colony', 'kitchen', 'choir'])
+              TunnelCurrent(
+                id: id,
+                name: id,
+                kind: TunnelCurrentKind.thread,
+                color: _white,
+                home: Offset.zero,
+              ),
           ],
           moments: const [],
+          daySeconds: days,
         ),
         freeMomentColor: _white,
       );
-      List<(String, int)> at(double tau) => [
-        for (final time in scene.timeAt(tau)) (time.current.id, time.seconds),
+      List<(String?, int)> plain(List<TunnelTime> times) => [
+        for (final time in times) (time.category?.id, time.seconds),
       ];
-      expect(at(0.9), [('krill', 7200), ('ice', 3600)]);
-      expect(at(1), isEmpty);
-      expect(at(2.5), [('krill', 60)]);
-      expect(at(-1), at(0));
-      expect(at(40), at(2));
-      expect(_scene([]).timeAt(0), isEmpty);
-    });
+      final monday = DateTime(2026, 12, 21);
+      final tuesday = DateTime(2026, 12, 15);
 
-    test('counts the time of a project once, not again for its category', () {
-      TunnelCurrent current(
-        String id,
-        TunnelCurrentKind kind,
-        List<int> seconds, {
-        Map<String, List<int>> categorySeconds = const {},
-      }) => TunnelCurrent(
-        id: id,
-        name: id,
-        kind: kind,
-        color: _white,
-        home: const Offset(0, -100),
-        weekSeconds: seconds,
-        categorySeconds: categorySeconds,
-      );
-      final scene = TunnelScene(
-        TunnelYear(
-          now: DateTime(2026, 12, 22),
-          weeks: [_week(0.2), _week(0.2)],
-          currents: [
-            current('colony', TunnelCurrentKind.thread, [5000, 3600]),
-            current(
-              'waddle',
-              TunnelCurrentKind.project,
-              [3600, 3600],
-              categorySeconds: const {
-                'colony': [3600, 3600],
-              },
-            ),
-            // On no thread, but its time counts for a category all the same.
-            current(
-              'loose',
-              TunnelCurrentKind.project,
-              [60, 0],
-              categorySeconds: const {
-                'colony': [60, 0],
-              },
-            ),
-          ],
-          moments: const [],
-        ),
-        freeMomentColor: _white,
-      );
-      List<(String, int)> at(double tau) => [
-        for (final time in scene.timeAt(tau)) (time.current.id, time.seconds),
-      ];
-      expect(at(0), [('waddle', 3600), ('colony', 1340), ('loose', 60)]);
-      expect(at(1), [('waddle', 3600)]);
+      test('of a day is all its categories, the most first', () {
+        final scene = sceneOf({
+          monday: {'colony': 60, null: 40, 'choir': 7200, 'hidden': 30},
+        });
+        expect(plain(scene.timeOn(monday)), [
+          ('choir', 7200),
+          // A category that does not show counts with the time without one.
+          (null, 70),
+          ('colony', 60),
+        ]);
+        expect(scene.timeOn(tuesday), isEmpty);
+      });
+
+      test('of a week adds its days, always in the same order', () {
+        final scene = sceneOf({
+          monday: {'choir': 500, 'colony': 10},
+          // The first day of the newest week, and the last of the one before.
+          tuesday: {'colony': 20, null: 5},
+          DateTime(2026, 12, 14): {'kitchen': 9, 'colony': 8},
+          // Outside of the year.
+          DateTime(2025): {'colony': 1},
+          DateTime(2026, 12, 22): {'colony': 1},
+        });
+        expect(scene.weekTimes.map(plain), [
+          [('colony', 30), ('choir', 500), (null, 5)],
+          [('colony', 8), ('kitchen', 9)],
+          isEmpty,
+        ]);
+      });
     });
 
     test('eases between the centres of neighbouring weeks', () {

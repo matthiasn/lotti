@@ -173,41 +173,49 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                             ),
                           ],
                           SizedBox(height: tokens.spacing.step5),
-                          if (widget.onGo case final onGo?) ...[
-                            DesignSystemButton(
-                              label: moment.isSummary
-                                  ? context.messages.timeTunnelOpenProject
-                                  : context.messages.timeTunnelOpenEvent,
-                              onPressed: onGo,
-                            ),
-                            SizedBox(height: tokens.spacing.step3),
-                          ],
-                          Wrap(
-                            spacing: tokens.spacing.step3,
-                            runSpacing: tokens.spacing.step3,
-                            children: [
-                              _markButton(
-                                TunnelMark.mattered,
-                                context.messages.timeTunnelMattered,
-                              ),
-                              _markButton(
-                                TunnelMark.quiet,
-                                context.messages.timeTunnelKeepQuiet,
-                              ),
-                              DesignSystemButton(
-                                label: MaterialLocalizations.of(
-                                  context,
-                                ).closeButtonLabel,
-                                variant: DesignSystemButtonVariant.quiet,
-                                onPressed: () => Navigator.of(context).pop(),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: tokens.spacing.step3),
-                          Text(
-                            context.messages.timeTunnelMarkNote,
-                            style: styles.others.caption.copyWith(
-                              color: tokens.colors.text.mediumEmphasis,
+                          // One row: the way to the original first.
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: tokens.spacing.step3,
+                              runSpacing: tokens.spacing.step3,
+                              children: [
+                                if (widget.onGo case final onGo?)
+                                  DesignSystemButton(
+                                    label: moment.isSummary
+                                        ? context.messages.timeTunnelOpenProject
+                                        : context.messages.timeTunnelOpenEvent,
+                                    onPressed: onGo,
+                                  ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _markButton(
+                                      TunnelMark.mattered,
+                                      context.messages.timeTunnelMattered,
+                                      icon: LottiIcons.star,
+                                      chosen: LottiIconsFilled.star,
+                                    ),
+                                    _markButton(
+                                      TunnelMark.quiet,
+                                      context.messages.timeTunnelKeepQuiet,
+                                      icon: LottiIcons.hidden,
+                                      chosen: LottiIcons.hidden,
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(LottiIcons.close),
+                                      color: tokens.colors.text.mediumEmphasis,
+                                      tooltip: MaterialLocalizations.of(
+                                        context,
+                                      ).closeButtonTooltip,
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -223,18 +231,28 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
     );
   }
 
-  Widget _markButton(TunnelMark mark, String label) => ValueListenableBuilder(
+  Widget _markButton(
+    TunnelMark mark,
+    String label, {
+    required IconData icon,
+    required IconData chosen,
+  }) => ValueListenableBuilder(
     valueListenable: widget.mark,
-    builder: (context, current, _) => Semantics(
-      toggled: current == mark,
-      child: DesignSystemButton(
-        key: ValueKey('timeTunnelMark_${mark.name}'),
-        label: label,
-        variant: current == mark
-            ? DesignSystemButtonVariant.primary
-            : DesignSystemButtonVariant.outlined,
-        onPressed: () => _toggle(mark),
-      ),
-    ),
+    builder: (context, current, _) {
+      final colors = context.designTokens.colors;
+      final isChosen = current == mark;
+      return Semantics(
+        toggled: isChosen,
+        child: IconButton(
+          key: ValueKey('timeTunnelMark_${mark.name}'),
+          icon: Icon(isChosen ? chosen : icon),
+          color: isChosen
+              ? colors.interactive.enabled
+              : colors.text.mediumEmphasis,
+          tooltip: label,
+          onPressed: () => _toggle(mark),
+        ),
+      );
+    },
   );
 }
