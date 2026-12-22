@@ -138,15 +138,30 @@ void main() {
     });
   });
 
-  test('an event weighs more with each recording or photo, up to 1', () {
-    expect(tunnelEventWeight(-2), 0.5);
-    expect(tunnelEventWeight(0), 0.5);
-    expect(tunnelEventWeight(1), 0.6);
-    expect(tunnelEventWeight(2), 0.7);
-    expect(tunnelEventWeight(3), 0.8);
-    expect(tunnelEventWeight(5), closeTo(0.9, 1e-12));
-    expect(tunnelEventWeight(7), 1);
-    expect(tunnelEventWeight(50), 1);
+  test('stars decide what an event weighs', () {
+    expect(tunnelEventWeight(), 0.5);
+    expect(
+      [
+        for (var stars = 1; stars <= 5; stars++)
+          tunnelEventWeight(stars: stars.toDouble()),
+      ],
+      [
+        for (final weight in [0.2, 0.4, 0.6, 0.8, 1.0]) closeTo(weight, 1e-12),
+      ],
+    );
+    // Company adds a little; photos and recordings settle a tie, and no pile
+    // of them outweighs a star.
+    expect(tunnelEventWeight(peopleCount: 1), closeTo(0.6, 1e-12));
+    expect(tunnelEventWeight(peopleCount: 9), closeTo(0.6, 1e-12));
+    expect(tunnelEventWeight(mediaCount: 1), closeTo(0.53, 1e-12));
+    expect(tunnelEventWeight(mediaCount: 50), closeTo(0.59, 1e-12));
+    expect(
+      tunnelEventWeight(stars: 3, mediaCount: 50),
+      lessThan(tunnelEventWeight(stars: 4)),
+    );
+    // Out of range counts as the nearest rating, below nothing as none.
+    expect(tunnelEventWeight(stars: 9), closeTo(1, 1e-12));
+    expect(tunnelEventWeight(stars: -1, mediaCount: -2), 0.5);
   });
 
   test('withMark sets one mark and keeps everything else', () {
@@ -239,7 +254,7 @@ void main() {
       expect(seals.title, 'The far shelf at sunrise');
       expect(seals.cue, 'Eleven seals before breakfast.');
       expect(seals.body, 'Four hours at the far shelf.');
-      expect(seals.weight, closeTo(0.95, 1e-12));
+      expect(seals.weight, closeTo(0.59, 1e-12));
       expect(seals.color, _pink);
       expect(seals.isSummary, isFalse);
       expect(seals.currentId, isNull);
@@ -370,8 +385,8 @@ void main() {
           summary.span,
           DateTime(2026, 5, 14).difference(DateTime(2026, 2, 2)),
         );
-        // A quarter of the busiest project's time: 0.8 + 0.2 * 10 / 40.
-        expect(summary.weight, closeTo(0.85, 1e-12));
+        // A quarter of the busiest project's time: 0.5 + 0.1 * 10 / 40.
+        expect(summary.weight, closeTo(0.525, 1e-12));
         // Archived without being completed: its current ends, no summary.
         expect(year.moments, hasLength(1));
         expect(_current(year, 'shelved').end, DateTime(2026, 8));
@@ -389,7 +404,7 @@ void main() {
             ),
           ],
         );
-        expect(_moment(year, 'quiet').weight, 0.8);
+        expect(_moment(year, 'quiet').weight, 0.5);
         expect(_moment(year, 'quiet').cue, '');
         expect(_current(year, 'quiet').intensity, everyElement(0));
       });
@@ -633,17 +648,17 @@ void main() {
         );
         expect(_moment(year, 'snow').mark, TunnelMark.mattered);
         expect(_moment(year, 'market').mark, TunnelMark.none);
-        expect(year.weeks[0].unmarkedWeight, closeTo(1.28, 1e-12));
-        expect(year.weeks[0].weight, closeTo(2.48, 1e-12));
+        expect(year.weeks[0].unmarkedWeight, closeTo(1.21, 1e-12));
+        expect(year.weeks[0].weight, closeTo(2.41, 1e-12));
         expect(year.weeks[1].weight, year.weeks[1].unmarkedWeight);
       });
 
-      test('"Shrink this" makes its moment count for little', () {
+      test('"Keep this quiet" leaves the week its room', () {
         final year = buildTunnelYear(
           sources.withMark('market', TunnelMark.quiet),
         );
-        expect(year.weeks[0].unmarkedWeight, closeTo(1.28, 1e-12));
-        expect(year.weeks[0].weight, closeTo(0.78, 1e-12));
+        expect(_moment(year, 'market').isQuiet, isTrue);
+        expect(year.weeks[0].weight, year.weeks[0].unmarkedWeight);
       });
 
       test('a summary takes the mark set on its project', () {

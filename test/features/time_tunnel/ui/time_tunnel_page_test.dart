@@ -96,6 +96,36 @@ void main() {
 
   final closeButton = find.byTooltip('Close');
 
+  TunnelCardLayer layer(WidgetTester tester) =>
+      tester.widget(find.byType(TunnelCardLayer));
+
+  void comeTo(WidgetTester tester, String id) {
+    final cards = layer(tester);
+    cards.motion.jumpTo(
+      cards.scene.moments.singleWhere((placed) => placed.moment.id == id),
+    );
+  }
+
+  /// How much of the switch between the two times shows.
+  double controls(WidgetTester tester) => tester
+      .widget<FadeTransition>(
+        find
+            .ancestor(
+              of: find.byType(DsSegmentedToggle<TunnelTimeMode>),
+              matching: find.byType(FadeTransition),
+            )
+            .first,
+      )
+      .opacity
+      .value;
+
+  /// Lets [seconds] of a ride pass, frame by frame.
+  Future<void> fly(WidgetTester tester, double seconds) async {
+    for (var frame = 0; frame < seconds * 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
   testWidgets('opens on now, with the controls over the scene', (tester) async {
     await pump(tester);
 
@@ -474,7 +504,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    await tester.drag(find.byType(TimeTunnelPage), const Offset(0, 60));
+    comeTo(tester, 'snow');
     await tester.pumpAndSettle();
     await tester.tap(find.text('First snow, ridge walk'));
     await tester.pumpAndSettle();
@@ -714,5 +744,154 @@ void main() {
     );
     expect(toggle.right, lessThanOrEqualTo(_phone.width));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Play my year flies to the oldest memory and home, with the '
+      'controls out of the way', (tester) async {
+    await pump(tester);
+    expect(controls(tester), 1);
+    await tester.tap(find.text('Play my year'));
+    await tester.pump();
+    final motion = layer(tester).motion;
+    expect(motion.isRiding, isTrue);
+
+    var furthest = 0.0;
+    var hidden = true;
+    for (var frame = 0; frame < 1200 && motion.isRiding; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      furthest = furthest < motion.tau ? motion.tau : furthest;
+      if (frame > 20 && motion.isRiding) hidden &= controls(tester) == 0;
+    }
+    expect(motion.isRiding, isFalse);
+    expect(hidden, isTrue);
+    final oldest = layer(tester).scene.moments
+        .where((placed) => !placed.moment.isSummary)
+        .last;
+    expect(furthest, closeTo(oldest.tau, 0.5));
+
+    await tester.pumpAndSettle();
+    expect(find.text('This week'), findsOneWidget);
+    expect(controls(tester), 1);
+    expect(find.text('Play my year').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a touch or any key takes over from a ride', (tester) async {
+    for (final takeOver in <Future<void> Function()>[
+      () => tester.tapAt(const Offset(195, 60)),
+      () => tester.sendKeyEvent(LogicalKeyboardKey.enter),
+      () => tester.sendKeyEvent(LogicalKeyboardKey.arrowUp),
+    ]) {
+      await pump(tester);
+      await tester.tap(find.text('Play my year'));
+      await fly(tester, 6);
+      final motion = layer(tester).motion;
+      expect(motion.isRiding, isTrue);
+      final at = motion.cameraZ;
+      expect(at, greaterThan(1));
+
+      await takeOver();
+      await tester.pumpAndSettle();
+      expect(motion.isRiding, isFalse);
+      // It ends where it was, at most a nudge away on the nearest memory.
+      expect(motion.cameraZ, closeTo(at, 0.7));
+      expect(controls(tester), 1);
+      expect(find.byType(TunnelOpenedCard), findsNothing);
+
+      await tester.tap(find.text('Back to today'));
+      await tester.pumpAndSettle();
+      expect(find.text('This week'), findsOneWidget);
+      expect(find.text('Back to today'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('opening a memory stops the travel under it', (tester) async {
+    await pump(tester);
+    final motion = layer(tester).motion..travel(0.2);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(motion.speed, greaterThan(0));
+    await tester.tap(find.text('Winter market with Pebble'));
+    await tester.pump();
+    expect(motion.speed, 0);
+  });
+
+  testWidgets('Calm is a choice that the travel follows', (tester) async {
+    await pump(tester);
+    final motion = layer(tester).motion;
+    expect(motion.calm, isFalse);
+    await tester.tap(find.text('Calm'));
+    await tester.pumpAndSettle();
+    expect(motion.calm, isTrue);
+    expect(motion.sway, 0);
+  });
+
+  testWidgets('with reduced motion the year is walked memory by memory, '
+      'never flown', (tester) async {
+    await pump(tester, reduceMotion: true);
+    final spoken = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<Object?>(
+      SystemChannels.accessibility,
+      (message) async {
+        final said = message! as Map<Object?, Object?>;
+        final data = said['data']! as Map<Object?, Object?>;
+        if (data['message'] case final String text) spoken.add(text);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<Object?>(
+            SystemChannels.accessibility,
+            null,
+          ),
+    );
+    // No flight, so nothing to calm either.
+    expect(find.text('Calm'), findsNothing);
+    final motion = layer(tester).motion;
+
+    await tester.tap(find.text('Play my year'));
+    await tester.pumpAndSettle();
+    expect(motion.isRiding, isFalse);
+    final places = [motion.tau];
+    expect(places.single, greaterThan(0));
+
+    while (find.text('Next memory').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Next memory'));
+      await tester.pumpAndSettle();
+      expect(motion.tau, greaterThan(places.last));
+      places.add(motion.tau);
+    }
+    expect(places.length, greaterThan(4));
+    expect(spoken, hasLength(places.length));
+    expect(spoken.first, 'Winter market with Pebble, Dec 12');
+
+    await tester.tap(find.text('Back to today'));
+    await tester.pumpAndSettle();
+    expect(motion.tau, 0);
+  });
+
+  testWidgets('a long press keeps a memory quiet, and can be undone', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.longPress(find.text('Winter market with Pebble'));
+    await tester.pump();
+    expect(year.marks, [('market', TunnelMark.quiet)]);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('Kept quiet'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    expect(year.marks.last, ('market', TunnelMark.none));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a quiet mark that is not saved says nothing', (tester) async {
+    await pump(tester);
+    year.saves = false;
+    await tester.longPress(find.text('Winter market with Pebble'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(year.marks, [('market', TunnelMark.quiet)]);
+    expect(find.text('Undo'), findsNothing);
   });
 }

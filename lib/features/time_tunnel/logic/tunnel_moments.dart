@@ -229,6 +229,11 @@ const double _takeoverReach = 1.4;
 /// It gives way to a stronger memory closer to it than this.
 const double _takeoverRoom = 0.7;
 
+/// Memories of about one day whose ranks are this close are equals: neither
+/// takes the frame from the other, and they are read side by side.
+const double _equalRank = 0.3;
+const double _oneDay = 0.3;
+
 /// Words alone grow no further than this.
 const double _wordsTakeover = 1.4;
 
@@ -236,7 +241,7 @@ const double _wordsTakeover = 1.4;
 /// takes nearly the full width, or two thirds of the height.
 double tunnelTakeoverScale(TunnelProjection projection, TunnelMoment moment) {
   final size = _cardSize(moment);
-  final width = projection.size.width / projection.unitX;
+  final width = tunnelDesignSize.width * projection.wallSpread;
   final fits = math.min(
     0.92 * width / size.width,
     0.66 * tunnelDesignSize.height / size.height,
@@ -347,7 +352,8 @@ double _claim(TunnelPlacedMoment placed, TunnelPlacement at) =>
     : tunnelSmoothStep(1 - at.depth / _takeoverRoom);
 
 /// The share of a takeover [placed] keeps beside the memories around it: only
-/// the strongest of those close together gets the frame. 0 for a finished
+/// the strongest of those close together gets the frame, and none does among
+/// equals of one day. 0 for a finished
 /// project and a quiet memory.
 double _takeoverShare(
   TunnelPlacedMoment placed,
@@ -364,6 +370,9 @@ double _takeoverShare(
     final apart = (other.depthIn(depths) - z).abs();
     if (apart >= 2 * _takeoverRoom) continue;
     final otherRank = tunnelMomentRank(other.moment);
+    if ((rank - otherRank).abs() < _equalRank) {
+      share *= tunnelSmoothStep((apart - _oneDay) / 0.2);
+    }
     // Of two alike the newer one, which comes first in the list.
     if (otherRank < rank) continue;
     if (otherRank == rank && other.moment.at.isBefore(placed.moment.at)) {

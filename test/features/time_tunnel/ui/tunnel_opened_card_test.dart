@@ -36,7 +36,7 @@ TunnelPlacedMoment _placed({
 );
 
 final Finder _mattered = find.byKey(const ValueKey('timeTunnelMark_mattered'));
-final Finder _shrink = find.byKey(const ValueKey('timeTunnelMark_quiet'));
+final Finder _quiet = find.byKey(const ValueKey('timeTunnelMark_quiet'));
 
 /// A perspective transform: the card turning to face the reader.
 final Finder _turning = find.byWidgetPredicate(
@@ -120,9 +120,12 @@ void main() {
     // The body replaces the cue; it is not shown twice.
     expect(find.text('Eleven seals before breakfast.'), findsNothing);
     expect(find.text('This one mattered'), findsOneWidget);
-    expect(find.text('Shrink this'), findsOneWidget);
+    expect(find.text('Keep this quiet'), findsOneWidget);
     expect(
-      find.text('A mark changes how much room a memory takes in memory time.'),
+      find.text(
+        'A memory that mattered gets more room. A quiet one stays a point of '
+        'light until you tap it.',
+      ),
       findsOneWidget,
     );
     final context = tester.element(find.byType(TunnelOpenedCard));
@@ -170,9 +173,9 @@ void main() {
       textScale: 2,
     );
     expect(tester.takeException(), isNull);
-    await tester.ensureVisible(_shrink);
+    await tester.ensureVisible(_quiet);
     await tester.pumpAndSettle();
-    await tester.tap(_shrink);
+    await tester.tap(_quiet);
     await tester.pump();
     expect(marks, [TunnelMark.quiet]);
   });
@@ -196,7 +199,7 @@ void main() {
   ) async {
     await open(tester, _placed());
     expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
-    expect(variant(tester, _shrink), DesignSystemButtonVariant.outlined);
+    expect(variant(tester, _quiet), DesignSystemButtonVariant.outlined);
 
     await tester.tap(_mattered);
     await tester.pump();
@@ -216,10 +219,10 @@ void main() {
     // The mark the memory already carries is shown as chosen.
     expect(variant(tester, _mattered), DesignSystemButtonVariant.primary);
 
-    await tester.tap(_shrink);
+    await tester.tap(_quiet);
     await tester.pump();
     expect(marks, [TunnelMark.quiet]);
-    expect(variant(tester, _shrink), DesignSystemButtonVariant.primary);
+    expect(variant(tester, _quiet), DesignSystemButtonVariant.primary);
     expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
   });
 
@@ -236,7 +239,7 @@ void main() {
     await tester.pump();
     expect(marks, [TunnelMark.mattered]);
     expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
-    expect(variant(tester, _shrink), DesignSystemButtonVariant.primary);
+    expect(variant(tester, _quiet), DesignSystemButtonVariant.primary);
 
     // The same tap again is the same request again.
     save = () async => true;
@@ -258,14 +261,14 @@ void main() {
     expect(variant(tester, _mattered), DesignSystemButtonVariant.primary);
 
     // A tap during the save is dropped, so two saves cannot cross.
-    await tester.tap(_shrink);
+    await tester.tap(_quiet);
     await tester.pump();
     expect(marks, [TunnelMark.mattered]);
-    expect(variant(tester, _shrink), DesignSystemButtonVariant.outlined);
+    expect(variant(tester, _quiet), DesignSystemButtonVariant.outlined);
 
     saving.complete(true);
     await tester.pump();
-    await tester.tap(_shrink);
+    await tester.tap(_quiet);
     await tester.pump();
     expect(marks, [TunnelMark.mattered, TunnelMark.quiet]);
   });
@@ -295,7 +298,7 @@ void main() {
         .getSemanticsData()
         .flagsCollection
         .isToggled;
-    expect(toggled(_shrink), Tristate.isTrue);
+    expect(toggled(_quiet), Tristate.isTrue);
     expect(toggled(_mattered), Tristate.isFalse);
     expect(find.semantics.byLabel('The far shelf at sunrise'), findsAny);
   });

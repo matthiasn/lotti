@@ -1,5 +1,9 @@
+import 'dart:math' as math;
+
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
@@ -16,6 +20,25 @@ final List<TunnelWeek> _even = List.filled(52, _week(1));
 
 /// A year whose first week is three times as heavy as the others.
 final List<TunnelWeek> _uneven = [_week(3), ...List.filled(51, _week(1))];
+
+TunnelPlacedMoment _memory(
+  String id,
+  double tau, {
+  double weight = 0.5,
+  bool isSummary = false,
+}) => TunnelPlacedMoment(
+  moment: TunnelMoment(
+    id: id,
+    at: DateTime(2026, 12, 22).subtract(Duration(hours: (tau * 168).round())),
+    title: id,
+    cue: '',
+    weight: weight,
+    isSummary: isSummary,
+  ),
+  tau: tau,
+  anchor: Offset.zero,
+  color: const Color(0xFFFFFFFF),
+);
 
 void main() {
   late TunnelMotionController motion;
@@ -59,7 +82,9 @@ void main() {
     final lastWeek = motion.depths.zOf(52) - motion.depths.zOf(51);
     expect(lastWeek, greaterThan(10));
 
-    motion.travel(1000);
+    motion
+      ..travel(1000)
+      ..stop();
     expect(motion.tau, motion.maxTau);
     // At the end, the camera is a fixed depth from the year's far edge.
     expect(motion.depths.total - motion.cameraZ, closeTo(0.3, 1e-9));
@@ -75,18 +100,28 @@ void main() {
   testWidgets('travels by depth and stays inside the year', (tester) async {
     create(tester, _even);
 
-    motion.travel(0.75);
+    motion
+      ..travel(0.75)
+      ..stop();
     expect(motion.tau, closeTo(1, 1e-9));
     expect(motion.hasTravelled, isTrue);
-    expect(notifications, 1);
+    expect(notifications, greaterThan(0));
 
-    motion.travel(-5);
+    motion
+      ..travel(-5)
+      ..stop();
     expect(motion.tau, 0);
     // Already at now: nothing moved, nobody is told.
-    motion.travel(-5);
-    expect(notifications, 2);
+    final before = notifications;
+    motion
+      ..travel(-5)
+      ..stop();
+    expect(notifications, before);
+    expect(motion.isFast, isFalse);
 
-    motion.travel(1000);
+    motion
+      ..travel(1000)
+      ..stop();
     expect(motion.tau, 51.6);
     expect(motion.fraction, closeTo(1 - 51.6 / 52, 1e-9));
   });
@@ -95,9 +130,13 @@ void main() {
     create(tester, _uneven);
     // Week 0 holds 3 of 54 parts of the same total depth.
     const first = 39 * 3 / 54;
-    motion.travel(first / 2);
+    motion
+      ..travel(first / 2)
+      ..stop();
     expect(motion.tau, closeTo(0.5, 1e-9));
-    motion.travel(first / 2 + 39 / 54);
+    motion
+      ..travel(first / 2 + 39 / 54)
+      ..stop();
     expect(motion.tau, closeTo(2, 1e-9));
   });
 
@@ -109,7 +148,9 @@ void main() {
     expect(motion.cameraZ, closeTo(1.4, 1e-9));
     motion.dragBy(-40);
     expect(motion.cameraZ, closeTo(0.84, 1e-9));
-    expect(motion.isAnimating, isFalse);
+    await tester.pumpAndSettle();
+    expect(motion.cameraZ, closeTo(0.84, 1e-9));
+    expect(motion.speed, 0);
   });
 
   testWidgets('a fling carries on and dies away', (tester) async {
@@ -124,7 +165,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
     final early = motion.cameraZ - released;
-    expect(early, closeTo(7 * 0.016, 1e-6));
+    // The exact distance of a decaying speed, not one step of it.
+    expect(early, closeTo(7 / 3 * (1 - math.exp(-3 * 0.016)), 1e-6));
 
     for (var frame = 0; frame < 400; frame++) {
       await tester.pump(const Duration(milliseconds: 16));
@@ -132,7 +174,7 @@ void main() {
     expect(motion.isAnimating, isFalse);
     // Velocity 7 decaying at 3 per second covers 7 / 3 in all, less the
     // tail below the resting speed.
-    expect(motion.cameraZ - released, closeTo(7 / 3, 0.1));
+    expect(motion.cameraZ - released, closeTo(7 / 3, 0.02));
   });
 
   testWidgets('a slow release does not fling', (tester) async {
@@ -141,7 +183,9 @@ void main() {
       ..dragStart()
       ..dragBy(100)
       ..dragEnd(1);
-    expect(motion.isAnimating, isFalse);
+    final released = motion.cameraZ;
+    await tester.pumpAndSettle();
+    expect(motion.cameraZ, released);
   });
 
   testWidgets('a long frame advances the fling by one short step', (
@@ -156,7 +200,10 @@ void main() {
     await tester.pump();
     expect(motion.isAnimating, isTrue);
     await tester.pump(const Duration(seconds: 2));
-    expect(motion.cameraZ, closeTo(7 * 0.05, 1e-6));
+    expect(
+      motion.cameraZ,
+      closeTo(7 / 3 * (1 - math.exp(-3 * 0.05)), 1e-6),
+    );
     await tester.pumpAndSettle();
     expect(motion.tau, greaterThan(1));
   });
@@ -165,6 +212,7 @@ void main() {
     create(tester, _even);
     motion
       ..travel(0.3)
+      ..stop()
       ..dragStart()
       ..dragEnd(-2000);
     await tester.pumpAndSettle();
@@ -173,6 +221,7 @@ void main() {
 
     motion
       ..travel(38)
+      ..stop()
       ..dragStart()
       ..dragEnd(5000);
     await tester.pumpAndSettle();
@@ -201,7 +250,9 @@ void main() {
       ..dragStart()
       ..dragEnd(2000);
     await tester.pump();
-    motion.travel(0.006);
+    motion
+      ..travel(0.006)
+      ..stop();
     await tester.pump(const Duration(milliseconds: 16));
     expect(motion.isAnimating, isFalse);
   });
@@ -210,7 +261,9 @@ void main() {
     tester,
   ) async {
     create(tester, _uneven);
-    motion.travel(39 * 3 / 54);
+    motion
+      ..travel(39 * 3 / 54)
+      ..stop();
     expect(motion.tau, closeTo(1, 1e-9));
     final memoryZ = motion.cameraZ;
 
@@ -241,6 +294,7 @@ void main() {
     create(tester, _even);
     motion
       ..travel(0.75 * 3)
+      ..stop()
       ..setWeeks([_week(2.2, 1), ...List.filled(51, _week(1))]);
     expect(motion.isAnimating, isTrue);
     expect(motion.depths.total, closeTo(39, 1e-9));
@@ -288,16 +342,21 @@ void main() {
       create(tester, deepEnd);
       motion
         ..setReduceMotion(value: reduceMotion)
-        ..travel(1000);
+        ..travel(1000)
+        ..stop();
       final tau = motion.tau;
       motion.mode = TunnelTimeMode.calendar;
       await tester.pumpAndSettle();
       expect(motion.maxTau, lessThan(tau));
       expect(motion.tau, tau);
       // Further back is not possible, and is not a step forward either.
-      motion.travel(0.1);
+      motion
+        ..travel(0.1)
+        ..stop();
       expect(motion.tau, tau);
-      motion.travel(-0.1);
+      motion
+        ..travel(-0.1)
+        ..stop();
       expect(motion.tau, lessThan(tau));
     }
   });
@@ -380,5 +439,209 @@ void main() {
     motion.advance(0.016);
     expect(notifications, 0);
     expect(motion.hasTravelled, isFalse);
+  });
+
+  group('with memories', () {
+    // A week is 0.75 deep: these lie at depth 3, 4.5, 15 and 38.25.
+    final moments = [
+      _memory('near', 4),
+      _memory('project', 6, weight: 5, isSummary: true),
+      _memory('middle', 20),
+      _memory('oldest', 51),
+    ];
+
+    TunnelMotionController withMemories(WidgetTester tester) =>
+        create(tester, _even)..setWeeks(_even, moments: moments);
+
+    Future<void> settle(WidgetTester tester, {required int fps}) async {
+      final frame = Duration(microseconds: 1000000 ~/ fps);
+      for (var i = 0; i < 20 * fps && motion.isAnimating; i++) {
+        await tester.pump(frame);
+      }
+      expect(motion.isAnimating, isFalse);
+    }
+
+    testWidgets('a flick lands on a memory, at any frame rate', (
+      tester,
+    ) async {
+      for (final fps in [30, 60, 120]) {
+        withMemories(tester)
+          ..dragStart()
+          // Would stop 4.67 deep, on the finished project.
+          ..dragEnd(1000);
+        await tester.pump();
+        await settle(tester, fps: fps);
+        expect(motion.tau, closeTo(4, 1e-9), reason: '$fps fps');
+      }
+    });
+
+    testWidgets('a flick to now rests at now, not on the memory near it', (
+      tester,
+    ) async {
+      withMemories(tester)
+        ..jumpTo(moments.first)
+        ..dragStart()
+        ..dragEnd(-3000);
+      await tester.pump();
+      await settle(tester, fps: 60);
+      expect(motion.tau, 0);
+    });
+
+    testWidgets('a slow release settles on a memory right there', (
+      tester,
+    ) async {
+      withMemories(tester)
+        ..jumpToFraction(1 - 3.4 / 39)
+        ..dragStart()
+        ..dragEnd(0);
+      await tester.pump();
+      await settle(tester, fps: 60);
+      expect(motion.tau, closeTo(4, 1e-9));
+      // With none so near it stays where it was let go.
+      motion
+        ..jumpToFraction(1 - 10 / 39)
+        ..dragStart()
+        ..dragEnd(0);
+      await tester.pumpAndSettle();
+      expect(motion.cameraZ, closeTo(10, 1e-9));
+    });
+
+    testWidgets('no flick is faster than the cap, and slower when calm', (
+      tester,
+    ) async {
+      for (final (calm, most) in [
+        (false, TunnelMotionController.maxFlingSpeed),
+        (true, TunnelMotionController.maxCalmFlingSpeed),
+      ]) {
+        create(tester, _even)
+          ..calm = calm
+          ..dragStart()
+          ..dragEnd(90000);
+        expect(motion.speed, closeTo(most, 1e-9));
+        expect(motion.streakSpeed, calm ? 0 : motion.speed);
+        await tester.pumpAndSettle();
+        expect(motion.cameraZ, closeTo(most / 3, 0.02));
+      }
+    });
+
+    testWidgets('fast travel stays fast until it is well below that', (
+      tester,
+    ) async {
+      create(tester, _even)
+        ..dragStart()
+        ..dragEnd(1000);
+      final seen = <(bool, double)>[];
+      motion.addListener(() => seen.add((motion.isFast, motion.speed)));
+      await tester.pumpAndSettle(const Duration(milliseconds: 16));
+      // Fast once, then slow; the change comes at 1.5, not at 4.
+      final lastFast = seen.lastIndexWhere((s) => s.$1);
+      expect(seen.take(lastFast + 1).every((s) => s.$1), isTrue);
+      expect(seen[lastFast].$2, inInclusiveRange(1.5, 1.7));
+      expect(seen.last, (false, 0.0));
+    });
+
+    testWidgets('a ride stops at the memories, never the project, and comes '
+        'home', (tester) async {
+      withMemories(tester).play();
+      expect(motion.isRiding, isTrue);
+      expect(motion.hasTravelled, isTrue);
+      await tester.pump();
+      final slow = <int>{};
+      var furthest = 0.0;
+      for (var i = 0; i < 1500 && motion.isRiding; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+        if (i > 5 && !motion.isFast && motion.isRiding) {
+          slow.add(motion.tau.round());
+        }
+        furthest = math.max(furthest, motion.tau);
+      }
+      expect(motion.isRiding, isFalse);
+      expect(motion.tau, 0);
+      expect(furthest, closeTo(51.2, 0.4));
+      expect(slow, containsAll([4, 20, 51]));
+      expect(slow, isNot(contains(6)));
+      expect(motion.isAnimating, isFalse);
+    });
+
+    testWidgets('a ride can be taken over, and flown home from anywhere', (
+      tester,
+    ) async {
+      withMemories(tester)
+        ..play()
+        ..stopRide();
+      expect(motion.isRiding, isFalse);
+      await tester.pumpAndSettle();
+
+      motion
+        ..jumpTo(moments.last)
+        ..goHome();
+      expect(motion.isRiding, isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(motion.heading, -1);
+      // The wheel takes over too.
+      motion.travel(-0.1);
+      expect(motion.isRiding, isFalse);
+      motion.goHome();
+      await tester.pumpAndSettle(const Duration(milliseconds: 50));
+      expect(motion.tau, 0);
+    });
+
+    testWidgets('there is nothing to play without a memory to stop at', (
+      tester,
+    ) async {
+      create(tester, _even)
+        ..setWeeks(_even, moments: [moments[1]])
+        ..play();
+      expect(motion.canPlay, isFalse);
+      expect(motion.isRiding, isFalse);
+      expect(motion.nextStop, isNull);
+      expect(withMemories(tester).canPlay, isTrue);
+    });
+
+    testWidgets('the memories can be walked one by one', (tester) async {
+      withMemories(tester);
+      final walked = <String>[];
+      while (motion.nextStop != null) {
+        final next = motion.nextStop!;
+        walked.add(next.moment.id);
+        motion.jumpTo(next);
+      }
+      expect(walked, ['near', 'middle', 'oldest']);
+      motion.jumpTo(null);
+      expect(motion.tau, 0);
+    });
+
+    testWidgets('calm straightens the path, at once with reduced motion', (
+      tester,
+    ) async {
+      withMemories(tester).calm = true;
+      expect(motion.sway, 1);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(motion.sway, inExclusiveRange(0, 1));
+      await tester.pumpAndSettle();
+      expect(motion.sway, 0);
+      motion
+        ..setReduceMotion(value: true)
+        ..calm = false;
+      expect(motion.sway, 1);
+      expect(motion.isAnimating, isFalse);
+    });
+
+    testWidgets('reduced motion ends a ride where it is', (tester) async {
+      withMemories(tester).play();
+      await tester.pump();
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      final at = motion.tau;
+      expect(at, greaterThan(0));
+      motion.setReduceMotion(value: true);
+      expect(motion.isRiding, isFalse);
+      expect(motion.isAnimating, isFalse);
+      expect(motion.tau, at);
+    });
   });
 }

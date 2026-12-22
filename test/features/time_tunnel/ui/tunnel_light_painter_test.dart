@@ -145,18 +145,24 @@ void main() {
     expect(names(bench, months), 0);
 
     // Coming closer it is a ribbon ahead, not yet named.
-    bench.motion.travel(0.75 * 24);
+    bench.motion
+      ..travel(0.75 * 24)
+      ..stop();
     expect(ribbons(), 1);
     expect(names(bench, months), 0);
 
     // Inside its life it is named.
-    bench.motion.travel(0.75 * 11);
+    bench.motion
+      ..travel(0.75 * 11)
+      ..stop();
     expect(bench.motion.tau, closeTo(35, 1e-9));
     expect(ribbons(), 1);
     expect(names(bench, months), 1);
 
     // Past its start there is nothing of it ahead.
-    bench.motion.travel(0.75 * 8);
+    bench.motion
+      ..travel(0.75 * 8)
+      ..stop();
     expect(ribbons(), 0);
     expect(names(bench, months), 0);
   });
@@ -231,22 +237,26 @@ void main() {
     expect(_near(thread.to, end.at), isTrue);
 
     // In focus: the card is there, so no point; the thread still ties it.
-    bench.motion.travel(bench.motion.depths.zOf(placed.tau));
+    bench.motion
+      ..travel(bench.motion.depths.zOf(placed.tau))
+      ..stop();
     final near = bench.paint();
     final focused = tunnelLayout(
       bench.scene.moments,
       bench.projection,
       bench.motion.depths,
     )[placed.moment.id]!;
-    expect(focused.scale, 1);
+    expect(focused.scale, closeTo(1.4, 1e-9));
     expect(near.circles.where((c) => _near(c.centre, focused.centre)), isEmpty);
     expect(
       near.lines.singleWhere((l) => _near(l.from, focused.centre)).width,
-      closeTo(1.1, 1e-6),
+      closeTo(1.1 * 1.4, 1e-6),
     );
 
     // Once passed, it is gone altogether.
-    bench.motion.travel(1);
+    bench.motion
+      ..travel(1)
+      ..stop();
     expect(bench.paint().circles, isEmpty);
   });
 
@@ -311,7 +321,9 @@ void main() {
         .lines
         .map((l) => (l.to - l.from).distance)
         .reduce(math.max);
-    bench.motion.travel(6);
+    bench.motion
+      ..travel(6)
+      ..stop();
     final still = longest();
     bench.motion.dragEnd(1200);
     expect(bench.motion.speed, closeTo(16.8, 1e-9));
@@ -353,7 +365,9 @@ void main() {
     final size = bench.labels.names['Project a']!.size;
     var together = 0;
     for (var step = 0; step < 300; step++) {
-      bench.motion.travel(0.1);
+      bench.motion
+        ..travel(0.1)
+        ..stop();
       // The names are painted last, after the months.
       final texts = bench.paint().texts;
       final [a, b] = [
@@ -404,7 +418,9 @@ void main() {
     final open = _Bench(tester, year(withCard: false));
     final covered = _Bench(tester, year(withCard: true));
     for (final bench in [open, covered]) {
-      bench.motion.travel(bench.motion.depths.zOf(4));
+      bench.motion
+        ..travel(bench.motion.depths.zOf(4))
+        ..stop();
     }
     // Six cards of one hour fill the screen, the name's place included.
     expect(covered.paint().texts.length, open.paint().texts.length - 1);
@@ -418,7 +434,9 @@ void main() {
     // Each fades through its own layer.
     expect(canvas.layers, 4);
 
-    bench.motion.travel(0.75 * 30);
+    bench.motion
+      ..travel(0.75 * 30)
+      ..stop();
     expect(bench.paint().texts, isNotEmpty);
   });
 
@@ -440,7 +458,9 @@ void main() {
         bench.paint().texts.length,
       ),
     );
-    bench.motion.travel(12);
+    bench.motion
+      ..travel(12)
+      ..stop();
     expect(bench.paint().meshes, isNotEmpty);
   });
 

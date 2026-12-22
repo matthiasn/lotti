@@ -43,11 +43,34 @@ void main() {
       tunnelMomentWeight(_moment(0.7, TunnelMark.mattered)),
       closeTo(1.9, 1e-12),
     );
-    expect(tunnelMomentWeight(_moment(0.7, TunnelMark.quiet)), 0.1);
+    // A quiet one keeps its room.
+    expect(tunnelMomentWeight(_moment(0.7, TunnelMark.quiet)), 0.7);
     // Without the mark every moment weighs what was computed for it.
     for (final mark in TunnelMark.values) {
       expect(tunnelMomentWeight(_moment(0.7, mark), withMark: false), 0.7);
     }
+  });
+
+  test('a mark ranks before stars, and a photo before words', () {
+    TunnelMoment moment(double weight, {TunnelMark? mark, String? photo}) =>
+        TunnelMoment(
+          id: 'm',
+          at: DateTime(2026),
+          title: 'm',
+          cue: '',
+          weight: weight,
+          photoPath: photo,
+          mark: mark ?? TunnelMark.none,
+        );
+    expect(tunnelMomentRank(moment(0.5)), 0.5);
+    expect(
+      tunnelMomentRank(moment(0.5, photo: '/a.jpg')),
+      greaterThan(tunnelMomentRank(moment(0.7))),
+    );
+    expect(
+      tunnelMomentRank(moment(0.2, mark: TunnelMark.mattered)),
+      greaterThan(tunnelMomentRank(moment(1))),
+    );
   });
 
   test('a week weighs its moments, a trip bonus, and never above the cap', () {

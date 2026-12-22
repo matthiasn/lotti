@@ -71,6 +71,9 @@ class TunnelMotionController extends ChangeNotifier {
   TunnelDepths _target = TunnelDepths(const []);
   double _tau = 0;
   double _velocity = 0;
+
+  /// The date a fling comes to rest on.
+  double _landing = 0;
   bool _reduceMotion = false;
   bool _hasTravelled = false;
   List<TunnelPlacedMoment> _moments = const [];
@@ -205,7 +208,6 @@ class TunnelMotionController extends ChangeNotifier {
   void travel(double depth) {
     _ride = null;
     _velocity = 0;
-    _pushed(depth);
     _move(depth);
   }
 
@@ -218,10 +220,7 @@ class TunnelMotionController extends ChangeNotifier {
   void dragStart() => _halt();
 
   /// The finger moved [pixels] down the screen.
-  void dragBy(double pixels) {
-    _pushed(pixels * depthPerDragPixel);
-    _move(pixels * depthPerDragPixel);
-  }
+  void dragBy(double pixels) => _move(pixels * depthPerDragPixel);
 
   /// The finger left at [pixelsPerSecond]; the travel carries on, slows down
   /// and comes to rest on a memory where there is one.
@@ -261,6 +260,7 @@ class TunnelMotionController extends ChangeNotifier {
 
   /// Sets off so that the slowing travel ends at depth [z].
   void _glide(double z) {
+    _landing = _depths.tauOf(z);
     _velocity = (z - cameraZ) * flingDecay;
     if (_velocity.abs() > _restSpeed) {
       _heading = _velocity.sign;
@@ -306,6 +306,7 @@ class TunnelMotionController extends ChangeNotifier {
 
   /// Everything stands still, such as while a memory is read.
   void stop() {
+    if (!isRiding && speed == 0) return;
     _halt();
     notifyListeners();
   }
@@ -357,7 +358,12 @@ class TunnelMotionController extends ChangeNotifier {
     _setTau(_depths.tauOf(z));
   }
 
-  void _move(double depth) => _setTau(_depths.tauOf(cameraZ + depth));
+  void _move(double depth) {
+    final z = cameraZ;
+    final tau = _depths.tauOf(z + depth).clamp(0.0, _limit);
+    _pushed(_depths.zOf(tau) - z);
+    _setTau(tau);
+  }
 
   void _setTau(double tau) {
     final next = tau.clamp(0.0, _limit);
@@ -421,7 +427,13 @@ class TunnelMotionController extends ChangeNotifier {
       final distance = _velocity * (1 - left) / flingDecay;
       _tau = _depths.tauOf(cameraZ + distance).clamp(0.0, _limit);
       _velocity *= left;
-      if (_velocity.abs() <= _restSpeed) _velocity = 0;
+      if (_velocity.abs() <= _restSpeed) {
+        _velocity = 0;
+        // Exactly there, unless the depths have changed on the way.
+        if ((_depths.zOf(_landing) - cameraZ).abs() < _restSpeed) {
+          _tau = _landing;
+        }
+      }
       if (_tau != before) _hasTravelled = true;
       changed = true;
     }

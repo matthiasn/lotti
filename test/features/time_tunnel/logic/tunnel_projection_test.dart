@@ -125,4 +125,22 @@ void main() {
     expect(b, lessThan(a));
     expect(a, greaterThan(0));
   }, tags: 'glados');
+
+  test('without sway the path runs straight ahead', () {
+    TunnelProjection camera(double sway) => TunnelProjection(
+      size: tunnelDesignSize,
+      cameraZ: 3,
+      sway: sway,
+    );
+    final straight = camera(0);
+    for (final z in [3.0, 8.0, 15.0]) {
+      final at = straight.project(0, 0, z);
+      expect(at.x, closeTo(straight.centerX, 1e-9));
+      expect(at.y, closeTo(straight.centerY, 1e-9));
+    }
+    final full = camera(1).project(0, 0, 10);
+    expect((full.x - straight.centerX).abs(), greaterThan(1));
+    final half = camera(0.5).project(0, 0, 10);
+    expect(half.x, closeTo((full.x + straight.centerX) / 2, 1e-9));
+  });
 }
