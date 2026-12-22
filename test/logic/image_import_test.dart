@@ -111,6 +111,47 @@ Uint8List _createJpegWithGpsExif({
   ]);
 }
 
+/// Byte-correct JPEG whose GPS block holds only a satellite clock:
+/// 2026-12-19 14:04:31 UTC, and no location.
+Uint8List _createJpegWithGpsClock() {
+  final tiff = ByteData(104);
+  void uint16(int offset, int value) =>
+      tiff.setUint16(offset, value, Endian.little);
+  void uint32(int offset, int value) =>
+      tiff.setUint32(offset, value, Endian.little);
+  void entry(int offset, int tag, int type, int count, int value) {
+    uint16(offset, tag);
+    uint16(offset + 2, type);
+    uint32(offset + 4, count);
+    uint32(offset + 8, value);
+  }
+
+  uint16(0, 0x4949);
+  uint16(2, 42);
+  uint32(4, 8);
+  uint16(8, 1);
+  entry(10, 0x8825, 4, 1, 26);
+  uint16(26, 2);
+  entry(28, 7, 5, 3, 56); // GPSTimeStamp: three rationals.
+  entry(40, 0x1d, 2, 11, 80); // GPSDateStamp: ASCII.
+  for (final (index, value) in [14, 4, 31].indexed) {
+    uint32(56 + index * 8, value);
+    uint32(60 + index * 8, 1);
+  }
+  for (final (index, unit) in '2026:12:19'.codeUnits.indexed) {
+    tiff.setUint8(80 + index, unit);
+  }
+
+  final app1Length = 2 + 6 + tiff.lengthInBytes;
+  return Uint8List.fromList([
+    0xff, 0xd8, //
+    0xff, 0xe1, app1Length >> 8, app1Length & 0xff,
+    ...'Exif'.codeUnits, 0, 0,
+    ...tiff.buffer.asUint8List(),
+    0xff, 0xd9,
+  ]);
+}
+
 /// Builds a byte-correct JPEG with TIFF-relative timestamp offsets.
 Uint8List buildExifJpegWithDateTime(
   String dateTime, {
@@ -1219,6 +1260,7 @@ void main() {
       Future<void> expectImportedImage(
         Uint8List bytes, {
         required DateTime capturedAt,
+        DateTime? gpsTimestamp,
         String extension = 'jpg',
       }) async {
         await withClock(
@@ -1244,6 +1286,7 @@ void main() {
                 ).captured.single
                 as JournalImage;
         expect(image.data.capturedAt, capturedAt);
+        expect(image.data.gpsTimestamp, gpsTimestamp);
         expect(image.data.imageFile, endsWith('.${extension.toLowerCase()}'));
         expect(image.data.geolocation, isNull);
         verify(
@@ -1274,6 +1317,17 @@ void main() {
               originalDateTime: '2024:01:15 10:20:30',
             ),
             capturedAt: DateTime(2024, 1, 15, 10, 20, 30),
+          );
+        },
+      );
+
+      test(
+        "keeps the satellite clock's time beside the capture time",
+        () async {
+          await expectImportedImage(
+            _createJpegWithGpsClock(),
+            capturedAt: fallback,
+            gpsTimestamp: DateTime.utc(2026, 12, 19, 14, 4, 31),
           );
         },
       );

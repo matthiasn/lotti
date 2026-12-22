@@ -1154,6 +1154,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Föreslå en uppföljningsuppgift';
 
   @override
+  String agentSummarySuggestEventTime(String range) {
+    return 'Ställ in evenemangets tid till $range';
+  }
+
+  @override
   String get agentSummarySuggestNote => 'Lägg till anteckningen i evenemanget';
 
   @override

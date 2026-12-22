@@ -359,7 +359,12 @@ mixin _$ImageData {
 /// blurred stand-in, drawn until the file itself is on disk. A rendering
 /// hint only — absent for everything but the demo catalog today, and
 /// never required.
- String? get thumbHash;
+ String? get thumbHash;/// When the photo was taken by the satellite clock in its own EXIF (UTC),
+/// read at import. Null when the file carried none — a screenshot, a
+/// picture a messenger stripped — and for every photo imported before
+/// this was read. Never derived from [geolocation], and it says nothing
+/// about where; [capturedAt] can be when the file was saved.
+@JsonKey(includeIfNull: false) DateTime? get gpsTimestamp;
 /// Create a copy of ImageData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -373,20 +378,20 @@ $ImageDataCopyWith<ImageData> get copyWith => _$ImageDataCopyWithImpl<ImageData>
 @override
 bool operator ==(Object other) {
   final _this = this as ImageData;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageData&&(identical(other.capturedAt, _this.capturedAt) || other.capturedAt == _this.capturedAt)&&(identical(other.imageId, _this.imageId) || other.imageId == _this.imageId)&&(identical(other.imageFile, _this.imageFile) || other.imageFile == _this.imageFile)&&(identical(other.imageDirectory, _this.imageDirectory) || other.imageDirectory == _this.imageDirectory)&&(identical(other.geolocation, _this.geolocation) || other.geolocation == _this.geolocation)&&(identical(other.aiAttribution, _this.aiAttribution) || other.aiAttribution == _this.aiAttribution)&&(identical(other.thumbHash, _this.thumbHash) || other.thumbHash == _this.thumbHash));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageData&&(identical(other.capturedAt, _this.capturedAt) || other.capturedAt == _this.capturedAt)&&(identical(other.imageId, _this.imageId) || other.imageId == _this.imageId)&&(identical(other.imageFile, _this.imageFile) || other.imageFile == _this.imageFile)&&(identical(other.imageDirectory, _this.imageDirectory) || other.imageDirectory == _this.imageDirectory)&&(identical(other.geolocation, _this.geolocation) || other.geolocation == _this.geolocation)&&(identical(other.aiAttribution, _this.aiAttribution) || other.aiAttribution == _this.aiAttribution)&&(identical(other.thumbHash, _this.thumbHash) || other.thumbHash == _this.thumbHash)&&(identical(other.gpsTimestamp, _this.gpsTimestamp) || other.gpsTimestamp == _this.gpsTimestamp));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ImageData;
-  return Object.hash(runtimeType,_this.capturedAt,_this.imageId,_this.imageFile,_this.imageDirectory,_this.geolocation,_this.aiAttribution,_this.thumbHash);
+  return Object.hash(runtimeType,_this.capturedAt,_this.imageId,_this.imageFile,_this.imageDirectory,_this.geolocation,_this.aiAttribution,_this.thumbHash,_this.gpsTimestamp);
 }
 
 @override
 String toString() {
   final _this = this as ImageData;
-  return 'ImageData(capturedAt: ${_this.capturedAt}, imageId: ${_this.imageId}, imageFile: ${_this.imageFile}, imageDirectory: ${_this.imageDirectory}, geolocation: ${_this.geolocation}, aiAttribution: ${_this.aiAttribution}, thumbHash: ${_this.thumbHash})';
+  return 'ImageData(capturedAt: ${_this.capturedAt}, imageId: ${_this.imageId}, imageFile: ${_this.imageFile}, imageDirectory: ${_this.imageDirectory}, geolocation: ${_this.geolocation}, aiAttribution: ${_this.aiAttribution}, thumbHash: ${_this.thumbHash}, gpsTimestamp: ${_this.gpsTimestamp})';
 }
 
 
@@ -397,7 +402,7 @@ abstract mixin class $ImageDataCopyWith<$Res>  {
   factory $ImageDataCopyWith(ImageData value, $Res Function(ImageData) _then) = _$ImageDataCopyWithImpl;
 @useResult
 $Res call({
- DateTime capturedAt, String imageId, String imageFile, String imageDirectory, Geolocation? geolocation, AiWorkAttribution? aiAttribution, String? thumbHash
+ DateTime capturedAt, String imageId, String imageFile, String imageDirectory, Geolocation? geolocation, AiWorkAttribution? aiAttribution, String? thumbHash,@JsonKey(includeIfNull: false) DateTime? gpsTimestamp
 });
 
 
@@ -414,7 +419,7 @@ class _$ImageDataCopyWithImpl<$Res>
 
 /// Create a copy of ImageData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? capturedAt = null,Object? imageId = null,Object? imageFile = null,Object? imageDirectory = null,Object? geolocation = freezed,Object? aiAttribution = freezed,Object? thumbHash = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? capturedAt = null,Object? imageId = null,Object? imageFile = null,Object? imageDirectory = null,Object? geolocation = freezed,Object? aiAttribution = freezed,Object? thumbHash = freezed,Object? gpsTimestamp = freezed,}) {
   return _then(ImageData(
 capturedAt: null == capturedAt ? _self.capturedAt : capturedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,imageId: null == imageId ? _self.imageId : imageId // ignore: cast_nullable_to_non_nullable
@@ -423,7 +428,8 @@ as String,imageDirectory: null == imageDirectory ? _self.imageDirectory : imageD
 as String,geolocation: freezed == geolocation ? _self.geolocation : geolocation // ignore: cast_nullable_to_non_nullable
 as Geolocation?,aiAttribution: freezed == aiAttribution ? _self.aiAttribution : aiAttribution // ignore: cast_nullable_to_non_nullable
 as AiWorkAttribution?,thumbHash: freezed == thumbHash ? _self.thumbHash : thumbHash // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,gpsTimestamp: freezed == gpsTimestamp ? _self.gpsTimestamp : gpsTimestamp // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 /// Create a copy of ImageData
@@ -532,10 +538,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime capturedAt,  String imageId,  String imageFile,  String imageDirectory,  Geolocation? geolocation,  AiWorkAttribution? aiAttribution,  String? thumbHash)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime capturedAt,  String imageId,  String imageFile,  String imageDirectory,  Geolocation? geolocation,  AiWorkAttribution? aiAttribution,  String? thumbHash, @JsonKey(includeIfNull: false)  DateTime? gpsTimestamp)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ImageData() when $default != null:
-return $default(_that.capturedAt,_that.imageId,_that.imageFile,_that.imageDirectory,_that.geolocation,_that.aiAttribution,_that.thumbHash);case _:
+return $default(_that.capturedAt,_that.imageId,_that.imageFile,_that.imageDirectory,_that.geolocation,_that.aiAttribution,_that.thumbHash,_that.gpsTimestamp);case _:
   return orElse();
 
 }
@@ -553,10 +559,10 @@ return $default(_that.capturedAt,_that.imageId,_that.imageFile,_that.imageDirect
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime capturedAt,  String imageId,  String imageFile,  String imageDirectory,  Geolocation? geolocation,  AiWorkAttribution? aiAttribution,  String? thumbHash)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime capturedAt,  String imageId,  String imageFile,  String imageDirectory,  Geolocation? geolocation,  AiWorkAttribution? aiAttribution,  String? thumbHash, @JsonKey(includeIfNull: false)  DateTime? gpsTimestamp)  $default,) {final _that = this;
 switch (_that) {
 case _ImageData():
-return $default(_that.capturedAt,_that.imageId,_that.imageFile,_that.imageDirectory,_that.geolocation,_that.aiAttribution,_that.thumbHash);case _:
+return $default(_that.capturedAt,_that.imageId,_that.imageFile,_that.imageDirectory,_that.geolocation,_that.aiAttribution,_that.thumbHash,_that.gpsTimestamp);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -573,10 +579,10 @@ return $default(_that.capturedAt,_that.imageId,_that.imageFile,_that.imageDirect
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime capturedAt,  String imageId,  String imageFile,  String imageDirectory,  Geolocation? geolocation,  AiWorkAttribution? aiAttribution,  String? thumbHash)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime capturedAt,  String imageId,  String imageFile,  String imageDirectory,  Geolocation? geolocation,  AiWorkAttribution? aiAttribution,  String? thumbHash, @JsonKey(includeIfNull: false)  DateTime? gpsTimestamp)?  $default,) {final _that = this;
 switch (_that) {
 case _ImageData() when $default != null:
-return $default(_that.capturedAt,_that.imageId,_that.imageFile,_that.imageDirectory,_that.geolocation,_that.aiAttribution,_that.thumbHash);case _:
+return $default(_that.capturedAt,_that.imageId,_that.imageFile,_that.imageDirectory,_that.geolocation,_that.aiAttribution,_that.thumbHash,_that.gpsTimestamp);case _:
   return null;
 
 }
@@ -588,7 +594,7 @@ return $default(_that.capturedAt,_that.imageId,_that.imageFile,_that.imageDirect
 @JsonSerializable()
 
 class _ImageData implements ImageData {
-  const _ImageData({required this.capturedAt, required this.imageId, required this.imageFile, required this.imageDirectory, this.geolocation, this.aiAttribution, this.thumbHash});
+  const _ImageData({required this.capturedAt, required this.imageId, required this.imageFile, required this.imageDirectory, this.geolocation, this.aiAttribution, this.thumbHash, @JsonKey(includeIfNull: false) this.gpsTimestamp});
   factory _ImageData.fromJson(Map<String, dynamic> json) => _$ImageDataFromJson(json);
 
 @override final  DateTime capturedAt;
@@ -602,6 +608,12 @@ class _ImageData implements ImageData {
 /// hint only — absent for everything but the demo catalog today, and
 /// never required.
 @override final  String? thumbHash;
+/// When the photo was taken by the satellite clock in its own EXIF (UTC),
+/// read at import. Null when the file carried none — a screenshot, a
+/// picture a messenger stripped — and for every photo imported before
+/// this was read. Never derived from [geolocation], and it says nothing
+/// about where; [capturedAt] can be when the file was saved.
+@override@JsonKey(includeIfNull: false) final  DateTime? gpsTimestamp;
 
 /// Create a copy of ImageData
 /// with the given fields replaced by the non-null parameter values.
@@ -616,18 +628,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageData&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt)&&(identical(other.imageId, imageId) || other.imageId == imageId)&&(identical(other.imageFile, imageFile) || other.imageFile == imageFile)&&(identical(other.imageDirectory, imageDirectory) || other.imageDirectory == imageDirectory)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution)&&(identical(other.thumbHash, thumbHash) || other.thumbHash == thumbHash));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageData&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt)&&(identical(other.imageId, imageId) || other.imageId == imageId)&&(identical(other.imageFile, imageFile) || other.imageFile == imageFile)&&(identical(other.imageDirectory, imageDirectory) || other.imageDirectory == imageDirectory)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution)&&(identical(other.thumbHash, thumbHash) || other.thumbHash == thumbHash)&&(identical(other.gpsTimestamp, gpsTimestamp) || other.gpsTimestamp == gpsTimestamp));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,capturedAt,imageId,imageFile,imageDirectory,geolocation,aiAttribution,thumbHash);
+    return Object.hash(runtimeType,capturedAt,imageId,imageFile,imageDirectory,geolocation,aiAttribution,thumbHash,gpsTimestamp);
 }
 
 @override
 String toString() {
-    return 'ImageData(capturedAt: $capturedAt, imageId: $imageId, imageFile: $imageFile, imageDirectory: $imageDirectory, geolocation: $geolocation, aiAttribution: $aiAttribution, thumbHash: $thumbHash)';
+    return 'ImageData(capturedAt: $capturedAt, imageId: $imageId, imageFile: $imageFile, imageDirectory: $imageDirectory, geolocation: $geolocation, aiAttribution: $aiAttribution, thumbHash: $thumbHash, gpsTimestamp: $gpsTimestamp)';
 }
 
 
@@ -638,7 +650,7 @@ abstract mixin class _$ImageDataCopyWith<$Res> implements $ImageDataCopyWith<$Re
   factory _$ImageDataCopyWith(_ImageData value, $Res Function(_ImageData) _then) = __$ImageDataCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime capturedAt, String imageId, String imageFile, String imageDirectory, Geolocation? geolocation, AiWorkAttribution? aiAttribution, String? thumbHash
+ DateTime capturedAt, String imageId, String imageFile, String imageDirectory, Geolocation? geolocation, AiWorkAttribution? aiAttribution, String? thumbHash,@JsonKey(includeIfNull: false) DateTime? gpsTimestamp
 });
 
 
@@ -655,7 +667,7 @@ class __$ImageDataCopyWithImpl<$Res>
 
 /// Create a copy of ImageData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? capturedAt = null,Object? imageId = null,Object? imageFile = null,Object? imageDirectory = null,Object? geolocation = freezed,Object? aiAttribution = freezed,Object? thumbHash = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? capturedAt = null,Object? imageId = null,Object? imageFile = null,Object? imageDirectory = null,Object? geolocation = freezed,Object? aiAttribution = freezed,Object? thumbHash = freezed,Object? gpsTimestamp = freezed,}) {
   return _then(_ImageData(
 capturedAt: null == capturedAt ? _self.capturedAt : capturedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,imageId: null == imageId ? _self.imageId : imageId // ignore: cast_nullable_to_non_nullable
@@ -664,7 +676,8 @@ as String,imageDirectory: null == imageDirectory ? _self.imageDirectory : imageD
 as String,geolocation: freezed == geolocation ? _self.geolocation : geolocation // ignore: cast_nullable_to_non_nullable
 as Geolocation?,aiAttribution: freezed == aiAttribution ? _self.aiAttribution : aiAttribution // ignore: cast_nullable_to_non_nullable
 as AiWorkAttribution?,thumbHash: freezed == thumbHash ? _self.thumbHash : thumbHash // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,gpsTimestamp: freezed == gpsTimestamp ? _self.gpsTimestamp : gpsTimestamp // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

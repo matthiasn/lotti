@@ -741,6 +741,15 @@
       "title": {}
     }
   },
+  "agentSummarySuggestEventTime": "Set the event's time to {range}",
+  "@agentSummarySuggestEventTime": {
+    "description": "Proposal row on an event's page: confirming sets when the event started and ended. {range} is a localized day and time range.",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
   "agentSummarySuggestFollowUpTask": "Suggest a follow-up task",
   "agentSummarySuggestNote": "Add this note to the event",
   "@agentSummarySuggestNote": {

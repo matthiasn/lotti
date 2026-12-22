@@ -508,6 +508,7 @@
   "agentSummarySetProject": "Flytta till projektet ”{project}”",
   "agentSummarySetStatus": "Sätt status till {status}",
   "agentSummarySetTitle": "Sätt titeln till ”{title}”",
+  "agentSummarySuggestEventTime": "Ställ in evenemangets tid till {range}",
   "agentSummarySuggestFollowUpTask": "Föreslå en uppföljningsuppgift",
   "agentSummarySuggestNote": "Lägg till anteckningen i evenemanget",
   "agentSummarySuggestPerson": "{name} var där",

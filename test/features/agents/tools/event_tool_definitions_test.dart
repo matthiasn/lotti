@@ -5,7 +5,7 @@ import 'package:lotti/features/agents/workflow/agent_observations.dart';
 void main() {
   group('eventAgentTools', () {
     test('exposes exactly narrate + observe + the two people reads + the '
-        'language + the three proposals, and the deferred set is exactly '
+        'language + the four proposals, and the deferred set is exactly '
         'the proposals', () {
       final names = eventAgentTools.map((t) => t.name).toSet();
       expect(names, {
@@ -17,6 +17,7 @@ void main() {
         EventAgentToolNames.suggestPerson,
         EventAgentToolNames.suggestFollowUpTask,
         EventAgentToolNames.suggestNote,
+        EventAgentToolNames.suggestEventDuration,
       });
       // The people lists are reads and the language fills an empty field,
       // both run at once; suggesting someone or a note is the user's to
@@ -25,6 +26,7 @@ void main() {
         EventAgentToolNames.suggestFollowUpTask,
         EventAgentToolNames.suggestPerson,
         EventAgentToolNames.suggestNote,
+        EventAgentToolNames.suggestEventDuration,
       });
     });
 
@@ -45,6 +47,29 @@ void main() {
         expect(tool.parameters['additionalProperties'], isFalse);
       });
     }
+
+    test('suggest_event_duration needs the days, the words that name them '
+        'and why, and leaves the quotes of a photo-based end out', () {
+      final tool = eventAgentTools.firstWhere(
+        (t) => t.name == EventAgentToolNames.suggestEventDuration,
+      );
+      final properties = tool.parameters['properties'] as Map<String, Object?>;
+
+      expect(
+        properties.keys.toSet().difference(
+          (tool.parameters['required']! as List<String>).toSet(),
+        ),
+        {
+          EventAgentDurationToolArgs.startQuote,
+          EventAgentDurationToolArgs.endQuote,
+        },
+      );
+      // Added when it is queued, never the model's to send.
+      expect(
+        properties,
+        isNot(contains(EventAgentDurationToolArgs.statedAt)),
+      );
+    });
 
     test('list_event_people takes no arguments', () {
       final tool = eventAgentTools.firstWhere(

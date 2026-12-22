@@ -482,6 +482,7 @@
   "agentSummarySetProject": "In Projekt „{project}“ verschieben",
   "agentSummarySetStatus": "Status auf {status} setzen",
   "agentSummarySetTitle": "Titel auf „{title}“ setzen",
+  "agentSummarySuggestEventTime": "Zeit des Ereignisses auf {range} setzen",
   "agentSummarySuggestFollowUpTask": "Eine Folgeaufgabe vorschlagen",
   "agentSummarySuggestNote": "Diese Notiz zum Ereignis hinzufügen",
   "agentSummarySuggestPerson": "{name} war dabei",

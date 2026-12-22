@@ -808,6 +808,20 @@ void main() {
       );
     });
 
+    test('a suggested event time names its day and range', () {
+      expect(
+        summary(EventAgentToolNames.suggestEventDuration, {
+          'startTime': '2020-12-19T15:00:00.000',
+          'endTime': '2020-12-19T18:15:00.000',
+        })!.replaceAll('\u00a0', ' '),
+        "Set the event's time to Sat, Dec 19, 2020, 15:00–18:15",
+      );
+      expect(
+        summary(EventAgentToolNames.suggestEventDuration, const {}),
+        "Set the event's time to ?–?",
+      );
+    });
+
     test('a note suggestion says what confirming does; the note itself is '
         "the row's detail", () {
       expect(

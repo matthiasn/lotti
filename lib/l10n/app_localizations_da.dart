@@ -1147,6 +1147,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get agentSummarySuggestFollowUpTask => 'Foreslå en opfølgningsopgave';
 
   @override
+  String agentSummarySuggestEventTime(String range) {
+    return 'Sæt begivenhedens tid til $range';
+  }
+
+  @override
   String get agentSummarySuggestNote => 'Tilføj denne note til begivenheden';
 
   @override

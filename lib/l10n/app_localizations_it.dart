@@ -1159,6 +1159,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Proponi un’attività di follow-up';
 
   @override
+  String agentSummarySuggestEventTime(String range) {
+    return 'Imposta l\'orario dell\'evento: $range';
+  }
+
+  @override
   String get agentSummarySuggestNote => 'Aggiungi questa nota all\'evento';
 
   @override

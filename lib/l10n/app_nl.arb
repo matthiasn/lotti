@@ -507,6 +507,7 @@
   "agentSummarySetProject": "Verplaatsen naar project \"{project}\"",
   "agentSummarySetStatus": "Status instellen op {status}",
   "agentSummarySetTitle": "Titel instellen op \"{title}\"",
+  "agentSummarySuggestEventTime": "Tijd van de gebeurtenis instellen op {range}",
   "agentSummarySuggestFollowUpTask": "Een vervolgtaak voorstellen",
   "agentSummarySuggestNote": "Deze notitie aan de gebeurtenis toevoegen",
   "agentSummarySuggestPerson": "{name} was erbij",

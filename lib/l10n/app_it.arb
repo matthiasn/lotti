@@ -508,6 +508,7 @@
   "agentSummarySetProject": "Sposta nel progetto \"{project}\"",
   "agentSummarySetStatus": "Imposta lo stato su {status}",
   "agentSummarySetTitle": "Imposta il titolo su \"{title}\"",
+  "agentSummarySuggestEventTime": "Imposta l'orario dell'evento: {range}",
   "agentSummarySuggestFollowUpTask": "Proponi un’attività di follow-up",
   "agentSummarySuggestNote": "Aggiungi questa nota all'evento",
   "agentSummarySuggestPerson": "{name} c'era",

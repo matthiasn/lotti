@@ -6,6 +6,7 @@ import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/agents/tools/event_language_handler.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
 import 'package:lotti/features/agents/workflow/event_agent_strategy.dart';
+import 'package:lotti/features/agents/workflow/event_duration_evidence.dart';
 import 'package:lotti/features/agents/workflow/event_people_directory.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
@@ -60,6 +61,7 @@ void main() {
   late Future<bool> Function() hasPendingNote;
   late int followUpLoads;
   late Future<Set<String>> Function() loadFollowUpTitles;
+  late Future<EventDurationEvidence> Function() loadDurationEvidence;
 
   /// Pip is free to suggest; Rocko is with the event already; Oona was
   /// suggested and still waits; Kai was dismissed.
@@ -96,6 +98,15 @@ void main() {
       followUpLoads++;
       return {'thank pip for the sardines'};
     };
+    loadDurationEvidence = () async => EventDurationEvidence(
+      recordings: [
+        (
+          at: DateTime(2026, 12, 20, 21),
+          text: 'The party on the 19th went from three to six.',
+        ),
+      ],
+      photoTimes: const [],
+    );
     setLanguage = (code) async => EventLanguageResult(
       success: true,
       didWrite: true,
@@ -114,6 +125,7 @@ void main() {
       },
       hasPendingNote: () => hasPendingNote(),
       loadFollowUpTitles: () => loadFollowUpTitles(),
+      loadDurationEvidence: () => loadDurationEvidence(),
     );
   });
 
@@ -721,6 +733,71 @@ void main() {
         'Not suggested: a note was already suggested in this wake.',
       );
       expect(strategy.extractDeferredItems(), hasLength(1));
+    });
+  });
+
+  group('suggest_event_duration (deferred)', () {
+    const args = {
+      'startTime': '2026-12-19T15:00',
+      'endTime': '2026-12-19T18:00',
+      'firstDay': '2026-12-19',
+      'lastDay': '2026-12-19',
+      'dateQuote': 'on the 19th',
+      'startQuote': 'from three',
+      'endQuote': 'to six',
+      'rationale': 'You said three to six.',
+      // Never taken from the model.
+      'statedAt': '2030-01-01T00:00:00.000',
+    };
+
+    test('queues what the evidence carries, with when it was said', () async {
+      expect(
+        await respond(EventAgentToolNames.suggestEventDuration, args),
+        'Queued the time for user review.',
+      );
+      expect(strategy.extractDeferredItems(), [
+        {
+          'toolName': EventAgentToolNames.suggestEventDuration,
+          'args': {
+            'startTime': '2026-12-19T15:00:00.000',
+            'endTime': '2026-12-19T18:00:00.000',
+            'rationale': 'You said three to six.',
+            'statedAt': '2026-12-20T21:00:00.000',
+          },
+        },
+      ]);
+    });
+
+    test('tells the model why it is refused, queueing nothing', () async {
+      expect(
+        await respond(EventAgentToolNames.suggestEventDuration, {
+          ...args,
+          'dateQuote': 'on Christmas Eve',
+        }),
+        contains('no voice memo of this event says "dateQuote"'),
+      );
+      expect(strategy.extractDeferredItems(), isEmpty);
+      expect(strategy.extractSupersededItems(), isEmpty);
+    });
+
+    test('refuses a second time in the same wake', () async {
+      await respond(EventAgentToolNames.suggestEventDuration, args, id: 'c1');
+      expect(
+        await respond(EventAgentToolNames.suggestEventDuration, args, id: 'c2'),
+        'Not suggested: a time was already suggested in this wake.',
+      );
+      expect(strategy.extractDeferredItems(), hasLength(1));
+    });
+
+    test('a failed read refuses, queueing nothing', () async {
+      loadDurationEvidence = () async => throw StateError('db closed');
+
+      expect(
+        await respond(EventAgentToolNames.suggestEventDuration, args),
+        "Error: the event's recordings and photos could not be read "
+        '(StateError).',
+      );
+      expect(strategy.extractDeferredItems(), isEmpty);
     });
   });
 

@@ -3,12 +3,14 @@ import 'dart:convert';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/agents/model/observation_record.dart';
+import 'package:lotti/features/agents/service/suggestion_retraction_service.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/tools/event_language_handler.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
 import 'package:lotti/features/agents/workflow/agent_message_recording.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/agents/workflow/agent_tool_arg_parsing.dart';
+import 'package:lotti/features/agents/workflow/event_duration_evidence.dart';
 import 'package:lotti/features/agents/workflow/event_people_directory.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -26,7 +28,7 @@ import 'package:openai_dart/openai_dart.dart';
 ///   from its voice memos (`EventLanguageHandler`), and tells the model the
 ///   language that stands.
 ///
-/// Three tools are **deferred** (accumulated for user accept/reject, not
+/// Four tools are **deferred** (accumulated for user accept/reject, not
 /// applied in-conversation) — see [eventDeferredTools]; each is surfaced as a
 /// pending change set and applied by `EventToolDispatcher` only on accept:
 /// - `suggest_follow_up_task` — refused when its title (case and spacing
@@ -43,6 +45,9 @@ import 'package:openai_dart/openai_dart.dart';
 ///   event's timeline; an empty one, a second in the same wake, or one while
 ///   an earlier wake's note still awaits the user ([hasPendingNote]) is
 ///   refused.
+/// - `suggest_event_duration` — when the event started and ended, checked
+///   against its recordings and photos ([loadDurationEvidence]); one that
+///   passes replaces the pending one.
 ///
 /// There is deliberately no rating/cover tool — those are human-only. Each
 /// message is persisted to `agent.sqlite` as an [AgentMessageEntity], mirroring
@@ -59,7 +64,12 @@ class EventAgentStrategy extends ConversationStrategy
     required this.setLanguage,
     required this.hasPendingNote,
     required this.loadFollowUpTitles,
+    required this.loadDurationEvidence,
   });
+
+  /// Reads what a suggested event time is checked against, each time one is
+  /// made.
+  final Future<EventDurationEvidence> Function() loadDurationEvidence;
 
   /// The titles a follow-up must not repeat: the event's linked tasks, and
   /// the follow-ups this agent proposed that await the user or were
@@ -120,6 +130,9 @@ class EventAgentStrategy extends ConversationStrategy
   /// Whether a note was suggested in this wake: one is the most a recap
   /// should hand the user to read.
   var _noteSuggested = false;
+
+  var _durationSuggested = false;
+  var _supersededItems = const <StagedRetraction>[];
 
   @override
   Future<ConversationAction> processToolCalls({
@@ -195,6 +208,11 @@ class EventAgentStrategy extends ConversationStrategy
         continue;
       }
 
+      if (toolName == EventAgentToolNames.suggestEventDuration) {
+        await _handleSuggestDuration(args, call.id, manager);
+        continue;
+      }
+
       // Unknown tool — tell the LLM.
       final errorMsg = 'Error: unknown tool "$toolName".';
       manager.addToolResponse(toolCallId: call.id, response: errorMsg);
@@ -246,6 +264,10 @@ class EventAgentStrategy extends ConversationStrategy
   /// persistence as a pending change set the user can accept or reject.
   List<Map<String, dynamic>> extractDeferredItems() =>
       List.unmodifiable(_deferredItems);
+
+  /// Pending suggestions this wake's proposals replace, for the workflow to
+  /// retract in the transaction that stores the proposals.
+  List<StagedRetraction> extractSupersededItems() => _supersededItems;
 
   // ── Report handling ────────────────────────────────────────────────────────
 
@@ -585,6 +607,55 @@ class EventAgentStrategy extends ConversationStrategy
       return 'Error: the pending suggestions could not be read '
           '(${e.runtimeType}).';
     }
+  }
+
+  // ── Duration ───────────────────────────────────────────────────────────────
+
+  Future<void> _handleSuggestDuration(
+    Map<String, dynamic> args,
+    String callId,
+    ConversationManager manager,
+  ) async {
+    Future<void> refuse(String errorMsg) => _rejectToolCall(
+      callId: callId,
+      toolName: EventAgentToolNames.suggestEventDuration,
+      errorMsg: errorMsg,
+      manager: manager,
+    );
+
+    if (_durationSuggested) {
+      await refuse('Not suggested: a time was already suggested in this wake.');
+      return;
+    }
+    final EventDurationEvidence evidence;
+    try {
+      evidence = await loadDurationEvidence();
+    } catch (e) {
+      await refuse(
+        "Error: the event's recordings and photos could not be read "
+        '(${e.runtimeType}).',
+      );
+      return;
+    }
+    final (args: queued, :refusal) = evidence.assess(args);
+    if (queued == null) {
+      await refuse(refusal!);
+      return;
+    }
+
+    _durationSuggested = true;
+    _supersededItems = evidence.pendingItems;
+    _deferredItems.add({
+      'toolName': EventAgentToolNames.suggestEventDuration,
+      'args': queued,
+    });
+    manager.addToolResponse(
+      toolCallId: callId,
+      response: 'Queued the time for user review.',
+    );
+    await recordToolResultMessage(
+      toolName: EventAgentToolNames.suggestEventDuration,
+    );
   }
 
   Future<void> _rejectToolCall({

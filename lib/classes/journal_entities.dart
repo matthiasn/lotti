@@ -182,6 +182,13 @@ abstract class ImageData with _$ImageData {
     /// hint only — absent for everything but the demo catalog today, and
     /// never required.
     String? thumbHash,
+
+    /// When the photo was taken by the satellite clock in its own EXIF (UTC),
+    /// read at import. Null when the file carried none — a screenshot, a
+    /// picture a messenger stripped — and for every photo imported before
+    /// this was read. Never derived from [geolocation], and it says nothing
+    /// about where; [capturedAt] can be when the file was saved.
+    @JsonKey(includeIfNull: false) DateTime? gpsTimestamp,
   }) = _ImageData;
 
   factory fromJson(Map<String, dynamic> json) => _$ImageDataFromJson(json);

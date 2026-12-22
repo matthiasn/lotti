@@ -81,6 +81,9 @@ _ImageData _$ImageDataFromJson(Map<String, dynamic> json) => _ImageData(
           json['aiAttribution'] as Map<String, dynamic>,
         ),
   thumbHash: json['thumbHash'] as String?,
+  gpsTimestamp: json['gpsTimestamp'] == null
+      ? null
+      : DateTime.parse(json['gpsTimestamp'] as String),
 );
 
 Map<String, dynamic> _$ImageDataToJson(_ImageData instance) =>
@@ -92,6 +95,7 @@ Map<String, dynamic> _$ImageDataToJson(_ImageData instance) =>
       'geolocation': instance.geolocation,
       'aiAttribution': instance.aiAttribution,
       'thumbHash': instance.thumbHash,
+      'gpsTimestamp': ?instance.gpsTimestamp?.toIso8601String(),
     };
 
 _AudioData _$AudioDataFromJson(Map<String, dynamic> json) => _AudioData(

@@ -2558,6 +2558,35 @@ void main() {
           ).thenAnswer((_) async => testMeta(id: 'image-entry'));
         });
 
+        test('a GPS time does not change the id, so a photo imported before '
+            'it was read keeps its own row', () async {
+          when(
+            () => mockPersistenceLogic.createDbEntity(
+              any(),
+              linkedId: any(named: 'linkedId'),
+              shouldAddGeolocation: false,
+            ),
+          ).thenAnswer((_) async => true);
+          final timed = imageData.copyWith(
+            gpsTimestamp: DateTime.utc(2023, 1, 1, 12),
+          );
+
+          final result = await JournalRepository.createImageEntryTracked(timed);
+
+          expect((result!.entry as JournalImage).data, timed);
+          verify(
+            () => mockPersistenceLogic.createMetadata(
+              dateFrom: any(named: 'dateFrom'),
+              dateTo: any(named: 'dateTo'),
+              uuidV5Input: json.encode(imageData),
+              flag: any(named: 'flag'),
+              categoryId: any(named: 'categoryId'),
+            ),
+          ).called(1);
+          // What an older build encoded, which had no such key.
+          expect(json.encode(imageData), isNot(contains('gpsTimestamp')));
+        });
+
         test('says the row was inserted when the write was applied', () async {
           when(
             () => mockPersistenceLogic.createDbEntity(

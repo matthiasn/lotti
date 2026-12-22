@@ -226,19 +226,23 @@ class _EventSuggestionsBandState extends ConsumerState<EventSuggestionsBand> {
   }
 
   /// Why the agent proposes it, where the proposal carries that: the words
-  /// that named the person, or the follow-up's notes — or, for a suggested
-  /// note, the note itself, folded, so it can be read in full before it is
-  /// added as the user's own. Null otherwise.
+  /// that named the person, or the follow-up's notes — or, folded so it can
+  /// be read in full before confirming, a suggested note itself or what a
+  /// suggested time rests on. Null otherwise.
   static Widget? _why(
     BuildContext context,
     String toolName,
     Map<String, dynamic> args, {
     required String id,
   }) {
-    if (toolName == EventAgentToolNames.suggestNote) {
-      final note = args[EventAgentNoteToolArgs.text];
-      if (note is! String || note.trim().isEmpty) return null;
-      return FoldedWords(id: 'event-note-$id', words: note.trim());
+    final folded = switch (toolName) {
+      EventAgentToolNames.suggestNote => args[EventAgentNoteToolArgs.text],
+      EventAgentToolNames.suggestEventDuration =>
+        args[EventAgentDurationToolArgs.rationale],
+      _ => null,
+    };
+    if (folded is String && folded.trim().isNotEmpty) {
+      return FoldedWords(id: 'event-note-$id', words: folded.trim());
     }
     final raw = switch (toolName) {
       EventAgentToolNames.suggestPerson =>

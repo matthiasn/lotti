@@ -1150,6 +1150,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get agentSummarySuggestFollowUpTask => 'Een vervolgtaak voorstellen';
 
   @override
+  String agentSummarySuggestEventTime(String range) {
+    return 'Tijd van de gebeurtenis instellen op $range';
+  }
+
+  @override
   String get agentSummarySuggestNote =>
       'Deze notitie aan de gebeurtenis toevoegen';
 

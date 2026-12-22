@@ -174,6 +174,7 @@ void main() {
     List<String> followUpTitles = const [],
     List<String> suggestedPersonIds = const [],
     String? noteText,
+    Map<String, dynamic>? duration,
     InferenceUsage? usage,
   }) {
     mockConversationRepository.sendMessageDelegate =
@@ -240,6 +241,15 @@ void main() {
                   function: FunctionCall(
                     name: EventAgentToolNames.suggestNote,
                     arguments: jsonEncode({'text': noteText}),
+                  ),
+                ),
+              if (duration != null)
+                ToolCall(
+                  id: 'call-duration',
+                  type: 'function',
+                  function: FunctionCall(
+                    name: EventAgentToolNames.suggestEventDuration,
+                    arguments: jsonEncode(duration),
                   ),
                 ),
               for (var i = 0; i < followUpTitles.length; i++)
@@ -875,6 +885,108 @@ void main() {
       );
     }
 
+    test("a later recording's time replaces the pending photo suggestion, and "
+        'the event itself is left alone', () async {
+      final photoBased = makeTestChangeSet(
+        id: 'set-photo',
+        taskId: eventId,
+        items: const [
+          ChangeItem(
+            toolName: EventAgentToolNames.suggestEventDuration,
+            args: {
+              'startTime': '2026-12-19T15:00:00.000',
+              'endTime': '2026-12-19T18:15:00.000',
+              'rationale': 'From the photos.',
+            },
+            humanSummary: 'x',
+          ),
+        ],
+      );
+      when(
+        () => mockAgentRepository.getPendingChangeSets(
+          agentId,
+          taskId: eventId,
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer((_) async => [photoBased]);
+      when(() => mockSyncService.repository).thenReturn(mockAgentRepository);
+      when(
+        () => mockAgentRepository.getEntity('set-photo'),
+      ).thenAnswer((_) async => photoBased);
+      when(
+        () => mockAgentRepository.getChangeDecisions(
+          any(),
+          taskId: any(named: 'taskId'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer((_) async => const []);
+      final recordedAt = DateTime(2026, 12, 21, 9);
+      when(
+        () => mockJournalRepository.getLinkedEntities(linkedTo: eventId),
+      ).thenAnswer(
+        (_) async => [
+          JournalEntity.journalAudio(
+            meta: Metadata(
+              id: 'memo',
+              createdAt: recordedAt,
+              updatedAt: recordedAt,
+              dateFrom: recordedAt,
+              dateTo: recordedAt,
+            ),
+            data: AudioData(
+              dateFrom: recordedAt,
+              dateTo: recordedAt,
+              audioFile: 'memo.m4a',
+              audioDirectory: '/audio/',
+              duration: const Duration(seconds: 30),
+            ),
+            entryText: const EntryText(
+              plainText: 'On the 19th it really went from two to seven.',
+            ),
+          ),
+        ],
+      );
+      stubReportPublishingRun(
+        duration: {
+          'startTime': '2026-12-19T14:00',
+          'endTime': '2026-12-19T19:00',
+          'firstDay': '2026-12-19',
+          'lastDay': '2026-12-19',
+          'dateQuote': 'on the 19th',
+          'startQuote': 'from two',
+          'endQuote': 'to seven',
+          'rationale': 'You said two to seven.',
+        },
+      );
+
+      await run();
+
+      final written = verify(
+        () => mockSyncService.upsertEntity(captureAny()),
+      ).captured;
+      final [retired, replacement] = written
+          .whereType<ChangeSetEntity>()
+          .toList();
+      expect(retired.id, 'set-photo');
+      expect(retired.items.single.status, ChangeItemStatus.retracted);
+      expect(replacement.status, ChangeSetStatus.pending);
+      expect(
+        replacement.items.single.args['startTime'],
+        '2026-12-19T14:00:00.000',
+      );
+      expect(
+        written.whereType<ChangeDecisionEntity>().single.verdict,
+        ChangeDecisionVerdict.retracted,
+      );
+      verifyNever(
+        () => mockJournalRepository.updateJournalEntityDate(
+          any(),
+          dateFrom: any(named: 'dateFrom'),
+          dateTo: any(named: 'dateTo'),
+        ),
+      );
+    });
+
     test(
       'persists suggested follow-ups as a pending change set on the event',
       () async {
@@ -1437,6 +1549,13 @@ void main() {
           {'text': '  '},
         ),
         'Suggest a note for the event',
+      );
+      expect(
+        EventAgentWorkflow.buildHumanSummary(
+          EventAgentToolNames.suggestEventDuration,
+          {'startTime': '2026-12-19T15:00', 'endTime': '2026-12-19T18:00'},
+        ),
+        "Set the event's time to 2026-12-19T15:00 – 2026-12-19T18:00",
       );
       // Defensive fallback for any other (future) deferred tool name.
       expect(

@@ -56,6 +56,10 @@ sources:
     resource: ../../../lib/features/agents/workflow/event_agent_workflow.dart
     title: EventAgentWorkflow — the recap, its embedding under the event, deferred proposals
     last_modified: 2026-11-02
+  - id: event-duration
+    resource: ../../../lib/features/agents/workflow/event_duration_evidence.dart
+    title: EventDurationEvidence — what a suggested event time is checked against
+    last_modified: 2026-12-22
   - id: event-context
     resource: ../../../lib/features/agents/workflow/event_agent_context_builder.dart
     title: EventAgentContextBuilder — the linked-entries digest, the event's language, the language and note rules
@@ -646,8 +650,9 @@ transaction.
 `EventAgentWorkflow.execute()` loads the reconciled agent state and resolves
 `activeEventId`, loads the latest recap and the event entity, loads prior
 observations, resolves template/version and profile, builds context (title,
-status, when, note, plus a linked-entries digest of photos, notes, voice-memo
-transcripts and linked tasks), runs `EventAgentStrategy`, and persists usage,
+status, when — saying so when no duration is recorded — note, plus a
+linked-entries digest of photos, notes, voice-memo transcripts and linked
+tasks), runs `EventAgentStrategy`, and persists usage,
 final thought, recap report and head, observations, and the updated state —
 clearing `awaitingContent` and emitting the `wakeCompleted` milestone.
 
@@ -667,6 +672,14 @@ that would otherwise see nothing new. Its `oneLiner` is what the page shows in
 the hero, its `tldr` what the recap card — the task agent's card, on
 `AgentSummaryCardSurface` — shows (see
 [events](../events.md#the-hero-is-the-interaction-surface)).
+
+Each photo also carries **its time and `isTimestampFromGps`**, oldest first,
+and each voice memo **when it was recorded**. The flag is true only when the
+photo has an `ImageData.gpsTimestamp`: the satellite clock's own date and time
+in its EXIF, which is then the time shown. It says nothing about where — no
+coordinate, geohash or other EXIF value reaches the model — and a photo that
+has a location but no satellite time reads false. See
+[Suggesting when it was](#suggesting-when-it-was).
 
 The digest opens with **who it was with**: the people whose live
 `RelationshipLink` runs to the event (see
@@ -698,8 +711,8 @@ Immediate local, reusing the task agent's scope-agnostic contract:
 three of its own: the reads `list_people` and `list_event_people`, and
 `set_event_language`, which only ever fills an empty field. Deferred, for the
 user to confirm or dismiss:
-`suggest_person`, `suggest_note` and `suggest_follow_up_task`
-(`eventDeferredTools`).
+`suggest_person`, `suggest_note`, `suggest_event_duration` and
+`suggest_follow_up_task` (`eventDeferredTools`).
 
 ### Setting the language
 
@@ -825,6 +838,63 @@ out; it refuses while the event or the person is gone. The link is the one the e
 People row reads and writes ([events](../events.md#who-it-was-with)), so the
 person appears there and the event on their timeline.
 
+### Suggesting when it was
+
+An event is often created, and recapped, days after it took place, so neither
+its own time nor the recording's says when it was. `suggest_event_duration`
+proposes a start and an end, with a rationale the row shows in full. The
+model judges what the words and photos mean;
+[`EventDurationEvidence`](../../../lib/features/agents/workflow/event_duration_evidence.dart)
+refuses what they cannot carry:
+
+- **A recording names the day.** `dateQuote` must be found, case and spacing
+  aside, in a voice memo linked to the event. No such words, no suggestion.
+- **Each end is stated or photographed.** An end with a quote must be found in
+  a voice memo; one without must lie within 15 minutes of a photo that has a
+  `gpsTimestamp`. A screenshot, or a picture WhatsApp or Signal stripped of
+  its EXIF, has none, so its save time can never be an end.
+- **Inside the named days**, and at most until 06:00 of the night after the
+  last one. Photos of the days after do not extend the event.
+- **Two photos make a duration** only when at least 15 minutes apart.
+
+What the user said outranks what was inferred. A queued suggestion that quotes
+a time carries `statedAt`, when the newest recording it quotes was made. It
+replaces any photo-based suggestion and any older statement, decided or not;
+a photo-based one replaces only a photo-based one still pending. The replaced
+pending item is retracted in the transaction that stores the new one
+(`SuggestionRetractionService.applyStaged`), so the card never holds two times.
+
+![Suggesting when it was](diagrams/project-and-event-agents-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  %% draw: {"focal":["Stated"]}
+  [*] --> Inferred: day named, both ends near GPS-timed photos
+  [*] --> Stated: day named, a time quoted
+  Inferred --> Inferred: more photos, while pending
+  Inferred --> Stated: a recording states a time
+  Stated --> Stated: a newer recording corrects it
+```
+
+</details>
+
+Nothing changes until the user confirms. `EventToolDispatcher` then writes the
+range with `JournalRepository.updateJournalEntityDate`, as the page's date line
+does, and it stays editable there. That write wakes the agent again; the
+decided suggestion is what keeps the wake from proposing another.
+
+**Limits.** `gpsTimestamp` is read at import, so a photo imported before
+the field existed has none and never counts, and a photo the camera wrote no
+satellite time into does not either, even with a correct `DateTimeOriginal`:
+no field records which clock `capturedAt` came from. Android can
+withhold GPS EXIF from gallery picks while the app lacks media-location
+access, which this does not request. The satellite time is that of the camera's last fix and can lag
+the shutter. That the quoted words really name a date, and the right one, is
+the model's reading; the rationale is there for the user to check it.
+
 ### Follow-ups
 
 Deferred: `suggest_follow_up_task` — proposes a concrete follow-up the event
@@ -858,6 +928,7 @@ reachable only through the tools above — there is no stored completion flag:
 | The event's language, once it has a voice memo | `set_event_language` | a language that is set |
 | Who was there | `list_people`, `list_event_people`, `suggest_person` | confirming, or a person they do not keep |
 | What happened, written down | `suggest_note` | confirming |
+| When it was, if a recording names the day | `suggest_event_duration` | confirming, or a time they set |
 | The follow-ups it implies | `suggest_follow_up_task` | confirming |
 | Every photo analysed or captioned | automation, or the card's backfill row | running a missing analysis |
 
@@ -873,7 +944,7 @@ instruction. What waits
 on the user goes into `record_observations` for a later wake. An event with
 nothing to narrate yet gets a short recap that says so and no suggestions.
 
-![A complete record](diagrams/project-and-event-agents-8.svg)
+![A complete record](diagrams/project-and-event-agents-9.svg)
 
 <details>
 <summary>Mermaid source</summary>
