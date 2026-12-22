@@ -7,7 +7,7 @@ import { clamp01, smooth } from './util.js';
 
 const C = Object.fromEntries(
   Object.entries({
-    skin: '#eab596', blush: '#e5806f', deep: '#c98468', lip: '#c96a68', mouth: '#6b1620', tongue: '#d9666c', teeth: '#fffaf2',
+    skin: '#eab596', blush: '#e5806f', deep: '#c98468', lip: '#c96a68',
     hair: '#dcd9d6', brow: '#8d8783', dress: '#167480', dressDark: '#0b4a53',
     wool: '#e09a14', woolDark: '#b87608', scarf: '#b8203e', dot: '#f8ead0', shoe: '#5c1424',
   }).map(([k, v]) => [k, new THREE.Color(v)]),
@@ -18,9 +18,8 @@ const S = 0.212; // the head is modelled at about ±1 and scaled down: big, as i
 // ---- Head -----------------------------------------------------------------
 // A cartoon's face, not a portrait: one smooth egg down to a small chin, a
 // button nose, and room for the eyes. Realistic detail here turns her creepy.
-const smile = (x) => -0.45 + 0.8 * x * x; // the upper lip's line
-/** Below 0 inside the open mouth, seen from the front. */
-const mouthAt = (x, y) => smax(y - smile(x), smile(x) - 0.135 * (1 - (x / 0.26) ** 2) - y, 0.05) * 0.85;
+// Her mouth is closed: an open one, held for a whole shot, is a grimace.
+const smile = (x) => -0.49 + 1.7 * x * x; // where the lips meet
 
 function face(x, y, z) {
   const ax = Math.abs(x);
@@ -33,23 +32,13 @@ function face(x, y, z) {
   return d;
 }
 
-function head(x, y, z) {
-  let d = face(x, y, z);
-  if (z < 0.3) return d;
-  const m = mouthAt(x, y);
-  return smax(d, -smax(m, -d - 0.26, 0.05), 0.025);
-}
-
 function headColor(x, y, z) {
   const ax = Math.abs(x);
   let c = mix(C.skin, C.blush, 0.6 * smooth(0.34, 0.04, Math.hypot(ax - 0.47, y + 0.18, z - 0.62)));
   c = mix(c, C.blush, 0.4 * smooth(0.16, 0.03, Math.hypot(x, y + 0.13, z - 0.88)));
   // Eighty years of laughing: a soft line from nose to mouth, drawn, not carved.
   c = mix(c, C.deep, 0.32 * smooth(0.035, 0.0, Math.abs(Math.hypot(ax - 0.06, y + 0.42) - 0.33)) * smooth(-0.14, -0.24, y) * smooth(-0.5, -0.38, y) * smooth(0.3, 0.5, z));
-  if (z > 0.3) {
-    const m = mouthAt(x, y);
-    c = mix(c, C.mouth, smooth(0.012, 0, m));
-  }
+  if (z > 0.3) c = mix(c, C.lip, 0.75 * smooth(0.014, 0.004, Math.abs(y - smile(x))) * smooth(0.285, 0.24, ax)); // the corners
   return c;
 }
 
@@ -75,20 +64,17 @@ function hair(x, y, z) {
   return smin(d, egg(bx, by, bz, 0.35, 0.34, 0.3) + 0.016 * Math.sin(Math.hypot(bx, by) * 30 - twist * 2), 0.06);
 }
 
-/** Lips: a soft roll round the mouth, fuller in the middle; finer clay than the head. */
+/** Two soft rolls, the lower one fuller and shorter, meeting in a crease. */
 const lips = (x, y, z) => {
-  const full = 0.0185 * Math.sqrt(Math.max(0.12, 1 - (x / 0.31) ** 2));
-  return Math.hypot(mouthAt(x, y) - 0.008, face(x, y, z) + 0.004) - full;
+  const [m, f] = [y - smile(x), face(x, y, z) + 0.006];
+  const taper = (w) => Math.sqrt(Math.max(0, 1 - (x / w) ** 2));
+  return Math.min(Math.hypot((m - 0.014) * 0.9, f) - 0.02 * taper(0.25), Math.hypot((m + 0.02) * 0.85, f) - 0.027 * taper(0.19));
 };
 /** Laid on the forehead, high and round: she is pleased to see you. */
 const brows = (x, y, z) => {
   const ax = Math.abs(x);
   const wide = 0.036 * Math.sqrt(Math.max(0, 1 - ((ax - 0.34) / 0.215) ** 2));
-  return smax(Math.abs(y - 0.555 + 1.25 * (ax - 0.29) ** 2) - wide, Math.abs(face(x, y, z)) - 0.032, 0.03);
-};
-const teeth = (x, y, z) => {
-  const m = mouthAt(x, y);
-  return smax(smax(m + 0.006, smile(x) - 0.06 - y, 0.025), Math.abs(face(x, y, z) + 0.075) - 0.035, 0.03);
+  return smax(Math.abs(y - 0.565 + 2.0 * (ax - 0.31) ** 2) - wide, Math.abs(face(x, y, z)) - 0.032, 0.03);
 };
 
 // ---- Clothes and hands, in body units -------------------------------------
@@ -240,9 +226,8 @@ function irisTexture() {
 let clay;
 const shapes = () =>
   (clay ??= {
-    head: sculpt({ min: [-1, -1.05, -1.05], max: [1, 1.15, 1.05], cell: 0.0175, field: head, paint: headColor }),
-    teeth: sculpt({ min: [-0.35, -0.55, 0.35], max: [0.35, -0.25, 0.85], cell: 0.01, field: teeth }),
-    lips: sculpt({ min: [-0.36, -0.72, 0.3], max: [0.36, -0.28, 0.88], cell: 0.0085, field: lips }),
+    head: sculpt({ min: [-1, -1.05, -1.05], max: [1, 1.15, 1.05], cell: 0.0175, field: face, paint: headColor }),
+    lips: sculpt({ min: [-0.36, -0.72, 0.3], max: [0.36, -0.28, 0.88], cell: 0.0075, field: lips }),
     brows: sculpt({ min: [-0.65, 0.3, 0.4], max: [0.65, 0.65, 0.9], cell: 0.014, field: brows }),
     hair: sculpt({ min: [-1.1, -0.65, -1.6], max: [1.1, 1.3, 0.95], cell: 0.0165, field: hair }),
     dress: sculpt({ min: [-0.38, 0.26, -0.36], max: [0.38, 1.2, 0.36], cell: 0.0085, field: dress }),
@@ -309,11 +294,7 @@ export function createGranny({ hands = {} } = {}) {
   add(skull, s.head, m.face);
   add(skull, s.hair, m.hair);
   add(skull, s.brows, new THREE.MeshPhysicalMaterial({ color: C.brow, roughness: 0.75, sheen: 1, sheenColor: new THREE.Color(0.5, 0.5, 0.5) }));
-  add(skull, s.teeth, new THREE.MeshPhysicalMaterial({ color: C.teeth, roughness: 0.22, clearcoat: 0.6 }));
-
   add(skull, s.lips, new THREE.MeshPhysicalMaterial({ color: C.lip, roughness: 0.38, clearcoat: 0.3, clearcoatRoughness: 0.3 }));
-  const tongue = add(skull, new THREE.SphereGeometry(1, 32, 20), new THREE.MeshPhysicalMaterial({ color: C.tongue, roughness: 0.4 }), [0, -0.575, 0.46]);
-  tongue.scale.set(0.14, 0.06, 0.14);
 
   const white = new THREE.MeshPhysicalMaterial({ color: '#f3ece6', roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.03 });
   const irisMat = new THREE.MeshPhysicalMaterial({ map: s.iris, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.02, emissiveMap: s.iris, emissive: 0xffffff, emissiveIntensity: 0.18 });
@@ -445,8 +426,8 @@ export function createGranny({ hands = {} } = {}) {
       const shut = smooth(0, 0.07, b) * smooth(0.2, 0.1, b);
       for (const e of eyes) {
         e.globe.rotation.set(pitch * 0.35, Math.max(-0.4, Math.min(0.4, yaw * 0.28)), 0);
-        e.upper.rotation.x = -0.57 + pitch * 0.2 + shut * 1.0;
-        e.lower.rotation.x = 0.66 - shut * 0.2;
+        e.upper.rotation.x = -0.63 + pitch * 0.2 + shut * 1.05;
+        e.lower.rotation.x = 0.6 - shut * 0.15;
         e.spark.visible = shut < 0.4;
       }
       legs.forEach((leg, i) => {
