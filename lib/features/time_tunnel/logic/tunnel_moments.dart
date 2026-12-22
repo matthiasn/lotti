@@ -18,7 +18,7 @@ const Size tunnelSummaryCardSize = Size(212, 118);
 /// The bands at the top and bottom of the screen that belong to the
 /// controls: cards and names stay out of them.
 const double tunnelTopBand = 96;
-const double tunnelBottomBand = 128;
+const double tunnelBottomBand = 148;
 
 /// Radius of the point of light a far moment shows as.
 const double tunnelPointRadius = 10;
@@ -43,14 +43,9 @@ const List<Offset> _besideCurrent = [
 
 const double _cardMargin = 8;
 
-/// A crowded card moves this far along the path, which is as far as a card
-/// is still in view after it has been in focus.
-const double _crowdedStep = tunnelCalendarWeekDepth;
-
-/// shortcut: steps run out at half a year of calendar time, so beyond about
-/// 80 memories within a few days some share a spot; group them if that comes
-/// up.
-const int _crowdedSteps = 26;
+/// Two cards nearer to each other in time than this, in calendar depth, are
+/// in view together, so they need room side by side.
+const double _togetherDepth = tunnelCalendarWeekDepth;
 
 /// A moment with its place in the scene.
 class TunnelPlacedMoment {
@@ -59,7 +54,7 @@ class TunnelPlacedMoment {
     required this.tau,
     required this.anchor,
     required this.color,
-    this.shift = 0,
+    this.isCrowded = false,
     this.threadEnd,
     this.current,
   });
@@ -69,12 +64,16 @@ class TunnelPlacedMoment {
   /// Weeks back from now.
   final double tau;
 
-  /// How far along the path it is moved from its own time, because the
-  /// memories of the same days already fill the screen there.
-  final double shift;
+  /// Whether stronger memories of the same days already fill the screen, so
+  /// this one has no room for a card. It keeps its place in time.
+  final bool isCrowded;
 
-  /// Its depth in the scene.
-  double depthIn(TunnelDepths depths) => depths.zOf(tau) + shift;
+  /// Whether it stays a point of light, which opens on a tap.
+  bool get isPoint => isCrowded || moment.isQuiet;
+
+  /// Its depth in the scene: its date, and nothing else, so the order along
+  /// the path is always the order in time.
+  double depthIn(TunnelDepths depths) => depths.zOf(tau);
 
   /// Centre of the point of light and of the card, in design units.
   final Offset anchor;
@@ -93,7 +92,9 @@ Size _cardSize(TunnelMoment moment) => moment.isSummary
     ? tunnelPhotoCardSize
     : tunnelCardSize;
 
-/// Places every moment of [year] that falls inside it, newest first.
+/// Places every moment of [year] that falls inside it, newest first. Where
+/// the days hold more memories than the screen has room for, the strongest
+/// become cards.
 /// [freeColor] tints a moment that hangs on no current.
 List<TunnelPlacedMoment> placeTunnelMoments(
   TunnelYear year,
@@ -106,55 +107,67 @@ List<TunnelPlacedMoment> placeTunnelMoments(
       return byDate != 0 ? byDate : a.id.compareTo(b.id);
     });
   final perCurrent = <String, int>{};
-  final placed = <TunnelPlacedMoment>[];
+  final wishes = <TunnelMoment, List<Offset>>{};
   for (final moment in moments) {
     final tau = year.weeksBack(moment.at);
     if (tau < 0 || tau > year.weeks.length) continue;
-    final size = _cardSize(moment);
-    final room = _room(size);
     final path = moment.currentId == null ? null : paths[moment.currentId];
-    final onCurrent = path?.positionAt(tau);
-    final List<Offset> wishes;
     if (path == null) {
-      wishes = [
+      final room = _room(_cardSize(moment));
+      wishes[moment] = [
         Offset(
           room.left + tunnelUnit(moment.id, 11) * room.width,
           room.top + tunnelUnit(moment.id, 12) * room.height,
         ),
       ];
-    } else {
-      final index = perCurrent.update(
-        path.current.id,
-        (count) => count + 1,
-        ifAbsent: () => 0,
-      );
-      wishes = [
-        for (var i = 0; i < _besideCurrent.length; i++)
-          onCurrent! + _besideCurrent[(index + i) % _besideCurrent.length],
-      ];
+      continue;
     }
-    final spot = _clearSpot(
-      wishes,
-      tau,
-      // Away from the nearer end of the year, so the camera can get there.
-      tau < year.weeks.length / 2 ? _crowdedStep : -_crowdedStep,
-      size,
-      placed,
+    final index = perCurrent.update(
+      path.current.id,
+      (count) => count + 1,
+      ifAbsent: () => 0,
     );
-    placed.add(
-      TunnelPlacedMoment(
-        moment: moment,
-        tau: tau,
-        current: path?.current,
-        color: path?.current.color ?? moment.color ?? freeColor,
-        threadEnd: onCurrent,
-        anchor: spot.anchor,
-        shift: spot.shift,
-      ),
-    );
+    final onCurrent = path.positionAt(tau);
+    wishes[moment] = [
+      for (var i = 0; i < _besideCurrent.length; i++)
+        onCurrent + _besideCurrent[(index + i) % _besideCurrent.length],
+    ];
   }
-  return placed;
+  // The strongest choose first; of two alike, the newer one.
+  final byRank = wishes.keys.toList();
+  final newest = {for (final (i, moment) in byRank.indexed) moment: i};
+  byRank.sort((a, b) {
+    final order = _placingRank(b).compareTo(_placingRank(a));
+    return order != 0 ? order : newest[a]!.compareTo(newest[b]!);
+  });
+  final cards = <TunnelPlacedMoment>[];
+  final placed = <TunnelPlacedMoment>[];
+  for (final moment in byRank) {
+    final tau = year.weeksBack(moment.at);
+    final path = moment.currentId == null ? null : paths[moment.currentId];
+    final spots = _spots(wishes[moment]!, _cardSize(moment));
+    final clear = moment.isQuiet
+        ? null
+        : _clearSpot(spots, tau, _cardSize(moment), cards);
+    final it = TunnelPlacedMoment(
+      moment: moment,
+      tau: tau,
+      current: path?.current,
+      color: path?.current.color ?? moment.color ?? freeColor,
+      threadEnd: path?.positionAt(tau),
+      anchor: clear ?? spots.first,
+      isCrowded: clear == null && !moment.isQuiet,
+    );
+    placed.add(it);
+    if (clear != null) cards.add(it);
+  }
+  return placed..sort((a, b) => newest[a.moment]!.compareTo(newest[b.moment]!));
 }
+
+/// Finished projects come first: they are few, and events would crowd them
+/// out.
+double _placingRank(TunnelMoment moment) =>
+    tunnelMomentRank(moment) + (moment.isSummary ? 100 : 0);
 
 /// Where the centre of a card of [size] can be with the whole card on the
 /// design frame, clear of the controls.
@@ -169,19 +182,11 @@ Rect _room(Size size) {
   );
 }
 
-/// A place for a card that no card near it in depth covers: the first of
-/// [wishes] that is clear, else one of three rows at either side, else the
-/// same again a [step] along the path. Without this, memories of one day
-/// could hide each other for good, since neither passes before the other.
-({Offset anchor, double shift}) _clearSpot(
-  List<Offset> wishes,
-  double tau,
-  double step,
-  Size size,
-  List<TunnelPlacedMoment> placed,
-) {
+/// Where a card of [size] could go: its [wishes], then one of three rows at
+/// either side.
+List<Offset> _spots(List<Offset> wishes, Size size) {
   final room = _room(size);
-  final spots = [
+  return [
     for (final wish in wishes)
       Offset(
         wish.dx.clamp(room.left, room.right),
@@ -190,31 +195,34 @@ Rect _room(Size size) {
     for (final y in [room.bottom, room.center.dy, room.top])
       for (final x in [room.left, room.right]) Offset(x, y),
   ];
-  for (var i = 0; i <= _crowdedSteps; i++) {
-    final shift = i * step;
-    final near = [
-      for (final other in placed)
-        if (((other.tau - tau) * tunnelCalendarWeekDepth + other.shift - shift)
-                .abs() <
-            _crowdedStep)
-          Rect.fromCenter(
-            center: other.anchor,
-            width: other.cardSize.width,
-            height: other.cardSize.height,
-          ),
-    ];
-    for (final spot in spots) {
-      final rect = Rect.fromCenter(
-        center: spot,
-        width: size.width,
-        height: size.height,
-      );
-      if (near.every((other) => tunnelOverlap(rect, other) == 0)) {
-        return (anchor: spot, shift: shift);
-      }
-    }
+}
+
+/// The first of [spots] where no card of the same days covers one of [size],
+/// or null when they are all taken.
+Offset? _clearSpot(
+  List<Offset> spots,
+  double tau,
+  Size size,
+  List<TunnelPlacedMoment> cards,
+) {
+  final near = [
+    for (final other in cards)
+      if ((other.tau - tau).abs() * tunnelCalendarWeekDepth < _togetherDepth)
+        Rect.fromCenter(
+          center: other.anchor,
+          width: other.cardSize.width,
+          height: other.cardSize.height,
+        ),
+  ];
+  for (final spot in spots) {
+    final rect = Rect.fromCenter(
+      center: spot,
+      width: size.width,
+      height: size.height,
+    );
+    if (near.every((other) => tunnelOverlap(rect, other) == 0)) return spot;
   }
-  return (anchor: spots.first, shift: 0);
+  return null;
 }
 
 /// How far a moment has turned from a point of light into its card at
@@ -270,6 +278,13 @@ typedef TunnelPlacement = ({
   double takeover,
 });
 
+/// The memories a ride is about, by id, and how much of every `other` one
+/// shows as a card: 0 leaves them all points of light.
+typedef TunnelFocus = ({Set<String> ids, double others});
+
+double _awake(TunnelPlacedMoment placed, TunnelFocus? focus) =>
+    focus == null || focus.ids.contains(placed.moment.id) ? 1 : focus.others;
+
 /// Where every moment in view is drawn, by id.
 ///
 /// The one place that decides what shows as a card: the card layer, the
@@ -278,15 +293,18 @@ typedef TunnelPlacement = ({
 /// of light until the nearer one has passed. Nearer always wins, and by how
 /// much follows the overlap and the nearer card's own opacity, so nothing
 /// jumps while travelling. The one exception is a memory coming into focus:
-/// weaker cards in front of it make way.
+/// weaker cards in front of it make way. With a [focus] the memories outside
+/// it stay points of light.
 Map<String, TunnelPlacement> tunnelLayout(
   List<TunnelPlacedMoment> moments,
   TunnelProjection projection,
-  TunnelDepths depths,
-) {
+  TunnelDepths depths, {
+  TunnelFocus? focus,
+}) {
   final raw = [
     for (final placed in moments)
-      if (_place(placed, moments, projection, depths) case final placement?)
+      if (_place(placed, moments, projection, depths, focus)
+          case final placement?)
         (placed: placed, at: placement),
   ]..sort((a, b) => a.at.depth.compareTo(b.at.depth));
   final layout = <String, TunnelPlacement>{};
@@ -359,26 +377,28 @@ double _takeoverShare(
   TunnelPlacedMoment placed,
   List<TunnelPlacedMoment> moments,
   TunnelDepths depths,
+  TunnelFocus? focus,
 ) {
-  if (placed.moment.isSummary || placed.moment.isQuiet) return 0;
+  if (placed.moment.isSummary || placed.isPoint) return 0;
   final z = placed.depthIn(depths);
   final rank = tunnelMomentRank(placed.moment);
   var share = 1.0;
   for (final other in moments) {
     if (identical(other, placed)) continue;
-    if (other.moment.isQuiet || other.moment.isSummary) continue;
+    if (other.isPoint || other.moment.isSummary) continue;
     final apart = (other.depthIn(depths) - z).abs();
     if (apart >= 2 * _takeoverRoom) continue;
+    final awake = _awake(other, focus);
     final otherRank = tunnelMomentRank(other.moment);
     if ((rank - otherRank).abs() < _equalRank) {
-      share *= tunnelSmoothStep((apart - _oneDay) / 0.2);
+      share *= 1 - awake * (1 - tunnelSmoothStep((apart - _oneDay) / 0.2));
     }
     // Of two alike the newer one, which comes first in the list.
     if (otherRank < rank) continue;
     if (otherRank == rank && other.moment.at.isBefore(placed.moment.at)) {
       continue;
     }
-    share *= tunnelSmoothStep(apart / _takeoverRoom - 1);
+    share *= 1 - awake * (1 - tunnelSmoothStep(apart / _takeoverRoom - 1));
   }
   return share;
 }
@@ -412,10 +432,10 @@ List<TunnelPlacedMoment> tunnelDrawnCards(
 bool tunnelIsCard(TunnelPlacement? placement) =>
     placement != null && placement.opacity > 0.01;
 
-/// Whether [placed] is kept quiet and near enough to be tapped: a point of
-/// light that opens like a card.
-bool tunnelIsQuietPoint(TunnelPlacedMoment placed, TunnelPlacement? at) =>
-    placed.moment.isQuiet &&
+/// Whether [placed] stays a point of light and is near enough to be tapped:
+/// it opens like a card.
+bool tunnelIsOpenPoint(TunnelPlacedMoment placed, TunnelPlacement? at) =>
+    placed.isPoint &&
     at != null &&
     tunnelCardNearness(TunnelProjection.scaleAt(at.depth)) > 0.5;
 
@@ -445,6 +465,7 @@ TunnelPlacement? _place(
   List<TunnelPlacedMoment> moments,
   TunnelProjection projection,
   TunnelDepths depths,
+  TunnelFocus? focus,
 ) {
   final z = placed.depthIn(depths);
   final r = z - projection.cameraZ;
@@ -452,14 +473,18 @@ TunnelPlacement? _place(
   if (r > tunnelFarDepth || fade <= 0.01) return null;
   final q = projection.project(placed.anchor.dx, placed.anchor.dy, z);
   final grown = r < _takeoverReach
-      ? _takeover(r) * _takeoverShare(placed, moments, depths)
+      ? _takeover(r) *
+            _awake(placed, focus) *
+            _takeoverShare(placed, moments, depths, focus)
       : 0.0;
   final scale =
       q.scale *
       projection.unitX *
       (1 + grown * (tunnelTakeoverScale(projection, placed.moment) - 1));
   // The hand-over goes by distance alone, so it is the same on any screen.
-  final card = placed.moment.isQuiet ? 0.0 : tunnelCardNearness(q.scale);
+  final card = placed.isPoint
+      ? 0.0
+      : tunnelCardNearness(q.scale) * _awake(placed, focus);
   final at = Offset(q.x, q.y);
   final size = placed.cardSize * scale;
   // As a card it slides inside the free part of the screen; as a point it

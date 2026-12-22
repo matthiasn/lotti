@@ -49,6 +49,9 @@ double tunnelAurora(double angle, double z) {
   return light.clamp(0.0, 1.0);
 }
 
+/// The time tracked on one project or trip in one week.
+typedef TunnelWeekTime = ({TunnelCurrent current, int seconds});
+
 /// Everything about a year that does not change while travelling: where each
 /// current runs, where each moment floats, the dust and the month starts.
 /// Built once per [TunnelYear]; the painter and the card layer read it every
@@ -58,7 +61,7 @@ class TunnelScene {
     : paths = TunnelCurrentPath.forYear(year) {
     moments = placeTunnelMoments(year, paths, freeColor: freeMomentColor);
     monthStarts = _monthStarts(year);
-    weekColors = _weekColors();
+    weekTimes = _weekTimes();
   }
 
   final TunnelYear year;
@@ -70,9 +73,8 @@ class TunnelScene {
   /// The first day of each month inside the year, as weeks back from now.
   late final List<({double tau, DateTime date})> monthStarts;
 
-  /// The colour of what stands out in each week: its weightiest moment, or
-  /// else a trip under way. Null for a routine week.
-  late final List<Color?> weekColors;
+  /// Where the tracked time of each week went, the most first.
+  late final List<List<TunnelWeekTime>> weekTimes;
 
   /// The same dust on every device and visit: a fixed seed, not the clock.
   static final List<TunnelMote> motes = _motes();
@@ -104,23 +106,21 @@ class TunnelScene {
     return weeks[tau.floor().clamp(0, weeks.length - 1)].goalValue;
   }
 
-  List<Color?> _weekColors() => List.generate(weekCount, (week) {
-    TunnelPlacedMoment? heaviest;
-    for (final placed in moments) {
-      if (placed.tau.floor() != week) continue;
-      if (placed.moment.weight > (heaviest?.moment.weight ?? 0)) {
-        heaviest = placed;
-      }
-    }
-    if (heaviest != null) return heaviest.color;
-    for (final path in paths.values) {
-      if (path.current.kind == TunnelCurrentKind.trip &&
-          path.presenceAt(week + 0.5) > 0.5) {
-        return path.current.color;
-      }
-    }
-    return null;
-  });
+  /// The projects with tracked time in the week in focus at [tau], the most
+  /// first.
+  List<TunnelWeekTime> timeAt(double tau) => weekTimes.isEmpty
+      ? const []
+      : weekTimes[tau.floor().clamp(0, weekTimes.length - 1)];
+
+  List<List<TunnelWeekTime>> _weekTimes() => List.generate(
+    weekCount,
+    (week) => [
+      for (final current in year.currents)
+        if (current.weekSeconds.elementAtOrNull(week) case final seconds?
+            when seconds > 0)
+          (current: current, seconds: seconds),
+    ]..sort((a, b) => b.seconds.compareTo(a.seconds)),
+  );
 
   static List<({double tau, DateTime date})> _monthStarts(TunnelYear year) {
     final starts = <({double tau, DateTime date})>[];

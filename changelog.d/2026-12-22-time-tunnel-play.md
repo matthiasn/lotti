@@ -1,8 +1,8 @@
 ### Added
 - **The time tunnel can play your year.** *Play my year* flies through the
-  whole year by itself, races past the thin weeks, slows down for up to twelve
-  memories, rests on the oldest one and brings you back to today. Touch the
-  screen or press any key to take over.
+  whole year by itself, stops at the memories that stood out, rests on the
+  oldest one and brings you back to today. Touch the screen or press any key to
+  take over.
 - **Memories in the time tunnel fill the screen.** One at a time, a memory
   grows as it comes near, its photo nearly as wide as the phone, and the words
   step aside while you travel fast. A flick now comes to rest on a memory. The

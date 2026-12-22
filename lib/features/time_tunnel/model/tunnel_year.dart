@@ -73,6 +73,7 @@ class TunnelCurrent {
     required this.color,
     required this.home,
     this.intensity = const [],
+    this.weekSeconds = const [],
     this.start,
     this.end,
     this.contacts = const [],
@@ -90,6 +91,9 @@ class TunnelCurrent {
   /// Projects and trips: light per week, 0 to 1, indexed like
   /// [TunnelYear.weeks].
   final List<double> intensity;
+
+  /// Projects and trips: the time tracked per week, in seconds.
+  final List<int> weekSeconds;
 
   /// Projects and trips: when the thing was alive. Null means open on that
   /// side of the year.

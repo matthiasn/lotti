@@ -13,10 +13,11 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   too. A readout says which date is in focus and how many weeks back it is.
   Left and right pick among the cards in view, and Enter or Space opens the
   pick, or the card in front.
-- **Plays the year.** *Play my year* flies through it by itself in about half a
-  minute: it races past thin weeks, slows down for up to twelve memories,
-  rests on the oldest and comes home. Any touch or key takes over. *Calm*
-  flies slower and straight, without streaks.
+- **Plays the year.** *Play my year* glides through it by itself in about three
+  quarters of a minute. It stops at up to eight memories, spread over the
+  year; everything else stays a point of light. It rests on the oldest and
+  fades back to today. Any touch or key takes over. *Calm* flies slower still,
+  and straight.
 - **Comes to rest on memories.** A flick ends on an event where there is one
   near, not between two. The event's stars and the user's mark decide which
   one, here and for the stops of the ride.
@@ -28,8 +29,12 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   event's cover photo when it has one; tapping it opens the full text under
   the photo. One memory at a time grows to fill the screen, and its words step
   aside while the travel is too fast to read. Cards never lie over each
-  other: a memory behind another waits as a point of light until its turn. A finished project or trip leaves a summary card
+  other: a memory behind another waits as a point of light until its turn. In
+  days that hold more than fits, the strongest get the cards and the rest stay
+  points, which open on a tap. A finished project or trip leaves a summary card
   where it ends.
+- **Leads to the thing itself.** *Open event* or *Open project* on the opened
+  card leaves the tunnel for its page.
 - **Stretches the weeks that held more.** In memory time a full week takes
   more room than an empty one; calendar time gives every week the same room.
   The date in focus stays put when switching.
@@ -40,9 +45,13 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   travels to the user's other devices with the entry.
 - **Shows where in the year you are.** Rings of light mark the months, the
   walls drift from winter blue through spring green and summer coral to autumn
-  violet, and the year strip takes the colour of what stood out each week.
-- **Follows the steps of the week.** The light at the far end is warmer in
-  weeks with more walking and cooler in weeks with less.
+  violet.
+- **Shows where the time went.** Each bar of the year strip is as high as the
+  time tracked that week, in the colours of the projects it went to. The line
+  above it names the two largest, with their time, for the week in focus.
+- **Follows the steps of the week.** The readout gives the week's average a
+  day, without today. The light at the far end is warmer in weeks with more
+  walking and cooler in weeks with less.
 
 With **reduce motion** on, travel stops when the finger lifts, the switch
 between memory and calendar time applies at once, and a card opens with a

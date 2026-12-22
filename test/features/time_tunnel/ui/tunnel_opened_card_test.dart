@@ -19,6 +19,7 @@ TunnelPlacedMoment _placed({
   String? body = 'Four hours at the far shelf from first light.',
   TunnelMark mark = TunnelMark.none,
   String? photoPath,
+  bool isSummary = false,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: 'seals',
@@ -29,6 +30,7 @@ TunnelPlacedMoment _placed({
     weight: 0.8,
     mark: mark,
     photoPath: photoPath,
+    isSummary: isSummary,
   ),
   tau: 6,
   anchor: Offset.zero,
@@ -59,6 +61,7 @@ void main() {
     bool settle = true,
     Size size = const Size(390, 780),
     double textScale = 1,
+    VoidCallback? onGo,
   }) async {
     marks = [];
     stored = ValueNotifier(placed.moment.mark);
@@ -74,6 +77,7 @@ void main() {
                 placed: placed,
                 mark: stored,
                 kindLine: 'Ice shelf expedition · November 5, 2026',
+                onGo: onGo,
                 onMark: (mark) async {
                   marks.add(mark);
                   final before = stored.value;
@@ -102,6 +106,26 @@ void main() {
 
   DesignSystemButtonVariant variant(WidgetTester tester, Finder button) =>
       tester.widget<DesignSystemButton>(button).variant;
+
+  testWidgets('leads to the event or the project, where there is a page', (
+    tester,
+  ) async {
+    var gone = 0;
+    await open(tester, _placed(), onGo: () => gone++);
+    expect(find.text('Open project'), findsNothing);
+    await tester.tap(find.text('Open event'));
+    expect(gone, 1);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, _placed(isSummary: true), onGo: () => gone++);
+    expect(find.text('Open event'), findsNothing);
+    await tester.tap(find.text('Open project'));
+    expect(gone, 2);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, _placed());
+    expect(find.text('Open event'), findsNothing);
+  });
 
   testWidgets('shows the full text of the memory, dark like the scene', (
     tester,

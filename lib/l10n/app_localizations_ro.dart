@@ -19586,6 +19586,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelNextMemory => 'Amintirea următoare';
 
   @override
+  String get timeTunnelOpenEvent => 'Deschideți evenimentul';
+
+  @override
+  String get timeTunnelOpenProject => 'Deschideți proiectul';
+
+  @override
   String get timeTunnelPlay => 'Redați anul meu';
 
   @override
@@ -19597,7 +19603,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String timeTunnelStepsPerDay(String steps) {
-    return '$steps de pași pe zi';
+    return 'Medie: $steps de pași pe zi';
   }
 
   @override

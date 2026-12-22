@@ -31799,6 +31799,18 @@ abstract class AppLocalizations {
   /// **'Next memory'**
   String get timeTunnelNextMemory;
 
+  /// No description provided for @timeTunnelOpenEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Open event'**
+  String get timeTunnelOpenEvent;
+
+  /// No description provided for @timeTunnelOpenProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Open project'**
+  String get timeTunnelOpenProject;
+
   /// No description provided for @timeTunnelPlay.
   ///
   /// In en, this message translates to:
@@ -31820,7 +31832,7 @@ abstract class AppLocalizations {
   /// No description provided for @timeTunnelStepsPerDay.
   ///
   /// In en, this message translates to:
-  /// **'{steps} steps a day'**
+  /// **'Avg. {steps} steps a day'**
   String timeTunnelStepsPerDay(String steps);
 
   /// No description provided for @timeTunnelSummaryProjectDays.

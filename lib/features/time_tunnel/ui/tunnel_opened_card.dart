@@ -11,15 +11,17 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Turns the card of [placed] to face the reader: its full text, and the
-/// two marks: that it mattered, or that it is to be kept quiet. [mark] is the mark as
-/// the year has it; [onMark] asks for another and answers once it is saved or
-/// taken back. The week stretches behind the card.
+/// two marks: that it mattered, or that it is to be kept quiet. [mark] is the
+/// mark as the year has it; [onMark] asks for another and answers once it is
+/// saved or taken back. [onGo] leaves for the event or project itself; without
+/// it there is nowhere to go. The week stretches behind the card.
 Future<void> showTunnelOpenedCard(
   BuildContext context, {
   required TunnelPlacedMoment placed,
   required ValueListenable<TunnelMark> mark,
   required String kindLine,
   required Future<bool> Function(TunnelMark mark) onMark,
+  required VoidCallback? onGo,
 }) {
   final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return showGeneralDialog<void>(
@@ -38,6 +40,7 @@ Future<void> showTunnelOpenedCard(
         mark: mark,
         kindLine: kindLine,
         onMark: onMark,
+        onGo: onGo,
       ),
     ),
     transitionBuilder: (context, animation, _, child) {
@@ -66,6 +69,7 @@ class TunnelOpenedCard extends StatefulWidget {
     required this.mark,
     required this.kindLine,
     required this.onMark,
+    required this.onGo,
     super.key,
   });
 
@@ -79,6 +83,7 @@ class TunnelOpenedCard extends StatefulWidget {
   /// of a finished project.
   final String kindLine;
   final Future<bool> Function(TunnelMark mark) onMark;
+  final VoidCallback? onGo;
 
   @override
   State<TunnelOpenedCard> createState() => _TunnelOpenedCardState();
@@ -168,6 +173,15 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                             ),
                           ],
                           SizedBox(height: tokens.spacing.step5),
+                          if (widget.onGo case final onGo?) ...[
+                            DesignSystemButton(
+                              label: moment.isSummary
+                                  ? context.messages.timeTunnelOpenProject
+                                  : context.messages.timeTunnelOpenEvent,
+                              onPressed: onGo,
+                            ),
+                            SizedBox(height: tokens.spacing.step3),
+                          ],
                           Wrap(
                             spacing: tokens.spacing.step3,
                             runSpacing: tokens.spacing.step3,

@@ -23,6 +23,7 @@ TunnelPlacedMoment _placed({
   TunnelMark mark = TunnelMark.none,
   String title = 'The far shelf at sunrise',
   String? photoPath,
+  bool isCrowded = false,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: 'seals',
@@ -37,6 +38,7 @@ TunnelPlacedMoment _placed({
   tau: 6,
   anchor: Offset.zero,
   color: _pink,
+  isCrowded: isCrowded,
 );
 
 final Finder _dot = find.byWidgetPredicate(
@@ -221,6 +223,20 @@ void main() {
       expect(
         find.semantics.byLabel(RegExp('The far shelf')),
         findsNothing,
+      );
+      await tester.tap(find.byType(TunnelCard));
+      expect(taps, 1);
+    });
+
+    testWidgets('without room for a card it is a point that says its name', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pump(tester, _placed(isCrowded: true), onTap: () => taps++);
+      expect(find.byType(Text), findsNothing);
+      expect(
+        find.semantics.byLabel('The far shelf at sunrise, Nov 5'),
+        findsOne,
       );
       await tester.tap(find.byType(TunnelCard));
       expect(taps, 1);

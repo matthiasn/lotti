@@ -723,6 +723,20 @@ void main() {
         );
       });
 
+      test('leaves today out of the average: it is not over yet', () {
+        final year = buildTunnelYear(
+          TunnelSources(
+            now: DateTime(2026, 12, 22, 18),
+            goalByDay: {
+              DateTime(2026, 12, 20): 8000,
+              DateTime(2026, 12, 21): 6000,
+              DateTime(2026, 12, 22): 400,
+            },
+          ),
+        );
+        expect(year.weeks.first.goalValue, 7000);
+      });
+
       test('stays neutral when every reading is zero', () {
         final year = _build(goalByDay: days({0: 0, 1: 0}));
         expect(year.weeks[0].goalValue, 0);

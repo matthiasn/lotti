@@ -22,6 +22,8 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The time tunnel: drift back through the last year. Projects, trips and
@@ -44,26 +46,28 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     vsync: this,
   );
 
-  /// How much of the words on the light and the photos shows. They leave while
-  /// the travel is too fast to read by.
+  /// How much of the words on the photos shows. They leave while the
+  /// travel is too fast to read by.
   late final AnimationController _words = AnimationController(
     vsync: this,
     value: 1,
     duration: MotionDurations.medium2,
   );
 
-  /// How much of the controls shows. They leave for the whole of a ride.
+  /// How much of the controls and of the names on the light shows. They leave
+  /// for the whole of a ride.
   late final AnimationController _controls = AnimationController(
     vsync: this,
     value: 1,
     duration: MotionDurations.medium4,
   );
 
-  /// The dark between two places, for a traveller who is not to be flown.
-  late final AnimationController _veil = AnimationController(
-    vsync: this,
-    duration: MotionDurations.medium2,
-  );
+  /// The dark between two places: how the year is left, and how it is walked
+  /// by a traveller who is not to be flown.
+  late final AnimationController _veil = AnimationController(vsync: this);
+
+  /// The oldest memory leaves slowly: it is the end of the ride.
+  static final Duration _rideEndPace = MotionDurations.long2 * 2;
   bool _reduceMotion = false;
 
   /// Whether a screen reader is on: nothing hides, and nothing flies.
@@ -189,9 +193,12 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   bool get _stepwise => _reduceMotion || _spoken;
 
   /// Goes to [placed], or to now without one, through a moment of dark.
-  Future<void> _stepTo(TunnelPlacedMoment? placed) async {
+  Future<void> _stepTo(
+    TunnelPlacedMoment? placed, {
+    Duration pace = MotionDurations.medium2,
+  }) async {
     if (_veil.isAnimating) return;
-    await _veil.forward();
+    await _veil.animateTo(1, duration: pace);
     if (!mounted) return;
     _motion.jumpTo(placed);
     if (placed != null) {
@@ -202,7 +209,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       );
       if (!mounted) return;
     }
-    await _veil.reverse();
+    await _veil.animateBack(0, duration: pace);
   }
 
   /// Keeps a memory quiet from its card, with a way back. The card is gone at
@@ -237,6 +244,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
             Localizations.localeOf(context).toString(),
           ).format(moment.at);
     final current = placed.current;
+    final path = '/${moment.isSummary ? 'projects' : 'events'}/${moment.id}';
     final mark = ValueNotifier(moment.mark);
     _opened = (id: moment.id, mark: mark);
     showTunnelOpenedCard(
@@ -249,6 +257,15 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       onMark: (mark) => ref
           .read(tunnelYearControllerProvider.notifier)
           .setMark(moment.id, mark),
+      onGo: ref.read(navServiceProvider).canBeamTo(path)
+          ? () {
+              // The tunnel covers the whole window, so it goes too.
+              Navigator.of(context, rootNavigator: true)
+                ..pop()
+                ..pop();
+              beamToNamed(path);
+            }
+          : null,
     );
   }
 
@@ -280,11 +297,12 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
           sway: _motion.sway,
         ),
         _motion.depths,
+        focus: _motion.focus,
       );
       final drawn = [
         for (final placed in scene.moments)
           if (tunnelIsCard(layout[placed.moment.id]) ||
-              tunnelIsQuietPoint(placed, layout[placed.moment.id]))
+              tunnelIsOpenPoint(placed, layout[placed.moment.id]))
             placed,
       ];
       if (drawn.isEmpty) return KeyEventResult.ignored;
@@ -392,7 +410,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                               motion: _motion,
                               style: _style,
                               labels: labels,
-                              words: _words,
+                              words: _controls,
                             ),
                           ),
                         ),
@@ -503,39 +521,49 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
               ),
             ),
             Positioned(
-              left: 0,
-              right: 0,
-              bottom: inset.bottom + tokens.spacing.step12,
-              child: _fading(
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TunnelHint(motion: _motion),
-                    SizedBox(height: tokens.spacing.step3),
-                    TunnelActions(
-                      motion: _motion,
-                      stepwise: _stepwise,
-                      onPlay: _motion.play,
-                      onNext: () => _stepTo(_motion.nextStop),
-                      onHome: _stepwise ? () => _stepTo(null) : _motion.goHome,
-                      onCalm: ref.read(tunnelCalmProvider.notifier).toggle,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
               left: edge,
               right: edge,
               bottom: inset.bottom + tokens.spacing.step3,
-              child: FadeTransition(
-                opacity: _controls.drive(Tween(begin: 0.35, end: 1)),
-                child: TunnelYearStrip(
-                  scene: scene,
-                  motion: _motion,
-                  style: _style,
-                  labels: labels,
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _fading(
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TunnelHint(motion: _motion),
+                        SizedBox(height: tokens.spacing.step3),
+                        TunnelActions(
+                          motion: _motion,
+                          stepwise: _stepwise,
+                          onPlay: () => _motion.play(
+                            onEnd: () => _stepTo(null, pace: _rideEndPace),
+                          ),
+                          onNext: () => _stepTo(_motion.nextStop),
+                          onHome: () => _stepTo(null),
+                          onCalm: ref.read(tunnelCalmProvider.notifier).toggle,
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: tokens.spacing.step3),
+                  IgnorePointer(
+                    child: FadeTransition(
+                      opacity: _words,
+                      child: TunnelWeekTimeLine(scene: scene, motion: _motion),
+                    ),
+                  ),
+                  SizedBox(height: tokens.spacing.step4),
+                  FadeTransition(
+                    opacity: _controls.drive(Tween(begin: 0.35, end: 1)),
+                    child: TunnelYearStrip(
+                      scene: scene,
+                      motion: _motion,
+                      style: _style,
+                      labels: labels,
+                    ),
+                  ),
+                ],
               ),
             ),
             Positioned.fill(

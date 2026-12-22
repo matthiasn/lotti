@@ -19450,6 +19450,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timeTunnelNextMemory => 'Siguiente recuerdo';
 
   @override
+  String get timeTunnelOpenEvent => 'Abrir evento';
+
+  @override
+  String get timeTunnelOpenProject => 'Abrir proyecto';
+
+  @override
   String get timeTunnelPlay => 'Reproducir mi año';
 
   @override
@@ -19461,7 +19467,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String timeTunnelStepsPerDay(String steps) {
-    return '$steps pasos al día';
+    return 'Media: $steps pasos al día';
   }
 
   @override

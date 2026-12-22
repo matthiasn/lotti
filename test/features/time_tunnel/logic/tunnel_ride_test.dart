@@ -115,7 +115,7 @@ void main() {
       );
     });
 
-    test('hold the oldest and one of each quarter, however weak', () {
+    test('hold the oldest and one of each stretch, however weak', () {
       final moments = [
         // Sixteen strong memories in the newest quarter alone.
         for (var i = 0; i < 16; i++) _memory('new$i', 0.2 + i * 0.8, weight: 1),
@@ -130,7 +130,31 @@ void main() {
       expect(chosen.last, 'oldest');
     });
 
-    test('are at most twelve', () {
+    test('hold every memory the owner said mattered, before the stronger', () {
+      final chosen = stops([
+        for (var i = 0; i < 40; i++) _memory('m$i', i * 1.25, weight: 3),
+        for (final z in [2.6, 5.4, 8.1])
+          _memory('mattered$z', z, mark: TunnelMark.mattered, weight: 0.2),
+      ]);
+      expect(
+        chosen,
+        containsAll(['mattered2.6', 'mattered5.4', 'mattered8.1']),
+      );
+    });
+
+    test('are never one without room for a card', () {
+      final crowded = TunnelPlacedMoment(
+        moment: _memory('crowded', 10, weight: 5).moment,
+        tau: 10,
+        anchor: Offset.zero,
+        color: const Color(0xFFFFFFFF),
+        isCrowded: true,
+      );
+      expect(stops([crowded, _memory('card', 12, weight: 0.2)]), ['card']);
+    });
+
+    test('are at most eight', () {
+      expect(tunnelMaxRideStops, 8);
       expect(
         stops([for (var i = 0; i < 40; i++) _memory('m$i', i * 1.25)]),
         hasLength(tunnelMaxRideStops),
@@ -141,7 +165,23 @@ void main() {
   group('TunnelRide', () {
     const stops = [3.0, 10.0, 24.0, 38.7];
 
-    test('passes every stop slowly and ends at now', () {
+    /// The top speed and the hardest start or brake of [ride].
+    ({double speed, double push}) hurry(TunnelRide ride) {
+      const frame = 1 / 60;
+      var speed = 0.0;
+      var push = 0.0;
+      var last = 0.0;
+      for (var t = frame; t <= ride.seconds; t += frame) {
+        final now = (ride.depthAt(t) - ride.depthAt(t - frame)).abs() / frame;
+        if (now > speed) speed = now;
+        final change = (now - last).abs() / frame;
+        if (change > push) push = change;
+        last = now;
+      }
+      return (speed: speed, push: push);
+    }
+
+    test('passes every stop slowly and ends on the oldest', () {
       for (final calm in [false, true]) {
         final ride = TunnelRide.throughYear(from: 0, stops: stops, calm: calm);
         const frame = 1 / 60;
@@ -151,8 +191,6 @@ void main() {
         for (var t = frame; t <= ride.seconds; t += frame) {
           final z = ride.depthAt(t);
           final speed = (z - before).abs() / frame;
-          // No jump anywhere: a calm ride never even hurries.
-          expect(speed, lessThan(calm ? 9 : 25));
           for (final stop in stops) {
             if ((z - stop).abs() < 0.2 && speed < 0.5) {
               slowAt[stop] = slowAt[stop]! + frame;
@@ -160,32 +198,38 @@ void main() {
           }
           before = z;
         }
-        expect(ride.depthAt(ride.seconds), 0);
-        expect(ride.depthAt(ride.seconds + 5), 0);
-        // Long enough to read a title, longest on the oldest.
-        expect(slowAt.values, everyElement(greaterThan(1)));
-        expect(slowAt[38.7], greaterThan(2));
+        expect(ride.depthAt(ride.seconds), 38.7);
+        expect(ride.depthAt(ride.seconds + 5), 38.7);
+        // Long enough to look at a photo and read the words, longest on the
+        // oldest.
+        expect(slowAt.values, everyElement(greaterThan(2.4)));
+        expect(slowAt[38.7], greaterThan(3.5));
       }
     });
 
-    test('a full year takes about half a minute, calm rather longer', () {
-      final full = [for (var i = 0; i < 12; i++) 2 + i * 3.3];
-      final ride = TunnelRide.throughYear(from: 0, stops: full);
-      expect(ride.seconds, inInclusiveRange(24, 34));
-      final calm = TunnelRide.throughYear(from: 0, stops: full, calm: true);
-      expect(calm.seconds, inInclusiveRange(ride.seconds + 5, 60));
+    test('never hurries, however far apart the stops are', () {
+      // Regression: the way home went at 16, and each start and stop was a
+      // jolt.
+      for (final apart in [2.0, 5.0, 15.0, 40.0]) {
+        final far = [for (var i = 1; i <= 8; i++) i * apart];
+        final ride = hurry(TunnelRide.throughYear(from: 0, stops: far));
+        expect(ride.speed, lessThan(4.3));
+        expect(ride.push, lessThan(4));
+        final calm = hurry(
+          TunnelRide.throughYear(from: 0, stops: far, calm: true),
+        );
+        expect(calm.speed, lessThan(ride.speed));
+        expect(calm.push, lessThan(4));
+      }
     });
 
-    test('home goes straight back to now from anywhere', () {
-      final ride = TunnelRide.home(from: 30);
-      expect(ride.depthAt(0), 30);
-      expect(ride.depthAt(ride.seconds / 2), closeTo(15, 1e-9));
-      expect(ride.depthAt(ride.seconds), 0);
-      expect(ride.seconds, lessThan(4));
-      expect(
-        TunnelRide.home(from: 30, calm: true).seconds,
-        greaterThan(ride.seconds),
-      );
+    test('a full year takes about three quarters of a minute, calm rather '
+        'longer', () {
+      final full = [for (var i = 1; i <= 8; i++) i * 4.8];
+      final ride = TunnelRide.throughYear(from: 0, stops: full);
+      expect(ride.seconds, inInclusiveRange(40, 50));
+      final calm = TunnelRide.throughYear(from: 0, stops: full, calm: true);
+      expect(calm.seconds, inInclusiveRange(ride.seconds + 5, 65));
     });
   });
 }
