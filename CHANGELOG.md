@@ -4,6 +4,97 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.144]
+
+### Added
+
+- **Choose how hard the model thinks when you write a document.** A proposed
+  document's card, and the New document sheet, now show the model's thinking
+  under the model you write with, for the models whose thinking Lotti can
+  set, such as Mistral, DeepSeek V4.1 Flash on Melious and Gemini 3. A switch
+  says whether the model thinks before answering, or a level picker offers
+  the levels the model takes, such as Low and High, with a line on what a
+  higher level costs. It starts at the level of your inference profile's
+  high-end model when that model writes the document, and at the model's own
+  saved level for any other, marked as the default either way. The level you
+  pick applies to this document only. Choosing another model or skill puts it
+  back.
+- **An event's page shows when AI is working on it, and a wrong photo can be
+  taken off it.** The bar at the bottom of an event now shows the same
+  running animation as a task's while any photo is analysed or any voice memo
+  is transcribed. Each row on the event's timeline has a ⋮ menu with Unlink,
+  which removes the photo, note or memo from the event after you confirm,
+  without deleting it.
+- **The event's AI card says when its category keeps analysis from running.**
+  When the category's automatic inference is off, or no AI profile analyses
+  photos or transcribes recordings on its own, the card says so and offers
+  Edit category, instead of photos silently staying unanalysed.
+- **A goal check-in can be filed under the day it is about.** Say on Tuesday
+  that you walked on Sunday and the recording can sit under Sunday. Each
+  recording in a goal's check-ins has a day control for the day it was made
+  and the three days before it, and the row says when it was recorded. The
+  coach files a recording by itself only when your words name exactly one of
+  those days. Recordings you already have stay where they are.
+- **The coach offers to mark a habit done for the day you named.** For a goal
+  that counts a habit, the coach now sees which of the last days are open and
+  proposes a check-off for each day you said you did it. Each offer is a row
+  in the coach's card that you confirm or dismiss, as on a task. Nothing is
+  recorded until you confirm it. When it cannot tell which day you mean, it
+  asks.
+- **Mark an earlier day done from the top of a goal.** The card at the top of
+  a goal's page has an *Earlier day* button that lists the last three days
+  for each habit.
+
+### Changed
+
+- **A task's AI suggestions arrive together, and sooner.** The task agent
+  sometimes proposed a time entry's text first and the checklist items a few
+  seconds later, because it sent them in separate steps, each a full request
+  of its own. It is now told to send every change of a wake at once. On a
+  task with an open pull request it also no longer spends a step reading that
+  pull request from GitHub a second time: the read made when the agent starts
+  now waits for a just-merged pull request's summary, and one already stored
+  as merged is not asked of GitHub again.
+- **A goal's read is shorter.** The coach can open its read with a one-line
+  callout and the week's progress. The card then shows the summary and the
+  first next step. The other steps, the reflection on your check-ins and the
+  details are behind *Show more*.
+
+### Fixed
+
+- **A goal's coach said a check-in was empty when its transcript was right
+  there.** The coach reads each check-in as a short summary. When that
+  summary could not be written — the model call failed, or you asked in the
+  chat before it ran — the coach was told only that a check-in existed, and
+  its report said there was nothing in it to quote. It now reads such a
+  check-in in your own words. A recording that has no transcript yet is named
+  as one it cannot read yet, instead of being left out as if you had not
+  checked in.
+- **A photo picked again from the gallery now joins an event or task
+  properly.** A photo already in your journal that you add to an event or
+  task takes its category when it has none, and is analysed when the category
+  runs analysis on its own. Before, it was only linked: it stayed
+  uncategorised and was never analysed.
+- **Giving an event a category also covers the notes, photos and voice memos
+  you marked private.** While private entries were hidden, they kept their
+  old category and were never analysed or transcribed. Nothing runs unless
+  the category's automatic inference is on and an AI profile handles the
+  work.
+- **Editing a person no longer shows the navigation, the "Add person" button
+  and the assistant button.** The edit page has its own back button, so the
+  app's bottom bar and its floating buttons now slide away there instead of
+  sitting over Cancel and Save.
+- **Moving a task to another category now carries over that category's
+  automatic updates.** A task whose assistant was created in a category that
+  doesn't wake it on its own kept that setting after being moved into one
+  that does, so the switch in the assistant's details stayed off. The switch
+  now takes the new category's setting, as if the task had been made there.
+  Picking the task's current category again keeps whatever you chose for it.
+- **The button inside a text field sits evenly in it.** The link button in
+  the "Link a pull request" field, and the other buttons seated in a field,
+  had a gap to the field's border that changed when the field was focused.
+  The gap is now the same on every side, focused or not.
+
 ## [1.1.143]
 
 ### Added
