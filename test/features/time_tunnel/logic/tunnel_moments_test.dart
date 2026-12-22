@@ -123,7 +123,7 @@ void main() {
             isSummary: i.isEven,
           ),
       ]);
-      for (final moment in placed) {
+      for (final moment in placed.where((p) => !p.isPoint)) {
         final half = moment.cardSize.width / 2;
         expect(moment.cardSize.width, moment.moment.isSummary ? 212 : 184);
         expect(moment.anchor.dx - half, greaterThanOrEqualTo(-195 + 8));
@@ -186,7 +186,7 @@ void main() {
       photo(90, mark: TunnelMark.quiet),
     ]);
     final cards = placed.where((p) => !p.isPoint).toList();
-    expect(cards.length, inInclusiveRange(2, 8));
+    expect(cards.length, inInclusiveRange(2, tunnelMostCards));
     final weakest = cards.map((p) => p.moment.weight).reduce(math.min);
     final points = placed.where((p) => p.isCrowded);
     expect(points, hasLength(20 - cards.length));

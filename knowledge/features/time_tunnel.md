@@ -298,8 +298,10 @@ and the keyboard all read its result.
 - **Memories of the same days are placed side by side**, by
   `placeTunnelMoments`: finished projects first, since they are few, then
   events by rank, each on the first spot that is clear of every card within a
-  week of it. One that finds none is `isCrowded`: a dimmer point of light for
-  good, which opens on a tap like a quiet one but says its title.
+  week of it. One that finds none, or that has `tunnelMostCards` around it
+  already, is `isCrowded`: a dimmer point of light for good, which opens on a
+  tap like a quiet one but says its title. `_pointSpot` puts each point beside
+  the cards and the other points of its days, so none hides another's tap.
 - **Depth is the date and nothing else.** A crowded memory is never moved along
   the path to make room. That was tried, and put memories months from their
   date in a full year.

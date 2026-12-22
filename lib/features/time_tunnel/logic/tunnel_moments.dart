@@ -43,6 +43,10 @@ const List<Offset> _besideCurrent = [
 
 const double _cardMargin = 8;
 
+/// The most cards of the same days. More would be too much to look at, and
+/// leave no room to tap the points of light between them.
+const int tunnelMostCards = 4;
+
 /// Two cards nearer to each other in time than this, in calendar depth, are
 /// in view together, so they need room side by side.
 const double _togetherDepth = tunnelCalendarWeekDepth;
@@ -141,6 +145,7 @@ List<TunnelPlacedMoment> placeTunnelMoments(
     return order != 0 ? order : newest[a]!.compareTo(newest[b]!);
   });
   final cards = <TunnelPlacedMoment>[];
+  final points = <TunnelPlacedMoment>[];
   final placed = <TunnelPlacedMoment>[];
   for (final moment in byRank) {
     final tau = year.weeksBack(moment.at);
@@ -155,11 +160,11 @@ List<TunnelPlacedMoment> placeTunnelMoments(
       current: path?.current,
       color: path?.current.color ?? moment.color ?? freeColor,
       threadEnd: path?.positionAt(tau),
-      anchor: clear ?? spots.first,
+      anchor: clear ?? _pointSpot(moment, tau, cards, points),
       isCrowded: clear == null && !moment.isQuiet,
     );
     placed.add(it);
-    if (clear != null) cards.add(it);
+    (clear == null ? points : cards).add(it);
   }
   return placed..sort((a, b) => newest[a.moment]!.compareTo(newest[b.moment]!));
 }
@@ -214,6 +219,7 @@ Offset? _clearSpot(
           height: other.cardSize.height,
         ),
   ];
+  if (near.length >= tunnelMostCards) return null;
   for (final spot in spots) {
     final rect = Rect.fromCenter(
       center: spot,
@@ -223,6 +229,63 @@ Offset? _clearSpot(
     if (near.every((other) => tunnelOverlap(rect, other) == 0)) return spot;
   }
   return null;
+}
+
+/// The space a point of light has to itself, so that it can be tapped.
+const double _pointRoom = 48;
+
+/// Where a moment without a card has its point: at a place drawn from its id
+/// that is clear of the cards and the other points of the same days, or else
+/// wherever there is most room.
+Offset _pointSpot(
+  TunnelMoment moment,
+  double tau,
+  List<TunnelPlacedMoment> cards,
+  List<TunnelPlacedMoment> points,
+) {
+  bool isNear(TunnelPlacedMoment other) =>
+      (other.tau - tau).abs() * tunnelCalendarWeekDepth < _togetherDepth;
+  final room = _room(const Size.square(_pointRoom));
+  final taken = [
+    for (final card in cards)
+      if (isNear(card))
+        Rect.fromCenter(
+          center: card.anchor,
+          width: card.cardSize.width + _pointRoom,
+          height: card.cardSize.height + _pointRoom,
+        ),
+  ];
+  final others = [
+    for (final point in points)
+      if (isNear(point)) point.anchor,
+  ];
+  var best = room.center;
+  var bestScore = double.negativeInfinity;
+  final spots = [
+    for (var i = 0; i < 12; i++)
+      Offset(
+        room.left + tunnelUnit(moment.id, 40 + 2 * i) * room.width,
+        room.top + tunnelUnit(moment.id, 41 + 2 * i) * room.height,
+      ),
+    for (var y = room.top; y <= room.bottom; y += _pointRoom / 4)
+      for (var x = room.left; x <= room.right; x += _pointRoom / 4)
+        Offset(x, y),
+  ];
+  for (final spot in spots) {
+    var score = room.longestSide;
+    for (final other in others) {
+      // The spaces are squares, so they are clear once one side is.
+      final apart = other - spot;
+      score = math.min(score, math.max(apart.dx.abs(), apart.dy.abs()));
+    }
+    if (taken.any((card) => card.contains(spot))) score -= 2 * room.longestSide;
+    if (score >= _pointRoom) return spot;
+    if (score > bestScore) {
+      best = spot;
+      bestScore = score;
+    }
+  }
+  return best;
 }
 
 /// How far a moment has turned from a point of light into its card at
