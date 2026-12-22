@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
-import 'package:flutter_scene/scene.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
@@ -62,8 +61,27 @@ List<TunnelPlacedMoment> yearSpaceMemories(
   return kept..sort((a, b) => a.tau.compareTo(b.tau));
 }
 
-/// Paints the face of [placed] and hands it to the graphics card.
-Future<Texture2D> yearSpaceCardFace(
+/// The memory beside the traveller at [cameraZ], or null between two.
+TunnelPlacedMoment? yearSpaceAtHand(
+  List<TunnelPlacedMoment> memories,
+  TunnelDepths depths,
+  double cameraZ, {
+  Set<String>? among,
+}) {
+  TunnelPlacedMoment? near;
+  var best = 1.06;
+  for (final placed in memories) {
+    if (among != null && !among.contains(placed.moment.id)) continue;
+    final away = (placed.depthIn(depths) - cameraZ).abs();
+    if (away >= best) continue;
+    best = away;
+    near = placed;
+  }
+  return near;
+}
+
+/// Paints the face of [placed].
+Future<ui.Image> yearSpaceCardFace(
   TunnelPlacedMoment placed,
   String when,
 ) async {
@@ -84,9 +102,7 @@ Future<Texture2D> yearSpaceCardFace(
   );
   picture.dispose();
   photo?.dispose();
-  final texture = await Texture2D.fromImage(image);
-  image.dispose();
-  return texture;
+  return image;
 }
 
 /// A photo that is not on this device or cannot be read is no photo.
@@ -224,7 +240,7 @@ TextPainter _text(
 )..layout(maxWidth: width);
 
 /// A month's name in soft light, for the top of its ring.
-Future<Texture2D> yearSpaceMonthName(String name) async {
+Future<ui.Image> yearSpaceMonthName(String name) async {
   final heading = dsTokensDark.typography.styles.heading.heading1;
   final size = Size(heading.fontSize! * 7.2, heading.fontSize! * 1.5);
   // The plate stands close as she passes it, so it needs more than a card.
@@ -249,7 +265,5 @@ Future<Texture2D> yearSpaceMonthName(String name) async {
     (size.height * density).round(),
   );
   picture.dispose();
-  final texture = await Texture2D.fromImage(image);
-  image.dispose();
-  return texture;
+  return image;
 }

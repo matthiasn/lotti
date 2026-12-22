@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,7 @@ TunnelPlacedMoment _placed(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final depths = TunnelDepths(List.filled(52, 1));
 
   List<String> kept(List<TunnelPlacedMoment> moments) => [
@@ -96,5 +98,91 @@ void main() {
       yearSpaceSaysTheSame(face, _placed('a', 10, photoPath: '/a.jpg')),
       isFalse,
     );
+  });
+
+  group('the memory at hand', () {
+    final memories = [_placed('june', 10), _placed('may', 14)];
+
+    test('is the nearest one, and none between two', () {
+      String? at(double z) => yearSpaceAtHand(memories, depths, z)?.moment.id;
+      expect(at(10.4), 'june');
+      expect(at(13.2), 'may');
+      expect(at(12), isNull);
+    });
+
+    test('is only ever one of those asked for', () {
+      expect(
+        yearSpaceAtHand(memories, depths, 10, among: {'may'}),
+        isNull,
+      );
+      expect(
+        yearSpaceAtHand(memories, depths, 14, among: {'may'})?.moment.id,
+        'may',
+      );
+    });
+  });
+
+  group('faces', () {
+    late Directory dir;
+    setUpAll(() async {
+      dir = Directory.systemTemp.createTempSync('year_space');
+      final recorder = PictureRecorder();
+      Canvas(recorder).drawColor(const Color(0xFF20C040), BlendMode.src);
+      final image = await recorder.endRecording().toImage(400, 300);
+      final png = await image.toByteData(format: ImageByteFormat.png);
+      File('${dir.path}/rink.png').writeAsBytesSync(png!.buffer.asUint8List());
+    });
+    tearDownAll(() => dir.deleteSync(recursive: true));
+
+    /// Red, green, blue and alpha at a place given in shares of the size.
+    Future<List<int>> pixel(Image image, double x, double y) async {
+      final data = (await image.toByteData())!;
+      final at =
+          4 *
+          ((image.height * y).floor() * image.width +
+              (image.width * x).floor());
+      return [for (var i = 0; i < 4; i++) data.getUint8(at + i)];
+    }
+
+    Future<int> inked(Image image) async {
+      final bytes = (await image.toByteData())!.buffer.asUint8List();
+      var count = 0;
+      for (var i = 3; i < bytes.length; i += 4) {
+        if (bytes[i] > 0) count++;
+      }
+      return count;
+    }
+
+    test('a photo fills its pane, darker below for the words', () async {
+      final face = await yearSpaceCardFace(
+        _placed('a', 1, photoPath: '${dir.path}/rink.png'),
+        'Jun 15',
+      );
+      expect(await pixel(face, 0.5, 0.05), [0x20, 0xC0, 0x40, 255]);
+      final below = await pixel(face, 0.98, 0.98);
+      expect(below[1], lessThan(0x80));
+      expect(below[3], 255);
+    });
+
+    test('words leave the glass clear around them', () async {
+      final face = await yearSpaceCardFace(_placed('a', 1), 'Jun 15');
+      expect((await pixel(face, 0.99, 0.5))[3], 0);
+      expect(await inked(face), greaterThan(500));
+    });
+
+    test('a photo that is not on this device leaves the words', () async {
+      final face = await yearSpaceCardFace(
+        _placed('a', 1, photoPath: '${dir.path}/gone.png'),
+        'Jun 15',
+      );
+      expect((await pixel(face, 0.99, 0.05))[3], 0);
+      expect(await inked(face), greaterThan(500));
+    });
+
+    test('a month name is painted in the middle of its plate', () async {
+      final plate = await yearSpaceMonthName('June');
+      expect((await pixel(plate, 0.02, 0.5))[3], 0);
+      expect(await inked(plate), greaterThan(500));
+    });
   });
 }

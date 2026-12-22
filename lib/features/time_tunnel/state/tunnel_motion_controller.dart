@@ -169,6 +169,9 @@ class TunnelMotionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether animations are disabled in system settings.
+  bool get reduceMotion => _reduceMotion;
+
   /// With animations disabled in system settings, travel stops on release
   /// and depth changes apply at once.
   void setReduceMotion({required bool value}) {

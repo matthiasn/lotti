@@ -126,6 +126,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(motion.cameraZ, lessThan(back));
 
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+    await tester.pumpAndSettle();
+    final far = motion.cameraZ;
+    expect(far, greaterThan(back));
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+    expect(motion.cameraZ, lessThan(far));
+
     final before = motion.cameraZ;
     await tester.sendEventToBinding(
       const PointerScrollEvent(
@@ -201,6 +209,7 @@ void main() {
     await pump(tester);
     final space = view(tester);
     final placed = space.scene.moments.firstWhere((p) => !p.moment.isSummary);
+    expect(space.whenLineFor(placed), 'Dec 12');
     space.onOpen(placed);
     await tester.pumpAndSettle();
     final card = find.byType(TunnelOpenedCard);
@@ -218,5 +227,93 @@ void main() {
       tester.widget<TunnelOpenedCard>(card).mark.value,
       TunnelMark.mattered,
     );
+  });
+
+  testWidgets('travel rests only on memories that have a pane', (
+    tester,
+  ) async {
+    // The oldest memory is always a stop, but here a stronger one right beside
+    // it takes the only pane there is room for.
+    final year = penguinTunnelYear();
+    final oldest = year.moments
+        .where((m) => !m.isSummary)
+        .reduce((a, b) => a.at.isBefore(b.at) ? a : b);
+    final rival = TunnelMoment(
+      id: 'rival',
+      at: oldest.at.add(const Duration(hours: 20)),
+      title: 'Aurora over the colony',
+      cue: 'Everyone stayed up',
+      weight: 1.2,
+      mark: TunnelMark.mattered,
+    );
+    await pump(
+      tester,
+      reduceMotion: true,
+      load: () async => TunnelYear(
+        now: year.now,
+        weeks: year.weeks,
+        currents: year.currents,
+        moments: [...year.moments, rival],
+      ),
+    );
+    final space = view(tester);
+    final shown = {for (final placed in space.memories) placed.moment.id};
+    expect(shown, contains('rival'));
+    expect(shown, isNot(contains(oldest.id)));
+
+    final visited = <String>[];
+    while (space.motion.nextStop != null) {
+      visited.add(space.motion.nextStop!.moment.id);
+      space.motion.jumpTo(space.motion.nextStop);
+      expect(visited.length, lessThan(20));
+    }
+    expect(visited, isNotEmpty);
+    expect(shown, containsAll(visited));
+  });
+
+  testWidgets('a screen reader hears each memory and can open it', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final said = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<Object?>(
+      SystemChannels.accessibility,
+      (message) async {
+        final event = message! as Map;
+        if (event['type'] == 'announce') {
+          said.add((event['data'] as Map)['message']);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<Object?>(
+            SystemChannels.accessibility,
+            null,
+          ),
+    );
+    await pump(tester, reduceMotion: true);
+    final motion = view(tester).motion;
+    final next = motion.nextStop!.moment;
+
+    await tester.tap(find.text('Play my year'));
+    await tester.pumpAndSettle();
+    expect(said, [startsWith('${next.title}, ')]);
+
+    final button = find.semantics.byLabel(
+      RegExp('^${RegExp.escape(next.title)}, '),
+    );
+    expect(button, findsOne);
+    tester.semantics.tap(button);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(TunnelOpenedCard),
+        matching: find.text(next.title),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 }

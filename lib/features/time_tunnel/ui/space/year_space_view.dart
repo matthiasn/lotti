@@ -12,6 +12,7 @@ import 'package:lotti/features/time_tunnel/ui/space/year_space_world.dart';
 class YearSpaceView extends StatefulWidget {
   const new({
     required this.scene,
+    required this.memories,
     required this.motion,
     required this.look,
     required this.whenLineFor,
@@ -22,6 +23,9 @@ class YearSpaceView extends StatefulWidget {
   });
 
   final TunnelScene scene;
+
+  /// The memories of [scene] that get a pane.
+  final List<TunnelPlacedMoment> memories;
   final TunnelMotionController motion;
   final CompanionLook look;
   final String Function(TunnelPlacedMoment placed) whenLineFor;
@@ -55,7 +59,7 @@ class _YearSpaceViewState extends State<YearSpaceView> {
         look: widget.look,
       );
       if (!mounted) return world.dispose();
-      world.show(widget.scene);
+      world.show(widget.scene, widget.memories);
       setState(() => _world = world);
     } on Object catch (error, stack) {
       FlutterError.reportError(
@@ -68,7 +72,9 @@ class _YearSpaceViewState extends State<YearSpaceView> {
   @override
   void didUpdateWidget(YearSpaceView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.scene != widget.scene) _world?.show(widget.scene);
+    if (oldWidget.scene != widget.scene) {
+      _world?.show(widget.scene, widget.memories);
+    }
   }
 
   @override
@@ -97,6 +103,8 @@ class _YearSpaceViewState extends State<YearSpaceView> {
         _size = constraints.biggest;
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
+          // The page has a button for the memory at hand.
+          excludeFromSemantics: true,
           onTapUp: _tap,
           onVerticalDragStart: (_) => motion.dragStart(),
           onVerticalDragUpdate: (details) => motion.dragBy(details.delta.dy),

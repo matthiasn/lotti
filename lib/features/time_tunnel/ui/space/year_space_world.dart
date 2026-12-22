@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show FlutterError, FlutterErrorDetails;
 import 'package:flutter/painting.dart' show Color, Offset, Size;
@@ -155,6 +156,7 @@ class YearSpaceWorld {
   double _speed = 0;
   double _lastZ = 0;
   bool _disposed = false;
+  bool _posed = false;
 
   /// Where the finger has turned the view to, in radians, and how much closer
   /// it stands.
@@ -295,7 +297,7 @@ class YearSpaceWorld {
 
   /// The year to fly through. A newer one replaces it in place: what both
   /// hold stays up.
-  void show(TunnelScene year) {
+  void show(TunnelScene year, List<TunnelPlacedMoment> memories) {
     _year = year;
     final rings = {for (final ring in _rings) ring.month: ring};
     _rings.clear();
@@ -304,11 +306,11 @@ class YearSpaceWorld {
     }
     rings.values.map((ring) => ring.node).forEach(scene.remove);
 
-    _memories = yearSpaceMemories(year.moments, motion.depths);
-    final memories = {for (final placed in _memories) placed.moment.id: placed};
+    _memories = memories;
+    final byId = {for (final placed in _memories) placed.moment.id: placed};
     for (final pane in _panes.values.toList()) {
       final was = pane.placed;
-      final now = memories[was.moment.id];
+      final now = byId[was.moment.id];
       if (now == null || yearSpaceCardSize(now) != yearSpaceCardSize(was)) {
         _drop(was.moment.id);
         continue;
@@ -344,7 +346,7 @@ class YearSpaceWorld {
   }
 
   Future<void> _name(Node ring, String name) async {
-    final texture = await yearSpaceMonthName(name);
+    final texture = await _texture(await yearSpaceMonthName(name));
     if (_disposed) return;
     final material = UnlitMaterial(colorTexture: texture)
       ..alphaMode = AlphaMode.blend;
@@ -369,7 +371,8 @@ class YearSpaceWorld {
   /// Moves the world on by [dt] seconds for a view of [size] pixels.
   void step(double dt, Size size) {
     if (_year == null || size.isEmpty) return;
-    _time += dt;
+    // With reduced motion nothing here moves on its own.
+    if (!motion.reduceMotion) _time += dt;
     // She stands a little on the near side of the date in focus, so what
     // happened then is beside her and not in her.
     final z = _zOf(motion.cameraZ) + 0.45;
@@ -473,7 +476,11 @@ class YearSpaceWorld {
       Vector3(0, 1, 0),
       math.atan2(to.x, to.z),
     );
-    companion.step(dt, lookAt: _glance());
+    // The first step gives her a pose to stand in.
+    if (!motion.reduceMotion || !_posed) {
+      companion.step(dt, lookAt: _glance());
+      _posed = true;
+    }
     if (companion.drawing.texture case final texture?) {
       _drawn.parameters.setTexture(
         'art',
@@ -501,8 +508,6 @@ class YearSpaceWorld {
   }
 
   void _movePanes(double dt, double z, Size size) {
-    TunnelPlacedMoment? close;
-    var best = 1.5;
     for (final placed in _memories) {
       final at = _zOf(placed.depthIn(motion.depths));
       final d = at - z;
@@ -514,20 +519,23 @@ class YearSpaceWorld {
       if (!_panes.containsKey(placed.moment.id) && _panes.length < _paneCount) {
         _add(placed).catchError(_report);
       }
-      final stops = motion.focus?.ids;
-      final far = (d + 0.45).abs();
-      if (far < best && (stops == null || stops.contains(placed.moment.id))) {
-        best = far;
-        close = placed;
-      }
     }
     // Only what is passed slowly comes over: nothing darts about.
+    final close = yearSpaceAtHand(
+      _memories,
+      motion.depths,
+      motion.cameraZ,
+      among: motion.focus?.ids,
+    );
     final focus = _speed.abs() < 2.6 ? close?.moment.id : null;
+    final pace = motion.reduceMotion ? double.infinity : 2.2;
     final upright = size.height > size.width;
     for (final pane in _panes.values) {
       final mine = pane.placed.moment.id == focus;
       pane
-        ..near += ((mine ? 1 : 0) - pane.near) * math.min(1, dt * 2.2)
+        ..near +=
+            ((mine ? 1 : 0) - pane.near) *
+            (dt > 0 ? math.min<double>(1, dt * pace) : 0)
         ..shown += ((pane.ready ? 1 : 0) - pane.shown) * math.min(1, dt * 2.5);
       final a = pane.index * 2.4 + 0.5;
       final d = 2.15 + (pane.index % 3) * 0.28;
@@ -591,10 +599,18 @@ class YearSpaceWorld {
   /// Paints what the pane's memory says now; until then it shows what it did.
   Future<void> _face(_Pane pane) async {
     final placed = pane.placed;
-    final face = await yearSpaceCardFace(placed, whenLineFor(placed));
+    final face = await _texture(
+      await yearSpaceCardFace(placed, whenLineFor(placed)),
+    );
     if (!_isUp(pane) || pane.placed != placed) return;
     pane.material?.parameters.setTextureSource('face', face);
     pane.ready = true;
+  }
+
+  static Future<Texture2D> _texture(ui.Image image) async {
+    final texture = await Texture2D.fromImage(image);
+    image.dispose();
+    return texture;
   }
 
   bool _isUp(_Pane pane) => !_disposed && _panes[pane.placed.moment.id] == pane;

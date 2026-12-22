@@ -476,15 +476,20 @@ flowchart LR
   set on either page is the same mark.
 - **What is drawn.** A ring per month with a tick per day, and memories as panes
   of glass. `yearSpaceMemories` keeps the strongest and leaves 0.6 of depth
-  between two; the others, and the quiet ones, do not show yet. At most 26 panes
-  are up at once.
+  between two; the others, and the quiet ones, do not show yet. The page picks
+  them once and gives the same list to the world and to the motion controller, so
+  travel never rests where there is no pane. At most 26 panes are up at once.
 - **Her.** Nothing about her is modelled in 3D. The app's own painter draws her
   into a texture every frame, and `companion.fmat` lights it, so she wears what
   the companion settings say.
 - **A refresh keeps what is up.** `YearSpaceWorld.show` keeps every ring and pane
   both years hold, and paints a face again only when it reads differently.
 - **The camera** rests behind her shoulder and flies a 26-second round about
-  her during a ride (`yearSpaceRound`). In calm mode it stays put.
+  her during a ride (`yearSpaceRound`). In calm mode it stays put, and
+  with reduced motion the world's clock stands still.
+- **One button for a screen reader.** The world is pixels, so the page puts a
+  semantic button over it for `yearSpaceAtHand`, the memory beside the traveller,
+  and announces it after *Next memory*.
 - **Shaders** are the `.fmat` files in `assets/shaders/year_in_space/`. The build
   hook in `hook/build.dart` compiles them into `flutter_scene_generated/`, which
   is not checked in. A compile error is in

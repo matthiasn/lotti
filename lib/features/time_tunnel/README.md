@@ -82,8 +82,9 @@ that flies along and points at what comes up. It is a prototype behind its own
 Dragging up or down travels, dragging across looks around her, a tap on a pane
 opens the memory and a tap on her makes her wave. *Play my year*, *Calm* and the
 opened card are the tunnel's own. It has no day panel, year strip or calendar
-time yet, and memories without a pane do not show. The panes have no buttons for
-a screen reader yet, so *Next memory* and the tunnel are the accessible way.
+time yet, and memories without a pane do not show. A screen reader
+hears each memory *Next memory* comes to and finds it as one button; the tunnel
+offers every card. With reduced motion nothing moves on its own.
 
 It needs 3D graphics. A device that cannot start them shows a line saying so.
 

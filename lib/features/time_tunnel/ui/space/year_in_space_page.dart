@@ -5,12 +5,14 @@ import 'package:intl/intl.dart';
 import 'package:lotti/features/companion/state/companion_look_controller.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
+import 'package:lotti/features/time_tunnel/ui/space/year_space_cards.dart';
 import 'package:lotti/features/time_tunnel/ui/space/year_space_view.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
@@ -35,6 +37,9 @@ class _YearInSpacePageState extends ConsumerState<YearInSpacePage>
   );
   final FocusNode _focus = FocusNode(debugLabel: 'yearInSpace');
   TunnelScene? _scene;
+
+  /// The memories with a pane: what is drawn, and where travel can rest.
+  List<TunnelPlacedMoment> _memories = const [];
   ({String id, ValueNotifier<TunnelMark> mark})? _opened;
   bool _stepwise = false;
 
@@ -51,8 +56,15 @@ class _YearInSpacePageState extends ConsumerState<YearInSpacePage>
         final year = next.value;
         if (year == null || identical(year, _scene?.year)) return;
         final scene = TunnelScene(year, freeMomentColor: light);
-        _motion.setWeeks(year.weeks, moments: scene.moments);
-        setState(() => _scene = scene);
+        final memories = yearSpaceMemories(
+          scene.moments,
+          TunnelDepths(tunnelWeekDepths(year.weeks, _motion.mode)),
+        );
+        _motion.setWeeks(year.weeks, moments: memories);
+        setState(() {
+          _scene = scene;
+          _memories = memories;
+        });
         if (_opened case (:final id, :final mark)) {
           for (final moment in year.moments) {
             if (moment.id == id) mark.value = moment.mark;
@@ -148,8 +160,11 @@ class _YearInSpacePageState extends ConsumerState<YearInSpacePage>
                       duration: MotionDurations.medium2,
                       onEnd: () {
                         if (!_dark) return;
-                        _motion.jumpTo(_next);
+                        final next = _next;
+                        _motion.jumpTo(next);
                         setState(() => _dark = false);
+                        if (next == null) return;
+                        announceTunnelMoment(context, next.moment);
                       },
                       child: const ColoredBox(color: TunnelSceneHues.space),
                     ),
@@ -173,18 +188,38 @@ class _YearInSpacePageState extends ConsumerState<YearInSpacePage>
       onPointerSignal: _onPointerSignal,
       // Any touch takes over from a ride.
       onPointerDown: (_) => _motion.stopRide(),
-      child: YearSpaceView(
-        scene: scene,
-        motion: _motion,
-        look: ref.watch(companionLookRollProvider).draw('yearInSpace'),
-        whenLineFor: (placed) => tunnelWhenLine(context, placed.moment),
-        monthNameFor: DateFormat.MMMM(
-          Localizations.localeOf(context).toString(),
-        ).format,
-        onOpen: _open,
-        failed: _Line(context.messages.yearInSpaceUnavailable),
+      child: _reading(
+        YearSpaceView(
+          scene: scene,
+          memories: _memories,
+          motion: _motion,
+          look: ref.watch(companionLookRollProvider).draw('yearInSpace'),
+          whenLineFor: (placed) => tunnelWhenLine(context, placed.moment),
+          monthNameFor: DateFormat.MMMM(
+            Localizations.localeOf(context).toString(),
+          ).format,
+          onOpen: _open,
+          failed: _Line(context.messages.yearInSpaceUnavailable),
+        ),
       ),
     ),
+  );
+
+  /// A screen reader finds one button in the world: the memory beside the
+  /// traveller, which *Next memory* moves on.
+  Widget _reading(Widget world) => ListenableBuilder(
+    listenable: _motion,
+    builder: (context, child) {
+      final near = yearSpaceAtHand(_memories, _motion.depths, _motion.cameraZ);
+      return Semantics(
+        container: true,
+        button: near != null,
+        label: near == null ? null : tunnelMomentLabel(context, near.moment),
+        onTap: near == null ? null : () => _open(near),
+        child: child,
+      );
+    },
+    child: world,
   );
 
   Widget _controls(BuildContext context, TunnelScene? scene) {

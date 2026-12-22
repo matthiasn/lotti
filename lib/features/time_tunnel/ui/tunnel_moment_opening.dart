@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -31,6 +32,18 @@ String tunnelWhenLine(BuildContext context, TunnelMoment moment) {
       ? messages.timeTunnelSummaryTripWeeks(weeks)
       : messages.timeTunnelSummaryProjectWeeks(weeks);
 }
+
+/// What a screen reader says for [moment].
+String tunnelMomentLabel(BuildContext context, TunnelMoment moment) =>
+    '${moment.title}, ${tunnelWhenLine(context, moment)}';
+
+/// Tells a screen reader that travel came to [moment].
+Future<void> announceTunnelMoment(BuildContext context, TunnelMoment moment) =>
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      tunnelMomentLabel(context, moment),
+      Directionality.of(context),
+    );
 
 /// Opens the card of [placed], which shows [mark] and can change it.
 void openTunnelMoment(

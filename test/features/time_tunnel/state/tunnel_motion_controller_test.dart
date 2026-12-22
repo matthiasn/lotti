@@ -332,6 +332,7 @@ void main() {
     // Asking again changes nothing.
     final before = notifications;
     motion.setReduceMotion(value: true);
+    expect(motion.reduceMotion, isTrue);
     expect(notifications, before);
   });
 

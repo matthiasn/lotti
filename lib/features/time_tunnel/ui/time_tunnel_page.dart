@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -207,11 +206,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     if (!mounted) return;
     _motion.jumpTo(placed);
     if (placed != null) {
-      await SemanticsService.sendAnnouncement(
-        View.of(context),
-        '${placed.moment.title}, ${tunnelWhenLine(context, placed.moment)}',
-        Directionality.of(context),
-      );
+      await announceTunnelMoment(context, placed.moment);
       if (!mounted) return;
     }
     await _veil.animateBack(0, duration: pace);
