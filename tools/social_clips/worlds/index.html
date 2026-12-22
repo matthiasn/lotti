@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lotti in four worlds</title>
+<meta name="claude:search" content="A 3D showcase in the browser: a sculpted granny in a mustard cardigan, four futuristic worlds (daylight glass gallery, deep space time tunnel, cosy observatory at dusk, bioluminescent deep), one continuous camera flight through portals. Watch the tour, jump between worlds with 1 to 4, or drag to look around.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05080b;color:#fff;font:500 15px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#loading{position:fixed;inset:auto 25% 50%;height:3px;border-radius:2px;background:#ffffff22;overflow:hidden}
+#loading i{display:block;height:100%;background:#5fe3cf;transform-origin:left;transform:scaleX(.05);transition:transform .3s}
+#loading.failed{height:auto;inset:auto 24px 50%;background:none;text-align:center}
+#hud{position:fixed;inset:auto 0 max(16px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:10px;pointer-events:none}
+#hud[hidden]{display:none}
+#hud p{margin:0;font-weight:600;font-size:17px;text-shadow:0 1px 12px #000a}
+#hud div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:5px;margin:0 12px;border-radius:18px;background:#0a1216b8;backdrop-filter:blur(18px);pointer-events:auto}
+button{position:relative;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:13px;background:none;color:#ffffffc4;font:inherit;font-weight:600;cursor:pointer;overflow:hidden}
+button:hover{background:#ffffff18;color:#fff}
+button:focus-visible{outline:2px solid #5fe3cf;outline-offset:-2px}
+button[aria-pressed=true]{background:#ffffff26;color:#fff}
+button[data-world]::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#5fe3cf;transform-origin:left;transform:scaleX(var(--at,0))}
+@media(max-width:560px){button[data-world] span{display:none}button{padding:0 10px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas aria-label="Granny in four futuristic worlds. Drag to look around."></canvas>
+<div id="loading" role="status" aria-label="Building the worlds"><i></i></div>
+<div id="hud" hidden>
+  <p id="caption"></p>
+  <div>
+    <button data-world>1 <span>Daylight</span></button>
+    <button data-world>2 <span>Deep space</span></button>
+    <button data-world>3 <span>Observatory</span></button>
+    <button data-world>4 <span>Living deep</span></button>
+    <button id="play">Pause</button>
+    <button id="hide" title="Bring it back with H">Hide (H)</button>
+  </div>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

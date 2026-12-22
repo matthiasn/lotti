@@ -3,6 +3,9 @@
 Short videos of Lotti the grandmother ("Smart Granny") for X, LinkedIn and the
 like, made from a script with no camera and no manual editing.
 
+A 3D look for her is explored in [worlds/](worlds/README.md): four ad routes in
+one continuous flight, made without a voice or a brief.
+
 ```sh
 uv run --with playwright tools/social_clips/social_clips.py tools/social_clips/briefs/walk_in_the_park.json
 # -> build/social_clips/walk_in_the_park/walk_in_the_park_vertical.mp4
