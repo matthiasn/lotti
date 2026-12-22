@@ -104,14 +104,18 @@ void main() {
       );
       expect(clip.written, Duration.zero);
 
-      audio.add(Uint8List.fromList([..._header(), ..._samples(500)]));
-      await pumpEventQueue();
-      expect(clip.written, const Duration(milliseconds: 500));
+      // Exactly the lead, so [playable] says when it is on disk: the file is
+      // real, and a slow disk outlasts any number of event-queue turns.
+      const lead =
+          GrowingSpeechClip.playableBytes - GrowingSpeechClip.headerBytes;
+      audio.add(Uint8List.fromList([..._header(), ..._samples(lead)]));
+      await clip.playable;
+      expect(clip.written, const Duration(milliseconds: lead));
 
       audio.add(_samples(1500));
       await audio.close();
       await clip.done;
-      expect(clip.written, const Duration(seconds: 2));
+      expect(clip.written, const Duration(milliseconds: lead + 1500));
     },
   );
 
