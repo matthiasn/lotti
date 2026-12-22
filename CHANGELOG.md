@@ -4,6 +4,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.145]
+
+### Added
+
+- **Home screen widgets on iPhone and iPad.** Capture a voice note, note,
+  photo or task in one tap, see how many tasks are due and how many of those
+  are overdue, and see how many of today's habits are done. They look like
+  the app, and your companion appears in them if you have her switched on.
+  Turn them on with "Home screen widgets" in Settings → Config flags; task
+  titles show only if you also turn on "Task titles in widgets". Needs iOS 17
+  or later.
+- **The time tunnel shows your last year as a place to travel through.**
+  Projects, trips and people run through dark space as currents of light, and
+  the events along them float past as cards you can open, with their cover
+  photo when they have one. The walls glow in the colours of the season, and
+  rings mark the months. Pull down to drift back, or use the year strip at
+  the bottom. Memory time gives a full week more room than an empty one;
+  calendar time gives every week the same. Mark a memory as one that
+  mattered, or shrink it, to change the room it takes. It is a first version
+  behind the "Time tunnel" flag under Settings → Advanced → Config Flags, and
+  then opens from Settings.
+
 ## [1.1.144]
 
 ### Added
