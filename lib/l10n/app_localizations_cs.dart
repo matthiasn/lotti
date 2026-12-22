@@ -9119,7 +9119,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Zkontroluj navržené hodnoty a uprav je podle svého cíle.';
+      'Vyber, co se má počítat, a zadej hodnoty, které odpovídají tvému cíli.';
 
   @override
   String get goalFormMappingTitle => 'Tohle můžu sledovat';

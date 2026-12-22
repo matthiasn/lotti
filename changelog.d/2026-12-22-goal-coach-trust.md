@@ -1,0 +1,18 @@
+### Fixed
+- **A goal that is on plan no longer says you are behind.** With three walks a
+  week, one walk by Wednesday used to read as *Behind*. A goal now falls
+  behind only when you missed something the week cannot make up. If every day
+  left is needed, it says *At risk*.
+- **A new goal is not judged on the days before you made it.** In its first
+  week it tells you when you are on track and otherwise waits.
+- **A habit for every day is due today, every day.** It could wait under *Any
+  day this week* on the Goals page, although today was the day.
+- **The coach no longer says something is on your list when it is not.** If
+  you ask for a further step while one is still open, it now suggests the
+  step and you accept it. If it claims something it could not do, it corrects
+  the answer before you see it.
+- **The blood pressure form no longer fills in a target for you.** The fields
+  start empty, so the numbers are yours or your doctor's.
+- **Setting up a goal and the day briefing fail less often on some models.**
+  Some models used up their answer on thinking and returned nothing.
+- **Screen readers say which habit a "Mark done" button belongs to.**

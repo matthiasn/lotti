@@ -9164,7 +9164,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Verificați valorile propuse și adaptați-le la obiectivul dvs.';
+      'Alegeți ce contează și introduceți valorile potrivite obiectivului dvs.';
 
   @override
   String get goalFormMappingTitle => 'Iată ce pot urmări';

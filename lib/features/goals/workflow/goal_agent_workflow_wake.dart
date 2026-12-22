@@ -432,12 +432,14 @@ extension _GoalWakePhases on GoalAgentWorkflow {
   /// Contained: a proposal is optional, the wake is not.
   Future<bool> _nextStepAllowed(
     String agentId,
-    Map<String, Object?>? work,
-  ) async {
-    if (work == null || work['nextStep'] != null) return false;
+    Map<String, Object?>? work, {
+    required bool asking,
+  }) async {
+    if (work == null || (!asking && work['nextStep'] != null)) return false;
     try {
       return goalNextStepAllowed(
         work: work,
+        asking: asking,
         pending: await _repository.getPendingChangeSets(
           agentId,
           taskId: agentId,
@@ -637,8 +639,8 @@ extension _GoalWakePhases on GoalAgentWorkflow {
             // allowed at all (`goalQuestionAllowed`), never merely forbidden.
             (questionAllowed ||
                 tool.function.name != GoalAgentToolNames.askGoalQuestion) &&
-            // Offered only while the goal has no next step and none waits
-            // for the user (`goalNextStepAllowed`).
+            // Offered while the goal has no next step or the user wrote, and
+            // none waits for them (`goalNextStepAllowed`).
             (nextStepAllowed ||
                 tool.function.name != GoalAgentToolNames.proposeGoalNextStep) &&
             // Offered only on a wake that was shown the goal's habit days.

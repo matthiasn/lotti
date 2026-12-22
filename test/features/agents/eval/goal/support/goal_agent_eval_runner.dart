@@ -401,11 +401,22 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
     final rejection = _productionRejection(call.name, arguments);
     if (rejection == null) _announcements.made(call.name);
     // Only a reply production would accept announces anything: the first of
-    // the wake, with a message.
+    // the wake or its one correction, with a message.
     if (call.name == GoalAgentToolNames.replyToUser &&
-        !_repliedThisExchange &&
+        (!_repliedThisExchange || _announcements.correctingReply) &&
         _nonBlank(arguments['message'])) {
+      if (_announcements.correctingReply) {
+        // The correction replaces the first reply, which nobody read.
+        _toolCalls.remove(
+          _toolCalls.firstWhere(
+            (earlier) =>
+                earlier.name == call.name &&
+                earlier.exchangeIndex == call.exchangeIndex,
+          ),
+        );
+      }
       _repliedThisExchange = true;
+      _announcements.correctingReply = false;
       _announcements.announced = arguments['announcedActions'];
     }
     if (call.name == GoalAgentToolNames.searchGoalMemory) {
@@ -436,7 +447,8 @@ class GoalAgentEvalStrategy extends ConversationStrategy {
 
   /// Mirrors `GoalAgentStrategy`: never nags, except that a batch which
   /// recalled memory takes one more turn to read what it recalled, and a
-  /// reply that announced a call not made gets one turn to make it.
+  /// reply that announced a call not made gets one turn to make it or to take
+  /// it back.
   @override
   String? getContinuationPrompt(ConversationManager manager) {
     if (!_recalledThisBatch) return _announcements.continuationPrompt();

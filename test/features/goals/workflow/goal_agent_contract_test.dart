@@ -222,7 +222,8 @@ void main() {
       tool.description,
       allOf(
         contains('ONE next step'),
-        contains('work.nextStep is null'),
+        contains('While FACTS work.nextStep is not null, call this only when'),
+        contains('never that it is added or on their list'),
         contains('one small, concrete action'),
         contains('only once the user accepts it'),
       ),

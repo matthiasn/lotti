@@ -71,6 +71,9 @@ enum GoalPersistOutcome {
 /// before it leaves the write to the next trigger.
 const goalPersistAttempts = 3;
 
+/// How long a new goal goes without a verdict on what it has missed.
+const goalFirstWeekDays = 7;
+
 /// The Phase A run in flight for each goal on this device.
 ///
 /// Process-wide on purpose: the wake orchestrator, the sync dispatcher and
@@ -637,10 +640,17 @@ class GoalAgentPhaseA {
     );
     final priors = await _priorRegisterRows(agentId, now, version.id);
     final targetDate = version.targetDate;
+    final justStarted = await _justStarted(agentId, version, now);
     final trackStatus = _policy.derive(
       evaluation: evaluation,
       shortTermAttainment: shortTerm,
-      priorAttainments: [for (final row in priors) row.attainment],
+      // A day judged on track was not a bad one, however little of a weekly
+      // quota it had counted by then.
+      priorAttainments: [
+        for (final row in priors)
+          if (row.trackStatus == GoalTrackStatus.onTrack) 1 else row.attainment,
+      ],
+      justStarted: justStarted,
       targetDatePassed:
           targetDate != null &&
           GoalWindow.dayUtc(now).isAfter(GoalWindow.dayUtc(targetDate)),
@@ -659,6 +669,7 @@ class GoalAgentPhaseA {
       facts: GoalWakeFacts(
         trackStatus: trackStatus,
         previousStatus: previousStatus,
+        justStarted: justStarted,
         evaluation: evaluation,
         shortTermAttainment: shortTerm,
         quantitativeObservationsByType: signals.quantitativeObservationsByType,
@@ -684,6 +695,24 @@ class GoalAgentPhaseA {
       priors: priors,
       existingToday: existingToday is GoalProgressEntity ? existingToday : null,
     );
+  }
+
+  /// Whether the goal is in its first [goalFirstWeekDays] days: what it is
+  /// judged on still reaches back before it existed.
+  Future<bool> _justStarted(
+    String agentId,
+    GoalSpecVersionEntity version,
+    DateTime now,
+  ) async {
+    final identity = await _repository.getEntity(agentId);
+    if (identity is! AgentIdentityEntity) return false;
+    final created = GoalWindow.dayUtc(identity.createdAt);
+    final start = switch (version.startDate) {
+      final date? when GoalWindow.dayUtc(date).isAfter(created) =>
+        GoalWindow.dayUtc(date),
+      _ => created,
+    };
+    return GoalWindow.dayUtc(now).difference(start).inDays < goalFirstWeekDays;
   }
 
   /// Whether today's part of [version] is done as of [now] — the banner fact

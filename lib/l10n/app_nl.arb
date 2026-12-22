@@ -3829,7 +3829,7 @@
   "goalFormLabelTimeCadence": "{labelName}: {direction} {target} uur per dag",
   "goalFormLabelTimeSource": "Bijgehouden tijd met dit label · uren per dag",
   "goalFormLabelTimeTarget": "Uren per dag",
-  "goalFormMappingIntro": "Controleer de voorgestelde waarden en pas ze aan je doel aan.",
+  "goalFormMappingIntro": "Kies wat meetelt en vul de waarden in die bij je doel passen.",
   "goalFormMappingTitle": "Dit kan ik volgen",
   "goalFormMeasurableCadence": "{measurableName}: {target} per voortschrijdende week",
   "goalFormMeasurableSource": "Jouw meetbare · {unitName}",

@@ -1855,7 +1855,34 @@ void main() {
       expect(recalling.getContinuationPrompt(manager), isNull);
     });
 
-    test('gets no turn for a tool the wake withheld', () async {
+    test('may be sent once more when it claimed what the wake could not '
+        'do', () async {
+      strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
+      await reply([GoalAgentToolNames.proposeGoalNextStep]);
+      expect(
+        strategy.getContinuationPrompt(manager),
+        goalCorrectReplyPrompt([GoalAgentToolNames.proposeGoalNextStep]),
+      );
+
+      Future<void> again(String message) => strategy.processToolCalls(
+        toolCalls: [
+          _call(
+            name: GoalAgentToolNames.replyToUser,
+            args: {
+              'message': message,
+            },
+          ),
+        ],
+        manager: manager,
+      );
+      await again('I have not added it yet.');
+      expect(strategy.replyToUser, 'I have not added it yet.');
+
+      await again('And another thing.');
+      expect(strategy.replyToUser, 'I have not added it yet.');
+    });
+
+    test('gets no turn for a banner tool the wake withheld', () async {
       strategy.announcements.offered = {GoalAgentToolNames.replyToUser};
       await reply([GoalAgentToolNames.createGoalAd]);
 

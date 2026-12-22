@@ -144,7 +144,50 @@ void main() {
       );
     });
 
-    test('asks nothing for a tool the wake did not offer', () {
+    test('asks once for a corrected reply when it claimed what the wake '
+        'could not do', () {
+      final actions = GoalAnnouncedActions()
+        ..offered = {GoalAgentToolNames.replyToUser}
+        ..announced = [GoalAgentToolNames.proposeGoalNextStep];
+
+      expect(
+        actions.continuationPrompt(),
+        goalCorrectReplyPrompt([GoalAgentToolNames.proposeGoalNextStep]),
+      );
+      expect(actions.correctingReply, isTrue);
+      expect(actions.continuationPrompt(), isNull);
+    });
+
+    test('asks for a missing call and a corrected reply in one turn', () {
+      final actions = GoalAnnouncedActions()
+        ..offered = {
+          GoalAgentToolNames.replyToUser,
+          GoalAgentToolNames.rememberGoalFact,
+        }
+        ..announced = [
+          GoalAgentToolNames.rememberGoalFact,
+          GoalAgentToolNames.proposeGoalNextStep,
+        ];
+
+      final prompt = actions.continuationPrompt();
+      expect(prompt, contains('Make these calls now: remember_goal_fact.'));
+      expect(
+        prompt,
+        endsWith(
+          goalCorrectReplyPrompt([GoalAgentToolNames.proposeGoalNextStep]),
+        ),
+      );
+    });
+
+    test('asks nothing on the forced retries, which offer no tools', () {
+      final actions = GoalAnnouncedActions()
+        ..offered = const {}
+        ..announced = [GoalAgentToolNames.proposeGoalNextStep];
+
+      expect(actions.continuationPrompt(), isNull);
+    });
+
+    test('asks nothing for a banner tool the wake did not offer', () {
       final actions = GoalAnnouncedActions()
         ..offered = {GoalAgentToolNames.replyToUser}
         ..announced = [GoalAgentToolNames.createGoalAd];

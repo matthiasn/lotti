@@ -263,6 +263,7 @@ class GoalWakeFacts {
     required this.trackStatus,
     required this.evaluation,
     this.previousStatus,
+    this.justStarted = false,
     this.shortTermAttainment,
     this.quantitativeObservationsByType = const {},
     this.categoryTimeSessionsByCategory = const {},
@@ -284,6 +285,9 @@ class GoalWakeFacts {
   /// The most recent previously persisted status, if any register row
   /// exists for a prior day.
   final GoalTrackStatus? previousStatus;
+
+  /// Whether the goal is in its first week (`GoalTrackPolicy.derive`).
+  final bool justStarted;
 
   final GoalEvaluation evaluation;
   final double? shortTermAttainment;
@@ -359,6 +363,7 @@ class GoalWakeFacts {
     trackStatus: trackStatus,
     evaluation: evaluation,
     previousStatus: previousStatus,
+    justStarted: justStarted,
     shortTermAttainment: shortTermAttainment,
     quantitativeObservationsByType: quantitativeObservationsByType,
     categoryTimeSessionsByCategory: categoryTimeSessionsByCategory,

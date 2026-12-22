@@ -78,10 +78,22 @@ class GoalEvaluation {
     this.deficit,
     this.buffer,
     this.onTrackByTrend = false,
-  });
+    double? pacedAttainment,
+    this.lastChance = false,
+  }) : pacedAttainment = pacedAttainment ?? attainment;
 
   /// Overall progress 0..1 (composite fold of leaf ratios).
   final double attainment;
+
+  /// [attainment] with what is still open counted as done where the period
+  /// leaves room for it: a weekly quota its remaining days can complete, and
+  /// today's part of an everyday habit until the day is over. What the status
+  /// is judged on — a week half gone is not a week missed.
+  final double pacedAttainment;
+
+  /// Whether a quota counted as open in [pacedAttainment] needs every day its
+  /// period has left.
+  final bool lastChance;
 
   /// Whether the root criterion is satisfied.
   final bool satisfied;

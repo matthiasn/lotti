@@ -9010,7 +9010,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Kontrollera förslagen och anpassa dem efter ditt mål.';
+      'Välj vad som räknas och ange de värden som passar ditt mål.';
 
   @override
   String get goalFormMappingTitle => 'Det här kan jag följa';

@@ -48,12 +48,13 @@ enum GoalSpecVersionStatus { active, superseded }
 /// Derived exclusively by `GoalTrackPolicy` from evaluator output — never by
 /// a model. The goal agent's report status enum is this enum.
 enum GoalTrackStatus {
-  /// The current period's criteria are met (or attainment is at 100%).
+  /// The current period's criteria are met, or a calendar quota has days to
+  /// spare to complete them.
   onTrack,
 
   /// Behind, but not decisively: attainment is close to target, the shortfall
-  /// is within the grace allowance, or a calendar quota is still feasibly
-  /// completable this period.
+  /// is within the grace allowance, or a calendar quota needs every day the
+  /// period has left.
   atRisk,
 
   /// Decisively behind: sustained low attainment, or a calendar quota that

@@ -9123,7 +9123,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Vérifie les valeurs proposées et adapte-les à ton objectif.';
+      'Choisis ce qui compte et indique les valeurs qui correspondent à ton objectif.';
 
   @override
   String get goalFormMappingTitle => 'Voici ce que je peux observer';

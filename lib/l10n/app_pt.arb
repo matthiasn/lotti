@@ -3829,7 +3829,7 @@
   "goalFormLabelTimeCadence": "{labelName}: {direction} {target} {target, select, 1{hora} other{horas}} por dia",
   "goalFormLabelTimeSource": "Tempo registrado com esta etiqueta · horas por dia",
   "goalFormLabelTimeTarget": "Horas por dia",
-  "goalFormMappingIntro": "Confere os valores sugeridos e adapta-os ao teu objetivo.",
+  "goalFormMappingIntro": "Escolhe o que conta e indica os valores adequados ao teu objetivo.",
   "goalFormMappingTitle": "Eis o que consigo observar",
   "goalFormMeasurableCadence": "{measurableName}: {target} por semana contínua",
   "goalFormMeasurableSource": "O teu mensurável · {unitName}",

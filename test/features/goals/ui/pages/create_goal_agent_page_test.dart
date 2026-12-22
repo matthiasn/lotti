@@ -4372,7 +4372,7 @@ void main() {
   });
 
   testWidgets(
-    'a blood-pressure intention arrives pre-selected with seeded paired '
+    'a blood-pressure intention arrives pre-selected with empty paired '
     'targets sharing one direction',
     (tester) async {
       tester.view.physicalSize = const Size(900, 1800);
@@ -4393,7 +4393,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // The substance arrives selected: the single blood-pressure row is
-      // already checked, with paired targets seeded 130/80.
+      // already checked. Its targets are empty: a blood-pressure target comes
+      // from the user or their doctor, never from the app.
       final row = find.byKey(
         const ValueKey('goal-form-health-row-blood-pressure'),
       );
@@ -4411,8 +4412,8 @@ void main() {
           )
           .controller
           .text;
-      expect(targetText(GoalHealthDataTypes.bloodPressureSystolic), '130');
-      expect(targetText(GoalHealthDataTypes.bloodPressureDiastolic), '80');
+      expect(targetText(GoalHealthDataTypes.bloodPressureSystolic), isEmpty);
+      expect(targetText(GoalHealthDataTypes.bloodPressureDiastolic), isEmpty);
       expect(find.text('Systolic (mmHg)'), findsOneWidget);
       expect(find.text('Diastolic (mmHg)'), findsOneWidget);
       // The paired controls stay within the inline target measure.
@@ -4439,17 +4440,26 @@ void main() {
             .last,
       );
       await tester.pumpAndSettle();
+      for (final (dataType, target) in const [
+        (GoalHealthDataTypes.bloodPressureSystolic, '135'),
+        (GoalHealthDataTypes.bloodPressureDiastolic, '85'),
+      ]) {
+        await tester.enterText(
+          find.byKey(ValueKey('goal-form-health-target-$dataType')),
+          target,
+        );
+      }
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(
         find.textContaining(
-          'Systolic blood pressure: 7-day average At least 130 mmHg',
+          'Systolic blood pressure: 7-day average At least 135 mmHg',
         ),
         findsOneWidget,
       );
       expect(
         find.textContaining(
-          'Diastolic blood pressure: 7-day average At least 80 mmHg',
+          'Diastolic blood pressure: 7-day average At least 85 mmHg',
         ),
         findsOneWidget,
       );
@@ -4457,7 +4467,8 @@ void main() {
   );
 
   testWidgets(
-    'the blood-pressure row toggles in place and re-selecting re-seeds it',
+    'the blood-pressure row toggles in place and re-selecting offers empty '
+    'targets',
     (tester) async {
       tester.view.physicalSize = const Size(900, 1800);
       tester.view.devicePixelRatio = 1;
@@ -4507,7 +4518,7 @@ void main() {
         lessThan(tester.getRect(find.text('Suggested')).top),
       );
 
-      // Re-selecting seeds the defaults again instead of empty targets.
+      // Re-selecting asks for the targets again.
       await tester.tap(find.text('Blood Pressure'));
       await tester.pump();
       expect(
@@ -4529,7 +4540,7 @@ void main() {
             )
             .controller
             .text,
-        '130',
+        isEmpty,
       );
     },
   );
@@ -4555,7 +4566,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Both health rows arrive pre-selected; weight seeds no target, and
-      // its row trails the seeded blood-pressure controls below the fold
+      // its row trails the blood-pressure controls below the fold
       // at this height.
       final weightInput = find.byKey(
         const ValueKey('goal-form-health-target-HealthDataType.WEIGHT'),
@@ -4572,6 +4583,16 @@ void main() {
             .text,
         isEmpty,
       );
+      for (final (dataType, target) in const [
+        (GoalHealthDataTypes.bloodPressureSystolic, '135'),
+        (GoalHealthDataTypes.bloodPressureDiastolic, '85'),
+      ]) {
+        await tester.enterText(
+          find.byKey(ValueKey('goal-form-health-target-$dataType')),
+          target,
+        );
+      }
+      await tester.pump();
       final scrollable = tester.state<ScrollableState>(
         find.byType(Scrollable).first,
       );
@@ -5545,6 +5566,15 @@ void main() {
         lessThan(tester.getRect(twinRow).top),
       );
 
+      for (final (dataType, target) in const [
+        (GoalHealthDataTypes.bloodPressureSystolic, '135'),
+        (GoalHealthDataTypes.bloodPressureDiastolic, '85'),
+      ]) {
+        await tester.enterText(
+          find.byKey(ValueKey('goal-form-health-target-$dataType')),
+          target,
+        );
+      }
       // Re-entering the mapping step promotes the checked habit above the
       // caption.
       await tester.tap(find.text('Continue'));
@@ -5878,7 +5908,7 @@ void main() {
         isFalse,
       );
 
-      // An explicit re-select clears the suppression and re-seeds…
+      // An explicit re-select clears the suppression…
       await tester.tap(find.text('Blood Pressure'));
       await tester.pump();
       expect(
@@ -5896,7 +5926,7 @@ void main() {
             )
             .controller
             .text,
-        '130',
+        isEmpty,
       );
 
       // …and the next re-map keeps it selected.

@@ -241,10 +241,8 @@ class _CreateGoalAgentPageState extends ConsumerState<CreateGoalAgentPage>
       // survives intention back-edits as an unchecked suggestion.
       for (final dataType in _matchedHealthTypes) {
         if (_suppressedHealthTypes.contains(dataType)) continue;
-        _healthTargets.putIfAbsent(
-          dataType,
-          () => _defaultHealthTarget(dataType),
-        );
+        // No number of ours: a health target is the user's, or their doctor's.
+        _healthTargets.putIfAbsent(dataType, () => null);
         _healthDirections.putIfAbsent(dataType, () => GoalDirection.atMost);
       }
       for (final habit in matchedHabits) {
@@ -831,10 +829,7 @@ class _CreateGoalAgentPageState extends ConsumerState<CreateGoalAgentPage>
               onHealthSelected: (dataTypes) => setState(() {
                 for (final dataType in dataTypes) {
                   _suppressedHealthTypes.remove(dataType);
-                  _healthTargets.putIfAbsent(
-                    dataType,
-                    () => _defaultHealthTarget(dataType),
-                  );
+                  _healthTargets.putIfAbsent(dataType, () => null);
                   _healthDirections.putIfAbsent(
                     dataType,
                     () => GoalDirection.atMost,

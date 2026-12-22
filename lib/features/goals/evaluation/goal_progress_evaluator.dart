@@ -48,6 +48,8 @@ class GoalProgressEvaluator {
       deficit: root.result.deficit,
       buffer: root.result.buffer,
       onTrackByTrend: _onTrackByTrend(criterion, results),
+      pacedAttainment: root.pacedRatio,
+      lastChance: root.lastChance,
     );
   }
 
@@ -335,6 +337,7 @@ class GoalProgressEvaluator {
           target: targetMinutes,
           direction: direction,
           countPositiveValues: true,
+          fitsInOneDay: true,
         ),
       GoalCriterionHabit(
         :final criterionId,
@@ -395,6 +398,7 @@ class GoalProgressEvaluator {
     required GoalDirection direction,
     bool countPositiveValues = false,
     bool projectsHealthTrend = false,
+    bool fitsInOneDay = false,
   }) {
     final sampleCount = series.length;
     final actual = _aggregate(
@@ -423,7 +427,17 @@ class GoalProgressEvaluator {
     final coverage = elapsed == 0
         ? 1.0
         : math.min(1, sampleCount / elapsed).toDouble();
+    // A minimum over a calendar period that one day can fill is still open
+    // until the period's last day.
+    final open =
+        fitsInOneDay &&
+        !satisfied &&
+        direction == GoalDirection.atLeast &&
+        aggregation == GoalAggregation.sum &&
+        (window is GoalWindowCalendarWeek || window is GoalWindowCalendarMonth);
     return _NodeOutcome(
+      pacedRatio: open ? 1 : null,
+      lastChance: open && elapsed >= window.lengthInDays(reference),
       result: GoalCriterionResult(
         criterionId: criterionId,
         actual: actual,
@@ -611,6 +625,7 @@ class GoalProgressEvaluator {
     // against; each remaining day is worth at most one creditable success,
     // and today only counts if it has not already been credited.
     bool? paceFeasible;
+    var lastChance = false;
     if (!satisfied &&
         (window is GoalWindowCalendarWeek ||
             window is GoalWindowCalendarMonth)) {
@@ -619,8 +634,15 @@ class GoalProgressEvaluator {
       final creditableRemaining =
           range.end.difference(day).inDays + (todayCredited ? 0 : 1);
       paceFeasible = targetCount - actual <= creditableRemaining;
+      // A quota of every day never had a day to spare, so having none left
+      // says nothing.
+      lastChance =
+          targetCount - actual == creditableRemaining &&
+          targetCount < window.lengthInDays(reference);
     }
     return _NodeOutcome(
+      pacedRatio: paceFeasible ?? false ? 1 : null,
+      lastChance: lastChance,
       result: GoalCriterionResult(
         criterionId: criterionId,
         actual: actual,
@@ -702,6 +724,10 @@ class GoalProgressEvaluator {
     }
 
     return _NodeOutcome(
+      // Every day counts, and today is not over.
+      pacedRatio: targetCount >= window.count && !satisfied && !doneOn(today)
+          ? math.min(1, (creditable + 1) / targetCount).toDouble()
+          : null,
       result: GoalCriterionResult(
         criterionId: criterionId,
         actual: creditable,
@@ -733,34 +759,47 @@ class GoalProgressEvaluator {
     final children = [
       for (final child in criteria) _node(child, signals, reference, results),
     ];
-    final ratios = children.map((c) => c.result.ratio).toList();
     final satisfiedCount = children.where((c) => c.result.satisfied).length;
+    double fold(Iterable<double> ratios) {
+      final sorted = [...ratios]..sort((a, b) => b.compareTo(a));
+      final counted = switch (kind) {
+        _CompositeKind.allOf => sorted,
+        _CompositeKind.anyOf => sorted.take(1),
+        _CompositeKind.atLeastCount => sorted.take(math.max(1, successes)),
+      };
+      return counted.reduce((a, b) => a + b) / counted.length;
+    }
 
-    double ratio;
+    var ratio = fold(children.map((c) => c.result.ratio));
     final bool satisfied;
     final num target;
     final bool? pace;
     switch (kind) {
       case _CompositeKind.allOf:
-        ratio = ratios.reduce((a, b) => a + b) / ratios.length;
         satisfied = satisfiedCount == children.length;
         target = children.length;
         pace = _paceAll(children);
       case _CompositeKind.anyOf:
-        ratio = ratios.reduce(math.max);
         satisfied = satisfiedCount > 0;
         target = 1;
         // anyOf is atLeastCount(1), pace included.
         pace = _paceAtLeast(children, 1);
       case _CompositeKind.atLeastCount:
-        final sorted = [...ratios]..sort((a, b) => b.compareTo(a));
-        final top = sorted.take(math.max(1, successes)).toList();
-        ratio = top.reduce((a, b) => a + b) / top.length;
         satisfied = satisfiedCount >= successes;
         target = successes;
         pace = _paceAtLeast(children, successes);
     }
     if (!satisfied) ratio = math.min(ratio, maxUnmetRatio);
+    // Capped like the ratio: rounding must not turn a near miss into pace.
+    var pacedRatio = fold(children.map((c) => c.pacedRatio));
+    if (children.where((c) => c.pacedRatio >= 1).length <
+        switch (kind) {
+          _CompositeKind.allOf => children.length,
+          _CompositeKind.anyOf => 1,
+          _CompositeKind.atLeastCount => successes,
+        }) {
+      pacedRatio = math.min(pacedRatio, maxUnmetRatio);
+    }
     // Rolling-window routine hints. An `allOf` recovers only when its WORST
     // child recovers (max child deficit), and it holds rate only while EVERY
     // child does — so it loses rate when the first child's buffer runs out
@@ -783,6 +822,9 @@ class GoalProgressEvaluator {
       }
     }
     return _NodeOutcome(
+      pacedRatio: pacedRatio,
+      lastChance:
+          kind == _CompositeKind.allOf && children.any((c) => c.lastChance),
       result: GoalCriterionResult(
         criterionId: criterionId,
         actual: satisfiedCount,
@@ -898,10 +940,21 @@ _NodeOutcome _unsupportedLeaf(String criterionId) => _NodeOutcome(
 );
 
 class _NodeOutcome {
-  const new({required this.result, required this.coverage});
+  new({
+    required this.result,
+    required this.coverage,
+    double? pacedRatio,
+    this.lastChance = false,
+  }) : pacedRatio = pacedRatio ?? result.ratio;
 
   final GoalCriterionResult result;
   final double coverage;
+
+  /// This node's part of [GoalEvaluation.pacedAttainment].
+  final double pacedRatio;
+
+  /// See [GoalEvaluation.lastChance].
+  final bool lastChance;
 }
 
 /// Leaf ratio for [GoalProgressEvaluator.shortTermAttainment] — same compare

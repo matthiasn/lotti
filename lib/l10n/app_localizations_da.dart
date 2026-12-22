@@ -8992,7 +8992,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Tjek de foreslåede værdier, og tilpas dem til dit mål.';
+      'Vælg, hvad der tæller, og angiv de værdier, der passer til dit mål.';
 
   @override
   String get goalFormMappingTitle => 'Her er det, jeg kan følge';

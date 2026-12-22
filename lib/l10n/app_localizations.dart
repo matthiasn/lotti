@@ -15040,7 +15040,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormMappingIntro.
   ///
   /// In en, this message translates to:
-  /// **'Check the suggested targets and adjust them to fit your goal.'**
+  /// **'Choose what counts and set the targets that fit your goal.'**
   String get goalFormMappingIntro;
 
   /// No description provided for @goalFormMappingTitle.

@@ -103,6 +103,13 @@ void main() {
 
     expect(find.text('Log today'), findsOneWidget);
     expect(find.text('Thursday, August 13'), findsOneWidget);
+    // Each says which habit it is: a screen reader that jumps from button to
+    // button hears nothing else.
+    expect(
+      find.bySemanticsLabel('Mark done: Measure Blood Pressure'),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp(r'.+: BP meds$')), findsOneWidget);
     // The blank habit gets the button, the completed one the check.
     expect(
       find.byKey(const ValueKey('goal-log-today-mark-measure')),

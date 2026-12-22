@@ -9107,7 +9107,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Revisa los valores sugeridos y ajústalos a tu objetivo.';
+      'Elige qué cuenta e indica los valores que encajan con tu objetivo.';
 
   @override
   String get goalFormMappingTitle => 'Esto es lo que puedo observar';

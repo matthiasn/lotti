@@ -623,7 +623,7 @@ class GoalAgentStrategy extends ConversationStrategy
       );
       return;
     }
-    if (_replyToUser != null) {
+    if (_replyToUser != null && !announcements.correctingReply) {
       await _reject(
         call: call,
         manager: manager,
@@ -631,6 +631,7 @@ class GoalAgentStrategy extends ConversationStrategy
       );
       return;
     }
+    announcements.correctingReply = false;
     _replyToUser = message;
     _bannerRequested = args['userAskedForBanner'] == true;
     announcements.announced = args['announcedActions'];

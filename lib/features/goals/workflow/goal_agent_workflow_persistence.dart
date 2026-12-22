@@ -700,7 +700,11 @@ extension _GoalOutputPersistence on GoalAgentWorkflow {
       // may have synced in, while the model ran.
       final proposal = strategy.nextStepProposal;
       if (proposal != null &&
-          await _nextStepAllowed(agentId, await _workFacts(agentId))) {
+          await _nextStepAllowed(
+            agentId,
+            await _workFacts(agentId),
+            asking: strategy.userMessage != null,
+          )) {
         await _syncService.upsertEntity(
           AgentDomainEntity.changeSet(
             id: GoalAgentWorkflow._uuid.v4(),

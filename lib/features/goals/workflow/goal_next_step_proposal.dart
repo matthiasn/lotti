@@ -51,15 +51,16 @@ Map<String, dynamic> goalNextStepArgs(GoalNextStepProposal proposal) => {
 };
 
 /// Whether a wake may propose a next step: only while the goal has none
-/// open ([work] is its `work` FACTS section) and no earlier proposal still
-/// waits for the user in [pending]. Rationed on the wire, like the question
+/// open ([work] is its `work` FACTS section) or the user is [asking], and
+/// no earlier proposal still waits for the user in [pending]. Rationed on the wire, like the question
 /// tool, rather than forbidden in prose.
 bool goalNextStepAllowed({
   required Map<String, Object?>? work,
   required Iterable<ChangeSetEntity> pending,
+  bool asking = false,
 }) =>
     work != null &&
-    work['nextStep'] == null &&
+    (asking || work['nextStep'] == null) &&
     !pending.any(
       (set) => set.items.any(
         (item) =>

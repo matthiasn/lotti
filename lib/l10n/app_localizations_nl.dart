@@ -9015,7 +9015,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Controleer de voorgestelde waarden en pas ze aan je doel aan.';
+      'Kies wat meetelt en vul de waarden in die bij je doel passen.';
 
   @override
   String get goalFormMappingTitle => 'Dit kan ik volgen';

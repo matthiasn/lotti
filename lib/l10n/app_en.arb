@@ -6499,7 +6499,7 @@
   },
   "goalFormLabelTimeSource": "Tracked time with this label · hours per day",
   "goalFormLabelTimeTarget": "Hours per day",
-  "goalFormMappingIntro": "Check the suggested targets and adjust them to fit your goal.",
+  "goalFormMappingIntro": "Choose what counts and set the targets that fit your goal.",
   "goalFormMappingTitle": "Here’s what I can watch",
   "goalFormMeasurableCadence": "{measurableName}: {target} per rolling week",
   "@goalFormMeasurableCadence": {

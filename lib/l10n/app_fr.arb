@@ -3536,7 +3536,7 @@
   "goalFormLabelTimeCadence": "{labelName} : {direction} {target} {target, select, 1{heure} other{heures}} par jour",
   "goalFormLabelTimeSource": "Temps suivi avec ce libellé · heures par jour",
   "goalFormLabelTimeTarget": "Heures par jour",
-  "goalFormMappingIntro": "Vérifie les valeurs proposées et adapte-les à ton objectif.",
+  "goalFormMappingIntro": "Choisis ce qui compte et indique les valeurs qui correspondent à ton objectif.",
   "goalFormMappingTitle": "Voici ce que je peux observer",
   "goalFormMeasurableCadence": "{measurableName} : {target} par semaine glissante",
   "goalFormMeasurableSource": "Ta mesure · {unitName}",

@@ -9109,7 +9109,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Controlla i valori suggeriti e adattali al tuo obiettivo.';
+      'Scegli cosa conta e inserisci i valori adatti al tuo obiettivo.';
 
   @override
   String get goalFormMappingTitle => 'Ecco cosa posso osservare';

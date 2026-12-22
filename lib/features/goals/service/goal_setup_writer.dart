@@ -1,11 +1,17 @@
 import 'dart:convert';
 
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/one_shot_text_generation.dart';
 import 'package:lotti/features/ai/util/forced_tool_choice.dart';
 import 'package:openai_dart/openai_dart.dart';
+
+/// Room for the proposal and for the thinking some models do before it:
+/// at 800 tokens Mistral Large 4 spent the whole limit thinking and never
+/// made the call (1 of 15 proposals; 15 of 15 with this and minimal thinking).
+const goalSetupMaxTokens = 4000;
 
 /// What the user answered to the coach's four questions, as said or
 /// written. A skipped question is empty.
@@ -203,7 +209,9 @@ Future<GoalSetupProposal> writeGoalSetup({
     model: profile.thinkingModelId,
     provider: profile.thinkingProvider,
     temperature: 0.2,
-    maxCompletionTokens: 800,
+    maxCompletionTokens: goalSetupMaxTokens,
+    geminiThinkingMode: GeminiThinkingMode.minimal,
+    reasoningEffort: ReasoningEffort.minimal,
     tools: const [goalSetupTool],
     toolChoice: forcedToolChoiceFor(
       modelId: profile.thinkingModelId,

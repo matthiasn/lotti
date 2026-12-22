@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -10,6 +11,10 @@ import 'package:openai_dart/openai_dart.dart';
 
 /// Name of the tool the day briefing is written through.
 const dayBriefingToolName = 'write_day_briefing';
+
+/// Room for the briefing and for the thinking some models do before it
+/// (see `goalSetupMaxTokens`).
+const dayBriefingMaxTokens = 4000;
 
 /// How many lines each list of the briefing holds at most.
 const dayBriefingMaxLines = 5;
@@ -116,7 +121,9 @@ Future<DayBriefingReport> writeDayBriefing({
     model: profile.thinkingModelId,
     provider: profile.thinkingProvider,
     temperature: 0.3,
-    maxCompletionTokens: 1200,
+    maxCompletionTokens: dayBriefingMaxTokens,
+    geminiThinkingMode: GeminiThinkingMode.minimal,
+    reasoningEffort: ReasoningEffort.minimal,
     tools: const [dayBriefingTool],
     toolChoice: forcedToolChoiceFor(
       modelId: profile.thinkingModelId,

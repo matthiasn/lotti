@@ -40,12 +40,19 @@ class GoalTrackPolicy {
   /// 3. Satisfied (or attainment at 100%) → [GoalTrackStatus.onTrack].
   /// 4. A supported health trajectory projected to reach its target within
   ///    the bounded horizon → [GoalTrackStatus.onTrack].
-  /// 5. A calendar quota that can no longer be completed →
+  /// 5. Nothing missed that the period cannot still make up
+  ///    ([GoalEvaluation.pacedAttainment] at 100%) →
+  ///    [GoalTrackStatus.onTrack], or [GoalTrackStatus.atRisk] once a quota
+  ///    needs every day it has left.
+  /// 6. [justStarted] → [GoalTrackStatus.insufficientData]: the days being
+  ///    judged lie before the goal.
+  /// 7. A calendar quota that can no longer be completed →
   ///    [GoalTrackStatus.offTrack] regardless of attainment so far.
-  /// 6. Behind overall but the trailing [shortTermDays] days are at or above
+  /// 8. Behind overall but the trailing [shortTermDays] days are at or above
   ///    pace → [GoalTrackStatus.recovering] (retires "you're behind" nudges).
-  /// 7. Attainment at or above [offTrackThreshold] → [GoalTrackStatus.atRisk].
-  /// 8. Below threshold: [GoalTrackStatus.offTrack] once
+  /// 9. Paced attainment at or above [offTrackThreshold] →
+  ///    [GoalTrackStatus.atRisk].
+  /// 10. Below threshold: [GoalTrackStatus.offTrack] once
   ///    [priorBadPeriodsForOffTrack] consecutive prior periods were also bad
   ///    ([priorAttainments] ordered most recent first), else one period of
   ///    grace as [GoalTrackStatus.atRisk].
@@ -54,6 +61,7 @@ class GoalTrackPolicy {
     double? shortTermAttainment,
     List<double> priorAttainments = const [],
     bool targetDatePassed = false,
+    bool justStarted = false,
   }) {
     if (evaluation.dataCoverage < minDataCoverage) {
       return GoalTrackStatus.insufficientData;
@@ -67,13 +75,19 @@ class GoalTrackPolicy {
       return GoalTrackStatus.onTrack;
     }
     if (evaluation.onTrackByTrend) return GoalTrackStatus.onTrack;
+    if (evaluation.pacedAttainment >= 1) {
+      return evaluation.lastChance
+          ? GoalTrackStatus.atRisk
+          : GoalTrackStatus.onTrack;
+    }
+    if (justStarted) return GoalTrackStatus.insufficientData;
     if (evaluation.paceFeasible == false) {
       return GoalTrackStatus.offTrack;
     }
     if (shortTermAttainment != null && shortTermAttainment >= 1) {
       return GoalTrackStatus.recovering;
     }
-    if (evaluation.attainment >= offTrackThreshold) {
+    if (evaluation.pacedAttainment >= offTrackThreshold) {
       return GoalTrackStatus.atRisk;
     }
     var priorBad = 0;
