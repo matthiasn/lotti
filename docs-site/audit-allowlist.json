@@ -1,4 +1,15 @@
 {
   "$comment": "Advisories the docs site cannot currently resolve by any dependency change. Each entry must state why no fix is reachable and expire, so it fails the build rather than quietly becoming permanent. Re-check upstream before extending an expiry.",
-  "allow": []
+  "allow": [
+    {
+      "id": "GHSA-42h4-gpjh-8xhf",
+      "expires": "2027-01-22",
+      "reason": "domutils denial of service on crafted documents. Fixed only in domutils 4.1.0, which cheerio 1.2.0 / cheerio-select 2.1.0 cannot load (adapter.isTag is not a function). Build-time only, parses this repository's own docs."
+    },
+    {
+      "id": "GHSA-67qx-9g9r-35qr",
+      "expires": "2027-01-22",
+      "reason": "domutils denial of service on crafted documents. Fixed only in domutils 4.1.0, which cheerio 1.2.0 / cheerio-select 2.1.0 cannot load (adapter.isTag is not a function). Build-time only, parses this repository's own docs."
+    }
+  ]
 }
