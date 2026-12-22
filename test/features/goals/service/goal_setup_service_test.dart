@@ -118,6 +118,7 @@ void main() {
     GoalSetupProposal proposal, {
     String statement = 'I want the chicks to dive before the ice breaks up',
     String why = 'Seeing them catch their own krill',
+    String languageCode = 'en',
   }) => withClock(
     Clock.fixed(now),
     () => service.accept(
@@ -125,6 +126,7 @@ void main() {
       proposal: proposal,
       statement: statement,
       why: why,
+      languageCode: languageCode,
     ),
   );
 
@@ -192,6 +194,37 @@ void main() {
       ),
     );
   });
+
+  PlannerKnowledgeEntity kept(String key) => AgentDomainEntity.plannerKnowledge(
+    id: key,
+    agentId: agentId,
+    key: key,
+    hook: 'hook',
+    statementText: 'statement',
+    source: KnowledgeSource.userStated,
+    status: KnowledgeStatus.confirmed,
+    createdAt: now,
+    updatedAt: now,
+    vectorClock: null,
+  ) as PlannerKnowledgeEntity;
+
+  void stubKnowledge(List<String> keptKeys) {
+    when(() => knowledge.allFor(agentId)).thenAnswer(
+      (_) async => [
+        for (final key in keptKeys) kept(key),
+      ],
+    );
+    when(
+      () => knowledge.propose(
+        agentId: any(named: 'agentId'),
+        key: any(named: 'key'),
+        hook: any(named: 'hook'),
+        statement: any(named: 'statement'),
+        source: any(named: 'source'),
+        userConfirmed: any(named: 'userConfirmed'),
+      ),
+    ).thenAnswer((_) async => kept('written'));
+  }
 
   GoalCriterion metric(
     String id,
@@ -265,6 +298,7 @@ void main() {
 
   test('a single target is the goal; one without a number counts '
       'nothing', () async {
+    stubKnowledge([]);
     final bare = _proposal.copyWith(routine: '', routinePerWeek: 0);
     await accept(
       bare.copyWith(
@@ -297,38 +331,6 @@ void main() {
   });
 
   group('what the proposal left out', () {
-    PlannerKnowledgeEntity kept(String key) =>
-        AgentDomainEntity.plannerKnowledge(
-          id: key,
-          agentId: agentId,
-          key: key,
-          hook: 'hook',
-          statementText: 'statement',
-          source: KnowledgeSource.userStated,
-          status: KnowledgeStatus.confirmed,
-          createdAt: now,
-          updatedAt: now,
-          vectorClock: null,
-        ) as PlannerKnowledgeEntity;
-
-    void stubKnowledge(List<String> keptKeys) {
-      when(() => knowledge.allFor(agentId)).thenAnswer(
-        (_) async => [
-          for (final key in keptKeys) kept(key),
-        ],
-      );
-      when(
-        () => knowledge.propose(
-          agentId: any(named: 'agentId'),
-          key: any(named: 'key'),
-          hook: any(named: 'hook'),
-          statement: any(named: 'statement'),
-          source: any(named: 'source'),
-          userConfirmed: any(named: 'userConfirmed'),
-        ),
-      ).thenAnswer((_) async => kept('written'));
-    }
-
     test('is kept for the coach in their words, and a second try writes '
         'only what is missing', () async {
       stubKnowledge(['said-at-setup-not-counted-1']);
@@ -361,6 +363,39 @@ void main() {
           userConfirmed: any(named: 'userConfirmed'),
         ),
       );
+    });
+
+    test('includes a reading without a number, also after a change of '
+        'medicine', () async {
+      stubKnowledge([]);
+
+      await accept(
+        const GoalSetupProposal(
+          title: 'Teach the chicks to dive',
+          notIncluded: ['Halve the dose from tomorrow'],
+          changesMedicine: true,
+          measurements: [
+            GoalSetupMeasurement(measure: GoalSetupMeasure.weight),
+            GoalSetupMeasurement(
+              measure: GoalSetupMeasure.bloodPressure,
+              target: 135,
+            ),
+          ],
+        ),
+        languageCode: 'de',
+      );
+
+      final written = verify(
+        () => knowledge.propose(
+          agentId: agentId,
+          key: any(named: 'key'),
+          hook: any(named: 'hook'),
+          statement: captureAny(named: 'statement'),
+          source: any(named: 'source'),
+          userConfirmed: any(named: 'userConfirmed'),
+        ),
+      ).captured;
+      expect(written, ['Gewicht: noch kein Zielwert']);
     });
 
     test('is not kept when it is a change of medicine', () async {

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/entity_definitions.dart';
@@ -8,6 +10,7 @@ import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_service.dart';
 import 'package:lotti/features/agents/service/agent_service.dart';
+import 'package:lotti/features/goals/logic/goal_setup_words.dart';
 import 'package:lotti/features/goals/repository/goal_repository.dart';
 import 'package:lotti/features/goals/repository/goal_task_repository.dart';
 import 'package:lotti/features/goals/service/goal_agent_service.dart';
@@ -15,6 +18,7 @@ import 'package:lotti/features/goals/service/goal_mirror_service.dart';
 import 'package:lotti/features/goals/service/goal_next_step_service.dart';
 import 'package:lotti/features/goals/service/goal_promise_service.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:uuid/uuid.dart';
 
@@ -72,6 +76,7 @@ class GoalSetupService {
     required GoalSetupProposal proposal,
     required String statement,
     required String why,
+    required String languageCode,
   }) async {
     final agentId = goalIdOf(sessionId);
     if (await _agents.getAgent(agentId) == null) {
@@ -165,13 +170,22 @@ class GoalSetupService {
         throw StateError('Goal setup: the next step was not linked');
       }
     }
-    // Not after a change of medicine: the user was sent to a doctor with
-    // it, and a coach that reads it as settled would plan around it.
-    if (!proposal.changesMedicine && proposal.notIncluded.isNotEmpty) {
+    final messages = lookupAppLocalizations(Locale(languageCode));
+    final notCounted = [
+      // Not after a change of medicine: the user was sent to a doctor with
+      // it, and a coach that reads it as settled would plan around it.
+      if (!proposal.changesMedicine) ...proposal.notIncluded,
+      // Without a number there is no criterion, so this is all that is left
+      // of what they asked to watch.
+      for (final measurement in proposal.measurements)
+        if (measurement.target == null)
+          goalSetupMeasurementText(messages, measurement),
+    ];
+    if (notCounted.isNotEmpty) {
       final kept = {
         for (final entry in await _knowledge.allFor(agentId)) entry.key,
       };
-      for (final (index, words) in proposal.notIncluded.indexed) {
+      for (final (index, words) in notCounted.indexed) {
         final key = 'said-at-setup-not-counted-${index + 1}';
         if (kept.contains(key)) continue;
         await _knowledge.propose(

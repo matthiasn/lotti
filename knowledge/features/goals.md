@@ -3590,8 +3590,8 @@ target adds a `GoalCriterion.metric` over a rolling seven days, joined by
 `allOf` when there is more than one criterion. Without a routine
 `checkInsAreSubstance` is set, and without any criterion three minutes of
 check-ins a week are counted. What was left out is written last, as confirmed
-knowledge under `said-at-setup-not-counted-<n>`, except after a change of
-medicine. `GoalFormMapping` reads both the calendar week of a guided goal and
+knowledge under `said-at-setup-not-counted-<n>`: the left-out items, except
+after a change of medicine, and each reading that has no target yet. `GoalFormMapping` reads both the calendar week of a guided goal and
 the rolling week of the form, and writes each back as it was.
 
 A part the write layer refuses without an error of its own (a charter entry

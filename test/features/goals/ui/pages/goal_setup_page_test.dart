@@ -442,7 +442,7 @@ void main() {
     expect(find.byType(GoalSetupProposalView), findsOneWidget);
     expect(find.byKey(const ValueKey('goal-setup-answer')), findsNothing);
     await tester.tap(find.text('Yes, start'));
-    expect(setup.calls, ['accept']);
+    expect(setup.calls, ['accept:en']);
 
     setup.show(
       const GoalSetupState(

@@ -33,10 +33,9 @@ class GoalPrivacyLine extends StatelessWidget {
     final messages = context.messages;
     final outside = <AiConfigInferenceProvider?>[
       profile.thinkingProvider,
-      if (listens) ...[
-        profile.transcriptionProvider,
-        profile.audioPostProcessingProvider,
-      ],
+      // Dictation here is transcribed and nothing more: no model corrects it
+      // afterwards (`settingsDefaultDictationTargetProvider`).
+      if (listens) profile.transcriptionProvider,
       if (speaks && TtsCloudRoute.namesCloudVoice(profile))
         profile.speechProvider,
     ].nonNulls.where((provider) => !ProviderConfig.runsOnThisDevice(provider));

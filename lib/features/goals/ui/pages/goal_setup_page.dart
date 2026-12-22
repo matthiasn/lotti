@@ -16,6 +16,7 @@ import 'package:lotti/features/design_system/components/spinners/design_system_s
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_setup_words.dart';
 import 'package:lotti/features/goals/state/goal_setup_controller.dart';
 import 'package:lotti/features/goals/ui/coach_session_voice.dart';
 import 'package:lotti/features/goals/ui/goal_privacy_line.dart';
@@ -478,7 +479,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
                             proposal: proposal,
                             saving: state.saving,
                             saveFailed: state.failure == GoalSetupFailure.save,
-                            onAccept: controller.accept,
+                            onAccept: () => controller.accept(_languageCode),
                             onChanged: controller.edit,
                           ),
                         Wrap(

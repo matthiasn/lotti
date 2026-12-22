@@ -184,7 +184,7 @@ class GoalSetupController extends Notifier<GoalSetupState> {
   /// Asks for the proposal again after a failed try, or writes the accepted
   /// one again after a failed save.
   Future<void> retry(String languageCode) {
-    if (state.failure == GoalSetupFailure.save) return accept();
+    if (state.failure == GoalSetupFailure.save) return accept(languageCode);
     state = GoalSetupState(
       step: GoalSetupStep.thinking,
       answers: state.answers,
@@ -235,8 +235,9 @@ class GoalSetupController extends Notifier<GoalSetupState> {
 
   /// Writes the proposal as it stands. [GoalSetupState.goalAgentId] is set
   /// once the goal is there; a write that fails leaves the proposal up with
-  /// [GoalSetupFailure.save], to be tried again.
-  Future<void> accept() async {
+  /// [GoalSetupFailure.save], to be tried again. What the goal keeps in the
+  /// coach's words is in [languageCode].
+  Future<void> accept(String languageCode) async {
     final proposal = state.proposal;
     if (proposal == null || state.saving || state.goalAgentId != null) return;
     state = GoalSetupState(
@@ -255,6 +256,7 @@ class GoalSetupController extends Notifier<GoalSetupState> {
             proposal: proposal,
             statement: state.answers[0],
             why: state.answers[1],
+            languageCode: languageCode,
           );
     } on Object catch (error, stackTrace) {
       _log(logger, error, stackTrace, 'The new goal could not be saved');

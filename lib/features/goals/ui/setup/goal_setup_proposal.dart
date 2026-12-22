@@ -1,5 +1,4 @@
 import 'package:intl/intl.dart';
-import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_modal.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_modal_action_bar.dart';
@@ -9,45 +8,14 @@ import 'package:lotti/features/design_system/components/inputs/design_system_tex
 import 'package:lotti/features/design_system/components/steppers/design_system_stepper.dart';
 import 'package:lotti/features/design_system/components/textareas/design_system_textarea.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_setup_words.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
 import 'package:lotti/features/goals/ui/goal_promise_sheet.dart';
-import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The routine count a row starts from when the proposal had none.
 const _defaultPerWeek = 3;
-
-/// [measurement] in words, its numbers in the messages' language: as written,
-/// or as they are said aloud when [spoken].
-String goalSetupMeasurementText(
-  AppLocalizations messages,
-  GoalSetupMeasurement measurement, {
-  bool spoken = false,
-}) {
-  final numbers = NumberFormat.decimalPattern(messages.localeName);
-  final measure = switch (measurement.measure) {
-    GoalSetupMeasure.bloodPressure => messages.goalSetupWatchBloodPressure,
-    GoalSetupMeasure.weight => messages.goalFormHealthWeight,
-    GoalSetupMeasure.steps => messages.goalChartStepsPerDay,
-  };
-  final value = measurement.target;
-  if (value == null) return messages.goalSetupNoTarget(measure);
-  final upper = numbers.format(value);
-  final lower = measurement.lowerTarget;
-  final target = switch (measurement.measure) {
-    GoalSetupMeasure.weight => '$upper kg',
-    GoalSetupMeasure.bloodPressure when lower != null =>
-      spoken
-          ? messages.goalSetupUpperOverLower(upper, numbers.format(lower))
-          : '$upper/${numbers.format(lower)}',
-    _ => upper,
-  };
-  return switch (measurement.direction) {
-    GoalDirection.atMost => messages.goalSetupAtMost(measure, target),
-    GoalDirection.atLeast => messages.goalSetupAtLeast(measure, target),
-  };
-}
 
 /// What the coach proposes, to accept as it stands or change part by part:
 /// *Yes, start* above the goal, its next step, what is counted each week,

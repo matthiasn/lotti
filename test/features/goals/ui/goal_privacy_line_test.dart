@@ -30,7 +30,8 @@ void main() {
       thinkingModelId: 'm',
       thinkingProvider: cloud('Melious'),
       transcriptionProvider: cloud('Mistral'),
-      audioPostProcessingProvider: cloud('Melious'),
+      // Corrects recordings elsewhere, never a dictation into these fields.
+      audioPostProcessingProvider: cloud('Gemini'),
       speechProvider: cloud('ElevenLabs', InferenceProviderType.elevenLabs),
       speechModel: testAiModel(),
     );

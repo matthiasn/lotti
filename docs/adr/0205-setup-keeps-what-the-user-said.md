@@ -26,7 +26,8 @@ changed in the goal form.
    answers. A part the user edits becomes theirs.
 3. **What does not fit is listed.** *Not included yet* names it on the proposal
    and aloud. On acceptance each item becomes a confirmed fact in the coach's
-   memory, in the user's words, where the user can edit or forget it.
+   memory, in the user's words, where the user can edit or forget it. So does a
+   reading that still has no target, since no criterion can hold it.
 4. **A change of medicine never becomes part of the plan.** When an answer
    would stop, start or change medicine, the model's step, routine and promise
    are all dropped and the answers are listed as given. A fixed text says to ask
