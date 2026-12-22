@@ -11,6 +11,7 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/health.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/relationship_data.dart';
@@ -738,6 +739,60 @@ void main() {
         lessThan(const Duration(seconds: 1)),
       );
       expect(after.copyWith(tunnelPlace: null).name, before.name);
+    });
+
+    test('get their place on what is stored by the time it is saved', () async {
+      final persistence = MockPersistenceLogic();
+      when(
+        () => persistence.updateCategory(any(), any()),
+      ).thenAnswer((_) async => true);
+      await category('colony', 1);
+      await TimeTunnelRepository(
+        journalDb: bench.journalDb,
+        agentRepository: agents,
+        persistenceLogic: persistence,
+        showPrivate: () => true,
+      ).load(_today);
+      final change =
+          verify(
+                () => persistence.updateCategory('colony', captureAny()),
+              ).captured.single
+              as CategoryDefinition? Function(CategoryDefinition);
+
+      final renamed = CategoryTestUtils.createTestCategory(
+        id: 'colony',
+        name: 'Renamed elsewhere',
+      );
+      expect(change(renamed), renamed.copyWith(tunnelPlace: 0));
+      // One that got a place meanwhile keeps it.
+      expect(change(renamed.copyWith(tunnelPlace: 7)), isNull);
+    });
+
+    test('tell which of them the time on a project counts for', () async {
+      await category('colony', 1);
+      await category('habitat', 2);
+      await save(_project('waddle', DateTime(2026, 2), categoryId: 'colony'));
+      JournalEntity task(String id, String categoryId) {
+        final task = _task(id);
+        return task.copyWith(
+          meta: task.meta.copyWith(categoryId: categoryId),
+        );
+      }
+
+      await save(task('task-a', 'colony'));
+      await link('waddle', 'task-a', type: 'project');
+      await save(task('task-b', 'habitat'));
+      // Logged on both; the newer link decides the category.
+      final day = DateTime(2026, 12, 20, 8);
+      await save(_time('shared', day, day.add(const Duration(hours: 1))));
+      await link('task-a', 'shared', linkedAt: DateTime(2026, 6));
+      await link('task-b', 'shared', linkedAt: DateTime(2026, 7));
+
+      final sources = await repository.load(_today);
+      final project = sources.projects.single;
+      expect(project.weekSeconds.first, 3600);
+      expect(project.categorySeconds!.keys, ['habitat']);
+      expect(project.categorySeconds!['habitat']!.first, 3600);
     });
 
     test('count all their time, on a project or not', () async {

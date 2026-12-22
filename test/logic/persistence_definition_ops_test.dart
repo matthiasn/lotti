@@ -20,6 +20,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../features/categories/test_utils.dart';
 import '../helpers/commit_evaluating_vector_clock_service.dart';
 import '../helpers/fallbacks.dart';
 import '../mocks/mocks.dart';
@@ -232,6 +233,90 @@ void main() {
         expect(vectorClockService.commits, [false]);
       },
     );
+  });
+
+  group('updateCategoryImpl', () {
+    final stored = CategoryTestUtils.createTestCategory(
+      id: 'colony',
+      name: 'Renamed elsewhere',
+      updatedAt: DateTime.utc(2026, 5),
+      vectorClock: const VectorClock({'peer': 3}),
+    );
+
+    setUp(() {
+      when(
+        () => mocks.journalDb.getCategoryByIdForIntegrity('colony'),
+      ).thenAnswer((_) async => stored);
+      when(() => mocks.journalDb.definitionStamp(any())).thenAnswer(
+        (_) async => (
+          updatedAt: stored.updatedAt,
+          vectorClock: stored.vectorClock,
+        ),
+      );
+      when(
+        () => mocks.journalDb.upsertEntityDefinition(any()),
+      ).thenAnswer((_) async => 1);
+    });
+
+    test('changes what is stored, announces it and sends it', () async {
+      final updated = await ops.updateCategoryImpl(
+        'colony',
+        (category) => category.copyWith(tunnelPlace: 4),
+      );
+
+      expect(updated, isTrue);
+      final written =
+          verify(
+                () => mocks.journalDb.upsertEntityDefinition(captureAny()),
+              ).captured.single
+              as CategoryDefinition;
+      expect(written.name, 'Renamed elsewhere');
+      expect(written.tunnelPlace, 4);
+      expect(
+        written.updatedAt,
+        stored.updatedAt.add(const Duration(milliseconds: 1)),
+      );
+      expect(written.vectorClock, const VectorClock({'peer': 3, 'host': 7}));
+      verify(
+        () => vectorClockService.getNextVectorClock(
+          previous: stored.vectorClock,
+          payload: (
+            id: 'colony',
+            type: SyncSequencePayloadType.entityDefinition,
+          ),
+        ),
+      ).called(1);
+      verify(
+        () => mocks.updateNotifications.notify({
+          'colony',
+          categoriesNotification,
+        }),
+      ).called(1);
+      final sent =
+          verify(
+                () => outboxService.enqueueMessage(captureAny()),
+              ).captured.single
+              as SyncMessage;
+      expect(
+        sent.mapOrNull(entityDefinition: (s) => s.entityDefinition),
+        written,
+      );
+    });
+
+    test('writes nothing for no change or a category that is gone', () async {
+      expect(await ops.updateCategoryImpl('colony', (_) => null), isFalse);
+      when(
+        () => mocks.journalDb.getCategoryByIdForIntegrity('colony'),
+      ).thenAnswer((_) async => null);
+      expect(
+        await ops.updateCategoryImpl('colony', (category) => category),
+        isFalse,
+      );
+
+      verifyNever(() => mocks.journalDb.upsertEntityDefinition(any()));
+      verifyNever(() => outboxService.enqueueMessage(any()));
+      expect(vectorClockService.commits, [false, false]);
+    });
   });
 
   test('renaming a choice reindexes historical measurements', () async {

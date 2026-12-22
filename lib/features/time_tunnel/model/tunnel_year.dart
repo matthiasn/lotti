@@ -80,6 +80,7 @@ class TunnelCurrent {
     this.end,
     this.contacts = const [],
     this.joins = const [],
+    this.categorySeconds = const {},
     this.threadId,
     this.branch = Offset.zero,
     this.isFaint = false,
@@ -111,6 +112,10 @@ class TunnelCurrent {
 
   /// People: the spans spent alongside a project or trip.
   final List<TunnelJoin> joins;
+
+  /// Projects and trips: the part of [weekSeconds] each thread counts too, by
+  /// its id.
+  final Map<String, List<int>> categorySeconds;
 
   /// Projects and trips: the thread this branches off and merges back into.
   /// Null when its category has none.

@@ -125,7 +125,7 @@ flowchart LR
 | Cue and full text | `oneLiner` and `tldr` of the current report of the entry's event or project agent |
 | Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
 | Colour of the walls | The date in focus alone: `TunnelStyle.season` blends the four `TunnelSceneHues.seasons` |
-| Bar of a week on the year strip, and the line above it | `TunnelScene.weekTimes`: the time tracked that week on each project drawn as a current, and per category what its drawn projects do not account for, so no hour counts twice. A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
+| Bar of a week on the year strip, and the line above it | `TunnelScene.weekTimes`: the time tracked that week on each project drawn as a current, and per category what its drawn projects do not account for, so no hour counts twice (`categorySeconds`: an hour can count for another category than its project's). A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
 | Scene warmth | Daily `cumulative_step_count` entries, as a weekly average a day; today is left out, since it is not over |
 | Colour | A project or trip takes its category colour; a person takes `PersonaAccentHues.forId` |
 
@@ -151,8 +151,10 @@ spot.** `CategoryDefinition.tunnelPlace` is a number, which `tunnelThreadHome`
 turns into a spot. `tunnelPlaces` gives places away by age when the tunnel
 opens, to every category, hidden ones included: showing private entries moves
 nothing. Two devices can give one place away twice; the older category keeps
-it. `_givePlaces` saves with the old `updatedAt`, so an edit made on another
-device meanwhile wins and the place is given again on the next visit.
+it. `_givePlaces` puts the place on the category as it is stored at the moment
+of the write (`PersistenceLogic.updateCategory`) and keeps the old `updatedAt`,
+so an edit made on another device meanwhile wins and the place is given again
+on the next visit.
 
 **A stream follows its thread.** A project or trip runs 20 to 60 units beside
 the thread of its category (`TunnelCurrent.branch`) and lies on it where it

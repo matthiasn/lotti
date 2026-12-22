@@ -23,7 +23,7 @@ class PersistenceDefinitionOps extends PersistenceCollaboratorBase {
         ? await journalDb.getMeasurableDataTypeById(definition.id)
         : null;
     final written = await _writeLocalEdit(
-      definition,
+      () async => definition,
       journalDb.upsertEntityDefinition,
     );
     if (written == null) return 0;
@@ -73,17 +73,35 @@ class PersistenceDefinitionOps extends PersistenceCollaboratorBase {
       commitWhen: (seeded) => seeded != null,
     );
     if (seeded == null) return 0;
-    updateNotifications.notify({
-      seeded.id,
-      _typeNotification(seeded),
-    });
-    await outboxService.enqueueMessage(
+    await _announce(seeded);
+    return 1;
+  }
+
+  /// Applies [change] to the category [id] as it is stored at the moment of
+  /// the write, so an edit that lands meanwhile is kept. Nothing is written
+  /// when the category is gone or [change] returns null. Returns whether it
+  /// was.
+  Future<bool> updateCategoryImpl(
+    String id,
+    CategoryDefinition? Function(CategoryDefinition stored) change,
+  ) async {
+    final written = await _writeLocalEdit(() async {
+      final stored = await journalDb.getCategoryByIdForIntegrity(id);
+      return stored == null ? null : change(stored);
+    }, journalDb.upsertEntityDefinition);
+    if (written == null) return false;
+    await _announce(written.$1);
+    return true;
+  }
+
+  Future<void> _announce(EntityDefinition definition) {
+    updateNotifications.notify({definition.id, _typeNotification(definition)});
+    return outboxService.enqueueMessage(
       SyncMessage.entityDefinition(
-        entityDefinition: seeded,
+        entityDefinition: definition,
         status: SyncEntryStatus.update,
       ),
     );
-    return 1;
   }
 
   static VcPayloadRef _payloadOf(EntityDefinition definition) =>
@@ -109,20 +127,23 @@ class PersistenceDefinitionOps extends PersistenceCollaboratorBase {
   /// old stamp, or a peer whose clock runs ahead — so it also wins
   /// last-writer-wins against a concurrent version written before it.
   ///
-  /// The stored stamp is read, the counter reserved and the edit written in
+  /// [resolve] gives the edit, or null for none, inside the transaction. The
+  /// stored stamp is read, the counter reserved and the edit written in
   /// one transaction, so no sync arrival can land in between: the gate
   /// always accepts the edit. Were the write still refused, the reservation
   /// is released and its counter burned.
   ///
   /// Returns the definition that was actually stored with the write's row
-  /// count, or null when it was refused — then nothing was saved, and the
+  /// count, or null when there was none or it was refused — then nothing was saved, and the
   /// caller must neither announce nor sync it.
   Future<(EntityDefinition, int)?> _writeLocalEdit(
-    EntityDefinition definition,
+    Future<EntityDefinition?> Function() resolve,
     Future<int> Function(EntityDefinition definition) write,
   ) {
     return vectorClockService.withVcScope<(EntityDefinition, int)?>(
       () => journalDb.transaction(() async {
+        final definition = await resolve();
+        if (definition == null) return null;
         final stored = await journalDb.definitionStamp(definition);
         final floor = stored?.updatedAt;
         final edit = definition.copyWith(
@@ -174,7 +195,7 @@ class PersistenceDefinitionOps extends PersistenceCollaboratorBase {
     DashboardDefinition definition,
   ) async {
     final written = await _writeLocalEdit(
-      definition,
+      () async => definition,
       (d) => journalDb.upsertDashboardDefinition(d as DashboardDefinition),
     );
     if (written == null) return 0;

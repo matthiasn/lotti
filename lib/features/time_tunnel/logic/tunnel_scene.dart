@@ -122,14 +122,13 @@ class TunnelScene {
     ]..sort((a, b) => b.seconds.compareTo(a.seconds)),
   );
 
-  /// The time of [current] in [week], for a thread without what its streams
-  /// show already.
+  /// The time of [current] in [week], for a thread without what the
+  /// projects show already.
   int _secondsOutsideStreams(TunnelCurrent current, int week) {
     var seconds = current.weekSeconds.elementAtOrNull(week) ?? 0;
     if (current.kind != TunnelCurrentKind.thread) return seconds;
     for (final stream in year.currents) {
-      if (stream.threadId != current.id) continue;
-      seconds -= stream.weekSeconds.elementAtOrNull(week) ?? 0;
+      seconds -= stream.categorySeconds[current.id]?.elementAtOrNull(week) ?? 0;
     }
     return seconds;
   }

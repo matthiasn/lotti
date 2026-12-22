@@ -158,7 +158,7 @@ void main() {
         String id,
         TunnelCurrentKind kind,
         List<int> seconds, {
-        String? threadId,
+        Map<String, List<int>> categorySeconds = const {},
       }) => TunnelCurrent(
         id: id,
         name: id,
@@ -166,7 +166,7 @@ void main() {
         color: _white,
         home: const Offset(0, -100),
         weekSeconds: seconds,
-        threadId: threadId,
+        categorySeconds: categorySeconds,
       );
       final scene = TunnelScene(
         TunnelYear(
@@ -178,9 +178,19 @@ void main() {
               'waddle',
               TunnelCurrentKind.project,
               [3600, 3600],
-              threadId: 'colony',
+              categorySeconds: const {
+                'colony': [3600, 3600],
+              },
             ),
-            current('loose', TunnelCurrentKind.project, [60, 0]),
+            // On no thread, but its time counts for a category all the same.
+            current(
+              'loose',
+              TunnelCurrentKind.project,
+              [60, 0],
+              categorySeconds: const {
+                'colony': [60, 0],
+              },
+            ),
           ],
           moments: const [],
         ),
@@ -189,7 +199,7 @@ void main() {
       List<(String, int)> at(double tau) => [
         for (final time in scene.timeAt(tau)) (time.current.id, time.seconds),
       ];
-      expect(at(0), [('waddle', 3600), ('colony', 1400), ('loose', 60)]);
+      expect(at(0), [('waddle', 3600), ('colony', 1340), ('loose', 60)]);
       expect(at(1), [('waddle', 3600)]);
     });
 

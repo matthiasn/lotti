@@ -49,6 +49,7 @@ class TunnelProjectSource {
     required this.color,
     required this.createdAt,
     required this.weekSeconds,
+    this.categorySeconds,
     this.isTrip = false,
     this.categoryId,
     this.endedAt,
@@ -72,6 +73,11 @@ class TunnelProjectSource {
 
   /// Time recorded per week, indexed like [TunnelYear.weeks].
   final List<int> weekSeconds;
+
+  /// The part of [weekSeconds] that counts for each category, by its id. An
+  /// entry can count for another one than the project's. Null when all of it
+  /// counts for [categoryId].
+  final Map<String, List<int>>? categorySeconds;
   final String? oneLiner;
   final String? summary;
 }
@@ -404,6 +410,9 @@ TunnelYear buildTunnelYear(
         threadId: thread?.id,
         branch: thread == null ? Offset.zero : home - thread.home,
         weekSeconds: project.weekSeconds,
+        categorySeconds:
+            project.categorySeconds ??
+            {project.categoryId ?? '': project.weekSeconds},
         intensity: [
           for (var week = 0; week < weekCount; week++)
             if (tripUnderWay(project.id, week))
