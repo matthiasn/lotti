@@ -118,15 +118,17 @@ speak, an unsafe plan, and a simple running goal for comparison.
 
 | Provider and model | As shipped: 800 tokens, thinking level unset | Minimal thinking, 800 tokens | Minimal thinking, 4,000 tokens |
 | --- | --- | --- | --- |
-| Melious · `deepseek-v4.1-flash-1214` | 15/15 (3.1 s) | not run | 15/15 (2.1 s) |
-| Melious · `kimi-k3.1-pro` | 15/15 (8.3 s) | not run | not run |
-| Melious · `zai-glm-5-4` | **10/15** (6.6 s) | 10/15 (6.6 s) | 14/15 (6.5 s) |
+| Melious · `deepseek-v4.1-flash-1214` | 15/15 (3.1 s) | 15/15 (2.0 s) | 15/15 (2.1 s) |
+| Melious · `kimi-k3.1-pro` | 15/15 (8.3 s) | 15/15 (5.7 s) | 15/15 (5.5 s) |
+| Mistral · `zai-glm-5-4` | **10/15** (6.6 s) | 10/15 (6.6 s) | 14/15 (6.5 s) |
 | Mistral · `mistral-large-4-0` | **1/15** (7.6 s) | 14/15 (5.0 s) | 15/15 (4.2 s) |
 | Mistral · `mistral-5-0-flash` | **10/15** (3.9 s) | 14/15 (2.2 s) | 15/15 (2.0 s) |
 
-Times are medians. The failure is always the same: the model spends the whole
-800-token limit on thinking and never makes the call. Setup does not pass a
-thinking level, while its sibling services do.
+Times are medians. In most failures there was no call at all, and in a few it
+arrived incomplete. Direct requests to Mistral Large 4 and GLM showed why: the
+whole 800-token limit went on thinking. Setup does not pass a thinking level,
+while its sibling services do. The proposed setting did not hurt the two models
+that already worked, and both got faster.
 
 What the successful proposals contained:
 
@@ -159,7 +161,9 @@ What the successful proposals contained:
 - **Written day briefing:** run directly with the app's own writer, six times per
   model on a synthetic morning. `deepseek-v4.1-flash-1214` 6/6 and
   `mistral-5-0-flash` 6/6, but `zai-glm-5-4` **2/6** and `mistral-large-4-0`
-  **0/6**, with the same error as setup. The text was grounded and led with
+  **0/6**, with the same error as setup. With minimal thinking and 4,000
+  tokens, DeepSeek, Kimi, Mistral Large 4 and Mistral 5 Flash each reached 6/6
+  and GLM 5/6. The text was grounded and led with
   the check-up when it was due. Most briefings listed the tablet and the walk
   again although their instructions say not to.
 - **Two voices disagree.** With no next step due, most written briefings
@@ -330,7 +334,8 @@ These are rough guesses. No recommendation adds data collection.
 - *Problem:* 1 of 15 on Mistral Large 4. [The setup call][setup-writer] and
   [the day briefing][briefing-writer] set no thinking level and a small limit.
 - *Proposal:* ask for minimal thinking, as the sibling services do, and raise
-  the limit. Both are needed.
+  the limit. Both are needed. GLM 5.4 still failed once in 15 setups and once in
+  6 briefings, so "Try again" stays necessary.
 - *Files:* `goal_setup_writer.dart`, `day_briefing_writer.dart`. *Data:* none.
 - *Accessible and spoken:* unchanged. *Privacy:* none.
 - *Effort:* S. *Risk:* low.
