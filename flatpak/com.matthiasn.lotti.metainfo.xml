@@ -40,6 +40,12 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.145" date="2026-12-22">
+      <description>
+        <p>Added: home screen widgets on iPhone and iPad. Capture a voice note, note, photo or task in one tap, see how many tasks are due and how many of those are overdue, and see how many of today's habits are done. They look like the app, and your companion appears in them if you have her switched on. Turn them on with "Home screen widgets" in Settings → Config flags; task titles show only if you also turn on "Task titles in widgets". Needs iOS 17 or later.</p>
+        <p>Added: the time tunnel shows your last year as a place to travel through. Projects, trips and people run through dark space as currents of light, and the events along them float past as cards you can open, with their cover photo when they have one. The walls glow in the colours of the season, and rings mark the months. Pull down to drift back, or use the year strip at the bottom. Memory time gives a full week more room than an empty one; calendar time gives every week the same. Mark a memory as one that mattered, or shrink it, to change the room it takes. It is a first version behind the "Time tunnel" flag under Settings → Advanced → Config Flags, and then opens from Settings.</p>
+      </description>
+    </release>
     <release version="1.1.144" date="2026-12-22">
       <description>
         <p>Added: choose how hard the model thinks when you write a document. A proposed document's card, and the New document sheet, now show the model's thinking under the model you write with, for the models whose thinking Lotti can set, such as Mistral, DeepSeek V4.1 Flash on Melious and Gemini 3. A switch says whether the model thinks before answering, or a level picker offers the levels the model takes, such as Low and High, with a line on what a higher level costs. It starts at the level of your inference profile's high-end model when that model writes the document, and at the model's own saved level for any other, marked as the default either way. The level you pick applies to this document only. Choosing another model or skill puts it back.</p>
