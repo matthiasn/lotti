@@ -232,6 +232,176 @@ void main() {
       });
     });
 
+    group('setAudioReferencedDay', () {
+      /// The store holding [stored] under its id: the write runs the change
+      /// on it, as the real one does, and answers [written].
+      void stubStored(JournalEntity stored, {bool written = true}) =>
+          when(
+            () => mockPersistenceLogic.updateEntity(stored.id, any()),
+          ).thenAnswer((invocation) async {
+            (invocation.positionalArguments[1]
+                as JournalEntity? Function(JournalEntity))(stored);
+            return written;
+          });
+
+      test('files the recording as stored under the calendar day, leaving '
+          'when it was made and everything else as it is', () async {
+        final stored = testAudioEntryWithTranscripts;
+        stubStored(stored);
+
+        final result = await repository.setAudioReferencedDay(
+          stored.id,
+          DateTime(2026, 3, 2, 23, 40),
+        );
+
+        expect(result, isTrue);
+        final written = changedOn(stored.id, stored)! as JournalAudio;
+        // The day by its date, not the instant: no time zone can move it.
+        expect(written.data.referencedDay, DateTime.utc(2026, 3, 2));
+        expect(written.meta, stored.meta);
+        expect(
+          written.data.copyWith(referencedDay: null),
+          stored.data,
+        );
+        expect(written.entryText, stored.entryText);
+      });
+
+      test('replaces a day already filed, unless asked to keep one', () async {
+        final filed = testAudioEntry.copyWith(
+          data: testAudioEntry.data.copyWith(
+            referencedDay: DateTime.utc(2026, 3),
+          ),
+        );
+
+        stubStored(filed);
+
+        expect(
+          await repository.setAudioReferencedDay(
+            filed.id,
+            DateTime(2026, 3, 2),
+          ),
+          isTrue,
+        );
+        expect(
+          (changedOn(filed.id, filed)! as JournalAudio).data.referencedDay,
+          DateTime.utc(2026, 3, 2),
+        );
+
+        clearInteractions(mockPersistenceLogic);
+        // A day somebody chose stands: nothing is written, and the answer
+        // says so, though the store counts a declined change as a success.
+        expect(
+          await repository.setAudioReferencedDay(
+            filed.id,
+            DateTime(2026, 3, 2),
+            onlyIfUnset: true,
+          ),
+          isFalse,
+        );
+        expect(changedOn(filed.id, filed), isNull);
+      });
+
+      test('onlyIf declines a stored recording it answers false for, and '
+          'files one it accepts', () async {
+        stubStored(testAudioEntry);
+        final seen = <JournalAudio>[];
+
+        expect(
+          await repository.setAudioReferencedDay(
+            testAudioEntry.id,
+            DateTime(2026, 3, 2),
+            onlyIf: (stored) {
+              seen.add(stored);
+              return false;
+            },
+          ),
+          isFalse,
+        );
+        // Asked about the entry as stored, inside the write.
+        expect(seen, [testAudioEntry]);
+        expect(changedOn(testAudioEntry.id, testAudioEntry), isNull);
+
+        expect(
+          await repository.setAudioReferencedDay(
+            testAudioEntry.id,
+            DateTime(2026, 3, 2),
+            onlyIf: (stored) => true,
+          ),
+          isTrue,
+        );
+        expect(
+          (changedOn(testAudioEntry.id, testAudioEntry)! as JournalAudio)
+              .data
+              .referencedDay,
+          DateTime.utc(2026, 3, 2),
+        );
+      });
+
+      test('onlyIfUnset files a recording nobody filed yet', () async {
+        stubStored(testAudioEntry);
+
+        expect(
+          await repository.setAudioReferencedDay(
+            testAudioEntry.id,
+            DateTime(2026, 3, 2),
+            onlyIfUnset: true,
+          ),
+          isTrue,
+        );
+
+        expect(
+          (changedOn(testAudioEntry.id, testAudioEntry)! as JournalAudio)
+              .data
+              .referencedDay,
+          DateTime.utc(2026, 3, 2),
+        );
+      });
+
+      test('changes nothing on an entry that is not a recording, and says '
+          'so', () async {
+        stubStored(testTextEntry);
+
+        expect(
+          await repository.setAudioReferencedDay(
+            testTextEntry.id,
+            DateTime(2026, 3, 2),
+          ),
+          isFalse,
+        );
+        expect(changedOn(testTextEntry.id, testTextEntry), isNull);
+      });
+
+      test('a write that is not stored, or throws, is reported as a '
+          'failure and the throw is logged', () async {
+        stubStored(testAudioEntry, written: false);
+        expect(
+          await repository.setAudioReferencedDay(
+            testAudioEntry.id,
+            DateTime(2026, 3, 2),
+          ),
+          isFalse,
+        );
+
+        // A future that rejects, as a failing write does: a throw before
+        // the future exists would pass even without the await.
+        when(
+          () => mockPersistenceLogic.updateEntity(any(), any()),
+        ).thenAnswer((_) async => throw Exception('Test exception'));
+        expect(
+          await repository.setAudioReferencedDay('a', DateTime(2026, 3, 2)),
+          isFalse,
+        );
+        verify(
+          () => mockDomainLogger.error(
+            LogDomain.persistence,
+            any(that: isA<Exception>()),
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
+            subDomain: 'setAudioReferencedDay',
+          ),
+        ).called(1);
+      });
+    });
+
     group('changeEventData', () {
       final event = JournalEntity.event(
         meta: testTask.meta.copyWith(id: 'event-1'),

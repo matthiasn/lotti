@@ -1,5 +1,6 @@
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 
 /// The goal agent's proposal of the one next step toward its goal (ADR
 /// 0194): a task the user accepts or declines on the goal page.
@@ -12,19 +13,9 @@ const goalNextStepToolName = 'propose_goal_next_step';
 /// The longest title a proposed next step may carry, in characters.
 const goalNextStepTitleLimit = 120;
 
-final _dateOnly = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
-
 /// A `YYYY-MM-DD` day, or null for anything else — an impossible date such
 /// as the 31st of February included.
-DateTime? parseGoalNextStepDay(Object? value) {
-  final match = value is String ? _dateOnly.firstMatch(value.trim()) : null;
-  if (match == null) return null;
-  final year = int.parse(match.group(1)!);
-  final month = int.parse(match.group(2)!);
-  final day = int.parse(match.group(3)!);
-  final date = DateTime(year, month, day);
-  return date.month == month && date.day == day ? date : null;
-}
+DateTime? parseGoalNextStepDay(Object? value) => parseGoalDay(value);
 
 /// The proposal in a `propose_goal_next_step` call's [args], or the error to
 /// answer the model with.

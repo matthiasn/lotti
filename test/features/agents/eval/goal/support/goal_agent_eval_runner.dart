@@ -1006,7 +1006,10 @@ class GoalAgentInferenceEvalRunner {
             (scenario.questionToolOffered ||
                 tool.name != GoalAgentToolNames.askGoalQuestion) &&
             (scenario.nextStepToolOffered ||
-                tool.name != GoalAgentToolNames.proposeGoalNextStep))
+                tool.name != GoalAgentToolNames.proposeGoalNextStep) &&
+            // No scenario carries a `habitDays` section, so the runtime
+            // would not offer a habit check-off either (ADR 0201).
+            tool.name != GoalAgentToolNames.proposeGoalHabitDone)
           Tool(
             type: 'function',
             function: FunctionDefinition(

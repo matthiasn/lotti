@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
@@ -62,7 +63,9 @@ class GoalReflectionVoiceNotes extends ConsumerWidget {
       for (final entity in ref.watch(goalCheckInEntriesProvider(agentId)))
         if (entity is JournalAudio &&
             !entity.isDeleted &&
-            DateUtils.isSameDay(entity.meta.dateFrom.toLocal(), reflectedDay))
+            // The day it is about: a note recorded later for this day is
+            // this day's note.
+            DateUtils.isSameDay(GoalAudioCheckIn(entity).day, reflectedDay))
           entity,
     ]..sort((a, b) => b.meta.dateFrom.compareTo(a.meta.dateFrom));
 

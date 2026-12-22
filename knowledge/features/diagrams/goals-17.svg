@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 476 1032" width="476" height="1032" role="img" aria-labelledby="goals-17-title goals-17-desc" data-source-hash="85ecd93e214fe367">
-<title id="goals-17-title">The guided setup</title>
-<desc id="goals-17-desc">State machine covering want, best, firstStep, hardDays, thinking, proposal and more.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712 452" width="712" height="452" role="img" aria-labelledby="goals-17-title goals-17-desc" data-source-hash="35fa8d933311f7cd">
+<title id="goals-17-title">Tasks that serve a goal</title>
+<desc id="goals-17-desc">State machine covering offered, pending, open.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,35 +83,19 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="476" height="1032" rx="10"/>
-<path class="edge" d="M113,40 L113,84" marker-end="url(#ah)"/>
-<path class="edge" d="M113,124 L113,232" marker-end="url(#ah)"/>
-<path class="edge" d="M113,272 L113,380" marker-end="url(#ah)"/>
-<path class="edge" d="M113,420 L113,528" marker-end="url(#ah)"/>
-<path class="edge" d="M130,568 L130,644 Q130,652 138,652 L321,652 Q329,652 329,660 L329,676" marker-end="url(#ah)"/>
-<path class="edge" d="M352,716 L352,824" marker-end="url(#ah)"/>
-<path class="edge" d="M352,676 L352,654 Q352,652 354,652 L354,652 Q356,652 356,650 L356,420" marker-end="url(#ah)"/>
-<path class="edge" d="M375,420 L375,676" marker-end="url(#ah)"/>
-<path class="edge" d="M337,420 L337,439 Q337,440 336,440 L336,440 Q335,440 335,441 L335,496 Q335,504 327,504 L155,504 Q147,504 147,512 L147,528" marker-end="url(#ah)"/>
-<path class="edge" d="M304,837.3 L292.7,837.3 Q286,837.3 286,844 L286,844 Q286,850.7 292.7,850.7 L304,850.7" marker-end="url(#ah)"/>
-<path class="edge" d="M352,864 L352,988" marker-end="url(#ah)"/>
-<rect class="mask" x="51" y="168" width="56" height="20" rx="3"/><text class="label" x="79" y="181.2" text-anchor="middle">answer</text>
-<rect class="mask" x="51" y="316" width="56" height="20" rx="3"/><text class="label" x="79" y="329.2" text-anchor="middle">answer</text>
-<rect class="mask" x="51" y="464" width="56" height="20" rx="3"/><text class="label" x="79" y="477.2" text-anchor="middle">answer</text>
-<rect class="mask" x="24" y="612" width="100" height="20" rx="3"/><text class="label" x="74" y="625.2" text-anchor="middle">answer or skip</text>
-<rect class="mask" x="218" y="760" width="128" height="20" rx="3"/><text class="label" x="282" y="773.2" text-anchor="middle">the model proposed</text>
-<rect class="mask" x="206" y="538" width="144" height="20" rx="3"/><text class="label" x="278" y="551.2" text-anchor="middle">no model, error or 40 s</text>
-<rect class="mask" x="382" y="538" width="68" height="20" rx="3"/><text class="label" x="416" y="551.2" text-anchor="middle">Try again</text>
-<rect class="mask" x="181" y="464" width="148" height="20" rx="3"/><text class="label" x="255" y="477.2" text-anchor="middle">Change my last answer</text>
-<rect class="mask" x="140" y="826" width="140" height="36" rx="3"/><text class="label" x="210" y="839.2" text-anchor="middle">a part changed, or the</text><text class="label" x="210" y="855.2" text-anchor="middle">write failed</text>
-<rect class="mask" x="214" y="908" width="132" height="36" rx="3"/><text class="label" x="280" y="921.2" text-anchor="middle">accepted, the goal's</text><text class="label" x="280" y="937.2" text-anchor="middle">page opens</text>
-<circle class="dot" cx="113" cy="32" r="7"/>
-<rect class="node" x="77" y="84" width="72" height="40" rx="6"/><text class="name" x="113" y="107.8" text-anchor="middle">want</text>
-<rect class="node" x="81" y="232" width="64" height="40" rx="6"/><text class="name" x="113" y="255.8" text-anchor="middle">best</text>
-<rect class="node" x="57" y="380" width="112" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="113" y="403.8" text-anchor="middle">firstStep</text>
-<rect class="node" x="78" y="528" width="104" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="130" y="551.8" text-anchor="middle">hardDays</text>
-<rect class="node" x="306" y="676" width="92" height="40" rx="6"/><text class="name" x="352" y="699.8" text-anchor="middle">thinking</text>
-<rect class="node" x="304" y="824" width="96" height="40" rx="6"/><text class="name" x="352" y="847.8" text-anchor="middle">proposal</text>
-<rect class="node" x="318" y="380" width="76" height="40" rx="6"/><text class="name" x="356" y="403.8" text-anchor="middle">failed</text>
-<circle class="ring" cx="352" cy="998" r="9"/><circle class="dot" cx="352" cy="998" r="5"/>
+<rect class="bg" x="0" y="0" width="712" height="452" rx="10"/>
+<path class="edge" d="M396,238 L396,388" marker-end="url(#ah)"/>
+<path class="edge" d="M363,388 L363,376 Q363,368 355,368 L210,368 Q202,368 202,360 L202,92 Q202,84 210,84 L485,84 Q493,84 493,76 L493,64" marker-end="url(#ah)"/>
+<path class="edge" d="M515,64 L515,90 Q515,98 507,98 L225,98 Q217,98 217,106 L217,346 Q217,354 225,354 L372,354 Q380,354 380,362 L380,388" marker-end="url(#ah)"/>
+<path class="edge" d="M537,64 L537,198" marker-end="url(#ah)"/>
+<path class="edge" d="M537,238 L537,346 Q537,354 529,354 L421,354 Q413,354 413,362 L413,388" marker-end="url(#ah)"/>
+<rect class="mask" x="238" y="282" width="152" height="52" rx="3"/><text class="label" x="314" y="295.2" text-anchor="middle">no open task serves the</text><text class="label" x="314" y="311.2" text-anchor="middle">goal</text><text class="label" x="314" y="327.2" text-anchor="middle">and no proposal waits</text>
+<rect class="mask" x="24" y="200" width="172" height="36" rx="3"/><text class="label" x="110" y="213.2" text-anchor="middle">a wake calls</text><text class="label mono" style="font-size:11px" x="110" y="229.2" text-anchor="middle">propose_goal_next_step</text>
+<rect class="mask" x="224" y="208" width="116" height="20" rx="3"/><text class="label" x="282" y="221.2" text-anchor="middle">the user rejects it</text>
+<rect class="mask" x="544" y="118" width="144" height="36" rx="3"/><text class="label" x="616" y="131.2" text-anchor="middle">the user confirms it</text><text class="label" x="616" y="147.2" text-anchor="middle">(task made and linked)</text>
+<rect class="mask" x="411" y="290" width="120" height="36" rx="3"/><text class="label" x="471" y="303.2" text-anchor="middle">the task is done or</text><text class="label" x="471" y="319.2" text-anchor="middle">rejected</text>
+<circle class="dot" cx="396" cy="230" r="7"/>
+<rect class="node" x="346" y="388" width="84" height="40" rx="6"/><text class="name" x="388" y="411.8" text-anchor="middle">offered</text>
+<rect class="node focal" x="471" y="24" width="88" height="40" rx="6"/><text class="name" x="515" y="47.8" text-anchor="middle">pending</text>
+<rect class="node" x="503" y="198" width="68" height="40" rx="6"/><text class="name" x="537" y="221.8" text-anchor="middle">open</text>
 </svg>

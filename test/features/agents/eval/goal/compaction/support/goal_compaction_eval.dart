@@ -639,12 +639,14 @@ class GoalCompactionEvalRunner {
         //
         // Every wake here answers a pending message, and the runtime never
         // offers its own question on a chat turn. No probe carries a `work`
-        // section, so the runtime would not offer a next step either.
+        // or `habitDays` section, so the runtime would offer neither a next
+        // step nor a habit check-off.
         if (tool.name != GoalAgentToolNames.createGoalAd &&
             tool.name != GoalAgentToolNames.rerunGoalAd &&
             tool.name != GoalAgentToolNames.searchGoalMemory &&
             tool.name != GoalAgentToolNames.askGoalQuestion &&
-            tool.name != GoalAgentToolNames.proposeGoalNextStep)
+            tool.name != GoalAgentToolNames.proposeGoalNextStep &&
+            tool.name != GoalAgentToolNames.proposeGoalHabitDone)
           Tool(
             type: 'function',
             function: FunctionDefinition(

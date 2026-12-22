@@ -5,7 +5,7 @@ description: "The one recorder every surface wears — a level line over a timed
 resource: ../../../lib/features/speech/ui/widgets/recording
 tags: [speech, ui, recorder, recording-strip, visualization]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-24T12:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-21T18:00:00Z }
 stale_after: 2027-04-02
 sources:
   - id: src
@@ -525,8 +525,11 @@ records why the People patterns became the standard.
   `AudioPlayerWidget` (play, waveform, one time label, speed; 40 px tall on
   every width) while that recording is the one the app's single
   player holds and has not finished, folding back when it stops or another
-  starts. The design panel chose this over a player card under every
-  recording, unanimously: a history is for reading. The person timeline
+  starts. A row may hand it one more quiet action (`trailing`; a goal's
+  *Change day*): after *Play audio* while there is room, under it on a
+  narrow row or at large text, and under the open player. The design panel
+  chose this over a player card under every recording, unanimously: a
+  history is for reading. The person timeline
   plays a voice note's recording and a check-in's newest; its waiting
   recordings watch their inference status and offer *Retry*
   (`PersonTimelineActions.retryTranscript`), as a goal's do.

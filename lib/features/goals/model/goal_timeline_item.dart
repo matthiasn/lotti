@@ -12,8 +12,16 @@ import 'package:lotti/features/goals/model/goal_assessment.dart';
 sealed class GoalTimelineItem {
   const new();
 
-  /// When the user said it — the sort key for the whole rail.
+  /// When the user said it: the order within a day, and what a row's time
+  /// reads.
   DateTime get at;
+
+  /// The local calendar day the rail files it under: the day it was said,
+  /// unless it says it is about another one.
+  DateTime get day {
+    final local = at.toLocal();
+    return DateTime(local.year, local.month, local.day);
+  }
 
   /// Stable identity, used for widget keys and for opening the source.
   String get id;
@@ -75,6 +83,19 @@ class GoalAudioCheckIn extends GoalCheckIn {
 
   @override
   DateTime get at => audio.meta.dateFrom;
+
+  /// The day the recording was filed under, by hand or by the coach; null
+  /// while it stands on the day it was made.
+  DateTime? get referencedDay => switch (audio.data.referencedDay) {
+    null => null,
+    final filed => DateTime(filed.year, filed.month, filed.day),
+  };
+
+  /// Whether the recording is about another day than the one it was made on.
+  bool get backfilled => day != super.day;
+
+  @override
+  DateTime get day => referencedDay ?? super.day;
 
   @override
   String get id => audio.meta.id;

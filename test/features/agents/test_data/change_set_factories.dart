@@ -2,6 +2,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 
 import 'constants.dart';
 
@@ -117,3 +118,20 @@ ProjectRecommendationEntity makeTestProjectRecommendation({
     supersededAt: supersededAt,
   ) as ProjectRecommendationEntity;
 }
+
+/// The pending items of [sets] as a card's open suggestion rows.
+UnifiedSuggestionList makeTestSuggestionList(List<ChangeSetEntity> sets) =>
+    UnifiedSuggestionList(
+      open: [
+        for (final set in sets)
+          for (final (index, item) in set.items.indexed)
+            if (item.status == ChangeItemStatus.pending)
+              PendingSuggestion(
+                changeSet: set,
+                itemIndex: index,
+                item: item,
+                fingerprint: ChangeItem.fingerprint(item),
+              ),
+      ],
+      activity: const [],
+    );

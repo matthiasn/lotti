@@ -142,6 +142,15 @@ Gym and a direct run configure it the same way. Live assessment, resume and
 artifact interpretation are documented in
 [LottiGym and model evaluation](../knowledge/features/ai/model-evaluation.md).
 
+A new goal agent tool is also named in the goal eval support under
+`features/agents/eval/goal/`: in `_allGoalToolNames`
+(`support/goal_agent_eval_scenarios.dart`), and in the offered-tool filters of
+`support/goal_agent_eval_runner.dart` and
+`compaction/support/goal_compaction_eval.dart` when the runtime offers it only
+with a FACTS section the scenarios do not carry. A goal wake's FACTS are JSON
+inside a fenced `json` block: decode the fence, as `renderedJson` in
+`goal_facts_renderer_test.dart` does, not the text from the first brace.
+
 ## Aged-history cost gates
 
 Daily OS cost regressions live under
@@ -188,6 +197,20 @@ the running briefing's spinner, a `DesignSystemButton` wearing `isLoading` —
 keeps an `AnimationController` repeating, so `pumpAndSettle()` times out on
 it. Pump by hand through such a phase (`pump(const Duration(milliseconds:
 100))` a few times) and settle only once it has ended.
+
+## Layout tests must not depend on the test font
+
+A layout test that hard-codes "this width is too narrow for both buttons"
+holds for one font only. Run alone, text is measured in the default test
+font, whose glyphs are wide. Under the test optimizer many files share an
+isolate, and a file that loaded real fonts leaves them loaded, so the same
+labels come out narrower and the row that was meant to wrap fits. The
+failure then shows on one CI shard and never locally.
+
+Measure first, then derive the width: pump with room to spare, read the
+natural sizes of the children, and pump again with a width worked out from
+them (for a wrap: the wider child plus half the other). See
+`test/features/speech/ui/widgets/recording_playback_test.dart`.
 
 ## Image decoding never completes inside `testWidgets`
 

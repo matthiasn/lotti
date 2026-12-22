@@ -236,6 +236,53 @@ void main() {
     expect(render(), isNot(contains('"work"')));
   });
 
+  test('the habit days follow the work section, and are left out when a '
+      'wake has none (ADR 0201)', () {
+    String render({Map<String, Object?>? habitDays}) => withClock(
+      Clock.fixed(now),
+      () => renderer.render(
+        version: version(),
+        facts: facts(),
+        priorRegisters: const [],
+        nudges: const [],
+        evaluationReference: now,
+        work: const {'nextStep': null, 'openTaskCount': 0},
+        habitDays: habitDays,
+      ),
+    );
+
+    final withDays = render(
+      habitDays: const {
+        'walk': {
+          'title': 'Evening walk',
+          'days': {'2027-03-04': 'open', '2027-03-03': 'done'},
+        },
+      },
+    );
+    final json = jsonDecode(
+      withDays.substring(
+        withDays.indexOf('```json\n') + 8,
+        withDays.lastIndexOf('\n```'),
+      ),
+    ) as Map<String, dynamic>;
+    expect(json['habitDays'], {
+      'walk': {
+        'title': 'Evening walk',
+        // Newest first, as given: the order is the reader's to keep.
+        'days': {'2027-03-04': 'open', '2027-03-03': 'done'},
+      },
+    });
+    expect(
+      (((json['habitDays'] as Map)['walk'] as Map)['days'] as Map).keys,
+      ['2027-03-04', '2027-03-03'],
+    );
+    expect(
+      withDays.indexOf('"work"'),
+      lessThan(withDays.indexOf('"habitDays"')),
+    );
+    expect(render(), isNot(contains('"habitDays"')));
+  });
+
   test('clock-only changes preserve the complete non-clock prefix', () {
     String renderAt(DateTime at) => withClock(
       Clock.fixed(at),

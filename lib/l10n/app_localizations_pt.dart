@@ -1462,9 +1462,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get agentTokenUsageWakeCount => 'Ativações';
 
   @override
-  String get agentToolGoalRevisionLabel => 'Proposta de revisão da meta';
-
-  @override
   String get agentUpdateIntervalDaily => 'Uma vez por dia';
 
   @override
@@ -3527,17 +3524,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get changeSetConfirmAll => 'Confirme tudo';
-
-  @override
-  String changeSetConfirmAllPartialIssues(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count itens tiveram problemas parciais',
-      one: '1 item teve problemas parciais',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get changeSetConfirmError => 'Falha ao aplicar a alteração';
@@ -8398,6 +8384,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalCheckInClose => 'Fechar';
 
   @override
+  String get goalCheckInDayAction => 'Alterar dia';
+
+  @override
+  String get goalCheckInDayChange => 'Alterar o dia de que trata este registo';
+
+  @override
+  String get goalCheckInDayRecorded => 'O dia da gravação';
+
+  @override
+  String get goalCheckInDayTitle => 'De que dia se trata?';
+
+  @override
   String goalCheckInDimensionsRated(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8438,6 +8436,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get goalCheckInNoteKeptSeparate =>
       'Guardado à parte da tua nota escrita';
+
+  @override
+  String goalCheckInRecordedOn(String date, String time) {
+    return 'Gravado em $date, $time';
+  }
 
   @override
   String get goalCheckInRecorderBusyBody =>
@@ -8798,6 +8801,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String goalDominantIssueBadge(Object dimensionName) {
     return '$dimensionName precisa de atenção';
   }
+
+  @override
+  String get goalEarlierDayAction => 'Dia anterior';
+
+  @override
+  String goalEarlierDayMarked(String day) {
+    return 'Marcado como feito para $day';
+  }
+
+  @override
+  String get goalEarlierDaysTitle => 'Marcar um dia anterior como feito';
 
   @override
   String get goalFormAddDimension => 'Adicionar dimensão';
@@ -9177,6 +9191,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String goalHabitCheckOffSuggestion(String dimension) {
     return '$dimension registrado hoje — marcar este hábito?';
+  }
+
+  @override
+  String goalHabitDoneProposalSummary(String title, String day) {
+    return 'Marcar como feito: $title, $day';
   }
 
   @override

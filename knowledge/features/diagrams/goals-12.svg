@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 876 668" width="876" height="668" role="img" aria-labelledby="goals-12-title goals-12-desc" data-source-hash="b9dd2d4441dd9699">
-<title id="goals-12-title">Recall</title>
-<desc id="goals-12-desc">Sequence diagram covering model, GoalAgentStrategy, GoalMemorySearch, AgentLogCompactor.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 756 920" width="756" height="920" role="img" aria-labelledby="goals-12-title goals-12-desc" data-source-hash="6eae76bee048fccb">
+<title id="goals-12-title">The charter</title>
+<desc id="goals-12-desc">Flowchart covering GoalEntry (goal row), JournalEntry / JournalAudio — charter entry, JournalEntry / JournalAudio — check-in, About this goal sheet, recording strip, no parent, check-in readers: and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,22 +83,28 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="876" height="668" rx="10"/>
-<line class="life" x1="68" y1="64" x2="68" y2="644"/>
-<line class="life" x1="300" y1="64" x2="300" y2="644"/>
-<line class="life" x1="516" y1="64" x2="516" y2="644"/>
-<line class="life" x1="764" y1="64" x2="764" y2="644"/>
-<rect class="node" x="24" y="24" width="88" height="40" rx="6"/><text class="name" x="68" y="47.3" text-anchor="middle">model</text>
-<rect class="node" x="212" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="300" y="47.3" text-anchor="middle">GoalAgentStrategy</text>
-<rect class="node" x="432" y="24" width="168" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="516" y="47.3" text-anchor="middle">GoalMemorySearch</text>
-<rect class="node" x="676" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="764" y="47.3" text-anchor="middle">AgentLogCompactor</text>
-<rect class="mask" x="92.5" y="92" width="183" height="34" rx="3"/><text class="label" x="184" y="103.2" text-anchor="middle">search_goal_memory {query |</text><text class="label" x="184" y="119.2" text-anchor="middle">ids}</text><line class="edge" x1="73" y1="132" x2="294" y2="132" marker-end="url(#ah)"/>
-<rect class="mask" x="314.4" y="156" width="187.3" height="34" rx="3"/><text class="label" x="408" y="167.2" text-anchor="middle">searcher(args) — at most 3 per</text><text class="label" x="408" y="183.2" text-anchor="middle">wake</text><line class="edge" x1="305" y1="196" x2="510" y2="196" marker-end="url(#ah)"/>
-<path class="edge" d="M520,224 L550,224 Q556,224 556,230 L556,262 Q556,268 550,268 L522,268" marker-end="url(#ah)"/><text class="label" x="566" y="241.2" text-anchor="start">read check-ins (full text) and</text><text class="label" x="566" y="257.2" text-anchor="start">allDialogue</text>
-<path class="edge" d="M520,296 L550,296 Q556,296 556,302 L556,318 Q556,324 550,324 L522,324" marker-end="url(#ah)"/><text class="label" x="566" y="313.2" text-anchor="start">read stored month digests</text>
-<rect class="mask" x="543" y="348" width="194" height="34" rx="3"/><text class="label" x="640" y="359.2" text-anchor="middle">inline events beside the agent's</text><text class="label" x="640" y="375.2" text-anchor="middle">observations</text><line class="edge" x1="521" y1="388" x2="758" y2="388" marker-end="url(#ah)"/>
-<rect class="mask" x="585.1" y="412" width="109.8" height="18" rx="3"/><text class="label" x="640" y="423.2" text-anchor="middle">hits, newest first</text><line class="edge dash" x1="759" y1="436" x2="522" y2="436" marker-end="url(#ah)"/>
-<rect class="mask" x="315.6" y="460" width="184.9" height="34" rx="3"/><text class="label" x="408" y="471.2" text-anchor="middle">formatMemorySearchResult —</text><text class="label" x="408" y="487.2" text-anchor="middle">250 tokens a hit, 1,500 in all</text><line class="edge dash" x1="511" y1="500" x2="306" y2="500" marker-end="url(#ah)"/>
-<rect class="mask" x="83.3" y="524" width="201.4" height="34" rx="3"/><text class="label" x="184" y="535.2" text-anchor="middle">tool result, then one continuation</text><text class="label" x="184" y="551.2" text-anchor="middle">turn</text><line class="edge dash" x1="295" y1="564" x2="74" y2="564" marker-end="url(#ah)"/>
-<rect class="mask" x="93.6" y="588" width="180.8" height="18" rx="3"/><text class="label" x="184" y="599.2" text-anchor="middle">the calls the wake still needs</text><line class="edge" x1="73" y1="612" x2="294" y2="612" marker-end="url(#ah)"/>
+<rect class="bg" x="0" y="0" width="756" height="920" rx="10"/>
+<rect class="zone l1" x="311" y="161" width="308" height="392" rx="8"/><text class="zone-label" x="325" y="185">journal database</text>
+<path class="edge" d="M464.3,281 L464.3,357" marker-end="url(#ah)"/>
+<path class="edge" d="M495,397 L495,473" marker-end="url(#ah)"/>
+<path class="edge" d="M398,112 L397.7,148 Q397.7,156 397.7,164 L397.7,201" marker-end="url(#ah)"/>
+<path class="edge" d="M624,112 L624,124 Q624,132 616,132 L472,132 Q464,132 464.1,140 L464.2,148 Q464.3,156 464.3,164 L464.3,201" marker-end="url(#ah)"/>
+<path class="edge dash" d="M433.7,397 L433.7,402 Q433.7,407 428.7,407 L388,407 Q380,407 380,415 L380,722" marker-end="url(#ah)"/>
+<path class="edge" d="M397.7,281 L397.7,286 Q397.7,291 392.7,291 L369.3,291 Q361.3,291 361.3,299 L361,550 Q361,558 361,566 L361,570 Q361,578 353,578 L166,578 Q158,578 158,586 L158,602" marker-end="url(#ah)"/>
+<path class="edge" d="M158,678 L158,732.7" marker-end="url(#ah)"/>
+<path class="edge" d="M124,788.7 L124,838" marker-end="url(#ah)"/>
+<path class="edge" d="M192,788.7 L192,806 Q192,814 200,814 L346,814 Q354,814 354,822 L354,838" marker-end="url(#ah)"/>
+<rect class="mask l1" x="467.3" y="301" width="92" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="513.3" y="314.2" text-anchor="middle">CharterLink</text><text class="label" x="513.3" y="330.2" text-anchor="middle">(entry → goal)</text>
+<rect class="mask l1" x="498" y="417" width="92" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="544" y="430.2" text-anchor="middle">BasicLink</text><text class="label" x="544" y="446.2" text-anchor="middle">(goal → entry)</text>
+<rect class="mask" x="387" y="630" width="120" height="20" rx="3"/><text class="label" x="447" y="643.2" text-anchor="middle">outgoing links only</text>
+<rect class="node" x="372.3" y="357" width="184" height="40" rx="6"/><text class="name" x="464.3" y="380.8" text-anchor="middle">GoalEntry (goal row)</text>
+<rect class="node" x="331" y="201" width="200" height="80" rx="6"/><text class="name" x="431" y="225.8" text-anchor="middle">JournalEntry /</text><text class="name" x="431" y="244.8" text-anchor="middle">JournalAudio — charter</text><text class="name" x="431" y="263.8" text-anchor="middle">entry</text>
+<rect class="node" x="391" y="473" width="208" height="60" rx="6"/><text class="name" x="495" y="497.3" text-anchor="middle">JournalEntry /</text><text class="name" x="495" y="516.3" text-anchor="middle">JournalAudio — check-in</text>
+<rect class="node" x="304" y="56" width="188" height="56" rx="6"/><text class="name" x="398" y="79.8" text-anchor="middle">About this goal sheet</text><text class="sub" x="398" y="96.7" text-anchor="middle">text or dictation</text>
+<rect class="node" x="516" y="24" width="216" height="88" rx="6"/><text class="name" x="624" y="47.8" text-anchor="middle">recording strip, no parent</text><text class="sub" x="624" y="64.7" text-anchor="middle">saved at Stop</text><text class="sub" x="624" y="80.7" text-anchor="middle">then attachCharterRecording</text><text class="sub" x="624" y="96.7" text-anchor="middle">then transcription</text>
+<rect class="node" x="284" y="722" width="192" height="72" rx="6"/><text class="name" x="380" y="745.8" text-anchor="middle">check-in readers:</text><text class="sub" x="380" y="762.7" text-anchor="middle">timeline, checkInSources,</text><text class="sub" x="380" y="778.7" text-anchor="middle">check-in minutes</text>
+<rect class="node" x="64" y="602" width="188" height="76" rx="6"/><text class="name mono" style="font-size:13px" x="158" y="626.3" text-anchor="middle">JournalDb.</text><text class="name mono" style="font-size:13px" x="158" y="645.3" text-anchor="middle">charterLinksToGoal</text><text class="sub" x="158" y="662.2" text-anchor="middle">(to_id, type)</text>
+<rect class="node focal" x="56" y="732.7" width="204" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="158" y="756.5" text-anchor="middle">goalCharterSelection</text><text class="sub" x="158" y="773.4" text-anchor="middle">written order, 1,200 tokens</text>
+<rect class="node" x="24" y="838" width="200" height="56" rx="6"/><text class="name" x="124" y="861.8" text-anchor="middle">FACTS charter section</text><text class="sub" x="124" y="878.7" text-anchor="middle">+ interpretationPolicy</text>
+<rect class="node" x="248" y="838" width="212" height="40" rx="6"/><text class="name" x="354" y="861.8" text-anchor="middle">page: over-budget notice</text>
 </svg>

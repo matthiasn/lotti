@@ -26,17 +26,28 @@ Future<GoalHabitWriteResult> markGoalHabitDoneToday(
   WidgetRef ref, {
   required String agentId,
   required String habitId,
+}) => markGoalHabitDone(
+  ref,
+  agentId: agentId,
+  habitId: habitId,
+  day: GoalWindow.dayUtc(clock.now()),
+);
+
+/// Marks [habitId] done for [day] when the day is still open: the one write
+/// behind Mark done on every goal surface, today's and an earlier day's, and
+/// the one an accepted proposal of the goal's coach runs. A failure says so.
+Future<GoalHabitWriteResult> markGoalHabitDone(
+  WidgetRef ref, {
+  required String agentId,
+  required String habitId,
+  required DateTime day,
 }) async {
   final context = ref.context;
   GoalHabitWriteResult result;
   try {
     result = await ref
         .read(goalHabitCompletionServiceProvider)
-        .markDoneIfOpen(
-          agentId: agentId,
-          habitId: habitId,
-          day: GoalWindow.dayUtc(clock.now()),
-        );
+        .markDoneIfOpen(agentId: agentId, habitId: habitId, day: day);
   } on Object {
     result = GoalHabitWriteResult.failed;
   }
@@ -55,6 +66,20 @@ Future<bool> clearGoalHabitToday(
   WidgetRef ref, {
   required String agentId,
   required String habitId,
+}) => clearGoalHabitDay(
+  ref,
+  agentId: agentId,
+  habitId: habitId,
+  day: GoalWindow.dayUtc(clock.now()),
+);
+
+/// Takes back [day]'s outcome of [habitId]. Returns whether the day is open
+/// again; a failure says so.
+Future<bool> clearGoalHabitDay(
+  WidgetRef ref, {
+  required String agentId,
+  required String habitId,
+  required DateTime day,
 }) async {
   final context = ref.context;
   bool cleared;
@@ -64,7 +89,7 @@ Future<bool> clearGoalHabitToday(
         .record(
           agentId: agentId,
           habitId: habitId,
-          day: GoalWindow.dayUtc(clock.now()),
+          day: day,
           outcome: HabitCompletionType.open,
         );
   } on Object {

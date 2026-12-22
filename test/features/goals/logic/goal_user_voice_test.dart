@@ -195,6 +195,51 @@ void main() {
     });
   });
 
+  group('the days an entry is about', () {
+    test('are told as local calendar days when its words name any, and left '
+        'out when they name none', () {
+      final named = GoalCheckInSummary(
+        id: 'a',
+        sourceEntryId: 'entry-a',
+        recordedAt: base,
+        whatHappened: 'Swam on Sunday.',
+        aboutDays: [DateTime(2026, 8, 16)],
+      );
+
+      expect(goalUserVoiceEntry(named)['aboutLocalDays'], ['2026-08-16']);
+      expect(
+        goalUserVoiceEntry(summary('b', base)).containsKey('aboutLocalDays'),
+        isFalse,
+      );
+    });
+
+    test('a recording the user filed under a day is about that day, also '
+        'when it reaches the coach in its own words', () {
+      final standIn = goalOwnWordsCheckIn(
+        GoalCheckInSource(
+          entryId: 'audio-1',
+          recordedAt: base,
+          text: 'Did the long swim.',
+          filedDay: DateTime.utc(2026, 8, 16),
+        ),
+        id: 'summary-id',
+        sourceDigest: 'digest',
+      );
+
+      expect(goalUserVoiceEntry(standIn)['aboutLocalDays'], ['2026-08-16']);
+    });
+
+    test('the policy says what they mean', () {
+      expect(
+        goalUserVoiceInterpretationPolicy,
+        allOf(
+          contains('aboutLocalDays are the days an entry says it is about'),
+          contains('without them it is about the day it was recorded'),
+        ),
+      );
+    });
+  });
+
   test('the interpretation policy states what the voice may not do', () {
     // Without it, a model weighing "I felt great about it" against a measured
     // miss will sometimes pick the feeling.

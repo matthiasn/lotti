@@ -9,6 +9,7 @@ import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/ui/goal_earlier_days_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
@@ -377,7 +378,23 @@ class GoalTodayCard extends ConsumerWidget {
     final home = ref.watch(goalHomeRowProvider(agentId)).row;
     final count = home.count;
     final hasAction = home.doneToday != null || home.openHabits.isNotEmpty;
-    if (count == null && !hasAction) return const SizedBox.shrink();
+    // A goal with a habit can always be told about an earlier day, also
+    // once today is settled.
+    // The reading the row above was placed from, so nothing is read twice.
+    final hasHabit =
+        ref
+            .watch(
+              goalAgentProgressViewForSpanProvider(
+                goalHomeProgressRequest(agentId),
+              ),
+            )
+            .value
+            ?.habits
+            .isNotEmpty ??
+        false;
+    if (count == null && !hasAction && !hasHabit) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       // The gap below travels with the card: absent, it leaves no hole.
       padding: EdgeInsets.only(bottom: tokens.spacing.cardItemSpacing),
@@ -404,6 +421,21 @@ class GoalTodayCard extends ConsumerWidget {
                 home: home,
                 today: GoalWindow.dayUtc(ref.watch(habitsNowProvider)()),
                 primary: true,
+              ),
+            // Yesterday and the days before it, for a habit told late: the
+            // buttons above only ever record today.
+            if (hasHabit)
+              DesignSystemButton(
+                key: const ValueKey('goal-today-earlier-day'),
+                label: context.messages.goalEarlierDayAction,
+                leadingIcon: LottiIcons.calendar,
+                variant: DesignSystemButtonVariant.tertiary,
+                size: DesignSystemButtonSize.dense,
+                alignsLabelToLeadingEdge: true,
+                onPressed: () => showGoalEarlierDaysSheet(
+                  context: context,
+                  agentId: agentId,
+                ),
               ),
           ],
         ),

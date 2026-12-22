@@ -11,6 +11,7 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/goal_criterion.dart';
@@ -24,14 +25,16 @@ import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
+import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/ui/agent_automation_row.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/companion_report_layout.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/proposals_section_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
-import 'package:lotti/features/agents/ui/change_set_summary_card.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart'
     show WakeRunCompletion;
 import 'package:lotti/features/agents/workflow/wake_result.dart';
@@ -51,6 +54,7 @@ import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
+import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/service/goal_health_refresh_service.dart';
@@ -72,6 +76,7 @@ import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_next_step_card.dart';
 import 'package:lotti/features/goals/ui/goal_progress_card.dart';
 import 'package:lotti/features/goals/ui/goal_promise_card.dart';
+import 'package:lotti/features/goals/ui/goal_suggestions_band.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_detail_page.dart';
 import 'package:lotti/features/goals/ui/unified/goal_companion.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
@@ -106,6 +111,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/test_data/change_set_factories.dart';
 import '../../../ai_consumption/test_utils.dart';
 import '../../../habits/test_utils.dart';
 import '../../../relationships/helpers/check_in_speech_fakes.dart';
@@ -216,9 +222,8 @@ void main() {
               ),
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -438,9 +443,8 @@ void main() {
             agentId: 'goal-1',
             historyDays: 14,
           )).overrideWith((ref) async => null),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -518,9 +522,8 @@ void main() {
             buffer: null,
           ),
         ),
-        selfTargetedPendingChangeSetsProvider(
-          'goal-1',
-        ).overrideWith((ref) async => []),
+        selfTargetedSuggestionListProvider('goal-1')
+            .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
         agentMessagesByThreadProvider(
           'goal-1',
         ).overrideWith((ref) async => {}),
@@ -633,9 +636,9 @@ void main() {
                 buffer: null,
               ),
             ),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),
@@ -702,9 +705,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -839,9 +841,9 @@ void main() {
                 buffer: null,
               ),
             ),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),
@@ -943,9 +945,9 @@ void main() {
                 buffer: null,
               ),
             ),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),
@@ -1136,9 +1138,9 @@ void main() {
               ],
             ),
             nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),
@@ -1230,9 +1232,9 @@ void main() {
               return listener.value;
             }),
             nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),
@@ -1316,9 +1318,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -1394,9 +1395,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -1498,9 +1498,8 @@ void main() {
           )).overrideWith(
             (ref) async => GoalProgressView(today: DateTime.utc(2026, 8, 11)),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -1523,8 +1522,8 @@ void main() {
     expect(find.text('Edit goal'), findsNothing);
   });
 
-  testWidgets('an active goal with nothing pending pays no card gap for the '
-      'revision card', (tester) async {
+  testWidgets('an active goal with nothing pending has no proposals section '
+      "in the coach's card", (tester) async {
     Future<void> pump({required int pendingProposals}) => tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -1549,9 +1548,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -1560,28 +1558,14 @@ void main() {
       ),
     );
 
-    // The card renders nothing when nothing is pending, so gating its GAP on
-    // "the agent is active" left the one broken interval in an otherwise even
-    // stack.
-    // Nothing pending: the card is not in the tree, so neither is its gap.
+    // The band is in the coach's card for an active goal and draws nothing
+    // while nothing is pending: no heading, no rows, no gap.
     await pump(pendingProposals: 0);
     await tester.pumpAndSettle();
-    expect(
-      find.byType(ChangeSetSummaryCard, skipOffstage: false),
-      findsNothing,
-    );
-    final withoutCard = tester.getSize(find.byType(GoalAgentDetailPage)).height;
-
-    // A proposal waiting takes the other branch. The list is lazy, so the
-    // card itself may sit below the built window — what this pins is that
-    // the gate reads the proposal count rather than merely "is active".
-    await pump(pendingProposals: 1);
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(
-      tester.getSize(find.byType(GoalAgentDetailPage)).height,
-      withoutCard,
-    );
+    final band = find.byType(GoalSuggestionsBand);
+    expect(band, findsOneWidget);
+    expect(find.byType(ProposalsSection), findsNothing);
+    expect(tester.getSize(band).height, 0);
   });
 
   testWidgets('a published assessment silences the Not-enough-data chip, and '
@@ -1639,9 +1623,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -1736,9 +1719,9 @@ void main() {
                 buffer: null,
               ),
             ),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),
@@ -1920,9 +1903,8 @@ void main() {
           goalAgentHealthProvider(
             'goal-1',
           ).overrideWith((ref) async => throw StateError('db gone')),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -1975,7 +1957,32 @@ void main() {
           GoalReportSectionKeys.currentPeriod: 'One walk logged today.',
           GoalReportSectionKeys.rollingWindow: 'Two of three so far.',
           GoalReportSectionKeys.coverage: '',
-          GoalReportSectionKeys.nextActions: ['Walk on Saturday.'],
+          GoalReportSectionKeys.nextActions: [
+            'Walk on Saturday.',
+            'Stretch after.',
+          ],
+        },
+        // The block the coach chose for this read, as the report keeps it.
+        GoalReportProvenanceKeys.surface: {
+          'version': '1.0',
+          'createSurface': {
+            'surfaceId': 'goal_report',
+            'catalogId': goalBlockCatalogId,
+            'components': [
+              {
+                'id': 'root',
+                'component': 'Reply',
+                'children': ['block_0'],
+              },
+              {
+                'id': 'block_0',
+                'component': 'GoalCallout',
+                'goalId': 'goal-1',
+                'text': 'Cool mornings suit you.',
+                'tone': 'celebrate',
+              },
+            ],
+          },
         },
         // Two check-ins on one day name that day once; junk is
         // skipped rather than breaking the caption.
@@ -2045,9 +2052,8 @@ void main() {
             ],
           ),
           nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -2077,14 +2083,33 @@ void main() {
       find.byKey(const ValueKey('goal-report-next-heading')),
       findsOneWidget,
     );
-    // What the user said, answered, is on screen unexpanded too — under its
-    // own heading, between the summary and what comes next.
+    // The read's own block leads the card: the coach's one line, drawn from
+    // the surface the report keeps, above its words.
+    final callout = find.byKey(const ValueKey('goal-callout-block'));
+    expect(callout, findsOneWidget);
+    expect(find.text('Cool mornings suit you.'), findsOneWidget);
+    expect(
+      tester.getTopLeft(callout).dy,
+      lessThan(tester.getTopLeft(find.textContaining('Three walks')).dy),
+    );
+    // Collapsed, the card is a glance: only the first thing that comes
+    // next, and what the coach made of the check-ins waits behind Show more.
+    expect(find.textContaining('Stretch after.'), findsNothing);
     final reflectionHeading = find.byKey(
       const ValueKey('goal-report-reflection-heading'),
     );
+    final reflection = find.textContaining('stairs feel easier on cool');
+    expect(reflectionHeading, findsNothing);
+    expect(reflection, findsNothing);
+    final rulesCollapsed = find.byType(DesignSystemDivider).evaluate().length;
+    expect(rulesCollapsed, greaterThanOrEqualTo(1));
+    await tester.tap(find.text('Show more'));
+    await tester.pumpAndSettle();
+    // Nothing the coach wrote is dropped: the other actions carry on the
+    // list, then what the user said, answered, under its own heading.
+    expect(find.textContaining('Stretch after.'), findsOneWidget);
     expect(reflectionHeading, findsOneWidget);
     expect(tester.widget<Text>(reflectionHeading).data, 'From your check-ins');
-    final reflection = find.textContaining('stairs feel easier on cool');
     expect(reflection, findsOneWidget);
     // Which check-ins it answers, oldest first, between heading and text.
     final answers = find.byKey(
@@ -2102,26 +2127,19 @@ void main() {
       ),
     );
     expect(
-      tester.getTopLeft(find.textContaining('Three walks')).dy,
-      lessThan(tester.getTopLeft(reflectionHeading).dy),
-    );
-    expect(
-      tester.getTopLeft(reflection).dy,
-      lessThan(
-        tester
-            .getTopLeft(find.byKey(const ValueKey('goal-report-next-heading')))
-            .dy,
+      tester.getTopLeft(find.textContaining('Stretch after.')).dy,
+      allOf(
+        greaterThan(
+          tester.getTopLeft(find.textContaining('Walk on Saturday.')).dy,
+        ),
+        lessThan(tester.getTopLeft(reflectionHeading).dy),
       ),
     );
-    // Summary, reflection and next steps are separated by rules.
-    final rulesCollapsed = find.byType(DesignSystemDivider).evaluate().length;
-    expect(rulesCollapsed, greaterThanOrEqualTo(2));
-    await tester.tap(find.text('Show more'));
-    await tester.pumpAndSettle();
     // Sections, under headings the APP supplies — the sentences are authored
     // in the user's language, so the composer could never wrap them in
     // headings without injecting English.
-    // Expanding adds the rule above the sections and between them.
+    // Expanding adds the rules above the reflection, the sections and
+    // between them.
     expect(
       find.byType(DesignSystemDivider).evaluate().length,
       greaterThan(rulesCollapsed),
@@ -2129,10 +2147,13 @@ void main() {
     expect(find.text('Where things stand'), findsOneWidget);
     expect(find.text('One walk logged today.'), findsOneWidget);
     expect(find.text('The wider window'), findsOneWidget);
-    // The actions no longer live inside the expansion — they sit with the
-    // summary in the COLLAPSED card, because an action reachable only behind
-    // "Show more" is one most readers never see. Expanding adds no second
-    // "What's next" heading of its own.
+    expect(
+      tester.getTopLeft(reflection).dy,
+      lessThan(tester.getTopLeft(find.text('Where things stand')).dy),
+    );
+    // The first action sits with the summary in the COLLAPSED card, because
+    // an action reachable only behind "Show more" is one most readers never
+    // see. Expanding adds no second "What's next" heading of its own.
     expect(find.text("What's next"), findsOneWidget);
     // Nor is the reflection repeated among the expanded sections.
     expect(find.textContaining('stairs feel easier on cool'), findsOneWidget);
@@ -2144,6 +2165,7 @@ void main() {
     await tester.tap(find.text('Show less'));
     await tester.pumpAndSettle();
     expect(find.text('Where things stand'), findsNothing);
+    expect(reflectionHeading, findsNothing);
     expect(find.text('Show more'), findsOneWidget);
     // The flat composed text is the fallback, not the rendering.
     expect(find.textContaining('The current routine needs'), findsNothing);
@@ -2228,9 +2250,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -2353,9 +2374,8 @@ void main() {
           ),
           activeGoalNudgesProvider.overrideWith((ref) async => []),
           nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -2447,9 +2467,8 @@ void main() {
           ),
           activeGoalNudgesProvider.overrideWith((ref) async => []),
           nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -2599,9 +2618,8 @@ void main() {
             ],
           ),
           nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -2809,9 +2827,8 @@ void main() {
             ],
           ),
           nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -2953,9 +2970,8 @@ void main() {
             ],
           ),
           nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -3040,9 +3056,9 @@ void main() {
               ],
             ),
             nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),
@@ -3078,9 +3094,8 @@ void main() {
           goalAgentHealthProvider(
             'goal-1',
           ).overrideWith((ref) async => throw StateError('health db gone')),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -3143,9 +3158,8 @@ void main() {
           goalNudgeHistoryProvider(
             'goal-1',
           ).overrideWith((ref) async => [past]),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -3226,9 +3240,8 @@ void main() {
             return listener.value;
           }),
           nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -3290,9 +3303,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -3450,9 +3462,8 @@ void main() {
               ),
             ],
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -3661,9 +3672,8 @@ void main() {
             ),
           ),
           goalNudgeHistoryProvider('goal-1').overrideWith((ref) async => []),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -3683,7 +3693,7 @@ void main() {
     expect(find.byType(GoalActionBar), findsNothing);
     expect(find.text('Update now'), findsNothing);
     expect(find.byType(PopupMenuButton<HabitCompletionType>), findsNothing);
-    expect(find.byType(ChangeSetSummaryCard), findsNothing);
+    expect(find.byType(GoalSuggestionsBand), findsNothing);
 
     // The desktop reading measure holds without chat: a dormant goal's
     // cards must not stretch across the whole 1400px pane.
@@ -3713,9 +3723,8 @@ void main() {
           ).overrideWith((ref) => Future.error(StateError('unavailable'))),
           activeGoalNudgesProvider.overrideWith((ref) async => []),
           goalNudgeHistoryProvider('goal-1').overrideWith((ref) async => []),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -3763,9 +3772,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -3823,9 +3831,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -3882,9 +3889,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -3961,9 +3967,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -4020,9 +4025,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -4111,9 +4115,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -4239,9 +4242,8 @@ void main() {
           )).overrideWith((ref) => progress90.future),
           activeGoalNudgesProvider.overrideWith((ref) async => []),
           nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -4410,9 +4412,9 @@ void main() {
             )).overrideWith(
               (ref) async => GoalProgressView(today: DateTime.utc(2026, 8, 13)),
             ),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),
@@ -4486,9 +4488,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -4568,9 +4569,9 @@ void main() {
             agentStateProvider(
               'goal-1',
             ).overrideWith((ref) async => agentState),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),
@@ -4650,9 +4651,9 @@ void main() {
             agentStateProvider(
               'goal-1',
             ).overrideWith((ref) async => agentState),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),
@@ -4682,8 +4683,8 @@ void main() {
     });
   });
 
-  testWidgets('a pending revision proposal mounts the shared change-set card '
-      'on the dashboard', (tester) async {
+  testWidgets("a pending proposal is a row in the coach's card, in the task "
+      "card's grammar", (tester) async {
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -4708,9 +4709,25 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1').overrideWith(
+            (ref) async => makeTestSuggestionList([
+              makeTestChangeSet(
+                agentId: 'goal-1',
+                taskId: 'goal-1',
+                items: const [
+                  ChangeItem(
+                    toolName: 'propose_goal_habit_done',
+                    args: {
+                      'habitId': 'habit-walk',
+                      'day': '2026-08-09',
+                      'title': 'Evening walk',
+                    },
+                    humanSummary: 'Mark done: Evening walk on 2026-08-09',
+                  ),
+                ],
+              ),
+            ]),
+          ),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -4719,7 +4736,27 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(ChangeSetSummaryCard), findsOneWidget);
+    // What the coach asks the user to decide is a row of its own card, as a
+    // task agent's proposals are, above the next step and everything else on
+    // the page: nothing is recorded until they answer (ADR 0201).
+    final row = find.descendant(
+      of: find.byKey(const ValueKey('goal-agent-read-card')),
+      matching: find.byType(ProposalRow),
+    );
+    expect(row, findsOneWidget);
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.text(
+          'Habit · Mark done: Evening walk, Sunday, August 9',
+        ),
+      ),
+      findsOneWidget,
+    );
+    double top(Type card) =>
+        tester.getTopLeft(find.byType(card, skipOffstage: false)).dy;
+    expect(tester.getTopLeft(row).dy, lessThan(top(GoalNextStepCard)));
+    expect(tester.getTopLeft(row).dy, lessThan(top(GoalCharterCard)));
   });
 
   testWidgets('the inline check-ins card reaches the full timeline', (
@@ -4777,9 +4814,8 @@ void main() {
           goalAgentHealthProvider(
             'goal-1',
           ).overrideWith((ref) async => throw StateError('db gone')),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -4842,9 +4878,8 @@ void main() {
           goalAgentHealthProvider(
             'goal-1',
           ).overrideWith((ref) async => throw StateError('db gone')),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -4902,9 +4937,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -4959,9 +4993,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -5092,9 +5125,8 @@ void main() {
           ),
           nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
           goalNudgeHistoryProvider('goal-1').overrideWith((ref) async => []),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -5197,9 +5229,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -5278,9 +5309,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -5338,9 +5368,8 @@ void main() {
               buffer: null,
             ),
           ),
-          selfTargetedPendingChangeSetsProvider(
-            'goal-1',
-          ).overrideWith((ref) async => []),
+          selfTargetedSuggestionListProvider('goal-1')
+              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
             'goal-1',
           ).overrideWith((ref) async => {}),
@@ -5439,9 +5468,9 @@ void main() {
                 buffer: null,
               ),
             ),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),
@@ -5556,11 +5585,10 @@ void main() {
           .widget<SummaryReadAloudButton>(find.byType(SummaryReadAloudButton))
           .text;
 
-      // Collapsed: the summary, what it made of the check-ins and what comes
-      // next — everything on the card, not its first paragraph.
+      // Collapsed: the summary and what comes next — everything on the
+      // card, not its first paragraph.
       const collapsed =
           '$tldr\n\n'
-          'From your check-ins.\n\nYou said mornings are hard.\n\n'
           "What's next.\n\nStretch before lunch.";
       expect(spoken(), collapsed);
 
@@ -5569,6 +5597,7 @@ void main() {
       expect(
         spoken(),
         '$collapsed\n\n'
+        'From your check-ins.\n\nYou said mornings are hard.\n\n'
         'Where things stand.\n\nTwo of three done.\n\n'
         'Data coverage.\n\nEvery day logged.',
       );
@@ -5651,9 +5680,9 @@ void main() {
               behind: false,
               resolved: true,
             )),
-            selfTargetedPendingChangeSetsProvider(
+            selfTargetedSuggestionListProvider(
               'goal-1',
-            ).overrideWith((ref) async => []),
+            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
             agentMessagesByThreadProvider(
               'goal-1',
             ).overrideWith((ref) async => {}),

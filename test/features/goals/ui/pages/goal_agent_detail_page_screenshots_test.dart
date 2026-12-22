@@ -23,6 +23,7 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/goal_criterion.dart';
@@ -35,15 +36,18 @@ import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/state/goal_task_providers.dart';
+import 'package:lotti/features/goals/ui/goal_earlier_days_sheet.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_detail_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_timeline_page.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
@@ -61,6 +65,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/test_data/change_set_factories.dart';
 import '../../../agents/test_data/entity_factories.dart';
 import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
@@ -142,6 +147,33 @@ final GoalProgressView _week = GoalProgressView(
       ],
       successfulWeeks: 0,
     ),
+  ],
+);
+
+/// The same week with its two sessions recorded as the journal holds them,
+/// which is what the earlier-day sheet reads a day's state from.
+final GoalProgressView _weekRecorded = GoalProgressView(
+  today: _week.today,
+  habits: [
+    for (final habit in _week.habits)
+      GoalHabitProgressView(
+        habitId: habit.habitId,
+        criterionId: habit.criterionId,
+        name: habit.name,
+        targetCount: habit.targetCount,
+        days: [
+          for (final day in habit.days)
+            GoalProgressDay(
+              day: day.day,
+              value: day.value,
+              targetSatisfied: day.targetSatisfied,
+              habitCompletionType: day.value > 0
+                  ? HabitCompletionType.success
+                  : null,
+            ),
+        ],
+        successfulWeeks: habit.successfulWeeks,
+      ),
   ],
 );
 
@@ -232,6 +264,61 @@ final _journalCheckIns = <GoalTimelineItem>[
   ),
 ];
 
+/// Saturday's recording about Friday: filed under the day it is about, so
+/// it sits under Friday and says when it was recorded (ADR 0201).
+final GoalTimelineItem _filedCheckIn = GoalAudioCheckIn(
+  JournalAudio(
+    meta: Metadata(
+      id: 'checkin-saturday',
+      createdAt: DateTime(2026, 8, 15, 9),
+      updatedAt: DateTime(2026, 8, 15, 9, 4),
+      dateFrom: DateTime(2026, 8, 15, 9),
+      dateTo: DateTime(2026, 8, 15, 9, 4),
+    ),
+    data: AudioData(
+      dateFrom: DateTime(2026, 8, 15, 9),
+      dateTo: DateTime(2026, 8, 15, 9, 4),
+      audioFile: 'checkin-saturday.m4a',
+      audioDirectory: '/audio/',
+      duration: const Duration(minutes: 4),
+      referencedDay: DateTime.utc(2026, 8, 14),
+    ),
+    entryText: const EntryText(
+      plainText:
+          'Yesterday I walked the whole north ridge with two of the elders. '
+          'It is steeper than it looks from the shelf, but there is a '
+          'hollow on the lee side where the wind barely reaches.',
+    ),
+  ),
+);
+
+/// What the coach offers after hearing "I stretched on Friday and on
+/// Thursday": one check-off per day named, each waiting for the user.
+final ChangeSetEntity _habitOffer = makeTestChangeSet(
+  agentId: _agentId,
+  taskId: _agentId,
+  items: const [
+    ChangeItem(
+      toolName: GoalAgentToolNames.proposeGoalHabitDone,
+      args: {
+        'habitId': 'habit-stretch',
+        'day': '2026-08-15',
+        'title': 'Stretch on the ice shelf',
+      },
+      humanSummary: 'Mark done: Stretch on the ice shelf on 2026-08-15',
+    ),
+    ChangeItem(
+      toolName: GoalAgentToolNames.proposeGoalHabitDone,
+      args: {
+        'habitId': 'habit-stretch',
+        'day': '2026-08-13',
+        'title': 'Stretch on the ice shelf',
+      },
+      humanSummary: 'Mark done: Stretch on the ice shelf on 2026-08-13',
+    ),
+  ],
+);
+
 /// The goal's page is the one on screen, so its bar holds the take.
 MockNavService _goalPageNav() {
   final nav = MockNavService();
@@ -252,6 +339,10 @@ Future<void> _capture(
   bool history = false,
   bool takeRunning = false,
   bool cards = false,
+  bool habitOffer = false,
+  bool earlierDays = false,
+  bool filedDay = false,
+  bool dayPicker = false,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump();
@@ -277,6 +368,30 @@ Future<void> _capture(
           tldr: _tldr,
           content:
               '$_tldr\n\n## Next step\n\nA short session on Saturday morning.',
+          // The read's blocks, as a wake stores them (ADR 0201).
+          provenance: habitOffer
+              ? {
+                  GoalReportProvenanceKeys.surface: goalReportSurface(
+                    surfaceId: goalReportSurfaceId,
+                    blocks: const [
+                      (
+                        component: GoalBlockComponents.callout,
+                        goalId: _agentId,
+                        text:
+                            'Two sessions in. One more by Sunday and the '
+                            'week is yours.',
+                        tone: GoalCalloutTones.celebrate,
+                      ),
+                      (
+                        component: GoalBlockComponents.progress,
+                        goalId: _agentId,
+                        text: null,
+                        tone: null,
+                      ),
+                    ],
+                  ).message,
+                }
+              : const {},
         );
   final state = makeTestState(
     agentId: _agentId,
@@ -346,7 +461,9 @@ Future<void> _capture(
             if (!journal)
               goalAgentProgressViewForSpanProvider(
                 (agentId: _agentId, historyDays: 7),
-              ).overrideWith((ref) async => _week),
+              ).overrideWith(
+                (ref) async => earlierDays ? _weekRecorded : _week,
+              ),
             agentIdentityProvider(_agentId).overrideWith(
               (ref) async => loadFailed
                   ? throw StateError('agent database unavailable')
@@ -363,16 +480,17 @@ Future<void> _capture(
                 reportOneLiner: journal
                     ? 'The north ridge is now the question.'
                     : 'Two of three sessions so far.',
-                pendingProposals: 0,
+                pendingProposals: habitOffer ? 1 : 0,
                 spec: journal ? _journalSpec : _spec,
                 direction: null,
                 deficit: 1,
                 buffer: null,
               ),
             ),
-            selfTargetedPendingChangeSetsProvider(
-              _agentId,
-            ).overrideWith((ref) async => []),
+            selfTargetedSuggestionListProvider(_agentId).overrideWith(
+              (ref) async =>
+                  makeTestSuggestionList([if (habitOffer) _habitOffer]),
+            ),
             agentMessagesByThreadProvider(
               _agentId,
             ).overrideWith((ref) async => {}),
@@ -386,14 +504,18 @@ Future<void> _capture(
             agentStateProvider(_agentId).overrideWith((ref) async => state),
             goalTimelineItemsProvider(
               _agentId,
-            ).overrideWith((ref) => journal ? _journalCheckIns : const []),
+            ).overrideWith(
+              (ref) => journal
+                  ? [if (filedDay) _filedCheckIn, ..._journalCheckIns]
+                  : const [],
+            ),
             goalCheckInsLoadProvider(
               _agentId,
             ).overrideWithValue(GoalCheckInsLoad.settled),
             // The agent asked something after the last check-in: it rides
             // the bar until the user answers.
             goalOpenQuestionProvider(_agentId).overrideWithValue(
-              journal
+              journal || habitOffer
                   ? null
                   : AgentChatMessage(
                       id: 'question-1',
@@ -456,6 +578,92 @@ Future<void> _capture(
     );
     await settleFrames(tester, 20);
   }
+  if (habitOffer) {
+    // One row per day named, in the coach's own card, each for the user to
+    // confirm or dismiss.
+    final rows = find.descendant(
+      of: find.byKey(const ValueKey('goal-agent-read-card')),
+      matching: find.byType(ProposalRow, skipOffstage: false),
+    );
+    expect(rows, findsNWidgets(2));
+    for (final day in ['Saturday, August 15', 'Thursday, August 13']) {
+      expect(
+        find.text(
+          'Habit · Mark done: Stretch on the ice shelf, $day',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('Confirm all', skipOffstage: false), findsOneWidget);
+  }
+  if (habitOffer && device == proDevice) {
+    // A phone shows the read first: scroll to the offer under it.
+    await captureScreenshot(
+      tester,
+      'habit_offer_read_${device.name}_'
+      '${brightness == Brightness.dark ? 'dark' : 'light'}',
+      subdir: _subdir,
+    );
+    await tester.drag(
+      find.text('Your coach'),
+      const Offset(0, -560),
+      warnIfMissed: false,
+    );
+    await settleFrames(tester, 20);
+  }
+  if (earlierDays) {
+    // The last three days, from the card at the top of the page.
+    await tester.tap(find.byKey(const ValueKey('goal-today-earlier-day')));
+    await settleFrames(tester, 30);
+    // The three days before today, newest first, for the goal's habit.
+    expect(find.byType(GoalEarlierDaysSheet), findsOneWidget);
+    // Each day says what is recorded for it: Friday is done and offers
+    // nothing more; Saturday and Thursday are open and can be marked.
+    Finder inDay(String day, Finder matching) => find.descendant(
+      of: find.byKey(ValueKey('goal-earlier-day-habit-stretch-$day')),
+      matching: matching,
+    );
+    for (final (day, heading) in [
+      ('2026-08-15', 'Saturday, August 15'),
+      ('2026-08-13', 'Thursday, August 13'),
+    ]) {
+      expect(find.text(heading), findsOneWidget);
+      expect(inDay(day, find.text('Mark done')), findsOneWidget);
+      expect(inDay(day, find.byIcon(LottiIcons.confirmCircled)), findsNothing);
+    }
+    expect(find.text('Friday, August 14'), findsOneWidget);
+    expect(
+      inDay('2026-08-14', find.byIcon(LottiIcons.confirmCircled)),
+      findsOneWidget,
+    );
+    expect(inDay('2026-08-14', find.text('Mark done')), findsNothing);
+  }
+  if (filedDay) {
+    // Recorded on the 15th, filed under the day it is about: the 14th, with
+    // when it was made on its row.
+    expect(find.text('Friday, August 14'), findsOneWidget);
+    expect(find.textContaining('Recorded Aug 15'), findsOneWidget);
+    expect(find.text('Change day'), findsNWidgets(2));
+  }
+  if (dayPicker) {
+    // The day a recording is about, from its row.
+    await tester.tap(
+      find.byKey(const ValueKey('goal-checkin-day-checkin-saturday')),
+    );
+    await settleFrames(tester, 30);
+    // The day it was made and the three before it, the filed one chosen.
+    expect(find.text('Which day is this about?'), findsOneWidget);
+    for (final day in [
+      'Saturday, August 15',
+      'Friday, August 14',
+      'Thursday, August 13',
+      'Wednesday, August 12',
+    ]) {
+      expect(find.text(day), findsWidgets);
+    }
+    expect(find.text('The day it was recorded'), findsOneWidget);
+  }
   if (menuOpen) {
     // The overflow menu every agent surface shares with the person page.
     await tester.tap(find.byIcon(LottiIcons.moreVertical));
@@ -467,6 +675,14 @@ Future<void> _capture(
     tester,
     loadFailed
         ? 'load_failed_${device.name}_$theme'
+        : dayPicker
+        ? 'check_in_day_picker_${device.name}_$theme'
+        : filedDay
+        ? 'check_in_filed_day_${device.name}_$theme'
+        : habitOffer
+        ? 'habit_offer_${device.name}_$theme'
+        : earlierDays
+        ? 'earlier_days_${device.name}_$theme'
         : history
         ? 'check_in_history_${device.name}_$theme'
         : takeRunning
@@ -556,6 +772,47 @@ void main() {
           companion: false,
           journal: true,
           cards: true,
+        );
+      });
+      testWidgets('${device.name} habit offer $theme', (tester) async {
+        await _capture(
+          tester,
+          device: device,
+          brightness: brightness,
+          companion: false,
+          habitOffer: true,
+        );
+      });
+      testWidgets('${device.name} earlier days $theme', (tester) async {
+        await _capture(
+          tester,
+          device: device,
+          brightness: brightness,
+          companion: false,
+          earlierDays: true,
+        );
+      });
+      testWidgets('${device.name} check-in filed day $theme', (tester) async {
+        await _capture(
+          tester,
+          device: device,
+          brightness: brightness,
+          companion: false,
+          journal: true,
+          history: true,
+          filedDay: true,
+        );
+      });
+      testWidgets('${device.name} check-in day picker $theme', (tester) async {
+        await _capture(
+          tester,
+          device: device,
+          brightness: brightness,
+          companion: false,
+          journal: true,
+          history: true,
+          filedDay: true,
+          dayPicker: true,
         );
       });
       testWidgets('${device.name} journal report $theme', (tester) async {

@@ -914,9 +914,10 @@ void main() {
       },
     );
   });
-  group('selfTargetedPendingChangeSetsProvider', () {
-    test('reads sets targeting the agent itself, deduplicated, and refetches '
-        'on an agent update', () async {
+  group('selfTargetedSuggestionListProvider', () {
+    test('reads the ledger keyed on the agent itself: pending items become '
+        'rows, a repeat shows once, the resolved ones are the history, and '
+        'an agent update refetches', () async {
       const agentId = 'goal-agent-001';
       const revision = ChangeItem(
         toolName: 'propose_goal_revision',
@@ -937,9 +938,19 @@ void main() {
         items: const [revision],
         createdAt: DateTime(2026, 3, 15, 10),
       );
+      final resolved = makeLedgerEntry(
+        toolName: 'propose_goal_next_step',
+        status: ChangeItemStatus.confirmed,
+      );
       when(
-        () => mockRepository.getPendingChangeSets(agentId, taskId: agentId),
-      ).thenAnswer((_) async => [older, newer]);
+        () => mockRepository.getProposalLedger(agentId, taskId: agentId),
+      ).thenAnswer(
+        (_) async => ProposalLedger(
+          open: const [],
+          resolved: [resolved],
+          pendingSets: [older, newer],
+        ),
+      );
       final updates = StreamController<Set<String>>.broadcast();
       addTearDown(updates.close);
       final container = ProviderContainer(
@@ -952,23 +963,25 @@ void main() {
       );
       addTearDown(container.dispose);
       final sub = container.listen(
-        selfTargetedPendingChangeSetsProvider(agentId),
+        selfTargetedSuggestionListProvider(agentId),
         (_, _) {},
       );
       addTearDown(sub.close);
 
       final result = await container.read(
-        selfTargetedPendingChangeSetsProvider(agentId).future,
+        selfTargetedSuggestionListProvider(agentId).future,
       );
-      expect(result.map((e) => e.id), ['cs-newer']);
+      expect(result.open.map((row) => row.changeSet.id), ['cs-older']);
+      expect(result.open.single.item, revision);
+      expect(result.activity, [resolved]);
 
       updates.add({agentId});
       await container.read(
-        selfTargetedPendingChangeSetsProvider(agentId).future,
+        selfTargetedSuggestionListProvider(agentId).future,
       );
       await pumpEventQueue();
       verify(
-        () => mockRepository.getPendingChangeSets(agentId, taskId: agentId),
+        () => mockRepository.getProposalLedger(agentId, taskId: agentId),
       ).called(2);
     });
   });

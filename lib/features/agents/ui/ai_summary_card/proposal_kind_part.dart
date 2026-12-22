@@ -26,6 +26,9 @@ enum ProposalKind {
   /// A note the agent wrote for the user to add as their own — an event's
   /// account of what happened.
   note,
+
+  /// A habit marked done for a day the user named, on a goal's card.
+  habit,
 }
 
 class KindMeta {
@@ -50,6 +53,8 @@ ProposalKind resolveKind(String toolName, Map<String, dynamic> args) {
       return ProposalKind.add;
     case EventAgentToolNames.suggestNote:
       return ProposalKind.note;
+    case 'propose_goal_habit_done':
+      return ProposalKind.habit;
     case TaskAgentToolNames.addMultipleChecklistItems:
     case TaskAgentToolNames.addChecklistItem:
     case TaskAgentToolNames.createFollowUpTask:
@@ -134,5 +139,7 @@ KindMeta kindMeta(BuildContext context, ProposalKind kind) {
       );
     case ProposalKind.note:
       return KindMeta(label: messages.aiCardProposalKindNote);
+    case ProposalKind.habit:
+      return KindMeta(label: messages.entryTypeLabelHabitCompletionEntry);
   }
 }

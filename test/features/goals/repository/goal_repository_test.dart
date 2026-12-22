@@ -309,6 +309,200 @@ void main() {
       );
       // The moment the user spoke, not the moment this was read.
       expect(sources.first.recordedAt, testDate);
+      // Nothing filed: each is about the day it was made.
+      expect(sources.map((s) => s.filedDay), everyElement(isNull));
+    });
+
+    test('carries the day a recording is filed under; a written note has '
+        'none', () async {
+      when(() => mockDb.linksFromIds(any())).thenReturn(
+        MockSelectable<LinkedDbEntry>([link('told-late'), link('written')]),
+      );
+      final toldLate = audio('told-late', transcript: 'Walked on Sunday.');
+      when(() => mockDb.getJournalEntitiesForIds(any())).thenAnswer(
+        (_) async => [
+          toldLate.copyWith(
+            data: toldLate.data.copyWith(
+              referencedDay: DateTime.utc(2026, 8, 16),
+            ),
+          ),
+          JournalEntry(
+            meta: meta('written'),
+            entryText: const EntryText(plainText: 'Walked the long way.'),
+          ),
+        ],
+      );
+
+      final sources = await repository.checkInSources('agent-1');
+
+      expect(
+        {for (final s in sources) s.entryId: s.filedDay},
+        {'told-late': DateTime.utc(2026, 8, 16), 'written': null},
+      );
+      // When it was made is not moved by the day it is filed under.
+      expect(sources.first.recordedAt, testDate);
+    });
+  });
+
+  group('habitOutcomes', () {
+    HabitCompletionEntry completion(
+      String habitId,
+      DateTime at,
+      HabitCompletionType? type,
+    ) => HabitCompletionEntry(
+      meta: Metadata(
+        id: '$habitId-${at.toIso8601String()}',
+        createdAt: at,
+        updatedAt: at,
+        dateFrom: at,
+        dateTo: at,
+      ),
+      data: HabitCompletionData(
+        dateFrom: at,
+        dateTo: at,
+        habitId: habitId,
+        completionType: type,
+      ),
+    );
+
+    void stubCompletions(
+      List<JournalEntity> Function(String habitId) answer, {
+      Map<String, (DateTime, DateTime)>? ranges,
+    }) {
+      when(
+        () => mockDb.getHabitCompletionsByHabitIdIncludingPrivate(
+          habitId: any(named: 'habitId'),
+          rangeStart: any(named: 'rangeStart'),
+          rangeEnd: any(named: 'rangeEnd'),
+        ),
+      ).thenAnswer((invocation) async {
+        final habitId = invocation.namedArguments[#habitId] as String;
+        ranges?[habitId] = (
+          invocation.namedArguments[#rangeStart] as DateTime,
+          invocation.namedArguments[#rangeEnd] as DateTime,
+        );
+        return answer(habitId);
+      });
+    }
+
+    void stubHabits(Map<String, HabitDefinition> habits) {
+      when(() => mockDb.getHabitById(any())).thenAnswer(
+        (invocation) async => habits[invocation.positionalArguments.single],
+      );
+    }
+
+    test('reads each habit over the days asked for, each outcome on the '
+        'calendar day it was recorded for, private ones included', () async {
+      final ranges = <String, (DateTime, DateTime)>{};
+      stubHabits({
+        'walk': habitFlossing.copyWith(id: 'walk'),
+        'stretch': habitFlossing.copyWith(id: 'stretch'),
+      });
+      stubCompletions(
+        ranges: ranges,
+        (habitId) => habitId == 'walk'
+            ? [
+                completion(
+                  'walk',
+                  DateTime(2026, 8, 17, 23, 30),
+                  HabitCompletionType.success,
+                ),
+                completion(
+                  'walk',
+                  DateTime(2026, 8, 16, 7),
+                  HabitCompletionType.skip,
+                ),
+                // Cleared again: a day without an outcome is absent.
+                completion('walk', DateTime(2026, 8, 15, 7), null),
+              ]
+            : <JournalEntity>[],
+      );
+
+      final held = await repository.habitOutcomes(
+        {'walk', 'stretch'},
+        from: DateTime(2026, 8, 15),
+        to: DateTime(2026, 8, 18, 21),
+      );
+
+      expect(held.keys, {'walk', 'stretch'});
+      expect(held['walk']!.outcomes, {
+        DateTime.utc(2026, 8, 17): HabitCompletionType.success,
+        DateTime.utc(2026, 8, 16): HabitCompletionType.skip,
+      });
+      expect(held['stretch']!.outcomes, isEmpty);
+      // Both run on every day asked for.
+      expect(held['walk']!.closed, isEmpty);
+      expect(held['stretch']!.closed, isEmpty);
+      // Wide enough for an entry written in another time zone, on both ends.
+      expect(ranges['walk'], (
+        DateTime.utc(2026, 8, 14),
+        DateTime.utc(2026, 8, 20),
+      ));
+      expect(ranges.keys, {'walk', 'stretch'});
+      // What may still be recorded is no screen: a private completion
+      // counts, as it does for the write that would follow.
+      verifyNever(
+        () => mockDb.getHabitCompletionsByHabitId(
+          habitId: any(named: 'habitId'),
+          rangeStart: any(named: 'rangeStart'),
+          rangeEnd: any(named: 'rangeEnd'),
+        ),
+      );
+    });
+
+    test('a day the habit takes no completion for is closed: before it '
+        'started, from the day it ended, every day for one that is switched '
+        'off or not held here', () async {
+      stubCompletions((_) => <JournalEntity>[]);
+      stubHabits({
+        'started': habitFlossing.copyWith(
+          id: 'started',
+          activeFrom: DateTime(2026, 8, 17, 9),
+        ),
+        'ended': habitFlossing.copyWith(
+          id: 'ended',
+          activeUntil: DateTime(2026, 8, 17),
+        ),
+        'off': habitFlossing.copyWith(id: 'off', active: false),
+      });
+
+      final held = await repository.habitOutcomes(
+        {'started', 'ended', 'off', 'unknown'},
+        from: DateTime(2026, 8, 15),
+        to: DateTime(2026, 8, 18, 21),
+      );
+
+      final all = {
+        for (var day = 15; day <= 18; day++) DateTime.utc(2026, 8, day),
+      };
+      expect(held['started']!.closed, {
+        DateTime.utc(2026, 8, 15),
+        DateTime.utc(2026, 8, 16),
+      });
+      expect(held['ended']!.closed, {
+        DateTime.utc(2026, 8, 17),
+        DateTime.utc(2026, 8, 18),
+      });
+      expect(held['off']!.closed, all);
+      expect(held['unknown']!.closed, all);
+    });
+
+    test('no habit reads nothing', () async {
+      expect(
+        await repository.habitOutcomes(
+          const {},
+          from: DateTime(2026, 8, 15),
+          to: DateTime(2026, 8, 18),
+        ),
+        isEmpty,
+      );
+      verifyNever(
+        () => mockDb.getHabitCompletionsByHabitIdIncludingPrivate(
+          habitId: any(named: 'habitId'),
+          rangeStart: any(named: 'rangeStart'),
+          rangeEnd: any(named: 'rangeEnd'),
+        ),
+      );
     });
   });
 

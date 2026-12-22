@@ -1456,9 +1456,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get agentTokenUsageWakeCount => 'Probuzení';
 
   @override
-  String get agentToolGoalRevisionLabel => 'Návrh úpravy cíle';
-
-  @override
   String get agentUpdateIntervalDaily => 'Jednou denně';
 
   @override
@@ -3539,18 +3536,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get changeSetConfirmAll => 'Potvrdit vše';
-
-  @override
-  String changeSetConfirmAllPartialIssues(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count položek mělo dílčí potíže',
-      few: '$count položky měly dílčí potíže',
-      one: '1 položka měla dílčí potíže',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get changeSetConfirmError => 'Nepodařilo se použít změnu';
@@ -8422,6 +8407,18 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalCheckInClose => 'Zavřít';
 
   @override
+  String get goalCheckInDayAction => 'Změnit den';
+
+  @override
+  String get goalCheckInDayChange => 'Změnit den, o kterém toto hlášení je';
+
+  @override
+  String get goalCheckInDayRecorded => 'Den nahrávky';
+
+  @override
+  String get goalCheckInDayTitle => 'O který den jde?';
+
+  @override
   String goalCheckInDimensionsRated(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8463,6 +8460,11 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get goalCheckInNoteKeptSeparate =>
       'Uchováno odděleně od napsané poznámky';
+
+  @override
+  String goalCheckInRecordedOn(String date, String time) {
+    return 'Nahráno $date, $time';
+  }
 
   @override
   String get goalCheckInRecorderBusyBody =>
@@ -8820,6 +8822,17 @@ class AppLocalizationsCs extends AppLocalizations {
   String goalDominantIssueBadge(Object dimensionName) {
     return '$dimensionName vyžaduje pozornost';
   }
+
+  @override
+  String get goalEarlierDayAction => 'Dřívější den';
+
+  @override
+  String goalEarlierDayMarked(String day) {
+    return 'Označeno jako hotové pro $day';
+  }
+
+  @override
+  String get goalEarlierDaysTitle => 'Označit dřívější den jako hotový';
 
   @override
   String get goalFormAddDimension => 'Přidat rozměr';
@@ -9204,6 +9217,11 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String goalHabitCheckOffSuggestion(String dimension) {
     return '$dimension dnes zaznamenáno — odškrtnout tento návyk?';
+  }
+
+  @override
+  String goalHabitDoneProposalSummary(String title, String day) {
+    return 'Označit jako hotové: $title, $day';
   }
 
   @override

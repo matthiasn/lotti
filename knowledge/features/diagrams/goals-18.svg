@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 364 520" width="364" height="520" role="img" aria-labelledby="goals-18-title goals-18-desc" data-source-hash="271bb3656eb5a31e">
-<title id="goals-18-title">Go through today</title>
-<desc id="goals-18-desc">State machine covering asking, finished.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 436" width="1248" height="436" role="img" aria-labelledby="goals-18-title goals-18-desc" data-source-hash="ded144c90900323f">
+<title id="goals-18-title">Goals that follow goals</title>
+<desc id="goals-18-desc">Sequence diagram covering followed goal — Phase A, GoalFollowService, WakeOrchestrator, follower — Phase A, goalFollowedDoneHandlerProvider.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,19 +83,20 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="364" height="520" rx="10"/>
-<path class="edge" d="M224,40 L224,148" marker-end="url(#ah)"/>
-<path class="edge" d="M184,161.3 L172.7,161.3 Q166,161.3 166,168 L166,168 Q166,174.7 172.7,174.7 L184,174.7" marker-end="url(#ah)"/>
-<path class="edge" d="M211,188 L211,312" marker-end="url(#ah)"/>
-<path class="edge" d="M237,188 L237,200 Q237,208 245,208 L273,208 Q281,208 281,216 L281,444 Q281,452 273,452 L225,452 Q217,452 217,460 L217,476" marker-end="url(#ah)"/>
-<path class="edge" d="M211,352 L211,476" marker-end="url(#ah)"/>
-<rect class="mask" x="106" y="84" width="112" height="20" rx="3"/><text class="label" x="162" y="97.2" text-anchor="middle">Go through today</text>
-<rect class="mask" x="24" y="150" width="136" height="36" rx="3"/><text class="label" x="92" y="163.2" text-anchor="middle">answered or skipped,</text><text class="label" x="92" y="179.2" text-anchor="middle">another goal waits</text>
-<rect class="mask" x="57" y="232" width="148" height="36" rx="3"/><text class="label" x="131" y="245.2" text-anchor="middle">answered or skipped, it</text><text class="label" x="131" y="261.2" text-anchor="middle">was the last</text>
-<rect class="mask" x="288" y="322" width="52" height="20" rx="3"/><text class="label" x="314" y="335.2" text-anchor="middle">closed</text>
-<rect class="mask" x="69" y="396" width="136" height="36" rx="3"/><text class="label" x="137" y="409.2" text-anchor="middle">Back to your goals or</text><text class="label" x="137" y="425.2" text-anchor="middle">Back to your day</text>
-<circle class="dot" cx="224" cy="32" r="7"/>
-<rect class="node" x="184" y="148" width="80" height="40" rx="6"/><text class="name" x="224" y="171.8" text-anchor="middle">asking</text>
-<rect class="node" x="165" y="312" width="92" height="40" rx="6"/><text class="name" x="211" y="335.8" text-anchor="middle">finished</text>
-<circle class="ring" cx="214" cy="486" r="9"/><circle class="dot" cx="214" cy="486" r="5"/>
+<rect class="bg" x="0" y="0" width="1248" height="436" rx="10"/>
+<line class="life" x1="128" y1="64" x2="128" y2="412"/>
+<line class="life" x1="392" y1="64" x2="392" y2="412"/>
+<line class="life" x1="596" y1="64" x2="596" y2="412"/>
+<line class="life" x1="812" y1="64" x2="812" y2="412"/>
+<line class="life" x1="1076" y1="64" x2="1076" y2="412"/>
+<rect class="node" x="26" y="24" width="204" height="40" rx="6"/><text class="name" x="128" y="47.3" text-anchor="middle">followed goal — Phase A</text>
+<rect class="node" x="304" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="392" y="47.3" text-anchor="middle">GoalFollowService</text>
+<rect class="node" x="512" y="24" width="168" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="596" y="47.3" text-anchor="middle">WakeOrchestrator</text>
+<rect class="node" x="728" y="24" width="168" height="40" rx="6"/><text class="name" x="812" y="47.3" text-anchor="middle">follower — Phase A</text>
+<rect class="node" x="928" y="24" width="296" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1076" y="47.3" text-anchor="middle">goalFollowedDoneHandlerProvider</text>
+<path class="edge" d="M132,96 L162,96 Q168,96 168,102 L168,118 Q168,124 162,124 L134,124" marker-end="url(#ah)"/><text class="label" x="178" y="113.2" text-anchor="start">tick persisted, todayPortionMet</text>
+<rect class="mask" x="175.5" y="148" width="169" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="260" y="159.2" text-anchor="middle">wakeFollowers(agentId)</text><line class="edge" x1="133" y1="172" x2="386" y2="172" marker-end="url(#ah)"/>
+<rect class="mask" x="417.3" y="196" width="153.4" height="34" rx="3"/><text class="label" x="494" y="207.2" text-anchor="middle">enqueueManualWake per</text><text class="label" x="494" y="223.2" text-anchor="middle">goalFollows link</text><line class="edge" x1="397" y1="236" x2="590" y2="236" marker-end="url(#ah)"/>
+<rect class="mask" x="610.8" y="260" width="186.3" height="34" rx="3"/><text class="label" x="704" y="271.2" text-anchor="middle">wake with goal-followed-done</text><text class="label" x="704" y="287.2" text-anchor="middle">token</text><line class="edge" x1="601" y1="300" x2="806" y2="300" marker-end="url(#ah)"/>
+<rect class="mask" x="884.7" y="324" width="118.6" height="50" rx="3"/><text class="label" x="944" y="335.2" text-anchor="middle">own day still open:</text><text class="label" x="944" y="351.2" text-anchor="middle">handler(agentId,</text><text class="label" x="944" y="367.2" text-anchor="middle">followedAgentId)</text><line class="edge" x1="817" y1="380" x2="1070" y2="380" marker-end="url(#ah)"/>
 </svg>

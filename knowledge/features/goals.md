@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-12-19T23:05:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-21T16:00:00Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -320,6 +320,10 @@ sources:
     resource: ../../docs/adr/0196-goal-blocks-are-one-catalog-seen-and-heard.md
     title: ADR 0196 — Goal blocks are one catalog, seen and heard
     last_modified: 2026-12-17
+  - id: adr-0201
+    resource: ../../docs/adr/0201-a-check-in-is-about-a-day-and-the-agent-offers-to-mark-it.md
+    title: ADR 0201 — A check-in is about a day, and the agent offers to mark it
+    last_modified: 2026-12-21
 ---
 
 # Goal Agents — Runtime
@@ -1339,11 +1343,12 @@ handler would retract it; that wiring is a follow-up.
   header rail gains the shared read-aloud disc (`SummaryReadAloudButton`)
   while read-aloud is on and the device has a voice. It reads what the card
   shows (`goalReportSpokenText`, `goals/ui/pages/goal_report_sections.dart`):
-  the TL;DR (else the full text, else the health one-liner), then *From your
-  check-ins* with the reflection and *What's next* with the actions, and —
-  while *Show more* is open — the sections behind it under their headings (or
-  the full text of a report without sections), each heading spoken as a
-  sentence of its own. The read card holds the *Show more* state so the
+  the read's blocks, the TL;DR (else the full text, else the health
+  one-liner) and the first action under *What's next*, and — while *Show
+  more* is open — the other actions, *From your check-ins* with the
+  reflection and the sections under their headings (or the full text of a
+  report without sections), each heading spoken as a sentence of its own
+  (ADR 0201; [the compact read](#the-compact-read)). The read card holds the *Show more* state so the
   voice and the body never disagree; the same parsers
   (`goalReportSections`, `goalReportExpandable`) drive both. A refresh that DIES
   (provider out of credits, network down, the executor timeout) says so on
@@ -1588,9 +1593,11 @@ handler would retract it; that wiring is a follow-up.
   The detail page groups the agent's voice at the top: the standing report
   and this goal's active banners (`_AgentSayingSection`) sit directly under
   the goal definition header, with the automation controls BELOW the report
-  they describe, the progress evidence — habit cards first, then charts —
-  below them, and, only while active, the revision-approval card
-  (`ChangeSetSummaryCard.selfTargeted`).
+  they describe, then — only while active and only when something waits —
+  the agent's proposals (a revision, a habit check-off for a named day) as
+  rows inside the read card itself (`GoalSuggestionsBand`), so a decision
+  the agent asks for is not below the fold, and the progress evidence —
+  habit cards first, then charts — further down.
 
   The read card carries ONE caption-tier text action under the summary —
   Show more — with the hover fill suppressed
@@ -1989,7 +1996,9 @@ handler would retract it; that wiring is a follow-up.
 - **A goal's page opens with the same block.** `GoalTodayCard`
   (`ui/unified/goal_today_block.dart`) heads an active goal's page: its
   slots and count, today's item and the filled Done, above the agent's
-  read. A goal with no single count and nothing to record takes no room.
+  read. A goal with a habit also gets a quiet *Earlier day* button there
+  ([marking an earlier day](#marking-an-earlier-day)). A goal with no single
+  count, nothing to record and no habit takes no room.
 - **A goal page with nothing to show says which state it is in.** The detail,
   timeline and chat pages and the editor's load shell share `GoalPageState`
   (`ui/pages/goal_page_state.dart`): the page's own way back over the design
@@ -2211,8 +2220,9 @@ check-ins are. Four mechanisms follow the weight:
   `_reconcileCheckIns` redoes at most `goalCheckInRecompactionsPerWake` stale
   summaries per wake, newest first; a check-in with no summary is always read.
 - **The reflection.** `update_goal_report` has a `reflection` slot — the one
-  prose slot that is not a restatement of FACTS — rendered under the summary
-  with its own heading, above what comes next.
+  prose slot that is not a restatement of FACTS — rendered with its own
+  heading behind the card's *Show more* (ADR 0201 moved it off the first
+  screen).
 - **What is new.** `goalCheckInReflection` compares the wake's verbatim
   check-ins against the standing report's record under
   `GoalReportProvenanceKeys.checkInsReflected`; on an automatic wake the new
@@ -2503,6 +2513,12 @@ and in its body:
 - a reflection: its note, the verdict pill as the trailing control and the
   per-dimension count as the footer.
 
+A recording sits under the day it is about, which is the day it was made
+unless it carries another one
+([a check-in is about a day](#a-check-in-is-about-a-day)). A row filed under
+another day says *Recorded* with the date and time it was made, and every
+recording's row has the day control.
+
 A check-in row opens its journal entry inside the Goals tab, stacked over the
 page it was tapped on (`goalCheckInPath`: `.../entries/<entry>` over the goal
 page, `.../timeline/entries/<entry>` over the full history), so back returns
@@ -2552,6 +2568,200 @@ across a crash, and never a task it links to. The agent internals panel opened
 from the goal passes the goal row (`subjectEntityId`), so the setup sheet's
 *Copy category default* reads the goal's category.
 
+## A check-in is about a day
+
+Someone who says on Tuesday "I walked on Sunday" means Sunday. A recording
+can carry that day, and the agent can offer to mark the habit for it
+(ADR 0201).
+
+**The day on the recording.** `AudioData.referencedDay` is an optional
+calendar day at UTC midnight. `meta.dateFrom` stays the moment the recording
+was made. A recording without the field is about the day it was made, so
+older entries read as before. `GoalTimelineItem.day` is what the rail and
+the reflection sheet's voice notes group by; for a recording it is the
+referenced day when there is one. `GoalCheckInSource.filedDay` carries it to
+the agent. A written check-in has no day of its own.
+
+**Who files it.** `goalCheckInDayChoices` (`model/goal_checkin_day.dart`)
+is the recording day and the three days before it
+(`goalCheckInBackfillDays`).
+
+- By hand: *Change day* on the row's play line (`GoalCheckInDayAction`,
+  `ui/checkins/goal_checkin_day.dart`, handed to `RecordingPlayback` as its
+  `trailing`; not in the row's trailing slot, where it would take width
+  from the words) opens a picker over those four days
+  and writes through `JournalRepository.setAudioReferencedDay`. Choosing the
+  recording day for a recording nobody filed stores it as well, so the entry
+  counts as decided and the agent does not move it later. Picking the day it
+  is already filed under writes nothing and reports no failure. Both that
+  and the reach of the pick are asked of the recording as stored, in the
+  write's `onlyIf`, not of the row as it was when the picker opened, so a
+  recording time that synced in while the picker was open cannot leave it
+  filed out of reach; a refused pick shows the save-failed toast.
+  `setAudioReferencedDay` answers
+  true only when it stored the day: a declined write (not a recording, or a
+  day already chosen under `onlyIfUnset`) answers false.
+- By the agent: `_fileCheckIn` files the recording under
+  `goalCheckInDayToFile`, which answers a day only when the words name
+  exactly one day and it is one of the three earlier ones. The write
+  (`goalCheckInDayFilerProvider`) passes `onlyIfUnset`, so a day somebody
+  chose is never replaced, and an `onlyIf` that compares the stored entry
+  with the check-in the wake read (`GoalCheckInSource.sameWordsAndDay`)
+  inside the update. A recording whose words or day were edited while the
+  model ran is therefore not filed from the old words; the next wake files
+  it from its own summary. It runs when a
+  wake compacts a check-in, and every wake, a reply to the user included,
+  runs it again for each recording whose summary is current, so a filing
+  that failed after the summary was stored is retried without paying for
+  the summary again. A summary is current while its words stand (the
+  digest) and the recording is still on the local calendar day the summary
+  was made from (`goalCheckInSameDay`, the basis `goalCheckInDayChoices`
+  counts back from). A recording moved to another day is summarised again on the
+  next quiet wake before anything is filed, because its `aboutDays` were
+  worked out from the old day. The comparison is by day and not by instant:
+  a stored time carries no zone. Goal-chat turns are never filed.
+
+**How the days are worked out.** The compaction prompt carries a
+`Recorded: YYYY-MM-DD (Weekday)` line in local time, and the JSON it asks
+for has `aboutDays`. `GoalCheckInCompactor` keeps the named days unless one
+of them is after the recording day. A day ahead means the days were worked
+out wrong ("Saturday" as next week), so none is kept and the agent asks;
+dropping only that one would leave an earlier day named beside it as the
+single day, and the recording would be filed under it. A day further back
+than the three is kept for the same reason: words about last week and about
+yesterday are about two days. The
+stored summary's `aboutDays` reach FACTS as `aboutLocalDays` on the
+`userVoice` entry. `GoalCheckInSummary.filedUnder` adds the day the person
+chose. Summaries written before this have no `aboutDays` and are not
+compacted again for it.
+
+![A check-in is about a day](diagrams/goals-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+flowchart TD
+  rec["Recording linked to the goal"] --> hand{"Day chosen on the row?"}
+  hand -- yes --> filed["referencedDay stored"]
+  hand -- no --> wake["Wake compacts the check-in"]
+  wake --> days{"aboutDays"}
+  days -- "one earlier day within three" --> auto["Filed with onlyIfUnset"]
+  days -- "none, several, or the recording day" --> stay["Stays on the recording day"]
+  auto --> filed
+  filed --> rail["Rail and reflection sheet show it under that day"]
+  stay --> rail
+```
+
+</details>
+
+### The habit check-off proposal
+
+A goal that counts a habit gets `habitDays` in FACTS: per habit criterion
+its title and the same four days, each `open`, `done`, `skipped`, `missed`,
+`closed`, `proposed` or `declined` (`goalHabitDays`,
+`workflow/goal_habit_done_proposal.dart`). Outcomes and closed days come
+from `GoalRepository.habitOutcomes`, and the last two states from the
+goal's proposal ledger. `habitOutcomes` reads completions in private
+categories too, because a private completion still makes the day done, and
+marks a day `closed` when the habit takes no completion for it
+(`GoalHabitCompletionService.isRecordableDay`: before it began, after it
+ended, paused, or a habit this device does not hold). A recorded outcome
+wins over `closed`, and `closed` over what was asked. Both ledger reads for
+the habit days go back `goalHabitLedgerDecisions` (200) decisions instead of
+the 50 a card lists, so a refusal is not forgotten behind newer decisions
+inside the four days. `_habitDays` contains a failed read: the wake goes on
+without the section and without the tool.
+
+`propose_goal_habit_done` (`goalHabitDoneTool`, defined beside the
+proposal) takes `criterionId` and `day`. `GoalAgentStrategy` (the handler is
+in its part `goal_agent_strategy_proposals.dart`) keeps one proposal per habit and day and refuses a day
+that is not `open`, a day outside the four, and a criterion that is not a
+habit of the goal. A wake that was shown no `habitDays` is told the goal has
+no habit to mark and to say so. That answer is an accepted call that keeps
+nothing, not a rejected one: an interactive turn with an unresolved rejected
+tool fails, and the reply that tells the person would be lost with it.
+Persistence writes the proposals as one pending change set on the goal with
+`{habitId, day, title}` per item. Before it writes, `_habitProposalsStillOpen`
+reads the ledger again and drops a day that got a proposal or a refusal
+while the model ran. If that read fails, none is stored. No habit entry is
+written by the wake.
+
+The goal page shows each as a row in the agent's own card, in the grammar
+the task card uses for its agent: *Habit · Mark done: title, weekday and
+date* with ✕ and ✓ on the row and *Confirm all* under them
+(`GoalSuggestionsBand`, `ui/goal_suggestions_band.dart`, built from the
+shared `ProposalsSection` and `ProposalRow`). *Confirm all* says so when a
+row could not be applied and leaves that row for another try. Rows come from
+`selfTargetedSuggestionListProvider`, the goal's own proposal ledger with
+one row per identical proposal. What was decided is listed under the rows
+once the read is expanded. The band is absent for a goal that is not
+active. Accepting reaches `GoalToolDispatcher`, which checks
+`GoalHabitCompletionService.canRecord` and calls `markDoneIfOpen` for the
+proposed day. A day that got an outcome meanwhile keeps it and the proposal
+is settled. A day the habit does not take is refused for good, with two
+exceptions that leave the proposal for another try: a day that is still
+ahead on this device's clock, and a habit this device does not hold yet
+(`knowsHabit`), since both pass once the clock or sync catches up. A failed
+write leaves it pending. Without a journal stack the dispatcher has no
+habit service and the proposal stays for another try.
+
+![The habit check-off proposal](diagrams/goals-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> open
+  open --> proposed: agent proposes the day
+  proposed --> done: person accepts
+  proposed --> declined: person declines
+  open --> done: marked on the page
+  open --> skipped: skipped on the page
+  open --> missed: missed on the page
+```
+
+</details>
+
+A check-in on a goal that counts a habit wakes the agent at once
+(`goalCriteriaCountHabit` in `GoalAgentPhaseA`), as one on a goal whose
+check-ins are the substance does.
+
+### Marking an earlier day
+
+*Earlier day* on `GoalTodayCard` opens `GoalEarlierDaysSheet`
+(`ui/goal_earlier_days_sheet.dart`): per habit of the goal the three days
+before today, each with what is recorded and a *Mark done* button for an
+open day. It calls `markGoalHabitDone`, the day-taking form of the Today
+card's own write, so the sheet, the Today card and an accepted proposal all
+end in `GoalHabitCompletionService.markDoneIfOpen`. A day marked in the
+sheet can be undone there. A day the habit cannot take, or a locked
+category, disables the button. The sheet reads the week span
+(`goalAgentProgressViewForSpanProvider`), because a calendar-week reading
+on a Monday does not hold the days before it.
+
+### The compact read
+
+`update_goal_report` takes up to two `blocks` (`goalReportMaxBlocks`):
+
+- `callout`: one line of at most 120 characters with a tone of `celebrate`,
+  `steady` or `nudge`, drawn by `GoalCalloutBlock` as a
+  `DesignSystemInlineCallout`.
+- `progress`: no text. `GoalProgressBlock` draws the week's day marks and a
+  progress bar from the goal's own count, and nothing for a goal without a
+  single count.
+
+`parseGoalReportBlocks` (`model/goal_surface.dart`) validates them, and a
+block that does not parse refuses the report with the reason. Persistence
+builds the A2UI v1.0 surface with `goalReportSurface` and stores its message
+under `GoalReportProvenanceKeys.surface`, the callout line sanitized like
+the rest of the read. `_GoalReportCard` draws it through `GoalSurfaceView`
+above the summary. The card then shows the summary and the first action.
+The other actions, the reflection and the sections are behind *Show more*.
+A report without blocks stores no surface, and a surface the A2UI processor
+refuses draws nothing, so the words are the fallback either way.
+
 ## Timed check-ins and check-in time
 
 A check-in is also a **measurable activity**: the time the user spends on it is
@@ -2579,7 +2789,7 @@ span, never negative.
 **`GoalCriterion.checkInTime`** (`targetMinutes`, window, aggregation,
 `atLeast` by default) is a leaf like the tracked-time ones, in minutes:
 
-![Timed check-ins and check-in time](diagrams/goals-7.svg)
+![Timed check-ins and check-in time](diagrams/goals-9.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -2620,7 +2830,7 @@ The briefing is not a new artifact: it is the **day's first standing report**,
 written whether or not anything transitioned, with its weight on what comes
 next.
 
-![The daily briefing](diagrams/goals-8.svg)
+![The daily briefing](diagrams/goals-10.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -2698,7 +2908,7 @@ banner, a question, a chat reply — is in **one language the wake names**
 (ADR 0158). The system prompt says *FACTS language in prose*; FACTS always
 carry `language`.
 
-![The briefing language](diagrams/goals-9.svg)
+![The briefing language](diagrams/goals-11.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -2758,7 +2968,7 @@ user writes under *About this goal* on the goal page. The criteria say what is
 measured; the charter says what the goal is about and how to coach, which is
 the only definition a journaling or purpose goal really has.
 
-![The charter](diagrams/goals-10.svg)
+![The charter](diagrams/goals-12.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -2891,7 +3101,7 @@ running month is digested the same way on every automatic wake that brings a
 note or a check-in it has not seen, once it holds notes the wake does not
 show verbatim; a finished month is written whether shown or not.
 
-![Recall](diagrams/goals-11.svg)
+![Recall](diagrams/goals-13.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -2923,7 +3133,7 @@ day of its month. FACTS names the months left out in
 `observationDigestsNotShown` — how many, and the first and last — so the
 agent knows there is something older to recall and which period to ask for.
 
-![Recall](diagrams/goals-12.svg)
+![Recall](diagrams/goals-14.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -2997,7 +3207,7 @@ said in through `remember_goal_fact` (ADR 0057 decision 1, ADR 0141). The
 facts are the shared knowledge store's entries (`PlannerKnowledgeEntity`,
 `lib/features/agents/knowledge/`) under the goal agent's id.
 
-![Durable facts](diagrams/goals-13.svg)
+![Durable facts](diagrams/goals-15.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3072,7 +3282,7 @@ brief holds the localised generic headline and call to action from
 never roast. It is a `goalNudge` whose tap route is the goal chat, and its
 lifecycle is its own:
 
-![Questions](diagrams/goals-14.svg)
+![Questions](diagrams/goals-16.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3136,7 +3346,7 @@ wake. The same check runs again before the proposal is stored, so a step the
 user added while the model ran drops it. Its rules live in the tool description, because the system prompt is at
 its size cap.
 
-![Tasks that serve a goal](diagrams/goals-15.svg)
+![Tasks that serve a goal](diagrams/goals-17.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3218,7 +3428,7 @@ for the follower's agent, which then decides what that means for it.
   [planning chat](daily_os_next/planning-chat.md)'s evening prompt, which
   offers to plan tomorrow.
 
-![Goals that follow goals](diagrams/goals-16.svg)
+![Goals that follow goals](diagrams/goals-18.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3299,7 +3509,7 @@ four questions, one proposal, one acceptance. The form stays at
 `/goals/create` and is reached from the session with *Fill it in myself*,
 which carries the first answer along.
 
-![The guided setup](diagrams/goals-17.svg)
+![The guided setup](diagrams/goals-19.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3384,9 +3594,13 @@ Both read the same thing through one catalog (ADR 0196).
   (`ui/a2ui/goal_block_catalog.dart`) is a component name, the widget for a
   goal id and the sentence for it. `goalBlocks` is the one list; the A2UI
   `goalBlockCatalog` and `goalSurfaceSpokenText` are derived from it. There
-  is one block so far, `GoalToday`: `GoalTodayBlock` draws the Goals page's
+  are three blocks. `GoalToday`: `GoalTodayBlock` draws the Goals page's
   own `UnifiedGoalRow` in a card of its own, and `goalTodaySpoken` says it.
-- **A surface names goals only.** `goalTodaySurface`
+  `GoalCallout` and `GoalProgress` belong to the agent's read
+  ([the compact read](#the-compact-read)); a callout also carries its line
+  and tone.
+- **A surface names goals, never their numbers.** A callout adds only its
+  own line and tone. `goalTodaySurface`
   (`model/goal_surface.dart`) builds an A2UI v1.0 message with one block
   per goal id under the shared `Reply` root. A component's id is derived
   from the goal id, since A2UI ids must be identifiers and goal ids are
@@ -3412,8 +3626,9 @@ Both read the same thing through one catalog (ADR 0196).
   words. The kept reading belongs to the lockdown scope it was made in and
   is dropped when the locked categories change, so a goal lockdown now
   hides is never shown from it.
-- **The app arranges the surface.** An agent can compose the same message
-  later; the catalog does not change for that.
+- **The app builds the message.** The day briefing's surface is arranged by
+  the app. The agent's read names its blocks in a tool argument and the app
+  builds the message from them, so a model never writes A2UI itself.
 
 ## Go through today
 
@@ -3423,7 +3638,7 @@ the user today, one at a time
 It has two doors: the coach's card on the Goals page and the day's briefing
 on the Agenda. Both draw the same `GoalTodaySessionButton`.
 
-![Go through today](diagrams/goals-18.svg)
+![Go through today](diagrams/goals-20.svg)
 
 <details>
 <summary>Mermaid source</summary>

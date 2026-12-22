@@ -7,8 +7,10 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_health_data_types.dart';
@@ -17,7 +19,9 @@ import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/agents/memory/observation_digest_service.dart';
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
+import 'package:lotti/features/agents/util/text_utils.dart';
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
@@ -32,7 +36,9 @@ import 'package:lotti/features/goals/logic/goal_charter.dart';
 import 'package:lotti/features/goals/logic/goal_checkin_compaction_strategy.dart';
 import 'package:lotti/features/goals/logic/goal_user_voice.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
+import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
+import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
 import 'package:lotti/features/goals/runtime/goal_wake_facts.dart';
 import 'package:lotti/features/goals/service/goal_checkin_compactor.dart';
@@ -42,6 +48,7 @@ import 'package:lotti/features/goals/workflow/goal_agent_strategy.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_workflow.dart';
 import 'package:lotti/features/goals/workflow/goal_criterion_names.dart';
 import 'package:lotti/features/goals/workflow/goal_daily_briefing.dart';
+import 'package:lotti/features/goals/workflow/goal_habit_done_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:lotti/features/goals/workflow/goal_question.dart';
@@ -1360,7 +1367,12 @@ void main() {
       handedOver,
       isNot(contains(GoalAgentToolNames.proposeGoalNextStep)),
     );
-    expect(handedOver, hasLength(goalAgentTools.length - 5));
+    // ...and no habit days were read, so no check-off is proposed blind.
+    expect(
+      handedOver,
+      isNot(contains(GoalAgentToolNames.proposeGoalHabitDone)),
+    );
+    expect(handedOver, hasLength(goalAgentTools.length - 6));
   });
 
   test('a wake compacts pending check-ins and carries the user voice into '
@@ -1499,6 +1511,838 @@ void main() {
     expect(sentFacts, contains('"history": {'));
     expect(sentFacts, contains('"checkIns": 2'));
     expect(sentFacts, contains('"firstLocalDay": "'));
+  });
+
+  group('habit days and check-offs for a named day (ADR 0201)', () {
+    const walk = GoalCriterion.habit(
+      criterionId: 'walk',
+      habitId: 'habit-walk',
+      window: GoalWindow.rollingDays(count: 7),
+      targetCount: 5,
+      title: 'Evening walk',
+    );
+    late MockDomainLogger logger;
+
+    void stubLedger({List<LedgerEntry> open = const []}) => when(
+      () => repository.getProposalLedger(
+        agentId,
+        taskId: agentId,
+        resolvedLimit: goalHabitLedgerDecisions,
+      ),
+    ).thenAnswer((_) async => ProposalLedger(open: open, resolved: const []));
+
+    /// Runs one wake of a goal with [criteria] and [reader] wired, answering
+    /// its first turn with [onFirst]. Answers the FACTS sent and the tools
+    /// offered.
+    Future<({Map<String, dynamic> facts, List<String> offered})> wake(
+      GoalHabitOutcomeReader? reader, {
+      GoalCriterion criteria = walk,
+      Future<void> Function(GoalAgentStrategy strategy)? onFirst,
+    }) async {
+      stubSpec(criteria: criteria);
+      stubGlmResolution();
+      _stubBadPrior(repository, agentId, now);
+      logger = MockDomainLogger();
+      workflow = GoalAgentWorkflow(
+        domainLogger: logger,
+        repository: repository,
+        syncService: syncService,
+        phaseA: GoalAgentPhaseA(
+          repository: repository,
+          syncService: syncService,
+          signalReader: _FakeReader(),
+        ),
+        conversationRepository: conversationRepository,
+        cloudInferenceRepository: cloudInferenceRepository,
+        aiConfigRepository: aiConfigRepository,
+        habitOutcomeReader: reader,
+      );
+      String? facts;
+      List<String>? offered;
+      conversationRepository.sendMessageDelegate =
+          ({
+            required conversationId,
+            required message,
+            required model,
+            required provider,
+            required inferenceRepo,
+            tools,
+            toolChoice,
+            temperature = 0.7,
+            strategy,
+          }) async {
+            if (facts == null) {
+              facts = message;
+              offered = [for (final tool in tools!) tool.function.name];
+              await onFirst?.call(strategy! as GoalAgentStrategy);
+            }
+            return const InferenceUsage(inputTokens: 10, outputTokens: 5);
+          };
+      final result = await run();
+      expect(result.success, isTrue, reason: result.error);
+      final sent = facts!;
+      return (
+        facts: jsonDecode(
+          sent.substring(
+            sent.indexOf('```json\n') + 8,
+            sent.lastIndexOf('\n```'),
+          ),
+        ) as Map<String, dynamic>,
+        offered: offered ?? const <String>[],
+      );
+    }
+
+    test('the model sees each habit over the last days, read for the '
+        "goal's own habits, and is offered the tool to propose a "
+        'check-off', () async {
+      stubLedger();
+      Set<String>? askedFor;
+      (DateTime, DateTime)? range;
+
+      final sent = await wake((habitIds, {required from, required to}) async {
+        askedFor = habitIds;
+        range = (from, to);
+        return {
+          'habit-walk': (
+            outcomes: {DateTime.utc(2026, 8, 8): HabitCompletionType.success},
+            closed: const <DateTime>{},
+          ),
+        };
+      });
+
+      expect(askedFor, {'habit-walk'});
+      // The day of the wake and the three before it: as far back as a
+      // check-in can be told late for.
+      expect(range, (DateTime(2026, 8, 6), now));
+      expect(sent.facts['habitDays'], {
+        'walk': {
+          'title': 'Evening walk',
+          'days': {
+            '2026-08-09': 'open',
+            '2026-08-08': 'done',
+            '2026-08-07': 'open',
+            '2026-08-06': 'open',
+          },
+        },
+      });
+      expect(sent.offered, contains(GoalAgentToolNames.proposeGoalHabitDone));
+    });
+
+    test('a goal without a habit sees no habit days and is not offered the '
+        'tool', () async {
+      stubLedger();
+
+      // Counted, not failed from inside: the wake contains a reader that
+      // throws, so a failure raised there would never reach the test.
+      var read = 0;
+      final noHabit = await wake(
+        (habitIds, {required from, required to}) async {
+          read++;
+          return const {};
+        },
+        criteria: const GoalCriterion.metric(
+          criterionId: 'steps',
+          dataType: 'cumulative_step_count',
+          window: GoalWindow.rollingDays(count: 7),
+          aggregation: GoalAggregation.dailySumThenAverage,
+          target: 10000,
+        ),
+      );
+      expect(noHabit.facts.containsKey('habitDays'), isFalse);
+      expect(
+        noHabit.offered,
+        isNot(contains(GoalAgentToolNames.proposeGoalHabitDone)),
+      );
+      expect(read, 0);
+      verifyNever(
+        () => repository.getProposalLedger(
+          any(),
+          taskId: any(named: 'taskId'),
+          resolvedLimit: any(named: 'resolvedLimit'),
+        ),
+      );
+    });
+
+    test('a wake that cannot read habits sees no habit days and is not '
+        'offered the tool', () async {
+      stubLedger();
+
+      final noReader = await wake(null);
+      expect(noReader.facts.containsKey('habitDays'), isFalse);
+      expect(
+        noReader.offered,
+        isNot(contains(GoalAgentToolNames.proposeGoalHabitDone)),
+      );
+    });
+
+    test('habit days that cannot be read cost the wake the offer, never '
+        'the wake, and the failure is logged', () async {
+      stubLedger();
+      final unreadable = StateError('journal closed');
+
+      final sent = await wake(
+        (habitIds, {required from, required to}) async => throw unreadable,
+      );
+
+      expect(sent.facts.containsKey('habitDays'), isFalse);
+      expect(
+        sent.offered,
+        isNot(contains(GoalAgentToolNames.proposeGoalHabitDone)),
+      );
+      verify(
+        () => logger.error(
+          LogDomain.agentWorkflow,
+          unreadable,
+          message: 'goal habit days unavailable for this wake',
+          stackTrace: any(named: 'stackTrace'),
+          subDomain: any(named: 'subDomain'),
+        ),
+      ).called(1);
+    });
+
+    test(
+      'check-offs for the days the user named wait for the user as one '
+      'pending change on the goal: the wake records nothing itself',
+      () async {
+        stubLedger();
+
+        await wake(
+          (habitIds, {required from, required to}) async => const {},
+          onFirst: (strategy) => strategy.processToolCalls(
+            toolCalls: [
+              toolCall(GoalAgentToolNames.proposeGoalHabitDone, {
+                'criterionId': 'walk',
+                'day': '2026-08-08',
+              }),
+              toolCall(GoalAgentToolNames.proposeGoalHabitDone, {
+                'criterionId': 'walk',
+                'day': '2026-08-06',
+              }, id: 'call-2'),
+            ],
+            manager: conversationManager,
+          ),
+        );
+
+        final proposed = upserts.whereType<ChangeSetEntity>().single;
+        expect(proposed.status, ChangeSetStatus.pending);
+        expect(proposed.taskId, agentId);
+        expect(
+          [for (final item in proposed.items) (item.toolName, item.status)],
+          everyElement((
+            GoalAgentToolNames.proposeGoalHabitDone,
+            ChangeItemStatus.pending,
+          )),
+        );
+        // The day the user spoke of, never the day of the wake (2026-08-09).
+        expect(
+          [for (final item in proposed.items) item.args],
+          [
+            {
+              'habitId': 'habit-walk',
+              'day': '2026-08-08',
+              'title': 'Evening walk',
+            },
+            {
+              'habitId': 'habit-walk',
+              'day': '2026-08-06',
+              'title': 'Evening walk',
+            },
+          ],
+        );
+        expect(
+          proposed.items.first.humanSummary,
+          'Mark done: Evening walk on 2026-08-08',
+        );
+      },
+    );
+
+    group('asked again as the wake stores them', () {
+      LedgerEntry asked(String day, ChangeItemStatus status) => LedgerEntry(
+        changeSetId: 'set-$day',
+        itemIndex: 0,
+        toolName: GoalAgentToolNames.proposeGoalHabitDone,
+        args: {'habitId': 'habit-walk', 'day': day, 'title': 'Evening walk'},
+        humanSummary: 'Mark done: Evening walk on $day',
+        fingerprint: 'fp-$day',
+        status: status,
+        createdAt: DateTime(2026, 8, 9, 8),
+      );
+
+      /// Proposes the 8th, the 7th and the 6th, then lets [afterwards]
+      /// change what the ledger holds before the wake stores them.
+      Future<void> proposeThree(void Function() afterwards) => wake(
+        (habitIds, {required from, required to}) async => const {},
+        onFirst: (strategy) async {
+          await strategy.processToolCalls(
+            toolCalls: [
+              for (final day in ['2026-08-08', '2026-08-07', '2026-08-06'])
+                toolCall(GoalAgentToolNames.proposeGoalHabitDone, {
+                  'criterionId': 'walk',
+                  'day': day,
+                }, id: 'call-$day'),
+            ],
+            manager: conversationManager,
+          );
+          afterwards();
+        },
+      );
+
+      test('a day that got a proposal, or a refusal, while the model ran is '
+          'dropped: a declined day is not offered again', () async {
+        stubLedger();
+
+        await proposeThree(
+          () =>
+              when(
+                () => repository.getProposalLedger(
+                  agentId,
+                  taskId: agentId,
+                  resolvedLimit: goalHabitLedgerDecisions,
+                ),
+              ).thenAnswer(
+                (_) async => ProposalLedger(
+                  open: [asked('2026-08-08', ChangeItemStatus.pending)],
+                  resolved: [asked('2026-08-07', ChangeItemStatus.rejected)],
+                ),
+              ),
+        );
+
+        final proposed = upserts.whereType<ChangeSetEntity>().single;
+        expect(
+          [for (final item in proposed.items) item.args['day']],
+          ['2026-08-06'],
+        );
+      });
+
+      test('when every day was asked meanwhile, nothing is stored', () async {
+        stubLedger();
+
+        await proposeThree(
+          () =>
+              when(
+                () => repository.getProposalLedger(
+                  agentId,
+                  taskId: agentId,
+                  resolvedLimit: goalHabitLedgerDecisions,
+                ),
+              ).thenAnswer(
+                (_) async => ProposalLedger(
+                  open: [
+                    for (final day in [
+                      '2026-08-08',
+                      '2026-08-07',
+                      '2026-08-06',
+                    ])
+                      asked(day, ChangeItemStatus.pending),
+                  ],
+                  resolved: const [],
+                ),
+              ),
+        );
+
+        expect(upserts.whereType<ChangeSetEntity>(), isEmpty);
+      });
+
+      test('when the ledger cannot be read again, none is stored and the '
+          'wake still succeeds', () async {
+        stubLedger();
+        final unreadable = StateError('ledger closed');
+
+        await proposeThree(
+          () => when(
+            () => repository.getProposalLedger(
+              agentId,
+              taskId: agentId,
+              resolvedLimit: goalHabitLedgerDecisions,
+            ),
+          ).thenAnswer((_) async => throw unreadable),
+        );
+
+        expect(upserts.whereType<ChangeSetEntity>(), isEmpty);
+        verify(
+          () => logger.error(
+            LogDomain.agentWorkflow,
+            unreadable,
+            message: 'goal habit proposals not rechecked, none stored',
+            stackTrace: any(named: 'stackTrace'),
+            subDomain: any(named: 'subDomain'),
+          ),
+        ).called(1);
+      });
+    });
+
+    test('a day that already waits for the user reads as proposed, and is '
+        'not proposed a second time', () async {
+      stubLedger(
+        open: [
+          LedgerEntry(
+            changeSetId: 'set-1',
+            itemIndex: 0,
+            toolName: GoalAgentToolNames.proposeGoalHabitDone,
+            args: const {
+              'habitId': 'habit-walk',
+              'day': '2026-08-08',
+              'title': 'Evening walk',
+            },
+            humanSummary: 'Mark done: Evening walk on 2026-08-08',
+            fingerprint: 'fp-1',
+            status: ChangeItemStatus.pending,
+            createdAt: DateTime(2026, 8, 9, 8),
+          ),
+        ],
+      );
+
+      final sent = await wake(
+        (habitIds, {required from, required to}) async => const {},
+        onFirst: (strategy) => strategy.processToolCalls(
+          toolCalls: [
+            toolCall(GoalAgentToolNames.proposeGoalHabitDone, {
+              'criterionId': 'walk',
+              'day': '2026-08-08',
+            }),
+          ],
+          manager: conversationManager,
+        ),
+      );
+
+      expect(
+        ((sent.facts['habitDays'] as Map)['walk'] as Map)['days'],
+        containsPair('2026-08-08', 'proposed'),
+      );
+      expect(upserts.whereType<ChangeSetEntity>(), isEmpty);
+    });
+
+    test(
+      "the read's blocks are stored with the report as the surface that "
+      'draws them, a callout line cleaned like the rest of the read',
+      () async {
+        stubLedger();
+
+        await wake(
+          (habitIds, {required from, required to}) async => const {},
+          onFirst: (strategy) => strategy.processToolCalls(
+            toolCalls: [
+              toolCall(GoalAgentToolNames.updateGoalReport, {
+                'status': strategy.expectedStatus!.name,
+                'oneLiner': 'Three walks this week.',
+                'blocks': [
+                  {
+                    'kind': 'callout',
+                    'tone': 'celebrate',
+                    'text': 'Three in a row on **Evening walk**.',
+                  },
+                  {'kind': 'progress'},
+                ],
+                'report': {
+                  'tldr': 'Three of five walks are done.',
+                  'reflection': '',
+                  'currentPeriod': 'Three walks so far.',
+                  'rollingWindow': 'Over the last 7 days.',
+                  'latestChange': '',
+                  'coverage': '',
+                  'nextActions': {'now': <Object>[], 'later': <Object>[]},
+                },
+              }),
+            ],
+            manager: conversationManager,
+          ),
+        );
+
+        final written = upserts.whereType<AgentReportEntity>().single;
+        final stored = written.provenance[GoalReportProvenanceKeys.surface];
+        expect(
+          stored,
+          goalReportSurface(
+            surfaceId: goalReportSurfaceId,
+            blocks: [
+              (
+                component: GoalBlockComponents.callout,
+                goalId: agentId,
+                text: sanitizeAgentReportText(
+                  'Three in a row on **Evening walk**.',
+                  stripBareIds: true,
+                ),
+                tone: 'celebrate',
+              ),
+              (
+                component: GoalBlockComponents.progress,
+                goalId: agentId,
+                text: null,
+                tone: null,
+              ),
+            ],
+          ).message,
+        );
+        // What the page reads back and draws: both blocks, for this goal.
+        expect(
+          [
+            for (final block in goalSurfaceBlocks(
+              AgentReplySurface.fromJson(stored)!,
+            ))
+              (block.component, block.goalId),
+          ],
+          [
+            (GoalBlockComponents.callout, agentId),
+            (GoalBlockComponents.progress, agentId),
+          ],
+        );
+      },
+    );
+
+    test('a read without blocks stores no surface: words alone', () async {
+      stubLedger();
+
+      await wake(
+        (habitIds, {required from, required to}) async => const {},
+        onFirst: (strategy) => strategy.processToolCalls(
+          toolCalls: [
+            toolCall(GoalAgentToolNames.updateGoalReport, {
+              'status': strategy.expectedStatus!.name,
+              'oneLiner': 'Three walks this week.',
+              'report': {
+                'tldr': 'Three of five walks are done.',
+                'reflection': '',
+                'currentPeriod': 'Three walks so far.',
+                'rollingWindow': 'Over the last 7 days.',
+                'latestChange': '',
+                'coverage': '',
+                'nextActions': {'now': <Object>[], 'later': <Object>[]},
+              },
+            }),
+          ],
+          manager: conversationManager,
+        ),
+      );
+
+      expect(
+        upserts.whereType<AgentReportEntity>().single.provenance,
+        isNot(contains(GoalReportProvenanceKeys.surface)),
+      );
+    });
+  });
+
+  group('a check-in filed under the day it names (ADR 0201)', () {
+    late List<(String, DateTime)> filed;
+    late List<String> compacted;
+
+    /// Runs one wake over [sources], each compacted into a summary about
+    /// [aboutDays] (by entry id). With [alreadySummarised], every source
+    /// already has that summary from an earlier wake, its words unchanged,
+    /// made when the recording was at [summarisedAt] (by entry id; its
+    /// present time otherwise). With [reply], the wake answers a chat
+    /// message instead of running quietly. Answers the FACTS sent.
+    Future<Map<String, dynamic>> wake(
+      List<GoalCheckInSource> sources, {
+      required Map<String, List<DateTime>> aboutDays,
+      GoalCheckInDayFiler? filer,
+      bool wired = true,
+      bool alreadySummarised = false,
+      Map<String, DateTime> summarisedAt = const {},
+      bool reply = false,
+    }) async {
+      stubSpec(
+        criteria: const GoalCriterion.habit(
+          criterionId: 'walk',
+          habitId: 'habit-walk',
+          window: GoalWindow.rollingDays(count: 7),
+          targetCount: 5,
+          title: 'Evening walk',
+        ),
+      );
+      stubGlmResolution();
+      _stubBadPrior(repository, agentId, now);
+      filed = [];
+      compacted = [];
+      final written = <AgentDomainEntity>[];
+      final compactor = MockGoalCheckInCompactor();
+      // As the real compactor stores it: the summary is read back from the
+      // agent's own messages.
+      GoalCheckInSummary store({
+        required String entryId,
+        required DateTime recordedAt,
+        required String sourceDigest,
+      }) {
+        final summary = GoalCheckInSummary(
+          id: goalCheckInSummaryId(agentId, entryId),
+          sourceEntryId: entryId,
+          recordedAt: recordedAt,
+          whatHappened: 'Walked.',
+          sourceDigest: sourceDigest,
+          aboutDays: aboutDays[entryId] ?? const [],
+        );
+        written.add(
+          AgentDomainEntity.agentMessage(
+            id: summary.id,
+            agentId: agentId,
+            threadId: summary.id,
+            kind: AgentMessageKind.action,
+            createdAt: recordedAt,
+            vectorClock: null,
+            metadata: const AgentMessageMetadata(
+              toolName: goalCheckInSummaryToolName,
+            ),
+            contentEntryId: '${summary.id}:payload',
+          ),
+        );
+        when(() => repository.getEntity('${summary.id}:payload')).thenAnswer(
+          (_) async => AgentDomainEntity.agentMessagePayload(
+            id: '${summary.id}:payload',
+            agentId: agentId,
+            createdAt: recordedAt,
+            vectorClock: null,
+            content: summary.toContent(),
+          ),
+        );
+        return summary;
+      }
+
+      if (alreadySummarised) {
+        for (final source in sources) {
+          store(
+            entryId: source.entryId,
+            recordedAt: summarisedAt[source.entryId] ?? source.recordedAt,
+            sourceDigest: goalCheckInSourceDigest(source.text),
+          );
+        }
+      }
+      when(
+        () => compactor.compact(
+          agentId: any(named: 'agentId'),
+          entryId: any(named: 'entryId'),
+          recordedAt: any(named: 'recordedAt'),
+          transcript: any(named: 'transcript'),
+          goalStatement: any(named: 'goalStatement'),
+          model: any(named: 'model'),
+          provider: any(named: 'provider'),
+          weight: any(named: 'weight'),
+        ),
+      ).thenAnswer((invocation) async {
+        final entryId = invocation.namedArguments[#entryId] as String;
+        compacted.add(entryId);
+        return store(
+          entryId: entryId,
+          recordedAt: invocation.namedArguments[#recordedAt] as DateTime,
+          sourceDigest: goalCheckInSourceDigest(
+            invocation.namedArguments[#transcript] as String,
+            weight: invocation.namedArguments[#weight] as GoalCheckInWeight,
+          ),
+        );
+      });
+      when(
+        () => repository.getEntitiesByAgentIdAndSubtype(
+          agentId,
+          type: any(named: 'type'),
+          subtype: any(named: 'subtype'),
+        ),
+      ).thenAnswer((_) async => written);
+      workflow = GoalAgentWorkflow(
+        domainLogger: MockDomainLogger(),
+        repository: repository,
+        syncService: syncService,
+        phaseA: GoalAgentPhaseA(
+          repository: repository,
+          syncService: syncService,
+          signalReader: _FakeReader(),
+        ),
+        conversationRepository: conversationRepository,
+        cloudInferenceRepository: cloudInferenceRepository,
+        aiConfigRepository: aiConfigRepository,
+        checkInCompactor: compactor,
+        checkInSourceReader: (_) async => sources,
+        checkInDayFiler: !wired
+            ? null
+            : filer ??
+                  (source, day) async {
+                    filed.add((source.entryId, day));
+                    return true;
+                  },
+      );
+      String? facts;
+      conversationRepository.sendMessageDelegate =
+          ({
+            required conversationId,
+            required message,
+            required model,
+            required provider,
+            required inferenceRepo,
+            tools,
+            toolChoice,
+            temperature = 0.7,
+            strategy,
+          }) async {
+            facts ??= message;
+            if (reply) {
+              await (strategy! as GoalAgentStrategy).processToolCalls(
+                toolCalls: [
+                  toolCall(GoalAgentToolNames.replyToUser, {
+                    'message': 'The current numbers are in the report.',
+                  }),
+                ],
+                manager: conversationManager,
+              );
+            }
+            return const InferenceUsage(inputTokens: 10, outputTokens: 5);
+          };
+      final result = reply
+          ? await withClock(
+              fixedClock,
+              () => workflow.execute(
+                agentIdentity: identity,
+                runKey: 'reply-1',
+                triggerTokens: const {},
+                threadId: 'reply-1',
+                pendingUserMessage: 'How am I doing?',
+                chatMessageId: 'chat-source',
+              ),
+            )
+          : await run();
+      expect(result.success, isTrue, reason: result.error);
+      final sent = facts!;
+      if (!sent.contains('```json\n')) return const {};
+      return jsonDecode(
+        sent.substring(
+          sent.indexOf('```json\n') + 8,
+          sent.lastIndexOf('\n```'),
+        ),
+      ) as Map<String, dynamic>;
+    }
+
+    // Recorded on the day of the wake, Sunday 2026-08-09.
+    GoalCheckInSource source(String id, {DateTime? filedDay}) =>
+        GoalCheckInSource(
+          entryId: id,
+          recordedAt: DateTime(2026, 8, 9, 8),
+          text: 'Walked, as told in $id.',
+          filedDay: filedDay,
+        );
+
+    List<Object?> aboutLocalDays(Map<String, dynamic> facts, String entryId) {
+      final entries = (facts['userVoice'] as Map)['entries'] as List;
+      final entry = entries.cast<Map<String, dynamic>>().singleWhere(
+        (entry) => entry['sourceEntryId'] == entryId,
+      );
+      return (entry['aboutLocalDays'] as List?) ?? const [];
+    }
+
+    test('words about one earlier day file the recording under that day; '
+        'words about several days, about the recording day, or about no '
+        'day leave it where it was made', () async {
+      final facts = await wake(
+        [
+          source('one-day'),
+          source('two-days'),
+          source('same-day'),
+          source('no-day'),
+        ],
+        aboutDays: {
+          'one-day': [DateTime(2026, 8, 7)],
+          'two-days': [DateTime(2026, 8, 7), DateTime(2026, 8, 8)],
+          'same-day': [DateTime(2026, 8, 9)],
+        },
+      );
+
+      expect(filed, [('one-day', DateTime(2026, 8, 7))]);
+      // The agent is still told every day the words name: it proposes a
+      // check-off for each, and asks when it cannot tell.
+      expect(aboutLocalDays(facts, 'two-days'), ['2026-08-07', '2026-08-08']);
+      expect(aboutLocalDays(facts, 'no-day'), isEmpty);
+    });
+
+    test('a recording the user already filed is never refiled, and the day '
+        'they chose is a day it is about whatever its words say', () async {
+      final facts = await wake(
+        [source('by-hand', filedDay: DateTime.utc(2026, 8, 6))],
+        aboutDays: {
+          'by-hand': [DateTime(2026, 8, 8)],
+        },
+      );
+
+      expect(filed, isEmpty);
+      expect(aboutLocalDays(facts, 'by-hand'), ['2026-08-06', '2026-08-08']);
+    });
+
+    test('a recording that could not be filed is still read by the '
+        'wake', () async {
+      final failed = await wake(
+        [source('one-day')],
+        aboutDays: {
+          'one-day': [DateTime(2026, 8, 7)],
+        },
+        filer: (source, day) async => throw StateError('journal closed'),
+      );
+      expect(aboutLocalDays(failed, 'one-day'), ['2026-08-07']);
+    });
+
+    test('a recording whose filing failed after its summary was stored is '
+        'filed by a later wake, without paying for its summary again; one '
+        'filed since is left alone', () async {
+      await wake(
+        [
+          source('one-day'),
+          source('filed-since', filedDay: DateTime.utc(2026, 8, 7)),
+          source('two-days'),
+        ],
+        aboutDays: {
+          'one-day': [DateTime(2026, 8, 7)],
+          'filed-since': [DateTime(2026, 8, 8)],
+          'two-days': [DateTime(2026, 8, 7), DateTime(2026, 8, 8)],
+        },
+        alreadySummarised: true,
+      );
+
+      expect(compacted, isEmpty);
+      expect(filed, [('one-day', DateTime(2026, 8, 7))]);
+    });
+
+    test('a wake that answers the user retries a failed filing too, and '
+        'asks no model for a summary', () async {
+      await wake(
+        [source('one-day')],
+        aboutDays: {
+          'one-day': [DateTime(2026, 8, 7)],
+        },
+        alreadySummarised: true,
+        reply: true,
+      );
+
+      expect(compacted, isEmpty);
+      expect(filed, [('one-day', DateTime(2026, 8, 7))]);
+    });
+
+    test('a recording moved to another day since its summary is summarised '
+        'again before it is filed: its days were worked out from the old '
+        'day. A new time on the same day changes nothing', () async {
+      await wake(
+        [source('moved-a-day'), source('moved-an-hour')],
+        aboutDays: {
+          'moved-a-day': [DateTime(2026, 8, 7)],
+          'moved-an-hour': [DateTime(2026, 8, 7)],
+        },
+        alreadySummarised: true,
+        summarisedAt: {
+          'moved-a-day': DateTime(2026, 8, 8, 8),
+          'moved-an-hour': DateTime(2026, 8, 9, 6),
+        },
+      );
+
+      expect(compacted, ['moved-a-day']);
+      expect(filed, [
+        ('moved-an-hour', DateTime(2026, 8, 7)),
+        ('moved-a-day', DateTime(2026, 8, 7)),
+      ]);
+    });
+
+    test('a wake with no way to file still reads the recording', () async {
+      final unwired = await wake(
+        [source('one-day')],
+        aboutDays: {
+          'one-day': [DateTime(2026, 8, 7)],
+        },
+        wired: false,
+      );
+      expect(aboutLocalDays(unwired, 'one-day'), ['2026-08-07']);
+      expect(filed, isEmpty);
+    });
   });
 
   group('criterion names', () {
@@ -4105,14 +4949,16 @@ void main() {
           // A scheduled wake has no message waiting, so the reply tool —
           // whose output persistence would discard — is withheld; with no
           // new check-in there is nothing to ask about either (ADR 0146),
-          // and with no tasks read no next step to propose (ADR 0194).
-          expect(tools, hasLength(goalAgentTools.length - 3));
+          // and with no tasks read no next step to propose (ADR 0194), nor,
+          // with no habit days read, a check-off (ADR 0201).
+          expect(tools, hasLength(goalAgentTools.length - 4));
           expect(
             [for (final tool in tools!) tool.function.name],
             isNot(
               anyOf(
                 contains(GoalAgentToolNames.replyToUser),
                 contains(GoalAgentToolNames.askGoalQuestion),
+                contains(GoalAgentToolNames.proposeGoalHabitDone),
               ),
             ),
           );

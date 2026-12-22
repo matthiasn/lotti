@@ -4,6 +4,33 @@ part of 'goal_agent_workflow.dart';
 /// wake runs them: resolve the spec, derive the facts, gather the ads,
 /// compose the FACTS block, then choose the strategy and the tools.
 extension _GoalWakePhases on GoalAgentWorkflow {
+  /// Whether a nudge row belongs in THIS wake's view: rows from another
+  /// spec version are invisible (they neither count as fresh actives nor
+  /// enter the reuse pool), except dismissals — the user's quiet window
+  /// binds the whole goal. Legacy rows without provenance pass.
+  bool _specScopedRow(GoalNudgeEntity nudge, String versionId) {
+    if (nudge.status == NudgeStatus.dismissed) return true;
+    final origin = nudge.provenance['specVersionId'];
+    return origin == null || origin == versionId;
+  }
+
+  /// Whether the deterministic facts permit ad activity at all: offTrack
+  /// always; atRisk on the first evaluation or a worsening trend (policy
+  /// rows P4/P5 plus the initial-goal acknowledgement). Every other status
+  /// forbids ads — succeeding, recovering or data-gapped users are never
+  /// chided.
+  bool _adsEligible(GoalWakeFacts facts, List<GoalProgressEntity> priors) =>
+      automaticGoalAdEligible(facts, priors);
+
+  bool _isCooldownRefusal(String? message) {
+    if (message == null) return false;
+    final normalized = message.toLowerCase();
+    return normalized.contains('cooldown') &&
+        RegExp(
+          r"\b(?:can't|cannot|unable|refuse|blocked|no banner)\b",
+        ).hasMatch(normalized);
+  }
+
   /// The spec version this wake evaluates — re-pointed at the version that
   /// armed a delayed escalation — or the result that ends the wake before any
   /// message or model spend.
@@ -324,6 +351,83 @@ extension _GoalWakePhases on GoalAgentWorkflow {
     }
   }
 
+  /// The goal's habits over the last days ([goalHabitDays]), or null for a
+  /// goal without a habit and without a reader. Contained like `work`:
+  /// days that cannot be read cost this wake the offer to propose a
+  /// check-off, never the wake.
+  Future<GoalHabitDays?> _habitDays(
+    String agentId,
+    GoalSpecVersionEntity version,
+    DateTime now,
+  ) async {
+    final reader = _habitOutcomeReader;
+    final habits = goalHabitCriteria(version.criteria);
+    if (reader == null || habits.isEmpty) return null;
+    try {
+      final ledger = await _habitLedger(agentId);
+      return goalHabitDays(
+        criteria: version.criteria,
+        recorded: await reader(
+          {for (final habit in habits.values) habit.habitId},
+          from: goalCheckInDayChoices(now).last,
+          to: now,
+        ),
+        names: await _criterionNames(version.criteria),
+        proposals: [...ledger.open, ...ledger.resolved],
+        now: now,
+      );
+    } catch (error, stackTrace) {
+      logError(
+        'goal habit days unavailable for this wake',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
+
+  /// The goal's proposals as the habit days read them. A refusal has to
+  /// outlast every decision made since for the four days a day can be
+  /// proposed, so this reads further back than the 50 decisions a card
+  /// lists: as many as the change sets it fetches.
+  Future<ProposalLedger> _habitLedger(String agentId) =>
+      _repository.getProposalLedger(
+        agentId,
+        taskId: agentId,
+        resolvedLimit: goalHabitLedgerDecisions,
+      );
+
+  /// The habit check-offs of [proposals] still open to be asked. They were
+  /// checked against the days the wake was shown as it began; one whose day
+  /// got a proposal, or a refusal, while the model ran is dropped, so a
+  /// declined day is not offered again. Contained: a proposal is optional,
+  /// the wake is not.
+  Future<List<GoalHabitDoneProposal>> _habitProposalsStillOpen(
+    String agentId,
+    List<GoalHabitDoneProposal> proposals,
+  ) async {
+    if (proposals.isEmpty) return const [];
+    try {
+      final ledger = await _habitLedger(agentId);
+      final asked = goalHabitDaysAsked([...ledger.open, ...ledger.resolved]);
+      return [
+        for (final proposal in proposals)
+          if (!asked.containsKey((
+            proposal.habitId,
+            goalDayKey(proposal.day),
+          )))
+            proposal,
+      ];
+    } on Object catch (error, stackTrace) {
+      logError(
+        'goal habit proposals not rechecked, none stored',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const [];
+    }
+  }
+
   /// Whether this wake may propose a next step ([goalNextStepAllowed]).
   /// Contained: a proposal is optional, the wake is not.
   Future<bool> _nextStepAllowed(
@@ -369,6 +473,7 @@ extension _GoalWakePhases on GoalAgentWorkflow {
     Map<String, Object?>? charter,
     Map<String, Object?>? knowledge,
     Map<String, Object?>? work,
+    Map<String, Object?>? habitDays,
     GoalBriefingLanguage? language,
   }) async {
     final renderedFacts = _factsRenderer.render(
@@ -394,6 +499,7 @@ extension _GoalWakePhases on GoalAgentWorkflow {
       charter: charter,
       knowledge: knowledge,
       work: work,
+      habitDays: habitDays,
       language: language,
     );
     var factsBlock = pendingUserMessage == null
@@ -437,6 +543,7 @@ extension _GoalWakePhases on GoalAgentWorkflow {
     required bool overdueEscalation,
     required String? userMessage,
     Set<String> unreflectedCheckInIds = const {},
+    GoalHabitDays? habitDays,
   }) {
     // The ids retire/rerun may legally reference: exactly what the FACTS
     // block offered (active ads + the reusable library).
@@ -472,6 +579,7 @@ extension _GoalWakePhases on GoalAgentWorkflow {
       memorySearcher: _memorySearch.forAgent(agentId),
       userMessage: userMessage,
       unreflectedCheckInIds: unreflectedCheckInIds,
+      habitDays: habitDays,
     );
   }
 
@@ -487,6 +595,7 @@ extension _GoalWakePhases on GoalAgentWorkflow {
     required String? pendingUserMessage,
     bool questionAllowed = false,
     bool nextStepAllowed = false,
+    bool habitDoneAllowed = false,
   }) {
     // A tool that is not on the wire cannot be called. The deterministic tier
     // already decides whether a banner is permitted (`automaticGoalAdEligible`
@@ -531,7 +640,10 @@ extension _GoalWakePhases on GoalAgentWorkflow {
             // Offered only while the goal has no next step and none waits
             // for the user (`goalNextStepAllowed`).
             (nextStepAllowed ||
-                tool.function.name != GoalAgentToolNames.proposeGoalNextStep))
+                tool.function.name != GoalAgentToolNames.proposeGoalNextStep) &&
+            // Offered only on a wake that was shown the goal's habit days.
+            (habitDoneAllowed ||
+                tool.function.name != GoalAgentToolNames.proposeGoalHabitDone))
           tool,
     ];
   }

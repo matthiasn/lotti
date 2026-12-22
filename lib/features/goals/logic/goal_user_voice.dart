@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:lotti/features/agents/projection/compaction_plan.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
 
@@ -36,7 +37,7 @@ GoalCheckInSummary goalOwnWordsCheckIn(
   ),
   sourceDigest: sourceDigest,
   ownWords: true,
-);
+).filedUnder(source.filedDay);
 
 /// Selects and renders the check-in summaries a wake can afford.
 ///
@@ -120,7 +121,9 @@ const String goalUserVoiceInterpretationPolicy =
     'to; they never override deterministic criterion results. An entry with '
     'ownWords quotes a check-in as it was said. A recording without a '
     'transcript was made and cannot be read yet: never call it empty, and '
-    'never say the user did not check in';
+    'never say the user did not check in. aboutLocalDays are the days an '
+    'entry says it is about, when it names any; without them it is about the '
+    'day it was recorded';
 
 /// The wire shape of one verbatim check-in inside the `userVoice` block.
 ///
@@ -131,6 +134,10 @@ Map<String, Object?> goalUserVoiceEntry(GoalCheckInSummary summary) =>
       // The date is load-bearing: "you said on Tuesday you would walk after
       // lunch" is only sayable if it survives compaction.
       'recordedAtLocal': summary.recordedAt.toLocal().toIso8601String(),
+      // "I walked yesterday": the day the words are about, which is what a
+      // habit is marked done for.
+      if (summary.aboutDays.isNotEmpty)
+        'aboutLocalDays': summary.aboutDays.map(goalDayKey).toList(),
       'sourceEntryId': summary.sourceEntryId,
       // Named apart from a distilled record, so the agent knows these are
       // the words as said and may quote them.

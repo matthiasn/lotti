@@ -960,6 +960,35 @@ void main() {
       expect(countedOnly.refreshes, isEmpty);
       expect(countedOnly.stale, isEmpty);
     });
+
+    test('on a goal that counts a habit refreshes the report at once too: '
+        '"I walked yesterday" is a day to offer to mark done, and the '
+        'offer is no use a day later (ADR 0201)', () async {
+      const walk = GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'habit-walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 5,
+      );
+      final habitVersion = specVersion.copyWith(criteria: walk);
+
+      final told = await tick(
+        version: habitVersion,
+        triggerTokens: const {goalRow},
+      );
+      expect(told.refreshes, [agentId]);
+      expect(told.stale, ['stale:$agentId']);
+
+      refreshRequests.clear();
+      events.clear();
+      // Anything else that wakes the tick is still the no-op it was.
+      final other = await tick(
+        version: habitVersion,
+        triggerTokens: const {'other'},
+      );
+      expect(other.refreshes, isEmpty);
+      expect(other.stale, isEmpty);
+    });
   });
 
   test('a goal holding a criterion this build cannot read is never judged '

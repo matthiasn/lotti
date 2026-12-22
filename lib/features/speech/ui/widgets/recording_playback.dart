@@ -19,13 +19,19 @@ import 'package:material_ui/material_ui.dart';
 /// and has not finished; when it finishes, or another recording starts, it
 /// folds back. One player for the app, so only one row is ever open.
 class RecordingPlayback extends ConsumerWidget {
-  const new(this.audio, {super.key});
+  const new(this.audio, {this.trailing, super.key});
 
   final JournalAudio audio;
+
+  /// A quiet action of the row beside *Play audio*: after it while there is
+  /// room, under it on a narrow row or at large text, and under the open
+  /// player.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = audio.meta.id;
+    final trailing = this.trailing;
     // Open while this recording is the one the player holds and has not run
     // to its end: a finished recording folds back to its glyph.
     final isOpen = ref.watch(
@@ -42,15 +48,30 @@ class RecordingPlayback extends ConsumerWidget {
       duration: MotionDurations.medium1,
       curve: MotionCurves.standard,
       alignment: AlignmentDirectional.topStart,
-      child: isOpen
-          ? Padding(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isOpen)
+            Padding(
               padding: EdgeInsets.only(bottom: tokens.spacing.step2),
               child: AudioPlayerWidget(
                 audio,
                 key: ValueKey('recording-player-$id'),
               ),
-            )
-          : _PlayAction(audio: audio),
+            ),
+          // A Wrap, so each action keeps its own width and the second
+          // drops to a line of its own rather than squeezing the first.
+          Wrap(
+            spacing: tokens.spacing.step4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (!isOpen) _PlayAction(audio: audio),
+              ?trailing,
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -67,26 +88,23 @@ class _PlayAction extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final id = audio.meta.id;
 
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: DesignSystemButton(
-        key: ValueKey('recording-playback-play-$id'),
-        label: context.messages.audioPlayerPlay,
-        leadingIcon: LottiIcons.playCircled,
-        variant: DesignSystemButtonVariant.tertiary,
-        // The caption tier of the row's other actions: visually light, the
-        // owner's ask — the words stay the loudest thing in the row.
-        size: DesignSystemButtonSize.dense,
-        alignsLabelToLeadingEdge: true,
-        semanticsLabel:
-            '${context.messages.audioPlayerPlay}, '
-            '${formatElapsed(audio.data.duration)}',
-        onPressed: () async {
-          await ref
-              .read(audioPlayerControllerProvider.notifier)
-              .playAudioNote(audio);
-        },
-      ),
+    return DesignSystemButton(
+      key: ValueKey('recording-playback-play-$id'),
+      label: context.messages.audioPlayerPlay,
+      leadingIcon: LottiIcons.playCircled,
+      variant: DesignSystemButtonVariant.tertiary,
+      // The caption tier of the row's other actions: visually light, the
+      // owner's ask — the words stay the loudest thing in the row.
+      size: DesignSystemButtonSize.dense,
+      alignsLabelToLeadingEdge: true,
+      semanticsLabel:
+          '${context.messages.audioPlayerPlay}, '
+          '${formatElapsed(audio.data.duration)}',
+      onPressed: () async {
+        await ref
+            .read(audioPlayerControllerProvider.notifier)
+            .playAudioNote(audio);
+      },
     );
   }
 }

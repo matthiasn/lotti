@@ -290,6 +290,100 @@ void main() {
     },
   );
 
+  test('marking an earlier day done writes that day, checked against that '
+      "day's own entries: the write an accepted proposal and the top card "
+      'share', () async {
+    final now = DateTime(2026, 8, 11, 9, 15);
+    final ranges = <(DateTime, DateTime)>[];
+    when(
+      () => journalDb.getHabitCompletionsByHabitIdIncludingPrivate(
+        habitId: 'walk',
+        rangeStart: any(named: 'rangeStart'),
+        rangeEnd: any(named: 'rangeEnd'),
+      ),
+    ).thenAnswer((invocation) async {
+      ranges.add((
+        invocation.namedArguments[#rangeStart] as DateTime,
+        invocation.namedArguments[#rangeEnd] as DateTime,
+      ));
+      return [];
+    });
+
+    // A local calendar day, as a proposal's `YYYY-MM-DD` parses to.
+    final result = await withClock(
+      Clock.fixed(now),
+      () => service.markDoneIfOpen(
+        agentId: 'goal-1',
+        habitId: 'walk',
+        day: DateTime(2026, 8, 8),
+      ),
+    );
+
+    expect(result, GoalHabitWriteResult.saved);
+    final written =
+        verify(
+              () => persistenceLogic.createHabitCompletionEntry(
+                data: captureAny(named: 'data'),
+                habitDefinition: habit,
+                comment: '',
+                precondition: any(named: 'precondition', that: isNotNull),
+              ),
+            ).captured.single
+            as HabitCompletionData;
+    expect(written.completionType, HabitCompletionType.success);
+    expect(
+      (written.dateFrom.year, written.dateFrom.month, written.dateFrom.day),
+      (2026, 8, 8),
+    );
+    expect(ranges.single, (
+      DateTime.utc(2026, 8, 7),
+      DateTime.utc(2026, 8, 10),
+    ));
+  });
+
+  group('canRecord', () {
+    final now = DateTime(2026, 8, 11, 9);
+    Future<bool> can(String habitId, DateTime day) => withClock(
+      Clock.fixed(now),
+      () => service.canRecord(habitId: habitId, day: day),
+    );
+
+    test('says yes for an active habit on a day up to today', () async {
+      expect(await can('walk', DateTime(2026, 8, 8)), isTrue);
+      expect(await can('walk', DateTime(2026, 8, 11)), isTrue);
+    });
+
+    test('says no for a day ahead, a day before the habit began, and a '
+        'habit that is paused or gone', () async {
+      expect(await can('walk', DateTime(2026, 8, 12)), isFalse);
+
+      when(() => journalDb.getHabitById('late')).thenAnswer(
+        (_) async => habit.copyWith(
+          id: 'late',
+          activeFrom: DateTime(2026, 8, 10),
+        ),
+      );
+      expect(await can('late', DateTime(2026, 8, 9)), isFalse);
+      expect(await can('late', DateTime(2026, 8, 10)), isTrue);
+
+      when(
+        () => journalDb.getHabitById('paused'),
+      ).thenAnswer((_) async => habit.copyWith(id: 'paused', active: false));
+      expect(await can('paused', DateTime(2026, 8, 8)), isFalse);
+
+      when(() => journalDb.getHabitById('gone')).thenAnswer((_) async => null);
+      expect(await can('gone', DateTime(2026, 8, 8)), isFalse);
+    });
+  });
+
+  test('knowsHabit tells a habit this device holds from one it does not, so '
+      'a proposal for one still syncing is not retracted', () async {
+    when(() => journalDb.getHabitById('gone')).thenAnswer((_) async => null);
+
+    expect(await service.knowsHabit('walk'), isTrue);
+    expect(await service.knowsHabit('gone'), isFalse);
+  });
+
   test('historical corrections get distinct data timestamps so switching '
       'back to an earlier outcome can persist', () async {
     for (final now in [

@@ -91,6 +91,10 @@ String? localizedChangeSummary(
   'propose_goal_next_step' => messages.goalNextStepProposalSummary(
     _string(args['title'], fallback: '?'),
   ),
+  'propose_goal_habit_done' => messages.goalHabitDoneProposalSummary(
+    _string(args['title'], fallback: '?'),
+    _proposedDay(messages, args['day']),
+  ),
 
   ProjectAgentToolNames.recommendNextSteps => _recommendNextSteps(
     messages,
@@ -347,6 +351,15 @@ String _dueDate(AppLocalizations messages, Object? raw) {
   final text = raw.toString();
   if (!isValidDueDateWireValue(text)) return text;
   return DateFormat.yMMMd(messages.localeName).format(DateTime.parse(text));
+}
+
+/// A proposal's `YYYY-MM-DD` day with its weekday, so the day the user is
+/// asked about cannot be mistaken for another.
+String _proposedDay(AppLocalizations messages, Object? raw) {
+  final day = raw is String ? DateTime.tryParse(raw) : null;
+  return day == null
+      ? '?'
+      : DateFormat.MMMMEEEEd(messages.localeName).format(day);
 }
 
 String? _followUp(AppLocalizations messages, Map<String, dynamic> args) {

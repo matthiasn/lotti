@@ -104,6 +104,29 @@ void main() {
     expect(find.byType(AudioPlayerWidget), findsOneWidget);
   });
 
+  testWidgets('a recording filed under the reflected day plays there, and '
+      'no longer under the day it was made', (tester) async {
+    final toldLate = audio('told-late', today);
+    final filed = toldLate.copyWith(
+      data: toldLate.data.copyWith(
+        referencedDay: DateTime.utc(
+          yesterday.year,
+          yesterday.month,
+          yesterday.day,
+        ),
+      ),
+    );
+
+    await pump(tester, day: yesterday, entries: [filed]);
+    await tester.pump();
+    expect(find.byType(AudioPlayerWidget), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester, day: today, entries: [filed]);
+    await tester.pump();
+    expect(find.byType(AudioPlayerWidget), findsNothing);
+  });
+
   testWidgets('a deleted recording is not offered for playback', (
     tester,
   ) async {

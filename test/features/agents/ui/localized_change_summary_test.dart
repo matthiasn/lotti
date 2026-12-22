@@ -1072,6 +1072,31 @@ void main() {
     );
   });
 
+  test('a proposed habit check-off names the habit and the day it is for, '
+      "with its weekday, in the reader's language", () {
+    // 2027-03-03 is a Wednesday: the day the user spoke of, never today.
+    const args = {
+      'habitId': 'habit-walk',
+      'day': '2027-03-03',
+      'title': 'Evening walk',
+    };
+    expect(
+      localizedChangeSummary(en, 'propose_goal_habit_done', args),
+      'Mark done: Evening walk, Wednesday, March 3',
+    );
+    expect(
+      localizedChangeSummary(de, 'propose_goal_habit_done', args),
+      'Als erledigt markieren: Evening walk, Mittwoch, 3. März',
+    );
+    // A malformed item still renders a row the user can decline.
+    expect(
+      localizedChangeSummary(en, 'propose_goal_habit_done', const {
+        'day': 'yesterday',
+      }),
+      'Mark done: ?, ?',
+    );
+  });
+
   group('goal revision proposals', () {
     test('the structured changes render localized, joined and in order', () {
       final args = {

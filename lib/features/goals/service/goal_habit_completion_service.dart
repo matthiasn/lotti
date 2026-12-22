@@ -61,6 +61,24 @@ class GoalHabitCompletionService {
             ));
   }
 
+  /// Whether [habitId] can take a completion for [day] at all
+  /// ([isRecordableDay]): false also for a habit that no longer exists. What
+  /// an accepted proposal asks before it writes, so one that can never
+  /// apply is told apart from a write that failed.
+  Future<bool> canRecord({
+    required String habitId,
+    required DateTime day,
+  }) async {
+    final habitDefinition = await journalDb.getHabitById(habitId);
+    return habitDefinition != null &&
+        isRecordableDay(habitDefinition, day: day, now: clock.now());
+  }
+
+  /// Whether [habitId] is a habit this device holds: one made on another
+  /// device may not have synced here yet.
+  Future<bool> knowsHabit(String habitId) async =>
+      await journalDb.getHabitById(habitId) != null;
+
   /// A quick action may only fill an open day. Read the winner inside
   /// the insert transaction so a synced decision takes precedence.
   Future<GoalHabitWriteResult> markDoneIfOpen({

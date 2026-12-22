@@ -14,6 +14,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
+import 'package:lotti/features/goals/ui/checkins/goal_checkin_duration.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_timeline.dart';
 import 'package:lotti/features/speech/ui/widgets/recording_playback.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
@@ -127,6 +128,71 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a recording filed under an earlier day sits under that day '
+      'and says when it was recorded; one on its own day shows its time '
+      'alone', (tester) async {
+    final handle = tester.ensureSemantics();
+    final late = audio('late', today, transcript: 'I walked on Sunday.');
+    final filed = late.copyWith(
+      data: late.data.copyWith(referencedDay: DateTime.utc(2026, 8, 16)),
+    );
+    final plain = audio(
+      'plain',
+      today.add(const Duration(hours: 1)),
+      transcript: 'Walked this morning.',
+    );
+    await pump(tester, [GoalAudioCheckIn(plain), GoalAudioCheckIn(filed)]);
+
+    // Its own day's card, by date, below today's.
+    final lateRow = find.byKey(const ValueKey('goal-checkin-row-late'));
+    final plainRow = find.byKey(const ValueKey('goal-checkin-row-plain'));
+    expect(
+      tester.getTopLeft(find.text('Sunday, August 16')).dy,
+      allOf(
+        greaterThan(tester.getTopLeft(plainRow).dy),
+        lessThan(tester.getTopLeft(lateRow).dy),
+      ),
+    );
+    expect(
+      find.descendant(
+        of: lateRow,
+        matching: find.textContaining('Recorded Aug 18, 09:00'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('Recorded Aug 18, 09:00.*walked on Sunday')),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(of: plainRow, matching: find.textContaining('Recorded')),
+      findsNothing,
+    );
+    // Either can be filed under another day from its row.
+    expect(find.byKey(const ValueKey('goal-checkin-day-late')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('goal-checkin-day-plain')),
+      findsOneWidget,
+    );
+    // On the play line, under the time the check-in counts for: beside
+    // that chip it took its width from every line of the words.
+    final dayControl = tester.getRect(
+      find.byKey(const ValueKey('goal-checkin-day-plain')),
+    );
+    final play = tester.getRect(
+      find.byKey(const ValueKey('recording-playback-play-plain')),
+    );
+    final chip = tester.getRect(
+      find.descendant(
+        of: plainRow,
+        matching: find.byType(GoalCheckInTimeChip),
+      ),
+    );
+    expect(dayControl.center.dy, moreOrLessEquals(play.center.dy, epsilon: 1));
+    expect(dayControl.top, greaterThanOrEqualTo(chip.bottom));
+    handle.dispose();
   });
 
   testWidgets('a row speaks as one sentence with its words, as a person row '

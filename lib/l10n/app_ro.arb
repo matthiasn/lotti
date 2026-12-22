@@ -595,7 +595,6 @@
   "agentTokenUsageThoughtsTokens": "Gânduri",
   "agentTokenUsageTotalTokens": "Total",
   "agentTokenUsageWakeCount": "Treziri",
-  "agentToolGoalRevisionLabel": "Propunere de revizuire a obiectivului",
   "agentUpdateIntervalDaily": "O dată pe zi",
   "agentUpdateIntervalDecrease": "Actualizați mai des",
   "agentUpdateIntervalHelp": "O modificare a proiectului marchează rezumatul ca neactualizat; unul dintre dispozitivele dumneavoastră îl actualizează în următorul interval de actualizare. Actualizați acum îl actualizează imediat.",
@@ -1461,14 +1460,6 @@
   "categorySearchPlaceholder": "Căutați categorii…",
   "changeSetCardTitle": "Modificări propuse",
   "changeSetConfirmAll": "Confirmați toate",
-  "changeSetConfirmAllPartialIssues": "{count, plural, =1{1 element a avut probleme parțiale} other{{count} elemente au avut probleme parțiale}}",
-  "@changeSetConfirmAllPartialIssues": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "changeSetConfirmError": "Modificarea nu a putut fi aplicată",
   "changeSetItemConfirmed": "Modificare aplicată",
   "changeSetItemConfirmedWithWarning": "Aplicată cu avertisment: {warning}",
@@ -3373,6 +3364,10 @@
   "goalCheckInAddTime": "Adăugați timp",
   "goalCheckInAddVoiceNote": "Adăugați o notă vocală",
   "goalCheckInClose": "Închideți",
+  "goalCheckInDayAction": "Schimbați ziua",
+  "goalCheckInDayChange": "Schimbați ziua la care se referă această raportare",
+  "goalCheckInDayRecorded": "Ziua înregistrării",
+  "goalCheckInDayTitle": "Despre ce zi este vorba?",
   "goalCheckInDimensionsRated": "{count, plural, =1{1 dimensiune evaluată} few{{count} dimensiuni evaluate} other{{count} de dimensiuni evaluate}}",
   "goalCheckInDiscardDraft": "Renunțați la ciornă",
   "goalCheckInDraftLocal": "La închidere, ciorna rămâne pe acest dispozitiv.",
@@ -3383,6 +3378,7 @@
   "goalCheckInKindVoice": "Raportare vocală",
   "goalCheckInMinutes": "{count} min",
   "goalCheckInNoteKeptSeparate": "Păstrată separat de nota scrisă",
+  "goalCheckInRecordedOn": "Înregistrat pe {date}, {time}",
   "goalCheckInRecorderBusyBody": "Opriți-o aici și va fi salvată acolo unde a fost pornită. Apoi puteți vorbi.",
   "goalCheckInSave": "Salvați raportarea",
   "goalCheckInsEmptyInvitation": "Spuneți-i antrenorului ce se întâmplă cu adevărat — treizeci de secunde, cu propriile cuvinte, ori de câte ori merită.",
@@ -3469,6 +3465,9 @@
   "goalDimensionRecordedByAgentDetails": "Spus de dvs., înregistrat de {agentName}, {recordedAt}",
   "goalDimensionRollingAverageRow": "{name} · media pe 7 zile",
   "goalDominantIssueBadge": "{dimensionName} are nevoie de atenție",
+  "goalEarlierDayAction": "Zi anterioară",
+  "goalEarlierDayMarked": "Marcat ca făcut pentru {day}",
+  "goalEarlierDaysTitle": "Marcați o zi anterioară ca făcută",
   "goalFormAddDimension": "Adaugă dimensiune",
   "goalFormAddSignal": "Adăugați ceva de urmărit",
   "goalFormBloodPressureSource": "Sistolică și diastolică · mmHg · medie pe 7 zile",
@@ -3564,6 +3563,7 @@
   "goalFormYourMeasurables": "Elementele dvs. măsurabile",
   "goalHabitCheckOffAction": "Marcați ca făcut",
   "goalHabitCheckOffSuggestion": "{dimension} înregistrat astăzi — bifați acest obicei?",
+  "goalHabitDoneProposalSummary": "Marcați ca făcut: {title}, {day}",
   "goalHealthTrendDown": "În scădere",
   "goalHealthTrendFlat": "Se menține",
   "goalHealthTrendUp": "În creștere",

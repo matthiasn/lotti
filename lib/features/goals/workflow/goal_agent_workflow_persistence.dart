@@ -186,6 +186,27 @@ extension _GoalOutputPersistence on GoalAgentWorkflow {
               GoalReportProvenanceKeys.sections: ?sanitizeReportSections(
                 strategy.reportSections,
               ),
+              // The read's blocks as the A2UI surface that draws them
+              // (ADR 0201); a callout's line is sanitized like the rest.
+              if (strategy.reportBlocks.isNotEmpty)
+                GoalReportProvenanceKeys.surface: goalReportSurface(
+                  surfaceId: goalReportSurfaceId,
+                  blocks: [
+                    for (final block in strategy.reportBlocks)
+                      (
+                        component: block.component,
+                        goalId: block.goalId,
+                        tone: block.tone,
+                        text: switch (block.text) {
+                          null => null,
+                          final text => sanitizeAgentReportText(
+                            text,
+                            stripBareIds: true,
+                          ),
+                        },
+                      ),
+                  ],
+                ).message,
               // What the reflection had in front of it, so the next wake can
               // tell which of the user's words this report never answered.
               if (checkInsReflected.isNotEmpty)
@@ -696,6 +717,42 @@ extension _GoalOutputPersistence on GoalAgentWorkflow {
                 },
               ],
               (toolName, args) => 'Next step: ${args['title']}',
+            ),
+            createdAt: now,
+            vectorClock: null,
+          ),
+        );
+      }
+
+      // Habit check-offs for days the user named (ADR 0201): recorded only
+      // once the user accepts them. Not bound to the spec, as the next step
+      // is not: the habit and the day stand whatever the criteria become.
+      // Each was checked against the days this wake was shown, and is
+      // asked again here, as the next step is: a proposal for the day, or a
+      // refusal of one, may have synced in while the model ran.
+      final habitDone = await _habitProposalsStillOpen(
+        agentId,
+        strategy.habitDoneProposals,
+      );
+      if (habitDone.isNotEmpty) {
+        await _syncService.upsertEntity(
+          AgentDomainEntity.changeSet(
+            id: GoalAgentWorkflow._uuid.v4(),
+            agentId: agentId,
+            taskId: agentId,
+            threadId: threadId,
+            runKey: runKey,
+            status: ChangeSetStatus.pending,
+            items: buildDeferredChangeItems(
+              [
+                for (final proposal in habitDone)
+                  {
+                    'toolName': GoalAgentToolNames.proposeGoalHabitDone,
+                    'args': goalHabitDoneArgs(proposal),
+                  },
+              ],
+              (toolName, args) =>
+                  'Mark done: ${args['title']} on ${args['day']}',
             ),
             createdAt: now,
             vectorClock: null,

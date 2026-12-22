@@ -1464,10 +1464,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get agentTokenUsageWakeCount => 'Treziri';
 
   @override
-  String get agentToolGoalRevisionLabel =>
-      'Propunere de revizuire a obiectivului';
-
-  @override
   String get agentUpdateIntervalDaily => 'O dată pe zi';
 
   @override
@@ -3546,17 +3542,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get changeSetConfirmAll => 'Confirmați toate';
-
-  @override
-  String changeSetConfirmAllPartialIssues(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count elemente au avut probleme parțiale',
-      one: '1 element a avut probleme parțiale',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get changeSetConfirmError => 'Modificarea nu a putut fi aplicată';
@@ -8450,6 +8435,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalCheckInClose => 'Închideți';
 
   @override
+  String get goalCheckInDayAction => 'Schimbați ziua';
+
+  @override
+  String get goalCheckInDayChange =>
+      'Schimbați ziua la care se referă această raportare';
+
+  @override
+  String get goalCheckInDayRecorded => 'Ziua înregistrării';
+
+  @override
+  String get goalCheckInDayTitle => 'Despre ce zi este vorba?';
+
+  @override
   String goalCheckInDimensionsRated(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8490,6 +8488,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalCheckInNoteKeptSeparate => 'Păstrată separat de nota scrisă';
+
+  @override
+  String goalCheckInRecordedOn(String date, String time) {
+    return 'Înregistrat pe $date, $time';
+  }
 
   @override
   String get goalCheckInRecorderBusyBody =>
@@ -8866,6 +8869,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String goalDominantIssueBadge(Object dimensionName) {
     return '$dimensionName are nevoie de atenție';
   }
+
+  @override
+  String get goalEarlierDayAction => 'Zi anterioară';
+
+  @override
+  String goalEarlierDayMarked(String day) {
+    return 'Marcat ca făcut pentru $day';
+  }
+
+  @override
+  String get goalEarlierDaysTitle => 'Marcați o zi anterioară ca făcută';
 
   @override
   String get goalFormAddDimension => 'Adaugă dimensiune';
@@ -9247,6 +9261,11 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String goalHabitCheckOffSuggestion(String dimension) {
     return '$dimension înregistrat astăzi — bifați acest obicei?';
+  }
+
+  @override
+  String goalHabitDoneProposalSummary(String title, String day) {
+    return 'Marcați ca făcut: $title, $day';
   }
 
   @override

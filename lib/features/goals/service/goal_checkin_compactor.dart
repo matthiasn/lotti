@@ -12,6 +12,7 @@ import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/one_shot_text_generation.dart';
 import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -138,15 +139,32 @@ class GoalCheckInCompactor {
 
   static const double _temperature = 0.3;
 
+  /// English, as the rest of the instruction is: the model reads it, the
+  /// user never does.
+  static const _weekdays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+
   static const String _keys =
       'Return ONLY a JSON object with the keys "whatHappened", "committedTo", '
-      '"blockers", "mood" and "asks". ';
+      '"blockers", "mood", "asks" and "aboutDays". ';
 
   static const String _slots =
       'committedTo is what the person said they WILL do, in their own terms, '
       'or null if they committed to nothing. blockers is what they said is in '
       'the way, or null. mood is a short energy/mood signal, or null. asks is '
-      'anything they asked of you, or null. ';
+      'anything they asked of you, or null. aboutDays lists, as YYYY-MM-DD, '
+      'each calendar day the person says the check-in is about when they '
+      'name one that is not only the day it was recorded ("yesterday", "on '
+      'Saturday", a date), worked out from the Recorded line and with the '
+      'recording day itself listed when they speak of it too; [] when they '
+      'name no day, or you cannot tell which day they mean. ';
 
   static const String _contextSystemMessage =
       'You compact one spoken check-in about a personal goal into a short, '
@@ -194,6 +212,7 @@ class GoalCheckInCompactor {
       final decoded = await _distill(
         agentId: agentId,
         entryId: entryId,
+        recordedAt: recordedAt,
         transcript: text,
         goalStatement: goalStatement,
         model: model,
@@ -214,6 +233,18 @@ class GoalCheckInCompactor {
         mood: decoded.mood,
         asks: decoded.asks,
         sourceDigest: sourceDigest,
+        // The days the words name. One after the day they were said on was
+        // worked out wrong ("Saturday" as next week), and then none of them
+        // can be trusted: dropping that one alone would turn words about
+        // two days into words about one, which is filed. No days, and the
+        // coach asks. A day further back than a check-in is filed under
+        // stays, for the same reason.
+        aboutDays:
+            decoded.aboutDays.any(
+              (day) => day.isAfter(goalCheckInDayChoices(recordedAt).first),
+            )
+            ? const []
+            : decoded.aboutDays,
       );
       await _persist(agentId: agentId, summary: summary);
       return summary;
@@ -354,14 +385,19 @@ class GoalCheckInCompactor {
   Future<GoalCheckInSummary?> _distill({
     required String agentId,
     required String entryId,
+    required DateTime recordedAt,
     required String transcript,
     required String goalStatement,
     required String model,
     required AiConfigInferenceProvider provider,
     required GoalCheckInWeight weight,
   }) async {
+    final recorded = recordedAt.toLocal();
     final prompt =
         'Goal: $goalStatement\n\n'
+        // What "yesterday" is counted back from.
+        'Recorded: ${goalDayKey(recorded)} '
+        '(${_weekdays[recorded.weekday - 1]})\n\n'
         'Check-in, verbatim:\n$transcript';
 
     // Attributed like every other inference call, so compaction shows up in
@@ -427,6 +463,7 @@ class GoalCheckInCompactor {
         blockers: slot('blockers'),
         mood: slot('mood'),
         asks: slot('asks'),
+        aboutDays: goalAboutDays(decoded['aboutDays']),
       );
     } on Object {
       return null;

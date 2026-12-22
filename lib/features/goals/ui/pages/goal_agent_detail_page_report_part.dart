@@ -67,93 +67,68 @@ class _GoalReportCardState extends State<_GoalReportCard>
     final hasContent = content != null && content.isNotEmpty;
     final sections = goalReportSections(report);
     final expandable = goalReportExpandable(report);
+    final surface = goalReportStoredSurface(report);
+    final reflection = goalReportReflection(sections);
+    final actions = goalReportActions(sections);
     final primary = hasTldr
         ? tldr
         : hasContent
         ? content
         : widget.fallback;
+    final body = tokens.typography.styles.body.bodySmall.copyWith(
+      color: tokens.colors.text.highEmphasis,
+    );
+    final heading = tokens.typography.styles.subtitle.subtitle2.copyWith(
+      color: tokens.colors.text.highEmphasis,
+    );
 
     // No card wrapper of its own: this body renders INSIDE the
     // Agent's-read hero card, which owns the surface, title and freshness
     // caption.
+    //
+    // Collapsed, the read is what fits a glance (ADR 0201): the blocks the
+    // coach chose, its summary, and the first thing that comes next. The
+    // rest of what it wrote is one tap away, never dropped.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Drawn from the goal block catalog. A read without a surface, or
+        // with one this build cannot draw, is its words below, which say
+        // the same.
+        if (surface != null) ...[
+          GoalSurfaceView(
+            key: const ValueKey('goal-report-surface'),
+            surface: surface,
+          ),
+          SizedBox(height: tokens.spacing.step3),
+        ],
         // Selectable, like the task-details agent section: a standing
         // report carries exact readings a user may well want to copy.
         SelectionArea(
           child: AgentMarkdownView(
             primary,
-            style: tokens.typography.styles.body.bodySmall.copyWith(
+            style: body.copyWith(
               color: report == null && widget.fallbackMuted
                   ? tokens.colors.text.lowEmphasis
-                  : tokens.colors.text.highEmphasis,
+                  : null,
             ),
           ),
         ),
-        // What the user said, answered: with the summary rather than behind
-        // Show more, and above what comes next. It is the one part of the
-        // report written about the person's own words instead of the
-        // numbers — on a journal goal, the part they came for.
-        if (goalReportReflection(sections) case final reflection?) ...[
-          const _GoalReportRule(),
-          Text(
-            context.messages.goalReportSectionReflection,
-            key: const ValueKey('goal-report-reflection-heading'),
-            style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-              color: tokens.colors.text.highEmphasis,
-            ),
-          ),
-          // Which of their words it answers, so "From your check-ins"
-          // is checkable rather than taken on trust.
-          if (_answeredOf(report) case final answered?) ...[
-            Text(
-              context.messages.goalReportReflectionAnswers(
-                answered
-                    .map(
-                      DateFormat.MMMd(context.messages.localeName).format,
-                    )
-                    .join(', '),
-              ),
-              key: const ValueKey('goal-report-reflection-answers'),
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: tokens.colors.text.mediumEmphasis,
-              ),
-            ),
-          ],
-          SizedBox(height: tokens.spacing.step1),
-          SelectionArea(
-            child: AgentMarkdownView(
-              reflection,
-              style: tokens.typography.styles.body.bodySmall.copyWith(
-                color: tokens.colors.text.highEmphasis,
-              ),
-            ),
-          ),
-        ],
-        // The actions sit with the summary, not behind Show more. Inside
-        // the expanded body they were reachable only by a tap most readers
-        // never make — the one part of a standing report that asks
-        // something of you, gated behind the part that only informs.
-        if (goalReportActions(sections) case final actions?) ...[
+        // The first action sits with the summary, not behind Show more: the
+        // one part of a standing report that asks something of you is not
+        // gated behind the part that only informs.
+        if (actions != null) ...[
           const _GoalReportRule(),
           // Named, so the briefing's weight reads at a glance: what stands
           // is a sentence above; what comes next is this list.
           Text(
             context.messages.goalReportSectionNext,
             key: const ValueKey('goal-report-next-heading'),
-            style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-              color: tokens.colors.text.highEmphasis,
-            ),
+            style: heading,
           ),
           SizedBox(height: tokens.spacing.step1),
           SelectionArea(
-            child: AgentMarkdownView(
-              [for (final action in actions) '- $action'].join('\n'),
-              style: tokens.typography.styles.body.bodySmall.copyWith(
-                color: tokens.colors.text.highEmphasis,
-              ),
-            ),
+            child: AgentMarkdownView('- ${actions.first}', style: body),
           ),
         ],
         if (expandable)
@@ -171,6 +146,51 @@ class _GoalReportCardState extends State<_GoalReportCard>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // The list goes on where the first action left off.
+                if (actions != null && actions.length > 1)
+                  SelectionArea(
+                    child: AgentMarkdownView(
+                      [
+                        for (final action in actions.skip(1)) '- $action',
+                      ].join('\n'),
+                      key: const ValueKey('goal-report-more-actions'),
+                      style: body,
+                    ),
+                  ),
+                // What the user said, answered: the part of the report
+                // written about the person's own words instead of the
+                // numbers, and the first thing Show more opens on.
+                if (reflection != null) ...[
+                  const _GoalReportRule(),
+                  Text(
+                    context.messages.goalReportSectionReflection,
+                    key: const ValueKey('goal-report-reflection-heading'),
+                    style: heading,
+                  ),
+                  // Which of their words it answers, so "From your
+                  // check-ins" is checkable rather than taken on trust.
+                  if (_answeredOf(report) case final answered?) ...[
+                    Text(
+                      context.messages.goalReportReflectionAnswers(
+                        answered
+                            .map(
+                              DateFormat.MMMd(
+                                context.messages.localeName,
+                              ).format,
+                            )
+                            .join(', '),
+                      ),
+                      key: const ValueKey('goal-report-reflection-answers'),
+                      style: tokens.typography.styles.others.caption.copyWith(
+                        color: tokens.colors.text.mediumEmphasis,
+                      ),
+                    ),
+                  ],
+                  SizedBox(height: tokens.spacing.step1),
+                  SelectionArea(
+                    child: AgentMarkdownView(reflection, style: body),
+                  ),
+                ],
                 const _GoalReportRule(),
                 // Sections when the report carries them, the flat text when
                 // it does not. The sentences are model-authored in the
@@ -184,13 +204,7 @@ class _GoalReportCardState extends State<_GoalReportCard>
                       ? _GoalReportSections(sections: sections)
                       // Non-null by construction: with no sections,
                       // `expandable` is only true when there IS content.
-                      : AgentMarkdownView(
-                          content!,
-                          style: tokens.typography.styles.body.bodySmall
-                              .copyWith(
-                                color: tokens.colors.text.highEmphasis,
-                              ),
-                        ),
+                      : AgentMarkdownView(content!, style: body),
                 ),
               ],
             ),

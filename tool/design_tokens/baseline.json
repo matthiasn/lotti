@@ -25,7 +25,6 @@
     "lib/features/agents/ui/agent_token_usage_section.dart": {"spacing":4},
     "lib/features/agents/ui/ai_summary_card/proposal_row_content_part.dart": {"typography":1},
     "lib/features/agents/ui/ai_summary_card/proposal_row_widgets_part.dart": {"spacing":2},
-    "lib/features/agents/ui/change_set_summary_card.dart": {"spacing":12,"typography":2,"color":5},
     "lib/features/agents/ui/chat/thinking_disclosure.dart": {"spacing":4,"color":1},
     "lib/features/agents/ui/evolution/widgets/evolution_cancel_stop_buttons.dart": {"spacing":2},
     "lib/features/agents/ui/evolution/widgets/evolution_charts_section.dart": {"spacing":6,"typography":1,"color":3},

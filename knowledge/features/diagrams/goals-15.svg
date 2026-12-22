@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712 452" width="712" height="452" role="img" aria-labelledby="goals-15-title goals-15-desc" data-source-hash="35fa8d933311f7cd">
-<title id="goals-15-title">Tasks that serve a goal</title>
-<desc id="goals-15-desc">State machine covering offered, pending, open.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 504 632" width="504" height="632" role="img" aria-labelledby="goals-15-title goals-15-desc" data-source-hash="39ac728e7ba6e2cf">
+<title id="goals-15-title">Durable facts</title>
+<desc id="goals-15-desc">State machine covering proposed, confirmed, retracted.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,19 +83,23 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="712" height="452" rx="10"/>
-<path class="edge" d="M396,238 L396,388" marker-end="url(#ah)"/>
-<path class="edge" d="M363,388 L363,376 Q363,368 355,368 L210,368 Q202,368 202,360 L202,92 Q202,84 210,84 L485,84 Q493,84 493,76 L493,64" marker-end="url(#ah)"/>
-<path class="edge" d="M515,64 L515,90 Q515,98 507,98 L225,98 Q217,98 217,106 L217,346 Q217,354 225,354 L372,354 Q380,354 380,362 L380,388" marker-end="url(#ah)"/>
-<path class="edge" d="M537,64 L537,198" marker-end="url(#ah)"/>
-<path class="edge" d="M537,238 L537,346 Q537,354 529,354 L421,354 Q413,354 413,362 L413,388" marker-end="url(#ah)"/>
-<rect class="mask" x="238" y="282" width="152" height="52" rx="3"/><text class="label" x="314" y="295.2" text-anchor="middle">no open task serves the</text><text class="label" x="314" y="311.2" text-anchor="middle">goal</text><text class="label" x="314" y="327.2" text-anchor="middle">and no proposal waits</text>
-<rect class="mask" x="24" y="200" width="172" height="36" rx="3"/><text class="label" x="110" y="213.2" text-anchor="middle">a wake calls</text><text class="label mono" style="font-size:11px" x="110" y="229.2" text-anchor="middle">propose_goal_next_step</text>
-<rect class="mask" x="224" y="208" width="116" height="20" rx="3"/><text class="label" x="282" y="221.2" text-anchor="middle">the user rejects it</text>
-<rect class="mask" x="544" y="118" width="144" height="36" rx="3"/><text class="label" x="616" y="131.2" text-anchor="middle">the user confirms it</text><text class="label" x="616" y="147.2" text-anchor="middle">(task made and linked)</text>
-<rect class="mask" x="411" y="290" width="120" height="36" rx="3"/><text class="label" x="471" y="303.2" text-anchor="middle">the task is done or</text><text class="label" x="471" y="319.2" text-anchor="middle">rejected</text>
-<circle class="dot" cx="396" cy="230" r="7"/>
-<rect class="node" x="346" y="388" width="84" height="40" rx="6"/><text class="name" x="388" y="411.8" text-anchor="middle">offered</text>
-<rect class="node focal" x="471" y="24" width="88" height="40" rx="6"/><text class="name" x="515" y="47.8" text-anchor="middle">pending</text>
-<rect class="node" x="503" y="198" width="68" height="40" rx="6"/><text class="name" x="537" y="221.8" text-anchor="middle">open</text>
+<rect class="bg" x="0" y="0" width="504" height="632" rx="10"/>
+<path class="edge" d="M298,40 L298,52 Q298,60 290,60 L253,60 Q245,60 245,68 L245,198.7" marker-end="url(#ah)"/>
+<path class="edge" d="M304,40 L304,52.5 Q304,60 311.5,60 L311.5,60 Q319,60 319,67.5 L319,356" marker-end="url(#ah)"/>
+<path class="edge" d="M262,238.7 L262,260 Q262,268 270,268 L275,268 Q283,268 283,276 L283,356" marker-end="url(#ah)"/>
+<path class="edge" d="M228,238.7 L228,260 Q228,268 220,268 L90,268 Q82,268 82,276 L82,504" marker-end="url(#ah)"/>
+<path class="edge focal" d="M247,369.3 L235.7,369.3 Q229,369.3 229,376 L229,376 Q229,382.7 235.7,382.7 L247,382.7" marker-end="url(#ahf)"/>
+<path class="edge" d="M301,396 L301,408 Q301,416 293,416 L124,416 Q116,416 116,424 L116,504" marker-end="url(#ah)"/>
+<path class="edge" d="M99,544 L99,588" marker-end="url(#ah)"/>
+<rect class="mask" x="87" y="84" width="152" height="52" rx="3"/><text class="label mono" style="font-size:11px" x="163" y="97.2" text-anchor="middle">remember_goal_fact,</text><text class="label" x="163" y="113.2" text-anchor="middle">any other wake or</text><text class="label" x="163" y="129.2" text-anchor="middle">inferred</text>
+<rect class="mask" x="326" y="180" width="152" height="68" rx="3"/><text class="label" x="402" y="193.2" text-anchor="middle">remember_goal_fact,</text><text class="label" x="402" y="209.2" text-anchor="middle">userStated on the</text><text class="label" x="402" y="225.2" text-anchor="middle">user's own chat turn,</text><text class="label" x="402" y="241.2" text-anchor="middle">grounded in their words</text>
+<rect class="mask" x="121" y="292" width="156" height="20" rx="3"/><text class="label" x="199" y="305.2" text-anchor="middle">Confirm on the goal page</text>
+<rect class="mask" x="24" y="366" width="52" height="20" rx="3"/><text class="label" x="50" y="379.2" text-anchor="middle">Forget</text>
+<rect class="mask" x="107" y="366" width="116" height="20" rx="3"/><text class="label" x="165" y="379.2" text-anchor="middle">Edit (re-confirms)</text>
+<rect class="mask" x="123" y="440" width="52" height="20" rx="3"/><text class="label" x="149" y="453.2" text-anchor="middle">Forget</text>
+<circle class="dot" cx="301" cy="32" r="7"/>
+<rect class="node" x="195" y="198.7" width="100" height="40" rx="6"/><text class="name" x="245" y="222.5" text-anchor="middle">proposed</text>
+<rect class="node focal" x="247" y="356" width="108" height="40" rx="6"/><text class="name" x="301" y="379.8" text-anchor="middle">confirmed</text>
+<rect class="node" x="49" y="504" width="100" height="40" rx="6"/><text class="name" x="99" y="527.8" text-anchor="middle">retracted</text>
+<circle class="ring" cx="99" cy="598" r="9"/><circle class="dot" cx="99" cy="598" r="5"/>
 </svg>

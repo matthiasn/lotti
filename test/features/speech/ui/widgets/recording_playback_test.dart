@@ -79,6 +79,99 @@ void main() {
     semantics.dispose();
   });
 
+  group('a second action of the row', () {
+    const second = ValueKey('second-action');
+    const play = ValueKey('recording-playback-play-a1');
+
+    Future<void> pumpWith(
+      WidgetTester tester,
+      AudioPlayerState state, {
+      required double width,
+    }) async {
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: RecordingPlayback(
+                recording('a1'),
+                trailing: DesignSystemButton(
+                  key: second,
+                  label: 'Change day',
+                  variant: DesignSystemButtonVariant.tertiary,
+                  size: DesignSystemButtonSize.dense,
+                  onPressed: () {},
+                ),
+              ),
+            ),
+          ),
+          overrides: [
+            audioPlayerControllerProvider.overrideWith(
+              () => _FixedPlayer(state),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('sits after Play audio while there is room', (tester) async {
+      await pumpWith(tester, const AudioPlayerState(), width: 600);
+
+      final playRect = tester.getRect(find.byKey(play));
+      final secondRect = tester.getRect(find.byKey(second));
+      expect(secondRect.center.dy, moreOrLessEquals(playRect.center.dy));
+      expect(secondRect.left, greaterThan(playRect.right));
+    });
+
+    testWidgets('drops under Play audio on a narrow row instead of squeezing '
+        'it', (tester) async {
+      await pumpWith(tester, const AudioPlayerState(), width: 600);
+      final natural = tester.getSize(find.byKey(play));
+      final other = tester.getSize(find.byKey(second));
+
+      // Room for either alone and not for both, whatever font measured
+      // them: a fixed width holds for one font only, and files sharing an
+      // isolate in CI can leave another loaded.
+      final wider = natural.width > other.width ? natural.width : other.width;
+      final shorter = natural.width > other.width ? other.width : natural.width;
+      await pumpWith(
+        tester,
+        const AudioPlayerState(),
+        width: wider + shorter / 2,
+      );
+
+      final playRect = tester.getRect(find.byKey(play));
+      final secondRect = tester.getRect(find.byKey(second));
+      expect(playRect.size, natural);
+      expect(secondRect.top, greaterThanOrEqualTo(playRect.bottom));
+      expect(secondRect.left, playRect.left);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('stays reachable under the open player', (tester) async {
+      await pumpWith(
+        tester,
+        AudioPlayerState(
+          status: AudioPlayerStatus.playing,
+          audioNote: recording('a1'),
+        ),
+        width: 600,
+      );
+
+      expect(find.byKey(play), findsNothing);
+      expect(
+        tester.getTopLeft(find.byKey(second)).dy,
+        greaterThanOrEqualTo(
+          tester
+              .getBottomLeft(find.byKey(const ValueKey('recording-player-a1')))
+              .dy,
+        ),
+      );
+    });
+  });
+
   testWidgets('tapping plays this recording', (tester) async {
     final player = await pump(tester, const AudioPlayerState());
 

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 
 /// The compacted form of one check-in — what the agent sees instead of a raw
 /// transcript.
@@ -24,6 +25,7 @@ class GoalCheckInSummary {
     this.asks,
     this.sourceDigest,
     this.ownWords = false,
+    this.aboutDays = const [],
   });
 
   final String id;
@@ -64,6 +66,33 @@ class GoalCheckInSummary {
   /// and nothing said.
   final bool ownWords;
 
+  /// The calendar days the check-in says it is about, oldest first, when the
+  /// words name any: "yesterday", a weekday, a date. Empty for words that
+  /// name no day, which are about the day they were said.
+  final List<DateTime> aboutDays;
+
+  /// This summary with [filedDay] among the days it is about: the day its
+  /// check-in is filed under on the goal's timeline, by the user or by an
+  /// earlier wake.
+  GoalCheckInSummary filedUnder(DateTime? filedDay) {
+    if (filedDay == null) return this;
+    final day = DateTime(filedDay.year, filedDay.month, filedDay.day);
+    if (aboutDays.contains(day)) return this;
+    return GoalCheckInSummary(
+      id: id,
+      sourceEntryId: sourceEntryId,
+      recordedAt: recordedAt,
+      whatHappened: whatHappened,
+      committedTo: committedTo,
+      blockers: blockers,
+      mood: mood,
+      asks: asks,
+      sourceDigest: sourceDigest,
+      ownWords: ownWords,
+      aboutDays: [...aboutDays, day]..sort(),
+    );
+  }
+
   Map<String, Object?> toContent() => <String, Object?>{
     'sourceEntryId': sourceEntryId,
     'recordedAt': recordedAt.toIso8601String(),
@@ -73,6 +102,9 @@ class GoalCheckInSummary {
     'mood': mood,
     'asks': asks,
     'sourceDigest': sourceDigest,
+    // Absent rather than empty, so a summary without one is stored as it
+    // was before the field existed.
+    if (aboutDays.isNotEmpty) 'aboutDays': aboutDays.map(goalDayKey).toList(),
   };
 
   static GoalCheckInSummary? fromContent(
@@ -100,6 +132,7 @@ class GoalCheckInSummary {
       mood: _slot(content['mood']),
       asks: _slot(content['asks']),
       sourceDigest: _slot(content['sourceDigest']),
+      aboutDays: goalAboutDays(content['aboutDays']),
     );
   }
 }
@@ -112,3 +145,10 @@ class GoalCheckInSummary {
 /// user voice — and abandoned pending compaction with it. A slot that cannot
 /// be read is simply absent.
 String? _slot(Object? value) => value is String ? value : null;
+
+/// The days in a stored or model-written `aboutDays` list, oldest first and
+/// each once. Anything that is no list, and any entry that is no
+/// `YYYY-MM-DD` day, is left out rather than failing the read.
+List<DateTime> goalAboutDays(Object? value) => value is! List
+    ? const []
+    : ({for (final entry in value) ?parseGoalDay(entry)}.toList()..sort());

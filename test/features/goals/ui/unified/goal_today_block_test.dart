@@ -11,6 +11,7 @@ import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/ui/goal_earlier_days_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
@@ -520,12 +521,19 @@ void main() {
   });
 
   group('GoalTodayCard', () {
-    Future<void> pumpCard(WidgetTester tester, GoalHomeRow home) async {
+    Future<void> pumpCard(
+      WidgetTester tester,
+      GoalHomeRow home, {
+      GoalProgressView? progress,
+    }) async {
       await tester.pumpWidget(
         makeTestableWidgetWithScaffold(
           const GoalTodayCard(agentId: 'goal-1'),
           overrides: [
             ...overrides(),
+            goalAgentProgressViewForSpanProvider(
+              goalHomeProgressRequest('goal-1'),
+            ).overrideWith((ref) async => progress),
             goalHomeRowProvider('goal-1').overrideWithValue(
               (row: home, behind: false, resolved: true),
             ),
@@ -569,6 +577,70 @@ void main() {
 
       expect(find.byKey(const ValueKey('goal-today-card')), findsNothing);
       expect(tester.getSize(find.byType(GoalTodayCard)), Size.zero);
+    });
+
+    testWidgets('a goal with a habit offers an earlier day from the top of '
+        'the page, also once today is settled, and opens the days for this '
+        'goal', (tester) async {
+      await pumpCard(
+        tester,
+        const GoalHomeRow(
+          group: GoalHomeGroup.notToday,
+          count: (done: 3, target: 3, window: week),
+        ),
+        progress: GoalProgressView(today: today, habits: [run]),
+      );
+
+      // Quiet beside the day's own Done: never the filled button.
+      expect(
+        button(tester, 'goal-today-earlier-day').variant,
+        DesignSystemButtonVariant.tertiary,
+      );
+
+      await tester.tap(find.text('Earlier day'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mark an earlier day done'), findsOneWidget);
+      expect(
+        tester
+            .widget<GoalEarlierDaysSheet>(find.byType(GoalEarlierDaysSheet))
+            .agentId,
+        'goal-1',
+      );
+    });
+
+    testWidgets('a habit is enough to show the card: an earlier day can be '
+        'told with no count and nothing open today', (tester) async {
+      await pumpCard(
+        tester,
+        GoalHomeRow.none,
+        progress: GoalProgressView(today: today, habits: [run]),
+      );
+
+      expect(find.byKey(const ValueKey('goal-today-card')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('goal-today-earlier-day')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a goal without a habit is not offered an earlier day', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        const GoalHomeRow(
+          group: GoalHomeGroup.notToday,
+          count: (done: 3, target: 3, window: week),
+        ),
+        progress: GoalProgressView(today: today),
+      );
+
+      expect(find.byKey(const ValueKey('goal-today-card')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('goal-today-earlier-day')),
+        findsNothing,
+      );
     });
   });
 

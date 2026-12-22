@@ -1454,9 +1454,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get agentTokenUsageWakeCount => 'Väckningar';
 
   @override
-  String get agentToolGoalRevisionLabel => 'Förslag på måljustering';
-
-  @override
   String get agentUpdateIntervalDaily => 'En gång om dagen';
 
   @override
@@ -3498,17 +3495,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get changeSetConfirmAll => 'Bekräfta allt';
-
-  @override
-  String changeSetConfirmAllPartialIssues(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count föremål hade delvisa problem',
-      one: '1 föremål hade delvisa problem',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get changeSetConfirmError => 'Misslyckades med att ansöka om ändring';
@@ -8321,6 +8307,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalCheckInClose => 'Stäng';
 
   @override
+  String get goalCheckInDayAction => 'Ändra dag';
+
+  @override
+  String get goalCheckInDayChange => 'Ändra vilken dag avstämningen gäller';
+
+  @override
+  String get goalCheckInDayRecorded => 'Dagen då det spelades in';
+
+  @override
+  String get goalCheckInDayTitle => 'Vilken dag gäller det?';
+
+  @override
   String goalCheckInDimensionsRated(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8361,6 +8359,11 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get goalCheckInNoteKeptSeparate =>
       'Hålls skild från din skrivna anteckning';
+
+  @override
+  String goalCheckInRecordedOn(String date, String time) {
+    return 'Inspelat $date, $time';
+  }
 
   @override
   String get goalCheckInRecorderBusyBody =>
@@ -8715,6 +8718,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String goalDominantIssueBadge(Object dimensionName) {
     return '$dimensionName behöver uppmärksamhet';
   }
+
+  @override
+  String get goalEarlierDayAction => 'Tidigare dag';
+
+  @override
+  String goalEarlierDayMarked(String day) {
+    return 'Markerat som klart för $day';
+  }
+
+  @override
+  String get goalEarlierDaysTitle => 'Markera en tidigare dag som klar';
 
   @override
   String get goalFormAddDimension => 'Lägg till dimension';
@@ -9092,6 +9106,11 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String goalHabitCheckOffSuggestion(String dimension) {
     return '$dimension registrerat i dag — bocka av vanan?';
+  }
+
+  @override
+  String goalHabitDoneProposalSummary(String title, String day) {
+    return 'Markera som klart: $title, $day';
   }
 
   @override

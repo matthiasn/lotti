@@ -2467,12 +2467,6 @@ abstract class AppLocalizations {
   /// **'Wakes'**
   String get agentTokenUsageWakeCount;
 
-  /// No description provided for @agentToolGoalRevisionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal revision proposal'**
-  String get agentToolGoalRevisionLabel;
-
   /// The daily update interval inside the stepper.
   ///
   /// In en, this message translates to:
@@ -5837,12 +5831,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm all'**
   String get changeSetConfirmAll;
-
-  /// No description provided for @changeSetConfirmAllPartialIssues.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item had partial issues} other{{count} items had partial issues}}'**
-  String changeSetConfirmAllPartialIssues(int count);
 
   /// No description provided for @changeSetConfirmError.
   ///
@@ -13985,6 +13973,30 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get goalCheckInClose;
 
+  /// No description provided for @goalCheckInDayAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change day'**
+  String get goalCheckInDayAction;
+
+  /// Tooltip of the control on a goal check-in that changes the day it is filed under.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the day this check-in is about'**
+  String get goalCheckInDayChange;
+
+  /// Subtitle on the day a check-in was recorded, in the sheet that picks the day it is filed under.
+  ///
+  /// In en, this message translates to:
+  /// **'The day it was recorded'**
+  String get goalCheckInDayRecorded;
+
+  /// Title of the sheet that picks which day a goal check-in is filed under.
+  ///
+  /// In en, this message translates to:
+  /// **'Which day is this about?'**
+  String get goalCheckInDayTitle;
+
   /// No description provided for @goalCheckInDimensionsRated.
   ///
   /// In en, this message translates to:
@@ -14044,6 +14056,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Kept separate from your typed note'**
   String get goalCheckInNoteKeptSeparate;
+
+  /// When a goal check-in filed under another day was recorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded {date}, {time}'**
+  String goalCheckInRecordedOn(String date, String time);
 
   /// Body of the goal check-in sheet's callout when another recording is already running elsewhere in the app. Sits under the title 'A recording is already running'.
   ///
@@ -14579,6 +14597,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{dimensionName} needs attention'**
   String goalDominantIssueBadge(Object dimensionName);
+
+  /// Button on the goal page's top card that opens the sheet for marking an earlier day done.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier day'**
+  String get goalEarlierDayAction;
+
+  /// Announced when a goal's habit was marked done for an earlier day; day is the full date.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked done for {day}'**
+  String goalEarlierDayMarked(String day);
+
+  /// Title of the sheet that marks a goal's habit done for one of the last days.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark an earlier day done'**
+  String get goalEarlierDaysTitle;
 
   /// No description provided for @goalFormAddDimension.
   ///
@@ -15162,6 +15198,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{dimension} recorded today — check off this habit?'**
   String goalHabitCheckOffSuggestion(String dimension);
+
+  /// The goal agent's proposal to mark a habit done for a day, on the card where the user accepts or declines it.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done: {title}, {day}'**
+  String goalHabitDoneProposalSummary(String title, String day);
 
   /// Screen-reader label for the falling trend arrow on a goal-agent list row.
   ///

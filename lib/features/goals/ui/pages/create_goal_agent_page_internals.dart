@@ -240,7 +240,7 @@ extension _CreateGoalAgentPageStateInternals on _CreateGoalAgentPageState {
       ..invalidate(goalAgentHealthProvider(agentId))
       ..invalidate(goalAgentProgressViewProvider(agentId))
       ..invalidate(goalAgentProgressViewForSpanProvider)
-      ..invalidate(selfTargetedPendingChangeSetsProvider(agentId))
+      ..invalidate(selfTargetedSuggestionListProvider(agentId))
       ..invalidate(activeGoalAgentsProvider)
       ..invalidate(activeGoalNudgesProvider)
       ..invalidate(goalNudgeHistoryProvider(agentId));

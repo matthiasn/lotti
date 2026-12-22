@@ -728,7 +728,6 @@
   "agentTokenUsageThoughtsTokens": "Gedachten",
   "agentTokenUsageTotalTokens": "Totaal",
   "agentTokenUsageWakeCount": "Wekmomenten",
-  "agentToolGoalRevisionLabel": "Voorstel tot doelherziening",
   "agentUpdateIntervalDaily": "Eén keer per dag",
   "agentUpdateIntervalDecrease": "Vaker bijwerken",
   "agentUpdateIntervalHelp": "Een wijziging in het project markeert de samenvatting als verouderd; een van je apparaten werkt hem bij in het volgende updatemoment. Nu bijwerken doet het meteen.",
@@ -1682,14 +1681,6 @@
   "categorySearchPlaceholder": "Zoeken in categorieën…",
   "changeSetCardTitle": "Voorgestelde wijzigingen",
   "changeSetConfirmAll": "Alles bevestigen",
-  "changeSetConfirmAllPartialIssues": "{count, plural, =1{1 punt had gedeeltelijke problemen} other{{count} punten hadden gedeeltelijke problemen}}",
-  "@changeSetConfirmAllPartialIssues": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "changeSetConfirmError": "Toepassen van wijziging is mislukt",
   "changeSetItemConfirmed": "Toegepaste wijziging",
   "changeSetItemConfirmedWithWarning": "Toegepast met waarschuwing: {warning}",
@@ -3666,6 +3657,10 @@
   "goalCheckInAddTime": "Tijd toevoegen",
   "goalCheckInAddVoiceNote": "Spraaknotitie toevoegen",
   "goalCheckInClose": "Sluiten",
+  "goalCheckInDayAction": "Dag wijzigen",
+  "goalCheckInDayChange": "De dag wijzigen waar deze check-in over gaat",
+  "goalCheckInDayRecorded": "De dag van de opname",
+  "goalCheckInDayTitle": "Over welke dag gaat dit?",
   "goalCheckInDimensionsRated": "{count, plural, =1{1 dimensie beoordeeld} other{{count} dimensies beoordeeld}}",
   "goalCheckInDiscardDraft": "Concept verwijderen",
   "goalCheckInDraftLocal": "Bij sluiten blijft je concept op dit apparaat staan.",
@@ -3676,6 +3671,7 @@
   "goalCheckInKindVoice": "Spraak-check-in",
   "goalCheckInMinutes": "{count} min",
   "goalCheckInNoteKeptSeparate": "Los van je getypte notitie bewaard",
+  "goalCheckInRecordedOn": "Opgenomen op {date}, {time}",
   "goalCheckInRecorderBusyBody": "Stop die hier, dan wordt die opgeslagen waar die is gestart. Daarna kun je inspreken.",
   "goalCheckInSave": "Check-in opslaan",
   "goalCheckInsEmptyInvitation": "Vertel je coach wat er echt speelt — dertig seconden, in je eigen woorden, wanneer het de moeite waard is.",
@@ -3762,6 +3758,9 @@
   "goalDimensionRecordedByAgentDetails": "Door jou gezegd, opgenomen door {agentName}, {recordedAt}",
   "goalDimensionRollingAverageRow": "{name} · 7-daags gemiddelde",
   "goalDominantIssueBadge": "{dimensionName} heeft aandacht nodig",
+  "goalEarlierDayAction": "Eerdere dag",
+  "goalEarlierDayMarked": "Afgevinkt voor {day}",
+  "goalEarlierDaysTitle": "Een eerdere dag afvinken",
   "goalFormAddDimension": "Voeg dimensie toe",
   "goalFormAddSignal": "Iets toevoegen om bij te houden",
   "goalFormBloodPressureSource": "Systolisch en diastolisch · mmHg · 7-daags gemiddelde",
@@ -3857,6 +3856,7 @@
   "goalFormYourMeasurables": "Jouw meetbare gegevens",
   "goalHabitCheckOffAction": "Afvinken",
   "goalHabitCheckOffSuggestion": "{dimension} vandaag vastgelegd — gewoonte afvinken?",
+  "goalHabitDoneProposalSummary": "Afvinken: {title}, {day}",
   "goalHealthTrendDown": "Daalt",
   "goalHealthTrendFlat": "Blijft stabiel",
   "goalHealthTrendUp": "Stijgt",

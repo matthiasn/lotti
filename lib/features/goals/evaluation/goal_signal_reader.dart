@@ -704,6 +704,11 @@ Set<String> goalImmediateSignalTriggerTokens(GoalCriterion criteria) {
 bool goalCriteriaMeasureCheckInTime(GoalCriterion criteria) =>
     (_SignalNeeds()..collect(criteria)).checkInTime;
 
+/// Whether [criteria] counts a habit: a goal whose check-ins may say that a
+/// day's habit was done.
+bool goalCriteriaCountHabit(GoalCriterion criteria) =>
+    (_SignalNeeds()..collect(criteria)).habitIds.isNotEmpty;
+
 /// Goal signals that also invalidate model-facing evidence directly.
 ///
 /// Category attribution changes are stale-only because they are high-volume.
