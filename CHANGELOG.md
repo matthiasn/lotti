@@ -4,6 +4,100 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.146]
+
+### Added
+
+- **An event's agent can suggest when it took place.** Mention the day in a
+  voice memo and the agent may propose a start and end time, from what you
+  said or from photos whose time comes from GPS. Screenshots, pictures saved
+  from a chat and photos taken days later do not count. The suggestion says
+  what it rests on, nothing changes until you confirm it, and a later
+  recording that corrects the time replaces it. Photos already in the app
+  before this update carry no GPS time, so only newly added ones help.
+- **See where a day went in the time tunnel.** The line above the year names
+  the two categories you spent the most time on that day. Tap it for a small
+  dashboard with every category and its time, and expand that for the events,
+  the people and the tasks of the day. Each one opens with a tap.
+- **Go from the time tunnel to the event itself.** An opened card now has
+  *Open event*, or *Open project* for a finished project. A memory opens on
+  its summary, or on what you wrote on the event when it has none, and the
+  marks are small icons.
+- **See where your time went in the time tunnel.** The bars at the bottom now
+  show the time you tracked each week, in all your categories' colours and in
+  the same order in every bar.
+- **The time tunnel can play your year.** *Play my year* glides through the
+  whole year at an even pace, stops at up to eight memories spread over it,
+  and ends with a fade back to today. Touch the screen or press any key to
+  take over.
+- **Memories in the time tunnel fill the screen.** One at a time, a memory
+  grows as it comes near, its photo nearly as wide as the phone, and the
+  words step aside while you travel fast. A flick now comes to rest on a
+  memory. The events you gave the most stars, and the ones you marked as
+  having mattered, go first.
+- **Keep a memory quiet.** Press and hold a card in the time tunnel, or open
+  it, to keep it quiet: it stays a point of light, without words or photo,
+  until you tap it, and *Play my year* passes it by. This replaces *Shrink
+  this*: what you shrank before is a quiet memory now.
+- **A calmer way through the time tunnel.** *Calm* flies slower and straight
+  ahead, without streaks. With reduced motion or a screen reader on, the year
+  is walked memory by memory instead of flown.
+- **Your categories run through the time tunnel.** Each one is a band of
+  light that is wider in the weeks you spent more time on it, whether or not
+  the time was on a project. It keeps its place, so you find it in the same
+  spot every time.
+
+### Changed
+
+- **The steps in the time tunnel say that they are an average.** They are the
+  week's average a day, and today is left out until it is over.
+- **Projects in the time tunnel belong to their category.** A project leaves
+  its category's band when it begins and merges back when it is finished. An
+  event without a project sits on its category.
+
+### Fixed
+
+- **Lotti no longer changes your dictated words without asking.** A word that
+  looked like a term in your speech dictionary was replaced silently, so one
+  version number could turn into another, and the summary then repeated the
+  wrong one. Your words now stay as they were heard. Each possible correction
+  is shown with the original, the replacement and the words around it, and
+  you accept or reject every one on its own. The summary waits until you have
+  decided, and only uses what you confirmed. This applies to recordings
+  everywhere in the app, and to dictation into chats and forms.
+- **Lotti stops learning wrong corrections.** The speech dictionary only
+  remembers how a word gets misheard when you accept the correction.
+  Rejecting one makes it forget the pair.
+- **A goal that is on plan no longer says you are behind.** With three walks
+  a week, one walk by Wednesday used to read as *Behind*. A goal now falls
+  behind only when you missed something the week cannot make up. If every day
+  left is needed, it says *At risk*.
+- **A new goal is not judged on the days before you made it.** In its first
+  week it tells you when you are on track and otherwise waits.
+- **A habit for every day is due today, every day.** It could wait under *Any
+  day this week* on the Goals page, although today was the day.
+- **You can ask your coach for a further step while one is still open.** It
+  used to answer that the step was on your list although nothing was added.
+  It now suggests the step and you accept it. When the coach names something
+  it could not do, it is asked to correct the answer before you see it.
+- **The blood pressure form no longer fills in a target for you.** The fields
+  start empty, so the numbers are yours or your doctor's.
+- **Setting up a goal and the day briefing fail less often on some models.**
+  Some models used up their answer on thinking and returned nothing.
+- **Check-in and pull request summaries work with GPT-5.2.** Lotti asked for
+  a thinking level that newer OpenAI models refuse.
+- **Screen readers say which habit a "Mark done" button belongs to.**
+- **The button inside a text field keeps an even gap on desktop too.** On
+  Mac, Linux and Windows the "Link a pull request" button, and the other
+  buttons seated in a field, sat almost on the field's right border while
+  keeping a gap above and below.
+- **The newest end of the time tunnel shows today.** It showed tomorrow's
+  date.
+- **Memories in the time tunnel are in the right order.** In a year with many
+  events, some showed up months away from their date. Every memory is now
+  exactly where it happened. Where a few days hold more than fits on the
+  screen, the rest are points of light you can tap.
+
 ## [1.1.145]
 
 ### Added
