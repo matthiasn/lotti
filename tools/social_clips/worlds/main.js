@@ -135,7 +135,6 @@ function live() {
         c.up.copy(eye.up);
         c.fov = eye.fov;
       } });
-      frame.next = null;
     }
     engine.render([frame]);
     buttons.forEach((b, i) => {
