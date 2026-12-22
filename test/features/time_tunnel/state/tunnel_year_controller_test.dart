@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_data.dart';
@@ -53,6 +54,19 @@ void main() {
       .value!
       .moments
       .singleWhere((m) => m.id == id);
+
+  test('reads a day only once the traveller stays on it', () {
+    fakeAsync((async) {
+      when(() => repository.loadDay(any())).thenAnswer((_) async => const []);
+      final passed = DateTime(2026, 12, 20);
+      final stayed = DateTime(2026, 12, 19);
+      container.listen(tunnelDayEntriesProvider(passed), (_, _) {}).close();
+      container.listen(tunnelDayEntriesProvider(stayed), (_, _) {});
+      async.elapse(const Duration(seconds: 1));
+      verify(() => repository.loadDay(stayed)).called(1);
+      verifyNever(() => repository.loadDay(passed));
+    });
+  });
 
   test('loads the year that ends today', () async {
     final today = DateTime(2026, 12, 21, 15);

@@ -125,7 +125,8 @@ flowchart LR
 | Cue and full text | `oneLiner` and `tldr` of the current report of the entry's event or project agent |
 | Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
 | Colour of the walls | The date in focus alone: `TunnelStyle.season` blends the four `TunnelSceneHues.seasons` |
-| Bar of a week on the year strip, and the line above it | `TunnelScene.weekTimes`: the time tracked that week on each project drawn as a current, and per category what its drawn projects do not account for, so no hour counts twice (`categorySeconds`: an hour can count for another category than its project's). A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
+| Bar of a week on the year strip | `TunnelScene.weekTimes`: `TunnelYear.daySeconds` added up per category, in the order of the threads (busiest of the year at the bottom), so bars compare. The seconds come from `bucketize`, as in the time analysis: parallel timers in one category count once. Time in no category, or in one that does not show, is neutral. A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
+| The day in focus above it | `TunnelDayPanel`, for `TunnelYear.dayAt(tau)`: `line`, `summary` (at most 0.2 of the height) or `full`. Times come from the loaded year; what they were tracked on is read per day by `tunnelDayEntriesProvider` after a short wait, so days only passed are not read. An entry goes to the task that gives it its category: the newest one that has any |
 | Scene warmth | Daily `cumulative_step_count` entries, as a weekly average a day; today is left out, since it is not over |
 | Colour | A project or trip takes its category colour; a person takes `PersonaAccentHues.forId` |
 
@@ -401,6 +402,24 @@ flowchart LR
 - **Editing a project keeps its mark.** `ProjectRepository.updateProject`
   takes `memoryMark` from the stored row, because an editor's copy can be
   older than the mark.
+
+# The day in focus
+
+```mermaid
+stateDiagram-v2
+  [*] --> Line
+  Line --> Summary: tap
+  Summary --> Full: expand or pull up
+  Full --> Summary: collapse or pull down
+  Summary --> Line: close or pull down
+  Summary --> Line: Escape or a ride starts
+  Full --> Line: Escape or a ride starts
+```
+
+`TunnelDayPanel` shows `TunnelYear.dayAt(tau)` in each of these, so travel
+changes the day and never the size. While it is larger than the line it takes
+the place of the buttons above the strip, and stays lit during fast travel. A
+year without tracked time has no line, so there is no way in.
 
 # Pitfalls
 

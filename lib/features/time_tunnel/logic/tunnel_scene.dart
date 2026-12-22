@@ -49,9 +49,8 @@ double tunnelAurora(double angle, double z) {
   return light.clamp(0.0, 1.0);
 }
 
-/// The time tracked in one week on one project or trip, or in a category
-/// outside of them.
-typedef TunnelWeekTime = ({TunnelCurrent current, int seconds});
+/// The time tracked in one category. Null is time without one that shows.
+typedef TunnelTime = ({TunnelCurrent? category, int seconds});
 
 /// Everything about a year that does not change while travelling: where each
 /// current runs, where each moment floats, the dust and the month starts.
@@ -74,8 +73,8 @@ class TunnelScene {
   /// The first day of each month inside the year, as weeks back from now.
   late final List<({double tau, DateTime date})> monthStarts;
 
-  /// Where the tracked time of each week went, the most first.
-  late final List<List<TunnelWeekTime>> weekTimes;
+  /// Where the tracked time of each week went.
+  late final List<List<TunnelTime>> weekTimes;
 
   /// The same dust on every device and visit: a fixed seed, not the clock.
   static final List<TunnelMote> motes = _motes();
@@ -107,30 +106,38 @@ class TunnelScene {
     return weeks[tau.floor().clamp(0, weeks.length - 1)].goalValue;
   }
 
-  /// Where the time of the week in focus at [tau] went, the most first.
-  List<TunnelWeekTime> timeAt(double tau) => weekTimes.isEmpty
-      ? const []
-      : weekTimes[tau.floor().clamp(0, weekTimes.length - 1)];
+  /// Where the time of [day] went, the most first.
+  List<TunnelTime> timeOn(DateTime day) =>
+      _byCategory([?year.daySeconds[day]])
+        ..sort((a, b) => b.seconds.compareTo(a.seconds));
 
-  List<List<TunnelWeekTime>> _weekTimes() => List.generate(
-    weekCount,
-    (week) => [
-      for (final current in year.currents)
-        if (_secondsOutsideStreams(current, week) case final seconds
-            when seconds > 0)
-          (current: current, seconds: seconds),
-    ]..sort((a, b) => b.seconds.compareTo(a.seconds)),
-  );
-
-  /// The time of [current] in [week], for a thread without what the
-  /// projects show already.
-  int _secondsOutsideStreams(TunnelCurrent current, int week) {
-    var seconds = current.weekSeconds.elementAtOrNull(week) ?? 0;
-    if (current.kind != TunnelCurrentKind.thread) return seconds;
-    for (final stream in year.currents) {
-      seconds -= stream.categorySeconds[current.id]?.elementAtOrNull(week) ?? 0;
+  /// The categories keep one order in every week, so a bar can be compared
+  /// with the next.
+  List<List<TunnelTime>> _weekTimes() {
+    final days = List.generate(weekCount, (_) => <Map<String?, int>>[]);
+    for (final MapEntry(key: day, value: seconds) in year.daySeconds.entries) {
+      final noon = DateTime(day.year, day.month, day.day, 12);
+      final week = year.weeksBack(noon).floor();
+      if (week >= 0 && week < weekCount) days[week].add(seconds);
     }
-    return seconds;
+    return days.map(_byCategory).toList();
+  }
+
+  /// The sums of [days] in the order of the threads, the busiest of the year
+  /// first, and last what belongs to no category that shows.
+  List<TunnelTime> _byCategory(List<Map<String?, int>> days) {
+    final sums = <TunnelCurrent?, int>{};
+    for (final day in days) {
+      for (final MapEntry(key: id, value: seconds) in day.entries) {
+        final category = paths[id]?.current;
+        sums[category] = (sums[category] ?? 0) + seconds;
+      }
+    }
+    return [
+      for (final category in [...year.currents, null])
+        if (sums[category] case final seconds? when seconds > 0)
+          (category: category, seconds: seconds),
+    ];
   }
 
   static List<({double tau, DateTime date})> _monthStarts(TunnelYear year) {

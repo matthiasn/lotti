@@ -15,6 +15,7 @@ class TunnelYear {
     required this.weeks,
     required this.currents,
     required this.moments,
+    this.daySeconds = const {},
   });
 
   /// End of week 0. Week `i` covers the seven days ending `i` weeks before
@@ -26,6 +27,9 @@ class TunnelYear {
   final List<TunnelCurrent> currents;
   final List<TunnelMoment> moments;
 
+  /// The time tracked on each day, by category. Null is time without one.
+  final Map<DateTime, Map<String?, int>> daySeconds;
+
   /// Weeks back from [now] to [at]; fractional, negative in the future.
   double weeksBack(DateTime at) =>
       now.difference(at).inMicroseconds / Duration.microsecondsPerDay / 7;
@@ -34,6 +38,17 @@ class TunnelYear {
   DateTime dateAt(double tau) => now.subtract(
     Duration(microseconds: (tau * 7 * Duration.microsecondsPerDay).round()),
   );
+
+  /// The day [tau] weeks before [now]. [now] itself is already tomorrow, so
+  /// the newest day is the one it ends.
+  DateTime dayAt(double tau) {
+    // Rounding must not put something at midnight on the day before.
+    final at = dateAt(tau).add(const Duration(seconds: 1));
+    final inside = at.isBefore(now)
+        ? at
+        : now.subtract(const Duration(microseconds: 1));
+    return DateTime(inside.year, inside.month, inside.day);
+  }
 }
 
 @immutable
@@ -80,7 +95,6 @@ class TunnelCurrent {
     this.end,
     this.contacts = const [],
     this.joins = const [],
-    this.categorySeconds = const {},
     this.threadId,
     this.branch = Offset.zero,
     this.isFaint = false,
@@ -112,10 +126,6 @@ class TunnelCurrent {
 
   /// People: the spans spent alongside a project or trip.
   final List<TunnelJoin> joins;
-
-  /// Projects and trips: the part of [weekSeconds] each thread counts too, by
-  /// its id.
-  final Map<String, List<int>> categorySeconds;
 
   /// Projects and trips: the thread this branches off and merges back into.
   /// Null when its category has none.

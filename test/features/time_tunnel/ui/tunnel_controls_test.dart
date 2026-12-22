@@ -45,7 +45,7 @@ void main() {
       build(tester, penguinTunnelYear());
       await pump(tester, TunnelReadout(scene: scene, motion: motion));
 
-      expect(find.text('Dec 22, 2026'), findsOneWidget);
+      expect(find.text('Dec 21, 2026'), findsOneWidget);
       expect(find.text('This week'), findsOneWidget);
       // The week's average, to the nearest hundred.
       final steps = (scene.goalValueAt(0)! / 100).round() * 100;
@@ -117,46 +117,6 @@ void main() {
     });
   });
 
-  group('TunnelWeekTimeLine', () {
-    testWidgets('names the projects of the week in focus, with their time', (
-      tester,
-    ) async {
-      build(tester, penguinTunnelYear());
-      await pump(tester, TunnelWeekTimeLine(scene: scene, motion: motion));
-      expect(find.text('Sardine supply run'), findsOneWidget);
-      expect(find.text('11h 12m'), findsOneWidget);
-
-      // Mid-September: the two with the most time, the most first.
-      motion
-        ..travel(motion.depths.zOf(13.5))
-        ..stop();
-      await tester.pump();
-      final times = scene.timeAt(motion.tau);
-      expect(times.length, greaterThanOrEqualTo(2));
-      final names = tester
-          .widgetList<Text>(find.byType(Text))
-          .map((text) => text.data);
-      expect(names.first, times.first.current.name);
-      expect(names, hasLength(4));
-      expect(names.elementAt(2), times[1].current.name);
-      final dots = tester
-          .widgetList<DecoratedBox>(
-            find.descendant(
-              of: find.byType(TunnelWeekTimeLine),
-              matching: find.byType(DecoratedBox),
-            ),
-          )
-          .map((box) => (box.decoration as BoxDecoration).color);
-      expect(dots, [for (final time in times.take(2)) time.current.color]);
-    });
-
-    testWidgets('says nothing for a week without tracked time', (tester) async {
-      build(tester, buildTunnelYear(TunnelSources(now: penguinTunnelNow)));
-      await pump(tester, TunnelWeekTimeLine(scene: scene, motion: motion));
-      expect(find.byType(Text), findsNothing);
-    });
-  });
-
   group('TunnelYearStrip', () {
     Future<void> pumpStrip(WidgetTester tester) => pump(
       tester,
@@ -203,16 +163,16 @@ void main() {
       SemanticsData data() => slider.evaluate().single.getSemanticsData();
 
       expect(data().flagsCollection.isSlider, isTrue);
-      expect(data().value, 'Dec 22, 2026');
+      expect(data().value, 'Dec 21, 2026');
       // At now there is nothing later to go to.
-      expect(data().increasedValue, 'Dec 22, 2026');
+      expect(data().increasedValue, 'Dec 21, 2026');
       expect(data().decreasedValue, 'Dec 15, 2026');
 
       tester.semantics.decrease(slider);
       await tester.pump();
       expect(motion.tau, 1);
       expect(data().value, 'Dec 15, 2026');
-      expect(data().increasedValue, 'Dec 22, 2026');
+      expect(data().increasedValue, 'Dec 21, 2026');
       expect(data().decreasedValue, 'Dec 8, 2026');
 
       tester.semantics.increase(slider);
@@ -234,7 +194,10 @@ void main() {
         return canvas;
       }
 
-      TunnelYear yearOf(List<TunnelCurrent> currents) => TunnelYear(
+      TunnelYear yearOf(
+        List<TunnelCurrent> currents, [
+        Map<DateTime, Map<String?, int>> days = const {},
+      ]) => TunnelYear(
         now: penguinTunnelNow,
         weeks: [
           for (final weight in [0.3, 3.0, 0.3])
@@ -247,16 +210,15 @@ void main() {
         ],
         currents: currents,
         moments: const [],
+        daySeconds: days,
       );
-      TunnelCurrent project(String id, Color color, List<int> seconds) =>
-          TunnelCurrent(
-            id: id,
-            name: id,
-            kind: TunnelCurrentKind.project,
-            color: color,
-            home: Offset.zero,
-            weekSeconds: seconds,
-          );
+      TunnelCurrent category(String id, Color color) => TunnelCurrent(
+        id: id,
+        name: id,
+        kind: TunnelCurrentKind.thread,
+        color: color,
+        home: Offset.zero,
+      );
       int seasonOf(int week) => _style
           .season(scene.year.dateAt(week + 0.5))
           .crest
@@ -291,19 +253,23 @@ void main() {
       });
 
       testWidgets('a bar is as high as the time tracked in the week, in the '
-          'colours of its projects', (tester) async {
+          'colours of its categories', (tester) async {
         const blue = Color(0xFF7FA8FF);
         const pink = Color(0xFFF27DB5);
         build(
           tester,
-          yearOf([
-            project('ice', blue, [3600, 0, 7200]),
-            project('krill', pink, [10800, 0, 0]),
-          ]),
+          yearOf(
+            [category('krill', pink), category('ice', blue)],
+            {
+              DateTime(2026, 12, 21): {'ice': 3600, 'krill': 7200},
+              DateTime(2026, 12, 16): {'krill': 3600},
+              DateTime(2026, 12, 2): {'ice': 3600, null: 3600},
+            },
+          ),
         );
         final bars = paint(const Size(358, 64)).rects;
         int lit(Color color) => _style.lifted(color, 0.12).toARGB32();
-        // The busiest week: its smaller part on top, the larger below.
+        // The busiest week: the busiest category of the year is at the bottom.
         expect(bars[0].rect.height, 40);
         expect(bars[0].color.toARGB32(), lit(blue));
         expect(bars[1].color.toARGB32(), lit(pink));
@@ -315,7 +281,11 @@ void main() {
         expect(bars[2].color.toARGB32(), seasonOf(1));
         // Half the time of the busiest.
         expect(bars[3].rect.height, closeTo(40 * (0.14 + 0.86 / 2), 1e-6));
-        expect(bars[3].color.toARGB32(), lit(blue));
+        expect(
+          bars[3].color.toARGB32(),
+          _style.light.withValues(alpha: 0.4).toARGB32(),
+        );
+        expect(bars[4].color.toARGB32(), lit(blue));
       });
 
       testWidgets('in calendar time every bar is as wide as the next', (

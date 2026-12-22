@@ -19343,10 +19343,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Jahr konnte auf diesem Gerät nicht gelesen werden.';
 
   @override
-  String get timeTunnelMarkNote =>
-      'Eine wichtige Erinnerung bekommt mehr Raum. Eine ruhende bleibt ein Lichtpunkt, bis du sie antippst.';
-
-  @override
   String get timeTunnelMattered => 'Das war wichtig';
 
   @override
@@ -19357,6 +19353,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timeTunnelNextMemory => 'Nächste Erinnerung';
+
+  @override
+  String get timeTunnelNothingTracked => 'Keine Zeit erfasst';
 
   @override
   String get timeTunnelOpenEvent => 'Ereignis öffnen';
@@ -19373,6 +19372,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timeTunnelQuietMemory => 'Ruhende Erinnerung';
+
+  @override
+  String get timeTunnelShowDay => 'Tag anzeigen';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -19428,6 +19430,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timeTunnelTitle => 'Zeittunnel';
+
+  @override
+  String timeTunnelTracked(String time) {
+    return '$time erfasst';
+  }
 
   @override
   String timeTunnelWeeksBack(int count) {

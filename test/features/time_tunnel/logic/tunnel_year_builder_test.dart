@@ -217,6 +217,12 @@ void main() {
         // The threads, the busiest first, then what runs beside them.
         'colony',
         'habitat',
+        'family',
+        'kitchen',
+        'swimming',
+        'reading',
+        'choir',
+        'radio',
         'expeditions',
         'weekends',
         'sardine-run',
@@ -926,7 +932,9 @@ void main() {
             expect(current.home.dy, greaterThan(0), reason: current.id);
         }
       }
-      expect({for (final c in year.currents) c.home}, hasLength(13));
+      expect({
+        for (final c in year.currents) c.home,
+      }, hasLength(year.currents.length));
     });
 
     test('builds a shorter year when asked', () {

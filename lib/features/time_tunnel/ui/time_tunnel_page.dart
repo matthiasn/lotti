@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -18,6 +20,7 @@ import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
@@ -83,6 +86,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   /// The mark of the memory that is open, as the year has it now.
   ({String id, ValueNotifier<TunnelMark> mark})? _opened;
 
+  /// How much of the day in focus shows above the year strip.
+  TunnelDayDetail _day = TunnelDayDetail.line;
+
   /// The card the left and right keys picked; Enter opens it.
   String? _chosenId;
 
@@ -126,9 +132,15 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
         _veil.animateBack(0, duration: MotionDurations.medium2);
       }
     }
+    // A ride has the screen to itself.
+    if (_motion.isRiding) _showDay(TunnelDayDetail.line);
     final still = _spoken || !_motion.isFast;
     _show(_words, still);
     _show(_controls, still && !_motion.isRiding);
+  }
+
+  void _showDay(TunnelDayDetail detail) {
+    if (_day != detail) setState(() => _day = detail);
   }
 
   void _show(AnimationController controller, bool visible) {
@@ -273,17 +285,25 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       onMark: (mark) => ref
           .read(tunnelYearControllerProvider.notifier)
           .setMark(moment.id, mark),
-      onGo: ref.read(navServiceProvider).canBeamTo(path)
-          ? () {
-              // The tunnel covers the whole window, so it goes too.
-              Navigator.of(context, rootNavigator: true)
-                ..pop()
-                ..pop();
-              beamToNamed(path);
-            }
-          : null,
+      onGo: switch (_goTo(path)) {
+        null => null,
+        final go => () {
+          Navigator.of(context, rootNavigator: true).pop();
+          go();
+        },
+      },
     );
   }
+
+  /// The way to the page at [path], or null while its tab is off. The tunnel
+  /// covers the whole window, so it closes first.
+  VoidCallback? _goTo(String path) =>
+      ref.read(navServiceProvider).canBeamTo(path)
+      ? () {
+          Navigator.of(context, rootNavigator: true).pop();
+          beamToNamed(path);
+        }
+      : null;
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
@@ -293,6 +313,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       return KeyEventResult.handled;
     }
     final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.escape && _day != TunnelDayDetail.line) {
+      _showDay(TunnelDayDetail.line);
+      return KeyEventResult.handled;
+    }
     final opens =
         key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space;
     // Enter and Space belong to a focused button; the travel keys do not.
@@ -355,8 +379,12 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   void _onPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
-    _motion.travel(
-      event.scrollDelta.dy * TunnelMotionController.depthPerScrollPixel,
+    // The list of an open day takes the wheel first.
+    GestureBinding.instance.pointerSignalResolver.register(
+      event,
+      (_) => _motion.travel(
+        event.scrollDelta.dy * TunnelMotionController.depthPerScrollPixel,
+      ),
     );
   }
 
@@ -391,6 +419,14 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     final labels = _labelsFor(context, scene);
     final inset = MediaQuery.paddingOf(context);
     final edge = tokens.spacing.step5;
+    // Between the date at the top and the strip.
+    final fullHeight = math.max<double>(
+      0,
+      MediaQuery.sizeOf(context).height -
+          inset.vertical -
+          tokens.spacing.step12 -
+          MediaQuery.textScalerOf(context).scale(tokens.spacing.step12),
+    );
     return Focus(
       focusNode: _focus,
       autofocus: true,
@@ -543,31 +579,44 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _fading(
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        TunnelHint(motion: _motion),
-                        SizedBox(height: tokens.spacing.step3),
-                        TunnelActions(
-                          motion: _motion,
-                          stepwise: _stepwise,
-                          onPlay: () => _motion.play(onEnd: _endRide),
-                          onNext: () => _stepTo(_motion.nextStop),
-                          onHome: () => _stepTo(null),
-                          onCalm: ref.read(tunnelCalmProvider.notifier).toggle,
-                        ),
-                      ],
+                  // The day takes their place while it is open.
+                  if (_day == TunnelDayDetail.line)
+                    _fading(
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TunnelHint(motion: _motion),
+                          SizedBox(height: tokens.spacing.step3),
+                          TunnelActions(
+                            motion: _motion,
+                            stepwise: _stepwise,
+                            onPlay: () => _motion.play(onEnd: _endRide),
+                            onNext: () => _stepTo(_motion.nextStop),
+                            onHome: () => _stepTo(null),
+                            onCalm: ref
+                                .read(tunnelCalmProvider.notifier)
+                                .toggle,
+                          ),
+                        ],
+                      ),
+                    ),
+                  FadeTransition(
+                    // Open it stays, also while the chart is dragged.
+                    opacity: _day == TunnelDayDetail.line
+                        ? _words
+                        : kAlwaysCompleteAnimation,
+                    child: TunnelDayPanel(
+                      scene: scene,
+                      motion: _motion,
+                      detail: _day,
+                      onDetail: _showDay,
+                      fullHeight: fullHeight,
+                      onOpenMoment: _open,
+                      goTo: _goTo,
                     ),
                   ),
-                  SizedBox(height: tokens.spacing.step3),
-                  IgnorePointer(
-                    child: FadeTransition(
-                      opacity: _words,
-                      child: TunnelWeekTimeLine(scene: scene, motion: _motion),
-                    ),
-                  ),
-                  SizedBox(height: tokens.spacing.step4),
+                  if (_day != TunnelDayDetail.line)
+                    SizedBox(height: tokens.spacing.step4),
                   FadeTransition(
                     opacity: _controls.drive(Tween(begin: 0.35, end: 1)),
                     child: TunnelYearStrip(

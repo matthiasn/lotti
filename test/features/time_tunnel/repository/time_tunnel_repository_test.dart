@@ -9,6 +9,7 @@ import 'package:lotti/classes/category_icon/category_icon.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/health.dart';
@@ -659,6 +660,23 @@ void main() {
     });
   });
 
+  test('an event nobody summarized shows what the user wrote on it', () async {
+    final at = DateTime(2026, 6, 6);
+    await save(
+      _event('noted', at).copyWith(
+        entryText: const EntryText(
+          plainText: ' We danced until the ice sang. ',
+        ),
+      ),
+    );
+    await save(_event('bare', at));
+    final sources = await repository.load(_today);
+    String? summary(String id) =>
+        sources.events.singleWhere((event) => event.id == id).summary;
+    expect(summary('noted'), 'We danced until the ice sang.');
+    expect(summary('bare'), isNull);
+  });
+
   test('people carry their check-ins and a colour of their own', () async {
     await save(_person('pebble'));
     await save(_person('flaps'));
@@ -791,33 +809,6 @@ void main() {
       expect(sources.categories.single.place, 7);
     });
 
-    test('tell which of them the time on a project counts for', () async {
-      await category('colony', 1);
-      await category('habitat', 2);
-      await save(_project('waddle', DateTime(2026, 2), categoryId: 'colony'));
-      JournalEntity task(String id, String categoryId, DateTime from) {
-        final task = _task(id);
-        return task.copyWith(
-          meta: task.meta.copyWith(categoryId: categoryId, dateFrom: from),
-        );
-      }
-
-      await save(task('task-a', 'colony', DateTime(2026, 6)));
-      await link('waddle', 'task-a', type: 'project');
-      await save(task('task-b', 'habitat', DateTime(2026, 7)));
-      // Logged on both; the newer task decides the category.
-      final day = DateTime(2026, 12, 20, 8);
-      await save(_time('shared', day, day.add(const Duration(hours: 1))));
-      await link('task-a', 'shared');
-      await link('task-b', 'shared');
-
-      final sources = await repository.load(_today);
-      final project = sources.projects.single;
-      expect(project.weekSeconds.first, 3600);
-      expect(project.categorySeconds!.keys, ['habitat']);
-      expect(project.categorySeconds!['habitat']!.first, 3600);
-    });
-
     test('count all their time, on a project or not', () async {
       await category('colony', 1);
       await save(_project('waddle', DateTime(2026, 2), categoryId: 'colony'));
@@ -842,6 +833,84 @@ void main() {
       final sources = await repository.load(_today);
       expect(sources.categories.single.weekSeconds.first, 5 * 3600);
       expect(sources.projects.single.weekSeconds.first, 2 * 3600);
+    });
+  });
+
+  group('a day', () {
+    final day = DateTime(2026, 12, 20);
+    DateTime at(int hour) => day.add(Duration(hours: hour));
+    JournalEntity task(String id, {String? categoryId, int month = 2}) {
+      final task = _task(id);
+      return task.copyWith(
+        meta: task.meta.copyWith(
+          categoryId: categoryId,
+          dateFrom: DateTime(2026, month),
+        ),
+      );
+    }
+
+    JournalEntity note(
+      String id,
+      int from,
+      int to, {
+      String? text,
+      String? categoryId,
+    }) => JournalEntity.journalEntry(
+      meta: _meta(id, at(from), to: at(to), categoryId: categoryId),
+      entryText: text == null ? null : EntryText(plainText: text),
+    );
+
+    test('has its time by category, parallel timers counted once', () async {
+      await save(note('a', 8, 10, categoryId: 'colony'));
+      await save(note('b', 9, 11, categoryId: 'colony'));
+      await save(note('c', 9, 10));
+      // Over midnight: one hour here, two there.
+      await save(note('d', 23, 26, categoryId: 'choir'));
+
+      final sources = await repository.load(_today);
+      expect(sources.daySeconds, {
+        day: {'colony': 3 * 3600, null: 3600, 'choir': 3600},
+        DateTime(2026, 12, 21): {'choir': 2 * 3600},
+      });
+      expect(buildTunnelYear(sources).daySeconds, sources.daySeconds);
+    });
+
+    test('says what its time was tracked on, the most first', () async {
+      await save(task('old', categoryId: 'colony'));
+      await save(task('new', categoryId: 'choir', month: 5));
+      await save(task('newest', month: 9));
+      await save(note('one', 8, 9));
+      await save(note('two', 10, 12));
+      // On three tasks: the newest that has a category counts, as for the time.
+      for (final id in ['one', 'two']) {
+        await link('old', id);
+        await link('new', id);
+        await link('newest', id);
+      }
+      await save(note('soup', 23, 26, text: ' Soup for twelve\nwith krill'));
+      await save(note('silent', 13, 18));
+
+      expect(await repository.loadDay(day), [
+        (
+          id: 'new',
+          title: 'Task new',
+          categoryId: 'choir',
+          isTask: true,
+          seconds: 3 * 3600,
+        ),
+        (
+          id: 'soup',
+          title: 'Soup for twelve',
+          categoryId: null,
+          isTask: false,
+          seconds: 3600,
+        ),
+      ]);
+      expect(
+        (await repository.loadDay(DateTime(2026, 12, 21))).single.seconds,
+        2 * 3600,
+      );
+      expect(await repository.loadDay(DateTime(2026, 12, 19)), isEmpty);
     });
   });
 

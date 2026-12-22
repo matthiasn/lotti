@@ -49,7 +49,6 @@ class TunnelProjectSource {
     required this.color,
     required this.createdAt,
     required this.weekSeconds,
-    this.categorySeconds,
     this.isTrip = false,
     this.categoryId,
     this.endedAt,
@@ -73,11 +72,6 @@ class TunnelProjectSource {
 
   /// Time recorded per week, indexed like [TunnelYear.weeks].
   final List<int> weekSeconds;
-
-  /// The part of [weekSeconds] that counts for each category, by its id. An
-  /// entry can count for another one than the project's. Null when all of it
-  /// counts for [categoryId].
-  final Map<String, List<int>>? categorySeconds;
   final String? oneLiner;
   final String? summary;
 }
@@ -150,6 +144,7 @@ class TunnelSources {
     this.people = const [],
     this.events = const [],
     this.goalByDay = const {},
+    this.daySeconds = const {},
     this.marks = const {},
   });
 
@@ -163,6 +158,9 @@ class TunnelSources {
   /// The scene goal's daily value by calendar day, such as steps.
   final Map<DateTime, num> goalByDay;
 
+  /// The time tracked on each day, by category. Null is time without one.
+  final Map<DateTime, Map<String?, int>> daySeconds;
+
   /// The owner's marks, by the id of the event or project they sit on.
   final Map<String, TunnelMark> marks;
 
@@ -174,6 +172,7 @@ class TunnelSources {
     people: people,
     events: events,
     goalByDay: goalByDay,
+    daySeconds: daySeconds,
     marks: {...marks, id: mark},
   );
 }
@@ -410,9 +409,6 @@ TunnelYear buildTunnelYear(
         threadId: thread?.id,
         branch: thread == null ? Offset.zero : home - thread.home,
         weekSeconds: project.weekSeconds,
-        categorySeconds:
-            project.categorySeconds ??
-            {project.categoryId ?? '': project.weekSeconds},
         intensity: [
           for (var week = 0; week < weekCount; week++)
             if (tripUnderWay(project.id, week))
@@ -540,6 +536,7 @@ TunnelYear buildTunnelYear(
     weeks: weeks,
     currents: currents,
     moments: moments,
+    daySeconds: sources.daySeconds,
   );
 }
 

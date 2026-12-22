@@ -5,7 +5,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
@@ -18,6 +17,7 @@ import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -62,6 +62,23 @@ class _FakeYearController extends TunnelYearController {
   }
 }
 
+const List<TunnelDayEntry> _dayEntries = [
+  (
+    id: 'briefing',
+    title: 'Cut the briefing to forty minutes',
+    categoryId: 'choir',
+    isTask: true,
+    seconds: 1800,
+  ),
+  (
+    id: 'soup',
+    title: 'Soup for twelve',
+    categoryId: 'kitchen',
+    isTask: false,
+    seconds: 600,
+  ),
+];
+
 class _MockRepository extends Mock implements TimeTunnelRepository;
 
 const _phone = Size(390, 844);
@@ -99,6 +116,7 @@ void main() {
         tunnelYearControllerProvider.overrideWith(
           () => _FakeYearController(year),
         ),
+        tunnelDayEntriesProvider.overrideWith((ref, day) async => _dayEntries),
         if (repository != null) ...[
           timeTunnelRepositoryProvider.overrideWithValue(repository),
           loggingServiceProvider.overrideWithValue(MockLoggingService()),
@@ -152,7 +170,7 @@ void main() {
   testWidgets('opens on now, with the controls over the scene', (tester) async {
     await pump(tester);
 
-    expect(find.text('Dec 22, 2026'), findsOneWidget);
+    expect(find.text('Dec 21, 2026'), findsOneWidget);
     expect(find.text('This week'), findsOneWidget);
     expect(find.text('Memory'), findsWidgets);
     expect(find.text('Calendar'), findsWidgets);
@@ -198,7 +216,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('This week'), findsNothing);
-    expect(find.text('Dec 22, 2026'), findsNothing);
+    expect(find.text('Dec 21, 2026'), findsNothing);
     expect(find.textContaining('weeks back'), findsOneWidget);
     expect(
       tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
@@ -321,10 +339,12 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('This one mattered'));
+    await tester.tap(find.byTooltip('This one mattered'));
     await tester.pump();
     expect(year.marks, [('market', TunnelMark.mattered)]);
-    await tester.tap(find.text('Close'));
+    await tester.tap(
+      find.descendant(of: find.byType(TunnelOpenedCard), matching: closeButton),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(TunnelOpenedCard), findsNothing);
   });
@@ -371,7 +391,7 @@ void main() {
     await pump(tester);
     await tester.tap(find.text('Winter market with Pebble'));
     await tester.pumpAndSettle();
-    expect(find.text('This one mattered'), findsOneWidget);
+    expect(find.byTooltip('This one mattered'), findsOneWidget);
     expect(find.text('Open event'), findsNothing);
   });
 
@@ -421,7 +441,9 @@ void main() {
       findsOneWidget,
     );
     // Its buttons take the keyboard from here.
-    await tester.tap(find.text('Close'));
+    await tester.tap(
+      find.descendant(of: find.byType(TunnelOpenedCard), matching: closeButton),
+    );
     await tester.pumpAndSettle();
 
     // After travelling, another card is in front.
@@ -481,7 +503,12 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('Close'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TunnelOpenedCard),
+          matching: closeButton,
+        ),
+      );
       await tester.pumpAndSettle();
     }
 
@@ -555,17 +582,17 @@ void main() {
     year.saves = false;
     await tester.tap(find.text('Winter market with Pebble'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('This one mattered'));
+    await tester.tap(find.byTooltip('This one mattered'));
     await tester.pump();
     await tester.pump();
     expect(year.marks, [('market', TunnelMark.mattered)]);
     expect(
       tester
-          .widget<DesignSystemButton>(
+          .widget<IconButton>(
             find.byKey(const ValueKey('timeTunnelMark_mattered')),
           )
-          .variant,
-      DesignSystemButtonVariant.outlined,
+          .color,
+      isNot(dsTokensDark.colors.interactive.enabled),
     );
   });
 
@@ -767,6 +794,132 @@ void main() {
     expect(year.loaded, 3);
   });
 
+  group('the day in focus', () {
+    final line = find.byKey(const ValueKey('timeTunnelShowDay'));
+    final more = find.byKey(const ValueKey('timeTunnelDayMore'));
+    final less = find.byKey(const ValueKey('timeTunnelDayLess'));
+    TunnelDayDetail detail(WidgetTester tester) =>
+        tester.widget<TunnelDayPanel>(find.byType(TunnelDayPanel)).detail;
+
+    testWidgets('opens from its line to a fifth of the screen, then to all of '
+        'it, and back', (tester) async {
+      await pump(tester);
+      comeTo(tester, 'rehearsal');
+      await tester.pumpAndSettle();
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      expect(detail(tester), TunnelDayDetail.summary);
+      expect(
+        tester.getSize(find.byType(TunnelDayPanel)).height,
+        lessThanOrEqualTo(_phone.height * 0.2),
+      );
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(detail(tester), TunnelDayDetail.full);
+      expect(find.text('Cut the briefing to forty minutes'), findsOneWidget);
+      // The date it is about stays in sight.
+      expect(
+        tester.getRect(find.byType(TunnelDayPanel)).top,
+        greaterThan(tester.getRect(find.text('Sep 30, 2026')).bottom),
+      );
+      await tester.tap(less);
+      await tester.pumpAndSettle();
+      await tester.tap(less);
+      await tester.pumpAndSettle();
+      expect(detail(tester), TunnelDayDetail.line);
+    });
+
+    testWidgets('Escape closes it, and a ride has the screen to itself', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(detail(tester), TunnelDayDetail.line);
+
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      layer(tester).motion.play(onEnd: () {});
+      await tester.pump();
+      await tester.pump();
+      expect(detail(tester), TunnelDayDetail.line);
+      layer(tester).motion.stopRide();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a row leads to the task, and the tunnel makes way', (
+      tester,
+    ) async {
+      final went = <String>[];
+      beamToNamedOverride = went.add;
+      await pump(
+        tester,
+        page: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TimeTunnelPage()),
+            ),
+            child: const Text('settings'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('settings'));
+      await tester.pumpAndSettle();
+      comeTo(tester, 'rehearsal');
+      await tester.pumpAndSettle();
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cut the briefing to forty minutes'));
+      await tester.pumpAndSettle();
+      expect(went, ['/tasks/briefing']);
+      expect(find.byType(TimeTunnelPage), findsNothing);
+      expect(find.text('settings'), findsOneWidget);
+    });
+
+    testWidgets('the wheel over its list scrolls that, not the year', (
+      tester,
+    ) async {
+      await pump(tester, size: const Size(390, 500));
+      comeTo(tester, 'rehearsal');
+      await tester.pumpAndSettle();
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      final motion = layer(tester).motion;
+      final tau = motion.tau;
+      Future<void> wheel(Offset at) => tester.sendEventToBinding(
+        PointerScrollEvent(position: at, scrollDelta: const Offset(0, 60)),
+      );
+      await wheel(tester.getCenter(find.byType(TunnelDayPanel)));
+      await tester.pump();
+      expect(motion.tau, tau);
+      await wheel(tester.getTopLeft(find.byType(TimeTunnelPage)));
+      await tester.pumpAndSettle();
+      expect(motion.tau, isNot(tau));
+    });
+
+    testWidgets('is the day of the memory the traveller rests on', (
+      tester,
+    ) async {
+      await pump(tester);
+      final cards = layer(tester);
+      for (final placed in cards.scene.moments) {
+        cards.motion.jumpTo(placed);
+        expect(
+          cards.scene.year.dayAt(cards.motion.tau),
+          DateUtils.dateOnly(placed.moment.at),
+          reason: placed.moment.id,
+        );
+      }
+      await tester.pumpAndSettle();
+    });
+  });
+
   testWidgets('a wide window is filled from edge to edge', (tester) async {
     await pump(tester, size: const Size(1280, 800));
     expect(
@@ -776,12 +929,12 @@ void main() {
     final strip = tester.getRect(find.byType(TunnelYearStrip));
     expect(strip.left, lessThan(40));
     expect(strip.right, greaterThan(1240));
-    expect(find.text('Dec 22, 2026'), findsOneWidget);
+    expect(find.text('Dec 21, 2026'), findsOneWidget);
   });
 
   testWidgets('follows a change of text size', (tester) async {
     await pump(tester);
-    final before = tester.getSize(find.text('Dec 22, 2026'));
+    final before = tester.getSize(find.text('Dec 21, 2026'));
     tester.platformDispatcher.textScaleFactorTestValue = 1.6;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(
@@ -799,7 +952,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(
-      tester.getSize(find.text('Dec 22, 2026')).height,
+      tester.getSize(find.text('Dec 21, 2026')).height,
       greaterThan(before.height),
     );
     // Regression: the header used to overflow. The switch now sits under
@@ -1062,7 +1215,12 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('Close'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TunnelOpenedCard),
+          matching: closeButton,
+        ),
+      );
       await tester.pumpAndSettle();
     }
 

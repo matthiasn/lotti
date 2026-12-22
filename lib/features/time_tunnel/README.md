@@ -36,7 +36,14 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   points, which open on a tap. A finished project or trip leaves a summary card
   where it ends.
 - **Leads to the thing itself.** *Open event* or *Open project* on the opened
-  card leaves the tunnel for its page.
+  card leaves the tunnel for its page. The summary comes first; the marks and
+  close are small icons beside that button.
+- **Opens the day in focus.** The line above the year strip names the two
+  categories that took most of that day. Tapping it opens a dashboard of the day,
+  a fifth of the screen at most: the total and every category with its time.
+  It follows the traveller. Pulled up or expanded it lists all the day held:
+  its events, the people met, and per category the tasks worked on, each a way
+  to the original.
 - **Stretches the weeks that held more.** In memory time a full week takes
   more room than an empty one; calendar time gives every week the same room.
   The date in focus stays put when switching.
@@ -49,9 +56,8 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   walls drift from winter blue through spring green and summer coral to autumn
   violet.
 - **Shows where the time went.** Each bar of the year strip is as high as the
-  time tracked that week, in the colours of the projects it went to. Time on no
-  project counts for its category. The line above it names the two largest,
-  with their time, for the week in focus.
+  time tracked that week, in the colours of the categories it went to. They
+  keep the same order in every bar, the busiest of the year at the bottom.
 - **Follows the steps of the week.** The readout gives the week's average a
   day, without today. The light at the far end is warmer in weeks with more
   walking and cooler in weeks with less.
@@ -72,8 +78,8 @@ category's thread on the category, and the *Calm* choice, which stays on the
 device.
 
 It does not write summaries. The cue and the full text on a card come from the
-reports the event and project agents already keep; without one, a card shows
-its title alone.
+reports the event and project agents already keep; without one, an event shows what
+the user wrote on it, or its title alone.
 
 ## Where the code lives
 
@@ -83,7 +89,7 @@ lib/features/time_tunnel/
 ├── logic/        depth, projection, threads, currents, cards, the ride, the builder
 ├── repository/   reads the year, saves a mark
 ├── state/        the loaded year, travel through it, the Calm choice
-└── ui/           page, light painter, cards, photo, opened card, controls
+└── ui/           page, light painter, cards, photo, opened card, day panel, controls
 ```
 
 How it works at runtime is in the

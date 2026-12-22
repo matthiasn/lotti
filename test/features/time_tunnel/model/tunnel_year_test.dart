@@ -27,6 +27,22 @@ void main() {
     }
   });
 
+  test('dayAt is the calendar day, and the newest is the one now ends', () {
+    expect(year.dayAt(0), DateTime(2026, 12, 21));
+    for (final at in [
+      DateTime(2026, 12, 21),
+      DateTime(2026, 7, 4),
+      DateTime(2026, 7, 4, 23, 59),
+      DateTime(2026, 3, 29, 12),
+    ]) {
+      // Not even a rounding error away from midnight.
+      expect(
+        year.dayAt(year.weeksBack(at) + 1e-12),
+        DateTime(at.year, at.month, at.day),
+      );
+    }
+  });
+
   test('a moment defaults to an unmarked event that floats free', () {
     final moment = TunnelMoment(
       id: 'm',

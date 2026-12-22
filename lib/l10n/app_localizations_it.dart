@@ -19439,10 +19439,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non è stato possibile leggere l’anno su questo dispositivo.';
 
   @override
-  String get timeTunnelMarkNote =>
-      'Un ricordo importante ha più spazio. Uno in silenzio resta un punto di luce finché non lo tocchi.';
-
-  @override
   String get timeTunnelMattered => 'Questo ha contato';
 
   @override
@@ -19453,6 +19449,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get timeTunnelNextMemory => 'Ricordo successivo';
+
+  @override
+  String get timeTunnelNothingTracked => 'Nessun tempo registrato';
 
   @override
   String get timeTunnelOpenEvent => 'Apri evento';
@@ -19469,6 +19468,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get timeTunnelQuietMemory => 'Ricordo in silenzio';
+
+  @override
+  String get timeTunnelShowDay => 'Mostra il giorno';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -19524,6 +19526,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get timeTunnelTitle => 'Tunnel del tempo';
+
+  @override
+  String timeTunnelTracked(String time) {
+    return '$time registrate';
+  }
 
   @override
   String timeTunnelWeeksBack(int count) {
