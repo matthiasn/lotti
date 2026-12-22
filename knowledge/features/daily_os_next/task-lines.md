@@ -48,7 +48,7 @@ makes no call when there are none.
 ```mermaid
 stateDiagram-v2
   [*] --> Missing: time tracked on the task that day
-  Missing --> Missing: today, no consent, no model or nothing recorded
+  Missing --> Missing: today, no consent, no active planner or model, nothing recorded
   Missing --> Missing: the call failed
   Missing --> Written: the model gave a line
   Missing --> Empty: the model had nothing to say
@@ -92,6 +92,7 @@ Tasks are numbered; no id is sent.
 - **The category decides.** `categoryAutomationLookupProvider` must say yes
   for the task, since nobody asked for the line by hand. A task it says no to
   is not recorded, so it gets its line once the switch is on.
+- **A paused or stopped planner makes no call.**
 - **A restricted planner stays in its categories.**
 - **A private note or item stays out of a task that is not private.** The line
   is visible wherever the task is.

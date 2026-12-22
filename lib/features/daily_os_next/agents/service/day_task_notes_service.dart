@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
@@ -99,7 +100,11 @@ class DayTaskNotesService {
 
   Future<void> _write(DateTime day) async {
     final planner = await _agents.getEntity(dailyOsPlannerAgentId);
-    if (planner is! AgentIdentityEntity || planner.deletedAt != null) return;
+    if (planner is! AgentIdentityEntity ||
+        planner.deletedAt != null ||
+        planner.lifecycle != AgentLifecycle.active) {
+      return;
+    }
     final known = (await _entity(day))?.lines ?? const {};
     final tracked = (await loadDayTracked(_db, day)).groupListsBy(
       (entry) => entry.task?.meta.id,

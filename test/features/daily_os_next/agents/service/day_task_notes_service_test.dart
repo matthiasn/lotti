@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
@@ -342,6 +343,25 @@ void main() {
     await track('feeder', 'e1', text: 'the hinge was rusted');
 
     expect(await ensure(), isEmpty);
+    expect(asked, isEmpty);
+  });
+
+  test('a paused or stopped planner makes no call', () async {
+    await saveTask('feeder');
+    await track('feeder', 'e1', text: 'the hinge was rusted');
+    for (final lifecycle in [
+      AgentLifecycle.dormant,
+      AgentLifecycle.destroyed,
+    ]) {
+      await agents.upsertEntity(
+        makeTestIdentity(
+          id: 'daily_os_planner',
+          agentId: 'daily_os_planner',
+          lifecycle: lifecycle,
+        ),
+      );
+      expect(await ensure(), isEmpty, reason: '$lifecycle');
+    }
     expect(asked, isEmpty);
   });
 
