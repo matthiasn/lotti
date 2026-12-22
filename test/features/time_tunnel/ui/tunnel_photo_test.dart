@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -19,15 +20,19 @@ void main() {
     tester,
   ) async {
     final path = File('assets/icon/app_icon_1024.png').absolute.path;
-    await tester.runAsync(() async {
-      final loaded = TunnelPhoto.providerFor(path)
-          .resolve(ImageConfiguration.empty);
-      final listener = ImageStreamListener((image, _) => image.dispose());
-      loaded.addListener(listener);
-      while (imageCache.pendingImageCount > 0) {
-        await Future<void>(() {});
-      }
-      loaded.removeListener(listener);
+    // Waits for this photo only: in a CI bundle another file may have left an
+    // image in the shared cache that never loads.
+    await tester.runAsync(() {
+      final loaded = Completer<void>();
+      TunnelPhoto.providerFor(path)
+          .resolve(ImageConfiguration.empty)
+          .addListener(
+            ImageStreamListener((image, _) {
+              image.dispose();
+              loaded.complete();
+            }, onError: loaded.completeError),
+          );
+      return loaded.future;
     });
     await pump(tester, path);
     await tester.pump();
@@ -46,10 +51,12 @@ void main() {
   ) async {
     await tester.runAsync(() async {
       await pump(tester, '/nowhere/gone.jpg');
-      while (find.byType(RawImage).evaluate().isNotEmpty) {
-        await Future<void>(() {});
-        await tester.pump();
-      }
+      await precacheImage(
+        TunnelPhoto.providerFor('/nowhere/gone.jpg'),
+        tester.element(find.byType(TunnelPhoto)),
+        onError: (_, _) {},
+      );
+      await tester.pump();
     });
     expect(tester.takeException(), isNull);
     expect(find.byType(RawImage), findsNothing);

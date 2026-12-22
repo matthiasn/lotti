@@ -732,6 +732,12 @@ is the default. The symptom of a leak is a file that passes alone and fails
 in CI with `Type X is already registered inside GetIt` or a pixel-shifted
 layout, with the victim named and the culprit not.
 
+`imageCache` is shared the same way: an earlier file can leave an image in it
+that never loads. Wait for your own image (`precacheImage`, or a listener on
+its stream), never for `imageCache.pendingImageCount` to reach zero, which can
+hang a whole CI shard. Create a `Completer` you await in `tester.runAsync`
+inside that callback, or its future completes on the paused test clock.
+
 The other half of the defence is the victim's: a test whose assertion
 depends on layout width — a `DsTieredText` picking a tier, a `Wrap`
 folding, a `LayoutBuilder` branch — pins the view itself in its pump helper
