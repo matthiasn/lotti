@@ -77,6 +77,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   /// The card the left and right keys picked; Enter opens it.
   String? _chosenId;
+
+  /// Whether the touch that is down ended a ride. Holding on to a memory that
+  /// flies by is a wish to look at it, not to keep it quiet.
+  bool _tookOver = false;
   TunnelLabels? _labels;
   Object? _labelsKey;
 
@@ -202,6 +206,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   /// Keeps a memory quiet from its card, with a way back. The card is gone at
   /// once, so it says where it went.
   Future<void> _keepQuiet(TunnelPlacedMoment placed) async {
+    if (_tookOver) return;
     final controller = ref.read(tunnelYearControllerProvider.notifier);
     final before = placed.moment.mark;
     final saved = await controller.setMark(placed.moment.id, TunnelMark.quiet);
@@ -353,7 +358,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       child: Listener(
         onPointerSignal: _onPointerSignal,
         // Any touch takes over from a ride.
-        onPointerDown: (_) => _motion.stopRide(),
+        onPointerDown: (_) {
+          _tookOver = _motion.isRiding;
+          _motion.stopRide();
+        },
         child: Stack(
           children: [
             Positioned.fill(

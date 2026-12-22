@@ -894,6 +894,24 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('holding on to a memory that flies by stops the ride and does '
+      'not hide it', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Play my year'));
+    await fly(tester, 3);
+    expect(layer(tester).motion.isRiding, isTrue);
+    final card = find.byType(TunnelCard).hitTestable().first;
+    await tester.longPress(card);
+    await tester.pumpAndSettle();
+    expect(layer(tester).motion.isRiding, isFalse);
+    expect(year.marks, isEmpty);
+
+    // The next long press is one again.
+    await tester.longPress(find.byType(TunnelCard).hitTestable().first);
+    await tester.pumpAndSettle();
+    expect(year.marks.single.$2, TunnelMark.quiet);
+  });
+
   testWidgets('a quiet mark that is not saved says nothing', (tester) async {
     await pump(tester);
     year.saves = false;
