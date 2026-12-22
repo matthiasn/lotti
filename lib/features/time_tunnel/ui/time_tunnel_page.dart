@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -191,13 +189,12 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     if (!mounted) return;
     _motion.jumpTo(placed);
     if (placed != null) {
-      unawaited(
-        SemanticsService.sendAnnouncement(
-          View.of(context),
-          '${placed.moment.title}, ${_whenLine(context, placed.moment)}',
-          Directionality.of(context),
-        ),
+      await SemanticsService.sendAnnouncement(
+        View.of(context),
+        '${placed.moment.title}, ${_whenLine(context, placed.moment)}',
+        Directionality.of(context),
       );
+      if (!mounted) return;
     }
     await _veil.reverse();
   }
@@ -207,7 +204,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   Future<void> _keepQuiet(TunnelPlacedMoment placed) async {
     final controller = ref.read(tunnelYearControllerProvider.notifier);
     final before = placed.moment.mark;
-    unawaited(HapticFeedback.mediumImpact());
     final saved = await controller.setMark(placed.moment.id, TunnelMark.quiet);
     if (!saved || !mounted) return;
     context.showToast(

@@ -8,6 +8,8 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
@@ -893,5 +895,52 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(year.marks, [('market', TunnelMark.quiet)]);
     expect(find.text('Undo'), findsNothing);
+  });
+
+  testWidgets('a quiet memory is a point of light that opens on a tap or from '
+      'the keyboard', (tester) async {
+    await pump(
+      tester,
+      loads: [
+        () async => penguinTunnelYear(marks: {'market': TunnelMark.quiet}),
+      ],
+    );
+    expect(find.text('Winter market with Pebble'), findsNothing);
+    final cards = layer(tester);
+    final quiet = cards.scene.moments.singleWhere((p) => p.moment.isQuiet);
+    final point = tunnelLayout(
+      cards.scene.moments,
+      TunnelProjection(size: _phone, cameraZ: cards.motion.cameraZ),
+      cards.motion.depths,
+    )[quiet.moment.id]!;
+    Future<void> opens() async {
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(TunnelOpenedCard),
+          matching: find.text('Winter market with Pebble'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tapAt(point.centre);
+    await opens();
+
+    comeTo(tester, 'market');
+    await tester.pump();
+    TunnelCard card() => tester
+        .widgetList<TunnelCard>(find.byType(TunnelCard))
+        .singleWhere((card) => card.placed.moment.isQuiet);
+    // The pick starts on the card in front and moves on to the quiet one.
+    for (var i = 0; i < 3 && !card().chosen; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+    }
+    expect(card().chosen, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await opens();
   });
 }
