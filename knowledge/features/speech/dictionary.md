@@ -315,8 +315,8 @@ proposals as a model call of its own. See
 A capture is stored as heard with its proposals on the recording. Dictated
 words land in the field as heard, and `DictationReview` shows the proposals
 beside it: accepting one edits the draft, rejecting one leaves it. It keeps
-them only while the field is open and still holds the words, so sending the
-message ends the question. The decisions teach the dictionary the same way.
+them only while the field is open and still holds the words; sending or
+clearing the message forgets them, so the next one is not asked about. The decisions teach the dictionary the same way.
 
 # Editing
 

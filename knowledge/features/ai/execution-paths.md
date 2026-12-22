@@ -175,6 +175,9 @@ flowchart TD
 
   Direct --> LinkTask["Resolve task id from caller or link graph"]
   LinkTask -->|task| ResolveDirect["ProfileAutomationResolver.resolveForSubject(task)"]
+  LinkTask -->|"no task, summary of a goal's, person's, project's or event's recording"| SubjectRule["resolveTranscriptionProfile(subject, category)<br/>the profile that transcribed it"]
+  SubjectRule --> Runner
+  SubjectRule -->|none owns a slot| ResolveCategory
   LinkTask -->|"no task, not transcription"| ResolveCategory["ProfileAutomationResolver.resolveForCategory()<br/>when the entry has a category"]
   LinkTask -->|"no task, transcription"| DirectFallback["resolveTranscriptionFallback(subject, category)<br/>the transcription profile, or nothing (no gate)"]
   ResolveDirect --> Runner
@@ -502,9 +505,11 @@ check-ins once had.
 on every recording, task-linked or not: it is the backfill path for
 recordings that predate the feature, the way to refresh a stale snapshot, and
 the recovery for a recording whose post-processing never finished (it fills
-the empty text, below). A recording that no task or category profile reaches —
-a goal check-in's shape — is summarized on the device's Settings default
-profile, so the offer is never one the trigger then declines. `triggerSkillProvider` lets the recording's
+the empty text, below). A goal's or person's check-in, like a project's or
+event's recording, is summarized on the profile that transcribed it
+(`resolveTranscriptionProfile`), so a summary that waited for corrections does
+not move to another provider. A recording that no such profile, task or
+category reaches is summarized on the device's Settings default, so the offer is never one the trigger then declines. `triggerSkillProvider` lets the recording's
 transcription and summary skills through without a task even when their
 policy is `fullTask` — a goal check-in transcribes with the task-context
 skill — while every other `fullTask` skill still needs one.

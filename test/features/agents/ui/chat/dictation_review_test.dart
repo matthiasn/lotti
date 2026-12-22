@@ -83,6 +83,15 @@ void main() {
     expect(pending(), isEmpty);
   });
 
+  test('a sent message asks nothing about the next one', () {
+    dictate();
+    field
+      ..clear()
+      ..text = 'Opus 5.6 again, typed this time.';
+
+    expect(pending(), isEmpty);
+  });
+
   test('a take with nothing to ask about is not kept', () {
     var notified = 0;
     review

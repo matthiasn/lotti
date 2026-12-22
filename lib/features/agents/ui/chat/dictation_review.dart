@@ -13,13 +13,25 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 /// alone — so a correction nobody accepted is never sent.
 class DictationReview extends ChangeNotifier {
   new(this.field) {
-    field.addListener(notifyListeners);
+    field.addListener(_onField);
   }
 
   final TextEditingController field;
 
   final _takes =
       <({String transcript, List<TranscriptCorrection> corrections})>[];
+
+  /// Forgets a take once the field holds none of its open words: it was sent
+  /// or discarded, and must not ask about the next message.
+  void _onField() {
+    _takes.removeWhere(
+      (take) => !take.corrections.any(_isOpen),
+    );
+    notifyListeners();
+  }
+
+  bool _isOpen(TranscriptCorrection correction) =>
+      correction.isPending && wholeWords(correction.heard).hasMatch(field.text);
 
   /// Adds the [corrections] proposed for [transcript], which the field holds.
   void add(String transcript, List<TranscriptCorrection> corrections) {
@@ -32,8 +44,7 @@ class DictationReview extends ChangeNotifier {
   List<PendingTranscriptCorrection> get pending => [
     for (final (:transcript, :corrections) in _takes)
       for (final correction in corrections)
-        if (correction.isPending &&
-            wholeWords(correction.heard).hasMatch(field.text))
+        if (_isOpen(correction))
           (correction: correction, transcript: transcript),
   ];
 
@@ -77,7 +88,7 @@ class DictationReview extends ChangeNotifier {
 
   @override
   void dispose() {
-    field.removeListener(notifyListeners);
+    field.removeListener(_onField);
     super.dispose();
   }
 }

@@ -273,7 +273,19 @@ final triggerSkillProvider = FutureProvider.autoDispose
             final categoryId = entryCategoryId = entity?.categoryId;
             // A transcription resolves below, where the recording's subject
             // is asked before its category.
-            if (!isTranscription) {
+            // A summary runs on the profile that transcribed the recording,
+            // so one that waited for corrections does not move to another
+            // provider when they are decided.
+            final summarySubjectId = isSummary
+                ? await _findRecordingSubjectId(ref, entityId: params.entityId)
+                : null;
+            if (summarySubjectId != null) {
+              resolvedProfile = await resolver.resolveTranscriptionProfile(
+                subjectId: summarySubjectId,
+                categoryId: categoryId,
+              );
+            }
+            if (!isTranscription && resolvedProfile == null) {
               if (categoryId != null) {
                 resolvedProfile = await resolver.resolveForCategory(
                   categoryId,
