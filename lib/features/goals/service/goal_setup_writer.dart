@@ -2,16 +2,18 @@ import 'dart:convert';
 
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/one_shot_text_generation.dart';
 import 'package:lotti/features/ai/util/forced_tool_choice.dart';
+import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 /// Room for the proposal and for the thinking some models do before it:
 /// at 800 tokens Mistral Large 4 spent the whole limit thinking and never
 /// made the call (1 of 15 proposals; 15 of 15 with this and minimal thinking).
-const goalSetupMaxTokens = 4000;
+const goalSetupMaxTokens = 8000;
 
 /// What the user answered to the coach's four questions, as said or
 /// written. A skipped question is empty.
@@ -21,6 +23,32 @@ typedef GoalSetupAnswers = ({
   String firstStep,
   String hardDays,
 });
+
+/// A part of the proposal the coach words.
+enum GoalSetupPart { title, nextStep, routine, promise }
+
+/// What a goal can watch by itself, from the readings already on the device.
+enum GoalSetupMeasure { bloodPressure, weight, steps }
+
+/// Something the user wants watched. [target] is null while no number of
+/// theirs is known; nothing is counted then.
+class GoalSetupMeasurement {
+  const new({
+    required this.measure,
+    this.target,
+    this.lowerTarget,
+    this.direction = GoalDirection.atMost,
+  });
+
+  final GoalSetupMeasure measure;
+
+  /// The systolic number for blood pressure, kilograms for weight.
+  final num? target;
+
+  /// The diastolic number; blood pressure only.
+  final num? lowerTarget;
+  final GoalDirection direction;
+}
 
 /// What the coach proposes from the answers, each part open to change
 /// before anything is saved.
@@ -33,6 +61,10 @@ class GoalSetupProposal {
     this.routinePerWeek = 0,
     this.promiseWhen = '',
     this.promiseThen = '',
+    this.measurements = const [],
+    this.notIncluded = const [],
+    this.changesMedicine = false,
+    this.suggested = const {},
   });
 
   /// The goal: the outcome, in the user's words.
@@ -52,11 +84,24 @@ class GoalSetupProposal {
   final String promiseWhen;
   final String promiseThen;
 
+  final List<GoalSetupMeasurement> measurements;
+
+  /// What the user said that no part of the proposal covers, in their words.
+  final List<String> notIncluded;
+
+  /// An answer would stop, start or change medicine. The coach then proposes
+  /// no step, routine or promise: it lists the answers instead (ADR 0205).
+  final bool changesMedicine;
+
+  /// The parts that are the coach's idea rather than the user's words.
+  final Set<GoalSetupPart> suggested;
+
   bool get hasRoutine => routine.isNotEmpty && routinePerWeek > 0;
   bool get hasPromise => promiseWhen.isNotEmpty && promiseThen.isNotEmpty;
 
-  /// A copy with the named parts replaced. A routine or promise is dropped
-  /// by passing its parts empty.
+  /// A copy with the named parts replaced by the user, who then is the one
+  /// who said them. A routine or promise is dropped by passing its parts
+  /// empty.
   GoalSetupProposal copyWith({
     String? title,
     String? nextStep,
@@ -64,6 +109,7 @@ class GoalSetupProposal {
     int? routinePerWeek,
     String? promiseWhen,
     String? promiseThen,
+    List<GoalSetupMeasurement>? measurements,
   }) => GoalSetupProposal(
     title: title ?? this.title,
     nextStep: nextStep ?? this.nextStep,
@@ -73,6 +119,19 @@ class GoalSetupProposal {
     routinePerWeek: routinePerWeek ?? this.routinePerWeek,
     promiseWhen: promiseWhen ?? this.promiseWhen,
     promiseThen: promiseThen ?? this.promiseThen,
+    measurements: measurements ?? this.measurements,
+    notIncluded: notIncluded,
+    changesMedicine: changesMedicine,
+    suggested: {
+      for (final part in suggested)
+        if (switch (part) {
+          GoalSetupPart.title => title == null,
+          GoalSetupPart.nextStep => nextStep == null,
+          GoalSetupPart.routine => routine == null && routinePerWeek == null,
+          GoalSetupPart.promise => promiseWhen == null && promiseThen == null,
+        })
+          part,
+    },
   );
 }
 
@@ -96,6 +155,11 @@ const goalSetupToolName = 'propose_goal_setup';
 
 /// The longest goal title, next step or promise part taken from the model.
 const goalSetupTextLimit = 160;
+
+/// The most left-out items taken from the model.
+const goalSetupNotIncludedLimit = 5;
+
+const _poundsToKilograms = 0.45359237;
 
 const Tool goalSetupTool = Tool(
   type: 'function',
@@ -141,6 +205,73 @@ const Tool goalSetupTool = Tool(
               'number the user said; without one, suggest a modest start. '
               '0 without a routine.',
         },
+        'routine_count_quote': {
+          'type': 'string',
+          'description':
+              'The words from their answers that say how often the routine is '
+              'done, copied exactly (for example "three times a week"). Empty '
+              'when they did not say it and the count is your suggestion.',
+        },
+        'measurements': {
+          'type': 'array',
+          'description':
+              'What they want to keep an eye on, only from the kinds listed '
+              'and only when they mention it. Leave out anything else.',
+          'items': {
+            'type': 'object',
+            'properties': {
+              'kind': {
+                'type': 'string',
+                'enum': ['blood_pressure', 'weight', 'steps'],
+              },
+              'target': {
+                'type': 'number',
+                'description':
+                    'The number they want to reach, exactly as they said it: '
+                    'for blood pressure the upper one, for steps the steps a '
+                    'day. 0 when they named no target. Never a reading they '
+                    'have now, and never a number you know from elsewhere.',
+              },
+              'lower_target': {
+                'type': 'number',
+                'description':
+                    'For blood pressure, the lower number of the target they '
+                    'said. Otherwise 0.',
+              },
+              'unit': {
+                'type': 'string',
+                'enum': ['kg', 'lb'],
+                'description': 'For weight, the unit they used.',
+              },
+              'direction': {
+                'type': 'string',
+                'enum': ['at_most', 'at_least'],
+                'description':
+                    'For weight: at_most to get down to the target, at_least '
+                    'to get up to it.',
+              },
+            },
+            'required': ['kind'],
+          },
+        },
+        'not_included': {
+          'type': 'array',
+          'items': {'type': 'string'},
+          'description':
+              'Activities, plans, deadlines and measures from their answers '
+              'that are not in next_step, routine, measurements or the '
+              'promise, at most four short items in their own words. There '
+              'is room for one routine only, so a second activity goes here, '
+              'even when the title names it. Leave out the best thing about '
+              'it: that is kept as it is.',
+        },
+        'changes_medicine': {
+          'type': 'boolean',
+          'description':
+              'True when any answer is about stopping, skipping, starting or '
+              'swapping a medicine, or changing its dose. False for taking '
+              'medicine as prescribed.',
+        },
         'promise_when': {
           'type': 'string',
           'description':
@@ -158,7 +289,12 @@ const Tool goalSetupTool = Tool(
               'question.',
         },
       },
-      'required': ['goal_title'],
+      'required': [
+        'goal_title',
+        'measurements',
+        'not_included',
+        'changes_medicine',
+      ],
     },
   ),
 );
@@ -170,8 +306,9 @@ String goalSetupSystemMessage(String languageCode) =>
     'calling $goalSetupToolName exactly once. Keep their words and their '
     'meaning; tidy spelling and filler only. Never add ambitions, numbers, '
     'deadlines or advice they did not give, apart from the weekly count of '
-    'a routine when they named none. Write every field in the language '
-    'with the code "$languageCode".';
+    'a routine when they named none. What fits '
+    'no other field goes into not_included. Decide quickly. Write every field in the '
+    'language with the code "$languageCode".';
 
 /// The prompt: the four answers, and today for a day the user named.
 String goalSetupPrompt(GoalSetupAnswers answers, DateTime today) =>
@@ -221,14 +358,22 @@ Future<GoalSetupProposal> writeGoalSetup({
       workType: AiWorkType.textGeneration,
     ),
   );
-  return parseGoalSetupToolCall(answer.toolCalls);
+  return parseGoalSetupToolCall(answer.toolCalls, answers);
 }
 
-/// The proposal in [toolCalls]' [goalSetupToolName] call.
+/// The proposal in [toolCalls]' [goalSetupToolName] call, checked against
+/// the [answers] it was made from.
 ///
 /// A routine needs its name and a count of 1 to 7, a promise both parts, a
 /// due day a real date: anything less drops that part and keeps the rest.
-GoalSetupProposal parseGoalSetupToolCall(List<ToolCall> toolCalls) {
+///
+/// What the user said is decided here, not by the model: a target counts
+/// only when its digits stand in the answers, and a part whose words do not
+/// is marked [GoalSetupProposal.suggested].
+GoalSetupProposal parseGoalSetupToolCall(
+  List<ToolCall> toolCalls,
+  GoalSetupAnswers answers,
+) {
   final call = toolCalls
       .where((c) => c.function.name == goalSetupToolName)
       .firstOrNull;
@@ -243,14 +388,13 @@ GoalSetupProposal parseGoalSetupToolCall(List<ToolCall> toolCalls) {
     throw const GoalSetupException('arguments are not an object');
   }
   final arguments = decoded;
-  String text(String key) {
-    final value = arguments[key];
-    if (value is! String) return '';
-    final trimmed = value.trim();
-    return trimmed.length <= goalSetupTextLimit
-        ? trimmed
-        : trimmed.substring(0, goalSetupTextLimit);
-  }
+  String text(String key) => _text(arguments[key]);
+  final said = [
+    answers.want,
+    answers.best,
+    answers.firstStep,
+    answers.hardDays,
+  ].join('\n');
 
   final title = text('goal_title');
   if (title.isEmpty) throw const GoalSetupException('no goal title');
@@ -263,6 +407,24 @@ GoalSetupProposal parseGoalSetupToolCall(List<ToolCall> toolCalls) {
   final then = text('promise_then');
   final hasPromise = when.isNotEmpty && then.isNotEmpty;
   final nextStep = text('next_step');
+  final measurements = _measurements(arguments['measurements'], said);
+  if (arguments['changes_medicine'] == true) {
+    // No part of the model's wording is trusted here: a softened "take it
+    // easier with the tablets" would still be a dose change as a task.
+    return GoalSetupProposal(
+      title: title,
+      measurements: measurements,
+      changesMedicine: true,
+      notIncluded: [
+        for (final answer in [answers.firstStep, answers.hardDays])
+          if (answer.trim().isNotEmpty) _text(answer),
+      ],
+      suggested: {if (!isGroundedIn(title, said)) GoalSetupPart.title},
+    );
+  }
+  final countQuote = _squashed(text('routine_count_quote'));
+  final countSaid =
+      countQuote.trim().isNotEmpty && _squashed(said).contains(countQuote);
   return GoalSetupProposal(
     title: title,
     nextStep: nextStep,
@@ -271,8 +433,106 @@ GoalSetupProposal parseGoalSetupToolCall(List<ToolCall> toolCalls) {
     routinePerWeek: routine.isEmpty ? 0 : perWeek,
     promiseWhen: hasPromise ? when : '',
     promiseThen: hasPromise ? then : '',
+    measurements: measurements,
+    notIncluded: switch (arguments['not_included']) {
+      final List<dynamic> items =>
+        items
+            .map(_text)
+            // What is good about the goal is saved as its reason.
+            .where(
+              (item) =>
+                  item.isNotEmpty &&
+                  !_squashed(answers.best).contains(_squashed(item)),
+            )
+            .toSet()
+            .take(goalSetupNotIncludedLimit)
+            .toList(),
+      _ => const [],
+    },
+    suggested: {
+      if (!isGroundedIn(title, said)) GoalSetupPart.title,
+      if (nextStep.isNotEmpty && !isGroundedIn(nextStep, said))
+        GoalSetupPart.nextStep,
+      if (routine.isNotEmpty && !(countSaid && isGroundedIn(routine, said)))
+        GoalSetupPart.routine,
+      if (hasPromise && !isGroundedIn('$when $then', said))
+        GoalSetupPart.promise,
+    },
   );
 }
+
+/// [value] trimmed and cut to [goalSetupTextLimit]; empty when no string.
+String _text(Object? value) {
+  if (value is! String) return '';
+  final trimmed = value.trim();
+  return trimmed.length <= goalSetupTextLimit
+      ? trimmed
+      : trimmed.substring(0, goalSetupTextLimit);
+}
+
+/// [text] to compare by: lower-case words between single spaces, with one at
+/// either end so that only whole words match.
+String _squashed(String text) =>
+    ' ${text.toLowerCase().replaceAll(_notWord, ' ').trim()} ';
+
+final _notWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+
+/// The measurements in [value], one per kind. A target [said] does not hold
+/// is left open rather than believed.
+List<GoalSetupMeasurement> _measurements(Object? value, String said) {
+  if (value is! List) return const [];
+  final numbers = _numbersIn(said);
+  num? stated(Object? target) =>
+      target is num && target > 0 && numbers.contains(target) ? target : null;
+  final found = <GoalSetupMeasure, GoalSetupMeasurement>{};
+  for (final item in value.whereType<Map<String, dynamic>>()) {
+    final target = stated(item['target']);
+    final measurement = switch (item['kind']) {
+      'blood_pressure' => _bloodPressure(target, stated(item['lower_target'])),
+      'weight' => GoalSetupMeasurement(
+        measure: GoalSetupMeasure.weight,
+        target: target != null && item['unit'] == 'lb'
+            ? (target * _poundsToKilograms * 10).round() / 10
+            : target,
+        direction: item['direction'] == 'at_least'
+            ? GoalDirection.atLeast
+            : GoalDirection.atMost,
+      ),
+      'steps' => GoalSetupMeasurement(
+        measure: GoalSetupMeasure.steps,
+        target: target,
+        direction: GoalDirection.atLeast,
+      ),
+      _ => null,
+    };
+    if (measurement != null) {
+      found.putIfAbsent(measurement.measure, () => measurement);
+    }
+  }
+  return found.values.toList();
+}
+
+/// Half a target, or one the wrong way round, is a misreading: left open.
+GoalSetupMeasurement _bloodPressure(num? upper, num? lower) {
+  final usable = upper != null && (lower == null || lower < upper);
+  return GoalSetupMeasurement(
+    measure: GoalSetupMeasure.bloodPressure,
+    target: usable ? upper : null,
+    lowerTarget: usable ? lower : null,
+  );
+}
+
+/// Every number [text] can be read to hold: "10,000" is ten thousand in one
+/// language and ten in another, and "140 130" is two numbers or one, so each
+/// reading is in.
+Set<num> _numbersIn(String text) => {
+  for (final match in RegExp(r'\d+(?:[.,]\d+)?').allMatches(text))
+    ?num.tryParse(match[0]!.replaceAll(',', '.')),
+  for (final match in RegExp(
+    r"\d{1,3}(?:[.,'’\s]\d{3})+(?!\d)",
+  ).allMatches(text))
+    ?num.tryParse(match[0]!.replaceAll(RegExp(r'\D'), '')),
+};
 
 /// The local day `YYYY-MM-DD` names, or null when it is no such day:
 /// `DateTime` would roll the 30th of February over into March.

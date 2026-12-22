@@ -4009,6 +4009,48 @@ void main() {
     },
   );
 
+  testWidgets('a guided goal opens editable, its week named as a week', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        const CreateGoalAgentPage(agentId: 'goal-1'),
+        overrides: withServiceOverrides(
+          overrides(
+            editSpec: _spec(
+              criteria: const GoalCriterion.allOf(
+                criterionId: 'routine-group',
+                criteria: [
+                  GoalCriterion.habit(
+                    criterionId: 'routine',
+                    habitId: 'gym',
+                    window: GoalWindow.calendarWeek(),
+                    targetCount: 3,
+                  ),
+                  GoalCriterion.checkInTime(
+                    criterionId: 'check-in-time',
+                    window: GoalWindow.calendarWeek(),
+                    aggregation: GoalAggregation.sum,
+                    targetMinutes: 3,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('can’t safely rewrite'), findsNothing);
+    expect(find.text('Minutes per week'), findsOneWidget);
+    expect(find.text('Minutes per day'), findsNothing);
+    expect(find.text('3×/week'), findsOneWidget);
+  });
+
   testWidgets('editing preserves an unsupported mapping while renaming', (
     tester,
   ) async {
@@ -4018,7 +4060,7 @@ void main() {
     const unsupported = GoalCriterion.habit(
       criterionId: 'habit-gym',
       habitId: 'gym',
-      window: GoalWindow.calendarWeek(),
+      window: GoalWindow.calendarMonth(),
       targetCount: 4,
     );
     final current = _spec(criteria: unsupported);

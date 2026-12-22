@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
@@ -28,6 +30,7 @@ import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/transcript_corrections.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/test_data/ai_config_factories.dart';
 import '../../../agents/ui/evolution/widgets/evolution_recorder_test_utils.dart';
 import '../../../companion/companion_overrides.dart';
 import '../../../tts/test_utils.dart';
@@ -43,6 +46,11 @@ const _answers = [
 const _proposal = GoalSetupProposal(
   title: 'Teach the chicks to dive',
   nextStep: 'Take them to the shallow pool',
+);
+
+final _cloudProfile = ResolvedProfile(
+  thinkingModelId: 'model-1',
+  thinkingProvider: testInferenceProvider(),
 );
 
 void main() {
@@ -76,6 +84,7 @@ void main() {
     bool speech = true,
     bool figure = false,
     bool screenReader = false,
+    ResolvedProfile? profile,
   }) async {
     setup = FixedGoalSetup(state);
     await tester.pumpWidget(
@@ -87,7 +96,7 @@ void main() {
         ),
         overrides: <Override>[
           goalSetupControllerProvider.overrideWith(() => setup),
-          goalSetupProfileProvider.overrideWith((ref) async => null),
+          goalSetupProfileProvider.overrideWith((ref) async => profile),
           settingsDbProvider.overrideWithValue(settings),
           chatRecorderControllerProvider.overrideWith(() => recorder),
           settingsDefaultDictationTargetProvider.overrideWithValue(
@@ -177,6 +186,68 @@ void main() {
         expect(goalSetupLine(en, state), expected);
       });
     }
+  });
+
+  test('she says what she will watch and the caution in full before the '
+      'question, which the heading shows alone', () {
+    final en = AppLocalizationsEn();
+    const state = GoalSetupState(
+      step: GoalSetupStep.proposal,
+      proposal: GoalSetupProposal(
+        title: 'Teach the chicks to dive',
+        measurements: [
+          GoalSetupMeasurement(
+            measure: GoalSetupMeasure.bloodPressure,
+            target: 135,
+            lowerTarget: 85,
+          ),
+        ],
+        changesMedicine: true,
+      ),
+    );
+    const question =
+        'This is your goal: Teach the chicks to dive. Shall we start?';
+
+    expect(goalSetupLine(en, state), question);
+    expect(
+      goalSetupSpokenLine(en, state),
+      'What we watch. Blood pressure: at most 135 over 85. '
+      '${en.goalSetupMedicineCaution} $question',
+    );
+    expect(
+      goalSetupSpokenLine(
+        en,
+        const GoalSetupState(step: GoalSetupStep.proposal, proposal: _proposal),
+      ),
+      question,
+    );
+    expect(
+      goalSetupSpokenLine(
+        en,
+        const GoalSetupState(
+          step: GoalSetupStep.proposal,
+          proposal: GoalSetupProposal(
+            title: 'Teach the chicks to dive',
+            notIncluded: ['Walk more', 'by summer'],
+          ),
+        ),
+      ),
+      'Not included yet: Walk more, by summer. $question',
+    );
+    expect(
+      goalSetupSpokenLine(en, const GoalSetupState()),
+      en.goalSetupQuestionWant,
+    );
+  });
+
+  testWidgets('says where the answers go before the first one is given, and '
+      'only there', (tester) async {
+    await pumpPage(tester, profile: _cloudProfile);
+    expect(find.text('Sent to Gemini'), findsOneWidget);
+
+    setup.show(const GoalSetupState(step: GoalSetupStep.best));
+    await tester.pump();
+    expect(find.text('Sent to Gemini'), findsNothing);
   });
 
   testWidgets('opens on the first question with its help, and an answer '
@@ -399,6 +470,35 @@ void main() {
   });
 
   group('her voice', () {
+    testWidgets('reads the numbers back on the proposal, by herself and from '
+        'her play control', (tester) async {
+      await pumpPage(
+        tester,
+        state: const GoalSetupState(
+          step: GoalSetupStep.proposal,
+          answers: _answers,
+          proposal: GoalSetupProposal(
+            title: 'Teach the chicks to dive',
+            measurements: [
+              GoalSetupMeasurement(
+                measure: GoalSetupMeasure.bloodPressure,
+                target: 135,
+                lowerTarget: 85,
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(voice.spoken.single, contains('at most 135 over 85'));
+      expect(
+        tester
+            .widget<SummaryReadAloudButton>(find.byType(SummaryReadAloudButton))
+            .text,
+        contains('at most 135 over 85'),
+      );
+      expect(line(tester), isNot(contains('135')));
+    });
+
     testWidgets('says each line once when it becomes the line, in the '
         "page's language", (tester) async {
       await pumpPage(tester);

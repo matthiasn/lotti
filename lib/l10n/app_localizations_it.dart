@@ -1155,13 +1155,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get agentSummarySuggestFollowUpTask =>
-      'Proponi un’attività di follow-up';
-
-  @override
   String agentSummarySuggestEventTime(String range) {
     return 'Imposta l\'orario dell\'evento: $range';
   }
+
+  @override
+  String get agentSummarySuggestFollowUpTask =>
+      'Proponi un’attività di follow-up';
 
   @override
   String get agentSummarySuggestNote => 'Aggiungi questa nota all\'evento';
@@ -8915,6 +8915,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get goalFormCheckInMinutesPerDay => 'Minuti al giorno';
 
   @override
+  String get goalFormCheckInMinutesPerWeek => 'Minuti a settimana';
+
+  @override
   String get goalFormCheckInsAreSubstanceSubtitle =>
       'Non solo al fatto che hai fatto il check-in.';
 
@@ -9634,6 +9637,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get goalReportSectionWindow => 'La finestra più ampia';
 
   @override
+  String goalSentTo(String provider) {
+    return 'Inviato a $provider';
+  }
+
+  @override
+  String goalSetupAtLeast(String measure, String target) {
+    return '$measure: almeno $target';
+  }
+
+  @override
+  String goalSetupAtMost(String measure, String target) {
+    return '$measure: al massimo $target';
+  }
+
+  @override
   String get goalSetupByHand => 'Lo compilo io';
 
   @override
@@ -9667,11 +9685,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String get goalSetupLessOften => 'Meno spesso';
 
   @override
+  String get goalSetupMedicineCaution =>
+      'Qui si tratta di cambiare le tue medicine, quindi non l\'ho messo nel piano. Chiedi al tuo medico o al farmacista prima di cambiare qualcosa.';
+
+  @override
   String get goalSetupMoreOften => 'Più spesso';
+
+  @override
+  String get goalSetupMySuggestion => 'Il mio suggerimento';
 
   @override
   String get goalSetupNoModel =>
       'Mi serve un modello per preparare il tuo obiettivo. Scegline uno nelle Impostazioni o compilalo tu.';
+
+  @override
+  String goalSetupNoTarget(String measure) {
+    return '$measure: ancora nessun obiettivo';
+  }
+
+  @override
+  String get goalSetupNotIncluded => 'Non ancora incluso';
+
+  @override
+  String get goalSetupNotIncludedHelp =>
+      'Me lo ricorderò, ma per ora niente lo conta.';
 
   @override
   String get goalSetupNotSet => 'Non impostato';
@@ -9684,6 +9721,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get goalSetupPartsHint => 'Tocca una parte per cambiarla.';
+
+  @override
+  String get goalSetupPartWatch => 'Cosa teniamo d\'occhio';
 
   @override
   String goalSetupProposalLine(String title) {
@@ -9732,6 +9772,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get goalSetupStart => 'Sì, cominciamo';
 
   @override
+  String get goalSetupTargetKilograms => 'Obiettivo in chilogrammi';
+
+  @override
+  String get goalSetupTargetLower => 'Valore inferiore';
+
+  @override
+  String get goalSetupTargetUpper => 'Valore superiore';
+
+  @override
   String get goalSetupThinking => 'Sto mettendo insieme il tuo obiettivo.';
 
   @override
@@ -9752,10 +9801,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get goalSetupTryAgain => 'Riprova';
 
   @override
+  String goalSetupUpperOverLower(String upper, String lower) {
+    return '$upper su $lower';
+  }
+
+  @override
+  String get goalSetupWatchBloodPressure => 'Pressione sanguigna';
+
+  @override
   String get goalSetupWriteHere => 'Scrivi qui';
 
   @override
+  String get goalSetupYouSaid => 'L\'hai detto tu';
+
+  @override
   String get goalsLoadFailed => 'I tuoi obiettivi non sono stati caricati.';
+
+  @override
+  String get goalStaysOnDevices => 'Resta sui tuoi dispositivi';
 
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {

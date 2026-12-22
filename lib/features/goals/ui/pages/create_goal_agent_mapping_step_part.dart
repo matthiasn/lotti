@@ -24,6 +24,7 @@ class _MappingStep extends StatelessWidget {
     required this.stepsTarget,
     required this.watchesCheckInTime,
     required this.checkInMinutes,
+    required this.checkInsPerWeek,
     required this.onCheckInTimeChanged,
     required this.checkInsAreSubstance,
     required this.onCheckInsAreSubstanceChanged,
@@ -87,6 +88,9 @@ class _MappingStep extends StatelessWidget {
   /// The time spent checking in on the goal, as one of its signals.
   final bool watchesCheckInTime;
   final TextEditingController checkInMinutes;
+
+  /// The minutes are for a calendar week, as the guided setup asks for them.
+  final bool checkInsPerWeek;
   final ValueChanged<bool> onCheckInTimeChanged;
 
   /// Whether the goal's check-ins are its substance, as it stands now.
@@ -283,7 +287,9 @@ class _MappingStep extends StatelessWidget {
                     child: DesignSystemTextInput(
                       key: const ValueKey('goal-form-check-in-time-target'),
                       controller: checkInMinutes,
-                      label: messages.goalFormCheckInMinutesPerDay,
+                      label: checkInsPerWeek
+                          ? messages.goalFormCheckInMinutesPerWeek
+                          : messages.goalFormCheckInMinutesPerDay,
                       keyboardType: TextInputType.number,
                       errorText: targetErrors.contains('check-in-time')
                           ? messages.goalFormValidationTarget

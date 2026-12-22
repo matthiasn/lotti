@@ -245,8 +245,10 @@ once a day and listed on no Habits surface. A new goal is made in the
 **guided setup** at `/goals/new` (`ui/pages/goal_setup_page.dart`): four
 questions typed or spoken, one proposal from one model call
 (`service/goal_setup_writer.dart`), and one acceptance that writes the goal,
-its routine, promise and next step (`service/goal_setup_service.dart`). The
-form stays at `/goals/create`. While a goal still needs the user today, the
+its routine, targets, promise and next step
+(`service/goal_setup_service.dart`). A target counts only if the user said the
+number, each row says whose words it is, what fits nowhere is listed, and a
+change of medicine never becomes a step (ADR 0205). The form stays at `/goals/create`. While a goal still needs the user today, the
 coach's card and the day's briefing offer **Go through today**
 (`ui/pages/goal_today_session_page.dart`): she asks about each such goal in
 turn, and the answers are *Mark done*, *Later today* and *Skip today*, one

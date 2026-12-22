@@ -115,19 +115,75 @@ void main() {
   });
 
   test('a check-in time shape the form cannot explain stays read-only', () {
-    const weekly = GoalCriterion.checkInTime(
+    const monthly = GoalCriterion.checkInTime(
       criterionId: 'reflect',
-      window: GoalWindow.calendarWeek(),
+      window: GoalWindow.calendarMonth(),
       aggregation: GoalAggregation.sum,
       targetMinutes: 20,
     );
 
-    final draft = GoalFormMapping.fromCriteria(weekly);
+    final draft = GoalFormMapping.fromCriteria(monthly);
 
     expect(draft.isEditable, isFalse);
     expect(
       draft.buildCriteria(stepsTitle: 'Steps', habitTargets: const {}),
-      weekly,
+      monthly,
+    );
+  });
+
+  test('a guided goal is editable and keeps counting by calendar week; a '
+      'habit added here counts the last 7 days', () {
+    const guided = GoalCriterion.allOf(
+      criterionId: 'routine-group',
+      criteria: [
+        GoalCriterion.habit(
+          criterionId: 'routine',
+          habitId: 'walk',
+          window: GoalWindow.calendarWeek(),
+          targetCount: 3,
+        ),
+        GoalCriterion.checkInTime(
+          criterionId: 'check-in-time',
+          window: GoalWindow.calendarWeek(),
+          aggregation: GoalAggregation.sum,
+          targetMinutes: 3,
+        ),
+      ],
+    );
+
+    final draft = GoalFormMapping.fromCriteria(guided);
+
+    expect(draft.isEditable, isTrue);
+    expect(draft.checkInWindow, const GoalWindow.calendarWeek());
+    expect(
+      draft.buildCriteria(
+        stepsTitle: 'Steps',
+        habitTargets: const {'walk': 4, 'swim': 1},
+        checkInMinutesTarget: 5,
+      ),
+      const GoalCriterion.allOf(
+        criterionId: 'routine-group',
+        criteria: [
+          GoalCriterion.habit(
+            criterionId: 'routine',
+            habitId: 'walk',
+            window: GoalWindow.calendarWeek(),
+            targetCount: 4,
+          ),
+          GoalCriterion.checkInTime(
+            criterionId: 'check-in-time',
+            window: GoalWindow.calendarWeek(),
+            aggregation: GoalAggregation.sum,
+            targetMinutes: 5,
+          ),
+          GoalCriterion.habit(
+            criterionId: 'habit-swim',
+            habitId: 'swim',
+            window: GoalWindow.rollingDays(count: 7),
+            targetCount: 1,
+          ),
+        ],
+      ),
     );
   });
 

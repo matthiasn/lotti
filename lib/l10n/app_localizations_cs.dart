@@ -1150,12 +1150,12 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get agentSummarySuggestFollowUpTask => 'Navrhnout navazující úkol';
-
-  @override
   String agentSummarySuggestEventTime(String range) {
     return 'Nastavit čas události na $range';
   }
+
+  @override
+  String get agentSummarySuggestFollowUpTask => 'Navrhnout navazující úkol';
 
   @override
   String get agentSummarySuggestNote => 'Přidat tuto poznámku k události';
@@ -8925,6 +8925,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalFormCheckInMinutesPerDay => 'Minut denně';
 
   @override
+  String get goalFormCheckInMinutesPerWeek => 'Minut týdně';
+
+  @override
   String get goalFormCheckInsAreSubstanceSubtitle =>
       'Nejen na to, jestli máš hlášení hotové.';
 
@@ -9645,6 +9648,21 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalReportSectionWindow => 'Širší okno';
 
   @override
+  String goalSentTo(String provider) {
+    return 'Odesílá se do $provider';
+  }
+
+  @override
+  String goalSetupAtLeast(String measure, String target) {
+    return '$measure: aspoň $target';
+  }
+
+  @override
+  String goalSetupAtMost(String measure, String target) {
+    return '$measure: nejvýš $target';
+  }
+
+  @override
   String get goalSetupByHand => 'Vyplnit ručně';
 
   @override
@@ -9678,11 +9696,30 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalSetupLessOften => 'Méně často';
 
   @override
+  String get goalSetupMedicineCaution =>
+      'Tohle se týká změny tvých léků, proto jsem to do plánu nedala. Než cokoli změníš, zeptej se lékaře nebo lékárníka.';
+
+  @override
   String get goalSetupMoreOften => 'Častěji';
+
+  @override
+  String get goalSetupMySuggestion => 'Můj návrh';
 
   @override
   String get goalSetupNoModel =>
       'K sestavení cíle potřebuji model. Vyber ho v Nastavení, nebo cíl vyplň sám.';
+
+  @override
+  String goalSetupNoTarget(String measure) {
+    return '$measure: zatím bez cíle';
+  }
+
+  @override
+  String get goalSetupNotIncluded => 'Zatím nezahrnuto';
+
+  @override
+  String get goalSetupNotIncludedHelp =>
+      'Budu si to pamatovat, ale zatím se to nepočítá.';
 
   @override
   String get goalSetupNotSet => 'Nenastaveno';
@@ -9695,6 +9732,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalSetupPartsHint => 'Klepni na část a změň ji.';
+
+  @override
+  String get goalSetupPartWatch => 'Co sledujeme';
 
   @override
   String goalSetupProposalLine(String title) {
@@ -9743,6 +9783,15 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalSetupStart => 'Ano, začít';
 
   @override
+  String get goalSetupTargetKilograms => 'Cíl v kilogramech';
+
+  @override
+  String get goalSetupTargetLower => 'Dolní hodnota';
+
+  @override
+  String get goalSetupTargetUpper => 'Horní hodnota';
+
+  @override
   String get goalSetupThinking => 'Dávám tvůj cíl dohromady.';
 
   @override
@@ -9763,10 +9812,24 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalSetupTryAgain => 'Zkusit znovu';
 
   @override
+  String goalSetupUpperOverLower(String upper, String lower) {
+    return '$upper na $lower';
+  }
+
+  @override
+  String get goalSetupWatchBloodPressure => 'Krevní tlak';
+
+  @override
   String get goalSetupWriteHere => 'Piš sem';
 
   @override
+  String get goalSetupYouSaid => 'To jsou tvoje slova';
+
+  @override
   String get goalsLoadFailed => 'Tvoje cíle se nenačetly.';
+
+  @override
+  String get goalStaysOnDevices => 'Zůstává ve tvých zařízeních';
 
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {

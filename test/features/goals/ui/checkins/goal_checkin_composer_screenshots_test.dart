@@ -14,12 +14,14 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
+import '../../../agents/test_data/ai_config_factories.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
 
 const _subdir = 'goal_checkin';
@@ -59,6 +61,12 @@ Future<void> _capture(
             _agentId,
           ).overrideWith((ref) async => 'goal-row-1'),
           goalCategoryIdProvider(_agentId).overrideWith((ref) async => null),
+          goalAgentProfileProvider(_agentId).overrideWith(
+            (ref) async => ResolvedProfile(
+              thinkingModelId: 'model-1',
+              thinkingProvider: testInferenceProvider(name: 'Mistral'),
+            ),
+          ),
         ],
       ),
     ),

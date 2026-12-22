@@ -1,9 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/state/agent_query_providers.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/goals/logic/goal_timeline_projection.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
@@ -182,3 +187,21 @@ final ProviderFamily<AgentChatMessage?, String> goalOpenQuestionProvider =
           .any((entry) => entry.meta.createdAt.isAfter(asked));
       return repliedInChat || checkedInSince ? null : question;
     }, name: 'goalOpenQuestionProvider');
+
+/// The profile a goal's coach reads check-ins with, resolved as its runs
+/// resolve it; null when it has none to run on.
+final FutureProviderFamily<ResolvedProfile?, String> goalAgentProfileProvider =
+    FutureProvider.autoDispose.family<ResolvedProfile?, String>((
+      ref,
+      agentId,
+    ) async {
+      final agent = await ref.watch(agentIdentityProvider(agentId).future);
+      if (agent is! AgentIdentityEntity) return null;
+      final setup = await ref
+          .watch(profileResolverProvider)
+          .resolveStandalone(
+            agentConfig: agent.config,
+            legacyModelId: meliousGlm52ModelId,
+          );
+      return setup.profile;
+    }, name: 'goalAgentProfileProvider');

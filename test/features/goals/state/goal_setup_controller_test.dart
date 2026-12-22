@@ -5,6 +5,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -550,6 +551,9 @@ void main() {
         goalAgentServiceProvider.overrideWithValue(MockGoalAgentService()),
         goalTaskRepositoryProvider.overrideWithValue(goalTasks),
         persistenceLogicProvider.overrideWithValue(MockPersistenceLogic()),
+        agentKnowledgeServiceProvider.overrideWithValue(
+          MockAgentKnowledgeService(),
+        ),
       ],
     );
     addTearDown(container.dispose);

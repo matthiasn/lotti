@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/components/textareas/design_system_textarea.dart';
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../widget_test_utils.dart';
+import '../../../agents/test_data/ai_config_factories.dart';
 
 void main() {
   final now = DateTime(2026, 8, 18, 14, 20);
@@ -63,6 +65,7 @@ void main() {
     String? goalRowCategory,
     Future<String?> Function()? captureTargetRead,
     Future<String?> Function()? goalRowCategoryRead,
+    ResolvedProfile? coach,
   }) => withClock(
     clockOverride ?? Clock.fixed(now),
     () => tester.pumpWidget(
@@ -94,6 +97,9 @@ void main() {
               pickedDuration,
         ),
         overrides: [
+          goalAgentProfileProvider(
+            agentId,
+          ).overrideWith((ref) async => coach),
           goalCaptureTargetProvider(agentId).overrideWith(
             (ref) => captureTargetRead != null
                 ? captureTargetRead()
@@ -119,6 +125,25 @@ void main() {
   }
 
   Finder key(String name) => find.byKey(ValueKey(name));
+
+  testWidgets('says above Save who reads the check-in', (tester) async {
+    await pump(
+      tester,
+      coach: ResolvedProfile(
+        thinkingModelId: 'm',
+        thinkingProvider: testInferenceProvider(name: 'Melious'),
+        transcriptionProvider: testInferenceProvider(id: 'p2', name: 'Other'),
+      ),
+    );
+    await settle(tester);
+
+    // Text only: the provider that would hear a recording is not named.
+    expect(find.text('Sent to Melious'), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.text('Sent to Melious')).dy,
+      lessThan(tester.getTopLeft(key('goal-checkin-save')).dy),
+    );
+  });
 
   /// Opens the composer on a route of its own, as the app does, so a test
   /// can tell that it closed. Returns how many times it has closed.

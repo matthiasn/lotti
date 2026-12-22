@@ -32,6 +32,7 @@ class GoalFormMapping {
     required this.watchesSteps,
     required this.stepsTarget,
     required this.habitTargets,
+    required this.habitWindows,
     required this.habitCriterionIds,
     required this.habitCriterionTitles,
     required this.measurableTargets,
@@ -54,6 +55,7 @@ class GoalFormMapping {
     required this.stepsCriterionTitle,
     required this.watchesCheckInTime,
     required this.checkInMinutesTarget,
+    required this.checkInWindow,
     required this.checkInCriterionId,
     required this.checkInCriterionTitle,
     required this.compositeCriterionId,
@@ -69,6 +71,7 @@ class GoalFormMapping {
     : watchesSteps = false,
       stepsTarget = 10000,
       habitTargets = const {},
+      habitWindows = const {},
       habitCriterionIds = const {},
       habitCriterionTitles = const {},
       measurableTargets = const {},
@@ -91,6 +94,7 @@ class GoalFormMapping {
       stepsCriterionTitle = null,
       watchesCheckInTime = false,
       checkInMinutesTarget = defaultCheckInMinutes,
+      checkInWindow = const GoalWindow.day(),
       checkInCriterionId = 'check-in-time',
       checkInCriterionTitle = null,
       compositeCriterionId = 'routine',
@@ -114,9 +118,11 @@ class GoalFormMapping {
     String? stepsCriterionTitle;
     var watchesCheckInTime = false;
     var checkInMinutesTarget = defaultCheckInMinutes;
+    var checkInWindow = const GoalWindow.day();
     var checkInCriterionId = 'check-in-time';
     String? checkInCriterionTitle;
     final habitTargets = <String, int>{};
+    final habitWindows = <String, GoalWindow>{};
     final habitCriterionIds = <String, String>{};
     final habitCriterionTitles = <String, String?>{};
     final measurableTargets = <String, num>{};
@@ -201,11 +207,12 @@ class GoalFormMapping {
               :final targetCount,
               :final title,
             )
-            when window == const GoalWindow.rollingDays(count: 7) &&
+            when _habitWindows.contains(window) &&
                 targetCount >= 1 &&
                 targetCount <= 7 &&
                 !habitTargets.containsKey(habitId):
           habitTargets[habitId] = targetCount;
+          habitWindows[habitId] = window;
           habitCriterionIds[habitId] = criterionId;
           habitCriterionTitles[habitId] = title;
           leafOrder.add((
@@ -309,13 +316,14 @@ class GoalFormMapping {
               :final direction,
               :final title,
             )
-            when window == const GoalWindow.day() &&
+            when _checkInWindows.contains(window) &&
                 aggregation == GoalAggregation.sum &&
                 direction == GoalDirection.atLeast &&
                 targetMinutes > 0 &&
                 !watchesCheckInTime:
           watchesCheckInTime = true;
           checkInMinutesTarget = targetMinutes;
+          checkInWindow = window;
           checkInCriterionId = criterionId;
           checkInCriterionTitle = title;
           leafOrder.add((
@@ -332,6 +340,7 @@ class GoalFormMapping {
             watchesSteps: false,
             stepsTarget: 10000,
             habitTargets: const {},
+            habitWindows: const {},
             habitCriterionIds: const {},
             habitCriterionTitles: const {},
             measurableTargets: const {},
@@ -354,6 +363,7 @@ class GoalFormMapping {
             stepsCriterionTitle: null,
             watchesCheckInTime: false,
             checkInMinutesTarget: defaultCheckInMinutes,
+            checkInWindow: const GoalWindow.day(),
             checkInCriterionId: 'check-in-time',
             checkInCriterionTitle: null,
             compositeCriterionId: 'routine',
@@ -371,6 +381,7 @@ class GoalFormMapping {
       watchesSteps: watchesSteps,
       stepsTarget: stepsTarget,
       habitTargets: Map.unmodifiable(habitTargets),
+      habitWindows: Map.unmodifiable(habitWindows),
       habitCriterionIds: Map.unmodifiable(habitCriterionIds),
       habitCriterionTitles: Map.unmodifiable(habitCriterionTitles),
       measurableTargets: Map.unmodifiable(measurableTargets),
@@ -395,6 +406,7 @@ class GoalFormMapping {
       stepsCriterionTitle: stepsCriterionTitle,
       watchesCheckInTime: watchesCheckInTime,
       checkInMinutesTarget: checkInMinutesTarget,
+      checkInWindow: checkInWindow,
       checkInCriterionId: checkInCriterionId,
       checkInCriterionTitle: checkInCriterionTitle,
       compositeCriterionId: switch (criteria) {
@@ -430,6 +442,10 @@ class GoalFormMapping {
   final bool watchesSteps;
   final num stepsTarget;
   final Map<String, int> habitTargets;
+
+  /// The window each habit's count is read over, kept as the goal has it: the
+  /// guided setup counts by calendar week, this form by the last 7 days.
+  final Map<String, GoalWindow> habitWindows;
   final Map<String, String> habitCriterionIds;
   final Map<String, String?> habitCriterionTitles;
   final Map<String, num> measurableTargets;
@@ -455,12 +471,21 @@ class GoalFormMapping {
   /// daily minutes it asks for.
   final bool watchesCheckInTime;
   final num checkInMinutesTarget;
+
+  /// A day, or the calendar week the guided setup uses.
+  final GoalWindow checkInWindow;
   final String checkInCriterionId;
   final String? checkInCriterionTitle;
 
   /// The daily check-in minutes a newly picked check-in time signal starts
   /// at — a short reflection, which is the point.
   static const num defaultCheckInMinutes = 3;
+
+  static const _habitWindows = [
+    GoalWindow.rollingDays(count: 7),
+    GoalWindow.calendarWeek(),
+  ];
+  static const _checkInWindows = [GoalWindow.day(), GoalWindow.calendarWeek()];
 
   final String compositeCriterionId;
   final String? compositeTitle;
@@ -574,7 +599,7 @@ class GoalFormMapping {
             title: this.watchesCheckInTime
                 ? checkInCriterionTitle
                 : checkInTitle,
-            window: const GoalWindow.day(),
+            window: checkInWindow,
             aggregation: GoalAggregation.sum,
             targetMinutes: resolvedCheckInMinutes,
           )
@@ -586,7 +611,8 @@ class GoalFormMapping {
               habitCriterionIds[entry.key] ?? allocateId('habit-${entry.key}'),
           habitId: entry.key,
           title: habitCriterionTitles[entry.key],
-          window: const GoalWindow.rollingDays(count: 7),
+          window:
+              habitWindows[entry.key] ?? const GoalWindow.rollingDays(count: 7),
           targetCount: entry.value,
         ),
     };

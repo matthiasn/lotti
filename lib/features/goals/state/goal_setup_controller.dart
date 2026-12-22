@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -122,6 +123,7 @@ final Provider<GoalSetupService?> goalSetupServiceProvider =
         nextSteps: nextSteps,
         promises: promises,
         persistence: ref.read(persistenceLogicProvider),
+        knowledge: ref.watch(agentKnowledgeServiceProvider),
       );
     }, name: 'goalSetupServiceProvider');
 
