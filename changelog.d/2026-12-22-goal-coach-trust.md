@@ -15,4 +15,6 @@
   start empty, so the numbers are yours or your doctor's.
 - **Setting up a goal and the day briefing fail less often on some models.**
   Some models used up their answer on thinking and returned nothing.
+- **Check-in and pull request summaries work with GPT-5.2.** Lotti asked for a
+  thinking level that newer OpenAI models refuse.
 - **Screen readers say which habit a "Mark done" button belongs to.**
