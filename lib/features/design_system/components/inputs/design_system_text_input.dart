@@ -319,6 +319,15 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
                             )
                           : null,
                       suffixIcon: _buildTrailingIcon(tokens, spec),
+                      // A seated action gets a slot as wide as the field is
+                      // tall. Left to the decorator, the slot follows the
+                      // platform's density: narrower on desktop, where the
+                      // action then sat almost on the border beside it.
+                      suffixIconConstraints: _seatsAction
+                          ? BoxConstraints.tight(
+                              Size.square(spec.fieldHeight),
+                            )
+                          : null,
                     ),
                   ),
                 ),
@@ -354,6 +363,12 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
   /// The border is painted inside the field, so its width is part of how much
   /// room an action seated in the field has.
   double get _borderWidth => _focused && !widget.readOnly ? 2 : 1;
+
+  /// A rounded field holds its emphasized action inside its border.
+  bool get _seatsAction =>
+      widget.emphasizeTrailingIcon &&
+      widget.shape == DesignSystemTextInputShape.rounded &&
+      widget.trailingIcon != null;
 
   double _actionInset(DsTokens tokens) => _borderWidth + tokens.spacing.step2;
 
@@ -413,9 +428,9 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
             // A rounded field seats its action a step2 clear of the border's
             // inner edge all round, whichever width the border has (it
             // thickens in focus), its corners the field's less that inset so
-            // the gap is the same at the corners too. Centred in its slot,
-            // because the decorator hands its suffix a minimum square that
-            // would otherwise stretch the fill over that border.
+            // the gap is the same at the corners too. Centred in its slot, a
+            // square of the field's height on every platform: left to fill
+            // the slot, the fill would stretch over that border.
             (true, DesignSystemTextInputShape.rounded) => Center(
               widthFactor: 1,
               heightFactor: 1,
