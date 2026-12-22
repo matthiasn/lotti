@@ -202,6 +202,17 @@ Future<void> _capture(
     ].where((words) => words.isNotEmpty)) {
       expect(find.text(words), findsOneWidget, reason: words);
     }
+    // Under that heading and, being on the page once, in no row of the plan.
+    for (final words in proposal.notIncluded) {
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('goal-setup-not-included')),
+          matching: find.text(words),
+        ),
+        findsOneWidget,
+        reason: words,
+      );
+    }
     expect(
       find.text(messages.goalSetupMedicineCaution),
       proposal.changesMedicine ? findsOneWidget : findsNothing,

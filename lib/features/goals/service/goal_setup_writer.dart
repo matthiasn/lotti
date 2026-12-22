@@ -63,6 +63,7 @@ class GoalSetupProposal {
     this.promiseThen = '',
     this.measurements = const [],
     this.notIncluded = const [],
+    this.reworded = const {},
     this.changesMedicine = false,
     this.suggested = const {},
   });
@@ -86,8 +87,13 @@ class GoalSetupProposal {
 
   final List<GoalSetupMeasurement> measurements;
 
-  /// What the user said that no part of the proposal covers, in their words.
+  /// What the user said that no part of the proposal covers.
   final List<String> notIncluded;
+
+  /// Those of [notIncluded] that are not wholly in the user's words: put
+  /// differently, translated, or made up. Shown as the coach's, never dropped,
+  /// since code cannot tell a translation from an invention.
+  final Set<String> reworded;
 
   /// An answer would stop, start or change medicine. The coach then proposes
   /// no step, routine or promise: it lists the answers instead (ADR 0205).
@@ -121,6 +127,7 @@ class GoalSetupProposal {
     promiseThen: promiseThen ?? this.promiseThen,
     measurements: measurements ?? this.measurements,
     notIncluded: notIncluded,
+    reworded: reworded,
     changesMedicine: changesMedicine,
     suggested: {
       for (final part in suggested)
@@ -432,6 +439,17 @@ GoalSetupProposal parseGoalSetupToolCall(
       // shortcut: only digits are compared, so "twice" beside a count of 3 is
       // believed; compare number words per language if a model ever does that.
       (countsQuoted.isEmpty || countsQuoted.contains(perWeek));
+  final notIncluded = switch (arguments['not_included']) {
+    final List<dynamic> items =>
+      items
+          .map(_text)
+          // What is good about the goal is saved as its reason.
+          .where((item) => item.isNotEmpty && !_standsIn(item, answers.best))
+          .toSet()
+          .take(goalSetupNotIncludedLimit)
+          .toList(),
+    _ => const <String>[],
+  };
   return GoalSetupProposal(
     title: title,
     nextStep: nextStep,
@@ -441,21 +459,10 @@ GoalSetupProposal parseGoalSetupToolCall(
     promiseWhen: hasPromise ? when : '',
     promiseThen: hasPromise ? then : '',
     measurements: measurements,
-    notIncluded: switch (arguments['not_included']) {
-      final List<dynamic> items =>
-        items
-            .map(_text)
-            .where(
-              (item) =>
-                  // It is shown and kept as the user's words, so it has to be.
-                  (_standsIn(item, said) || isGroundedIn(item, said)) &&
-                  // What is good about the goal is saved as its reason.
-                  !_standsIn(item, answers.best),
-            )
-            .toSet()
-            .take(goalSetupNotIncludedLimit)
-            .toList(),
-      _ => const [],
+    notIncluded: notIncluded,
+    reworded: {
+      for (final item in notIncluded)
+        if (!_standsIn(item, said) && !isGroundedIn(item, said, share: 1)) item,
     },
     suggested: {
       if (!isGroundedIn(title, said)) GoalSetupPart.title,

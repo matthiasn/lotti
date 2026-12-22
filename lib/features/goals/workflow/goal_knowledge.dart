@@ -92,16 +92,20 @@ bool goalFactIsUserConfirmed(
       isGroundedIn(request.hook, userMessage);
 }
 
-/// Whether [text] is the user's own: at least [goalFactGroundingShare] of its
-/// words stand in what they [said].
-bool isGroundedIn(String text, String said) {
+/// Whether [text] is the user's own: at least [share] of its words stand in
+/// what they [said].
+bool isGroundedIn(
+  String text,
+  String said, {
+  double share = goalFactGroundingShare,
+}) {
   final words = _contentWords(text);
   if (words.isEmpty) return false;
   final saidWords = _contentWords(said);
   final grounded = words.where(
     (word) => saidWords.any((other) => _sameWord(word, other)),
   );
-  return grounded.length >= words.length * goalFactGroundingShare;
+  return grounded.length >= words.length * share;
 }
 
 final _word = RegExp(r'[\p{L}\p{N}]+', unicode: true);

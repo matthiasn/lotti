@@ -191,7 +191,9 @@ class GoalSetupProposalView extends StatelessWidget {
               ),
               for (final words in proposal.notIncluded)
                 Text(
-                  words,
+                  proposal.reworded.contains(words)
+                      ? '$words · ${messages.goalSetupMySuggestion}'
+                      : words,
                   style: tokens.typography.styles.body.bodyMedium.copyWith(
                     color: tokens.colors.text.highEmphasis,
                   ),

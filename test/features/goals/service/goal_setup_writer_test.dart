@@ -274,23 +274,28 @@ void main() {
           'having energy left in the evening',
           '',
           3,
-          // Theirs in other words, theirs in words too short to weigh, and
-          // one nobody said: it would be kept as the user's own.
+          // Theirs in other words, theirs in words too short to weigh, one
+          // that only shares a word with theirs, and one in another language.
           'Walking more steps',
           '92',
-          'Run a marathon',
-          'Book a check-up',
+          'Walk a marathon',
+          'Mehr gehen',
           'round the block',
-          'I am tired',
         ],
       }, answers: health);
+      // Nothing is lost, and what is not wholly theirs says so.
       expect(proposal.notIncluded, [
         'Walk more',
         'Walking more steps',
         '92',
-        'Book a check-up',
-        'round the block',
+        'Walk a marathon',
+        'Mehr gehen',
       ]);
+      expect(proposal.reworded, {'Walk a marathon', 'Mehr gehen'});
+      expect(
+        proposal.copyWith(title: 'Swim').reworded,
+        proposal.reworded,
+      );
     });
 
     test('a weekly count is theirs only if the words quoted for it do not '

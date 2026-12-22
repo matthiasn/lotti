@@ -365,6 +365,35 @@ void main() {
       );
     });
 
+    test('keeps whose words it is', () async {
+      stubKnowledge([]);
+
+      await accept(
+        const GoalSetupProposal(
+          title: 'Teach the chicks to dive',
+          notIncluded: ['Walk more', 'Walk a marathon'],
+          reworded: {'Walk a marathon'},
+        ),
+      );
+
+      for (final (statement, source) in [
+        ('Walk more', KnowledgeSource.userStated),
+        ('Walk a marathon', KnowledgeSource.agentInferred),
+      ]) {
+        verify(
+          () => knowledge.propose(
+            agentId: agentId,
+            key: any(named: 'key'),
+            hook: statement,
+            statement: statement,
+            source: source,
+            // Both were on the proposal they said yes to.
+            userConfirmed: true,
+          ),
+        ).called(1);
+      }
+    });
+
     test('includes a reading without a number, also after a change of '
         'medicine', () async {
       stubKnowledge([]);

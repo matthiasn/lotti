@@ -195,7 +195,9 @@ class GoalSetupService {
               ? words
               : words.substring(0, knowledgeHookMaxLength),
           statement: words,
-          source: KnowledgeSource.userStated,
+          source: proposal.reworded.contains(words)
+              ? KnowledgeSource.agentInferred
+              : KnowledgeSource.userStated,
           // They read it on the proposal before they said yes.
           userConfirmed: true,
         );

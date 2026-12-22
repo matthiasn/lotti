@@ -25,9 +25,11 @@ changed in the goal form.
    weekly count is the user's only if the model quotes words that stand in the
    answers. A part the user edits becomes theirs.
 3. **What does not fit is listed.** *Not included yet* names it on the proposal
-   and aloud, if it stands in the answers. On acceptance each item becomes a
-   confirmed fact in the coach's memory, in the user's words, where the user can
-   edit or forget it. So does a reading that still has no target, since no
+   and aloud. One that is not wholly in the user's words is marked *My
+   suggestion*, not dropped: code cannot tell a translation from an invention,
+   and losing what was said is the worse error. On acceptance each item becomes
+   a confirmed fact in the coach's memory, with whose words it is, where the
+   user can edit or forget it. So does a reading that still has no target, since no
    criterion can hold it.
 4. **A reported change of medicine stays out of the plan.** When the model
    reports that an answer would stop, start or change medicine, its step,

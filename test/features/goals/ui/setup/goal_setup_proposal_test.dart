@@ -112,12 +112,14 @@ void main() {
       proposal: const GoalSetupProposal(
         title: 'Teach the chicks to dive',
         notIncluded: ['Walk more', 'by summer'],
+        reworded: {'by summer'},
       ),
     );
 
     expect(find.text('Not included yet'), findsOneWidget);
     expect(find.text('Walk more'), findsOneWidget);
-    expect(find.text('by summer'), findsOneWidget);
+    // Not in their words, so it does not pass for them.
+    expect(find.text('by summer · My suggestion'), findsOneWidget);
     expect(
       find.text('I will remember this, but nothing counts it yet.'),
       findsOneWidget,

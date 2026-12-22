@@ -162,27 +162,28 @@ class _MappingStep extends StatelessWidget {
   final void Function(GoalFormCompositeRule rule, int requiredSuccesses)
   onCompositeRuleChanged;
 
-  /// Which days a week is made of. A guided goal's habits keep their calendar
-  /// week here while every other signal counts back from today, so those
-  /// habits are named.
+  /// Which days a week is made of. What a guided goal counts keeps its
+  /// calendar week here while every other weekly target counts back from
+  /// today, so what it counts is named. Label time has a target per day.
   String _windowNote(AppLocalizations messages) {
     bool byCalendarWeek(String habitId) =>
         mapping.habitWindows[habitId] == const GoalWindow.calendarWeek();
-    final calendarHabits = [
+    final byCalendar = [
       for (final habit in habits)
         if (habitTargets.containsKey(habit.id) && byCalendarWeek(habit.id))
           _plainName(habit.name),
+      if (watchesCheckInTime && checkInsPerWeek)
+        messages.goalFormCheckInTimeTitle,
     ];
-    if (calendarHabits.isEmpty) return messages.goalFormRollingNote;
+    if (byCalendar.isEmpty) return messages.goalFormRollingNote;
     final countsBackFromToday =
         watchesSteps ||
         healthTargets.isNotEmpty ||
         measurableTargets.isNotEmpty ||
         categoryTimeTargets.isNotEmpty ||
-        labelTimeTargets.isNotEmpty ||
         habitTargets.keys.any((id) => !byCalendarWeek(id));
     return [
-      messages.goalFormCalendarWeekNote(calendarHabits.join(', ')),
+      messages.goalFormCalendarWeekNote(byCalendar.join(', ')),
       if (countsBackFromToday) messages.goalFormRollingNoteOthers,
     ].join(' ');
   }
