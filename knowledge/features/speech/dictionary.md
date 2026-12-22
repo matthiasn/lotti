@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Speech dictionary
-description: One synced entry per term, limited to categories, carrying the spellings it is misheard as — how it reaches transcription, how a speech-to-text transcript is corrected against it in the summary call, and how the categories' old lists were carried over.
+description: One synced entry per term, limited to categories, carrying the spellings it is misheard as — how it reaches transcription, how corrections against it are proposed and wait for the user, and how the categories' old lists were carried over.
 resource: ../../../lib/features/speech_dictionary
 tags: [speech, dictionary, transcription, correction, whisper, sync, migration]
 status: draft
@@ -34,8 +34,16 @@ sources:
     last_modified: 2026-10-06
   - id: runner
     resource: ../../../lib/features/ai/services/skill_inference_runner_recording.dart
-    title: Audio summary and the corrected transcript text
-    last_modified: 2026-10-06
+    title: Audio summary, correction proposals and the held summary
+    last_modified: 2026-12-22
+  - id: correction
+    resource: ../../../lib/classes/transcript_correction.dart
+    title: A correction, its status and how it is placed in the text
+    last_modified: 2026-12-22
+  - id: decide
+    resource: ../../../lib/features/ai/services/transcript_correction_service.dart
+    title: Storing a decision, teaching the dictionary, resuming the summary
+    last_modified: 2026-12-22
   - id: route
     resource: ../../../lib/features/ai/util/speech_to_text_route.dart
     title: routesToSpeechToText
@@ -78,17 +86,17 @@ vocabulary does not "correct" unrelated transcripts.
 **The category's people lead the terms.** `withCategoryPeople` puts the names
 and nicknames of the people filed in the recording's category
 (`categoryPeopleNames`) ahead of its entries, on both paths that build a
-category's terms: the skill path above, and dictation and its correction
+category's terms: the skill path above, and dictation and its proposals
 (`AudioTranscriptionService`). The names therefore reach the request the
 route takes — Mistral's `context_bias`, the chat prompt's dictionary block
 for contextual Voxtral and other multimodal models, the vocabulary `prompt` —
 and the correction that follows a speech-to-text engine, so a family
-category's names are corrected in a Whisper transcript even when the category
+category's names are proposed for a Whisper transcript even when the category
 has no entries of its own. They lead because providers keep only the first
 100 terms. A private or deleted person contributes nothing, as the terms
 leave the device with the recording, and people that cannot be read add
 nothing rather than costing the dictionary. A name is never stored as an
-entry, so a correction to one is applied but not learned.
+entry, so an accepted correction to one is not learned.
 
 ![One entry per term](diagrams/dictionary-1.svg)
 
@@ -155,8 +163,14 @@ merge.
 A speech-to-text engine (Whisper and its kin, `routesToSpeechToText`) returns
 what it heard; the dictionary reaches it only as a vocabulary hint, which
 not every engine honours. A multimodal model reads the dictionary and the
-recording's context in its own prompt and spells them as given. So the
-correction belongs to the first only.
+recording's context in its own prompt and spells them as given. So
+corrections are proposed for the first only.
+
+**Nothing is corrected without the user**
+([ADR 0202](../../../docs/adr/0202-the-user-decides-each-transcript-correction.md)).
+A correction is a proposal on the transcript it was made for
+(`AudioTranscript.corrections`), and the text stays as heard until it is
+accepted.
 
 ![Correcting a speech-to-text transcript](diagrams/dictionary-2.svg)
 
@@ -165,15 +179,17 @@ correction belongs to the first only.
 
 ```mermaid
 flowchart TD
-  %% draw: {"focal":["A"]}
+  %% draw: {"focal":["Ask"]}
   T["runTranscription"] --> F{"a summary follows?<br/>_audioSummaryFollowUp"}
   F -->|no| W["save transcript and text"]
   F -->|yes| S{"speech-to-text route?"}
   S -->|no| W2["save transcript and text"] --> Sum["summary call"]
-  S -->|yes| H["save transcript and raw text"] --> SumC["summary call with<br/>dictionary + corrections"]
-  SumC --> A["apply corrections in code,<br/>learn misheard spellings"]
-  A --> Fill["_writeTranscriptText:<br/>corrected text, unless edited since"]
-  SumC -->|failed or skipped| Raw["raw text stays<br/>(an empty text gets it)"]
+  S -->|yes| H["save transcript and text<br/>as heard"] --> SumC["summary call with<br/>dictionary + corrections"]
+  SumC -->|nothing to correct| Keep["store the summary"]
+  SumC -->|corrections reported| Ask["store them as pending,<br/>drop the summary"]
+  Ask --> Dec["the user decides each"]
+  Dec -->|the last one| Again["summary call on the settled text,<br/>without the dictionary"]
+  SumC -->|failed or skipped| Raw["the words as heard stay"]
 ```
 
 </details>
@@ -190,30 +206,85 @@ rules of [execution paths](../ai/execution-paths.md#audio-summaries).
 the misheard words, the term, and an exact quote locating the occurrence. The
 model returns edits rather than a rewritten transcript — retyping a long
 transcript costs as many output tokens as it has words, and a model asked to
-return one may quietly shorten it. `applyRecordingCorrections` applies only
-what a check in code accepts (`applyTranscriptNameCorrections`): the
+return one may quietly shorten it. `proposeRecordingCorrections` keeps only
+what a check in code accepts (`proposeNameCorrections`): the
 replacement is a listed term, the occurrence is the quoted one, and a
 lower-case phrase is accepted only when the term is known to be misheard that
 way. Misheard spellings are hints the model weighs against the context — the
-word may be the one the speaker meant — and are never replaced blindly.
+word may be the one the speaker meant. A check-in's expected names are also
+proposed by sound and spelling (`proposeTermCorrections`), before the call.
 
-Applied corrections are learned: each `from` joins its term's `misheardAs`,
-newest kept, capped at `kMaxMisheardForms`. The prompt lists them back on the
-next recording.
+## The life of a correction
 
-**The raw text first, the correction after.** The transcript's own write
-sets the recording's raw text, so the reader has the words while the summary
-runs ([ADR 0168](../../../docs/adr/0168-a-stopped-recording-shows-its-words-at-once.md),
-amending ADR 0124's held text). The corrected text then replaces it through
-`_writeTranscriptText` — guarded on the version it re-read, and skipped when
-the text is no longer what the transcript's write left, so an edit made
-meanwhile wins. A failed or skipped summary leaves the raw text.
+![The life of a correction](diagrams/dictionary-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  %% draw: {"focal":["Pending"]}
+  [*] --> Pending: proposed for the words as heard
+  Pending --> Accepted: accept, the term replaces the words and the pair is learned
+  Pending --> Rejected: reject, the words stay and the pair is forgotten
+  Accepted --> [*]
+  Rejected --> [*]
+```
+
+</details>
+
+`TranscriptCorrectionService.decide` stores one decision through a guarded
+write and leaves every other correction alone.
+
+* **Accepted** puts the term into `entryText` (`textWithCorrection`), placed by
+  the offsets of the words in the transcript. If the text was edited so the
+  words can no longer be placed for certain, the edit stays. The pair joins
+  the term's `misheardAs`, newest kept, capped at `kMaxMisheardForms`; the
+  prompt lists these back on the next recording.
+* **Rejected** changes no text. The pair leaves `misheardAs` if it was there
+  (`forgetMisheardForm`).
+* **`AudioTranscript.transcript` never changes.** It is what was heard.
+
+Every reader of a recording — tasks, agents, search, embeddings — reads
+`entryText`, so a pending or rejected term reaches none of them.
+
+**The summary waits for the last decision.** While a correction is pending:
+
+* `_holdSummary` marks the transcript (`summaryAwaitsReview`) in the same write
+  that stores the proposals, and deletes the recording's earlier audio
+  summaries, since readers take the newest they find;
+* `runAudioSummary` ends without a model call, the AI menu does not offer the
+  summary, [inference backfill](../ai/inference-backfill.md) does not suggest
+  it, and `PersonTimelineRepository.saveRecordingSummary` refuses one;
+* the agent is not nudged at once. It wakes on its own schedule and reads the
+  words as heard.
+
+The decision that settles the last one clears the mark and starts the
+summary. That run has no dictionary in its prompt: the text is settled.
+
+A summary that came back beside proposals is dropped, because it cannot be
+trusted to keep to what was said. So is one that uses a dictionary term the
+words do not contain (`_usesUnsaidTerm`): the model may have corrected without
+reporting it. That the task's report contains the term does not count, since
+an earlier correction may have put it there. The summary is written again
+without the dictionary.
+
+**The words as heard show at once.** The transcript's own write sets the
+text, so the reader has the words while the summary runs
+([ADR 0168](../../../docs/adr/0168-a-stopped-recording-shows-its-words-at-once.md)).
+Proposals are stored only while the text is still that; an edit made meanwhile
+is the user's own wording, and nothing is asked about it.
 `TranscriptionRun`'s `Held` configuration models this phase (`RawFirst`,
 `TextBeforeSummary`). The summary itself is an `AiResponseEntry` of its own,
 linked from the recording. A recording left with a transcript and no text (a
 run from before ADR 0168 that the app stopped mid-step) is offered for its
-summary by [inference backfill](../ai/inference-backfill.md), and that run
-fills the text.
+summary by inference backfill, and that run fills the text.
+
+**Where it is asked.** `RecordingCorrections` shows the rows wherever a
+recording is shown: the logbook and task entry (also when collapsed), goal
+check-ins and charter recordings, the person and event timelines, and the day
+page. `TranscriptCorrectionRows` draws them, with the ✕ and ✓ of a task's
+suggestions.
 
 ## What the summary sees
 
@@ -225,22 +296,27 @@ title and report (`RecordingContextResolver`); and the dictionary entries that
 reach the recording, plus the names a check-in expects. Never the subject's
 log — every other recording's transcript is in it — nor a task's linked
 tasks, which grow without limit. A recording that belongs to nothing is
-corrected against the dictionary alone and summarized on its own.
+checked against the dictionary alone and summarized on its own.
 
 ## Words handed straight back
 
 Daily OS capture, onboarding and chat voice input transcribe through
 `AudioTranscriptionService` and take the words back rather than leaving them
 on a recording, so the summary above never runs for them. Dictation into a
-goal's or a person's chat, and a goal's charter sheet, also gets the model
-correction: `subjectDictationProvider` corrects a speech-to-text engine's
+goal's or a person's chat, and a goal's charter sheet, also asks the model:
+`subjectDictationProvider` proposes corrections of a speech-to-text engine's
 words on the subject profile's post-processing model, like their check-ins. They get the
 dictionary there: its entries as the engine's vocabulary hint, the names of
-the user's categories ahead of them, a correction of
-each chunk by sound and spelling, and — for a Daily OS capture heard by a
-speech-to-text engine — the same quoted-edit correction as a model call of
-its own, before the capture is stored or shown. See
+the user's categories ahead of them, proposals by sound and spelling, and —
+for a Daily OS capture heard by a speech-to-text engine — the same quoted
+proposals as a model call of its own. See
 [batch transcription](../ai/batch-transcription.md#the-speech-dictionary).
+
+A capture is stored as heard with its proposals on the recording. Dictated
+words land in the field as heard, and `DictationReview` shows the proposals
+beside it: accepting one edits the draft, rejecting one leaves it. It keeps
+them only while the field is open and still holds the words; sending or
+clearing the message forgets them, so the next one is not asked about. The decisions teach the dictionary the same way.
 
 # Editing
 
@@ -271,3 +347,5 @@ without a category adds it for all.
 * [ADR 0124](../../../docs/adr/0124-speech-dictionary-entity-and-composite-correction.md)
   — why the dictionary left the categories and why correction rides on the
   summary call.
+* [ADR 0202](../../../docs/adr/0202-the-user-decides-each-transcript-correction.md)
+  — why every correction waits for the user.

@@ -195,7 +195,7 @@ final DocumentSkill fallbackDocumentSkill = DocumentSkill(
 );
 
 /// An inference route — a provider and one of its models — for
-/// `any(named: 'target')` on `AudioTranscriptionService.correctTranscript`
+/// `any(named: 'target')` on `AudioTranscriptionService.proposeCorrections`
 /// and the like.
 final ({AiConfigInferenceProvider provider, AiConfigModel model})
 fallbackInferenceRoute = (
@@ -328,6 +328,8 @@ class FallbackDeepBackfillStore extends DeepBackfillStore {
 /// `registerFallbackValue()` calls across test files. Safe to call multiple
 /// times — mocktail deduplicates internally.
 void registerAllFallbackValues() {
+  registerFallbackValue((from: '', to: ''));
+  registerFallbackValue(FakeDayProcessingJob());
   registerFallbackValue(const SyncIsolateGetSnapshot());
   registerFallbackValue(
     const HistoryTarget(

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_error_message.dart';
+import 'package:lotti/features/agents/ui/chat/dictation_review.dart';
 import 'package:lotti/features/agents/ui/evolution/widgets/evolution_circle_button.dart';
 import 'package:lotti/features/agents/ui/evolution/widgets/evolution_transcription_progress.dart';
 import 'package:lotti/features/agents/ui/evolution/widgets/evolution_voice_controls.dart';
@@ -36,6 +37,9 @@ class EvolutionMessageInput extends ConsumerStatefulWidget {
 class _EvolutionMessageInputState extends ConsumerState<EvolutionMessageInput>
     with SingleTickerProviderStateMixin {
   late final TextEditingController _controller;
+
+  /// The corrections proposed for what was dictated into the field.
+  late final DictationReview _review;
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnimation;
   late final ProviderSubscription<ChatRecorderState> _transcriptSubscription;
@@ -46,6 +50,7 @@ class _EvolutionMessageInputState extends ConsumerState<EvolutionMessageInput>
     super.initState();
     _controller = TextEditingController();
     _controller.addListener(_onTextChanged);
+    _review = DictationReview(_controller);
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
@@ -99,6 +104,7 @@ class _EvolutionMessageInputState extends ConsumerState<EvolutionMessageInput>
             _controller.selection = TextSelection.collapsed(
               offset: _controller.text.length,
             );
+            _review.add(transcript, next.corrections);
           }
           ref.read(chatRecorderControllerProvider.notifier).clearResult();
         }
@@ -120,6 +126,7 @@ class _EvolutionMessageInputState extends ConsumerState<EvolutionMessageInput>
 
   @override
   void dispose() {
+    _review.dispose();
     _controller
       ..removeListener(_onTextChanged)
       ..dispose();
@@ -184,7 +191,13 @@ class _EvolutionMessageInputState extends ConsumerState<EvolutionMessageInput>
             ? EvolutionTranscriptionProgress(
                 partialTranscript: recState.partialTranscript!,
               )
-            : _buildIdleRow(recState),
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DictationReviewRows(review: _review),
+                  _buildIdleRow(recState),
+                ],
+              ),
       ),
     );
   }

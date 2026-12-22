@@ -19438,6 +19438,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeTunnelYearStripLabel => 'Position im Jahr';
 
   @override
+  String get transcriptCorrectionNotSaved =>
+      'Deine Antwort konnte nicht gespeichert werden. Versuch es noch einmal.';
+
+  @override
+  String transcriptCorrectionSemantics(String heard, String term) {
+    return '$heard, vorgeschlagene Korrektur: $term';
+  }
+
+  @override
+  String get transcriptCorrectionsHint =>
+      'Deine Worte bleiben, wie sie sind, bis du eine Korrektur annimmst.';
+
+  @override
+  String get transcriptCorrectionsHintSummaryWaits =>
+      'Deine Worte bleiben, wie sie sind, bis du eine Korrektur annimmst. Die Zusammenfassung wartet auf deine Antwort.';
+
+  @override
+  String transcriptCorrectionsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Habe ich das alles richtig gehört?',
+      one: 'Habe ich das richtig gehört?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String transcriptLanguageLabel(String language) {
     return 'Sprache: $language';
   }

@@ -131,7 +131,7 @@ class RelationshipChatPane extends ConsumerWidget {
       onSend: controller.send,
       onRetry: controller.retry,
       resolveTranscriptionTarget: dictation.resolveTarget,
-      correctTranscript: dictation.correct,
+      proposeCorrections: dictation.proposeCorrections,
       resolveDictionaryCategory: dictation.dictionaryCategory,
       attachmentBuilder: (context, message) {
         if (message.role != AgentChatRole.agent || message.runKey == null) {

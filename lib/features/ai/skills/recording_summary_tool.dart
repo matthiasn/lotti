@@ -1,12 +1,12 @@
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/ai/skills/entry_summary_tool.dart';
 import 'package:lotti/features/ai/skills/transcript_correction_tool.dart';
 import 'package:lotti/features/ai/skills/transcript_name_correction_tool.dart';
 import 'package:lotti/features/ai/util/forced_tool_choice.dart';
 import 'package:lotti/features/speech_dictionary/domain/speech_dictionary_terms.dart';
-import 'package:lotti/features/speech_dictionary/repository/speech_dictionary_repository.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 /// Name of the tool the audio summary publishes through: the three summary
@@ -21,9 +21,10 @@ const recordingSummaryToolName = 'publish_recording_summary';
 /// where a term was misheard. The corrections come back as quoted edits
 /// rather than a rewritten transcript, for two reasons: retyping a long
 /// transcript would cost as many output tokens as it has words, and a model
-/// asked to return a transcript may silently shorten or paraphrase it. Code
-/// applies the edits ([applyTranscriptNameCorrections]), so every other word
-/// is the one the speaker said.
+/// asked to return a transcript may silently shorten or paraphrase it. Each
+/// edit becomes a proposal the user accepts or rejects
+/// ([proposeRecordingCorrections]), so every word is the one the speaker said
+/// until they say otherwise.
 const Tool recordingSummaryTool = Tool(
   type: 'function',
   function: FunctionDefinition(
@@ -101,8 +102,13 @@ String recordingCorrectionPrompt(List<SpeechDictionaryEntry> entries) {
       'Report a word only when the context above and the surrounding words '
       'make clear the term was meant: a spelling listed above can also be a '
       'real word '
-      'the speaker said. Never report an ordinary word that is not a '
-      'mishearing, and leave the list empty when every term is already right.';
+      'the speaker said. A number or version that was said is never a '
+      'mishearing of a different one. Never report an ordinary word that is '
+      'not a mishearing, and leave the list empty when every term is already '
+      'right.\n'
+      'Each correction is only a suggestion the user decides on: everything '
+      'else you write uses the words of the Entry Notes, never a suggested '
+      'term in their place.';
 }
 
 /// [entries] plus [knownTerms] — the names a caller expects, such as the
@@ -110,7 +116,7 @@ String recordingCorrectionPrompt(List<SpeechDictionaryEntry> entries) {
 ///
 /// A known term that is already an entry keeps that entry and its misheard
 /// spellings. The others get an uncategorized entry under their own id that
-/// is never stored, so a correction to one is applied to the transcript but
+/// is never stored, so a correction to one can be accepted but
 /// learning it as a misheard spelling finds no entry and skips it: a name a
 /// check-in expects is not a dictionary term.
 List<SpeechDictionaryEntry> withKnownTerms(
@@ -165,7 +171,7 @@ Future<List<SpeechDictionaryEntry>> withCategoryPeople(
 }
 
 /// The misheard spellings of [entries] by term, lower-cased, as
-/// [applyTranscriptNameCorrections] reads them.
+/// [proposeNameCorrections] reads them.
 Map<String, Set<String>> knownMisheardForms(
   List<SpeechDictionaryEntry> entries,
 ) => {
@@ -174,28 +180,16 @@ Map<String, Set<String>> knownMisheardForms(
       entry.term: {for (final form in entry.misheardAs!) form.toLowerCase()},
 };
 
-/// Applies [corrections] to [transcript] against [entries] — the checks of
-/// [applyTranscriptNameCorrections], with each term's known misheard
-/// spellings as evidence — and returns the text and what was applied.
-({String text, List<TermCorrection> applied}) applyRecordingCorrections(
+/// [proposals] for [transcript] checked against [entries] — the checks of
+/// [proposeNameCorrections], with each term's known misheard spellings as
+/// evidence — as corrections waiting for the user.
+List<TranscriptCorrection> proposeRecordingCorrections(
   String transcript,
-  List<TranscriptNameProposal> corrections,
+  List<TranscriptNameProposal> proposals,
   List<SpeechDictionaryEntry> entries,
-) {
-  if (corrections.isEmpty || entries.isEmpty) {
-    return (text: transcript, applied: const []);
-  }
-  final result = applyTranscriptNameCorrections(
-    transcript,
-    corrections,
-    [for (final entry in entries) entry.term],
-    knownMisheard: knownMisheardForms(entries),
-  );
-  return (
-    text: result.text,
-    applied: [
-      for (final correction in result.corrections)
-        (from: correction.heard, to: correction.term),
-    ],
-  );
-}
+) => proposeNameCorrections(
+  transcript,
+  proposals,
+  [for (final entry in entries) entry.term],
+  knownMisheard: knownMisheardForms(entries),
+);

@@ -329,6 +329,36 @@ void main() {
     });
   });
 
+  group('forgetMisheardForm', () {
+    test('takes a rejected pair off its term, in any casing, and keeps the '
+        'others', () async {
+      await stored(
+        'Kubernetes',
+        misheardAs: ['Cuban Eddies', 'Cooper Netties'],
+      );
+
+      await repository.forgetMisheardForm(
+        (from: 'cuban eddies', to: 'Kubernetes'),
+      );
+      expect((await byTerm('Kubernetes'))?.misheardAs, ['Cooper Netties']);
+
+      await repository.forgetMisheardForm(
+        (from: 'Cooper Netties', to: 'Kubernetes'),
+      );
+      expect((await byTerm('Kubernetes'))?.misheardAs, isNull);
+    });
+
+    test('writes nothing for a pair nobody learned, or a term that is '
+        'gone', () async {
+      await stored('Lotti', misheardAs: ['Lottie']);
+
+      await repository.forgetMisheardForm((from: 'Lotty', to: 'Lotti'));
+      await repository.forgetMisheardForm((from: 'Mars', to: 'not a term'));
+
+      verifyNever(() => persistence.upsertEntityDefinition(any()));
+    });
+  });
+
   group('reading', () {
     test('entriesReaching gives the global and the category terms', () async {
       await stored('Lotti');

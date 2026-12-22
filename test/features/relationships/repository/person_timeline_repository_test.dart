@@ -17,6 +17,7 @@ import '../../../database/test_utils.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../../../test_data/transcript_corrections.dart';
 import '../helpers/test_people.dart';
 
 void main() {
@@ -618,6 +619,28 @@ void main() {
       expect(data.response, 'Pip wants a crew send-off.');
       expect(data.model, 'glm-5.2');
     });
+  });
+
+  test('saveRecordingSummary refuses a recording whose words are still to be '
+      'decided', () async {
+    await db.updateJournalEntity(correctedRecording());
+
+    expect(
+      await repository.saveRecordingSummary(
+        audioId: 'audio-1',
+        summary: 'Uses Opus 4.5.',
+        modelId: 'glm-5.2',
+        categoryId: 'cat-1',
+      ),
+      isFalse,
+    );
+    verifyNever(
+      () => persistence.createAiResponseEntry(
+        data: any(named: 'data'),
+        linkedId: any(named: 'linkedId'),
+        categoryId: any(named: 'categoryId'),
+      ),
+    );
   });
 
   group('getPeopleOn', () {

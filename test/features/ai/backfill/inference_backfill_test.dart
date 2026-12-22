@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glados/glados.dart' show ExploreConfig, Glados, any;
 import 'package:glados/glados.dart' as glados;
+import 'package:glados/glados.dart' show ExploreConfig, Glados, any;
 import 'package:lotti/classes/ai/skill_type.dart';
 import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill.dart';
 
 import '../../../helpers/entity_factories.dart';
@@ -156,6 +157,47 @@ void main() {
 
     test('audio whose text the user typed is never re-transcribed', () {
       expect(missingInferenceFor(backfillAudio(text: 'notes'), const []), null);
+    });
+
+    test('a summary held back for undecided corrections is not missing; '
+        'once they are decided it is', () {
+      final long = backfillAudio(
+        transcript: longTranscript,
+        text: longTranscript,
+      );
+      JournalAudio withStatus(TranscriptCorrectionStatus status) =>
+          long.copyWith(
+            data: long.data.copyWith(
+              transcripts: [
+                long.data.transcripts!.single.copyWith(
+                  corrections: [
+                    TranscriptCorrection(
+                      id: 'c1',
+                      heard: 'word',
+                      term: 'Ward',
+                      offsets: const [0],
+                      status: status,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+
+      expect(
+        missingInferenceFor(
+          withStatus(TranscriptCorrectionStatus.pending),
+          const [],
+        ),
+        isNull,
+      );
+      expect(
+        missingInferenceFor(
+          withStatus(TranscriptCorrectionStatus.rejected),
+          const [],
+        ),
+        InferenceBackfillKind.audioSummary,
+      );
     });
 
     test('a long transcript without a summary needs a summary', () {

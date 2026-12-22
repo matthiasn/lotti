@@ -164,8 +164,8 @@ If the image IS relevant:
       isPreconfigured: true,
       createdAt: DateTime(2026),
       description:
-          'Summarize a recording in the context it belongs to, and correct '
-          'the speech dictionary terms its transcript misheard',
+          'Summarize a recording in the context it belongs to, and suggest '
+          'corrections for the speech dictionary terms its transcript misheard',
       systemInstructions: '''
 You are summarizing one audio recording. The recording may be a quick voice note or a full meeting transcript, written down by speech recognition.
 
@@ -180,7 +180,7 @@ GROUNDING:
 - Do not comment on the recording's audio quality, its length, or the fact that it is a transcript.
 
 SPEECH DICTIONARY:
-When a speech dictionary is given, the transcript may have misheard its terms. Report each misheard occurrence in `corrections`, and summarize as if it were already corrected. Correct nothing else in the transcript.
+When a speech dictionary is given, the transcript may have misheard its terms. Report each misheard occurrence in `corrections`: the user decides on every one. Summarize the words as they are written, never as if a correction had been made. A number or version that was said is never a mishearing of a different one.
 
 OUTPUT:
 You MUST publish your result by calling the `publish_recording_summary` tool exactly once, with all three tiers and the corrections (an empty list when there is nothing to correct). Do not answer with prose. Do not call any other tool.''',

@@ -1,11 +1,11 @@
 part of 'skill_inference_runner.dart';
 
-/// The text a corrected transcript replaces — the raw transcript just
-/// written, or an empty text awaiting one — unless the recording was edited
-/// since.
-typedef _HeldText = ({EntryText? textAtStart});
+/// The text corrections are proposed for: the raw transcript just written.
+/// When the recording's text is no longer this, it was edited since, and
+/// nothing is proposed for it.
+typedef _HeardText = ({EntryText? text});
 
-/// The summary of a recording, and the composite step that corrects its
+/// The summary of a recording, and the composite step that checks its
 /// transcript against the speech dictionary in the same call. A private
 /// extension because it uses the runner's private deps.
 extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
@@ -93,7 +93,7 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
     required String audioEntryId,
     required AutomationResult followUp,
     required String? linkedTaskId,
-    required _HeldText? heldText,
+    required _HeardText? heardText,
     required List<String> knownTerms,
   }) async {
     try {
@@ -101,13 +101,12 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
         audioEntryId: audioEntryId,
         automationResult: followUp,
         linkedTaskId: linkedTaskId,
-        heldText: heldText,
+        heardText: heardText,
         knownTerms: knownTerms,
       );
     } catch (error, stackTrace) {
-      // Unreachable today — the run reports through its status tracking and
-      // writes held text in a `finally` — and kept because this is the seam
-      // that protects a persisted transcript from a future change to that.
+      // The run reports through its status tracking; this is the seam that
+      // protects a persisted transcript from a failure outside it.
       _loggingService.error(
         LogDomain.ai,
         error,
@@ -127,25 +126,27 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
   /// tasks, which grow without limit.
   ///
   /// The same call reports where the transcript misheard a dictionary term
-  /// ([recordingSummaryTool]). With [heldText] — a transcription by a
-  /// speech-to-text engine whose raw text was written for this step to
-  /// correct, or a recording whose text is still empty — the corrections are
-  /// applied to the transcript, learned as misheard spellings, and the result
-  /// replaces the recording's text unless it was edited since; if the summary
-  /// fails or is skipped, an empty text gets the raw transcript and a written
-  /// one stays as it is. Without it the corrections are
-  /// ignored: the text came from a model that read the dictionary itself.
-  /// [fillEmptyText] treats a recording that has a transcript but no text
-  /// yet as held — the state a composite step that never finished leaves.
-  /// [knownTerms] — the names a check-in expects — are corrected like
+  /// ([recordingSummaryTool]). With [heardText] — a transcription by a
+  /// speech-to-text engine, whose raw text was just written — those reports
+  /// are kept on the transcript as proposals the user accepts or rejects, and
+  /// the summary waits for the last decision ([_holdSummary]). Without it
+  /// the dictionary stays out of the prompt: the text came from a model that
+  /// read it itself, or its corrections are already decided.
+  /// [fillEmptyText] gives a recording that has a transcript but no text yet
+  /// — the state a composite step that never finished leaves — its raw words
+  /// first, and then treats them as just heard.
+  /// [knownTerms] — the names a check-in expects — are proposed like
   /// dictionary terms, but never learned into the dictionary.
+  ///
+  /// A recording with a correction still pending is never summarized: the
+  /// run ends without a model call and leaves the summary waiting.
   Future<void> _runAudioSummary({
     required String audioEntryId,
     required AutomationResult automationResult,
     String? linkedTaskId,
     String? overrideModelId,
     GeminiThinkingMode? geminiThinkingMode,
-    _HeldText? heldText,
+    _HeardText? heardText,
     bool fillEmptyText = false,
     List<String> knownTerms = const [],
   }) async {
@@ -157,40 +158,41 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
         'skill=${skill != null}, profile=${profile != null}',
       );
     }
-    var held = heldText;
-    if (held == null && fillEmptyText) {
-      final entity = await _aiInputRepository.getEntity(audioEntryId);
-      if (entity is JournalAudio && _textAwaitsTranscript(entity)) {
-        held = (textAtStart: entity.entryText);
-      }
-    }
-    String? correctedText;
-    try {
-      correctedText = await _summarizeRecording(
-        audioEntryId: audioEntryId,
-        automationResult: automationResult,
-        skill: skill,
-        profile: profile,
-        linkedTaskId: linkedTaskId,
-        overrideModelId: overrideModelId,
-        geminiThinkingMode: geminiThinkingMode,
-        correct: held != null,
-        knownTerms: knownTerms,
-      );
-    } finally {
-      if (held != null) {
-        await _writeTranscriptText(
-          audioEntryId: audioEntryId,
-          textAtStart: held.textAtStart,
-          correctedText: correctedText,
-        );
-      }
-    }
+    final heard =
+        heardText ??
+        (fillEmptyText ? await _fillEmptyText(audioEntryId) : null);
+    final summarized = await _summarizeRecording(
+      audioEntryId: audioEntryId,
+      automationResult: automationResult,
+      skill: skill,
+      profile: profile,
+      linkedTaskId: linkedTaskId,
+      overrideModelId: overrideModelId,
+      geminiThinkingMode: geminiThinkingMode,
+      heard: heard,
+      knownTerms: knownTerms,
+    );
+    if (summarized) return;
+    // Nothing could stand: the text was edited or its corrections decided
+    // meanwhile, or the answer used a dictionary term nobody said. Once more,
+    // on the text as it is now and without the dictionary, which ends it
+    // either way.
+    await _summarizeRecording(
+      audioEntryId: audioEntryId,
+      automationResult: automationResult,
+      skill: skill,
+      profile: profile,
+      linkedTaskId: linkedTaskId,
+      overrideModelId: overrideModelId,
+      geminiThinkingMode: geminiThinkingMode,
+      heard: null,
+      knownTerms: knownTerms,
+    );
   }
 
-  /// The model call and its persistence; returns the corrected transcript
-  /// when [correct] and the call reported corrections, else null.
-  Future<String?> _summarizeRecording({
+  /// The model call and its persistence. False when nothing it had could
+  /// stand and the recording has to be summarized again, without [heard].
+  Future<bool> _summarizeRecording({
     required String audioEntryId,
     required AutomationResult automationResult,
     required AiConfigSkill skill,
@@ -198,9 +200,10 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
     required String? linkedTaskId,
     required String? overrideModelId,
     required GeminiThinkingMode? geminiThinkingMode,
-    required bool correct,
+    required _HeardText? heard,
     required List<String> knownTerms,
   }) async {
+    final correct = heard != null;
     final target = await _resolveAudioSummaryTarget(
       profile: profile,
       overrideModelId: overrideModelId,
@@ -211,7 +214,7 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
     // resolve leaves the target empty — the thinking slot it otherwise falls
     // back to is required. Fail where the user sees it, through the status
     // tracking, instead of quietly running on the model they chose another
-    // one over; the written transcript stays, uncorrected.
+    // one over; the written transcript stays.
     if (provider == null || modelId == null) {
       await _withStatusTracking(
         entityId: audioEntryId,
@@ -221,7 +224,7 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
         body: () async =>
             throw StateError('Audio post-processing model unavailable'),
       );
-      return null;
+      return true;
     }
     final effectiveThinkingMode = _thinkingModeForTarget(
       target,
@@ -240,10 +243,10 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
         'is not marked as supporting function calling',
         subDomain: 'runAudioSummary',
       );
-      return null;
+      return true;
     }
 
-    String? correctedText;
+    var stands = true;
     await _withStatusTracking(
       entityId: audioEntryId,
       responseType: skill.skillType.toResponseType,
@@ -255,17 +258,26 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
           throw StateError('Entity $audioEntryId is not a JournalAudio');
         }
 
+        // A summary of words the user has not settled would be read as
+        // settled. With [heard] the call still runs, for its proposals.
+        if (!correct && entity.pendingCorrections.isNotEmpty) {
+          // Decided since that read, it can be summarized after all.
+          stands = await _holdSummary(audioEntryId);
+          return;
+        }
+
         // An edit wins over the raw transcript, the precedence every other
-        // consumer uses — except when correcting: the recording's text is
-        // the raw transcript just written (or still empty), and the
-        // correction is of the newest transcript.
+        // consumer uses — except when correcting: the proposals are for the
+        // newest transcript, which is the text just written.
         final entryContent = correct
             ? _latestTranscriptText(entity) ?? _resolveEntryContent(entity)
             : _resolveEntryContent(entity);
-        final entries = withKnownTerms(
-          await _promptBuilderHelper.getSpeechDictionaryEntries(entity),
-          knownTerms,
-        );
+        final entries = correct
+            ? withKnownTerms(
+                await _promptBuilderHelper.getSpeechDictionaryEntries(entity),
+                knownTerms,
+              )
+            : const <SpeechDictionaryEntry>[];
         // A note too short to summarize is still worth correcting.
         final worthIt =
             entryContent.length >= _audioSummaryMinChars ||
@@ -281,8 +293,7 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
           return;
         }
 
-        // Framed by what the recording belongs to; with nothing to frame
-        // it, the dictionary alone corrects the transcript.
+        // Framed by what the recording belongs to, when anything.
         final subject = await _recordingContextResolver.subjectOf(
           audioEntryId,
           linkedTaskId: linkedTaskId,
@@ -406,22 +417,35 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
         final summary = result.summary;
 
         if (correct) {
-          final corrected = applyRecordingCorrections(
+          final proposed = proposeRecordingCorrections(
             entryContent,
             result.corrections,
             entries,
           );
-          if (corrected.applied.isNotEmpty) {
-            correctedText = corrected.text;
-            await _learnMisheardForms(corrected.applied);
-          }
           _loggingService.log(
             LogDomain.ai,
-            'Transcript correction for $audioEntryId: '
-            '${corrected.applied.length} of ${result.corrections.length} '
-            'applied',
+            'Transcript corrections for $audioEntryId: ${proposed.length} of '
+            '${result.corrections.length} proposed',
             subDomain: 'runAudioSummary',
           );
+          final asks =
+              proposed.isNotEmpty || entity.pendingCorrections.isNotEmpty;
+          final withheld =
+              asks &&
+              await _saveProposals(
+                audioEntryId: audioEntryId,
+                heard: heard,
+                proposed: proposed,
+              );
+          // Dropped with proposals: written in one call with them, it cannot
+          // be trusted to keep to the words that were said.
+          stands =
+              withheld ||
+              (!asks && !_usesUnsaidTerm(summary, entries, entryContent));
+          if (withheld || !stands) {
+            await _finalizeAttribution(attributionEnvelope);
+            return;
+          }
         }
 
         // Re-read the source before persisting so a recording deleted
@@ -435,6 +459,13 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
             );
         if (currentAudio == null) {
           throw StateError('Audio entity $audioEntryId disappeared mid-run');
+        }
+        // Transcribed again, here or on another device, since it was read:
+        // these words are no longer the settled ones.
+        if (currentAudio.pendingCorrections.isNotEmpty) {
+          await _holdSummary(audioEntryId);
+          await _finalizeAttribution(attributionEnvelope);
+          return;
         }
 
         // Linked to the AUDIO entry, never to the task: the summary is about
@@ -477,41 +508,97 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
         );
       },
     );
-    return correctedText;
+    return stands;
   }
 
-  /// Records each applied correction as a misheard spelling of its term. A
-  /// failure is logged and never fails the summary: the corrected text is
-  /// what matters, and the next correction can teach the same spelling.
-  Future<void> _learnMisheardForms(List<TermCorrection> applied) async {
-    try {
-      await _ref
-          .read(speechDictionaryRepositoryProvider)
-          .learnMisheardForms(applied);
-    } catch (error, stackTrace) {
-      _loggingService.error(
-        LogDomain.ai,
-        error,
-        stackTrace: stackTrace,
-        subDomain: 'runAudioSummary.learnMisheardForms',
+  /// Gives a recording that has a transcript but no text its raw words, and
+  /// answers with them; null when nothing was filled.
+  Future<_HeardText?> _fillEmptyText(String audioEntryId) async {
+    EntryText? filled;
+    await _updateRecording(audioEntryId, (current) {
+      filled = null;
+      final text = _textAwaitsTranscript(current)
+          ? _latestTranscriptText(current)
+          : null;
+      if (text == null) return null;
+      filled = EntryText(plainText: text, markdown: text);
+      return current.copyWith(entryText: filled);
+    });
+    return filled == null ? null : (text: filled);
+  }
+
+  /// Keeps [proposed] on the newest transcript and holds the summary back
+  /// for them. Answers false, keeping nothing, when the recording's text is
+  /// no longer [heard]: an edit made meanwhile, here or on another device, is
+  /// the user's own wording.
+  Future<bool> _saveProposals({
+    required String audioEntryId,
+    required _HeardText heard,
+    required List<TranscriptCorrection> proposed,
+  }) => _holdSummary(
+    audioEntryId,
+    corrections: (current, existing) => current.entryText == heard.text
+        ? mergeCorrections(existing, proposed)
+        : const [],
+  );
+
+  /// Marks the recording's summary as waiting for its corrections and
+  /// deletes the ones it already has: they were written from other words, and
+  /// every reader of a summary takes the newest one it finds. Answers false,
+  /// changing nothing, when no correction is pending after all.
+  ///
+  /// [corrections] replaces the transcript's own in the same write, so none
+  /// can be decided before the mark is there to act on.
+  ///
+  /// With [onlyIfSummarized] a recording nothing summarizes stays unmarked,
+  /// so deciding its corrections starts no summary it never had.
+  Future<bool> _holdSummary(
+    String audioEntryId, {
+    List<TranscriptCorrection> Function(
+      JournalAudio current,
+      List<TranscriptCorrection> existing,
+    )?
+    corrections,
+    bool onlyIfSummarized = false,
+  }) async {
+    final earlier = [
+      for (final entity
+          in await _journalRepository.getLinkedEntitiesIncludingPrivate(
+            linkedTo: audioEntryId,
+          ))
+        if (entity is AiResponseEntry &&
+            entity.data.type == AiResponseType.audioSummary)
+          entity.meta.id,
+    ];
+    if (onlyIfSummarized && earlier.isEmpty) return false;
+    final held = await _updateRecording(audioEntryId, (current) {
+      final transcript = current.newestTranscript;
+      if (transcript == null) return null;
+      final existing = transcript.corrections ?? const [];
+      final kept = corrections?.call(current, existing) ?? existing;
+      if (!kept.any((correction) => correction.isPending)) return null;
+      return _withTranscript(
+        current,
+        transcript.copyWith(corrections: kept, summaryAwaitsReview: true),
       );
+    });
+    if (!held) return false;
+    for (final id in earlier) {
+      await _journalRepository.deleteJournalEntity(id);
     }
+    return true;
   }
 
-  /// Sets the recording's text to [correctedText] — or, when there is none,
-  /// fills a text still empty with its latest transcript — unless the text
-  /// is no longer [textAtStart]: an edit made since, here or on another
-  /// device, wins.
+  /// Writes what [change] makes of the stored recording; [change] answers
+  /// null to leave it alone. Answers whether it was written.
   ///
   /// The write is guarded on the re-read's version, like the transcript's
   /// own ([_saveTranscript]), and a refused write is re-read and retried. A
-  /// write that never lands is logged, not thrown: the transcript is saved,
-  /// and the next summary of a recording without text fills it.
-  Future<void> _writeTranscriptText({
-    required String audioEntryId,
-    required EntryText? textAtStart,
-    required String? correctedText,
-  }) async {
+  /// write that never lands is logged, not thrown: the transcript is saved.
+  Future<bool> _updateRecording(
+    String audioEntryId,
+    JournalAudio? Function(JournalAudio current) change,
+  ) async {
     try {
       for (var attempt = 1; ; attempt++) {
         final current =
@@ -521,20 +608,14 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
               entityTypeName: 'audio transcript text',
               domainLogger: _loggingService,
             );
-        if (current == null || current.entryText != textAtStart) return;
-        final text =
-            correctedText ??
-            (_textAwaitsTranscript(current)
-                ? _latestTranscriptText(current)
-                : null);
-        if (text == null) return;
-        final written = await _journalRepository.updateJournalEntity(
-          current.copyWith(
-            entryText: EntryText(plainText: text, markdown: text),
-          ),
+        final updated = current == null ? null : change(current);
+        if (updated == null) return false;
+        if (await _journalRepository.updateJournalEntity(
+          updated,
           onlyIfUnchanged: true,
-        );
-        if (written) return;
+        )) {
+          return true;
+        }
         if (attempt >= _transcriptSaveAttempts) {
           throw StateError(
             'Transcript text for $audioEntryId was not saved after '
@@ -549,19 +630,46 @@ extension _SkillInferenceRunnerRecording on SkillInferenceRunner {
         stackTrace: stackTrace,
         subDomain: 'runTranscription.writeText',
       );
+      return false;
     }
   }
 }
 
+/// [audio] with its newest transcript replaced by [transcript].
+JournalAudio _withTranscript(JournalAudio audio, AudioTranscript transcript) {
+  final newest = audio.newestTranscript;
+  return audio.copyWith(
+    data: audio.data.copyWith(
+      transcripts: [
+        for (final existing in audio.data.transcripts!)
+          if (identical(existing, newest)) transcript else existing,
+      ],
+    ),
+  );
+}
+
+/// Whether [summary] uses one of the [entries]' terms that the [transcript]
+/// does not contain: a correction made without being reported. What frames
+/// the recording does not vouch for a term: a report may hold one that an
+/// earlier correction put there.
+bool _usesUnsaidTerm(
+  EntrySummary summary,
+  List<SpeechDictionaryEntry> entries,
+  String transcript,
+) {
+  final written = '${summary.oneLiner}\n${summary.tldr}\n${summary.summary}'
+      .toLowerCase();
+  final said = transcript.toLowerCase();
+  return entries.any((entry) {
+    final term = entry.term.toLowerCase();
+    return wholeWords(term).hasMatch(written) && !said.contains(term);
+  });
+}
+
 /// The text of [audio]'s newest transcript, or null when it has none.
 String? _latestTranscriptText(JournalAudio audio) {
-  final transcripts = audio.data.transcripts;
-  if (transcripts == null || transcripts.isEmpty) return null;
-  final text = transcripts
-      .reduce((a, b) => b.created.isAfter(a.created) ? b : a)
-      .transcript
-      .trim();
-  return text.isEmpty ? null : text;
+  final text = audio.newestTranscript?.transcript.trim();
+  return text == null || text.isEmpty ? null : text;
 }
 
 /// Whether a recording's text is still waiting for its transcript: it has a

@@ -175,6 +175,9 @@ flowchart TD
 
   Direct --> LinkTask["Resolve task id from caller or link graph"]
   LinkTask -->|task| ResolveDirect["ProfileAutomationResolver.resolveForSubject(task)"]
+  LinkTask -->|"no task, summary of a goal's, person's, project's or event's recording"| SubjectRule["resolveTranscriptionProfile(subject, category)<br/>the profile that transcribed it"]
+  SubjectRule --> Runner
+  SubjectRule -->|none owns a slot| ResolveCategory
   LinkTask -->|"no task, not transcription"| ResolveCategory["ProfileAutomationResolver.resolveForCategory()<br/>when the entry has a category"]
   LinkTask -->|"no task, transcription"| DirectFallback["resolveTranscriptionFallback(subject, category)<br/>the transcription profile, or nothing (no gate)"]
   ResolveDirect --> Runner
@@ -337,7 +340,7 @@ default profile, whose `task.data.profileId` is null.
 
 | Skill type | Result |
 |------------|--------|
-| Transcription | Appends to `JournalAudio.transcripts` and sets `entryText` (see [saving a transcript](#saving-a-transcript)), then runs the audio summary that follows it (see below). A speech-to-text engine's transcript that a summary follows holds its text back until the summary has corrected it ([speech dictionary](../speech/dictionary.md#correcting-a-speech-to-text-transcript)) |
+| Transcription | Appends to `JournalAudio.transcripts` and sets `entryText` (see [saving a transcript](#saving-a-transcript)), then runs the audio summary that follows it (see below). A speech-to-text engine's transcript is stored as heard; the summary call proposes corrections, and while one is undecided no summary is stored ([speech dictionary](../speech/dictionary.md#correcting-a-speech-to-text-transcript)) |
 | Audio summary | Creates an `AiResponseEntry` linked from the `JournalAudio`, carrying `oneLiner` / `tldr` on `AiResponseData` plus the full markdown in `response` — **one per run**, newest wins |
 | Image analysis | Creates an `AiResponseEntry` linked from the `JournalImage` — **one per run**, so an image accumulates multiple analyses (a brief summary, a full OCR extraction), distinguished by model. Carries `oneLiner` / `tldr` when the vision model can call tools (see below) |
 | Prompt generation, image-prompt generation | No longer run from an entry: a prompt is a task document (ADR 0190). A prompt an older build stored is an `AiResponseEntry` linked to its parent task **and** back to the source audio/text entry (or to the source entry alone when no task resolved), and keeps its card |
@@ -387,20 +390,19 @@ pinned by a switch in the `TranscriptionRun` TLA+ model
   history. Re-transcribing text that was there *before* the run replaces it, as
   the user asked; earlier transcripts stay in the history, typed corrections do
   not.
-- **The raw text shows at once; its correction never lands over an edit.** A
-  speech-to-text transcript that a summary follows sets the text like any
-  other ([ADR 0168](../../../docs/adr/0168-a-stopped-recording-shows-its-words-at-once.md)),
-  so the reader has the words while the summary runs. After the summary,
-  `_writeTranscriptText` re-reads the recording and writes the corrected text
-  only while the text is still what the transcript's write left (or, where
-  that write kept an edit, what it was at the run's first read), guarded with
-  `onlyIfUnchanged: true`. A failed or skipped summary leaves the raw text; it
-  fills a text only when it is still empty. A refused write is re-read and
-  tried again, up to three attempts; one that never lands is logged, not
-  thrown.
+- **The words as heard show at once, and no run replaces them.** A
+  speech-to-text transcript sets the text like any other
+  ([ADR 0168](../../../docs/adr/0168-a-stopped-recording-shows-its-words-at-once.md)),
+  so the reader has the words while the summary runs. The corrections it
+  reports are stored beside the transcript as proposals
+  ([ADR 0202](../../../docs/adr/0202-the-user-decides-each-transcript-correction.md)),
+  only while the text is still what the transcript's write left, guarded with
+  `onlyIfUnchanged: true`. A refused write is re-read and tried again, up to
+  three attempts; one that never lands is logged, not thrown. An empty text
+  gets the words as heard.
 - **Follow-ups need a saved transcript.** The audio summary runs only after a
   successful run, and `AutomaticPromptTrigger` nudges the subject's agent only
-  when no `onError` fired. The synced-audio dispatcher already nudged only when
+  when no `onError` fired and no correction waits for the user. The synced-audio dispatcher already nudged only when
   the transcript count grew; the check-in service reads the words back.
 
 ![Saving a transcript](diagrams/execution-paths-3.svg)
@@ -421,10 +423,12 @@ stateDiagram-v2
   Saving --> Saved: write applied, or the re-read holds the transcript
   Saved --> [*]: status idle, no post-processing follows, caller nudges its agent
   Saved --> Summary: status idle, post-processing follows
-  Summary --> [*]: no correction to write, caller nudges its agent
-  Summary --> FillText: speech-to-text transcript, corrected or still without text
-  FillText --> FillText: write refused, re-read (up to 3 attempts)
-  FillText --> [*]: corrected text written, or skipped when edited since or attempts used up, caller nudges its agent
+  Summary --> [*]: nothing to correct, summary stored, caller nudges its agent
+  Summary --> Holding: corrections proposed, summary dropped
+  Holding --> Holding: write refused, re-read (up to 3 attempts)
+  Holding --> Review: proposals stored, no nudge
+  Holding --> Summary: edited since, summarized again without the dictionary
+  Review --> Summary: the user decided the last one
   Failed --> [*]: status error, onError, no summary, no nudge
 ```
 
@@ -445,14 +449,13 @@ The gates, all deliberate:
 - **A profile that switched the summary off gets none**, on any transcriber:
   an audio-summary assignment with `automate: false` is the profile form's
   "Summarize Recording" switch turned off. On a speech-to-text engine that
-  also drops the correction riding on the summary, so the raw transcript
-  stays. A profile with no summary assignment at all follows the gates below.
+  also drops the corrections riding on the summary, so none are proposed. A profile with no summary assignment at all follows the gates below.
 - **Every other speech-to-text transcription is post-processed**, however the run
   started and whatever the recording belongs to — the AI menu, a category's
   automation, the synced-audio dispatcher, an inference backfill, a person or
   goal check-in, a standalone voice note, plain skill or task-context skill.
   Such an engine cannot read the speech dictionary or the recording's
-  context, so the correction against them (the composite step) is part of
+  context, so the check against them (the composite step) is part of
   transcribing at all, not a second action. An automated run uses the
   profile's automated audio summary assignment when there is one and
   otherwise the built-in summary, attributed to the automation that started
@@ -492,9 +495,9 @@ task's title and language; a person's name, nickname and language; a goal's
 title and statement; a project's or event's title) and the current report of
 the newest agent linked to it — a goal's only when written for its active
 spec version (`provenance.specVersionId == GoalData.specVersionId`). With no
-subject the dictionary alone frames the correction, and the summary is of the
+subject the dictionary alone frames the corrections, and the summary is of the
 recording on its own. A check-in's expected names (`knownTerms`) join the
-correction as entries that are corrected but never learned
+corrections as entries that are proposed but never learned
 (`withKnownTerms`); they replace the separate thinking-model name pass
 check-ins once had.
 
@@ -502,9 +505,11 @@ check-ins once had.
 on every recording, task-linked or not: it is the backfill path for
 recordings that predate the feature, the way to refresh a stale snapshot, and
 the recovery for a recording whose post-processing never finished (it fills
-the empty text, below). A recording that no task or category profile reaches —
-a goal check-in's shape — is summarized on the device's Settings default
-profile, so the offer is never one the trigger then declines. `triggerSkillProvider` lets the recording's
+the empty text, below). A goal's or person's check-in, like a project's or
+event's recording, is summarized on the profile that transcribed it
+(`resolveTranscriptionProfile`), so a summary that waited for corrections does
+not move to another provider. A recording that no such profile, task or
+category reaches is summarized on the device's Settings default, so the offer is never one the trigger then declines. `triggerSkillProvider` lets the recording's
 transcription and summary skills through without a task even when their
 policy is `fullTask` — a goal check-in transcribes with the task-context
 skill — while every other `fullTask` skill still needs one.
@@ -531,7 +536,7 @@ Two properties are contract rather than detail:
   twice is not billed as if it needed one. The one-liner's length is not
   checked: the schema asks for one under `entrySummaryOneLinerTargetChars`,
   and a longer one is persisted as it came. A cap once rejected the whole
-  call — and with it the summary and the corrected transcript — over a label
+  call — and with it the summary and the corrections — over a label
   the collapsed card ellipsizes anyway, and some thinking models overshoot it
   routinely.
 - **It runs on the profile's audio post-processing slot**
@@ -547,7 +552,7 @@ Two properties are contract rather than detail:
   (`audioPostProcessingModelUnavailable`) fails the step through its status
   tracking instead of falling back to thinking — whatever that thinking
   model can do, so the follow-up's tool gate does not judge it either: the
-  transcript's text stays uncorrected, and the error is shown on the recording
+  transcript gets no proposals, and the error is shown on the recording
   and its task. The
   resolve-time `supportsFunctionCalling` check in `runAudioSummary` is an
   assertion for programmatically-seeded profiles and wrong capability flags,
@@ -558,7 +563,11 @@ transcript too large for the model's context fails the call, and the failure
 path above already covers it. Transcripts under `_audioSummaryMinChars` are
 skipped instead — a summary of a one-sentence note would spend a call to restate
 the collapsed card's existing fallback — except a speech-to-text transcript
-that dictionary terms reach, which is still worth correcting.
+that dictionary terms reach, which is still worth checking.
+
+A recording with an undecided correction is not summarized at all
+([the life of a correction](../speech/dictionary.md#the-life-of-a-correction)):
+the run ends without a model call, and the last decision starts it again.
 
 **Everything else in the prompt is bounded.** Besides the recording's own text
 it carries its subject's header and current report (for a task,

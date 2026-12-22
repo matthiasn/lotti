@@ -41,17 +41,18 @@ Utan val gäller den för alla kategorier.
 ## Felhört som
 
 Ange stavningarna som en term ofta blir, åtskilda med semikolon. Lotti lägger
-också till dem den rättar. De är ledtrådar, aldrig automatiska ersättningar: en
-felhörd stavning kan också vara ett riktigt ord som menades, och sammanhanget
-avgör.
+också till dem vars rättning du godkänner. De är ledtrådar, aldrig automatiska
+ersättningar: en felhörd stavning kan också vara ett riktigt ord som menades,
+och sammanhanget avgör.
 
 ## Så rättas transkriptioner
 
-När en inspelning i en uppgift transkriberas av en taligenkänningsmotor som
-Whisper rättar steget som skriver dess enradssammanfattning och sammanfattning
-också de ordlistetermer som transkriptionen felhört. Inspelningens text visas en
-gång, redan rättad, och går att redigera. En multimodal modell som själv lyssnar
-på ljudet läser i stället ordlistan i sin egen prompt.
+När en inspelning transkriberas av en taligenkänningsmotor som Whisper visar
+texten det som hördes. Där en ordlisteterm kan ha hörts fel visar Lotti
+originalet, ersättningen och orden runt omkring, och du godkänner eller avvisar
+varje förslag för sig. Inget ändras innan du godkänner det, och inspelningens
+sammanfattning väntar på ditt svar. En multimodal modell som själv lyssnar på
+ljudet läser i stället ordlistan i sin egen prompt.
 
 Termerna som dina kategorier hade tidigare fördes över automatiskt, var och en
 begränsad till de kategorier som hade den.

@@ -3020,7 +3020,7 @@ void main() {
     // An explicit route, so no on-device engine is discovered for her...
     expect(view.resolveTranscriptionTarget, same(target));
     // ...and no correction pass keeps the question waiting.
-    expect(view.correctTranscript, isNull);
+    expect(view.proposeCorrections, isNull);
   });
 
   testWidgets('a source her journal answer cites opens its own page, a task '

@@ -43,6 +43,7 @@ class _SkillInferenceTestSetup {
   late MockAiConfigRepository mockAiConfigRepo;
   late MockPullRequestContextService mockPullRequestContext;
   late MockSpeechDictionaryRepository mockSpeechDictionaryRepository;
+  late MockJournalDb mockJournalDb;
   late SkillInferenceRunner runner;
   late MockUpdateNotifications notifications;
   late Directory tempDir;
@@ -338,10 +339,14 @@ class _SkillInferenceTestSetup {
       mockTaskSummaryResolver = MockTaskSummaryResolver();
       mockAiConfigRepo = MockAiConfigRepository();
       mockPullRequestContext = MockPullRequestContextService();
+      mockJournalDb = MockJournalDb();
       mockSpeechDictionaryRepository = MockSpeechDictionaryRepository();
       when(
         () => mockSpeechDictionaryRepository.learnMisheardForms(any()),
       ).thenAnswer((_) async => 0);
+      when(
+        () => mockSpeechDictionaryRepository.forgetMisheardForm(any()),
+      ).thenAnswer((_) async {});
       // No linked pull requests unless a case says otherwise.
       when(
         () => mockPullRequestContext.contextFor(
@@ -363,6 +368,12 @@ class _SkillInferenceTestSetup {
       );
 
       runner = _buildRunner(null);
+      // A recording has no earlier summary unless a case says otherwise.
+      when(
+        () => mockJournalRepo.getLinkedEntitiesIncludingPrivate(
+          linkedTo: any(named: 'linkedTo'),
+        ),
+      ).thenAnswer((_) async => const []);
       // An entity no case stubbed does not exist; the cases stub theirs
       // after this, and the latest stub wins.
       when(

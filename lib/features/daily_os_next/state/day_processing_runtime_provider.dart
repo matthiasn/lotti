@@ -26,6 +26,15 @@ final Provider<DayProcessingOutboxProcessor>
 dayProcessingOutboxProcessorProvider = Provider((ref) {
   final transcriber = ref.watch(audioTranscriptionServiceProvider);
   final writer = ref.watch(dayAudioTranscriptWriterProvider);
+  Future<DailyOsTranscriptionTarget?> transcriptionTarget() async {
+    try {
+      return await ref.read(dailyOsTranscriptionTargetProvider.future);
+    } catch (_) {
+      // Profile resolution is best-effort; discovery still applies.
+      return null;
+    }
+  }
+
   return DayProcessingOutboxProcessor(
     repository: ref.watch(dayProcessingOutboxRepositoryProvider),
     // Claim the day the user is actually looking at first. `ref.read`, not
@@ -47,28 +56,23 @@ dayProcessingOutboxProcessorProvider = Provider((ref) {
     // Resolve the planner profile's transcription slot per attempt so a
     // configuration change between retries takes effect immediately;
     // discovery remains the fallback when no profile slot exists.
-    transcribe: (audioPath) async {
-      DailyOsTranscriptionTarget? transcriptionTarget;
-      try {
-        transcriptionTarget = await ref.read(
-          dailyOsTranscriptionTargetProvider.future,
-        );
-      } catch (_) {
-        // Profile resolution is best-effort; discovery still applies.
-      }
-      return correctHeardTranscript(
+    transcribe: (audioPath) async => transcriber.transcribe(
+      audioPath,
+      target: await transcriptionTarget(),
+    ),
+    // Proposed here rather than with the words, so an attempt that resumes
+    // from words already heard still asks the user about them.
+    attachTranscript: (job, transcript) async => writer.attach(
+      job: job,
+      transcript: transcript,
+      corrections: await proposeHeardCorrections(
         transcriber: transcriber,
-        transcript: await transcriber.transcribe(
-          audioPath,
-          target: transcriptionTarget,
-        ),
-        heardBy: transcriptionTarget,
+        transcript: transcript,
+        heardBy: await transcriptionTarget(),
         correctionTarget: () =>
             ref.read(dailyOsTranscriptCorrectionTargetProvider.future),
-      );
-    },
-    attachTranscript: (job, transcript) =>
-        writer.attach(job: job, transcript: transcript),
+      ),
+    ),
     isOnline: () => dayProcessingIsOnline(Connectivity().checkConnectivity),
   );
 });

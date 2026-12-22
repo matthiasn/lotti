@@ -108,6 +108,7 @@ import 'package:lotti/features/ai/services/audio_transcription_service.dart';
 import 'package:lotti/features/ai/services/auto_checklist_service.dart';
 import 'package:lotti/features/ai/services/profile_automation_service.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
+import 'package:lotti/features/ai/services/transcript_correction_service.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
 import 'package:lotti/features/ai/speech/sherpa_transcription_repository.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
@@ -133,6 +134,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_conte
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
 import 'package:lotti/features/daily_os_next/services/day_audio_transcript_writer.dart';
+import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_processor.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_runtime.dart';
@@ -867,6 +869,9 @@ class MockAudioRecorderRepository extends Mock
 class MockAudioRecorder extends Mock implements record.AudioRecorder;
 
 class MockRecordPlatform extends Mock implements record.RecordPlatform;
+
+class MockTranscriptCorrectionService extends Mock
+    implements TranscriptCorrectionService;
 
 class MockAudioTranscriptionService extends Mock
     implements AudioTranscriptionService;
@@ -1777,6 +1782,8 @@ class MockDayAgentWeekContextService extends Mock
     implements DayAgentWeekContextService;
 
 class MockDayAgentWorkflow extends Mock implements DayAgentWorkflow;
+
+class FakeDayProcessingJob extends Fake implements DayProcessingJob;
 
 class MockDayAudioTranscriptWriter extends Mock
     implements DayAudioTranscriptWriter;

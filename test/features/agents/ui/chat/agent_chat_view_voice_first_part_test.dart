@@ -31,7 +31,7 @@ class _Recorder extends ChatRecorderController {
   @override
   Future<void> start({
     ChatTranscriptionTargetResolver? resolveTranscriptionTarget,
-    ChatTranscriptCorrector? correctTranscript,
+    ChatCorrectionProposer? proposeCorrections,
     ChatDictionaryCategoryResolver? resolveDictionaryCategory,
   }) async {
     starts++;

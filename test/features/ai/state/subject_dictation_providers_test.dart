@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/services/audio_transcription_service.dart';
@@ -198,7 +199,7 @@ void main() {
 
   group('settingsDefaultDictationTargetProvider', () {
     test("is the Settings default's transcription slot, logged once, with "
-        'no category asked and nothing discovered or corrected', () async {
+        'no category asked and nothing discovered or proposed', () async {
       final mistral = testInferenceProvider(
         id: 'mistral',
         inferenceProviderType: InferenceProviderType.mistral,
@@ -230,7 +231,7 @@ void main() {
       ).called(1);
       verifyNever(() => transcriber.discoverTarget());
       verifyNever(
-        () => transcriber.correctTranscript(
+        () => transcriber.proposeCorrections(
           any(),
           target: any(named: 'target'),
           dictionaryCategoryId: any(named: 'dictionaryCategoryId'),
@@ -269,7 +270,7 @@ void main() {
     expect(await dictation().dictionaryCategory(), isNull);
   });
 
-  test('the unavailable dictation refuses every take and corrects '
+  test('the unavailable dictation refuses every take and proposes '
       'nothing', () async {
     final unavailable = SubjectDictation.unavailable();
 
@@ -284,39 +285,49 @@ void main() {
       ),
     );
     expect(
-      await unavailable.correct('Pip', (
+      await unavailable.proposeCorrections('Pip', (
         provider: whisper,
         model: speechModel(),
       )),
-      'Pip',
+      isEmpty,
     );
     expect(await unavailable.dictionaryCategory(), isNull);
   });
 
-  group('correct', () {
+  group('proposeCorrections', () {
     final heardByWhisper = (provider: whisper, model: speechModel());
 
+    const pip = TranscriptCorrection(
+      id: 'c1',
+      heard: 'Pip',
+      term: 'Kip',
+      offsets: [0],
+    );
+
     void stubCorrection() => when(
-      () => transcriber.correctTranscript(
+      () => transcriber.proposeCorrections(
         any(),
         target: any(named: 'target'),
         dictionaryCategoryId: any(named: 'dictionaryCategoryId'),
       ),
-    ).thenAnswer((call) async => '${call.positionalArguments.first}!');
+    ).thenAnswer((_) async => [pip]);
 
     test(
-      "corrects a speech-to-text engine's words on the profile's "
+      "checks a speech-to-text engine's words on the profile's "
       'post-processing model, against the category dictionary',
       () async {
         stubProfile(profile(postProcessing: editor));
         stubCorrection();
 
-        final words = await dictation().correct('Pip', heardByWhisper);
+        final proposed = await dictation().proposeCorrections(
+          'Pip',
+          heardByWhisper,
+        );
 
-        expect(words, 'Pip!');
+        expect(proposed, [pip]);
         final target =
             verify(
-                  () => transcriber.correctTranscript(
+                  () => transcriber.proposeCorrections(
                     'Pip',
                     target: captureAny(named: 'target'),
                     dictionaryCategoryId: 'goals',
@@ -328,48 +339,66 @@ void main() {
     );
 
     test(
-      'leaves a multimodal model alone: it read the dictionary itself',
+      'checks a multimodal model by sound alone: it read the dictionary '
+      'itself',
       () async {
-        final words = await dictation().correct('Pip', (
+        stubProfile(profile(postProcessing: editor));
+        stubCorrection();
+        final proposed = await dictation().proposeCorrections('Pip', (
           provider: testInferenceProvider(),
           model: testAiModel(),
         ));
 
-        expect(words, 'Pip');
-        verifyNever(() => resolver.categoryOfSubject(any()));
+        expect(proposed, [pip]);
+        verify(
+          () => transcriber.proposeCorrections(
+            'Pip',
+            // ignore: avoid_redundant_argument_values
+            target: null,
+            dictionaryCategoryId: 'goals',
+          ),
+        ).called(1);
       },
     );
 
     test(
-      'keeps the words when no model can call the correction tool',
+      'checks by sound alone when no model can call the correction tool',
       () async {
-        // The thinking fallback has no model row, so nothing can correct.
-        final words = await dictation().correct('Pip', heardByWhisper);
-
-        expect(words, 'Pip');
-        verifyNever(
-          () => transcriber.correctTranscript(
-            any(),
-            target: any(named: 'target'),
-            dictionaryCategoryId: any(named: 'dictionaryCategoryId'),
-          ),
+        // The thinking fallback has no model row, so none can be asked.
+        stubCorrection();
+        final proposed = await dictation().proposeCorrections(
+          'Pip',
+          heardByWhisper,
         );
+
+        expect(proposed, [pip]);
+        verify(
+          () => transcriber.proposeCorrections(
+            'Pip',
+            // ignore: avoid_redundant_argument_values
+            target: null,
+            dictionaryCategoryId: 'goals',
+          ),
+        ).called(1);
       },
     );
 
-    test('a correction that fails is logged and keeps the words', () async {
+    test('a check that fails is logged and proposes nothing', () async {
       stubProfile(profile(postProcessing: editor));
       when(
-        () => transcriber.correctTranscript(
+        () => transcriber.proposeCorrections(
           any(),
           target: any(named: 'target'),
           dictionaryCategoryId: any(named: 'dictionaryCategoryId'),
         ),
       ).thenThrow(StateError('offline'));
 
-      final words = await dictation().correct('Pip', heardByWhisper);
+      final proposed = await dictation().proposeCorrections(
+        'Pip',
+        heardByWhisper,
+      );
 
-      expect(words, 'Pip');
+      expect(proposed, isEmpty);
       verify(
         () => logger.error(
           LogDomain.speech,
@@ -377,7 +406,7 @@ void main() {
           stackTrace: any(named: 'stackTrace'),
           subDomain: 'SubjectDictation',
           message:
-              'Could not correct dictation for '
+              'Could not check dictation for '
               '${DomainLogger.sanitizeId(subjectId)}',
         ),
       ).called(1);

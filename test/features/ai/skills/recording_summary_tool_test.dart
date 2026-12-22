@@ -9,6 +9,7 @@ import 'package:lotti/features/speech_dictionary/domain/speech_dictionary_terms.
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
+import '../../../helpers/transcript_corrections.dart';
 import '../../../mocks/mocks.dart';
 import '../../speech_dictionary/test_people.dart';
 
@@ -123,16 +124,27 @@ void main() {
       expect(prompt, contains('can also be a real word'));
     });
 
+    test('keeps a version that was said, and its suggestions, out of the '
+        'summary', () {
+      final prompt = recordingCorrectionPrompt([_entry('Opus 4.5')]);
+
+      expect(
+        prompt,
+        contains('never a mishearing of a different one'),
+      );
+      expect(prompt, contains('never a suggested term in their place'));
+    });
+
     test('is empty when no term reaches the recording', () {
       expect(recordingCorrectionPrompt(const []), isEmpty);
     });
   });
 
-  group('applyRecordingCorrections', () {
+  group('proposeRecordingCorrections', () {
     const transcript = 'we moved the build to cuban eddies today';
 
-    test('accepts a lower-case mishearing the term is known for', () {
-      final result = applyRecordingCorrections(
+    test('proposes a lower-case mishearing the term is known for', () {
+      final result = proposeRecordingCorrections(
         transcript,
         [(heard: 'cuban eddies', term: 'Kubernetes', context: null)],
         [
@@ -140,42 +152,47 @@ void main() {
         ],
       );
 
-      expect(result.text, 'we moved the build to Kubernetes today');
-      expect(result.applied, [(from: 'cuban eddies', to: 'Kubernetes')]);
+      expect(proposalsOf(result), [
+        (heard: 'cuban eddies', term: 'Kubernetes'),
+      ]);
+      expect(result.single.isPending, isTrue);
+      expect(
+        acceptingAll(transcript, result),
+        'we moved the build to Kubernetes today',
+      );
     });
 
     test('refuses a lower-case word it has no evidence for', () {
-      final result = applyRecordingCorrections(
+      final result = proposeRecordingCorrections(
         transcript,
         [(heard: 'cuban eddies', term: 'Kubernetes', context: null)],
         [_entry('Kubernetes')],
       );
 
-      expect(result.text, transcript);
-      expect(result.applied, isEmpty);
+      expect(result, isEmpty);
     });
 
     test('refuses a replacement that is not a dictionary term', () {
-      final result = applyRecordingCorrections(
+      final result = proposeRecordingCorrections(
         'Deploy to Cuban Eddies.',
         [(heard: 'Cuban Eddies', term: 'Kubernetes Engine', context: null)],
         [_entry('Kubernetes')],
       );
 
-      expect(result.applied, isEmpty);
+      expect(result, isEmpty);
     });
 
-    test('changes nothing without corrections or entries', () {
+    test('proposes nothing without corrections or entries', () {
       expect(
-        applyRecordingCorrections(transcript, const [], [
+        proposeRecordingCorrections(transcript, const [], [
           _entry('Kubernetes'),
-        ]).text,
-        transcript,
+        ]),
+        isEmpty,
       );
       expect(
-        applyRecordingCorrections(transcript, [
+        proposeRecordingCorrections(transcript, [
           (heard: 'Cuban', term: 'Kubernetes', context: null),
-        ], const []).applied,
+        ], const []),
         isEmpty,
       );
     });
@@ -235,17 +252,16 @@ void main() {
       },
     );
 
-    test('a correction to an expected name is applied like a term', () {
+    test('a correction to an expected name is proposed like a term', () {
       final entries = withKnownTerms(const [], const ['Wanja']);
 
-      final result = applyRecordingCorrections(
+      final result = proposeRecordingCorrections(
         'Then Vanja called.',
         const [(heard: 'Vanja', term: 'Wanja', context: 'Then Vanja called')],
         entries,
       );
 
-      expect(result.text, 'Then Wanja called.');
-      expect(result.applied, [(from: 'Vanja', to: 'Wanja')]);
+      expect(proposalsOf(result), [(heard: 'Vanja', term: 'Wanja')]);
     });
   });
 

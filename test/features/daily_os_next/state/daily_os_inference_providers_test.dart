@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
 import 'package:lotti/features/agents/state/template_query_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
@@ -394,7 +394,7 @@ void main() {
     );
   });
 
-  group('correctHeardTranscript', () {
+  group('proposeHeardCorrections', () {
     AiConfigInferenceProvider provider(InferenceProviderType type) =>
         AiConfig.inferenceProvider(
           id: 'p-${type.name}',
@@ -429,129 +429,91 @@ void main() {
       model: model('editor'),
     );
 
-    test(
-      "corrects a speech-to-text engine's words on the correction model",
-      () async {
-        final transcriber = MockAudioTranscriptionService();
-        when(
-          () => transcriber.correctTranscript('heard', target: editor),
-        ).thenAnswer((_) async => 'corrected');
+    const correction = TranscriptCorrection(
+      id: 'c1',
+      heard: 'heard',
+      term: 'Herd',
+      offsets: [0],
+    );
 
+    late MockAudioTranscriptionService transcriber;
+
+    setUp(() {
+      transcriber = MockAudioTranscriptionService();
+      when(
+        () => transcriber.proposeCorrections(
+          'heard',
+          target: any(named: 'target'),
+        ),
+      ).thenAnswer((_) async => const [correction]);
+    });
+
+    /// The model the words were checked with, beside sound and spelling.
+    DailyOsTranscriptionTarget? checkedWith() =>
+        verify(
+              () => transcriber.proposeCorrections(
+                'heard',
+                target: captureAny(named: 'target'),
+              ),
+            ).captured.single
+            as DailyOsTranscriptionTarget?;
+
+    test(
+      "checks a speech-to-text engine's words with the correction model",
+      () async {
         expect(
-          await correctHeardTranscript(
+          await proposeHeardCorrections(
             transcriber: transcriber,
             transcript: 'heard',
             heardBy: whisper,
             correctionTarget: () async => editor,
           ),
-          'corrected',
+          [correction],
         );
+        expect(checkedWith(), editor);
       },
     );
 
-    test("hands the transcription's attribution session to the correction, "
-        'so its cost joins the same work', () async {
-      final transcriber = MockAudioTranscriptionService();
-      final session = AiAttributionSession(
-        id: 'transcript-work',
-        workType: AiWorkType.audioTranscription,
-        initiator: const AiActorSnapshot(
-          type: AiActorType.human,
-          id: 'h',
-          displayName: 'Penguin',
-        ),
-        trigger: const AiTriggerSnapshot(type: AiTriggerType.manual),
-        startedAt: DateTime.utc(2026, 7, 21),
-      );
-      when(
-        () => transcriber.correctTranscript(
-          'heard',
-          target: editor,
-          attributionSession: session,
-        ),
-      ).thenAnswer((_) async => 'corrected');
+    for (final (route, model) in [(whisper, editor), (gemini, null)]) {
+      test(
+        'reads the route discovery chose when the capture ran without a '
+        'target — ${route.model.providerModelId}',
+        () async {
+          when(transcriber.discoverTarget).thenAnswer((_) async => route);
 
-      expect(
-        await correctHeardTranscript(
-          transcriber: transcriber,
-          transcript: 'heard',
-          heardBy: whisper,
-          correctionTarget: () async => editor,
-          attributionSession: session,
-        ),
-        'corrected',
-      );
-    });
-
-    test(
-      'reads the route discovery chose when the capture ran without a '
-      'target, and corrects only a speech-to-text one',
-      () async {
-        final transcriber = MockAudioTranscriptionService();
-        when(
-          () => transcriber.correctTranscript('heard', target: editor),
-        ).thenAnswer((_) async => 'corrected');
-        when(transcriber.discoverTarget).thenAnswer((_) async => whisper);
-        expect(
-          await correctHeardTranscript(
+          await proposeHeardCorrections(
             transcriber: transcriber,
             transcript: 'heard',
             heardBy: null,
             correctionTarget: () async => editor,
-          ),
-          'corrected',
-        );
-
-        when(transcriber.discoverTarget).thenAnswer((_) async => gemini);
-        expect(
-          await correctHeardTranscript(
-            transcriber: transcriber,
-            transcript: 'heard',
-            heardBy: null,
-            correctionTarget: () async => editor,
-          ),
-          'heard',
-        );
-
-        when(transcriber.discoverTarget).thenThrow(Exception('no models'));
-        expect(
-          await correctHeardTranscript(
-            transcriber: transcriber,
-            transcript: 'heard',
-            heardBy: null,
-            correctionTarget: () async => editor,
-          ),
-          'heard',
-        );
-        verify(
-          () => transcriber.correctTranscript('heard', target: editor),
-        ).called(1);
-      },
-    );
-
-    test(
-      'keeps the words when a multimodal model heard them, no model can '
-      'correct them, or finding one fails — and never asks discovery then',
-      () async {
-        final transcriber = MockAudioTranscriptionService();
-        for (final (heardBy, correctionTarget) in [
-          (gemini, () async => editor),
-          (null, () async => null),
-          (whisper, () async => null),
-          (whisper, () => Future<DailyOsTranscriptionTarget?>.error('down')),
-        ]) {
-          expect(
-            await correctHeardTranscript(
-              transcriber: transcriber,
-              transcript: 'heard',
-              heardBy: heardBy,
-              correctionTarget: correctionTarget,
-            ),
-            'heard',
           );
-        }
-        verifyZeroInteractions(transcriber);
-      },
-    );
+
+          expect(checkedWith(), model);
+        },
+      );
+    }
+
+    test('leaves the model out when a multimodal one heard the words, none '
+        'can be asked, or finding one fails', () async {
+      when(transcriber.discoverTarget).thenThrow(Exception('no models'));
+      for (final (heardBy, correctionTarget) in [
+        (gemini, () async => editor),
+        (null, () async => editor),
+        (null, () async => null),
+        (whisper, () async => null),
+        (whisper, () => Future<DailyOsTranscriptionTarget?>.error('down')),
+      ]) {
+        expect(
+          await proposeHeardCorrections(
+            transcriber: transcriber,
+            transcript: 'heard',
+            heardBy: heardBy,
+            correctionTarget: correctionTarget,
+          ),
+          [correction],
+        );
+        expect(checkedWith(), isNull);
+      }
+    });
   });
 }

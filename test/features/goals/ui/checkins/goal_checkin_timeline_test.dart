@@ -25,6 +25,7 @@ import 'package:lotti/widgets/transcript/transcript_status.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../mocks/mocks.dart';
+import '../../../../test_data/transcript_corrections.dart';
 import '../../../../widget_test_utils.dart';
 
 void main() {
@@ -109,6 +110,14 @@ void main() {
       await tester.pump();
     },
   );
+
+  testWidgets('a voice check-in asks about the words it may have '
+      'misheard', (tester) async {
+    await pump(tester, [GoalAudioCheckIn(correctedRecording())]);
+
+    expect(find.text('Opus 5.6 → Opus 4.5'), findsOneWidget);
+    expect(find.textContaining('Opus 5.6 for the review'), findsWidgets);
+  });
 
   testWidgets('a check-in beat carries the time it counts for', (
     tester,

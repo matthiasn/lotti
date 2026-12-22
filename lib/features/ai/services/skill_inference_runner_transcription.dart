@@ -10,10 +10,10 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
   ///
   /// A speech-to-text engine's transcript that a summary follows is the
   /// composite step: its text is written at once, so the reader has it while
-  /// the summary runs, and the summary's correction against the speech
-  /// dictionary then replaces it ([_writeTranscriptText]) — unless it was
-  /// edited in between. The summary itself lands afterwards as an entry of
-  /// its own.
+  /// the summary runs, and the summary call proposes corrections against the
+  /// speech dictionary. The text stays as heard until the user accepts one;
+  /// while any is pending, the summary waits. Otherwise it lands as an entry
+  /// of its own.
   Future<Object?> _transcribeAndSummarize({
     required String audioEntryId,
     required AutomationResult automationResult,
@@ -31,10 +31,10 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
     );
     final correctsText =
         followUp != null && routesToSpeechToText(provider, modelId);
-    EntryText? textAtStart;
     // The text the transcript left on the recording; null when an edit made
     // during the run was kept instead.
     EntryText? writtenText;
+    var proposalsWait = false;
     Object? failure;
     await _withStatusTracking(
       entityId: audioEntryId,
@@ -48,7 +48,6 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
         if (entity is! JournalAudio) {
           throw StateError('Entity $audioEntryId is not a JournalAudio');
         }
-        textAtStart = entity.entryText;
 
         // 2. Build context for prompts (fetch terms once, reuse for both
         // prompt text and provider-level context biasing).
@@ -172,14 +171,14 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
 
         final response = collected.content.trim();
 
-        // With names to expect, the transcript is corrected against them by
-        // sound and spelling (against the names and the category
-        // dictionary). What those rules cannot reach, the post-processing
-        // that follows a speech-to-text engine corrects with the names in
-        // its prompt; a multimodal model read them in its own.
-        final text = knownTerms.isNotEmpty && response.isNotEmpty
-            ? correctTranscriptTerms(response, speechDictionaryTerms).text
-            : response;
+        // With names to expect, corrections by sound and spelling are
+        // proposed against them and the category dictionary. What those
+        // rules cannot reach, the post-processing that follows a
+        // speech-to-text engine proposes with the names in its prompt; a
+        // multimodal model read them in its own.
+        final proposed = knownTerms.isEmpty
+            ? const <TranscriptCorrection>[]
+            : proposeTermCorrections(response, speechDictionaryTerms);
 
         // The Melious chat-audio adapter supplies provider-reported billing
         // and environmental impact through this collector; other providers
@@ -222,8 +221,9 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
           audioEntryId: audioEntryId,
           textAtStart: entity.entryText,
           transcript: transcript,
-          text: text,
+          proposed: proposed,
         );
+        proposalsWait = writtenText != null && proposed.isNotEmpty;
         // The transcript is saved, so the run succeeded: a bookkeeping
         // failure from here on must not fail it, or the summary and the
         // caller's agent wake would be skipped for a transcript that exists.
@@ -258,35 +258,45 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
     // call — reporting "transcribing" for a run that had already written its
     // transcript. The summary tracks its own status, and awaiting here still
     // orders it before the caller's agent nudge so the agent's first read sees
-    // the summary and the corrected text.
+    // the summary, or knows that corrections hold it back.
     if (followUp != null) {
       await _runFollowUpSummary(
         audioEntryId: audioEntryId,
         followUp: followUp,
         linkedTaskId: linkedTaskId,
-        // The correction replaces the text just written; after an edit
-        // kept during the run, the pre-run text no longer matches, so the
-        // edit stays.
-        heldText: correctsText
-            ? (textAtStart: writtenText ?? textAtStart)
+        // Corrections are proposed for the text just written; after an edit
+        // kept during the run there is none, and the edit stays.
+        heardText: correctsText && writtenText != null
+            ? (text: writtenText)
             : null,
         knownTerms: knownTerms,
       );
+    } else if (proposalsWait) {
+      try {
+        await _holdSummary(audioEntryId, onlyIfSummarized: true);
+      } catch (error, stackTrace) {
+        _loggingService.error(
+          LogDomain.ai,
+          error,
+          stackTrace: stackTrace,
+          subDomain: 'runTranscription.holdSummary',
+        );
+      }
     }
     return null;
   }
 
-  /// Appends [transcript] to the recording's history and sets its text to
-  /// [text], re-reading the recording first so a change made during the
-  /// inference is kept. Returns the text written, or null when an edit was
-  /// kept instead.
+  /// Appends [transcript] to the recording's history, with the corrections
+  /// [proposed] for it, and sets its text to the words as heard, re-reading
+  /// the recording first so a change made during the inference is kept.
+  /// Returns the text written, or null when an edit was kept instead.
   ///
   /// Two rules decide what the write carries:
   /// - **An edit made during the run wins.** When the recording's text is no
   ///   longer [textAtStart] — the user, or a synced peer, changed it while the
   ///   model was listening — that text is kept and the transcript only joins
-  ///   the history. A re-transcription of text edited *before* the run still
-  ///   replaces it, as the user asked.
+  ///   the history, without proposals. A re-transcription of text edited
+  ///   *before* the run still replaces it, as the user asked.
   /// - **The write applies only to the row it was built on.** It is guarded
   ///   on the re-read's version (`onlyIfUnchanged`), so an edit stored after
   ///   the re-read — synced, or typed here — refuses it instead of being
@@ -305,8 +315,9 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
     required String audioEntryId,
     required EntryText? textAtStart,
     required AudioTranscript transcript,
-    required String text,
+    required List<TranscriptCorrection> proposed,
   }) async {
+    final text = transcript.transcript;
     final written = EntryText(plainText: text, markdown: text);
     for (var attempt = 1; ; attempt++) {
       final currentAudio =
@@ -333,7 +344,13 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
       final editedDuringRun = currentAudio.entryText != textAtStart;
       final updated = currentAudio.copyWith(
         data: currentAudio.data.copyWith(
-          transcripts: [...existingTranscripts, transcript],
+          transcripts: [
+            ...existingTranscripts,
+            if (editedDuringRun || proposed.isEmpty)
+              transcript
+            else
+              transcript.copyWith(corrections: proposed),
+          ],
         ),
         entryText: editedDuringRun ? currentAudio.entryText : written,
       );

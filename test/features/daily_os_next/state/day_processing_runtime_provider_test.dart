@@ -12,6 +12,7 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_audio_context.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/ai/services/audio_transcription_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
@@ -29,6 +30,7 @@ import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/vector_clock_service.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/fallbacks.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
@@ -55,6 +57,7 @@ List<Override> _agentJobExecutorOverrides() {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(registerAllFallbackValues);
 
   late Directory root;
   late DayProcessingOutboxRepository outbox;
@@ -227,6 +230,9 @@ void main() {
       ),
     ).thenAnswer((_) async => 'Recovered transcript');
     when(
+      () => transcriber.proposeCorrections('Recovered transcript'),
+    ).thenAnswer((_) async => const []);
+    when(
       () => journalDb.journalEntityById(any()),
     ).thenAnswer((_) async => null);
     final container = ProviderContainer(
@@ -350,9 +356,23 @@ void main() {
   );
 
   test(
-    'a retried capture a speech-to-text engine heard is corrected on the '
-    "planner profile's post-processing model before it is stored",
+    'a retried capture is stored as heard, with what the planner '
+    "profile's post-processing model proposes to correct beside it",
     () async {
+      const correction = TranscriptCorrection(
+        id: 'c1',
+        heard: 'Cuban Eddies',
+        term: 'Kubernetes',
+        offsets: [19],
+      );
+      final writer = MockDayAudioTranscriptWriter();
+      when(
+        () => writer.attach(
+          job: any(named: 'job'),
+          transcript: any(named: 'transcript'),
+          corrections: any(named: 'corrections'),
+        ),
+      ).thenAnswer((_) async => true);
       final transcriber = MockAudioTranscriptionService();
       AiConfigInferenceProvider provider(InferenceProviderType type) =>
           AiConfig.inferenceProvider(
@@ -395,11 +415,11 @@ void main() {
         () => transcriber.transcribe(any(), target: any(named: 'target')),
       ).thenAnswer((_) async => 'Moved the build to Cuban Eddies.');
       when(
-        () => transcriber.correctTranscript(
+        () => transcriber.proposeCorrections(
           'Moved the build to Cuban Eddies.',
           target: editor,
         ),
-      ).thenAnswer((_) async => 'Moved the build to Kubernetes.');
+      ).thenAnswer((_) async => const [correction]);
       when(
         () => journalDb.journalEntityById(any()),
       ).thenAnswer((_) async => null);
@@ -412,6 +432,7 @@ void main() {
           dailyOsTranscriptCorrectionTargetProvider.overrideWith(
             (ref) async => editor,
           ),
+          dayAudioTranscriptWriterProvider.overrideWithValue(writer),
           ..._agentJobExecutorOverrides(),
         ]),
       );
@@ -430,7 +451,14 @@ void main() {
       await processor.processNext();
 
       final saved = await outbox.getById('transcribe_session-retry');
-      expect(saved!.resultTranscript, 'Moved the build to Kubernetes.');
+      expect(saved!.resultTranscript, 'Moved the build to Cuban Eddies.');
+      verify(
+        () => writer.attach(
+          job: any(named: 'job'),
+          transcript: 'Moved the build to Cuban Eddies.',
+          corrections: [correction],
+        ),
+      ).called(1);
     },
   );
 

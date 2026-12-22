@@ -95,6 +95,17 @@ class AutomaticPromptTrigger {
       // standard subscription path.
       if (failed) return;
 
+      // With corrections to decide, the agent is not hurried: it still wakes
+      // on its own schedule, and each decision that changes the words wakes
+      // it again.
+      final recording = await ref
+          .read(journalDbProvider)
+          .journalEntityById(entryId);
+      if (recording is JournalAudio &&
+          recording.pendingCorrections.isNotEmpty) {
+        return;
+      }
+
       // Transcription added real content to the subject — nudge its agent
       // immediately so it processes the new transcript without waiting out
       // the standard 2-minute throttle. The manual wake clears any pending

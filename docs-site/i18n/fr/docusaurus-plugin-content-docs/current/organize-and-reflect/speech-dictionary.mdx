@@ -41,17 +41,18 @@ rapport. Sans choix, il s’applique à toutes les catégories.
 ## Mal entendu comme
 
 Indique les graphies sous lesquelles un terme ressort souvent, séparées par des
-points-virgules. Lotti ajoute aussi celles qu’il corrige. Ce sont des indices,
-jamais des remplacements automatiques : une graphie mal entendue peut aussi être
-un vrai mot voulu, et c’est le contexte qui tranche.
+points-virgules. Lotti ajoute aussi celles dont tu acceptes la correction. Ce
+sont des indices, jamais des remplacements automatiques : une graphie mal
+entendue peut aussi être un vrai mot voulu, et c’est le contexte qui tranche.
 
 ## Comment les transcriptions sont corrigées
 
-Quand un enregistrement d’une tâche est transcrit par un moteur de
-reconnaissance comme Whisper, l’étape qui écrit son résumé en une ligne et sa
-synthèse corrige aussi les termes du dictionnaire mal entendus. Le texte de
-l’enregistrement apparaît une seule fois, déjà corrigé, et reste modifiable. Un
-modèle multimodal qui écoute lui-même l’audio lit plutôt le dictionnaire dans
+Quand un enregistrement est transcrit par un moteur de reconnaissance comme
+Whisper, le texte montre ce qui a été entendu. Là où un terme du dictionnaire a
+pu être mal entendu, Lotti montre l’original, le remplacement et les mots
+autour, et tu acceptes ou refuses chaque proposition séparément. Rien ne change
+avant que tu l’acceptes, et la synthèse de l’enregistrement attend ta réponse.
+Un modèle multimodal qui écoute lui-même l’audio lit plutôt le dictionnaire dans
 son propre prompt.
 
 Les termes que tes catégories contenaient auparavant ont été repris

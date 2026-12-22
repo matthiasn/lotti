@@ -1047,7 +1047,11 @@ $DayAudioContextCopyWith<$Res>? get dayContext {
 /// @nodoc
 mixin _$AudioTranscript {
 
- DateTime get created; String get library; String get model; String get detectedLanguage; String get transcript; Duration? get processingTime; String? get id; AiWorkAttribution? get aiAttribution; String? get processingJobId;
+ DateTime get created; String get library; String get model; String get detectedLanguage; String get transcript; Duration? get processingTime; String? get id; AiWorkAttribution? get aiAttribution; String? get processingJobId;/// Proposed replacements for words of [transcript], which itself stays
+/// as heard. Left out of the JSON while there are none.
+@JsonKey(includeIfNull: false) List<TranscriptCorrection>? get corrections;/// Set while the recording's summary is held back for the pending
+/// [corrections]: deciding the last one writes it.
+@JsonKey(includeIfNull: false) bool? get summaryAwaitsReview;
 /// Create a copy of AudioTranscript
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1061,20 +1065,20 @@ $AudioTranscriptCopyWith<AudioTranscript> get copyWith => _$AudioTranscriptCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as AudioTranscript;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioTranscript&&(identical(other.created, _this.created) || other.created == _this.created)&&(identical(other.library, _this.library) || other.library == _this.library)&&(identical(other.model, _this.model) || other.model == _this.model)&&(identical(other.detectedLanguage, _this.detectedLanguage) || other.detectedLanguage == _this.detectedLanguage)&&(identical(other.transcript, _this.transcript) || other.transcript == _this.transcript)&&(identical(other.processingTime, _this.processingTime) || other.processingTime == _this.processingTime)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.aiAttribution, _this.aiAttribution) || other.aiAttribution == _this.aiAttribution)&&(identical(other.processingJobId, _this.processingJobId) || other.processingJobId == _this.processingJobId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioTranscript&&(identical(other.created, _this.created) || other.created == _this.created)&&(identical(other.library, _this.library) || other.library == _this.library)&&(identical(other.model, _this.model) || other.model == _this.model)&&(identical(other.detectedLanguage, _this.detectedLanguage) || other.detectedLanguage == _this.detectedLanguage)&&(identical(other.transcript, _this.transcript) || other.transcript == _this.transcript)&&(identical(other.processingTime, _this.processingTime) || other.processingTime == _this.processingTime)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.aiAttribution, _this.aiAttribution) || other.aiAttribution == _this.aiAttribution)&&(identical(other.processingJobId, _this.processingJobId) || other.processingJobId == _this.processingJobId)&&const DeepCollectionEquality().equals(other.corrections, _this.corrections)&&(identical(other.summaryAwaitsReview, _this.summaryAwaitsReview) || other.summaryAwaitsReview == _this.summaryAwaitsReview));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AudioTranscript;
-  return Object.hash(runtimeType,_this.created,_this.library,_this.model,_this.detectedLanguage,_this.transcript,_this.processingTime,_this.id,_this.aiAttribution,_this.processingJobId);
+  return Object.hash(runtimeType,_this.created,_this.library,_this.model,_this.detectedLanguage,_this.transcript,_this.processingTime,_this.id,_this.aiAttribution,_this.processingJobId,const DeepCollectionEquality().hash(_this.corrections),_this.summaryAwaitsReview);
 }
 
 @override
 String toString() {
   final _this = this as AudioTranscript;
-  return 'AudioTranscript(created: ${_this.created}, library: ${_this.library}, model: ${_this.model}, detectedLanguage: ${_this.detectedLanguage}, transcript: ${_this.transcript}, processingTime: ${_this.processingTime}, id: ${_this.id}, aiAttribution: ${_this.aiAttribution}, processingJobId: ${_this.processingJobId})';
+  return 'AudioTranscript(created: ${_this.created}, library: ${_this.library}, model: ${_this.model}, detectedLanguage: ${_this.detectedLanguage}, transcript: ${_this.transcript}, processingTime: ${_this.processingTime}, id: ${_this.id}, aiAttribution: ${_this.aiAttribution}, processingJobId: ${_this.processingJobId}, corrections: ${_this.corrections}, summaryAwaitsReview: ${_this.summaryAwaitsReview})';
 }
 
 
@@ -1085,7 +1089,7 @@ abstract mixin class $AudioTranscriptCopyWith<$Res>  {
   factory $AudioTranscriptCopyWith(AudioTranscript value, $Res Function(AudioTranscript) _then) = _$AudioTranscriptCopyWithImpl;
 @useResult
 $Res call({
- DateTime created, String library, String model, String detectedLanguage, String transcript, Duration? processingTime, String? id, AiWorkAttribution? aiAttribution, String? processingJobId
+ DateTime created, String library, String model, String detectedLanguage, String transcript, Duration? processingTime, String? id, AiWorkAttribution? aiAttribution, String? processingJobId,@JsonKey(includeIfNull: false) List<TranscriptCorrection>? corrections,@JsonKey(includeIfNull: false) bool? summaryAwaitsReview
 });
 
 
@@ -1102,7 +1106,7 @@ class _$AudioTranscriptCopyWithImpl<$Res>
 
 /// Create a copy of AudioTranscript
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? created = null,Object? library = null,Object? model = null,Object? detectedLanguage = null,Object? transcript = null,Object? processingTime = freezed,Object? id = freezed,Object? aiAttribution = freezed,Object? processingJobId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? created = null,Object? library = null,Object? model = null,Object? detectedLanguage = null,Object? transcript = null,Object? processingTime = freezed,Object? id = freezed,Object? aiAttribution = freezed,Object? processingJobId = freezed,Object? corrections = freezed,Object? summaryAwaitsReview = freezed,}) {
   return _then(AudioTranscript(
 created: null == created ? _self.created : created // ignore: cast_nullable_to_non_nullable
 as DateTime,library: null == library ? _self.library : library // ignore: cast_nullable_to_non_nullable
@@ -1113,7 +1117,9 @@ as String,processingTime: freezed == processingTime ? _self.processingTime : pro
 as Duration?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,aiAttribution: freezed == aiAttribution ? _self.aiAttribution : aiAttribution // ignore: cast_nullable_to_non_nullable
 as AiWorkAttribution?,processingJobId: freezed == processingJobId ? _self.processingJobId : processingJobId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,corrections: freezed == corrections ? _self.corrections : corrections // ignore: cast_nullable_to_non_nullable
+as List<TranscriptCorrection>?,summaryAwaitsReview: freezed == summaryAwaitsReview ? _self.summaryAwaitsReview : summaryAwaitsReview // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 /// Create a copy of AudioTranscript
@@ -1210,10 +1216,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime created,  String library,  String model,  String detectedLanguage,  String transcript,  Duration? processingTime,  String? id,  AiWorkAttribution? aiAttribution,  String? processingJobId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime created,  String library,  String model,  String detectedLanguage,  String transcript,  Duration? processingTime,  String? id,  AiWorkAttribution? aiAttribution,  String? processingJobId, @JsonKey(includeIfNull: false)  List<TranscriptCorrection>? corrections, @JsonKey(includeIfNull: false)  bool? summaryAwaitsReview)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AudioTranscript() when $default != null:
-return $default(_that.created,_that.library,_that.model,_that.detectedLanguage,_that.transcript,_that.processingTime,_that.id,_that.aiAttribution,_that.processingJobId);case _:
+return $default(_that.created,_that.library,_that.model,_that.detectedLanguage,_that.transcript,_that.processingTime,_that.id,_that.aiAttribution,_that.processingJobId,_that.corrections,_that.summaryAwaitsReview);case _:
   return orElse();
 
 }
@@ -1231,10 +1237,10 @@ return $default(_that.created,_that.library,_that.model,_that.detectedLanguage,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime created,  String library,  String model,  String detectedLanguage,  String transcript,  Duration? processingTime,  String? id,  AiWorkAttribution? aiAttribution,  String? processingJobId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime created,  String library,  String model,  String detectedLanguage,  String transcript,  Duration? processingTime,  String? id,  AiWorkAttribution? aiAttribution,  String? processingJobId, @JsonKey(includeIfNull: false)  List<TranscriptCorrection>? corrections, @JsonKey(includeIfNull: false)  bool? summaryAwaitsReview)  $default,) {final _that = this;
 switch (_that) {
 case _AudioTranscript():
-return $default(_that.created,_that.library,_that.model,_that.detectedLanguage,_that.transcript,_that.processingTime,_that.id,_that.aiAttribution,_that.processingJobId);case _:
+return $default(_that.created,_that.library,_that.model,_that.detectedLanguage,_that.transcript,_that.processingTime,_that.id,_that.aiAttribution,_that.processingJobId,_that.corrections,_that.summaryAwaitsReview);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1251,10 +1257,10 @@ return $default(_that.created,_that.library,_that.model,_that.detectedLanguage,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime created,  String library,  String model,  String detectedLanguage,  String transcript,  Duration? processingTime,  String? id,  AiWorkAttribution? aiAttribution,  String? processingJobId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime created,  String library,  String model,  String detectedLanguage,  String transcript,  Duration? processingTime,  String? id,  AiWorkAttribution? aiAttribution,  String? processingJobId, @JsonKey(includeIfNull: false)  List<TranscriptCorrection>? corrections, @JsonKey(includeIfNull: false)  bool? summaryAwaitsReview)?  $default,) {final _that = this;
 switch (_that) {
 case _AudioTranscript() when $default != null:
-return $default(_that.created,_that.library,_that.model,_that.detectedLanguage,_that.transcript,_that.processingTime,_that.id,_that.aiAttribution,_that.processingJobId);case _:
+return $default(_that.created,_that.library,_that.model,_that.detectedLanguage,_that.transcript,_that.processingTime,_that.id,_that.aiAttribution,_that.processingJobId,_that.corrections,_that.summaryAwaitsReview);case _:
   return null;
 
 }
@@ -1266,7 +1272,7 @@ return $default(_that.created,_that.library,_that.model,_that.detectedLanguage,_
 @JsonSerializable()
 
 class _AudioTranscript implements AudioTranscript {
-  const _AudioTranscript({required this.created, required this.library, required this.model, required this.detectedLanguage, required this.transcript, this.processingTime, this.id, this.aiAttribution, this.processingJobId});
+  const _AudioTranscript({required this.created, required this.library, required this.model, required this.detectedLanguage, required this.transcript, this.processingTime, this.id, this.aiAttribution, this.processingJobId, @JsonKey(includeIfNull: false)  List<TranscriptCorrection>? corrections, @JsonKey(includeIfNull: false) this.summaryAwaitsReview}): _corrections = corrections;
   factory _AudioTranscript.fromJson(Map<String, dynamic> json) => _$AudioTranscriptFromJson(json);
 
 @override final  DateTime created;
@@ -1278,6 +1284,22 @@ class _AudioTranscript implements AudioTranscript {
 @override final  String? id;
 @override final  AiWorkAttribution? aiAttribution;
 @override final  String? processingJobId;
+/// Proposed replacements for words of [transcript], which itself stays
+/// as heard. Left out of the JSON while there are none.
+ final  List<TranscriptCorrection>? _corrections;
+/// Proposed replacements for words of [transcript], which itself stays
+/// as heard. Left out of the JSON while there are none.
+@override@JsonKey(includeIfNull: false) List<TranscriptCorrection>? get corrections {
+  final value = _corrections;
+  if (value == null) return null;
+  if (_corrections is EqualUnmodifiableListView) return _corrections;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// Set while the recording's summary is held back for the pending
+/// [corrections]: deciding the last one writes it.
+@override@JsonKey(includeIfNull: false) final  bool? summaryAwaitsReview;
 
 /// Create a copy of AudioTranscript
 /// with the given fields replaced by the non-null parameter values.
@@ -1292,18 +1314,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioTranscript&&(identical(other.created, created) || other.created == created)&&(identical(other.library, library) || other.library == library)&&(identical(other.model, model) || other.model == model)&&(identical(other.detectedLanguage, detectedLanguage) || other.detectedLanguage == detectedLanguage)&&(identical(other.transcript, transcript) || other.transcript == transcript)&&(identical(other.processingTime, processingTime) || other.processingTime == processingTime)&&(identical(other.id, id) || other.id == id)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution)&&(identical(other.processingJobId, processingJobId) || other.processingJobId == processingJobId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioTranscript&&(identical(other.created, created) || other.created == created)&&(identical(other.library, library) || other.library == library)&&(identical(other.model, model) || other.model == model)&&(identical(other.detectedLanguage, detectedLanguage) || other.detectedLanguage == detectedLanguage)&&(identical(other.transcript, transcript) || other.transcript == transcript)&&(identical(other.processingTime, processingTime) || other.processingTime == processingTime)&&(identical(other.id, id) || other.id == id)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution)&&(identical(other.processingJobId, processingJobId) || other.processingJobId == processingJobId)&&const DeepCollectionEquality().equals(other.corrections, _corrections)&&(identical(other.summaryAwaitsReview, summaryAwaitsReview) || other.summaryAwaitsReview == summaryAwaitsReview));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,created,library,model,detectedLanguage,transcript,processingTime,id,aiAttribution,processingJobId);
+    return Object.hash(runtimeType,created,library,model,detectedLanguage,transcript,processingTime,id,aiAttribution,processingJobId,const DeepCollectionEquality().hash(_corrections),summaryAwaitsReview);
 }
 
 @override
 String toString() {
-    return 'AudioTranscript(created: $created, library: $library, model: $model, detectedLanguage: $detectedLanguage, transcript: $transcript, processingTime: $processingTime, id: $id, aiAttribution: $aiAttribution, processingJobId: $processingJobId)';
+    return 'AudioTranscript(created: $created, library: $library, model: $model, detectedLanguage: $detectedLanguage, transcript: $transcript, processingTime: $processingTime, id: $id, aiAttribution: $aiAttribution, processingJobId: $processingJobId, corrections: $corrections, summaryAwaitsReview: $summaryAwaitsReview)';
 }
 
 
@@ -1314,7 +1336,7 @@ abstract mixin class _$AudioTranscriptCopyWith<$Res> implements $AudioTranscript
   factory _$AudioTranscriptCopyWith(_AudioTranscript value, $Res Function(_AudioTranscript) _then) = __$AudioTranscriptCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime created, String library, String model, String detectedLanguage, String transcript, Duration? processingTime, String? id, AiWorkAttribution? aiAttribution, String? processingJobId
+ DateTime created, String library, String model, String detectedLanguage, String transcript, Duration? processingTime, String? id, AiWorkAttribution? aiAttribution, String? processingJobId,@JsonKey(includeIfNull: false) List<TranscriptCorrection>? corrections,@JsonKey(includeIfNull: false) bool? summaryAwaitsReview
 });
 
 
@@ -1331,7 +1353,7 @@ class __$AudioTranscriptCopyWithImpl<$Res>
 
 /// Create a copy of AudioTranscript
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? created = null,Object? library = null,Object? model = null,Object? detectedLanguage = null,Object? transcript = null,Object? processingTime = freezed,Object? id = freezed,Object? aiAttribution = freezed,Object? processingJobId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? created = null,Object? library = null,Object? model = null,Object? detectedLanguage = null,Object? transcript = null,Object? processingTime = freezed,Object? id = freezed,Object? aiAttribution = freezed,Object? processingJobId = freezed,Object? corrections = freezed,Object? summaryAwaitsReview = freezed,}) {
   return _then(_AudioTranscript(
 created: null == created ? _self.created : created // ignore: cast_nullable_to_non_nullable
 as DateTime,library: null == library ? _self.library : library // ignore: cast_nullable_to_non_nullable
@@ -1342,7 +1364,9 @@ as String,processingTime: freezed == processingTime ? _self.processingTime : pro
 as Duration?,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,aiAttribution: freezed == aiAttribution ? _self.aiAttribution : aiAttribution // ignore: cast_nullable_to_non_nullable
 as AiWorkAttribution?,processingJobId: freezed == processingJobId ? _self.processingJobId : processingJobId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,corrections: freezed == corrections ? _self._corrections : corrections // ignore: cast_nullable_to_non_nullable
+as List<TranscriptCorrection>?,summaryAwaitsReview: freezed == summaryAwaitsReview ? _self.summaryAwaitsReview : summaryAwaitsReview // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/agents/ui/chat/chat_amplitude_history.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_state.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
@@ -33,11 +34,11 @@ typedef ChatTranscriptionTargetResolver =
 /// everywhere.
 typedef ChatDictionaryCategoryResolver = Future<String?> Function();
 
-/// Post-processes a finished transcript before it is handed back: the
-/// correction the caller's profile names for the route that heard the words,
-/// `heardBy`. A correction that fails keeps the words as heard — the
+/// Proposes corrections for a finished transcript, which is handed back as
+/// heard beside them: what the caller's profile names for the route that
+/// heard the words, `heardBy`. One that fails proposes nothing — the
 /// recorder never loses a transcript to it.
-typedef ChatTranscriptCorrector = Future<String> Function(
+typedef ChatCorrectionProposer = Future<List<TranscriptCorrection>> Function(
   String transcript,
   ResolvedInferenceProvider heardBy,
 );
@@ -119,7 +120,7 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
   bool _isStarting = false;
   Future<void>? _startFuture;
   ChatTranscriptionTargetResolver? _resolveTranscriptionTarget;
-  ChatTranscriptCorrector? _correctTranscript;
+  ChatCorrectionProposer? _proposeCorrections;
   ChatDictionaryCategoryResolver? _resolveDictionaryCategory;
   int _operationId = 0; // Incremented for each new operation to prevent races
   Future<void>? _disposeFuture;
@@ -185,15 +186,16 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
   /// start is already in flight. On any failure the partial recording is
   /// cleaned up. An optional [resolveTranscriptionTarget] belongs to this
   /// recording and resolves the caller's current route when recording stops;
-  /// an optional [correctTranscript], used only with that route, then
-  /// post-processes the words before they are handed back, and an optional
+  /// an optional [proposeCorrections], used only with that route, then says
+  /// where those words may be misheard — without it, or that route, sound and
+  /// spelling alone do — and an optional
   /// [resolveDictionaryCategory] names the speech dictionary that route's
   /// request carries.
   /// Startup retains local resources until all awaits pass the operation gate;
   /// cancellation/disposal wait for an abandoned startup to release them.
   Future<void> start({
     ChatTranscriptionTargetResolver? resolveTranscriptionTarget,
-    ChatTranscriptCorrector? correctTranscript,
+    ChatCorrectionProposer? proposeCorrections,
     ChatDictionaryCategoryResolver? resolveDictionaryCategory,
   }) async {
     if (!ref.mounted ||
@@ -267,7 +269,7 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
       _tempDir = tempDir;
       _filePath = filePath;
       _resolveTranscriptionTarget = resolveTranscriptionTarget;
-      _correctTranscript = correctTranscript;
+      _proposeCorrections = proposeCorrections;
       _resolveDictionaryCategory = resolveDictionaryCategory;
       transferred = true;
 
@@ -357,7 +359,7 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
     final currentOpId = _operationId;
     final filePath = _filePath;
     final resolveTarget = _resolveTranscriptionTarget;
-    final correct = _correctTranscript;
+    final propose = _proposeCorrections;
     final resolveCategory = _resolveDictionaryCategory;
     final ampSub = _ampSub;
     ChatRecorderState? completed;
@@ -385,17 +387,18 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
         );
         return;
       }
-      final transcript = await _transcribe(
+      final (:transcript, :corrections) = await _transcribe(
         filePath,
         currentOpId,
         resolveTarget,
-        correct,
+        propose,
         resolveCategory,
       );
       if (currentOpId == _operationId && ref.mounted) {
         completed = state.copyWith(
           status: ChatRecorderStatus.idle,
           transcript: transcript,
+          corrections: corrections,
         );
       }
     } catch (e, stackTrace) {
@@ -538,27 +541,29 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
     }
   }
 
-  // Transcribes audio with streaming updates to partialTranscript, then
-  // post-processes the finished words when the take carries a [correct]ion
-  // for its explicit route.
-  Future<String> _transcribe(
+  // Transcribes audio with streaming updates to partialTranscript, then asks
+  // which of the finished words may be misheard: the take's own [propose]r
+  // for its explicit route, else the service.
+  Future<({String transcript, List<TranscriptCorrection> corrections})>
+  _transcribe(
     String filePath,
     int operationId,
     ChatTranscriptionTargetResolver? resolveTarget,
-    ChatTranscriptCorrector? correct,
+    ChatCorrectionProposer? propose,
     ChatDictionaryCategoryResolver? resolveCategory,
   ) async {
+    const nothing = (transcript: '', corrections: <TranscriptCorrection>[]);
     final buffer = StringBuffer();
     var chunkCount = 0;
 
     final target = resolveTarget == null ? null : await resolveTarget();
-    if (!ref.mounted || operationId != _operationId) return '';
+    if (!ref.mounted || operationId != _operationId) return nothing;
     // The dictionary belongs to the explicit route: discovery keeps the
     // terms that apply everywhere, as it always has.
     final categoryId = target == null || resolveCategory == null
         ? null
         : await resolveCategory();
-    if (!ref.mounted || operationId != _operationId) return '';
+    if (!ref.mounted || operationId != _operationId) return nothing;
     final stream = switch ((target, categoryId)) {
       (null, _) => _transcriptionService.transcribeStream(filePath),
       (final target?, null) => _transcriptionService.transcribeStream(
@@ -599,22 +604,34 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
       'totalLen=${buffer.length}',
       subDomain: 'transcribe',
     );
-    final heard = buffer.toString();
-    if (correct == null || target == null || heard.trim().isEmpty) {
-      return heard;
+    // Trimmed here, so the corrections' offsets are into what is handed back.
+    final heard = buffer.toString().trim();
+    final asHeard = (
+      transcript: heard,
+      corrections: const <TranscriptCorrection>[],
+    );
+    if (heard.isEmpty || !ref.mounted || operationId != _operationId) {
+      return asHeard;
     }
-    if (!ref.mounted || operationId != _operationId) return heard;
     try {
-      return await correct(heard, target);
+      return (
+        transcript: heard,
+        corrections: propose != null && target != null
+            ? await propose(heard, target)
+            : await _transcriptionService.proposeCorrections(
+                heard,
+                dictionaryCategoryId: categoryId,
+              ),
+      );
     } catch (e, s) {
       _logger.error(
         LogDomain.chat,
         e,
         stackTrace: s,
         subDomain: 'transcribe.correct',
-        message: 'Transcript correction failed; keeping the words as heard',
+        message: 'Checking the transcript failed; no corrections proposed',
       );
-      return heard;
+      return asHeard;
     }
   }
 

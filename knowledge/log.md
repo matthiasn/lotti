@@ -1,6 +1,13 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-22
+* **Update**: [Speech dictionary](features/speech/dictionary.md),
+  [AI execution paths](features/ai/execution-paths.md),
+  [Batch transcription](features/ai/batch-transcription.md),
+  [Inference backfill](features/ai/inference-backfill.md) and
+  [Relationships](features/relationships.md) — a transcript correction is a
+  proposal the user accepts or rejects; the text stays as heard until then
+  and the summary waits for the last decision (ADR 0202).
 * **Creation**: [Home screen widgets](features/home_widget.md) — the snapshot
   the app writes into the App Group for the iOS WidgetKit extension, and how
   widget taps come back into the app.

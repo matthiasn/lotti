@@ -1836,7 +1836,7 @@ handler would retract it; that wiring is a follow-up.
   The chat composer reuses the shared `chatRecorderControllerProvider` (the
   same recorder the task-agent evolution chat uses) for voice input, on the
   goal's transcription profile: `goalDictationProvider` hands the composer the
-  goal entry's `subjectDictationProvider` route and its dictionary correction,
+  goal entry's `subjectDictationProvider` route and its correction proposals,
   so spoken words never go to a discovered model. The charter sheet's Dictate
   uses the same pair. Voice input is the shared chat input
   (`DesignSystemChatInput`, see

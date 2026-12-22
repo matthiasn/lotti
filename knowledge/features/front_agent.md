@@ -2730,8 +2730,8 @@ theirs, so the page would open behind her.
 Settings default profile's transcription slot
 (`settingsDefaultDictationTargetProvider`, resolved when a take stops),
 and the words come back as the engine heard them: no correction model
-follows, only the speech dictionary's local pass inside
-`AudioTranscriptionService`, whose hint carries the category names, so
+follows, only the local proposals of `AudioTranscriptionService`, shown
+above the field for the user to accept or reject. Its hint carries the category names, so
 "overdue in Lotti" is heard as named. Without that explicit target the recorder fell
 back on `AudioTranscriptionService.discoverTarget`, which ranks an
 installed on-device (sherpa / ONNX) model first — a short question took

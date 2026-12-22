@@ -18,6 +18,7 @@ import 'package:lotti/classes/rating_data.dart';
 import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:research_package/model.dart';
@@ -134,6 +135,21 @@ extension JournalEntityTombstone on JournalEntity {
   }
 }
 
+extension JournalAudioCorrections on JournalAudio {
+  /// The transcript made last, whose corrections are the ones that count.
+  AudioTranscript? get newestTranscript {
+    final transcripts = data.transcripts;
+    if (transcripts == null || transcripts.isEmpty) return null;
+    return transcripts.reduce((a, b) => b.created.isAfter(a.created) ? b : a);
+  }
+
+  /// The proposals waiting for the user. While there are any, no summary of
+  /// this recording is written.
+  List<TranscriptCorrection> get pendingCorrections => [
+    ...?newestTranscript?.corrections?.where((c) => c.isPending),
+  ];
+}
+
 /// The one definition of "this entry carries the user-facing flag".
 ///
 /// [EntryFlag] is three-valued and is *cleared by writing* [EntryFlag.none],
@@ -209,6 +225,14 @@ abstract class AudioTranscript with _$AudioTranscript {
     String? id,
     AiWorkAttribution? aiAttribution,
     String? processingJobId,
+
+    /// Proposed replacements for words of [transcript], which itself stays
+    /// as heard. Left out of the JSON while there are none.
+    @JsonKey(includeIfNull: false) List<TranscriptCorrection>? corrections,
+
+    /// Set while the recording's summary is held back for the pending
+    /// [corrections]: deciding the last one writes it.
+    @JsonKey(includeIfNull: false) bool? summaryAwaitsReview,
   }) = _AudioTranscript;
 
   factory fromJson(Map<String, dynamic> json) =>

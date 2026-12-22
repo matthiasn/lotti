@@ -49,7 +49,9 @@ import '../../../helpers/fallbacks.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../../../test_data/transcript_corrections.dart';
 import '../../../widget_test_utils.dart';
+import '../../agents/test_data/ai_config_factories.dart';
 import '../../ai_consumption/test_utils.dart';
 import '../../projects/test_utils.dart';
 
@@ -1074,6 +1076,32 @@ void main() {
         'skill-transcribe-plain',
         'skill-audio-summary',
       ]);
+
+      // Corrections the user has yet to decide hold the summary back.
+      final undecided = correctedRecording(id: audioEntity.id);
+      final reviewContainer = ProviderContainer(
+        overrides: withServiceOverrides([
+          skillRegistryProvider.overrideWithValue([
+            plainTranscribe,
+            audioSummary,
+          ]),
+          skillEntityProvider.overrideWith(skillEntityFromJournal),
+          createEntryControllerOverride(undecided),
+        ]),
+      );
+      containersToDispose.add(reviewContainer);
+      await reviewContainer.read(
+        entryControllerProvider(undecided.id).future,
+      );
+      expect(
+        (await reviewContainer.read(
+          availableSkillsForEntityProvider((
+            entityId: undecided.id,
+            linkedFromId: null,
+          )).future,
+        )).map((s) => s.id),
+        ['skill-transcribe-plain'],
+      );
 
       // With a linked task, the full-task skills are no longer hidden — the
       // text-only cover-art skill still passes for an audio entity because
@@ -2999,6 +3027,86 @@ void main() {
         },
       );
     }
+
+    test(
+      "summarizes a goal's or person's recording on the profile that "
+      'transcribed it, not on its category or the Settings default',
+      () async {
+        final skill = findBuiltInSkill(skillAudioSummaryId)!;
+        final recording = correctedRecording(
+          id: 'checkin-audio',
+          corrections: const [],
+        );
+        final person = fallbackRelationshipEntry;
+        final own = ResolvedProfile(
+          thinkingModelId: 'their-model',
+          thinkingProvider: testInferenceProvider(id: 'their-provider'),
+        );
+        when(
+          () => mockJournalDb.journalEntityById('checkin-audio'),
+        ).thenAnswer(
+          (_) async => recording.copyWith(
+            meta: recording.meta.copyWith(categoryId: 'family'),
+          ),
+        );
+        when(
+          () => mockJournalDb.getLinkedToEntities('checkin-audio'),
+        ).thenAnswer((_) async => [toDbEntity(person)]);
+        when(
+          () => mockResolver.resolveTranscriptionProfile(
+            subjectId: person.meta.id,
+            categoryId: 'family',
+          ),
+        ).thenAnswer((_) async => own);
+        when(
+          () => mockRunner.runAudioSummary(
+            audioEntryId: any(named: 'audioEntryId'),
+            automationResult: any(named: 'automationResult'),
+            linkedTaskId: any(named: 'linkedTaskId'),
+            overrideModelId: any(named: 'overrideModelId'),
+            geminiThinkingMode: any(named: 'geminiThinkingMode'),
+          ),
+        ).thenAnswer((_) async {});
+        final testContainer = ProviderContainer(
+          overrides: withServiceOverrides([
+            skillRegistryProvider.overrideWithValue([skill]),
+            profileAutomationResolverProvider.overrideWithValue(mockResolver),
+            profileAutomationServiceProvider.overrideWithValue(
+              mockAutomationService,
+            ),
+            skillInferenceRunnerProvider.overrideWithValue(mockRunner),
+            journalDbProvider.overrideWithValue(mockJournalDb),
+          ]),
+        );
+        containersToDispose.add(testContainer);
+
+        await testContainer.read(
+          triggerSkillProvider((
+            entityId: 'checkin-audio',
+            skillId: skillAudioSummaryId,
+            linkedTaskId: null,
+            referenceImages: null,
+            overrideModelId: null,
+            geminiThinkingMode: null,
+          )).future,
+        );
+
+        final result =
+            verify(
+                  () => mockRunner.runAudioSummary(
+                    audioEntryId: 'checkin-audio',
+                    automationResult: captureAny(named: 'automationResult'),
+                    linkedTaskId: any(named: 'linkedTaskId'),
+                    overrideModelId: any(named: 'overrideModelId'),
+                    geminiThinkingMode: any(named: 'geminiThinkingMode'),
+                  ),
+                ).captured.single
+                as AutomationResult;
+        expect(result.resolvedProfile, same(own));
+        verifyNever(() => mockResolver.resolveForCategory(any()));
+        verifyNever(() => mockResolver.resolveDefaultProfile());
+      },
+    );
 
     test(
       'threads overrideModelId from TriggerSkillParams to '

@@ -32,8 +32,8 @@ enum SpeechDictionaryAddResult {
   termTooLong,
 }
 
-/// A correction a model made: `from`, what the transcript said, became `to`,
-/// a dictionary term.
+/// A transcript correction: `from`, what the transcript said, and `to`, the
+/// dictionary term proposed for it.
 typedef TermCorrection = ({String from, String to});
 
 /// Write boundary for the speech dictionary.
@@ -189,7 +189,7 @@ class SpeechDictionaryRepository {
     return SpeechDictionaryAddResult.added;
   }
 
-  /// Records each correction's `from` as a misheard spelling
+  /// Records each accepted correction's `from` as a misheard spelling
   /// of the live entry whose term is `to`. Corrections to a
   /// word that is not a dictionary term are ignored. Returns how many
   /// entries changed.
@@ -216,6 +216,27 @@ class SpeechDictionaryRepository {
       changed++;
     }
     return changed;
+  }
+
+  /// Takes a rejected correction's `from` off the misheard spellings of the
+  /// live entry whose term is `to`, so it is no longer evidence for the same
+  /// proposal on the next recording.
+  Future<void> forgetMisheardForm(TermCorrection correction) async {
+    final stored = await entryForTerm(correction.to);
+    final form = normalizeSpeechTerm(correction.from);
+    final kept = [
+      for (final known in stored?.misheardAs ?? const <String>[])
+        if (normalizeSpeechTerm(known) != form) known,
+    ];
+    if (stored == null || kept.length == (stored.misheardAs?.length ?? 0)) {
+      return;
+    }
+    await _persistenceLogic.upsertEntityDefinition(
+      stored.copyWith(
+        updatedAt: clock.now(),
+        misheardAs: kept.isEmpty ? null : kept,
+      ),
+    );
   }
 
   static List<String>? _normalizeCategoryIds(List<String>? categoryIds) {

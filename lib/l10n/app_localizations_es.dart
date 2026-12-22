@@ -19529,6 +19529,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timeTunnelYearStripLabel => 'Posición en el año';
 
   @override
+  String get transcriptCorrectionNotSaved =>
+      'No se pudo guardar tu respuesta. Inténtalo de nuevo.';
+
+  @override
+  String transcriptCorrectionSemantics(String heard, String term) {
+    return '$heard, corrección sugerida: $term';
+  }
+
+  @override
+  String get transcriptCorrectionsHint =>
+      'Tus palabras se quedan como están hasta que aceptes una corrección.';
+
+  @override
+  String get transcriptCorrectionsHintSummaryWaits =>
+      'Tus palabras se quedan como están hasta que aceptes una corrección. El resumen espera tu respuesta.';
+
+  @override
+  String transcriptCorrectionsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '¿Se oyó bien todo esto?',
+      many: '¿Se oyó bien todo esto?',
+      one: '¿Se oyó bien esto?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String transcriptLanguageLabel(String language) {
     return 'Idioma: $language';
   }

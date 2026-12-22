@@ -8,6 +8,7 @@ import 'package:lotti/features/agents/ui/chat/agent_typing_indicator.dart';
 import 'package:lotti/features/agents/ui/chat/chat_glide_scroll_activity.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_error_message.dart';
+import 'package:lotti/features/agents/ui/chat/dictation_review.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
@@ -34,6 +35,9 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
   /// spoken turn ([AgentChatView.onSendSpoken]). Cleared once the field is
   /// emptied or the draft is sent.
   bool _draftSpoken = false;
+
+  /// The corrections proposed for what was dictated into the field.
+  late final DictationReview _review;
 
   /// The field's words to the host, as they change — typed, dictated or
   /// completed by `@`.
@@ -114,6 +118,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
     super.initState();
     _controller = TextEditingController(text: widget.draft)
       ..addListener(_onTyped);
+    _review = DictationReview(_controller);
     _wasSending = widget.isSending;
     // A host that keeps replies where they start (query chat, which steps
     // away to a cited source and back) has its conversation restored where
@@ -194,6 +199,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
           text: text,
           selection: TextSelection.collapsed(offset: text.length),
         );
+        _review.add(transcript, next.corrections);
         _draftSpoken = true;
         widget.onDraftSpoken?.call();
       }
@@ -220,6 +226,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
 
   @override
   void dispose() {
+    _review.dispose();
     _controller.dispose();
     _scrollController.dispose();
     _recorderSubscription.close();
@@ -619,6 +626,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
                 textStyle: widget.replyTextStyle,
                 contentMaxWidth: maxWidth,
                 controller: _controller,
+                review: _review,
                 leading: widget.composerLeading,
                 mentionOptions: widget.mentionOptions,
                 hintText:
@@ -633,7 +641,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
                 onStop: widget.onStop,
                 voiceFirst: widget.voiceFirst,
                 resolveTranscriptionTarget: widget.resolveTranscriptionTarget,
-                correctTranscript: widget.correctTranscript,
+                proposeCorrections: widget.proposeCorrections,
                 resolveDictionaryCategory: widget.resolveDictionaryCategory,
               ),
           ],

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 568 828" width="568" height="828" role="img" aria-labelledby="dictionary-2-title dictionary-2-desc" data-source-hash="e63d298a281dbb82">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 756 1040" width="756" height="1040" role="img" aria-labelledby="dictionary-2-title dictionary-2-desc" data-source-hash="5f323d220a372c39">
 <title id="dictionary-2-title">Correcting a speech-to-text transcript</title>
 <desc id="dictionary-2-desc">Flowchart covering runTranscription, a summary follows?, save transcript and text, speech-to-text route?, save transcript and text, summary call and more.</desc>
 <defs><style>
@@ -83,31 +83,38 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="568" height="828" rx="10"/>
+<rect class="bg" x="0" y="0" width="756" height="1040" rx="10"/>
 <path class="edge" d="M163,64 L163,108" marker-end="url(#ah)"/>
 <path class="edge" d="M128,168 L128,276" marker-end="url(#ah)"/>
 <path class="edge" d="M198,168 L198,244 Q198,252 206,252 L356,252 Q364,252 364,260 L364,276" marker-end="url(#ah)"/>
-<path class="edge" d="M328,320 L328,332 Q328,340 320,340 L178,340 Q170,340 170,348 L170,438" marker-end="url(#ah)"/>
-<path class="edge" d="M170,478 L170,532" marker-end="url(#ah)"/>
+<path class="edge" d="M328,320 L328,332 Q328,340 320,340 L176,340 Q168,340 168,348 L168,436" marker-end="url(#ah)"/>
+<path class="edge" d="M168,476 L168,528" marker-end="url(#ah)"/>
 <path class="edge" d="M400,320 L400,428" marker-end="url(#ah)"/>
-<path class="edge" d="M400,488 L400,532" marker-end="url(#ah)"/>
-<path class="edge" d="M371,588 L371,600 Q371,608 363,608 L223,608 Q215,608 215,616 L215,632" marker-end="url(#ah)"/>
-<path class="edge" d="M215,688 L215,732" marker-end="url(#ah)"/>
-<path class="edge" d="M429,588 L429,732" marker-end="url(#ah)"/>
+<path class="edge" d="M400,484 L400,528" marker-end="url(#ah)"/>
+<path class="edge" d="M357,584 L357,596 Q357,604 349,604 L198,604 Q190,604 190,612 L190,692" marker-end="url(#ah)"/>
+<path class="edge" d="M400,584 L400,692" marker-end="url(#ah)"/>
+<path class="edge" d="M400,748 L400,792" marker-end="url(#ah)"/>
+<path class="edge" d="M400,832 L400,940" marker-end="url(#ah)"/>
+<path class="edge" d="M443,584 L443,596 Q443,604 451,604 L620,604 Q628,604 628,612 L628,692" marker-end="url(#ah)"/>
 <rect class="mask" x="98" y="212" width="24" height="20" rx="3"/><text class="label" x="110" y="225.2" text-anchor="middle">no</text>
 <rect class="mask" x="205" y="212" width="32" height="20" rx="3"/><text class="label" x="221" y="225.2" text-anchor="middle">yes</text>
-<rect class="mask" x="140" y="364" width="24" height="20" rx="3"/><text class="label" x="152" y="377.2" text-anchor="middle">no</text>
+<rect class="mask" x="138" y="364" width="24" height="20" rx="3"/><text class="label" x="150" y="377.2" text-anchor="middle">no</text>
 <rect class="mask" x="407" y="364" width="32" height="20" rx="3"/><text class="label" x="423" y="377.2" text-anchor="middle">yes</text>
-<rect class="mask" x="436" y="650" width="108" height="20" rx="3"/><text class="label" x="490" y="663.2" text-anchor="middle">failed or skipped</text>
+<rect class="mask" x="68" y="628" width="116" height="20" rx="3"/><text class="label" x="126" y="641.2" text-anchor="middle">nothing to correct</text>
+<rect class="mask" x="262" y="628" width="132" height="20" rx="3"/><text class="label" x="328" y="641.2" text-anchor="middle">corrections reported</text>
+<rect class="mask" x="314" y="876" width="80" height="20" rx="3"/><text class="label" x="354" y="889.2" text-anchor="middle">the last one</text>
+<rect class="mask" x="514" y="628" width="108" height="20" rx="3"/><text class="label" x="568" y="641.2" text-anchor="middle">failed or skipped</text>
 <rect class="node" x="77" y="24" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="163" y="47.8" text-anchor="middle">runTranscription</text>
 <path class="node" d="M77,108 L249,108 L269,138 L249,168 L77,168 L57,138 z"/><text class="name" x="163" y="133.8" text-anchor="middle">a summary follows?</text><text class="sub mono" style="font-size:11px" x="163" y="150.7" text-anchor="middle">_audioSummaryFollowUp</text>
 <rect class="node" x="24" y="276" width="208" height="40" rx="6"/><text class="name" x="128" y="299.8" text-anchor="middle">save transcript and text</text>
 <path class="node" d="M276,276 L452,276 L472,298 L452,320 L276,320 L256,298 z"/><text class="name" x="364" y="301.8" text-anchor="middle">speech-to-text route?</text>
-<rect class="node" x="66" y="438" width="208" height="40" rx="6"/><text class="name" x="170" y="461.8" text-anchor="middle">save transcript and text</text>
-<rect class="node" x="104" y="532" width="132" height="40" rx="6"/><text class="name" x="170" y="555.8" text-anchor="middle">summary call</text>
-<rect class="node" x="298" y="428" width="204" height="60" rx="6"/><text class="name" x="400" y="452.3" text-anchor="middle">save transcript and raw</text><text class="name" x="400" y="471.3" text-anchor="middle">text</text>
-<rect class="node" x="314" y="532" width="172" height="56" rx="6"/><text class="name" x="400" y="555.8" text-anchor="middle">summary call with</text><text class="sub" x="400" y="572.7" text-anchor="middle">dictionary + corrections</text>
-<rect class="node focal" x="105" y="632" width="220" height="56" rx="6"/><text class="name" x="215" y="655.8" text-anchor="middle">apply corrections in code,</text><text class="sub" x="215" y="672.7" text-anchor="middle">learn misheard spellings</text>
-<rect class="node" x="109" y="732" width="212" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="215" y="755.8" text-anchor="middle">_writeTranscriptText:</text><text class="sub" x="215" y="772.7" text-anchor="middle">corrected text, unless edited</text><text class="sub" x="215" y="788.7" text-anchor="middle">since</text>
-<rect class="node" x="345" y="732" width="168" height="56" rx="6"/><text class="name" x="429" y="755.8" text-anchor="middle">raw text stays</text><text class="sub" x="429" y="772.7" text-anchor="middle">(an empty text gets it)</text>
+<rect class="node" x="64" y="436" width="208" height="40" rx="6"/><text class="name" x="168" y="459.8" text-anchor="middle">save transcript and text</text>
+<rect class="node" x="102" y="528" width="132" height="40" rx="6"/><text class="name" x="168" y="551.8" text-anchor="middle">summary call</text>
+<rect class="node" x="296" y="428" width="208" height="56" rx="6"/><text class="name" x="400" y="451.8" text-anchor="middle">save transcript and text</text><text class="sub" x="400" y="468.7" text-anchor="middle">as heard</text>
+<rect class="node" x="314" y="528" width="172" height="56" rx="6"/><text class="name" x="400" y="551.8" text-anchor="middle">summary call with</text><text class="sub" x="400" y="568.7" text-anchor="middle">dictionary + corrections</text>
+<rect class="node" x="104" y="692" width="172" height="40" rx="6"/><text class="name" x="190" y="715.8" text-anchor="middle">store the summary</text>
+<rect class="node focal" x="300" y="692" width="200" height="56" rx="6"/><text class="name" x="400" y="715.8" text-anchor="middle">store them as pending,</text><text class="sub" x="400" y="732.7" text-anchor="middle">drop the summary</text>
+<rect class="node" x="304" y="792" width="192" height="40" rx="6"/><text class="name" x="400" y="815.8" text-anchor="middle">the user decides each</text>
+<rect class="node" x="310" y="940" width="180" height="76" rx="6"/><text class="name" x="400" y="964.3" text-anchor="middle">summary call on the</text><text class="name" x="400" y="983.3" text-anchor="middle">settled text,</text><text class="sub" x="400" y="1000.2" text-anchor="middle">without the dictionary</text>
+<rect class="node" x="524" y="692" width="208" height="40" rx="6"/><text class="name" x="628" y="715.8" text-anchor="middle">the words as heard stay</text>
 </svg>

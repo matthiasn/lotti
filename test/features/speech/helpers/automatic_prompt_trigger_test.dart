@@ -25,6 +25,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../../../test_data/transcript_corrections.dart';
 import '../../../widget_test_utils.dart';
 import '../../agents/test_data/entity_factories.dart';
 
@@ -436,6 +437,22 @@ void main() {
           triggerTokens: any(named: 'triggerTokens'),
         ),
       );
+    });
+
+    test('does not hurry the agent while corrections wait for the '
+        'user', () async {
+      const subjectId = 'task-to-review';
+      await stubHandledTranscription(subjectId, entity: testTask);
+      when(
+        () => mockJournalDb.journalEntityById(entryId),
+      ).thenAnswer((_) async => correctedRecording(id: entryId));
+
+      await trigger().triggerAutomaticPrompts(
+        entryId,
+        linkedSubjectId: subjectId,
+      );
+
+      verifyNever(() => mockSubjectAgentResolver(subjectId));
     });
 
     // A run that reports an error saved no transcript: waking the agent

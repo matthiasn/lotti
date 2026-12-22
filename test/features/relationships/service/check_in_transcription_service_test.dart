@@ -26,6 +26,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../../../test_data/transcript_corrections.dart';
 import '../../../widget_test_utils.dart';
 import '../../agents/test_utils.dart';
 
@@ -607,6 +608,95 @@ void main() {
         );
       });
 
+      group('with corrections to decide', () {
+        setUp(() {
+          when(
+            () => journalDb.journalEntityById(personId),
+          ).thenAnswer((_) async => testRelationship);
+        });
+
+        void verifySummarized(int times) => verify(
+          () => summarizer.summarize(
+            person: testRelationship,
+            audioId: audioEntryId,
+            transcript: correctedRecordingWords,
+          ),
+        ).called(times);
+
+        test('waits for them, though its words are offered', () {
+          stubEntity(correctedRecording());
+          withRun(
+            (run) => expect(run.result, correctedRecordingWords),
+            summarize: true,
+            summarizer: summarizer,
+          );
+          verifyNever(
+            () => summarizer.summarize(
+              person: any(named: 'person'),
+              audioId: any(named: 'audioId'),
+              transcript: any(named: 'transcript'),
+            ),
+          );
+        });
+
+        for (final summarize in [true, false]) {
+          test('once decided, the check-ins holding it changed'
+              '${summarize ? ', and it is summarized' : ''}', () async {
+            stubEntity(correctedRecording(corrections: const []));
+            final service = CheckInTranscriptionService(
+              journalDb,
+              MockUpdateNotifications(),
+              resolver,
+              runner,
+              relationships,
+              logger,
+              summarizer,
+            );
+
+            await service.correctionsSettled(
+              audioEntryId: audioEntryId,
+              relationshipId: personId,
+              summarize: summarize,
+            );
+
+            verify(
+              () => relationships.touchCheckInsHolding(audioEntryId),
+            ).called(1);
+            if (summarize) {
+              verifySummarized(1);
+            } else {
+              verifyZeroInteractions(summarizer);
+            }
+          });
+        }
+
+        test(
+          'a check-in that cannot be marked still gets its summary',
+          () async {
+            stubEntity(correctedRecording(corrections: const []));
+            when(
+              () => relationships.touchCheckInsHolding(any()),
+            ).thenThrow(StateError('database locked'));
+
+            await CheckInTranscriptionService(
+              journalDb,
+              MockUpdateNotifications(),
+              resolver,
+              runner,
+              relationships,
+              logger,
+              summarizer,
+            ).correctionsSettled(
+              audioEntryId: audioEntryId,
+              relationshipId: personId,
+              summarize: true,
+            );
+
+            verifySummarized(1);
+          },
+        );
+      });
+
       test('is not summarized unasked, nor for a person who cannot be '
           'read', () {
         withRun((run) {}, summarizer: summarizer);
@@ -889,15 +979,14 @@ void main() {
       ).thenAnswer((_) => (runDone = Completer<void>()).future);
     });
 
-    // A speech-to-text transcript writes its raw words first and its
-    // correction after the summary call; the check-in sorts and keeps the
-    // corrected ones.
-    test('the raw words landing first do not answer; the corrected words '
-        'do, once the run returns', () {
+    // A speech-to-text transcript writes its words before the summary call
+    // has said where they may be misheard.
+    test('the words landing first do not answer; those stored once the run '
+        'returns do', () {
       withRun((run) {
         stubEntity(audioWith('We met Cuban Eddies.'));
         run.notify({audioEntryId});
-        expect(run.isDone, isFalse, reason: 'the correction is still coming');
+        expect(run.isDone, isFalse, reason: 'the run is still going');
 
         stubEntity(audioWith('We met Kubernetes.'));
         runDone.complete();

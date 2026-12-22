@@ -31,6 +31,7 @@ import 'package:lotti/features/journal/ui/widgets/entry_labels_display.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/card_image_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/journal_card.dart';
 import 'package:lotti/features/journal/ui/widgets/nested_ai_responses_widget.dart';
+import 'package:lotti/features/journal/ui/widgets/recording_corrections.dart';
 import 'package:lotti/features/journal/util/audio_entry_one_liner.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/ratings/ui/rating_summary.dart';
@@ -521,6 +522,8 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
         // defining value before any prose. For audio this also puts the player
         // above its transcript, matching the collapsible layout.
         ?(audioSection ?? detailSection),
+        if (item is JournalAudio && item.pendingCorrections.isNotEmpty)
+          RecordingCorrections(item, padding: EdgeInsets.zero),
         if (!shouldHideEditor)
           _bodyEditor(
             itemId,
@@ -613,6 +616,8 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
               onTap: onToggleCollapse,
             ),
           ),
+        // Outside the fold: a collapsed recording still says it is waiting.
+        if (item is JournalAudio) RecordingCorrections(item),
         _CollapsibleBody(
           isCollapsed: isCollapsed,
           child: expandedContent,

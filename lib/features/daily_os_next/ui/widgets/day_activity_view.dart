@@ -16,6 +16,7 @@ import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/typography_helpers.dart';
 import 'package:lotti/features/journal/ui/widgets/editor/editor_widget.dart';
+import 'package:lotti/features/journal/ui/widgets/recording_corrections.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
@@ -390,6 +391,7 @@ class _ActivityRow extends StatelessWidget {
           SizedBox(height: tokens.spacing.step4),
           AudioPlayerWidget(audio),
         ],
+        if (entry.audio case final audio?) RecordingCorrections(audio),
         if (inlineEditorEntryId != null) ...[
           SizedBox(height: tokens.spacing.step3),
           EditorWidget(

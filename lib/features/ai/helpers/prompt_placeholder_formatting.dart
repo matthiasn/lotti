@@ -27,7 +27,7 @@ When creating or updating items, apply these corrections when you see matching p
 /// The `{terms}` placeholder is replaced with the formatted dictionary terms.
 const String kSpeechDictionaryPromptTemplate = '''
 IMPORTANT - SPEECH DICTIONARY (MUST USE):
-The following terms are domain-specific and MUST be spelled exactly as shown when they appear in the audio.
+The following terms are domain-specific and MUST be spelled exactly as shown when they appear in the audio. Never write one in place of a different word, number or version that was said.
 Speech recognition often misinterprets these terms. When you hear anything that sounds like these terms,
 you MUST use the exact spelling and casing provided below - do NOT use alternative spellings.
 

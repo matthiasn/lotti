@@ -23,6 +23,7 @@ import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_day.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_duration.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
+import 'package:lotti/features/journal/ui/widgets/recording_corrections.dart';
 import 'package:lotti/features/speech/ui/widgets/recording_playback.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -349,6 +350,7 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
                 transcript: checkIn.transcript,
                 onRetry: () => _retry(checkIn.id),
               ),
+              RecordingCorrections(checkIn.audio),
             ],
           ),
           onTap: () => _open(checkIn.id),

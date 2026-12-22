@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Shared batch audio transcription
-description: Audio model discovery, streaming transcription, the speech dictionary hint and correction, and usage attribution for agent voice input, onboarding and Daily OS processing.
+description: Audio model discovery, streaming transcription, the speech dictionary hint and correction proposals, and usage attribution for agent voice input, onboarding and Daily OS processing.
 resource: ../../../lib/features/ai/services/audio_transcription_service.dart
 tags: [ai, transcription, audio, attribution]
 status: stable
@@ -11,11 +11,11 @@ sources:
   - id: service
     resource: ../../../lib/features/ai/services/audio_transcription_service.dart
     title: AudioTranscriptionService
-    last_modified: 2026-11-06
+    last_modified: 2026-12-22
   - id: daily-os-correction
     resource: ../../../lib/features/daily_os_next/state/daily_os_inference_providers.dart
-    title: The Daily OS capture's correction model and correctHeardTranscript
-    last_modified: 2026-10-11
+    title: The Daily OS capture's correction model and proposeHeardCorrections
+    last_modified: 2026-12-22
   - id: provider
     resource: ../../../lib/features/ai/repository/cloud_inference_repository.dart
     title: Audio inference routing
@@ -91,27 +91,27 @@ them; the speech dictionary reaches them here instead:
   `dictionaryCategoryId`; a query chat's category is not threaded through
   yet. An unreadable dictionary or category list gives no terms, never a
   failed request.
-- **A correction by sound and spelling as the words stream.** Complete
-  words are corrected against the same terms (`correctTranscriptTerms`) as
-  they arrive; the letters a chunk ends in wait for the next chunk, since a
-  provider may split a word across two ("Van", "ja"), and flush at the end.
-  Free and local, so chat drafts get it with no extra latency.
-- **A model's correction where the caller can wait for one.**
-  `correctTranscript` asks a tool-capable model, in one pinned
+- **The words stream as heard.** `transcribeStream` changes nothing. What may
+  be misheard is asked for afterwards with `proposeCorrections`, and only the
+  user applies it
+  ([the life of a correction](../speech/dictionary.md#the-life-of-a-correction)).
+- **Proposals by sound and spelling.** The whole transcript is compared with
+  the same terms (`proposeTermCorrections`). Free and local, so chat drafts
+  get them with no extra latency.
+- **A model's proposals where the caller names one.** With a `target`,
+  `proposeCorrections` also asks that tool-capable model, in one pinned
   `report_transcript_corrections` call, for quoted corrections against the
-  entries; code applies them (`applyRecordingCorrections`) and learns each as
-  a misheard spelling. Its spend is captured like the transcription's and,
-  given the transcription's `attributionSession`, into the same work: the
-  same attribution, task and category, finalized with the transcript rather
-  than on its own, so the correction's cost sits beside the transcript. An
-  outbox job transcribes without a session, so both calls there stand
-  alone. No entry, an empty text or any
-  failure returns the words as heard. Only the
-  Daily OS capture pipeline uses it: `correctHeardTranscript` runs it on the planner profile's audio
+  entries; code keeps the ones it can place (`proposeRecordingCorrections`).
+  Its spend is captured like the transcription's and, given the
+  transcription's `attributionSession`, into the same work: the same
+  attribution, task and category, finalized with the transcript rather than
+  on its own. No entry, an empty text or any failure proposes nothing.
+  `subjectDictationProvider` and the Daily OS capture pipeline name one.
+  `proposeHeardCorrections` runs on the planner profile's audio
   post-processing route (`dailyOsTranscriptCorrectionTargetProvider` — its
   slot, else its thinking model, when it can call tools and resolves here),
-  for words a speech-to-text engine heard, in the outbox's per-job
-  transcribe step — its only caller. Without the
+  for words a speech-to-text engine heard, when the outbox attaches a
+  capture's transcript to its recording. Without the
   profile's transcription slot the route discovery chose is read back
   (`discoverTarget`, deterministic for one configuration) to decide that. A
   multimodal model spelled the terms as given; its words are left alone.
@@ -135,8 +135,8 @@ failures retain their underlying exception/state-error behavior. See
 
 - Discovery does not select realtime-only Mistral models for batch requests.
 - The speech dictionary improves the words and never costs them: an
-  unreadable dictionary, a missing correction model or a failed correction
-  call leaves the transcript as heard.
+  unreadable dictionary, a missing correction model or a failed call
+  proposes nothing.
 - Explicit targets do not silently fall back to another model.
 - Transcription yields text; source persistence and timed transcript alignment
   are responsibilities outside this service.

@@ -64,13 +64,14 @@ class CheckInTranscriptWait {
 /// [ProfileAutomationResolver.resolveTranscriptionProfile] picks for the
 /// person: their agent's profile, else their own, else their category's, else
 /// the device's Settings default — whichever first can transcribe. It is the
-/// same rule a goal's check-ins follow, so no model is ever chosen here. The words are corrected against the person's known
-/// terms ([relationshipKnownTerms]) plus the category speech dictionary, so
-/// a name the provider mishears still lands spelled the way the user writes
-/// it: by sound and spelling, and — on a speech-to-text engine — by the
+/// same rule a goal's check-ins follow, so no model is ever chosen here. Corrections are
+/// proposed against the person's known terms ([relationshipKnownTerms]) plus
+/// the category speech dictionary, for a name the provider misheard: by
+/// sound and spelling, and — on a speech-to-text engine — by the
 /// post-processing that follows every such transcription, framed by the
-/// person and their briefing, which also summarizes the recording. The
-/// words are offered once that is done. The check-in's recorder disables
+/// person and their briefing, which also summarizes the recording. The user
+/// decides on each; until then the words stay as heard and no summary is
+/// written. The words are offered once that is done. The check-in's recorder disables
 /// its automatic trigger for this capture, so this explicit request owns the
 /// one transcription run.
 /// There is no model-discovery fallback: a person whose category and default
@@ -156,10 +157,8 @@ class CheckInTranscriptionService {
   /// answers with [audioEntryId]'s words once that run has returned.
   ///
   /// It answers from the finished run, not from the first text that lands:
-  /// a speech-to-text transcript writes its raw words at once and its
-  /// correction against the person's names and the dictionary after the
-  /// summary call (ADR 0168), and a check-in sorts and keeps the corrected
-  /// words. No profile that can transcribe, inference errors, and a run
+  /// the corrections a speech-to-text transcript is asked about are proposed
+  /// after its words are written, by the summary call (ADR 0168). No profile that can transcribe, inference errors, and a run
   /// that left no words end the wait promptly.
   ///
   /// With [summarize] — a check-in's recording — the words, once in, are
@@ -196,8 +195,7 @@ class CheckInTranscriptionService {
   /// Waits for [audioEntryId]'s transcript **without** asking for one — for
   /// a recording whose request is already running, such as a take put back
   /// by *Undo*, where a second request would run inference twice. It cannot
-  /// see that run end, so it answers with the first words that land — on a
-  /// speech-to-text engine, the raw ones before their correction.
+  /// see that run end, so it answers with the first words that land.
   CheckInTranscriptWait watch({
     required String audioEntryId,
     Duration timeout = checkInTranscriptTimeout,
@@ -289,29 +287,10 @@ class CheckInTranscriptionService {
       // saved check-in, that check-in changed, and its briefing is stale.
       // Done here rather than in the composer, which may be long closed.
       await _relationshipRepository.touchCheckInsHolding(audioEntryId);
-      final summarizer = _summarizer;
-      if (!summarize || summarizer == null) return;
       // The words are in: whatever happens to their summary from here on is
       // logged on its own, never a failed transcript — the outer catch
       // would cancel a wait that has its words.
-      try {
-        final person = await _journalDb.journalEntityById(relationshipId);
-        if (person is! RelationshipEntry) return;
-        await summarizer.summarize(
-          person: person,
-          audioId: audioEntryId,
-          transcript: transcript,
-        );
-      } catch (exception, stackTrace) {
-        _domainLogger.error(
-          LogDomain.speech,
-          exception,
-          stackTrace: stackTrace,
-          subDomain: _logTag,
-          message:
-              'Could not summarize ${DomainLogger.sanitizeId(audioEntryId)}',
-        );
-      }
+      if (summarize) await _summarize(audioEntryId, relationshipId);
     } catch (exception, stackTrace) {
       _domainLogger.error(
         LogDomain.speech,
@@ -323,6 +302,57 @@ class CheckInTranscriptionService {
             '${DomainLogger.sanitizeId(audioEntryId)}',
       );
       onFailure();
+    }
+  }
+
+  /// Every correction proposed for [audioEntryId]'s words is decided: a
+  /// check-in holding it has changed, and with [summarize] the one-line
+  /// summary that waited for the decisions is written.
+  Future<void> correctionsSettled({
+    required String audioEntryId,
+    required String relationshipId,
+    required bool summarize,
+  }) async {
+    try {
+      await _relationshipRepository.touchCheckInsHolding(audioEntryId);
+    } catch (exception, stackTrace) {
+      _domainLogger.error(
+        LogDomain.speech,
+        exception,
+        stackTrace: stackTrace,
+        subDomain: _logTag,
+        message:
+            'Could not mark the check-ins holding '
+            '${DomainLogger.sanitizeId(audioEntryId)} as changed',
+      );
+    }
+    if (summarize) await _summarize(audioEntryId, relationshipId);
+  }
+
+  /// Gives the recording its one-line summary; not while a correction of its
+  /// words is still to be decided.
+  Future<void> _summarize(String audioEntryId, String relationshipId) async {
+    final summarizer = _summarizer;
+    if (summarizer == null) return;
+    try {
+      final audio = await _journalDb.journalEntityById(audioEntryId);
+      if (audio is JournalAudio && audio.pendingCorrections.isNotEmpty) return;
+      final transcript = await _readTranscript(audioEntryId);
+      final person = await _journalDb.journalEntityById(relationshipId);
+      if (transcript == null || person is! RelationshipEntry) return;
+      await summarizer.summarize(
+        person: person,
+        audioId: audioEntryId,
+        transcript: transcript,
+      );
+    } catch (exception, stackTrace) {
+      _domainLogger.error(
+        LogDomain.speech,
+        exception,
+        stackTrace: stackTrace,
+        subDomain: _logTag,
+        message: 'Could not summarize ${DomainLogger.sanitizeId(audioEntryId)}',
+      );
     }
   }
 

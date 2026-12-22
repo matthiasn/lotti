@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_error_message.dart';
+import 'package:lotti/features/agents/ui/chat/dictation_review.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_modal.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_modal_action_bar.dart';
@@ -57,6 +58,9 @@ class _GoalCharterFormState extends ConsumerState<GoalCharterForm> {
   late final TextEditingController _text = TextEditingController(
     text: widget.entry?.entryText?.plainText ?? '',
   );
+
+  /// The corrections proposed for what was dictated into the field.
+  late final _review = DictationReview(_text);
   var _saving = false;
 
   /// What went wrong with the last save, delete or dictation, said under the
@@ -101,6 +105,7 @@ class _GoalCharterFormState extends ConsumerState<GoalCharterForm> {
           transcript.isNotEmpty &&
           next.transcript != previous?.transcript) {
         _append(transcript);
+        _review.add(transcript, next.corrections);
         setState(() => _ownsRecording = false);
         Future.microtask(_recorder.clearResult);
         return;
@@ -125,6 +130,7 @@ class _GoalCharterFormState extends ConsumerState<GoalCharterForm> {
       _ownsRecording = false;
       Future.microtask(_recorder.cancel);
     }
+    _review.dispose();
     _text
       ..removeListener(_changed)
       ..dispose();
@@ -139,7 +145,7 @@ class _GoalCharterFormState extends ConsumerState<GoalCharterForm> {
     final dictation = ref.read(goalDictationProvider(widget.agentId));
     _recorder.start(
       resolveTranscriptionTarget: dictation.resolveTarget,
-      correctTranscript: dictation.correct,
+      proposeCorrections: dictation.proposeCorrections,
       resolveDictionaryCategory: dictation.dictionaryCategory,
     );
   }
@@ -262,6 +268,7 @@ class _GoalCharterFormState extends ConsumerState<GoalCharterForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          DictationReviewRows(review: _review),
           DesignSystemTextarea(
             key: const ValueKey('goal-charter-text'),
             controller: _text,

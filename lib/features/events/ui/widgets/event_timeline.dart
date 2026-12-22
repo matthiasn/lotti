@@ -9,6 +9,7 @@ import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
+import 'package:lotti/features/journal/ui/widgets/recording_corrections.dart';
 import 'package:lotti/features/journal/ui/widgets/time_span_bar.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/theme_text_styles.dart';
@@ -156,11 +157,19 @@ class _EventTimelineRow extends StatelessWidget {
       EventTimelineKind.audio =>
         words == null && entry.summary == null
             ? null
-            : RecordingTranscript(
-                id: id,
-                status: TranscriptStatus.heard,
-                transcript: words ?? entry.summary,
-                summary: words == null ? null : entry.summary,
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  RecordingTranscript(
+                    id: id,
+                    status: TranscriptStatus.heard,
+                    transcript: words ?? entry.summary,
+                    summary: words == null ? null : entry.summary,
+                  ),
+                  if (entry.recording case final recording?)
+                    RecordingCorrections(recording),
+                ],
               ),
     };
 

@@ -285,7 +285,7 @@ default or clear an unavailable selection.
 # Choosing an audio post-processing model
 
 The editor's optional **Audio post-processing** slot picks the model for the
-step after a transcription: correcting the transcript against the speech
+step after a transcription: proposing corrections against the speech
 dictionary and writing the recording's one-liner, TLDR and summary. It
 accepts tool-capable models that take text input, because the step reads the
 transcript as text and publishes through a tool call. Set it to keep that step on, for example, DeepSeek while
@@ -437,7 +437,7 @@ post-processing route that follows, come from whichever profile wins. Who asks:
   for dictation into a goal's or a person's agent chat and a goal's charter
   sheet, with the goal's entry or the person as the subject: its
   `resolveTarget` hands the chat recorder the slot's route, and its
-  `correct` runs the dictionary correction on the profile's
+  `proposeCorrections` asks for dictionary corrections on the profile's
   `ResolvedProfile.transcriptCorrectionRoute` when a speech-to-text engine
   heard the words — the step a check-in's recording gets. Those surfaces never
   reach `AudioTranscriptionService.discoverTarget`.

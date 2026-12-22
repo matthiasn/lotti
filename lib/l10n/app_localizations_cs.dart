@@ -19570,6 +19570,36 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelYearStripLabel => 'Pozice v roce';
 
   @override
+  String get transcriptCorrectionNotSaved =>
+      'Tvou odpověď se nepodařilo uložit. Zkus to znovu.';
+
+  @override
+  String transcriptCorrectionSemantics(String heard, String term) {
+    return '$heard, navržená oprava: $term';
+  }
+
+  @override
+  String get transcriptCorrectionsHint =>
+      'Tvoje slova zůstanou, jak jsou, dokud opravu nepřijmeš.';
+
+  @override
+  String get transcriptCorrectionsHintSummaryWaits =>
+      'Tvoje slova zůstanou, jak jsou, dokud opravu nepřijmeš. Shrnutí čeká na tvou odpověď.';
+
+  @override
+  String transcriptCorrectionsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Je to slyšet správně?',
+      many: 'Je to slyšet správně?',
+      few: 'Je to slyšet správně?',
+      one: 'Je to slyšet správně?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String transcriptLanguageLabel(String language) {
     return 'Jazyk: $language';
   }

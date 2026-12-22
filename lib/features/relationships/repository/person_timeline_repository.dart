@@ -224,13 +224,18 @@ class PersonTimelineRepository {
   /// check-in holding it — leads with. It is an ordinary
   /// audio summary — linked from the recording, so it shares its privacy and
   /// sits where every reader of a recording's summary looks, newest first.
-  /// Answers whether it was written.
+  /// Answers whether it was written: not while the recording has transcript
+  /// corrections the user has yet to decide.
   Future<bool> saveRecordingSummary({
     required String audioId,
     required String summary,
     required String modelId,
     String? categoryId,
   }) async {
+    final audio = await _journalDb.journalEntityById(audioId);
+    if (audio is JournalAudio && audio.pendingCorrections.isNotEmpty) {
+      return false;
+    }
     final created = await _persistenceLogic.createAiResponseEntry(
       data: AiResponseData(
         model: modelId,

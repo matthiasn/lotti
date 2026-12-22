@@ -64,6 +64,16 @@ class StubCheckInTranscriptionService implements CheckInTranscriptionService {
     return _wait(audioEntryId);
   }
 
+  /// The recordings whose last correction was decided, in call order.
+  final settledCalls = <({String audioId, bool summarize})>[];
+
+  @override
+  Future<void> correctionsSettled({
+    required String audioEntryId,
+    required String relationshipId,
+    required bool summarize,
+  }) async => settledCalls.add((audioId: audioEntryId, summarize: summarize));
+
   /// The recordings listened to again without a request, in call order.
   final watchCalls = <String>[];
 

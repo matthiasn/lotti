@@ -19292,6 +19292,34 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelYearStripLabel => 'Position i året';
 
   @override
+  String get transcriptCorrectionNotSaved =>
+      'Dit svar kunne ikke gemmes. Prøv igen.';
+
+  @override
+  String transcriptCorrectionSemantics(String heard, String term) {
+    return '$heard, foreslået rettelse: $term';
+  }
+
+  @override
+  String get transcriptCorrectionsHint =>
+      'Dine ord bliver, som de er, indtil du accepterer en rettelse.';
+
+  @override
+  String get transcriptCorrectionsHintSummaryWaits =>
+      'Dine ord bliver, som de er, indtil du accepterer en rettelse. Resuméet venter på dit svar.';
+
+  @override
+  String transcriptCorrectionsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Er de her hørt rigtigt?',
+      one: 'Er det her hørt rigtigt?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String transcriptLanguageLabel(String language) {
     return 'Sprog: $language';
   }

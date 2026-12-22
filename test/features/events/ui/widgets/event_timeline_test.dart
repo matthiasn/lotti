@@ -13,6 +13,7 @@ import 'package:lotti/widgets/transcript/folded_words.dart';
 import 'package:lotti/widgets/transcript/recording_transcript.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_data/transcript_corrections.dart';
 import '../../../../test_utils/broken_image_provider.dart';
 import '../../../../test_utils/ready_image_provider.dart';
 import '../../../../widget_test_utils.dart';
@@ -261,6 +262,22 @@ void main() {
       await tester.tap(find.text('Show more'));
       await tester.pump();
       expect(find.textContaining('Pip fell'), findsOneWidget);
+    });
+
+    testWidgets('a memo asks about the words it may have misheard', (
+      tester,
+    ) async {
+      await pumpTimeline(tester, [
+        EventTimelineEntry(
+          timeLabel: '19:20',
+          kind: EventTimelineKind.audio,
+          entryId: 'audio-1',
+          text: correctedRecordingWords,
+          recording: correctedRecording(),
+        ),
+      ]);
+
+      expect(find.text('Opus 5.6 → Opus 4.5'), findsOneWidget);
     });
 
     testWidgets('an opened memo stays open when an earlier one is linked', (

@@ -1,13 +1,16 @@
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/agents/ui/evolution/widgets/evolution_message_input.dart';
 import 'package:lotti/features/agents/ui/evolution/widgets/evolution_transcription_progress.dart';
 import 'package:lotti/features/agents/ui/evolution/widgets/evolution_voice_controls.dart';
+import 'package:lotti/features/agents/ui/transcript_correction_rows.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../test_data/transcript_corrections.dart';
 import '../../../../../widget_test_utils.dart';
 import 'evolution_recorder_test_utils.dart';
 
@@ -184,6 +187,20 @@ void main() {
 
       final textField = tester.widget<TextField>(find.byType(TextField));
       expect(textField.controller!.text, 'Transcribed text');
+      expect(find.byType(TranscriptCorrectionRows), findsNothing);
+
+      // What may be misheard is asked about, not changed.
+      controller.emitTranscript(
+        correctedRecordingWords,
+        corrections: correctedRecording().pendingCorrections,
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(
+        textField.controller!.text,
+        contains(correctedRecordingWords),
+      );
+      expect(find.text('Opus 5.6 → Opus 4.5'), findsOneWidget);
     });
 
     testWidgets('surfaces recorder errors as a localized reason, not raw '
