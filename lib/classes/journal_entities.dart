@@ -31,12 +31,12 @@ enum EntryFlag {
   followUpNeeded,
 }
 
-/// How much room the owner gives an entry in the time tunnel's memory
-/// time: a moment that mattered stretches its week, a shrunk one barely
-/// counts. Unset on almost every entry.
+/// What the owner said about an entry as a memory in the time tunnel: one
+/// that mattered gets more room and comes up first, a quiet one never comes
+/// up by itself. Unset on almost every entry.
 enum MemoryMark {
   mattered,
-  shrink,
+  quiet,
 }
 
 @freezed

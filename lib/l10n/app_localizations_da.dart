@@ -19178,6 +19178,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timelineTranscriptMissing => 'Ikke transskriberet';
 
   @override
+  String get timeTunnelBackToToday => 'Tilbage til i dag';
+
+  @override
+  String get timeTunnelCalm => 'Rolig';
+
+  @override
   String get timeTunnelEmpty =>
       'Dette år er stadig åbent, mørkt rum. Begivenheder, du gemmer, tid, du bruger på et projekt, og check-ins med mennesker får det til at lyse.';
 
@@ -19185,11 +19191,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelHint => 'Træk nedad for at drive tilbage';
 
   @override
+  String get timeTunnelKeepQuiet => 'Hold det stille';
+
+  @override
   String get timeTunnelLoadError => 'Året kunne ikke læses på denne enhed.';
 
   @override
   String get timeTunnelMarkNote =>
-      'En markering ændrer, hvor meget plads et minde får i erindringstid.';
+      'Et vigtigt minde får mere plads. Et stille minde bliver ved med at være et lyspunkt, indtil du trykker på det.';
 
   @override
   String get timeTunnelMattered => 'Det her betød noget';
@@ -19201,7 +19210,17 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelModeMemory => 'Erindring';
 
   @override
-  String get timeTunnelShrink => 'Gør det her mindre';
+  String get timeTunnelNextMemory => 'Næste minde';
+
+  @override
+  String get timeTunnelPlay => 'Afspil mit år';
+
+  @override
+  String get timeTunnelQuieted =>
+      'Holdes stille: et lyspunkt, indtil du trykker på det.';
+
+  @override
+  String get timeTunnelQuietMemory => 'Stille minde';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

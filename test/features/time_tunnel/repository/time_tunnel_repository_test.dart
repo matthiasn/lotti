@@ -698,14 +698,14 @@ void main() {
       );
       await save(_event('snow', DateTime(2026, 11, 29)));
       await save(
-        _project('waddle', DateTime(2026, 2, 2), mark: MemoryMark.shrink),
+        _project('waddle', DateTime(2026, 2, 2), mark: MemoryMark.quiet),
       );
 
       final sources = await repository.load(_today);
 
       expect(sources.marks, {
         'liftoff': TunnelMark.mattered,
-        'waddle': TunnelMark.shrink,
+        'waddle': TunnelMark.quiet,
       });
     });
 
@@ -722,9 +722,9 @@ void main() {
         'liftoff': TunnelMark.mattered,
       });
 
-      expect(await repository.setMark('liftoff', TunnelMark.shrink), isTrue);
+      expect(await repository.setMark('liftoff', TunnelMark.quiet), isTrue);
       expect((await repository.load(_today)).marks, {
-        'liftoff': TunnelMark.shrink,
+        'liftoff': TunnelMark.quiet,
       });
 
       expect(await repository.setMark('liftoff', TunnelMark.none), isTrue);

@@ -158,7 +158,7 @@ void main() {
     ) async {
       await pump(tester, _placed(mark: TunnelMark.mattered));
       expect(_dot, findsOneWidget);
-      await pump(tester, _placed(mark: TunnelMark.shrink));
+      await pump(tester, _placed(mark: TunnelMark.quiet));
       expect(_dot, findsNothing);
     });
 

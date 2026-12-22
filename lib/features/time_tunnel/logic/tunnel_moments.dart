@@ -223,16 +223,46 @@ double tunnelCardNearness(double screenScale) => tunnelSmoothStep(
   (screenScale - tunnelCardAppearScale) / tunnelCardAppearRange,
 );
 
+/// From this depth ahead a memory grows into the frame.
+const double _takeoverReach = 1.4;
+
+/// It gives way to a stronger memory closer to it than this.
+const double _takeoverRoom = 0.7;
+
+/// Words alone grow no further than this.
+const double _wordsTakeover = 1.4;
+
+/// How much larger than its card [moment] is when it has the screen: a photo
+/// takes nearly the full width, or two thirds of the height.
+double tunnelTakeoverScale(TunnelProjection projection, TunnelMoment moment) {
+  final size = _cardSize(moment);
+  final width = projection.size.width / projection.unitX;
+  final fits = math.min(
+    0.92 * width / size.width,
+    0.66 * tunnelDesignSize.height / size.height,
+  );
+  return math.max(
+    1,
+    moment.photoPath == null ? math.min(_wordsTakeover, fits) : fits,
+  );
+}
+
+/// How far a memory at depth [r] has grown from a card into the whole frame.
+/// It keeps its size once in focus, so it leaves past the edges.
+double _takeover(double r) => tunnelSmoothStep(1 - r / _takeoverReach);
+
 /// Where a moment is drawn right now.
 ///
 /// `card` is how far it has turned from a point of light into its card, 0 to
-/// 1; `opacity` is the card's own.
+/// 1; `opacity` is the card's own; `takeover` is how far it has grown
+/// into the middle of the frame, 0 to 1.
 typedef TunnelPlacement = ({
   Offset centre,
   double scale,
   double card,
   double opacity,
   double depth,
+  double takeover,
 });
 
 /// Where every moment in view is drawn, by id.
@@ -242,7 +272,8 @@ typedef TunnelPlacement = ({
 /// of the screen, and one that would lie under a nearer card stays a point
 /// of light until the nearer one has passed. Nearer always wins, and by how
 /// much follows the overlap and the nearer card's own opacity, so nothing
-/// jumps while travelling.
+/// jumps while travelling. The one exception is a memory coming into focus:
+/// weaker cards in front of it make way.
 Map<String, TunnelPlacement> tunnelLayout(
   List<TunnelPlacedMoment> moments,
   TunnelProjection projection,
@@ -250,25 +281,39 @@ Map<String, TunnelPlacement> tunnelLayout(
 ) {
   final raw = [
     for (final placed in moments)
-      if (_place(placed, projection, depths) case final placement?)
+      if (_place(placed, moments, projection, depths) case final placement?)
         (placed: placed, at: placement),
   ]..sort((a, b) => a.at.depth.compareTo(b.at.depth));
   final layout = <String, TunnelPlacement>{};
-  final shown = <({Rect rect, double opacity})>[];
+  final shown = <({Rect rect, double opacity, double rank})>[];
+  final claims = [
+    for (final (:placed, :at) in raw)
+      if (_claim(placed, at) case final claim when claim > 0)
+        (
+          rect: tunnelCardRect(placed, at),
+          depth: at.depth,
+          rank: tunnelMomentRank(placed.moment),
+          claim: at.opacity * claim,
+        ),
+  ];
   for (final (:placed, :at) in raw) {
     if (at.card <= 0.01) {
       layout[placed.moment.id] = at;
       continue;
     }
-    final size = placed.cardSize * at.scale;
-    final rect = Rect.fromCenter(
-      center: at.centre,
-      width: size.width,
-      height: size.height,
-    );
+    final rect = tunnelCardRect(placed, at);
+    final rank = placed.moment.isSummary
+        ? 0.0
+        : tunnelMomentRank(placed.moment);
+    final own = _claim(placed, at);
     var free = 1.0;
     for (final nearer in shown) {
-      free *= tunnelFree(rect, nearer.rect, nearer.opacity);
+      final held = nearer.rank < rank ? 1 - own : 1;
+      free *= tunnelFree(rect, nearer.rect, nearer.opacity * held);
+    }
+    for (final other in claims) {
+      if (other.depth <= at.depth || other.rank <= rank) continue;
+      free *= tunnelFree(rect, other.rect, other.claim);
     }
     final opacity = at.opacity * free;
     layout[placed.moment.id] = (
@@ -277,10 +322,56 @@ Map<String, TunnelPlacement> tunnelLayout(
       card: at.card * free,
       opacity: opacity,
       depth: at.depth,
+      takeover: at.takeover,
     );
-    if (opacity > 0.01) shown.add((rect: rect, opacity: opacity));
+    if (opacity > 0.01) {
+      shown.add((rect: rect, opacity: opacity, rank: rank));
+    }
   }
   return layout;
+}
+
+/// The space the card of [placed] takes on screen at [at].
+Rect tunnelCardRect(TunnelPlacedMoment placed, TunnelPlacement at) =>
+    Rect.fromCenter(
+      center: at.centre,
+      width: placed.cardSize.width * at.scale,
+      height: placed.cardSize.height * at.scale,
+    );
+
+/// How far a memory pushes weaker cards in front of it aside: not at all from
+/// afar, fully once in focus. A finished project never does.
+double _claim(TunnelPlacedMoment placed, TunnelPlacement at) =>
+    placed.moment.isSummary
+    ? 0
+    : tunnelSmoothStep(1 - at.depth / _takeoverRoom);
+
+/// The share of a takeover [placed] keeps beside the memories around it: only
+/// the strongest of those close together gets the frame. 0 for a finished
+/// project and a quiet memory.
+double _takeoverShare(
+  TunnelPlacedMoment placed,
+  List<TunnelPlacedMoment> moments,
+  TunnelDepths depths,
+) {
+  if (placed.moment.isSummary || placed.moment.isQuiet) return 0;
+  final z = placed.depthIn(depths);
+  final rank = tunnelMomentRank(placed.moment);
+  var share = 1.0;
+  for (final other in moments) {
+    if (identical(other, placed)) continue;
+    if (other.moment.isQuiet || other.moment.isSummary) continue;
+    final apart = (other.depthIn(depths) - z).abs();
+    if (apart >= 2 * _takeoverRoom) continue;
+    final otherRank = tunnelMomentRank(other.moment);
+    // Of two alike the newer one, which comes first in the list.
+    if (otherRank < rank) continue;
+    if (otherRank == rank && other.moment.at.isBefore(placed.moment.at)) {
+      continue;
+    }
+    share *= tunnelSmoothStep(apart / _takeoverRoom - 1);
+  }
+  return share;
 }
 
 /// The share of its light something at [rect] keeps beside a card at [card].
@@ -312,6 +403,13 @@ List<TunnelPlacedMoment> tunnelDrawnCards(
 bool tunnelIsCard(TunnelPlacement? placement) =>
     placement != null && placement.opacity > 0.01;
 
+/// Whether [placed] is kept quiet and near enough to be tapped: a point of
+/// light that opens like a card.
+bool tunnelIsQuietPoint(TunnelPlacedMoment placed, TunnelPlacement? at) =>
+    placed.moment.isQuiet &&
+    at != null &&
+    tunnelCardNearness(TunnelProjection.scaleAt(at.depth)) > 0.5;
+
 /// The card to open from the keyboard: of the cards drawn right now, the
 /// most legible one, and of two alike the nearer. Null when none is drawn.
 TunnelPlacedMoment? tunnelFrontCard(
@@ -335,6 +433,7 @@ TunnelPlacedMoment? tunnelFrontCard(
 /// out of view.
 TunnelPlacement? _place(
   TunnelPlacedMoment placed,
+  List<TunnelPlacedMoment> moments,
   TunnelProjection projection,
   TunnelDepths depths,
 ) {
@@ -343,9 +442,15 @@ TunnelPlacement? _place(
   final fade = tunnelCardFade(r);
   if (r > tunnelFarDepth || fade <= 0.01) return null;
   final q = projection.project(placed.anchor.dx, placed.anchor.dy, z);
-  final scale = q.scale * projection.unitX;
+  final grown = r < _takeoverReach
+      ? _takeover(r) * _takeoverShare(placed, moments, depths)
+      : 0.0;
+  final scale =
+      q.scale *
+      projection.unitX *
+      (1 + grown * (tunnelTakeoverScale(projection, placed.moment) - 1));
   // The hand-over goes by distance alone, so it is the same on any screen.
-  final card = tunnelCardNearness(q.scale);
+  final card = placed.moment.isQuiet ? 0.0 : tunnelCardNearness(q.scale);
   final at = Offset(q.x, q.y);
   final size = placed.cardSize * scale;
   // As a card it slides inside the free part of the screen; as a point it
@@ -368,17 +473,25 @@ TunnelPlacement? _place(
       projection.size.height - tunnelBottomBand * share,
     ),
   );
+  // A memory with the whole frame sits in its middle, and passes there too.
+  final middle = Offset(
+    projection.centerX,
+    (projection.size.height + (tunnelTopBand - tunnelBottomBand) * share) / 2,
+  );
   return (
-    centre: Offset.lerp(at, inside, held)!,
+    centre: Offset.lerp(Offset.lerp(at, inside, held), middle, grown)!,
     scale: scale,
     card: card,
     // Full until it has nearly passed, then gone quickly.
     opacity: tunnelSmoothStep(fade / 0.55) * card,
     depth: r,
+    takeover: grown,
   );
 }
 
 /// [value] moved so that a span of [half] to either side of it stays between
-/// [from] and [to]. A card always has room, since both scale together.
+/// [from] and [to], or in the middle of them when it is too wide.
 double _within(double value, double half, double from, double to) =>
-    value.clamp(from + half, to - half);
+    to - from <= 2 * half
+    ? (from + to) / 2
+    : value.clamp(from + half, to - half);

@@ -43,7 +43,7 @@ void main() {
       tunnelMomentWeight(_moment(0.7, TunnelMark.mattered)),
       closeTo(1.9, 1e-12),
     );
-    expect(tunnelMomentWeight(_moment(0.7, TunnelMark.shrink)), 0.1);
+    expect(tunnelMomentWeight(_moment(0.7, TunnelMark.quiet)), 0.1);
     // Without the mark every moment weighs what was computed for it.
     for (final mark in TunnelMark.values) {
       expect(tunnelMomentWeight(_moment(0.7, mark), withMark: false), 0.7);

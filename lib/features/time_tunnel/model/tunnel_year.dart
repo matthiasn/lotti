@@ -121,7 +121,9 @@ class TunnelJoin {
   final double strength;
 }
 
-enum TunnelMark { none, mattered, shrink }
+/// What the owner said about a memory. A quiet one keeps its time but never
+/// comes up by itself: it stays a point of light until it is tapped.
+enum TunnelMark { none, mattered, quiet }
 
 /// One thing worth remembering: an event, or the summary of a finished
 /// project or trip.
@@ -169,7 +171,9 @@ class TunnelMoment {
   /// The event's cover photo on this device. Null without one.
   final String? photoPath;
 
-  /// Computed weight before the owner's mark, 0.5 to 1.
+  /// Computed weight before the owner's mark, 0.2 to about 1.2.
   final double weight;
   final TunnelMark mark;
+
+  bool get isQuiet => mark == TunnelMark.quiet;
 }

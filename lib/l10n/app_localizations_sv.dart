@@ -19209,6 +19209,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timelineTranscriptMissing => 'Inte transkriberad';
 
   @override
+  String get timeTunnelBackToToday => 'Tillbaka till i dag';
+
+  @override
+  String get timeTunnelCalm => 'Lugnt';
+
+  @override
   String get timeTunnelEmpty =>
       'Det här året är fortfarande öppen, mörk rymd. Händelser du sparar, tid du lägger på ett projekt och avstämningar med människor lyser upp det.';
 
@@ -19216,11 +19222,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelHint => 'Dra nedåt för att driva tillbaka';
 
   @override
+  String get timeTunnelKeepQuiet => 'Håll det tyst';
+
+  @override
   String get timeTunnelLoadError => 'Året kunde inte läsas på den här enheten.';
 
   @override
   String get timeTunnelMarkNote =>
-      'En markering ändrar hur mycket plats ett minne får i minnestid.';
+      'Ett viktigt minne får mer plats. Ett tyst minne förblir en ljuspunkt tills du trycker på det.';
 
   @override
   String get timeTunnelMattered => 'Det här betydde något';
@@ -19232,7 +19241,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelModeMemory => 'Minne';
 
   @override
-  String get timeTunnelShrink => 'Krymp det här';
+  String get timeTunnelNextMemory => 'Nästa minne';
+
+  @override
+  String get timeTunnelPlay => 'Spela upp mitt år';
+
+  @override
+  String get timeTunnelQuieted =>
+      'Hålls tyst: en ljuspunkt tills du trycker på den.';
+
+  @override
+  String get timeTunnelQuietMemory => 'Tyst minne';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

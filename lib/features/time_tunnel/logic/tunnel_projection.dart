@@ -56,7 +56,7 @@ typedef TunnelPoint = ({double x, double y, double scale});
 /// Maps design-frame positions at a depth to the screen, for a camera whose
 /// plane in focus sits at [cameraZ].
 class TunnelProjection {
-  new({required this.size, required this.cameraZ})
+  new({required this.size, required this.cameraZ, this.sway = 1})
     : centerX = size.width / 2,
       centerY = size.height * tunnelCenterShare,
       unitX = _unitX(size),
@@ -67,6 +67,9 @@ class TunnelProjection {
 
   final Size size;
   final double cameraZ;
+
+  /// How much of the path's meander shows: 1 all of it, 0 a straight path.
+  final double sway;
   final double centerX;
   final double centerY;
 
@@ -110,8 +113,8 @@ class TunnelProjection {
   TunnelPoint _project(double x, double y, double z) {
     final s = scaleAt(z - cameraZ);
     return (
-      x: centerX + (x + tunnelBendX(z) - _bendX) * s * unitX,
-      y: centerY + (y + tunnelBendY(z) - _bendY) * s * unitY,
+      x: centerX + (x + (tunnelBendX(z) - _bendX) * sway) * s * unitX,
+      y: centerY + (y + (tunnelBendY(z) - _bendY) * sway) * s * unitY,
       scale: s,
     );
   }

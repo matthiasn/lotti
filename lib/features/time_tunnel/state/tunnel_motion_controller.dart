@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_ride.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 /// Where the traveller is and how the year is stretched: the one listenable
@@ -10,8 +12,9 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 ///
 /// The camera is a single number, [tau]: the weeks back from now at the
 /// plane in focus. Travel moves by depth, so a thin week passes in a flick
-/// and a deep one takes several swipes. The ticker runs only while a fling
-/// decays or the week depths ease to a new mode or mark.
+/// and a deep one takes several swipes. A flick comes to rest on a memory,
+/// and [play] flies the whole year by itself. The ticker runs only while
+/// something moves.
 class TunnelMotionController extends ChangeNotifier {
   new({required TickerProvider vsync}) {
     _ticker = vsync.createTicker(_onTick);
@@ -30,10 +33,30 @@ class TunnelMotionController extends ChangeNotifier {
   /// A fling decays with `exp(-flingDecay * t)`.
   static const double flingDecay = 3;
 
+  /// The fastest a flick carries, in depth per second, and the fastest on a
+  /// calm ride.
+  static const double maxFlingSpeed = 26;
+  static const double maxCalmFlingSpeed = 9;
+
   /// Week depths close this share of the gap per second.
   static const double depthEase = 7;
 
   static const double _restSpeed = 0.03;
+
+  /// How quickly the speed of a drag, a wheel or a key is forgotten.
+  static const double _pushDecay = 5;
+
+  /// On a ride only the slow drift past a memory is slow.
+  static const double _rideSlowSpeed = 0.5;
+
+  /// Travel counts as fast from the first of these speeds until it is down
+  /// to the second.
+  static const double _fastSpeed = 4;
+  static const double _slowSpeed = 1.5;
+
+  /// A slow release, and a ride that is stopped, settle on a memory at most
+  /// this far away.
+  static const double _settleReach = 0.6;
   static const double _maxFrameSeconds = 0.05;
 
   /// The camera stops this far short of the far end, so the last week still
@@ -49,8 +72,16 @@ class TunnelMotionController extends ChangeNotifier {
   double _tau = 0;
   double _velocity = 0;
   bool _reduceMotion = false;
-  bool _dragging = false;
   bool _hasTravelled = false;
+  List<TunnelPlacedMoment> _moments = const [];
+  TunnelRide? _ride;
+  double _rideTime = 0;
+  double _rideSpeed = 0;
+  double _push = 0;
+  double _heading = 1;
+  bool _isFast = false;
+  bool _calm = false;
+  double _sway = 1;
 
   /// Weeks back from now at the plane in focus.
   double get tau => _tau;
@@ -83,8 +114,44 @@ class TunnelMotionController extends ChangeNotifier {
 
   bool get isAnimating => _ticker.isActive;
 
-  /// How fast a fling is carrying the traveller, in depth per second.
-  double get speed => _dragging ? 0 : _velocity.abs();
+  /// How fast the traveller moves, in depth per second, whatever moves them.
+  /// 0 with animations disabled.
+  double get speed => _ride != null ? _rideSpeed : _velocity.abs() + _push;
+
+  /// The speed the dust shows. A calm ride has no streaks.
+  double get streakSpeed => _calm ? 0 : speed;
+
+  /// Whether travel is too fast to read by. It has to slow down well below
+  /// the speed that made it fast, so words do not flicker.
+  bool get isFast => _isFast;
+
+  /// 1 while travelling back in time, -1 toward now.
+  double get heading => _heading;
+
+  /// Whether [play] or [goHome] is flying.
+  bool get isRiding => _ride != null;
+
+  /// Whether there is a memory for [play] to stop at.
+  bool get canPlay =>
+      _moments.any((m) => !m.moment.isSummary && !m.moment.isQuiet);
+
+  /// How much of the path's meander shows; none of it on a calm ride.
+  double get sway => _sway;
+
+  bool get calm => _calm;
+
+  /// A gentler way to travel: no streaks, a straight path, slower flicks and
+  /// an even ride.
+  set calm(bool value) {
+    if (_calm == value) return;
+    _calm = value;
+    if (_reduceMotion) {
+      _sway = value ? 0 : 1;
+    } else {
+      _start();
+    }
+    notifyListeners();
+  }
 
   /// With animations disabled in system settings, travel stops on release
   /// and depth changes apply at once.
@@ -93,9 +160,12 @@ class TunnelMotionController extends ChangeNotifier {
     _reduceMotion = value;
     if (!value) return;
     // A fling that stops takes its dust streaks with it.
-    final redraw = speed > 0 || !identical(_depths, _target);
-    _velocity = 0;
+    final redraw =
+        speed > 0 || !identical(_depths, _target) || _sway != _swayTarget;
+    _ride = null;
+    _halt();
     _depths = _target;
+    _sway = _swayTarget;
     if (redraw) notifyListeners();
     _stopIfIdle();
   }
@@ -103,9 +173,14 @@ class TunnelMotionController extends ChangeNotifier {
   /// The year to travel through. The first year snaps into place; a later
   /// one, such as after a mark, eases its depths while the date in focus
   /// stays put.
-  void setWeeks(List<TunnelWeek> weeks) {
+  /// [moments] are the memories travel can come to rest on.
+  void setWeeks(
+    List<TunnelWeek> weeks, {
+    List<TunnelPlacedMoment> moments = const [],
+  }) {
     final first = _weeks.length != weeks.length;
     _weeks = weeks;
+    _moments = moments;
     _retarget(snap: first);
   }
 
@@ -128,35 +203,156 @@ class TunnelMotionController extends ChangeNotifier {
 
   /// A wheel, trackpad or key step of [depth]; positive goes back in time.
   void travel(double depth) {
+    _ride = null;
     _velocity = 0;
+    _pushed(depth);
     _move(depth);
   }
 
   /// A step of whole [weeks], for assistive technology; positive goes back.
   void stepWeeks(int weeks) {
-    _velocity = 0;
+    _halt();
     _setTau(_tau + weeks);
   }
 
-  void dragStart() {
-    _dragging = true;
-    _velocity = 0;
-  }
+  void dragStart() => _halt();
 
   /// The finger moved [pixels] down the screen.
-  void dragBy(double pixels) => _move(pixels * depthPerDragPixel);
-
-  /// The finger left at [pixelsPerSecond]; the travel carries on and decays.
-  void dragEnd(double pixelsPerSecond) {
-    _dragging = false;
-    if (_reduceMotion) return;
-    _velocity = pixelsPerSecond * depthPerDragPixel;
-    if (_velocity.abs() > _restSpeed) _start();
+  void dragBy(double pixels) {
+    _pushed(pixels * depthPerDragPixel);
+    _move(pixels * depthPerDragPixel);
   }
+
+  /// The finger left at [pixelsPerSecond]; the travel carries on, slows down
+  /// and comes to rest on a memory where there is one.
+  void dragEnd(double pixelsPerSecond) {
+    if (_reduceMotion) return;
+    final most = _calm ? maxCalmFlingSpeed : maxFlingSpeed;
+    final speed = (pixelsPerSecond * depthPerDragPixel).clamp(-most, most);
+    final z = cameraZ;
+    final limit = _depths.zOf(_limit);
+    final reach = speed / flingDecay;
+    if (reach.abs() < _settleReach) {
+      _settle();
+      return;
+    }
+    final to = (z + reach).clamp(0.0, limit);
+    // Now is a place of its own to come to rest at.
+    final landing = to <= 0
+        ? null
+        : tunnelLanding(_moments, _depths, from: z, to: to, limit: limit);
+    _glide(landing?.depthIn(_depths).clamp(0.0, limit) ?? to);
+  }
+
+  /// Comes to rest on the memory next to the camera, if there is one.
+  void _settle() {
+    final z = cameraZ;
+    final limit = _depths.zOf(_limit);
+    final near = tunnelLanding(
+      _moments,
+      _depths,
+      from: z,
+      to: z,
+      limit: limit,
+      reach: _settleReach,
+    );
+    if (near != null) _glide(near.depthIn(_depths).clamp(0.0, limit));
+  }
+
+  /// Sets off so that the slowing travel ends at depth [z].
+  void _glide(double z) {
+    _velocity = (z - cameraZ) * flingDecay;
+    if (_velocity.abs() > _restSpeed) {
+      _heading = _velocity.sign;
+      _start();
+    } else {
+      _velocity = 0;
+    }
+    notifyListeners();
+  }
+
+  /// Flies through the whole year and back to now, slowing down for the
+  /// memories that mattered most.
+  void play() {
+    final limit = _target.zOf(maxTau);
+    final stops = [
+      for (final placed in tunnelRideStops(_moments, _target, limit: limit))
+        placed.depthIn(_target).clamp(0.0, limit),
+    ];
+    if (stops.isEmpty) return;
+    _fly(TunnelRide.throughYear(from: cameraZ, stops: stops, calm: _calm));
+  }
+
+  /// Flies back to now.
+  void goHome() => _fly(TunnelRide.home(from: cameraZ, calm: _calm));
+
+  void _fly(TunnelRide ride) {
+    _halt();
+    _ride = ride;
+    _rideTime = 0;
+    _hasTravelled = true;
+    _start();
+    notifyListeners();
+  }
+
+  /// The traveller takes over: a ride ends where it is, on the memory next to
+  /// it if there is one.
+  void stopRide() {
+    if (_ride == null) return;
+    _halt();
+    _settle();
+    notifyListeners();
+  }
+
+  /// Everything stands still, such as while a memory is read.
+  void stop() {
+    _halt();
+    notifyListeners();
+  }
+
+  /// The next memory further back that [play] would stop at. Null past the
+  /// last one.
+  TunnelPlacedMoment? get nextStop {
+    final limit = _depths.zOf(maxTau);
+    for (final placed in tunnelRideStops(_moments, _depths, limit: limit)) {
+      if (placed.depthIn(_depths).clamp(0.0, limit) > cameraZ + 0.05) {
+        return placed;
+      }
+    }
+    return null;
+  }
+
+  /// Goes to [placed] at once, or to now without one.
+  void jumpTo(TunnelPlacedMoment? placed) {
+    _halt();
+    _setTau(placed == null ? 0 : _depths.tauOf(placed.depthIn(_depths)));
+  }
+
+  void _halt() {
+    _ride = null;
+    _rideSpeed = 0;
+    _velocity = 0;
+    _push = 0;
+    _updateFast();
+  }
+
+  /// Takes in that the traveller moved [depth] by hand, so [speed] follows
+  /// every way to travel.
+  void _pushed(double depth) {
+    if (_reduceMotion || depth == 0) return;
+    _push = math.min(maxFlingSpeed, _push + _pushDecay * depth.abs());
+    _heading = depth.sign;
+    _updateFast();
+    _start();
+  }
+
+  void _updateFast() => _isFast = _ride != null
+      ? speed > _rideSlowSpeed
+      : speed > (_isFast ? _slowSpeed : _fastSpeed);
 
   /// Jumps to a place along the year strip: 1 is now, 0 a year ago.
   void jumpToFraction(double fraction) {
-    _velocity = 0;
+    _halt();
     final z = (1 - fraction.clamp(0.0, 1.0)) * _depths.total;
     _setTau(_depths.tauOf(z));
   }
@@ -171,6 +367,8 @@ class TunnelMotionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  double get _swayTarget => _calm ? 0 : 1;
+
   void _start() {
     if (_ticker.isActive) return;
     _lastTick = Duration.zero;
@@ -178,8 +376,9 @@ class TunnelMotionController extends ChangeNotifier {
   }
 
   void _stopIfIdle() {
-    final flinging = !_dragging && _velocity.abs() > _restSpeed;
-    if (!flinging && identical(_depths, _target)) _ticker.stop();
+    final moving = _ride != null || _velocity != 0 || _push != 0;
+    if (moving || _sway != _swayTarget || !identical(_depths, _target)) return;
+    _ticker.stop();
   }
 
   void _onTick(Duration elapsed) {
@@ -189,7 +388,7 @@ class TunnelMotionController extends ChangeNotifier {
     advance(math.min(_maxFrameSeconds, seconds));
   }
 
-  /// Advances the fling and the depth animation by [seconds]. The ticker
+  /// Advances everything that moves by [seconds]. The ticker
   /// calls this each frame; tests call it directly.
   @visibleForTesting
   void advance(double seconds) {
@@ -198,18 +397,40 @@ class TunnelMotionController extends ChangeNotifier {
       _depths = _depths.toward(_target, math.min(1, seconds * depthEase));
       changed = true;
     }
-    if (!_dragging && _velocity.abs() > _restSpeed) {
+    if (_sway != _swayTarget) {
+      final gap = _swayTarget - _sway;
+      _sway = gap.abs() < 0.001
+          ? _swayTarget
+          : _sway + gap * math.min(1, seconds * depthEase);
+      changed = true;
+    }
+    if (_ride case final ride?) {
+      _rideTime += seconds;
+      final before = _target.zOf(_tau);
+      final z = ride.depthAt(_rideTime);
+      _tau = _target.tauOf(z).clamp(0.0, _limit);
+      if (seconds > 0) _rideSpeed = (z - before).abs() / seconds;
+      if (z != before) _heading = (z - before).sign;
+      if (_rideTime >= ride.seconds) _halt();
+      changed = true;
+    } else if (_velocity != 0) {
       final before = _tau;
-      _tau = _depths.tauOf(cameraZ + _velocity * seconds).clamp(0.0, _limit);
-      _velocity *= math.exp(-flingDecay * seconds);
-      // Stop at an end only when heading out of the year, so a fling can
-      // still leave it.
-      if ((_tau <= 0 && _velocity < 0) || (_tau >= maxTau && _velocity > 0)) {
-        _velocity = 0;
-      }
+      // The exact distance of this frame, so a flick lands on the same spot
+      // at any frame rate.
+      final left = math.exp(-flingDecay * seconds);
+      final distance = _velocity * (1 - left) / flingDecay;
+      _tau = _depths.tauOf(cameraZ + distance).clamp(0.0, _limit);
+      _velocity *= left;
+      if (_velocity.abs() <= _restSpeed) _velocity = 0;
       if (_tau != before) _hasTravelled = true;
       changed = true;
     }
+    if (_push != 0) {
+      _push *= math.exp(-_pushDecay * seconds);
+      if (_push <= _restSpeed) _push = 0;
+      changed = true;
+    }
+    _updateFast();
     _stopIfIdle();
     if (changed) notifyListeners();
   }

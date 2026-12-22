@@ -19074,6 +19074,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timelineTranscriptMissing => 'Not transcribed';
 
   @override
+  String get timeTunnelBackToToday => 'Back to today';
+
+  @override
+  String get timeTunnelCalm => 'Calm';
+
+  @override
   String get timeTunnelEmpty =>
       'This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.';
 
@@ -19081,12 +19087,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelHint => 'Pull down to drift back';
 
   @override
+  String get timeTunnelKeepQuiet => 'Keep this quiet';
+
+  @override
   String get timeTunnelLoadError =>
       'The year could not be read on this device.';
 
   @override
   String get timeTunnelMarkNote =>
-      'A mark changes how much room a memory takes in memory time.';
+      'A memory that mattered gets more room. A quiet one stays a point of light until you tap it.';
 
   @override
   String get timeTunnelMattered => 'This one mattered';
@@ -19098,7 +19107,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelModeMemory => 'Memory';
 
   @override
-  String get timeTunnelShrink => 'Shrink this';
+  String get timeTunnelNextMemory => 'Next memory';
+
+  @override
+  String get timeTunnelPlay => 'Play my year';
+
+  @override
+  String get timeTunnelQuieted =>
+      'Kept quiet. It stays a point of light until you tap it.';
+
+  @override
+  String get timeTunnelQuietMemory => 'Quiet memory';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

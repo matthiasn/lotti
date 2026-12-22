@@ -150,7 +150,7 @@ void main() {
   });
 
   test('withMark sets one mark and keeps everything else', () {
-    final sources = penguinTunnelSources(marks: {'snow': TunnelMark.shrink});
+    final sources = penguinTunnelSources(marks: {'snow': TunnelMark.quiet});
     final marked = sources
         .withMark('liftoff', TunnelMark.mattered)
         .withMark('snow', TunnelMark.none);
@@ -158,7 +158,7 @@ void main() {
       'snow': TunnelMark.none,
       'liftoff': TunnelMark.mattered,
     });
-    expect(sources.marks, {'snow': TunnelMark.shrink});
+    expect(sources.marks, {'snow': TunnelMark.quiet});
     expect(marked.now, sources.now);
     expect(marked.projects, same(sources.projects));
     expect(marked.people, same(sources.people));
@@ -640,7 +640,7 @@ void main() {
 
       test('"Shrink this" makes its moment count for little', () {
         final year = buildTunnelYear(
-          sources.withMark('market', TunnelMark.shrink),
+          sources.withMark('market', TunnelMark.quiet),
         );
         expect(year.weeks[0].unmarkedWeight, closeTo(1.28, 1e-12));
         expect(year.weeks[0].weight, closeTo(0.78, 1e-12));

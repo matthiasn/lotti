@@ -31733,6 +31733,18 @@ abstract class AppLocalizations {
   /// **'Not transcribed'**
   String get timelineTranscriptMissing;
 
+  /// No description provided for @timeTunnelBackToToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to today'**
+  String get timeTunnelBackToToday;
+
+  /// No description provided for @timeTunnelCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get timeTunnelCalm;
+
   /// No description provided for @timeTunnelEmpty.
   ///
   /// In en, this message translates to:
@@ -31745,6 +31757,12 @@ abstract class AppLocalizations {
   /// **'Pull down to drift back'**
   String get timeTunnelHint;
 
+  /// No description provided for @timeTunnelKeepQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this quiet'**
+  String get timeTunnelKeepQuiet;
+
   /// No description provided for @timeTunnelLoadError.
   ///
   /// In en, this message translates to:
@@ -31754,7 +31772,7 @@ abstract class AppLocalizations {
   /// No description provided for @timeTunnelMarkNote.
   ///
   /// In en, this message translates to:
-  /// **'A mark changes how much room a memory takes in memory time.'**
+  /// **'A memory that mattered gets more room. A quiet one stays a point of light until you tap it.'**
   String get timeTunnelMarkNote;
 
   /// No description provided for @timeTunnelMattered.
@@ -31775,11 +31793,29 @@ abstract class AppLocalizations {
   /// **'Memory'**
   String get timeTunnelModeMemory;
 
-  /// No description provided for @timeTunnelShrink.
+  /// No description provided for @timeTunnelNextMemory.
   ///
   /// In en, this message translates to:
-  /// **'Shrink this'**
-  String get timeTunnelShrink;
+  /// **'Next memory'**
+  String get timeTunnelNextMemory;
+
+  /// No description provided for @timeTunnelPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play my year'**
+  String get timeTunnelPlay;
+
+  /// No description provided for @timeTunnelQuieted.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept quiet. It stays a point of light until you tap it.'**
+  String get timeTunnelQuieted;
+
+  /// No description provided for @timeTunnelQuietMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet memory'**
+  String get timeTunnelQuietMemory;
 
   /// No description provided for @timeTunnelStepsPerDay.
   ///

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/semantics.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
@@ -6,6 +8,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The face of a moment up close: a date or kind line, the title and one
@@ -20,6 +23,8 @@ class TunnelCard extends StatelessWidget {
     required this.order,
     required this.whenLine,
     required this.onTap,
+    required this.onQuiet,
+    this.words = kAlwaysCompleteAnimation,
     this.loadPhoto = true,
     this.chosen = false,
     super.key,
@@ -40,19 +45,26 @@ class TunnelCard extends StatelessWidget {
   final String whenLine;
   final VoidCallback onTap;
 
+  /// Keeps the memory quiet, or lets it speak again.
+  final VoidCallback onQuiet;
+
+  /// How much of the words on a photo shows: none while travelling fast.
+  final Animation<double> words;
+
   @override
   Widget build(BuildContext context) {
     // The scene is dark whatever the app theme, and so are its cards.
     const tokens = dsTokensDark;
     final moment = placed.moment;
     final photo = moment.photoPath;
+    if (moment.isQuiet) return _quiet(context, tokens);
     final radius = BorderRadius.circular(tokens.radii.m);
     final glass = Color.lerp(
       tokens.colors.background.level01,
       placed.color,
       moment.isSummary ? 0.2 : 0.1,
     )!;
-    final words = Padding(
+    final face = Padding(
       padding: EdgeInsets.symmetric(
         horizontal: tokens.spacing.step4,
         vertical: tokens.spacing.step3,
@@ -67,8 +79,13 @@ class TunnelCard extends StatelessWidget {
       selected: chosen,
       excludeSemantics: true,
       onTap: onTap,
+      customSemanticsActions: {
+        CustomSemanticsAction(label: context.messages.timeTunnelKeepQuiet):
+            onQuiet,
+      },
       child: GestureDetector(
         onTap: onTap,
+        onLongPress: onQuiet,
         child: Container(
           width: placed.cardSize.width,
           height: photo == null ? null : placed.cardSize.height,
@@ -94,29 +111,32 @@ class TunnelCard extends StatelessWidget {
             ],
           ),
           child: photo == null
-              ? words
+              ? face
               : Stack(
                   fit: StackFit.expand,
                   children: [
                     if (loadPhoto) TunnelPhoto(path: photo),
-                    Align(
-                      alignment: Alignment.bottomCenter,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              TunnelSceneHues.space.withValues(alpha: 0),
-                              TunnelSceneHues.space.withValues(alpha: 0.72),
-                              TunnelSceneHues.space.withValues(alpha: 0.9),
-                            ],
-                            stops: const [0, 0.45, 1],
+                    FadeTransition(
+                      opacity: words,
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                TunnelSceneHues.space.withValues(alpha: 0),
+                                TunnelSceneHues.space.withValues(alpha: 0.72),
+                                TunnelSceneHues.space.withValues(alpha: 0.9),
+                              ],
+                              stops: const [0, 0.45, 1],
+                            ),
                           ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.only(top: tokens.spacing.step5),
-                          child: words,
+                          child: Padding(
+                            padding: EdgeInsets.only(top: tokens.spacing.step5),
+                            child: face,
+                          ),
                         ),
                       ),
                     ),
@@ -126,7 +146,38 @@ class TunnelCard extends StatelessWidget {
       ),
     );
   }
+
+  /// Nothing to see but the point of light the painter draws, and nothing to
+  /// read or hear but that a memory is here.
+  Widget _quiet(BuildContext context, DsTokens tokens) => Semantics(
+    button: true,
+    label: '${context.messages.timeTunnelQuietMemory}, $whenLine',
+    sortKey: OrdinalSortKey(order.toDouble()),
+    selected: chosen,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: tunnelQuietTarget,
+        height: tunnelQuietTarget,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: chosen
+              ? Border.all(
+                  color: tokens.colors.interactive.enabled,
+                  width: tokens.spacing.step1,
+                )
+              : null,
+        ),
+      ),
+    ),
+  );
 }
+
+/// The side of the space that takes a tap on a quiet memory.
+const double tunnelQuietTarget = kMinInteractiveDimension;
 
 class _Words extends StatelessWidget {
   const new({
@@ -143,7 +194,6 @@ class _Words extends StatelessWidget {
   Widget build(BuildContext context) {
     const tokens = dsTokensDark;
     final styles = tokens.typography.styles;
-    final onPhoto = moment.photoPath != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -191,7 +241,7 @@ class _Words extends StatelessWidget {
           SizedBox(height: tokens.spacing.step1),
           Text(
             moment.cue,
-            maxLines: onPhoto ? 1 : 2,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: styles.others.caption.copyWith(
               color: tokens.colors.text.mediumEmphasis,
@@ -215,6 +265,8 @@ class TunnelCardLayer extends StatelessWidget {
     required this.motion,
     required this.whenLineFor,
     required this.onOpen,
+    required this.onQuiet,
+    this.words = kAlwaysCompleteAnimation,
     this.chosenId,
     super.key,
   });
@@ -226,6 +278,10 @@ class TunnelCardLayer extends StatelessWidget {
   final TunnelMotionController motion;
   final String Function(TunnelMoment moment) whenLineFor;
   final ValueChanged<TunnelPlacedMoment> onOpen;
+  final ValueChanged<TunnelPlacedMoment> onQuiet;
+
+  /// How much of the words on the photos shows.
+  final Animation<double> words;
 
   @override
   Widget build(BuildContext context) {
@@ -244,6 +300,8 @@ class TunnelCardLayer extends StatelessWidget {
               chosen: placed.moment.id == chosenId,
               whenLine: whenLineFor(placed.moment),
               onTap: () => onOpen(placed),
+              onQuiet: () => onQuiet(placed),
+              words: words,
             ),
           ),
       ],
@@ -277,7 +335,11 @@ class _NearCardState extends State<_NearCard> {
     if (widget.placed.moment.photoPath == null) return false;
     final motion = widget.motion;
     final r = widget.placed.depthIn(motion.depths) - motion.cameraZ;
-    return r > -tunnelEyeDistance && r < tunnelFarDepth / 2;
+    // Further ahead the faster it goes, so a photo is there in time.
+    final early = math.min(tunnelFarDepth / 2, motion.speed);
+    final back = motion.heading > 0;
+    return r > -tunnelEyeDistance - (back ? 0 : early) &&
+        r < tunnelFarDepth / 2 + (back ? early : 0);
   }
 
   void _check() {
@@ -322,7 +384,11 @@ class TunnelCardFlowDelegate extends FlowDelegate {
 
   @override
   BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
-      BoxConstraints.tightFor(width: scene.moments[i].cardSize.width);
+      BoxConstraints.tightFor(
+        width: scene.moments[i].moment.isQuiet
+            ? tunnelQuietTarget
+            : scene.moments[i].cardSize.width,
+      );
 
   @override
   void paintChildren(FlowPaintingContext context) {
@@ -332,9 +398,20 @@ class TunnelCardFlowDelegate extends FlowDelegate {
       TunnelProjection(
         size: context.size,
         cameraZ: depths.zOf(motion.tau),
+        sway: motion.sway,
       ),
       depths,
     );
+    for (final (index, placed) in scene.moments.indexed) {
+      final at = layout[placed.moment.id];
+      if (!tunnelIsQuietPoint(placed, at)) continue;
+      final size = context.getChildSize(index)!;
+      final corner = at!.centre - size.center(Offset.zero);
+      context.paintChild(
+        index,
+        transform: Matrix4.translationValues(corner.dx, corner.dy, 0),
+      );
+    }
     final visible = [
       for (final (index, placed) in scene.moments.indexed)
         if (layout[placed.moment.id] case final at? when tunnelIsCard(at))

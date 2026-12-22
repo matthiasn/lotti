@@ -64,7 +64,7 @@ const _$EntryFlagEnumMap = {
 
 const _$MemoryMarkEnumMap = {
   MemoryMark.mattered: 'mattered',
-  MemoryMark.shrink: 'shrink',
+  MemoryMark.quiet: 'quiet',
 };
 
 _ImageData _$ImageDataFromJson(Map<String, dynamic> json) => _ImageData(

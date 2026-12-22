@@ -19359,6 +19359,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timelineTranscriptMissing => 'Não transcrito';
 
   @override
+  String get timeTunnelBackToToday => 'Voltar a hoje';
+
+  @override
+  String get timeTunnelCalm => 'Calmo';
+
+  @override
   String get timeTunnelEmpty =>
       'Este ano ainda é espaço escuro e aberto. Os eventos que registares, o tempo que dedicares a um projeto e os check-ins com pessoas vão iluminá-lo.';
 
@@ -19366,12 +19372,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTunnelHint => 'Puxa para baixo para recuar no tempo';
 
   @override
+  String get timeTunnelKeepQuiet => 'Manter em silêncio';
+
+  @override
   String get timeTunnelLoadError =>
       'Não foi possível ler o ano neste dispositivo.';
 
   @override
   String get timeTunnelMarkNote =>
-      'Uma marca muda o espaço que uma memória ocupa no tempo da memória.';
+      'Uma memória importante ganha mais espaço. Uma em silêncio fica como um ponto de luz até tocares nela.';
 
   @override
   String get timeTunnelMattered => 'Isto foi importante';
@@ -19383,7 +19392,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTunnelModeMemory => 'Memória';
 
   @override
-  String get timeTunnelShrink => 'Encolher isto';
+  String get timeTunnelNextMemory => 'Próxima memória';
+
+  @override
+  String get timeTunnelPlay => 'Reproduzir o meu ano';
+
+  @override
+  String get timeTunnelQuieted =>
+      'Em silêncio: fica como um ponto de luz até tocares nela.';
+
+  @override
+  String get timeTunnelQuietMemory => 'Memória em silêncio';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

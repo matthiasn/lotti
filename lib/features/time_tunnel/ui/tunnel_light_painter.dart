@@ -64,19 +64,27 @@ class TunnelLightPainter extends CustomPainter {
     required this.motion,
     required this.style,
     required this.labels,
-  }) : super(repaint: motion);
+    this.words = kAlwaysCompleteAnimation,
+  }) : super(repaint: Listenable.merge([motion, words]));
 
   final TunnelScene scene;
   final TunnelMotionController motion;
   final TunnelStyle style;
   final TunnelLabels labels;
 
+  /// How much of the names and months shows: none while travelling fast.
+  final Animation<double> words;
+
   @override
   void paint(Canvas canvas, Size size) {
     final depths = motion.depths;
     final tau = motion.tau;
     final cameraZ = depths.zOf(tau);
-    final projection = TunnelProjection(size: size, cameraZ: cameraZ);
+    final projection = TunnelProjection(
+      size: size,
+      cameraZ: cameraZ,
+      sway: motion.sway,
+    );
 
     canvas
       ..save()
@@ -336,7 +344,10 @@ class TunnelLightPainter extends CustomPainter {
     final paint = Paint()
       ..blendMode = BlendMode.plus
       ..strokeCap = StrokeCap.round;
-    final streak = 0.03 + math.min(0.9, motion.speed * 0.06);
+    final streak = 0.03 + math.min(0.9, motion.streakSpeed * 0.06);
+    // At speed the dust clears the edges of the view, where motion is felt
+    // the most.
+    final rush = math.min(1, motion.streakSpeed / 8);
     for (final mote in TunnelScene.motes) {
       final r = mote.z - projection.cameraZ;
       if (r < tunnelNearDepth || r > tunnelFarDepth) continue;
@@ -346,6 +357,10 @@ class TunnelLightPainter extends CustomPainter {
       final q = projection.projectWall(mote.x, mote.y, mote.z);
       if (q.x < -6 || q.x > size.width + 6) continue;
       if (q.y < -6 || q.y > size.height + 6) continue;
+      final out = math.max(
+        (2 * q.x / size.width - 1).abs(),
+        (2 * q.y / size.height - 1).abs(),
+      );
       final tail = projection.projectWall(mote.x, mote.y, mote.z + streak);
       final tint = Color.lerp(
         _seasonAt(depths, mote.z).crest,
@@ -358,7 +373,11 @@ class TunnelLightPainter extends CustomPainter {
           3.2,
         )
         ..color = tint.withValues(
-          alpha: ((0.35 + 0.5 * level) * tunnelFade(r)).clamp(0.0, 1.0),
+          alpha:
+              ((0.35 + 0.5 * level) *
+                      tunnelFade(r) *
+                      (1 - rush * tunnelSmoothStep((out - 0.6) / 0.4)))
+                  .clamp(0.0, 1.0),
         );
       canvas.drawLine(Offset(q.x, q.y), Offset(tail.x, tail.y), paint);
     }
@@ -547,7 +566,7 @@ class TunnelLightPainter extends CustomPainter {
         Offset(q.x, q.y),
         alignment: Alignment.center,
         scale: (7 + 8 * q.scale).clamp(8.0, 15.0) / base,
-        opacity: 0.85 * _wallFade(r),
+        opacity: 0.85 * _wallFade(r) * words.value,
       );
     }
   }
@@ -609,11 +628,7 @@ class TunnelLightPainter extends CustomPainter {
       for (final placed in scene.moments)
         if (layout[placed.moment.id] case final at? when tunnelIsCard(at))
           (
-            rect: Rect.fromCenter(
-              center: at.centre,
-              width: placed.cardSize.width * at.scale,
-              height: placed.cardSize.height * at.scale,
-            ),
+            rect: tunnelCardRect(placed, at),
             opacity: at.opacity,
           ),
     ];
@@ -665,7 +680,10 @@ class TunnelLightPainter extends CustomPainter {
         Offset(start, rect.center.dy),
         alignment: onLeft ? Alignment.centerRight : Alignment.centerLeft,
         opacity:
-            0.95 * free * tunnelSmoothStep((light - tunnelNameThreshold) / 0.1),
+            0.95 *
+            free *
+            words.value *
+            tunnelSmoothStep((light - tunnelNameThreshold) / 0.1),
       );
     }
   }
@@ -729,5 +747,6 @@ class TunnelLightPainter extends CustomPainter {
       oldDelegate.scene != scene ||
       oldDelegate.style != style ||
       oldDelegate.labels != labels ||
+      oldDelegate.words != words ||
       oldDelegate.motion != motion;
 }

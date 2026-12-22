@@ -11,7 +11,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Turns the card of [placed] to face the reader: its full text, and the
-/// two marks that give the memory more or less room. [mark] is the mark as
+/// two marks: that it mattered, or that it is to be kept quiet. [mark] is the mark as
 /// the year has it; [onMark] asks for another and answers once it is saved or
 /// taken back. The week stretches behind the card.
 Future<void> showTunnelOpenedCard(
@@ -177,8 +177,8 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                                 context.messages.timeTunnelMattered,
                               ),
                               _markButton(
-                                TunnelMark.shrink,
-                                context.messages.timeTunnelShrink,
+                                TunnelMark.quiet,
+                                context.messages.timeTunnelKeepQuiet,
                               ),
                               DesignSystemButton(
                                 label: MaterialLocalizations.of(

@@ -13050,14 +13050,20 @@
   "@timelineTranscriptMissing": {
     "description": "Timeline label for a recording that was never picked up for transcription — no job ran and none failed"
   },
+  "timeTunnelBackToToday": "Back to today",
+  "timeTunnelCalm": "Calm",
   "timeTunnelEmpty": "This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.",
   "timeTunnelHint": "Pull down to drift back",
+  "timeTunnelKeepQuiet": "Keep this quiet",
   "timeTunnelLoadError": "The year could not be read on this device.",
-  "timeTunnelMarkNote": "A mark changes how much room a memory takes in memory time.",
+  "timeTunnelMarkNote": "A memory that mattered gets more room. A quiet one stays a point of light until you tap it.",
   "timeTunnelMattered": "This one mattered",
   "timeTunnelModeCalendar": "Calendar",
   "timeTunnelModeMemory": "Memory",
-  "timeTunnelShrink": "Shrink this",
+  "timeTunnelNextMemory": "Next memory",
+  "timeTunnelPlay": "Play my year",
+  "timeTunnelQuieted": "Kept quiet. It stays a point of light until you tap it.",
+  "timeTunnelQuietMemory": "Quiet memory",
   "timeTunnelStepsPerDay": "{steps} steps a day",
   "@timeTunnelStepsPerDay": {
     "placeholders": {

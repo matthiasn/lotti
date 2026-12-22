@@ -36,7 +36,7 @@ TunnelPlacedMoment _placed({
 );
 
 final Finder _mattered = find.byKey(const ValueKey('timeTunnelMark_mattered'));
-final Finder _shrink = find.byKey(const ValueKey('timeTunnelMark_shrink'));
+final Finder _shrink = find.byKey(const ValueKey('timeTunnelMark_quiet'));
 
 /// A perspective transform: the card turning to face the reader.
 final Finder _turning = find.byWidgetPredicate(
@@ -174,7 +174,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(_shrink);
     await tester.pump();
-    expect(marks, [TunnelMark.shrink]);
+    expect(marks, [TunnelMark.quiet]);
   });
 
   testWidgets('follows a mark that changes while the card is open', (
@@ -218,7 +218,7 @@ void main() {
 
     await tester.tap(_shrink);
     await tester.pump();
-    expect(marks, [TunnelMark.shrink]);
+    expect(marks, [TunnelMark.quiet]);
     expect(variant(tester, _shrink), DesignSystemButtonVariant.primary);
     expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
   });
@@ -228,7 +228,7 @@ void main() {
   ) async {
     // Regression: the card kept showing the unsaved mark as chosen, so the
     // next tap on it sent "none" instead of trying again.
-    await open(tester, _placed(mark: TunnelMark.shrink));
+    await open(tester, _placed(mark: TunnelMark.quiet));
     save = () async => false;
 
     await tester.tap(_mattered);
@@ -267,7 +267,7 @@ void main() {
     await tester.pump();
     await tester.tap(_shrink);
     await tester.pump();
-    expect(marks, [TunnelMark.mattered, TunnelMark.shrink]);
+    expect(marks, [TunnelMark.mattered, TunnelMark.quiet]);
   });
 
   testWidgets('a save that ends after the card closed is ignored', (
@@ -287,7 +287,7 @@ void main() {
   });
 
   testWidgets('says which mark is on to a screen reader', (tester) async {
-    await open(tester, _placed(mark: TunnelMark.shrink));
+    await open(tester, _placed(mark: TunnelMark.quiet));
     Tristate toggled(Finder button) => tester
         .getSemantics(
           find.ancestor(of: button, matching: find.byType(Semantics)).first,
