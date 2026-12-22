@@ -38,14 +38,22 @@ void main() {
   );
 
   group('DesignSystemTextInput', () {
-    for (final focused in [false, true]) {
+    for (final (focused, size) in [
+      (false, DesignSystemTextInputSize.medium),
+      (true, DesignSystemTextInputSize.medium),
+      // Shorter than a phone's minimum tap target, which may not push the
+      // action off its centre either.
+      (false, DesignSystemTextInputSize.small),
+    ]) {
       testWidgets(
-        'a rounded field seats its emphasized action a step2 clear of the '
-        'border it sees, ${focused ? 'thickened in focus' : 'at rest'}',
+        'a ${size.name} rounded field seats its emphasized action a step2 '
+        'clear of the border it sees, '
+        '${focused ? 'thickened in focus' : 'at rest'}',
         (tester) async {
           await _pumpInput(
             tester,
             DesignSystemTextInput(
+              size: size,
               autofocus: focused,
               emphasizeTrailingIcon: true,
               trailingIcon: LottiIcons.link,
@@ -78,7 +86,12 @@ void main() {
               matching: find.byType(Material),
             ),
           );
-          expect(field.height, tokens.spacing.step9);
+          expect(
+            field.height,
+            size == DesignSystemTextInputSize.small
+                ? tokens.spacing.step8
+                : tokens.spacing.step9,
+          );
           expect(
             fill,
             Rect.fromLTRB(
@@ -90,6 +103,9 @@ void main() {
             reason: 'the same clear gap to the border on every side',
           );
         },
+        // Desktop platforms pack Material controls tighter, which moved the
+        // action in its slot there while phones looked right.
+        variant: TargetPlatformVariant.all(),
       );
     }
 
