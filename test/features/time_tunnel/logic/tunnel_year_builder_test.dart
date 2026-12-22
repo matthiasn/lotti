@@ -726,11 +726,13 @@ void main() {
       test('leaves today out of the average: it is not over yet', () {
         final year = buildTunnelYear(
           TunnelSources(
-            now: DateTime(2026, 12, 22, 18),
+            // As the repository has it: the start of tomorrow, and days
+            // keyed as midnight UTC.
+            now: DateTime(2026, 12, 23),
             goalByDay: {
-              DateTime(2026, 12, 20): 8000,
-              DateTime(2026, 12, 21): 6000,
-              DateTime(2026, 12, 22): 400,
+              DateTime.utc(2026, 12, 20): 8000,
+              DateTime.utc(2026, 12, 21): 6000,
+              DateTime.utc(2026, 12, 22): 400,
             },
           ),
         );

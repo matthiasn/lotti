@@ -68,6 +68,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   /// The oldest memory leaves slowly: it is the end of the ride.
   static final Duration _rideEndPace = MotionDurations.long2 * 2;
+
+  /// While the end of a ride fades to dark: a touch still keeps the traveller
+  /// there.
+  bool _rideEnding = false;
   bool _reduceMotion = false;
 
   /// Whether a screen reader is on: nothing hides, and nothing flies.
@@ -115,6 +119,13 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   }
 
   void _onMotion() {
+    if (_rideEnding && !_motion.isRiding) {
+      _rideEnding = false;
+      // Taken over before it was dark: stay here.
+      if (_veil.status == AnimationStatus.forward) {
+        _veil.animateBack(0, duration: MotionDurations.medium2);
+      }
+    }
     final still = _spoken || !_motion.isFast;
     _show(_words, still);
     _show(_controls, still && !_motion.isRiding);
@@ -191,6 +202,11 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   }
 
   bool get _stepwise => _reduceMotion || _spoken;
+
+  void _endRide() {
+    _rideEnding = true;
+    _stepTo(null, pace: _rideEndPace);
+  }
 
   /// Goes to [placed], or to now without one, through a moment of dark.
   Future<void> _stepTo(
@@ -536,9 +552,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                         TunnelActions(
                           motion: _motion,
                           stepwise: _stepwise,
-                          onPlay: () => _motion.play(
-                            onEnd: () => _stepTo(null, pace: _rideEndPace),
-                          ),
+                          onPlay: () => _motion.play(onEnd: _endRide),
                           onNext: () => _stepTo(_motion.nextStop),
                           onHome: () => _stepTo(null),
                           onCalm: ref.read(tunnelCalmProvider.notifier).toggle,

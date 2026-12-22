@@ -861,6 +861,37 @@ void main() {
     expect(find.text('Play my year').hitTestable(), findsOneWidget);
   });
 
+  testWidgets('a touch while the end of the ride fades keeps the traveller '
+      'there', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Play my year'));
+    await tester.pump();
+    final motion = layer(tester).motion;
+    // The veil is the only thing that runs once the oldest is reached.
+    final oldest = layer(tester).scene.moments
+        .where((placed) => !placed.moment.isSummary)
+        .last;
+    final end = motion.depths.tauOf(oldest.depthIn(motion.depths));
+    for (var i = 0; i < 1400 && (motion.tau - end).abs() > 1e-9; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await fly(tester, 0.4);
+    expect(motion.isRiding, isTrue);
+
+    await tester.tapAt(const Offset(195, 60));
+    await tester.pumpAndSettle();
+    expect(motion.isRiding, isFalse);
+    expect(motion.tau, closeTo(end, 1e-6));
+    expect(controls(tester), 1);
+    expect(find.text('Back to today').hitTestable(), findsOneWidget);
+    final veil = tester.widget<FadeTransition>(
+      find.byWidgetPredicate(
+        (widget) => widget is FadeTransition && widget.child is ColoredBox,
+      ),
+    );
+    expect(veil.opacity.value, 0);
+  });
+
   testWidgets('a touch or any key takes over from a ride', (tester) async {
     for (final takeOver in <Future<void> Function()>[
       () => tester.tapAt(const Offset(195, 60)),

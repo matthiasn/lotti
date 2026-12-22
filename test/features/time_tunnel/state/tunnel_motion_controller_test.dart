@@ -611,6 +611,23 @@ void main() {
       expect(ends, 0);
     });
 
+    testWidgets('a ride that is over leaves nothing behind for the wheel', (
+      tester,
+    ) async {
+      // Regression: its stops stayed cards while all others became points.
+      withMemories(tester)
+        ..play(onEnd: () {})
+        ..jumpTo(null);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 6; i++) {
+        motion.travel(1);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(motion.isFast, isTrue);
+      expect(motion.focus!.ids, isEmpty);
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('a fast flick shows only the memory it lands on', (
       tester,
     ) async {

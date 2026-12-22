@@ -370,6 +370,8 @@ class TunnelMotionController extends ChangeNotifier {
   /// every way to travel.
   void _pushed(double depth) {
     if (_reduceMotion || depth == 0) return;
+    // The stops of a ride that is over mean nothing to a new movement.
+    if (_others == 1) _stops = const {};
     _push = math.min(maxFlingSpeed, _push + _pushDecay * depth.abs());
     _heading = depth.sign;
     _updateFast();

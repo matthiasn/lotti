@@ -680,6 +680,8 @@ void main() {
     await save(_steps('s2', DateTime(2026, 12, 20, 21), 9000));
     await save(_steps('s3', DateTime(2026, 12, 19, 21), 7000));
     await save(_steps('s4', DateTime(2025, 6), 12345));
+    // Today, which is not over.
+    await save(_steps('s5', _today, 400));
 
     final sources = await repository.load(_today);
 
@@ -687,6 +689,7 @@ void main() {
     expect(sources.goalByDay, {
       DateTime.utc(2026, 12, 20): 9000,
       DateTime.utc(2026, 12, 19): 7000,
+      DateTime.utc(_today.year, _today.month, _today.day): 400,
     });
     final year = buildTunnelYear(sources);
     expect(year.weeks[0].goalValue, 8000);

@@ -484,8 +484,7 @@ TunnelJoin _join(
 }
 
 /// Weekly average a day of the scene goal, without today, which is not over,
-/// and its level against a strong week,
-/// the 90th percentile of the year.
+/// and its level against a strong week, the 90th percentile of the year.
 ({List<double> levels, List<double?> values}) _weeklyGoal(
   Map<DateTime, num> byDay,
   DateTime now,
@@ -495,9 +494,10 @@ TunnelJoin _join(
   final days = List<int>.filled(weekCount, 0);
   for (final entry in byDay.entries) {
     final day = entry.key;
-    if (day == DateTime(now.year, now.month, now.day)) continue;
     // Noon of the calendar day, so a day never straddles two weeks.
     final noon = DateTime(day.year, day.month, day.day, 12);
+    // [now] is the start of tomorrow, so this is today.
+    if (now.difference(noon).inHours < 24) continue;
     final week =
         (now.difference(noon).inMicroseconds /
                 (7 * Duration.microsecondsPerDay))
