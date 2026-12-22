@@ -19,6 +19,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
+import '../../../test_utils/screenshot_harness.dart';
 import '../test_utils.dart';
 
 /// What the fake controller answers and what it was asked to save.
@@ -56,6 +57,8 @@ class _FakeYearController extends TunnelYearController {
 const _phone = Size(390, 844);
 
 void main() {
+  setUpAll(loadAppFonts);
+
   late _Year year;
   late ProviderContainer container;
 
@@ -271,6 +274,39 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(TunnelOpenedCard), findsNothing);
+  });
+
+  testWidgets('Enter on a focused button presses it, not the card in front', (
+    tester,
+  ) async {
+    await pump(tester);
+    // Something is in front to open.
+    await tester.drag(find.byType(TimeTunnelPage), const Offset(0, 380));
+    await tester.pumpAndSettle();
+    Focus.of(
+      tester.element(find.text('Calendar').hitTestable().first),
+    ).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(TunnelOpenedCard), findsNothing);
+    expect(
+      tester.widget<TunnelCardLayer>(find.byType(TunnelCardLayer)).motion.mode,
+      TunnelTimeMode.calendar,
+    );
+  });
+
+  testWidgets('an open card follows the mark the year has', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Winter market with Pebble'));
+    await tester.pumpAndSettle();
+    final card = tester.widget<TunnelOpenedCard>(find.byType(TunnelOpenedCard));
+    expect(card.mark.value, TunnelMark.none);
+    container.read(tunnelYearControllerProvider.notifier).state = AsyncData(
+      penguinTunnelYear(marks: {'market': TunnelMark.mattered}),
+    );
+    await tester.pump();
+    expect(card.mark.value, TunnelMark.mattered);
   });
 
   testWidgets('Enter and Space open the card in front', (tester) async {

@@ -46,6 +46,9 @@ final Finder _turning = find.byWidgetPredicate(
 void main() {
   late List<TunnelMark> marks;
 
+  /// The mark as the year has it: changed at once, back when not saved.
+  late ValueNotifier<TunnelMark> stored;
+
   /// What the save of the next mark answers; set per test.
   late Future<bool> Function() save;
 
@@ -54,8 +57,12 @@ void main() {
     TunnelPlacedMoment placed, {
     bool reduceMotion = false,
     bool settle = true,
+    Size size = const Size(390, 780),
+    double textScale = 1,
   }) async {
     marks = [];
+    stored = ValueNotifier(placed.moment.mark);
+    addTearDown(stored.dispose);
     save = () async => true;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -65,10 +72,15 @@ void main() {
               onPressed: () => showTunnelOpenedCard(
                 context,
                 placed: placed,
+                mark: stored,
                 kindLine: 'Ice shelf expedition · November 5, 2026',
-                onMark: (mark) {
+                onMark: (mark) async {
                   marks.add(mark);
-                  return save();
+                  final before = stored.value;
+                  stored.value = mark;
+                  final saved = await save();
+                  if (!saved) stored.value = before;
+                  return saved;
                 },
               ),
               child: const Text('open'),
@@ -77,7 +89,8 @@ void main() {
         ),
         theme: ThemeData.light(),
         mediaQueryData: MediaQueryData(
-          size: const Size(390, 780),
+          size: size,
+          textScaler: TextScaler.linear(textScale),
           disableAnimations: reduceMotion,
         ),
       ),
@@ -120,12 +133,9 @@ void main() {
   testWidgets('an event with a cover opens under its photo, on any screen', (
     tester,
   ) async {
-    addTearDown(tester.view.reset);
     for (final size in [const Size(390, 844), const Size(700, 360)]) {
-      tester.view
-        ..physicalSize = size
-        ..devicePixelRatio = 1;
-      await open(tester, _placed(photoPath: '/nowhere/seals.jpg'));
+      await open(tester, _placed(photoPath: '/nowhere/seals.jpg'), size: size);
+      expect(tester.getSize(find.byType(Scaffold)), size);
       final photo = tester.getRect(find.byType(TunnelPhoto));
       final title = tester.getRect(find.text('The far shelf at sunrise'));
       expect(photo.height, greaterThan(40), reason: '$size');
@@ -144,8 +154,41 @@ void main() {
     await tester.pumpAndSettle();
 
     await open(tester, _placed(body: null, cue: ''));
-    expect(find.byType(SingleChildScrollView), findsNothing);
     expect(find.text('The far shelf at sunrise'), findsOneWidget);
+    expect(find.text(''), findsNothing);
+  });
+
+  testWidgets('on a short screen with large text everything can be reached', (
+    tester,
+  ) async {
+    // Regression: only the body scrolled, so a tall title pushed the marks
+    // off the card.
+    await open(
+      tester,
+      _placed(photoPath: '/nowhere/seals.jpg'),
+      size: const Size(700, 320),
+      textScale: 2,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(_shrink);
+    await tester.pumpAndSettle();
+    await tester.tap(_shrink);
+    await tester.pump();
+    expect(marks, [TunnelMark.shrink]);
+  });
+
+  testWidgets('follows a mark that changes while the card is open', (
+    tester,
+  ) async {
+    // Regression: opened again during a save that then failed, the card kept
+    // the unsaved mark, and a tap on it sent "none" instead of a retry.
+    await open(tester, _placed(mark: TunnelMark.mattered));
+    stored.value = TunnelMark.none;
+    await tester.pump();
+    expect(variant(tester, _mattered), DesignSystemButtonVariant.outlined);
+    await tester.tap(_mattered);
+    await tester.pump();
+    expect(marks, [TunnelMark.mattered]);
   });
 
   testWidgets('a mark is set with one tap and taken back with another', (

@@ -68,6 +68,10 @@ class TunnelMotionController extends ChangeNotifier {
     math.max(0, _depths.total - _farMargin * tunnelCalendarWeekDepth),
   );
 
+  /// Where travel stops. A mode switch can bring [maxTau] nearer than the
+  /// date in focus; that date then stays reachable until it is left.
+  double get _limit => math.max(maxTau, _tau);
+
   /// Whether the traveller has moved yet; the hint leaves once they have.
   bool get hasTravelled => _hasTravelled;
 
@@ -88,11 +92,11 @@ class TunnelMotionController extends ChangeNotifier {
     if (_reduceMotion == value) return;
     _reduceMotion = value;
     if (!value) return;
+    // A fling that stops takes its dust streaks with it.
+    final redraw = speed > 0 || !identical(_depths, _target);
     _velocity = 0;
-    if (!identical(_depths, _target)) {
-      _depths = _target;
-      notifyListeners();
-    }
+    _depths = _target;
+    if (redraw) notifyListeners();
     _stopIfIdle();
   }
 
@@ -115,7 +119,7 @@ class TunnelMotionController extends ChangeNotifier {
     _target = TunnelDepths(tunnelWeekDepths(_weeks, _mode));
     if (snap || _reduceMotion) {
       _depths = _target;
-      _tau = _tau.clamp(0.0, maxTau);
+      if (snap) _tau = _tau.clamp(0.0, maxTau);
     } else {
       _start();
     }
@@ -160,7 +164,7 @@ class TunnelMotionController extends ChangeNotifier {
   void _move(double depth) => _setTau(_depths.tauOf(cameraZ + depth));
 
   void _setTau(double tau) {
-    final next = tau.clamp(0.0, maxTau);
+    final next = tau.clamp(0.0, _limit);
     if (next == _tau) return;
     _tau = next;
     _hasTravelled = true;
@@ -196,7 +200,7 @@ class TunnelMotionController extends ChangeNotifier {
     }
     if (!_dragging && _velocity.abs() > _restSpeed) {
       final before = _tau;
-      _tau = _depths.tauOf(cameraZ + _velocity * seconds).clamp(0.0, maxTau);
+      _tau = _depths.tauOf(cameraZ + _velocity * seconds).clamp(0.0, _limit);
       _velocity *= math.exp(-flingDecay * seconds);
       // Stop at an end only when heading out of the year, so a fling can
       // still leave it.

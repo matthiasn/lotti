@@ -7209,7 +7209,7 @@
   "timeTunnelModeCalendar": "Calendar",
   "timeTunnelModeMemory": "Memorie",
   "timeTunnelShrink": "Micșorați aceasta",
-  "timeTunnelStepsPerDay": "{steps} pași pe zi",
+  "timeTunnelStepsPerDay": "{steps} de pași pe zi",
   "timeTunnelSummaryProjectDays": "{count, plural, =1{Proiect, o zi} few{Proiect, {count} zile} other{Proiect, {count} de zile}}",
   "timeTunnelSummaryProjectWeeks": "{count, plural, =1{Proiect, o săptămână} few{Proiect, {count} săptămâni} other{Proiect, {count} de săptămâni}}",
   "timeTunnelSummaryTripDays": "{count, plural, =1{Călătorie, o zi} few{Călătorie, {count} zile} other{Călătorie, {count} de zile}}",

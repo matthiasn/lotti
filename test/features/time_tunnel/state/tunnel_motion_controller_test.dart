@@ -278,6 +278,42 @@ void main() {
     expect(notifications, before);
   });
 
+  testWidgets('a time switch keeps the date in focus, past the new end too', (
+    tester,
+  ) async {
+    // Regression: the last week is deep in memory time, so the camera gets
+    // further into it than calendar time allows, and switching moved it.
+    final deepEnd = [...List.filled(51, _week(0.18)), _week(3.6, 0.18)];
+    for (final reduceMotion in [true, false]) {
+      create(tester, deepEnd);
+      motion
+        ..setReduceMotion(value: reduceMotion)
+        ..travel(1000);
+      final tau = motion.tau;
+      motion.mode = TunnelTimeMode.calendar;
+      await tester.pumpAndSettle();
+      expect(motion.maxTau, lessThan(tau));
+      expect(motion.tau, tau);
+      // Further back is not possible, and is not a step forward either.
+      motion.travel(0.1);
+      expect(motion.tau, tau);
+      motion.travel(-0.1);
+      expect(motion.tau, lessThan(tau));
+    }
+  });
+
+  testWidgets('turning reduced motion on redraws a fling at rest', (
+    tester,
+  ) async {
+    create(tester, _even)
+      ..dragStart()
+      ..dragEnd(2000);
+    final before = notifications;
+    motion.setReduceMotion(value: true);
+    expect(motion.speed, 0);
+    expect(notifications, before + 1);
+  });
+
   testWidgets('turning reduced motion on finishes what was moving', (
     tester,
   ) async {

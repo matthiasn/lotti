@@ -199,14 +199,17 @@ void main() {
   });
 
   test('a day with more memories than fit still places every one', () {
-    final placed = _place([
-      for (var i = 0; i < 40; i++)
+    List<TunnelPlacedMoment> day(int count) => _place([
+      for (var i = 0; i < count; i++)
         _moment('m$i', DateTime(2026, 11, 20), photoPath: '/a.jpg'),
     ]);
-    expect(placed, hasLength(40));
-    // None is carried further than four weeks of calendar time.
-    expect(placed.map((p) => p.shift).reduce(math.max), 4 * 0.75);
-    expect(placed.last.shift, 0);
+    // Forty photos of one day: each has a place of its own.
+    final forty = day(40);
+    expect(forty.map((p) => (p.shift, p.anchor)).toSet(), hasLength(40));
+    // Past half a year of steps the rest share a spot, but none is dropped.
+    final many = day(120);
+    expect(many, hasLength(120));
+    expect(many.map((p) => p.shift).reduce(math.max), 26 * 0.75);
   });
 
   test('a moment turns from a point into a card as it comes near', () {

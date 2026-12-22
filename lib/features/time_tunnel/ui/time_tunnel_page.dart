@@ -43,6 +43,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   final TunnelStyle _style = TunnelStyle.fromTokens(dsTokensDark);
   TunnelScene? _scene;
 
+  /// The mark of the memory that is open, as the year has it now.
+  ({String id, ValueNotifier<TunnelMark> mark})? _opened;
+
   /// The card the left and right keys picked; Enter opens it.
   String? _chosenId;
   TunnelLabels? _labels;
@@ -60,6 +63,11 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
         _scene = TunnelScene(year, freeMomentColor: _style.light);
       });
       _motion.setWeeks(year.weeks);
+      if (_opened case (:final id, :final mark)) {
+        for (final moment in year.moments) {
+          if (moment.id == id) mark.value = moment.mark;
+        }
+      }
     }, fireImmediately: true);
   }
 
@@ -131,9 +139,12 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
             Localizations.localeOf(context).toString(),
           ).format(moment.at);
     final current = placed.current;
+    final mark = ValueNotifier(moment.mark);
+    _opened = (id: moment.id, mark: mark);
     showTunnelOpenedCard(
       context,
       placed: placed,
+      mark: mark,
       kindLine: current == null || moment.isSummary
           ? when
           : '${current.name} · $when',
@@ -148,6 +159,8 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     final key = event.logicalKey;
     final opens =
         key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space;
+    // Enter and Space belong to a focused button; the travel keys do not.
+    if (opens && !node.hasPrimaryFocus) return KeyEventResult.ignored;
     final older = key == LogicalKeyboardKey.arrowLeft;
     if (opens || older || key == LogicalKeyboardKey.arrowRight) {
       // Up and down travel and bring cards to the front. Left and right pick

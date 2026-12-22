@@ -22,11 +22,12 @@ void main() {
     await tester.runAsync(() async {
       final loaded = TunnelPhoto.providerFor(path)
           .resolve(ImageConfiguration.empty);
-      final listener = ImageStreamListener((_, _) {});
+      final listener = ImageStreamListener((image, _) => image.dispose());
       loaded.addListener(listener);
       while (imageCache.pendingImageCount > 0) {
         await Future<void>(() {});
       }
+      loaded.removeListener(listener);
     });
     await pump(tester, path);
     await tester.pump();

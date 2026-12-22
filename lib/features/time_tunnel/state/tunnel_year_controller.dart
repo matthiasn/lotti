@@ -17,6 +17,17 @@ final timeTunnelRepositoryProvider = Provider<TimeTunnelRepository>(
   name: 'timeTunnelRepositoryProvider',
 );
 
+/// The saves of marks, one after another across visits: a save still running
+/// when the screen closes is waited for by the next visit.
+class TunnelMarkSaves {
+  Future<void> last = Future.value();
+}
+
+final tunnelMarkSavesProvider = Provider<TunnelMarkSaves>(
+  (ref) => TunnelMarkSaves(),
+  name: 'tunnelMarkSavesProvider',
+);
+
 /// The year the tunnel shows: read once when the screen opens, then rebuilt
 /// in memory whenever the owner marks a memory, so the week stretches at
 /// once while the mark is saved.
@@ -33,18 +44,15 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// The marks as they are stored: what a failed save goes back to.
   Map<String, TunnelMark> _stored = const {};
 
-  /// Saves run one after another, so storage ends on the mark asked for
-  /// last and [_stored] follows it.
-  Future<void> _saves = Future.value();
-
   /// The number of the latest request per memory.
   final Map<String, int> _requests = {};
 
   @override
   Future<TunnelYear> build() async {
-    final sources = await ref
-        .watch(timeTunnelRepositoryProvider)
-        .load(clock.now());
+    final repository = ref.watch(timeTunnelRepositoryProvider);
+    // A mark from the visit before is stored before the year is read.
+    await ref.watch(tunnelMarkSavesProvider).last;
+    final sources = await repository.load(clock.now());
     _sources = sources;
     _stored = sources.marks;
     return buildTunnelYear(sources);
@@ -60,7 +68,10 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     final request = _requests[id] = (_requests[id] ?? 0) + 1;
     final repository = ref.read(timeTunnelRepositoryProvider);
     final logging = ref.read(loggingServiceProvider);
-    final save = _saves.then((_) async {
+    // One after another, so storage ends on the mark asked for last and
+    // [_stored] follows it.
+    final saves = ref.read(tunnelMarkSavesProvider);
+    final save = saves.last.then((_) async {
       try {
         return await repository.setMark(id, mark);
       } on Object catch (error, stackTrace) {
@@ -74,7 +85,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
         return false;
       }
     });
-    _saves = save;
+    saves.last = save;
     final saved = await save;
     final shown = _sources;
     if (saved) {

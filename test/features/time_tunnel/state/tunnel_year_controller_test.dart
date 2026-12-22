@@ -247,10 +247,39 @@ void main() {
     },
   );
 
+  test('a new visit waits for the mark the last one is still saving', () async {
+    // Regression: each visit had its own queue, so an older save could end
+    // after a newer one and storage kept the older mark.
+    await load();
+    final saving = Completer<bool>();
+    when(
+      () => repository.setMark('liftoff', TunnelMark.mattered),
+    ).thenAnswer((_) => saving.future);
+    unawaited(
+      container
+          .read(tunnelYearControllerProvider.notifier)
+          .setMark('liftoff', TunnelMark.mattered),
+    );
+    await pumpEventQueue();
+    clearInteractions(repository);
+
+    // The screen closes and opens again.
+    container.invalidate(tunnelYearControllerProvider);
+    final again = load();
+    await pumpEventQueue();
+    verifyNever(() => repository.load(any()));
+
+    saving.complete(true);
+    await again;
+    verify(() => repository.load(any())).called(1);
+  });
+
   test('a mark whose save throws is taken back and the error logged', () async {
     await load();
     final error = StateError('disk full');
-    when(() => repository.setMark('liftoff', any())).thenThrow(error);
+    when(
+      () => repository.setMark('liftoff', any()),
+    ).thenAnswer((_) async => throw error);
 
     // Nobody awaits a tap: the error must not escape as an unhandled one.
     final saved = await container

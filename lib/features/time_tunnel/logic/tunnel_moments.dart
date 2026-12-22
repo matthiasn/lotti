@@ -47,9 +47,10 @@ const double _cardMargin = 8;
 /// is still in view after it has been in focus.
 const double _crowdedStep = tunnelCalendarWeekDepth;
 
-/// shortcut: a card moves four steps at most, so beyond about a dozen
-/// memories within a week some share a spot; group them if that comes up.
-const int _crowdedSteps = 4;
+/// shortcut: steps run out at half a year of calendar time, so beyond about
+/// 80 memories within a few days some share a spot; group them if that comes
+/// up.
+const int _crowdedSteps = 26;
 
 /// A moment with its place in the scene.
 class TunnelPlacedMoment {

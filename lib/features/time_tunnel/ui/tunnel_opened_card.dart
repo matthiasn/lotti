@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -10,12 +11,13 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Turns the card of [placed] to face the reader: its full text, and the
-/// two marks that give the memory more or less room. [onMark] is called
-/// each time the mark changes and answers whether it was saved; the week
-/// stretches behind the card.
+/// two marks that give the memory more or less room. [mark] is the mark as
+/// the year has it; [onMark] asks for another and answers once it is saved or
+/// taken back. The week stretches behind the card.
 Future<void> showTunnelOpenedCard(
   BuildContext context, {
   required TunnelPlacedMoment placed,
+  required ValueListenable<TunnelMark> mark,
   required String kindLine,
   required Future<bool> Function(TunnelMark mark) onMark,
 }) {
@@ -33,6 +35,7 @@ Future<void> showTunnelOpenedCard(
       data: DesignSystemTheme.dark(),
       child: TunnelOpenedCard(
         placed: placed,
+        mark: mark,
         kindLine: kindLine,
         onMark: onMark,
       ),
@@ -60,12 +63,17 @@ Future<void> showTunnelOpenedCard(
 class TunnelOpenedCard extends StatefulWidget {
   const new({
     required this.placed,
+    required this.mark,
     required this.kindLine,
     required this.onMark,
     super.key,
   });
 
   final TunnelPlacedMoment placed;
+
+  /// Changes at once on a request, and back when a save fails, also one from
+  /// before this card was opened.
+  final ValueListenable<TunnelMark> mark;
 
   /// The current the moment hangs on and its date, or the kind and length
   /// of a finished project.
@@ -77,8 +85,6 @@ class TunnelOpenedCard extends StatefulWidget {
 }
 
 class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
-  late TunnelMark _mark = widget.placed.moment.mark;
-
   /// The widest the opened card gets, in logical pixels.
   static const double _maxWidth = 340;
 
@@ -87,18 +93,9 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
 
   Future<void> _toggle(TunnelMark mark) async {
     if (_saving) return;
-    final previous = _mark;
-    setState(() {
-      _mark = previous == mark ? TunnelMark.none : mark;
-      _saving = true;
-    });
-    final saved = await widget.onMark(_mark);
-    if (!mounted) return;
-    setState(() {
-      // Not saved: the buttons show what is stored again.
-      if (!saved) _mark = previous;
-      _saving = false;
-    });
+    _saving = true;
+    await widget.onMark(widget.mark.value == mark ? TunnelMark.none : mark);
+    _saving = false;
   }
 
   @override
@@ -140,7 +137,9 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                     ),
                   Flexible(
                     flex: photo == null ? 1 : 2,
-                    child: Padding(
+                    // All of it scrolls, so a short screen or large text
+                    // cuts nothing off.
+                    child: SingleChildScrollView(
                       padding: EdgeInsets.all(tokens.spacing.cardPadding),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -161,14 +160,10 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                           ),
                           if (body != null) ...[
                             SizedBox(height: tokens.spacing.step4),
-                            Flexible(
-                              child: SingleChildScrollView(
-                                child: Text(
-                                  body,
-                                  style: styles.body.bodyMedium.copyWith(
-                                    color: tokens.colors.text.highEmphasis,
-                                  ),
-                                ),
+                            Text(
+                              body,
+                              style: styles.body.bodyMedium.copyWith(
+                                color: tokens.colors.text.highEmphasis,
                               ),
                             ),
                           ],
@@ -214,18 +209,18 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
     );
   }
 
-  Widget _markButton(TunnelMark mark, String label) {
-    final selected = _mark == mark;
-    return Semantics(
-      toggled: selected,
+  Widget _markButton(TunnelMark mark, String label) => ValueListenableBuilder(
+    valueListenable: widget.mark,
+    builder: (context, current, _) => Semantics(
+      toggled: current == mark,
       child: DesignSystemButton(
         key: ValueKey('timeTunnelMark_${mark.name}'),
         label: label,
-        variant: selected
+        variant: current == mark
             ? DesignSystemButtonVariant.primary
             : DesignSystemButtonVariant.outlined,
         onPressed: () => _toggle(mark),
       ),
-    );
-  }
+    ),
+  );
 }

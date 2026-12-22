@@ -19578,7 +19578,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String timeTunnelStepsPerDay(String steps) {
-    return '$steps pași pe zi';
+    return '$steps de pași pe zi';
   }
 
   @override

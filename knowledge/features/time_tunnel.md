@@ -180,6 +180,9 @@ card in front. Enter and Space open the
 pick. With no pick, or one that has left the scene, they open
 `tunnelFrontCard`: the most legible card, and of two alike the nearer.
 
+A mode switch can bring `maxTau` nearer than the date in focus. The date then
+stays where it is until the traveller leaves it.
+
 With reduced motion the release velocity is dropped and a mode switch applies
 at once.
 
@@ -268,13 +271,18 @@ flowchart LR
 - **The scene responds before the write returns.** `setMark` rebuilds the
   year from the sources it already holds.
 - **Saves run one after another**, in the order asked, so storage ends on
-  the mark asked for last whichever card instance asked.
+  the mark asked for last whichever card instance asked. The queue
+  (`TunnelMarkSaves`) outlives the screen, and the next visit waits for it
+  before it reads the year.
 - **Only the latest request for a memory rolls back**, and to the mark that
   is stored, not to an earlier unsaved one. An older save that fails late
   changes nothing, even when the newer request set the same mark again. An
   error is logged, not thrown: nobody awaits a tap.
-- **The opened card saves one mark at a time** and shows the stored mark
-  again when a save fails, so the next tap repeats the request.
+- **The opened card saves one mark at a time** and shows the mark the year
+  has, so it follows a save that fails, also one from before it was opened.
+- **Editing a project keeps its mark.** `ProjectRepository.updateProject`
+  takes `memoryMark` from the stored row, because an editor's copy can be
+  older than the mark.
 
 # Pitfalls
 
@@ -287,7 +295,7 @@ flowchart LR
   year, month and day.
 - **Work and private projects look alike.** Nothing in the schema tells them
   apart.
-- **More than about a dozen memories within a week** use up the steps along
+- **More than about eighty memories within a few days** use up the steps along
   the path, and some then share a spot.
 - **A large text size** makes a card taller than the room the layout keeps for
   it, so its lower edge can reach over a neighbour.
