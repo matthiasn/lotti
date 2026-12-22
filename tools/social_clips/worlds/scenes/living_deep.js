@@ -6,7 +6,7 @@ import { cardMaker } from '../core/cards.js';
 import { createGranny } from '../core/granny.js';
 import { addSky, cameraPath, createGate, lightPlane, motes, scatter, softbox } from '../core/kit.js';
 import { WORLD_SECONDS } from '../core/timeline.js';
-import { NOISE, lerp, rng, smooth } from '../core/util.js';
+import { NOISE, lerp, lerp3, rng, smooth } from '../core/util.js';
 
 const SKY = /* glsl */ `
 vec3 sky(vec3 d){
@@ -183,7 +183,7 @@ export function createLivingDeep({ renderer }) {
   });
   const wakes = things.map((_, i) => (i ? Math.min(...threads.filter((l) => l.b === i).map((l) => l.from + 0.42)) : TOUCH));
 
-  const granny = createGranny({ hands: { r: 'open', l: 'point' } });
+  const granny = createGranny({ hands: { l: 'point' } });
   scene.add(granny.root);
   const burst = lightPlane({ size: [1.5, 1.5], color: '#7dffe0', gain: 1.2, clock, glsl: 'float r=length(p-.5)*2.;return pow(max(0.,1.-r),4.);' });
   burst.renderOrder = 4;
@@ -262,14 +262,18 @@ export function createLivingDeep({ renderer }) {
       touchLight.intensity = flash * 1.1 + smooth(TOUCH, TOUCH + 0.6, t) * 0.5;
       const reach = smooth(1.2, TOUCH, t) * (1 - 0.35 * smooth(3.0, 3.9, t));
       hand.set(lerp(0.3, 0.38, reach), lerp(0.92, 1.33, reach), lerp(0.18, 0.33, reach));
-      other.set(-0.4 + Math.sin(ambient * 0.9) * 0.02, 1.0 + Math.sin(ambient * 0.7) * 0.05, 0.12);
+      // The light runs out from her finger, and her other arm opens with it.
+      const open = smooth(2.7, 4.0, t);
+      other.set(...lerp3([-0.27, 0.8, 0.22], [-0.41, 1.14, 0.18], open));
+      other.y += Math.sin(ambient * 1.3) * 0.035;
+      other.x += Math.sin(ambient * 0.9) * 0.02;
       granny.root.position.set(0, 0.28 + rise, 0);
       granny.root.rotation.set(-0.1, 0.1 + Math.sin(ambient * 0.3) * 0.04, Math.sin(ambient * 0.5) * 0.035);
       hand.y -= 0.2;
       granny.pose({
         time: ambient, left: hand, right: other,
         leftHand: { palm: [-0.3, -0.35, 0.9], along: [0.3, 1, 0.25] },
-        rightHand: { palm: [0.1, 0.9, 0.5], along: [-1, 0.3, 0.35] },
+        rightHand: { palm: lerp3([0.5, 0.7, 0.4], [0.15, 0.8, 0.6], open), along: lerp3([-0.2, 0, 0.9], [-0.9, 0.6 + Math.sin(ambient * 1.3 - 0.8) * 0.25, 0.35], open) },
         look: [lerp(0.4, lerp(0.75, -0.55, smooth(3.0, 3.8, t)), reach), lerp(1.4, lerp(1.25, 1.75, smooth(3.0, 3.8, t)), reach), 1.7], tilt: 0.05, wind: 0.028, float: 0.55,
       });
       burst.position.set(0.44, 1.5, 0.47);

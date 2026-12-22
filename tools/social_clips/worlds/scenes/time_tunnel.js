@@ -212,14 +212,15 @@ export function createTimeTunnel({ renderer }) {
         m.position.set(lerp(home.x, home.x * 0.72, near), lerp(home.y, 1.25 + (home.y - 1.25) * 0.8, near) + Math.sin(ambient + i) * 0.04, home.z);
         m.lit = near * 0.8;
       }
-      const lift = 0.5 + 0.5 * Math.sin(ambient * 1.6);
-      hand.set(0.34, 1.16 + lift * 0.07, 0.24 + lift * 0.02);
-      other.set(-0.4, 1.0 - sway * 0.05, 0.1);
+      // One arm balances against the board, the other follows what flies past.
+      const point = Math.sin(ambient * 1.6);
+      hand.set(0.36 + point * 0.03, 1.12 + point * 0.09, 0.24 - point * 0.03);
+      other.set(-0.41, 0.98 + Math.sin(ambient * 1.25 + 0.5) * 0.11, 0.1 + Math.cos(ambient * 1.25) * 0.05);
       const seen = smooth(1.3, 2.2, t) * (1 - smooth(4.2, 4.7, t));
       granny.pose({
         time: ambient, left: hand, right: other,
-        leftHand: { palm: [-0.3, -0.7, 0.6], along: [0.45, 0.35, 0.9] },
-        rightHand: { palm: [0, -1, 0.25], along: [-1, 0.12, 0.1] },
+        leftHand: { palm: [-0.3, -0.7, 0.6], along: [0.5, 0.25 + point * 0.4, 0.9] },
+        rightHand: { palm: [0, -1, 0.25], along: [-1, 0.15 + Math.sin(ambient * 1.25) * 0.4, 0.15] },
         look: [lerp(-1.6, 0.55, seen), lerp(1.4, 1.3, seen), 3], tilt: 0.05, wind: 0.02, float: 0.0,
       });
       gate.update(t, WORLD_SECONDS);

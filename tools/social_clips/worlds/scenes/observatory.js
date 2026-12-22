@@ -393,13 +393,16 @@ export function createObservatory({ renderer }) {
         m.rotation.set(0.1, Math.cos(a) * -0.5, 0);
       }
       const up = smooth(2.5, 3.3, t);
-      const beat = Math.sin(ambient * 2.4) * 0.018 * talk;
-      other.set(lerp(-0.2, -0.27, up), lerp(1.02, 0.86, up) + beat, lerp(0.27, 0.24, up));
-      hand.set(lerp(0.25, 0.27, up), lerp(0.76, 0.79, up) - beat, lerp(0.16, 0.34, up));
+      // She talks with her hands: they open and close, never quite together.
+      const beat = Math.sin(ambient * 3.1) * talk;
+      const after = Math.sin(ambient * 3.1 - 1.1) * talk;
+      const calm = Math.sin(ambient * 1.5) * 0.014;
+      other.set(lerp(-0.2, -0.27, up) - after * 0.045, lerp(0.99, 0.84, up) + beat * 0.055 + calm, lerp(0.29, 0.24, up) + after * 0.025);
+      hand.set(lerp(0.2, 0.28, up) + beat * 0.04, lerp(0.86, 0.8, up) + after * 0.05 - calm, lerp(0.27, 0.35, up));
       granny.pose({
         time: ambient, left: hand, right: other,
         leftHand: { palm: [-0.35, 0.9, 0.2], along: [0.35, 0.3, 0.9] },
-        rightHand: { palm: [0.3, 0.75, 0.5], along: [-0.25, 0.5, 0.8] },
+        rightHand: { palm: [0.3, 0.75, 0.5], along: [-0.25 - after * 0.35, 0.5 + beat * 0.35, 0.8] },
         look: [lerp(-0.45, 0.62, smooth(2.6, 3.1, t)), lerp(1.6, 1.28, up), 1.6], tilt: -0.05 + 0.03 * Math.sin(ambient * 3) * talk, wind: 0.002,
       });
       granny.root.rotation.y = 0.02;

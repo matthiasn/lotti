@@ -11,6 +11,8 @@ export function rng(seed) {
 }
 
 export const lerp = (a, b, k) => a + (b - a) * k;
+/** `lerp` for points and directions. */
+export const lerp3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 export const clamp01 = (x) => Math.min(1, Math.max(0, x));
 export const smooth = (a, b, x) => {
   const k = clamp01((x - a) / (b - a));

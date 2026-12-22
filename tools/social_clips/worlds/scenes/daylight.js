@@ -5,7 +5,7 @@ import { cardMaker } from '../core/cards.js';
 import { createGranny } from '../core/granny.js';
 import { addSky, cameraPath, createGate, lightPlane, mirrorFloor, motes, scatter, softbox } from '../core/kit.js';
 import { WORLD_SECONDS } from '../core/timeline.js';
-import { lerp, rng, smooth } from '../core/util.js';
+import { lerp, lerp3, rng, smooth } from '../core/util.js';
 
 const SKY = /* glsl */ `
 vec3 sky(vec3 d){
@@ -190,7 +190,7 @@ export function createDaylight({ renderer }) {
     return { m, y: m.position.y, i };
   });
 
-  const granny = createGranny({ hands: { r: 'point', l: 'open' } });
+  const granny = createGranny();
   scene.add(granny.root);
   const spark = motes({ count: 60, box: [[-0.12, -0.12, -0.12], [0.12, 0.12, 0.12]], color: '#0fd6bd', color2: '#ffffff', size: 0.018, gain: 2.6, clock, seed: 5, drift: 0.05 });
   scene.add(spark);
@@ -208,7 +208,7 @@ export function createDaylight({ renderer }) {
     [7.5, 0, 1.9, -18.9, 0, 1.9, -30, 58, 0],
   ]);
 
-  const [hand, other] = [new THREE.Vector3(), new THREE.Vector3()];
+  const [hand, other, waving] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   return {
     name: 'Daylight',
     note: 'Your day, at your fingertips',
@@ -237,16 +237,20 @@ export function createDaylight({ renderer }) {
       for (const { m, y, i } of wall) m.position.y = y + Math.sin(ambient * 0.6 + i * 2.1) * 0.035;
       drops.forEach(({ m, y }, i) => (m.position.y = y + Math.sin(ambient * 0.7 + i * 2) * 0.05));
       const up = smooth(1.2, 2.3, t);
-      const beat = Math.sin(ambient * 2.1) * 0.012;
-      // Her left hand is on the viewer's right, where the day card hangs.
-      hand.set(lerp(0.27, 0.35, up), lerp(0.7, 1.12 + beat, up), lerp(0.1, 0.39, up));
-      other.set(lerp(-0.27, -0.36, up), lerp(0.7, 1.0 - beat, up), lerp(0.1, 0.27, up));
+      // She waves you in, then turns to the day card on the viewer's right.
+      const hello = 1 - smooth(1.0, 1.6, t);
+      const wave = Math.sin(ambient * 8.5) * hello;
+      const show = smooth(3.0, 3.8, t);
+      const drift = Math.sin(ambient * 1.7) * 0.014;
+      hand.set(...lerp3([0.35, 0.86, 0.3], [0.36, 1.13 + drift * 0.6, 0.38], up)).lerp(waving.set(0.35 + wave * 0.025, 1.3, 0.2), hello);
+      other.set(...lerp3([-0.24, 0.74, 0.16], lerp3([-0.25, 0.8, 0.24], [-0.38, 0.95, 0.26], show), up));
+      other.y += drift * 1.6;
       granny.pose({
         time: ambient, left: hand, right: other,
-        leftHand: { palm: [-0.4, 0.2, -1], along: [0.25, 1, 0.25] },
-        rightHand: { palm: [0.5, 0.7, 0.3], along: [-0.3, 0.75, 0.5] },
-        look: [lerp(0.2, lerp(0.62, -0.15, smooth(3.1, 3.7, t)), up), lerp(1.4, lerp(1.2, 1.36, smooth(3.1, 3.7, t)), up), lerp(3, lerp(0.9, 2.4, smooth(3.1, 3.7, t)), up)],
-        tilt: -0.05 * smooth(3, 3.8, t), wind: 0.008,
+        leftHand: { palm: lerp3([-0.4, 0.2, -1], [-0.1, 0, 1], hello), along: lerp3([0.25, 1, 0.25], [0.1 + wave * 0.5, 1, 0.1], hello) },
+        rightHand: { palm: lerp3([0.8, 0.2, 0.3], [0.35, 0.8, 0.4], show), along: lerp3([0.1, -0.3, 0.9], [-0.5, 0.35, 0.8], show) },
+        look: [lerp(0.1, lerp(0.62, -0.15, smooth(3.1, 3.7, t)), up), lerp(1.4, lerp(1.2, 1.36, smooth(3.1, 3.7, t)), up), lerp(3, lerp(0.9, 2.4, smooth(3.1, 3.7, t)), up)],
+        tilt: 0.06 * hello - 0.05 * show, wind: 0.008,
       });
       granny.root.rotation.y = 0.08;
       spark.position.set(0.4, 1.27, 0.43);

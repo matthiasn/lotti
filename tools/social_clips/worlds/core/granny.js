@@ -28,7 +28,7 @@ function face(x, y, z) {
   d = smin(d, ball(ax - 0.37, y + 0.2, z - 0.44, 0.26), 0.24); // cheeks, lifted by the smile
   d = smin(d, ball(x, y + 0.74, z - 0.4, 0.13), 0.22);
   d = smin(d, egg(x, y + 0.13, z - 0.79, 0.092, 0.08, 0.1), 0.1);
-  d = smax(d, -ball(ax - 0.31, y - 0.08, z - 1.0, 0.27), 0.16); // room for the eyes
+  d = smax(d, -ball(ax - 0.29, y - 0.07, z - 0.97, 0.22), 0.16); // room for the eyes
   return d;
 }
 
@@ -74,7 +74,7 @@ const lips = (x, y, z) => {
 const brows = (x, y, z) => {
   const ax = Math.abs(x);
   const wide = 0.036 * Math.sqrt(Math.max(0, 1 - ((ax - 0.34) / 0.215) ** 2));
-  return smax(Math.abs(y - 0.565 + 2.0 * (ax - 0.31) ** 2) - wide, Math.abs(face(x, y, z)) - 0.032, 0.03);
+  return smax(Math.abs(y - 0.46 + 2.0 * (ax - 0.29) ** 2) - wide, Math.abs(face(x, y, z)) - 0.032, 0.03);
 };
 
 // ---- Clothes and hands, in body units -------------------------------------
@@ -300,7 +300,7 @@ export function createGranny({ hands = {} } = {}) {
   const irisMat = new THREE.MeshPhysicalMaterial({ map: s.iris, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.02, emissiveMap: s.iris, emissive: 0xffffff, emissiveIntensity: 0.18 });
   const lidMat = new THREE.MeshPhysicalMaterial({ color: '#e8b092', roughness: 0.5, sheen: 0.5, sheenColor: new THREE.Color(0.8, 0.25, 0.16) });
   const lashMat = new THREE.MeshStandardMaterial({ color: '#2b1c18', roughness: 0.7 });
-  const R = 0.25; // big eyes, mostly iris
+  const R = 0.18;
   const irisGeo = new THREE.SphereGeometry(R * 1.015, 48, 20, 0, Math.PI * 2, 0, 0.68);
   {
     // Lay the round picture flat over the cap.
@@ -312,7 +312,7 @@ export function createGranny({ hands = {} } = {}) {
   const glint = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.2, 2.2) });
   const eyes = [-1, 1].map((side) => {
     const socket = new THREE.Group();
-    socket.position.set(0.31 * side, 0.08, 0.54);
+    socket.position.set(0.285 * side, 0.07, 0.6);
     skull.add(socket);
     const globe = new THREE.Group();
     socket.add(globe);
@@ -322,18 +322,18 @@ export function createGranny({ hands = {} } = {}) {
     const lower = new THREE.Group();
     socket.add(upper, lower);
     add(upper, new THREE.SphereGeometry(R * 1.06, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), lidMat);
-    const lash = add(upper, new THREE.TorusGeometry(R * 1.065, 0.017, 10, 40, Math.PI), lashMat);
+    const lash = add(upper, new THREE.TorusGeometry(R * 1.065, 0.012, 10, 40, Math.PI), lashMat);
     lash.rotation.x = Math.PI / 2;
-    for (const [a, l] of [[0.42, 0.075], [0.6, 0.08], [0.8, 0.065]]) {
+    for (const [a, l] of [[0.42, 0.05], [0.6, 0.055], [0.8, 0.045]]) {
       const dir = new THREE.Vector3(Math.cos(a) * side, 0, Math.sin(a));
-      const hair = add(upper, new THREE.ConeGeometry(0.014, l, 8), lashMat);
+      const hair = add(upper, new THREE.ConeGeometry(0.01, l, 8), lashMat);
       hair.position.copy(dir).multiplyScalar(R * 1.05 + l * 0.32).setY(l * 0.18);
       hair.quaternion.setFromUnitVectors(Y, dir.setY(0.5).normalize());
     }
     add(lower, new THREE.SphereGeometry(R * 1.04, 40, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lidMat);
     const spark = new THREE.Group();
     socket.add(spark);
-    for (const [px, py, pr] of [[-0.06, 0.07, 0.032], [0.055, -0.055, 0.015]]) add(spark, new THREE.SphereGeometry(pr, 14, 10), glint, [px, py, R * 1.0]).castShadow = false;
+    for (const [px, py, pr] of [[-0.042, 0.05, 0.021], [0.04, -0.04, 0.009]]) add(spark, new THREE.SphereGeometry(pr, 14, 10), glint, [px, py, R * 1.0]).castShadow = false;
     return { globe, upper, lower, spark };
   });
 
@@ -341,63 +341,94 @@ export function createGranny({ hands = {} } = {}) {
   skull.add(glasses);
   const lens = new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.07, roughness: 0.02, clearcoat: 1, envMapIntensity: 1.4, depthWrite: false });
   for (const side of [-1, 1]) {
-    const rim = add(glasses, new THREE.TorusGeometry(0.29, 0.024, 18, 64), m.frame, [0.335 * side, 0.065, 0.9]);
+    const rim = add(glasses, new THREE.TorusGeometry(0.238, 0.02, 18, 64), m.frame, [0.29 * side, 0.05, 0.9]);
     rim.rotation.y = 0.16 * side;
-    const pane = add(glasses, new THREE.CircleGeometry(0.285, 40), lens, [0.335 * side, 0.065, 0.9]);
+    const pane = add(glasses, new THREE.CircleGeometry(0.234, 40), lens, [0.29 * side, 0.05, 0.9]);
     pane.rotation.y = 0.16 * side;
     pane.castShadow = false;
-    const arm = new THREE.CatmullRomCurve3([[0.61, 0.11, 0.85], [0.78, 0.12, 0.6], [0.84, 0.08, 0.1], [0.84, -0.02, -0.1]].map((p) => new THREE.Vector3(p[0] * side, p[1], p[2])));
+    const arm = new THREE.CatmullRomCurve3([[0.52, 0.09, 0.865], [0.76, 0.11, 0.6], [0.84, 0.08, 0.1], [0.84, -0.02, -0.1]].map((p) => new THREE.Vector3(p[0] * side, p[1], p[2])));
     add(glasses, new THREE.TubeGeometry(arm, 24, 0.018, 10), m.frame);
     add(skull, new THREE.SphereGeometry(0.062, 24, 16), m.pearl, [0.8 * side, -0.46, 0.12]);
     add(skull, new THREE.SphereGeometry(0.022, 16, 10), m.gold, [0.8 * side, -0.375, 0.12]);
   }
   add(glasses, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.055, 0.1, 0.935], [0, 0.125, 0.96], [0.055, 0.1, 0.935]].map((p) => new THREE.Vector3(...p))), 16, 0.02, 10), m.frame);
 
-  // Arms
-  const makeArm = (side, pose) => {
-    const upper = new THREE.Group();
-    const fore = new THREE.Group();
-    const wrist = new THREE.Group();
-    body.add(upper, fore, wrist);
-    const sleeve = (r0, r1, len) => {
-      const pts = [];
-      for (let i = 0; i <= 24; i++) {
-        const k = i / 24;
-        pts.push(new THREE.Vector2(r0 + (r1 - r0) * k + 0.003 * Math.sin(k * 19), k * len));
-      }
-      return new THREE.LatheGeometry(pts, 40);
-    };
-    add(upper, sleeve(0.062, 0.05, UPPER), m.sleeve);
-    add(upper, new THREE.SphereGeometry(0.0625, 32, 20), m.sleeve);
-    add(fore, new THREE.SphereGeometry(0.05, 32, 20), m.sleeve);
-    add(fore, sleeve(0.05, 0.036, FORE - 0.02), m.sleeve);
-    const cuff = add(fore, new THREE.TorusGeometry(0.031, 0.0095, 12, 32), m.sleeve, [0, FORE - 0.02, 0]);
-    cuff.rotation.x = Math.PI / 2;
-    cuff.scale.z = 1.9;
-    add(wrist, s[pose][side < 0 ? 'r' : 'l'], m.hand, [0, 0.018, 0]);
-    return { side, upper, fore, wrist, shoulder: new THREE.Vector3(0.168 * side, 1.045, 0) };
+  // Arms: one soft sleeve each, bent along a curve by a string of small bones,
+  // so the elbow is round and the knit stays whole.
+  const BONES = 12;
+  const SLEEVE = UPPER + FORE - 0.02;
+  const sleeveGeo = () => {
+    // Height along the arm and radius there: shoulder, elbow, a ribbed cuff.
+    const outline = [[-0.058, 0.004], [-0.05, 0.034], [-0.03, 0.055], [0, 0.064]];
+    for (let i = 1; i <= 26; i++) outline.push([(i / 26) * (SLEEVE - 0.04), 0.064 - 0.024 * smooth(0, 1, i / 26) + 0.004 * smooth(0.75, 0.95, i / 26)]);
+    outline.push([SLEEVE - 0.034, 0.038], [SLEEVE - 0.028, 0.041], [SLEEVE - 0.012, 0.042], [SLEEVE, 0.038], [SLEEVE, 0.022]);
+    const geo = new THREE.LatheGeometry(outline.map(([y, r]) => new THREE.Vector2(r, y)), 36);
+    const p = geo.attributes.position;
+    const [index, weight] = [[], []];
+    for (let i = 0; i < p.count; i++) {
+      const at = clamp01(p.getY(i) / SLEEVE) * (BONES - 1);
+      const b = Math.min(BONES - 2, Math.floor(at));
+      index.push(b, b + 1, 0, 0);
+      weight.push(1 - (at - b), at - b, 0, 0);
+    }
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(index, 4));
+    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weight, 4));
+    return geo;
   };
-  const arms = { r: makeArm(-1, hands.r ?? 'point'), l: makeArm(1, hands.l ?? 'open') };
+  const makeArm = (side, pose) => {
+    const sleeve = new THREE.SkinnedMesh(sleeveGeo(), m.sleeve);
+    sleeve.castShadow = sleeve.receiveShadow = true;
+    sleeve.frustumCulled = false;
+    const bones = Array.from({ length: BONES }, () => new THREE.Bone());
+    sleeve.add(...bones);
+    sleeve.bind(new THREE.Skeleton(bones, bones.map((_, i) => new THREE.Matrix4().makeTranslation(0, (-i / (BONES - 1)) * SLEEVE, 0))), new THREE.Matrix4());
+    const wrist = new THREE.Group();
+    body.add(sleeve, wrist);
+    add(wrist, s[pose][side < 0 ? 'r' : 'l'], m.hand, [0, 0.018, 0]);
+    return { side, bones, wrist, shoulder: new THREE.Vector3(0.155 * side, 1.04, 0) };
+  };
+  const arms = { r: makeArm(-1, hands.r ?? 'open'), l: makeArm(1, hands.l ?? 'open') };
 
-  const [v1, v2, v3, q] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Quaternion()];
+  const vec = () => new THREE.Vector3();
   const basis = new THREE.Matrix4();
+  const BEND = 0.6; // as far as a wrist bends without looking broken
   /** Two bones to a target; `palm` is where the palm faces, `along` where the fingers go. */
-  function reach(arm, target, { palm = [0, 0, 1], along = null, elbow = [0.5, -1, -0.25] } = {}) {
-    const to = v1.copy(target).sub(arm.shoulder);
-    const len = Math.min(to.length(), (UPPER + FORE) * 0.995);
+  function reach(arm, target, { palm = [0, 0, 1], along = null, elbow = [0.22, -1, -0.45] } = {}) {
+    // The shoulder follows a raised hand a little.
+    const from = arm.shoulder.clone();
+    from.y += 0.022 * smooth(1.0, 1.35, target.y);
+    const to = target.clone().sub(from);
+    const len = Math.min(to.length(), (UPPER + FORE) * 0.985);
     to.normalize();
     const a = (UPPER ** 2 - FORE ** 2 + len ** 2) / (2 * len);
     const h = Math.sqrt(Math.max(0, UPPER ** 2 - a ** 2));
-    const pole = v2.set(elbow[0] * arm.side, elbow[1], elbow[2]);
+    const pole = new THREE.Vector3(elbow[0] * arm.side, elbow[1], elbow[2]);
     pole.addScaledVector(to, -pole.dot(to)).normalize();
-    const joint = v3.copy(arm.shoulder).addScaledVector(to, a).addScaledVector(pole, h);
-    const end = arm.shoulder.clone().addScaledVector(to, len);
-    arm.upper.position.copy(arm.shoulder);
-    arm.upper.quaternion.setFromUnitVectors(Y, joint.clone().sub(arm.shoulder).normalize());
-    arm.fore.position.copy(joint);
-    const dir = end.clone().sub(joint).normalize();
-    arm.fore.quaternion.setFromUnitVectors(Y, dir);
-    const y = along ? new THREE.Vector3(...along).normalize() : dir;
+    const joint = from.clone().addScaledVector(to, a).addScaledVector(pole, h);
+    const end = from.clone().addScaledVector(to, len);
+    const [d0, d1] = [joint.clone().sub(from).normalize(), end.clone().sub(joint).normalize()];
+
+    // Straight, round the elbow, straight again.
+    const soft = 0.12;
+    const curve = new THREE.CurvePath();
+    const [c0, c1] = [joint.clone().addScaledVector(d0, -soft), joint.clone().addScaledVector(d1, soft)];
+    curve.add(new THREE.LineCurve3(from, c0));
+    curve.add(new THREE.QuadraticBezierCurve3(c0, joint, c1));
+    curve.add(new THREE.LineCurve3(c1, end.clone().addScaledVector(d1, -0.02)));
+    const turn = new THREE.Quaternion().setFromUnitVectors(Y, d0);
+    const was = d0.clone();
+    arm.bones.forEach((bone, i) => {
+      const k = i / (BONES - 1);
+      const dir = i === BONES - 1 ? d1 : curve.getTangentAt(k, vec());
+      turn.premultiply(new THREE.Quaternion().setFromUnitVectors(was, dir));
+      was.copy(dir);
+      bone.position.copy(curve.getPointAt(k, vec()));
+      bone.quaternion.copy(turn);
+    });
+
+    const y = along ? new THREE.Vector3(...along).normalize() : d1.clone();
+    const off = d1.angleTo(y);
+    if (off > BEND) y.lerpVectors(d1, y.clone(), BEND / off).normalize();
     const z = new THREE.Vector3(...palm);
     z.addScaledVector(y, -z.dot(y)).normalize();
     basis.makeBasis(new THREE.Vector3().crossVectors(y, z), y, z);
@@ -408,17 +439,16 @@ export function createGranny({ hands = {} } = {}) {
   const rest = { r: new THREE.Vector3(-0.27, 0.68, 0.08), l: new THREE.Vector3(0.27, 0.68, 0.08) };
   return {
     root,
-    arms,
-    /** Where her fingertip is, in her own space. */
     pose({ time, right = rest.r, left = rest.l, rightHand, leftHand, look = [0, 1.3, 3], tilt = 0, wind = 0.006, float = 0 }) {
       sway.value.set(time, wind);
       const breath = Math.sin(time * 1.9);
       body.scale.set(1 + breath * 0.002, 1, 1 + breath * 0.006);
-      body.rotation.z = Math.sin(time * 0.8) * 0.012;
+      // Her weight shifts, and the shoulders turn after the hand that is up.
+      body.rotation.set(0, (left.z - right.z) * -0.35 + Math.sin(time * 0.9) * 0.025, Math.sin(time * 0.8) * 0.014);
       reach(arms.r, right, rightHand);
       reach(arms.l, left, leftHand);
       // Head and eyes share the look: the eyes lead, the head follows.
-      const eye = v1.set(...look).sub(v2.set(0, 1.33, 0.1));
+      const eye = new THREE.Vector3(...look).sub(new THREE.Vector3(0, 1.33, 0.1));
       const yaw = Math.atan2(eye.x, eye.z);
       const pitch = Math.atan2(-eye.y, Math.hypot(eye.x, eye.z));
       neck.rotation.set(pitch * 0.6 + 0.02 * Math.sin(time * 1.1), yaw * 0.72, tilt + 0.02 * Math.sin(time * 0.7), 'YXZ');
