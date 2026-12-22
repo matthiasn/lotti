@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
@@ -101,7 +99,7 @@ void main() {
     TunnelDayDetail detail, {
     TunnelYear? year,
     List<TunnelDayEntry> entries = const [],
-    Stream<Map<String, String>> notes = const Stream.empty(),
+    ValueNotifier<Map<String, String>>? notes,
     double width = 358,
   }) async {
     scene = TunnelScene(year ?? busy, freeMomentColor: _blue);
@@ -140,7 +138,11 @@ void main() {
           tunnelDayEntriesProvider.overrideWith(
             (ref, of) async => of == day ? entries : const [],
           ),
-          dayTaskNotesProvider.overrideWith((ref, day) => notes),
+          dayTaskNotesProvider.overrideWith((ref, day) async {
+            notes?.addListener(ref.invalidateSelf);
+            ref.onDispose(() => notes?.removeListener(ref.invalidateSelf));
+            return notes?.value ?? const {};
+          }),
         ],
       ),
     );
@@ -316,15 +318,17 @@ void main() {
 
     testWidgets('says what was done under each task, and stays while the rest '
         'is written', (tester) async {
-      final notes = StreamController<Map<String, String>>();
-      addTearDown(notes.close);
+      final notes = ValueNotifier<Map<String, String>>({
+        'menu': 'Settled on fish soup and krill.',
+        'gone': 'Hidden.',
+      });
+      addTearDown(notes.dispose);
       await pump(
         tester,
         TunnelDayDetail.full,
         entries: entries,
-        notes: notes.stream,
+        notes: notes,
       );
-      notes.add({'menu': 'Settled on fish soup and krill.', 'gone': 'Hidden.'});
       await tester.pump();
       await tester.pump();
       List<String?> around(String line) {
@@ -341,11 +345,13 @@ void main() {
       expect(around(menu[1]), menu);
       expect(find.text('Hidden.'), findsNothing);
 
-      notes.add({
+      notes.value = {
         'menu': 'Settled on fish soup and krill.',
         'stray': 'Swept all of it.',
-      });
-      await tester.pump();
+      };
+      // Nothing goes while they are read again.
+      await tester.pump(Duration.zero);
+      expect(around(menu[1]), menu);
       await tester.pump();
       expect(around(menu[1]), menu);
       expect(around('Swept all of it.').first, 'Sweep the landing pad');

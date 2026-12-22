@@ -99,12 +99,7 @@ class DayTaskNotesService {
   }
 
   Future<void> _write(DateTime day) async {
-    final planner = await _agents.getEntity(dailyOsPlannerAgentId);
-    if (planner is! AgentIdentityEntity ||
-        planner.deletedAt != null ||
-        planner.lifecycle != AgentLifecycle.active) {
-      return;
-    }
+    if (await _activePlanner() == null) return;
     final known = (await _entity(day))?.lines ?? const {};
     final tracked = (await loadDayTracked(_db, day)).groupListsBy(
       (entry) => entry.task?.meta.id,
@@ -116,17 +111,23 @@ class DayTaskNotesService {
     final facts = <DayTaskFacts>[];
     for (final entries in tracked.values) {
       final task = entries.first.task!;
-      if (!categoryAllowed(task.meta.categoryId, planner.allowedCategoryIds) ||
-          !await _allowsAutomaticInference(task.meta.id)) {
-        continue;
-      }
+      if (!await _maySend(task.meta.id)) continue;
       if (await _factsOf(day, task, entries) case final found?) {
         facts.add(found);
       }
     }
-    if (facts.isEmpty) return;
     facts.sort((a, b) => b.minutes.compareTo(a.minutes));
-    final lines = await write(facts.take(maxTasks).toList());
+    final batch = facts.take(maxTasks).toList();
+    // Asked again: a switch can have been turned off while the facts were read.
+    final maySend = await Future.wait([
+      for (final task in batch) _maySend(task.taskId),
+    ]);
+    final allowed = [
+      for (final (index, task) in batch.indexed)
+        if (maySend[index]) task,
+    ];
+    if (allowed.isEmpty) return;
+    final lines = await write(allowed);
 
     // Read again: another device can have written some meanwhile.
     final latest = await _entity(day);
@@ -143,6 +144,26 @@ class DayTaskNotesService {
         vectorClock: latest?.vectorClock,
       ),
     );
+  }
+
+  Future<AgentIdentityEntity?> _activePlanner() async {
+    final planner = await _agents.getEntity(dailyOsPlannerAgentId);
+    return planner is AgentIdentityEntity &&
+            planner.deletedAt == null &&
+            planner.lifecycle == AgentLifecycle.active
+        ? planner
+        : null;
+  }
+
+  /// Whether the words of a task may go to the model now: the planner is
+  /// active and works in the task's category, which allows automatic calls.
+  Future<bool> _maySend(String taskId) async {
+    final planner = await _activePlanner();
+    final task = await _db.journalEntityById(taskId);
+    return planner != null &&
+        task != null &&
+        categoryAllowed(task.meta.categoryId, planner.allowedCategoryIds) &&
+        await _allowsAutomaticInference(taskId);
   }
 
   /// What was recorded on [task] on [day], or null when that says nothing

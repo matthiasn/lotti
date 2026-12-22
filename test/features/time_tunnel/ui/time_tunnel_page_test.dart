@@ -118,7 +118,7 @@ void main() {
           () => _FakeYearController(year),
         ),
         tunnelDayEntriesProvider.overrideWith((ref, day) async => _dayEntries),
-        dayTaskNotesProvider.overrideWith((ref, day) => const Stream.empty()),
+        dayTaskNotesProvider.overrideWith((ref, day) => const {}),
         if (repository != null) ...[
           timeTunnelRepositoryProvider.overrideWithValue(repository),
           loggingServiceProvider.overrideWithValue(MockLoggingService()),

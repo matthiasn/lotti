@@ -65,7 +65,8 @@ Two things call it:
   that wake ended, on the one device that holds its lease. The wake does not
   wait for it.
 - **`dayTaskNotesProvider(day)`**, a second after someone stays on a day. It
-  first yields what is stored.
+  gives what is stored first, and reads it again when the planner's data
+  changes, so a line from another device shows without a new call.
 
 # What is read for it
 
@@ -92,6 +93,8 @@ Tasks are numbered; no id is sent.
 - **The category decides.** `categoryAutomationLookupProvider` must say yes
   for the task, since nobody asked for the line by hand. A task it says no to
   is not recorded, so it gets its line once the switch is on.
+- **It is asked twice**, before a task's words are read and right before they
+  are sent, because the switch can change in between.
 - **A paused or stopped planner makes no call.**
 - **A restricted planner stays in its categories.**
 - **A private note or item stays out of a task that is not private.** The line

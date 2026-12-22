@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,7 @@ import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart'
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/entity_factories.dart';
@@ -31,17 +34,28 @@ void main() {
 
   late MockDayTaskNotesService service;
   late ProviderContainer container;
+  late Map<String, String> stored;
+  late StreamController<Set<String>> updates;
 
   setUp(() {
     service = MockDayTaskNotesService();
-    when(() => service.stored(_day)).thenAnswer(
-      (_) async => {'feeder': 'Patched it.'},
-    );
+    stored = {'feeder': 'Patched it.'};
+    updates = StreamController.broadcast();
+    addTearDown(updates.close);
+    final notifications = MockUpdateNotifications();
+    when(() => notifications.updateStream).thenAnswer((_) => updates.stream);
+    when(
+      () => notifications.localUpdateStream,
+    ).thenAnswer((_) => updates.stream);
+    when(() => service.stored(_day)).thenAnswer((_) async => {...stored});
     when(() => service.ensure(_day)).thenAnswer(
-      (_) async => {'feeder': 'Patched it.', 'census': 'Counted 412.'},
+      (_) async => stored = {...stored, 'census': 'Counted 412.'},
     );
     container = ProviderContainer(
-      overrides: [dayTaskNotesServiceProvider.overrideWithValue(service)],
+      overrides: [
+        dayTaskNotesServiceProvider.overrideWithValue(service),
+        updateNotificationsProvider.overrideWithValue(notifications),
+      ],
     );
   });
 
@@ -62,6 +76,24 @@ void main() {
 
       async.elapse(const Duration(milliseconds: 200));
       expect(shown.last, {'feeder': 'Patched it.', 'census': 'Counted 412.'});
+    });
+  });
+
+  test('a line from another device shows without another call', () {
+    fakeAsync((async) {
+      final shown = <Map<String, String>?>[];
+      container.listen(
+        dayTaskNotesProvider(_day),
+        (_, next) => shown.add(next.value),
+      );
+      async.elapse(const Duration(seconds: 2));
+      stored = {...stored, 'hatch': 'Oiled it.'};
+      updates.add({dailyOsPlannerAgentId});
+      async.elapse(const Duration(seconds: 5));
+
+      expect(shown.last?['hatch'], 'Oiled it.');
+      expect(shown.skip(1), everyElement(isNotNull));
+      verify(() => service.ensure(_day)).called(1);
     });
   });
 
@@ -166,13 +198,18 @@ void main() {
         cloudInferenceRepositoryProvider.overrideWithValue(inference),
         domainLoggerProvider.overrideWithValue(MockDomainLogger()),
         agentResolvedSetupProvider(dailyOsPlannerAgentId).overrideWith(
-          (ref) async => ResolvedAgentSetup(
-            status: AgentSetupResolutionStatus.resolved,
-            profile: ResolvedProfile(
-              thinkingModelId: 'the-planner-model',
-              thinkingProvider: testInferenceProvider(),
-            ),
-          ),
+          (ref) async {
+            // As the real one does: a slow lookup, then the ref again.
+            await pumpEventQueue();
+            ref.watch(agentRepositoryProvider);
+            return ResolvedAgentSetup(
+              status: AgentSetupResolutionStatus.resolved,
+              profile: ResolvedProfile(
+                thinkingModelId: 'the-planner-model',
+                thinkingProvider: testInferenceProvider(),
+              ),
+            );
+          },
         ),
       ],
     );

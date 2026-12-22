@@ -346,6 +346,31 @@ void main() {
     expect(asked, isEmpty);
   });
 
+  test('a task switched off while its facts are read is not sent, and gets '
+      'its line once it is on again', () async {
+    await saveTask('feeder');
+    await saveTask('census');
+    await track('feeder', 'e1', text: 'the hinge was rusted');
+    await track('census', 'e2', text: 'counted 412');
+    when(
+      () => checklists.getChecklistItemsForTask(task: any(named: 'task')),
+    ).thenAnswer((_) async {
+      optedOut = {'feeder'};
+      return const [];
+    });
+    expect(await ensure(), {'census': 'Did census.'});
+    expect(asked.single.map((t) => t.taskId), ['census']);
+
+    when(
+      () => checklists.getChecklistItemsForTask(task: any(named: 'task')),
+    ).thenAnswer((_) async => const []);
+    optedOut = {};
+    expect(await ensure(), {
+      'census': 'Did census.',
+      'feeder': 'Did feeder.',
+    });
+  });
+
   test('a paused or stopped planner makes no call', () async {
     await saveTask('feeder');
     await track('feeder', 'e1', text: 'the hinge was rusted');
