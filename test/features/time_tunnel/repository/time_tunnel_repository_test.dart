@@ -95,11 +95,12 @@ JournalEntity _event(
   bool private = false,
   MemoryMark? mark,
   String? cover,
+  double stars = 0,
 }) => JournalEntity.event(
   meta: _meta(id, at, categoryId: categoryId, private: private, mark: mark),
   data: EventData(
     title: 'Event $id',
-    stars: 0,
+    stars: stars,
     status: status,
     coverArtId: cover,
   ),
@@ -689,6 +690,16 @@ void main() {
     });
     final year = buildTunnelYear(sources);
     expect(year.weeks[0].goalValue, 8000);
+  });
+
+  test('the stars of an event decide its weight', () async {
+    await save(_event('great', DateTime(2026, 5, 13), stars: 5));
+    await save(_event('dull', DateTime(2026, 6, 13), stars: 1));
+    final year = buildTunnelYear(await repository.load(_today));
+    double weight(String id) =>
+        year.moments.singleWhere((m) => m.id == id).weight;
+    expect(weight('great'), closeTo(1, 1e-12));
+    expect(weight('dull'), closeTo(0.2, 1e-12));
   });
 
   group('marks', () {

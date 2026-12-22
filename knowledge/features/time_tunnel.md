@@ -11,34 +11,38 @@ sources:
   - id: builder
     resource: ../../lib/features/time_tunnel/logic/tunnel_year_builder.dart
     title: buildTunnelYear — sources to view model
-    last_modified: 2026-12-21
+    last_modified: 2026-12-22
   - id: repository
     resource: ../../lib/features/time_tunnel/repository/time_tunnel_repository.dart
     title: TimeTunnelRepository — what is read, and the mark write
-    last_modified: 2026-12-21
+    last_modified: 2026-12-22
   - id: depth
     resource: ../../lib/features/time_tunnel/logic/tunnel_depth.dart
     title: TunnelDepths — weeks to depth and back
-    last_modified: 2026-12-21
+    last_modified: 2026-12-22
   - id: projection
     resource: ../../lib/features/time_tunnel/logic/tunnel_projection.dart
     title: TunnelProjection — depth to screen
-    last_modified: 2026-12-21
+    last_modified: 2026-12-22
   - id: motion
     resource: ../../lib/features/time_tunnel/state/tunnel_motion_controller.dart
     title: TunnelMotionController — travel, fling and the depth ease
-    last_modified: 2026-12-21
+    last_modified: 2026-12-22
   - id: page
     resource: ../../lib/features/time_tunnel/ui/time_tunnel_page.dart
     title: TimeTunnelPage — the layers of the screen
-    last_modified: 2026-12-21
+    last_modified: 2026-12-22
   - id: painter
     resource: ../../lib/features/time_tunnel/ui/tunnel_light_painter.dart
     title: TunnelLightPainter — everything made of light
-    last_modified: 2026-12-21
+    last_modified: 2026-12-22
   - id: moments
     resource: ../../lib/features/time_tunnel/logic/tunnel_moments.dart
     title: placeTunnelMoments and tunnelLayout — where a memory sits, and which ones are cards
+    last_modified: 2026-12-22
+  - id: ride
+    resource: ../../lib/features/time_tunnel/logic/tunnel_ride.dart
+    title: tunnelLanding, tunnelRideStops and TunnelRide — where travel rests, and the flight
     last_modified: 2026-12-22
   - id: scene
     resource: ../../lib/features/time_tunnel/logic/tunnel_scene.dart
@@ -51,7 +55,7 @@ sources:
   - id: metadata
     resource: ../../lib/classes/journal_entities.dart
     title: Metadata.memoryMark
-    last_modified: 2026-12-21
+    last_modified: 2026-12-22
 ---
 
 # What it is
@@ -141,12 +145,16 @@ sits in the scene. `TunnelDepths` converts both ways and is piecewise linear
 per week.
 
 - **Calendar time** gives every week `tunnelCalendarWeekDepth`.
+- **An event weighs what its stars say** (`tunnelEventWeight`), a little more
+  with a person along; photos and recordings only settle a tie. An event
+  without stars counts as an average one. Summaries stay below a good event.
 - **Memory time** gives a week room in proportion to its weight:
   `tunnelWeekWeight` sums the weights of its moments on a small base, adds a
   bonus while a trip is under way, and caps the result.
 - **Both modes span the same total depth.** The scale that ensures it is
-  computed from the weights *without* marks. So a mark makes the year longer or
-  shorter in memory time, instead of quietly taking room from every other week.
+  computed from the weights *without* marks. So *This one mattered* makes the
+  year longer in memory time, instead of quietly taking room from every other
+  week. A quiet memory keeps its room.
 
 `TunnelProjection` is a pinhole camera with the eye `tunnelEyeDistance` in
 front of the plane in focus, so that plane projects at scale 1. The whole scene
@@ -169,6 +177,53 @@ the week depths from one set to the other while `tau` stays, so the date in
 focus does not move. A drag moves `tau` directly; on release the velocity
 decays. A frame step is capped, so a stalled frame cannot throw the scene.
 
+**One ranking decides what matters**: `tunnelMomentRank`, the weight of a
+moment plus a bonus for the *mattered* mark and a smaller one for a photo. It
+picks where a flick lands, where the ride stops and which memory takes the
+screen. Quiet memories are left out of all three.
+
+**A flick lands on a memory.** `dragEnd` works out where the decay would stop,
+asks `tunnelLanding` for the best memory around it, and sets the speed that
+decays exactly there. A summary is chosen only with no event near. Each frame
+moves by the exact integral of the decay, so the landing is the same at any
+frame rate. Flicks are capped (`maxFlingSpeed`, lower when calm). A slow release
+settles only on a memory right beside it.
+
+**The ride** (`TunnelRide`) is a function from seconds to depth, computed once
+when it starts. `tunnelRideStops` takes the oldest event, the best of each
+quarter, then the best of the rest, at most twelve and with room between
+them. Travel eases between the stops and drifts slowly past each one.
+
+![Travel](diagrams/time_tunnel-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Resting
+  Resting --> Gliding: flick
+  Gliding --> Resting: on a memory
+  Gliding --> Resting: touch
+  Resting --> Riding: Play my year
+  Resting --> Riding: Back to today
+  Riding --> Resting: arrives at now
+  Riding --> Gliding: touch or key
+```
+
+</details>
+
+A ride that is taken over ends where it is, or glides to a memory right beside
+it.
+
+**Words leave while travel is fast.** `isFast` goes on above one speed and off
+below a lower one, so words do not flicker. The page fades the names, the
+months and the words on photos with it, and hides the controls for the whole
+of a ride. A hidden control takes no taps but stays in the semantics tree.
+
+**Calm** (`tunnelCalmProvider`, stored on the device) lowers the flick cap,
+slows the ride, straightens the path (`sway` 0) and drops the streaks.
+
 The camera stops a fixed *depth* short of the year's end (`maxTau`), not a
 share of the last week. A last week made deep by marks would otherwise keep
 its oldest cards too far away to ever turn from a point of light into a card.
@@ -184,7 +239,9 @@ A mode switch can bring `maxTau` nearer than the date in focus. The date then
 stays where it is until the traveller leaves it.
 
 With reduced motion the release velocity is dropped and a mode switch applies
-at once.
+at once. With reduced motion or a screen reader the page does not fly:
+*Play my year* and *Next memory* go to `nextStop` behind a dark veil, and the
+memory is announced. The stops are the ones of the ride.
 
 # What is painted and what is a widget
 
@@ -216,6 +273,13 @@ and the keyboard all read its result.
 
 - A memory is a point of light until it is near (`tunnelCardAppearScale`),
   then turns into its card, and flies off once passed.
+- **One memory at a time takes the screen.** In focus an event grows into the
+  middle between the controls (`TunnelPlacement.takeover`), a photo to nearly
+  the full width. Of several close together the highest ranked does; the
+  others give way. Equals of one day do not grow and stay side by side.
+  Summaries never grow, and make room for an event that comes into focus.
+- **A quiet memory never becomes a card.** Near enough, its point takes a tap
+  (`tunnelIsQuietPoint`) and says only that it is a quiet memory and when.
 - **The nearer card wins.** A card that would lie under it stays a point until
   the nearer one is nearly gone. Names give way to cards by the same rule.
 - **Memories of the same days are placed apart**, by `placeTunnelMoments`: the
@@ -227,7 +291,7 @@ and the keyboard all read its result.
 
 # The memory mark
 
-![The memory mark](diagrams/time_tunnel-2.svg)
+![The memory mark](diagrams/time_tunnel-3.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -236,19 +300,20 @@ and the keyboard all read its result.
 stateDiagram-v2
   [*] --> Unset
   Unset --> Mattered: This one mattered
-  Unset --> Shrink: Shrink this
+  Unset --> Quiet: Keep this quiet
   Mattered --> Unset: tap again
-  Shrink --> Unset: tap again
-  Mattered --> Shrink: Shrink this
-  Shrink --> Mattered: This one mattered
+  Quiet --> Unset: tap again
+  Mattered --> Quiet: Keep this quiet
+  Quiet --> Mattered: This one mattered
 ```
 
 </details>
 
 The mark is `Metadata.memoryMark` on the event, or on the project behind a
-summary. Unset is stored as an absent key.
+summary. Unset is stored as an absent key. A long press on a card, or its
+semantics action, sets *quiet* straight away with an undo in the toast.
 
-![The memory mark](diagrams/time_tunnel-3.svg)
+![The memory mark](diagrams/time_tunnel-4.svg)
 
 <details>
 <summary>Mermaid source</summary>
