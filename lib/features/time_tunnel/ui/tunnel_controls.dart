@@ -23,6 +23,8 @@ class TunnelReadout extends StatelessWidget {
     required this.motion,
     this.controls = kAlwaysCompleteAnimation,
     this.onLight,
+    this.onQuiet,
+    this.showsQuiet = false,
     this.trailing,
     super.key,
   });
@@ -39,6 +41,11 @@ class TunnelReadout extends StatelessWidget {
 
   /// Picks the goal that lights the scene. Null without one to pick.
   final VoidCallback? onLight;
+
+  /// Shows the memories that are kept quiet, or hides them again. Null while
+  /// there is none.
+  final VoidCallback? onQuiet;
+  final bool showsQuiet;
 
   @override
   Widget build(BuildContext context) {
@@ -67,9 +74,15 @@ class TunnelReadout extends StatelessWidget {
             ),
             _shown(
               Text(
-                weeks < 1
-                    ? context.messages.timeTunnelThisWeek
-                    : context.messages.timeTunnelWeeksBack(weeks),
+                switch (weeks) {
+                  < 1 => context.messages.timeTunnelThisWeek,
+                  < 2 * tunnelWeekCount => context.messages.timeTunnelWeeksBack(
+                    weeks,
+                  ),
+                  _ => context.messages.timeTunnelYearsBack(
+                    weeks ~/ tunnelWeekCount,
+                  ),
+                },
                 style: styles.others.caption.copyWith(
                   color: tokens.colors.text.mediumEmphasis,
                 ),
@@ -86,10 +99,31 @@ class TunnelReadout extends StatelessWidget {
               runSpacing: tokens.spacing.step2,
               children: [date, ?trailing],
             ),
-            if (goal != null || onLight != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: _shown(_light(context, goal)),
+            if (goal != null || onLight != null || onQuiet != null)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: goal != null || onLight != null
+                          ? _shown(_light(context, goal))
+                          : null,
+                    ),
+                  ),
+                  if (onQuiet case final onQuiet?)
+                    _shown(
+                      _Toggle(
+                        key: const ValueKey('timeTunnelShowQuiet'),
+                        icon: showsQuiet
+                            ? LottiIcons.visible
+                            : LottiIcons.hidden,
+                        label: context.messages.timeTunnelShowQuiet,
+                        isOn: showsQuiet,
+                        onPressed: onQuiet,
+                      ),
+                    ),
+                ],
               ),
           ],
         );
@@ -187,7 +221,7 @@ class TunnelReadout extends StatelessWidget {
   }
 }
 
-/// The whole year at a glance: one bar per week, as wide as the week is
+/// The year around the traveller at a glance: one bar per week, as wide as the week is
 /// deep, so the playhead always matches the bars, as high as the time tracked
 /// in it, and in the colours of the categories that took it. Drag along it to
 /// jump.
@@ -305,17 +339,27 @@ class TunnelYearStripPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final depths = motion.depths;
-    final total = depths.total;
-    if (total <= 0) return;
-    double xOf(double z) => (1 - z / total) * size.width;
+    final year = motion.year;
+    final start = depths.zOf(year.near);
+    final deep = depths.zOf(year.far) - start;
+    if (deep <= 0) return;
+    double xOf(double z) => (1 - (z - start) / deep) * size.width;
 
     final weeks = scene.year.weeks;
     final lit = scene.year.litWeeks;
+    // The weeks of this year; one it shares with a neighbour is cut off.
+    final first = year.near.floor();
+    final end = math.min(year.far.ceil(), weeks.length);
+    canvas
+      ..save()
+      ..clipRect(
+        Rect.fromLTRB(0, -2 * barsHeight, size.width, size.height + barsHeight),
+      );
     final paint = Paint();
     if (month case final month?) {
       double edge(DateTime at) => xOf(
         depths.zOf(
-          scene.year.weeksBack(at).clamp(0.0, weeks.length.toDouble()),
+          scene.year.weeksBack(at).clamp(year.near, year.far),
         ),
       );
       final left = edge(month);
@@ -355,12 +399,14 @@ class TunnelYearStripPainter extends CustomPainter {
       return Color.lerp(color, TunnelSceneHues.space, dark)!;
     }
 
-    final hours = [
-      for (final week in scene.weekTimes)
-        week.fold(0, (sum, time) => sum + time.seconds),
-    ];
-    final busiest = hours.fold(0, math.max);
-    for (var i = 0; i < weeks.length; i++) {
+    int hoursOf(int week) =>
+        scene.weekTimes[week].fold(0, (sum, time) => sum + time.seconds);
+    var busiest = 0;
+    for (var i = first; i < end; i++) {
+      busiest = math.max(busiest, hoursOf(i));
+    }
+    for (var i = first; i < end; i++) {
+      final hours = hoursOf(i);
       final left = xOf(depths.boundaries[i + 1]);
       final right = xOf(depths.boundaries[i]);
       final wide = math.max(0.5, right - left - 1);
@@ -368,7 +414,7 @@ class TunnelYearStripPainter extends CustomPainter {
       // The time tracked in the week, or how much it holds in a year without
       // any. A week without either is a low bar in the colour of its season.
       final share = busiest > 0
-          ? hours[i] / busiest
+          ? hours / busiest
           : (weeks[i].weight / 3).clamp(0.0, 1.0);
       final height = barsHeight * (0.14 + 0.86 * share);
       final corner = Radius.circular(math.min(3, wide / 2));
@@ -396,7 +442,7 @@ class TunnelYearStripPainter extends CustomPainter {
       for (final (:category, :seconds) in times.take(
         math.max(0, times.length - 1),
       )) {
-        final part = height * seconds / hours[i];
+        final part = height * seconds / hours;
         canvas.drawRect(
           Rect.fromLTWH(left, bottom - part, wide, part),
           paint..color = shown(colorOf(category), i, centre),
@@ -405,10 +451,14 @@ class TunnelYearStripPainter extends CustomPainter {
       }
     }
 
+    canvas.restore();
+
     // Newest month first, so walk right to left and drop crowded names.
     var free = double.infinity;
     for (var i = 0; i < scene.monthStarts.length; i++) {
-      final x = xOf(depths.zOf(scene.monthStarts[i].tau));
+      final tau = scene.monthStarts[i].tau;
+      if (tau < year.near || tau > year.far) continue;
+      final x = xOf(depths.zOf(tau));
       final label = labels.stripMonths[i];
       final half = label.width / 2;
       if (x + half + labelGap > free) continue;
@@ -508,7 +558,7 @@ class TunnelActions extends StatelessWidget {
       listenable: motion,
       builder: (context, _) {
         final atNow = motion.cameraZ < _atNow;
-        final plays = motion.canPlay;
+        final plays = motion.hasStops;
         return Row(
           children: [
             if (plays)
@@ -517,7 +567,9 @@ class TunnelActions extends StatelessWidget {
                 child: FadeTransition(
                   opacity: playOpacity,
                   child: _kept(
-                    visible: !stepwise || motion.nextStop != null,
+                    visible: stepwise
+                        ? motion.nextStop != null
+                        : motion.canPlay,
                     child: DsGlassRoundButton(
                       key: const ValueKey('timeTunnelPlay'),
                       icon: motion.isRiding
@@ -537,20 +589,12 @@ class TunnelActions extends StatelessWidget {
               ),
             if (plays && !stepwise)
               around(
-                MergeSemantics(
-                  child: Semantics(
-                    toggled: motion.calm,
-                    child: DsGlassRoundButton(
-                      key: const ValueKey('timeTunnelCalm'),
-                      icon: LottiIcons.eco,
-                      semanticLabel: messages.timeTunnelCalm,
-                      // A ring once it is on, bare beside play until then.
-                      backgroundColor: motion.calm ? null : Colors.transparent,
-                      iconColor: motion.calm ? interactive.enabled : null,
-                      outlineColor: motion.calm ? interactive.enabled : null,
-                      onPressed: onCalm,
-                    ),
-                  ),
+                _Toggle(
+                  key: const ValueKey('timeTunnelCalm'),
+                  icon: LottiIcons.eco,
+                  label: messages.timeTunnelCalm,
+                  isOn: motion.calm,
+                  onPressed: onCalm,
                 ),
               ),
             Expanded(
@@ -603,6 +647,40 @@ class TunnelHint extends StatelessWidget {
           style: tokens.typography.styles.others.caption.copyWith(
             color: tokens.colors.text.highEmphasis,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A choice that stays: a ring once it is on, bare until then.
+class _Toggle extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.isOn,
+    required this.onPressed,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isOn;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isOn ? context.designTokens.colors.interactive.enabled : null;
+    return MergeSemantics(
+      child: Semantics(
+        toggled: isOn,
+        child: DsGlassRoundButton(
+          icon: icon,
+          semanticLabel: label,
+          backgroundColor: isOn ? null : Colors.transparent,
+          iconColor: color,
+          outlineColor: color,
+          onPressed: onPressed,
         ),
       ),
     );

@@ -43,7 +43,8 @@ applied until the user confirms it.
   refreshes in its next update slot — hourly by default, on one device, and
   the next day once the daily limit is reached — and at once with *Update
   now* either way; an
-  event agent writes a recap of a trip or gathering from its photos and notes;
+  event agent writes a recap of a trip or gathering from its photos and notes,
+  and the paragraph the time tunnel shows of it;
   the Daily OS planner plans a day.
 - **Learns from feedback.** Agents periodically hold a "one-on-one" — a
   conversation where the user's accumulated feedback is reviewed and the agent's

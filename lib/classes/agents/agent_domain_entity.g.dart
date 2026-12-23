@@ -297,6 +297,7 @@ AgentReportEntity _$AgentReportEntityFromJson(Map<String, dynamic> json) =>
       content: json['content'] as String? ?? '',
       tldr: json['tldr'] as String?,
       oneLiner: json['oneLiner'] as String?,
+      episode: json['episode'] as String?,
       sections:
           (json['sections'] as List<dynamic>?)
               ?.map(
@@ -323,6 +324,7 @@ Map<String, dynamic> _$AgentReportEntityToJson(AgentReportEntity instance) =>
       'content': instance.content,
       'tldr': instance.tldr,
       'oneLiner': instance.oneLiner,
+      'episode': instance.episode,
       'sections': instance.sections,
       'confidence': instance.confidence,
       'provenance': instance.provenance,

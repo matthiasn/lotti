@@ -53,8 +53,10 @@ class _YearInSpacePageState extends ConsumerState<YearInSpacePage>
     final light = TunnelStyle.fromTokens(dsTokensDark).light;
     ref
       ..listenManual(tunnelYearControllerProvider, (_, next) {
-        final year = next.value;
-        if (year == null || identical(year, _scene?.year)) return;
+        if (next.value == null) return;
+        // The last year only, also where the tunnel has read more of them.
+        final year = ref.read(tunnelYearControllerProvider.notifier).lastYear;
+        if (year == null) return;
         final scene = TunnelScene(year, freeMomentColor: light);
         final memories = yearSpaceMemories(
           scene.moments,

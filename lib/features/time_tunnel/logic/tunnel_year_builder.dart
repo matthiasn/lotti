@@ -72,17 +72,24 @@ double tunnelEventGlow(double stars) =>
 double tunnelEventEdge({int peopleCount = 0, int mediaCount = 0}) =>
     (peopleCount > 0 ? 0.1 : 0) + 0.03 * mediaCount.clamp(0, 3);
 
-/// Builds the year the tunnel draws. Pure: the same sources give the same
-/// year on every device.
+/// Builds one year of the tunnel. Pure: the same sources give the same year on
+/// every device.
 ///
 /// With [filter] only what matches it is in the scene, and memory time counts
 /// nothing else. The chart keeps the whole year. [alsoWeek] brings back all
-/// that happened in that one week.
+/// that happened in that one week. [showQuiet] lets the memories the owner keeps
+/// quiet speak.
+///
+/// [after] is what follows this year, already built. A current keeps the place it
+/// has there, and one that shows there shows here while it was alive. Nothing in
+/// [after] depends on this year, so what was seen stays as it was.
 TunnelYear buildTunnelYear(
   TunnelSources sources, {
   int weekCount = tunnelWeekCount,
   TunnelFilter? filter,
   int? alsoWeek,
+  bool showQuiet = false,
+  TunnelYear? after,
 }) {
   final now = sources.now;
   final yearStart = now.subtract(Duration(days: 7 * weekCount));
@@ -164,7 +171,22 @@ TunnelYear buildTunnelYear(
         final byTime = total(b).compareTo(total(a));
         return byTime != 0 ? byTime : a.id.compareTo(b.id);
       });
-  final projects = shown.take(tunnelMaxProjectCurrents).toList();
+  final known = {
+    for (final current in after?.currents ?? const <TunnelCurrent>[])
+      current.id: current,
+  };
+  final projects = [
+    ...shown.take(tunnelMaxProjectCurrents),
+    // A line that has begun further on runs on to where the thing began.
+    for (final project
+        in shown
+            .skip(tunnelMaxProjectCurrents)
+            .followedBy(
+              sources.projects.where((project) => !shown.contains(project)),
+            ))
+      if (known.containsKey(project.id) && project.createdAt.isBefore(now))
+        project,
+  ];
   final shownProjectIds = {for (final p in projects) p.id};
 
   // ── People: check-ins and shared events are contact ───────────────────
@@ -211,7 +233,7 @@ TunnelYear buildTunnelYear(
   final threads = _threads(matching.categories, usedCategories);
 
   // ── Currents ──────────────────────────────────────────────────────────
-  final homes = _TunnelHomes();
+  final homes = _TunnelHomes.after(known.values, weeksBack);
   final currents = <TunnelCurrent>[...threads.values];
   final byStart = [...projects]
     ..sort((a, b) {
@@ -223,15 +245,17 @@ TunnelYear buildTunnelYear(
     final kind = project.isTrip
         ? TunnelCurrentKind.trip
         : TunnelCurrentKind.project;
-    final start = project.createdAt.isBefore(yearStart)
-        ? null
-        : project.createdAt;
-    final near = project.endedAt == null
-        ? double.negativeInfinity
-        : weeksBack(project.endedAt!);
-    final far = start == null ? double.infinity : weeksBack(start);
+    final ended = project.endedAt;
+    // Without a place among those that follow, it leaves with this year.
+    final end = after != null && (ended == null || ended.isAfter(now))
+        ? now
+        : ended;
+    final near = end == null ? double.negativeInfinity : weeksBack(end);
+    final far = weeksBack(project.createdAt);
     final thread = threads[project.categoryId];
-    final home = thread == null
+    final home = known.containsKey(project.id)
+        ? known[project.id]!.home
+        : thread == null
         ? homes.assign(project.id, kind, near: near, far: far)
         : homes.beside(thread.home, project.id, near: near, far: far);
     currents.add(
@@ -240,8 +264,8 @@ TunnelYear buildTunnelYear(
         name: project.title,
         kind: kind,
         color: project.color,
-        start: start,
-        end: project.endedAt,
+        start: project.createdAt,
+        end: end,
         home: home,
         threadId: thread?.id,
         branch: thread == null ? Offset.zero : home - thread.home,
@@ -266,12 +290,14 @@ TunnelYear buildTunnelYear(
         name: person.name,
         kind: TunnelCurrentKind.person,
         color: person.color,
-        home: homes.assign(
-          person.id,
-          TunnelCurrentKind.person,
-          near: double.negativeInfinity,
-          far: double.infinity,
-        ),
+        home:
+            known[person.id]?.home ??
+            homes.assign(
+              person.id,
+              TunnelCurrentKind.person,
+              near: double.negativeInfinity,
+              far: double.infinity,
+            ),
         contacts: contacts[person.id]!..sort(),
         joins: [
           for (final host in hosts.entries)
@@ -342,6 +368,7 @@ TunnelYear buildTunnelYear(
         color: event.color,
         photoPath: event.photoPath,
         mark: sources.marks[event.id] ?? TunnelMark.none,
+        showsQuiet: showQuiet,
         about: about(
           personIds: event.personIds,
           projectId: host,
@@ -385,6 +412,7 @@ TunnelYear buildTunnelYear(
         // It takes the room, and still lets an event come up before it.
         edge: -0.3,
         mark: sources.marks[project.id] ?? TunnelMark.none,
+        showsQuiet: showQuiet,
         about: about(
           personIds: {
             for (final event in events)
@@ -410,6 +438,7 @@ TunnelYear buildTunnelYear(
       shownPersonIds: shownPersonIds,
       weekOf: (at) => weeksBack(at).floor(),
       fills: filter == null ? const {} : ownCheckIns,
+      showQuiet: showQuiet,
       aboutPerson: (id) => about(personIds: [?id]),
     ),
   );
@@ -428,7 +457,8 @@ TunnelYear buildTunnelYear(
               weeksBack(at).floor(),
           ?alsoWeek,
         };
-  if (filter?.kind == TunnelFilterKind.person) {
+  // How things are with them is at now, not at the end of a year long over.
+  if (after == null && filter?.kind == TunnelFilterKind.person) {
     if (personById[filter?.id] case final person?) {
       moments.add(
         TunnelMoment(
@@ -453,6 +483,7 @@ TunnelYear buildTunnelYear(
     now,
     weekCount,
     sources.goal,
+    withToday: after == null,
   );
   final weeks = <TunnelWeek>[];
   for (var week = 0; week < weekCount; week++) {
@@ -527,7 +558,9 @@ Map<String, TunnelCurrent> _threads(
           for (final seconds in category.weekSeconds)
             seconds / math.max(1, busiestWeek),
         ],
-        isFaint: rank >= tunnelMaxBrightThreads,
+        yearLight: [
+          if (rank < tunnelMaxBrightThreads) 1 else tunnelFaintThread,
+        ],
       ),
   };
 }
@@ -548,6 +581,7 @@ List<TunnelMoment> _checkIns(
   required Set<String> shownPersonIds,
   required int Function(DateTime at) weekOf,
   required Set<TunnelCheckInSource> fills,
+  required bool showQuiet,
   required List<TunnelAbout> Function(String? id) aboutPerson,
 }) {
   int rank(TunnelCheckInSource it) =>
@@ -583,6 +617,7 @@ List<TunnelMoment> _checkIns(
         cue: '',
         weight: isFull ? tunnelEventWeight(null) : 0,
         mark: mark,
+        showsQuiet: showQuiet,
         checkIn: it.checkIn,
         isLight: isHeldBack || !isFull && (place ?? 0) >= tunnelCheckInsPerWeek,
         leadsWeek: place == 0,
@@ -613,7 +648,7 @@ TunnelJoin _join(
   );
 }
 
-/// Weekly average a day of the scene goal, without today, which is not over,
+/// Weekly average a day of the scene goal, without today ([withToday]), which is not over,
 /// and its level against a strong week, the 90th percentile of the year. Where
 /// less is more, the level is how far a week stays below the year's highest
 /// weeks, on the way to its lowest. What is counted by the week has its real
@@ -622,8 +657,9 @@ TunnelJoin _join(
   Map<DateTime, num> byDay,
   DateTime now,
   int weekCount,
-  TunnelGoal goal,
-) {
+  TunnelGoal goal, {
+  required bool withToday,
+}) {
   final sums = List<double>.filled(weekCount, 0);
   final days = List<int>.filled(weekCount, 0);
   final counts = List<double?>.filled(weekCount, null);
@@ -638,7 +674,7 @@ TunnelJoin _join(
     if (week < 0 || week >= weekCount) continue;
     counts[week] = (counts[week] ?? 0) + entry.value;
     // [now] is the start of tomorrow, so this is today.
-    if (now.difference(noon).inHours < 24) continue;
+    if (withToday && now.difference(noon).inHours < 24) continue;
     sums[week] += entry.value;
     days[week]++;
   }
@@ -684,7 +720,26 @@ TunnelJoin _join(
 /// Hands out home spots: each derives from the thing's id, inside the region
 /// of its kind, and keeps clear of every current alive at the same time.
 class _TunnelHomes {
-  final List<({Offset spot, double near, double far})> _taken = [];
+  /// [currents] have theirs already.
+  new after(
+    Iterable<TunnelCurrent> currents,
+    double Function(DateTime at) weeksBack,
+  ) : _taken = [
+        for (final current in currents)
+          // A thread has a stored place.
+          if (current.kind != TunnelCurrentKind.thread)
+            (
+              spot: current.home,
+              near: current.end == null
+                  ? double.negativeInfinity
+                  : weeksBack(current.end!),
+              far: current.start == null
+                  ? double.infinity
+                  : weeksBack(current.start!),
+            ),
+      ];
+
+  final List<({Offset spot, double near, double far})> _taken;
 
   static const double _clearance = 46;
   static const double _minRadius = 60;

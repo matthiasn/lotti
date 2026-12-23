@@ -5,6 +5,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -479,7 +480,7 @@ void main() {
             ),
           ],
           moments: [
-            for (var i = 0; i < 40; i++)
+            for (var i = 0; i < 30; i++)
               TunnelMoment(
                 id: 'm$i',
                 at: DateTime(2026, 10, 20, 12),
@@ -494,7 +495,7 @@ void main() {
       );
       final z = scene.moments.first.depthIn(motion.depths);
       final points = scene.moments.where((p) => p.isPoint).toList();
-      expect(points.length, greaterThan(30));
+      expect(points.length, greaterThan(20));
       motion
         ..travel(z - 0.2)
         ..stop();
@@ -535,6 +536,75 @@ void main() {
         tester.getRect(card).width,
         closeTo(tunnelCardSize.width * placement.scale, 0.01),
       );
+    });
+
+    testWidgets('has the cards of the years in sight, and no others', (
+      tester,
+    ) async {
+      final scene = TunnelScene(
+        buildTunnelYears([
+          for (var back = 0; back < 3; back++)
+            () {
+              final now = penguinTunnelNow.subtract(Duration(days: 364 * back));
+              return TunnelSources(
+                now: now,
+                events: [
+                  for (final weeks in [2, 5, 50])
+                    TunnelEventSource(
+                      id: '$back-$weeks',
+                      at: now.subtract(Duration(days: 7 * weeks, hours: 1)),
+                      title: '$back-$weeks',
+                    ),
+                ],
+              );
+            }(),
+        ], lifeWeeks: 156),
+        freeMomentColor: _pink,
+      );
+      final motion = TunnelMotionController(vsync: tester)
+        ..setWeeks(scene.year.weeks, edges: scene.yearEdges);
+      addTearDown(motion.dispose);
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Scaffold(
+            body: TunnelCardLayer(
+              scene: scene,
+              motion: motion,
+              whenLineFor: (moment) => '',
+              onOpen: (_) {},
+              onQuiet: (_) {},
+            ),
+          ),
+        ),
+      );
+      List<(String, int)> here() => [
+        for (final card in tester.widgetList<TunnelCard>(
+          find.byType(TunnelCard),
+        ))
+          (card.placed.moment.id, card.order),
+      ];
+      const last = [('0-2', 0), ('0-5', 1), ('0-50', 2)];
+      const older = [('1-2', 3), ('1-5', 4), ('1-50', 5)];
+      expect(here(), last);
+      // With nothing in sight for weeks, the year can still be walked.
+      motion.jumpToWeek(25);
+      await tester.pump();
+      expect(here(), last);
+      // So can the next, also where nothing of it is in sight yet.
+      motion.jumpToWeek(77);
+      await tester.pump();
+      expect(here(), older);
+      // Both are there where one goes over into the other.
+      motion.jumpToWeek(49);
+      await tester.pump();
+      expect(here(), [...last, ...older]);
+      motion.jumpToWeek(130);
+      await tester.pump();
+      expect(here().map((it) => it.$1), isNot(contains('0-2')));
+      expect(here().map((it) => it.$1), contains('2-50'));
+      motion.jumpToWeek(0);
+      await tester.pump();
+      expect(here(), last);
     });
 
     testWidgets('a photo is held only while its card is near', (tester) async {
@@ -685,13 +755,19 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      final delegate = TunnelCardFlowDelegate(scene: scene, motion: motion);
+      final delegate = TunnelCardFlowDelegate(
+        moments: scene.moments,
+        motion: motion,
+      );
       expect(
         delegate.getConstraintsForChild(0, const BoxConstraints()),
         BoxConstraints.tightFor(width: scene.moments.first.cardSize.width),
       );
       expect(delegate.getSize(BoxConstraints.tight(_stage)), _stage);
-      final same = TunnelCardFlowDelegate(scene: scene, motion: motion);
+      final same = TunnelCardFlowDelegate(
+        moments: scene.moments,
+        motion: motion,
+      );
       expect(delegate.shouldRepaint(same), isFalse);
       expect(delegate.shouldRelayout(same), isFalse);
 
@@ -703,11 +779,14 @@ void main() {
       addTearDown(otherMotion.dispose);
       expect(
         delegate.shouldRepaint(
-          TunnelCardFlowDelegate(scene: scene, motion: otherMotion),
+          TunnelCardFlowDelegate(moments: scene.moments, motion: otherMotion),
         ),
         isTrue,
       );
-      final newYear = TunnelCardFlowDelegate(scene: otherScene, motion: motion);
+      final newYear = TunnelCardFlowDelegate(
+        moments: otherScene.moments,
+        motion: motion,
+      );
       expect(delegate.shouldRepaint(newYear), isTrue);
       expect(delegate.shouldRelayout(newYear), isTrue);
     });

@@ -282,7 +282,7 @@ void main() {
       final navigated = <String>[];
       beamToNamedOverride = navigated.add;
       addTearDown(() => beamToNamedOverride = null);
-      final entry = find.byKey(const ValueKey('person-menu-ourYear'));
+      final entry = find.byKey(const ValueKey('person-menu-ourTime'));
       for (final on in [false, true]) {
         await tester.pumpWidget(const SizedBox());
         await pump(
@@ -297,7 +297,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(entry, on ? findsOneWidget : findsNothing);
       }
-      expect(find.text('Our year'), findsOneWidget);
+      expect(find.text('Our time'), findsOneWidget);
       await tester.tap(entry);
       await tester.pumpAndSettle();
       expect(navigated, ['/tunnel?person=${person().meta.id}']);

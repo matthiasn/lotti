@@ -61,8 +61,13 @@ double tunnelWeekWeight({
 }
 
 /// Depth of each week in [mode]. With no marks, both modes span the same
-/// total depth; a mark makes memory time longer by what it adds.
-List<double> tunnelWeekDepths(List<TunnelWeek> weeks, TunnelTimeMode mode) {
+/// total depth; a mark makes memory time longer by what it adds. Every year has
+/// its own scale, so an older one changes nothing in those after it.
+List<double> tunnelWeekDepths(List<TunnelWeek> weeks, TunnelTimeMode mode) => [
+  for (final year in weeks.slices(tunnelWeekCount)) ..._yearDepths(year, mode),
+];
+
+List<double> _yearDepths(List<TunnelWeek> weeks, TunnelTimeMode mode) {
   if (mode == TunnelTimeMode.calendar) {
     return List.filled(weeks.length, tunnelCalendarWeekDepth);
   }
@@ -123,16 +128,21 @@ class TunnelDepths {
   }
 
   /// These depths moved the fraction [k] of the way toward [target]. Returns
-  /// [target] itself once every boundary is within [epsilon] of it.
+  /// [target] itself once every boundary is within [epsilon] of it. Weeks that
+  /// only [target] has are as deep as there from the start.
   TunnelDepths toward(
     TunnelDepths target,
     double k, {
     double epsilon = 1e-4,
   }) {
-    if (target.weekCount != weekCount) return target;
-    final next = Float64List(boundaries.length);
+    if (target.weekCount < weekCount || weekCount == 0) return target;
+    final next = Float64List(target.boundaries.length);
     var moving = false;
-    for (var i = 1; i < boundaries.length; i++) {
+    for (var i = 1; i < next.length; i++) {
+      if (i > weekCount) {
+        next[i] = next[i - 1] + target.boundaries[i] - target.boundaries[i - 1];
+        continue;
+      }
       final delta = target.boundaries[i] - boundaries[i];
       if (delta.abs() > epsilon) {
         next[i] = boundaries[i] + delta * k.clamp(0.0, 1.0);

@@ -168,14 +168,7 @@ bool _isMeetingWithPerson({
 /// planned, ongoing, completed, rescheduled — describes an event that stands
 /// at its stored slot: the date line on the event page is the single source
 /// of the event's when, so the status is not second-guessed against it.
-bool eventTookPlace(JournalEvent event) => switch (event.data.status) {
-  EventStatus.cancelled || EventStatus.missed || EventStatus.postponed => false,
-  EventStatus.tentative ||
-  EventStatus.planned ||
-  EventStatus.ongoing ||
-  EventStatus.completed ||
-  EventStatus.rescheduled => true,
-};
+bool eventTookPlace(JournalEvent event) => event.data.status.tookPlace;
 
 /// Resolves the entries that count as recorded time into
 /// entry/linked-from pairs.

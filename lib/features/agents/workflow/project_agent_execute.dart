@@ -60,7 +60,19 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       state = latestState;
     }
 
-    // 2a. Render this wake's project-linked journal entries — same renderer
+    // 3. Load the project: whether it is private decides what may be read.
+    final projectEntity = await this.journalRepository.getJournalEntityById(
+      projectId,
+    );
+    if (projectEntity == null) {
+      logInfo(
+        'project not found in journal — aborting wake',
+        subDomain: 'execute',
+      );
+      throw StateError('Project not found');
+    }
+
+    // 3a. Render this wake's project-linked journal entries — same renderer
     // as the task agent (only text/audio/image log entries are kept, an
     // image with its AI analyses; member TASKS are state, not log, and stay
     // in the linked-tasks context) — and capture them into the log
@@ -72,7 +84,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       logSummarizer: logSummarizer,
       domainLogger: domainLogger,
     );
-    final rendered = await _renderProjectEntries(projectId);
+    final rendered = await _renderProjectEntries(projectEntity);
     var captureSucceeded = false;
     // Only a complete snapshot is captured: one missing its image analyses
     // would retract them from the log. This wake then reads the inline list.
@@ -88,18 +100,6 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       } catch (e) {
         logError('failed to capture wake inputs', error: e);
       }
-    }
-
-    // 3. Load project entity and linked task context.
-    final projectEntity = await this.journalRepository.getJournalEntityById(
-      projectId,
-    );
-    if (projectEntity == null) {
-      logInfo(
-        'project not found in journal — aborting wake',
-        subDomain: 'execute',
-      );
-      throw StateError('Project not found');
     }
 
     // 4. Load observations.
@@ -160,6 +160,18 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       projectEntity,
     );
 
+    // 6c2. What a finished project is remembered by.
+    final howItWent = await _contextBuilder.buildFinishedContext(projectEntity);
+
+    // The log keeps whatever it once captured, and the agent's own notes, its
+    // last report and its proposals were written from it. A story that others
+    // may read is told without them.
+    final withholdsPast =
+        projectEntity is ProjectEntry &&
+        isFinishedProject(projectEntity.data.status) &&
+        await _mayRememberPrivate(agentId, projectEntity);
+    final useLog = memoryView.useCompactedLog && !withholdsPast;
+
     // 6d. Load the proposals the user has not decided yet. Wakes used to be
     // blind to them and re-proposed the same change every time, so the
     // "Proposed changes" band grew a fresh identical row per wake. The ledger
@@ -175,18 +187,17 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
     final systemPrompt = _buildSystemPrompt(templateCtx);
     final builtMessage = _buildUserMessage(
       projectEntity: projectEntity,
-      lastReport: lastReport,
-      observations: journalObservations,
+      lastReport: withholdsPast ? null : lastReport,
+      observations: withholdsPast ? const [] : journalObservations,
       linkedTasksContext: directory.json,
+      finishedContext: howItWent,
       triggerTokens: triggerTokens,
-      ledger: ledger,
+      ledger: withholdsPast ? const ProposalLedger.empty() : ledger,
       // Only attach the compacted log when the read actually flips; the
       // legacy sections render otherwise — the project's entries among them,
       // as a task agent's legacy context carries its log entries.
-      compactedLog: memoryView.useCompactedLog ? memoryView.compactedLog : null,
-      projectEntries: memoryView.useCompactedLog
-          ? const []
-          : rendered?.sources ?? const [],
+      compactedLog: useLog ? memoryView.compactedLog : null,
+      projectEntries: useLog ? const [] : rendered?.sources ?? const [],
     );
     final userMessage = builtMessage.text;
 
@@ -250,23 +261,27 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
         runKey: runKey,
         projectId: projectId,
         readProjectTasks: directory.read,
+        hadEpisode: lastReport?.episode != null,
         currentProjectStatus: projectEntity.maybeMap(
           project: (project) => project.data.status,
           orElse: () => null,
         ),
-        retractionService: retractionService,
+        // Its answers quote the proposals.
+        retractionService: withholdsPast ? null : retractionService,
         // The project's captured entries and the agent's notes, with
         // everything a fold has taken out of the prompt.
-        memoryRecall: agentMemoryRecall(
-          syncService: syncService,
-          agentId: agentId,
-          logger: domainLogger,
-        ),
+        memoryRecall: withholdsPast
+            ? null
+            : agentMemoryRecall(
+                syncService: syncService,
+                agentId: agentId,
+                logger: domainLogger,
+              ),
       );
 
       final tools = _buildToolDefinitions(
-        hasOpenProposals: ledger.open.isNotEmpty,
-        hasFoldedHistory: memoryView.activeSummaryId != null,
+        hasOpenProposals: ledger.open.isNotEmpty && !withholdsPast,
+        hasFoldedHistory: memoryView.activeSummaryId != null && !withholdsPast,
       );
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: this.cloudInferenceRepository,
@@ -299,9 +314,13 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       // 9. Run the conversation.
       preparationTimer.stop();
       conversationTimer.start();
-      final usage = await conversationRepository.sendMessage(
+      Future<InferenceUsage?> send(
+        String message,
+        List<Tool> tools, {
+        int? turnBudget,
+      }) => conversationRepository.sendMessage(
         conversationId: conversationId,
-        message: userMessage,
+        message: message,
         model: modelId,
         provider: provider,
         inferenceRepo: inferenceRepo,
@@ -316,7 +335,34 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
         consumptionWakeRunKey: recordConsumption ? runKey : null,
         consumptionThreadId: recordConsumption ? threadId : null,
         rethrowInferenceErrors: true,
+        turnBudget: turnBudget,
       );
+
+      var usage = await send(userMessage, tools);
+
+      // The report has no episode, which the one before had.
+      if (strategy.lostEpisode) {
+        try {
+          final asked = await send(
+            episodeMissingPrompt,
+            [
+              for (final tool in tools)
+                if (tool.function.name ==
+                    ProjectAgentToolNames.updateProjectReport)
+                  tool,
+            ],
+            // Its own turn: the report before it may have used every one.
+            turnBudget: 1,
+          );
+          usage = InferenceUsage.sumCalls([usage, asked]);
+        } catch (e, stackTrace) {
+          logError(
+            'the request for a lost episode failed — keeping the report',
+            error: e,
+            stackTrace: stackTrace,
+          );
+        }
+      }
 
       conversationTimer.stop();
       persistenceTimer.start();
@@ -353,6 +399,10 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       final reportOneLiner = rawOneLiner == null
           ? null
           : sanitizeAgentReportText(rawOneLiner);
+      final rawEpisode = strategy.extractReportEpisode();
+      final reportEpisode = rawEpisode == null
+          ? null
+          : sanitizeAgentReportText(rawEpisode);
       final reportHealthBand = strategy.extractReportHealthBand();
       final reportHealthRationale = strategy.extractReportHealthRationale();
       final reportHealthConfidence = strategy.extractReportHealthConfidence();
@@ -408,6 +458,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
               content: reportContent,
               tldr: reportTldr,
               oneLiner: reportOneLiner,
+              episode: reportEpisode,
               provenance: <String, Object?>{
                 ProjectAgentReportProvenanceKeys.healthBand: reportHealthBand,
                 ProjectAgentReportProvenanceKeys.healthRationale:

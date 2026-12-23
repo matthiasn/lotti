@@ -135,6 +135,87 @@ void main() {
         ).called(1);
       });
 
+      test('keeps the episode of a finished project only', () async {
+        final at = DateTime(2026, 5, 20);
+        for (final (status, kept) in [
+          (ProjectStatus.completed(id: 's', createdAt: at, utcOffset: 0), true),
+          (ProjectStatus.active(id: 's', createdAt: at, utcOffset: 0), false),
+        ]) {
+          final strategy = ProjectAgentStrategy(
+            domainLogger: mockDomainLogger,
+            syncService: mockSyncService,
+            agentId: _agentId,
+            threadId: _threadId,
+            runKey: _runKey,
+            currentProjectStatus: status,
+          );
+          await strategy.processToolCalls(
+            toolCalls: [
+              _makeToolCall(
+                name: ProjectAgentToolNames.updateProjectReport,
+                args: {
+                  'markdown': 'All good.',
+                  'tldr': 'Done.',
+                  'health_band': 'on_track',
+                  'health_rationale': 'Landed.',
+                  'episode': 'It took a week longer than planned.',
+                },
+              ),
+            ],
+            manager: mockManager,
+          );
+          expect(strategy.extractReportContent(), 'All good.');
+          expect(
+            strategy.extractReportEpisode(),
+            kept ? 'It took a week longer than planned.' : isNull,
+            reason: '$status',
+          );
+        }
+      });
+
+      test(
+        'knows the episode was lost that the report before had, of a finished '
+        'project only',
+        () async {
+          final at = DateTime(2026, 5, 20);
+          for (final (status, lost) in [
+            (
+              ProjectStatus.completed(id: 's', createdAt: at, utcOffset: 0),
+              true,
+            ),
+            (ProjectStatus.active(id: 's', createdAt: at, utcOffset: 0), false),
+          ]) {
+            final strategy = ProjectAgentStrategy(
+              domainLogger: mockDomainLogger,
+              syncService: mockSyncService,
+              agentId: _agentId,
+              threadId: _threadId,
+              runKey: _runKey,
+              currentProjectStatus: status,
+              hadEpisode: true,
+            );
+            Future<void> report() => strategy.processToolCalls(
+              toolCalls: [
+                _makeToolCall(
+                  name: ProjectAgentToolNames.updateProjectReport,
+                  args: {
+                    'markdown': 'All good.',
+                    'tldr': 'Done.',
+                    'health_band': 'on_track',
+                    'health_rationale': 'Landed.',
+                  },
+                ),
+              ],
+              manager: mockManager,
+            );
+            await report();
+            expect(strategy.lostEpisode, lost, reason: '$status');
+            expect(strategy.getContinuationPrompt(mockManager), isNull);
+            expect(strategy.extractReportContent(), 'All good.');
+          }
+        },
+      );
+
       test('oneLiner defaults to null when omitted', () async {
         final toolCalls = [
           _makeToolCall(

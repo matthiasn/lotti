@@ -191,7 +191,7 @@ class TunnelCard extends StatelessWidget {
   Widget _point(BuildContext context, DsTokens tokens) => Semantics(
     button: true,
     label:
-        '${placed.moment.isQuiet ? context.messages.timeTunnelQuietMemory : placed.moment.title}, '
+        '${placed.moment.isHushed ? context.messages.timeTunnelQuietMemory : placed.moment.title}, '
         '$whenLine',
     sortKey: OrdinalSortKey(order.toDouble()),
     selected: chosen,
@@ -352,9 +352,9 @@ class _Said extends StatelessWidget {
 ///
 /// A [Flow] moves and scales the cards from [motion] without rebuilding
 /// them: only the cards in view are painted, nearest last, and only those
-/// take taps. All of them stay in the semantics tree, newest first, so a
-/// screen reader can walk the year.
-class TunnelCardLayer extends StatelessWidget {
+/// take taps. Those of the years in sight are there, and stay in the semantics
+/// tree, newest first, so a screen reader can walk them.
+class TunnelCardLayer extends StatefulWidget {
   const new({
     required this.scene,
     required this.motion,
@@ -379,18 +379,96 @@ class TunnelCardLayer extends StatelessWidget {
   final Animation<double> words;
 
   @override
+  State<TunnelCardLayer> createState() => _TunnelCardLayerState();
+}
+
+class _TunnelCardLayerState extends State<TunnelCardLayer> {
+  /// The memories that have a card here, as indexes into the scene's.
+  late (int, int) _here;
+  late List<TunnelPlacedMoment> _moments;
+
+  (int, int) _inSight() => tunnelMomentsInSight(
+    widget.scene.moments,
+    widget.motion.depths,
+    widget.motion.cameraZ,
+  );
+
+  /// The memories of the years in sight.
+  (int, int) _around() {
+    final moments = widget.scene.moments;
+    final edges = widget.scene.yearEdges;
+    final tau = widget.motion.tau;
+    final (from, to) = _inSight();
+    // The year the traveller is in, also where nothing of it is in sight.
+    final near = from == to ? tau : math.min(tau, moments[from].tau);
+    final far = from == to ? tau : math.max(tau, moments[to - 1].tau);
+    return (
+      tunnelMomentsBefore(moments, edges.lastWhere((it) => it <= near)),
+      tunnelMomentsBefore(
+        moments,
+        edges.firstWhere((it) => it > far, orElse: () => double.infinity),
+      ),
+    );
+  }
+
+  void _lookAround() {
+    _here = _around();
+    _moments = widget.scene.moments.sublist(_here.$1, _here.$2);
+  }
+
+  /// Another year comes in sight long before one of its cards does.
+  void _follow() {
+    final (from, to) = _around();
+    if (from >= _here.$1 && to <= _here.$2) return;
+    setState(_lookAround);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _lookAround();
+    widget.motion.addListener(_follow);
+  }
+
+  @override
+  void didUpdateWidget(TunnelCardLayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.motion != widget.motion) {
+      oldWidget.motion.removeListener(_follow);
+      widget.motion.addListener(_follow);
+    }
+    if (oldWidget.scene != widget.scene || oldWidget.motion != widget.motion) {
+      _lookAround();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.motion.removeListener(_follow);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final TunnelCardLayer(
+      :motion,
+      :chosenId,
+      :whenLineFor,
+      :onOpen,
+      :onQuiet,
+      :words,
+    ) = widget;
     return Flow(
-      delegate: TunnelCardFlowDelegate(scene: scene, motion: motion),
+      delegate: TunnelCardFlowDelegate(moments: _moments, motion: motion),
       children: [
-        for (final (order, placed) in scene.moments.indexed)
+        for (final (index, placed) in _moments.indexed)
           _NearCard(
             key: ValueKey(placed.moment.id),
             placed: placed,
             motion: motion,
             builder: (near) => TunnelCard(
               placed: placed,
-              order: order,
+              order: _here.$1 + index,
               loadPhoto: near,
               chosen: placed.moment.id == chosenId,
               whenLine: whenLineFor(placed.moment),
@@ -469,9 +547,10 @@ class _NearCardState extends State<_NearCard> {
 }
 
 class TunnelCardFlowDelegate extends FlowDelegate {
-  new({required this.scene, required this.motion}) : super(repaint: motion);
+  new({required this.moments, required this.motion}) : super(repaint: motion);
 
-  final TunnelScene scene;
+  /// One for each child, newest first.
+  final List<TunnelPlacedMoment> moments;
   final TunnelMotionController motion;
 
   @override
@@ -480,25 +559,29 @@ class TunnelCardFlowDelegate extends FlowDelegate {
   @override
   BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
       BoxConstraints.tightFor(
-        width: scene.moments[i].isPoint
+        width: moments[i].isPoint
             ? tunnelPointTarget
-            : scene.moments[i].cardSize.width,
+            : moments[i].cardSize.width,
       );
 
   @override
   void paintChildren(FlowPaintingContext context) {
     final depths = motion.depths;
+    final cameraZ = depths.zOf(motion.tau);
+    final (from, to) = tunnelMomentsInSight(moments, depths, cameraZ);
+    final inSight = moments.sublist(from, to);
     final layout = tunnelLayout(
-      scene.moments,
+      inSight,
       TunnelProjection(
         size: context.size,
-        cameraZ: depths.zOf(motion.tau),
+        cameraZ: cameraZ,
         sway: motion.sway,
       ),
       depths,
       focus: motion.focus,
     );
-    for (final (index, placed) in scene.moments.indexed) {
+    for (final (i, placed) in inSight.indexed) {
+      final index = from + i;
       final at = layout[placed.moment.id];
       if (!tunnelIsOpenPoint(placed, at)) continue;
       final size = context.getChildSize(index)!;
@@ -509,9 +592,9 @@ class TunnelCardFlowDelegate extends FlowDelegate {
       );
     }
     final visible = [
-      for (final (index, placed) in scene.moments.indexed)
+      for (final (i, placed) in inSight.indexed)
         if (layout[placed.moment.id] case final at? when tunnelIsCard(at))
-          (index: index, at: at),
+          (index: from + i, at: at),
       // Far cards first, so the nearest lies on top and takes the tap.
     ]..sort((a, b) => b.at.depth.compareTo(a.at.depth));
     for (final (:index, :at) in visible) {
@@ -531,9 +614,9 @@ class TunnelCardFlowDelegate extends FlowDelegate {
 
   @override
   bool shouldRepaint(TunnelCardFlowDelegate oldDelegate) =>
-      oldDelegate.scene != scene || oldDelegate.motion != motion;
+      oldDelegate.moments != moments || oldDelegate.motion != motion;
 
   @override
   bool shouldRelayout(TunnelCardFlowDelegate oldDelegate) =>
-      oldDelegate.scene != scene;
+      oldDelegate.moments != moments;
 }

@@ -73,7 +73,8 @@ class TunnelCheckInReader {
       for (final goal in goals)
         for (final entry in linked[goal.meta.id] ?? const <JournalEntity>[])
           if (goalCheckInFrom(entry) case final checkIn?
-              when !checkIn.day.isBefore(from) && checkIn.day.isBefore(to))
+              when !_shownAt(checkIn).isBefore(from) &&
+                  _shownAt(checkIn).isBefore(to))
             (goal: goal, checkIn: checkIn),
     ];
     final agentByGoal = {
@@ -112,15 +113,7 @@ class TunnelCheckInReader {
       for (final (:goal, :checkIn) in checkIns)
         TunnelCheckInSource(
           id: checkIn.id,
-          // Filed under another day, it stands in the middle of that one.
-          at: checkIn is GoalAudioCheckIn && checkIn.backfilled
-              ? DateTime(
-                  checkIn.day.year,
-                  checkIn.day.month,
-                  checkIn.day.day,
-                  12,
-                )
-              : checkIn.at,
+          at: _shownAt(checkIn),
           mark: tunnelMarkOf(checkIn.entity),
           checkIn: TunnelCheckIn(
             kind: TunnelCheckInKind.goal,
@@ -136,6 +129,12 @@ class TunnelCheckInReader {
         ),
     ];
   }
+
+  /// Filed under another day, it stands in the middle of that one.
+  static DateTime _shownAt(GoalCheckIn checkIn) =>
+      checkIn is GoalAudioCheckIn && checkIn.backfilled
+      ? DateTime(checkIn.day.year, checkIn.day.month, checkIn.day.day, 12)
+      : checkIn.at;
 
   Future<List<TunnelCheckInSource>> _withPeople(
     List<CheckInEntry> checkIns,
@@ -198,11 +197,14 @@ class TunnelCheckInReader {
   ) async {
     final days = [
       for (
-        var day = from;
+        var day = DateTime(from.year, from.month, from.day);
         day.isBefore(to);
         day = DateTime(day.year, day.month, day.day + 1)
       )
-        day,
+        // Where the clocks change, a year can begin an hour off midnight.
+        if (_eveningOf(day) case final at
+            when !at.isBefore(from) && at.isBefore(to))
+          day,
     ];
     final (summaries, linked) = await (
       _agents.getEntitiesByIds([
@@ -229,7 +231,7 @@ class TunnelCheckInReader {
       result.add(
         TunnelCheckInSource(
           id: recording?.meta.id ?? dayAgentSummaryEntityId(dayId),
-          at: DateTime(day.year, day.month, day.day, 20),
+          at: _eveningOf(day),
           mark: recording == null ? TunnelMark.none : tunnelMarkOf(recording),
           // Not a word of the owner's: it says so once it is tapped.
           staysLight: recording == null,
@@ -247,6 +249,9 @@ class TunnelCheckInReader {
     }
     return result;
   }
+
+  static DateTime _eveningOf(DateTime day) =>
+      DateTime(day.year, day.month, day.day, 20);
 
   /// The one-line summary each of [recordingIds] has, the newest first.
   Future<Map<String, String>> _oneLiners(List<String> recordingIds) async {

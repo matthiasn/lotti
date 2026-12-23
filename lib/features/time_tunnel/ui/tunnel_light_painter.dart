@@ -64,6 +64,7 @@ typedef _Sample = ({
   Offset at,
   double scale,
   double light,
+  double gain,
   double presence,
   double fade,
 });
@@ -108,8 +109,9 @@ class TunnelLightPainter extends CustomPainter {
       ..save()
       ..clipRect(Offset.zero & size)
       ..drawRect(Offset.zero & size, Paint()..color = style.space);
+    final moments = scene.momentsInSight(depths, cameraZ);
     final layout = tunnelLayout(
-      scene.moments,
+      moments,
       projection,
       depths,
       focus: motion.focus,
@@ -117,13 +119,13 @@ class TunnelLightPainter extends CustomPainter {
     _paintGlow(canvas, size, projection, depths, tau);
     _paintWalls(canvas, projection, depths);
     _paintStrands(canvas, projection, depths);
-    final names = _placeNames(size, projection, tau, layout);
+    final names = _placeNames(size, projection, tau, moments, layout);
     _paintMonths(canvas, projection, depths, names);
     _paintDust(canvas, size, projection, depths);
     for (final path in scene.paths.values) {
       _paintCurrent(canvas, projection, depths, path);
     }
-    for (final moment in scene.moments) {
+    for (final moment in moments) {
       _paintMoment(canvas, projection, moment, layout[moment.moment.id]);
     }
     for (final name in names) {
@@ -453,6 +455,7 @@ class TunnelLightPainter extends CustomPainter {
         at: Offset(q.x, q.y),
         scale: q.scale,
         light: path.intensityAt(tau),
+        gain: path.opacityGainAt(tau),
         presence: presence,
         fade:
             tunnelCurrentFade(r) *
@@ -510,8 +513,7 @@ class TunnelLightPainter extends CustomPainter {
             tunnelSmoothStep(sample.presence),
       );
       final opacity =
-          (path.baseOpacity * sample.presence +
-              path.opacityGain * sample.light) *
+          (path.baseOpacity * sample.presence + sample.gain * sample.light) *
           sample.fade;
       for (var lane = 0; lane < lanes; lane++) {
         final (:at, :light) = profile[lane];
@@ -676,13 +678,14 @@ class TunnelLightPainter extends CustomPainter {
     Size size,
     TunnelProjection projection,
     double tau,
+    List<TunnelPlacedMoment> moments,
     Map<String, TunnelPlacement> layout,
   ) {
     // No room between the bands the controls own: no names.
     if (size.width <= 20) return const [];
     if (size.height <= tunnelTopBand + tunnelBottomBand) return const [];
     final cards = [
-      for (final placed in scene.moments)
+      for (final placed in moments)
         if (layout[placed.moment.id] case final at? when tunnelIsCard(at))
           (
             rect: tunnelCardRect(placed, at),

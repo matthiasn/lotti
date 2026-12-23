@@ -5,12 +5,13 @@ import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 
-/// Number of weeks the tunnel shows: the last year, ending with this week.
+/// The weeks of one year in the tunnel. It opens with the last 52; those before
+/// follow in steps of as many, each read once the traveller comes near.
 const int tunnelWeekCount = 52;
 
-/// One year of a life, ready to draw. Immutable, and a pure function of the
-/// query results (see `buildTunnelYear`), so the scene can be tested without
-/// a database or a widget.
+/// The years of a life that have been read, ready to draw. Immutable, and a pure
+/// function of the query results (see `buildTunnelYears`), so the scene can be
+/// tested without a database or a widget.
 @immutable
 class TunnelYear {
   const new({
@@ -22,13 +23,16 @@ class TunnelYear {
     this.daySeconds = const {},
     this.litWeeks,
     this.goal = const TunnelGoal(),
-  }) : categories = categories ?? currents;
+    int? lifeWeeks,
+    this.lifeYears = const [],
+  }) : categories = categories ?? currents,
+       lifeWeeks = lifeWeeks ?? weeks.length;
 
   /// End of week 0. Week `i` covers the seven days ending `i` weeks before
   /// this instant.
   final DateTime now;
 
-  /// Index 0 is this week, the last index a year ago.
+  /// Index 0 is this week, the last index the oldest one read so far.
   final List<TunnelWeek> weeks;
   final List<TunnelCurrent> currents;
   final List<TunnelMoment> moments;
@@ -46,6 +50,15 @@ class TunnelYear {
 
   /// The goal that lights the scene.
   final TunnelGoal goal;
+
+  /// The weeks back to the first entry, read or not.
+  final int lifeWeeks;
+
+  /// The calendar years that hold something, the newest first.
+  final List<int> lifeYears;
+
+  /// Whether years are left that have not been read.
+  bool get hasOlder => lifeWeeks > weeks.length;
 
   /// Weeks back from [now] to [at]; fractional, negative in the future.
   double weeksBack(DateTime at) =>
@@ -114,7 +127,7 @@ class TunnelCurrent {
     this.joins = const [],
     this.threadId,
     this.branch = Offset.zero,
-    this.isFaint = false,
+    this.yearLight = const [1],
   });
 
   final String id;
@@ -134,7 +147,8 @@ class TunnelCurrent {
   final List<int> weekSeconds;
 
   /// Projects and trips: when the thing was alive. Null means open on that
-  /// side of the year.
+  /// side. In a year where busier ones took its place it is not drawn, so it
+  /// can end before it did.
   final DateTime? start;
   final DateTime? end;
 
@@ -151,9 +165,14 @@ class TunnelCurrent {
   /// Where it runs beside its thread, in design units.
   final Offset branch;
 
-  /// Threads: whether busier ones take the light, so this stays a faint line.
-  final bool isFaint;
+  /// Threads: how strong it is in each year, the last one first. 1 is full
+  /// light, [tunnelFaintThread] a faint line where busier ones take the light,
+  /// 0 a year its category has nothing in.
+  final List<double> yearLight;
 }
+
+/// The light of a thread that others outshine.
+const double tunnelFaintThread = 0.25;
 
 @immutable
 class TunnelJoin {
@@ -208,6 +227,7 @@ class TunnelMoment {
     this.isLight = false,
     this.leadsWeek = false,
     this.about = const [],
+    this.showsQuiet = false,
   });
 
   final String id;
@@ -267,10 +287,16 @@ class TunnelMoment {
   /// Whether a mark can sit on it.
   bool get canMark => checkIn?.canMark ?? !isPerson;
 
+  /// Whether the traveller asked to see the quiet ones too.
+  final bool showsQuiet;
+
   bool get isQuiet => mark == TunnelMark.quiet;
 
+  /// Whether it is kept quiet and nobody asked for it.
+  bool get isHushed => isQuiet && !showsQuiet;
+
   /// Whether it never becomes a card by itself.
-  bool get staysLight => isQuiet || isLight;
+  bool get staysLight => isHushed || isLight;
 
   /// An event is what a ride stops at and what grows into the frame.
   bool get isEvent => !isSummary && checkIn == null;

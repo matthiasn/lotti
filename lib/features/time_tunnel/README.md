@@ -1,7 +1,7 @@
 # Time tunnel
 
-The time tunnel shows the last year as a place to travel through instead of a
-list to scroll. Categories run through dark space as threads of light, with
+The time tunnel shows a life, back to its first entry, as a place to travel
+through instead of a list to scroll. Categories run through dark space as threads of light, with
 projects and trips branching off them and people alongside. The events that
 happened along them float past as cards, with their photo where they have one. The walls
 glow in the colours of the season. It is read-only, works offline, and is a tab of
@@ -9,14 +9,20 @@ its own once **Time tunnel** is on under Settings → Sections.
 
 ## What it does for the user
 
-- **Opens on now, with the year receding.** Pulling down drifts back in time;
+- **Opens on now, with the time before it receding.** Pulling down drifts back in time;
   the wheel, the arrow and page keys, and the year strip at the bottom travel
-  too. A readout says which date is in focus and how many weeks back it is.
+  too. A readout says which date is in focus and how many weeks or years back it
+  is.
   Left and right pick among the cards in view, and Enter or Space opens the
   pick, or the card in front.
-- **Opens from what it shows.** An event's menu leads to that event in the
-  tunnel. *Show in time tunnel* on a project or a category, and *Our year* on a
-  person, open the year narrowed to it: its events, the projects and people they
+- **Goes on past the last year, to the first entry.** Older years come up while
+  the traveller is on the way, and nothing already seen moves. The strip shows
+  the year around the date in focus; below it stand the other years, and a tap
+  goes to the last day of one. Narrowed to a person, a project or a category it
+  goes all the way back too.
+- **Opens from what it shows.** The menu of an event, however long ago,
+  leads to it in the tunnel. *Show in time tunnel* on a project or a category, and *Our time* on a
+  person, open the tunnel narrowed to it: its events, the projects and people they
   touch, and on a person what was said about them. In the year strip only their
   weeks stay lit.
 - **Widens step by step.** A chip above the controls names what is shown, such
@@ -24,7 +30,7 @@ its own once **Time tunnel** is on under Settings → Sections.
   everything, at the same date. On an opened card every person, project and
   category leads to its own view, and the steps taken so far are a trail to go
   back on.
-- **Ends a shared year in today.** *Our year* opens on how things are with that
+- **Ends a shared time in today.** *Our time* opens on how things are with that
   person, as their agent keeps it, and offers to plan the next meeting.
 - **Says when a month is ready.** Once a month is over, one banner invites to look
   back on it, if it holds memories. It opens the tunnel on the last day of that
@@ -32,7 +38,8 @@ its own once **Time tunnel** is on under Settings → Sections.
 - **Plays the year.** *Play my year* glides through it by itself in about three
   quarters of a minute. It stops at up to eight memories, spread over the
   year; everything else stays a point of light. It rests on the oldest and
-  fades back to today. Any touch or key takes over, and does nothing else; play
+  fades back to where it set off. Further back it plays the year the traveller
+  is in. Any touch or key takes over, and does nothing else; play
   then goes on from there. The leaf is *Calm*: it flies slower still, and
   straight.
 - **Keeps its controls in one row** on the year strip, each in its own place
@@ -51,7 +58,8 @@ its own once **Time tunnel** is on under Settings → Sections.
   up at each contact and joins a trip they came along on.
 - **Lets a memory be read.** A card carries a title and one cue line, or the
   event's cover photo and its date; tapping it opens the full text under
-  the photo. One memory at a time grows to fill the screen, and its words step
+  the photo: one paragraph on when it was, who was there, how long it took,
+  where, and what went wrong on the way. One memory at a time grows to fill the screen, and its words step
   aside while the travel is too fast to read. Cards never lie over each
   other: a memory behind another waits as a point of light until its turn. In
   days that hold more than fits, the strongest get the cards and the rest stay
@@ -82,7 +90,9 @@ its own once **Time tunnel** is on under Settings → Sections.
 - **Lets the user say what mattered.** A memory can be marked *This one
   mattered*, which gives its week more room in memory time and puts it first
   among the stops. *Keep this quiet*, also a long press on the card, leaves it
-  a point of light with no words or photo until it is tapped. The mark
+  a point of light with no words or photo until it is tapped. The eye beside
+  the date shows the quiet ones as cards again, until the tunnel is left; a ride
+  still passes them by. The mark
   travels to the user's other devices with the entry.
 - **Shows where in the year you are.** Rings of light mark the months, the
   walls drift from winter blue through spring green and summer coral to autumn
@@ -121,7 +131,7 @@ It needs 3D graphics. A device that cannot start them shows a line saying so.
 
 ## What it owns
 
-Reading one year from the local databases, turning it into the view model,
+Reading the years from the local databases, turning them into the view model,
 the depth and projection math, the scene painter, the cards and the controls.
 It stores five values: the memory mark on an entry's metadata, the best moment
 the user chose on a recording, the place of a category's thread on the category,
@@ -139,9 +149,9 @@ or the day's planner.
 lib/features/time_tunnel/
 ├── model/        the year as the screen needs it
 ├── logic/        depth, projection, threads, currents, cards, the ride, the builder
-├── repository/   reads the year, the check-ins and the goal, saves a mark or a best moment
+├── repository/   reads a year, the check-ins and the goal, saves a mark or a best moment
 ├── service/      the banner of a month that is over
-├── state/        the loaded year, travel through it, the Calm choice, the picked goal
+├── state/        the loaded years, travel through them, the Calm choice, the picked goal
 └── ui/           page, light painter, cards, photo, opened card, a check-in's words and voice,
     │             day panel, controls
     └── space/    the year in space: page, view, world, companion, meshes, card faces

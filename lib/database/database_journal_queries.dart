@@ -301,6 +301,74 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
     return res.map(fromDbEntity).toList();
   }
 
+  /// The live entries of [type] that began from [from] up to [to], newest first.
+  Future<List<JournalEntity>> getEntriesMadeBetween({
+    required String type,
+    required DateTime from,
+    required DateTime to,
+    required bool showPrivate,
+  }) async {
+    final rows =
+        await (select(journal)
+              ..where(
+                (row) =>
+                    row.deleted.equals(false) &
+                    row.type.equals(type) &
+                    row.dateFrom.isBiggerOrEqualValue(from) &
+                    row.dateFrom.isSmallerThanValue(to) &
+                    row.private.isIn([false, if (showPrivate) true]),
+              )
+              ..orderBy([(row) => OrderingTerm.desc(row.dateFrom)]))
+            .get();
+    return rows.map(fromDbEntity).toList();
+  }
+
+  /// When the first event, check-in, recording or tracked time [before] a date
+  /// was, and the calendar years that hold any, the newest first. A recording of
+  /// January that is filed under a day of the year before counts for that one.
+  Future<({DateTime? first, List<int> years})> getEntryYears({
+    required DateTime before,
+    required bool showPrivate,
+  }) async {
+    // Tracked time is by far the most of it, and has an index of its own that
+    // holds all that is asked here.
+    final rows = await customSelect(
+      r'''
+        SELECT
+          CAST(COALESCE(
+            filed,
+            strftime('%Y', date_from, 'unixepoch', 'localtime')
+          ) AS INTEGER) AS year,
+          MIN(date_from) AS first
+        FROM (
+          SELECT date_from, NULL AS filed FROM journal INDEXED BY idx_journal_insights_time
+          WHERE type = 'JournalEntry' AND deleted = FALSE
+            AND date_from < ?1 AND date_to > date_from
+            AND private IN (FALSE, ?2)
+          UNION ALL
+          SELECT date_from, CASE
+            WHEN type = 'JournalAudio' AND
+              strftime('%m', date_from, 'unixepoch', 'localtime') = '01'
+            THEN substr(json_extract(serialized, '$.data.referencedDay'), 1, 4)
+          END AS filed
+          FROM journal
+          WHERE type IN ('JournalEvent', 'CheckIn', 'JournalAudio')
+            AND deleted = FALSE
+            AND date_from < ?1
+            AND private IN (FALSE, ?2)
+        )
+        GROUP BY year
+        ORDER BY year DESC
+      ''',
+      variables: [Variable<DateTime>(before), Variable<bool>(showPrivate)],
+      readsFrom: {journal},
+    ).get();
+    return (
+      first: rows.map((row) => row.read<DateTime>('first')).minOrNull,
+      years: [for (final row in rows) row.read<int>('year')],
+    );
+  }
+
   Future<List<JournalEntity>> getJournalEntitiesForIds(
     Set<String> ids,
   ) async {

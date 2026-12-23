@@ -19,7 +19,9 @@ import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
@@ -136,16 +138,23 @@ JournalEntity _checkIn(String id, String personId, DateTime at) =>
 JournalEntity _time(String id, DateTime from, DateTime to) =>
     JournalEntity.journalEntry(meta: _meta(id, from, to: to));
 
-AgentReportEntity _report(String agentId, {String? oneLiner, String? tldr}) =>
-    AgentDomainEntity.agentReport(
-      id: 'report-$agentId',
-      agentId: agentId,
-      scope: AgentReportScopes.current,
-      createdAt: DateTime(2026, 12),
-      vectorClock: null,
-      oneLiner: oneLiner,
-      tldr: tldr,
-    ) as AgentReportEntity;
+AgentReportEntity _report(
+  String agentId, {
+  String? oneLiner,
+  String? tldr,
+  String? episode,
+}) => AgentDomainEntity.agentReport(
+  id: 'report-$agentId',
+  agentId: agentId,
+  scope: AgentReportScopes.current,
+  createdAt: DateTime(2026, 12),
+  vectorClock: null,
+  oneLiner: oneLiner,
+  tldr: tldr,
+  episode: episode,
+) as AgentReportEntity;
+
+int _plus(int a, int b) => a + b;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -272,13 +281,13 @@ void main() {
   TunnelEventSource event(TunnelSources sources, String id) =>
       sources.events.singleWhere((e) => e.id == id);
 
-  test('holds what took place in the 52 weeks that end today', () {
+  test('holds what took place up to today', () {
     bool holds(DateTime at, {EventStatus status = EventStatus.completed}) =>
         tunnelHolds(_event('e', at, status: status) as JournalEvent, _today);
     expect(holds(DateTime(2026, 12, 21, 23)), isTrue);
     expect(holds(DateTime(2026, 12, 22)), isFalse);
     expect(holds(DateTime(2025, 12, 23)), isTrue);
-    expect(holds(DateTime(2025, 12, 22, 23)), isFalse);
+    expect(holds(DateTime(2014, 5, 22)), isTrue);
     expect(
       holds(DateTime(2026, 6), status: EventStatus.cancelled),
       isFalse,
@@ -372,6 +381,21 @@ void main() {
         ),
       );
       await save(_project('shelved', DateTime(2026, 2), status: archived));
+      await save(
+        _project(
+          'taken-up-again',
+          DateTime(2026, 2),
+          status: archived,
+          history: [
+            done,
+            ProjectStatus.active(
+              id: 'again',
+              createdAt: DateTime(2026, 6),
+              utcOffset: 0,
+            ),
+          ],
+        ),
+      );
 
       final sources = await repository.load(_today);
 
@@ -383,6 +407,9 @@ void main() {
       expect(both.completed, isTrue);
       expect(project(sources, 'shelved').endedAt, DateTime(2026, 9));
       expect(project(sources, 'shelved').completed, isFalse);
+      // It ran on after it was completed, so that was not the end.
+      expect(project(sources, 'taken-up-again').endedAt, DateTime(2026, 9));
+      expect(project(sources, 'taken-up-again').completed, isFalse);
     });
 
     test('get the time recorded on their tasks, week by week', () async {
@@ -494,6 +521,7 @@ void main() {
             'agent-w',
             oneLiner: '  Launched a week late. ',
             tldr: 'Fifteen weeks to lift-off.',
+            episode: ' ',
           ),
           'agent-b': _report('agent-b', oneLiner: '   ', tldr: ''),
         },
@@ -574,7 +602,8 @@ void main() {
           'agent-l': _report(
             'agent-l',
             oneLiner: 'Every pod reached the cold ring.',
-            tldr: ' ',
+            tldr: 'All pods are home.',
+            episode: ' A Wednesday in May. The hatch stuck twice. ',
           ),
         },
       );
@@ -590,7 +619,8 @@ void main() {
       expect(liftoff.personIds, ['flaps', 'pebble']);
       expect(liftoff.mediaCount, 2);
       expect(liftoff.oneLiner, 'Every pod reached the cold ring.');
-      expect(liftoff.summary, isNull);
+      // The paragraph written to be read again, before the short recap.
+      expect(liftoff.summary, 'A Wednesday in May. The hatch stuck twice.');
       final quiet = event(sources, 'quiet');
       expect(quiet.projectId, isNull);
       expect(quiet.color, isNull);
@@ -907,6 +937,76 @@ void main() {
       final sources = await repository.load(_today);
       expect(sources.categories.single.weekSeconds.first, 5 * 3600);
       expect(sources.projects.single.weekSeconds.first, 2 * 3600);
+    });
+  });
+
+  group('the years before', () {
+    test('hold what is theirs, and nothing twice', () async {
+      // On this day the last year begins an hour before midnight in Europe:
+      // the clocks changed later that autumn than the one before.
+      final today = DateTime(2027, 10, 29);
+      final edge = DateTime(2027, 10, 30).subtract(const Duration(days: 364));
+      final day = DateTime(2026, 10, 30);
+      final all = [
+        for (var i = -30; i < 30; i++) edge.add(Duration(hours: i)),
+      ];
+      for (final (i, at) in all.indexed) {
+        await save(_event('event-$i', at));
+        await save(_time('time-$i', at, at.add(const Duration(minutes: 20))));
+      }
+      final last = await repository.load(today);
+      final before = await repository.load(today, yearsBack: 1);
+      final further = await repository.load(today, yearsBack: 2);
+
+      expect(last.now, DateTime(2027, 10, 30));
+      expect(before.now, edge);
+      expect([for (final it in last.events) it.at], all.reversed.take(30));
+      expect([for (final it in before.events) it.at], all.reversed.skip(30));
+      expect(further.events, isEmpty);
+
+      // A day counts in full, in one of them.
+      final days = [...last.daySeconds.keys, ...before.daySeconds.keys];
+      expect(days.toSet(), hasLength(days.length));
+      expect(days, contains(day));
+      final year = buildTunnelYears([last, before], lifeWeeks: 104);
+      expect({
+        for (final it in year.moments) it.id,
+      }, hasLength(60));
+      expect(
+        year.daySeconds.values.expand((it) => it.values).fold(0, _plus),
+        60 * 20 * 60,
+      );
+      expect(further.daySeconds, isEmpty);
+    });
+
+    test('go back to the first entry, private ones only when shown', () async {
+      await save(_event('first', DateTime(2021, 5, 6), private: true));
+      await save(_event('second', DateTime(2023, 5, 6)));
+      await save(_event('ahead', DateTime(2027, 5, 6)));
+      // As early as something said that day can have been about.
+      DateTime about(DateTime day) => goalCheckInDayChoices(day).last;
+      expect(
+        (await repository.life(_today)).first,
+        about(DateTime(2023, 5, 6)),
+      );
+      showPrivate = true;
+      final life = await repository.life(_today);
+      expect(life.first, about(DateTime(2021, 5, 6)));
+      expect(life.years, [2023, 2021]);
+    });
+
+    test('reach a first check-in that is filed under an earlier day', () async {
+      // Said in the last 52 weeks, about a day before them.
+      final now = DateTime(2026, 12, 22);
+      final said = now.subtract(const Duration(days: 363));
+      final about = goalCheckInDayChoices(said).last;
+      final first = penguinRecording('first', said, 'All of it.');
+      await save(
+        first.copyWith(data: first.data.copyWith(referencedDay: about)),
+      );
+      final weeks = tunnelLifeWeeks((await repository.life(_today)).first, now);
+      expect(weeks * 7, greaterThan(now.difference(about).inDays));
+      expect(weeks, greaterThan(52));
     });
   });
 

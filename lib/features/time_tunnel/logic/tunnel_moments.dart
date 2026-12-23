@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:collection/collection.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
@@ -20,7 +21,7 @@ const Size tunnelCheckInCardSize = Size(184, 100);
 /// The bands at the top and bottom of the screen that belong to the
 /// controls: cards and names stay out of them.
 const double tunnelTopBand = 96;
-const double tunnelBottomBand = 148;
+const double tunnelBottomBand = 178;
 
 /// Radius of the point of light a far moment shows as.
 const double tunnelPointRadius = 10;
@@ -113,7 +114,8 @@ Size _cardSize(TunnelMoment moment) => moment.checkIn != null
 
 /// Places every moment of [year] that falls inside it, newest first. Where
 /// the days hold more memories than the screen has room for, the strongest
-/// become cards.
+/// become cards. The years take their places one after the other, the last one
+/// first, so that an older one moves nothing.
 /// [freeColor] tints a moment that hangs on no current.
 List<TunnelPlacedMoment> placeTunnelMoments(
   TunnelYear year,
@@ -126,6 +128,34 @@ List<TunnelPlacedMoment> placeTunnelMoments(
       return byDate != 0 ? byDate : a.id.compareTo(b.id);
     });
   final perCurrent = <String, int>{};
+  final placed = <TunnelPlacedMoment>[];
+  for (final ofYear in moments.slicesByYear(year)) {
+    placed.addAll(
+      _placeYear(year, paths, ofYear, perCurrent, placed, freeColor),
+    );
+  }
+  return placed;
+}
+
+extension on List<TunnelMoment> {
+  /// These, newest first, by the year they are in.
+  Iterable<List<TunnelMoment>> slicesByYear(TunnelYear year) {
+    // Its first midnight is in a year, not where the one before it ends.
+    int yearOf(TunnelMoment it) =>
+        (year.weeksBack(it.at) / tunnelWeekCount).ceil();
+    return splitBetween((a, b) => yearOf(a) != yearOf(b));
+  }
+}
+
+/// Places the [moments] of one year, newest first, clear of those [before] them.
+List<TunnelPlacedMoment> _placeYear(
+  TunnelYear year,
+  Map<String, TunnelCurrentPath> paths,
+  List<TunnelMoment> moments,
+  Map<String, int> perCurrent,
+  List<TunnelPlacedMoment> before,
+  Color freeColor,
+) {
   final wishes = <TunnelMoment, List<Offset>>{};
   for (final moment in moments) {
     final tau = year.weeksBack(moment.at);
@@ -159,8 +189,13 @@ List<TunnelPlacedMoment> placeTunnelMoments(
     final order = _placingRank(b).compareTo(_placingRank(a));
     return order != 0 ? order : newest[a]!.compareTo(newest[b]!);
   });
-  final cards = <TunnelPlacedMoment>[];
-  final points = <TunnelPlacedMoment>[];
+  // Of the years before, only the last days are close enough to matter.
+  final edge = moments.isEmpty ? 0.0 : year.weeksBack(moments.first.at);
+  final close = before.reversed.takeWhile(
+    (it) => (edge - it.tau) * tunnelCalendarWeekDepth < _togetherDepth,
+  );
+  final cards = [...close.where((it) => !it.isPoint)];
+  final points = [...close.where((it) => it.isPoint)];
   final placed = <TunnelPlacedMoment>[];
   for (final moment in byRank) {
     final tau = year.weeksBack(moment.at);
@@ -394,6 +429,43 @@ typedef TunnelFocus = ({Set<String> ids, double others});
 
 double _awake(TunnelPlacedMoment placed, TunnelFocus? focus) =>
     focus == null || focus.ids.contains(placed.moment.id) ? 1 : focus.others;
+
+/// Which of [moments], newest first, can show with the camera at [cameraZ] or
+/// change how another one does: from the first up to, not including, the second
+/// index. A frame looks at no others, however many years there are.
+(int, int) tunnelMomentsInSight(
+  List<TunnelPlacedMoment> moments,
+  TunnelDepths depths,
+  double cameraZ,
+) {
+  const beside = _takeoverReach + 0.1;
+  final near = depths.tauOf(
+    math.max(0, cameraZ - tunnelEyeDistance - beside),
+  );
+  final far = depths.tauOf(
+    math.min(depths.total, cameraZ + tunnelFarDepth + beside),
+  );
+  return (
+    tunnelMomentsBefore(moments, near),
+    // Weeks can be without depth, and lie all at one place.
+    tunnelMomentsBefore(moments, far + 1),
+  );
+}
+
+/// How many of [moments], newest first, are nearer than [tau].
+int tunnelMomentsBefore(List<TunnelPlacedMoment> moments, double tau) {
+  var from = 0;
+  var to = moments.length;
+  while (from < to) {
+    final middle = (from + to) ~/ 2;
+    if (moments[middle].tau < tau) {
+      from = middle + 1;
+    } else {
+      to = middle;
+    }
+  }
+  return from;
+}
 
 /// Where every moment in view is drawn, by id.
 ///

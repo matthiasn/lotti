@@ -14,6 +14,7 @@ import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/workflow/agent_message_recording.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/agents/workflow/agent_tool_arg_parsing.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/project_proposal_reconciler.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -43,7 +44,12 @@ class ProjectAgentStrategy extends ConversationStrategy
     this.retractionService,
     this.memoryRecall,
     this.readProjectTasks,
+    this.hadEpisode = false,
   });
+
+  /// Whether the report before this wake had an episode. The model is asked
+  /// once more when the new one of a finished project lost it.
+  final bool hadEpisode;
 
   /// Sync-aware write service for persisting messages.
   @override
@@ -92,6 +98,11 @@ class ProjectAgentStrategy extends ConversationStrategy
   String? _reportContent;
   String? _reportTldr;
   String? _reportOneLiner;
+  String? _reportEpisode;
+  bool _lostEpisode = false;
+
+  /// Whether the report at hand lacks an episode that the report before had.
+  bool get lostEpisode => _lostEpisode;
   String? _reportHealthBand;
   String? _reportHealthRationale;
   double? _reportHealthConfidence;
@@ -268,6 +279,10 @@ class ProjectAgentStrategy extends ConversationStrategy
   /// Extracts the one-liner published via `update_project_report`.
   String? extractReportOneLiner() => _reportOneLiner;
 
+  /// The paragraph a finished project is remembered by. Null while the
+  /// project runs, whatever the model wrote: it would tell half the story.
+  String? extractReportEpisode() => _reportEpisode;
+
   /// Extracts the health band published via `update_project_report`.
   String? extractReportHealthBand() => _reportHealthBand;
 
@@ -357,10 +372,17 @@ class ProjectAgentStrategy extends ConversationStrategy
     _reportContent = markdown;
     _reportTldr = tldr;
     _reportOneLiner = oneLiner;
+    _reportEpisode = isFinishedProject(currentProjectStatus)
+        ? episodeFrom(args[ProjectAgentReportToolArgs.episode])
+        : null;
     _reportHealthBand = healthBand;
     _reportHealthRationale = healthRationale;
     _reportHealthConfidence = healthConfidence;
 
+    _lostEpisode =
+        hadEpisode &&
+        isFinishedProject(currentProjectStatus) &&
+        _reportEpisode == null;
     manager.addToolResponse(
       toolCallId: callId,
       response: 'Report updated successfully.',

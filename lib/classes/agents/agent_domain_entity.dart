@@ -174,10 +174,9 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
     DateTime? deletedAt,
   }) = AgentMessagePayloadEntity;
 
-  /// Immutable report snapshot: [content] is the Markdown body, [tldr] the
-  /// short summary (null on old reports, whose UI takes the first paragraph),
-  /// [oneLiner] the task-card tagline, and [sections] the body as a task
-  /// agent wrote it, which [content] then renders (empty for Markdown ones).
+  /// Immutable report: [content] is the Markdown body, [tldr] the short summary
+  /// (null on old ones), [oneLiner] the card tagline, [episode] the story of an
+  /// event or finished project, [sections] a task agent's body as it wrote it.
   const factory agentReport({
     required String id,
     required String agentId,
@@ -187,6 +186,7 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
     @Default('') String content,
     String? tldr,
     String? oneLiner,
+    String? episode,
     @Default(<AgentReportSection>[]) List<AgentReportSection> sections,
     double? confidence,
     @Default({}) Map<String, Object?> provenance,

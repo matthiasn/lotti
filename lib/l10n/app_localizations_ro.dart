@@ -19863,7 +19863,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelOpenProject => 'Deschideți proiectul';
 
   @override
-  String get timeTunnelOurYear => 'Anul nostru';
+  String get timeTunnelOurTime => 'Timpul nostru';
 
   @override
   String get timeTunnelOwnWords => 'Cu propriile dumneavoastră cuvinte';
@@ -19892,6 +19892,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelShowIn => 'Afișați în tunelul timpului';
+
+  @override
+  String get timeTunnelShowQuiet => 'Afișați amintirile discrete';
 
   @override
   String get timeTunnelShowThatWeek => 'Afișați toată săptămâna aceea';
@@ -19984,6 +19987,18 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String timeTunnelWith(String name) {
     return 'Cu $name';
+  }
+
+  @override
+  String timeTunnelYearsBack(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Acum $count de ani',
+      few: 'Acum $count ani',
+      one: 'Acum un an',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -5,6 +5,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -177,6 +178,64 @@ void main() {
         ..stop();
       await tester.pump();
       expect(find.text('2 weeks back'), findsOneWidget);
+    });
+
+    testWidgets('quiet memories can be shown where there are any', (
+      tester,
+    ) async {
+      // Also in a year that nothing lights.
+      build(tester, buildTunnelYear(TunnelSources(now: penguinTunnelNow)));
+      await pump(tester, TunnelReadout(scene: scene, motion: motion));
+      final quiet = find.byKey(const ValueKey('timeTunnelShowQuiet'));
+      expect(quiet, findsNothing);
+      var asked = 0;
+      for (final (isOn, icon) in [
+        (false, LottiIcons.hidden),
+        (true, LottiIcons.visible),
+      ]) {
+        await pump(
+          tester,
+          TunnelReadout(
+            scene: scene,
+            motion: motion,
+            onQuiet: () => asked++,
+            showsQuiet: isOn,
+          ),
+        );
+        asked = 0;
+        await tester.tap(quiet);
+        expect(asked, 1);
+        expect(
+          find.descendant(of: quiet, matching: find.byIcon(icon)),
+          findsOneWidget,
+        );
+        expect(
+          tester.getSemantics(quiet),
+          isSemantics(label: 'Show quiet memories', isToggled: isOn),
+        );
+      }
+    });
+
+    testWidgets('counts in years once it is two of them back', (tester) async {
+      build(
+        tester,
+        buildTunnelYears([
+          for (var back = 0; back < 4; back++)
+            TunnelSources(
+              now: penguinTunnelNow.subtract(Duration(days: 364 * back)),
+            ),
+        ], lifeWeeks: 208),
+      );
+      await pump(tester, TunnelReadout(scene: scene, motion: motion));
+      for (final (weeks, text) in [
+        (103.0, '103 weeks back'),
+        (104.0, '2 years back'),
+        (160.0, '3 years back'),
+      ]) {
+        motion.jumpToWeek(weeks);
+        await tester.pump();
+        expect(find.text(text), findsOneWidget);
+      }
     });
 
     testWidgets('leaves the steps out when the week has no reading', (
@@ -454,6 +513,65 @@ void main() {
         expect(bars[4].color, shown(4, lit(blue)));
       });
 
+      testWidgets('shows the bars and months of the year in focus only', (
+        tester,
+      ) async {
+        const hour = 3600;
+        TunnelSources tracked(int back, int hours) {
+          final now = penguinTunnelNow.subtract(Duration(days: 364 * back));
+          return TunnelSources(
+            now: now,
+            categories: const [
+              TunnelCategorySource(
+                id: 'choir',
+                name: 'Choir',
+                color: Color(0xFF7FA8FF),
+                place: 0,
+              ),
+            ],
+            daySeconds: {
+              for (var week = 0; week < 52; week++)
+                DateTime(now.year, now.month, now.day - 7 * week - 3): {
+                  'choir': hours * hour,
+                },
+            },
+          );
+        }
+
+        build(
+          tester,
+          buildTunnelYears([
+            tracked(0, 1),
+            tracked(1, 40),
+            tracked(2, 2),
+          ], lifeWeeks: 156),
+        );
+        motion.setWeeks(scene.year.weeks, edges: scene.yearEdges);
+        List<({Rect rect, Color color, bool shaded})> bars() =>
+            paint(const Size(520, 64)).rects;
+
+        // The one busy week of another year does not press these down.
+        expect(bars(), hasLength(52));
+        expect(bars().first.rect.height, closeTo(40, 1e-6));
+        final months = paint(const Size(520, 64)).texts.length;
+
+        motion.jumpToWeek(scene.yearEdges[1]);
+        // From here to the first of January, a week cut off at the end.
+        final older = bars();
+        expect(older.length, scene.yearEdges[2].ceil() - 52);
+        expect(older.first.rect.right, closeTo(520, 1));
+        expect(older.last.rect.left, lessThanOrEqualTo(0));
+        expect(older.first.rect.height, closeTo(40, 1e-6));
+        expect(
+          paint(const Size(520, 64)).texts.length,
+          inInclusiveRange(months - 1, months + 1),
+        );
+        expect(
+          paint(const Size(520, 64)).lines.last.from.dx,
+          closeTo(520, 1e-6),
+        );
+      });
+
       testWidgets('is lit where the traveller is and dims away from there', (
         tester,
       ) async {
@@ -588,8 +706,13 @@ void main() {
       );
     }
 
-    DsGlassRoundButton button(WidgetTester tester, String key) =>
-        tester.widget(find.byKey(ValueKey(key)));
+    DsGlassRoundButton button(WidgetTester tester, String key) => tester.widget(
+      find.descendant(
+        of: find.byKey(ValueKey(key)),
+        matching: find.byType(DsGlassRoundButton),
+        matchRoot: true,
+      ),
+    );
 
     testWidgets('at now the year can be played, calmly if picked', (
       tester,

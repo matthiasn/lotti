@@ -2,11 +2,12 @@
 
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 
 /// Tool name constants used by the event agent.
 ///
 /// The event agent reuses the task agent's scope-agnostic narrate/observe
-/// contract: `update_report` (oneLiner/tldr/content) and `record_observations`.
+/// contract: `update_report` (oneLiner/tldr/content, and the episode) and `record_observations`.
 /// Keeping the names identical means the seeded directives, the strategy, and
 /// any shared report rendering all reference the same wire values.
 abstract final class EventAgentToolNames {
@@ -65,6 +66,7 @@ abstract final class EventAgentReportToolArgs {
   static const oneLiner = 'oneLiner';
   static const tldr = 'tldr';
   static const content = 'content';
+  static const episode = 'episode';
 
   static const required = <String>[oneLiner, tldr, content];
 }
@@ -111,6 +113,10 @@ final eventAgentTools = <AgentToolDefinition>[
           'description':
               'The full recap as a markdown document. Do not repeat the event '
               'title as a heading or restate the TLDR.',
+        },
+        EventAgentReportToolArgs.episode: {
+          'type': 'string',
+          'description': episodeArgDescription,
         },
       },
       'required': EventAgentReportToolArgs.required,

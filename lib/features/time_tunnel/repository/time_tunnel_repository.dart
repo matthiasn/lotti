@@ -14,6 +14,7 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/features/daily_os_next/logic/day_tracked_work.dart';
 import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/insights/logic/time_bucketing.dart';
 import 'package:lotti/features/insights/model/insights_models.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
@@ -27,24 +28,22 @@ import 'package:lotti/utils/color.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/time_range_utils.dart';
 
-const int _pageSize = 500;
+/// The most ids asked for in one query.
+const int _chunkSize = 500;
 
-/// A year is far below this many events or check-ins; the bound stops a
-/// pathological database from being read whole.
-const int _maxPages = 20;
-
-/// The 52 weeks that end with [today].
-({DateTime from, DateTime to}) _yearOf(DateTime today) {
-  final to = DateTime(today.year, today.month, today.day + 1);
-  return (from: to.subtract(const Duration(days: 7 * tunnelWeekCount)), to: to);
+/// The 52 weeks that end with [today], or as many that end [yearsBack] times 52
+/// weeks before.
+({DateTime from, DateTime to}) _yearOf(DateTime today, [int yearsBack = 0]) {
+  const year = Duration(days: 7 * tunnelWeekCount);
+  final to = _tomorrow(today).subtract(year * yearsBack);
+  return (from: to.subtract(year), to: to);
 }
+
+DateTime _tomorrow(DateTime day) => DateTime(day.year, day.month, day.day + 1);
 
 /// Whether the tunnel opened on [today] shows [event].
-bool tunnelHolds(JournalEvent event, DateTime today) {
-  final (:from, :to) = _yearOf(today);
-  final at = event.meta.dateFrom;
-  return eventTookPlace(event) && !at.isBefore(from) && at.isBefore(to);
-}
+bool tunnelHolds(JournalEvent event, DateTime today) =>
+    eventTookPlace(event) && event.meta.dateFrom.isBefore(_tomorrow(today));
 
 /// Something the time of a day was tracked on: a task, or an entry on none.
 typedef TunnelDayEntry = ({
@@ -55,7 +54,7 @@ typedef TunnelDayEntry = ({
   int seconds,
 });
 
-/// Reads one year for the time tunnel from the databases on the device, and
+/// Reads the years for the time tunnel from the databases on the device, and
 /// saves the owner's mark on a memory. Nothing here touches the network.
 class TimeTunnelRepository {
   new({
@@ -72,10 +71,24 @@ class TimeTunnelRepository {
   final PersistenceLogic _persistence;
   final bool Function() _showPrivate;
 
-  /// Everything the tunnel draws for the 52 weeks ending with [today], but for
-  /// the goal that lights them; see `TunnelGoalReader`.
-  Future<TunnelSources> load(DateTime today) async {
-    final (from: yearStart, to: now) = _yearOf(today);
+  /// How far back the tunnel opened on [today] goes: to the earliest day that the
+  /// first entry can be about.
+  Future<TunnelLife> life(DateTime today) async {
+    final (:first, :years) = await _db.getEntryYears(
+      before: _tomorrow(today),
+      showPrivate: _showPrivate(),
+    );
+    return (
+      first: first == null ? null : goalCheckInDayChoices(first).last,
+      years: years,
+    );
+  }
+
+  /// Everything the tunnel draws for the 52 weeks ending with [today], or for as
+  /// many that end [yearsBack] times 52 weeks before, but for the goal that
+  /// lights them; see `TunnelGoalReader`.
+  Future<TunnelSources> load(DateTime today, {int yearsBack = 0}) async {
+    final (from: yearStart, to: now) = _yearOf(today, yearsBack);
 
     final (
       categories,
@@ -88,9 +101,13 @@ class TimeTunnelRepository {
       _db.getAllCategories(),
       _db.getVisibleProjects(),
       _db.getRelationships(),
-      _entriesSince('JournalEvent', yearStart),
-      _entriesSince('CheckIn', yearStart),
-      _db.insightsTimeRows(start: yearStart, end: now),
+      _entries('JournalEvent', yearStart, now),
+      _entries('CheckIn', yearStart, now),
+      // Whole days: where the clocks change, a year ends an hour off midnight.
+      _db.insightsTimeRows(
+        start: DateTime(yearStart.year, yearStart.month, yearStart.day),
+        end: _tomorrow(now.subtract(const Duration(microseconds: 1))),
+      ),
     ).wait;
 
     final categoryById = {for (final c in categories) c.id: c};
@@ -98,7 +115,7 @@ class TimeTunnelRepository {
     final categorySeconds = _secondsByCategory(timeRows, now);
     final events = [
       for (final entry in eventEntries.whereType<JournalEvent>())
-        if (tunnelHolds(entry, today)) entry,
+        if (eventTookPlace(entry)) entry,
     ];
     final eventIds = {for (final event in events) event.meta.id};
 
@@ -140,7 +157,7 @@ class TimeTunnelRepository {
 
     return TunnelSources(
       now: now,
-      daySeconds: _secondsByDay(timeRows, yearStart),
+      daySeconds: _secondsByDay(timeRows, yearStart, now),
       marks: {
         for (final (id, mark) in [
           for (final entry in [...projects, ...events])
@@ -272,15 +289,7 @@ class TimeTunnelRepository {
     List<InsightsTimeRowRecord> timeRows,
     DateTime now,
   ) {
-    final status = project.data.status;
-    // A project archived after it was completed ended when it was completed.
-    final completed = switch (status) {
-      ProjectCompleted() => status,
-      ProjectArchived() =>
-        project.data.statusHistory.whereType<ProjectCompleted>().lastOrNull,
-      _ => null,
-    };
-    final ended = completed ?? (status is ProjectArchived ? status : null);
+    final end = project.data.end;
     return TunnelProjectSource(
       id: project.meta.id,
       title: project.data.title,
@@ -290,11 +299,11 @@ class TimeTunnelRepository {
           category?.icon == CategoryIcon.airplane,
       categoryId: project.meta.categoryId,
       createdAt: project.meta.dateFrom,
-      endedAt: ended?.createdAt,
-      completed: completed != null,
+      endedAt: end?.createdAt,
+      completed: end is ProjectCompleted,
       weekSeconds: _weekSeconds(timeRows, now),
       oneLiner: _text(report?.oneLiner),
-      summary: _text(report?.tldr),
+      summary: _story(report),
     );
   }
 
@@ -332,7 +341,7 @@ class TimeTunnelRepository {
       oneLiner: oneLiner,
       // Without a word of its agent, what the user wrote on it themselves.
       summary:
-          _text(report?.tldr) ??
+          _story(report) ??
           (oneLiner == null ? _text(event.entryText?.plainText) : null),
       mediaCount: media,
       stars: event.data.stars,
@@ -368,6 +377,11 @@ class TimeTunnelRepository {
     return times.map((id, links) => MapEntry(id, earliestLinkTimes(links)));
   }
 
+  /// What a card opens to: the paragraph written to be read again, or the
+  /// short recap of a report from before there was one.
+  static String? _story(AgentReportEntity? report) =>
+      _text(report?.episode) ?? _text(report?.tldr);
+
   static String? _text(String? value) {
     final trimmed = value?.trim();
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
@@ -377,18 +391,13 @@ class TimeTunnelRepository {
   /// an event that took place, or a check-in with words. The summary of a day
   /// that the app wrote is none.
   Future<bool> holdsMemories(DateTime from, DateTime to) async {
-    final events = await _entriesSince('JournalEvent', from);
-    if (events.whereType<JournalEvent>().any(
-      (event) =>
-          eventTookPlace(event) &&
-          !event.meta.dateFrom.isBefore(from) &&
-          event.meta.dateFrom.isBefore(to),
-    )) {
+    final events = await _entries('JournalEvent', from, to);
+    if (events.whereType<JournalEvent>().any(eventTookPlace)) {
       return true;
     }
     final (people, checkIns) = await (
       _db.getRelationships(),
-      _entriesSince('CheckIn', from),
+      _entries('CheckIn', from, to),
     ).wait;
     final said = await TunnelCheckInReader(db: _db, agents: _agents).read(
       from: from,
@@ -399,25 +408,17 @@ class TimeTunnelRepository {
     return said.any((it) => it.checkIn.ownWords != null);
   }
 
-  /// Entries of [type] from [since] on, newest first, read page by page.
-  Future<List<JournalEntity>> _entriesSince(String type, DateTime since) async {
-    final showPrivate = _showPrivate();
-    final entries = <JournalEntity>[];
-    for (var page = 0; page < _maxPages; page++) {
-      final batch = await _db.getJournalEntities(
-        types: [type],
-        ids: null,
-        starredStatuses: const [true, false],
-        privateStatuses: showPrivate ? const [true, false] : const [false],
-        flaggedStatuses: const [1, 0],
-        offset: page * _pageSize,
-      );
-      entries.addAll(batch);
-      if (batch.length < _pageSize) break;
-      if (batch.last.meta.dateFrom.isBefore(since)) break;
-    }
-    return entries;
-  }
+  /// The entries of [type] made from [from] up to [to], newest first.
+  Future<List<JournalEntity>> _entries(
+    String type,
+    DateTime from,
+    DateTime to,
+  ) => _db.getEntriesMadeBetween(
+    type: type,
+    from: from,
+    to: to,
+    showPrivate: _showPrivate(),
+  );
 
   List<int> _weekSeconds(List<InsightsTimeRowRecord> rows, DateTime now) =>
       tunnelWeekSeconds([
@@ -445,7 +446,8 @@ class TimeTunnelRepository {
   /// them: two timers at once in one category are one.
   Map<DateTime, Map<String?, int>> _secondsByDay(
     List<InsightsTimeRowRecord> rows,
-    DateTime yearStart,
+    DateTime from,
+    DateTime to,
   ) {
     final buckets = bucketize([
       for (final row in rows)
@@ -454,13 +456,16 @@ class TimeTunnelRepository {
           dateTo: row.dateTo,
           categoryId: row.categoryId,
         ),
-    ], windowStartDay: epochDay(yearStart));
+    ], windowStartDay: epochDay(from));
     return {
       for (final MapEntry(key: day, value: cells) in buckets.days.entries)
-        dayStart(day): {
-          for (final MapEntry(key: id, value: cell) in cells.entries)
-            id: cell.seconds,
-        },
+        // A day belongs to the year its noon is in.
+        if (dayStart(day).add(const Duration(hours: 12)) case final noon
+            when !noon.isBefore(from) && noon.isBefore(to))
+          dayStart(day): {
+            for (final MapEntry(key: id, value: cell) in cells.entries)
+              id: cell.seconds,
+          },
     };
   }
 
@@ -595,8 +600,8 @@ class TimeTunnelRepository {
   }
 
   static Iterable<List<String>> _chunks(List<String> ids) sync* {
-    for (var i = 0; i < ids.length; i += _pageSize) {
-      yield ids.sublist(i, (i + _pageSize).clamp(0, ids.length));
+    for (var i = 0; i < ids.length; i += _chunkSize) {
+      yield ids.sublist(i, (i + _chunkSize).clamp(0, ids.length));
     }
   }
 }

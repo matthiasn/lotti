@@ -24,7 +24,9 @@ import 'package:lotti/features/agents/sync/agent_input_capture_service.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/wake/project_update_slots.dart';
 import 'package:lotti/features/agents/workflow/agent_prompt_cache_key.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/project_agent_context_builder.dart';
+import 'package:lotti/features/agents/workflow/project_agent_strategy.dart';
 import 'package:lotti/features/agents/workflow/project_agent_workflow.dart';
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
@@ -180,6 +182,7 @@ void main() {
                     'health_band': 'on_track',
                     'health_rationale': 'Work is landing.',
                     'health_confidence': 0.8,
+                    'episode': 'It took a week longer than planned.',
                   }),
                 ),
               ),
@@ -660,6 +663,57 @@ void main() {
       );
 
       test(
+        'a private entry stays out of a project that is not private',
+        () async {
+          JournalEntity note(String id, {required bool private}) =>
+              JournalEntity.journalEntry(
+                meta: Metadata(
+                  id: id,
+                  createdAt: DateTime(2024, 5),
+                  updatedAt: DateTime(2024, 5),
+                  dateFrom: DateTime(2024, 5),
+                  dateTo: DateTime(2024, 5),
+                  private: private,
+                ),
+                entryText: EntryText(plainText: id),
+              );
+          when(
+            () => mockJournalRepository.getLinkedEntities(linkedTo: projectId),
+          ).thenAnswer(
+            (_) async => [
+              note('open', private: false),
+              note('hidden', private: true),
+            ],
+          );
+
+          Future<List<Object?>> captured(JournalEntity project) async {
+            when(
+              () => mockJournalRepository.getJournalEntityById(projectId),
+            ).thenAnswer((_) async => project);
+            final recorder = _RecordingCaptureService();
+            await buildWorkflow(inputCaptureService: recorder).execute(
+              agentIdentity: testAgentIdentity,
+              runKey: runKey,
+              triggerTokens: {'entity-a'},
+              threadId: threadId,
+            );
+            return [
+              for (final source in recorder.sources) source.content['text'],
+            ];
+          }
+
+          final project = _fakeProjectEntity();
+          expect(await captured(project), ['open']);
+          expect(
+            await captured(
+              project.copyWith(meta: project.meta.copyWith(private: true)),
+            ),
+            unorderedEquals(['open', 'hidden']),
+          );
+        },
+      );
+
+      test(
         'captures a linked image with its AI analysis, as the task agent '
         'does',
         () async {
@@ -704,6 +758,38 @@ void main() {
             'Two leopard seals by the east ledge.',
           );
           expect(analysisSource.content['refersTo'], 'img-1');
+
+          // A private one of a photo that is not stays out of a shared project.
+          when(
+            () => mockJournalRepository.getBulkLinkedEntities({'img-1'}),
+          ).thenAnswer(
+            (_) async => {
+              'img-1': [
+                analysis.copyWith(meta: analysis.meta.copyWith(private: true)),
+              ],
+            },
+          );
+          for (final private in [false, true]) {
+            final project = _fakeProjectEntity();
+            when(
+              () => mockJournalRepository.getJournalEntityById(projectId),
+            ).thenAnswer(
+              (_) async => project.copyWith(
+                meta: project.meta.copyWith(private: private),
+              ),
+            );
+            final recorder = _RecordingCaptureService();
+            await buildWorkflow(inputCaptureService: recorder).execute(
+              agentIdentity: testAgentIdentity,
+              runKey: runKey,
+              triggerTokens: {'entity-a'},
+              threadId: threadId,
+            );
+            expect(
+              [for (final it in recorder.sources) it.content['entryType']],
+              private ? contains('image_analysis') : ['image'],
+            );
+          }
         },
       );
 
@@ -902,6 +988,7 @@ void main() {
           );
 
           final sentMessages = <String>[];
+          final retracts = <(bool, bool)>[];
           final sendCapturingRepo =
               MockConversationRepository(
                   mockConversationManager,
@@ -919,6 +1006,14 @@ void main() {
                       strategy,
                     }) async {
                       sentMessages.add(message);
+                      final canRetract = tools!.any(
+                        (tool) =>
+                            tool.function.name ==
+                            ProjectAgentToolNames.retractSuggestions,
+                      );
+                      final service =
+                          (strategy! as ProjectAgentStrategy).retractionService;
+                      retracts.add((canRetract, service != null));
                       return null;
                     };
 
@@ -964,8 +1059,252 @@ void main() {
           expect(record['tail']! as String, contains('## Project Context'));
           expect(record['head'], isNot(contains('captured project note')));
           expect(record['tail'], isNot(contains('captured project note')));
+
+          // A finished project is told from its log too, but not when a
+          // private entry may be in there that others are not to read.
+          when(
+            () => mockAgentRepository.getLatestReport(agentId, 'current'),
+          ).thenAnswer(
+            (_) async => AgentDomainEntity.agentReport(
+              id: 'before',
+              agentId: agentId,
+              scope: AgentReportScopes.current,
+              createdAt: DateTime(2026, 5, 20),
+              vectorClock: null,
+              content: 'the report before',
+              episode: 'A Friday in May.',
+            ) as AgentReportEntity,
+          );
+          const proposal = ChangeItem(
+            toolName: ProjectAgentToolNames.createTask,
+            args: {'title': 'Ask Pip'},
+            humanSummary: 'an open proposal',
+          );
+          when(
+            () => mockAgentRepository.getProposalLedger(
+              any(),
+              taskId: any(named: 'taskId'),
+              changeSetFetchLimit: any(named: 'changeSetFetchLimit'),
+              resolvedLimit: any(named: 'resolvedLimit'),
+            ),
+          ).thenAnswer(
+            (_) async => ProposalLedger(
+              open: [
+                LedgerEntry(
+                  changeSetId: 'set',
+                  itemIndex: 0,
+                  toolName: proposal.toolName,
+                  args: proposal.args,
+                  humanSummary: proposal.humanSummary,
+                  fingerprint: ChangeItem.fingerprint(proposal),
+                  status: ChangeItemStatus.pending,
+                  createdAt: DateTime(2024, 6, 3),
+                ),
+              ],
+              resolved: const [],
+            ),
+          );
+          Future<String> told({
+            required bool private,
+            bool finished = true,
+            bool readable = true,
+            bool projectPrivate = false,
+            // What the log has from an entry that is not linked any more.
+            bool? unlinkedPrivate = false,
+          }) async {
+            final project = _fakeProjectEntity() as ProjectEntry;
+            when(
+              () => mockJournalRepository.getJournalEntityById(projectId),
+            ).thenAnswer(
+              (_) async => project.copyWith(
+                meta: project.meta.copyWith(private: projectPrivate),
+                data: project.data.copyWith(
+                  status: finished
+                      ? ProjectStatus.completed(
+                          id: 'done',
+                          createdAt: DateTime(2024, 7),
+                          utcOffset: 0,
+                        )
+                      : project.data.status,
+                ),
+              ),
+            );
+            when(
+              () => mockJournalRepository.getLinkedEntitiesIncludingPrivate(
+                linkedTo: projectId,
+              ),
+            ).thenAnswer((_) async {
+              if (!readable) throw StateError('journal unavailable');
+              return [
+                project.copyWith(
+                  meta: project.meta.copyWith(id: 'note', private: private),
+                ),
+              ];
+            });
+            when(
+              () => mockJournalRepository.getJournalEntityById('e1'),
+            ).thenAnswer(
+              (_) async => unlinkedPrivate == null
+                  ? null
+                  : project.copyWith(
+                      meta: project.meta.copyWith(
+                        id: 'e1',
+                        private: unlinkedPrivate,
+                      ),
+                    ),
+            );
+            sendCapturingRepo.maxDelegateCalls++;
+            sentMessages.clear();
+            final result = await compactedWorkflow.execute(
+              agentIdentity: testAgentIdentity,
+              runKey: runKey,
+              triggerTokens: {'entity-a'},
+              threadId: threadId,
+            );
+            expect(result.success, isTrue);
+            return sentMessages.first;
+          }
+
+          final past = allOf(
+            contains('captured project note'),
+            contains('a private project observation'),
+            contains('the report before'),
+            contains('an open proposal'),
+          );
+          final nothing = allOf(
+            isNot(contains('captured project note')),
+            isNot(contains('a private project observation')),
+            isNot(contains('the report before')),
+            isNot(contains('an open proposal')),
+          );
+          expect(await told(private: false), past);
+          expect(retracts.last, (true, true));
+          expect(await told(private: true), nothing);
+          // To take one back would quote it.
+          expect(retracts.last, (false, false));
+          expect(await told(private: false, readable: false), nothing);
+          expect(await told(private: false, unlinkedPrivate: true), nothing);
+          // Deleted: nothing says any more what it was.
+          expect(await told(private: false, unlinkedPrivate: null), nothing);
+          expect(await told(private: true, projectPrivate: true), past);
+          expect(await told(private: true, finished: false), past);
         },
       );
+
+      for (final (reported, answered) in [
+        (true, true),
+        (true, false),
+        (false, false),
+      ]) {
+        test(
+          reported
+              ? 'a report without its episode is asked for it once, and kept when that '
+                    '${answered ? 'brings none' : 'fails'}'
+              : 'a provider that fails before a report fails the wake',
+          () async {
+            final project = _fakeProjectEntity() as ProjectEntry;
+            when(
+              () => mockJournalRepository.getJournalEntityById(projectId),
+            ).thenAnswer(
+              (_) async => project.copyWith(
+                data: project.data.copyWith(
+                  status: ProjectStatus.completed(
+                    id: 'done',
+                    createdAt: DateTime(2024, 7),
+                    utcOffset: 0,
+                  ),
+                ),
+              ),
+            );
+            when(
+              () => mockAgentRepository.getLatestReport(agentId, 'current'),
+            ).thenAnswer(
+              (_) async => AgentDomainEntity.agentReport(
+                id: 'before',
+                agentId: agentId,
+                scope: AgentReportScopes.current,
+                createdAt: DateTime(2026, 5, 20),
+                vectorClock: null,
+                content: 'the report before',
+                episode: 'A Friday in May.',
+              ) as AgentReportEntity,
+            );
+            final requests = <(String, int?)>[];
+            mockConversationRepository
+              ..maxDelegateCalls = 2
+              ..sendMessageDelegate =
+                  ({
+                    required conversationId,
+                    required message,
+                    required model,
+                    required provider,
+                    required inferenceRepo,
+                    tools,
+                    toolChoice,
+                    temperature = 0.7,
+                    strategy,
+                  }) async {
+                    requests.add((message, tools?.length));
+                    if (!reported || requests.length > 1 && !answered) {
+                      throw StateError('provider away');
+                    }
+                    await strategy!.processToolCalls(
+                      toolCalls: [
+                        ToolCall(
+                          id: 'report',
+                          type: 'function',
+                          function: FunctionCall(
+                            name: ProjectAgentToolNames.updateProjectReport,
+                            arguments: jsonEncode(const {
+                              'markdown': 'New.',
+                              'tldr': 'b',
+                              'health_band': 'on_track',
+                              'health_rationale': 'c',
+                            }),
+                          ),
+                        ),
+                      ],
+                      manager: mockConversationManager,
+                    );
+
+                    return const InferenceUsage(
+                      inputTokens: 5,
+                      outputTokens: 2,
+                    );
+                  };
+
+            final result = await workflow.execute(
+              agentIdentity: testAgentIdentity,
+              runKey: runKey,
+              triggerTokens: {'entity-a'},
+              threadId: threadId,
+            );
+            expect(result.success, reported);
+            final saved = verify(
+              () => mockSyncService.upsertEntity(captureAny()),
+            ).captured;
+            final reports = saved.whereType<AgentReportEntity>();
+            expect(
+              [for (final it in reports) it.content],
+              [if (reported) 'New.'],
+            );
+            // The request has a turn of its own and the report tool alone.
+            expect(mockConversationRepository.turnBudgets, [
+              null,
+              if (reported) 1,
+            ]);
+            if (reported) expect(requests.last, (episodeMissingPrompt, 1));
+            // What the report cost counts, whatever became of the request.
+            expect(
+              [
+                for (final it in saved.whereType<WakeTokenUsageEntity>())
+                  it.inputTokens,
+              ],
+              [if (reported && answered) 10 else if (reported) 5],
+            );
+          },
+        );
+      }
 
       test('completes successfully and persists state', () async {
         final result = await workflow.execute(
@@ -2421,6 +2760,75 @@ void main() {
           expect(capturedMessage, contains('Waiting for vendor delivery'));
         },
       );
+
+      test('a finished project is told as a whole, and remembered by its '
+          'episode', () async {
+        when(
+          () => mockJournalRepository.getJournalEntityById(projectId),
+        ).thenAnswer(
+          (_) async => JournalEntity.project(
+            meta: Metadata(
+              id: projectId,
+              createdAt: DateTime(2024, 6, 15),
+              updatedAt: DateTime(2024, 6, 15),
+              dateFrom: DateTime(2024, 6, 15),
+              dateTo: DateTime(2024, 6, 15),
+            ),
+            data: ProjectData(
+              title: 'Project Waddle',
+              status: ProjectStatus.completed(
+                id: 'done',
+                createdAt: DateTime(2024, 9, 3),
+                utcOffset: 0,
+              ),
+              dateFrom: DateTime(2024, 6, 15),
+              dateTo: DateTime(2024, 12, 31),
+            ),
+          ),
+        );
+        respondWithReport();
+        final respond = mockConversationRepository.sendMessageDelegate!;
+        String? told;
+        mockConversationRepository.sendMessageDelegate =
+            ({
+              required conversationId,
+              required message,
+              required model,
+              required provider,
+              required inferenceRepo,
+              tools,
+              toolChoice,
+              temperature = 0.7,
+              strategy,
+            }) {
+              told ??= message;
+              return respond(
+                conversationId: conversationId,
+                message: message,
+                model: model,
+                provider: provider,
+                inferenceRepo: inferenceRepo,
+                tools: tools,
+                toolChoice: toolChoice,
+                temperature: temperature,
+                strategy: strategy,
+              );
+            };
+
+        await workflow.execute(
+          agentIdentity: testAgentIdentity,
+          runKey: runKey,
+          triggerTokens: {'entity-a'},
+          threadId: threadId,
+        );
+
+        expect(told, contains('### How it went'));
+        expect(told, contains('**Ended**: Tuesday 2024-09-03'));
+        final report = verify(
+          () => mockSyncService.upsertEntity(captureAny()),
+        ).captured.whereType<AgentReportEntity>().single;
+        expect(report.episode, 'It took a week longer than planned.');
+      });
 
       test(
         'publishes each next step directly without an opaque change set',

@@ -17,6 +17,7 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/agents/service/soul_document_service.dart';
 import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/event_agent_context_builder.dart';
 import 'package:lotti/features/agents/workflow/event_agent_workflow.dart';
 import 'package:lotti/features/agents/workflow/event_people_directory.dart';
@@ -210,6 +211,7 @@ void main() {
                     'oneLiner': "Maya's 30th, rooftop at dusk.",
                     'tldr': 'A warm rooftop birthday. 🎂',
                     'content': '# The night\nEveryone showed up.',
+                    'episode': 'A Friday in May. The lift was out.',
                   }),
                 ),
               ),
@@ -528,6 +530,36 @@ void main() {
       expect(resolved.reportId, head.reportId);
     });
 
+    for (final (name, change, told) in [
+      ('that took place', (JournalEvent event) => event, true),
+      (
+        'that lies ahead',
+        (JournalEvent event) => event.copyWith(
+          meta: event.meta.copyWith(dateFrom: DateTime(2199)),
+        ),
+        false,
+      ),
+      (
+        'that was called off',
+        (JournalEvent event) => event.copyWith(
+          data: event.data.copyWith(status: EventStatus.cancelled),
+        ),
+        false,
+      ),
+    ]) {
+      test('an event $name ${told ? 'gets its' : 'gets no'} episode', () async {
+        stubReportPublishingRun();
+        when(
+          () => mockJournalRepository.getJournalEntityById(eventId),
+        ).thenAnswer((_) async => change(eventEntity() as JournalEvent));
+        expect((await run()).success, isTrue);
+        final report = verify(
+          () => mockSyncService.upsertEntity(captureAny()),
+        ).captured.whereType<AgentReportEntity>().single;
+        expect(report.episode, told ? isNotNull : isNull);
+      });
+    }
+
     test(
       'persists the recap, updates the head, and clears the content gate',
       () async {
@@ -545,6 +577,7 @@ void main() {
         expect(reports.first.content, '# The night\nEveryone showed up.');
         expect(reports.first.tldr, 'A warm rooftop birthday. 🎂');
         expect(reports.first.oneLiner, "Maya's 30th, rooftop at dusk.");
+        expect(reports.first.episode, 'A Friday in May. The lift was out.');
         // No health band / provenance for events.
         expect(reports.first.provenance, isEmpty);
 
@@ -1101,6 +1134,96 @@ void main() {
       expect(reports, hasLength(1));
       expect(reports.single.content, '# Forced\nrecovered.');
     });
+
+    for (final (reported, answered) in [
+      (true, true),
+      (true, false),
+      (false, false),
+    ]) {
+      test(
+        reported
+            ? 'a report without its episode is asked for it once, and kept when that '
+                  '${answered ? 'brings none' : 'fails'}'
+            : 'a provider that fails before a report fails the wake',
+        () async {
+          when(() => mockAgentRepository.getLatestReport(any(), any()))
+              .thenAnswer(
+                (_) async => AgentDomainEntity.agentReport(
+                  id: 'before',
+                  agentId: agentId,
+                  scope: AgentReportScopes.current,
+                  createdAt: DateTime(2026, 5, 20),
+                  vectorClock: null,
+                  content: 'the report before',
+                  episode: 'A Friday in May.',
+                ) as AgentReportEntity,
+              );
+          stubReportPublishingRun();
+          final requests = <(String, int?)>[];
+          mockConversationRepository
+            ..maxDelegateCalls = 2
+            ..sendMessageDelegate =
+                ({
+                  required conversationId,
+                  required message,
+                  required model,
+                  required provider,
+                  required inferenceRepo,
+                  tools,
+                  toolChoice,
+                  temperature = 0.7,
+                  strategy,
+                }) async {
+                  requests.add((message, tools?.length));
+                  if (!reported || requests.length > 1 && !answered) {
+                    throw StateError('provider away');
+                  }
+                  await strategy!.processToolCalls(
+                    toolCalls: [
+                      ToolCall(
+                        id: 'report',
+                        type: 'function',
+                        function: FunctionCall(
+                          name: EventAgentToolNames.updateReport,
+                          arguments: jsonEncode(const {
+                            'oneLiner': 'a',
+                            'tldr': 'b',
+                            'content': 'New.',
+                          }),
+                        ),
+                      ),
+                    ],
+                    manager: mockConversationManager,
+                  );
+
+                  return const InferenceUsage(inputTokens: 5, outputTokens: 2);
+                };
+
+          expect((await run()).success, reported);
+          final saved = verify(() => mockSyncService.upsertEntity(captureAny()))
+              .captured;
+          final reports = saved.whereType<AgentReportEntity>();
+          expect(
+            [for (final it in reports) it.content],
+            [if (reported) 'New.'],
+          );
+          // The request has a turn of its own and the report tool alone.
+          expect(mockConversationRepository.turnBudgets, [
+            null,
+            if (reported) 1,
+          ]);
+          if (reported) expect(requests.last, (episodeMissingPrompt, 1));
+          // What the report cost counts, whatever became of the request.
+          expect(
+            [
+              for (final it in saved.whereType<WakeTokenUsageEntity>())
+                it.inputTokens,
+            ],
+            [if (reported && answered) 10 else if (reported) 5],
+          );
+        },
+      );
+    }
 
     test('keeps the gate armed and counts a failure when even the retry '
         'produces no recap', () async {

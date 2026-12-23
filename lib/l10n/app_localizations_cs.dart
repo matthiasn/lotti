@@ -19756,7 +19756,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelOpenProject => 'Otevřít projekt';
 
   @override
-  String get timeTunnelOurYear => 'Náš rok';
+  String get timeTunnelOurTime => 'Náš čas';
 
   @override
   String get timeTunnelOwnWords => 'Tvými vlastními slovy';
@@ -19785,6 +19785,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelShowIn => 'Zobrazit v tunelu času';
+
+  @override
+  String get timeTunnelShowQuiet => 'Zobrazit tiché vzpomínky';
 
   @override
   String get timeTunnelShowThatWeek => 'Zobrazit celý ten týden';
@@ -19882,6 +19885,19 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String timeTunnelWith(String name) {
     return 'S osobou $name';
+  }
+
+  @override
+  String timeTunnelYearsBack(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Před $count lety',
+      many: 'Před $count roku',
+      few: 'Před $count lety',
+      one: 'Před rokem',
+    );
+    return '$_temp0';
   }
 
   @override

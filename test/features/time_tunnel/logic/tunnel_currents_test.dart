@@ -91,7 +91,7 @@ void main() {
       expect(path.baseWidth, 1.2);
       expect(path.widthGain, 7);
       expect(path.baseOpacity, 0.16);
-      expect(path.opacityGain, 0.8);
+      expect(path.opacityGainAt(10), 0.8);
       expect(path.contactTaus, isEmpty);
     });
   });
@@ -148,7 +148,7 @@ void main() {
       expect(thread.baseWidth + thread.widthGain, greaterThan(40));
       // A quiet thread is still a line, with half the light of a stream.
       expect(thread.baseOpacity, paths['waddle']!.baseOpacity / 2);
-      expect(thread.opacityGain, paths['waddle']!.opacityGain / 2);
+      expect(thread.opacityGainAt(10), paths['waddle']!.opacityGainAt(10) / 2);
     });
 
     test('a stream leaves it, runs beside it and merges back', () {
@@ -231,6 +231,28 @@ void main() {
       expect(person.intensityAt(29.5), lessThan(tunnelDarkThreshold));
     });
 
+    test('is lit by the nearest of many contacts', () {
+      final many = TunnelCurrentPath.forYear(
+        _year([
+          TunnelCurrent(
+            id: 'pebble',
+            name: 'Pebble',
+            kind: TunnelCurrentKind.person,
+            color: _mint,
+            home: const Offset(90, 130),
+            contacts: [_back(40), _back(20), _back(19), _back(3)],
+          ),
+        ]),
+      )['pebble']!;
+      for (final at in [40.0, 20.0, 19.0, 3.0]) {
+        expect(many.intensityAt(at), closeTo(tunnelContactLight, 1e-9));
+      }
+      expect(many.intensityAt(2.4), closeTo(many.intensityAt(3.6), 1e-9));
+      expect(many.intensityAt(19.6), closeTo(many.intensityAt(20.4), 1e-9));
+      expect(many.intensityAt(30), lessThan(tunnelDarkThreshold));
+      expect(many.intensityAt(50), lessThan(tunnelDarkThreshold));
+    });
+
     test('runs alongside the trip it is part of', () {
       expect(person.joinedAt(10), 1);
       expect(person.intensityAt(10), closeTo(tunnelJoinedLight, 1e-9));
@@ -257,7 +279,7 @@ void main() {
       expect(person.baseWidth, 1);
       expect(person.widthGain, 2.6);
       expect(person.baseOpacity, 0);
-      expect(person.opacityGain, 1.1);
+      expect(person.opacityGainAt(10), 1.1);
     });
   });
 }

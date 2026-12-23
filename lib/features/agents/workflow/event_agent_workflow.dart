@@ -5,6 +5,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
@@ -22,6 +23,7 @@ import 'package:lotti/features/agents/workflow/agent_report_embedding.dart';
 import 'package:lotti/features/agents/workflow/agent_template_context.dart';
 import 'package:lotti/features/agents/workflow/carrierless_attribution.dart';
 import 'package:lotti/features/agents/workflow/deferred_change_items.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/event_agent_context_builder.dart';
 import 'package:lotti/features/agents/workflow/event_agent_strategy.dart';
 import 'package:lotti/features/agents/workflow/event_duration_evidence.dart';
@@ -191,11 +193,16 @@ class EventAgentWorkflow with AgentErrorLogging {
       version: templateCtx?.version,
       soulVersion: templateCtx?.soulVersion,
     );
+    final tookPlace =
+        eventEntity is JournalEvent &&
+        eventEntity.data.status.tookPlace &&
+        !eventEntity.meta.dateFrom.isAfter(now);
     final userMessage = _contextBuilder.buildUserMessage(
       eventEntity: eventEntity,
       lastReport: lastReport,
       observations: observations,
       linkedEntriesContext: linkedEntriesContext,
+      tookPlace: tookPlace,
       triggerTokens: triggerTokens,
     );
 
@@ -252,6 +259,8 @@ class EventAgentWorkflow with AgentErrorLogging {
         agentId: agentId,
         threadId: threadId,
         runKey: runKey,
+        tookPlace: tookPlace,
+        hadEpisode: lastReport?.episode != null,
         loadPeople: () => EventPeopleDirectory.load(
           journalRepository: journalRepository,
           agentRepository: agentRepository,
@@ -312,9 +321,13 @@ class EventAgentWorkflow with AgentErrorLogging {
       }
 
       // 6. Run the conversation.
-      var usage = await conversationRepository.sendMessage(
+      Future<InferenceUsage?> send(
+        String message,
+        List<Tool> tools, {
+        int? turnBudget,
+      }) => conversationRepository.sendMessage(
         conversationId: conversationId,
-        message: userMessage,
+        message: message,
         model: modelId,
         provider: provider,
         inferenceRepo: inferenceRepo,
@@ -329,7 +342,10 @@ class EventAgentWorkflow with AgentErrorLogging {
         consumptionWakeRunKey: recordConsumption ? runKey : null,
         consumptionThreadId: recordConsumption ? threadId : null,
         rethrowInferenceErrors: true,
+        turnBudget: turnBudget,
       );
+
+      var usage = await send(userMessage, tools);
 
       // 6b. Forced-report retry: if the model stopped without publishing a
       // recap, give it one more pass with `update_report` pinned. Without this,
@@ -351,6 +367,29 @@ class EventAgentWorkflow with AgentErrorLogging {
           consumptionThreadId: recordConsumption ? threadId : null,
         );
         usage = InferenceUsage.sumCalls([usage, retryUsage]);
+      }
+
+      // 6c. The recap has no episode, which the one before had.
+      if (strategy.lostEpisode) {
+        try {
+          final asked = await send(
+            episodeMissingPrompt,
+            [
+              for (final tool in tools)
+                if (tool.function.name == EventAgentToolNames.updateReport)
+                  tool,
+            ],
+            // Its own turn: the report before it may have used every one.
+            turnBudget: 1,
+          );
+          usage = InferenceUsage.sumCalls([usage, asked]);
+        } catch (e, stackTrace) {
+          logError(
+            'the request for a lost episode failed — keeping the report',
+            error: e,
+            stackTrace: stackTrace,
+          );
+        }
       }
 
       await persistWakeTokenUsage(
@@ -383,6 +422,10 @@ class EventAgentWorkflow with AgentErrorLogging {
       final reportOneLiner = rawOneLiner == null
           ? null
           : sanitizeAgentReportText(rawOneLiner);
+      final rawEpisode = strategy.extractReportEpisode();
+      final reportEpisode = rawEpisode == null
+          ? null
+          : sanitizeAgentReportText(rawEpisode);
       // A recap is the whole point of the wake. If it is still empty here, the
       // forced `update_report` retry above also produced nothing, so this wake
       // is a failure — not a no-op success.
@@ -438,6 +481,7 @@ class EventAgentWorkflow with AgentErrorLogging {
               content: reportContent,
               tldr: reportTldr,
               oneLiner: reportOneLiner,
+              episode: reportEpisode,
               provenance: <String, Object?>{
                 if (attributionEnvelope != null)
                   aiAttributionProvenanceKey: attributionEnvelope.toJson(),
@@ -656,8 +700,9 @@ class EventAgentWorkflow with AgentErrorLogging {
         conversationId: conversationId,
         message:
             'You did not call `update_report` before stopping. Call it now '
-            'with a concise `oneLiner`, a 1-2 sentence `tldr`, and the full '
-            'markdown `content`. This is the final, mandatory step of the '
+            'with a concise `oneLiner`, a 1-2 sentence `tldr`, the full '
+            'markdown `content` and, if there is something to tell, the '
+            '`episode` paragraph. This is the final, mandatory step of the '
             'recap — respond with nothing else.',
         model: modelId,
         provider: provider,

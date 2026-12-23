@@ -3,6 +3,7 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/ai_attribution.dart';
@@ -28,6 +29,7 @@ import 'package:lotti/features/agents/workflow/agent_template_context.dart';
 import 'package:lotti/features/agents/workflow/agent_wake_memory.dart';
 import 'package:lotti/features/agents/workflow/carrierless_attribution.dart';
 import 'package:lotti/features/agents/workflow/deferred_change_items.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/project_agent_context_builder.dart';
 import 'package:lotti/features/agents/workflow/project_agent_strategy.dart';
 import 'package:lotti/features/agents/workflow/project_proposal_reconciler.dart';
@@ -38,6 +40,7 @@ import 'package:lotti/features/agents/workflow/wake_token_usage.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/helpers/profile_automation_resolver.dart';
+import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
@@ -240,6 +243,7 @@ class ProjectAgentWorkflow with AgentErrorLogging {
     required AgentReportEntity? lastReport,
     required List<RecalledObservation> observations,
     required String linkedTasksContext,
+    required String finishedContext,
     required Set<String> triggerTokens,
     required ProposalLedger ledger,
     String? compactedLog,
@@ -249,27 +253,33 @@ class ProjectAgentWorkflow with AgentErrorLogging {
     lastReport: lastReport,
     observations: observations,
     linkedTasksContext: linkedTasksContext,
+    finishedContext: finishedContext,
     triggerTokens: triggerTokens,
     compactedLog: compactedLog,
     projectEntries: projectEntries,
     ledger: ledger,
   );
 
-  /// The journal entries linked straight to [projectId], rendered as the log
+  /// The journal entries linked straight to [project], rendered as the log
   /// shows them: text, audio transcripts, and each image with its AI
-  /// analyses (fetched in bulk, as the task agent does). Null when they
-  /// could not be read.
+  /// analyses (fetched in bulk, as the task agent does). A private one stays
+  /// out of what is written about a project that is not. Null when they could
+  /// not be read.
   ///
   /// `complete` is false when the analyses could not be read: the sources
   /// then lack them, which is fine to show but must not be captured — a
   /// capture is a full snapshot, so the missing analyses would be retracted
   /// from the log on a passing read failure.
   Future<({List<RenderedSource> sources, bool complete})?>
-  _renderProjectEntries(String projectId) async {
+  _renderProjectEntries(JournalEntity project) async {
     try {
-      final linked = await journalRepository.getLinkedEntities(
-        linkedTo: projectId,
-      );
+      final linked = [
+        for (final entry in await journalRepository.getLinkedEntities(
+          linkedTo: project.meta.id,
+        ))
+          if ((project.meta.private ?? false) || !(entry.meta.private ?? false))
+            entry,
+      ];
       var analyses = const <String, List<AiResponseEntry>>{};
       var complete = true;
       try {
@@ -277,6 +287,15 @@ class ProjectAgentWorkflow with AgentErrorLogging {
           getBulkLinkedEntities: journalRepository.getBulkLinkedEntities,
           linkedEntities: linked,
         );
+        if (!(project.meta.private ?? false)) {
+          analyses = {
+            for (final MapEntry(:key, :value) in analyses.entries)
+              key: [
+                for (final it in value)
+                  if (!(it.meta.private ?? false)) it,
+              ],
+          };
+        }
       } catch (e) {
         complete = false;
         logError('failed to fetch image AI responses for capture', error: e);
@@ -288,6 +307,37 @@ class ProjectAgentWorkflow with AgentErrorLogging {
     } catch (e) {
       logError('failed to render project entries', error: e);
       return null;
+    }
+  }
+
+  /// Whether what the agent remembers of [project], which others may read, can
+  /// hold something private: an entry that is linked now, shown or hidden, or
+  /// anything it captured before, the analysis of a photo included. What is
+  /// deleted counts too, as nothing says what it was. So does all of it when it
+  /// cannot be read.
+  Future<bool> _mayRememberPrivate(
+    String agentId,
+    JournalEntity project,
+  ) async {
+    if (project.meta.private ?? false) return false;
+    bool isPrivate(JournalEntity? entry) =>
+        entry == null || (entry.meta.private ?? false);
+    try {
+      final linked = await journalRepository.getLinkedEntitiesIncludingPrivate(
+        linkedTo: project.meta.id,
+      );
+      if (linked.any(isPrivate)) return true;
+      final captured = {
+        for (final link in await agentRepository.getLinksFrom(agentId))
+          if (link is MessagePayloadLink) ?link.contentEntryId,
+      }.difference({for (final entry in linked) entry.meta.id});
+      final entries = await Future.wait(
+        captured.map(journalRepository.getJournalEntityById),
+      );
+      return entries.any(isPrivate);
+    } catch (e) {
+      logError('failed to look for private project entries', error: e);
+      return true;
     }
   }
 

@@ -6,6 +6,7 @@ import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/agents/model/project_agent_report_contract.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 
 /// Tool name constants used by the project agent.
 abstract final class ProjectAgentToolNames {
@@ -128,6 +129,12 @@ final projectAgentTools = <AgentToolDefinition>[
               'in the project list. One or two short sentences that capture '
               'the current state, next step, or primary risk. Longer than '
               'a task one-liner but much shorter than the tldr.',
+        },
+        ProjectAgentReportToolArgs.episode: {
+          'type': 'string',
+          'description':
+              'Only once the project is completed or archived. '
+              '$episodeArgDescription',
         },
         ProjectAgentReportToolArgs.healthBand: {
           'type': 'string',

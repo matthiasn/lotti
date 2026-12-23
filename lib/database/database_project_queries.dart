@@ -70,6 +70,19 @@ mixin _JournalDbProjectQueries
     return projectIds;
   }
 
+  /// The ids among [ids] that are events, deleted ones included.
+  Future<Set<String>> getEventIdsAmong(Set<String> ids) async => {
+    for (final chunk in ids.slices(_sqliteInListChunk))
+      for (final row
+          in await (selectOnly(journal)
+                ..addColumns([journal.id])
+                ..where(
+                  journal.id.isIn(chunk) & journal.type.equals('JournalEvent'),
+                ))
+              .get())
+        row.read(journal.id)!,
+  };
+
   /// Maps each id in [taskIds] to its denormalized `project_id`, omitting
   /// tasks with no project association.
   ///

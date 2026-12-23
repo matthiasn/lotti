@@ -1927,6 +1927,20 @@ void main() {
       expect(result.single.meta.id, 'private-task');
       expect((result.single as Task).data.title, 'Private follow-up');
       verifyNever(() => mockJournalDb.getLinkedEntities(any()));
+
+      when(
+        () => mockJournalDb.getBulkLinkedEntitiesIncludingPrivate({'event-1'}),
+      ).thenAnswer(
+        (_) async => {
+          'event-1': [private],
+        },
+      );
+      expect(
+        await repository.getBulkLinkedEntitiesIncludingPrivate({'event-1'}),
+        {
+          'event-1': [private],
+        },
+      );
     });
 
     group('getLinkedEntities', () {

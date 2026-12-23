@@ -12,6 +12,7 @@ abstract final class ProjectAgentReportToolArgs {
   static const markdown = 'markdown';
   static const tldr = 'tldr';
   static const oneLiner = 'one_liner';
+  static const episode = 'episode';
   static const healthBand = 'health_band';
   static const healthRationale = 'health_rationale';
   static const healthConfidence = 'health_confidence';

@@ -866,13 +866,15 @@ void main() {
 
     for (final (now, isPrivate, showsPrivate, isHeld) in [
       (DateTime(2026, 12, 21), false, false, true),
-      (DateTime(2027, 12, 21), false, false, false),
+      (DateTime(2031, 12, 21), false, false, true),
+      // Before it has taken place.
+      (DateTime(2026, 5, 11), false, false, false),
       (DateTime(2026, 12, 21), true, false, false),
       (DateTime(2026, 12, 21), true, true, true),
     ]) {
       testWidgets(
         'the overflow menu ${isHeld ? 'leads' : 'does not lead'} into '
-        'the tunnel in ${now.year}, private: $isPrivate, shown: $showsPrivate',
+        'the tunnel on $now, private: $isPrivate, shown: $showsPrivate',
         (tester) async {
           final cache = MockEntitiesCacheService();
           when(() => cache.showPrivateEntries).thenReturn(showsPrivate);

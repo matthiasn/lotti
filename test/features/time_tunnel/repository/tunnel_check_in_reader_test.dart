@@ -254,6 +254,61 @@ void main() {
       expect(all['later']!.at, DateTime(2026, 12, 13, 12));
     });
 
+    test('belong to one year where one ends an hour off midnight', () async {
+      // In Europe the clocks changed between these two dates in one year, and
+      // had not yet in the other.
+      final edge = DateTime(2027, 10, 30).subtract(const Duration(days: 364));
+      final day = DateTime(2026, 10, 30);
+      final backfilled = penguinRecording('filed', _day, 'All of it.');
+      await save(
+        backfilled.copyWith(
+          data: backfilled.data.copyWith(referencedDay: day),
+        ),
+        under: 'goal',
+      );
+      for (final (id, minutes) in [('late', 30), ('early', -30)]) {
+        await save(
+          _typed(id, edge.add(Duration(minutes: minutes)), 'A line.'),
+          under: 'goal',
+        );
+      }
+      for (final at in [day, DateTime(2026, 10, 29), DateTime(2026, 10, 31)]) {
+        final date = at.toIso8601String().substring(0, 10);
+        plannerWrote('dayplan-$date', 'About it.');
+      }
+      final reader = TunnelCheckInReader(db: bench.journalDb, agents: agents);
+      Future<List<TunnelCheckInSource>> between(DateTime from, DateTime to) =>
+          reader.read(
+            from: from,
+            to: to,
+            withPeople: const [],
+            names: const {},
+          );
+
+      const year = Duration(days: 364);
+      final last = await between(edge, edge.add(year));
+      final before = await between(edge.subtract(year), edge);
+      for (final it in last) {
+        expect(it.at.isBefore(edge), isFalse, reason: it.id);
+      }
+      for (final it in before) {
+        expect(it.at.isBefore(edge), isTrue, reason: it.id);
+      }
+      expect(
+        [
+          for (final it in [...last, ...before]) it.id,
+        ],
+        unorderedEquals([
+          'filed',
+          'late',
+          'early',
+          'day_agent_summary:dayplan-2026-10-29',
+          'day_agent_summary:dayplan-2026-10-30',
+          'day_agent_summary:dayplan-2026-10-31',
+        ]),
+      );
+    });
+
     test('carry the mark of the owner', () async {
       final audio = penguinRecording('spoken', _day, 'It snowed.');
       await save(

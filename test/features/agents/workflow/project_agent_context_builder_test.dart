@@ -11,6 +11,7 @@ import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/project_agent_context_builder.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -115,6 +116,17 @@ void main() {
       expect(prompt, contains('## Health Assessment'));
       expect(prompt, isNot(contains('## Your Personality')));
       expect(prompt, isNot(contains('## Report Directive')));
+    });
+
+    test('asks for the episode of a finished project only', () {
+      final prompt = builder.buildSystemPrompt(
+        version: null,
+        soulVersion: null,
+      );
+
+      expect(prompt, contains('Once the project is completed or archived'));
+      expect(prompt, contains(episodeRules));
+      expect(prompt, contains('While the project runs, leave `episode` out.'));
     });
 
     test('states the three rules that keep the proposal band clean', () {

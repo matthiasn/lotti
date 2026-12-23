@@ -19669,7 +19669,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTunnelOpenProject => 'Abrir projeto';
 
   @override
-  String get timeTunnelOurYear => 'O nosso ano';
+  String get timeTunnelOurTime => 'O nosso tempo';
 
   @override
   String get timeTunnelOwnWords => 'Pelas tuas palavras';
@@ -19698,6 +19698,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get timeTunnelShowIn => 'Mostrar no túnel do tempo';
+
+  @override
+  String get timeTunnelShowQuiet => 'Mostrar memórias em silêncio';
 
   @override
   String get timeTunnelShowThatWeek => 'Mostrar toda essa semana';
@@ -19785,6 +19788,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String timeTunnelWith(String name) {
     return 'Com $name';
+  }
+
+  @override
+  String timeTunnelYearsBack(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Há $count anos',
+      one: 'Há um ano',
+    );
+    return '$_temp0';
   }
 
   @override

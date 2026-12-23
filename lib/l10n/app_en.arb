@@ -13361,8 +13361,8 @@
   "timeTunnelOpenEvent": "Open event",
   "timeTunnelOpenPerson": "Open person",
   "timeTunnelOpenProject": "Open project",
-  "timeTunnelOurYear": "Our year",
-  "@timeTunnelOurYear": {
+  "timeTunnelOurTime": "Our time",
+  "@timeTunnelOurTime": {
     "description": "Menu item of a person: opens the time tunnel with only what was shared with them."
   },
   "timeTunnelOwnWords": "In your own words",
@@ -13377,6 +13377,7 @@
   "@timeTunnelShowIn": {
     "description": "Menu item of an event, a project or a category: opens the time tunnel at it."
   },
+  "timeTunnelShowQuiet": "Show quiet memories",
   "timeTunnelShowThatWeek": "Show all of that week",
   "timeTunnelStepsPerDay": "Avg. {steps} steps a day",
   "@timeTunnelStepsPerDay": {
@@ -13454,6 +13455,14 @@
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "timeTunnelYearsBack": "{count, plural, =1{One year back} other{{count} years back}}",
+  "@timeTunnelYearsBack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

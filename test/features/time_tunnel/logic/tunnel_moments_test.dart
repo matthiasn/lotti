@@ -339,7 +339,10 @@ void main() {
       // Words alone grow a little, into the middle of the free space.
       expect(card.scale, closeTo(1.4, 1e-9));
       expect(card.takeover, 1);
-      expect(card.centre, const Offset(195, (780 + 96 - 148) / 2));
+      expect(
+        card.centre,
+        const Offset(195, (780 + tunnelTopBand - tunnelBottomBand) / 2),
+      );
       expect(card.card, 1);
       expect(card.opacity, 1);
       expect(card.depth, 0);
