@@ -29,8 +29,12 @@ class TunnelCheckInWords extends ConsumerStatefulWidget {
 }
 
 class _TunnelCheckInWordsState extends ConsumerState<TunnelCheckInWords> {
-  late AudioHighlight? _highlight =
+  /// The best moment that is stored, which a failed save goes back to.
+  late AudioHighlight? _stored =
       widget.moment.checkIn!.recording?.data.highlight;
+
+  /// The one that is shown.
+  late AudioHighlight? _highlight = _stored;
   bool _choosing = false;
   bool _unfolded = false;
   bool _saving = false;
@@ -38,7 +42,6 @@ class _TunnelCheckInWordsState extends ConsumerState<TunnelCheckInWords> {
   TunnelCheckIn get _checkIn => widget.moment.checkIn!;
 
   Future<void> _choose(AudioHighlight highlight) async {
-    final before = _highlight;
     setState(() {
       _saving = true;
       _highlight = highlight;
@@ -48,7 +51,8 @@ class _TunnelCheckInWordsState extends ConsumerState<TunnelCheckInWords> {
     if (!mounted) return;
     setState(() {
       _saving = false;
-      if (!saved) _highlight = before;
+      if (saved) _stored = highlight;
+      _highlight = _stored;
     });
   }
 
@@ -66,7 +70,9 @@ class _TunnelCheckInWordsState extends ConsumerState<TunnelCheckInWords> {
   Widget build(BuildContext context) {
     // One saved from before this card was opened lands here.
     ref.listen(tunnelYearControllerProvider.select(_highlightIn), (_, next) {
-      if (next != null && !_saving) setState(() => _highlight = next);
+      if (next == null) return;
+      _stored = next;
+      if (!_saving) setState(() => _highlight = next);
     });
     final tokens = context.designTokens;
     final styles = tokens.typography.styles;

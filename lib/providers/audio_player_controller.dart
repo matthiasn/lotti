@@ -304,8 +304,8 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
   /// *after* `setAudioNote` had opened the new one. Every play-this-note
   /// caller must go through here rather than sequencing the two by hand.
   Future<void> playAudioNote(JournalAudio audioNote) => _serialize(() async {
-    await _setAudioNote(audioNote);
-    await _play();
+    // Given up on while its file was opening: it must not start after all.
+    if (await _setAudioNote(audioNote)) await _play();
   });
 
   /// Sets the audio note to play and opens the media file.
@@ -315,10 +315,12 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
   /// Starts or resumes playback.
   Future<void> play() => _serialize(_play);
 
-  Future<void> _setAudioNote(JournalAudio audioNote) async {
+  /// Answers false when a newer request, or giving up on a stuck player, took
+  /// its place meanwhile.
+  Future<bool> _setAudioNote(JournalAudio audioNote) async {
     try {
       if (state.audioNote == audioNote && _hasOpenAudio) {
-        return;
+        return true;
       }
 
       // Cancel any pending completion timer from previous audio note
@@ -326,7 +328,7 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
       _completionTimer = null;
 
       final player = _ensurePlayer();
-      if (player == null) return;
+      if (player == null) return false;
 
       final generation = ++_generation;
       final localPath = await AudioUtils.getFullAudioPath(audioNote);
@@ -337,7 +339,7 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
       );
       state = newState;
       await player.open(Media(localPath), play: false);
-      if (_isSuperseded(generation, player)) return;
+      if (_isSuperseded(generation, player)) return false;
       _hasOpenAudio = true;
       final totalDuration = player.state.duration;
       state = state.copyWith(totalDuration: totalDuration);
@@ -349,6 +351,7 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
         subDomain: 'setAudioNote',
       );
     }
+    return true;
   }
 
   Future<void> _play() async {

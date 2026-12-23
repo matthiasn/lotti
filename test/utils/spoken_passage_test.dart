@@ -29,6 +29,7 @@ final List<AudioTimedSegment> _segments = [
 JournalAudio _recording(
   String text, {
   Map<String, AudioTranscriptTiming> timings = const {},
+  List<String> transcripts = const [],
 }) {
   final at = DateTime(2026, 12, 19, 21);
   return JournalAudio(
@@ -47,6 +48,16 @@ JournalAudio _recording(
       audioDirectory: '/audio/',
       duration: const Duration(seconds: 9),
       transcriptTimings: timings,
+      transcripts: [
+        for (final (index, transcript) in transcripts.indexed)
+          AudioTranscript(
+            created: at.add(Duration(days: index)),
+            library: 'library',
+            model: 'model',
+            detectedLanguage: '-',
+            transcript: transcript,
+          ),
+      ],
     ),
   );
 }
@@ -181,21 +192,28 @@ void main() {
         ],
         createdAt: at,
       );
-      const now = 'It works. Soup next. It works.';
-      final timings = {
-        ...heard('It works. Soup next.', DateTime(2026, 12, 18)),
-        ...heard(now, DateTime(2026, 12, 19)),
-      };
-      int? startIn(String text) => spokenHighlight(
-        _recording(text, timings: timings),
+      const once = 'It works. Soup next.';
+      const twice = 'It works. Soup next. It works.';
+      final timedOnce = heard(once, DateTime(2026, 12, 18));
+      final timedTwice = heard(twice, DateTime(2026, 12, 19));
+      int? startIn(
+        String text,
+        List<String> transcripts,
+        Map<String, AudioTranscriptTiming> timings,
+      ) => spokenHighlight(
+        _recording(text, timings: timings, transcripts: transcripts),
         quote: 'It works.',
         source: AudioHighlightSource.user,
       )!.startMilliseconds;
 
-      expect(startIn(now), isNull);
+      final both = {...timedOnce, ...timedTwice};
+      expect(startIn(twice, [once, twice], both), isNull);
+      expect(startIn(once, [once, twice], both), 0);
       // Edited by hand: the newest transcript is the one that was edited.
-      expect(startIn('It works! Soup came next.'), isNull);
-      expect(startIn('It works. Soup next.'), 0);
+      expect(startIn('It works! Soup came.', [once, twice], both), isNull);
+      expect(startIn('It works! Soup came.', [once], timedOnce), 0);
+      // The newest transcript came without times.
+      expect(startIn(twice, [once, twice], timedOnce), isNull);
     });
 
     test('is nothing for a retelling, or for words nobody said', () {

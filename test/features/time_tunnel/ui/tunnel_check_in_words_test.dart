@@ -222,39 +222,59 @@ void main() {
     expect(find.text('Cancel'), findsOneWidget);
   });
 
-  testWidgets(
-    'a card opened while a choice was still being saved shows it once '
-    'the year has it',
-    (tester) async {
-      await pump(tester, recording: recording(quote: _quote));
-      await tester.pump();
-      final year = penguinTunnelYear();
-      ProviderScope.containerOf(tester.element(find.byType(TunnelCheckInWords)))
-          .read(tunnelYearControllerProvider.notifier)
-          .state = AsyncData(
-        TunnelYear(
-          now: year.now,
-          weeks: year.weeks,
-          currents: year.currents,
-          moments: [
-            TunnelMoment(
-              id: moment.id,
-              at: at,
-              title: '',
-              cue: '',
-              weight: 0,
-              checkIn: moment.checkIn!.withRecording(
-                recording(quote: 'Choir went late again.'),
-              ),
-            ),
-          ],
-        ),
-      );
-      await tester.pump();
-      expect(find.text('“Choir went late again.”'), findsOneWidget);
-      expect(saved, isEmpty);
-    },
-  );
+  /// The year comes back with [quote] stored as the best moment.
+  void stored(WidgetTester tester, String quote) {
+    final year = penguinTunnelYear();
+    ProviderScope.containerOf(tester.element(find.byType(TunnelCheckInWords)))
+        .read(tunnelYearControllerProvider.notifier)
+        .state = AsyncData(
+      TunnelYear(
+        now: year.now,
+        weeks: year.weeks,
+        currents: year.currents,
+        moments: [
+          TunnelMoment(
+            id: moment.id,
+            at: at,
+            title: '',
+            cue: '',
+            weight: 0,
+            checkIn: moment.checkIn!.withRecording(recording(quote: quote)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  testWidgets('a card opened while a choice was still being saved shows it '
+      'once the year has it', (tester) async {
+    await pump(tester, recording: recording(quote: _quote));
+    await tester.pump();
+    stored(tester, 'Choir went late again.');
+    await tester.pump();
+    expect(find.text('“Choir went late again.”'), findsOneWidget);
+    expect(saved, isEmpty);
+  });
+
+  testWidgets('a choice that fails goes back to what was stored meanwhile', (
+    tester,
+  ) async {
+    final saving = Completer<bool>();
+    save = () => saving.future;
+    await pump(tester, recording: recording(quote: _quote));
+    await tester.pump();
+    await tester.ensureVisible(remove);
+    await tester.tap(remove);
+    await tester.pump();
+
+    stored(tester, 'Choir went late again.');
+    await tester.pump();
+    expect(find.text('“Choir went late again.”'), findsNothing);
+    saving.complete(false);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('“Choir went late again.”'), findsOneWidget);
+  });
 
   testWidgets('the words unfold from the keyboard too', (tester) async {
     final long = List.filled(30, _words).join(' ');

@@ -1600,6 +1600,32 @@ void main() {
       });
     });
 
+    test('a note whose card closed while its file was stuck opening does not '
+        'start after all', () {
+      fakeAsync((async) {
+        final stuckOpen = Completer<void>();
+        when(
+          () => mockPlayer.open(any(), play: any(named: 'play')),
+        ).thenAnswer((_) => stuckOpen.future);
+        final controller = container.read(
+          audioPlayerControllerProvider.notifier,
+        )..playAudioNote(audioOne);
+        async.flushMicrotasks();
+        controller.pauseAudioNote(audioOne.meta.id);
+        async
+          ..flushMicrotasks()
+          ..elapse(AudioPlayerConstants.operationQueueTimeout);
+
+        stuckOpen.complete();
+        async.flushMicrotasks();
+        verifyNever(() => mockPlayer.play());
+        expect(
+          container.read(audioPlayerControllerProvider).status,
+          AudioPlayerStatus.stopped,
+        );
+      });
+    });
+
     test('replaying the already-loaded note does not reopen the file', () {
       fakeAsync((async) {
         final controller = container.read(
