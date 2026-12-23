@@ -5,7 +5,7 @@ description: The digest-shaped project agent whose changes only mark its report 
 resource: ../../../lib/features/agents/workflow/project_agent_workflow.dart
 tags: [agents, project-agent, event-agent, digest, notifications]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T18:45:42Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-23T20:26:56Z }
 stale_after: 2027-03-13
 sources:
   - id: adr-0113
@@ -47,7 +47,7 @@ sources:
   - id: project-workflow
     resource: ../../../lib/features/agents/workflow/project_agent_workflow.dart
     title: ProjectAgentWorkflow
-    last_modified: 2026-10-03
+    last_modified: 2026-12-23
   - id: project-proposals
     resource: ../../../lib/features/agents/workflow/project_proposal_reconciler.dart
     title: The guards that stop proposals accumulating
@@ -403,7 +403,10 @@ recent project entries and observations follow the report.
 and closed status, then deadline, most recent update and ID. A page admits
 up to 30 rows in 12,000 UTF-8 bytes including framing. Only ID, title, status
 and an optional task-agent one-liner appear inline. Counts and `next` expose
-omissions. The read-only `read_project_tasks` accepts a listed ID for a
+omissions. `timeSpent` (HH:MM) is the time tracked on **all** visible tasks,
+not just the page's, counted by the same union as the
+[project list's total](../projects.md#the-overview-is-grouped-dtos); a failed
+read leaves it out and the wake goes on. The read-only `read_project_tasks` accepts a listed ID for a
 briefing or a page reference issued in this wake. It rechecks the project,
 current links, deletion, category and privacy on each read. A changed roster
 invalidates pagination. Private tasks never return detailed briefings.

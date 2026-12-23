@@ -5185,6 +5185,15 @@
   "projectTasksSortRecentlyUpdated": "Naposledy upraveno",
   "projectTasksSortTitle": "Název",
   "projectTimelineTitle": "Časová osa",
+  "projectTimeTracked": "{duration} zaznamenáno",
+  "@projectTimeTracked": {
+    "description": "Time tracked on a project's tasks, in the project list, or on one task that has no estimate.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "projectTitleLabel": "Název projektu",
   "projectTitleRequired": "Název projektu nesmí být prázdný",
   "promptDefaultModelBadge": "Výchozí",

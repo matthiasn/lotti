@@ -52,6 +52,7 @@ void main() {
   late MockCloudInferenceRepository mockCloudInferenceRepository;
   late MockConversationManager mockConversationManager;
   late MockJournalRepository mockJournalRepository;
+  late MockTaskProgressRepository mockTaskProgressRepository;
   late MockAgentTemplateService mockTemplateService;
   late ProjectAgentWorkflow workflow;
 
@@ -129,6 +130,7 @@ void main() {
       aiConfigRepository: mockAiConfigRepository,
       cloudInferenceRepository: mockCloudInferenceRepository,
       journalRepository: mockJournalRepository,
+      taskProgressRepository: mockTaskProgressRepository,
       syncService: mockSyncService,
       templateService: mockTemplateService,
       inputCaptureService: inputCaptureService,
@@ -199,6 +201,7 @@ void main() {
     mockAiConfigRepository = MockAiConfigRepository();
     mockCloudInferenceRepository = MockCloudInferenceRepository();
     mockJournalRepository = MockJournalRepository();
+    mockTaskProgressRepository = MockTaskProgressRepository();
     mockTemplateService = MockAgentTemplateService();
 
     registerAllFallbackValues();
@@ -210,6 +213,9 @@ void main() {
     );
 
     when(() => mockSyncService.repository).thenReturn(mockAgentRepository);
+    when(
+      () => mockTaskProgressRepository.getTimeSpentOnTasks(any()),
+    ).thenAnswer((_) async => Duration.zero);
     when(
       () => mockAgentRepository.getEntitiesByAgentId(
         any(),

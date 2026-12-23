@@ -847,6 +847,44 @@ void main() {
       );
     });
 
+    for (final (tasks, timeSpent, label) in [
+      (5, const Duration(hours: 31, minutes: 15), '31h 15m tracked'),
+      (5, Duration.zero, '0h 0m tracked'),
+      (0, Duration.zero, null),
+    ]) {
+      testWidgets('$tasks tasks and $timeSpent tracked shows $label', (
+        tester,
+      ) async {
+        final item = makeTestProjectListItemData();
+        await tester.pumpWidget(
+          wrap(
+            ProjectRow(
+              item: ProjectListItemData(
+                project: item.project,
+                category: item.category,
+                taskRollup: ProjectTaskRollupData(
+                  totalTaskCount: tasks,
+                  timeSpent: timeSpent,
+                ),
+              ),
+              selected: false,
+              topOverlap: 0,
+              bottomOverlap: 0,
+              onHoverChanged: (_) {},
+              onTap: () {},
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final tracked = find.textContaining('tracked');
+        expect(
+          tester.widgetList<Text>(tracked).map((text) => text.data),
+          [?label],
+        );
+      });
+    }
+
     testWidgets('hides one-liner when null', (tester) async {
       final item = makeTestProjectListItemData();
 

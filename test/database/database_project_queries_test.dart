@@ -1276,6 +1276,7 @@ void main() {
         () async {
           final result = await db!.getProjectTaskRollups({});
           expect(result, isEmpty);
+          expect(await db!.getTaskIdsByProject({}), isEmpty);
         },
       );
 
@@ -1416,6 +1417,22 @@ void main() {
           final rollup2 = result['proj-rollup-2']!;
           expect(rollup2.totalTaskCount, 2);
           expect(rollup2.completedTaskCount, 2);
+
+          expect(
+            await db!.getTaskIdsByProject({
+              'proj-rollup-1',
+              'proj-rollup-2',
+              'no-such-project',
+            }),
+            {
+              'proj-rollup-1': {
+                'task-r1-done',
+                'task-r1-blocked',
+                'task-r1-open',
+              },
+              'proj-rollup-2': {'task-r2-done-a', 'task-r2-done-b'},
+            },
+          );
         },
       );
 
@@ -1477,6 +1494,9 @@ void main() {
           final all = await db!.getProjectTaskRollups({'proj-priv-rollup'});
           expect(all['proj-priv-rollup']!.totalTaskCount, 2);
           expect(all['proj-priv-rollup']!.completedTaskCount, 2);
+          expect(await db!.getTaskIdsByProject({'proj-priv-rollup'}), {
+            'proj-priv-rollup': {'task-pub-rollup', 'task-priv-rollup'},
+          });
 
           // Disable private entries -> filtered SQL branch drops the
           // private task from the aggregate.
@@ -1493,6 +1513,9 @@ void main() {
           });
           expect(filtered['proj-priv-rollup']!.totalTaskCount, 1);
           expect(filtered['proj-priv-rollup']!.completedTaskCount, 1);
+          expect(await db!.getTaskIdsByProject({'proj-priv-rollup'}), {
+            'proj-priv-rollup': {'task-pub-rollup'},
+          });
         },
       );
 

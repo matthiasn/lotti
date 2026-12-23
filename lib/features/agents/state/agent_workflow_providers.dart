@@ -27,6 +27,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
+import 'package:lotti/logic/repositories/task_progress_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart'
     show domainLoggerProvider, journalDbProvider;
@@ -153,6 +154,7 @@ ProjectAgentWorkflow projectAgentWorkflow(Ref ref) {
     aiConfigRepository: ref.watch(aiConfigRepositoryProvider),
     cloudInferenceRepository: ref.watch(cloudInferenceRepositoryProvider),
     journalRepository: ref.watch(journalRepositoryProvider),
+    taskProgressRepository: ref.watch(taskProgressRepositoryProvider),
     syncService: ref.watch(agentSyncServiceProvider),
     templateService: ref.watch(agentTemplateServiceProvider),
     soulDocumentService: ref.watch(soulDocumentServiceProvider),

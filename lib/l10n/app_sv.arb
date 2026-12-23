@@ -5708,6 +5708,15 @@
   "projectTasksSortRecentlyUpdated": "Senast uppdaterad",
   "projectTasksSortTitle": "Titel",
   "projectTimelineTitle": "Tidslinje",
+  "projectTimeTracked": "{duration} registrerat",
+  "@projectTimeTracked": {
+    "description": "Time tracked on a project's tasks, in the project list, or on one task that has no estimate.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "projectTitleLabel": "Projekttitel",
   "projectTitleRequired": "Projekttiteln kan inte vara tom",
   "promptDefaultModelBadge": "Standard",

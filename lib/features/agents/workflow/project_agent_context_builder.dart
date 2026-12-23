@@ -16,6 +16,8 @@ import 'package:lotti/features/agents/util/agent_error_logging.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/agents/workflow/agent_system_prompt.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/logic/repositories/task_progress_repository.dart';
+import 'package:lotti/widgets/charts/utils.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 /// Prompt/context assembly and payload-resolution collaborator of the
@@ -36,11 +38,13 @@ class ProjectAgentContextBuilder {
   new({
     required this.agentRepository,
     required this.journalRepository,
+    required this.taskProgressRepository,
     required this.logError,
   });
 
   final AgentRepository agentRepository;
   final JournalRepository journalRepository;
+  final TaskProgressRepository taskProgressRepository;
   final LogErrorCallback logError;
 
   String buildSystemPrompt({
@@ -111,6 +115,7 @@ but are not shown in the user-facing report.
 The linked_tasks directory lists blockers first. Use read_project_tasks
 with a listed task id for its briefing or with next to see more tasks.
 The totals cover visible tasks. Do not infer completion from a partial list.
+`timeSpent` is the total time tracked on all of those tasks, as HH:MM.
 
 When several independent updates are warranted in one wake, issue them as
 parallel tool calls in a single turn rather than one per turn.
@@ -409,6 +414,10 @@ class _ProjectTasks {
   final _pages = <String, int>{};
   String? _revision;
 
+  /// Tracked time across every task in the directory, or null when it could
+  /// not be read: the wake then runs without it.
+  Duration? _timeSpent;
+
   static const _unavailable =
       'Task or page unavailable. Use only a listed '
       'task id or the next reference from this directory.';
@@ -461,6 +470,7 @@ class _ProjectTasks {
       final tasks = await _tasks();
       if (tasks.isEmpty) return '{}';
       _revision = _version(tasks);
+      _timeSpent = await _readTimeSpent(tasks);
       return await _page(tasks, 0);
     } catch (e, stackTrace) {
       builder.logError(
@@ -469,6 +479,21 @@ class _ProjectTasks {
         stackTrace: stackTrace,
       );
       return '{}';
+    }
+  }
+
+  Future<Duration?> _readTimeSpent(List<Task> tasks) async {
+    try {
+      return await builder.taskProgressRepository.getTimeSpentOnTasks({
+        for (final task in tasks) task.meta.id,
+      });
+    } catch (e, stackTrace) {
+      builder.logError(
+        'failed to read project time spent',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return null;
     }
   }
 
@@ -551,6 +576,7 @@ class _ProjectTasks {
     return jsonEncode({
       'linked_tasks': rows,
       'total': tasks.length,
+      if (_timeSpent case final timeSpent?) 'timeSpent': formatHhMm(timeSpent),
       if (offset > 0) 'offset': offset,
       'shown': rows.length,
       'omitted': tasks.length - end,

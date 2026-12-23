@@ -13877,6 +13877,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get projectsUnavailableCategory => 'Nedostupná kategorie';
 
   @override
+  String projectTimeTracked(String duration) {
+    return '$duration zaznamenáno';
+  }
+
+  @override
   String get projectTargetDateLabel => 'Cílové datum';
 
   @override

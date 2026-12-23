@@ -13704,6 +13704,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get projectsUnavailableCategory => 'Niet-beschikbare categorie';
 
   @override
+  String projectTimeTracked(String duration) {
+    return '$duration bijgehouden';
+  }
+
+  @override
   String get projectTargetDateLabel => 'Streefdatum';
 
   @override

@@ -426,4 +426,31 @@ void main() {
       },
     );
   });
+
+  test('getTimeSpentOnTasks counts time shared by two tasks once', () async {
+    final start = DateTime(2024, 3, 15, 8);
+    final shared = (
+      id: 'shared',
+      dateFrom: start,
+      dateTo: start.add(const Duration(hours: 2)),
+    );
+    when(() => mockJournalDb.getBulkLinkedTimeSpans({'a', 'b'})).thenAnswer(
+      (_) async => {
+        'a': [shared],
+        'b': [
+          shared,
+          (
+            id: 'own',
+            dateFrom: start.add(const Duration(hours: 5)),
+            dateTo: start.add(const Duration(hours: 5, minutes: 30)),
+          ),
+        ],
+      },
+    );
+
+    expect(
+      await repository.getTimeSpentOnTasks({'a', 'b'}),
+      const Duration(hours: 2, minutes: 30),
+    );
+  });
 }

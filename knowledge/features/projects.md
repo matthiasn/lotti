@@ -5,7 +5,7 @@ description: The middle layer between categories and tasks — a denormalized me
 resource: ../../lib/features/projects
 tags: [projects, grouping, health, agents]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-23T20:26:56Z }
 stale_after: 2027-03-01
 sources:
   - id: project-actions
@@ -15,11 +15,11 @@ sources:
   - id: src
     resource: ../../lib/features/projects
     title: Projects feature source
-    last_modified: 2026-12-14
+    last_modified: 2026-12-23
   - id: queries
     resource: ../../lib/database/database_project_queries.dart
     title: Project queries and the coalescing wave
-    last_modified: 2026-09-27
+    last_modified: 2026-12-23
   - id: adr-0106
     resource: ../../docs/adr/0106-the-task-link-graph-across-devices.md
     title: ADR 0106 — The task link graph across devices
@@ -343,6 +343,18 @@ for each surviving project instead of dropping visible subtitles, their
 searchable text or profile tags. If an
 upstream repository refresh fails after data was rendered, the tab keeps that
 previous list instead of replacing it with a full-page error.
+
+`ProjectTaskRollupData.timeSpent` is the time tracked on the project's visible
+tasks, shown on its own line of the row; a project without tasks shows none.
+`ProjectRepository` reads it from the same `getBulkLinkedTimeSpans` the task
+rows' `TaskProgressRepository` uses and takes the **union** over the whole
+project, so an entry linked to two tasks, or two that overlap, count once. The
+total is therefore below the sum of the rows whenever tasks share time.
+Logging time carries only the task's and the entry's own IDs, no project or
+task token, so the snapshot keeps both in `timeSourceIds` and
+`watchProjectsOverview` refetches when one of them changes. A running timer is
+the one lag: the task row follows it live, the project total only once the
+timer is saved.
 
 The default `Current` scope keeps open, active, monitoring and on-hold work in
 view; `All` restores completed and archived projects. Projects sort by
@@ -674,6 +686,13 @@ planner's agenda card, at `spacing.step9`, honouring the crop stored on the
 task, so a picture identifies a task the same way in its project as in the
 tasks list. `projectTaskCoverArtId` is what decides: a missing *or blank*
 `coverArtId` reserves nothing and leaves the row exactly the width it had.
+
+Its meta line sets tracked time against the estimate (*0h 50m of 2h 0m*) with
+the task header's `TaskEstimateProgressBar`, from the same
+`taskProgressControllerProvider`, so row and header always agree. Past the
+estimate the text and the full bar turn red while the real value stays. A task
+without an estimate shows its tracked time and *No estimate*, with no bar.
+Group headers and the panel header still total **estimates**.
 
 `ProjectTasksSliverPanel` no longer renders one flat list. The pure model in
 `ui/model/project_task_groups.dart` turns the record's task summaries into

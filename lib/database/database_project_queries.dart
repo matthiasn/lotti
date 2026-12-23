@@ -181,6 +181,35 @@ mixin _JournalDbProjectQueries
     };
   }
 
+  /// Returns the ids of the visible tasks of each of [projectIds], the same
+  /// tasks [getProjectTaskRollups] counts. Projects without tasks are omitted.
+  Future<Map<String, Set<String>>> getTaskIdsByProject(
+    Set<String> projectIds,
+  ) async {
+    if (projectIds.isEmpty) return const <String, Set<String>>{};
+    final privateStatuses = await _visiblePrivateStatuses();
+    var predicate =
+        journal.projectId.isIn(projectIds) &
+        journal.type.equals('Task') &
+        journal.task.equals(true) &
+        journal.deleted.equals(false);
+    if (!_matchesAllPrivateStates(privateStatuses)) {
+      predicate = predicate & journal.private.isIn(privateStatuses);
+    }
+    final rows =
+        await (selectOnly(journal)
+              ..addColumns([journal.id, journal.projectId])
+              ..where(predicate))
+            .get();
+    final result = <String, Set<String>>{};
+    for (final row in rows) {
+      result
+          .putIfAbsent(row.read(journal.projectId)!, () => <String>{})
+          .add(row.read(journal.id)!);
+    }
+    return result;
+  }
+
   /// Returns all non-deleted projects for a category.
   Future<List<ProjectEntry>> getProjectsForCategory(
     String categoryId,

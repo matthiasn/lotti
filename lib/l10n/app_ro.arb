@@ -5178,6 +5178,15 @@
   "projectTasksSortRecentlyUpdated": "Modificate recent",
   "projectTasksSortTitle": "Titlu",
   "projectTimelineTitle": "Cronologie",
+  "projectTimeTracked": "{duration} înregistrat",
+  "@projectTimeTracked": {
+    "description": "Time tracked on a project's tasks, in the project list, or on one task that has no estimate.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "projectTitleLabel": "Titlu proiect",
   "projectTitleRequired": "Titlul proiectului nu poate fi gol",
   "promptDefaultModelBadge": "Implicit",

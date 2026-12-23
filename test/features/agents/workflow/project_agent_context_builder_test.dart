@@ -20,20 +20,27 @@ import '../test_utils.dart';
 void main() {
   late MockAgentRepository agentRepository;
   late MockJournalRepository journalRepository;
+  late MockTaskProgressRepository taskProgressRepository;
   late List<({String message, Object? error})> loggedErrors;
   late ProjectAgentContextBuilder builder;
 
   setUpAll(() {
     registerFallbackValue(<String>[]);
+    registerFallbackValue(<String>{});
   });
 
   setUp(() {
     agentRepository = MockAgentRepository();
     journalRepository = MockJournalRepository();
+    taskProgressRepository = MockTaskProgressRepository();
+    when(
+      () => taskProgressRepository.getTimeSpentOnTasks(any()),
+    ).thenAnswer((_) async => Duration.zero);
     loggedErrors = [];
     builder = ProjectAgentContextBuilder(
       agentRepository: agentRepository,
       journalRepository: journalRepository,
+      taskProgressRepository: taskProgressRepository,
       logError: (message, {error, stackTrace}) =>
           loggedErrors.add((message: message, error: error)),
     );
@@ -536,6 +543,66 @@ void main() {
         expect(page['shown'], 30);
         expect(page['omitted'], 1);
         expect(page['next'], isA<String>());
+      },
+    );
+
+    test(
+      'carries the time tracked on every visible task, shown or not',
+      () async {
+        final hidden = taskEntity(id: 'hidden');
+        when(() => journalRepository.getLinkedEntities(linkedTo: 'project-001'))
+            .thenAnswer(
+              (_) async => [
+                for (var i = 0; i < 40; i++) taskEntity(id: 'task-$i'),
+                hidden.copyWith(meta: hidden.meta.copyWith(private: true)),
+              ],
+            );
+        when(
+          () => taskProgressRepository.getTimeSpentOnTasks({
+            for (var i = 0; i < 40; i++) 'task-$i',
+          }),
+        ).thenAnswer((_) async => const Duration(hours: 127, minutes: 5));
+
+        final directory = await builder.buildLinkedTasksContext(
+          projectEntity(),
+        );
+
+        final page = jsonDecode(directory.json) as Map<String, dynamic>;
+        expect(page['shown'], 30);
+        expect(page['timeSpent'], '127:05');
+        expect(
+          builder.buildSystemPrompt(version: null, soulVersion: null),
+          contains('`timeSpent` is the total time tracked'),
+        );
+      },
+    );
+
+    test(
+      'a failed time read leaves the total out and keeps the tasks',
+      () async {
+        when(() => journalRepository.getLinkedEntities(linkedTo: 'project-001'))
+            .thenAnswer((_) async => [taskEntity()]);
+        when(
+          () => agentRepository.getLinksToMultiple(
+            any(),
+            type: AgentLinkTypes.agentTask,
+          ),
+        ).thenAnswer((_) async => {});
+        when(
+          () => taskProgressRepository.getTimeSpentOnTasks(any()),
+        ).thenThrow(StateError('db closed'));
+
+        final directory = await builder.buildLinkedTasksContext(
+          projectEntity(),
+        );
+
+        final page = jsonDecode(directory.json) as Map<String, dynamic>;
+        expect(page['shown'], 1);
+        expect(page, isNot(contains('timeSpent')));
+        expect(
+          loggedErrors.single.message,
+          'failed to read project time spent',
+        );
       },
     );
 

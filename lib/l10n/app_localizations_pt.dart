@@ -13800,6 +13800,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectsUnavailableCategory => 'Categoria indisponível';
 
   @override
+  String projectTimeTracked(String duration) {
+    return '$duration registado';
+  }
+
+  @override
   String get projectTargetDateLabel => 'Data prevista';
 
   @override

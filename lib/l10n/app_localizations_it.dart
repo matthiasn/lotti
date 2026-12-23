@@ -13841,6 +13841,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get projectsUnavailableCategory => 'Categoria non disponibile';
 
   @override
+  String projectTimeTracked(String duration) {
+    return '$duration registrato';
+  }
+
+  @override
   String get projectTargetDateLabel => 'Data obiettivo';
 
   @override

@@ -16,6 +16,7 @@ import 'package:lotti/features/projects/ui/widgets/project_tasks_panel.dart';
 import 'package:lotti/features/projects/ui/widgets/shared_tag_widgets.dart';
 import 'package:lotti/features/projects/ui/widgets/showcase/showcase_palette.dart';
 import 'package:lotti/features/tasks/ui/cover_art_thumbnail.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_showcase_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/fake_entry_controller.dart';
@@ -27,8 +28,9 @@ import '../../test_utils.dart';
 void main() {
   final now = DateTime(2026, 9, 5, 12);
 
-  Widget wrap(Widget child) {
+  Widget wrap(Widget child, {Map<String, Duration> tracked = const {}}) {
     return makeTestableWidget2(
+      overrides: [trackedTimeOverride(tracked)],
       Theme(
         data: DesignSystemTheme.dark(),
         child: Scaffold(
@@ -60,7 +62,7 @@ void main() {
         find.text('Implementation phase done, release next'),
         findsOneWidget,
       );
-      expect(find.text('45m'), findsOneWidget);
+      expect(find.text('0h 0m of 0h 45m'), findsOneWidget);
       expect(find.byIcon(LottiIcons.timer), findsOneWidget);
       expect(find.byIcon(LottiIcons.chevronRight), findsNothing);
     });
@@ -144,7 +146,9 @@ void main() {
         );
         await tester.pump();
 
-        final duration = tester.widget<Text>(find.text('45m'));
+        final duration = tester.widget<Text>(
+          find.text('0h 0m of 0h 45m'),
+        );
         final status = tester.widget<Text>(find.text('Open'));
 
         expect(duration.style?.fontSize, 14);
@@ -169,6 +173,115 @@ void main() {
 
       final icon = tester.widget<Icon>(find.byIcon(LottiIcons.timer));
       expect(icon.size, 16);
+    });
+
+    group('tracked against estimated time', () {
+      Future<void> pumpRow(
+        WidgetTester tester, {
+        required Duration tracked,
+        required Duration estimate,
+      }) async {
+        await tester.pumpWidget(
+          wrap(
+            TaskSummaryRow(
+              summary: makeTestTaskSummary(
+                task: makeTestTask(id: 't1', title: 'Build feature'),
+                estimatedDuration: estimate,
+              ),
+            ),
+            tracked: {'t1': tracked},
+          ),
+        );
+        await tester.pump();
+      }
+
+      double fill(WidgetTester tester) => tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value!;
+
+      testWidgets('shows both values and fills the bar by their ratio', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await pumpRow(
+          tester,
+          tracked: const Duration(minutes: 30),
+          estimate: const Duration(hours: 2),
+        );
+
+        final label = find.text('0h 30m of 2h 0m');
+        expect(label, findsOneWidget);
+        expect(fill(tester), 0.25);
+        expect(
+          find.bySemanticsLabel('Time tracked: 0h 30m of 2h 0m estimated'),
+          findsOneWidget,
+        );
+        expect(
+          tester.widget<Text>(label).style?.color,
+          ShowcasePalette.lowText(tester.element(label)),
+        );
+        semantics.dispose();
+      });
+
+      testWidgets('an overrun keeps the real value, caps the bar, turns red', (
+        tester,
+      ) async {
+        await pumpRow(
+          tester,
+          tracked: const Duration(hours: 27, minutes: 10),
+          estimate: const Duration(hours: 1),
+        );
+
+        final label = find.text('27h 10m of 1h 0m');
+        expect(label, findsOneWidget);
+        expect(fill(tester), 1);
+        expect(
+          tester.widget<Text>(label).style?.color,
+          TaskShowcasePalette.errorInk(tester.element(label)),
+        );
+      });
+
+      testWidgets('without an estimate it says so and draws no bar', (
+        tester,
+      ) async {
+        await pumpRow(
+          tester,
+          tracked: const Duration(minutes: 45),
+          estimate: Duration.zero,
+        );
+
+        final label = find.text('0h 45m tracked · No estimate');
+        expect(label, findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(
+          tester.widget<Text>(label).style?.color,
+          ShowcasePalette.lowText(tester.element(label)),
+          reason: 'Nothing was exceeded, so it is not an overrun.',
+        );
+      });
+
+      testWidgets('fits a narrow row at large text', (tester) async {
+        await tester.pumpWidget(
+          wrap(
+            MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: SizedBox(
+                width: 240,
+                child: TaskSummaryRow(
+                  summary: makeTestTaskSummary(
+                    task: makeTestTask(id: 't1', title: 'Build feature'),
+                  ),
+                ),
+              ),
+            ),
+            tracked: {'t1': const Duration(hours: 112, minutes: 45)},
+          ),
+        );
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('112h 45m of 2h 0m'), findsOneWidget);
+      });
     });
 
     testWidgets('omits the subtitle when the task has no one-liner', (
@@ -412,6 +525,7 @@ void main() {
       double textScale = 1,
     }) {
       return makeTestableWidget2(
+        overrides: [trackedTimeOverride()],
         Theme(
           data: DesignSystemTheme.dark(),
           child: Scaffold(

@@ -15,7 +15,9 @@ project agent is attached — a summary and health read that the agent maintains
   group, and offers a Sort and group control (status, priority, due window or
   no grouping; actionability, creation, due date, estimate, priority, last
   update or title) as a popover on desktop and a sheet on a phone. Group
-  headers stay pinned while their group scrolls past. The choice, and which
+  headers stay pinned while their group scrolls past. Each row sets the time
+  tracked against the estimate with a small bar, red once it is exceeded, and
+  the project list shows the total tracked on each project. The choice, and which
   groups are folded, is remembered per project.
 - **Says where a project stands.** Six statuses: open, active, monitoring, on
   hold (with a required reason), completed, archived. "Monitoring" is for work

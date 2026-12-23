@@ -38,6 +38,8 @@ class TaskProgressRepository {
   _pendingCompleters = {};
   bool _batchScheduled = false;
 
+  JournalDb get _db => getIt<JournalDb>();
+
   /// Determines if an entity's duration should count toward time spent.
   ///
   /// Excludes the following entity types:
@@ -70,6 +72,20 @@ class TaskProgressRepository {
           )
           .toList(),
     );
+  }
+
+  /// Time spent across [spans], which may come from several tasks: an entry
+  /// linked to two of them, or two entries that overlap, count once.
+  static Duration timeSpentFromSpans(Iterable<LinkedEntityTimeSpan> spans) =>
+      calculateUnionDuration([
+        for (final span in spans)
+          TimeRange(start: span.dateFrom, end: span.dateTo),
+      ]);
+
+  /// Total time tracked on [taskIds], as [timeSpentFromSpans] counts it.
+  Future<Duration> getTimeSpentOnTasks(Set<String> taskIds) async {
+    final spansByTask = await _db.getBulkLinkedTimeSpans(taskIds);
+    return timeSpentFromSpans(spansByTask.values.expand((spans) => spans));
   }
 
   /// Returns `(estimate, timeRangesByEntityId)` for the task [id], or `null`
@@ -145,7 +161,7 @@ class TaskProgressRepository {
     _batchScheduled = false;
 
     try {
-      final db = getIt<JournalDb>();
+      final db = _db;
       final estimatesByTaskId = await db.getTaskEstimatesByIds(taskIds);
       final linkedTimeSpansByTaskId = await db.getBulkLinkedTimeSpans(taskIds);
 
