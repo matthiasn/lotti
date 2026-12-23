@@ -72,6 +72,8 @@ class GoalHabitSheet extends ConsumerStatefulWidget {
 }
 
 class _GoalHabitSheetState extends ConsumerState<GoalHabitSheet> {
+  /// Settled when the sheet opens, so a day marked before midnight stays.
+  final DateTime _today = DateUtils.dateOnly(clock.now());
   late final _name = TextEditingController(text: widget.habit.title)
     ..addListener(() => setState(() {}));
   late int _perWeek = widget.habit.perWeek;
@@ -81,9 +83,19 @@ class _GoalHabitSheetState extends ConsumerState<GoalHabitSheet> {
   /// Whether the day grid is open: from the start when there are days to
   /// check, else once the user asks for it.
   late bool _showsDays = _days.isNotEmpty;
-  late HabitSignalsForm _signals = HabitFormMapping.fromRule(
-    widget.habit.checkedBy,
-  );
+
+  /// What the user or the proposal chose to check it off; null leaves a habit
+  /// the user has with what it has.
+  late HabitSignalsForm? _chosen = _proposed;
+
+  HabitSignalsForm? get _proposed => switch (widget.habit.checkedBy) {
+    null => null,
+    final rule => HabitFormMapping.fromRule(rule),
+  };
+
+  /// What a change starts from, so that adding one keeps the others.
+  HabitSignalsForm get _signals =>
+      _chosen ?? HabitFormMapping.fromRule(_linked?.habit.autoCompleteRule);
 
   /// The habit the user picked here, or null for a new one; it counts once
   /// [_picked].
@@ -112,6 +124,8 @@ class _GoalHabitSheetState extends ConsumerState<GoalHabitSheet> {
   }
 
   void _pick(String? habitId) => setState(() {
+    // Built on the habit picked before, which is not the one meant now.
+    if (_linked?.habit.id != habitId) _chosen = _proposed;
     _picked = true;
     _pickedHabitId = habitId;
   });
@@ -127,7 +141,10 @@ class _GoalHabitSheetState extends ConsumerState<GoalHabitSheet> {
         days: _days.toList()..sort(),
         daysSaid: _days.isEmpty ? '' : widget.habit.daysSaid,
         searchWords: widget.habit.searchWords,
-        checkedBy: HabitFormMapping.toRule(_signals),
+        checkedBy: switch (_chosen) {
+          null => null,
+          final chosen => HabitFormMapping.toRule(chosen),
+        },
       ),
     );
     Navigator.of(context).pop();
@@ -148,8 +165,8 @@ class _GoalHabitSheetState extends ConsumerState<GoalHabitSheet> {
         selected: {
           for (final signal in _signals.signals) (signal.kind, signal.id),
         },
-        onToggle: (kind, id, {required selected}) => setState(
-          () => _signals = _signals.copyWith(
+        onToggle: (kind, id, {required selected}) => setState(() {
+          final changed = _signals.copyWith(
             signals: [
               for (final signal in _signals.signals)
                 if (signal.kind != kind || signal.id != id) signal,
@@ -160,8 +177,10 @@ class _GoalHabitSheetState extends ConsumerState<GoalHabitSheet> {
                   title: _signalName(kind, id),
                 ),
             ],
-          ),
-        ),
+          );
+          // Next to medicines every signal is needed, not any of them.
+          _chosen = changed.withMedications(changed.medications);
+        }),
       ),
     ),
   );
@@ -187,7 +206,7 @@ class _GoalHabitSheetState extends ConsumerState<GoalHabitSheet> {
     );
     if (picked == null || !mounted) return;
     setState(() {
-      _signals = _signals.withMedications(picked);
+      _chosen = _signals.withMedications(picked);
       if (picked.isNotEmpty) _isMedicine = true;
     });
   }
@@ -207,7 +226,7 @@ class _GoalHabitSheetState extends ConsumerState<GoalHabitSheet> {
     final linked = _linked;
     final medications = ref.watch(medicationsSupportedProvider).value ?? false;
     // A habit the user has keeps what checks it off unless they choose here.
-    final signals = _signals.isEmpty
+    final signals = _chosen?.isEmpty ?? true
         ? HabitFormMapping.fromRule(linked?.habit.autoCompleteRule)
         : _signals;
     Widget heading(String text) => Semantics(
@@ -290,6 +309,7 @@ class _GoalHabitSheetState extends ConsumerState<GoalHabitSheet> {
                 said(messages.goalHabitDaysSaid(widget.habit.daysSaid)),
               said(messages.goalHabitDaysHelp),
               _DayGrid(
+                today: _today,
                 days: _days,
                 onToggle: (day) => setState(
                   () =>
@@ -350,7 +370,7 @@ class _GoalHabitSheetState extends ConsumerState<GoalHabitSheet> {
             ),
           ],
         ),
-        if (linked == null)
+        if (!(linked?.habit.isMedicine ?? false))
           SettingsSwitchRow(
             key: const ValueKey('goal-habit-medicine'),
             title: messages.habitMedicineLabel,
@@ -394,8 +414,13 @@ class _GoalHabitSheetState extends ConsumerState<GoalHabitSheet> {
 /// The last weeks up to today, a square a day, the [days] done filled in. It
 /// opens on two weeks, or as far back as [days] reach.
 class _DayGrid extends ConsumerStatefulWidget {
-  const new({required this.days, required this.onToggle});
+  const new({
+    required this.today,
+    required this.days,
+    required this.onToggle,
+  });
 
+  final DateTime today;
   final Set<DateTime> days;
   final ValueChanged<DateTime> onToggle;
 
@@ -404,13 +429,12 @@ class _DayGrid extends ConsumerStatefulWidget {
 }
 
 class _DayGridState extends ConsumerState<_DayGrid> {
-  late final DateTime _today = DateUtils.dateOnly(clock.now());
   late final DateTime _first = DateUtils.addDaysToDate(
-    _today,
+    widget.today,
     1 - goalHabitBackfillDays,
   );
   late DateTime _from = [
-    DateUtils.addDaysToDate(_today, -13),
+    DateUtils.addDaysToDate(widget.today, -13),
     ...widget.days,
   ].reduce((a, b) => a.isBefore(b) ? a : b);
 
@@ -436,7 +460,7 @@ class _DayGridState extends ConsumerState<_DayGrid> {
     final cells = [
       for (
         var day = start;
-        !day.isAfter(_today);
+        !day.isAfter(widget.today);
         day = DateUtils.addDaysToDate(day, 1)
       )
         day,
@@ -446,7 +470,7 @@ class _DayGridState extends ConsumerState<_DayGrid> {
       spacing: tokens.spacing.step2,
       children: [
         Text(
-          '${range.format(start)} – ${range.format(_today)}',
+          '${range.format(start)} – ${range.format(widget.today)}',
           style: caption,
         ),
         ExcludeSemantics(

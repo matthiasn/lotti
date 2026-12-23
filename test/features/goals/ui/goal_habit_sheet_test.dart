@@ -260,4 +260,70 @@ void main() {
       ),
     );
   });
+
+  testWidgets('what is added to a habit the user has joins what checks it off '
+      'already, and stays off another one', (tester) async {
+    const krill = AutoCompleteRule.health(
+      dataType: 'Medication.a',
+      minimum: 2,
+      title: 'Krill oil',
+    );
+    const kelp = AutoCompleteRule.health(
+      dataType: 'Medication.b',
+      minimum: 1,
+      title: 'Kelp',
+    );
+    matches = [
+      GoalHabitMatch(
+        habit: goalTestHabit(
+          'same',
+          'Diving Lesson',
+          autoCompleteRule: const AutoCompleteRule.and(rules: [krill, kelp]),
+        ),
+        sameName: true,
+      ),
+      GoalHabitMatch(
+        habit: goalTestHabit('other', 'Diving lesson for chicks'),
+        sameName: false,
+      ),
+    ];
+    Future<void> addWater() async {
+      await tap(tester, 'goal-habit-signals');
+      await tap(
+        tester,
+        'habit-signal-option-measurable-${measurableWater.id}',
+      );
+      await tap(tester, 'habit-signal-picker-done');
+    }
+
+    // Untouched, the habit's own rule is not even named.
+    await open(tester, _dive);
+    expect(find.text('Krill oil 2, Kelp 1'), findsOneWidget);
+    await tap(tester, 'goal-habit-save');
+    expect(saved.last.checkedBy, isNull);
+
+    await open(tester, _dive);
+    await addWater();
+    await tap(tester, 'goal-habit-save');
+    // Every one of them, the medicines included.
+    expect(
+      saved.last.checkedBy,
+      AutoCompleteRule.and(
+        rules: [
+          AutoCompleteRule.measurable(
+            dataTypeId: measurableWater.id,
+            title: measurableWater.displayName,
+          ),
+          krill,
+          kelp,
+        ],
+      ),
+    );
+
+    await open(tester, _dive);
+    await addWater();
+    await tap(tester, 'goal-habit-match-other');
+    await tap(tester, 'goal-habit-save');
+    expect((saved.last.habitId, saved.last.checkedBy), ('other', null));
+  });
 }

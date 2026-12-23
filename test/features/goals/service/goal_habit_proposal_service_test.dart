@@ -179,6 +179,27 @@ void main() {
     expect(habit.isMedicine, isTrue);
   });
 
+  test('a habit is marked as a medicine without a rule, and keeps the '
+      'mark', () async {
+    await have(goalTestHabit('tablet', 'Evening tablet'));
+    for (final (proposed, marked) in [
+      (false, false),
+      (true, true),
+      (false, true),
+    ]) {
+      await apply(
+        GoalHabitProposal(
+          title: 'Evening tablet',
+          habitId: 'tablet',
+          perWeek: 7,
+          isMedicine: proposed,
+        ),
+      );
+      final habit = await store.journalDb.getHabitById('tablet');
+      expect(habit!.isMedicine, marked);
+    }
+  });
+
   test('a picked habit that is gone writes nothing and can be tried '
       'again', () async {
     final applied = await apply(

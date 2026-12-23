@@ -150,16 +150,14 @@ class GoalHabitProposalService {
     if (existing != null) {
       // Only what the user chose on the proposal: a rule the habit already
       // has is never taken away by a proposal without one.
-      final checkedBy = proposal.checkedBy;
-      if (proposal.habitId != null &&
-          checkedBy != null &&
-          checkedBy != existing.autoCompleteRule) {
+      // Nor is a medicine ever turned back into an ordinary habit.
+      final changed = existing.copyWith(
+        autoCompleteRule: proposal.checkedBy ?? existing.autoCompleteRule,
+        isMedicine: existing.isMedicine || proposal.isMedicine,
+      );
+      if (proposal.habitId != null && changed != existing) {
         await _persistence.upsertEntityDefinition(
-          existing.copyWith(
-            autoCompleteRule: checkedBy,
-            isMedicine: existing.isMedicine || proposal.isMedicine,
-            updatedAt: now,
-          ),
+          changed.copyWith(updatedAt: now),
         );
       }
       return id;
