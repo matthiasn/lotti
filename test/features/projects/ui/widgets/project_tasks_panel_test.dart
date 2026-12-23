@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/classes/task_progress_state.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/popovers/design_system_popover_anchor.dart';
@@ -19,6 +23,7 @@ import 'package:lotti/features/projects/ui/widgets/shared_tag_widgets.dart';
 import 'package:lotti/features/projects/ui/widgets/showcase/showcase_palette.dart';
 import 'package:lotti/features/tasks/ui/cover_art_thumbnail.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_showcase_palette.dart';
+import 'package:lotti/providers/task_progress_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/fake_entry_controller.dart';
@@ -30,14 +35,19 @@ import '../../test_utils.dart';
 void main() {
   final now = DateTime(2026, 9, 5, 12);
 
-  Widget wrap(Widget child, {Map<String, Duration> tracked = const {}}) {
+  Widget wrap(
+    Widget child, {
+    Map<String, Duration> tracked = const {},
+    double width = 400,
+    Override? progress,
+  }) {
     return makeTestableWidget2(
-      overrides: [trackedTimeOverride(tracked)],
+      overrides: [progress ?? trackedTimeOverride(tracked)],
       Theme(
         data: DesignSystemTheme.dark(),
         child: Scaffold(
           body: SingleChildScrollView(
-            child: SizedBox(width: 400, child: child),
+            child: SizedBox(width: width, child: child),
           ),
         ),
       ),
@@ -313,22 +323,65 @@ void main() {
           wrap(
             MediaQuery(
               data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-              child: SizedBox(
-                width: 240,
-                child: TaskSummaryRow(
-                  summary: makeTestTaskSummary(
-                    task: makeTestTask(id: 't1', title: 'Build feature'),
-                  ),
+              child: TaskSummaryRow(
+                summary: makeTestTaskSummary(
+                  task: makeTestTask(id: 't1', title: 'Build feature'),
                 ),
               ),
             ),
             tracked: {'t1': const Duration(hours: 112, minutes: 45)},
+            width: 240,
           ),
         );
         await tester.pump();
 
         expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.byType(TaskSummaryRow)).width, 240);
         expect(find.text('112h 45m of 2h 0m'), findsOneWidget);
+      });
+
+      testWidgets('reads as unknown until loaded, then ticks without moving', (
+        tester,
+      ) async {
+        final controller = _SettableProgressController();
+        await tester.pumpWidget(
+          wrap(
+            TaskSummaryRow(
+              summary: makeTestTaskSummary(
+                task: makeTestTask(id: 't1', title: 'Build feature'),
+              ),
+            ),
+            progress: taskProgressControllerProvider.overrideWith2(
+              (_) => controller,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        (Rect, Rect) neighbours() => (
+          tester.getRect(find.byType(LinearProgressIndicator)),
+          tester.getRect(find.byType(TaskStatePill)),
+        );
+        expect(find.text('– of 2h 0m'), findsOneWidget);
+        expect(find.textContaining('0h 0m of'), findsNothing);
+        final before = neighbours();
+
+        for (final (tracked, label) in const [
+          (Duration.zero, '0h 0m of 2h 0m'),
+          (Duration(minutes: 9), '0h 9m of 2h 0m'),
+          (Duration(minutes: 10), '0h 10m of 2h 0m'),
+          (Duration(hours: 9, minutes: 59), '9h 59m of 2h 0m'),
+          (Duration(hours: 10), '10h 0m of 2h 0m'),
+        ]) {
+          controller.load(tracked);
+          await tester.pump();
+          expect(find.text(label), findsOneWidget);
+          expect(neighbours(), before, reason: label);
+        }
+        expect(
+          tester.widget<Text>(find.text('10h 0m of 2h 0m')).style?.fontFeatures,
+          contains(const FontFeature.tabularFigures()),
+        );
       });
     });
 
@@ -1488,4 +1541,14 @@ void main() {
       expect(received, same(tapped));
     });
   });
+}
+
+/// Stays loading until [load] is called, like a cold read of the database.
+class _SettableProgressController extends TaskProgressController {
+  @override
+  Future<TaskProgressState?> build() => Completer<TaskProgressState?>().future;
+
+  void load(Duration progress) => state = AsyncData(
+    TaskProgressState(progress: progress, estimate: const Duration(hours: 2)),
+  );
 }

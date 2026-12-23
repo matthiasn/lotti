@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
@@ -856,7 +857,9 @@ class _TaskSummaryRowSurfaceState extends State<_TaskSummaryRowSurface> {
 /// progress bar, red once the estimate is exceeded.
 ///
 /// A task without an estimate has nothing to measure against, so it shows its
-/// tracked time and says so instead of drawing a bar.
+/// tracked time and says so instead of drawing a bar. Until the tracked time is
+/// known it reads "–", never zero, and the label keeps room for a two-digit
+/// time, so neither loading nor a running timer moves the bar or the status.
 class _TaskTimeMeta extends ConsumerWidget {
   const new({required this.summary});
 
@@ -867,21 +870,21 @@ class _TaskTimeMeta extends ConsumerWidget {
     final tokens = context.designTokens;
     final messages = context.messages;
     final estimate = summary.estimatedDuration;
-    final tracked =
-        ref
-            .watch(taskProgressControllerProvider(summary.task.meta.id))
-            .value
-            ?.progress ??
-        Duration.zero;
+    final tracked = ref
+        .watch(taskProgressControllerProvider(summary.task.meta.id))
+        .value
+        ?.progress;
     String format(Duration duration) =>
         messages.designSystemMyDailyDurationHoursMinutesCompact(
           duration.inHours,
           duration.inMinutes.remainder(60),
         );
+    final trackedText = tracked == null ? '–' : format(tracked);
 
     final hasEstimate = estimate > Duration.zero;
     final overtime =
         hasEstimate &&
+        tracked != null &&
         TaskEstimateProgressBar.isOvertime(
           tracked: tracked,
           estimate: estimate,
@@ -889,36 +892,46 @@ class _TaskTimeMeta extends ConsumerWidget {
     final color = overtime
         ? TaskShowcasePalette.errorInk(context)
         : ShowcasePalette.lowText(context);
-    final noEstimateLabel =
-        '${messages.projectTimeTracked(format(tracked))}'
-        ' · ${messages.taskNoEstimateLabel}';
+    String label(String time) => hasEstimate
+        ? messages.taskEstimateProgressLabel(time, format(estimate))
+        : '${messages.projectTimeTracked(time)}'
+              ' · ${messages.taskNoEstimateLabel}';
+    final style = tokens.typography.styles.others.caption.copyWith(
+      color: color,
+      fontWeight: tokens.typography.weight.regular,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final widestTime = messages.designSystemMyDailyDurationHoursMinutesCompact(
+      math.max(tracked?.inHours ?? 0, 10),
+      59,
+    );
 
     return Semantics(
       container: true,
       excludeSemantics: true,
       label: hasEstimate
-          ? messages.taskEstimateTooltip(format(tracked), format(estimate))
-          : noEstimateLabel,
+          ? messages.taskEstimateTooltip(trackedText, format(estimate))
+          : label(trackedText),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: Text(
-              hasEstimate
-                  ? messages.taskEstimateProgressLabel(
-                      format(tracked),
-                      format(estimate),
-                    )
-                  : noEstimateLabel,
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: color,
-                fontWeight: tokens.typography.weight.regular,
-              ),
+            child: Stack(
+              children: [
+                Visibility.maintain(
+                  visible: false,
+                  child: Text(label(widestTime), style: style),
+                ),
+                Text(label(trackedText), style: style),
+              ],
             ),
           ),
           if (hasEstimate) ...[
             SizedBox(width: tokens.spacing.step2),
-            TaskEstimateProgressBar(tracked: tracked, estimate: estimate),
+            TaskEstimateProgressBar(
+              tracked: tracked ?? Duration.zero,
+              estimate: estimate,
+            ),
           ],
         ],
       ),

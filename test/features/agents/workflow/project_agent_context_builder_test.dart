@@ -590,7 +590,7 @@ void main() {
         ).thenAnswer((_) async => {});
         when(
           () => taskProgressRepository.getTimeSpentOnTasks(any()),
-        ).thenThrow(StateError('db closed'));
+        ).thenAnswer((_) async => throw StateError('db closed'));
 
         final directory = await builder.buildLinkedTasksContext(
           projectEntity(),

@@ -694,7 +694,9 @@ the task header's `TaskEstimateProgressBar`, from the same
 estimate the text and the full bar turn red while the real value stays. A task
 without an estimate shows its tracked time and *No estimate*, with no bar. A
 grey middle dot sets the status apart, which `TaskStatePill` names in the
-status's ink colour. The line carries no icons.
+status's ink colour. The line carries no icons. Until the tracked time
+is loaded the label reads *–*, never zero, and it reserves a two-digit time, so
+neither loading nor a running timer moves the bar or the status.
 Group headers and the panel header still total **estimates**.
 
 `ProjectTasksSliverPanel` no longer renders one flat list. The pure model in
