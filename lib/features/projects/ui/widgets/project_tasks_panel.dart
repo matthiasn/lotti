@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -17,7 +19,10 @@ import 'package:lotti/features/projects/ui/widgets/shared_widgets.dart';
 import 'package:lotti/features/projects/ui/widgets/showcase/showcase_palette.dart';
 import 'package:lotti/features/projects/ui/widgets/showcase/showcase_status_helpers.dart';
 import 'package:lotti/features/tasks/ui/cover_art_thumbnail.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_estimate_progress_bar.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_showcase_palette.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/task_progress_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
@@ -659,8 +664,8 @@ String? _coverArtId(TaskSummary summary) {
   return (id == null || id.isEmpty) ? null : id;
 }
 
-/// A row displaying a single task's cover art, title, estimated duration, and
-/// status.
+/// A row displaying a single task's cover art, title, tracked and estimated
+/// time, and status.
 ///
 /// [highlighted] paints the hover wash without a pointer, for the row the
 /// list was just asked to bring into view.
@@ -787,8 +792,6 @@ class _TaskSummaryRowSurfaceState extends State<_TaskSummaryRowSurface> {
                           SizedBox(height: tokens.spacing.step1),
                           Text(
                             oneLiner,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
                             style: tokens.typography.styles.others.caption
                                 .copyWith(
                                   color: ShowcasePalette.lowText(context),
@@ -804,33 +807,17 @@ class _TaskSummaryRowSurfaceState extends State<_TaskSummaryRowSurface> {
                       runSpacing: tokens.spacing.step1,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        if (widget.summary.estimatedDuration > Duration.zero)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                LottiIcons.timer,
-                                size: tokens.typography.lineHeight.caption,
-                                color: ShowcasePalette.lowText(context),
-                              ),
-                              SizedBox(width: tokens.spacing.step1),
-                              Text(
-                                showcaseFormatDuration(
-                                  widget.summary.estimatedDuration,
+                        _TaskTimeMeta(summary: widget.summary),
+                        ExcludeSemantics(
+                          child: Text(
+                            '·',
+                            style: tokens.typography.styles.others.caption
+                                .copyWith(
+                                  color: ShowcasePalette.lowText(context),
                                 ),
-                                style: tokens.typography.styles.body.bodySmall
-                                    .copyWith(
-                                      color: ShowcasePalette.lowText(context),
-                                      fontWeight:
-                                          tokens.typography.weight.regular,
-                                    ),
-                              ),
-                            ],
                           ),
-                        TaskStatePill(
-                          status: widget.summary.task.data.status,
-                          compact: true,
                         ),
+                        TaskStatePill(status: widget.summary.task.data.status),
                       ],
                     ),
                   ],
@@ -861,6 +848,92 @@ class _TaskSummaryRowSurfaceState extends State<_TaskSummaryRowSurface> {
           }
         },
         child: child,
+      ),
+    );
+  }
+}
+
+/// Tracked against estimated time ("0h 45m of 1h 30m") with the task header's
+/// progress bar, red once the estimate is exceeded.
+///
+/// A task without an estimate has nothing to measure against, so it shows its
+/// tracked time and says so instead of drawing a bar. Until the tracked time is
+/// known it reads "–", never zero, and the label keeps room for a two-digit
+/// time, so neither loading nor a running timer moves the bar or the status.
+class _TaskTimeMeta extends ConsumerWidget {
+  const new({required this.summary});
+
+  final TaskSummary summary;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    final estimate = summary.estimatedDuration;
+    final tracked = ref
+        .watch(taskProgressControllerProvider(summary.task.meta.id))
+        .value
+        ?.progress;
+    String format(Duration duration) =>
+        messages.designSystemMyDailyDurationHoursMinutesCompact(
+          duration.inHours,
+          duration.inMinutes.remainder(60),
+        );
+    final trackedText = tracked == null ? '–' : format(tracked);
+
+    final hasEstimate = estimate > Duration.zero;
+    final overtime =
+        hasEstimate &&
+        tracked != null &&
+        TaskEstimateProgressBar.isOvertime(
+          tracked: tracked,
+          estimate: estimate,
+        );
+    final color = overtime
+        ? TaskShowcasePalette.errorInk(context)
+        : ShowcasePalette.lowText(context);
+    String label(String time) => hasEstimate
+        ? messages.taskEstimateProgressLabel(time, format(estimate))
+        : '${messages.projectTimeTracked(time)}'
+              ' · ${messages.taskNoEstimateLabel}';
+    final style = tokens.typography.styles.others.caption.copyWith(
+      color: color,
+      fontWeight: tokens.typography.weight.regular,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final widestTime = messages.designSystemMyDailyDurationHoursMinutesCompact(
+      math.max(tracked?.inHours ?? 0, 10),
+      59,
+    );
+
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      label: hasEstimate
+          ? messages.taskEstimateTooltip(trackedText, format(estimate))
+          : label(trackedText),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Stack(
+              children: [
+                Visibility.maintain(
+                  visible: false,
+                  child: Text(label(widestTime), style: style),
+                ),
+                Text(label(trackedText), style: style),
+              ],
+            ),
+          ),
+          if (hasEstimate) ...[
+            SizedBox(width: tokens.spacing.step2),
+            TaskEstimateProgressBar(
+              tracked: tracked ?? Duration.zero,
+              estimate: estimate,
+            ),
+          ],
+        ],
       ),
     );
   }

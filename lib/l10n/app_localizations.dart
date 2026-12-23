@@ -22705,6 +22705,12 @@ abstract class AppLocalizations {
   /// **'Unavailable category'**
   String get projectsUnavailableCategory;
 
+  /// Time tracked on a project's tasks, in the project list, or on one task that has no estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} tracked'**
+  String projectTimeTracked(String duration);
+
   /// No description provided for @projectTargetDateLabel.
   ///
   /// In en, this message translates to:

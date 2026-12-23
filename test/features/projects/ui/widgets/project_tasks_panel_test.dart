@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/classes/task_progress_state.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/popovers/design_system_popover_anchor.dart';
@@ -16,6 +22,8 @@ import 'package:lotti/features/projects/ui/widgets/project_tasks_panel.dart';
 import 'package:lotti/features/projects/ui/widgets/shared_tag_widgets.dart';
 import 'package:lotti/features/projects/ui/widgets/showcase/showcase_palette.dart';
 import 'package:lotti/features/tasks/ui/cover_art_thumbnail.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_showcase_palette.dart';
+import 'package:lotti/providers/task_progress_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/fake_entry_controller.dart';
@@ -27,13 +35,19 @@ import '../../test_utils.dart';
 void main() {
   final now = DateTime(2026, 9, 5, 12);
 
-  Widget wrap(Widget child) {
+  Widget wrap(
+    Widget child, {
+    Map<String, Duration> tracked = const {},
+    double width = 400,
+    Override? progress,
+  }) {
     return makeTestableWidget2(
+      overrides: [progress ?? trackedTimeOverride(tracked)],
       Theme(
         data: DesignSystemTheme.dark(),
         child: Scaffold(
           body: SingleChildScrollView(
-            child: SizedBox(width: 400, child: child),
+            child: SizedBox(width: width, child: child),
           ),
         ),
       ),
@@ -60,8 +74,7 @@ void main() {
         find.text('Implementation phase done, release next'),
         findsOneWidget,
       );
-      expect(find.text('45m'), findsOneWidget);
-      expect(find.byIcon(LottiIcons.timer), findsOneWidget);
+      expect(find.text('0h 0m of 0h 45m'), findsOneWidget);
       expect(find.byIcon(LottiIcons.chevronRight), findsNothing);
     });
 
@@ -127,16 +140,16 @@ void main() {
         expect(subtitle.style?.fontWeight, FontWeight.w400);
         expect(subtitle.style?.height, closeTo(1.3333, 0.0001));
         expect(subtitle.style?.letterSpacing, 0.25);
-        expect(subtitle.maxLines, 3);
       },
     );
 
     testWidgets(
-      'uses the same body-small typography for duration and task status',
+      'duration and task status are as small as the one-liner',
       (tester) async {
         final summary = makeTestTaskSummary(
           task: makeTestTask(id: 't1', title: 'Build feature'),
           estimatedDuration: const Duration(minutes: 45),
+          oneLiner: 'Halfway there',
         );
 
         await tester.pumpWidget(
@@ -144,31 +157,232 @@ void main() {
         );
         await tester.pump();
 
-        final duration = tester.widget<Text>(find.text('45m'));
+        final oneLiner = tester.widget<Text>(find.text('Halfway there'));
+        final duration = tester.widget<Text>(
+          find.text('0h 0m of 0h 45m'),
+        );
         final status = tester.widget<Text>(find.text('Open'));
 
-        expect(duration.style?.fontSize, 14);
-        expect(duration.style?.fontWeight, FontWeight.w400);
-        expect(duration.style?.height, closeTo(1.4286, 0.0001));
+        expect(duration.style?.fontSize, 12);
+        expect(duration.style?.fontSize, oneLiner.style?.fontSize);
+        expect(duration.style?.fontWeight, oneLiner.style?.fontWeight);
+        expect(duration.style?.height, oneLiner.style?.height);
         expect(status.style?.fontSize, duration.style?.fontSize);
         expect(status.style?.fontWeight, duration.style?.fontWeight);
         expect(status.style?.height, duration.style?.height);
       },
     );
 
-    testWidgets('uses a 16px timer icon in the metadata row', (tester) async {
-      final summary = makeTestTaskSummary(
-        task: makeTestTask(id: 't1', title: 'Build feature'),
-        estimatedDuration: const Duration(minutes: 45),
-      );
-
+    testWidgets('shows a long one-liner in full', (tester) async {
+      const oneLiner =
+          'Implementation is done, the review comments are answered, the '
+          'migration ran on every device and the release notes are written; '
+          'next comes the release itself, then a week of watching the sync '
+          'queue before the old code path can go and the project can close';
       await tester.pumpWidget(
-        wrap(TaskSummaryRow(summary: summary)),
+        wrap(
+          SizedBox(
+            width: 320,
+            child: TaskSummaryRow(
+              summary: makeTestTaskSummary(
+                task: makeTestTask(id: 't1', title: 'Build feature'),
+                oneLiner: oneLiner,
+              ),
+            ),
+          ),
+        ),
       );
       await tester.pump();
 
-      final icon = tester.widget<Icon>(find.byIcon(LottiIcons.timer));
-      expect(icon.size, 16);
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text(oneLiner),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(paragraph.size.height, greaterThan(3 * 16));
+      expect(paragraph.didExceedMaxLines, isFalse);
+    });
+
+    testWidgets('separates time and status by a grey dot, without icons', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          TaskSummaryRow(
+            summary: makeTestTaskSummary(
+              task: makeTestTask(id: 't1', title: 'Build feature'),
+              estimatedDuration: const Duration(minutes: 45),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final dot = tester.getRect(find.text('·'));
+      final bar = tester.getRect(find.byType(LinearProgressIndicator));
+      final status = tester.getRect(find.byType(TaskStatePill));
+      expect(dot.left, greaterThan(bar.right));
+      expect(dot.right, lessThan(status.left));
+      expect(dot.center.dy, status.center.dy);
+      expect(
+        tester.widget<Text>(find.text('·')).style?.color,
+        ShowcasePalette.lowText(tester.element(find.text('·'))),
+      );
+      expect(find.byType(Icon), findsNothing);
+      expect(find.byType(SvgPicture), findsNothing);
+    });
+
+    group('tracked against estimated time', () {
+      Future<void> pumpRow(
+        WidgetTester tester, {
+        required Duration tracked,
+        required Duration estimate,
+      }) async {
+        await tester.pumpWidget(
+          wrap(
+            TaskSummaryRow(
+              summary: makeTestTaskSummary(
+                task: makeTestTask(id: 't1', title: 'Build feature'),
+                estimatedDuration: estimate,
+              ),
+            ),
+            tracked: {'t1': tracked},
+          ),
+        );
+        await tester.pump();
+      }
+
+      double fill(WidgetTester tester) => tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value!;
+
+      testWidgets('shows both values and fills the bar by their ratio', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await pumpRow(
+          tester,
+          tracked: const Duration(minutes: 30),
+          estimate: const Duration(hours: 2),
+        );
+
+        final label = find.text('0h 30m of 2h 0m');
+        expect(label, findsOneWidget);
+        expect(fill(tester), 0.25);
+        expect(
+          find.bySemanticsLabel('Time tracked: 0h 30m of 2h 0m estimated'),
+          findsOneWidget,
+        );
+        expect(
+          tester.widget<Text>(label).style?.color,
+          ShowcasePalette.lowText(tester.element(label)),
+        );
+        semantics.dispose();
+      });
+
+      testWidgets('an overrun keeps the real value, caps the bar, turns red', (
+        tester,
+      ) async {
+        await pumpRow(
+          tester,
+          tracked: const Duration(hours: 27, minutes: 10),
+          estimate: const Duration(hours: 1),
+        );
+
+        final label = find.text('27h 10m of 1h 0m');
+        expect(label, findsOneWidget);
+        expect(fill(tester), 1);
+        expect(
+          tester.widget<Text>(label).style?.color,
+          TaskShowcasePalette.errorInk(tester.element(label)),
+        );
+      });
+
+      testWidgets('without an estimate it says so and draws no bar', (
+        tester,
+      ) async {
+        await pumpRow(
+          tester,
+          tracked: const Duration(minutes: 45),
+          estimate: Duration.zero,
+        );
+
+        final label = find.text('0h 45m tracked · No estimate');
+        expect(label, findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(
+          tester.widget<Text>(label).style?.color,
+          ShowcasePalette.lowText(tester.element(label)),
+          reason: 'Nothing was exceeded, so it is not an overrun.',
+        );
+      });
+
+      testWidgets('fits a narrow row at large text', (tester) async {
+        await tester.pumpWidget(
+          wrap(
+            MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: TaskSummaryRow(
+                summary: makeTestTaskSummary(
+                  task: makeTestTask(id: 't1', title: 'Build feature'),
+                ),
+              ),
+            ),
+            tracked: {'t1': const Duration(hours: 112, minutes: 45)},
+            width: 240,
+          ),
+        );
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+        expect(tester.getSize(find.byType(TaskSummaryRow)).width, 240);
+        expect(find.text('112h 45m of 2h 0m'), findsOneWidget);
+      });
+
+      testWidgets('reads as unknown until loaded, then ticks without moving', (
+        tester,
+      ) async {
+        final controller = _SettableProgressController();
+        await tester.pumpWidget(
+          wrap(
+            TaskSummaryRow(
+              summary: makeTestTaskSummary(
+                task: makeTestTask(id: 't1', title: 'Build feature'),
+              ),
+            ),
+            progress: taskProgressControllerProvider.overrideWith2(
+              (_) => controller,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        (Rect, Rect) neighbours() => (
+          tester.getRect(find.byType(LinearProgressIndicator)),
+          tester.getRect(find.byType(TaskStatePill)),
+        );
+        expect(find.text('– of 2h 0m'), findsOneWidget);
+        expect(find.textContaining('0h 0m of'), findsNothing);
+        final before = neighbours();
+
+        for (final (tracked, label) in const [
+          (Duration.zero, '0h 0m of 2h 0m'),
+          (Duration(minutes: 9), '0h 9m of 2h 0m'),
+          (Duration(minutes: 10), '0h 10m of 2h 0m'),
+          (Duration(hours: 9, minutes: 59), '9h 59m of 2h 0m'),
+          (Duration(hours: 10), '10h 0m of 2h 0m'),
+        ]) {
+          controller.load(tracked);
+          await tester.pump();
+          expect(find.text(label), findsOneWidget);
+          expect(neighbours(), before, reason: label);
+        }
+        expect(
+          tester.widget<Text>(find.text('10h 0m of 2h 0m')).style?.fontFeatures,
+          contains(const FontFeature.tabularFigures()),
+        );
+      });
     });
 
     testWidgets('omits the subtitle when the task has no one-liner', (
@@ -412,6 +626,7 @@ void main() {
       double textScale = 1,
     }) {
       return makeTestableWidget2(
+        overrides: [trackedTimeOverride()],
         Theme(
           data: DesignSystemTheme.dark(),
           child: Scaffold(
@@ -612,8 +827,7 @@ void main() {
       for (final finder in [
         find.byType(CountDotBadge),
         find.text('3h 40m'),
-        // The rows carry a timer glyph too; the header's is the first built.
-        find.byIcon(LottiIcons.timer).first,
+        find.byIcon(LottiIcons.timer),
         find.byIcon(LottiIcons.sort),
         find.text('Add task'),
       ]) {
@@ -945,7 +1159,7 @@ void main() {
           reason: 'The card header scrolls away.',
         );
 
-        await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
         await tester.pump();
         expect(
           tester.getRect(find.text('August 2026')).top,
@@ -1327,4 +1541,14 @@ void main() {
       expect(received, same(tapped));
     });
   });
+}
+
+/// Stays loading until [load] is called, like a cold read of the database.
+class _SettableProgressController extends TaskProgressController {
+  @override
+  Future<TaskProgressState?> build() => Completer<TaskProgressState?>().future;
+
+  void load(Duration progress) => state = AsyncData(
+    TaskProgressState(progress: progress, estimate: const Duration(hours: 2)),
+  );
 }

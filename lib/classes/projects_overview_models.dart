@@ -174,17 +174,22 @@ String projectStatusFilterId(ProjectStatus status) {
   };
 }
 
-/// Aggregated task counts for a single project, computed by the DB rollup
-/// query and shown as the progress ring / count in each list row.
+/// Aggregated task counts and tracked time for a single project, shown as the
+/// progress ring, count and total in each list row.
 @immutable
 class ProjectTaskRollupData {
   const new({
     this.totalTaskCount = 0,
     this.completedTaskCount = 0,
+    this.timeSpent = Duration.zero,
   });
 
   final int totalTaskCount;
   final int completedTaskCount;
+
+  /// Time tracked on the project's tasks. Overlapping time counts once, so
+  /// this is below the sum of the tasks' own values when two of them overlap.
+  final Duration timeSpent;
 
   double get completionRatio {
     if (totalTaskCount == 0) {
@@ -311,9 +316,14 @@ class ProjectCategoryGroup {
 class ProjectsOverviewSnapshot {
   const new({
     required this.groups,
+    this.timeSourceIds = const <String>{},
   });
 
   final List<ProjectCategoryGroup> groups;
+
+  /// The tasks and tracked entries behind every [ProjectTaskRollupData.timeSpent]:
+  /// a change to one of them makes the snapshot stale.
+  final Set<String> timeSourceIds;
 }
 
 /// Applies [filter] to a loaded [overview], returning only the matching groups.

@@ -5182,6 +5182,15 @@
   "projectTasksSortRecentlyUpdated": "Zuletzt geändert",
   "projectTasksSortTitle": "Titel",
   "projectTimelineTitle": "Zeitleiste",
+  "projectTimeTracked": "{duration} erfasst",
+  "@projectTimeTracked": {
+    "description": "Time tracked on a project's tasks, in the project list, or on one task that has no estimate.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "projectTitleLabel": "Projekttitel",
   "projectTitleRequired": "Der Projekttitel darf nicht leer sein",
   "promptDefaultModelBadge": "Standard",

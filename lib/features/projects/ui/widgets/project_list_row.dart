@@ -15,7 +15,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A single project row in the list, with task-progress ring, task count,
-/// due label, and status tag. A project whose agent summary is out of date
+/// due label, total time tracked, and status tag. A project whose agent summary is out of date
 /// says so first on its meta line. With [showInferenceProfile], a project that
 /// has an agent also shows that agent's inference profile as a pill.
 class ProjectRow extends StatelessWidget {
@@ -50,6 +50,7 @@ class ProjectRow extends StatelessWidget {
     );
     final projectId = item.project.meta.id;
     final oneLiner = item.oneLiner;
+    final timeSpent = item.taskRollup.timeSpent;
 
     final row = GroupedCardRowSurface(
       key: key ?? ValueKey('project-row-surface-$projectId'),
@@ -90,8 +91,6 @@ class ProjectRow extends StatelessWidget {
                   SizedBox(height: tokens.spacing.step1),
                   Text(
                     oneLiner,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: tokens.typography.styles.others.caption.copyWith(
                       color: ShowcasePalette.lowText(context),
                     ),
@@ -110,6 +109,21 @@ class ProjectRow extends StatelessWidget {
                     ],
                   ),
                 ),
+                // On its own line: the meta line above is already full on a
+                // phone and would cut the total off.
+                if (item.taskRollup.totalTaskCount > 0) ...[
+                  SizedBox(height: tokens.spacing.step1),
+                  Text(
+                    context.messages.projectTimeTracked(
+                      context.messages
+                          .designSystemMyDailyDurationHoursMinutesCompact(
+                            timeSpent.inHours,
+                            timeSpent.inMinutes.remainder(60),
+                          ),
+                    ),
+                    style: metaStyle,
+                  ),
+                ],
                 if (showInferenceProfile &&
                     item.hasProjectAgent &&
                     item.inferenceProfileLoaded) ...[

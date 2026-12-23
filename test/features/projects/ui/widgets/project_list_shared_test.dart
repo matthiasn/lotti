@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -662,8 +663,12 @@ void main() {
       }
     });
 
-    testWidgets('displays one-liner when available', (tester) async {
-      const oneLiner = 'Steady progress; next milestone is API v2.';
+    testWidgets('shows a long one-liner in full', (tester) async {
+      const oneLiner =
+          'Implementation is done, the review comments are answered, the '
+          'migration ran on every device and the release notes are written; '
+          'next comes the release itself, then a week of watching the sync '
+          'queue before the old code path can go and the project can close';
       final item = makeTestProjectListItemData(oneLiner: oneLiner);
 
       await tester.pumpWidget(
@@ -683,7 +688,14 @@ void main() {
       expect(find.text(oneLiner), findsOneWidget);
       expect(find.text('Test Project'), findsOneWidget);
       expect(tester.widget<Text>(find.text('Test Project')).maxLines, 2);
-      expect(tester.widget<Text>(find.text(oneLiner)).maxLines, 2);
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text(oneLiner),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(paragraph.size.height, greaterThan(2 * 16));
+      expect(paragraph.didExceedMaxLines, isFalse);
     });
 
     group('inference profile pill', () {
@@ -847,6 +859,44 @@ void main() {
       );
     });
 
+    for (final (tasks, timeSpent, label) in [
+      (5, const Duration(hours: 31, minutes: 15), '31h 15m tracked'),
+      (5, Duration.zero, '0h 0m tracked'),
+      (0, Duration.zero, null),
+    ]) {
+      testWidgets('$tasks tasks and $timeSpent tracked shows $label', (
+        tester,
+      ) async {
+        final item = makeTestProjectListItemData();
+        await tester.pumpWidget(
+          wrap(
+            ProjectRow(
+              item: ProjectListItemData(
+                project: item.project,
+                category: item.category,
+                taskRollup: ProjectTaskRollupData(
+                  totalTaskCount: tasks,
+                  timeSpent: timeSpent,
+                ),
+              ),
+              selected: false,
+              topOverlap: 0,
+              bottomOverlap: 0,
+              onHoverChanged: (_) {},
+              onTap: () {},
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final tracked = find.textContaining('tracked');
+        expect(
+          tester.widgetList<Text>(tracked).map((text) => text.data),
+          [?label],
+        );
+      });
+    }
+
     testWidgets('hides one-liner when null', (tester) async {
       final item = makeTestProjectListItemData();
 
@@ -865,13 +915,10 @@ void main() {
       await tester.pump();
 
       expect(find.text('Test Project'), findsOneWidget);
-      // Only title and metadata row — no extra Text widget for one-liner.
+      // Only title and metadata — no extra Text widget for one-liner.
       final textWidgets = tester.widgetList<Text>(find.byType(Text)).toList();
       final oneLinerTexts = textWidgets.where(
-        (t) =>
-            t.maxLines == 2 &&
-            t.overflow == TextOverflow.ellipsis &&
-            t.style?.fontSize == 12,
+        (t) => t.style?.fontSize == 12 && !(t.data ?? '').endsWith('tracked'),
       );
       expect(oneLinerTexts, isEmpty);
     });

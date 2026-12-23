@@ -227,6 +227,12 @@ void main() {
     when(
       () => mockDb.getProjectLinkForTask(any()),
     ).thenAnswer((_) async => null);
+    when(
+      () => mockDb.getTaskIdsByProject(any()),
+    ).thenAnswer((_) async => const {});
+    when(
+      () => mockDb.getBulkLinkedTimeSpans(any()),
+    ).thenAnswer((_) async => const {});
     stubLiveLinksFromShown(mockDb);
     when(
       () => mockVectorClockService.getNextVectorClock(
@@ -510,6 +516,68 @@ void main() {
         verifyNever(() => mockDb.getTasksForProject(any()));
       },
     );
+
+    test(
+      'totals the time on each project, counting shared time once',
+      () async {
+        final secondProject = makeTestProject(
+          id: 'project-002',
+          categoryId: workCategory.id,
+        );
+        when(() => mockDb.getVisibleProjects()).thenAnswer(
+          (_) async => [projectEntry, secondProject],
+        );
+        when(() => mockDb.getProjectTaskRollups(any())).thenAnswer(
+          (_) async => {
+            'project-001': (totalTaskCount: 3, completedTaskCount: 0),
+            'project-002': (totalTaskCount: 1, completedTaskCount: 0),
+          },
+        );
+        when(
+          () => mockDb.getTaskIdsByProject({'project-001', 'project-002'}),
+        ).thenAnswer(
+          (_) async => {
+            'project-001': {'a', 'b', 'untracked'},
+            'project-002': {'c'},
+          },
+        );
+        LinkedEntityTimeSpan span(String id, int fromHour, int toHour) => (
+          id: id,
+          dateFrom: DateTime(2024, 3, 15, fromHour),
+          dateTo: DateTime(2024, 3, 15, toHour),
+        );
+        when(
+          () => mockDb.getBulkLinkedTimeSpans({'a', 'b', 'untracked', 'c'}),
+        ).thenAnswer(
+          (_) async => {
+            // 8–10 is linked to both tasks, and 9–11 overlaps it: 8–11 in all.
+            'a': [span('shared', 8, 10), span('overlap', 9, 11)],
+            'b': [span('shared', 8, 10), span('own', 13, 14)],
+            'untracked': [],
+            'c': [span('other', 8, 9)],
+          },
+        );
+
+        final result = await repository.getProjectsOverview(
+          query: const ProjectsQuery(),
+        );
+
+        expect(
+          {
+            for (final item in result.groups.single.projects)
+              item.project.meta.id: item.taskRollup.timeSpent,
+          },
+          {
+            'project-001': const Duration(hours: 4),
+            'project-002': const Duration(hours: 1),
+          },
+        );
+        expect(result.timeSourceIds, {
+          ...{'a', 'b', 'untracked', 'c'},
+          ...{'shared', 'overlap', 'own', 'other'},
+        });
+      },
+    );
   });
 
   group('watchProjectsOverview', () {
@@ -733,6 +801,62 @@ void main() {
         await expectation;
       },
     );
+
+    for (final (source, changedId) in [
+      ('time logged on a project task', 'task-001'),
+      ('a tracked entry edited on another device', 'entry-001'),
+    ]) {
+      test('re-fetches the total after $source', () {
+        var hours = 1;
+        when(() => mockDb.getVisibleProjects()).thenAnswer(
+          (_) async => [projectEntry],
+        );
+        when(() => mockDb.getProjectTaskRollups(any())).thenAnswer(
+          (_) async => {
+            'project-001': (totalTaskCount: 1, completedTaskCount: 0),
+          },
+        );
+        when(() => mockDb.getTaskIdsByProject(any())).thenAnswer(
+          (_) async => {
+            'project-001': {'task-001'},
+          },
+        );
+        when(() => mockDb.getBulkLinkedTimeSpans(any())).thenAnswer(
+          (_) async => {
+            'task-001': [
+              (
+                id: 'entry-001',
+                dateFrom: testDate,
+                dateTo: testDate.add(Duration(hours: hours)),
+              ),
+            ],
+          },
+        );
+        fakeAsync((async) {
+          final totals = <Duration>[];
+          final subscription = repository
+              .watchProjectsOverview(query: const ProjectsQuery())
+              .listen(
+                (snapshot) => totals.add(
+                  snapshot.groups.single.projects.single.taskRollup.timeSpent,
+                ),
+              );
+          async.flushMicrotasks();
+          expect(totals, const [Duration(hours: 1)]);
+
+          hours = 3;
+          updateStreamController.add({changedId, textEntryNotification});
+          async
+            ..flushMicrotasks()
+            ..elapse(Duration.zero)
+            ..flushMicrotasks();
+
+          expect(totals, const [Duration(hours: 1), Duration(hours: 3)]);
+          subscription.cancel();
+          async.flushMicrotasks();
+        });
+      });
+    }
 
     test('skips refresh for irrelevant notification IDs', () async {
       when(() => mockDb.getVisibleProjects()).thenAnswer(

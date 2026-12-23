@@ -18,6 +18,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/entry_link_creation.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/project_agent_mutation_coordinator.dart';
+import 'package:lotti/logic/repositories/task_progress_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -149,8 +150,11 @@ class ProjectRepository {
     final scopedProjects = projects
         .where((project) => query.matchesCategory(project.meta.categoryId))
         .toList();
-    final taskRollups = await _journalDb.getProjectTaskRollups(
-      scopedProjects.map((project) => project.meta.id).toSet(),
+    final projectIds = scopedProjects.map((project) => project.meta.id).toSet();
+    final taskRollups = await _journalDb.getProjectTaskRollups(projectIds);
+    final taskIdsByProject = await _journalDb.getTaskIdsByProject(projectIds);
+    final spansByTask = await _journalDb.getBulkLinkedTimeSpans(
+      taskIdsByProject.values.expand((ids) => ids).toSet(),
     );
     final categoriesById = _entitiesCacheService.categoriesById;
     final sortedCategoryIds = _entitiesCacheService.sortedCategories
@@ -170,6 +174,12 @@ class ProjectRepository {
                 final ProjectTaskRollupCounts rollup => ProjectTaskRollupData(
                   totalTaskCount: rollup.totalTaskCount,
                   completedTaskCount: rollup.completedTaskCount,
+                  timeSpent: TaskProgressRepository.timeSpentFromSpans([
+                    for (final taskId
+                        in taskIdsByProject[project.meta.id] ??
+                            const <String>{})
+                      ...?spansByTask[taskId],
+                  ]),
                 ),
                 null => const ProjectTaskRollupData(),
               },
@@ -215,14 +225,25 @@ class ProjectRepository {
         .whereType<ProjectCategoryGroup>()
         .toList(growable: false);
 
-    return ProjectsOverviewSnapshot(groups: groups);
+    return ProjectsOverviewSnapshot(
+      groups: groups,
+      timeSourceIds: {
+        for (final MapEntry(key: taskId, value: spans)
+            in spansByTask.entries) ...[
+          taskId,
+          for (final span in spans) span.id,
+        ],
+      },
+    );
   }
 
   /// Watches the grouped overview snapshot for project-relevant updates.
   ///
   /// Refreshes on the broad project/task/category/private notification tokens
   /// and also on concrete project/category IDs already present in the current
-  /// snapshot so status edits cannot leave the list stale.
+  /// snapshot so status edits cannot leave the list stale. Time logged on a
+  /// task carries none of those, only the task's or the entry's own ID, so
+  /// the snapshot's `timeSourceIds` are matched too.
   Stream<ProjectsOverviewSnapshot> watchProjectsOverview({
     required ProjectsQuery query,
   }) {
@@ -555,6 +576,9 @@ class ProjectRepository {
     ProjectsOverviewSnapshot currentSnapshot,
   ) {
     if (affectedIds.any(_overviewNotificationTokens.contains)) {
+      return true;
+    }
+    if (affectedIds.any(currentSnapshot.timeSourceIds.contains)) {
       return true;
     }
 

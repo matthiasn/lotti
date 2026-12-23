@@ -46,6 +46,7 @@ import 'package:lotti/features/ai/util/profile_resolver.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/logic/repositories/task_progress_repository.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
 import 'package:uuid/uuid.dart';
@@ -66,6 +67,7 @@ class ProjectAgentWorkflow with AgentErrorLogging {
     required this.aiConfigRepository,
     required this.cloudInferenceRepository,
     required this.journalRepository,
+    required this.taskProgressRepository,
     required this.syncService,
     required this.templateService,
     required this.domainLogger,
@@ -85,6 +87,7 @@ class ProjectAgentWorkflow with AgentErrorLogging {
   final AiConfigRepository aiConfigRepository;
   final CloudInferenceRepository cloudInferenceRepository;
   final JournalRepository journalRepository;
+  final TaskProgressRepository taskProgressRepository;
   final AgentTemplateService templateService;
   final SoulDocumentService? soulDocumentService;
   @override
@@ -123,6 +126,7 @@ class ProjectAgentWorkflow with AgentErrorLogging {
       ProjectAgentContextBuilder(
         agentRepository: agentRepository,
         journalRepository: journalRepository,
+        taskProgressRepository: taskProgressRepository,
         logError: logError,
       );
 

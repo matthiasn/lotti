@@ -52,6 +52,7 @@ import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/providers/task_progress_controller.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -63,6 +64,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/manual_demo_world.dart';
 import '../../../../helpers/service_overrides.dart';
 import '../../../../helpers/target_platform.dart';
+import '../../../../helpers/task_progress_test_controller.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../categories/test_utils.dart';
@@ -78,6 +80,15 @@ final Set<String> _taskCoverIds = {
   manualFishFeederCoverImageId,
   manualSardineCargoCoverImageId,
 };
+
+/// Time tracked on each project's tasks.
+const _projectTimeSpent = <String, Duration>{
+  _projectWaddleId: Duration(hours: 5, minutes: 30),
+  'europa-sardine-cold-chain': Duration(hours: 31, minutes: 15),
+  'penguin-passenger-treaty': Duration(hours: 3, minutes: 40),
+  'orbital-ice-garden': Duration(hours: 12),
+};
+
 String _t(String en, String de) => manualScreenshotText(en: en, de: de);
 
 final AiConfigModel _manualProjectAgentModel = manualDemoAiModels.firstWhere(
@@ -493,7 +504,11 @@ void main() {
               ProjectListItemData(
                 project: item.project,
                 category: item.category,
-                taskRollup: item.taskRollup,
+                taskRollup: ProjectTaskRollupData(
+                  totalTaskCount: item.taskRollup.totalTaskCount,
+                  completedTaskCount: item.taskRollup.completedTaskCount,
+                  timeSpent: _projectTimeSpent[item.project.meta.id]!,
+                ),
                 oneLiner: oneLinerFor(item.project.meta.id),
               ),
           ],
@@ -594,6 +609,23 @@ void main() {
         ),
       ),
     ],
+    for (final summary in records.first.highlightedTaskSummaries)
+      taskProgressControllerProvider(summary.task.meta.id).overrideWith(
+        () => TestTaskProgressController(
+          progress: switch (summary.task.meta.id) {
+            // Over its estimate.
+            final id when id == world.fishFeederTask.meta.id => const Duration(
+              hours: 2,
+              minutes: 10,
+            ),
+            final id when id == world.orbitalHabitatTask.meta.id =>
+              const Duration(minutes: 50),
+            final id when id == world.sardineCargoTask.meta.id => Duration.zero,
+            _ => const Duration(minutes: 30),
+          },
+          estimate: summary.estimatedDuration,
+        ),
+      ),
     projectDetailNowProvider.overrideWithValue(() => manualDemoNow),
     quietProjectRecorder,
     agentIsRunningProvider.overrideWith(

@@ -13676,6 +13676,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get projectsUnavailableCategory => 'Utilgængelig kategori';
 
   @override
+  String projectTimeTracked(String duration) {
+    return '$duration registreret';
+  }
+
+  @override
   String get projectTargetDateLabel => 'Måldato';
 
   @override

@@ -51,7 +51,9 @@ void main() {
     late ProviderContainer container;
 
     setUp(() {
-      container = ProviderContainer(overrides: [noProjectTimeline]);
+      container = ProviderContainer(
+        overrides: [noProjectTimeline, trackedTimeOverride()],
+      );
     });
 
     tearDown(() {
