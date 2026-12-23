@@ -1389,9 +1389,18 @@ void main() {
       expect(ids(wider), {
         ...ids(alone),
         for (final it in all.moments)
-          if (!it.isSummary && weekOf(it) == snow) it.id,
+          if (weekOf(it) == snow) it.id,
       });
       expect(wider.litWeeks, {...alone.litWeeks!, snow});
+      // What was finished that week comes back as well.
+      final done = weekOf(
+        all.moments.singleWhere((it) => it.id == 'colony-talk'),
+      );
+      expect(ids(alone), isNot(contains('colony-talk')));
+      expect(
+        ids(buildTunnelYear(sources, filter: filter, alsoWeek: done)),
+        contains('colony-talk'),
+      );
       // Also a week in which nothing happened: it is the one asked about.
       final empty = Iterable<int>.generate(all.weeks.length).firstWhere(
         (week) => !all.moments.any((it) => weekOf(it) == week),
@@ -1426,6 +1435,12 @@ void main() {
           .floor();
       final krill = lit(TunnelFilterKind.person, 'krill');
       expect(krill, contains(weekOf('krill40')));
+      // Seeing each other counts, also when nothing was said about it.
+      final met = sources.people.singleWhere((it) => it.id == 'krill').checkIns;
+      expect(
+        krill,
+        containsAll([for (final at in met) all.weeksBack(at).floor()]),
+      );
       // How things are now is no memory of this week.
       expect(krill, isNot(contains(0)));
       // Time tracked on it counts as well as what came of it.

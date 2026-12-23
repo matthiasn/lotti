@@ -193,14 +193,19 @@ which dims the weeks that hold nothing of the view (`TunnelYear.litWeeks`).
 
 **A person's year opens at now**, with how things are with them: a card with the
 `oneLiner` and `tldr` of the relationship agent's report. It is no memory, so it
-cannot be marked and no ride stops at it. Opened, it offers the next
+cannot be marked and no ride stops at it. There is no way further to the front
+than now, so a memory right behind it never pushes it aside, as it does other
+weaker cards. Opened, it offers the next
 meeting through `tunnelPlannerProvider`, which `lib/beamer/tunnel_plan_wiring.dart`
-fills while People is on. A project or a category opens where something last came
+fills while People is on. The page listens to it all along: it is only read when
+the card opens, and would not know yet whether People is on. A project or a category opens where something last came
 of it: the newest memory, or the last week with tracked time. So nobody
 lands in an empty scene.
 
 **It widens in steps** ([ADR 0211](../../docs/adr/0211-a-narrowed-year-widens-in-steps.md)).
-The date in focus stays put through all of them.
+The date in focus stays put through all of them. A view asked for from elsewhere,
+such as *Our year* on a person opened over the scene, starts where it starts
+(`_asked` tells the two apart).
 
 ![Ways in and back](diagrams/time_tunnel-3.svg)
 
@@ -221,8 +226,8 @@ stateDiagram-v2
 
 </details>
 
-- **`WithWeek`** is `buildTunnelYear(alsoWeek:)`: every event and check-in of the
-  week in focus beside the view. It is state of the page, not part of the route.
+- **`WithWeek`** is `buildTunnelYear(alsoWeek:)`: every event, check-in and
+  finished project of the week in focus beside the view. It is state of the page, not part of the route.
 - **`TunnelMoment.about`** holds who and what a memory is about. The opened card
   shows each as a chip, except what the year is narrowed to already.
 - **The trail** (`TunnelTrail`) is the list of views this visit went through.

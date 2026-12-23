@@ -27,6 +27,7 @@ TunnelPlacedMoment _placed({
   String? photoPath,
   bool isCrowded = false,
   TunnelCheckIn? checkIn,
+  bool isPerson = false,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: 'seals',
@@ -35,7 +36,8 @@ TunnelPlacedMoment _placed({
     cue: cue,
     photoPath: photoPath,
     weight: 0.8,
-    isSummary: isSummary,
+    isSummary: isSummary || isPerson,
+    summaryKind: isPerson ? TunnelCurrentKind.person : null,
     mark: mark,
     checkIn: checkIn,
   ),
@@ -304,6 +306,19 @@ void main() {
       );
       await tester.tap(find.byType(TunnelCard));
       expect(taps, 1);
+    });
+
+    testWidgets('what cannot be marked does not offer to be kept quiet', (
+      tester,
+    ) async {
+      await pump(tester, _placed(isPerson: true));
+      expect(
+        tester
+            .getSemantics(find.byType(TunnelCard))
+            .getSemanticsData()
+            .hasAction(SemanticsAction.customAction),
+        isFalse,
+      );
     });
 
     testWidgets('a long press and a screen reader can keep it quiet', (

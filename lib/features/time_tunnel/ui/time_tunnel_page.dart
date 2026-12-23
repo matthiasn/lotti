@@ -18,6 +18,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
@@ -154,6 +155,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       (_, calm) => _motion.calm = calm,
       fireImmediately: true,
     );
+    // Only read when a card opens: without a listener it would not know yet
+    // whether there is anything to plan with.
+    ref.listenManual(tunnelPlannerProvider, (_, _) {});
     _motion.addListener(_onMotion);
   }
 
@@ -201,6 +205,14 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
         );
   }
 
+  /// What was asked for on this page, by a name on a card or on the trail.
+  TunnelFilter? _asked;
+
+  void _narrowTo(TunnelFilter filter) {
+    _asked = filter;
+    widget.onFilter?.call(filter);
+  }
+
   @override
   void didUpdateWidget(TimeTunnelPage oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -211,9 +223,11 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       null => [],
       final filter => [..._trail.takeWhile((it) => it != filter), filter],
     };
-    // Narrowed or widened, the traveller stays at the same date. Only an event
-    // is a place to go to.
-    _arrives = view.eventId != null;
+    // Narrowed or widened from here, the traveller stays at the same date. An
+    // event, and a view asked for elsewhere, is a place to go to.
+    _arrives =
+        view.eventId != null || (view.filter != null && view.filter != _asked);
+    _asked = null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(tunnelYearControllerProvider.notifier).narrow(view.filter);
@@ -357,7 +371,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       mark,
       goTo: widget.goTo ?? (_) => null,
       filter: widget.view.filter,
-      onFilter: widget.onFilter,
+      onFilter: widget.onFilter == null ? null : _narrowTo,
     );
   }
 
@@ -719,9 +733,8 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     return TunnelTrail(
       steps: steps,
       withWeek: _withWeek,
-      onStep: (filter) => filter == widget.view.filter
-          ? _showWeek(false)
-          : widget.onFilter?.call(filter),
+      onStep: (filter) =>
+          filter == widget.view.filter ? _showWeek(false) : _narrowTo(filter),
       onAll: () => widget.onShowAll?.call(),
       onWeek: () => _showWeek(true),
     );

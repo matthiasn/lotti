@@ -46,7 +46,8 @@ class TunnelCard extends StatelessWidget {
   final String whenLine;
   final VoidCallback onTap;
 
-  /// Keeps the memory quiet, or lets it speak again.
+  /// Keeps the memory quiet, or lets it speak again. A screen reader does not
+  /// offer it for one that cannot be marked.
   final VoidCallback onQuiet;
 
   /// How much of the words on a photo shows: none while travelling fast.
@@ -90,10 +91,13 @@ class TunnelCard extends StatelessWidget {
       selected: chosen,
       excludeSemantics: true,
       onTap: onTap,
-      customSemanticsActions: {
-        CustomSemanticsAction(label: context.messages.timeTunnelKeepQuiet):
-            onQuiet,
-      },
+      customSemanticsActions: moment.canMark
+          ? {
+              CustomSemanticsAction(
+                label: context.messages.timeTunnelKeepQuiet,
+              ): onQuiet,
+            }
+          : null,
       child: GestureDetector(
         onTap: onTap,
         onLongPress: onQuiet,

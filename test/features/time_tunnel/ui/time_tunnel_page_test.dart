@@ -115,6 +115,10 @@ class _MockGoals extends Mock implements TunnelGoalReader;
 
 const _phone = Size(390, 844);
 
+final StreamProvider<bool> _peopleOn = StreamProvider.autoDispose<bool>(
+  (ref) => Stream.value(true),
+);
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -1517,8 +1521,11 @@ void main() {
         overrides: [
           timeTunnelRepositoryProvider.overrideWithValue(repository),
           loggingServiceProvider.overrideWithValue(MockLoggingService()),
-          tunnelPlannerProvider.overrideWithValue(
-            (_, personId) async => planned.add(personId),
+          // As wired in the app: known only a moment after it is first asked.
+          tunnelPlannerProvider.overrideWith(
+            (ref) => ref.watch(_peopleOn).value ?? false
+                ? (_, personId) async => planned.add(personId)
+                : null,
           ),
           tunnelGoalReaderProvider.overrideWithValue(goals),
           settingsDbProvider.overrideWithValue(settings),
@@ -1715,6 +1722,25 @@ void main() {
       expect(steps(), ['Pebble']);
       await tester.tap(find.descendant(of: trail, matching: find.text('All')));
       expect(all, hasLength(1));
+    });
+
+    testWidgets('asked for from elsewhere starts where it starts, not at the '
+        'old date', (tester) async {
+      await show(tester, tunnel());
+      layer(tester).motion.jumpToWeek(30);
+      await tester.pump();
+      await show(
+        tester,
+        tunnel(view: narrowed(TunnelFilterKind.person, 'pebble')),
+      );
+      expect(layer(tester).motion.tau, 0);
+      layer(tester).motion.jumpToWeek(30);
+      await tester.pump();
+      await show(
+        tester,
+        tunnel(view: narrowed(TunnelFilterKind.project, 'colony-talk')),
+      );
+      expect(layer(tester).motion.tau, closeTo(10, 1));
     });
 
     testWidgets('that changes to an event goes there', (

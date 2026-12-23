@@ -468,6 +468,7 @@ void main() {
       String? photo = '/a.jpg',
       TunnelMark mark = TunnelMark.none,
       bool isSummary = false,
+      bool isPerson = false,
       TunnelCheckIn? checkIn,
       bool isLight = false,
       Offset anchor = Offset.zero,
@@ -482,7 +483,8 @@ void main() {
         mark: mark,
         checkIn: checkIn,
         isLight: isLight,
-        isSummary: isSummary,
+        isSummary: isSummary || isPerson,
+        summaryKind: isPerson ? TunnelCurrentKind.person : null,
       ),
       tau: z / 0.75,
       anchor: anchor,
@@ -555,6 +557,21 @@ void main() {
       expect(focused['project']!.takeover, 0);
       expect(focused['memory']!.opacity, greaterThan(0.95));
       expect(tunnelIsCard(focused['project']), isFalse);
+    });
+
+    test('how things are with someone is read at now, whatever happened just '
+        'before', () {
+      for (final photo in ['/a.jpg', null]) {
+        final year = [
+          memory('today', 0, isPerson: true, photo: null),
+          memory('memory', 0.05, weight: 1, photo: photo),
+        ];
+        final now = from(year, 0);
+        expect(now['today']!.opacity, greaterThan(0.95));
+        expect(tunnelIsCard(now['memory']), isFalse);
+        // It comes into its own on the way back.
+        expect(from(year, 0.6)['memory']!.opacity, greaterThan(0));
+      }
     });
 
     test('words are read before the photo behind them grows over them', () {

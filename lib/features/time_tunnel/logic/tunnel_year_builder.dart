@@ -351,14 +351,26 @@ TunnelYear buildTunnelYear(
     );
   }
   final busiestProject = projects.fold(0, (a, p) => math.max(a, total(p)));
-  for (final project in projects) {
-    if (!summaries.contains(project.id)) continue;
+  for (final project in [
+    for (final project in projects)
+      if (summaries.contains(project.id)) project,
+    for (final project in sources.projects)
+      if (!matching.projects.contains(project) &&
+          project.completed &&
+          project.endedAt != null &&
+          isAlso(project.endedAt!))
+        project,
+  ]) {
     final start = project.createdAt;
     moments.add(
       TunnelMoment(
         id: project.id,
         at: project.endedAt!,
-        currentId: project.id,
+        currentId: shownProjectIds.contains(project.id)
+            ? project.id
+            : threads.containsKey(project.categoryId)
+            ? project.categoryId
+            : null,
         title: project.title,
         cue: project.oneLiner ?? '',
         body: project.summary,
@@ -410,6 +422,10 @@ TunnelYear buildTunnelYear(
             if (current.id == filter.id)
               for (final (week, seconds) in current.weekSeconds.indexed)
                 if (seconds > 0) week,
+          // Also contact that left no words, and so no memory.
+          if (filter.kind == TunnelFilterKind.person)
+            for (final at in contacts[filter.id] ?? const <DateTime>[])
+              weeksBack(at).floor(),
           ?alsoWeek,
         };
   if (filter?.kind == TunnelFilterKind.person) {
