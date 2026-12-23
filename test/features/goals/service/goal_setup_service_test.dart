@@ -2,10 +2,11 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
-import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/features/goals/model/goal_habit_proposal.dart';
+import 'package:lotti/features/goals/service/goal_revision_apply.dart';
 import 'package:lotti/features/goals/service/goal_setup_service.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
 import 'package:lotti/features/goals/ui/pages/goal_form_mapping.dart';
@@ -20,8 +21,9 @@ import '../helpers/goal_task_fixtures.dart';
 const _proposal = GoalSetupProposal(
   title: 'Teach the chicks to dive',
   nextStep: 'Take them to the shallow pool',
-  routine: 'Diving lesson',
-  routinePerWeek: 3,
+  about: 'I want the chicks to dive before the ice breaks up',
+  why: 'Seeing them catch their own krill',
+  habits: [GoalHabitProposal(title: 'Diving lesson', perWeek: 3)],
   promiseWhen: 'When the water is rough',
   promiseThen: 'I take them to the sheltered bay',
 );
@@ -34,9 +36,8 @@ void main() {
   late MockGoalMirrorService mirror;
   late MockGoalNextStepService nextSteps;
   late MockGoalPromiseService promises;
-  late MockPersistenceLogic persistence;
+  late MockGoalHabitProposalService habits;
   late MockAgentKnowledgeService knowledge;
-  late MockJournalDb journalDb;
   late GoalSetupService service;
 
   final now = DateTime(2027, 1, 6, 15);
@@ -45,6 +46,7 @@ void main() {
   setUpAll(() {
     registerAllFallbackValues();
     registerFallbackValue(KnowledgeSource.userStated);
+    registerFallbackValue(const GoalHabitProposal(title: 'Dive'));
   });
 
   setUp(() {
@@ -55,12 +57,8 @@ void main() {
     mirror = MockGoalMirrorService();
     nextSteps = MockGoalNextStepService();
     promises = MockGoalPromiseService();
-    persistence = MockPersistenceLogic();
+    habits = MockGoalHabitProposalService();
     knowledge = MockAgentKnowledgeService();
-    journalDb = MockJournalDb();
-    when(
-      () => journalDb.getHabitByIdForIntegrity(any()),
-    ).thenAnswer((_) async => null);
     service = GoalSetupService(
       agents: agents,
       goalAgents: goalAgents,
@@ -69,14 +67,26 @@ void main() {
       goalTasks: goalTasks,
       nextSteps: nextSteps,
       promises: promises,
-      persistence: persistence,
+      habits: habits,
       knowledge: knowledge,
-      journalDb: journalDb,
     );
     when(() => agents.getAgent(any())).thenAnswer((_) async => null);
     when(
-      () => persistence.upsertEntityDefinition(any()),
-    ).thenAnswer((_) async => 1);
+      () => habits.ensureHabit(
+        any(),
+        newHabitId: any(named: 'newHabitId'),
+      ),
+    ).thenAnswer((call) async {
+      final habit = call.positionalArguments.first as GoalHabitProposal;
+      return habit.habitId ?? call.namedArguments[#newHabitId] as String;
+    });
+    when(
+      () => habits.backfill(
+        agentId: any(named: 'agentId'),
+        habitId: any(named: 'habitId'),
+        days: any(named: 'days'),
+      ),
+    ).thenAnswer((_) async => 0);
     when(
       () => goalAgents.createGoalAgent(
         title: any(named: 'title'),
@@ -122,16 +132,12 @@ void main() {
 
   Future<String> accept(
     GoalSetupProposal proposal, {
-    String statement = 'I want the chicks to dive before the ice breaks up',
-    String why = 'Seeing them catch their own krill',
     String languageCode = 'en',
   }) => withClock(
     Clock.fixed(now),
     () => service.accept(
       sessionId: 'session-1',
       proposal: proposal,
-      statement: statement,
-      why: why,
       languageCode: languageCode,
     ),
   );
@@ -156,18 +162,33 @@ void main() {
     expect(GoalSetupService.goalIdOf('session-2'), isNot(agentId));
   });
 
-  test('writes the routine, the goal counted by it, why it matters, the '
-      'promise and the next step, in that order', () async {
-    expect(await accept(_proposal), agentId);
+  test('writes the habit, the goal counted by it, the days it was already '
+      'done on, why it matters, the promise and the next step, in that '
+      'order', () async {
+    final days = [DateTime(2027, 1, 4), DateTime(2027, 1, 5)];
+    final habit = GoalHabitProposal(
+      title: 'Diving lesson',
+      perWeek: 3,
+      days: days,
+    );
+    expect(await accept(_proposal.copyWith(habits: [habit])), agentId);
 
     final calls = verifyInOrder([
-      () => persistence.upsertEntityDefinition(captureAny()),
+      () => habits.ensureHabit(
+        habit,
+        newHabitId: captureAny(named: 'newHabitId'),
+      ),
       () => goalAgents.createGoalAgent(
         title: 'Teach the chicks to dive',
         statement: 'I want the chicks to dive before the ice breaks up',
         criteria: captureAny(named: 'criteria'),
         agentId: agentId,
         checkInsAreSubstance: false,
+      ),
+      () => habits.backfill(
+        agentId: agentId,
+        habitId: any(named: 'habitId'),
+        days: days,
       ),
       () => goals.createCharterEntry(
         agentId: agentId,
@@ -185,20 +206,58 @@ void main() {
         uuidV5Input: any(named: 'uuidV5Input'),
       ),
     ]);
-    final routine = calls[0].captured.single as HabitDefinition;
-    expect(routine.name, 'Diving lesson');
-    expect(routine.active, isTrue);
-    // A routine is an ordinary habit: it has no cue.
-    expect(routine.cue, isNull);
     expect(
       calls[1].captured.single,
-      GoalCriterion.habit(
-        criterionId: 'routine',
-        habitId: routine.id,
-        window: const GoalWindow.calendarWeek(),
-        targetCount: 3,
+      goalWeeklyHabit(calls[0].captured.single as String, 3),
+    );
+  });
+
+  test('every habit is counted, one the user has by its own id, and two '
+      'that turn out to be one are counted once', () async {
+    await accept(
+      _proposal.copyWith(
+        habits: const [
+          GoalHabitProposal(title: 'Diving lesson', perWeek: 3),
+          GoalHabitProposal(title: 'PR a day', perWeek: 7, habitId: 'mine'),
+          GoalHabitProposal(title: 'Pull request', perWeek: 5, habitId: 'mine'),
+        ],
       ),
     );
+
+    final criteria = (created().$1 as GoalCriterionAllOf).criteria
+        .cast<GoalCriterionHabit>();
+    expect(criteria.map((c) => c.targetCount), [3, 7]);
+    expect(criteria.last, goalWeeklyHabit('mine', 7));
+    verify(
+      () => habits.backfill(
+        agentId: agentId,
+        habitId: 'mine',
+        days: any(named: 'days'),
+      ),
+    ).called(1);
+  });
+
+  test('a habit the user picked that is gone since is made anew', () async {
+    when(
+      () => habits.ensureHabit(
+        any(
+          that: isA<GoalHabitProposal>().having((h) => h.habitId, 'id', 'gone'),
+        ),
+        newHabitId: any(named: 'newHabitId'),
+      ),
+    ).thenAnswer((_) async => null);
+
+    await accept(
+      _proposal.copyWith(
+        habits: const [
+          GoalHabitProposal(title: 'PR a day', perWeek: 7, habitId: 'gone'),
+        ],
+      ),
+    );
+
+    final only = created().$1 as GoalCriterionHabit;
+    expect(only.targetCount, 7);
+    expect(only.habitId, isNot('gone'));
   });
 
   PlannerKnowledgeEntity kept(String key) => AgentDomainEntity.plannerKnowledge(
@@ -246,18 +305,7 @@ void main() {
     direction: direction,
   );
 
-  for (final isMedicine in [true, false]) {
-    test('the routine is written as a medicine: $isMedicine', () async {
-      await accept(_proposal.copyWith(routineIsMedicine: isMedicine));
-
-      final habit = verify(
-        () => persistence.upsertEntityDefinition(captureAny()),
-      ).captured.whereType<HabitDefinition>().first;
-      expect(habit.isMedicine, isMedicine);
-    });
-  }
-
-  test('a target is counted beside the routine, in a shape the goal form '
+  test('a target is counted beside the habit, in a shape the goal form '
       'can edit', () async {
     await accept(
       _proposal.copyWith(
@@ -316,7 +364,7 @@ void main() {
   test('a single target is the goal; one without a number counts '
       'nothing', () async {
     stubKnowledge([]);
-    final bare = _proposal.copyWith(routine: '', routinePerWeek: 0);
+    final bare = _proposal.copyWith(habits: []);
     await accept(
       bare.copyWith(
         measurements: const [
@@ -456,11 +504,11 @@ void main() {
     });
   });
 
-  test('a goal without a routine is kept alive by a short check-in a week, '
+  test('a goal without a habit is kept alive by a short check-in a week, '
       'and writes no habit', () async {
-    await accept(_proposal.copyWith(routine: '', routinePerWeek: 0));
+    await accept(_proposal.copyWith(habits: []));
 
-    verifyNever(() => persistence.upsertEntityDefinition(any()));
+    verifyZeroInteractions(habits);
     expect(created(), (
       const GoalCriterion.checkInTime(
         criterionId: 'check-in-time',
@@ -475,9 +523,11 @@ void main() {
   test('the goal alone writes nothing else, and an empty statement falls '
       'back to the title', () async {
     await accept(
-      const GoalSetupProposal(title: 'Reach the far colony'),
-      statement: '  ',
-      why: ' ',
+      const GoalSetupProposal(
+        title: 'Reach the far colony',
+        about: '  ',
+        why: ' ',
+      ),
     );
 
     verify(
@@ -528,7 +578,15 @@ void main() {
 
     expect(await accept(_proposal), agentId);
 
-    verifyNever(() => persistence.upsertEntityDefinition(any()));
+    // The same habit is asked for under the same id, so none is doubled, and
+    // days a first try did not reach are still written.
+    verify(
+      () => habits.backfill(
+        agentId: agentId,
+        habitId: any(named: 'habitId'),
+        days: any(named: 'days'),
+      ),
+    ).called(1);
     verifyNever(
       () => goalAgents.createGoalAgent(
         title: any(named: 'title'),
@@ -561,25 +619,33 @@ void main() {
     ).called(1);
   });
 
-  test('a routine an earlier try left behind is counted, not written over: '
-      'it may have been marked as a medicine since', () async {
-    when(
-      () => journalDb.getHabitByIdForIntegrity(any()),
-    ).thenAnswer((_) async => habitFlossing.copyWith(isMedicine: true));
+  test('a second try asks for each habit under the id the first one '
+      'used', () async {
+    await accept(_proposal);
+    await accept(_proposal);
 
-    expect(await accept(_proposal), agentId);
-
-    verifyNever(() => persistence.upsertEntityDefinition(any()));
-    final criteria = verify(
-      () => goalAgents.createGoalAgent(
-        title: any(named: 'title'),
-        statement: any(named: 'statement'),
-        criteria: captureAny(named: 'criteria'),
-        agentId: any(named: 'agentId'),
-        checkInsAreSubstance: any(named: 'checkInsAreSubstance'),
+    final ids = verify(
+      () => habits.ensureHabit(
+        any(),
+        newHabitId: captureAny(named: 'newHabitId'),
       ),
-    ).captured.single;
-    expect(criteria, isA<GoalCriterionHabit>());
+    ).captured;
+    expect(ids, hasLength(2));
+    expect(ids.first, ids.last);
+  });
+
+  test('days that could not be written fail the accept, so it can be tried '
+      'again', () async {
+    when(
+      () => habits.backfill(
+        agentId: any(named: 'agentId'),
+        habitId: any(named: 'habitId'),
+        days: any(named: 'days'),
+      ),
+    ).thenThrow(StateError('A day of the habit was not saved'));
+
+    await expectLater(accept(_proposal), throwsStateError);
+    verifyNever(() => promises.promiseOf(any()));
   });
 
   test('a goal that already has its first task gets no second one', () async {

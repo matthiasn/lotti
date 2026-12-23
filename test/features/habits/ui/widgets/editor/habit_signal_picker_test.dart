@@ -17,6 +17,9 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     Set<(HabitSignalKind, String)> selected = const {},
+    String? title,
+    String? help,
+    bool offersHealth = true,
   }) async {
     toggles.clear();
     tester.view.physicalSize = const Size(800, 1600);
@@ -26,6 +29,9 @@ void main() {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         HabitSignalPicker(
+          title: title,
+          help: help,
+          offersHealth: offersHealth,
           measurables: [
             water,
             measurableHydration.copyWith(id: 'hydration'),
@@ -61,6 +67,22 @@ void main() {
     );
     expect(find.text('Workouts'), findsOneWidget);
     expect(find.text('running'), findsOneWidget);
+  });
+
+  testWidgets('can be asked for measurables alone, saying what for', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      title: 'What may I read?',
+      help: 'Only what you pick is sent.',
+      offersHealth: false,
+    );
+
+    expect(find.text('What may I read?'), findsOneWidget);
+    expect(find.text('Only what you pick is sent.'), findsOneWidget);
+    expect(find.text('Water'), findsOneWidget);
+    expect(find.text('Health data'), findsNothing);
   });
 
   testWidgets('toggling reports selection both ways and mirrors locally', (

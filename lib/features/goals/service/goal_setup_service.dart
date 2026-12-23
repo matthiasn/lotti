@@ -1,26 +1,25 @@
 import 'dart:ui';
 
-import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
-import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
-import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_service.dart';
 import 'package:lotti/features/agents/service/agent_service.dart';
 import 'package:lotti/features/goals/logic/goal_setup_words.dart';
+import 'package:lotti/features/goals/model/goal_habit_proposal.dart';
 import 'package:lotti/features/goals/repository/goal_repository.dart';
 import 'package:lotti/features/goals/repository/goal_task_repository.dart';
 import 'package:lotti/features/goals/service/goal_agent_service.dart';
+import 'package:lotti/features/goals/service/goal_habit_proposal_service.dart';
 import 'package:lotti/features/goals/service/goal_mirror_service.dart';
 import 'package:lotti/features/goals/service/goal_next_step_service.dart';
 import 'package:lotti/features/goals/service/goal_promise_service.dart';
+import 'package:lotti/features/goals/service/goal_revision_apply.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
 import 'package:lotti/l10n/app_localizations.dart';
-import 'package:lotti/logic/persistence_logic.dart';
 import 'package:uuid/uuid.dart';
 
 /// Minutes of check-in a week that keep a goal without a routine alive:
@@ -37,9 +36,8 @@ class GoalSetupService {
     required this._goalTasks,
     required this._nextSteps,
     required this._promises,
-    required this._persistence,
+    required this._habits,
     required this._knowledge,
-    required this._journalDb,
   });
 
   final AgentService _agents;
@@ -49,9 +47,8 @@ class GoalSetupService {
   final GoalTaskRepository _goalTasks;
   final GoalNextStepService _nextSteps;
   final GoalPromiseService _promises;
-  final PersistenceLogic _persistence;
+  final GoalHabitProposalService _habits;
   final AgentKnowledgeService _knowledge;
-  final JournalDb _journalDb;
 
   static const _uuid = Uuid();
 
@@ -63,13 +60,14 @@ class GoalSetupService {
 
   /// Writes [proposal] and answers the new goal's agent id.
   ///
-  /// In order: the routine's habit, the goal (counted by the routine and by
-  /// each measurement with a target, else by a short check-in a week), [why]
-  /// as the first words of what the goal is for, the promise, the next step
-  /// as a task, and what the proposal left out as words the coach keeps. Every id comes from
-  /// [sessionId] and each part is written only where it is missing, so
-  /// calling this again after a failure finishes the same goal instead of
-  /// starting a second one. [statement] is what the user said they want.
+  /// In order: the habits, made or taken from those the user has, the goal
+  /// (counted by them and by each measurement with a target, else by a short
+  /// check-in a week), the days the habits were already done on, why the goal
+  /// matters as the first words of what it is for, the promise, the next step
+  /// as a task, and what the proposal left out as words the coach keeps.
+  /// Every id comes from [sessionId] and each part is written only where it is
+  /// missing, so calling this again after a failure finishes the same goal
+  /// instead of starting a second one.
   ///
   /// Throws a [StateError] when a part was refused without an error of its
   /// own, so the caller never reports a goal whose words or next step are
@@ -77,43 +75,21 @@ class GoalSetupService {
   Future<String> accept({
     required String sessionId,
     required GoalSetupProposal proposal,
-    required String statement,
-    required String why,
     required String languageCode,
   }) async {
     final agentId = goalIdOf(sessionId);
+    final habits = <String, GoalHabitProposal>{};
+    for (final (index, habit) in proposal.habits.indexed) {
+      final id = await _ensureHabit(habit, _id(sessionId, 'habit-$index'));
+      // Two of them linked to one habit are that habit, counted once.
+      habits.putIfAbsent(id, () => habit);
+    }
     if (await _agents.getAgent(agentId) == null) {
-      final counted = <GoalCriterion>[];
-      if (proposal.hasRoutine) {
-        final habitId = _id(sessionId, 'routine');
-        // One an earlier try left behind may have been edited since.
-        if (await _journalDb.getHabitByIdForIntegrity(habitId) == null) {
-          final now = clock.now();
-          await _persistence.upsertEntityDefinition(
-            HabitDefinition(
-              id: habitId,
-              name: proposal.routine,
-              description: '',
-              createdAt: now,
-              updatedAt: now,
-              vectorClock: null,
-              habitSchedule: const HabitSchedule.daily(requiredCompletions: 1),
-              active: true,
-              private: false,
-              isMedicine: proposal.routineIsMedicine,
-            ),
-          );
-        }
-        counted.add(
-          GoalCriterion.habit(
-            criterionId: 'routine',
-            habitId: habitId,
-            window: const GoalWindow.calendarWeek(),
-            targetCount: proposal.routinePerWeek,
-          ),
-        );
-      }
-      counted.addAll(proposal.measurements.expand(_metrics));
+      final counted = <GoalCriterion>[
+        for (final MapEntry(key: id, value: habit) in habits.entries)
+          goalWeeklyHabit(id, habit.perWeek),
+        ...proposal.measurements.expand(_metrics),
+      ];
       final criterion = switch (counted) {
         [] => const GoalCriterion.checkInTime(
           criterionId: 'check-in-time',
@@ -130,9 +106,11 @@ class GoalSetupService {
       await _goalAgents.createGoalAgent(
         agentId: agentId,
         title: proposal.title,
-        statement: statement.trim().isEmpty ? proposal.title : statement.trim(),
+        statement: proposal.about.trim().isEmpty
+            ? proposal.title
+            : proposal.about.trim(),
         criteria: criterion,
-        checkInsAreSubstance: !proposal.hasRoutine,
+        checkInsAreSubstance: habits.isEmpty,
       );
     }
     // The agent is written before its journal row, and that row can fail
@@ -141,10 +119,16 @@ class GoalSetupService {
     if (await _goals.getGoalForAgent(agentId) == null) {
       await _mirror?.mirrorHead(agentId);
     }
-    if (why.trim().isNotEmpty &&
+    for (final MapEntry(key: id, value: habit) in habits.entries) {
+      await _habits.backfill(agentId: agentId, habitId: id, days: habit.days);
+    }
+    if (proposal.why.trim().isNotEmpty &&
         (await _goals.charterEntries(agentId)).isEmpty) {
       _landed(
-        await _goals.createCharterEntry(agentId: agentId, text: why),
+        await _goals.createCharterEntry(
+          agentId: agentId,
+          text: proposal.why,
+        ),
         'what the goal is for',
       );
     }
@@ -212,6 +196,15 @@ class GoalSetupService {
     }
     return agentId;
   }
+
+  /// The habit [proposal] means. One the user picked that is gone since is
+  /// made anew: the goal they said yes to asks for it.
+  Future<String> _ensureHabit(GoalHabitProposal proposal, String id) async =>
+      await _habits.ensureHabit(proposal, newHabitId: id) ??
+      _landed(
+        await _habits.ensureHabit(proposal.unlinked(), newHabitId: id),
+        'a habit',
+      );
 
   /// The criteria of [measurement]: none without a target, two for a blood
   /// pressure with both numbers. Shaped as the goal form shapes them, so a

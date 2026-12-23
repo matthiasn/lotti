@@ -50,6 +50,7 @@ import 'package:lotti/features/habits/ui/sheets/habit_completion_sheet.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/apple_medications.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -331,6 +332,8 @@ Future<void> _capture(
   required ScreenshotDevice device,
   required Brightness brightness,
   Locale? locale,
+  AppleMedications medications = const AppleMedications(),
+  Future<void> Function()? then,
 }) async {
   applyScreenshotDevice(tester, device);
   final cache = MockEntitiesCacheService();
@@ -373,11 +376,13 @@ Future<void> _capture(
             ),
             workoutTypesProvider.overrideWith((ref) async => const []),
             navServiceProvider.overrideWithValue(nav),
+            appleMedicationsProvider.overrideWithValue(medications),
           ],
         ),
       ),
     );
     await settleFrames(tester, 30);
+    await then?.call();
   });
   await captureScreenshot(tester, name, subdir: _subdir);
 }
@@ -437,6 +442,43 @@ void main() {
             ? const ScreenshotDevice('pro', Size(402, 1500), 2)
             : device,
         brightness: Brightness.dark,
+      );
+    });
+    testWidgets('$viewport medicines from Apple Health — dark', (tester) async {
+      final medications = MockAppleMedications();
+      when(medications.isSupported).thenAnswer((_) async => true);
+      when(medications.shared).thenAnswer(
+        (_) async => const [
+          AppleMedication(id: 'krill', name: 'Krill oil', dose: 2, unit: 'mL'),
+          AppleMedication(id: 'kelp', name: 'Kelp tablet', dose: 1),
+          AppleMedication(id: 'ice', name: 'Ice mint', dose: 1),
+        ],
+      );
+      await _capture(
+        tester,
+        page: HabitEditorPage(habitId: _tablet.id),
+        name: 'medicines_${viewport}_dark',
+        device: device,
+        brightness: Brightness.dark,
+        medications: medications,
+        then: () async {
+          final row = find.byKey(
+            const ValueKey('habit-signal-medications-row'),
+          );
+          await tester.ensureVisible(row);
+          await settleFrames(tester, 5);
+          await tester.tap(row);
+          await settleFrames(tester, 30);
+          for (final id in ['krill', 'kelp']) {
+            await tester.tap(find.byKey(ValueKey('medication-$id')));
+            await settleFrames(tester, 5);
+          }
+          expect(find.byKey(const ValueKey('medication-dose-krill')), findsOne);
+          expect(
+            find.byKey(const ValueKey('medication-dose-ice')),
+            findsNothing,
+          );
+        },
       );
     });
     testWidgets('$viewport tablet sheet — dark', (tester) async {

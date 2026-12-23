@@ -15,6 +15,7 @@ import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
+import 'package:lotti/classes/goal_data.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_trigger_tokens.dart';
@@ -29,6 +30,7 @@ import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_reader.dart';
+import 'package:lotti/features/goals/model/goal_habit_proposal.dart';
 import 'package:lotti/features/goals/repository/goal_task_repository.dart';
 import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
 import 'package:lotti/features/goals/runtime/goal_runtime_maintenance.dart';
@@ -36,8 +38,10 @@ import 'package:lotti/features/goals/service/goal_agent_service.dart';
 import 'package:lotti/features/goals/service/goal_chat_service.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
+import 'package:lotti/features/goals/service/goal_habit_proposal_service.dart';
 import 'package:lotti/features/goals/service/goal_off_track_alert_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_habit_proposal_providers.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/sync/goal_signal_sync_dispatcher.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
@@ -1240,6 +1244,7 @@ void main() {
           goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
           goalNextStepServiceProvider.overrideWithValue(null),
           goalHabitCompletionServiceProvider.overrideWithValue(habits),
+          goalHabitProposalServiceProvider.overrideWithValue(null),
         ]),
       );
       addTearDown(withJournal.dispose);
@@ -1263,6 +1268,109 @@ void main() {
         upserted.whereType<ChangeDecisionEntity>().single.verdict,
         ChangeDecisionVerdict.confirmed,
       );
+    });
+
+    test('an accepted habit is written by the shared service, and the goal '
+        'listens to it from then on', () async {
+      registerFallbackValue(const GoalHabitProposal(title: 'x'));
+      final habits = MockGoalHabitProposalService();
+      final goals = MockGoalRepository();
+      final at = DateTime(2026);
+      when(() => goals.getGoalForAgent(agentId)).thenAnswer(
+        (_) async => GoalEntry(
+          meta: Metadata(
+            id: 'goal-row',
+            createdAt: at,
+            updatedAt: at,
+            dateFrom: at,
+            dateTo: at,
+          ),
+          data: const GoalData(
+            title: 'Ship it',
+            statement: 'Ship it',
+            criteria: GoalCriterion.checkInTime(
+              criterionId: 'time',
+              window: GoalWindow.calendarWeek(),
+              aggregation: GoalAggregation.sum,
+              targetMinutes: 10,
+            ),
+            specVersion: 1,
+            specVersionId: 'v1',
+          ),
+        ),
+      );
+      when(
+        () => habits.resolved(any()),
+      ).thenAnswer(
+        (invocation) async =>
+            invocation.positionalArguments.single as GoalHabitProposal,
+      );
+      when(
+        () => habits.apply(
+          agentId: any(named: 'agentId'),
+          proposal: any(named: 'proposal'),
+          newHabitId: any(named: 'newHabitId'),
+          categoryId: any(named: 'categoryId'),
+          private: any(named: 'private'),
+        ),
+      ).thenAnswer((_) async => const GoalHabitApplied(habitId: 'pr'));
+      final withJournal = ProviderContainer(
+        overrides: withServiceOverrides([
+          ...baseOverrides,
+          goalRepositoryProvider.overrideWithValue(goals),
+          goalNextStepServiceProvider.overrideWithValue(null),
+          goalHabitCompletionServiceProvider.overrideWithValue(
+            MockGoalHabitCompletionService(),
+          ),
+          goalHabitProposalServiceProvider.overrideWithValue(habits),
+        ]),
+      );
+      addTearDown(withJournal.dispose);
+      final proposed = changeSet.copyWith(
+        items: const [
+          ChangeItem(
+            toolName: GoalAgentToolNames.proposeGoalHabit,
+            args: {'title': 'Open a PR', 'perWeek': 7},
+            humanSummary: 'Habit: Open a PR',
+          ),
+        ],
+      );
+      when(() => repository.getEntity('cs-habit')).thenAnswer(
+        (_) async =>
+            upserted.whereType<ChangeSetEntity>().lastOrNull ?? proposed,
+      );
+      when(
+        () => repository.getEntity(goalSpecHeadId(agentId)),
+      ).thenAnswer((_) async => null);
+
+      final result = await withJournal
+          .read(goalChangeSetConfirmationServiceProvider)
+          .confirmItem(
+            proposed,
+            0,
+            choices: const GoalHabitProposal(
+              title: 'Open a PR',
+              perWeek: 5,
+              habitId: 'pr',
+            ).toChoices(),
+          );
+
+      expect(result.success, isTrue, reason: result.errorMessage ?? '');
+      final applied =
+          verify(
+                () => habits.apply(
+                  agentId: agentId,
+                  proposal: captureAny(named: 'proposal'),
+                  newHabitId: any(named: 'newHabitId'),
+                  categoryId: any(named: 'categoryId'),
+                  private: any(named: 'private'),
+                ),
+              ).captured.single
+              as GoalHabitProposal;
+      // As the user left it, not as it was proposed.
+      expect((applied.habitId, applied.perWeek), ('pr', 5));
+      // Its new criteria are read back for the signals to listen to.
+      verify(() => repository.getEntity(goalSpecHeadId(agentId))).called(1);
     });
 
     test('without a journal stack the proposal is not settled: nothing is '

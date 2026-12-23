@@ -46,6 +46,7 @@ import 'package:lotti/features/goals/service/goal_mirror_service.dart';
 import 'package:lotti/features/goals/service/goal_next_step_service.dart';
 import 'package:lotti/features/goals/service/goal_off_track_alert_service.dart';
 import 'package:lotti/features/goals/service/goal_spec_revision_service.dart';
+import 'package:lotti/features/goals/state/goal_habit_proposal_providers.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/sync/goal_signal_sync_dispatcher.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
@@ -513,8 +514,8 @@ final goalSpecRevisionServiceProvider = Provider<GoalSpecRevisionService>(
 
 /// Goal-scoped confirmation service: accepting a revision proposal mints
 /// the new spec version and moves the head via [GoalToolDispatcher];
-/// rejection only records the decision. After a confirmed revision the
-/// runtime re-registers the goal's signal subscriptions — the criteria
+/// rejection only records the decision. After a confirmed revision or habit
+/// the runtime re-registers the goal's signal subscriptions — the criteria
 /// may now reference different signals.
 final goalChangeSetConfirmationServiceProvider =
     Provider<ChangeSetConfirmationService>(
@@ -523,7 +524,8 @@ final goalChangeSetConfirmationServiceProvider =
         toolDispatcher: GoalToolDispatcher(
           revisionService: ref.watch(goalSpecRevisionServiceProvider),
           nextStepService: ref.watch(goalNextStepServiceProvider),
-          // Absent without a journal stack, like the next-step service.
+          habitProposalService: ref.watch(goalHabitProposalServiceProvider),
+          goalRepository: ref.watch(goalRepositoryProvider),
           habitCompletionService: ref.watch(goalRepositoryProvider) == null
               ? null
               : ref.watch(goalHabitCompletionServiceProvider),
@@ -532,7 +534,7 @@ final goalChangeSetConfirmationServiceProvider =
         domainLogger: ref.watch(domainLoggerProvider),
         onConfirmedDecision:
             ({required changeSet, required item, required decision}) async {
-              if (!GoalAgentToolNames.isGoalRevisionProposal(item.toolName)) {
+              if (!GoalAgentToolNames.changesSpec(item.toolName)) {
                 return;
               }
               final repository = ref.read(agentRepositoryProvider);
@@ -543,9 +545,8 @@ final goalChangeSetConfirmationServiceProvider =
                   ? await repository.getEntity(head.versionId)
                   : null;
               if (version is! GoalSpecVersionEntity) {
-                // A confirmed revision whose head/version cannot be read
-                // back leaves the runtime subscribed to the OLD criteria
-                // until restart — visible, not silent.
+                // The runtime stays subscribed to the OLD criteria until
+                // restart: visible, not silent.
                 ref
                     .read(domainLoggerProvider)
                     .error(

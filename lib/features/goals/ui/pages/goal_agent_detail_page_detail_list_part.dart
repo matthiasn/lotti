@@ -48,8 +48,18 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       :checkInsCard,
     ) = inputs;
     final canReflect = isActive && spec != null;
+    // What the goal counts was agreed only days ago: nothing in it can be
+    // behind yet, and what is empty waits until there is something to show.
+    final isNew =
+        spec != null &&
+        clock.now().difference(spec.createdAt) < const Duration(days: 7);
     final thisWeek =
         progress != null &&
+            !(isNew &&
+                progress.compactWindow.every(
+                  (day) => day == DayMarkState.none,
+                ) &&
+                assessments.isEmpty) &&
             GoalThisWeekCard.shouldShow(progress, canReflect: canReflect)
         ? GoalThisWeekCard(
             progress: progress,
@@ -109,18 +119,17 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
         // reappear on exactly the surfaces still displaying a summary.
         hasStandingAssessment: hasStandingAssessment,
       ),
-      SizedBox(height: tokens.spacing.cardItemSpacing),
       // A goal a newer version measures in a way this one cannot read
       // (ADR 0145): said once, at the top, because everything under it is
       // incomplete — no fresh read, no edit, a dimension missing.
       if (spec != null && goalCriterionHasUnsupported(spec.criteria)) ...[
+        SizedBox(height: tokens.spacing.cardItemSpacing),
         DesignSystemInlineCallout(
           key: const ValueKey('goal-unsupported-criterion-callout'),
           icon: LottiIcons.info,
           title: context.messages.goalUnsupportedCriterionTitle,
           text: context.messages.goalUnsupportedCriterionBody,
         ),
-        SizedBox(height: tokens.spacing.cardItemSpacing),
       ],
       // The hero stack: the agent's narrative above the deterministic
       // week — the two answers to "how is this going" — each at the
@@ -152,12 +161,6 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       // What the user does when the goal gets hard (ADR 0195), under the
       // step it protects.
       GoalPromiseCard(agentId: agentId, editable: isActive),
-      // What the goal is FOR, in the user's words (ADR 0140) — under the
-      // read it shapes, so the agent's answer still leads the page.
-      GoalCharterCard(agentId: agentId, editable: isActive),
-      // What the agent learned from the user (ADR 0057) — beside what the
-      // user wrote the goal is for, and only once there is something.
-      GoalKnowledgeSection(agentId: agentId),
       // Every active banner remains reachable here, uncapped. The shell
       // rotates one slot; this goal-owned surface does not. Banners are an
       // interaction channel, not a replacement for the standing report.
@@ -201,6 +204,7 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
         KeyedSubtree(
           key: _progressSectionKey,
           child: GoalProgressCard(
+            isNew: isNew,
             progress: progress,
             assessments: assessments,
             specVersionId: spec?.id,
@@ -257,7 +261,8 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       if (!rangeFailed &&
           progress != null &&
           progress.dimensionCount == 1 &&
-          progress.habits.any((habit) => !habit.isMedicine)) ...[
+          progress.habits.any((habit) => !habit.isMedicine) &&
+          !(isNew && progress.habits.single.successesInWindow == 0)) ...[
         SizedBox(height: tokens.spacing.cardItemSpacing),
         HabitsChartCard(
           habitIds: {for (final habit in progress.habits) habit.habitId},
@@ -266,6 +271,12 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
           showTimeSpanPicker: false,
         ),
       ],
+      // What the goal is FOR, in the user's words (ADR 0140) — under what
+      // it counts, which is what the page is opened for.
+      GoalCharterCard(agentId: agentId, editable: isActive),
+      // What the agent learned from the user (ADR 0057) — beside what the
+      // user wrote the goal is for, and only once there is something.
+      GoalKnowledgeSection(agentId: agentId),
       // Daily reflections deliberately do NOT get a main-column card:
       // they live in the check-ins rail (the flyout on desktop, the
       // check-ins section on phones), where each one is a tight single row.

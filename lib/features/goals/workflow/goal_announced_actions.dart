@@ -23,6 +23,7 @@ const List<String> goalAnnounceableToolNames = [
   GoalAgentToolNames.askGoalQuestion,
   GoalAgentToolNames.proposeGoalNextStep,
   GoalAgentToolNames.proposeGoalHabitDone,
+  GoalAgentToolNames.proposeGoalHabit,
 ];
 
 /// A new banner is either a created ad or a rerun of a retired one, so a

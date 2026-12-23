@@ -115,23 +115,19 @@ void main() {
     verifyZeroInteractions(service);
   });
 
-  testWidgets('with no task it invites one, and adding opens the new task', (
+  testWidgets('a goal that never had a task has no card', (tester) async {
+    await pump(tester, tasks: (_) => const []);
+
+    expect(find.byKey(const ValueKey('goal-next-step-card')), findsNothing);
+  });
+
+  testWidgets('with every task done, adding opens the new task', (
     tester,
   ) async {
     when(
       () => service.add(agentId: _agentId),
     ).thenAnswer((_) async => goalTestTask('new'));
-    await pump(tester, tasks: (_) => const []);
-
-    expect(
-      find.text(
-        'No next step yet. One small thing you can do this week keeps a '
-        'goal moving.',
-      ),
-      findsOneWidget,
-    );
-    // The header's add is for a goal that already has a step.
-    expect(find.byKey(const ValueKey('goal-next-step-add')), findsNothing);
+    await pump(tester, tasks: (_) => [routes]);
 
     await tester.tap(find.byKey(const ValueKey('goal-next-step-empty-cta')));
     await tester.pumpAndSettle();
@@ -152,20 +148,6 @@ void main() {
     expect(find.text('1 done'), findsNothing);
   });
 
-  testWidgets('the header adds another task beside an open next step', (
-    tester,
-  ) async {
-    when(
-      () => service.add(agentId: _agentId),
-    ).thenAnswer((_) async => goalTestTask('second'));
-    await pump(tester, tasks: (_) => [shoes]);
-
-    await tester.tap(find.byKey(const ValueKey('goal-next-step-add')));
-    await tester.pumpAndSettle();
-
-    expect(opened, ['/tasks/second']);
-  });
-
   for (final withService in [true, false]) {
     testWidgets(
       'a task that was not created says so and opens nothing '
@@ -174,7 +156,7 @@ void main() {
         when(
           () => service.add(agentId: _agentId),
         ).thenAnswer((_) async => null);
-        await pump(tester, tasks: (_) => const [], withService: withService);
+        await pump(tester, tasks: (_) => [routes], withService: withService);
 
         await tester.tap(
           find.byKey(const ValueKey('goal-next-step-empty-cta')),
@@ -193,7 +175,7 @@ void main() {
     when(
       () => service.add(agentId: _agentId),
     ).thenThrow(StateError('the goal could not be read'));
-    await pump(tester, tasks: (_) => const []);
+    await pump(tester, tasks: (_) => [routes]);
 
     await tester.tap(find.byKey(const ValueKey('goal-next-step-empty-cta')));
     await tester.pump();
@@ -210,7 +192,6 @@ void main() {
     ) async {
       await pump(tester, tasks: (_) => [shoes], editable: false);
 
-      expect(find.byKey(const ValueKey('goal-next-step-add')), findsNothing);
       await tester.tap(find.text('Buy running shoes'));
       expect(opened, ['/tasks/shoes']);
     });

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_health_data_types.dart';
@@ -63,6 +64,52 @@ void main() {
       ]);
 
       expect(requests, {GoalHealthDataTypes.steps});
+    });
+
+    test('adds what checks off the habits the goal counts, medicines '
+        'included, and no other habit', () {
+      final base = DateTime(2026);
+      HabitDefinition habit(String id, AutoCompleteRule rule) =>
+          HabitDefinition(
+            id: id,
+            createdAt: base,
+            updatedAt: base,
+            name: id,
+            description: '',
+            habitSchedule: const HabitSchedule.daily(requiredCompletions: 1),
+            vectorClock: null,
+            active: true,
+            private: false,
+            autoCompleteRule: rule,
+          );
+      final requests = GoalHealthRefreshService.importRequestsFor(
+        const [
+          GoalCriterion.habit(
+            criterionId: 'pills',
+            habitId: 'pills',
+            window: GoalWindow.rollingDays(count: 7),
+            targetCount: 7,
+          ),
+        ],
+        habits: [
+          habit(
+            'pills',
+            const AutoCompleteRule.health(
+              dataType: 'Medication.krill',
+              minimum: 1,
+            ),
+          ),
+          habit(
+            'walk',
+            const AutoCompleteRule.health(
+              dataType: GoalHealthDataTypes.steps,
+              minimum: 5000,
+            ),
+          ),
+        ],
+      );
+
+      expect(requests, {'Medication.krill'});
     });
 
     test('collapses the blood-pressure pair onto one composite request', () {

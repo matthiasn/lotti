@@ -1,26 +1,35 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/state/voice_auto_send_controller.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/companion_report_layout.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_error_message.dart';
 import 'package:lotti/features/agents/ui/chat/dictation_review.dart';
+import 'package:lotti/features/agents/ui/chat/voice_auto_send_toggle.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
+import 'package:lotti/features/dashboards/ui/pages/measurables/measurables_page.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_habit_words.dart';
 import 'package:lotti/features/goals/logic/goal_setup_words.dart';
+import 'package:lotti/features/goals/model/goal_setup_input.dart';
 import 'package:lotti/features/goals/state/goal_setup_controller.dart';
 import 'package:lotti/features/goals/ui/coach_session_voice.dart';
 import 'package:lotti/features/goals/ui/goal_privacy_line.dart';
 import 'package:lotti/features/goals/ui/setup/goal_setup_proposal.dart';
+import 'package:lotti/features/habits/model/habit_form_mapping.dart';
+import 'package:lotti/features/habits/ui/widgets/editor/habit_signal_picker.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
 import 'package:lotti/l10n/app_localizations.dart';
@@ -28,6 +37,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/goal_routes.dart';
+import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The utterance the coach speaks a setup session under: her mouth and the
@@ -41,10 +51,8 @@ const String goalSetupSoundSettingsKey = coachSessionSoundSettingsKey;
 /// wrong, or the proposal's opening line.
 String goalSetupLine(AppLocalizations messages, GoalSetupState state) =>
     switch (state.step) {
-      GoalSetupStep.want => messages.goalSetupQuestionWant,
-      GoalSetupStep.best => messages.goalSetupQuestionBest,
-      GoalSetupStep.firstStep => messages.goalSetupQuestionStep,
-      GoalSetupStep.hardDays => messages.goalSetupQuestionHard,
+      GoalSetupStep.asking => state.question ?? messages.goalSetupQuestionWant,
+      GoalSetupStep.following => messages.goalSetupNextThinking,
       GoalSetupStep.thinking => messages.goalSetupThinking,
       GoalSetupStep.failed =>
         state.failure == GoalSetupFailure.noModel
@@ -56,26 +64,35 @@ String goalSetupLine(AppLocalizations messages, GoalSetupState state) =>
     };
 
 /// What the coach says aloud at [state]: [goalSetupLine], and on the proposal
-/// first what she understood to watch, with its numbers, what she left out, and
-/// the caution about medicine in full. The question comes last, since it wants the answer.
+/// first the habits with how often and the days already done, what she
+/// understood to watch, with its numbers, what she only remembers, and the
+/// caution about medicine in full. The question comes last, since it wants the answer.
 String goalSetupSpokenLine(AppLocalizations messages, GoalSetupState state) {
   final line = goalSetupLine(messages, state);
   final proposal = state.proposal;
   if (proposal == null) return line;
   return [
+    if (proposal.habits.isNotEmpty) '${messages.goalSetupHabits}.',
+    for (final habit in proposal.habits)
+      '${[
+        habit.title,
+        if (habit.perWeek > 0) goalHabitCadence(messages, habit.perWeek),
+        if (habit.days.isNotEmpty) messages.goalHabitDaysDone(habit.days.length),
+      ].join(', ')}.',
     if (proposal.measurements.isNotEmpty) '${messages.goalSetupPartWatch}.',
     for (final measurement in proposal.measurements)
       '${goalSetupMeasurementText(messages, measurement, spoken: true)}.',
     if (proposal.notIncluded.isNotEmpty)
-      '${messages.goalSetupNotIncluded}: ${proposal.notIncluded.join(', ')}.',
+      '${messages.goalSetupAlsoRemember}: ${proposal.notIncluded.join(', ')}.',
     if (proposal.changesMedicine) messages.goalSetupMedicineCaution,
     line,
   ].join(' ');
 }
 
-/// A new goal as a short talk with the coach: four questions, one at a
-/// time, answered by voice or by typing, then her proposal to accept or
-/// change part by part. Nothing is written before *Yes, start*.
+/// A new goal as a short talk with the coach: what the user wants, then the
+/// questions that follow from it, answered by voice or by typing, then her
+/// proposal to accept or change part by part. *That's all* goes to the
+/// proposal at any point. Nothing is written before *Yes, start*.
 ///
 /// She says each line aloud while Sound is on and a voice is set up; the
 /// microphone, an answer or Stop ends her voice at once. With a screen
@@ -148,6 +165,12 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
             _ownsRecording = false;
           });
           Future.microtask(_recorder.clearResult);
+          // Only the finished transcript ends up here, and once: the take is
+          // let go of above. A correction to decide on is read first.
+          if ((ref.read(voiceAutoSendProvider).value ?? false) &&
+              _review.pending.isEmpty) {
+            _send();
+          }
           return;
         }
         // Back to idle with nothing to show: cancelled, or silence.
@@ -164,7 +187,10 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
           _leave(goalDetailPath(agentId));
           return;
         }
-        if (previous?.step == next.step) return;
+        if (previous?.step == next.step &&
+            previous?.turns.length == next.turns.length) {
+          return;
+        }
         // A take belongs to the question it was started on; its words must
         // not land in the next field.
         if (_ownsRecording) {
@@ -174,8 +200,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
         // Her line belongs to the question it was said for.
         stopVoice();
         // A question's field opens on what was answered to it before.
-        final question = next.question;
-        _text.text = question == null ? '' : next.answers[question];
+        _text.text = next.draft;
         _text.selection = TextSelection.collapsed(offset: _text.text.length);
         setState(() {
           _heard = false;
@@ -221,12 +246,54 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
         .answer(_text.text, languageCode: _languageCode);
   }
 
+  /// Opens the picker of the measurables the coach may see. Only what is
+  /// ticked there is handed on, and only its name and unit.
+  Future<void> _pickMeasurables(List<MeasurableDataType> measurables) {
+    stopVoice();
+    return ModalUtils.showSinglePageModal<void>(
+      context: context,
+      builder: (_) => HabitSignalPicker(
+        title: context.messages.goalSetupShowMeasurables,
+        help: context.messages.goalSetupMeasurablesHelp,
+        measurables: measurables,
+        workoutTypes: const [],
+        offersHealth: false,
+        selected: {
+          for (final chosen
+              in ref.read(goalSetupControllerProvider).measurables)
+            (HabitSignalKind.measurable, chosen.id),
+        },
+        onToggle: (_, id, {required selected}) => _show([
+          for (final chosen
+              in ref.read(goalSetupControllerProvider).measurables)
+            if (chosen.id != id) chosen,
+          if (selected)
+            for (final measurable in measurables)
+              if (measurable.id == id)
+                (
+                  id: id,
+                  name: measurable.displayName,
+                  unit: measurable.isChoice ? '' : measurable.unitName,
+                ),
+        ]),
+      ),
+    );
+  }
+
+  void _show(List<GoalSetupMeasurable> chosen) =>
+      ref.read(goalSetupControllerProvider.notifier).showMeasurables(chosen);
+
   Future<void> _startDictation() async {
     stopVoice();
-    final step = ref.read(goalSetupControllerProvider).step;
+    final asked = ref.read(goalSetupControllerProvider).turns.length;
     await _cancelling;
     // A tap that had to wait belongs to the question it was made on.
-    if (!mounted || ref.read(goalSetupControllerProvider).step != step) return;
+    final now = ref.read(goalSetupControllerProvider);
+    if (!mounted ||
+        now.step != GoalSetupStep.asking ||
+        now.turns.length != asked) {
+      return;
+    }
     setState(() {
       _ownsRecording = true;
       _error = null;
@@ -264,22 +331,30 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
         soundLoaded &&
         canSpeak &&
         !profile.isLoading &&
+        // The next question follows at once; talking over the wait would
+        // only delay it.
+        state.step != GoalSetupStep.following &&
         !MediaQuery.accessibleNavigationOf(context)) {
       sayWhenNew(spoken, voice);
     }
 
-    final question = state.question;
+    final asking = state.step == GoalSetupStep.asking;
+    final lastAnswer = state.turns.lastOrNull?.answer;
     final caption = switch (state.step) {
+      GoalSetupStep.asking ||
+      GoalSetupStep.following => messages.goalSetupCaption(
+        state.turns.length + 1,
+      ),
       GoalSetupStep.thinking ||
       GoalSetupStep.failed => messages.goalSetupCaptionThinking,
       GoalSetupStep.proposal => messages.goalSetupCaptionProposal,
-      _ => messages.goalSetupCaption(question! + 1, goalSetupQuestionCount),
     };
-    final helper = switch (state.step) {
-      GoalSetupStep.want => messages.goalSetupQuestionWantHelp,
-      GoalSetupStep.hardDays => messages.goalSetupQuestionHardHelp,
-      _ => null,
-    };
+    final measurables = [
+      ...?ref
+          .watch(measurableDataTypesStreamProvider)
+          .value
+          ?.where((measurable) => measurable.deletedAt == null),
+    ];
     final body = tokens.typography.styles.body;
     final byHand = DesignSystemButton(
       key: const ValueKey('goal-setup-by-hand'),
@@ -288,8 +363,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
       onPressed: () {
         // On the first question what is in the field is the wish, sent or
         // not.
-        final wish = (state.question == 0 ? _text.text : state.answers[0])
-            .trim();
+        final wish = (state.turns.firstOrNull?.answer ?? _text.text).trim();
         _leave(
           wish.isEmpty ? goalCreatePath : goalCreatePathWith(intention: wish),
         );
@@ -393,30 +467,28 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
                               ),
                           ],
                         ),
-                        if (helper != null)
+                        if (asking && lastAnswer == null)
                           Text(
-                            helper,
+                            messages.goalSetupQuestionWantHelp,
                             style: body.bodyMedium.copyWith(
                               color: tokens.colors.text.mediumEmphasis,
                             ),
                           ),
                         // Said before the first answer, which is the first
                         // thing that leaves.
-                        if (question == 0)
+                        if (asking && lastAnswer == null)
                           GoalPrivacyLine(
                             profile: profile.value,
                             listens: true,
                             speaks: canSpeak,
                           ),
-                        if (question != null && question > 0)
+                        if (asking && lastAnswer != null)
                           Row(
                             spacing: tokens.spacing.step3,
                             children: [
                               Expanded(
                                 child: Text(
-                                  messages.goalSetupSaved(
-                                    state.answers[question - 1],
-                                  ),
+                                  messages.goalSetupSaved(lastAnswer),
                                   key: const ValueKey('goal-setup-saved'),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -434,24 +506,54 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
                               ),
                             ],
                           ),
-                        if (state.step == GoalSetupStep.thinking) ...[
+                        if (asking && measurables.isNotEmpty)
+                          Wrap(
+                            spacing: tokens.spacing.step3,
+                            runSpacing: tokens.spacing.step2,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              for (final chosen in state.measurables)
+                                DesignSystemChip(
+                                  key: ValueKey(
+                                    'goal-setup-measurable-${chosen.id}',
+                                  ),
+                                  label: chosen.name,
+                                  showRemove: true,
+                                  selected: true,
+                                  semanticsLabel:
+                                      '${messages.deleteButton}: ${chosen.name}',
+                                  onPressed: () => _show([
+                                    for (final other in state.measurables)
+                                      if (other.id != chosen.id) other,
+                                  ]),
+                                ),
+                              DesignSystemButton(
+                                key: const ValueKey('goal-setup-measurables'),
+                                label: messages.goalSetupShowMeasurables,
+                                leadingIcon: LottiIcons.measure,
+                                variant: DesignSystemButtonVariant.tertiary,
+                                onPressed: () => _pickMeasurables(measurables),
+                              ),
+                            ],
+                          ),
+                        if (state.step == GoalSetupStep.thinking ||
+                            state.step == GoalSetupStep.following) ...[
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: DesignSystemSpinner(
                               key: const ValueKey('goal-setup-thinking'),
-                              semanticsLabel: messages.goalSetupThinking,
+                              semanticsLabel: line,
                             ),
                           ),
-                          for (final answer in state.answers)
-                            if (answer.isNotEmpty)
-                              Text(
-                                messages.goalSetupSaved(answer),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: body.bodySmall.copyWith(
-                                  color: tokens.colors.text.mediumEmphasis,
-                                ),
+                          for (final turn in state.turns)
+                            Text(
+                              messages.goalSetupSaved(turn.answer),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: body.bodySmall.copyWith(
+                                color: tokens.colors.text.mediumEmphasis,
                               ),
+                            ),
                         ],
                         if (state.step == GoalSetupStep.failed)
                           Wrap(
@@ -484,21 +586,22 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
                         Wrap(
                           spacing: tokens.spacing.step3,
                           children: [
-                            if (state.step == GoalSetupStep.hardDays)
+                            if (lastAnswer != null &&
+                                (asking ||
+                                    state.step == GoalSetupStep.following))
                               DesignSystemButton(
-                                key: const ValueKey('goal-setup-skip'),
-                                label: messages.goalSetupSkip,
-                                variant: DesignSystemButtonVariant.tertiary,
+                                key: const ValueKey('goal-setup-finish'),
+                                label: messages.goalSetupFinish,
+                                variant: DesignSystemButtonVariant.secondary,
                                 onPressed: () {
                                   stopVoice();
-                                  controller.answer(
-                                    '',
+                                  controller.finish(
+                                    _text.text,
                                     languageCode: _languageCode,
                                   );
                                 },
                               ),
-                            if (state.step != GoalSetupStep.thinking &&
-                                state.step != GoalSetupStep.proposal)
+                            if (asking || state.step == GoalSetupStep.failed)
                               byHand,
                           ],
                         ),
@@ -508,7 +611,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
                 ),
               ),
             ),
-            if (question != null)
+            if (asking)
               _AnswerBar(
                 controller: _text,
                 review: _review,
@@ -527,7 +630,8 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
 
 /// The session's answer field: the chat input every conversation in the
 /// app uses, on the shared recorder. Spoken words land in the field to be
-/// read and corrected; Send is what saves them.
+/// read and corrected; Send saves them, or the switch under it as soon as
+/// they are transcribed.
 class _AnswerBar extends ConsumerWidget {
   const new({
     required this.controller,
@@ -603,6 +707,7 @@ class _AnswerBar extends ConsumerWidget {
                   onCancelRecording: recorder.cancel,
                   autofocus: isDesktopLayout(context),
                 ),
+                const VoiceAutoSendToggle(),
               ],
             ),
           ),

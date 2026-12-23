@@ -19,8 +19,20 @@ class HabitSignalPicker extends StatefulWidget {
     required this.workoutTypes,
     required this.selected,
     required this.onToggle,
+    this.title,
+    this.help,
+    this.offersHealth = true,
     super.key,
   });
+
+  /// What is picked for; the habit editor's own title when omitted.
+  final String? title;
+
+  /// Said under the title before anything is picked.
+  final String? help;
+
+  /// Whether health data types are offered next to the measurables.
+  final bool offersHealth;
 
   final List<MeasurableDataType> measurables;
   final List<String> workoutTypes;
@@ -66,8 +78,9 @@ class _HabitSignalPickerState extends State<HabitSignalPicker> {
           m.activeChoices.any((choice) => _matches(choice.title)),
     );
     final health = [
-      for (final key in evaluableHealthDataTypes)
-        (key: key, name: habitHealthTypeName(messages, key)),
+      if (widget.offersHealth)
+        for (final key in evaluableHealthDataTypes)
+          (key: key, name: habitHealthTypeName(messages, key)),
     ].where((e) => _matches(e.name));
     final workouts = widget.workoutTypes.where(_matches);
     final empty = measurables.isEmpty && health.isEmpty && workouts.isEmpty;
@@ -104,9 +117,19 @@ class _HabitSignalPickerState extends State<HabitSignalPicker> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              messages.habitEditorPickerTitle,
+              widget.title ?? messages.habitEditorPickerTitle,
               style: tokens.typography.styles.heading.heading3,
             ),
+            if (widget.help case final help?)
+              Padding(
+                padding: EdgeInsets.only(top: tokens.spacing.step2),
+                child: Text(
+                  help,
+                  style: tokens.typography.styles.body.bodySmall.copyWith(
+                    color: tokens.colors.text.mediumEmphasis,
+                  ),
+                ),
+              ),
             SizedBox(height: tokens.spacing.step3),
             DesignSystemTextInput(
               key: const ValueKey('habit-signal-picker-search'),

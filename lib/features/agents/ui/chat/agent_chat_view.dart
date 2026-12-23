@@ -5,11 +5,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/state/voice_auto_send_controller.dart';
 import 'package:lotti/features/agents/ui/chat/agent_typing_indicator.dart';
 import 'package:lotti/features/agents/ui/chat/chat_glide_scroll_activity.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_error_message.dart';
 import 'package:lotti/features/agents/ui/chat/dictation_review.dart';
+import 'package:lotti/features/agents/ui/chat/voice_auto_send_toggle.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
@@ -200,7 +202,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
       if (transcript.isNotEmpty) {
         // What was said lands in the field, after anything already
         // there, to be read and corrected before Send — nothing goes
-        // out by itself.
+        // out by itself, unless the switch under the field says so.
         final before = _controller.text.trimRight();
         final text = before.isEmpty ? transcript : '$before $transcript';
         _controller.value = TextEditingValue(
@@ -210,6 +212,15 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
         _review.add(transcript, next.corrections);
         _draftSpoken = true;
         widget.onDraftSpoken?.call();
+        // The finished transcript only, once: it is cleared below. A
+        // correction to decide on, or a turn still being answered, waits
+        // for Send.
+        if (widget.offersAutoSend &&
+            (ref.read(voiceAutoSendProvider).value ?? false) &&
+            !widget.isSending &&
+            _review.pending.isEmpty) {
+          _send();
+        }
       }
       ref.read(chatRecorderControllerProvider.notifier).clearResult();
     }
@@ -646,6 +657,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
                 contentMaxWidth: maxWidth,
                 controller: _controller,
                 review: _review,
+                offersAutoSend: widget.offersAutoSend,
                 leading: widget.composerLeading,
                 mentionOptions: widget.mentionOptions,
                 hintText:

@@ -1,9 +1,12 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/goals/model/goal_habit_proposal.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
+import 'package:lotti/features/goals/state/goal_habit_proposal_providers.dart';
 import 'package:lotti/features/goals/ui/setup/goal_setup_proposal.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,8 +16,7 @@ final _proposal = GoalSetupProposal(
   title: 'Teach the chicks to dive',
   nextStep: 'Take them to the shallow pool',
   nextStepDue: DateTime(2027, 1, 9),
-  routine: 'Diving lesson',
-  routinePerWeek: 3,
+  habits: const [GoalHabitProposal(title: 'Diving lesson', perWeek: 3)],
   promiseWhen: 'When the water is rough',
   promiseThen: 'I take them to the sheltered bay',
 );
@@ -43,6 +45,9 @@ void main() {
           onAccept: () => accepted++,
           onChanged: changes.add,
         ),
+        overrides: [
+          goalHabitProposalServiceProvider.overrideWithValue(null),
+        ],
       ),
     );
     await tester.pump();
@@ -60,8 +65,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the goal, its next step with the day, what is counted '
-      'each week and the promise', (tester) async {
+  testWidgets('shows the goal, its habits with how often, its next step with '
+      'the day and the promise', (tester) async {
     await pumpView(tester);
 
     expect(find.text('Teach the chicks to dive'), findsOneWidget);
@@ -69,7 +74,8 @@ void main() {
       find.text('Take them to the shallow pool · Sat, Jan 9'),
       findsOneWidget,
     );
-    expect(find.text('Diving lesson · 3 times a week'), findsOneWidget);
+    expect(find.text('Diving lesson'), findsOneWidget);
+    expect(find.text('3 times a week'), findsOneWidget);
     expect(
       find.text('When the water is rough: I take them to the sheltered bay'),
       findsOneWidget,
@@ -77,36 +83,63 @@ void main() {
     // Each row says what a tap on it changes.
     expect(
       find.bySemanticsLabel(
-        'Change Goal · You said: Teach the chicks to dive',
+        'Change Goal: Teach the chicks to dive',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(
+        'Change What you will do: Diving lesson · 3 times a week',
       ),
       findsOneWidget,
     );
   });
 
-  testWidgets("each row says whose words it is; an empty one is nobody's", (
-    tester,
-  ) async {
+  testWidgets('every habit has its own row under one heading, with what is '
+      'known about it; only the ideas of the coach are marked', (tester) async {
     await pumpView(
       tester,
-      proposal: const GoalSetupProposal(
-        title: 'Teach the chicks to dive',
-        routine: 'Diving lesson',
-        routinePerWeek: 3,
-        suggested: {GoalSetupPart.routine, GoalSetupPart.promise},
+      proposal: GoalSetupProposal(
+        title: 'Ship it',
+        nextStep: 'Buy a goat',
+        habits: [
+          GoalHabitProposal(
+            title: 'Open a PR',
+            perWeek: 7,
+            habitId: 'mine',
+            days: [DateTime(2027), DateTime(2027, 1, 2)],
+          ),
+          const GoalHabitProposal(
+            title: 'iOS release',
+            perWeek: 1,
+            suggested: true,
+            checkedBy: AutoCompleteRule.measurable(
+              dataTypeId: 'm-1',
+              title: 'Releases',
+            ),
+          ),
+        ],
+        suggested: const {GoalSetupPart.nextStep},
       ),
     );
 
-    expect(find.text('Goal · You said'), findsOneWidget);
-    expect(find.text('Each week · My suggestion'), findsOneWidget);
-    expect(find.text('Next step'), findsOneWidget);
-    expect(find.text('Your promise'), findsOneWidget);
-    expect(find.byKey(const ValueKey('goal-setup-not-included')), findsNothing);
+    expect(find.text('What you will do'), findsOneWidget);
+    expect(
+      find.text('Every day · 2 days already done · Already in your habits'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Once a week · Checked off by Releases · My suggestion'),
+      findsOneWidget,
+    );
+    expect(find.text('Next step · My suggestion'), findsOneWidget);
+    expect(find.text('Goal'), findsOneWidget);
+    expect(find.byKey(const ValueKey('goal-setup-remembered')), findsNothing);
     expect(find.byKey(const ValueKey('goal-setup-medicine')), findsNothing);
   });
 
-  testWidgets('what is not in it is listed, with what happens to it', (
-    tester,
-  ) async {
+  testWidgets('what is only remembered is listed, and a tap makes a habit '
+      'of it', (tester) async {
     await pumpView(
       tester,
       proposal: const GoalSetupProposal(
@@ -116,14 +149,19 @@ void main() {
       ),
     );
 
-    expect(find.text('Not included yet'), findsOneWidget);
+    expect(find.text('I will also remember'), findsOneWidget);
     expect(find.text('Walk more'), findsOneWidget);
     // Not in their words, so it does not pass for them.
     expect(find.text('by summer · My suggestion'), findsOneWidget);
-    expect(
-      find.text('I will remember this, but nothing counts it yet.'),
-      findsOneWidget,
-    );
+
+    await tester.tap(find.bySemanticsLabel('Make it a habit: Walk more'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('goal-habit-save')));
+    await tester.pumpAndSettle();
+
+    expect(changes.single.habits.single.title, 'Walk more');
+    expect(changes.single.habits.single.perWeek, 3);
+    expect(changes.single.notIncluded, ['by summer']);
   });
 
   testWidgets('a change of medicine shows the caution above the button, '
@@ -152,7 +190,8 @@ void main() {
       isTrue,
     );
     expect(find.text('Halve the dose from tomorrow'), findsOneWidget);
-    expect(find.textContaining('I will remember this'), findsNothing);
+    // Nor is it offered as something to do.
+    expect(find.textContaining('Make it a habit'), findsNothing);
   });
 
   group('the target of what is watched', () {
@@ -185,7 +224,7 @@ void main() {
       tester,
     ) async {
       await pumpView(tester, proposal: watching);
-      expect(find.text('What we watch · You said'), findsNWidgets(2));
+      expect(find.text('What we watch'), findsNWidgets(2));
       await openWatch(tester, GoalSetupMeasure.bloodPressure);
 
       await tester.enterText(fieldIn('goal-setup-target'), '130');
@@ -265,14 +304,26 @@ void main() {
     });
   });
 
-  testWidgets('a part the proposal leaves out reads Not set', (tester) async {
+  testWidgets('a part the proposal leaves out takes no row: it can be '
+      'added', (tester) async {
     await pumpView(
       tester,
       proposal: const GoalSetupProposal(title: 'Reach the far colony'),
     );
 
-    expect(find.text('Not set'), findsNWidgets(3));
-    expect(find.bySemanticsLabel('Change Next step: Not set'), findsOneWidget);
+    expect(part('step'), findsNothing);
+    expect(part('promise'), findsNothing);
+    for (final name in ['habit', 'step', 'promise']) {
+      expect(
+        find.byKey(ValueKey('goal-setup-add-$name')),
+        findsOneWidget,
+        reason: name,
+      );
+    }
+
+    await pumpView(tester);
+    expect(find.byKey(const ValueKey('goal-setup-add-step')), findsNothing);
+    expect(find.byKey(const ValueKey('goal-setup-add-promise')), findsNothing);
   });
 
   testWidgets('Yes, start accepts; while it saves nothing can be tapped', (
@@ -310,12 +361,12 @@ void main() {
 
     await pumpView(tester, saveFailed: true);
     expect(find.text('Tap a part to change it.'), findsNothing);
-    for (final name in ['goal', 'step', 'routine', 'promise']) {
+    for (final name in ['goal', 'step', 'habit-0', 'promise']) {
       await tester.tap(part(name), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('goal-setup-part-save')), findsNothing);
       expect(
-        find.byKey(const ValueKey('goal-setup-routine-save')),
+        find.byKey(const ValueKey('goal-habit-save')),
         findsNothing,
       );
       expect(find.byKey(const ValueKey('goal-promise-save')), findsNothing);
@@ -336,37 +387,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('goal-setup-part-save')), findsNothing);
 
-    await open(tester, 'routine');
-    await tester.tap(find.byKey(const ValueKey('goal-setup-routine-more')));
+    await open(tester, 'habit-0');
+    await tester.tap(find.byKey(const ValueKey('goal-habit-more')));
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('goal-setup-routine-save')), findsNothing);
+    expect(find.byKey(const ValueKey('goal-habit-save')), findsNothing);
 
     expect(changes, isEmpty);
     expect(find.text('Teach the chicks to dive'), findsOneWidget);
-  });
-
-  testWidgets('a medicine is said to be one, and the user can say it is not', (
-    tester,
-  ) async {
-    await pumpView(
-      tester,
-      proposal: _proposal.copyWith(routineIsMedicine: true),
-    );
-    expect(find.textContaining('· Medicine'), findsOneWidget);
-
-    await open(tester, 'routine');
-    expect(find.text('This is a medicine'), findsOneWidget);
-    await tester.tap(
-      find.byKey(const ValueKey('goal-setup-routine-medicine')),
-    );
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('goal-setup-routine-save')));
-    await tester.pumpAndSettle();
-    expect(changes.single.routineIsMedicine, isFalse);
-
-    await pumpView(tester);
-    expect(find.textContaining('Medicine'), findsNothing);
   });
 
   testWidgets('the goal can be reworded, but not emptied', (tester) async {
@@ -416,69 +444,49 @@ void main() {
     expect(changes.last.nextStep, isEmpty);
   });
 
-  testWidgets('the routine is counted one to seven times a week', (
-    tester,
-  ) async {
-    await pumpView(tester, proposal: _proposal.copyWith(routinePerWeek: 6));
-    await open(tester, 'routine');
-
-    expect(find.text('6 times a week'), findsOneWidget);
-    final more = find.byKey(const ValueKey('goal-setup-routine-more'));
-    await tester.tap(more);
-    await tester.pump();
-    expect(find.text('7 times a week'), findsOneWidget);
-    // Seven is the most a week holds.
-    await tester.tap(more, warnIfMissed: false);
-    await tester.pump();
-    expect(find.text('7 times a week'), findsOneWidget);
-
-    final less = find.byKey(const ValueKey('goal-setup-routine-less'));
-    for (var i = 0; i < 8; i++) {
-      await tester.tap(less, warnIfMissed: false);
-      await tester.pump();
-    }
-    expect(find.text('Once a week'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('goal-setup-routine-save')));
-    await tester.pumpAndSettle();
-    expect(changes.single.routine, 'Diving lesson');
-    expect(changes.single.routinePerWeek, 1);
-  });
-
-  testWidgets('the routine can be taken away', (tester) async {
-    await pumpView(tester);
-    await open(tester, 'routine');
-    await tester.tap(find.byKey(const ValueKey('goal-setup-routine-remove')));
-    await tester.pumpAndSettle();
-
-    expect(changes.single.hasRoutine, isFalse);
-    expect(changes.single.routinePerWeek, 0);
-  });
-
-  testWidgets('a proposal without a routine can be given one, starting at '
-      'three times a week, once it has a name', (tester) async {
+  testWidgets('a habit is changed in its sheet, the others untouched, or '
+      'taken away', (tester) async {
+    const other = GoalHabitProposal(title: 'Long swim', perWeek: 1);
     await pumpView(
       tester,
-      proposal: const GoalSetupProposal(title: 'Reach the far colony'),
+      proposal: _proposal.copyWith(habits: [..._proposal.habits, other]),
     );
-    await open(tester, 'routine');
-
-    expect(find.text('3 times a week'), findsOneWidget);
+    await open(tester, 'habit-0');
+    await tester.tap(find.byKey(const ValueKey('goal-habit-more')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('goal-habit-save')));
+    await tester.pumpAndSettle();
     expect(
-      find.byKey(const ValueKey('goal-setup-routine-remove')),
-      findsNothing,
+      changes.single.habits.map((habit) => (habit.title, habit.perWeek)),
+      [('Diving lesson', 4), ('Long swim', 1)],
     );
-    final save = find.byKey(const ValueKey('goal-setup-routine-save'));
+
+    await open(tester, 'habit-0');
+    await tester.tap(find.byKey(const ValueKey('goal-habit-remove')));
+    await tester.pumpAndSettle();
+    expect(changes.last.habits, [other]);
+  });
+
+  testWidgets('a habit can be added, starting at three times a week, once '
+      'it has a name', (tester) async {
+    await pumpView(tester);
+    await tester.tap(find.byKey(const ValueKey('goal-setup-add-habit')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 times a week'), findsWidgets);
+    expect(find.byKey(const ValueKey('goal-habit-remove')), findsNothing);
+    final save = find.byKey(const ValueKey('goal-habit-save'));
     expect(tester.widget<DesignSystemButton>(save).onPressed, isNull);
 
-    await tester.enterText(fieldIn('goal-setup-routine-name'), 'Long swim');
+    await tester.enterText(fieldIn('goal-habit-name'), 'Long swim');
     await tester.pump();
     await tester.tap(save);
     await tester.pumpAndSettle();
 
-    expect(changes.single.routine, 'Long swim');
-    expect(changes.single.routinePerWeek, 3);
-    expect(changes.single.hasRoutine, isTrue);
+    expect(changes.single.habits.map((habit) => habit.title), [
+      'Diving lesson',
+      'Long swim',
+    ]);
   });
 
   testWidgets('the promise is changed in its own two fields, or removed', (
@@ -505,7 +513,8 @@ void main() {
       tester,
       proposal: const GoalSetupProposal(title: 'Reach the far colony'),
     );
-    await open(tester, 'promise');
+    await tester.tap(find.byKey(const ValueKey('goal-setup-add-promise')));
+    await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('goal-promise-remove')), findsNothing);
     await tester.enterText(fieldIn('goal-promise-when'), 'When it storms');

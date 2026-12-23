@@ -9,6 +9,7 @@ import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/nudge_models.dart';
+import 'package:lotti/features/goals/service/goal_revision_apply.dart';
 import 'package:lotti/features/goals/service/goal_spec_revision_service.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:mocktail/mocktail.dart';
@@ -113,6 +114,102 @@ void main() {
       ),
     );
   }
+
+  group('linkHabit', () {
+    Future<GoalSpecRevisionOutcome?> link({int perWeek = 7}) => withClock(
+      fixedClock,
+      () => service.linkHabit(
+        agentId: agentId,
+        habitId: 'pr',
+        perWeek: perWeek,
+        rationale: 'The user accepted a habit.',
+      ),
+    );
+
+    test('adds the habit beside what the goal counts, as a new version of '
+        'whatever the goal is now', () async {
+      stubSpec(version: 4, checkInsAreSubstance: true);
+
+      final minted = (await link())! as GoalSpecRevisionMinted;
+
+      expect(minted.version.version, 5);
+      expect(minted.version.diffFromVersionId, '$agentId:spec-v4');
+      expect(minted.version.checkInsAreSubstance, isTrue);
+      expect(goalCriterionHabitIds(minted.version.criteria), {'pr'});
+      expect(goalCriterionMetricDataTypes(minted.version.criteria), {
+        'cumulative_step_count',
+      });
+      expect(
+        upserts.whereType<GoalSpecHeadEntity>().single.versionId,
+        minted.version.id,
+      );
+    });
+
+    test('a habit the goal counts that way writes nothing', () async {
+      stubSpec();
+      when(() => repository.getEntity('$agentId:spec-v1')).thenAnswer(
+        (_) async => AgentDomainEntity.goalSpecVersion(
+          id: '$agentId:spec-v1',
+          agentId: agentId,
+          version: 1,
+          status: GoalSpecVersionStatus.active,
+          authoredBy: 'user',
+          title: 'Ship',
+          statement: 'Ship more often.',
+          criteria: goalWeeklyHabit('pr', 7),
+          createdAt: DateTime(2026, 8),
+          vectorClock: null,
+        ),
+      );
+
+      expect(await link(), isNull);
+      expect(upserts, isEmpty);
+    });
+
+    test('a habit without a count, and a goal that asks for more than a week '
+        'holds, are refused with the reason and nothing written', () async {
+      stubSpec();
+      final uncounted = await link(perWeek: 0);
+      when(() => repository.getEntity('$agentId:spec-v1')).thenAnswer(
+        (_) async => AgentDomainEntity.goalSpecVersion(
+          id: '$agentId:spec-v1',
+          agentId: agentId,
+          version: 1,
+          status: GoalSpecVersionStatus.active,
+          authoredBy: 'user',
+          title: 'Ship',
+          statement: 'Ship more often.',
+          criteria: goalWeeklyHabit('other', 9),
+          createdAt: DateTime(2026, 8),
+          vectorClock: null,
+        ),
+      );
+      final impossible = await link();
+
+      expect(
+        (uncounted! as GoalSpecRevisionRefused).reason,
+        'the habit has no weekly count',
+      );
+      expect(
+        (impossible! as GoalSpecRevisionRefused).reason,
+        startsWith('the revised criteria fail validation: habit-other'),
+      );
+      expect(upserts, isEmpty);
+    });
+
+    test('a goal that has not synced can be tried again, one that is not '
+        'active cannot', () async {
+      final missing = await link();
+      when(
+        () => repository.getEntity(agentId),
+      ).thenAnswer((_) async => goalIdentity(AgentLifecycle.dormant));
+      final dormant = await link();
+
+      expect((missing! as GoalSpecRevisionRefused).retryable, isTrue);
+      expect((dormant! as GoalSpecRevisionRefused).retryable, isFalse);
+      expect(upserts, isEmpty);
+    });
+  });
 
   test('an inactive goal refuses a revision before writing anything', () async {
     stubSpec();

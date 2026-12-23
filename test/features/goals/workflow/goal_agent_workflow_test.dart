@@ -1757,6 +1757,31 @@ void main() {
       },
     );
 
+    test('a habit the user spoke of waits for them as a pending change, with '
+        'what checks it off and private matches left to the device', () async {
+      stubLedger();
+
+      final sent = await wake(
+        (habitIds, {required from, required to}) async => const {},
+        onFirst: (strategy) => strategy.processToolCalls(
+          toolCalls: [
+            toolCall(GoalAgentToolNames.proposeGoalHabit, {
+              'title': 'Open a PR',
+              'timesPerWeek': 7,
+              'countQuote': '',
+            }),
+          ],
+          manager: conversationManager,
+        ),
+      );
+
+      expect(sent.offered, contains(GoalAgentToolNames.proposeGoalHabit));
+      final item = upserts.whereType<ChangeSetEntity>().single.items.single;
+      expect(item.toolName, GoalAgentToolNames.proposeGoalHabit);
+      expect(item.status, ChangeItemStatus.pending);
+      expect(item.args, {'title': 'Open a PR', 'perWeek': 7});
+    });
+
     group('asked again as the wake stores them', () {
       LedgerEntry asked(String day, ChangeItemStatus status) => LedgerEntry(
         changeSetId: 'set-$day',

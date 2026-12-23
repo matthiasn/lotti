@@ -214,4 +214,15 @@ void main() {
       expect(facts['omittedFacts'], 1);
     });
   });
+
+  test('words stand in a text as whole words, letter case and punctuation '
+      'aside', () {
+    const said = 'Well, at least ONE PR a day — every day!';
+    expect(standsInWords('at least one PR a day', said), isTrue);
+    expect(standsInWords('a day, every day', said), isTrue);
+    // A part of a word, words in another order, and nothing at all.
+    expect(standsInWords('least one P', said), isFalse);
+    expect(standsInWords('one day a PR', said), isFalse);
+    expect(standsInWords(' … ', said), isFalse);
+  });
 }

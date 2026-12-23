@@ -10,6 +10,7 @@ import 'package:lotti/classes/health.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/apple_medications.dart';
 import 'package:lotti/logic/health_daily_steps.dart'
     as health_daily_steps
     show resolveDailySteps, sumNumericHealthValues;
@@ -54,6 +55,7 @@ class HealthImport {
     required this.deviceInfo,
     Future<void> Function()? requestPermissions,
     HealthPermissionGate? permissionGate,
+    this._medications = const AppleMedications(),
   }) : _requestPermissions = requestPermissions ?? _defaultRequestPermissions,
        permissionGate = permissionGate ?? HealthPermissionGate(health) {
     _platformReady = _resolvePlatform();
@@ -63,6 +65,7 @@ class HealthImport {
   final HealthService health;
   final DeviceInfoPlugin deviceInfo;
   final Future<void> Function() _requestPermissions;
+  final AppleMedications _medications;
 
   /// Decides when the system authorization sheet may be raised, and for which
   /// types. Every import goes through it rather than calling
@@ -642,6 +645,8 @@ class HealthImport {
       return const HealthImportResult.unsupportedPlatform();
     }
 
+    if (isMedicationDataType(type)) return _fetchDoses(type);
+
     final actualTypes = compositeStorageTypes[type] ?? [type];
 
     final latest = await _db.latestQuantitativeByType(actualTypes.first);
@@ -685,6 +690,46 @@ class HealthImport {
       userInitiated: false,
     );
   }
+
+  /// Imports how much of one medicine was taken each day.
+  ///
+  /// A dose can be logged late, changed or taken back, so the days before the
+  /// newest stored one are read again, and one that is left without a dose is
+  /// set to zero. Only iOS shares medicines: elsewhere the stored days, which
+  /// came from a phone, stay as they are.
+  Future<HealthImportResult> _fetchDoses(String type) async {
+    if (!await _medications.isSupported()) {
+      return const HealthImportResult.unsupportedPlatform();
+    }
+    final now = clock.now();
+    final latest = await _db.latestQuantitativeByType(type);
+    final from =
+        latest?.meta.dateFrom.dateOnly.addCalendarDays(
+          -medicationLookBackDays,
+        ) ??
+        now.subtract(defaultFetchDuration).dateOnly;
+    final byDay = <DateTime, num>{
+      for (final entry in await _db.getQuantitativeByType(
+        type: type,
+        rangeStart: from,
+        rangeEnd: now,
+      ))
+        entry.meta.dateFrom.dateOnly: 0,
+    };
+    for (final dose in await _medications.taken(medicationIdOf(type), from)) {
+      byDay.update(
+        dose.at.dateOnly,
+        (taken) => taken + dose.quantity,
+        ifAbsent: () => dose.quantity,
+      );
+    }
+    return HealthImportResult.imported(
+      await addActivityEntries(byDay, type, ''),
+    );
+  }
+
+  /// How many days before the newest stored one doses are read again.
+  static const medicationLookBackDays = 7;
 
   /// Drains [queue], importing one type at a time.
   ///

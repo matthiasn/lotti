@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
@@ -17,10 +16,44 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Adds a next step to the goal coached by [agentId] and opens its task to
+/// be written; says so when it could not.
+Future<void> addGoalNextStep({
+  required BuildContext context,
+  required WidgetRef ref,
+  required String agentId,
+  void Function(String path) openTask = beamToNamed,
+}) async {
+  Task? task;
+  try {
+    task = await ref.read(goalNextStepServiceProvider)?.add(agentId: agentId);
+  } on Object catch (error, stackTrace) {
+    // Nobody awaits a button's callback: a read that throws would
+    // otherwise leave the tap without any answer.
+    ref
+        .read(domainLoggerProvider)
+        .error(
+          LogDomain.general,
+          error,
+          stackTrace: stackTrace,
+          subDomain: 'GoalNextStepCard.add',
+        );
+  }
+  if (!context.mounted) return;
+  if (task == null) {
+    context.showToast(
+      tone: DesignSystemToastTone.error,
+      title: context.messages.goalNextStepAddFailed,
+    );
+    return;
+  }
+  openTask('/tasks/${task.meta.id}');
+}
+
 /// *Next step*: the one task to do next toward the goal (ADR 0194), with
-/// how many more serve it. The step opens its task; the header adds
-/// another. With no open task the card invites one, since a goal without a
-/// next step is one nobody is acting on.
+/// how many more serve it. The step opens its task. Once every task is done
+/// the card asks for the next one; a goal that never had one has no card,
+/// and the bar's **+** adds the first and every further one.
 class GoalNextStepCard extends ConsumerWidget {
   const new({
     required this.agentId,
@@ -45,7 +78,7 @@ class GoalNextStepCard extends ConsumerWidget {
     // `.value` keeps the last tasks on screen while a re-read runs, so a
     // task finished elsewhere never flashes the card empty.
     final tasks = ref.watch(goalTasksProvider(agentId)).value;
-    if (tasks == null || (tasks.isEmpty && !editable)) {
+    if (tasks == null || tasks.isEmpty) {
       return const SizedBox.shrink();
     }
     final open = goalOpenTasks(tasks);
@@ -56,34 +89,12 @@ class GoalNextStepCard extends ConsumerWidget {
       DesignSystemListItemSize.medium,
     );
 
-    Future<void> add() async {
-      Task? task;
-      try {
-        task = await ref
-            .read(goalNextStepServiceProvider)
-            ?.add(agentId: agentId);
-      } on Object catch (error, stackTrace) {
-        // Nobody awaits a button's callback: a read that throws would
-        // otherwise leave the tap without any answer.
-        ref
-            .read(domainLoggerProvider)
-            .error(
-              LogDomain.general,
-              error,
-              stackTrace: stackTrace,
-              subDomain: 'GoalNextStepCard.add',
-            );
-      }
-      if (!context.mounted) return;
-      if (task == null) {
-        context.showToast(
-          tone: DesignSystemToastTone.error,
-          title: messages.goalNextStepAddFailed,
-        );
-        return;
-      }
-      openTask('/tasks/${task.meta.id}');
-    }
+    Future<void> add() => addGoalNextStep(
+      context: context,
+      ref: ref,
+      agentId: agentId,
+      openTask: openTask,
+    );
 
     // The card owns the gap above it, so a card that renders nothing leaves
     // no hole in the page's otherwise even stack.
@@ -111,14 +122,6 @@ class GoalNextStepCard extends ConsumerWidget {
                           .copyWith(color: tokens.colors.text.highEmphasis),
                     ),
                   ),
-                  if (editable && nextStep != null)
-                    DesignSystemIconAction(
-                      key: const ValueKey('goal-next-step-add'),
-                      onPressed: add,
-                      tooltip: messages.goalNextStepAdd,
-                      icon: LottiIcons.addCircled,
-                      tone: tokens.colors.interactive.enabled,
-                    ),
                 ],
               ),
             ),
@@ -145,9 +148,7 @@ class GoalNextStepCard extends ConsumerWidget {
                 children: [
                   if (nextStep == null) ...[
                     Text(
-                      done > 0
-                          ? messages.goalNextStepAllDone
-                          : messages.goalNextStepEmpty,
+                      messages.goalNextStepAllDone,
                       style: tokens.typography.styles.body.bodySmall.copyWith(
                         color: tokens.colors.text.mediumEmphasis,
                       ),

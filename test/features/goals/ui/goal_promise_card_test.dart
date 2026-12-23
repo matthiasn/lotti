@@ -131,14 +131,14 @@ void main() {
     expect(reads, 1);
   });
 
-  testWidgets('a private promise is hidden while private entries are, and '
-      'nothing invites a second one in its place', (tester) async {
+  testWidgets('a private promise is hidden while private entries are', (
+    tester,
+  ) async {
     final hidden = promise.copyWith(private: true);
     await pumpCard(tester, shown: hidden);
 
     expect(find.byKey(const ValueKey('goal-promise-card')), findsNothing);
     expect(find.text('I walk for ten minutes'), findsNothing);
-    expect(find.byKey(const ValueKey('goal-promise-add')), findsNothing);
   });
 
   testWidgets('a private promise is shown once private entries are', (
@@ -261,22 +261,13 @@ void main() {
     expect(find.byKey(const ValueKey('goal-promise-undo')), findsOneWidget);
   });
 
-  testWidgets('a goal without a promise invites one, and Add opens the '
-      'sheet with both fields empty', (tester) async {
+  testWidgets('a goal without a promise has no card', (tester) async {
     await pumpCard(tester);
 
-    expect(
-      find.textContaining('A promise is what you do when it gets hard'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Add a promise'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('When it gets hard'), findsOneWidget);
-    expect(find.text('What I do then'), findsOneWidget);
+    expect(find.byKey(const ValueKey('goal-promise-card')), findsNothing);
   });
 
-  testWidgets('the pencil opens the sheet on the promise', (tester) async {
+  testWidgets('tapping the promise opens the sheet on it', (tester) async {
     await pumpCard(tester, shown: promise);
 
     await tester.tap(find.byKey(const ValueKey('goal-promise-edit')));

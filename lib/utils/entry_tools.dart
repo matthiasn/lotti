@@ -3,6 +3,7 @@ import 'package:lotti/classes/dashboard_health_config.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/health.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/logic/apple_medications.dart';
 import 'package:lotti/utils/device_datetime.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -107,6 +108,8 @@ String humanHealthTypeName(String dataType) {
   if (fromConfig != null && fromConfig.isNotEmpty) {
     return fromConfig;
   }
+  // Named after an opaque id, which says nothing to a reader.
+  if (isMedicationDataType(dataType)) return 'Medication';
   return _titleCaseTokens(formatType(dataType));
 }
 

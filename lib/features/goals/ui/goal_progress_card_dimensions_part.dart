@@ -7,7 +7,11 @@ class _HabitDimensionCard extends StatelessWidget {
     required this.onHabitOutcomeSelected,
     this.scrollGroup,
     this.verdictsByDay = const {},
+    this.isNew = false,
   });
+
+  /// See [GoalProgressCard.isNew].
+  final bool isNew;
 
   final LinkedScrollGroup? scrollGroup;
 
@@ -45,6 +49,7 @@ class _HabitDimensionCard extends StatelessWidget {
     // No weeks kept in a row for a medicine: that is a streak (ADR 0208).
     final successfulWeeks =
         !habit.isMedicine &&
+            !isNew &&
             habit.window == const GoalWindow.rollingDays(count: 7)
         ? habit.successfulWeeks
         : null;
@@ -97,7 +102,14 @@ class _HabitDimensionCard extends StatelessWidget {
                   ),
             met: habit.deficit == 0,
             hasData: true,
-            verdict: habit.isMedicine ? _medicineVerdict(context) : null,
+            verdict: habit.isMedicine
+                ? _medicineVerdict(context)
+                : isNew && habit.deficit > 0
+                ? (
+                    label: _cadence(context, habit),
+                    ink: tokens.colors.text.mediumEmphasis,
+                  )
+                : null,
           ),
           // step2: with the deficit note and the reliability tail both riding
           // the window line, the header sits directly above ONE caption row —
@@ -113,6 +125,7 @@ class _HabitDimensionCard extends StatelessWidget {
             // rather than taking a row under them: both facts describe the
             // same window, and stacked they cost the card a row to say so.
             successfulWeeks: successfulWeeks,
+            isNew: isNew,
           ),
         ],
       ),

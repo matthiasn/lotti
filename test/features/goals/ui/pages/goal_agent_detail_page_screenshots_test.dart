@@ -40,10 +40,13 @@ import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart'
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_habit_matching.dart';
 import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_charter_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
+import 'package:lotti/features/goals/state/goal_habit_proposal_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/state/goal_task_providers.dart';
@@ -59,6 +62,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/utils/consts.dart';
+import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -72,6 +76,7 @@ import '../../../daily_os_next/screenshot_harness.dart';
 import '../../../habits/test_utils.dart';
 import '../../../relationships/helpers/check_in_speech_fakes.dart';
 import '../../../tts/test_utils.dart';
+import '../../helpers/goal_habit_fixtures.dart';
 import '../../helpers/goal_task_fixtures.dart';
 
 const _subdir = 'goal_agent_detail';
@@ -319,6 +324,112 @@ final ChangeSetEntity _habitOffer = makeTestChangeSet(
   ],
 );
 
+/// What the coach offers after hearing "I have mapped the krill grounds
+/// every day this past week": a new habit, much like one the user has.
+final ChangeSetEntity _habitIdea = makeTestChangeSet(
+  agentId: _agentId,
+  taskId: _agentId,
+  items: const [
+    ChangeItem(
+      toolName: GoalAgentToolNames.proposeGoalHabit,
+      args: {
+        'title': 'Map the krill grounds',
+        'perWeek': 7,
+        'days': [
+          '2026-08-09',
+          '2026-08-10',
+          '2026-08-11',
+          '2026-08-12',
+          '2026-08-13',
+          '2026-08-14',
+          '2026-08-15',
+        ],
+        'daysSaid': 'every day this past week',
+        'searchWords': ['krill'],
+      },
+      humanSummary: 'Habit: Map the krill grounds',
+    ),
+  ],
+);
+
+/// A goal just set up: three habits, one with the two weeks the user said
+/// they had already done, and a spoken reason, before any report.
+final GoalSpecVersionEntity _freshSpec = _spec.copyWith(
+  createdAt: DateTime(2026, 8, 16, 17),
+  title: 'Share the field guide with the colony',
+  statement: 'Share the field guide with the colony.',
+  criteria: GoalCriterion.allOf(
+    criterionId: 'root',
+    criteria: [
+      for (final (id, count) in [('sketch', 7), ('publish', 1), ('tracks', 3)])
+        GoalCriterion.habit(
+          criterionId: id,
+          habitId: id,
+          window: const GoalWindow.rollingDays(count: 7),
+          targetCount: count,
+        ),
+    ],
+  ),
+);
+
+GoalProgressView _freshProgress(int span) => GoalProgressView(
+  today: DateTime.utc(2026, 8, 16),
+  compositeRule: GoalCompositeRuleKind.all,
+  compactWindowDays: span,
+  compositeCompactWindow: [for (var i = 0; i < span; i++) DayMarkState.none],
+  habits: [
+    for (final (id, name, count) in [
+      ('sketch', 'Sketch a page', 7),
+      ('publish', 'Hang a page on the ice wall', 1),
+      ('tracks', 'Look for new tracks', 3),
+    ])
+      GoalHabitProgressView(
+        habitId: id,
+        criterionId: id,
+        name: name,
+        targetCount: count,
+        days: [
+          for (var ago = span - 1; ago >= 0; ago--)
+            GoalProgressDay(
+              day: DateTime.utc(2026, 8, 16).subtract(Duration(days: ago)),
+              value: id == 'sketch' && ago > 0 && ago < 15 ? 1 : 0,
+              targetSatisfied: id == 'sketch' && ago > 0 && ago < 9,
+              habitCompletionType: id == 'sketch' && ago > 0 && ago < 15
+                  ? HabitCompletionType.success
+                  : null,
+            ),
+        ],
+        successfulWeeks: 0,
+      ),
+  ],
+);
+
+final _freshCharter = JournalAudio(
+  meta: Metadata(
+    id: 'charter-1',
+    createdAt: DateTime(2026, 8, 16, 17),
+    updatedAt: DateTime(2026, 8, 16, 17),
+    dateFrom: DateTime(2026, 8, 16, 17),
+    dateTo: DateTime(2026, 8, 16, 17, 1),
+  ),
+  data: AudioData(
+    dateFrom: DateTime(2026, 8, 16, 17),
+    dateTo: DateTime(2026, 8, 16, 17, 1),
+    audioFile: 'charter-1.m4a',
+    audioDirectory: '/audio/',
+    duration: const Duration(seconds: 58),
+  ),
+  entryText: const EntryText(
+    plainText:
+        'So, um, the field guide is, you know, pretty much what I do in the '
+        'evenings anyway, I have sketched a page every day for the past two '
+        'weeks, and, um, well, I would like the others to actually see it. '
+        'So a page a day, and one of them goes up on the ice wall every '
+        'week, and, um, I want to go out and look for new tracks, let us say '
+        'three times a week, and yeah, that is it really, I think.',
+  ),
+);
+
 /// The goal's page is the one on screen, so its bar holds the take.
 MockNavService _goalPageNav() {
   final nav = MockNavService();
@@ -343,6 +454,8 @@ Future<void> _capture(
   bool earlierDays = false,
   bool filedDay = false,
   bool dayPicker = false,
+  bool fresh = false,
+  bool habitIdea = false,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump();
@@ -431,6 +544,15 @@ Future<void> _capture(
               : DesignSystemTheme.light(),
           mediaQueryData: MediaQueryData(size: device.size),
           overrides: [
+            if (fresh) ...[
+              goalAgentProgressViewForSpanProvider.overrideWith(
+                (ref, request) async =>
+                    _freshProgress(request.historyDays ?? 7),
+              ),
+            ],
+            goalCharterEntriesProvider(
+              _agentId,
+            ).overrideWith((ref) async => [if (fresh) _freshCharter]),
             entitiesCacheServiceProvider.overrideWithValue(cache),
             goalCategoryIdProvider(
               _agentId,
@@ -458,7 +580,7 @@ Future<void> _capture(
             habitsNowProvider.overrideWithValue(() => DateTime(2026, 8, 16, 9)),
             // The goal's week as its today block counts it: two of three,
             // today still open.
-            if (!journal)
+            if (!journal && !fresh)
               goalAgentProgressViewForSpanProvider(
                 (agentId: _agentId, historyDays: 7),
               ).overrideWith(
@@ -473,35 +595,59 @@ Future<void> _capture(
             ),
             goalAgentHealthProvider(_agentId).overrideWith(
               (ref) async => (
-                trackStatus: journal
+                trackStatus: fresh
+                    ? null
+                    : journal
                     ? GoalTrackStatus.onTrack
                     : GoalTrackStatus.atRisk,
                 attainment: journal ? 1.0 : 0.66,
-                reportOneLiner: journal
+                reportOneLiner: fresh
+                    ? null
+                    : journal
                     ? 'The north ridge is now the question.'
                     : 'Two of three sessions so far.',
-                pendingProposals: habitOffer ? 1 : 0,
-                spec: journal ? _journalSpec : _spec,
+                pendingProposals: habitOffer || habitIdea ? 1 : 0,
+                spec: fresh
+                    ? _freshSpec
+                    : journal
+                    ? _journalSpec
+                    : _spec,
                 direction: null,
                 deficit: 1,
                 buffer: null,
               ),
             ),
             selfTargetedSuggestionListProvider(_agentId).overrideWith(
-              (ref) async =>
-                  makeTestSuggestionList([if (habitOffer) _habitOffer]),
+              (ref) async => makeTestSuggestionList([
+                if (habitOffer) _habitOffer,
+                if (habitIdea) _habitIdea,
+              ]),
+            ),
+            goalHabitMatchesProvider.overrideWith(
+              (ref, asked) async => [
+                GoalHabitMatch(
+                  habit: goalTestHabit('krill', 'Count krill'),
+                  sameName: false,
+                  doneLately: 6,
+                ),
+              ],
             ),
             agentMessagesByThreadProvider(
               _agentId,
             ).overrideWith((ref) async => {}),
-            agentReportProvider(_agentId).overrideWith((ref) async => report),
+            agentReportProvider(_agentId).overrideWith(
+              (ref) async => fresh ? null : report,
+            ),
             // Nothing learned yet — without this the panel has no store to
             // read and the capture shows its load error.
             agentKnowledgeProvider(_agentId).overrideWith(
               (ref) async =>
                   const AgentKnowledgeView(confirmed: [], proposed: []),
             ),
-            agentStateProvider(_agentId).overrideWith((ref) async => state),
+            agentStateProvider(_agentId).overrideWith(
+              (ref) async =>
+                  fresh ? state.copyWith(reportStaleAt: null) : state,
+            ),
             goalTimelineItemsProvider(
               _agentId,
             ).overrideWith(
@@ -515,7 +661,7 @@ Future<void> _capture(
             // The agent asked something after the last check-in: it rides
             // the bar until the user answers.
             goalOpenQuestionProvider(_agentId).overrideWithValue(
-              journal || habitOffer
+              journal || habitOffer || fresh
                   ? null
                   : AgentChatMessage(
                       id: 'question-1',
@@ -528,25 +674,30 @@ Future<void> _capture(
             // The goal's promise, kept twice this week.
             goalPromiseProvider(
               _agentId,
-            ).overrideWith((ref) => Stream.value(_promise)),
+            ).overrideWith((ref) => Stream.value(fresh ? null : _promise)),
             goalPromiseKeptProvider(
               _promise.id,
             ).overrideWith((ref) async => (thisWeek: 2, today: false)),
             // The tasks serving the goal: one due, one more open, one done.
             goalTasksProvider(_agentId).overrideWith(
-              (ref) async => [
-                goalTestTask(
-                  'task-class',
-                  title: 'Book the Saturday mobility class',
-                  due: DateTime(2026, 8, 22),
-                ),
-                goalTestTask('task-routine', title: 'Pick a morning routine'),
-                goalTestTask(
-                  'task-mat',
-                  title: 'Buy a yoga mat',
-                  doneAt: DateTime(2026, 8, 12),
-                ),
-              ],
+              (ref) async => fresh
+                  ? const []
+                  : [
+                      goalTestTask(
+                        'task-class',
+                        title: 'Book the Saturday mobility class',
+                        due: DateTime(2026, 8, 22),
+                      ),
+                      goalTestTask(
+                        'task-routine',
+                        title: 'Pick a morning routine',
+                      ),
+                      goalTestTask(
+                        'task-mat',
+                        title: 'Buy a yoga mat',
+                        doneAt: DateTime(2026, 8, 12),
+                      ),
+                    ],
             ),
             // At rest, or a check-in recording in the bar's own row.
             audioRecorderControllerProvider.overrideWith(
@@ -596,6 +747,19 @@ Future<void> _capture(
       );
     }
     expect(find.text('Confirm all', skipOffstage: false), findsOneWidget);
+  }
+  if (habitIdea) {
+    // The row says how often, which days, where they come from, and that the
+    // user may already have it.
+    expect(find.byType(ProposalRow, skipOffstage: false), findsOneWidget);
+    expect(
+      find.textContaining('every day this past week', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Count krill', skipOffstage: false),
+      findsOneWidget,
+    );
   }
   if (habitOffer && device == proDevice) {
     // A phone shows the read first: scroll to the offer under it.
@@ -673,7 +837,11 @@ Future<void> _capture(
   final theme = brightness == Brightness.dark ? 'dark' : 'light';
   await captureScreenshot(
     tester,
-    loadFailed
+    habitIdea
+        ? 'habit_idea_${device.name}_$theme'
+        : fresh
+        ? 'new_goal_${device.name}_$theme'
+        : loadFailed
         ? 'load_failed_${device.name}_$theme'
         : dayPicker
         ? 'check_in_day_picker_${device.name}_$theme'
@@ -734,6 +902,30 @@ void main() {
           brightness: brightness,
           companion: false,
           menuOpen: true,
+        );
+      });
+      testWidgets('${device.name} new goal $theme', (tester) async {
+        await _capture(
+          tester,
+          // The whole page at once, to its last section.
+          device: ScreenshotDevice(
+            device.name,
+            Size(device.size.width, device == proDevice ? 2300 : 1700),
+            device.devicePixelRatio,
+          ),
+          brightness: brightness,
+          companion: false,
+          fresh: true,
+        );
+      });
+      testWidgets('${device.name} habit idea $theme', (tester) async {
+        await _capture(
+          tester,
+          device: device,
+          brightness: brightness,
+          companion: false,
+          fresh: true,
+          habitIdea: true,
         );
       });
       testWidgets('${device.name} load failed $theme', (tester) async {

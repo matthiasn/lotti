@@ -52,6 +52,7 @@ import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/model/goal_checkin_source.dart';
 import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
+import 'package:lotti/features/goals/model/goal_habit_proposal.dart';
 import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
 import 'package:lotti/features/goals/runtime/goal_wake_facts.dart';
@@ -67,6 +68,7 @@ import 'package:lotti/features/goals/workflow/goal_criterion_names.dart';
 import 'package:lotti/features/goals/workflow/goal_daily_briefing.dart';
 import 'package:lotti/features/goals/workflow/goal_facts_renderer.dart';
 import 'package:lotti/features/goals/workflow/goal_habit_done_proposal.dart';
+import 'package:lotti/features/goals/workflow/goal_habit_tool.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
@@ -83,6 +85,7 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
 import 'package:uuid/uuid.dart';
 
+part 'goal_agent_workflow_habits.dart';
 part 'goal_agent_workflow_helpers_part.dart';
 part 'goal_agent_workflow_persistence.dart';
 part 'goal_agent_workflow_requests.dart';
@@ -206,22 +209,19 @@ class GoalAgentWorkflow with AgentErrorLogging {
     domainLogger: _domainLogger,
   );
 
-  /// Resolves the goal's charter from the journal (ADR 0140). Optional and
-  /// injected like [_checkInSourceReader]: without it a wake carries no
-  /// charter, which is where every goal stood before charters existed.
+  /// Resolves the goal's charter from the journal (ADR 0140). Optional like
+  /// [_checkInSourceReader]: without it a wake carries no charter.
   final GoalCharterReader? _charterReader;
 
   /// The `work` FACTS section (ADR 0194); without it a wake carries none.
   final Future<Map<String, Object?>> Function(String agentId)? _workReader;
 
-  /// Reads what the goal's habits recorded on the last days, for the
-  /// `habitDays` FACTS section (ADR 0201). Without it a wake carries none
-  /// and is not offered `propose_goal_habit_done`.
+  /// Reads what the goal's habits recorded lately, for `habitDays` (ADR
+  /// 0201); without it a wake is not offered `propose_goal_habit_done`.
   final GoalHabitOutcomeReader? _habitOutcomeReader;
 
-  /// Files a check-in under the one earlier day its words name (ADR 0201);
-  /// answers whether it did. Without it a check-in stays on the day it was
-  /// made.
+  /// Files a check-in under the one earlier day its words name (ADR 0201)
+  /// and answers whether it did; without it, it stays on its own day.
   final GoalCheckInDayFiler? _checkInDayFiler;
 
   /// The goal's journal language, for a goal nobody picked one for (ADR
@@ -409,15 +409,9 @@ class GoalAgentWorkflow with AgentErrorLogging {
       weight: checkInWeight,
       checkIns: reconciled.sources,
     );
-    // What the user said, compacted. Bounded by tokens rather than by count,
-    // so a talkative fortnight cannot push the deterministic FACTS out of the
-    // wake's budget.
-    //
-    // Contained: user voice is ADDITIVE context. A read that fails must cost
-    // this wake its check-ins, never the wake itself — the deterministic FACTS
-    // are what the agent is actually accountable to, and they are already
-    // assembled.
-    //
+    // What the user said, compacted. Bounded by tokens, so a talkative
+    // fortnight cannot push the deterministic FACTS out of the budget.
+    // Contained: a read that fails costs this wake its check-ins alone.
     // Hierarchical when a digest service is wired: the recent tail verbatim,
     // older spans as stored digests, so a two-year goal's redefinition or
     // injury stays in view (the compaction evaluation is the gate for this:
@@ -514,6 +508,13 @@ class GoalAgentWorkflow with AgentErrorLogging {
           ? reflection.unreflectedEntryIds
           : const {},
       habitDays: habitDays,
+      habitAsk: _habitAsk(
+        agentId: agentId,
+        now: now,
+        userVoice: userVoice,
+        recentDialogue: recentDialogue,
+        userMessage: pendingUserMessage,
+      ),
     );
 
     final allTools = [

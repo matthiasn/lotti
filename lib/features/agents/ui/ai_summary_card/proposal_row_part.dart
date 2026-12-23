@@ -66,6 +66,7 @@ class ProposalRow extends ConsumerStatefulWidget {
     this.onOpenLinkedTask,
     this.settling = false,
     this.pendingCount = 0,
+    this.beforeConfirm,
     this.onConfirm,
     this.onReject,
     this.details,
@@ -77,6 +78,7 @@ class ProposalRow extends ConsumerStatefulWidget {
     this.details,
     super.key,
   }) : suggestion = null,
+       beforeConfirm = null,
        onConfirm = null,
        onReject = null,
        isFirst = false,
@@ -90,6 +92,10 @@ class ProposalRow extends ConsumerStatefulWidget {
 
   final PendingSuggestion? suggestion;
   final LedgerEntry? entry;
+
+  /// Asked before the row is confirmed, for a feature that may first need a
+  /// choice from the user; false leaves the row as it is.
+  final Future<bool> Function()? beforeConfirm;
 
   /// Feature-owned confirmation paths; absent on the existing task host.
   final Future<ToolExecutionResult> Function()? onConfirm;
@@ -161,6 +167,9 @@ class _ProposalRowState extends ConsumerState<ProposalRow>
   double _dx = 0;
   bool _animating = false;
   bool _busy = false;
+
+  /// Whether [ProposalRow.beforeConfirm] is still being answered.
+  bool _asking = false;
 
   AnimationController? _wiggleController;
   Animation<double>? _wiggleOffset;
@@ -535,6 +544,12 @@ class _ProposalRowState extends ConsumerState<ProposalRow>
   Future<void> _confirm() async {
     final suggestion = widget.suggestion;
     if (suggestion == null || _busy || _exiting || widget.settling) return;
+    if (widget.beforeConfirm case final before?) {
+      if (_asking) return;
+      _asking = true;
+      final goOn = await before().whenComplete(() => _asking = false);
+      if (!mounted || !goOn) return;
+    }
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     setState(() => _busy = true);
     _stopWiggle();

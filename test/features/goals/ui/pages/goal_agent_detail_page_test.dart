@@ -68,16 +68,19 @@ import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/state/goal_task_providers.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_card.dart';
+import 'package:lotti/features/goals/ui/charter/goal_charter_sheet.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
 import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/goals/ui/goal_agent_chat_pane.dart';
 import 'package:lotti/features/goals/ui/goal_assessment_widgets.dart';
 import 'package:lotti/features/goals/ui/goal_banner_card.dart';
+import 'package:lotti/features/goals/ui/goal_earlier_days_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_next_step_card.dart';
 import 'package:lotti/features/goals/ui/goal_progress_card.dart';
 import 'package:lotti/features/goals/ui/goal_promise_card.dart';
+import 'package:lotti/features/goals/ui/goal_promise_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_suggestions_band.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_detail_page.dart';
 import 'package:lotti/features/goals/ui/unified/goal_companion.dart';
@@ -86,6 +89,7 @@ import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
 import 'package:lotti/features/habits/ui/charts/habit_completion_rate_chart.dart';
+import 'package:lotti/features/habits/ui/widgets/habits_chart_card.dart';
 import 'package:lotti/features/nudges/model/nudge_banner_entry.dart';
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/features/nudges/state/nudge_banner_providers.dart';
@@ -118,6 +122,7 @@ import '../../../ai_consumption/test_utils.dart';
 import '../../../habits/test_utils.dart';
 import '../../../relationships/helpers/check_in_speech_fakes.dart';
 import '../../../tts/test_utils.dart';
+import '../../helpers/goal_task_fixtures.dart';
 
 void main() {
   late FakeAudioRecorderController recorder;
@@ -144,7 +149,7 @@ void main() {
     updatedAt: DateTime(2026),
     vectorClock: null,
   ) as AgentIdentityEntity;
-  testWidgets('renders the health header and no-report hint without an empty '
+  testWidgets('renders the health header and one-line read without an empty '
       'timeline section', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -197,7 +202,7 @@ void main() {
             (ref) async => (
               trackStatus: GoalTrackStatus.atRisk,
               attainment: 0.64,
-              reportOneLiner: null,
+              reportOneLiner: 'Two short days this week.',
               pendingProposals: 0,
               spec: spec,
               direction: GoalHealthDirection.up,
@@ -262,13 +267,10 @@ void main() {
       findsNothing,
     );
     // The narrative hero card wears the task agent section's shared panel
-    // (same title, same chrome) with the no-report fallback.
+    // (same title, same chrome) with the one-line fallback.
     expect(find.text('Your coach'), findsOneWidget);
     expect(
-      find.text(
-        'No report yet. Your coach writes one after the first change that '
-        'matters.',
-      ),
+      find.text('Two short days this week.'),
       findsOneWidget,
     );
     expect(find.text('Interactions'), findsNothing);
@@ -2930,10 +2932,13 @@ void main() {
       updatedAt: DateTime(2026, 8, 10),
       vectorClock: null,
     ) as GoalNudgeEntity;
+    final settings = MockSettingsDb();
+    when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
         overrides: [
+          settingsDbProvider.overrideWithValue(settings),
           habitsControllerProvider.overrideWith(
             () => FakeHabitsController(
               HabitsState.initial(now: DateTime(2026, 8, 11)),
@@ -2985,11 +2990,13 @@ void main() {
 
     await tester.tap(find.text('Log today'));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     // Neither a navigation to the route we are on, nor a sheet for
-    // evidence that has not resolved — the CTA heals once progress lands.
+    // evidence that has not resolved: saying something always works.
     expect(navigated, isEmpty);
     expect(find.byType(GoalLogTodaySheet), findsNothing);
+    expect(find.byType(GoalCheckInComposer), findsOneWidget);
   });
 
   testWidgets('a banner past its staleAt is filtered out at render time even '
@@ -3625,7 +3632,7 @@ void main() {
             (ref) async => (
               trackStatus: GoalTrackStatus.onTrack,
               attainment: 1.0,
-              reportOneLiner: null,
+              reportOneLiner: 'Three walks.',
               pendingProposals: 0,
               spec: AgentDomainEntity.goalSpecVersion(
                 id: 'goal-1:spec-v1',
@@ -4019,7 +4026,7 @@ void main() {
             (ref) async => (
               trackStatus: GoalTrackStatus.onTrack,
               attainment: 1.0,
-              reportOneLiner: null,
+              reportOneLiner: 'Seven for seven.',
               pendingProposals: 0,
               spec: null,
               direction: null,
@@ -4685,8 +4692,8 @@ void main() {
     );
   });
 
-  testWidgets('a stale flag with NO displayed read renders no out-of-date '
-      'notice — there is nothing whose freshness could be judged', (
+  testWidgets('a stale flag with NO displayed read renders no card '
+      'at all: there is nothing whose freshness could be judged', (
     tester,
   ) async {
     final now = DateTime(2026, 8, 13, 12);
@@ -4737,7 +4744,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('No report yet'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('goal-agent-read-card')),
+        findsNothing,
+      );
       expect(find.text('Out of date'), findsNothing);
     });
   });
@@ -5303,10 +5313,15 @@ void main() {
     expect(position.pixels, 0);
     final viewportTop = tester.getTopLeft(scrollable).dy;
     final viewportHeight = tester.getSize(scrollable).height;
+    // The section is held at 2% of the room left around it.
+    final inset =
+        (viewportHeight -
+            tester.getSize(find.byType(GoalProgressCard)).height) *
+        0.02;
     final cardOffset =
         tester.getTopLeft(find.byType(GoalProgressCard)).dy - viewportTop;
     // Below the fold on a phone before the CTA is used.
-    expect(cardOffset, greaterThan(viewportHeight * 0.02));
+    expect(cardOffset, greaterThan(inset));
 
     await tester.tap(find.text('See progress'));
     await tester.pumpAndSettle();
@@ -5320,7 +5335,7 @@ void main() {
     expect(
       position.pixels,
       moreOrLessEquals(
-        (cardOffset - viewportHeight * 0.02).clamp(
+        (cardOffset - inset).clamp(
           0,
           position.maxScrollExtent,
         ),
@@ -5489,8 +5504,11 @@ void main() {
       tester.getTopLeft(find.byType(GoalCharterCard)).dy,
       greaterThan(tester.getTopLeft(find.text('Your coach')).dy),
     );
-    // An active goal's charter can be added to and edited from here.
-    expect(find.byKey(const ValueKey('goal-charter-add')), findsOneWidget);
+    // An active goal's charter is edited from here.
+    expect(
+      find.byKey(const ValueKey('goal-charter-entry-charter-1')),
+      findsOneWidget,
+    );
   });
 
   testWidgets("the goal's promise sits under its next step and above what "
@@ -5531,8 +5549,11 @@ void main() {
             'goal-1',
           ).overrideWith((ref) async => {}),
           agentReportProvider('goal-1').overrideWith((ref) async => null),
-          goalCharterEntriesProvider('goal-1').overrideWith((ref) async => []),
-          goalTasksProvider('goal-1').overrideWith((ref) async => []),
+          goalCharterEntriesProvider('goal-1')
+              .overrideWith((ref) async => [testTextEntryNoGeo]),
+          goalTasksProvider(
+            'goal-1',
+          ).overrideWith((ref) async => [goalTestTask('step', title: 'Swim')]),
           goalPromiseProvider(
             'goal-1',
           ).overrideWith((ref) => Stream.value(promise)),
@@ -5820,7 +5841,7 @@ void main() {
               (ref) async => (
                 trackStatus: GoalTrackStatus.onTrack,
                 attainment: null,
-                reportOneLiner: null,
+                reportOneLiner: 'One run in.',
                 pendingProposals: 0,
                 spec: null,
                 direction: null,
@@ -5883,6 +5904,183 @@ void main() {
 
       expect(find.byKey(const ValueKey('goal-today-card')), findsNothing);
       expect(find.byKey(const ValueKey('goal-today-done')), findsNothing);
+    });
+  });
+
+  group('the page of a goal agreed today', () {
+    final today = DateTime.utc(2026, 8, 11);
+    final now = DateTime(2026, 8, 11, 12);
+
+    Future<void> pumpPage(
+      WidgetTester tester, {
+      required DateTime agreed,
+      HabitDefinition? promise,
+    }) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const criteria = GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      );
+      await withClock(Clock.fixed(now), () async {
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            const GoalAgentDetailPage(agentId: 'goal-1'),
+            overrides: [
+              habitsControllerProvider.overrideWith(
+                () => FakeHabitsController(HabitsState.initial(now: now)),
+              ),
+              agentIdentityProvider(
+                'goal-1',
+              ).overrideWith((ref) async => goalIdentity),
+              goalAgentHealthProvider('goal-1').overrideWith(
+                (ref) async => (
+                  trackStatus: null,
+                  attainment: null,
+                  reportOneLiner: null,
+                  pendingProposals: 0,
+                  spec: AgentDomainEntity.goalSpecVersion(
+                    id: 'goal-1:spec-v1',
+                    agentId: 'goal-1',
+                    version: 1,
+                    status: GoalSpecVersionStatus.active,
+                    authoredBy: 'user',
+                    title: 'Move more',
+                    statement: 'Walk.',
+                    criteria: criteria,
+                    createdAt: agreed,
+                    vectorClock: null,
+                  ) as GoalSpecVersionEntity,
+                  direction: null,
+                  deficit: null,
+                  buffer: null,
+                ),
+              ),
+              goalAgentProgressViewForSpanProvider.overrideWith(
+                (ref, asked) async => GoalProgressView(
+                  today: today,
+                  habits: [
+                    GoalHabitProgressView(
+                      habitId: 'walk',
+                      criterionId: 'walk',
+                      name: 'Walk',
+                      targetCount: 3,
+                      successfulWeeks: 0,
+                      days: [
+                        for (var ago = 6; ago >= 0; ago--)
+                          GoalProgressDay(
+                            day: today.subtract(Duration(days: ago)),
+                            value: 0,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              goalHomeRowProvider('goal-1').overrideWithValue((
+                row: GoalHomeRow.none,
+                behind: false,
+                resolved: true,
+              )),
+              selfTargetedSuggestionListProvider('goal-1').overrideWith(
+                (ref) async => const UnifiedSuggestionList.empty(),
+              ),
+              agentMessagesByThreadProvider(
+                'goal-1',
+              ).overrideWith((ref) async => {}),
+              agentReportProvider('goal-1').overrideWith((ref) async => null),
+              goalCharterEntriesProvider(
+                'goal-1',
+              ).overrideWith((ref) async => []),
+              goalTasksProvider('goal-1').overrideWith((ref) async => []),
+              goalPromiseProvider(
+                'goal-1',
+              ).overrideWith((ref) => Stream.value(promise)),
+              if (promise != null)
+                goalPromiseKeptProvider(
+                  promise.id,
+                ).overrideWith((ref) async => (thisWeek: 0, today: false)),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+      });
+    }
+
+    final cards = [
+      'goal-agent-read-card',
+      'goal-next-step-card',
+      'goal-promise-card',
+      'goal-charter-card',
+    ];
+
+    testWidgets('shows its habits with how often, and no card that has '
+        'nothing to say', (tester) async {
+      await pumpPage(tester, agreed: now);
+
+      expect(find.text('Walk'), findsOneWidget);
+      expect(find.text('3 times a week'), findsOneWidget);
+      expect(find.byType(GoalThisWeekCard), findsNothing);
+      expect(find.byType(HabitsChartCard), findsNothing);
+      for (final card in cards) {
+        expect(find.byKey(ValueKey(card)), findsNothing, reason: card);
+      }
+    });
+
+    testWidgets('after its first week an unmarked goal shows its days and '
+        'its rate again', (tester) async {
+      await pumpPage(tester, agreed: now.subtract(const Duration(days: 8)));
+
+      expect(find.byType(GoalThisWeekCard), findsOneWidget);
+      expect(find.byType(HabitsChartCard), findsOneWidget);
+    });
+
+    testWidgets('everything the cards no longer offer is in the one + menu, '
+        'and each row opens its own flow', (tester) async {
+      await pumpPage(tester, agreed: now);
+      Future<void> choose(String choice) async {
+        await tester.tap(find.byKey(GoalActionBar.addKey));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey('goal-create-$choice')));
+        await tester.pumpAndSettle();
+      }
+
+      await choose('promise');
+      expect(find.byType(GoalPromiseForm), findsOneWidget);
+      Navigator.of(tester.element(find.byType(GoalPromiseForm))).pop();
+      await tester.pumpAndSettle();
+
+      await choose('writeAbout');
+      expect(find.byType(GoalCharterForm), findsOneWidget);
+      Navigator.of(tester.element(find.byType(GoalCharterForm))).pop();
+      await tester.pumpAndSettle();
+
+      await choose('earlierDay');
+      expect(find.byType(GoalEarlierDaysSheet), findsOneWidget);
+      Navigator.of(tester.element(find.byType(GoalEarlierDaysSheet))).pop();
+      await tester.pumpAndSettle();
+
+      // Without a journal the step cannot be made, and the tap says so.
+      await choose('nextStep');
+      expect(find.text('Could not add the next step.'), findsOneWidget);
+    });
+
+    testWidgets('a goal with a promise is not offered a second one', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        agreed: now,
+        promise: habitFlossing.copyWith(id: 'promise-1', goalAgentId: 'goal-1'),
+      );
+      await tester.tap(find.byKey(GoalActionBar.addKey));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('goal-create-nextStep')), findsOne);
+      expect(find.byKey(const ValueKey('goal-create-promise')), findsNothing);
     });
   });
 }

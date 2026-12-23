@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/health_import.dart';
 import 'package:lotti/logic/signals/health_signal_refresh_service.dart';
+import 'package:lotti/logic/signals/signal_needs.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 
@@ -33,10 +35,24 @@ class GoalHealthRefreshService extends HealthSignalRefreshService {
   /// The types [criteria] read from the platform health store, as import
   /// requests — de-duplicated, and with each composite family collapsed onto
   /// the one request that fetches all of its members in a single pass.
-  static Set<String> importRequestsFor(Iterable<GoalCriterion> criteria) =>
-      HealthSignalRefreshService.importRequestsFor(
-        criteria.expand(goalCriterionMetricDataTypes),
-      );
+  ///
+  /// [habits] adds what checks off the habits the criteria count, so a habit
+  /// about medicines is as current here as on the Habits page.
+  static Set<String> importRequestsFor(
+    Iterable<GoalCriterion> criteria, {
+    Iterable<HabitDefinition> habits = const [],
+  }) {
+    final counted = {
+      for (final criterion in criteria) ...goalCriterionHabitIds(criterion),
+    };
+    return HealthSignalRefreshService.importRequestsFor([
+      ...criteria.expand(goalCriterionMetricDataTypes),
+      for (final habit in habits)
+        if (counted.contains(habit.id))
+          if (habit.autoCompleteRule case final rule?)
+            ...SignalNeeds.of(rule).quantitativeTypes,
+    ]);
+  }
 
   /// Queues a delta import for every health signal [criteria] watch.
   ///
@@ -72,15 +88,20 @@ mixin GoalHealthRefreshOnEntry<T extends ConsumerStatefulWidget>
     on ConsumerState<T> {
   final Set<String> _refreshedHealthRequests = {};
 
-  /// Queues a delta import for every health signal [criteria] watch, skipping
+  /// Queues a delta import for every health signal [criteria] and the [habits]
+  /// they count watch, skipping
   /// anything already requested this visit.
   ///
   /// Safe to call from `build`: the import is a side effect of ARRIVING here,
   /// not of painting, so it is fired after the frame and never awaited. The
   /// page renders from what is already stored while the delta lands.
-  void refreshHealthSignals(Iterable<GoalCriterion> criteria) {
+  void refreshHealthSignals(
+    Iterable<GoalCriterion> criteria, {
+    Iterable<HabitDefinition> habits = const [],
+  }) {
     final pending = GoalHealthRefreshService.importRequestsFor(
       criteria,
+      habits: habits,
     ).difference(_refreshedHealthRequests);
     if (pending.isEmpty) return;
     _refreshedHealthRequests.addAll(pending);

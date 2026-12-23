@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/logic/apple_medications.dart';
 import 'package:lotti/logic/health_workout_types.dart';
 
 /// What kind of journal series a signal row watches.
@@ -120,6 +121,26 @@ class HabitSignalsForm {
         (s.threshold != null &&
             (s.kind != HabitSignalKind.workout || s.workoutValueType != null)),
   );
+
+  /// The medicines among the signals.
+  List<HabitSignalForm> get medications => [
+    for (final signal in signals)
+      if (isMedicationDataType(signal.id)) signal,
+  ];
+
+  /// This form with [medications] as its medicines. A habit about medicines
+  /// is done once all of them were taken, so every signal is needed then.
+  HabitSignalsForm withMedications(List<HabitSignalForm> medications) {
+    final others = [
+      for (final signal in signals)
+        if (!isMedicationDataType(signal.id)) signal,
+    ];
+    return HabitSignalsForm(
+      signals: [...others, ...medications],
+      composite: medications.isEmpty ? composite : HabitCompositeRule.all,
+      requiredCount: medications.isEmpty ? requiredCount : 1,
+    ).normalized();
+  }
 
   HabitSignalsForm copyWith({
     List<HabitSignalForm>? signals,

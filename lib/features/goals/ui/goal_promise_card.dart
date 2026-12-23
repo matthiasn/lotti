@@ -4,8 +4,8 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
+import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -20,7 +20,8 @@ import 'package:material_ui/material_ui.dart';
 /// *Your promise*: what the user does when the goal gets hard (ADR 0195) —
 /// the situation, then the answer to it in the heavier weight — with how
 /// often it was kept this week and the one button that says it was kept
-/// today. Without a promise the card invites one.
+/// today. Tapping the promise changes it. Without one there is no card: the
+/// bar's **+** and the coach offer it.
 ///
 /// A kept promise is its own fact: it fills no slot of the goal's week.
 class GoalPromiseCard extends ConsumerWidget {
@@ -37,15 +38,10 @@ class GoalPromiseCard extends ConsumerWidget {
     final tokens = context.designTokens;
     final messages = context.messages;
     // `.value` keeps the promise on screen while the habits are re-read.
-    final loaded = ref.watch(goalPromiseProvider(agentId));
-    final promise = loaded.value;
-    if (!loaded.hasValue || (promise == null && !editable)) {
-      return const SizedBox.shrink();
-    }
-    // A private goal's promise is hidden with its other private entries,
-    // and the invitation with it: adding one would rewrite the hidden one.
-    if (promise != null &&
-        promise.private &&
+    final promise = ref.watch(goalPromiseProvider(agentId)).value;
+    if (promise == null) return const SizedBox.shrink();
+    // A private goal's promise is hidden with its other private entries.
+    if (promise.private &&
         !(ref.watch(configFlagProvider(privateFlag)).value ?? false)) {
       return const SizedBox.shrink();
     }
@@ -59,6 +55,26 @@ class GoalPromiseCard extends ConsumerWidget {
     final inset = DesignSystemListItem.contentInset(
       tokens,
       DesignSystemListItemSize.medium,
+    );
+
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          promise.cue ?? '',
+          key: const ValueKey('goal-promise-when'),
+          style: body.bodySmall.copyWith(
+            color: tokens.colors.text.mediumEmphasis,
+          ),
+        ),
+        Text(
+          promise.name,
+          key: const ValueKey('goal-promise-then'),
+          style: tokens.typography.styles.subtitle.subtitle1.copyWith(
+            color: tokens.colors.text.highEmphasis,
+          ),
+        ),
+      ],
     );
 
     // The card owns the gap above it, so a card that renders nothing leaves
@@ -86,14 +102,6 @@ class GoalPromiseCard extends ConsumerWidget {
                           .copyWith(color: tokens.colors.text.highEmphasis),
                     ),
                   ),
-                  if (editable && promise != null)
-                    DesignSystemIconAction(
-                      key: const ValueKey('goal-promise-edit'),
-                      onPressed: edit,
-                      tooltip: messages.goalPromiseEdit,
-                      icon: LottiIcons.edit,
-                      tone: tokens.colors.interactive.enabled,
-                    ),
                 ],
               ),
             ),
@@ -106,46 +114,24 @@ class GoalPromiseCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (promise == null) ...[
-                    Text(
-                      messages.goalPromiseEmpty,
-                      style: body.bodySmall.copyWith(
-                        color: tokens.colors.text.mediumEmphasis,
+                  if (editable)
+                    DsQuietInk(
+                      key: const ValueKey('goal-promise-edit'),
+                      onTap: edit,
+                      borderRadius: BorderRadius.circular(tokens.radii.s),
+                      builder: (context, highlighted) => Semantics(
+                        button: true,
+                        hint: messages.goalPromiseEdit,
+                        child: words,
                       ),
-                    ),
-                    SizedBox(height: tokens.spacing.step4),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: DesignSystemButton(
-                        key: const ValueKey('goal-promise-add'),
-                        label: messages.goalPromiseAdd,
-                        leadingIcon: LottiIcons.addCircled,
-                        variant: DesignSystemButtonVariant.secondary,
-                        onPressed: edit,
-                      ),
-                    ),
-                  ] else ...[
-                    Text(
-                      promise.cue ?? '',
-                      key: const ValueKey('goal-promise-when'),
-                      style: body.bodySmall.copyWith(
-                        color: tokens.colors.text.mediumEmphasis,
-                      ),
-                    ),
-                    Text(
-                      promise.name,
-                      key: const ValueKey('goal-promise-then'),
-                      style: tokens.typography.styles.subtitle.subtitle1
-                          .copyWith(
-                            color: tokens.colors.text.highEmphasis,
-                          ),
-                    ),
-                    _Kept(
-                      agentId: agentId,
-                      promise: promise,
-                      editable: editable,
-                    ),
-                  ],
+                    )
+                  else
+                    words,
+                  _Kept(
+                    agentId: agentId,
+                    promise: promise,
+                    editable: editable,
+                  ),
                 ],
               ),
             ),

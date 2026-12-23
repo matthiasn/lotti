@@ -4809,4 +4809,110 @@ void main() {
       }
     });
   });
+
+  group('a goal agreed days ago', () {
+    GoalHabitProgressView habit(
+      String id, {
+      required int target,
+      int done = 0,
+      GoalWindow window = const GoalWindow.rollingDays(count: 7),
+    }) => GoalHabitProgressView(
+      habitId: id,
+      criterionId: id,
+      name: 'Habit $id',
+      targetCount: target,
+      window: window,
+      successfulWeeks: 0,
+      days: [
+        for (var ago = 6; ago >= 0; ago--)
+          GoalProgressDay(
+            day: DateTime.utc(2026, 8, 16).subtract(Duration(days: ago)),
+            value: ago < done ? 1 : 0,
+          ),
+      ],
+    );
+
+    Future<void> pump(WidgetTester tester, {required bool isNew}) async {
+      tester.view.physicalSize = const Size(500, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          SingleChildScrollView(
+            child: GoalProgressCard(
+              isNew: isNew,
+              habitsHeadingTrailing: const Text('range'),
+              progress: GoalProgressView(
+                today: DateTime.utc(2026, 8, 16),
+                habits: [
+                  habit('daily', target: 7, done: 5),
+                  habit('weekly', target: 1),
+                  habit(
+                    'monthly',
+                    target: 4,
+                    window: const GoalWindow.calendarMonth(),
+                  ),
+                ],
+                metrics: [
+                  const GoalMetricProgressView(
+                    name: 'Waist',
+                    criterionId: 'waist',
+                    unitName: 'cm',
+                    target: 90,
+                    direction: GoalDirection.atMost,
+                    days: [],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('says how often each habit is meant to happen, and nothing '
+        'about falling behind', (tester) async {
+      await pump(tester, isNew: true);
+
+      // The habit with days keeps its card and its days.
+      expect(find.byKey(const ValueKey('goal-habit-plot-daily')), findsOne);
+      expect(find.text('Every day'), findsOneWidget);
+      // The others are lines with their cadence, or their target.
+      expect(
+        find.byKey(const ValueKey('goal-habit-plot-weekly')),
+        findsNothing,
+      );
+      expect(find.text('Once a week'), findsOneWidget);
+      expect(find.text('4 · calendar month'), findsOneWidget);
+      expect(find.text('Goal ≤ 90 cm'), findsOneWidget);
+      for (final late in [
+        'Needs attention',
+        'needed to recover',
+        '/ 6 weeks',
+      ]) {
+        expect(find.textContaining(late), findsNothing, reason: late);
+      }
+      expect(find.text('range'), findsOneWidget);
+    });
+
+    testWidgets("a line opens the habit's own days", (tester) async {
+      await pump(tester, isNew: true);
+      await tester.tap(find.text('Habit weekly'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('goal-habit-plot-weekly')), findsOne);
+      expect(find.byKey(const ValueKey('goal-starting-weekly')), findsNothing);
+      expect(find.byKey(const ValueKey('goal-starting-monthly')), findsOne);
+    });
+
+    testWidgets('a goal that has had its first week shows every habit as '
+        'before', (tester) async {
+      await pump(tester, isNew: false);
+
+      expect(find.byKey(const ValueKey('goal-habit-plot-weekly')), findsOne);
+      expect(find.text('Needs attention'), findsWidgets);
+      expect(find.byKey(const ValueKey('goal-starting-habits')), findsNothing);
+    });
+  });
 }

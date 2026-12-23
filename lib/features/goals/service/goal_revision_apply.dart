@@ -204,6 +204,68 @@ GoalRevisionResult applyGoalRevisionChanges({
   return GoalRevisionApplied(criteria: revised, changeSummaries: summaries);
 }
 
+/// [criteria] counting [habitId] on [perWeek] days of a calendar week: the
+/// criterion added beside the others, or its weekly count changed where the
+/// goal has it. Null when nothing would change.
+GoalRevisionResult? applyGoalHabit({
+  required GoalCriterion criteria,
+  required String habitId,
+  required int perWeek,
+}) {
+  if (goalCriterionHasUnsupported(criteria)) {
+    return const GoalRevisionRejected(
+      'this goal holds a criterion this version of the app cannot read — '
+      'update the app on this device to change it',
+    );
+  }
+  final counted = _habitLeaves(
+    criteria,
+  ).where((habit) => habit.habitId == habitId).firstOrNull;
+  if (counted != null) {
+    final weekly =
+        counted.window == const GoalWindow.calendarWeek() ||
+        counted.window == const GoalWindow.rollingDays(count: 7);
+    // One counted by the day or the month keeps its own rule: a weekly
+    // count says nothing about it.
+    if (perWeek == 0 || !weekly || counted.targetCount == perWeek) return null;
+    return GoalRevisionApplied(
+      criteria: _mapLeaf(
+        criteria,
+        counted.criterionId,
+        (c) => c is GoalCriterionHabit ? c.copyWith(targetCount: perWeek) : c,
+      ),
+      changeSummaries: ['cadence: ${counted.targetCount} → $perWeek per week'],
+    );
+  }
+  if (perWeek == 0) {
+    return const GoalRevisionRejected('the habit has no weekly count');
+  }
+  final added = goalWeeklyHabit(habitId, perWeek);
+  return GoalRevisionApplied(
+    criteria: switch (criteria) {
+      GoalCriterionAllOf(criteria: final parts) => criteria.copyWith(
+        criteria: [...parts, added],
+      ),
+      // Into any other group the habit would become a way to pass it rather
+      // than something the goal asks for.
+      _ => GoalCriterion.allOf(
+        criterionId: 'with-$habitId',
+        criteria: [criteria, added],
+      ),
+    },
+    changeSummaries: ['habit added: $perWeek per week'],
+  );
+}
+
+/// The criterion that counts [habitId] on [perWeek] days of a calendar week.
+GoalCriterion goalWeeklyHabit(String habitId, int perWeek) =>
+    GoalCriterion.habit(
+      criterionId: 'habit-$habitId',
+      habitId: habitId,
+      window: const GoalWindow.calendarWeek(),
+      targetCount: perWeek,
+    );
+
 /// The single numeric leaf a quantitative change binds to, or
 /// null when the binding is ambiguous.
 GoalCriterion? _resolveQuantitativeLeaf(GoalCriterion root, Object? metric) {

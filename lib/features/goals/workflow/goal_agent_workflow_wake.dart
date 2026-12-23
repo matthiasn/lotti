@@ -351,83 +351,6 @@ extension _GoalWakePhases on GoalAgentWorkflow {
     }
   }
 
-  /// The goal's habits over the last days ([goalHabitDays]), or null for a
-  /// goal without a habit and without a reader. Contained like `work`:
-  /// days that cannot be read cost this wake the offer to propose a
-  /// check-off, never the wake.
-  Future<GoalHabitDays?> _habitDays(
-    String agentId,
-    GoalSpecVersionEntity version,
-    DateTime now,
-  ) async {
-    final reader = _habitOutcomeReader;
-    final habits = goalHabitCriteria(version.criteria);
-    if (reader == null || habits.isEmpty) return null;
-    try {
-      final ledger = await _habitLedger(agentId);
-      return goalHabitDays(
-        criteria: version.criteria,
-        recorded: await reader(
-          {for (final habit in habits.values) habit.habitId},
-          from: goalCheckInDayChoices(now).last,
-          to: now,
-        ),
-        names: await _criterionNames(version.criteria),
-        proposals: [...ledger.open, ...ledger.resolved],
-        now: now,
-      );
-    } catch (error, stackTrace) {
-      logError(
-        'goal habit days unavailable for this wake',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return null;
-    }
-  }
-
-  /// The goal's proposals as the habit days read them. A refusal has to
-  /// outlast every decision made since for the four days a day can be
-  /// proposed, so this reads further back than the 50 decisions a card
-  /// lists: as many as the change sets it fetches.
-  Future<ProposalLedger> _habitLedger(String agentId) =>
-      _repository.getProposalLedger(
-        agentId,
-        taskId: agentId,
-        resolvedLimit: goalHabitLedgerDecisions,
-      );
-
-  /// The habit check-offs of [proposals] still open to be asked. They were
-  /// checked against the days the wake was shown as it began; one whose day
-  /// got a proposal, or a refusal, while the model ran is dropped, so a
-  /// declined day is not offered again. Contained: a proposal is optional,
-  /// the wake is not.
-  Future<List<GoalHabitDoneProposal>> _habitProposalsStillOpen(
-    String agentId,
-    List<GoalHabitDoneProposal> proposals,
-  ) async {
-    if (proposals.isEmpty) return const [];
-    try {
-      final ledger = await _habitLedger(agentId);
-      final asked = goalHabitDaysAsked([...ledger.open, ...ledger.resolved]);
-      return [
-        for (final proposal in proposals)
-          if (!asked.containsKey((
-            proposal.habitId,
-            goalDayKey(proposal.day),
-          )))
-            proposal,
-      ];
-    } on Object catch (error, stackTrace) {
-      logError(
-        'goal habit proposals not rechecked, none stored',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return const [];
-    }
-  }
-
   /// Whether this wake may propose a next step ([goalNextStepAllowed]).
   /// Contained: a proposal is optional, the wake is not.
   Future<bool> _nextStepAllowed(
@@ -546,6 +469,7 @@ extension _GoalWakePhases on GoalAgentWorkflow {
     required String? userMessage,
     Set<String> unreflectedCheckInIds = const {},
     GoalHabitDays? habitDays,
+    GoalHabitAsk? habitAsk,
   }) {
     // The ids retire/rerun may legally reference: exactly what the FACTS
     // block offered (active ads + the reusable library).
@@ -582,6 +506,7 @@ extension _GoalWakePhases on GoalAgentWorkflow {
       userMessage: userMessage,
       unreflectedCheckInIds: unreflectedCheckInIds,
       habitDays: habitDays,
+      habitAsk: habitAsk,
     );
   }
 

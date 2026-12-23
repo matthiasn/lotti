@@ -18,6 +18,7 @@ import 'package:lotti/features/keyboard/domain/app_command_handler.dart';
 import 'package:lotti/features/keyboard/ui/app_command_controller.dart';
 import 'package:lotti/features/keyboard/ui/app_command_host.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/apple_medications.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/dev_logger.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -107,6 +108,7 @@ void main() {
     String returnPath = '/habits',
     List<MeasurableDataType>? measurables,
     Size size = const Size(1200, 1800),
+    AppleMedications? medications,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -126,6 +128,8 @@ void main() {
             (ref) => Stream.value(measurables ?? [water]),
           ),
           workoutTypesProvider.overrideWith((ref) async => ['running']),
+          if (medications != null)
+            appleMedicationsProvider.overrideWithValue(medications),
         ],
       ),
     );
@@ -158,6 +162,44 @@ void main() {
       expect(find.text('Step 2 of 2'), findsOneWidget);
       expect(find.byType(HabitSignalCard), findsOneWidget);
       expect(find.text('Create habit'), findsOneWidget);
+    });
+
+    testWidgets('medicines picked from Apple Health make the habit one about '
+        'medicines, done when all were taken', (tester) async {
+      final medications = MockAppleMedications();
+      when(medications.isSupported).thenAnswer((_) async => true);
+      when(medications.shared).thenAnswer(
+        (_) async => const [AppleMedication(id: 'krill', name: 'Krill oil')],
+      );
+      await pumpEditor(tester, medications: medications);
+      await tester.enterText(
+        find.byKey(const Key('habit_name_field')),
+        'Medicine',
+      );
+      await tester.tap(find.byKey(const ValueKey('habit-editor-primary')));
+      await tester.pump();
+      await tester.tap(
+        find.byKey(const ValueKey('habit-signal-medications-row')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('medication-krill')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('medication-save')));
+      await tester.pumpAndSettle();
+      expect(find.text('Krill oil'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('habit-editor-primary')));
+      await tester.pumpAndSettle();
+
+      final habit = savedHabit();
+      expect(habit.isMedicine, isTrue);
+      expect(
+        habit.autoCompleteRule,
+        const AutoCompleteRule.health(
+          dataType: 'Medication.krill',
+          minimum: 1,
+          title: 'Krill oil',
+        ),
+      );
     });
 
     testWidgets('an example fills the name and pre-checks its signal', (

@@ -287,6 +287,92 @@ void main() {
     });
   });
 
+  group('medicines from Apple Health', () {
+    final medicineHabit = habitFlossing.copyWith(
+      id: 'habit-medicine',
+      isMedicine: true,
+      autoCompleteRule: const AutoCompleteRule.and(
+        rules: [
+          AutoCompleteRule.health(
+            dataType: 'Medication.krill',
+            minimum: 2,
+            title: 'Krill oil',
+          ),
+          AutoCompleteRule.health(
+            dataType: 'Medication.kelp',
+            minimum: 1,
+            title: 'Kelp',
+          ),
+        ],
+      ),
+    );
+
+    /// What each medicine's row says for today, by its id.
+    late Map<String, num> taken;
+
+    setUp(() {
+      taken = {};
+      stubHabits([medicineHabit]);
+      when(
+        () => journalDb.getQuantitativeByType(
+          type: any(named: 'type'),
+          rangeStart: any(named: 'rangeStart'),
+          rangeEnd: any(named: 'rangeEnd'),
+        ),
+      ).thenAnswer((invocation) async {
+        final id = (invocation.namedArguments[#type] as String).split('.').last;
+        return [
+          if (taken[id] case final amount?)
+            dosesEntity(DateTime(2026, 8, 8), amount, id: id),
+        ];
+      });
+    });
+
+    void import(FakeAsync async, Map<String, num> doses) {
+      taken.addAll(doses);
+      updateNotifications.notify({
+        for (final id in doses.keys) 'Medication.$id',
+      });
+      async.elapse(const Duration(seconds: 5));
+    }
+
+    test('are checked off once all were taken at their usual dose, and only '
+        'once however often Apple Health reports', () {
+      run((async) {
+        service.start();
+        async.elapse(const Duration(seconds: 1));
+        import(async, {'krill': 2});
+        expect(written, isEmpty, reason: 'the other one is missing');
+        import(async, {'kelp': 0.5});
+        expect(written, isEmpty, reason: 'half a dose is not the dose');
+
+        import(async, {'kelp': 1});
+        expect(written, hasLength(1));
+        expect(written.single.source, HabitCompletionSource.auto);
+        expect(written.single.autoCompleteReason, 'Krill oil · 2 · Kelp · 1');
+
+        import(async, {'krill': 2, 'kelp': 1});
+        import(async, {'krill': 3});
+        expect(written, hasLength(1));
+      });
+    });
+
+    test('leave a day alone that was already answered by hand', () {
+      stored['habit-medicine'] = {
+        todayKey: habitCompletionEntity(
+          DateTime(2026, 8, 8, 8),
+          HabitCompletionType.skip,
+        ),
+      };
+      run((async) {
+        service.start();
+        async.elapse(const Duration(seconds: 1));
+        import(async, {'krill': 2, 'kelp': 1});
+        expect(written, isEmpty);
+      });
+    });
+  });
+
   group('the existing-entry guard', () {
     test(
       'a day with a manual skip is left alone even when the data says done',

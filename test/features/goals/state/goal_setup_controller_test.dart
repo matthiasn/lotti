@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,20 +9,24 @@ import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/goals/model/goal_habit_proposal.dart';
+import 'package:lotti/features/goals/model/goal_setup_input.dart';
 import 'package:lotti/features/goals/repository/goal_task_repository.dart';
+import 'package:lotti/features/goals/service/goal_setup_questions.dart';
 import 'package:lotti/features/goals/service/goal_setup_service.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_habit_proposal_providers.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/state/goal_setup_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:openai_dart/openai_dart.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../agents/test_data/ai_config_factories.dart';
 import '../../agents/test_data/entity_factories.dart';
+import '../helpers/goal_setup_fixtures.dart';
 import '../helpers/goal_task_fixtures.dart';
 
 const _proposal = GoalSetupProposal(
@@ -31,17 +34,28 @@ const _proposal = GoalSetupProposal(
   nextStep: 'Take them to the shallow pool',
 );
 
+const _said = GoalSetupInput(
+  turns: [(question: goalSetupOpener, answer: 'Teach the chicks to dive')],
+);
+
 void main() {
   late MockGoalSetupService service;
   late MockDomainLogger logger;
 
   /// What the writer was asked, and how it answers.
-  late List<(GoalSetupAnswers, String)> asked;
+  late List<(GoalSetupInput, String)> asked;
   late Future<GoalSetupProposal> Function() write;
+
+  /// The questions that follow the first; none once they run out.
+  late List<String> questions;
+  late List<GoalSetupInput> questionsFrom;
+  late Future<String?> Function() ask;
+  late MockGoalHabitProposalService habits;
 
   setUpAll(() {
     registerAllFallbackValues();
     registerFallbackValue(_proposal);
+    registerFallbackValue(const GoalHabitProposal(title: 'Dive'));
   });
 
   setUp(() {
@@ -49,12 +63,18 @@ void main() {
     logger = MockDomainLogger();
     asked = [];
     write = () async => _proposal;
+    questions = ['How often?', 'What for?', 'What when it is hard?'];
+    questionsFrom = [];
+    ask = () async => questions.isEmpty ? null : questions.removeAt(0);
+    habits = MockGoalHabitProposalService();
+    when(() => habits.spokenOf(any())).thenAnswer((_) async => []);
+    when(() => habits.resolved(any())).thenAnswer(
+      (call) async => call.positionalArguments.first as GoalHabitProposal,
+    );
     when(
       () => service.accept(
         sessionId: any(named: 'sessionId'),
         proposal: any(named: 'proposal'),
-        statement: any(named: 'statement'),
-        why: any(named: 'why'),
         languageCode: any(named: 'languageCode'),
       ),
     ).thenAnswer((_) async => 'goal-1');
@@ -63,10 +83,15 @@ void main() {
   ProviderContainer makeContainer({bool journalStack = true}) {
     final container = ProviderContainer(
       overrides: [
-        goalSetupWriterProvider.overrideWithValue((answers, languageCode) {
-          asked.add((answers, languageCode));
+        goalSetupWriterProvider.overrideWithValue((input, languageCode) {
+          asked.add((input, languageCode));
           return write();
         }),
+        goalSetupAskerProvider.overrideWithValue((input, languageCode) {
+          questionsFrom.add(input);
+          return ask();
+        }),
+        goalHabitProposalServiceProvider.overrideWithValue(habits),
         goalSetupServiceProvider.overrideWithValue(
           journalStack ? service : null,
         ),
@@ -84,112 +109,216 @@ void main() {
   GoalSetupController controllerOf(ProviderContainer container) =>
       container.read(goalSetupControllerProvider.notifier);
 
-  /// Answers all four questions; the last one with [hardDays].
-  void answerAll(
-    ProviderContainer container, {
-    String hardDays = 'I take them to the sheltered bay',
-  }) => controllerOf(container)
-    ..answer('Teach the chicks to dive', languageCode: 'en')
-    ..answer('Seeing them catch krill', languageCode: 'en')
-    ..answer('The shallow pool on Saturday', languageCode: 'en')
-    ..answer(hardDays, languageCode: 'de');
+  /// Answers the first question, then every one that follows.
+  Future<void> answerAll(ProviderContainer container) async {
+    final controller = controllerOf(container);
+    await controller.answer('Teach the chicks to dive', languageCode: 'en');
+    await controller.answer('Three times a week', languageCode: 'en');
+    await controller.answer('They catch krill', languageCode: 'en');
+    await controller.answer('The sheltered bay', languageCode: 'de');
+  }
 
-  test('a session opens on the first of four questions', () {
+  test('a session opens on the first question, which the page words', () {
     final state = stateOf(makeContainer());
-    expect(state.step, GoalSetupStep.want);
-    expect(state.question, 0);
-    expect(state.answers, ['', '', '', '']);
+    expect(state.step, GoalSetupStep.asking);
+    expect(state.question, isNull);
+    expect(state.turns, isEmpty);
     expect(state.proposal, isNull);
   });
 
-  test('each answer is saved trimmed and moves to the next question; an '
-      'empty one stays on its question', () {
+  test('an answer is saved trimmed and brings the question that follows '
+      'from it; an empty one stays where it is', () async {
     final container = makeContainer();
-    final controller = controllerOf(container)
-      ..answer('   ', languageCode: 'en');
-    expect(stateOf(container).step, GoalSetupStep.want);
+    final controller = controllerOf(container);
+    await controller.answer('   ', languageCode: 'en');
+    expect(stateOf(container).turns, isEmpty);
+    expect(questionsFrom, isEmpty);
 
-    controller.answer('  Teach the chicks to dive ', languageCode: 'en');
-    expect(stateOf(container).step, GoalSetupStep.best);
-    expect(stateOf(container).answers.first, 'Teach the chicks to dive');
+    final following = controller.answer(
+      '  Teach the chicks to dive ',
+      languageCode: 'en',
+    );
+    expect(stateOf(container).step, GoalSetupStep.following);
+    await following;
 
-    controller
-      ..answer('', languageCode: 'en')
-      ..answer('Seeing them catch krill', languageCode: 'en');
-    expect(stateOf(container).step, GoalSetupStep.firstStep);
-    expect(stateOf(container).question, 2);
+    expect(stateOf(container).step, GoalSetupStep.asking);
+    expect(stateOf(container).question, 'How often?');
+    expect(stateOf(container).turns, [
+      (question: goalSetupOpener, answer: 'Teach the chicks to dive'),
+    ]);
+    // The next question was chosen from what was said.
+    expect(questionsFrom.single.turns, stateOf(container).turns);
     expect(asked, isEmpty);
   });
 
-  test('the last answer asks for the proposal with all four, in the '
-      "user's language, and shows it", () async {
+  test('the last question asks for the proposal with the whole '
+      "conversation, in the user's language, and shows it", () async {
     final container = makeContainer();
-    answerAll(container);
+    await answerAll(container);
 
-    expect(stateOf(container).step, GoalSetupStep.thinking);
-    expect(stateOf(container).question, isNull);
-    await pumpEventQueue();
-
-    expect(asked.single, (
-      (
-        want: 'Teach the chicks to dive',
-        best: 'Seeing them catch krill',
-        firstStep: 'The shallow pool on Saturday',
-        hardDays: 'I take them to the sheltered bay',
-      ),
-      'de',
-    ));
+    final (input, languageCode) = asked.single;
+    expect(input.turns, [
+      (question: goalSetupOpener, answer: 'Teach the chicks to dive'),
+      (question: 'How often?', answer: 'Three times a week'),
+      (question: 'What for?', answer: 'They catch krill'),
+      (question: 'What when it is hard?', answer: 'The sheltered bay'),
+    ]);
+    expect(languageCode, 'de');
+    // Four questions are the most it asks.
+    expect(questionsFrom, hasLength(goalSetupQuestionLimit - 1));
     expect(stateOf(container).step, GoalSetupStep.proposal);
     expect(stateOf(container).proposal, _proposal);
     expect(stateOf(container).failure, isNull);
   });
 
-  test('the last question may be skipped: the proposal is asked for '
-      'without it', () async {
+  test('when enough is known the proposal comes without another '
+      'question', () async {
+    questions = [];
     final container = makeContainer();
-    answerAll(container, hardDays: '');
-    await pumpEventQueue();
+    await controllerOf(
+      container,
+    ).answer('One PR a day', languageCode: 'en');
 
-    expect(asked.single.$1.hardDays, isEmpty);
+    expect(asked.single.$1.turns, hasLength(1));
     expect(stateOf(container).step, GoalSetupStep.proposal);
+  });
+
+  test('a question that fails or takes too long is left out, never the '
+      'end of the session', () {
+    fakeAsync((async) {
+      ask = () async => throw StateError('offline');
+      final container = makeContainer();
+      controllerOf(container).answer('One PR a day', languageCode: 'en');
+      async.flushMicrotasks();
+      expect(stateOf(container).step, GoalSetupStep.proposal);
+
+      ask = () => Completer<String?>().future;
+      final slow = makeContainer();
+      controllerOf(slow).answer('One PR a day', languageCode: 'en');
+      async.elapse(goalSetupQuestionTimeout - const Duration(seconds: 1));
+      expect(stateOf(slow).step, GoalSetupStep.following);
+      async.elapse(const Duration(seconds: 1));
+      expect(stateOf(slow).step, GoalSetupStep.proposal);
+    });
+  });
+
+  test('without a model the first answer already says so', () async {
+    ask = () async => throw const GoalSetupNoModelException();
+    final container = makeContainer();
+    await controllerOf(container).answer('Dive', languageCode: 'en');
+
+    expect(stateOf(container).step, GoalSetupStep.failed);
+    expect(stateOf(container).failure, GoalSetupFailure.noModel);
+    expect(asked, isEmpty);
+    verifyZeroInteractions(logger);
+  });
+
+  group('finish', () {
+    test('goes to the proposal with what is in the field as one last '
+        'answer', () async {
+      final container = makeContainer();
+      final controller = controllerOf(container);
+      await controller.finish('', languageCode: 'en');
+      expect(stateOf(container).step, GoalSetupStep.asking);
+
+      await controller.answer('Dive', languageCode: 'en');
+      await controller.finish(' Every day ', languageCode: 'en');
+
+      expect(asked.single.$1.turns.last, (
+        question: 'How often?',
+        answer: 'Every day',
+      ));
+      expect(stateOf(container).step, GoalSetupStep.proposal);
+    });
+
+    test('does not wait for a question on its way, and drops it', () async {
+      final question = Completer<String?>();
+      ask = () => question.future;
+      final container = makeContainer();
+      final controller = controllerOf(container);
+      final answering = controller.answer('Dive', languageCode: 'en');
+      await controller.finish('', languageCode: 'en');
+      question.complete('How often?');
+      await answering;
+
+      expect(asked, hasLength(1));
+      expect(stateOf(container).step, GoalSetupStep.proposal);
+    });
+  });
+
+  test('only the measurables the user chose reach either request, and they '
+      'stay chosen as the conversation goes on', () async {
+    final container = makeContainer();
+    const chosen = (id: 'm-1', name: 'Krill caught', unit: 'g');
+    final controller = controllerOf(container)..showMeasurables([chosen]);
+    expect(stateOf(container).step, GoalSetupStep.asking);
+
+    await controller.answer('Dive', languageCode: 'en');
+    await controller.finish('', languageCode: 'en');
+
+    expect(questionsFrom.single.measurables, [chosen]);
+    expect(asked.single.$1.measurables, [chosen]);
+  });
+
+  test('habits they spoke of are named to the model, and a proposed habit '
+      'they already have is linked to it', () async {
+    questions = [];
+    when(
+      () => habits.spokenOf('One PR a day'),
+    ).thenAnswer((_) async => [(name: 'PR', doneLately: 12)]);
+    const proposed = GoalHabitProposal(title: 'PR a day', perWeek: 7);
+    when(
+      () => habits.resolved(proposed),
+    ).thenAnswer((_) async => proposed.linkedTo('mine'));
+    write = () async =>
+        const GoalSetupProposal(title: 'Ship', habits: [proposed]);
+    final container = makeContainer();
+    await controllerOf(container).answer('One PR a day', languageCode: 'en');
+
+    expect(asked.single.$1.habits, [(name: 'PR', doneLately: 12)]);
+    expect(stateOf(container).proposal!.habits.single.habitId, 'mine');
   });
 
   group('back', () {
     test('returns to the question before, its answer still held, and stops '
-        'at the first', () {
+        'at the first', () async {
       final container = makeContainer();
-      final controller = controllerOf(container)
-        ..answer('Teach the chicks to dive', languageCode: 'en')
-        ..back();
-      expect(stateOf(container).step, GoalSetupStep.want);
-      expect(stateOf(container).answers.first, 'Teach the chicks to dive');
+      final controller = controllerOf(container);
+      await controller.answer('Teach the chicks to dive', languageCode: 'en');
+      controller.back();
+      expect(stateOf(container).step, GoalSetupStep.asking);
+      expect(stateOf(container).turns, isEmpty);
+      expect(stateOf(container).question, isNull);
+      expect(stateOf(container).draft, 'Teach the chicks to dive');
 
       controller.back();
-      expect(stateOf(container).step, GoalSetupStep.want);
+      expect(stateOf(container).draft, 'Teach the chicks to dive');
     });
 
     test('from the proposal it reopens the last question', () async {
       final container = makeContainer();
-      answerAll(container);
-      await pumpEventQueue();
+      await answerAll(container);
 
       controllerOf(container).back();
-      expect(stateOf(container).step, GoalSetupStep.hardDays);
+      expect(stateOf(container).step, GoalSetupStep.asking);
+      expect(stateOf(container).question, 'What when it is hard?');
+      expect(stateOf(container).draft, 'The sheltered bay');
+      expect(stateOf(container).turns, hasLength(3));
       expect(stateOf(container).proposal, isNull);
-      expect(stateOf(container).answers[3], 'I take them to the sheltered bay');
     });
 
     test('a proposal that arrives after going back is dropped', () async {
       final pending = Completer<GoalSetupProposal>();
       write = () => pending.future;
       final container = makeContainer();
-      answerAll(container);
+      final answering = answerAll(container);
+      await pumpEventQueue();
       controllerOf(container).back();
 
       pending.complete(_proposal);
-      await pumpEventQueue();
+      await answering;
 
-      expect(stateOf(container).step, GoalSetupStep.hardDays);
+      expect(stateOf(container).step, GoalSetupStep.asking);
       expect(stateOf(container).proposal, isNull);
     });
   });
@@ -198,8 +327,7 @@ void main() {
     test('without a model says so, and is not logged as an error', () async {
       write = () async => throw const GoalSetupNoModelException();
       final container = makeContainer();
-      answerAll(container);
-      await pumpEventQueue();
+      await answerAll(container);
 
       expect(stateOf(container).step, GoalSetupStep.failed);
       expect(stateOf(container).failure, GoalSetupFailure.noModel);
@@ -210,12 +338,14 @@ void main() {
         'again', () async {
       write = () async => throw const GoalSetupException('no goal title');
       final container = makeContainer();
-      answerAll(container);
-      await pumpEventQueue();
+      await answerAll(container);
 
       expect(stateOf(container).step, GoalSetupStep.failed);
       expect(stateOf(container).failure, GoalSetupFailure.proposal);
-      expect(stateOf(container).answers.first, 'Teach the chicks to dive');
+      expect(
+        stateOf(container).turns.first.answer,
+        'Teach the chicks to dive',
+      );
       verify(
         () => logger.error(
           any(),
@@ -241,8 +371,9 @@ void main() {
         write = () => Completer<GoalSetupProposal>().future;
         final container = makeContainer();
         answerAll(container);
-
-        async.elapse(goalSetupThinkingLimit - const Duration(seconds: 1));
+        async
+          ..flushMicrotasks()
+          ..elapse(goalSetupThinkingLimit - const Duration(seconds: 1));
         expect(stateOf(container).step, GoalSetupStep.thinking);
         async.elapse(const Duration(seconds: 1));
 
@@ -259,8 +390,7 @@ void main() {
     controllerOf(container).edit(changed);
     expect(stateOf(container).proposal, isNull);
 
-    answerAll(container);
-    await pumpEventQueue();
+    await answerAll(container);
     controllerOf(container).edit(changed);
 
     expect(stateOf(container).proposal?.title, 'Dive with the chicks');
@@ -271,8 +401,7 @@ void main() {
     test('writes the proposal as it stands with what the user said, and '
         'names the goal it made', () async {
       final container = makeContainer();
-      answerAll(container);
-      await pumpEventQueue();
+      await answerAll(container);
       final changed = _proposal.copyWith(title: 'Dive with the chicks');
       controllerOf(container).edit(changed);
 
@@ -287,8 +416,6 @@ void main() {
         () => service.accept(
           sessionId: any(named: 'sessionId'),
           proposal: changed,
-          statement: 'Teach the chicks to dive',
-          why: 'Seeing them catch krill',
           languageCode: 'en',
         ),
       ).called(1);
@@ -299,8 +426,6 @@ void main() {
         () => service.accept(
           sessionId: any(named: 'sessionId'),
           proposal: any(named: 'proposal'),
-          statement: any(named: 'statement'),
-          why: any(named: 'why'),
           languageCode: any(named: 'languageCode'),
         ),
       );
@@ -313,8 +438,6 @@ void main() {
         () => service.accept(
           sessionId: any(named: 'sessionId'),
           proposal: any(named: 'proposal'),
-          statement: any(named: 'statement'),
-          why: any(named: 'why'),
           languageCode: any(named: 'languageCode'),
         ),
       ).thenAnswer((_) async {
@@ -322,8 +445,7 @@ void main() {
         return 'goal-1';
       });
       final container = makeContainer();
-      answerAll(container);
-      await pumpEventQueue();
+      await answerAll(container);
 
       await controllerOf(container).accept('en');
       expect(stateOf(container).failure, GoalSetupFailure.save);
@@ -347,8 +469,6 @@ void main() {
         () => service.accept(
           sessionId: captureAny(named: 'sessionId'),
           proposal: any(named: 'proposal'),
-          statement: any(named: 'statement'),
-          why: any(named: 'why'),
           languageCode: any(named: 'languageCode'),
         ),
       ).captured;
@@ -358,8 +478,7 @@ void main() {
 
     test('without a journal stack the save fails in place', () async {
       final container = makeContainer(journalStack: false);
-      answerAll(container);
-      await pumpEventQueue();
+      await answerAll(container);
 
       await controllerOf(container).accept('en');
 
@@ -384,24 +503,23 @@ void main() {
       () => service.accept(
         sessionId: any(named: 'sessionId'),
         proposal: any(named: 'proposal'),
-        statement: any(named: 'statement'),
-        why: any(named: 'why'),
         languageCode: any(named: 'languageCode'),
       ),
     ).thenAnswer((_) => saving.future);
 
     // Closed while the proposal is being written.
     final first = makeContainer();
-    answerAll(first);
+    final answering = answerAll(first);
+    await pumpEventQueue();
     first.dispose();
     writing.completeError(StateError('offline'));
+    await answering;
     await pumpEventQueue();
 
     // Closed while the goal is being saved.
     write = () async => _proposal;
     final second = makeContainer();
-    answerAll(second);
-    await pumpEventQueue();
+    await answerAll(second);
     final accepting = controllerOf(second).accept('en');
     second.dispose();
     saving.completeError(StateError('disk full'));
@@ -430,7 +548,7 @@ void main() {
 
       await expectLater(
         container.read(goalSetupWriterProvider)(
-          (want: 'a', best: 'b', firstStep: 'c', hardDays: 'd'),
+          _said,
           'en',
         ),
         throwsA(isA<GoalSetupNoModelException>()),
@@ -438,98 +556,52 @@ void main() {
       expect(await container.read(goalSetupProfileProvider.future), isNull);
     });
 
-    test('asks the default profile for the proposal', () async {
-      final resolver = MockProfileResolver();
-      final inference = MockCloudInferenceRepository();
-      final profile = ResolvedProfile(
-        thinkingModelId: 'deepseek-v4.1-flash-1017',
-        thinkingProvider: testInferenceProvider(
-          name: 'Melious',
-          inferenceProviderType: InferenceProviderType.melious,
-        ),
-      );
-      when(resolver.resolveDefaultProfile).thenAnswer((_) async => profile);
-      when(
-        () => inference.generate(
-          any(),
-          model: any(named: 'model'),
-          temperature: any(named: 'temperature'),
-          baseUrl: any(named: 'baseUrl'),
-          apiKey: any(named: 'apiKey'),
-          systemMessage: any(named: 'systemMessage'),
-          maxCompletionTokens: any(named: 'maxCompletionTokens'),
-          provider: any(named: 'provider'),
-          tools: any(named: 'tools'),
-          toolChoice: any(named: 'toolChoice'),
-          geminiThinkingMode: any(named: 'geminiThinkingMode'),
-          reasoningEffort: any(named: 'reasoningEffort'),
-          impactCollector: any(named: 'impactCollector'),
-        ),
-      ).thenAnswer(
-        (_) => Stream.value(
-          ChatStreamEvent(
-            id: 'chunk',
-            object: 'chat.completion.chunk',
-            created: 0,
-            choices: [
-              ChatStreamChoice(
-                index: 0,
-                delta: ChatDelta(
-                  toolCalls: [
-                    ToolCallDelta(
-                      index: 0,
-                      id: 'call-1',
-                      type: 'function',
-                      function: FunctionCallDelta(
-                        name: goalSetupToolName,
-                        arguments: jsonEncode({
-                          'goal_title': 'Teach the chicks to dive',
-                          'next_step': 'Take them to the shallow pool',
-                        }),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+    test(
+      'asks the default profile for the proposal and for each question',
+      () async {
+        final resolver = MockProfileResolver();
+        final inference = MockCloudInferenceRepository();
+        final profile = ResolvedProfile(
+          thinkingModelId: 'deepseek-v4.1-flash-1017',
+          thinkingProvider: testInferenceProvider(
+            name: 'Melious',
+            inferenceProviderType: InferenceProviderType.melious,
           ),
-        ),
-      );
-      final container = ProviderContainer(
-        overrides: [
-          profileResolverProvider.overrideWithValue(resolver),
-          cloudInferenceRepositoryProvider.overrideWithValue(inference),
-        ],
-      );
-      addTearDown(container.dispose);
+        );
+        when(resolver.resolveDefaultProfile).thenAnswer((_) async => profile);
+        final sent = stubGoalSetupToolCall(inference, goalSetupToolName, {
+          'goal_title': 'Teach the chicks to dive',
+          'next_step': 'Take them to the shallow pool',
+        });
+        final container = ProviderContainer(
+          overrides: [
+            profileResolverProvider.overrideWithValue(resolver),
+            cloudInferenceRepositoryProvider.overrideWithValue(inference),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final proposal = await container.read(goalSetupWriterProvider)(
-        (want: 'a', best: 'b', firstStep: 'c', hardDays: 'd'),
-        'en',
-      );
+        final proposal = await container.read(goalSetupWriterProvider)(
+          _said,
+          'en',
+        );
 
-      expect(proposal.title, 'Teach the chicks to dive');
-      expect(proposal.nextStep, 'Take them to the shallow pool');
-      expect(proposal.hasRoutine, isFalse);
-      expect(await container.read(goalSetupProfileProvider.future), profile);
-      verify(
-        () => inference.generate(
-          any(),
-          model: 'deepseek-v4.1-flash-1017',
-          temperature: any(named: 'temperature'),
-          baseUrl: any(named: 'baseUrl'),
-          apiKey: any(named: 'apiKey'),
-          systemMessage: any(named: 'systemMessage'),
-          maxCompletionTokens: any(named: 'maxCompletionTokens'),
-          provider: any(named: 'provider'),
-          tools: any(named: 'tools'),
-          toolChoice: any(named: 'toolChoice'),
-          geminiThinkingMode: any(named: 'geminiThinkingMode'),
-          reasoningEffort: any(named: 'reasoningEffort'),
-          impactCollector: any(named: 'impactCollector'),
-        ),
-      ).called(1);
-    });
+        expect(proposal.title, 'Teach the chicks to dive');
+        expect(proposal.nextStep, 'Take them to the shallow pool');
+        expect(proposal.habits, isEmpty);
+        expect(await container.read(goalSetupProfileProvider.future), profile);
+        expect(sent.single.prompt, contains('Teach the chicks'));
+
+        stubGoalSetupToolCall(inference, goalSetupQuestionToolName, {
+          'enough': false,
+          'question': 'How often?',
+        });
+        expect(
+          await container.read(goalSetupAskerProvider)(_said, 'en'),
+          'How often?',
+        );
+      },
+    );
   });
 
   test('with the journal stack the accept service writes through it', () async {
@@ -556,8 +628,9 @@ void main() {
         agentServiceProvider.overrideWithValue(agents),
         goalAgentServiceProvider.overrideWithValue(MockGoalAgentService()),
         goalTaskRepositoryProvider.overrideWithValue(goalTasks),
-        journalDbProvider.overrideWithValue(MockJournalDb()),
-        persistenceLogicProvider.overrideWithValue(MockPersistenceLogic()),
+        goalHabitProposalServiceProvider.overrideWithValue(
+          MockGoalHabitProposalService(),
+        ),
         agentKnowledgeServiceProvider.overrideWithValue(
           MockAgentKnowledgeService(),
         ),
@@ -571,8 +644,6 @@ void main() {
         .accept(
           sessionId: 'session-1',
           proposal: const GoalSetupProposal(title: 'Teach the chicks to dive'),
-          statement: 'Teach the chicks to dive',
-          why: '',
           languageCode: 'en',
         );
 

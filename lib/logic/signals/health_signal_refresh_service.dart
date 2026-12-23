@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/apple_medications.dart';
 import 'package:lotti/logic/health_import.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -38,7 +39,8 @@ class HealthSignalRefreshService {
       }
     }
     if (HealthImport.activityStorageTypes.contains(dataType) ||
-        dataType.startsWith(_healthDataTypePrefix)) {
+        dataType.startsWith(_healthDataTypePrefix) ||
+        isMedicationDataType(dataType)) {
       return dataType;
     }
     return null;
@@ -56,7 +58,10 @@ class HealthSignalRefreshService {
         _domainLogger?.error(
           LogDomain.health,
           error,
-          message: 'refreshing health signal "$request" failed',
+          // Which medicine it was stays out of the log.
+          message: isMedicationDataType(request)
+              ? 'refreshing a medicine failed'
+              : 'refreshing health signal "$request" failed',
           stackTrace: stackTrace,
           subDomain: _logSubDomain,
         );

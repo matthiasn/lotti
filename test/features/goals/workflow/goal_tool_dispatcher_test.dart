@@ -5,11 +5,15 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/goal_criterion.dart';
+import 'package:lotti/classes/goal_data.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
+import 'package:lotti/features/goals/model/goal_habit_proposal.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
+import 'package:lotti/features/goals/service/goal_habit_proposal_service.dart';
 import 'package:lotti/features/goals/service/goal_spec_revision_service.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
@@ -256,6 +260,126 @@ void main() {
 
       expect(result.success, isFalse);
       expect(result.nonRetryable, isFalse);
+    });
+  });
+
+  group('propose_goal_habit (ADR 0215)', () {
+    late MockGoalHabitProposalService habits;
+    late MockGoalRepository goals;
+    const effect = ChangeEffect(key: 'set-1:0');
+    final args = {
+      'title': 'Open a PR',
+      'perWeek': 7,
+      'days': ['2027-03-02'],
+    };
+    late GoalHabitProposal written;
+
+    setUpAll(
+      () => registerFallbackValue(const GoalHabitProposal(title: 'x')),
+    );
+
+    setUp(() {
+      habits = MockGoalHabitProposalService();
+      goals = MockGoalRepository();
+      final at = DateTime(2027);
+      when(() => goals.getGoalForAgent(agentId)).thenAnswer(
+        (_) async => GoalEntry(
+          meta: Metadata(
+            id: 'goal-row',
+            createdAt: at,
+            updatedAt: at,
+            dateFrom: at,
+            dateTo: at,
+            categoryId: 'work',
+            private: true,
+          ),
+          data: const GoalData(
+            title: 'Ship it',
+            statement: 'Ship it',
+            criteria: GoalCriterion.checkInTime(
+              criterionId: 'time',
+              window: GoalWindow.calendarWeek(),
+              aggregation: GoalAggregation.sum,
+              targetMinutes: 10,
+            ),
+            specVersion: 1,
+            specVersionId: 'v1',
+          ),
+        ),
+      );
+      when(() => habits.resolved(any())).thenAnswer(
+        (invocation) async =>
+            (invocation.positionalArguments.single as GoalHabitProposal)
+                .linkedTo('mine'),
+      );
+      dispatcher = GoalToolDispatcher(
+        revisionService: GoalSpecRevisionService(
+          repository: repository,
+          syncService: syncService,
+        ),
+        habitProposalService: habits,
+        goalRepository: goals,
+      );
+    });
+
+    void stubApply(GoalHabitApplied applied) =>
+        when(
+          () => habits.apply(
+            agentId: agentId,
+            proposal: any(named: 'proposal'),
+            newHabitId: effect.entityId('habit'),
+            categoryId: 'work',
+            private: true,
+          ),
+        ).thenAnswer((invocation) async {
+          written = invocation.namedArguments[#proposal] as GoalHabitProposal;
+          return applied;
+        });
+
+    Future<ToolExecutionResult> accept([
+      Map<String, Object?> more = const {},
+    ]) => dispatcher.dispatch(
+      GoalAgentToolNames.proposeGoalHabit,
+      effect.addTo({...args, ...more}),
+      agentId,
+    );
+
+    test("accepting writes it where its goal is, under the item's own id, "
+        'and takes a habit of the same name the user has by now', () async {
+      stubApply(const GoalHabitApplied(habitId: 'mine', daysAdded: 1));
+
+      final result = await accept();
+
+      expect(result.success, isTrue);
+      expect(result.mutatedEntityId, 'mine');
+      expect(written.habitId, 'mine');
+      expect(written.days, [DateTime(2027, 3, 2)]);
+    });
+
+    test('a new one the user asked for stays new', () async {
+      stubApply(const GoalHabitApplied(habitId: 'new', daysAdded: 1));
+
+      await accept({'asNew': true});
+
+      expect(written.habitId, isNull);
+      verifyNever(() => habits.resolved(any()));
+    });
+
+    test('one that can never apply is settled, any other waits for another '
+        'try', () async {
+      stubApply(const GoalHabitApplied(refusal: 'busy'));
+      expect((await accept()).nonRetryable, isFalse);
+      stubApply(const GoalHabitApplied(refusal: 'full', retryable: false));
+      expect((await accept()).nonRetryable, isTrue);
+
+      final nameless = await accept({'title': ' '});
+      expect((nameless.success, nameless.nonRetryable), (false, true));
+
+      when(
+        () => goals.getGoalForAgent(agentId),
+      ).thenAnswer((_) async => null);
+      final noGoal = await accept();
+      expect((noGoal.success, noGoal.nonRetryable), (false, false));
     });
   });
 

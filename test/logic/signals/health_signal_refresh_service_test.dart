@@ -28,9 +28,10 @@ void main() {
         'cumulative_step_count',
         'HealthDataType.BLOOD_PRESSURE_SYSTOLIC',
         'HealthDataType.BLOOD_PRESSURE_DIASTOLIC',
+        'Medication.abc',
         'words-written',
       ]),
-      {'cumulative_step_count', 'BLOOD_PRESSURE'},
+      {'cumulative_step_count', 'BLOOD_PRESSURE', 'Medication.abc'},
     );
   });
 
@@ -67,6 +68,31 @@ void main() {
         type: any(named: 'type'),
       ),
     ).called(1);
+  });
+
+  test('a medicine that cannot be read is not named in the log', () async {
+    final logger = MockDomainLogger();
+    when(
+      () => healthImport.fetchHealthDataDelta(any()),
+    ).thenThrow(StateError('locked'));
+
+    await HealthSignalRefreshService(
+      healthImport,
+      logger,
+    ).refreshRequests(const ['Medication.abc']);
+
+    expect(
+      verify(
+        () => logger.error(
+          LogDomain.health,
+          any<Object>(),
+          message: captureAny(named: 'message'),
+          stackTrace: any(named: 'stackTrace'),
+          subDomain: any(named: 'subDomain'),
+        ),
+      ).captured.single,
+      isNot(contains('abc')),
+    );
   });
 
   test('refreshWorkouts runs the workout delta', () async {

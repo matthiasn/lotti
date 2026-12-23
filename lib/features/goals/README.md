@@ -141,7 +141,8 @@ instead of sitting under it.
 An active goal's page docks the capture bar a task's, an event's and a
 project's page have: the round mic records a check-in right in the bar — the
 mic becomes the Stop of a recording row with the level, the running time and
-pause — a pencil writes one, and *+* logs today or reflects on today. The
+pause — a pencil writes one, and *+* logs a day, reflects on it, or adds a
+next step, a promise or words about the goal. The
 agent's open question floats over the bar in its violet-edged card until the user
 answers it, by checking in or in the chat. The check-in history carries the
 same bar. A recording is never deleted because its transcription failed or it
@@ -246,13 +247,19 @@ step the page shows the goal's **promise** (`ui/goal_promise_card.dart`): a
 situation and what the user does then, stored as a habit with a `cue`
 (`logic/goal_promise.dart`, `service/goal_promise_service.dart`), kept at most
 once a day and listed on no Habits surface. A new goal is made in the
-**guided setup** at `/goals/new` (`ui/pages/goal_setup_page.dart`): four
-questions typed or spoken, one proposal from one model call
+**guided setup** at `/goals/new` (`ui/pages/goal_setup_page.dart`): up to
+four questions that follow from the answers
+(`service/goal_setup_questions.dart`), one proposal
 (`service/goal_setup_writer.dart`), and one acceptance that writes the goal,
-its routine, targets, promise and next step
+its habits with the days already done, targets, promise and next step
 (`service/goal_setup_service.dart`). A target counts only if the user said the
-number, each row says whose words it is, what fits nowhere is listed, and a
-change of medicine the model reports is kept out of the plan (ADR 0205). The form stays at `/goals/create`. While a goal still needs the user today, the
+number, what is a suggestion says so, what fits nowhere is listed, and a
+change of medicine the model reports is kept out of the plan (ADR 0205). The
+model sees only the measurables the user picks. **Habits** are proposed the same
+way in the setup, a wake, a check-in and the chat
+(`model/goal_habit_proposal.dart`, `workflow/goal_habit_tool.dart`,
+`ui/goal_habit_sheet.dart`), matched with the user's own on the device and
+written by `service/goal_habit_proposal_service.dart` once accepted (ADR 0215). The form stays at `/goals/create`. While a goal still needs the user today, the
 coach's card and the day's briefing offer **Go through today**
 (`ui/pages/goal_today_session_page.dart`): she asks about each such goal in
 turn, and the answers are *Mark done*, *Later today* and *Skip today*, one

@@ -1,6 +1,7 @@
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/health.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/logic/apple_medications.dart';
 
 /// Journal entities for the signals tests. Dates are deterministic local
 /// wall-clock instants; ids default to the timestamp so two samples at the
@@ -24,6 +25,19 @@ JournalEntity stepsEntity(DateTime at, num value) => JournalEntity.quantitative(
     unit: 'count',
   ),
 );
+
+/// One device's total of a medicine for the day of [at].
+JournalEntity dosesEntity(DateTime at, num value, {String id = 'krill'}) =>
+    JournalEntity.quantitative(
+      meta: signalMeta(at),
+      data: QuantitativeData.cumulativeQuantityData(
+        dateFrom: at,
+        dateTo: at,
+        value: value,
+        dataType: medicationDataType(id),
+        unit: '',
+      ),
+    );
 
 JournalEntity weightEntity(DateTime at, num value, {String? id}) =>
     JournalEntity.quantitative(

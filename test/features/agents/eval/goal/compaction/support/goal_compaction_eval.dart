@@ -646,7 +646,8 @@ class GoalCompactionEvalRunner {
             tool.name != GoalAgentToolNames.searchGoalMemory &&
             tool.name != GoalAgentToolNames.askGoalQuestion &&
             tool.name != GoalAgentToolNames.proposeGoalNextStep &&
-            tool.name != GoalAgentToolNames.proposeGoalHabitDone)
+            tool.name != GoalAgentToolNames.proposeGoalHabitDone &&
+            tool.name != GoalAgentToolNames.proposeGoalHabit)
           Tool(
             type: 'function',
             function: FunctionDefinition(

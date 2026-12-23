@@ -22,6 +22,7 @@ class HabitSignalCard extends StatelessWidget {
     required this.onChanged,
     required this.onAddSignal,
     required this.onChangeComposite,
+    this.onPickMedications,
     this.foot,
     super.key,
   });
@@ -31,6 +32,9 @@ class HabitSignalCard extends StatelessWidget {
   final ValueChanged<HabitSignalsForm> onChanged;
   final VoidCallback onAddSignal;
   final VoidCallback onChangeComposite;
+
+  /// Opens the choice of medicines; null where the device has none to share.
+  final VoidCallback? onPickMedications;
 
   /// An optional last row inside the card, under "Add a signal" — a setting
   /// that belongs to the signals as a group, such as the notify choice.
@@ -101,35 +105,19 @@ class HabitSignalCard extends StatelessWidget {
               ),
             ],
             divider,
-            InkWell(
+            _AddRow(
               key: const ValueKey('habit-signal-add-row'),
+              label: messages.habitEditorAddSignal,
               onTap: onAddSignal,
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: tokens.spacing.step4,
-                  vertical: tokens.spacing.step4,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      LottiIcons.add,
-                      size: IconSizes.m,
-                      color: tokens.colors.interactive.enabled,
-                    ),
-                    SizedBox(width: tokens.spacing.step3),
-                    // An inline affordance, not a call to action: the
-                    // accent stays on the glyph, the label reads as body so
-                    // Save remains the one loud element on the page.
-                    Text(
-                      messages.habitEditorAddSignal,
-                      style: tokens.typography.styles.body.bodyMedium.copyWith(
-                        color: tokens.colors.text.mediumEmphasis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ),
+            if (onPickMedications case final onPick?) ...[
+              divider,
+              _AddRow(
+                key: const ValueKey('habit-signal-medications-row'),
+                label: messages.medicationTitle,
+                onTap: onPick,
+              ),
+            ],
             if (foot case final foot?) ...[divider, foot],
           ],
         ),
@@ -201,6 +189,45 @@ class HabitSignalCard extends StatelessWidget {
         HabitSignalKind.health => messages.habitEditorPickerHealth,
         HabitSignalKind.workout => messages.habitEditorPickerWorkouts,
       };
+}
+
+class _AddRow extends StatelessWidget {
+  const new({required this.label, required this.onTap, super.key});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.all(tokens.spacing.step4),
+        child: Row(
+          children: [
+            Icon(
+              LottiIcons.add,
+              size: IconSizes.m,
+              color: tokens.colors.interactive.enabled,
+            ),
+            SizedBox(width: tokens.spacing.step3),
+            // An inline affordance, not a call to action: the accent stays on
+            // the glyph, the label reads as body so Save remains the one loud
+            // element on the page.
+            Expanded(
+              child: Text(
+                label,
+                style: tokens.typography.styles.body.bodyMedium.copyWith(
+                  color: tokens.colors.text.mediumEmphasis,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _Card extends StatelessWidget {

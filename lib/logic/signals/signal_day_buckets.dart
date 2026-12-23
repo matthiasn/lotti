@@ -12,6 +12,7 @@ import 'package:lotti/classes/dashboard_health_config.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/logic/apple_medications.dart';
 import 'package:lotti/logic/signals/health_data.dart';
 
 /// Calendar-date key of [instant]: its local date as midnight UTC.
@@ -104,6 +105,8 @@ num? trailingAverageOn(
 /// - `none` (point samples like weight or heart rate): the day's LATEST
 ///   sample — `aggregateNone` returns every raw sample, and folding those
 ///   into a day-keyed map would keep whichever the query order put last;
+/// - medicines: the day's peak, since every device that reads them stores a
+///   total of its own;
 /// - unknown types: a daily sum, never silence.
 Map<DateTime, num> bucketQuantitativeByDay(
   List<JournalEntity> entities,
@@ -142,7 +145,10 @@ Map<DateTime, num> bucketQuantitativeByDay(
         byDay[signalDayKey(observation.dateTime)] = observation.value;
       }
     case null:
-      for (final observation in aggregateDailySum(entities)) {
+      final observations = isMedicationDataType(dataType)
+          ? aggregateDailyMax(entities)
+          : aggregateDailySum(entities);
+      for (final observation in observations) {
         byDay[signalDayKey(observation.dateTime)] = observation.value;
       }
   }

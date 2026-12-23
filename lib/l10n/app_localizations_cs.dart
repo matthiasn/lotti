@@ -8375,10 +8375,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalCharterAdd => 'Napsat o tomto cíli';
 
   @override
-  String get goalCharterEmpty =>
-      'Řekni svému kouči, k čemu tento cíl je a jak s tebou má pracovat. Kouč si to přečte před každou odpovědí.';
-
-  @override
   String get goalCharterHint =>
       'K čemu tento cíl je, na čem ti záleží a jak s tebou má tvůj kouč pracovat? Například: polož mi každé ráno jednu otázku k zamyšlení.';
 
@@ -9442,10 +9438,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get goalNextStepEmpty =>
-      'Zatím žádný další krok. Jedna malá věc, kterou můžeš tento týden udělat, udrží cíl v pohybu.';
-
-  @override
   String goalNextStepMoreOpen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9556,10 +9548,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalPromiseEdit => 'Změnit slib';
-
-  @override
-  String get goalPromiseEmpty =>
-      'Slib je to, co uděláš, když to začne být těžké. Udrží tě ve dnech, kdy se ti chce přestat.';
 
   @override
   String get goalPromiseKeep => 'Označit jako dodržené';
@@ -9765,8 +9753,8 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalSetupByHand => 'Vyplnit ručně';
 
   @override
-  String goalSetupCaption(int number, int total) {
-    return 'Nový cíl. Otázka $number z $total';
+  String goalSetupCaption(int number) {
+    return 'Nový cíl. Otázka $number';
   }
 
   @override
@@ -9814,20 +9802,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get goalSetupNotIncluded => 'Zatím nezahrnuto';
-
-  @override
-  String get goalSetupNotIncludedHelp =>
-      'Budu si to pamatovat, ale zatím se to nepočítá.';
-
-  @override
-  String get goalSetupNotSet => 'Nenastaveno';
-
-  @override
   String get goalSetupPartGoal => 'Cíl';
-
-  @override
-  String get goalSetupPartRoutine => 'Každý týden';
 
   @override
   String get goalSetupPartsHint => 'Klepni na část a změň ji.';
@@ -9841,28 +9816,11 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get goalSetupQuestionBest => 'Co by na tom bylo nejlepší?';
-
-  @override
-  String get goalSetupQuestionHard =>
-      'Některé dny to bude těžké. Co pak uděláš?';
-
-  @override
-  String get goalSetupQuestionHardHelp => 'Tohle bude tvůj slib.';
-
-  @override
-  String get goalSetupQuestionStep =>
-      'Jaký malý krok můžeš udělat tento týden?';
-
-  @override
   String get goalSetupQuestionWant => 'Co si letos přeješ?';
 
   @override
   String get goalSetupQuestionWantHelp =>
       'Řekni nebo napiš to tak, jak to říkáš kamarádům.';
-
-  @override
-  String get goalSetupRoutineName => 'Co děláš';
 
   @override
   String goalSetupSaved(String answer) {
@@ -9920,9 +9878,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalSetupWriteHere => 'Piš sem';
-
-  @override
-  String get goalSetupYouSaid => 'To jsou tvoje slova';
 
   @override
   String get goalsLoadFailed => 'Tvoje cíle se nenačetly.';
@@ -13901,11 +13856,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get projectsUnavailableCategory => 'Nedostupná kategorie';
 
   @override
-  String projectTimeTracked(String duration) {
-    return '$duration zaznamenáno';
-  }
-
-  @override
   String get projectTargetDateLabel => 'Cílové datum';
 
   @override
@@ -13989,6 +13939,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get projectTimelineTitle => 'Časová osa';
+
+  @override
+  String projectTimeTracked(String duration) {
+    return '$duration zaznamenáno';
+  }
 
   @override
   String get projectTitleLabel => 'Název projektu';
@@ -20087,4 +20042,117 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Rok ve vesmíru potřebuje 3D grafiku, která se na tomto zařízení nespustila.';
+
+  @override
+  String get goalHabitAdd => 'Přidat návyk';
+
+  @override
+  String get goalHabitChecksOff => 'Odškrtne se podle';
+
+  @override
+  String get goalHabitDays => 'Už splněné dny';
+
+  @override
+  String goalHabitDaysDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dnů už splněno',
+      few: '$count dny už splněny',
+      one: '1 den už splněn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalHabitDaysEarlier => 'Zobrazit dřívější dny';
+
+  @override
+  String get goalHabitDaysHelp =>
+      'Klepnutím den přidáš nebo odebereš. Dny, které už máš zaznamenané, zůstanou beze změny.';
+
+  @override
+  String goalHabitDaysSaid(String words) {
+    return 'Odvozeno z „$words“. Zkontroluj to prosím.';
+  }
+
+  @override
+  String get goalHabitEveryDay => 'Každý den';
+
+  @override
+  String get goalHabitExisting => 'Už ho máš v návycích';
+
+  @override
+  String get goalHabitMakeNew => 'Vytvořit nový návyk';
+
+  @override
+  String goalHabitMatchDone(int count) {
+    return 'Splněno $count z posledních 28 dnů';
+  }
+
+  @override
+  String goalHabitMayBe(String name) {
+    return 'Možná už ho máš: $name';
+  }
+
+  @override
+  String get goalHabitMayExist => 'Možná už ho máš';
+
+  @override
+  String get goalHabitName => 'Co děláš';
+
+  @override
+  String get goalHabitPickSignals => 'Vybrat měření';
+
+  @override
+  String get goalHabitReview => 'Zkontrolovat a upravit';
+
+  @override
+  String get goalHabitTitle => 'Návyk';
+
+  @override
+  String get goalSetupAlsoRemember => 'Budu si také pamatovat';
+
+  @override
+  String get goalSetupFinish => 'To je vše';
+
+  @override
+  String get goalSetupHabits => 'Co budeš dělat';
+
+  @override
+  String get goalSetupMakeHabit => 'Udělat z toho návyk';
+
+  @override
+  String get goalSetupMeasurablesHelp =>
+      'Odešlou se jen ty, které vybereš, a to název a jednotka. Zaznamenané hodnoty zůstanou tady.';
+
+  @override
+  String get goalSetupNextThinking => 'Přemýšlím, na co se zeptat dál.';
+
+  @override
+  String get goalSetupShowMeasurables => 'Ukázat kouči moje měření';
+
+  @override
+  String get medicationChoose => 'Vybrat v Apple Zdraví';
+
+  @override
+  String get medicationDose => 'Obvyklá denní dávka';
+
+  @override
+  String get medicationFailed =>
+      'Léky se nepodařilo načíst. Zkus to prosím znovu.';
+
+  @override
+  String get medicationHelp =>
+      'Vyber léky, kterých se návyk týká, a nastav obvyklou dávku. Návyk se odškrtne, až budou ten den užity všechny.';
+
+  @override
+  String get medicationNone =>
+      'Lotti zatím žádné léky nevidí. V Apple Zdraví vyber, které může číst.';
+
+  @override
+  String get medicationTitle => 'Léky z Apple Zdraví';
+
+  @override
+  String get voiceAutoSend => 'Odeslat, když domluvím';
 }

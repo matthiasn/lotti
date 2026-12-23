@@ -27,7 +27,7 @@ enum ProposalKind {
   /// account of what happened.
   note,
 
-  /// A habit marked done for a day the user named, on a goal's card.
+  /// A habit to add or change, or marked done for a day, on a goal's card.
   habit,
 }
 
@@ -54,6 +54,7 @@ ProposalKind resolveKind(String toolName, Map<String, dynamic> args) {
     case EventAgentToolNames.suggestNote:
       return ProposalKind.note;
     case 'propose_goal_habit_done':
+    case 'propose_goal_habit':
       return ProposalKind.habit;
     case TaskAgentToolNames.addMultipleChecklistItems:
     case TaskAgentToolNames.addChecklistItem:

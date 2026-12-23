@@ -2050,6 +2050,17 @@ handler would retract it; that wiring is a follow-up.
   phone-viewport tests in `unified_goals_page_test.dart` pin both: built at
   open, and nothing disposed or reloaded across a full scroll.
 
+### A new goal's page
+
+For its first seven days (`isNew`, from the spec's `createdAt`) a goal's page
+shows what was agreed instead of what is missing. The habits lead. One with
+something recorded gets its card, with how often instead of a verdict; the
+others are rows with their title and cadence that open to the card
+([`goal_progress_card_starting_part.dart`](../../lib/features/goals/ui/goal_progress_card_starting_part.dart)).
+The day strip and the completion chart wait until they have something to draw.
+At any age a card with nothing in it is not built: the coach's read before its
+first report, the next step, the promise and *About this goal*.
+
 ## Health signals are only as fresh as the last import
 
 A goal that watches steps, weight or blood pressure reads `QuantitativeEntry`
@@ -2466,10 +2477,11 @@ to right:
   goal row reachable at all (the journal stack is down) there is no mic.
 - **Write a check-in** — opens the written check-in sheet.
 - **+** ([`showGoalCreateMenu`](../../lib/features/goals/ui/goal_create_menu.dart))
-  offers *Log today* when the goal has a habit to tick off and *Reflect on
-  today* when there is a day to judge; with neither there is no **+**. The
-  page opens the chosen flow once the menu is gone, so no sheet stacks on
-  another.
+  is the one place to add something to a goal: *Log today*, *Earlier day* and
+  *Reflect on today* when the goal has a habit or a day to judge, then a next
+  step, a promise while the goal has none, and words about the goal, written or
+  spoken. The cards themselves carry no add buttons. The page opens the chosen
+  flow once the menu is gone, so no sheet stacks on another.
 - A **banner's CTA** on a goal with nothing to tick off opens the written
   check-in: a banner must not turn the microphone on for the user.
 
@@ -2995,7 +3007,9 @@ flowchart TD
 A goal says what it is *for* in its **charter** (ADR 0140): text entries the
 user writes under *About this goal* on the goal page. The criteria say what is
 measured; the charter says what the goal is about and how to coach, which is
-the only definition a journaling or purpose goal really has.
+the only definition a journaling or purpose goal really has. The card sits under
+the progress, shows three lines of each entry with *Show more*, and is absent
+while there is none; the bar's **+** adds one.
 
 ![The charter](diagrams/goals-12.svg)
 
@@ -3042,7 +3056,7 @@ flowchart LR
 - **Dictation, or a recording kept.** The sheet drives the shared
   `ChatRecorderController` and adds the transcript to the field, answering
   only to a take it started — the goal chat shares that recorder. A
-  recording made from the card (`recordGoalCharterEntry`) is a take on the
+  recording made from the bar's **+** (`recordGoalCharterEntry`) is a take on the
   recording strip (`RecordingSession.start`) with **no parent**, and the
   user stays on the goal; its id arrives once the take is saved at Stop,
   then it is linked by `GoalRepository.attachCharterRecording` and transcribed by
@@ -3358,8 +3372,8 @@ longer active stays selected through Apply.
 **The next step is derived.** `goalOpenTasks` orders a goal's open tasks by
 due date, then newest first, and its first element is the next step. Nothing
 stores it, so finishing the task promotes the next one. `GoalNextStepCard`
-shows it on the goal page above the charter, with how many more are open and
-done; *Add next step* makes a task in the goal's category, as private as the
+shows it on the goal page, with how many more are open and done, and is absent
+while no task serves the goal; *Add next step* in the bar's **+** makes a task in the goal's category, as private as the
 goal, linked before it opens.
 
 **The agent reads the work.** `goalWorkFacts` renders the FACTS section
@@ -3520,11 +3534,11 @@ its place. The service reads past the private-entry gate
 and a write that could not see it would make a second one.
 `GoalPromiseCard` sits under the next step on the goal page: the situation,
 the answer as the dominant line, the count, and *I kept it today* or *Undo*,
-which write through `GoalHabitCompletionService` for today's goal day. An
-active goal without a promise shows an invitation to add one; a dormant goal
-shows its promise without any control, and no card when it has none. While
-private entries are hidden a private promise shows no card at all, not even
-the invitation, which would rewrite the hidden one. The count
+which write through `GoalHabitCompletionService` for today's goal day. Tapping
+the words edits them. A goal without a promise has no card; an active one is
+offered a promise in the bar's **+**. A dormant goal shows its promise without
+any control. While private entries are hidden a private promise shows no card
+and is not offered again, which would rewrite the hidden one. The count
 (`goalPromiseKeptProvider`) is read again when a habit is checked off and at
 midnight.
 
@@ -3533,29 +3547,84 @@ surfaces leave it out ([Habits](habits.md#what-the-tab-controller-derives)).
 The goal's agent reads it as `promise` inside the `work` facts: `when`,
 `then` and `keptDaysThisWeek`.
 
+## Habits the coach proposes
+
+A habit is proposed, edited and written one way, wherever it comes from
+([ADR 0215](../../docs/adr/0215-a-habit-is-proposed-one-way-everywhere.md)).
+
+![Habits the coach proposes](diagrams/goals-19.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+flowchart LR
+  %% draw: {"focal":["APPLY"]}
+  SETUP["guided setup\npropose_goal_setup"] --> PARSE["parseGoalHabit\ndays need the user's words"]
+  WAKE["wake, check-in or chat\npropose_goal_habit"] --> PARSE
+  PARSE --> MATCH["matchGoalHabits\non the device"]
+  MATCH --> REVIEW["row, and the sheet\nhabit, count, days, check-off"]
+  REVIEW -- "the user accepts" --> APPLY["GoalHabitProposalService"]
+  APPLY --> HABIT["HabitDefinition\nmade or linked"]
+  APPLY --> COUNT["GoalCriterion.habit"]
+  APPLY --> DAYS["days done\nwhere none is recorded"]
+```
+
+</details>
+
+- **The proposal** is a `GoalHabitProposal`
+  ([`goal_habit_proposal.dart`](../../lib/features/goals/model/goal_habit_proposal.dart)):
+  title, times a week, the habit it stands for, days already done with the words
+  they came from, and an `AutoCompleteRule`. `goalHabitFields` is the schema both
+  tools share.
+- **Days need the user's words.** `parseGoalHabit` keeps the days, single ones or
+  a stretch, only when `doneQuote` stands in what the user said, and only inside
+  the last `goalHabitBackfillDays` (90). The sheet shows them on a calendar under
+  *Worked out from "…". Please check.*
+- **Matching is local.** `matchGoalHabits`
+  ([`goal_habit_matching.dart`](../../lib/features/goals/logic/goal_habit_matching.dart))
+  compares the title and the model's `searchWords` with the habits on the device.
+  The same words in any order are the same habit, so accepting links it. A
+  partial match only the user can settle (`goalHabitNeedsChoice`): accepting the
+  row opens the sheet, with how often each candidate was done lately, and
+  *Confirm all* leaves it. The model is never told of a match.
+- **The tool.** `propose_goal_habit`
+  ([`goal_habit_tool.dart`](../../lib/features/goals/workflow/goal_habit_tool.dart))
+  is offered in every wake. `GoalHabitAsk` keeps one proposal per habit
+  in a wake, says so when one already waits, and drops one the user declined
+  unless they are asking for it now. It is stored as a pending change item on the
+  goal and shown in `GoalSuggestionsBand`, in the coach's card.
+- **Applying** is `GoalHabitProposalService.apply`: the habit (`ensureHabit`), its
+  count in the goal (`GoalSpecRevisionService.linkHabit`) and the days
+  (`backfill`, through `GoalHabitCompletionService.markDoneIfOpen`). A new
+  habit's id comes from the setup session or from the item's `ChangeEffect`, so a
+  second try and a second device find the same one. A day with an outcome keeps
+  it. A day that could not be saved throws, which leaves the proposal open.
+
 ## The guided setup
 
-`/goals/new` (`goalSetupPath`) is how a goal is made from the Goals list:
-four questions, one proposal, one acceptance. The form stays at
-`/goals/create` and is reached from the session with *Fill it in myself*,
-which carries the first answer along.
+`/goals/new` (`goalSetupPath`) is how a goal is made from the Goals list: a
+short talk, one proposal, one acceptance. The form stays at `/goals/create` and
+is reached from the session with *Fill it in myself*, which carries the first
+answer along.
 
-![The guided setup](diagrams/goals-19.svg)
+![The guided setup](diagrams/goals-20.svg)
 
 <details>
 <summary>Mermaid source</summary>
 
 ```mermaid
 stateDiagram-v2
-  [*] --> want
-  want --> best: answer
-  best --> firstStep: answer
-  firstStep --> hardDays: answer
-  hardDays --> thinking: answer or skip
+  [*] --> asking: the first question
+  asking --> following: answer
+  following --> asking: the model asked one more
+  following --> thinking: enough is known, the fourth\nanswer, no question in 15 s
+  asking --> thinking: That's all
+  following --> thinking: That's all
   thinking --> proposal: the model proposed
   thinking --> failed: no model, error or 40 s
   failed --> thinking: Try again
-  failed --> hardDays: Change my last answer
+  failed --> asking: Change my last answer
   proposal --> proposal: a part changed, or the write failed
   proposal --> [*]: accepted, the goal's page opens
 ```
@@ -3564,20 +3633,38 @@ stateDiagram-v2
 
 `GoalSetupController`
 ([`goal_setup_controller.dart`](../../lib/features/goals/state/goal_setup_controller.dart))
-holds the step and the four answers. `back()` returns to the question
-before, with its answer in the field; a proposal that arrives after the user
-went back is dropped. Nothing is written before *Yes, start*.
+holds the step, the questions asked with their answers, and the measurables the
+user picked. `back()` returns to the last question answered, with its answer in
+the field; what a model sends after the user moved on is dropped. Nothing is
+written before *Yes, start*.
 
-**One model call.** `writeGoalSetup`
+**The questions follow from the answers.** The first is fixed.
+`askGoalSetupQuestion`
+([`goal_setup_questions.dart`](../../lib/features/goals/service/goal_setup_questions.dart))
+asks the model for each later one through a forced tool, up to
+`goalSetupQuestionLimit` (4) in all. Its rule is to find out first whether the
+work is under way: then it asks what to count, how often, and on which recent
+days it was done, never for a small first step. No usable question, one asked
+before, or one that takes too long means that the proposal comes next.
+
+**What leaves the device** is `goalSetupPrompt`
+([`goal_setup_input.dart`](../../lib/features/goals/model/goal_setup_input.dart)),
+the only builder both calls use: today's date, the questions and answers, the
+name and unit of each measurable the user picked under *Show the coach my
+measurements*, and the name of each habit whose name stands in what they said
+(`GoalHabitProposalService.spokenOf`), with how often it was done lately. No id
+and no reading is in it, nothing says that there are other measurables or
+habits, and a private habit or a medicine is left out even when it was named.
+
+**The proposal.** `writeGoalSetup`
 ([`goal_setup_writer.dart`](../../lib/features/goals/service/goal_setup_writer.dart))
-sends the four answers and today's date with one forced tool,
-`propose_goal_setup`, on the profile `ProfileResolver.resolveDefaultProfile`
-returns. Without one the session says that no model is set up and offers the
-form; it never picks a model itself. The call asks for minimal thinking and
-allows `goalSetupMaxTokens`: some models otherwise spend the whole answer on
-thinking and return no proposal. `parseGoalSetupToolCall` refuses a
-proposal without a title and drops what is half there: a routine without a
-name or outside one to seven times a week, a promise missing either part.
+sends the same prompt with one forced tool, `propose_goal_setup`, on the profile
+`ProfileResolver.resolveDefaultProfile` returns. Without one the session says
+that no model is set up and offers the form; it never picks a model itself. The
+call asks for minimal thinking and allows `goalSetupMaxTokens`: some models
+otherwise spend the whole answer on thinking and return no proposal.
+`parseGoalSetupToolCall` refuses a proposal without a title and drops what is
+half there: a habit without a name, a promise missing either part.
 
 **What the user said is decided in code**
 ([ADR 0205](../../docs/adr/0205-setup-keeps-what-the-user-said.md)), because
@@ -3585,40 +3672,41 @@ name or outside one to seven times a week, a promise missing either part.
 (blood pressure, weight, steps) keeps its target only when the number stands in
 them, read as either language writes it (`10,000`, `10.000`); pounds become
 kilograms. A part whose words do not stand in them (`isGroundedIn`, the rule
-that also guards remembered facts) goes into `suggested`, and so does a routine
+that also guards remembered facts) goes into `suggested`, and so does a habit
 whose count the model cannot quote from them, or whose quote holds another
-digit. A `not_included` item with a word
-that does not stand in the answers is kept in `reworded`, shown as *My
-suggestion* and remembered as `agentInferred`. When the model sets
-`changes_medicine`, its step, routine, promise and left-out list are thrown
-away, and the answers to the last two questions are listed instead.
+count. A `not_included` item with a word that does not stand in the answers is
+kept in `reworded` and remembered as `agentInferred`. When the model sets
+`changes_medicine`, its step, habits, promise and left-out list are thrown away,
+and what the user said is listed instead.
 
-**The proposal** (`GoalSetupProposalView`) shows the goal, the next step,
-the routine, what is watched and the promise as rows the user taps to change,
-each captioned *You said* or *My suggestion*. Changing a part makes it the
-user's; changing the step drops the day the model gave it. *Not included yet*
-lists what no row holds. `goalSetupSpokenLine` is what the coach says there:
-the targets with their numbers, what is left out or the medicine caution in
-full, then the question that is also the heading.
+**The review** (`GoalSetupProposalView`) shows the goal, each habit, the next
+step, what is watched and the promise as rows the user taps to change. Only what
+is not the user's is captioned, *My suggestion*. A habit's row says how often,
+how many days are already done, and whether it is one the user has. Changing a
+part makes it the user's; changing the step drops the day the model gave it. *I
+will also remember* lists what no row holds. `goalSetupSpokenLine` is what the
+coach says there. Habits are edited, matched and written as
+[every proposed habit is](#habits-the-coach-proposes).
 
 **Acceptance converges on one goal.** `GoalSetupService.accept` derives the
-goal's agent id and the routine habit's id from the session id, and the
-session keeps its id across retries. Each part is written only while it is
-missing: the routine habit and the goal agent when no agent has that id, the
-goal's journal row when the agent is there without it
-(`GoalMirrorService.mirrorHead`), the user's "best thing" as a charter entry
-when the goal has none, the promise when it has none, the next step when no
-task serves the goal. A next step made by an earlier try whose link failed is
-linked, not made again (`GoalNextStepService.add` looks the derived id up
-first). A goal with a
-routine is counted by it (`GoalCriterion.habit`, calendar week), and each
+goal's agent id and each new habit's id from the session id, and the session
+keeps its id across retries. Each part is written only while it is missing: the
+habits, the goal agent when no agent has that id, the goal's journal row when the
+agent is there without it (`GoalMirrorService.mirrorHead`), the days the habits
+were already done, why the goal matters as a charter entry when the goal has
+none, the promise when it has none, the next step when no task serves the goal.
+The charter entry is only what the user said about why, so the page does not
+open with the whole transcript. A next step made by an earlier try whose link
+failed is linked, not made again (`GoalNextStepService.add` looks the derived id
+up first). Each habit is a `GoalCriterion.habit` over a calendar week, and each
 target adds a `GoalCriterion.metric` over a rolling seven days, joined by
-`allOf` when there is more than one criterion. Without a routine
+`allOf` when there is more than one criterion. Without a habit
 `checkInsAreSubstance` is set, and without any criterion three minutes of
 check-ins a week are counted. What was left out is written last, as confirmed
 knowledge under `said-at-setup-not-counted-<n>`: the left-out items, except
-after a change of medicine, and each reading that has no target yet. `GoalFormMapping` reads both the calendar week of a guided goal and
-the rolling week of the form, and writes each back as it was.
+after a change of medicine, and each reading that has no target yet.
+`GoalFormMapping` reads both the calendar week of a guided goal and the rolling
+week of the form, and writes each back as it was.
 
 A part the write layer refuses without an error of its own (a charter entry
 or promise that comes back null, a next step that was not made or whose link
@@ -3639,8 +3727,9 @@ started on: moving to another question cancels it. The first question says
 where the answers go (`GoalPrivacyLine`), and the check-in sheet says it above
 *Save check-in* for the profile the goal's coach runs on
 (`goalAgentProfileProvider`). With a screen reader the app's voice stays silent, since the line
-is a live region. Answers are typed or dictated into the shared chat input;
-dictated words land in the field for the user to check before sending.
+is a live region. Answers are typed or dictated into the shared chat input.
+Dictated words land in the field for the user to check, unless *Send when I
+finish speaking* under it is on ([auto-send](agents/chat-input-and-reasoning.md#sending-when-the-user-stops-speaking)).
 
 ## Goal blocks
 
@@ -3697,7 +3786,7 @@ the user today, one at a time
 It has two doors: the coach's card on the Goals page and the day's briefing
 on the Agenda. Both draw the same `GoalTodaySessionButton`.
 
-![Go through today](diagrams/goals-20.svg)
+![Go through today](diagrams/goals-21.svg)
 
 <details>
 <summary>Mermaid source</summary>

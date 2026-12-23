@@ -1,11 +1,8 @@
 /// The goal-agent contract: system prompt and tool surface (Phase B of
 /// ADR 0054, behaviour per ADRs 0053/0055/0058).
 ///
-/// GRADUATED from the eval harness (`test/features/agents/eval/goal/`):
-/// the prompt and tools were evaluated model-against-model before this
-/// runtime existed, and the eval suite still imports THIS file — the
-/// contract the evals validated and the contract the runtime ships are
-/// one artifact, so they cannot drift.
+/// The eval suite (`test/features/agents/eval/goal/`) imports THIS file, so
+/// the contract the evals validate and the one that ships cannot drift.
 library;
 
 import 'package:lotti/classes/agents/agent_constants.dart';
@@ -17,6 +14,7 @@ import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_habit_done_proposal.dart';
+import 'package:lotti/features/goals/workflow/goal_habit_tool.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_question.dart';
 
@@ -51,17 +49,19 @@ class GoalAgentToolNames {
   /// pointing at it (ADR 0146). Offered only when a question is allowed.
   static const askGoalQuestion = 'ask_goal_question';
 
-  /// The one next step toward the goal, proposed as a task the user
-  /// accepts (ADR 0194). Offered only while the goal has none.
+  /// The next step, proposed as a task (ADR 0194) while the goal has none.
   static const String proposeGoalNextStep = goalNextStepToolName;
 
-  /// A habit of the goal marked done for a day the user said they did it
-  /// on, proposed for them to accept (ADR 0201). Offered only on a wake
-  /// whose FACTS carry `habitDays`.
+  /// A habit of the goal marked done for a day (ADR 0201).
   static const String proposeGoalHabitDone = goalHabitDoneToolName;
+  static const String proposeGoalHabit = goalHabitToolName;
 
   static bool isGoalRevisionProposal(String toolName) =>
       toolName == proposeGoalRevision || toolName == legacyProposeGoalRevision;
+
+  /// Whether accepting [toolName] can change what the goal counts.
+  static bool changesSpec(String toolName) =>
+      toolName == proposeGoalHabit || isGoalRevisionProposal(toolName);
 }
 
 /// Track-status vocabulary of the report tool — the deterministic
@@ -958,6 +958,7 @@ final List<AgentToolDefinition> goalAgentTools = [
     },
   ),
   goalHabitDoneTool,
+  goalHabitTool,
   const AgentToolDefinition(
     name: GoalAgentToolNames.rememberGoalFact,
     description:

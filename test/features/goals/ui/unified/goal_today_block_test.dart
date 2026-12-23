@@ -632,19 +632,15 @@ void main() {
       );
     });
 
-    testWidgets('a habit is enough to show the card: an earlier day can be '
-        'told with no count and nothing open today', (tester) async {
+    testWidgets('a habit alone is not enough for a card: with nothing to '
+        'record today, an earlier day is in the bar', (tester) async {
       await pumpCard(
         tester,
         GoalHomeRow.none,
         progress: GoalProgressView(today: today, habits: [run]),
       );
 
-      expect(find.byKey(const ValueKey('goal-today-card')), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('goal-today-earlier-day')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('goal-today-card')), findsNothing);
     });
 
     testWidgets('a goal without a habit is not offered an earlier day', (

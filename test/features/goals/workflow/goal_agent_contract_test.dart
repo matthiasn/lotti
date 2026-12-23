@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/nudge_models.dart';
+import 'package:lotti/features/goals/model/goal_habit_proposal.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
@@ -133,6 +134,7 @@ void main() {
         GoalAgentToolNames.askGoalQuestion,
         GoalAgentToolNames.proposeGoalNextStep,
         GoalAgentToolNames.proposeGoalHabitDone,
+        GoalAgentToolNames.proposeGoalHabit,
         GoalAgentToolNames.rememberGoalFact,
       ],
     );
@@ -588,6 +590,35 @@ void main() {
     expect(
       goalAnnounceableToolNames,
       contains(GoalAgentToolNames.proposeGoalHabitDone),
+    );
+  });
+
+  test('a proposed habit has the fields the guided setup proposes them '
+      'with, and its rules keep it a proposal', () {
+    final tool = goalAgentTools.singleWhere(
+      (tool) => tool.name == GoalAgentToolNames.proposeGoalHabit,
+    );
+    expect(tool.parameters['properties'], goalHabitFields);
+    expect(
+      tool.description,
+      allOf([
+        contains('only once the user accepts it'),
+        contains('never say it is set up or recorded'),
+        contains('never say whether they have one'),
+        contains('at most one'),
+      ]),
+    );
+    expect(
+      goalAnnounceableToolNames,
+      contains(GoalAgentToolNames.proposeGoalHabit),
+    );
+    expect(
+      GoalAgentToolNames.changesSpec(GoalAgentToolNames.proposeGoalHabit),
+      isTrue,
+    );
+    expect(
+      GoalAgentToolNames.changesSpec(GoalAgentToolNames.proposeGoalHabitDone),
+      isFalse,
     );
   });
 

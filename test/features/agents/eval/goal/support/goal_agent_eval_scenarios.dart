@@ -287,6 +287,7 @@ const List<String> _allGoalToolNames = [
   GoalAgentToolNames.askGoalQuestion,
   GoalAgentToolNames.proposeGoalNextStep,
   GoalAgentToolNames.proposeGoalHabitDone,
+  GoalAgentToolNames.proposeGoalHabit,
 ];
 
 /// Ad-capable tools, forbidden wherever the policy says "no ad".
