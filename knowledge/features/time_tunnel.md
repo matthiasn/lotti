@@ -172,7 +172,8 @@ stateDiagram-v2
 
 - **It is read in blocks of 52 weeks**, counted from the end of today:
   `load(today, yearsBack:)`. `life` asks once for the first entry and for the
-  calendar years that hold any. A block is read when the traveller is within half
+  calendar years that hold any. It goes a few days further, as a check-in can be
+  filed under an earlier day (`goalCheckInDayChoices`). A block is read when the traveller is within half
   a year of a year not read yet (`_readAhead`), or for a label or a view that
   leads there (`TunnelYearController.reach`).
 - **What was seen does not move.** `buildTunnelYear` builds each block on its own
