@@ -36,6 +36,7 @@ import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dar
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/event_cover.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/services/tunnel_way_in.dart';
@@ -384,7 +385,11 @@ class EventDetailPage extends ConsumerWidget {
     }
 
     final showInTunnel = watchTunnelWayIn(ref, tunnelEventPath(eventId));
-    final isInTunnel = tunnelHolds(entry, clock.now());
+    final isInTunnel =
+        tunnelHolds(entry, clock.now()) &&
+        (!(entry.meta.private ?? false) ||
+            (ref.read(entitiesCacheServiceProvider)?.showPrivateEntries ??
+                false));
 
     return EventDetailView(
       data: data,

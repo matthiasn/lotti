@@ -115,6 +115,9 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// The marks as they are stored: what a failed save goes back to.
   Map<String, TunnelMark> _stored = const {};
 
+  /// The number of the latest request for a light.
+  int _lightRequest = 0;
+
   /// The number of the latest request per memory.
   final Map<String, int> _requests = {};
 
@@ -126,10 +129,11 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     ref.listen(tunnelGoalProvider, (_, id) => _lightBy(id));
     final read = await repository.load(clock.now());
     final goalId = ref.read(tunnelGoalProvider);
-    final (:goal, :byDay) = await ref
-        .read(tunnelGoalReaderProvider)
-        .read(goalId, read.now);
-    final sources = read.withGoal(goal, byDay);
+    // A light that cannot be read leaves the year without one, not closed.
+    final light = await _read(goalId, read.now);
+    final sources = light == null
+        ? read
+        : read.withGoal(light.goal, light.byDay);
     _sources = sources;
     _stored = sources.marks;
     // Another one was picked while this one was read.
@@ -165,13 +169,18 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   Future<void> _lightBy(String? id) async {
     final before = _sources;
     if (before == null) return;
+    final request = ++_lightRequest;
+    final light = await _read(id, before.now);
+    if (light == null || !ref.mounted || request != _lightRequest) return;
+    _show(_sources!.withGoal(light.goal, light.byDay));
+  }
+
+  /// The light of the goal [id] in the year up to [now], or null when it
+  /// cannot be read.
+  Future<TunnelGoalSource?> _read(String? id, DateTime now) async {
     final logging = ref.read(loggingServiceProvider);
     try {
-      final (:goal, :byDay) = await ref
-          .read(tunnelGoalReaderProvider)
-          .read(id, before.now);
-      if (!ref.mounted || ref.read(tunnelGoalProvider) != id) return;
-      _show(_sources!.withGoal(goal, byDay));
+      return await ref.read(tunnelGoalReaderProvider).read(id, now);
     } on Object catch (error, stackTrace) {
       logging.captureException(
         error,
@@ -179,6 +188,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
         subDomain: 'lightBy',
         stackTrace: stackTrace,
       );
+      return null;
     }
   }
 

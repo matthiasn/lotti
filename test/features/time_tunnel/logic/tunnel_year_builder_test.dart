@@ -905,6 +905,19 @@ void main() {
         expect(begunToday.weeks[0].goalLevel, 0.5);
       });
 
+      test('compares readings below zero where less is more', () {
+        final year = buildTunnelYear(
+          TunnelSources(
+            now: _now,
+            goal: const TunnelGoal(id: 'g', lessIsMore: true),
+            goalByDay: days({0: -10, 1: -5}),
+          ),
+        );
+        expect(year.weeks[0].goalLevel, 1);
+        expect(year.weeks[1].goalLevel, 0);
+        expect(year.weeks[2].goalLevel, 0.5);
+      });
+
       test('stays neutral when every reading is zero', () {
         final year = _build(goalByDay: days({0: 0, 1: 0}));
         expect(year.weeks[0].goalValue, 0);

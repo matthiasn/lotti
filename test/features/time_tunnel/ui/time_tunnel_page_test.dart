@@ -1545,6 +1545,21 @@ void main() {
       expect(layer(tester).motion.tau, greaterThan(5));
     });
 
+    testWidgets('of a category says which one, with its sign', (tester) async {
+      await show(
+        tester,
+        tunnel(view: narrowed(TunnelFilterKind.category, 'colony')),
+      );
+      final chip = find.byKey(const ValueKey('timeTunnelFilter'));
+      for (final inside in [
+        find.text('Colony'),
+        find.byIcon(LottiIcons.category),
+      ]) {
+        expect(find.descendant(of: chip, matching: inside), findsOneWidget);
+      }
+      expect(memories(tester), isNot(contains('market')));
+    });
+
     testWidgets('of something that is gone has no name to show', (
       tester,
     ) async {

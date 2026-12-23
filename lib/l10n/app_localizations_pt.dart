@@ -19578,6 +19578,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count vezes nessa semana',
       one: 'uma vez nessa semana',
+      zero: 'nenhuma vez nessa semana',
     );
     return '$goal: $_temp0';
   }

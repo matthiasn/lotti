@@ -189,6 +189,11 @@ trigger. See [detail composition](detail-composition.md).
 This does not change the detail stack: Show list only changes layout, while Back
 still appears only when `desktopTaskDetailStack` is deeper than the base task.
 
+A task page over another surface is no part of the split: pushed there by the
+companion's chat, or placed by Beamer over the [time tunnel](../time_tunnel.md).
+`liesOverItsOrigin` tells. Back then returns to that surface, and a linked task
+or document is pushed as a page, since the pane is not on screen.
+
 ![The desktop detail stack](diagrams/overview-3.svg)
 
 <details>

@@ -143,6 +143,26 @@ void main() {
     });
   });
 
+  test('blood pressure is read in its unit', () async {
+    for (final type in [
+      GoalHealthDataTypes.bloodPressureSystolic,
+      GoalHealthDataTypes.bloodPressureDiastolic,
+    ]) {
+      await saveGoal(
+        type,
+        GoalCriterion.metric(
+          criterionId: type,
+          dataType: type,
+          window: const GoalWindow.rollingDays(count: 7),
+          aggregation: GoalAggregation.dailySumThenAverage,
+          target: 80,
+          direction: GoalDirection.atMost,
+        ),
+      );
+      expect((await reader.read(type, _now)).goal.unitName, 'mmHg');
+    }
+  });
+
   test('a goal of several parts is lit by its first measured one', () async {
     await saveGoal(
       'both',
@@ -150,7 +170,11 @@ void main() {
         criterionId: 'root',
         criteria: [
           GoalCriterion.anyOf(criterionId: 'none', criteria: []),
-          reflection,
+          GoalCriterion.atLeastCount(
+            criterionId: 'one',
+            successes: 1,
+            criteria: [reflection],
+          ),
           weight,
         ],
       ),

@@ -19697,6 +19697,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count fois cette semaine-là',
       one: 'une fois cette semaine-là',
+      zero: 'aucune fois cette semaine-là',
     );
     return '$goal : $_temp0';
   }

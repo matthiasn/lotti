@@ -871,7 +871,7 @@ TunnelJoin _join(
   );
   final shown = goal.unit == TunnelGoalUnit.timesAWeek ? counts : values;
   final known = values.whereType<double>().toList()..sort();
-  if (known.isEmpty || known.last <= 0) {
+  if (known.isEmpty || (known.last <= 0 && !goal.lessIsMore)) {
     return (
       levels: List.filled(weekCount, tunnelNeutralGoalLevel),
       values: shown,

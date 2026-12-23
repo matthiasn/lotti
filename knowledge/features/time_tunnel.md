@@ -165,7 +165,7 @@ stateDiagram-v2
   `?event=<id>` opens it at that event. `tunnelFilterPath` and
   `tunnelEventPath` write it, and `watchTunnelWayIn` gives a page its way in, or
   null while the tunnel is off. An event offers one only when `tunnelHolds` says
-  that the year has it.
+  that the year has it, and a private one only while private entries are shown.
 - **An original opens over the scene, in this tab.** Its route is `/tunnel`
   followed by the route it has in its own tab, with the view kept:
   `/tunnel/events/<id>?person=<id>`. `TunnelLocation` stacks its page over the
@@ -225,7 +225,9 @@ either: a summary sits where its current ends.
 `TunnelGoalReader` reads the goal through `GoalSignalReader`, the way its own
 page does, so the two agree. A goal of several parts is lit by the first one that
 is measured; one with none cannot be picked. A goal that was deleted, or that
-is hidden right now, gives way to the steps.
+is hidden right now, gives way to the steps. A light that cannot be read leaves
+the year as it is, without one when it just opens. Picking the same goal again
+reads it again, and only the newest read counts.
 
 - **Warmth is relative to the year, not to the target.** The level of a week is
   its average a day against the year's 90th-percentile week. Where less is more

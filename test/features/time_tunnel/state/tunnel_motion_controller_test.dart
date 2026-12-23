@@ -53,9 +53,13 @@ void main() {
   }
 
   testWidgets('goes to a week at once, also while it flies', (tester) async {
-    create(tester, _even).play(onEnd: () {});
+    create(tester, _even)
+      ..setWeeks(_even, moments: [_memory('far', 40)])
+      ..play(onEnd: () {});
     await tester.pump(const Duration(seconds: 1));
+    expect(motion.isRiding, isTrue);
     motion.jumpToWeek(12);
+    expect(motion.isRiding, isFalse);
     expect(motion.tau, 12);
     await tester.pump(const Duration(seconds: 1));
     expect(motion.tau, 12);

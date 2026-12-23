@@ -572,6 +572,55 @@ void main() {
       expect(year().goal.id, 'run');
     });
 
+    test('is read again when the same goal is picked again', () async {
+      await load();
+      when(() => goals.read('gone', any())).thenThrow(StateError('busy'));
+      await pick('gone');
+      await pumpEventQueue();
+      expect(year().goal.id, isNull);
+      when(() => goals.read('gone', any())).thenAnswer(
+        (_) async => (goal: const TunnelGoal(id: 'gone'), byDay: _runs),
+      );
+      await pick('gone');
+      await pumpEventQueue();
+      expect(year().goal.id, 'gone');
+    });
+
+    test('keeps the newer of two reads of the same goal', () async {
+      await load();
+      final reads = [
+        for (var i = 0; i < 2; i++) Completer<TunnelGoalSource>(),
+      ];
+      var next = 0;
+      when(
+        () => goals.read('swim', any()),
+      ).thenAnswer((_) => reads[next++].future);
+      await pick('swim');
+      await pick('swim');
+      const swim = TunnelGoal(id: 'swim');
+      reads[1].complete((goal: swim, byDay: _runs));
+      await pumpEventQueue();
+      reads[0].complete((goal: swim, byDay: _steps));
+      await pumpEventQueue();
+      expect(year().goal.id, 'swim');
+      expect(year().weeks[0].goalValue, 1);
+    });
+
+    test('leaves the year open when it cannot be read at first', () async {
+      when(() => repository.load(any())).thenAnswer(
+        (_) async =>
+            penguinTunnelSources().withGoal(const TunnelGoal(), const {}),
+      );
+      when(
+        () => goals.read(any(that: isNull), any()),
+      ).thenThrow(StateError('no database'));
+      expect((await load()).moments, isNotEmpty);
+      expect(year().weeks.map((w) => w.goalValue), everyElement(isNull));
+      await pick('run');
+      await pumpEventQueue();
+      expect(year().weeks[0].goalValue, 1);
+    });
+
     test('stays as it was when the goal cannot be read, which is '
         'logged', () async {
       await load();

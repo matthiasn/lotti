@@ -21,10 +21,13 @@ class TunnelGoalController extends Notifier<String?> {
     return id.isEmpty ? null : id;
   }
 
-  /// Picks the goal [id], or the steps.
+  /// Picks the goal [id], or the steps. The same one again is told too: its
+  /// light may have failed to be read.
   Future<void> pick(String? id) {
     _picked = id ?? '';
+    final isSame = state == id;
     state = id;
+    if (isSame) ref.notifyListeners();
     return ref.savePreference(tunnelGoalKey, id ?? '', source: _source);
   }
 }

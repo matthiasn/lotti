@@ -41,6 +41,7 @@ import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.d
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -863,14 +864,19 @@ void main() {
       );
     }
 
-    for (final (now, isHeld) in [
-      (DateTime(2026, 12, 21), true),
-      (DateTime(2027, 12, 21), false),
+    for (final (now, isPrivate, showsPrivate, isHeld) in [
+      (DateTime(2026, 12, 21), false, false, true),
+      (DateTime(2027, 12, 21), false, false, false),
+      (DateTime(2026, 12, 21), true, false, false),
+      (DateTime(2026, 12, 21), true, true, true),
     ]) {
       testWidgets(
         'the overflow menu ${isHeld ? 'leads' : 'does not lead'} into '
-        'the tunnel in ${now.year}',
+        'the tunnel in ${now.year}, private: $isPrivate, shown: $showsPrivate',
         (tester) async {
+          final cache = MockEntitiesCacheService();
+          when(() => cache.showPrivateEntries).thenReturn(showsPrivate);
+          final event = _event();
           final went = <String>[];
           beamToNamedOverride = went.add;
           addTearDown(() => beamToNamedOverride = null);
@@ -878,7 +884,11 @@ void main() {
             await pumpResolved(
               tester,
               linked: const [],
+              controllerBuilder: () => FakeEntryController(
+                event.copyWith(meta: event.meta.copyWith(private: isPrivate)),
+              ),
               extraOverrides: [
+                entitiesCacheServiceProvider.overrideWithValue(cache),
                 configFlagProvider(enableTimeTunnelFlag)
                     .overrideWith((ref) => Stream.value(true)),
               ],

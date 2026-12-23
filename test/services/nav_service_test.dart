@@ -1330,8 +1330,10 @@ void main() {
       final navService = bench.navService;
       bench.emitAll(enabled: true);
       expect(navService.canBeamTo('/tunnel'), isFalse);
+      expect(navService.isTimeTunnelEnabled, isFalse);
 
       bench.timeTunnel.add(true);
+      expect(navService.isTimeTunnelEnabled, isTrue);
       expect(
         navService.beamerDelegates.indexOf(navService.tunnelDelegate),
         navService.beamerDelegates.indexOf(navService.calendarDelegate) + 1,

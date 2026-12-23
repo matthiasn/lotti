@@ -86,6 +86,12 @@ bool popsToNamedTarget(BuildContext context) {
   return settings is BeamPage && settings.popToNamed != null;
 }
 
+/// Whether the page around [context] lies over the page its back returns to,
+/// pushed there ([isPushedPage]) or placed by Beamer ([popsToNamedTarget]), so
+/// it is no part of its section's split.
+bool liesOverItsOrigin(BuildContext context) =>
+    isPushedPage(context) || popsToNamedTarget(context);
+
 class BackWidget extends ConsumerWidget {
   const new({
     super.key,
