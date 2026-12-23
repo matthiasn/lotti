@@ -1576,6 +1576,202 @@ void main() {
       });
     });
 
+    test('pauseAudioNote stops the note it names, also one that is still '
+        'opening, and no other', () {
+      fakeAsync((async) {
+        final controller = container.read(
+          audioPlayerControllerProvider.notifier,
+        );
+        AudioPlayerStatus status() =>
+            container.read(audioPlayerControllerProvider).status;
+
+        // Asked for before the file is open.
+        controller
+          ..playAudioNote(audioOne)
+          ..pauseAudioNote(audioOne.meta.id);
+        async.flushMicrotasks();
+        expect(status(), AudioPlayerStatus.stopped);
+
+        controller.playAudioNote(audioOne);
+        async.flushMicrotasks();
+        controller.pauseAudioNote(audioOne.meta.id);
+        async.flushMicrotasks();
+        expect(status(), AudioPlayerStatus.paused);
+
+        controller
+          ..playAudioNote(audioTwo)
+          ..pauseAudioNote(audioOne.meta.id);
+        async.flushMicrotasks();
+        expect(status(), AudioPlayerStatus.playing);
+      });
+    });
+
+    group('a note whose card closed while its file was stuck opening does not '
+        'start after all', () {
+      late Completer<void> stuckOpen;
+      late Completer<void>? stuckRate;
+      late int brokenPlayers;
+      late List<MockPlayer> players;
+      late ProviderContainer own;
+      late AudioPlayerController controller;
+
+      /// Inside the fake clock, or nothing would ever see the open end. Every
+      /// player is one of its own, so that giving up on one leaves the next,
+      /// and only the first file is slow to open.
+      void inClock(void Function(FakeAsync async) body) => fakeAsync((async) {
+        stuckOpen = Completer<void>();
+        stuckRate = null;
+        brokenPlayers = 0;
+        players = [];
+        var opened = 0;
+        own = ProviderContainer(
+          overrides: [
+            playerFactoryProvider.overrideWithValue(() {
+              if (brokenPlayers-- > 0) throw Exception('no player');
+              final player = MockPlayer();
+              players.add(player);
+              when(() => player.state).thenReturn(mockPlayerState);
+              when(() => player.stream).thenReturn(mockPlayerStream);
+              when(player.dispose).thenAnswer((_) async {});
+              when(player.play).thenAnswer((_) async {});
+              when(player.pause).thenAnswer((_) async {});
+              when(() => player.setRate(any())).thenAnswer(
+                // The very first player hangs on a change of speed.
+                (it) => it.positionalArguments.first == 2 && players.length == 1
+                    ? Completer<void>().future
+                    : stuckRate?.future ?? Future.value(),
+              );
+              when(
+                () => player.open(any(), play: any(named: 'play')),
+              ).thenAnswer(
+                (_) => opened++ == 0 ? stuckOpen.future : Future.value(),
+              );
+              return player;
+            }),
+          ],
+        );
+        controller = own.read(audioPlayerControllerProvider.notifier);
+        body(async);
+        own.dispose();
+      });
+
+      AudioPlayerStatus status() =>
+          own.read(audioPlayerControllerProvider).status;
+
+      for (final (how, finish) in <(String, void Function())>[
+        ('opens late', () => stuckOpen.complete()),
+        ('fails late', () => stuckOpen.completeError(Exception('gone'))),
+      ]) {
+        test('when it $how', () {
+          inClock((async) {
+            controller.playAudioNote(audioOne);
+            async.flushMicrotasks();
+            controller.pauseAudioNote(audioOne.meta.id);
+            async
+              ..flushMicrotasks()
+              ..elapse(AudioPlayerConstants.operationQueueTimeout);
+            finish();
+            async.flushMicrotasks();
+            for (final player in players) {
+              verifyNever(player.play);
+            }
+            expect(status(), AudioPlayerStatus.stopped);
+          });
+        });
+      }
+
+      test('when it waited behind a player that was given up on', () {
+        inClock((async) {
+          controller.setSpeed(2);
+          async.flushMicrotasks();
+          controller
+            ..pauseAudioNote(audioTwo.meta.id)
+            ..playAudioNote(audioOne);
+          async.elapse(const Duration(seconds: 5));
+          // This wait is on the first player. It ends when the note is opening
+          // in the second, which nobody gives up on.
+          controller.pauseAudioNote(audioOne.meta.id);
+          async.elapse(AudioPlayerConstants.operationQueueTimeout * 2);
+          expect(players, hasLength(2));
+          stuckOpen.complete();
+          async.flushMicrotasks();
+          verifyNever(players.last.play);
+          expect(status(), AudioPlayerStatus.stopped);
+        });
+      });
+
+      test('when it is closed while the last thing before playing hangs', () {
+        inClock((async) {
+          stuckRate = Completer<void>();
+          controller.playAudioNote(audioOne);
+          stuckOpen.complete();
+          async.flushMicrotasks();
+          verify(() => players.single.setRate(1)).called(1);
+          controller.pauseAudioNote(audioOne.meta.id);
+          stuckRate!.complete();
+          async.flushMicrotasks();
+          verifyNever(players.single.play);
+          // A plain play is its own request.
+          controller.play();
+          async.flushMicrotasks();
+          verify(players.single.play).called(1);
+        });
+      });
+
+      test('nor does a request given up on that a later one is like', () {
+        inClock((async) {
+          controller.playAudioNote(audioOne);
+          async.flushMicrotasks();
+          controller
+            ..playAudioNote(audioTwo)
+            ..playAudioNote(audioOne);
+          // The first gives way to the second, which is slow in turn, and
+          // comes back only then.
+          stuckRate = Completer<void>();
+          async.elapse(AudioPlayerConstants.operationQueueTimeout);
+          stuckOpen.complete();
+          async.flushMicrotasks();
+          stuckRate!.complete();
+          async.flushMicrotasks();
+          verifyNever(players.first.play);
+          verify(players.last.play).called(1);
+          expect(
+            own.read(audioPlayerControllerProvider).audioNote?.meta.id,
+            audioOne.meta.id,
+          );
+        });
+      });
+
+      test('nor does the one before when no player can be had for it', () {
+        inClock((async) {
+          controller
+            ..completionDelayForTest = const Duration(milliseconds: 10)
+            ..playAudioNote(audioTwo);
+          stuckOpen.complete();
+          async.flushMicrotasks();
+          verify(players.single.play).called(1);
+          completePlayback(async);
+          brokenPlayers = 1;
+          controller.playAudioNote(audioOne);
+          async.flushMicrotasks();
+          expect(players, hasLength(1));
+          expect(status(), isNot(AudioPlayerStatus.playing));
+        });
+      });
+
+      test('but does when it was asked for again', () {
+        inClock((async) {
+          controller
+            ..playAudioNote(audioOne)
+            ..pauseAudioNote(audioOne.meta.id)
+            ..playAudioNote(audioOne);
+          stuckOpen.complete();
+          async.flushMicrotasks();
+          expect(status(), AudioPlayerStatus.playing);
+        });
+      });
+    });
+
     test('replaying the already-loaded note does not reopen the file', () {
       fakeAsync((async) {
         final controller = container.read(

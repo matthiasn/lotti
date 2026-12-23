@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
+import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 
 /// The composer of one day's planning chat.
@@ -55,9 +58,21 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   @override
   DayPlannerChatState build() => const DayPlannerChatState();
 
+  /// What was dictated into the box and not sent yet.
+  final List<SpokenTake> _takes = [];
+
   void updateDraft(String value) {
-    state = DayPlannerChatState(draft: value);
+    // Cleared: nothing of what was dictated into it is going to be sent.
+    if (value.trim().isEmpty) {
+      ref.read(dayRecapKeeperProvider).discard([..._takes]).ignore();
+      _takes.clear();
+    }
+    // The turn that is being answered goes on while the next words are typed.
+    state = DayPlannerChatState(draft: value, isSending: state.isSending);
   }
+
+  /// Words were dictated into the box: [take] goes with them.
+  void addTake(SpokenTake take) => _takes.add(take);
 
   /// Sends the draft.
   Future<void> send() => sendText(state.draft);
@@ -66,6 +81,15 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   Future<void> sendText(String text) async {
     final message = text.trim();
     if (state.isSending || message.isEmpty) return;
+    final recaps = ref.read(dayRecapKeeperProvider);
+    final agentId = perDayAgentIdForDate(_day);
+    // This one takes the place of a turn that failed, so nothing said in that
+    // one is kept with the answer to this.
+    recaps.letGo(agentId).ignore();
+    if (message == state.draft.trim()) {
+      recaps.hold(agentId, [..._takes]);
+      _takes.clear();
+    }
     state = _sending(message);
     await _run(
       message,
@@ -104,6 +128,12 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   ) async {
     try {
       await turn();
+      // What the planner did not keep as a recap of the day. A turn that
+      // failed keeps its takes for Retry.
+      ref
+          .read(dayRecapKeeperProvider)
+          .letGo(perDayAgentIdForDate(_day))
+          .ignore();
       // Words the box held besides the ones sent stay in it.
       state = DayPlannerChatState(draft: state.draft);
       // The turn may have planned the day: the offer to plan it comes down

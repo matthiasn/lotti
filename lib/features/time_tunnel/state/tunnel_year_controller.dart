@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
@@ -18,9 +19,9 @@ final timeTunnelRepositoryProvider = Provider<TimeTunnelRepository>(
   name: 'timeTunnelRepositoryProvider',
 );
 
-/// The saves of marks, one after another across visits: a save still running
-/// when the screen closes is waited for by the next visit.
-class TunnelMarkSaves {
+/// The saves of marks and of best moments, one after another across visits: a
+/// save still running when the screen closes is waited for by the next visit.
+class TunnelSaves {
   new(this._ref);
 
   final Ref _ref;
@@ -28,18 +29,30 @@ class TunnelMarkSaves {
 
   /// Saves [mark] on the entry [id] after every save asked for before it.
   /// Works without the screen, such as for an undo after it has closed.
-  Future<bool> save(String id, TunnelMark mark) {
+  Future<bool> mark(String id, TunnelMark mark) =>
+      _save('setMark', (repository) => repository.setMark(id, mark));
+
+  /// Saves [highlight] on the recording [id], in turn as well.
+  Future<bool> highlight(String id, AudioHighlight highlight) => _save(
+    'setHighlight',
+    (repository) => repository.setHighlight(id, highlight),
+  );
+
+  Future<bool> _save(
+    String what,
+    Future<bool> Function(TimeTunnelRepository repository) write,
+  ) {
     final repository = _ref.read(timeTunnelRepositoryProvider);
     final logging = _ref.read(loggingServiceProvider);
     final save = last.then((_) async {
       try {
-        return await repository.setMark(id, mark);
+        return await write(repository);
       } on Object catch (error, stackTrace) {
         // Logged, not thrown: nobody awaits a tap.
         logging.captureException(
           error,
           domain: 'TIME_TUNNEL',
-          subDomain: 'setMark',
+          subDomain: what,
           stackTrace: stackTrace,
         );
         return false;
@@ -50,9 +63,9 @@ class TunnelMarkSaves {
   }
 }
 
-final tunnelMarkSavesProvider = Provider<TunnelMarkSaves>(
-  TunnelMarkSaves.new,
-  name: 'tunnelMarkSavesProvider',
+final tunnelSavesProvider = Provider<TunnelSaves>(
+  TunnelSaves.new,
+  name: 'tunnelSavesProvider',
 );
 
 /// What the time of one day was tracked on.
@@ -87,8 +100,8 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   @override
   Future<TunnelYear> build() async {
     final repository = ref.watch(timeTunnelRepositoryProvider);
-    // A mark from the visit before is stored before the year is read.
-    await ref.watch(tunnelMarkSavesProvider).last;
+    // What the visit before changed is stored before the year is read.
+    await ref.watch(tunnelSavesProvider).last;
     final sources = await repository.load(clock.now());
     _sources = sources;
     _stored = sources.marks;
@@ -105,7 +118,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     final request = _requests[id] = (_requests[id] ?? 0) + 1;
     // One after another, so storage ends on the mark asked for last and
     // [_stored] follows it.
-    final saved = await ref.read(tunnelMarkSavesProvider).save(id, mark);
+    final saved = await ref.read(tunnelSavesProvider).mark(id, mark);
     final shown = _sources;
     if (saved) {
       _stored = {..._stored, id: mark};
@@ -113,6 +126,25 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
       // Only the latest request for a memory takes its mark back: an
       // earlier one that fails late leaves the newer mark alone.
       _show(shown.withMark(id, _stored[id] ?? TunnelMark.none));
+    }
+    return saved;
+  }
+
+  /// Puts [highlight] on the recording of the check-in [id], and shows it.
+  /// Returns whether it was saved.
+  Future<bool> setHighlight(String id, AudioHighlight highlight) async {
+    final recording = _sources?.checkIns
+        .where((source) => source.id == id)
+        .firstOrNull
+        ?.checkIn
+        .recording;
+    if (recording == null) return false;
+    final saved = await ref
+        .read(tunnelSavesProvider)
+        .highlight(recording.meta.id, highlight);
+    final shown = _sources;
+    if (saved && ref.mounted && shown != null) {
+      _show(shown.withHighlight(id, highlight));
     }
     return saved;
   }

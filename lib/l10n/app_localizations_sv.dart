@@ -19311,6 +19311,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelCalm => 'Lugnt';
 
   @override
+  String get timeTunnelChooseQuote => 'Välj ett avsnitt';
+
+  @override
+  String get timeTunnelChooseQuoteHint => 'Tryck på orden du vill höra igen.';
+
+  @override
   String get timeTunnelEmpty =>
       'Det här året är fortfarande öppen, mörk rymd. Händelser du sparar, tid du lägger på ett projekt och avstämningar med människor lyser upp det.';
 
@@ -19339,13 +19345,25 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelNothingTracked => 'Ingen tid registrerad';
 
   @override
+  String get timeTunnelOpenCheckIn => 'Öppna avstämning';
+
+  @override
+  String get timeTunnelOpenDay => 'Öppna dagen';
+
+  @override
   String get timeTunnelOpenEvent => 'Öppna evenemang';
 
   @override
   String get timeTunnelOpenProject => 'Öppna projekt';
 
   @override
+  String get timeTunnelOwnWords => 'Med dina egna ord';
+
+  @override
   String get timeTunnelPlay => 'Spela upp mitt år';
+
+  @override
+  String get timeTunnelPlayRecording => 'Spela hela inspelningen';
 
   @override
   String get timeTunnelQuieted =>
@@ -19353,6 +19371,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelQuietMemory => 'Vilande minne';
+
+  @override
+  String get timeTunnelRemoveQuote => 'Ta bort citatet';
 
   @override
   String get timeTunnelShowDay => 'Visa dagen';
@@ -19430,6 +19451,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelYearStripLabel => 'Position i året';
+
+  @override
+  String get timeTunnelYourDay => 'Din dag';
 
   @override
   String get transcriptCorrectionNotSaved =>

@@ -71,7 +71,9 @@ class TunnelCard extends StatelessWidget {
       ),
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: tunnelCardTextScale,
-        child: _Words(moment: moment, whenLine: whenLine, color: placed.color),
+        child: moment.checkIn == null
+            ? _Words(moment: moment, whenLine: whenLine, color: placed.color)
+            : _Said(moment: moment, whenLine: whenLine, color: placed.color),
       ),
     );
     return Semantics(
@@ -99,12 +101,17 @@ class TunnelCard extends StatelessWidget {
             border: Border.all(
               color: chosen
                   ? tokens.colors.interactive.enabled
-                  : placed.color.withValues(alpha: 0.55),
+                  : placed.color.withValues(
+                      // Words float; only what took place has an edge.
+                      alpha: moment.checkIn == null ? 0.55 : 0,
+                    ),
               width: chosen ? tokens.spacing.step1 : 1,
             ),
           ),
           decoration: BoxDecoration(
-            color: glass.withValues(alpha: 0.92),
+            color: glass.withValues(
+              alpha: moment.checkIn == null ? 0.92 : 0.6,
+            ),
             borderRadius: radius,
             boxShadow: [
               BoxShadow(
@@ -259,6 +266,49 @@ class _Words extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// The face of a check-in: what it is about, and the owner's best moment in
+/// italics, or its short summary.
+class _Said extends StatelessWidget {
+  const new({
+    required this.moment,
+    required this.whenLine,
+    required this.color,
+  });
+
+  final TunnelMoment moment;
+  final String whenLine;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    const tokens = dsTokensDark;
+    final styles = tokens.typography.styles;
+    final quote = moment.checkIn?.quote;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          whenLine,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: styles.others.caption.copyWith(color: color),
+        ),
+        SizedBox(height: tokens.spacing.step1),
+        Text(
+          quote == null ? moment.title : '“$quote”',
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: styles.body.bodySmall.copyWith(
+            color: tokens.colors.text.highEmphasis,
+            fontStyle: quote == null ? null : FontStyle.italic,
+          ),
+        ),
       ],
     );
   }

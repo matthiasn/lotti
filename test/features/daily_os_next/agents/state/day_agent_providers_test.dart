@@ -15,6 +15,7 @@ import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
 import 'package:lotti/features/agents/wake/wake_queue.dart';
 import 'package:lotti/features/agents/wake/wake_runner.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
+import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -35,7 +36,10 @@ void main() {
   /// at test teardown — shared by every provider-wiring test below.
   ProviderContainer buildContainer(List<Override> overrides) {
     final container = ProviderContainer(
-      overrides: withServiceOverrides(overrides),
+      overrides: withServiceOverrides([
+        dayRecapKeeperProvider.overrideWithValue(MockDayRecapKeeper()),
+        ...overrides,
+      ]),
     );
     addTearDown(container.dispose);
     return container;

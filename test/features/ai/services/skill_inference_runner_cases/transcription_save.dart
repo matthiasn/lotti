@@ -88,6 +88,90 @@ extension _TranscriptionSaveCases on _SkillInferenceTestSetup {
       ).captured.cast<JournalAudio>();
 
       test(
+        'when each part was spoken is kept with the transcript, beside what '
+        'was known about other words',
+        () async {
+          _registerInteractionCapture();
+          const segments = [
+            AudioTimedSegment(
+              text: transcriptText,
+              startMilliseconds: 0,
+              endMilliseconds: 2500,
+            ),
+          ];
+          final earlier = spokenTimings(
+            text: 'Earlier words',
+            audioBytes: const [1],
+            providerId: 'other',
+            model: 'other-model',
+            segments: const [
+              AudioTimedSegment(
+                text: 'Earlier words',
+                startMilliseconds: 0,
+                endMilliseconds: 900,
+              ),
+            ],
+            createdAt: DateTime(2024, 3, 15),
+          );
+          final audio = makeAudioEntity();
+          await stubRun(
+            first: audio.copyWith(
+              data: audio.data.copyWith(transcriptTimings: earlier),
+            ),
+            writeLands: (_) => true,
+          );
+          when(
+            () => mockCloudRepo.generateWithAudio(
+              any(),
+              model: any(named: 'model'),
+              audioBase64: any(named: 'audioBase64'),
+              baseUrl: any(named: 'baseUrl'),
+              apiKey: any(named: 'apiKey'),
+              provider: any(named: 'provider'),
+              systemMessage: any(named: 'systemMessage'),
+              speechDictionaryTerms: any(named: 'speechDictionaryTerms'),
+              onSegments: any(named: 'onSegments'),
+            ),
+          ).thenAnswer((invocation) {
+            (invocation.namedArguments[#onSegments]
+                as void Function(List<AudioTimedSegment>))(segments);
+            return Stream.value(makeStreamChunk(transcriptText));
+          });
+
+          await runner.runTranscription(
+            audioEntryId: 'audio-1',
+            automationResult: makeTranscriptionResult(
+              providerType: InferenceProviderType.mistral,
+            ),
+          );
+
+          final written = writes().last;
+          final fingerprint = sha256
+              .convert(utf8.encode(transcriptText))
+              .toString();
+          expect(written.data.transcriptTimings.keys, [
+            earlier.keys.single,
+            fingerprint,
+          ]);
+          final timing = written.data.transcriptTimings[fingerprint]!;
+          expect(timing.segments, segments);
+          expect(
+            timing.model,
+            written.data.transcripts!.last.model,
+          );
+          // A passage of it can be played.
+          expect(
+            spokenHighlight(
+              written,
+              quote: transcriptText,
+              source: AudioHighlightSource.agent,
+            )?.endMilliseconds,
+            2500,
+          );
+        },
+      );
+
+      test(
         'a write the database never takes fails the run instead of '
         'reporting a transcript nobody can find',
         () async {

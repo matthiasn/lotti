@@ -14,8 +14,12 @@ sources:
     last_modified: 2026-12-22
   - id: repository
     resource: ../../lib/features/time_tunnel/repository/time_tunnel_repository.dart
-    title: TimeTunnelRepository — what is read, and the two writes
+    title: TimeTunnelRepository — what is read, and the three writes
     last_modified: 2026-12-22
+  - id: check-ins
+    resource: ../../lib/features/time_tunnel/repository/tunnel_check_in_reader.dart
+    title: TunnelCheckInReader — what the user said, and the way back to it
+    last_modified: 2026-12-23
   - id: threads
     resource: ../../lib/features/time_tunnel/logic/tunnel_threads.dart
     title: tunnelPlaces and tunnelThreadHome — where a category runs
@@ -104,8 +108,9 @@ flowchart LR
 
 </details>
 
-- **`TimeTunnelRepository.load`** is the only code that reads a database. It
-  returns `TunnelSources`: plain values with no entity types in them.
+- **`TimeTunnelRepository.load`** is the only code that reads a database, with
+  `TunnelCheckInReader` for what the user said. It returns `TunnelSources`:
+  plain values, and of the entities only the recording a check-in plays.
 - **`buildTunnelYear`** is pure. Same sources, same year: nothing in it reads
   a clock, a random number or a platform hash.
 - **`TunnelYearController`** loads once when the screen opens. It does not
@@ -128,6 +133,7 @@ flowchart LR
 | Contact | A `CheckInEntry` for the person, or an event linked to the person that took place ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)) |
 | Moment | A `JournalEvent` that took place in the year |
 | Moment on a current | The event is linked to a task of the project. For a trip, the event shares the trip's category while the trip is under way. An event with neither sits on the thread of its category, and one without a category beside a person who was there |
+| Check-in | What the user said on a goal, with a person or about the day. See [Check-ins](#check-ins) |
 | Summary | The end of a project or trip inside the year |
 | Cue and full text | `oneLiner` and `tldr` of the current report of the entry's event or project agent |
 | Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
@@ -343,7 +349,8 @@ and the keyboard all read its result.
   month names to the names of the lines.
 - **Memories of the same days are placed side by side**, by
   `placeTunnelMoments`: finished projects first, since they are few, then
-  events by rank, each on the first spot that is clear of every card within a
+  events with a photo or the *mattered* mark, then the first check-in of each
+  week, then the rest by rank, each on the first spot that is clear of every card within a
   week of it. One that finds none, or that has `tunnelMostCards` around it
   already, is `isCrowded`: a dimmer point of light for good, which opens on a
   tap like a quiet one but says its title. `_pointSpot` puts each point beside
@@ -352,9 +359,47 @@ and the keyboard all read its result.
   the path to make room. That was tried, and put memories months from their
   date in a full year.
 
-An opened card leads to `/events/<id>` or `/projects/<id>` while that tab is
-on (`NavService.canBeamTo`). The tunnel covers the whole window, so it closes
-first.
+An opened card leads to `/events/<id>`, `/projects/<id>` or the page of the
+check-in while that tab is on (`NavService.canBeamTo`). The tunnel covers the
+whole window, so it closes first.
+
+# Check-ins
+
+`TunnelCheckInReader` reads what is stored and asks no model:
+
+| Kind | Entries | Summary | Leads to |
+|------|---------|---------|----------|
+| Goal | recordings and typed entries linked from a `GoalEntry`, on the day they are about (`GoalCheckIn.day`) | the recording's audio summary, else `whatHappened` of the coach's `GoalCheckInSummary` | `goalCheckInPath`, or the entry while the goal has no agent |
+| Person | a `CheckInEntry` with words or a recording; the newest recording speaks for it | the recording's audio summary | `/people/<id>/check-ins/<id>` |
+| Day | recordings linked from the day's plan ([Planning chat](daily_os_next/planning-chat.md#what-was-said-about-the-day)), else the planner's summary of the day | `DaySummaryEntity` | `/calendar/plan/<date>` |
+
+A check-in shows its [best moment](speech/best-moment.md), else its summary,
+else how it begins. A recording filed under two goals is one light.
+
+- **Two of a week show their words** (`tunnelCheckInsPerWeek`): those marked as
+  having mattered, then those with a best moment, then those of a day that also
+  held an event, then the newest. The rest stay lights that open on a tap.
+- **Some stay lights whatever the week holds**: a talk that was strained or
+  difficult, a day only the planner summed up, and a recording nobody has
+  written down. The words of a hard talk are in no list either, before its
+  light is tapped.
+- **A check-in is not an event.** It weighs nothing, never grows into the
+  screen, and no ride stops at it; a flick lands on one only with no event
+  near. The mark gives it room as it does an event. `TunnelMoment.isEvent`
+  is the one test for all of this.
+- **Words are read before a photo covers them.** An event starts to grow only
+  after the check-in in front of it, down to a shortest run-up (`_reachOf`).
+
+**An opened check-in can be heard.** `TunnelQuotePlayer` plays the best moment
+with a player of its own (`playerFactoryProvider`), from the start to the end
+of the passage, with a short fade at both; the app's player can only play a
+whole recording, and does so here through `RecordingPlayback`. Whichever starts
+stops the other, and both stop when the card closes.
+
+Another passage is chosen among the sentences that were spoken, or the best
+moment is taken away. `TimeTunnelRepository.setHighlight` writes the choice on
+the recording as it is stored at that moment, and the scene shows it once it is
+saved.
 
 # The memory mark
 
@@ -376,8 +421,9 @@ stateDiagram-v2
 
 </details>
 
-The mark is `Metadata.memoryMark` on the event, or on the project behind a
-summary. Unset is stored as an absent key, and *quiet* as `shrink`, its name in
+The mark is `Metadata.memoryMark` on the event or the check-in, or on the
+project behind a summary. A day that only the planner summed up has no entry to
+carry one, so its card offers none. Unset is stored as an absent key, and *quiet* as `shrink`, its name in
 1.1.145. A long press on a card, or its
 semantics action, sets *quiet* straight away with an undo in the toast.
 
@@ -405,8 +451,8 @@ flowchart LR
   year from the sources it already holds.
 - **Saves run one after another**, in the order asked, so storage ends on
   the mark asked for last whichever card instance asked. The queue
-  (`TunnelMarkSaves`) outlives the screen, and the next visit waits for it
-  before it reads the year.
+  (`TunnelSaves`), which best moments go through too, outlives the screen, and
+  the next visit waits for it before it reads the year.
 - **Only the latest request for a memory rolls back**, and to the mark that
   is stored, not to an earlier unsaved one. An older save that fails late
   changes nothing, even when the newer request set the same mark again. An
@@ -476,7 +522,9 @@ flowchart LR
   set on either page is the same mark.
 - **What is drawn.** A ring per month with a tick per day, and memories as panes
   of glass. `yearSpaceMemories` keeps the strongest and leaves 0.6 of depth
-  between two; the others, and the quiet ones, do not show yet. The page picks
+  between two. A check-in with words has a pane where events and projects leave
+  room. The others, the quiet ones and the check-ins that stay a light do not
+  show yet. The page picks
   them once and gives the same list to the world and to the motion controller, so
   travel never rests where there is no pane. At most 26 panes are up at once.
 - **Her.** Nothing about her is modelled in 3D. The app's own painter draws her

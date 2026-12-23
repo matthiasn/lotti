@@ -37,8 +37,15 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   days that hold more than fits, the strongest get the cards and the rest stay
   points, which open on a tap. A finished project or trip leaves a summary card
   where it ends.
-- **Leads to the thing itself.** *Open event* or *Open project* on the opened
-  card leaves the tunnel for its page. The summary comes first; the marks and
+- **Lets the user hear themselves.** What they said on a goal, about somebody
+  or about their day is a small warm light on the day it is about. Two of a
+  week show their words: the best moment of the recording, or a short summary.
+  Tapping one opens the summary and all of the words, and plays the best moment
+  or the whole recording. The best moment can be swapped for another passage or
+  taken away. A talk that was strained or difficult stays a light until it is
+  tapped.
+- **Leads to the thing itself.** *Open event*, *Open project*, *Open check-in*
+  or *Open day* on the opened card leaves the tunnel for its page. The summary comes first; the marks and
   close are small icons beside that button.
 - **Opens the day in focus.** The line above the year strip names the two
   categories that took most of that day. Tapping it opens a dashboard of the day,
@@ -92,13 +99,15 @@ It needs 3D graphics. A device that cannot start them shows a line saying so.
 
 Reading one year from the local databases, turning it into the view model,
 the depth and projection math, the scene painter, the cards and the controls.
-It stores three values: the memory mark on an entry's metadata, the place of a
-category's thread on the category, and the *Calm* choice, which stays on the
-device.
+It stores four values: the memory mark on an entry's metadata, the best moment
+the user chose on a recording, the place of a category's thread on the category,
+and the *Calm* choice, which stays on the device.
 
 It does not write summaries. The cue and the full text on a card come from the
 reports the event and project agents already keep; without one, an event shows what
-the user wrote on it, or its title alone.
+the user wrote on it, or its title alone. The summary and the best moment of a
+check-in come from the agent that reads it: the goal's coach, the person's agent
+or the day's planner.
 
 ## Where the code lives
 
@@ -106,9 +115,10 @@ the user wrote on it, or its title alone.
 lib/features/time_tunnel/
 ├── model/        the year as the screen needs it
 ├── logic/        depth, projection, threads, currents, cards, the ride, the builder
-├── repository/   reads the year, saves a mark
+├── repository/   reads the year and the check-ins, saves a mark or a best moment
 ├── state/        the loaded year, travel through it, the Calm choice
-└── ui/           page, light painter, cards, photo, opened card, day panel, controls
+└── ui/           page, light painter, cards, photo, opened card, a check-in's words and voice,
+    │             day panel, controls
     └── space/    the year in space: page, view, world, companion, meshes, card faces
 ```
 

@@ -2216,7 +2216,8 @@ following its criteria. Owner revisions compare it like any other field;
 agent proposals carry it over unchanged — an agent never decides what the
 check-ins are. Four mechanisms follow the weight:
 
-- **Compaction.** `GoalCheckInCompactor` and `GoalCheckInDigestService` pick
+- **Compaction.** The same answer names the recording's
+  [best moment](speech/best-moment.md). `GoalCheckInCompactor` and `GoalCheckInDigestService` pick
   their prompt by weight. A `substance` summary keeps up to five sentences of
   themes, insights, decisions and questions; a `substance` digest keeps themes
   and their movement rather than numbers. The weight is folded into

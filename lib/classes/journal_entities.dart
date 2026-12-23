@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/checklist_data.dart';
@@ -215,6 +216,10 @@ abstract class AudioData with _$AudioData {
     /// earlier day. Never derived from when it was made, which `dateFrom`
     /// keeps. Null for a recording nobody filed, which reads as its own day.
     @JsonKey(includeIfNull: false) DateTime? referencedDay,
+
+    /// The passage worth hearing again, chosen by an agent or the user. Null
+    /// while nobody has looked for one.
+    @JsonKey(includeIfNull: false) AudioHighlight? highlight,
   }) = _AudioData;
 
   factory fromJson(Map<String, dynamic> json) => _$AudioDataFromJson(json);

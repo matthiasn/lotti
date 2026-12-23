@@ -17,6 +17,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_conte
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_workflow_providers.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
+import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/day_processing_runtime_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
@@ -72,6 +73,7 @@ void main() {
       dayProcessingOutbox = MockDayProcessingOutboxRepository();
       final container = ProviderContainer(
         overrides: withServiceOverrides([
+          dayRecapKeeperProvider.overrideWithValue(MockDayRecapKeeper()),
           dayProcessingOutboxRepositoryProvider.overrideWithValue(
             dayProcessingOutbox,
           ),
@@ -167,6 +169,7 @@ void main() {
     test('registers exactly the day_agent kind', () {
       final container = ProviderContainer(
         overrides: withServiceOverrides([
+          dayRecapKeeperProvider.overrideWithValue(MockDayRecapKeeper()),
           dayAgentWorkflowProvider.overrideWithValue(MockDayAgentWorkflow()),
         ]),
       );
@@ -195,6 +198,7 @@ void main() {
 
         final container = ProviderContainer(
           overrides: withServiceOverrides([
+            dayRecapKeeperProvider.overrideWithValue(MockDayRecapKeeper()),
             dayAgentWorkflowProvider.overrideWithValue(workflow),
           ]),
         );
@@ -242,6 +246,7 @@ void main() {
 
       final container = ProviderContainer(
         overrides: withServiceOverrides([
+          dayRecapKeeperProvider.overrideWithValue(MockDayRecapKeeper()),
           dayAgentWorkflowProvider.overrideWithValue(workflow),
         ]),
       );

@@ -1,11 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_check_in_words.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,8 +16,8 @@ import 'package:material_ui/material_ui.dart';
 /// Turns the card of [placed] to face the reader: its full text, and the
 /// two marks: that it mattered, or that it is to be kept quiet. [mark] is the
 /// mark as the year has it; [onMark] asks for another and answers once it is
-/// saved or taken back. [onGo] leaves for the event or project itself; without
-/// it there is nowhere to go. The week stretches behind the card.
+/// saved or taken back. [onGo] leaves for the original itself; without it
+/// there is nowhere to go. The week stretches behind the card.
 Future<void> showTunnelOpenedCard(
   BuildContext context, {
   required TunnelPlacedMoment placed,
@@ -22,6 +25,7 @@ Future<void> showTunnelOpenedCard(
   required String kindLine,
   required Future<bool> Function(TunnelMark mark) onMark,
   required VoidCallback? onGo,
+  Future<bool> Function(AudioHighlight highlight)? onHighlight,
 }) {
   final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return showGeneralDialog<void>(
@@ -41,6 +45,7 @@ Future<void> showTunnelOpenedCard(
         kindLine: kindLine,
         onMark: onMark,
         onGo: onGo,
+        onHighlight: onHighlight,
       ),
     ),
     transitionBuilder: (context, animation, _, child) {
@@ -70,6 +75,7 @@ class TunnelOpenedCard extends StatefulWidget {
     required this.kindLine,
     required this.onMark,
     required this.onGo,
+    this.onHighlight,
     super.key,
   });
 
@@ -84,6 +90,9 @@ class TunnelOpenedCard extends StatefulWidget {
   final String kindLine;
   final Future<bool> Function(TunnelMark mark) onMark;
   final VoidCallback? onGo;
+
+  /// Check-ins only: saves another best moment of the recording.
+  final Future<bool> Function(AudioHighlight highlight)? onHighlight;
 
   @override
   State<TunnelOpenedCard> createState() => _TunnelOpenedCardState();
@@ -157,12 +166,19 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                             ),
                           ),
                           SizedBox(height: tokens.spacing.step2),
-                          Text(
-                            moment.title,
-                            style: styles.heading.heading3.copyWith(
-                              color: tokens.colors.text.highEmphasis,
+                          if (moment.checkIn != null)
+                            TunnelCheckInWords(
+                              moment: moment,
+                              onHighlight:
+                                  widget.onHighlight ?? (_) async => false,
+                            )
+                          else
+                            Text(
+                              moment.title,
+                              style: styles.heading.heading3.copyWith(
+                                color: tokens.colors.text.highEmphasis,
+                              ),
                             ),
-                          ),
                           if (body != null) ...[
                             SizedBox(height: tokens.spacing.step4),
                             Text(
@@ -184,26 +200,26 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                               children: [
                                 if (widget.onGo case final onGo?)
                                   DesignSystemButton(
-                                    label: moment.isSummary
-                                        ? context.messages.timeTunnelOpenProject
-                                        : context.messages.timeTunnelOpenEvent,
+                                    label: _goLabel(context, moment),
                                     onPressed: onGo,
                                   ),
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    _markButton(
-                                      TunnelMark.mattered,
-                                      context.messages.timeTunnelMattered,
-                                      icon: LottiIcons.star,
-                                      chosen: LottiIconsFilled.star,
-                                    ),
-                                    _markButton(
-                                      TunnelMark.quiet,
-                                      context.messages.timeTunnelKeepQuiet,
-                                      icon: LottiIcons.hidden,
-                                      chosen: LottiIcons.hidden,
-                                    ),
+                                    if (moment.checkIn?.canMark ?? true) ...[
+                                      _markButton(
+                                        TunnelMark.mattered,
+                                        context.messages.timeTunnelMattered,
+                                        icon: LottiIcons.star,
+                                        chosen: LottiIconsFilled.star,
+                                      ),
+                                      _markButton(
+                                        TunnelMark.quiet,
+                                        context.messages.timeTunnelKeepQuiet,
+                                        icon: LottiIcons.hidden,
+                                        chosen: LottiIcons.hidden,
+                                      ),
+                                    ],
                                     IconButton(
                                       icon: const Icon(LottiIcons.close),
                                       color: tokens.colors.text.mediumEmphasis,
@@ -229,6 +245,16 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
         ),
       ),
     );
+  }
+
+  String _goLabel(BuildContext context, TunnelMoment moment) {
+    final messages = context.messages;
+    return switch (moment.checkIn?.kind) {
+      null when moment.isSummary => messages.timeTunnelOpenProject,
+      null => messages.timeTunnelOpenEvent,
+      TunnelCheckInKind.day => messages.timeTunnelOpenDay,
+      _ => messages.timeTunnelOpenCheckIn,
+    };
   }
 
   Widget _markButton(

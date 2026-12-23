@@ -2,10 +2,12 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 final _now = DateTime(2026, 12, 22);
@@ -37,6 +39,31 @@ TunnelMoment _moment(
   isSummary: isSummary,
   color: color,
   photoPath: photoPath,
+);
+
+const _checkIn = TunnelCheckIn(
+  kind: TunnelCheckInKind.goal,
+  name: 'Ice journal',
+  path: '/goals/details/coach/entries/said',
+  summary: 'The choir stayed on.',
+);
+
+TunnelMoment _said(
+  String id,
+  DateTime at, {
+  String? currentId,
+  bool isLight = false,
+  bool leadsWeek = false,
+}) => TunnelMoment(
+  id: id,
+  at: at,
+  title: id,
+  cue: '',
+  weight: 0,
+  currentId: currentId,
+  checkIn: _checkIn,
+  isLight: isLight,
+  leadsWeek: leadsWeek,
 );
 
 List<TunnelPlacedMoment> _place(List<TunnelMoment> moments) {
@@ -240,6 +267,50 @@ void main() {
     );
   });
 
+  group('a check-in', () {
+    test('is a warm light beside the line it is about, however strong the '
+        "line's own colour is", () {
+      final placed = _place([
+        _said('call', DateTime(2026, 11, 20), currentId: 'waddle'),
+      ]).single;
+      expect(placed.color, TunnelSceneHues.warm);
+      expect(placed.current!.id, 'waddle');
+      expect(placed.threadEnd, isNotNull);
+      expect(placed.cardSize, tunnelCheckInCardSize);
+      expect(placed.isPoint, isFalse);
+    });
+
+    test('that stays a light takes no room and is not one that found none', () {
+      final placed = _place([
+        _said('hard', DateTime(2026, 11, 20), isLight: true),
+      ]).single;
+      expect(placed.isPoint, isTrue);
+      expect(placed.isCrowded, isFalse);
+    });
+
+    test('has a place before the plain events of a full day when it leads its '
+        'week, and never before their photos', () {
+      final day = DateTime(2026, 5, 20, 12);
+      List<TunnelPlacedMoment> among({required bool leads, String? photo}) =>
+          _place([
+            for (var i = 0; i < 30; i++) _moment('m$i', day, photoPath: photo),
+            _said('said', day, leadsWeek: leads),
+          ]);
+      bool hasCard(List<TunnelPlacedMoment> placed) =>
+          !placed.singleWhere((p) => p.moment.id == 'said').isPoint;
+
+      expect(hasCard(among(leads: true)), isTrue);
+      expect(hasCard(among(leads: false)), isFalse);
+
+      int photoCards(List<TunnelPlacedMoment> placed) =>
+          placed.where((p) => p.moment.isEvent && !p.isPoint).length;
+      expect(
+        photoCards(among(leads: true, photo: '/a.jpg')),
+        photoCards(among(leads: false, photo: '/a.jpg')),
+      );
+    });
+  });
+
   test('a moment turns from a point into a card as it comes near', () {
     expect(tunnelCardNearness(0.2), 0);
     expect(tunnelCardNearness(0.44), 0);
@@ -397,6 +468,8 @@ void main() {
       String? photo = '/a.jpg',
       TunnelMark mark = TunnelMark.none,
       bool isSummary = false,
+      TunnelCheckIn? checkIn,
+      bool isLight = false,
       Offset anchor = Offset.zero,
     }) => TunnelPlacedMoment(
       moment: TunnelMoment(
@@ -407,6 +480,8 @@ void main() {
         weight: weight,
         photoPath: photo,
         mark: mark,
+        checkIn: checkIn,
+        isLight: isLight,
         isSummary: isSummary,
       ),
       tau: z / 0.75,
@@ -482,13 +557,33 @@ void main() {
       expect(tunnelIsCard(focused['project']), isFalse);
     });
 
-    test('nothing jumps on the way', () {
-      final moments = [
-        memory('a', 4, weight: 0.9),
-        memory('b', 4.4, photo: null, anchor: const Offset(60, 120)),
-        memory('project', 4.6, isSummary: true, photo: null),
-        memory('c', 5.3, anchor: const Offset(-60, -120)),
-      ];
+    test('words are read before the photo behind them grows over them', () {
+      final said = memory('said', 5, photo: null, checkIn: _checkIn);
+      final photo = memory('photo', 6);
+      // Without the words, the photo already grows by now.
+      expect(from([photo], 5)['photo']!.takeover, greaterThan(0));
+
+      final reading = from([said, photo], 5);
+      expect(reading['said']!.takeover, 0);
+      expect(reading['said']!.opacity, greaterThan(0.95));
+      expect(reading['photo']!.takeover, 0);
+      // And it has the frame when it is reached.
+      expect(from([said, photo], 6)['photo']!.takeover, 1);
+      // A light has no words to wait for.
+      final light = memory(
+        'said',
+        5,
+        photo: null,
+        checkIn: _checkIn,
+        isLight: true,
+      );
+      expect(from([light, photo], 5)['photo']!.takeover, greaterThan(0));
+    });
+
+    void expectSmooth(
+      List<TunnelPlacedMoment> moments, {
+      double most = 0.05,
+    }) {
       var before = from(moments, 0);
       for (var step = 1; step <= 3000; step++) {
         final now = from(moments, step * 0.002);
@@ -497,7 +592,7 @@ void main() {
           if (last == null) continue;
           expect(
             (value.opacity - last.opacity).abs(),
-            lessThan(0.05),
+            lessThan(most),
             reason: '$key at $step',
           );
           expect(
@@ -508,6 +603,26 @@ void main() {
         }
         before = now;
       }
+    }
+
+    test('words make way for the photo behind them without a jump, however '
+        'close the two are', () {
+      for (final apart in [0.05, 0.3, 0.7, 1.2]) {
+        expectSmooth([
+          memory('said', 4 - apart, photo: null, checkIn: _checkIn),
+          memory('a', 4, weight: 0.9),
+          memory('c', 5.3, anchor: const Offset(-60, -120)),
+        ], most: 0.06);
+      }
+    });
+
+    test('nothing jumps on the way', () {
+      expectSmooth([
+        memory('a', 4, weight: 0.9),
+        memory('b', 4.4, photo: null, anchor: const Offset(60, 120)),
+        memory('project', 4.6, isSummary: true, photo: null),
+        memory('c', 5.3, anchor: const Offset(-60, -120)),
+      ]);
     });
 
     test('with a focus only its memories are cards; the others ease away', () {

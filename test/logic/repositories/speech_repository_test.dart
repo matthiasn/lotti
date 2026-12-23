@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/audio_note.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -7,6 +8,7 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../mocks/mocks.dart';
+import '../../test_data/test_data.dart';
 import '../../widget_test_utils.dart';
 
 /// Stubs [MockPersistenceLogic.createMetadata] for the `createAudioEntry`
@@ -697,6 +699,94 @@ void main() {
           ),
         ).called(1);
       });
+    });
+  });
+
+  group('setBestMoment', () {
+    JournalEntity? changedOn(String id, JournalEntity stored) {
+      final change =
+          verify(
+                () => mockPersistenceLogic.updateEntity(id, captureAny()),
+              ).captured.single
+              as JournalEntity? Function(JournalEntity);
+      return change(stored);
+    }
+
+    final said = testAudioEntry.copyWith(
+      entryText: const EntryText(
+        plainText: 'It snowed. Nobody wanted to leave the hall.',
+      ),
+    );
+    const quote = 'nobody wanted to leave the hall';
+
+    void stubStored(JournalEntity stored, {bool written = true}) =>
+        when(
+          () => mockPersistenceLogic.updateEntity(stored.id, any()),
+        ).thenAnswer((invocation) async {
+          (invocation.positionalArguments[1]
+              as JournalEntity? Function(JournalEntity))(stored);
+          return written;
+        });
+
+    test('keeps the words as the recording has them, and nothing else '
+        'changes', () async {
+      stubStored(said);
+
+      expect(await repository.setBestMoment(said.id, quote), isTrue);
+      final written = changedOn(said.id, said)! as JournalAudio;
+      expect(
+        written.data.highlight,
+        const AudioHighlight(
+          source: AudioHighlightSource.agent,
+          quote: 'Nobody wanted to leave the hall.',
+        ),
+      );
+      expect(
+        written.copyWith(data: written.data.copyWith(highlight: null)),
+        said,
+      );
+    });
+
+    test('leaves what the owner chose, their wish for none, words nobody '
+        'said, and an entry that is no recording', () async {
+      JournalAudio having(AudioHighlight highlight) => said.copyWith(
+        data: said.data.copyWith(highlight: highlight),
+      );
+      for (final (stored, words) in <(JournalEntity, String)>[
+        (
+          having(
+            const AudioHighlight(
+              source: AudioHighlightSource.user,
+              quote: 'It snowed.',
+            ),
+          ),
+          quote,
+        ),
+        (
+          having(const AudioHighlight(source: AudioHighlightSource.user)),
+          quote,
+        ),
+        (said, 'We all cried.'),
+        (testTask, quote),
+      ]) {
+        clearInteractions(mockPersistenceLogic);
+        stubStored(stored);
+        expect(
+          await repository.setBestMoment(stored.id, words),
+          isFalse,
+        );
+        expect(changedOn(stored.id, stored), isNull);
+      }
+    });
+
+    test('answers false for a write that did not land, or threw', () async {
+      stubStored(said, written: false);
+      expect(await repository.setBestMoment(said.id, quote), isFalse);
+
+      when(
+        () => mockPersistenceLogic.updateEntity(said.id, any()),
+      ).thenThrow(StateError('closed'));
+      expect(await repository.setBestMoment(said.id, quote), isFalse);
     });
   });
 }

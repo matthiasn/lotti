@@ -20,6 +20,7 @@ import 'package:lotti/features/relationships/service/person_capture_sorter.dart'
 import 'package:lotti/features/relationships/service/person_recording_summarizer.dart';
 import 'package:lotti/features/relationships/state/relationship_agent_providers.dart';
 import 'package:lotti/features/relationships/workflow/relationship_agent_workflow.dart';
+import 'package:lotti/logic/repositories/speech_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:openai_dart/openai_dart.dart' show ReasoningEffort;
@@ -85,8 +86,8 @@ final personCaptureSorterProvider = Provider<PersonCaptureSorter>(
   name: 'personCaptureSorterProvider',
 );
 
-/// The most a one-line summary may answer with.
-const personRecordingSummaryMaxTokens = 200;
+/// The most a one-line summary and a best moment may answer with.
+const personRecordingSummaryMaxTokens = 300;
 
 /// Gives spoken check-ins their one-line summary, on the person's briefing
 /// route, and saves it as the recording's audio summary.
@@ -149,6 +150,8 @@ final personRecordingSummarizerProvider = Provider<PersonRecordingSummarizer>(
               modelId: modelId,
               categoryId: categoryId,
             ),
+    keepBestMoment: (audioId, quote) =>
+        ref.read(speechRepositoryProvider).setBestMoment(audioId, quote),
     hasSummary: (audioId) async {
       final linked = await ref
           .read(journalDbProvider)

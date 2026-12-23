@@ -13178,6 +13178,8 @@
   },
   "timeTunnelBackToToday": "Back to today",
   "timeTunnelCalm": "Calm",
+  "timeTunnelChooseQuote": "Choose a passage",
+  "timeTunnelChooseQuoteHint": "Tap the words worth hearing again.",
   "timeTunnelEmpty": "This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.",
   "timeTunnelHint": "Pull down to drift back",
   "timeTunnelKeepQuiet": "Keep this quiet",
@@ -13187,11 +13189,16 @@
   "timeTunnelModeMemory": "Memory",
   "timeTunnelNextMemory": "Next memory",
   "timeTunnelNothingTracked": "No time tracked",
+  "timeTunnelOpenCheckIn": "Open check-in",
+  "timeTunnelOpenDay": "Open day",
   "timeTunnelOpenEvent": "Open event",
   "timeTunnelOpenProject": "Open project",
+  "timeTunnelOwnWords": "In your own words",
   "timeTunnelPlay": "Play my year",
+  "timeTunnelPlayRecording": "Play the whole recording",
   "timeTunnelQuieted": "Kept quiet. It stays a point of light until you tap it.",
   "timeTunnelQuietMemory": "Quiet memory",
+  "timeTunnelRemoveQuote": "Remove this quote",
   "timeTunnelShowDay": "Show the day",
   "timeTunnelStepsPerDay": "Avg. {steps} steps a day",
   "@timeTunnelStepsPerDay": {
@@ -13252,6 +13259,7 @@
     }
   },
   "timeTunnelYearStripLabel": "Position in the year",
+  "timeTunnelYourDay": "Your day",
   "transcriptCorrectionNotSaved": "Your answer could not be saved. Try again.",
   "@transcriptCorrectionNotSaved": {
     "description": "Error toast when accepting or rejecting a transcript correction could not be stored."

@@ -39,7 +39,7 @@ TunnelPlacedMoment? tunnelLanding(
     final score =
         tunnelMomentRank(placed.moment) -
         _landingPull * (z - to).abs() -
-        (placed.moment.isSummary ? 100 : 0);
+        (placed.moment.isEvent ? 0 : 100);
     if (score > bestScore) {
       best = placed;
       bestScore = score;
@@ -51,7 +51,7 @@ TunnelPlacedMoment? tunnelLanding(
 /// The memories a ride through the year slows down for, newest first: the
 /// oldest one, those the owner marked as having mattered, then the strongest
 /// of each stretch of the year, so a full year does not bunch up in its last
-/// weeks. Only events: a finished project is not a memory to stop at.
+/// weeks. Only events.
 List<TunnelPlacedMoment> tunnelRideStops(
   List<TunnelPlacedMoment> moments,
   TunnelDepths depths, {
@@ -59,7 +59,7 @@ List<TunnelPlacedMoment> tunnelRideStops(
 }) {
   final events = [
     for (final placed in moments)
-      if (!placed.moment.isSummary && !placed.isPoint) placed,
+      if (placed.moment.isEvent && !placed.isPoint) placed,
   ]..sort((a, b) => a.tau.compareTo(b.tau));
   if (events.isEmpty) return const [];
   final ranked = [...events]

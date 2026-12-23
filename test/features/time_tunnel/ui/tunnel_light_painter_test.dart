@@ -8,6 +8,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
@@ -386,6 +387,36 @@ void main() {
       (c) => _near(c.centre, point.at),
     );
     expect(dot.radius, closeTo(15 * (0.7 + 1.3 * point.scale), 1e-9));
+  });
+
+  testWidgets('a check-in is a smaller, warm point', (tester) async {
+    final bench = _Bench(
+      tester,
+      buildTunnelYear(
+        TunnelSources(
+          now: _now,
+          checkIns: [
+            TunnelCheckInSource(
+              id: 'said',
+              at: _back(8),
+              checkIn: const TunnelCheckIn(
+                kind: TunnelCheckInKind.goal,
+                name: 'Ice journal',
+                path: '/goals/details/coach/entries/said',
+                summary: 'The choir stayed on.',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final placed = bench.scene.moments.single;
+    final point = bench.onScreen(placed.anchor, placed.tau);
+    final dot = bench.paint().circles.firstWhere(
+      (c) => _near(c.centre, point.at),
+    );
+    expect(placed.color, TunnelSceneHues.warm);
+    expect(dot.radius, closeTo(6 * (0.7 + 1.3 * point.scale), 1e-9));
   });
 
   testWidgets('dust is denser where the weeks were strong', (tester) async {

@@ -5,6 +5,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
@@ -24,6 +25,7 @@ TunnelPlacedMoment _placed({
   String title = 'The far shelf at sunrise',
   String? photoPath,
   bool isCrowded = false,
+  TunnelCheckIn? checkIn,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: 'seals',
@@ -34,6 +36,7 @@ TunnelPlacedMoment _placed({
     weight: 0.8,
     isSummary: isSummary,
     mark: mark,
+    checkIn: checkIn,
   ),
   tau: 6,
   anchor: Offset.zero,
@@ -186,6 +189,60 @@ void main() {
         expect(card.contains(words.topLeft), isTrue, reason: text.data);
         expect(card.contains(words.bottomRight), isTrue, reason: text.data);
       }
+    });
+
+    testWidgets('a check-in is the words themselves: a best moment in italics '
+        'and quotation marks, a summary plain, neither with an edge', (
+      tester,
+    ) async {
+      const text = 'Nobody wanted to leave the hall.';
+      Border border(WidgetTester tester) => tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
+              of: find.byType(TunnelCard),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((box) => box.decoration)
+          .whereType<BoxDecoration>()
+          .map((decoration) => decoration.border)
+          .whereType<Border>()
+          .first;
+
+      await pump(tester, _placed(title: text));
+      expect(border(tester).top.color.a, closeTo(0.55, 0.01));
+
+      TunnelCheckIn said({String? quote}) => TunnelCheckIn(
+        kind: TunnelCheckInKind.goal,
+        name: 'Ice journal',
+        path: '/goals/details/coach/entries/said',
+        summary: text,
+        recording: penguinRecording(
+          'said',
+          DateTime(2026, 11, 5),
+          text,
+          quote: quote,
+        ),
+      );
+      await pump(
+        tester,
+        _placed(
+          title: text,
+          checkIn: said(quote: text),
+        ),
+      );
+      expect(find.text('Nov 5'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('“$text”')).style!.fontStyle,
+        FontStyle.italic,
+      );
+      expect(border(tester).top.color.a, 0);
+
+      await pump(tester, _placed(title: text, checkIn: said()));
+      expect(
+        tester.widget<Text>(find.text(text)).style!.fontStyle,
+        isNot(FontStyle.italic),
+      );
     });
 
     testWidgets('leaves the cue line out when there is none', (tester) async {

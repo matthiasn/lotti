@@ -2,10 +2,13 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:lotti/classes/audio_highlight.dart';
+import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 /// The most projects and trips, and the most people, drawn as currents. The
@@ -15,6 +18,9 @@ const int tunnelMaxPersonCurrents = 6;
 
 /// The most threads at full strength. The rest stay faint lines.
 const int tunnelMaxBrightThreads = 8;
+
+/// The most check-ins of one week that show their words. The rest are lights.
+const int tunnelCheckInsPerWeek = 2;
 
 /// The level a week takes when the scene goal has no reading for it.
 const double tunnelNeutralGoalLevel = 0.5;
@@ -139,6 +145,59 @@ class TunnelEventSource {
   final String? photoPath;
 }
 
+/// A check-in with a goal, a person or the day.
+@immutable
+class TunnelCheckInSource {
+  const new({
+    required this.id,
+    required this.at,
+    required this.checkIn,
+    this.personId,
+    this.sentiment,
+    this.mark = TunnelMark.none,
+    this.staysLight = false,
+  });
+
+  final String id;
+
+  /// The day it is about, whenever it was said.
+  final DateTime at;
+  final TunnelCheckIn checkIn;
+
+  /// The person it is about, whose line it sits beside.
+  final String? personId;
+
+  /// How the owner said a talk went.
+  final CheckInSentiment? sentiment;
+
+  /// The owner's mark as it is stored.
+  final TunnelMark mark;
+
+  /// Whether it never shows its words by itself.
+  final bool staysLight;
+
+  bool get _wasHard =>
+      sentiment == CheckInSentiment.strained ||
+      sentiment == CheckInSentiment.difficult;
+
+  /// This check-in with [highlight] on its recording.
+  TunnelCheckInSource withHighlight(AudioHighlight highlight) {
+    final recording = checkIn.recording;
+    if (recording == null) return this;
+    return TunnelCheckInSource(
+      id: id,
+      at: at,
+      checkIn: checkIn.withRecording(
+        recording.copyWith(data: recording.data.copyWith(highlight: highlight)),
+      ),
+      personId: personId,
+      sentiment: sentiment,
+      mark: mark,
+      staysLight: staysLight,
+    );
+  }
+}
+
 /// Everything read from the device for one year.
 @immutable
 class TunnelSources {
@@ -148,6 +207,7 @@ class TunnelSources {
     this.projects = const [],
     this.people = const [],
     this.events = const [],
+    this.checkIns = const [],
     this.goalByDay = const {},
     this.daySeconds = const {},
     this.marks = const {},
@@ -159,6 +219,7 @@ class TunnelSources {
   final List<TunnelProjectSource> projects;
   final List<TunnelPersonSource> people;
   final List<TunnelEventSource> events;
+  final List<TunnelCheckInSource> checkIns;
 
   /// The scene goal's daily value by calendar day, such as steps.
   final Map<DateTime, num> goalByDay;
@@ -166,19 +227,34 @@ class TunnelSources {
   /// The time tracked on each day, by category. Null is time without one.
   final Map<DateTime, Map<String?, int>> daySeconds;
 
-  /// The owner's marks, by the id of the event or project they sit on.
+  /// The owner's marks, by the id of the entry they sit on.
   final Map<String, TunnelMark> marks;
 
   /// These sources with [mark] on the entry [id].
-  TunnelSources withMark(String id, TunnelMark mark) => TunnelSources(
+  TunnelSources withMark(String id, TunnelMark mark) =>
+      _copy(marks: {...marks, id: mark});
+
+  /// These sources with [highlight] on the recording of the check-in [id].
+  TunnelSources withHighlight(String id, AudioHighlight highlight) => _copy(
+    checkIns: [
+      for (final checkIn in checkIns)
+        if (checkIn.id == id) checkIn.withHighlight(highlight) else checkIn,
+    ],
+  );
+
+  TunnelSources _copy({
+    List<TunnelCheckInSource>? checkIns,
+    Map<String, TunnelMark>? marks,
+  }) => TunnelSources(
     now: now,
     categories: categories,
     projects: projects,
     people: people,
     events: events,
+    checkIns: checkIns ?? this.checkIns,
     goalByDay: goalByDay,
     daySeconds: daySeconds,
-    marks: {...marks, id: mark},
+    marks: marks ?? this.marks,
   );
 }
 
@@ -518,6 +594,19 @@ TunnelYear buildTunnelYear(
     );
   }
 
+  moments.addAll(
+    _checkIns(
+      [
+        for (final checkIn in sources.checkIns)
+          if (inYear(checkIn.at)) checkIn,
+      ],
+      marks: sources.marks,
+      eventDays: {for (final event in events) _dayOf(event.at)},
+      shownPersonIds: shownPersonIds,
+      weekOf: (at) => weeksBack(at).floor(),
+    ),
+  );
+
   // ── Weeks ─────────────────────────────────────────────────────────────
   final goal = _weeklyGoal(sources.goalByDay, now, weekCount);
   final weeks = <TunnelWeek>[];
@@ -553,6 +642,62 @@ TunnelYear buildTunnelYear(
     moments: moments,
     daySeconds: sources.daySeconds,
   );
+}
+
+DateTime _dayOf(DateTime at) => DateTime(at.year, at.month, at.day);
+
+/// The check-ins as moments. Up to two of each week show their words: those
+/// that mattered first, then the owner's own best moments, then those of a
+/// day that also held an event, then the newest. A hard talk never does.
+///
+/// They weigh nothing: the days they tell of have their events for that. Only
+/// a mark gives one room.
+List<TunnelMoment> _checkIns(
+  List<TunnelCheckInSource> checkIns, {
+  required Map<String, TunnelMark> marks,
+  required Set<DateTime> eventDays,
+  required Set<String> shownPersonIds,
+  required int Function(DateTime at) weekOf,
+}) {
+  int rank(TunnelCheckInSource it) =>
+      (marks[it.id] == TunnelMark.mattered ? 4 : 0) +
+      (it.checkIn.quote != null ? 2 : 0) +
+      (eventDays.contains(_dayOf(it.at)) ? 1 : 0);
+  final ranked = [...checkIns]
+    ..sort((a, b) {
+      final byRank = rank(b).compareTo(rank(a));
+      if (byRank != 0) return byRank;
+      final byDate = b.at.compareTo(a.at);
+      return byDate != 0 ? byDate : a.id.compareTo(b.id);
+    });
+  final shownInWeek = <int, int>{};
+  final moments = <TunnelMoment>[];
+  for (final it in ranked) {
+    final mark = marks[it.id] ?? TunnelMark.none;
+    final isHeldBack = it.checkIn.words == null || it._wasHard || it.staysLight;
+    final week = weekOf(it.at);
+    // Its place among those of its week that show their words.
+    final place = isHeldBack || mark == TunnelMark.quiet
+        ? null
+        : shownInWeek[week] ?? 0;
+    if (place != null) shownInWeek[week] = place + 1;
+    moments.add(
+      TunnelMoment(
+        id: it.id,
+        at: it.at,
+        currentId: shownPersonIds.contains(it.personId) ? it.personId : null,
+        // The words of a hard talk show nowhere before it is tapped.
+        title: (it._wasHard ? null : it.checkIn.words) ?? it.checkIn.name,
+        cue: '',
+        weight: 0,
+        mark: mark,
+        checkIn: it.checkIn,
+        isLight: isHeldBack || (place ?? 0) >= tunnelCheckInsPerWeek,
+        leadsWeek: place == 0,
+      ),
+    );
+  }
+  return moments;
 }
 
 /// The span a person runs alongside a host: from the first shared event to

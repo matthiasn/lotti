@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/agent_typing_indicator.dart';
@@ -33,6 +34,7 @@ class _Recorder extends ChatRecorderController {
     ChatTranscriptionTargetResolver? resolveTranscriptionTarget,
     ChatCorrectionProposer? proposeCorrections,
     ChatDictionaryCategoryResolver? resolveDictionaryCategory,
+    void Function(SpokenTake take)? onTake,
   }) async {
     starts++;
     state = state.copyWith(status: ChatRecorderStatus.recording);

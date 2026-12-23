@@ -63,6 +63,7 @@ import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/logic/repositories/speech_repository.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -228,6 +229,8 @@ final Provider<GoalCheckInCompactor> goalCheckInCompactorProvider =
         inferenceRepository: ref.watch(cloudInferenceRepositoryProvider),
         repository: ref.watch(agentRepositoryProvider),
         syncService: ref.watch(agentSyncServiceProvider),
+        keepBestMoment: (entryId, quote) =>
+            ref.read(speechRepositoryProvider).setBestMoment(entryId, quote),
         domainLogger: ref.watch(domainLoggerProvider),
       ),
       name: 'goalCheckInCompactorProvider',

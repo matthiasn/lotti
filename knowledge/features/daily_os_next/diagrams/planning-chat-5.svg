@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1352 420" width="1352" height="420" role="img" aria-labelledby="planning-chat-5-title planning-chat-5-desc" data-source-hash="20db4526ffae1033">
-<title id="planning-chat-5-title">What raises the prompt</title>
-<desc id="planning-chat-5-desc">Sequence diagram covering followed goal (Phase A), GoalFollowService, WakeOrchestrator, planning goal (Phase A), eveningPlanFollowedGoalDone.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 776 712" width="776" height="712" role="img" aria-labelledby="planning-chat-5-title planning-chat-5-desc" data-source-hash="3e5a00f6445d0851">
+<title id="planning-chat-5-title">What was said about the day</title>
+<desc id="planning-chat-5-desc">State machine covering InDraft, Deleted, Waiting, Recording, Unsaved.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,20 +83,31 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="1352" height="420" rx="10"/>
-<line class="life" x1="124" y1="64" x2="124" y2="396"/>
-<line class="life" x1="352" y1="64" x2="352" y2="396"/>
-<line class="life" x1="576" y1="64" x2="576" y2="396"/>
-<line class="life" x1="792" y1="64" x2="792" y2="396"/>
-<line class="life" x1="1056" y1="64" x2="1056" y2="396"/>
-<rect class="node" x="24" y="24" width="200" height="40" rx="6"/><text class="name" x="124" y="47.3" text-anchor="middle">followed goal (Phase A)</text>
-<rect class="node" x="264" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="352" y="47.3" text-anchor="middle">GoalFollowService</text>
-<rect class="node" x="492" y="24" width="168" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="576" y="47.3" text-anchor="middle">WakeOrchestrator</text>
-<rect class="node" x="692" y="24" width="200" height="40" rx="6"/><text class="name" x="792" y="47.3" text-anchor="middle">planning goal (Phase A)</text>
-<rect class="node" x="926" y="24" width="260" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1056" y="47.3" text-anchor="middle">eveningPlanFollowedGoalDone</text>
-<rect class="mask" x="138.8" y="92" width="198.3" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="238" y="103.2" text-anchor="middle">onTodayPortionMet(agentId)</text><line class="edge" x1="129" y1="116" x2="346" y2="116" marker-end="url(#ah)"/>
-<rect class="mask" x="368" y="140" width="192.1" height="50" rx="3"/><text class="label" x="464" y="151.2" text-anchor="middle">enqueueManualWake(follower,</text><text class="label" x="464" y="167.2" text-anchor="middle">token</text><text class="label" x="464" y="183.2" text-anchor="middle">goal-followed-done:&lt;agentId&gt;)</text><line class="edge" x1="357" y1="196" x2="570" y2="196" marker-end="url(#ah)"/>
-<rect class="mask" x="664" y="220" width="39.9" height="18" rx="3"/><text class="label" x="684" y="231.2" text-anchor="middle">wake</text><line class="edge" x1="581" y1="244" x2="786" y2="244" marker-end="url(#ah)"/>
-<rect class="mask" x="824.5" y="268" width="199" height="34" rx="3"/><text class="label" x="924" y="279.2" text-anchor="middle">onFollowedGoalDone, only while</text><text class="label" x="924" y="295.2" text-anchor="middle">its own day is open</text><line class="edge" x1="797" y1="308" x2="1050" y2="308" marker-end="url(#ah)"/>
-<path class="edge" d="M1060,336 L1090,336 Q1096,336 1096,342 L1096,358 Q1096,364 1090,364 L1062,364" marker-end="url(#ah)"/><text class="label" x="1106" y="353.2" text-anchor="start">prompt enabled? raiseStart(now)</text>
+<rect class="bg" x="0" y="0" width="776" height="712" rx="10"/>
+<path class="edge" d="M192,40 L192,148" marker-end="url(#ah)"/>
+<path class="edge" d="M177,188 L177,452 Q177,460 185,460 L287,460 Q295,460 295,468 L295,484" marker-end="url(#ah)"/>
+<path class="edge" d="M207,188 L207,264 Q207,272 215,272 L398,272 Q406,272 406,280 L406,296" marker-end="url(#ah)"/>
+<path class="edge" d="M377,336 L377,348 Q377,356 369,356 L170,356 Q162,356 162,364 L162,616 Q162,624 170,624 L572,624 Q580,624 580,632 L580,648" marker-end="url(#ah)"/>
+<path class="edge" d="M435,336 L435,348 Q435,356 443,356 L606,356 Q614,356 614,364 L614,484" marker-end="url(#ah)"/>
+<path class="edge" d="M566,497.3 L554.7,497.3 Q548,497.3 548,504 L548,504 Q548,510.7 554.7,510.7 L566,510.7" marker-end="url(#ah)"/>
+<path class="edge" d="M614,524 L614,648" marker-end="url(#ah)"/>
+<path class="edge" d="M396,336 L396,362 Q396,370 388,370 L332,370 Q324,370 324,378 L324,456.5 Q324,460 320.5,460 L320.5,460 Q317,460 317,463.5 L317,484" marker-end="url(#ah)"/>
+<path class="edge" d="M416,336 L416,376 Q416,384 408,384 L347,384 Q339,384 339,392 L339,484" marker-end="url(#ah)"/>
+<path class="edge" d="M358,309.3 L346.7,309.3 Q340,309.3 340,316 L340,316 Q340,322.7 346.7,322.7 L358,322.7" marker-end="url(#ah)"/>
+<rect class="mask" x="54" y="84" width="132" height="20" rx="3"/><text class="label" x="120" y="97.2" text-anchor="middle">dictated into the box</text>
+<rect class="mask" x="55" y="306" width="116" height="20" rx="3"/><text class="label" x="113" y="319.2" text-anchor="middle">the box is cleared</text>
+<rect class="mask" x="214" y="232" width="36" height="20" rx="3"/><text class="label" x="232" y="245.2" text-anchor="middle">sent</text>
+<rect class="mask" x="24" y="486" width="132" height="36" rx="3"/><text class="label" x="90" y="499.2" text-anchor="middle">write_day_summary</text><text class="label" x="90" y="515.2" text-anchor="middle">keeps it</text>
+<rect class="mask" x="472" y="412" width="136" height="20" rx="3"/><text class="label" x="540" y="425.2" text-anchor="middle">it could not be stored</text>
+<rect class="mask" x="410" y="494" width="132" height="20" rx="3"/><text class="label" x="476" y="507.2" text-anchor="middle">the next try fails too</text>
+<rect class="mask" x="621" y="568" width="128" height="36" rx="3"/><text class="label" x="685" y="581.2" text-anchor="middle">tried again as a turn</text><text class="label" x="685" y="597.2" text-anchor="middle">starts or ends</text>
+<rect class="mask" x="198" y="404" width="120" height="36" rx="3"/><text class="label" x="258" y="417.2" text-anchor="middle">answered without</text><text class="label" x="258" y="433.2" text-anchor="middle">keeping it</text>
+<rect class="mask" x="346" y="404" width="112" height="36" rx="3"/><text class="label" x="402" y="417.2" text-anchor="middle">another message</text><text class="label" x="402" y="433.2" text-anchor="middle">instead of Retry</text>
+<rect class="mask" x="202" y="306" width="132" height="20" rx="3"/><text class="label" x="268" y="319.2" text-anchor="middle">the turn failed, Retry</text>
+<circle class="dot" cx="192" cy="32" r="7"/>
+<rect class="node" x="146" y="148" width="92" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="192" y="171.8" text-anchor="middle">InDraft</text>
+<rect class="node" x="273" y="484" width="88" height="40" rx="6"/><text class="name" x="317" y="507.8" text-anchor="middle">Deleted</text>
+<rect class="node" x="358" y="296" width="96" height="40" rx="6"/><text class="name" x="406" y="319.8" text-anchor="middle">Waiting</text>
+<rect class="node" x="545" y="648" width="104" height="40" rx="6"/><text class="name" x="597" y="671.8" text-anchor="middle">Recording</text>
+<rect class="node" x="566" y="484" width="96" height="40" rx="6"/><text class="name" x="614" y="507.8" text-anchor="middle">Unsaved</text>
 </svg>

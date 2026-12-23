@@ -31901,6 +31901,18 @@ abstract class AppLocalizations {
   /// **'Calm'**
   String get timeTunnelCalm;
 
+  /// No description provided for @timeTunnelChooseQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a passage'**
+  String get timeTunnelChooseQuote;
+
+  /// No description provided for @timeTunnelChooseQuoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the words worth hearing again.'**
+  String get timeTunnelChooseQuoteHint;
+
   /// No description provided for @timeTunnelEmpty.
   ///
   /// In en, this message translates to:
@@ -31955,6 +31967,18 @@ abstract class AppLocalizations {
   /// **'No time tracked'**
   String get timeTunnelNothingTracked;
 
+  /// No description provided for @timeTunnelOpenCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Open check-in'**
+  String get timeTunnelOpenCheckIn;
+
+  /// No description provided for @timeTunnelOpenDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Open day'**
+  String get timeTunnelOpenDay;
+
   /// No description provided for @timeTunnelOpenEvent.
   ///
   /// In en, this message translates to:
@@ -31967,11 +31991,23 @@ abstract class AppLocalizations {
   /// **'Open project'**
   String get timeTunnelOpenProject;
 
+  /// No description provided for @timeTunnelOwnWords.
+  ///
+  /// In en, this message translates to:
+  /// **'In your own words'**
+  String get timeTunnelOwnWords;
+
   /// No description provided for @timeTunnelPlay.
   ///
   /// In en, this message translates to:
   /// **'Play my year'**
   String get timeTunnelPlay;
+
+  /// No description provided for @timeTunnelPlayRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the whole recording'**
+  String get timeTunnelPlayRecording;
 
   /// No description provided for @timeTunnelQuieted.
   ///
@@ -31984,6 +32020,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quiet memory'**
   String get timeTunnelQuietMemory;
+
+  /// No description provided for @timeTunnelRemoveQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this quote'**
+  String get timeTunnelRemoveQuote;
 
   /// No description provided for @timeTunnelShowDay.
   ///
@@ -32050,6 +32092,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Position in the year'**
   String get timeTunnelYearStripLabel;
+
+  /// No description provided for @timeTunnelYourDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day'**
+  String get timeTunnelYourDay;
 
   /// Error toast when accepting or rejecting a transcript correction could not be stored.
   ///

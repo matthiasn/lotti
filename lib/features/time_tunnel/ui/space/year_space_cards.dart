@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 /// Width and height of a card in the world.
 const Size yearSpacePhotoSize = Size(1.05, 0.79);
@@ -43,14 +44,10 @@ List<TunnelPlacedMoment> yearSpaceMemories(
   TunnelDepths depths, {
   double spacing = 0.6,
 }) {
-  final ranked =
-      [
-        for (final placed in moments)
-          if (!placed.moment.isQuiet) placed,
-      ]..sort(
-        (a, b) =>
-            tunnelMomentRank(b.moment).compareTo(tunnelMomentRank(a.moment)),
-      );
+  final ranked = [
+    for (final placed in moments)
+      if (!placed.moment.staysLight) placed,
+  ]..sort((a, b) => _paneRank(b.moment).compareTo(_paneRank(a.moment)));
   final kept = <TunnelPlacedMoment>[];
   for (final placed in ranked) {
     final z = placed.depthIn(depths);
@@ -61,6 +58,10 @@ List<TunnelPlacedMoment> yearSpaceMemories(
   }
   return kept..sort((a, b) => a.tau.compareTo(b.tau));
 }
+
+/// What was said has the room that events and projects leave.
+double _paneRank(TunnelMoment moment) =>
+    tunnelMomentRank(moment) - (moment.checkIn == null ? 0 : 100);
 
 /// The memory beside the traveller at [cameraZ], or null between two.
 TunnelPlacedMoment? yearSpaceAtHand(

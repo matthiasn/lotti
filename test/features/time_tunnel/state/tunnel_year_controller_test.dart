@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -18,6 +19,11 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks/mocks.dart';
 import '../test_utils.dart';
 
+const _chosen = AudioHighlight(
+  source: AudioHighlightSource.user,
+  quote: 'I should go to bed earlier though.',
+);
+
 class _MockRepository extends Mock implements TimeTunnelRepository;
 
 void main() {
@@ -25,7 +31,10 @@ void main() {
   late MockLoggingService logging;
   late ProviderContainer container;
 
-  setUpAll(() => registerFallbackValue(TunnelMark.none));
+  setUpAll(() {
+    registerFallbackValue(TunnelMark.none);
+    registerFallbackValue(_chosen);
+  });
 
   setUp(() {
     repository = _MockRepository();
@@ -307,9 +316,86 @@ void main() {
         error,
         domain: 'TIME_TUNNEL',
         subDomain: 'setMark',
-        stackTrace: any<dynamic>(named: 'stackTrace'),
+        stackTrace: any<dynamic>(named: 'stackTrace', that: isNotNull),
       ),
     ).called(1);
+  });
+
+  group('another best moment', () {
+    Future<bool> choose(String id) => container
+        .read(tunnelYearControllerProvider.notifier)
+        .setHighlight(id, _chosen);
+
+    setUp(() {
+      when(() => repository.load(any())).thenAnswer(
+        (_) async => penguinTunnelSources(checkIns: penguinCheckIns()),
+      );
+    });
+
+    test('shows once it is saved on the recording', () async {
+      await load();
+      final before = moment('said-choir').title;
+      final saving = Completer<bool>();
+      when(
+        () => repository.setHighlight('said-choir', _chosen),
+      ).thenAnswer((_) => saving.future);
+
+      final done = choose('said-choir');
+      expect(moment('said-choir').title, before);
+      saving.complete(true);
+
+      expect(await done, isTrue);
+      expect(moment('said-choir').title, _chosen.quote);
+    });
+
+    test('that is not saved, or throws, leaves the one before', () async {
+      await load();
+      final before = moment('said-choir').title;
+      when(
+        () => repository.setHighlight(any(), any()),
+      ).thenAnswer((_) async => false);
+      expect(await choose('said-choir'), isFalse);
+
+      final error = StateError('disk full');
+      when(() => repository.setHighlight(any(), any())).thenThrow(error);
+      expect(await choose('said-choir'), isFalse);
+
+      expect(moment('said-choir').title, before);
+      verify(
+        () => logging.captureException(
+          error,
+          domain: 'TIME_TUNNEL',
+          subDomain: 'setHighlight',
+          stackTrace: any<dynamic>(named: 'stackTrace', that: isNotNull),
+        ),
+      ).called(1);
+    });
+
+    test('still being saved is waited for by the next visit', () async {
+      await load();
+      final saving = Completer<bool>();
+      when(
+        () => repository.setHighlight('said-choir', _chosen),
+      ).thenAnswer((_) => saving.future);
+      unawaited(choose('said-choir'));
+      await pumpEventQueue();
+      clearInteractions(repository);
+
+      container.invalidate(tunnelYearControllerProvider);
+      final again = load();
+      await pumpEventQueue();
+      verifyNever(() => repository.load(any()));
+      saving.complete(true);
+      await again;
+      verify(() => repository.load(any())).called(1);
+    });
+
+    test('needs a recording to sit on', () async {
+      await load();
+      expect(await choose('call-flaps'), isFalse);
+      expect(await choose('liftoff'), isFalse);
+      verifyNever(() => repository.setHighlight(any(), any()));
+    });
   });
 
   test('a mark set before the year has loaded is ignored', () async {
@@ -360,6 +446,9 @@ void main() {
     ).thenAnswer((_) async => {});
     when(
       () => agents.getLatestReportsByAgentIds(any(), any()),
+    ).thenAnswer((_) async => {});
+    when(
+      () => agents.getEntitiesByIds(any()),
     ).thenAnswer((_) async => {});
     final cache = MockEntitiesCacheService();
     var showPrivate = false;

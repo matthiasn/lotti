@@ -54,8 +54,8 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
   /// should pay special attention to. Each term is sent as a repeated
   /// `context_bias` multipart text field, preserving phrase boundaries.
   /// [onSegments] receives validated recording-relative timings when requested
-  /// by an evidence caller. Ordinary transcription remains text-only and also
-  /// accepts responses without usable timestamps.
+  /// by an evidence caller. With [segmentsOptional] a response without usable
+  /// timestamps is still a transcript, and [onSegments] is not called.
   Stream<ChatStreamEvent> transcribeAudio({
     required String model,
     required String audioBase64,
@@ -64,6 +64,7 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
     List<String>? contextBias,
     Duration? timeout,
     void Function(List<AudioTimedSegment>)? onSegments,
+    bool segmentsOptional = false,
   }) {
     if (model.isEmpty) {
       throw ArgumentError('Model name cannot be empty');
@@ -108,7 +109,7 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
 
           final request = http.MultipartRequest('POST', uri)
             // Timing requests must not redirect private audio off HTTPS.
-            ..followRedirects = onSegments == null
+            ..followRedirects = onSegments == null || segmentsOptional
             ..headers['Authorization'] = 'Bearer $apiKey'
             ..files.add(
               http.MultipartFile.fromBytes(
@@ -176,7 +177,9 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
           final result = jsonDecode(response.body) as Map<String, dynamic>;
 
           // Log response structure for diarization diagnostics
-          final segments = result['segments'] as List<dynamic>?;
+          // Only for the log: whoever needs the times parses them below.
+          final rawSegments = result['segments'];
+          final segments = rawSegments is List<dynamic> ? rawSegments : null;
           final segmentCount = segments?.length ?? 0;
           final speakerKeys =
               segments
@@ -206,11 +209,10 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
             'uniqueSpeakers: $uniqueSpeakers',
             subDomain: _providerName,
           );
-          if (segments != null && segments.isNotEmpty) {
+          if (segments?.firstOrNull case final Map<String, dynamic> first) {
             domainLogger.log(
               LogDomain.speech,
-              'First segment keys: '
-              '${(segments.first as Map<String, dynamic>).keys.toList()}',
+              'First segment keys: ${first.keys.toList()}',
               subDomain: _providerName,
             );
           }
@@ -231,7 +233,11 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
 
           final text = _extractText(result);
           if (onSegments != null) {
-            onSegments(parseTimedTranscriptSegments(result['segments']));
+            try {
+              onSegments(parseTimedTranscriptSegments(result['segments']));
+            } on FormatException {
+              if (!segmentsOptional) rethrow;
+            }
           }
 
           domainLogger.log(
@@ -312,9 +318,9 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
   /// lack speaker info, or contain only a single speaker.
   static String _extractText(Map<String, dynamic> result) {
     final text = result['text'] as String;
-    final segments = result['segments'] as List<dynamic>?;
+    final segments = result['segments'];
 
-    if (segments == null || segments.isEmpty) {
+    if (segments is! List<dynamic> || segments.isEmpty) {
       return text;
     }
 

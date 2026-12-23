@@ -78,6 +78,7 @@ void main() {
   saved;
   late MockDomainLogger logger;
   late bool hasSummary;
+  late List<(String, String)> bestMoments;
 
   setUpAll(registerAllFallbackValues);
 
@@ -86,6 +87,7 @@ void main() {
     answers = [];
     saved = [];
     hasSummary = false;
+    bestMoments = [];
     logger = MockDomainLogger();
     when(
       () => logger.error(
@@ -127,10 +129,60 @@ void main() {
               return true;
             },
         hasSummary: (_) async => hasSummary,
+        keepBestMoment: (audioId, quote) async {
+          bestMoments.add((audioId, quote));
+          return true;
+        },
         logger: logger,
       );
 
   String line(String text) => jsonEncode({'oneLiner': text});
+
+  test('hands on the best moment beside the line, and none when the call '
+      'names none', () async {
+    answers
+      ..add(
+        () => [
+          _call(
+            jsonEncode({
+              'oneLiner': 'Pip is calm.',
+              personRecordingBestMomentArg: ' Sentence 3 of what Pip said. ',
+            }),
+          ),
+        ],
+      )
+      ..add(() => [_call(line('Pip is calm.'))])
+      ..add(
+        () => [
+          _call(
+            jsonEncode({
+              'oneLiner': 'Pip is calm.',
+              personRecordingBestMomentArg: '  ',
+            }),
+          ),
+        ],
+      );
+    for (final id in ['call-1', 'call-2', 'call-3']) {
+      expect(
+        await summarizer(withModel: model).summarize(
+          person: pip,
+          audioId: id,
+          transcript: longWords,
+        ),
+        isTrue,
+      );
+    }
+
+    expect(bestMoments, [('call-1', 'Sentence 3 of what Pip said.')]);
+    expect(saved, hasLength(3));
+    // It may be left out: the line is what the call is for.
+    final schema = personRecordingSummaryTool.function.parameters!;
+    expect(schema['required'], ['oneLiner']);
+    expect(
+      schema['properties'] as Map<String, dynamic>,
+      contains(personRecordingBestMomentArg),
+    );
+  });
 
   test('the prompt carries the names and the words, each tagged, never a '
       'contact channel', () {

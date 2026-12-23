@@ -69,7 +69,9 @@ fallback match or first remaining model. Provider-specific routing stays in
 
 The file is encoded and submitted with the batch transcription prompt. The
 service yields provider text chunks; `transcribe` joins them for callers that
-need one string. A successful request containing no non-whitespace transcript
+need one string. A provider that says when each part was spoken hands that on
+through `onSegments`; for what it is used see
+[Best moment](../speech/best-moment.md#times). A successful request containing no non-whitespace transcript
 is treated as a transcription failure.
 
 # The speech dictionary

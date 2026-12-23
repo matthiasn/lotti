@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:lotti/classes/ai/ai_call_impact.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
 import 'package:lotti/features/ai/providers/gemini_inference_repository_provider.dart';
 import 'package:lotti/features/ai/providers/ollama_inference_repository_provider.dart';
@@ -189,6 +190,7 @@ class CloudInferenceRepository {
     String? systemMessage,
     GeminiThinkingMode? geminiThinkingMode,
     InferenceImpactCollector? impactCollector,
+    void Function(List<AudioTimedSegment>)? onSegments,
   }) => _generateMore.generateWithAudio(
     prompt,
     model: model,
@@ -205,6 +207,7 @@ class CloudInferenceRepository {
     systemMessage: systemMessage,
     geminiThinkingMode: geminiThinkingMode,
     impactCollector: impactCollector,
+    onSegments: onSegments,
   );
 
   Stream<ChatStreamEvent> generateWithMessages({

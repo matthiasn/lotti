@@ -1,9 +1,12 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/audio_highlight.dart';
+import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 import '../test_utils.dart';
@@ -79,6 +82,32 @@ TunnelCategorySource _category(
   weekSeconds: _seconds(seconds),
 );
 
+/// Something said on [at]: with a best moment, a summary, own words, or none.
+TunnelCheckInSource _said(
+  String id,
+  DateTime at, {
+  String? quote,
+  String? summary = 'A summary.',
+  String? ownWords,
+  String? personId,
+  CheckInSentiment? sentiment,
+  bool staysLight = false,
+}) => TunnelCheckInSource(
+  id: id,
+  at: at,
+  personId: personId,
+  sentiment: sentiment,
+  staysLight: staysLight,
+  checkIn: TunnelCheckIn(
+    kind: TunnelCheckInKind.goal,
+    name: 'Goal $id',
+    path: '/goals/details/coach/entries/$id',
+    summary: summary,
+    ownWords: ownWords,
+    recording: penguinRecording(id, at, ownWords ?? '', quote: quote),
+  ),
+);
+
 TunnelYear _build({
   List<TunnelCategorySource> categories = const [],
   List<TunnelProjectSource> projects = const [],
@@ -86,6 +115,7 @@ TunnelYear _build({
   List<TunnelEventSource> events = const [],
   Map<DateTime, num> goalByDay = const {},
   Map<String, TunnelMark> marks = const {},
+  List<TunnelCheckInSource> checkIns = const [],
 }) => buildTunnelYear(
   TunnelSources(
     now: _now,
@@ -95,6 +125,7 @@ TunnelYear _build({
     events: events,
     goalByDay: goalByDay,
     marks: marks,
+    checkIns: checkIns,
   ),
 );
 
@@ -1017,6 +1048,156 @@ void main() {
       expect({
         for (final c in year.currents) c.home,
       }, hasLength(year.currents.length));
+    });
+
+    group('check-ins', () {
+      // The days of one week of the tunnel.
+      DateTime day(int i) => DateTime(2026, 12, 15 + i, 20);
+
+      Map<String, TunnelMoment> moments(
+        List<TunnelCheckInSource> checkIns, {
+        List<TunnelEventSource> events = const [],
+        List<TunnelPersonSource> people = const [],
+        Map<String, TunnelMark> marks = const {},
+      }) => {
+        for (final moment in _build(
+          checkIns: checkIns,
+          events: events,
+          people: people,
+          marks: marks,
+        ).moments)
+          moment.id: moment,
+      };
+      Set<String> shown(Map<String, TunnelMoment> moments) => {
+        for (final moment in moments.values)
+          if (moment.checkIn != null && !moment.staysLight) moment.id,
+      };
+
+      test('two of a week show their words: the newest, unless one has more to '
+          'say', () {
+        final plain = [for (var i = 0; i < 4; i++) _said('d$i', day(i))];
+        final newest = moments(plain);
+        expect(newest, hasLength(4));
+        expect(shown(newest), {'d3', 'd2'});
+        expect(newest['d3']!.leadsWeek, isTrue);
+        expect(newest['d2']!.leadsWeek, isFalse);
+
+        // A day that also held an event, then a best moment, then a mark.
+        final event = [_event('party', day(0))];
+        expect(shown(moments(plain, events: event)), {'d0', 'd3'});
+        final quoted = [
+          ...plain.take(1),
+          _said('d1', day(1), quote: 'It snowed.'),
+          ...plain.skip(2),
+        ];
+        final best = moments(quoted, events: event);
+        expect(shown(best), {'d1', 'd0'});
+        expect(best['d1']!.leadsWeek, isTrue);
+        final marked = moments(
+          quoted,
+          events: event,
+          marks: {'d2': TunnelMark.mattered},
+        );
+        expect(shown(marked), {'d2', 'd1'});
+        expect(marked['d2']!.leadsWeek, isTrue);
+      });
+
+      test('a quiet one, a hard talk, the planner on its own and one nobody '
+          'wrote down stay lights and take no place', () {
+        final all = moments(
+          [
+            _said('plain', day(0)),
+            _said('quiet', day(5)),
+            _said('strained', day(4), sentiment: CheckInSentiment.strained),
+            _said('difficult', day(3), sentiment: CheckInSentiment.difficult),
+            _said('planner', day(2), staysLight: true),
+            _said('unheard', day(1), summary: null),
+          ],
+          marks: {'quiet': TunnelMark.quiet},
+        );
+        expect(all, hasLength(6));
+        expect(shown(all), {'plain'});
+        expect(all['plain']!.leadsWeek, isTrue);
+        expect(all['unheard']!.title, 'Goal unheard');
+        // The list of its day names it, and does not repeat what was said.
+        expect(all['strained']!.title, 'Goal strained');
+        expect(all['difficult']!.title, 'Goal difficult');
+        // A talk that went well is no different from any other.
+        expect(
+          shown(
+            moments([
+              _said('warm', day(0), sentiment: CheckInSentiment.delightful),
+            ]),
+          ),
+          {'warm'},
+        );
+      });
+
+      test('says the best moment, or the summary, or how it begins', () {
+        final all = moments([
+          _said('best', day(0), quote: 'It snowed.', ownWords: 'It snowed.'),
+          _said('summary', day(1), ownWords: 'All of it.'),
+          _said('typed', day(2), summary: null, ownWords: 'All of it.'),
+        ]);
+        expect(all['best']!.title, 'It snowed.');
+        expect(all['summary']!.title, 'A summary.');
+        expect(all['typed']!.title, 'All of it.');
+      });
+
+      test('sits beside the line of its person, and weighs nothing until it '
+          'is marked', () {
+        final said = [_said('call', day(1), personId: 'flaps')];
+        final people = [
+          _person('flaps', [day(1)]),
+        ];
+        TunnelYear year([Map<String, TunnelMark> marks = const {}]) =>
+            _build(checkIns: said, people: people, marks: marks);
+        expect(year().moments.single.currentId, 'flaps');
+        expect(
+          year().weeks.map((w) => w.weight),
+          _build(people: people).weeks.map((w) => w.weight),
+        );
+        expect(
+          year({'call': TunnelMark.mattered}).weeks[0].weight,
+          greaterThan(year().weeks[0].weight),
+        );
+        // Without a line of theirs it floats on its own.
+        expect(
+          _build(checkIns: said).moments.single.currentId,
+          isNull,
+        );
+      });
+
+      test('outside the year is not there', () {
+        expect(
+          moments([
+            _said('before', DateTime(2025, 11)),
+            _said('after', DateTime(2027)),
+          ]),
+          isEmpty,
+        );
+      });
+
+      test('shows another best moment once it is chosen, and only there', () {
+        const chosen = AudioHighlight(
+          source: AudioHighlightSource.user,
+          quote: 'We stayed.',
+        );
+        final sources = TunnelSources(
+          now: _now,
+          checkIns: [
+            _said('one', day(0), quote: 'It snowed.'),
+            _said('two', day(1), quote: 'It snowed.'),
+          ],
+          marks: const {'one': TunnelMark.mattered},
+        ).withHighlight('one', chosen);
+        final all = {
+          for (final m in buildTunnelYear(sources).moments) m.id: m,
+        };
+        expect(all['one']!.title, 'We stayed.');
+        expect(all['one']!.mark, TunnelMark.mattered);
+        expect(all['two']!.title, 'It snowed.');
+      });
     });
 
     test('builds a shorter year when asked', () {

@@ -126,14 +126,19 @@ class _SkillInferenceTestSetup {
     );
   }
 
-  AutomationResult makeTranscriptionResult() {
+  AutomationResult makeTranscriptionResult({
+    InferenceProviderType? providerType,
+  }) {
+    final provider = testInferenceProvider(id: 'p-audio');
     return AutomationResult(
       handled: true,
       resolvedProfile: ResolvedProfile(
         thinkingModelId: 'models/gemini-3-flash-preview',
         thinkingProvider: testInferenceProvider(),
         transcriptionModelId: 'whisper-1',
-        transcriptionProvider: testInferenceProvider(id: 'p-audio'),
+        transcriptionProvider: providerType == null
+            ? provider
+            : provider.copyWith(inferenceProviderType: providerType),
       ),
       skill: testSkill,
       skillAssignment: const SkillAssignment(

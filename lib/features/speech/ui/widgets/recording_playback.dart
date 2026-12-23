@@ -19,9 +19,12 @@ import 'package:material_ui/material_ui.dart';
 /// and has not finished; when it finishes, or another recording starts, it
 /// folds back. One player for the app, so only one row is ever open.
 class RecordingPlayback extends ConsumerWidget {
-  const new(this.audio, {this.trailing, super.key});
+  const new(this.audio, {this.label, this.trailing, super.key});
 
   final JournalAudio audio;
+
+  /// What the button says; *Play audio* without one.
+  final String? label;
 
   /// A quiet action of the row beside *Play audio*: after it while there is
   /// room, under it on a narrow row or at large text, and under the open
@@ -66,7 +69,11 @@ class RecordingPlayback extends ConsumerWidget {
             spacing: tokens.spacing.step4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              if (!isOpen) _PlayAction(audio: audio),
+              if (!isOpen)
+                _PlayAction(
+                  audio: audio,
+                  label: label ?? context.messages.audioPlayerPlay,
+                ),
               ?trailing,
             ],
           ),
@@ -80,9 +87,10 @@ class RecordingPlayback extends ConsumerWidget {
 /// and a word — so it never reads as the time a check-in counts for beside
 /// it. The row already says how long it ran.
 class _PlayAction extends ConsumerWidget {
-  const new({required this.audio});
+  const new({required this.audio, required this.label});
 
   final JournalAudio audio;
+  final String label;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,7 +98,7 @@ class _PlayAction extends ConsumerWidget {
 
     return DesignSystemButton(
       key: ValueKey('recording-playback-play-$id'),
-      label: context.messages.audioPlayerPlay,
+      label: label,
       leadingIcon: LottiIcons.playCircled,
       variant: DesignSystemButtonVariant.tertiary,
       // The caption tier of the row's other actions: visually light, the
@@ -98,7 +106,7 @@ class _PlayAction extends ConsumerWidget {
       size: DesignSystemButtonSize.dense,
       alignsLabelToLeadingEdge: true,
       semanticsLabel:
-          '${context.messages.audioPlayerPlay}, '
+          '$label, '
           '${formatElapsed(audio.data.duration)}',
       onPressed: () async {
         await ref

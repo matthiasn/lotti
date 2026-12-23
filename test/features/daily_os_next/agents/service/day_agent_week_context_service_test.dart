@@ -39,11 +39,14 @@ void main() {
   late List<String> changedIds;
   late DayAgentWeekContextService service;
 
+  late MockDayRecapKeeper recaps;
+
   setUp(() {
     repository = MockAgentRepository();
     journalDb = MockJournalDb();
     syncService = MockAgentSyncService();
     domainLogger = MockDomainLogger();
+    recaps = MockDayRecapKeeper();
     upserted = [];
     changedIds = [];
 
@@ -92,6 +95,7 @@ void main() {
       syncService: syncService,
       domainLogger: domainLogger,
       onPersistedStateChanged: changedIds.add,
+      recapKeeper: recaps,
       categoryNameResolver: (id) => id,
     );
   });
@@ -590,17 +594,81 @@ void main() {
       required String dayId,
       String text = 'A solid day overall.',
       DateTime? now,
+      Map<String, Object?> more = const {},
     }) async {
       final result = await withNow(
         () => service.executeTool(
           agentId: _agentId,
           toolName: DayAgentToolNames.writeDaySummary,
-          args: {'dayId': dayId, 'text': text},
+          args: {'dayId': dayId, 'text': text, ...more},
         ),
         now: now,
       );
       return (success: result.success, output: result.output);
     }
+
+    group('and the audio of what was said', () {
+      Future<List<Object?>> asked({
+        required String dayId,
+        Map<String, Object?> more = const {},
+      }) async {
+        expect((await write(dayId: dayId, more: more)).success, isTrue);
+        return verify(
+          () => recaps.keep(
+            agentId: _agentId,
+            dayId: dayId,
+            day: captureAny(named: 'day'),
+            isRecap: captureAny(named: 'isRecap'),
+            bestMoment: captureAny(named: 'bestMoment'),
+          ),
+        ).captured;
+      }
+
+      test('is kept with the day the owner told about, today or '
+          'yesterday', () async {
+        expect(
+          await asked(
+            dayId: 'dayplan-2026-06-10',
+            more: {'toldByUser': true, 'bestMoment': 'The ice held.'},
+          ),
+          [DateTime(2026, 6, 10), true, 'The ice held.'],
+        );
+        expect(
+          await asked(
+            dayId: 'dayplan-2026-06-09',
+            more: {'toldByUser': true},
+          ),
+          [DateTime(2026, 6, 9), true, null],
+        );
+      });
+
+      test('is no recap when the planner does not say so, whatever it sends '
+          'instead', () async {
+        expect(await asked(dayId: 'dayplan-2026-06-10'), [
+          DateTime(2026, 6, 10),
+          false,
+          null,
+        ]);
+        expect(
+          await asked(
+            dayId: 'dayplan-2026-06-10',
+            more: {'toldByUser': 'yes', 'bestMoment': 7},
+          ),
+          [DateTime(2026, 6, 10), false, null],
+        );
+      });
+
+      test('is left alone when the summary is refused', () async {
+        expect(
+          (await write(
+            dayId: 'dayplan-2026-06-08',
+            more: {'toldByUser': true},
+          )).success,
+          isFalse,
+        );
+        verifyNoMoreInteractions(recaps);
+      });
+    });
 
     test('writes a new summary for today (wall clock)', () async {
       final result = await write(dayId: 'dayplan-2026-06-10');

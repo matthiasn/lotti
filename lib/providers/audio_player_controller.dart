@@ -101,6 +101,14 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
   /// it against a disposed player or clobber a newer selection.
   int _generation = 0;
 
+  /// Counts the requests to play a recording, and those taken back by
+  /// [pauseAudioNote]. Kept outside the queue: a file that is slow to open must
+  /// not start once nobody wants it any more, however the wait for it ended.
+  int _request = 0;
+
+  /// The recording the last request was for.
+  String? _requestedId;
+
   /// Runs [operation] once every previously queued operation has settled, or
   /// after [AudioPlayerConstants.operationQueueTimeout] if one of them hangs.
   ///
@@ -303,10 +311,16 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
   /// the not-yet-replaced `state.audioNote`, and re-opened the old file
   /// *after* `setAudioNote` had opened the new one. Every play-this-note
   /// caller must go through here rather than sequencing the two by hand.
-  Future<void> playAudioNote(JournalAudio audioNote) => _serialize(() async {
-    await _setAudioNote(audioNote);
-    await _play();
-  });
+  Future<void> playAudioNote(JournalAudio audioNote) {
+    final id = _requestedId = audioNote.meta.id;
+    final request = ++_request;
+    // The note is another one when no player could be had to select it.
+    bool isWanted() => request == _request && state.audioNote?.meta.id == id;
+    return _serialize(() async {
+      await _setAudioNote(audioNote);
+      if (isWanted()) await _play(isWanted: isWanted);
+    });
+  }
 
   /// Sets the audio note to play and opens the media file.
   Future<void> setAudioNote(JournalAudio audioNote) =>
@@ -351,7 +365,8 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
     }
   }
 
-  Future<void> _play() async {
+  /// [isWanted] is asked once more after everything there was to wait for.
+  Future<void> _play({bool Function()? isWanted}) async {
     try {
       // If a completion-delay timer from the previous run is still pending
       // it would otherwise fire mid-replay, tearing down the freshly
@@ -393,6 +408,7 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
 
       await player.setRate(state.speed);
       if (_isSuperseded(generation, player)) return;
+      if (isWanted != null && !isWanted()) return;
       await player.play();
       state = state.copyWith(status: AudioPlayerStatus.playing);
     } catch (exception, stackTrace) {
@@ -482,6 +498,18 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
 
   /// Pauses playback.
   Future<void> pause() => _serialize(_pause);
+
+  /// Pauses the recording [audioId] if it is the one that plays. One that was
+  /// asked for and is still opening does not start. Any other plays on.
+  Future<void> pauseAudioNote(String audioId) {
+    if (_requestedId == audioId) _request++;
+    return _serialize(() async {
+      if (state.status == AudioPlayerStatus.playing &&
+          state.audioNote?.meta.id == audioId) {
+        await _pause();
+      }
+    });
+  }
 
   Future<void> _pause() async {
     try {

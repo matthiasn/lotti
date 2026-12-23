@@ -434,9 +434,13 @@ class _DayRows extends ConsumerWidget {
           // A quiet memory does not come up by itself, here neither.
           if (isToday(placed.moment.at) && !placed.moment.isQuiet)
             _DayRow(
-              icon: placed.moment.isSummary
-                  ? LottiIcons.folder
-                  : LottiIcons.eventConfirmed,
+              icon: switch (placed.moment.checkIn) {
+                null when placed.moment.isSummary => LottiIcons.folder,
+                null => LottiIcons.eventConfirmed,
+                final checkIn when checkIn.recording != null =>
+                  LottiIcons.voice,
+                _ => LottiIcons.note,
+              },
               title: placed.moment.title,
               onTap: () => onOpenMoment(placed),
             ),

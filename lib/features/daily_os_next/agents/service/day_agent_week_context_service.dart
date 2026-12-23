@@ -14,6 +14,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_se
     show DayAgentDirectToolResult;
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
+import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -49,6 +50,7 @@ class DayAgentWeekContextService {
     required this.syncService,
     required this.domainLogger,
     this.onPersistedStateChanged,
+    this.recapKeeper,
     this.categoryNameResolver,
   });
 
@@ -66,6 +68,9 @@ class DayAgentWeekContextService {
 
   /// Callback fired when persisted state changes.
   final void Function(String id)? onPersistedStateChanged;
+
+  /// Keeps the audio of what the owner said about the day.
+  final DayRecapKeeper? recapKeeper;
 
   /// Test/DI override for category-name resolution; defaults to the
   /// getIt-guarded [EntitiesCacheService] lookup.
@@ -572,6 +577,16 @@ class DayAgentWeekContextService {
             vectorClock: null,
           );
     await syncService.upsertEntity(entity);
+    final bestMoment = args['bestMoment'];
+    await recapKeeper?.keep(
+      agentId: agentId,
+      dayId: dayId,
+      day: dayId == dayPlanId(today) ? today : yesterday,
+      isRecap: args['toldByUser'] == true,
+      bestMoment: bestMoment is String && bestMoment.trim().isNotEmpty
+          ? bestMoment
+          : null,
+    );
     onPersistedStateChanged?.call(agentId);
     return {
       'dayId': dayId,

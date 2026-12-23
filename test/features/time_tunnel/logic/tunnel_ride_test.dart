@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_ride.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 /// A year of 52 weeks, each one deep, so weeks back and depth are the same.
@@ -16,6 +17,7 @@ TunnelPlacedMoment _memory(
   String? photo,
   TunnelMark mark = TunnelMark.none,
   bool isSummary = false,
+  TunnelCheckIn? checkIn,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: id,
@@ -26,10 +28,18 @@ TunnelPlacedMoment _memory(
     photoPath: photo,
     mark: mark,
     isSummary: isSummary,
+    checkIn: checkIn,
   ),
   tau: z,
   anchor: Offset.zero,
   color: const Color(0xFFFFFFFF),
+);
+
+const _checkIn = TunnelCheckIn(
+  kind: TunnelCheckInKind.goal,
+  name: 'Ice journal',
+  path: '/goals/details/coach/entries/said',
+  summary: 'The choir stayed on.',
 );
 
 void main() {
@@ -65,6 +75,12 @@ void main() {
       final project = _memory('project', 10, isSummary: true, weight: 5);
       expect(land([project, _memory('event', 12.5, weight: 0.2)]), 'event');
       expect(land([project]), 'project');
+    });
+
+    test('is a check-in only where there is no event', () {
+      final said = _memory('said', 10, weight: 5, checkIn: _checkIn);
+      expect(land([said, _memory('event', 11.5, weight: 0.1)]), 'event');
+      expect(land([said]), 'said');
     });
 
     test('is never a quiet memory', () {
@@ -110,6 +126,16 @@ void main() {
           _memory('project', 5, isSummary: true, weight: 5),
           _memory('quiet', 10, weight: 5, mark: TunnelMark.quiet),
           _memory('event', 15, weight: 0.2),
+        ]),
+        ['event'],
+      );
+    });
+
+    test('never are a check-in, whatever it says', () {
+      expect(
+        stops([
+          _memory('event', 5),
+          _memory('said', 20, checkIn: _checkIn, mark: TunnelMark.mattered),
         ]),
         ['event'],
       );

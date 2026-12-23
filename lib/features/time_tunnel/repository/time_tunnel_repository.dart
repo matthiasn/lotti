@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
+import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/category_icon/category_icon.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -18,6 +19,7 @@ import 'package:lotti/features/insights/model/insights_models.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/repository/tunnel_check_in_reader.dart';
 import 'package:lotti/logic/event_cover.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/signals/signal_day_buckets.dart';
@@ -119,20 +121,29 @@ class TimeTunnelRepository {
       for (final entries in linked.values)
         for (final task in entries.whereType<Task>()) task.meta.id,
     };
-    final projectByTask = await _db.getProjectIdMapForTasks(taskIds);
-    final photoLinks = await _photoLinkTimes(linked);
+    final checkIns = checkInEntries.whereType<CheckInEntry>().toList();
+    final (projectByTask, photoLinks, spoken) = await (
+      _db.getProjectIdMapForTasks(taskIds),
+      _photoLinkTimes(linked),
+      TunnelCheckInReader(db: _db, agents: _agents).read(
+        from: yearStart,
+        to: now,
+        withPeople: checkIns,
+        names: {for (final person in people) person.meta.id: person.data.title},
+      ),
+    ).wait;
 
     return TunnelSources(
       now: now,
       goalByDay: bucketQuantitativeByDay(stepEntries, tunnelStepCountType),
       daySeconds: _secondsByDay(timeRows, yearStart),
       marks: {
-        for (final entry in [...projects, ...events])
-          if (entry.meta.memoryMark != null)
-            entry.meta.id: switch (entry.meta.memoryMark!) {
-              MemoryMark.mattered => TunnelMark.mattered,
-              MemoryMark.quiet => TunnelMark.quiet,
-            },
+        for (final (id, mark) in [
+          for (final entry in [...projects, ...events])
+            (entry.meta.id, tunnelMarkOf(entry)),
+          for (final source in spoken) (source.id, source.mark),
+        ])
+          if (mark != TunnelMark.none) id: mark,
       },
       categories: [
         for (final category in categories)
@@ -161,7 +172,7 @@ class TimeTunnelRepository {
             name: person.data.title,
             color: PersonaAccentHues.forId(person.meta.id, Brightness.dark),
             checkIns: [
-              for (final checkIn in checkInEntries.whereType<CheckInEntry>())
+              for (final checkIn in checkIns)
                 if (checkIn.data.relationshipId == person.meta.id)
                   checkIn.meta.dateFrom,
             ],
@@ -179,6 +190,7 @@ class TimeTunnelRepository {
             photoLinks[event.meta.id] ?? const {},
           ),
       ],
+      checkIns: spoken,
     );
   }
 
@@ -209,7 +221,7 @@ class TimeTunnelRepository {
     return places;
   }
 
-  /// Saves the owner's [mark] on the event or project [entryId]. It syncs
+  /// Saves the owner's [mark] on the event, project or check-in [entryId]. It syncs
   /// like any other edit of the entry. The mark is put on the entry as it is
   /// stored at the moment of the write, so an edit that lands meanwhile is
   /// kept.
@@ -226,6 +238,22 @@ class TimeTunnelRepository {
           ),
         ),
       );
+
+  /// Saves the best moment the owner chose on the recording [recordingId].
+  /// False when that is no recording.
+  Future<bool> setHighlight(
+    String recordingId,
+    AudioHighlight highlight,
+  ) async {
+    var isRecording = false;
+    final stored = await _persistence.updateEntity(recordingId, (stored) {
+      isRecording = stored is JournalAudio;
+      return stored is JournalAudio
+          ? stored.copyWith(data: stored.data.copyWith(highlight: highlight))
+          : null;
+    });
+    return stored && isRecording;
+  }
 
   TunnelProjectSource _projectSource(
     ProjectEntry project,

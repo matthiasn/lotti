@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/audio_transcript_timing.dart';
+import 'package:lotti/utils/spoken_passage.dart';
 
 /// A range of the original recording, including a little listening context.
 /// Long quotations retain their full duration rather than being cut mid-proof.
@@ -51,37 +52,16 @@ QueryAudioExcerpt? queryAudioExcerpt({
         characters > 2000000) {
       return null;
     }
-    final segmentWords = _words(segment.text);
+    final segmentWords = spokenWords(segment.text);
     if (segmentWords.isEmpty) return null;
     words.addAll(segmentWords);
     owners.addAll(List.filled(segmentWords.length, index));
     previousStart = start;
     previousEnd = end;
   }
-  final quote = _words(evidence.quote);
-  if (quote.isEmpty || quote.length > words.length) return null;
-  // KMP keeps even repetitive, hours-long transcripts linear in input size.
-  final prefix = List.filled(quote.length, 0);
-  for (var i = 1, matched = 0; i < quote.length; i++) {
-    while (matched > 0 && quote[i] != quote[matched]) {
-      matched = prefix[matched - 1];
-    }
-    if (quote[i] == quote[matched]) matched++;
-    prefix[i] = matched;
-  }
-  int? found;
-  for (var i = 0, matched = 0; i < words.length; i++) {
-    while (matched > 0 && words[i] != quote[matched]) {
-      matched = prefix[matched - 1];
-    }
-    if (words[i] == quote[matched]) matched++;
-    if (matched == quote.length) {
-      if (found != null) return null;
-      found = i - quote.length + 1;
-      matched = prefix[matched - 1];
-    }
-  }
-  if (found == null) return null;
+  final quote = spokenWords(evidence.quote);
+  final (first: found, :second) = findSpokenWords(words, quote);
+  if (found == null || second != null) return null;
   final first = timing.segments[owners[found]].startMilliseconds;
   final last =
       timing.segments[owners[found + quote.length - 1]].endMilliseconds;
@@ -93,10 +73,3 @@ QueryAudioExcerpt? queryAudioExcerpt({
     end: Duration(milliseconds: end),
   );
 }
-
-List<String> _words(String text) => RegExp(r'[\p{L}\p{M}\p{N}]+', unicode: true)
-    .allMatches(
-      text.replaceAll(RegExp(r'^\s*\[Speaker \d+\]\s*', multiLine: true), ''),
-    )
-    .map((match) => match.group(0)!.toLowerCase())
-    .toList();

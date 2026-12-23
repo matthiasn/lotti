@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
+import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/front_agent/ui/front_door_wizards.dart';
 import 'package:lotti/features/projects/ui/widgets/project_create_modal.dart';
@@ -35,6 +36,7 @@ void main() {
       overrides: [
         dayPlannerChatServiceProvider.overrideWithValue(service),
         eveningPlanPromptsProvider.overrideWithValue(prompts),
+        dayRecapKeeperProvider.overrideWithValue(MockDayRecapKeeper()),
       ],
     );
     addTearDown(container.dispose);

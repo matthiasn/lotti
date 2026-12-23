@@ -2,6 +2,7 @@ import 'package:lotti/features/agents/memory/memory_search.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
+import 'package:lotti/utils/spoken_passage.dart';
 
 /// Foundation-phase tools exposed to the Daily OS day agent.
 final dayAgentTools = <AgentToolDefinition>[
@@ -675,6 +676,20 @@ final dayAgentTools = <AgentToolDefinition>[
           'maxLength': 500,
           'description':
               'The summary paragraph (max 500 characters, single paragraph).',
+        },
+        'toldByUser': {
+          'type': 'boolean',
+          'description':
+              'true when the message you are answering is the user telling '
+              'you how that day went. What they said is then kept with the '
+              'day. false when you write this from facts, or their message '
+              'was about something else.',
+        },
+        'bestMoment': {
+          'type': 'string',
+          'description':
+              'Optional, only with toldByUser true, from the message you '
+              'are answering: $bestMomentPrompt.',
         },
       },
       'required': ['dayId', 'text'],

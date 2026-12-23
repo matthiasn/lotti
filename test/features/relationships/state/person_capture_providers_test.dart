@@ -23,6 +23,7 @@ import 'package:lotti/features/relationships/state/relationship_agent_providers.
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
+import 'package:lotti/logic/repositories/speech_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -68,6 +69,7 @@ void main() {
   late MockRelationshipRepository relationships;
   late MockPersonTimelineRepository timeline;
   late MockEntitiesCacheService cache;
+  late MockSpeechRepository speech;
   late TestGetItMocks services;
 
   Stream<ChatStreamEvent> generateCall() => inference.generate(
@@ -96,6 +98,10 @@ void main() {
     relationships = MockRelationshipRepository();
     timeline = MockPersonTimelineRepository();
     cache = MockEntitiesCacheService();
+    speech = MockSpeechRepository();
+    when(
+      () => speech.setBestMoment(any(), any()),
+    ).thenAnswer((_) async => true);
     services = await setUpTestGetIt(
       additionalSetup: () {
         getIt
@@ -168,6 +174,7 @@ void main() {
         projectRepositoryProvider.overrideWithValue(MockProjectRepository()),
         fts5DbProvider.overrideWithValue(() => null),
         entitiesCacheServiceProvider.overrideWithValue(cache),
+        speechRepositoryProvider.overrideWithValue(speech),
         relationshipRepositoryProvider.overrideWithValue(relationships),
         personTimelineRepositoryProvider.overrideWithValue(timeline),
         taskAgentServiceProvider.overrideWithValue(MockTaskAgentService()),
@@ -244,7 +251,10 @@ void main() {
                     type: 'function',
                     function: FunctionCallDelta(
                       name: personRecordingSummaryToolName,
-                      arguments: jsonEncode({'oneLiner': 'Pip is calm.'}),
+                      arguments: jsonEncode({
+                        'oneLiner': 'Pip is calm.',
+                        'bestMoment': 'Pip talked about the launch',
+                      }),
                     ),
                   ),
                 ],
@@ -297,6 +307,9 @@ void main() {
         reasoningEffort: ReasoningEffort.minimal,
         impactCollector: any(named: 'impactCollector'),
       ),
+    ).called(1);
+    verify(
+      () => speech.setBestMoment('audio-1', 'Pip talked about the launch'),
     ).called(1);
 
     when(() => services.journalDb.getLinkedEntities('audio-2')).thenAnswer(

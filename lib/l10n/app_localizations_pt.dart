@@ -19461,6 +19461,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTunnelCalm => 'Calmo';
 
   @override
+  String get timeTunnelChooseQuote => 'Escolher uma passagem';
+
+  @override
+  String get timeTunnelChooseQuoteHint =>
+      'Toca nas palavras que queres voltar a ouvir.';
+
+  @override
   String get timeTunnelEmpty =>
       'Este ano ainda é espaço escuro e aberto. Os eventos que registares, o tempo que dedicares a um projeto e os check-ins com pessoas vão iluminá-lo.';
 
@@ -19490,13 +19497,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTunnelNothingTracked => 'Sem tempo registado';
 
   @override
+  String get timeTunnelOpenCheckIn => 'Abrir registo';
+
+  @override
+  String get timeTunnelOpenDay => 'Abrir dia';
+
+  @override
   String get timeTunnelOpenEvent => 'Abrir evento';
 
   @override
   String get timeTunnelOpenProject => 'Abrir projeto';
 
   @override
+  String get timeTunnelOwnWords => 'Pelas tuas palavras';
+
+  @override
   String get timeTunnelPlay => 'Reproduzir o meu ano';
+
+  @override
+  String get timeTunnelPlayRecording => 'Reproduzir a gravação completa';
 
   @override
   String get timeTunnelQuieted =>
@@ -19504,6 +19523,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get timeTunnelQuietMemory => 'Memória em silêncio';
+
+  @override
+  String get timeTunnelRemoveQuote => 'Remover esta citação';
 
   @override
   String get timeTunnelShowDay => 'Mostrar o dia';
@@ -19581,6 +19603,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get timeTunnelYearStripLabel => 'Posição no ano';
+
+  @override
+  String get timeTunnelYourDay => 'O teu dia';
 
   @override
   String get transcriptCorrectionNotSaved =>
