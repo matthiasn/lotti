@@ -519,6 +519,7 @@ void main() {
           onNext: () => calls.add('next'),
           onHome: () => calls.add('home'),
           onCalm: () => calls.add('calm'),
+          legend: const Text('Kitchen'),
         ),
       );
     }
@@ -586,9 +587,14 @@ void main() {
       await tester.pump();
       await tester.tap(find.bySemanticsLabel('Next memory'));
       expect(calls, ['next', 'next']);
+      final legend = tester.getRect(find.text('Kitchen'));
       motion.jumpToFraction(0);
       await tester.pump();
-      expect(find.bySemanticsLabel('Next memory'), findsNothing);
+      expect(tester.getRect(find.text('Kitchen')), legend);
+      expect(
+        find.bySemanticsLabel('Next memory').hitTestable(),
+        findsNothing,
+      );
       expect(find.text('Today').hitTestable(), findsOneWidget);
     });
 

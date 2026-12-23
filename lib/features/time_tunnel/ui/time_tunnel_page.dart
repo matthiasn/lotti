@@ -272,7 +272,8 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   /// Flies on from here, or once more from today when the oldest is reached.
   Future<void> _play() async {
-    if (_tookOver) return;
+    // A press while it still fades must not cut the fade short.
+    if (_tookOver || _veil.isAnimating) return;
     if (_motion.nextStop == null) await _stepTo(null);
     if (mounted) _motion.play(onEnd: _endRide);
   }

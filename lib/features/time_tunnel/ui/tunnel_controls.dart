@@ -449,6 +449,16 @@ class TunnelActions extends StatelessWidget {
 
   static Widget _asIs(Widget child) => child;
 
+  /// Hidden, a control keeps its place, so nothing moves when it comes back.
+  static Widget _kept({required bool visible, required Widget child}) =>
+      Visibility(
+        visible: visible,
+        maintainState: true,
+        maintainAnimation: true,
+        maintainSize: true,
+        child: child,
+      );
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
@@ -458,7 +468,7 @@ class TunnelActions extends StatelessWidget {
       listenable: motion,
       builder: (context, _) {
         final atNow = motion.cameraZ < _atNow;
-        final plays = stepwise ? motion.nextStop != null : motion.canPlay;
+        final plays = motion.canPlay;
         return Row(
           children: [
             if (plays)
@@ -466,19 +476,22 @@ class TunnelActions extends StatelessWidget {
                 padding: EdgeInsets.only(right: tokens.spacing.step3),
                 child: FadeTransition(
                   opacity: playOpacity,
-                  child: DsGlassRoundButton(
-                    key: const ValueKey('timeTunnelPlay'),
-                    icon: motion.isRiding
-                        ? LottiIconsFilled.pause
-                        : LottiIconsFilled.play,
-                    semanticLabel: stepwise
-                        ? messages.timeTunnelNextMemory
-                        : motion.isRiding
-                        ? messages.audioRecordingPause
-                        : messages.timeTunnelPlay,
-                    backgroundColor: interactive.enabled,
-                    iconColor: tokens.colors.text.onInteractiveAlert,
-                    onPressed: stepwise ? onNext : onPlay,
+                  child: _kept(
+                    visible: !stepwise || motion.nextStop != null,
+                    child: DsGlassRoundButton(
+                      key: const ValueKey('timeTunnelPlay'),
+                      icon: motion.isRiding
+                          ? LottiIconsFilled.pause
+                          : LottiIconsFilled.play,
+                      semanticLabel: stepwise
+                          ? messages.timeTunnelNextMemory
+                          : motion.isRiding
+                          ? messages.audioRecordingPause
+                          : messages.timeTunnelPlay,
+                      backgroundColor: interactive.enabled,
+                      iconColor: tokens.colors.text.onInteractiveAlert,
+                      onPressed: stepwise ? onNext : onPlay,
+                    ),
                   ),
                 ),
               ),
@@ -507,12 +520,8 @@ class TunnelActions extends StatelessWidget {
               ),
             ),
             around(
-              // Its place is kept, so nothing moves when it comes.
-              Visibility(
+              _kept(
                 visible: !atNow,
-                maintainState: true,
-                maintainAnimation: true,
-                maintainSize: true,
                 child: DesignSystemButton(
                   label: messages.dailyOsTodayButton,
                   semanticsLabel: messages.timeTunnelBackToToday,

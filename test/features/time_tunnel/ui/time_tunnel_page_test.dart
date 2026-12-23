@@ -1218,7 +1218,10 @@ void main() {
     expect(motion.nextStop, isNull);
     await tester.tap(find.bySemanticsLabel('Play my year'));
     await tester.pump(const Duration(milliseconds: 50));
-    // Not a jump in plain sight.
+    // Not a jump in plain sight, nor for who presses twice.
+    expect(motion.tau, greaterThan(40));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
+    await tester.pump(const Duration(milliseconds: 16));
     expect(motion.tau, greaterThan(40));
     await fly(tester, 4);
     expect(motion.isRiding, isTrue);
@@ -1277,7 +1280,11 @@ void main() {
     final places = [motion.tau];
     expect(places.single, greaterThan(0));
 
-    while (find.bySemanticsLabel('Next memory').evaluate().isNotEmpty) {
+    while (find
+        .bySemanticsLabel('Next memory')
+        .hitTestable()
+        .evaluate()
+        .isNotEmpty) {
       await tester.tap(find.bySemanticsLabel('Next memory'));
       await tester.pumpAndSettle();
       expect(motion.tau, greaterThan(places.last));
