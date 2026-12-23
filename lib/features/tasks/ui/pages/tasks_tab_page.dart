@@ -35,6 +35,7 @@ import 'package:lotti/features/recent_searches/state/recent_searches_controller.
 import 'package:lotti/features/tasks/state/saved_filters/saved_task_filter_activator.dart';
 import 'package:lotti/features/tasks/state/saved_filters/saved_task_filters_controller.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
+import 'package:lotti/features/tasks/state/task_list_creation_category.dart';
 import 'package:lotti/features/tasks/state/task_list_density_controller.dart';
 import 'package:lotti/features/tasks/ui/filtering/task_filter_modal.dart';
 import 'package:lotti/features/tasks/ui/model/task_browse_models.dart';
@@ -118,12 +119,12 @@ class TaskCreationFilterContext {
 
   factory fromPageState(JournalPageState state) {
     return TaskCreationFilterContext(
-      categoryId: _singleRealSelection(state.selectedCategoryIds),
-      projectId: _singleRealSelection(state.selectedProjectIds),
+      categoryId: singleRealSelection(state.selectedCategoryIds),
+      projectId: singleRealSelection(state.selectedProjectIds),
       labelIds: Set<String>.unmodifiable(
         state.selectedLabelIds.where((id) => id.isNotEmpty),
       ),
-      status: _singleRealSelection(state.selectedTaskStatuses),
+      status: singleRealSelection(state.selectedTaskStatuses),
     );
   }
 
@@ -131,12 +132,6 @@ class TaskCreationFilterContext {
   final String? projectId;
   final Set<String> labelIds;
   final String? status;
-}
-
-String? _singleRealSelection(Set<String> selections) {
-  if (selections.length != 1) return null;
-  final selection = selections.single;
-  return selection.isEmpty ? null : selection;
 }
 
 /// Tasks list tab: a paginated, infinite-scroll list of tasks with a

@@ -10,6 +10,7 @@ import 'package:lotti/features/companion/state/companion_look_controller.dart';
 import 'package:lotti/features/home_widget/service/companion_portrait.dart';
 import 'package:lotti/features/home_widget/service/home_widget_publisher.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
+import 'package:lotti/features/tasks/state/task_list_creation_category.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -44,6 +45,7 @@ void main() {
   late StreamController<bool> widgets;
   late bool widgetsOn;
   late List<(CompanionLook, CompanionPortrait)> drawn;
+  late Future<String?> Function() taskListCategory;
 
   setUpAll(() => registerFallbackValue(MockBuildContext()));
 
@@ -93,7 +95,10 @@ void main() {
     ).thenAnswer((_) async => []);
     when(entries.startRecording).thenAnswer((_) async => null);
     when(entries.createTextEntry).thenAnswer((_) async => null);
-    when(entries.createTaskAndOpen).thenAnswer((_) async => null);
+    when(
+      () => entries.createTaskAndOpen(categoryId: any(named: 'categoryId')),
+    ).thenAnswer((_) async => null);
+    taskListCategory = () async => null;
     when(() => entries.importImage(any())).thenAnswer((_) async {});
   });
 
@@ -124,6 +129,9 @@ void main() {
             ),
           ),
           navServiceProvider.overrideWithValue(nav),
+          taskListCreationCategoryProvider.overrideWithValue(
+            () => taskListCategory(),
+          ),
           entryCreationServiceProvider.overrideWithValue(entries),
           journalDbProvider.overrideWithValue(journalDb),
           updateNotificationsProvider.overrideWithValue(notifications),
@@ -387,6 +395,38 @@ void main() {
     verify(entries.createTextEntry).called(1);
     verify(entries.createTaskAndOpen).called(1);
     verify(() => entries.importImage(any())).called(1);
+  });
+
+  testWidgets("a task from the widget starts in the task list's category", (
+    tester,
+  ) async {
+    taskListCategory = () async => 'work';
+    await pump(tester);
+
+    bridge.taps.add(Uri.parse('lotti://capture/task?homeWidget'));
+    await tester.pump();
+    await tester.pump();
+
+    verify(() => entries.createTaskAndOpen(categoryId: 'work')).called(1);
+  });
+
+  testWidgets('a host gone before the category is known makes no task', (
+    tester,
+  ) async {
+    final category = Completer<String?>();
+    taskListCategory = () => category.future;
+    await pump(tester);
+
+    bridge.taps.add(Uri.parse('lotti://capture/task?homeWidget'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    category.complete('work');
+    await tester.pump();
+
+    verifyNever(
+      () => entries.createTaskAndOpen(categoryId: any(named: 'categoryId')),
+    );
   });
 
   testWidgets('switched off, nothing of the journal reaches the widgets', (

@@ -12,6 +12,7 @@ import 'package:lotti/features/home_widget/service/companion_portrait.dart';
 import 'package:lotti/features/home_widget/service/home_widget_publisher.dart';
 import 'package:lotti/features/home_widget/service/home_widget_snapshot_builder.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
+import 'package:lotti/features/tasks/state/task_list_creation_category.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
@@ -288,7 +289,12 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
         case CaptureKind.note:
           await entries.createTextEntry();
         case CaptureKind.task:
-          await entries.createTaskAndOpen();
+          // The widget has no filter of its own, so the task starts in the
+          // category the task list was last narrowed to, with that
+          // category's agent, rather than as an empty shell.
+          final categoryId = await ref.read(taskListCreationCategoryProvider)();
+          if (!mounted) return;
+          await entries.createTaskAndOpen(categoryId: categoryId);
         case CaptureKind.photo:
           final target = widget.navigatorContext();
           if (target != null && target.mounted) {

@@ -5,7 +5,7 @@ description: How the app feeds the iOS WidgetKit extension one JSON snapshot thr
 resource: ../../lib/features/home_widget
 tags: [home-widget, ios, widgetkit, deep-link, privacy]
 status: draft
-generated: { by: claude-code/sonnet-5.6, at: 2026-12-21T23:45:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-23T16:30:00Z }
 stale_after: 2027-06-13
 sources:
   - id: src
@@ -91,6 +91,13 @@ type ramp), and Inter is bundled into the extension through `UIAppFonts`.
   be opened.
 - The tap that launched the app is followed once per process: the plugin
   keeps returning it, and a profile switch mounts a new host.
+- A task made from the Capture widget starts in the category the task list
+  was last narrowed to, when that is exactly one, and gets that category's
+  agent (`taskListCreationCategoryProvider`). The widget's tap can be what
+  starts the app, so the read waits for the saved filter
+  (`JournalPageController.persistedFiltersLoaded`) rather than taking the
+  controller's defaults. Only the category is inherited, not the status,
+  project or labels the list's own button passes on.
 - The companion is drawn in full colour only; on a tinted or clear home screen
   the widgets fall back to glyphs.
 - Widget wording comes from the snapshot's `labels`, in the language chosen
