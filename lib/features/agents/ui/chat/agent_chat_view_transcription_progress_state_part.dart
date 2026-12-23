@@ -69,6 +69,7 @@ class AgentChatView extends ConsumerStatefulWidget {
     this.resolveTranscriptionTarget,
     this.proposeCorrections,
     this.resolveDictionaryCategory,
+    this.onSpokenTake,
     this.conversational = false,
     this.voiceFirst = false,
     this.contentMaxWidth,
@@ -210,6 +211,10 @@ class AgentChatView extends ConsumerStatefulWidget {
   /// Names the speech dictionary that setup's request carries.
   final ChatDictionaryCategoryResolver? resolveDictionaryCategory;
 
+  /// Receives the file words were dictated into, which is then the host's to
+  /// keep or delete. Without it, it is deleted once the words are read.
+  final void Function(SpokenTake take)? onSpokenTake;
+
   @override
   ConsumerState<AgentChatView> createState() => _AgentChatViewState();
 }
@@ -239,6 +244,7 @@ class _ChatComposer extends ConsumerWidget {
     this.resolveTranscriptionTarget,
     this.proposeCorrections,
     this.resolveDictionaryCategory,
+    this.onSpokenTake,
     this.textStyle,
   });
 
@@ -266,6 +272,7 @@ class _ChatComposer extends ConsumerWidget {
   final ChatTranscriptionTargetResolver? resolveTranscriptionTarget;
   final ChatCorrectionProposer? proposeCorrections;
   final ChatDictionaryCategoryResolver? resolveDictionaryCategory;
+  final void Function(SpokenTake take)? onSpokenTake;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -297,6 +304,7 @@ class _ChatComposer extends ConsumerWidget {
         resolveTranscriptionTarget: resolveTranscriptionTarget,
         proposeCorrections: proposeCorrections,
         resolveDictionaryCategory: resolveDictionaryCategory,
+        onTake: onSpokenTake,
       ),
       // Done hands the take back: its words land in the field to be read.
       onFinishRecording: recorder.stopAndTranscribe,

@@ -139,6 +139,7 @@ import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_processor.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_runtime.dart';
+import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_prompts.dart';
 import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/demo/state/live_world_services.dart';
@@ -1184,6 +1185,23 @@ class MockAgentRepository extends Mock implements AgentRepository {
   @override
   Future<T> runInTransaction<T>(Future<T> Function() action) =>
       transactionDelegate?.call<T>(action) ?? action();
+}
+
+/// Keeps nothing, and says so to nobody, unless a test stubs otherwise.
+class MockDayRecapKeeper extends Mock implements DayRecapKeeper {
+  new() {
+    when(() => letGo(any())).thenAnswer((_) async {});
+    when(() => discard(any())).thenAnswer((_) async {});
+    when(
+      () => keep(
+        agentId: any(named: 'agentId'),
+        dayId: any(named: 'dayId'),
+        day: any(named: 'day'),
+        isRecap: any(named: 'isRecap'),
+        bestMoment: any(named: 'bestMoment'),
+      ),
+    ).thenAnswer((_) async {});
+  }
 }
 
 class MockConsumptionRepository extends Mock implements ConsumptionRepository;

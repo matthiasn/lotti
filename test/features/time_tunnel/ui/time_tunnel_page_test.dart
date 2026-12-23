@@ -4,7 +4,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/audio_highlight.dart';
+import 'package:lotti/classes/audio_player_state.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -21,6 +25,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
+import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +44,24 @@ class _Year {
   final List<Future<TunnelYear> Function()> loads;
   int loaded = 0;
   final List<(String, TunnelMark)> marks = [];
+  final List<(String, AudioHighlight)> highlights = [];
   bool saves = true;
+}
+
+/// The app's player, which plays when the test says so.
+class _AppPlayer extends AudioPlayerController {
+  int pauses = 0;
+
+  @override
+  AudioPlayerState build() => const AudioPlayerState();
+
+  void playNow(JournalAudio recording) => state = AudioPlayerState(
+    status: AudioPlayerStatus.playing,
+    audioNote: recording,
+  );
+
+  @override
+  Future<void> pause() async => pauses++;
 }
 
 class _FakeYearController extends TunnelYearController {
@@ -54,6 +76,12 @@ class _FakeYearController extends TunnelYearController {
         : _year.loads.length - 1;
     _year.loaded++;
     return _year.loads[index]();
+  }
+
+  @override
+  Future<bool> setHighlight(String id, AudioHighlight highlight) async {
+    _year.highlights.add((id, highlight));
+    return _year.saves;
   }
 
   @override
@@ -104,6 +132,7 @@ void main() {
     bool reduceMotion = false,
     Widget page = const TimeTunnelPage(),
     TimeTunnelRepository? repository,
+    List<Override> overrides = const [],
   }) async {
     tester.view
       ..physicalSize = size
@@ -114,6 +143,7 @@ void main() {
       page,
       overrides: [
         navServiceProvider.overrideWithValue(nav),
+        ...overrides,
         tunnelYearControllerProvider.overrideWith(
           () => _FakeYearController(year),
         ),
@@ -384,6 +414,90 @@ void main() {
       expect(find.text('settings'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  group('an opened check-in', () {
+    late _AppPlayer player;
+
+    Future<void> openCheckIn(WidgetTester tester, String id) async {
+      player = _AppPlayer();
+      await pump(
+        tester,
+        loads: [() async => penguinTunnelYear(checkIns: penguinCheckIns())],
+        overrides: [audioPlayerControllerProvider.overrideWith(() => player)],
+      );
+      tester
+          .widgetList<TunnelCard>(find.byType(TunnelCard))
+          .singleWhere((card) => card.placed.moment.id == id)
+          .onTap();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('says what it is about and leads to the original', (
+      tester,
+    ) async {
+      final went = <String>[];
+      beamToNamedOverride = went.add;
+      for (final (id, about, label, path) in [
+        (
+          'said-choir',
+          'Ice journal · December 19, 2026',
+          'Open check-in',
+          '/goals/details/coach/entries/said-choir',
+        ),
+        (
+          'call-krill',
+          'Captain Krill · November 26, 2026',
+          'Open check-in',
+          '/people/krill/check-ins/call-krill',
+        ),
+        (
+          'day_agent_summary:dayplan-2026-12-18',
+          'Your day · December 18, 2026',
+          'Open day',
+          '/calendar/plan/2026-12-18',
+        ),
+      ]) {
+        await openCheckIn(tester, id);
+        expect(find.text(about), findsOneWidget);
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        expect(went.removeLast(), path);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('saves another best moment on its own recording', (
+      tester,
+    ) async {
+      await openCheckIn(tester, 'said-choir');
+      await tester.tap(find.byKey(const ValueKey('timeTunnelRemoveQuote')));
+      await tester.pumpAndSettle();
+      expect(year.highlights, [
+        ('said-choir', const AudioHighlight(source: AudioHighlightSource.user)),
+      ]);
+    });
+
+    testWidgets('takes its voice with it when it closes, and leaves any other '
+        'recording alone', (tester) async {
+      await openCheckIn(tester, 'said-choir');
+      Finder close() => find.descendant(
+        of: find.byType(TunnelOpenedCard),
+        matching: closeButton,
+      );
+      player.playNow(penguinRecording('another', DateTime(2026), ''));
+      await tester.tap(close());
+      await tester.pumpAndSettle();
+      expect(player.pauses, 0);
+
+      await tester.pumpWidget(const SizedBox());
+      await openCheckIn(tester, 'said-choir');
+      player.playNow(penguinRecording('said-choir', DateTime(2026), ''));
+      await tester.pump();
+      await tester.tap(close());
+      await tester.pumpAndSettle();
+      expect(player.pauses, 1);
+    });
   });
 
   testWidgets('an opened card leads nowhere while the Events tab is off', (

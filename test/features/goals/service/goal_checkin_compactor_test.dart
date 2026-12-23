@@ -75,6 +75,8 @@ void main() {
     ),
   ]);
 
+  late List<(String, String)> bestMoments;
+
   setUp(() {
     inference = MockCloudInferenceRepository();
     repository = MockAgentRepository();
@@ -84,6 +86,7 @@ void main() {
     systemMessages = [];
     scripted = [];
     written = [];
+    bestMoments = [];
 
     when(
       () => inference.generate(
@@ -117,6 +120,10 @@ void main() {
     inferenceRepository: inference,
     repository: repository,
     syncService: sync,
+    keepBestMoment: (entryId, quote) async {
+      bestMoments.add((entryId, quote));
+      return true;
+    },
     domainLogger: logger,
   );
 
@@ -135,6 +142,41 @@ void main() {
     model: 'test-model',
     provider: provider,
   );
+
+  test('hands on the best moment it is told, which the stored summary does '
+      'not carry', () async {
+    scripted = [
+      jsonEncode({
+        'whatHappened': 'Skipped the walk.',
+        'bestMoment': ' I will take the long route home instead. ',
+      }),
+    ];
+
+    await compact();
+
+    expect(bestMoments, [
+      ('audio-1', 'I will take the long route home instead.'),
+    ]);
+    final payload = written.whereType<AgentMessagePayloadEntity>().single;
+    expect(payload.content, isNot(contains('bestMoment')));
+    expect(systemMessages.single, contains('"bestMoment"'));
+    expect(systemMessages.single, contains('copied word for word'));
+  });
+
+  test('a check-in in which nothing stands out has no best moment, and one '
+      'that failed hands on none', () async {
+    scripted = [
+      '{"whatHappened": "Skipped the walk.", "bestMoment": null}',
+      '{"whatHappened": "Skipped the walk.", "bestMoment": "null"}',
+      '{"bestMoment": "I will take the long route home instead."}',
+    ];
+
+    await compact();
+    await compact();
+    expect(await compact(), isNull);
+
+    expect(bestMoments, isEmpty);
+  });
 
   test('distills the structured slots the coaching turns on', () async {
     scripted = [

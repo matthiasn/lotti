@@ -185,7 +185,8 @@ the same voice-input primitives under `agents/ui/chat/`:
   a recording on a task does: the controller never stops one on its own.
   **A take is never thrown away because its words could not be read.** The
   temp file is deleted once its words have been handed back or the user
-  cancelled. When transcription fails — a failed request or no audio model —
+  cancelled. A host that passes `onTake` gets the file with the words
+  (`SpokenTake`) and deletes it itself; only the day chat does. When transcription fails — a failed request or no audio model —
   the controller first saves the take to the journal as an unlinked
   recording (`importAudioXFiles`, behind the `ChatFailedTakeKeeper` seam)
   and sets `ChatRecorderState.keptInJournal`; `chatRecorderErrorMessage`

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/features/ai/repository/mistral_transcription_repository.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/state/consts.dart';
@@ -146,6 +147,81 @@ void main() {
           'Hello, world!',
         );
         expect(responses.first.id, startsWith('mistral-transcription-'));
+      });
+
+      group('timings', () {
+        Future<(String?, List<AudioTimedSegment>?, bool)> transcribe(
+          Object? segments, {
+          required bool optional,
+        }) async {
+          late bool followsRedirects;
+          final repository = MistralTranscriptionRepository(
+            domainLogger: MockDomainLogger(),
+            httpClient: MockClient.streaming((request, body) async {
+              followsRedirects = request.followRedirects;
+              return http.StreamedResponse(
+                Stream.value(
+                  utf8.encode(
+                    jsonEncode({'text': 'It snowed.', 'segments': ?segments}),
+                  ),
+                ),
+                200,
+              );
+            }),
+          );
+          List<AudioTimedSegment>? heard;
+          final events = await repository
+              .transcribeAudio(
+                model: testModel,
+                audioBase64: testAudioBase64,
+                baseUrl: testBaseUrl,
+                apiKey: testApiKey,
+                onSegments: (segments) => heard = segments,
+                segmentsOptional: optional,
+              )
+              .toList();
+          return (events.single.textDelta, heard, followsRedirects);
+        }
+
+        test('are handed on with an ordinary transcript', () async {
+          final (words, heard, followsRedirects) = await transcribe([
+            {'text': 'It snowed.', 'start': 0.5, 'end': 1.75},
+          ], optional: true);
+          expect(words, 'It snowed.');
+          expect(heard, const [
+            AudioTimedSegment(
+              text: 'It snowed.',
+              startMilliseconds: 500,
+              endMilliseconds: 1750,
+            ),
+          ]);
+          // As before: only a request for evidence refuses to be sent on.
+          expect(followsRedirects, isTrue);
+        });
+
+        test('never cost an ordinary transcript, whatever they are', () async {
+          for (final broken in [
+            null,
+            <Object>[],
+            [
+              {'text': 'It snowed.', 'start': 3, 'end': 1},
+            ],
+          ]) {
+            expect(await transcribe(broken, optional: true), (
+              'It snowed.',
+              null,
+              true,
+            ));
+          }
+        });
+
+        test('are the point of a request for evidence, which fails without '
+            'them', () async {
+          await expectLater(
+            transcribe(null, optional: false),
+            throwsA(isA<TranscriptionException>()),
+          );
+        });
       });
 
       test('includes context_bias field with dictionary terms', () async {

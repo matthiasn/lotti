@@ -338,6 +338,11 @@ It is windowed to the **wall clock**: today or yesterday only, independent of th
 wake workspace. This is the sole, ADR-governed exception to the workspace-day tool
 guard, dispatched before the blanket dayId rejection.
 
+`toldByUser` and `bestMoment` are about the audio of the chat turn that is being
+answered: whether the user told of the day in it, and its best passage. They
+decide what is kept of it ([Planning chat](planning-chat.md#what-was-said-about-the-day)),
+not what is written.
+
 ## The workspace-day guard, and the blank id
 
 A day-scoped call naming a day other than the wake's workspace is rejected

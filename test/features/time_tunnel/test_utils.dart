@@ -2,8 +2,13 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/painting.dart';
+import 'package:lotti/classes/audio_highlight.dart';
+import 'package:lotti/classes/check_in_data.dart';
+import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
 
@@ -85,6 +90,7 @@ Map<DateTime, Map<String?, int>> tunnelDaysOf(
 /// two expeditions, and three penguins who come and go.
 TunnelSources penguinTunnelSources({
   Map<String, TunnelMark> marks = const {},
+  List<TunnelCheckInSource> checkIns = const [],
 }) {
   final steps = <DateTime, num>{};
   var seed = 7;
@@ -176,6 +182,7 @@ TunnelSources penguinTunnelSources({
     now: penguinTunnelNow,
     goalByDay: steps,
     marks: marks,
+    checkIns: checkIns,
     categories: categories,
     daySeconds: tunnelDaysOf({
       for (final category in categories) category.id: category.weekSeconds,
@@ -487,8 +494,10 @@ TunnelSources penguinTunnelSources({
 }
 
 /// [penguinTunnelSources] built into the year the tunnel draws.
-TunnelYear penguinTunnelYear({Map<String, TunnelMark> marks = const {}}) =>
-    buildTunnelYear(penguinTunnelSources(marks: marks));
+TunnelYear penguinTunnelYear({
+  Map<String, TunnelMark> marks = const {},
+  List<TunnelCheckInSource> checkIns = const [],
+}) => buildTunnelYear(penguinTunnelSources(marks: marks, checkIns: checkIns));
 
 /// Month and current names for a painter test, laid out without a locale.
 TunnelLabels tunnelTestLabels(TunnelScene scene, TunnelStyle style) =>
@@ -565,4 +574,126 @@ class TunnelRecordingCanvas implements Canvas {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+/// A recording a penguin made, with its [words] and maybe a [quote].
+JournalAudio penguinRecording(
+  String id,
+  DateTime at,
+  String words, {
+  String? quote,
+  bool timed = true,
+}) => JournalEntity.journalAudio(
+  meta: Metadata(
+    id: id,
+    createdAt: at,
+    updatedAt: at,
+    dateFrom: at,
+    dateTo: at.add(const Duration(minutes: 2)),
+  ),
+  data: AudioData(
+    dateFrom: at,
+    dateTo: at.add(const Duration(minutes: 2)),
+    audioFile: '$id.m4a',
+    audioDirectory: '/audio/2026/',
+    duration: const Duration(minutes: 2),
+    highlight: quote == null
+        ? null
+        : AudioHighlight(
+            source: AudioHighlightSource.agent,
+            quote: quote,
+            startMilliseconds: timed ? 20000 : null,
+            endMilliseconds: timed ? 30000 : null,
+          ),
+  ),
+  entryText: EntryText(plainText: words),
+) as JournalAudio;
+
+/// Check-ins of the penguin year: on a goal, with people and about the day.
+List<TunnelCheckInSource> penguinCheckIns() {
+  TunnelCheckInSource goal(
+    String id,
+    DateTime at,
+    String words, {
+    String? summary,
+    String? quote,
+  }) => TunnelCheckInSource(
+    id: id,
+    at: at,
+    checkIn: TunnelCheckIn(
+      kind: TunnelCheckInKind.goal,
+      name: 'Ice journal',
+      path: '/goals/details/coach/entries/$id',
+      summary: summary,
+      ownWords: words,
+      recording: penguinRecording(id, at, words, quote: quote),
+    ),
+  );
+  return [
+    goal(
+      'said-choir',
+      _d(2026, 12, 19, 21),
+      'Choir went late again. We finally got the third verse, and nobody '
+          'wanted to leave the hall. I should go to bed earlier though.',
+      summary: 'The choir got the third verse and stayed on.',
+      quote:
+          'We finally got the third verse, and nobody wanted to leave '
+          'the hall.',
+    ),
+    goal(
+      'said-heating',
+      _d(2026, 12, 16, 21),
+      'Spent the day under the floor with the heating. Dry and warm now.',
+      summary: 'A day under the floor: the heating works again.',
+    ),
+    goal(
+      'said-krill',
+      _d(2026, 12, 14, 21),
+      'Too much krill, too little sleep.',
+      summary: 'Too much krill and too little sleep.',
+    ),
+    goal(
+      'said-market',
+      _d(2026, 12, 12, 22),
+      'The carousel was lit from below. Pebble laughed so hard that the '
+          'radio fell in the snow.',
+      summary: 'An evening at the market that ended in laughter.',
+      quote: 'Pebble laughed so hard that the radio fell in the snow.',
+    ),
+    TunnelCheckInSource(
+      id: 'call-flaps',
+      at: _d(2026, 12, 2, 18),
+      personId: 'flaps',
+      checkIn: const TunnelCheckIn(
+        kind: TunnelCheckInKind.person,
+        name: 'Sir Flaps-a-Lot',
+        path: '/people/flaps/check-ins/call-flaps',
+        ownWords: 'He is learning the accordion. Loudly.',
+      ),
+    ),
+    TunnelCheckInSource(
+      id: 'call-krill',
+      at: _d(2026, 11, 26, 18),
+      personId: 'krill',
+      sentiment: CheckInSentiment.strained,
+      checkIn: const TunnelCheckIn(
+        kind: TunnelCheckInKind.person,
+        name: 'Captain Krill',
+        path: '/people/krill/check-ins/call-krill',
+        ownWords: 'We did not agree about the shuttle.',
+      ),
+    ),
+    TunnelCheckInSource(
+      id: 'day_agent_summary:dayplan-2026-12-18',
+      at: _d(2026, 12, 18, 20),
+      staysLight: true,
+      checkIn: const TunnelCheckIn(
+        kind: TunnelCheckInKind.day,
+        name: '',
+        path: '/calendar/plan/2026-12-18',
+        summary: 'Airlock drill in the morning, soup for twelve at night.',
+        canMark: false,
+      ),
+    ),
+  ];
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:lotti/classes/ai/ai_call_impact.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/ai/helpers/prompt_placeholder_formatting.dart';
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
@@ -71,6 +72,10 @@ class CloudInferenceGenerateMore {
   /// Routes audio to the selected provider. Embedded sherpa transcription does
   /// not apply [speechDictionaryTerms] or task-context prompts: its current
   /// Whisper bindings do not expose prompt conditioning.
+  ///
+  /// [onSegments] receives when each part was spoken, from the providers that
+  /// say so with every transcript: Mistral's transcription models today. It is
+  /// never a reason for a transcript to fail.
   Stream<ChatStreamEvent> generateWithAudio(
     String prompt, {
     required String model,
@@ -87,6 +92,7 @@ class CloudInferenceGenerateMore {
     String? systemMessage,
     GeminiThinkingMode? geminiThinkingMode,
     InferenceImpactCollector? impactCollector,
+    void Function(List<AudioTimedSegment>)? onSegments,
   }) {
     if (provider.inferenceProviderType == InferenceProviderType.sherpa) {
       return _sherpaRepository().transcribeAudio(
@@ -178,6 +184,8 @@ class CloudInferenceGenerateMore {
         baseUrl: baseUrl,
         apiKey: apiKey,
         contextBias: speechDictionaryTerms,
+        onSegments: onSegments,
+        segmentsOptional: true,
       );
     }
 

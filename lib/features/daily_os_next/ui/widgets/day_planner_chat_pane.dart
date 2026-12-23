@@ -166,6 +166,7 @@ class DayPlannerChatPane extends ConsumerWidget {
               resolveTranscriptionTarget: ref.watch(
                 settingsDefaultDictationTargetProvider,
               ),
+              onSpokenTake: controller.addTake,
               contentMaxWidth: kProseMeasureWidth,
               // The size a task's own text is written in.
               replyTextStyle: tokens.typography.styles.body.bodySmall,

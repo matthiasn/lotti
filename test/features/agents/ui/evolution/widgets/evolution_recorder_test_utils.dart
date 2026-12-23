@@ -1,3 +1,4 @@
+import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -156,6 +157,7 @@ class IdleCallbackController extends ChatRecorderController {
     ChatTranscriptionTargetResolver? resolveTranscriptionTarget,
     ChatCorrectionProposer? proposeCorrections,
     ChatDictionaryCategoryResolver? resolveDictionaryCategory,
+    void Function(SpokenTake take)? onTake,
   }) async {
     lastTranscriptionTargetResolver = resolveTranscriptionTarget;
     lastCorrectionProposer = proposeCorrections;
@@ -182,6 +184,7 @@ class StartableTranscriptController extends TranscriptEmittingController {
     ChatTranscriptionTargetResolver? resolveTranscriptionTarget,
     ChatCorrectionProposer? proposeCorrections,
     ChatDictionaryCategoryResolver? resolveDictionaryCategory,
+    void Function(SpokenTake take)? onTake,
   }) async {
     startCalls++;
     lastTranscriptionTargetResolver = resolveTranscriptionTarget;

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
@@ -21,6 +22,7 @@ import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
     show dayPlannerChatServiceProvider;
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
@@ -78,6 +80,8 @@ Future<ResolvedInferenceProvider> _dictation() =>
 
 void main() {
   late MockDayPlannerChatService service;
+  late MockDayRecapKeeper recaps;
+  setUp(() => recaps = MockDayRecapKeeper());
   late RecordingDayAgent agent;
 
   setUp(() {
@@ -104,6 +108,7 @@ void main() {
     return [
       dayPlannerChatServiceProvider.overrideWithValue(service),
       eveningPlanPromptsProvider.overrideWithValue(prompts),
+      dayRecapKeeperProvider.overrideWithValue(recaps),
       dayAgentProvider.overrideWithValue(agent),
       agentChatProjectionProvider(
         perDayAgentIdForDate(_day),
@@ -366,6 +371,16 @@ void main() {
 
     final chat = tester.widget<AgentChatView>(find.byType(AgentChatView));
     expect(chat.resolveTranscriptionTarget, same(_dictation));
+    // The file of what is said goes with the words, for the planner to keep.
+    final take = SpokenTake(
+      filePath: '/tmp/take.m4a',
+      transcript: 'The ice held.',
+      startedAt: _day,
+      duration: const Duration(seconds: 3),
+    );
+    chat.onSpokenTake!(take);
+    chat.onDraftChanged('');
+    verify(() => recaps.discard([take])).called(1);
   });
 
   testWidgets("both sides of the chat are written in a task's text size", (

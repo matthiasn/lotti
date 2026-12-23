@@ -19653,6 +19653,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelCalm => 'Calm';
 
   @override
+  String get timeTunnelChooseQuote => 'Alegeți un pasaj';
+
+  @override
+  String get timeTunnelChooseQuoteHint =>
+      'Atingeți cuvintele pe care doriți să le auziți din nou.';
+
+  @override
   String get timeTunnelEmpty =>
       'Acest an este încă un spațiu întunecat și deschis. Evenimentele pe care le înregistrați, timpul dedicat unui proiect și check-in-urile cu oamenii îl vor lumina.';
 
@@ -19682,13 +19689,25 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelNothingTracked => 'Niciun timp înregistrat';
 
   @override
+  String get timeTunnelOpenCheckIn => 'Deschideți raportarea';
+
+  @override
+  String get timeTunnelOpenDay => 'Deschideți ziua';
+
+  @override
   String get timeTunnelOpenEvent => 'Deschideți evenimentul';
 
   @override
   String get timeTunnelOpenProject => 'Deschideți proiectul';
 
   @override
+  String get timeTunnelOwnWords => 'Cu propriile dumneavoastră cuvinte';
+
+  @override
   String get timeTunnelPlay => 'Redați anul meu';
+
+  @override
+  String get timeTunnelPlayRecording => 'Redați întreaga înregistrare';
 
   @override
   String get timeTunnelQuieted =>
@@ -19696,6 +19715,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelQuietMemory => 'Amintire discretă';
+
+  @override
+  String get timeTunnelRemoveQuote => 'Eliminați citatul';
 
   @override
   String get timeTunnelShowDay => 'Afișați ziua';
@@ -19778,6 +19800,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelYearStripLabel => 'Poziția în an';
+
+  @override
+  String get timeTunnelYourDay => 'Ziua dumneavoastră';
 
   @override
   String get transcriptCorrectionNotSaved =>

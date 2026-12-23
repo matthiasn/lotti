@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_event.dart';
+import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/ai/database/ai_config_db.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
@@ -619,6 +620,46 @@ void main() {
       );
     },
   );
+
+  test('transcribeStream hands on when each part was spoken', () async {
+    final file = await audioFile();
+    final mockCloud = MockCloudInferenceRepository();
+    const segments = [
+      AudioTimedSegment(
+        text: 'It snowed.',
+        startMilliseconds: 0,
+        endMilliseconds: 1500,
+      ),
+    ];
+    when(
+      () => mockCloud.generateWithAudio(
+        any(),
+        model: any(named: 'model'),
+        audioBase64: any(named: 'audioBase64'),
+        baseUrl: any(named: 'baseUrl'),
+        apiKey: any(named: 'apiKey'),
+        provider: any(named: 'provider'),
+        maxCompletionTokens: any(named: 'maxCompletionTokens'),
+        speechDictionaryTerms: any(named: 'speechDictionaryTerms'),
+        geminiThinkingMode: any(named: 'geminiThinkingMode'),
+        impactCollector: any(named: 'impactCollector'),
+        onSegments: any(named: 'onSegments'),
+      ),
+    ).thenAnswer((invocation) {
+      (invocation.namedArguments[#onSegments]
+          as void Function(List<AudioTimedSegment>))(segments);
+      return Stream.value(_contentChunk('It snowed.'));
+    });
+
+    List<AudioTimedSegment>? heard;
+    final words = await buildService(
+      repo: sharedRepo,
+      cloud: mockCloud,
+    ).transcribeStream(file.path, onSegments: (it) => heard = it).join();
+
+    expect(words, 'It snowed.');
+    expect(heard, segments);
+  });
 
   test('transcribeStream yields chunks progressively', () async {
     final file = await audioFile();

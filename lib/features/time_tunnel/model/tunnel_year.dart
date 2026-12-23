@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 
 /// Number of weeks the tunnel shows: the last year, ending with this week.
 const int tunnelWeekCount = 52;
@@ -163,8 +164,8 @@ enum TunnelMark { none, mattered, quiet }
 /// The light of a moment the owner has not rated.
 const double tunnelUnratedGlow = 0.7;
 
-/// One thing worth remembering: an event, or the summary of a finished
-/// project or trip.
+/// One thing worth remembering: an event, the summary of a finished project
+/// or trip, or something the owner said.
 @immutable
 class TunnelMoment {
   const new({
@@ -183,6 +184,9 @@ class TunnelMoment {
     this.glow = tunnelUnratedGlow,
     this.edge = 0,
     this.mark = TunnelMark.none,
+    this.checkIn,
+    this.isLight = false,
+    this.leadsWeek = false,
   });
 
   final String id;
@@ -222,5 +226,22 @@ class TunnelMoment {
   final double edge;
   final TunnelMark mark;
 
+  /// What the owner said, when this is a check-in.
+  final TunnelCheckIn? checkIn;
+
+  /// Whether a check-in stays a point of light until it is tapped: its week
+  /// already has two with words, or the talk was a hard one.
+  final bool isLight;
+
+  /// Whether this is the check-in of its week that has a place before the
+  /// events do.
+  final bool leadsWeek;
+
   bool get isQuiet => mark == TunnelMark.quiet;
+
+  /// Whether it never becomes a card by itself.
+  bool get staysLight => isQuiet || isLight;
+
+  /// An event is what a ride stops at and what grows into the frame.
+  bool get isEvent => !isSummary && checkIn == null;
 }

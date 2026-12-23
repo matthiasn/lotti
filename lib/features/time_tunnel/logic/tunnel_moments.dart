@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
@@ -14,6 +15,7 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 const Size tunnelCardSize = Size(184, 108);
 const Size tunnelPhotoCardSize = Size(212, 158);
 const Size tunnelSummaryCardSize = Size(212, 118);
+const Size tunnelCheckInCardSize = Size(184, 100);
 
 /// The bands at the top and bottom of the screen that belong to the
 /// controls: cards and names stay out of them.
@@ -23,6 +25,7 @@ const double tunnelBottomBand = 148;
 /// Radius of the point of light a far moment shows as.
 const double tunnelPointRadius = 10;
 const double tunnelSummaryPointRadius = 15;
+const double tunnelCheckInPointRadius = 6;
 
 /// Below this screen scale a moment is only a point of light.
 const double tunnelCardAppearScale = 0.44;
@@ -73,7 +76,7 @@ class TunnelPlacedMoment {
   final bool isCrowded;
 
   /// Whether it stays a point of light, which opens on a tap.
-  bool get isPoint => isCrowded || moment.isQuiet;
+  bool get isPoint => isCrowded || moment.staysLight;
 
   /// Its depth in the scene: its date, and nothing else, so the order along
   /// the path is always the order in time.
@@ -100,7 +103,9 @@ class TunnelPlacedMoment {
   );
 }
 
-Size _cardSize(TunnelMoment moment) => moment.isSummary
+Size _cardSize(TunnelMoment moment) => moment.checkIn != null
+    ? tunnelCheckInCardSize
+    : moment.isSummary
     ? tunnelSummaryCardSize
     : moment.photoPath != null
     ? tunnelPhotoCardSize
@@ -161,17 +166,20 @@ List<TunnelPlacedMoment> placeTunnelMoments(
     final tau = year.weeksBack(moment.at);
     final path = moment.currentId == null ? null : paths[moment.currentId];
     final spots = _spots(wishes[moment]!, _cardSize(moment));
-    final clear = moment.isQuiet
+    final clear = moment.staysLight
         ? null
         : _clearSpot(spots, tau, _cardSize(moment), cards);
     final it = TunnelPlacedMoment(
       moment: moment,
       tau: tau,
       current: path?.current,
-      color: path?.current.color ?? moment.color ?? freeColor,
+      // A check-in is a warm light wherever it hangs.
+      color: moment.checkIn != null
+          ? TunnelSceneHues.warm
+          : path?.current.color ?? moment.color ?? freeColor,
       threadEnd: path?.positionAt(tau),
       anchor: clear ?? _pointSpot(moment, tau, cards, points),
-      isCrowded: clear == null && !moment.isQuiet,
+      isCrowded: clear == null && !moment.staysLight,
     );
     placed.add(it);
     (clear == null ? points : cards).add(it);
@@ -179,10 +187,21 @@ List<TunnelPlacedMoment> placeTunnelMoments(
   return placed..sort((a, b) => newest[a.moment]!.compareTo(newest[b.moment]!));
 }
 
-/// Finished projects come first: they are few, and events would crowd them
-/// out.
-double _placingRank(TunnelMoment moment) =>
-    tunnelMomentRank(moment) + (moment.isSummary ? 100 : 0);
+/// Who has a place first. Finished projects: they are few, and events would
+/// crowd them out. Then the events with a photo or a mark, which are what a
+/// year is looked at for. Then one check-in of each week, which the other
+/// events would leave no room.
+double _placingRank(TunnelMoment moment) {
+  final group = switch (moment) {
+    TunnelMoment(isSummary: true) => 3,
+    TunnelMoment(isEvent: true)
+        when moment.photoPath != null || moment.mark == TunnelMark.mattered =>
+      2,
+    TunnelMoment(leadsWeek: true) => 1,
+    _ => 0,
+  };
+  return 100.0 * group + tunnelMomentRank(moment);
+}
 
 /// Where the centre of a card of [size] can be with the whole card on the
 /// design frame, clear of the controls.
@@ -333,9 +352,27 @@ double tunnelTakeoverScale(TunnelProjection projection, TunnelMoment moment) {
   );
 }
 
-/// How far a memory at depth [r] has grown from a card into the whole frame.
-/// It keeps its size once in focus, so it leaves past the edges.
-double _takeover(double r) => tunnelSmoothStep(1 - r / _takeoverReach);
+/// How far a memory at depth [r] has grown from a card into the whole frame,
+/// starting at [reach] ahead. It keeps its size once in focus, so it leaves
+/// past the edges.
+double _takeover(double r, double reach) => tunnelSmoothStep(1 - r / reach);
+
+/// Where [placed] starts to grow. With words to read in front of it, no
+/// earlier than it pushes them aside: they would lie on top of it.
+double _reachOf(
+  TunnelPlacedMoment placed,
+  List<TunnelPlacedMoment> moments,
+  TunnelDepths depths,
+) {
+  final z = placed.depthIn(depths);
+  var reach = _takeoverReach;
+  for (final other in moments) {
+    if (other.isPoint || other.moment.checkIn == null) continue;
+    final ahead = z - other.depthIn(depths);
+    if (ahead > 0) reach = math.min(reach, ahead);
+  }
+  return math.max(reach, _takeoverRoom);
+}
 
 /// Where a moment is drawn right now.
 ///
@@ -398,9 +435,7 @@ Map<String, TunnelPlacement> tunnelLayout(
       continue;
     }
     final rect = tunnelCardRect(placed, at);
-    final rank = placed.moment.isSummary
-        ? 0.0
-        : tunnelMomentRank(placed.moment);
+    final rank = placed.moment.isEvent ? tunnelMomentRank(placed.moment) : 0.0;
     final own = _claim(placed, at);
     var free = 1.0;
     for (final nearer in shown) {
@@ -436,29 +471,26 @@ Rect tunnelCardRect(TunnelPlacedMoment placed, TunnelPlacement at) =>
     );
 
 /// How far a memory pushes weaker cards in front of it aside: not at all from
-/// afar, fully once in focus. A finished project never does.
+/// afar, fully once in focus. Only an event does.
 double _claim(TunnelPlacedMoment placed, TunnelPlacement at) =>
-    placed.moment.isSummary
-    ? 0
-    : tunnelSmoothStep(1 - at.depth / _takeoverRoom);
+    placed.moment.isEvent ? tunnelSmoothStep(1 - at.depth / _takeoverRoom) : 0;
 
 /// The share of a takeover [placed] keeps beside the memories around it: only
 /// the strongest of those close together gets the frame, and none does among
-/// equals of one day. 0 for a finished
-/// project and a quiet memory.
+/// equals of one day. 0 for everything but an event with a card.
 double _takeoverShare(
   TunnelPlacedMoment placed,
   List<TunnelPlacedMoment> moments,
   TunnelDepths depths,
   TunnelFocus? focus,
 ) {
-  if (placed.moment.isSummary || placed.isPoint) return 0;
+  if (!placed.moment.isEvent || placed.isPoint) return 0;
   final z = placed.depthIn(depths);
   final rank = tunnelMomentRank(placed.moment);
   var share = 1.0;
   for (final other in moments) {
     if (identical(other, placed)) continue;
-    if (other.isPoint || other.moment.isSummary) continue;
+    if (other.isPoint || !other.moment.isEvent) continue;
     final apart = (other.depthIn(depths) - z).abs();
     if (apart >= 2 * _takeoverRoom) continue;
     final awake = _awake(other, focus);
@@ -546,7 +578,7 @@ TunnelPlacement? _place(
   if (r > tunnelFarDepth || fade <= 0.01) return null;
   final q = projection.project(placed.anchor.dx, placed.anchor.dy, z);
   final grown = r < _takeoverReach
-      ? _takeover(r) *
+      ? _takeover(r, _reachOf(placed, moments, depths)) *
             _awake(placed, focus) *
             _takeoverShare(placed, moments, depths, focus)
       : 0.0;

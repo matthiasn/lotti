@@ -5,6 +5,7 @@ import 'dart:ui' show Tristate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
@@ -21,6 +22,7 @@ TunnelPlacedMoment _placed({
   TunnelMark mark = TunnelMark.none,
   String? photoPath,
   bool isSummary = false,
+  TunnelCheckIn? checkIn,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: 'seals',
@@ -32,6 +34,7 @@ TunnelPlacedMoment _placed({
     mark: mark,
     photoPath: photoPath,
     isSummary: isSummary,
+    checkIn: checkIn,
   ),
   tau: 6,
   anchor: Offset.zero,
@@ -259,6 +262,38 @@ void main() {
     expect(chosen(tester, _mattered), isFalse);
     // Marking keeps the card open.
     expect(find.byType(TunnelOpenedCard), findsOneWidget);
+  });
+
+  testWidgets('a check-in shows its words in place of a title, and leads to '
+      'the check-in or the day', (tester) async {
+    for (final (kind, label, canMark) in [
+      (TunnelCheckInKind.goal, 'Open check-in', true),
+      (TunnelCheckInKind.person, 'Open check-in', true),
+      (TunnelCheckInKind.day, 'Open day', false),
+    ]) {
+      var gone = 0;
+      await open(
+        tester,
+        _placed(
+          checkIn: TunnelCheckIn(
+            kind: kind,
+            name: 'Ice journal',
+            path: '/somewhere',
+            summary: 'The choir stayed on.',
+            canMark: canMark,
+          ),
+        ),
+        onGo: () => gone++,
+      );
+      expect(find.text('The choir stayed on.'), findsOneWidget);
+      expect(find.text('The far shelf at sunrise'), findsNothing);
+      // What is no entry has nothing a mark could sit on.
+      expect(_mattered, canMark ? findsOneWidget : findsNothing);
+      expect(_quiet, canMark ? findsOneWidget : findsNothing);
+      await tester.tap(find.text(label));
+      expect(gone, 1);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('the two marks replace each other', (tester) async {

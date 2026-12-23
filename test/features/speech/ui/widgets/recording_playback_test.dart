@@ -79,6 +79,23 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a host can say what the button plays', (tester) async {
+    final player = _FixedPlayer(const AudioPlayerState());
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        RecordingPlayback(recording('a1'), label: 'Play the whole recording'),
+        overrides: [audioPlayerControllerProvider.overrideWith(() => player)],
+      ),
+    );
+
+    final play = tester.widget<DesignSystemButton>(
+      find.byType(DesignSystemButton),
+    );
+    expect(play.semanticsLabel, 'Play the whole recording, 00:38');
+    await tester.tap(find.text('Play the whole recording'));
+    expect(player.played, ['a1']);
+  });
+
   group('a second action of the row', () {
     const second = ValueKey('second-action');
     const play = ValueKey('recording-playback-play-a1');

@@ -158,6 +158,8 @@ and says so — then `reply_to_user` exactly once. When the user says how the da
 `write_day_summary` — for today or yesterday only, by the wall clock, so an
 older day's chat cannot rewrite its note; there is no sign-off and
 no Shutdown ([ADR 0184](../../../docs/adr/0184-a-day-plan-needs-no-sign-off.md)).
+What the user dictated for it stays as a recording
+([below](#what-was-said-about-the-day)).
 Where they disagree with the general planning guidance, the chat rules win:
 
 - **Work is planned as tasks.** A block for work in `openTasks` carries its
@@ -418,9 +420,43 @@ stateDiagram-v2
 `nudgeBannerSourcesProvider`, registered in `app_bootstrap.dart` — see
 [banner nudges](../nudges.md).
 
+# What was said about the day
+
+Most of what is dictated here is an instruction. Some of it is how the day
+went, and that is worth hearing again. Only the planner can tell the two
+apart, so the audio waits for its answer in `DayRecapKeeper`
+([day_recap_keeper.dart](../../../lib/features/daily_os_next/services/day_recap_keeper.dart)).
+
+![What was said about the day](diagrams/planning-chat-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> InDraft: dictated into the box
+  InDraft --> Deleted: the box is cleared
+  InDraft --> Waiting: sent
+  Waiting --> Recording: write_day_summary keeps it
+  Waiting --> Deleted: answered without keeping it
+  Waiting --> Waiting: the turn failed, Retry
+```
+
+</details>
+
+- **It is kept** when `write_day_summary` says `toldByUser`, or quotes a
+  `bestMoment` that was spoken in it. The recording is an ordinary
+  `JournalAudio` with its transcript, filed under the day (`referencedDay`)
+  and linked from the day's plan id. That id is an agent entity and not a
+  journal entry, so the keeper writes the link itself.
+- **A reply tapped instead of typed** (`sendText`) leaves the draft and its
+  audio alone.
+- **Waiting audio is in memory only.** After a restart a failed turn can be
+  sent again, without its audio.
+
 # What raises the prompt
 
-![What raises the prompt](diagrams/planning-chat-5.svg)
+![What raises the prompt](diagrams/planning-chat-6.svg)
 
 <details>
 <summary>Mermaid source</summary>

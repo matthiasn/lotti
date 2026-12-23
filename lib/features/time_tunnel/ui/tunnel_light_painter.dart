@@ -565,7 +565,9 @@ class TunnelLightPainter extends CustomPainter {
         fade *
         (placed.isCrowded ? 0.4 : 1) *
         placed.moment.glow;
-    final radius = placed.moment.isSummary
+    final radius = placed.moment.checkIn != null
+        ? tunnelCheckInPointRadius
+        : placed.moment.isSummary
         ? tunnelSummaryPointRadius
         : tunnelPointRadius;
     _glowDot(

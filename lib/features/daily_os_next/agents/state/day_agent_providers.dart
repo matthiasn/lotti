@@ -15,6 +15,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_servi
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
+import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -106,6 +107,7 @@ final dayAgentWeekContextServiceProvider = Provider<DayAgentWeekContextService>(
 DayAgentWeekContextService dayAgentWeekContextService(Ref ref) {
   final notifications = ref.watch(updateNotificationsProvider);
   return DayAgentWeekContextService(
+    recapKeeper: ref.watch(dayRecapKeeperProvider),
     agentRepository: ref.watch(agentRepositoryProvider),
     journalDb: ref.watch(journalDbProvider),
     syncService: ref.watch(agentSyncServiceProvider),

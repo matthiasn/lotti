@@ -16,6 +16,7 @@ import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/spoken_passage.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 /// Tool name marking a stored check-in summary in the agent log.
@@ -122,7 +123,8 @@ class GoalCheckInCompactor {
     required CloudInferenceRepository inferenceRepository,
     required this._repository,
     required this._syncService,
-    this.maxSummaryTokens = 500,
+    this.maxSummaryTokens = 600,
+    this._keepBestMoment,
     this._domainLogger,
   }) : _inference = inferenceRepository,
        assert(maxSummaryTokens > 0, 'maxSummaryTokens must be positive');
@@ -132,7 +134,12 @@ class GoalCheckInCompactor {
   final AgentSyncService _syncService;
   final DomainLogger? _domainLogger;
 
-  /// Roughly the handover's ~500-token cap. Generous enough to keep the
+  /// Stores the passage of a check-in most worth hearing again; answers
+  /// whether it did.
+  final Future<bool> Function(String entryId, String quote)? _keepBestMoment;
+
+  /// Roughly the handover's ~500-token cap, and room for the best moment,
+  /// which the agent never reads. Generous enough to keep the
   /// commitment slot intact, tight enough that a decade of check-ins stays
   /// inside a cold-prefill wake budget.
   final int maxSummaryTokens;
@@ -153,7 +160,7 @@ class GoalCheckInCompactor {
 
   static const String _keys =
       'Return ONLY a JSON object with the keys "whatHappened", "committedTo", '
-      '"blockers", "mood", "asks" and "aboutDays". ';
+      '"blockers", "mood", "asks", "aboutDays" and "bestMoment". ';
 
   static const String _slots =
       'committedTo is what the person said they WILL do, in their own terms, '
@@ -164,7 +171,8 @@ class GoalCheckInCompactor {
       'name one that is not only the day it was recorded ("yesterday", "on '
       'Saturday", a date), worked out from the Recorded line and with the '
       'recording day itself listed when they speak of it too; [] when they '
-      'name no day, or you cannot tell which day they mean. ';
+      'name no day, or you cannot tell which day they mean. bestMoment is '
+      '$bestMomentPrompt. ';
 
   static const String _contextSystemMessage =
       'You compact one spoken check-in about a personal goal into a short, '
@@ -209,7 +217,7 @@ class GoalCheckInCompactor {
     if (text.isEmpty) return null;
     final sourceDigest = goalCheckInSourceDigest(text, weight: weight);
     try {
-      final decoded = await _distill(
+      final answer = await _distill(
         agentId: agentId,
         entryId: entryId,
         recordedAt: recordedAt,
@@ -219,9 +227,10 @@ class GoalCheckInCompactor {
         provider: provider,
         weight: weight,
       );
-      if (decoded == null) {
+      if (answer == null) {
         throw const FormatException('check-in compaction returned no record');
       }
+      final (summary: decoded, :bestMoment) = answer;
 
       final summary = GoalCheckInSummary(
         id: goalCheckInSummaryId(agentId, entryId),
@@ -247,6 +256,7 @@ class GoalCheckInCompactor {
             : decoded.aboutDays,
       );
       await _persist(agentId: agentId, summary: summary);
+      if (bestMoment != null) await _keepBestMoment?.call(entryId, bestMoment);
       return summary;
     } catch (error, stackTrace) {
       _domainLogger?.error(
@@ -382,7 +392,7 @@ class GoalCheckInCompactor {
     });
   }
 
-  Future<GoalCheckInSummary?> _distill({
+  Future<({GoalCheckInSummary summary, String? bestMoment})?> _distill({
     required String agentId,
     required String entryId,
     required DateTime recordedAt,
@@ -434,7 +444,7 @@ class GoalCheckInCompactor {
   /// Parses the model's JSON, tolerating the fenced block some providers wrap
   /// it in. A response that cannot be read yields null rather than a summary
   /// built from guesses.
-  GoalCheckInSummary? _decode(String raw) {
+  ({GoalCheckInSummary summary, String? bestMoment})? _decode(String raw) {
     final text = raw.trim();
     if (text.isEmpty) return null;
     final start = text.indexOf('{');
@@ -454,16 +464,19 @@ class GoalCheckInCompactor {
             : trimmed;
       }
 
-      return GoalCheckInSummary(
-        id: '',
-        sourceEntryId: '',
-        recordedAt: DateTime.fromMillisecondsSinceEpoch(0),
-        whatHappened: happened,
-        committedTo: slot('committedTo'),
-        blockers: slot('blockers'),
-        mood: slot('mood'),
-        asks: slot('asks'),
-        aboutDays: goalAboutDays(decoded['aboutDays']),
+      return (
+        summary: GoalCheckInSummary(
+          id: '',
+          sourceEntryId: '',
+          recordedAt: DateTime.fromMillisecondsSinceEpoch(0),
+          whatHappened: happened,
+          committedTo: slot('committedTo'),
+          blockers: slot('blockers'),
+          mood: slot('mood'),
+          asks: slot('asks'),
+          aboutDays: goalAboutDays(decoded['aboutDays']),
+        ),
+        bestMoment: slot('bestMoment'),
       );
     } on Object {
       return null;

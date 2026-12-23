@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/ui/chat/agent_typing_indicator.dart';
 import 'package:lotti/features/agents/ui/chat/chat_glide_scroll_activity.dart';
@@ -643,6 +644,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
                 resolveTranscriptionTarget: widget.resolveTranscriptionTarget,
                 proposeCorrections: widget.proposeCorrections,
                 resolveDictionaryCategory: widget.resolveDictionaryCategory,
+                onSpokenTake: widget.onSpokenTake,
               ),
           ],
         );

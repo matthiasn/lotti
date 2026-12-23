@@ -3,21 +3,27 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lotti/classes/audio_player_state.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 
-/// When [moment] was: its date, or how long the trip or project ran.
+/// When [moment] was: its date, or how long the trip or project ran. A
+/// check-in says first what it is about.
 String tunnelWhenLine(BuildContext context, TunnelMoment moment) {
   final span = moment.span;
   if (!moment.isSummary || span == null) {
-    return DateFormat.MMMd(
+    final day = DateFormat.MMMd(
       Localizations.localeOf(context).toString(),
     ).format(moment.at);
+    final checkIn = moment.checkIn;
+    return checkIn == null ? day : '${_aboutLine(context, checkIn)} · $day';
   }
   final messages = context.messages;
   final trip = moment.summaryKind == TunnelCurrentKind.trip;
@@ -32,6 +38,12 @@ String tunnelWhenLine(BuildContext context, TunnelMoment moment) {
       ? messages.timeTunnelSummaryTripWeeks(weeks)
       : messages.timeTunnelSummaryProjectWeeks(weeks);
 }
+
+/// What a check-in is about: the goal, the person, or the day.
+String _aboutLine(BuildContext context, TunnelCheckIn checkIn) =>
+    checkIn.kind == TunnelCheckInKind.day
+    ? context.messages.timeTunnelYourDay
+    : checkIn.name;
 
 /// What a screen reader says for [moment].
 String tunnelMomentLabel(BuildContext context, TunnelMoment moment) =>
@@ -59,14 +71,24 @@ void openTunnelMoment(
           Localizations.localeOf(context).toString(),
         ).format(moment.at);
   final current = placed.current;
-  final path = '/${moment.isSummary ? 'projects' : 'events'}/${moment.id}';
-  showTunnelOpenedCard(
+  final checkIn = moment.checkIn;
+  final path =
+      checkIn?.path ??
+      '/${moment.isSummary ? 'projects' : 'events'}/${moment.id}';
+  final closed = showTunnelOpenedCard(
     context,
     placed: placed,
     mark: mark,
-    kindLine: current == null || moment.isSummary
+    kindLine: checkIn != null
+        ? '${_aboutLine(context, checkIn)} · $when'
+        : current == null || moment.isSummary
         ? when
         : '${current.name} · $when',
+    onHighlight: checkIn?.recording == null
+        ? null
+        : (highlight) => ref
+              .read(tunnelYearControllerProvider.notifier)
+              .setHighlight(moment.id, highlight),
     onMark: (mark) => ref
         .read(tunnelYearControllerProvider.notifier)
         .setMark(moment.id, mark),
@@ -78,6 +100,18 @@ void openTunnelMoment(
       },
     },
   );
+  if (checkIn?.recording case final recording?) {
+    // The tunnel has no player to stop a recording with, so it ends with the
+    // card it was started from.
+    final providers = ProviderScope.containerOf(context, listen: false);
+    closed.whenComplete(() {
+      final player = providers.read(audioPlayerControllerProvider);
+      if (player.status == AudioPlayerStatus.playing &&
+          player.audioNote?.meta.id == recording.meta.id) {
+        return providers.read(audioPlayerControllerProvider.notifier).pause();
+      }
+    }).ignore();
+  }
 }
 
 /// The way to the page at [path], or null while its tab is off. The year

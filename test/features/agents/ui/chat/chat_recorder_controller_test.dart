@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/audio_note.dart';
+import 'package:lotti/classes/audio_transcript_timing.dart';
+import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
@@ -673,13 +675,16 @@ void main() {
     late ChatRecorderController controller;
     late MockAudioTranscriptionService service;
     late ResolvedInferenceProvider target;
+    late MockAudioRecorder recorder;
+    late int now;
 
     setUp(() async {
+      now = 1234;
       final directory = await Directory.systemTemp.createTemp('query_route_');
       addTearDown(() async {
         if (await directory.exists()) await directory.delete(recursive: true);
       });
-      final recorder = MockAudioRecorder();
+      recorder = MockAudioRecorder();
       when(recorder.hasPermission).thenAnswer((_) async => true);
       when(recorder.dispose).thenAnswer((_) async {});
       when(recorder.stop).thenAnswer((_) async => null);
@@ -706,7 +711,7 @@ void main() {
               recorderFactory: () => recorder,
               tempDirectoryProvider: () async => directory,
               transcriptionService: service,
-              nowMillisProvider: () => 1234,
+              nowMillisProvider: () => now,
             ),
           ),
         ],
@@ -799,6 +804,83 @@ void main() {
       expect(state.corrections, [correction]);
       expect(heardBy, [target]);
     });
+
+    test('a host that asks for the take gets its file with the words, when '
+        'it was spoken and the route that heard it', () async {
+      const heard = [
+        AudioTimedSegment(
+          text: 'Category model result',
+          startMilliseconds: 0,
+          endMilliseconds: 900,
+        ),
+      ];
+      when(
+        () => service.transcribeStream(
+          any(),
+          target: target,
+          onSegments: any(named: 'onSegments'),
+        ),
+      ).thenAnswer((invocation) {
+        (invocation.namedArguments[#onSegments]
+            as void Function(List<AudioTimedSegment>))(heard);
+        return Stream.value(' Category model result ');
+      });
+      final takes = <SpokenTake>[];
+      await controller.start(
+        resolveTranscriptionTarget: () async => target,
+        onTake: takes.add,
+      );
+      final path =
+          verify(
+                () => recorder.start(any(), path: captureAny(named: 'path')),
+              ).captured.single
+              as String;
+      File(path).writeAsStringSync('voice');
+      now += 4200;
+      await controller.stopAndTranscribe();
+
+      final take = takes.single;
+      expect(take.filePath, path);
+      expect(File(path).readAsStringSync(), 'voice');
+      expect(take.transcript, 'Category model result');
+      expect(take.segments, heard);
+      expect(take.heardBy, target);
+      expect(take.startedAt, DateTime.fromMillisecondsSinceEpoch(1234));
+      expect(take.duration, const Duration(milliseconds: 4200));
+      expect(
+        container.read(chatRecorderControllerProvider).transcript,
+        'Category model result',
+      );
+      File(path).deleteSync();
+    });
+
+    test(
+      'a take without words is not handed over, and its file goes',
+      () async {
+        when(
+          () => service.transcribeStream(
+            any(),
+            target: target,
+            onSegments: any(named: 'onSegments'),
+          ),
+        ).thenAnswer((_) => Stream.value('  '));
+        final takes = <SpokenTake>[];
+        await controller.start(
+          resolveTranscriptionTarget: () async => target,
+          onTake: takes.add,
+        );
+        final path =
+            verify(
+                  () => recorder.start(any(), path: captureAny(named: 'path')),
+                ).captured.single
+                as String;
+        File(path).writeAsStringSync('silence');
+        await controller.stopAndTranscribe();
+
+        expect(takes, isEmpty);
+        expect(File(path).existsSync(), isFalse);
+      },
+    );
 
     test("the explicit route's request carries the take's dictionary "
         'category', () async {

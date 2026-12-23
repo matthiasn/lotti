@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
@@ -113,6 +114,36 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
       // Only the latest request for a memory takes its mark back: an
       // earlier one that fails late leaves the newer mark alone.
       _show(shown.withMark(id, _stored[id] ?? TunnelMark.none));
+    }
+    return saved;
+  }
+
+  /// Puts [highlight] on the recording of the check-in [id], and shows it.
+  /// Returns whether it was saved.
+  Future<bool> setHighlight(String id, AudioHighlight highlight) async {
+    final recording = _sources?.checkIns
+        .where((source) => source.id == id)
+        .firstOrNull
+        ?.checkIn
+        .recording;
+    if (recording == null) return false;
+    final logging = ref.read(loggingServiceProvider);
+    var saved = false;
+    try {
+      saved = await ref
+          .read(timeTunnelRepositoryProvider)
+          .setHighlight(recording.meta.id, highlight);
+    } on Object catch (error, stackTrace) {
+      logging.captureException(
+        error,
+        domain: 'TIME_TUNNEL',
+        subDomain: 'setHighlight',
+        stackTrace: stackTrace,
+      );
+    }
+    final shown = _sources;
+    if (saved && ref.mounted && shown != null) {
+      _show(shown.withHighlight(id, highlight));
     }
     return saved;
   }

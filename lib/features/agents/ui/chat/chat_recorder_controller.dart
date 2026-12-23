@@ -6,6 +6,8 @@ import 'dart:math' as math;
 
 import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/audio_transcript_timing.dart';
+import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/agents/ui/chat/chat_amplitude_history.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_state.dart';
@@ -52,7 +54,8 @@ typedef ChatFailedTakeKeeper = Future<bool> Function(String filePath);
 ///
 /// **A take is never thrown away because its words could not be read.** The
 /// temp file exists only to be transcribed, and is deleted once its words
-/// have been handed back or the user cancelled. When transcription fails it
+/// have been handed back or the user cancelled, unless the caller of [start]
+/// asked for it. When transcription fails it
 /// is first saved to the journal as a recording
 /// ([ChatRecorderState.keptInJournal]), where it can be played and
 /// transcribed again; if even that fails the file is moved beside the temp
@@ -122,6 +125,8 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
   ChatTranscriptionTargetResolver? _resolveTranscriptionTarget;
   ChatCorrectionProposer? _proposeCorrections;
   ChatDictionaryCategoryResolver? _resolveDictionaryCategory;
+  void Function(SpokenTake take)? _onTake;
+  int _startedAtMillis = 0;
   int _operationId = 0; // Incremented for each new operation to prevent races
   Future<void>? _disposeFuture;
   Future<void>? _cleanupFuture;
@@ -190,13 +195,15 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
   /// where those words may be misheard — without it, or that route, sound and
   /// spelling alone do — and an optional
   /// [resolveDictionaryCategory] names the speech dictionary that route's
-  /// request carries.
+  /// request carries. With [onTake] the file of a take whose words were read
+  /// is handed over with them instead of deleted.
   /// Startup retains local resources until all awaits pass the operation gate;
   /// cancellation/disposal wait for an abandoned startup to release them.
   Future<void> start({
     ChatTranscriptionTargetResolver? resolveTranscriptionTarget,
     ChatCorrectionProposer? proposeCorrections,
     ChatDictionaryCategoryResolver? resolveDictionaryCategory,
+    void Function(SpokenTake take)? onTake,
   }) async {
     if (!ref.mounted ||
         _disposeFuture != null ||
@@ -271,9 +278,11 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
       _resolveTranscriptionTarget = resolveTranscriptionTarget;
       _proposeCorrections = proposeCorrections;
       _resolveDictionaryCategory = resolveDictionaryCategory;
+      _onTake = onTake;
       transferred = true;
 
       final startedAt = _nowMillisProvider();
+      _startedAtMillis = startedAt;
 
       // Set recording status immediately after successful start
       state = state.copyWith(
@@ -361,6 +370,11 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
     final resolveTarget = _resolveTranscriptionTarget;
     final propose = _proposeCorrections;
     final resolveCategory = _resolveDictionaryCategory;
+    final onTake = _onTake;
+    final startedAtMillis = _startedAtMillis;
+    final duration = Duration(
+      milliseconds: math.max(0, _nowMillisProvider() - startedAtMillis),
+    );
     final ampSub = _ampSub;
     ChatRecorderState? completed;
 
@@ -387,12 +401,14 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
         );
         return;
       }
-      final (:transcript, :corrections) = await _transcribe(
+      List<AudioTimedSegment>? segments;
+      final (:transcript, :corrections, :heardBy) = await _transcribe(
         filePath,
         currentOpId,
         resolveTarget,
         propose,
         resolveCategory,
+        onTake == null ? null : (heard) => segments = heard,
       );
       if (currentOpId == _operationId && ref.mounted) {
         completed = state.copyWith(
@@ -400,6 +416,19 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
           transcript: transcript,
           corrections: corrections,
         );
+        if (onTake != null && transcript.isNotEmpty) {
+          if (_filePath == filePath) _filePath = null;
+          onTake(
+            SpokenTake(
+              filePath: filePath,
+              transcript: transcript,
+              startedAt: DateTime.fromMillisecondsSinceEpoch(startedAtMillis),
+              duration: duration,
+              segments: segments,
+              heardBy: heardBy,
+            ),
+          );
+        }
       }
     } catch (e, stackTrace) {
       if (currentOpId != _operationId || !ref.mounted) return;
@@ -544,15 +573,26 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
   // Transcribes audio with streaming updates to partialTranscript, then asks
   // which of the finished words may be misheard: the take's own [propose]r
   // for its explicit route, else the service.
-  Future<({String transcript, List<TranscriptCorrection> corrections})>
+  Future<
+    ({
+      String transcript,
+      List<TranscriptCorrection> corrections,
+      ResolvedInferenceProvider? heardBy,
+    })
+  >
   _transcribe(
     String filePath,
     int operationId,
     ChatTranscriptionTargetResolver? resolveTarget,
     ChatCorrectionProposer? propose,
     ChatDictionaryCategoryResolver? resolveCategory,
+    void Function(List<AudioTimedSegment>)? onSegments,
   ) async {
-    const nothing = (transcript: '', corrections: <TranscriptCorrection>[]);
+    const nothing = (
+      transcript: '',
+      corrections: <TranscriptCorrection>[],
+      heardBy: null,
+    );
     final buffer = StringBuffer();
     var chunkCount = 0;
 
@@ -565,16 +605,21 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
         : await resolveCategory();
     if (!ref.mounted || operationId != _operationId) return nothing;
     final stream = switch ((target, categoryId)) {
-      (null, _) => _transcriptionService.transcribeStream(filePath),
+      (null, _) => _transcriptionService.transcribeStream(
+        filePath,
+        onSegments: onSegments,
+      ),
       (final target?, null) => _transcriptionService.transcribeStream(
         filePath,
         target: target,
+        onSegments: onSegments,
       ),
       (final target?, final categoryId?) =>
         _transcriptionService.transcribeStream(
           filePath,
           target: target,
           dictionaryCategoryId: categoryId,
+          onSegments: onSegments,
         ),
     };
     await for (final chunk in stream) {
@@ -609,6 +654,7 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
     final asHeard = (
       transcript: heard,
       corrections: const <TranscriptCorrection>[],
+      heardBy: target,
     );
     if (heard.isEmpty || !ref.mounted || operationId != _operationId) {
       return asHeard;
@@ -622,6 +668,7 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
                 heard,
                 dictionaryCategoryId: categoryId,
               ),
+        heardBy: target,
       );
     } catch (e, s) {
       _logger.error(

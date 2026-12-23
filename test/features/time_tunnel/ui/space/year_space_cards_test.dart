@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_ride.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/space/year_space_cards.dart';
 
@@ -16,6 +17,8 @@ TunnelPlacedMoment _placed(
   String title = 'Ice rink opening',
   String? photoPath,
   bool isCrowded = false,
+  TunnelCheckIn? checkIn,
+  bool isLight = false,
 }) => TunnelPlacedMoment(
   isCrowded: isCrowded,
   moment: TunnelMoment(
@@ -26,6 +29,8 @@ TunnelPlacedMoment _placed(
     weight: weight,
     mark: mark,
     photoPath: photoPath,
+    checkIn: checkIn,
+    isLight: isLight,
   ),
   tau: tau,
   anchor: Offset.zero,
@@ -58,6 +63,25 @@ void main() {
         _placed('beside', 10.01, weight: 0.2),
       ]),
       ['beside'],
+    );
+  });
+
+  test('what was said has a pane where no event is, unless it is to stay a '
+      'light', () {
+    const said = TunnelCheckIn(
+      kind: TunnelCheckInKind.goal,
+      name: 'Ice journal',
+      path: '/goals/details/coach/entries/said',
+      summary: 'The choir stayed on.',
+    );
+    expect(
+      kept([
+        _placed('event', 10, weight: 0.2),
+        _placed('beside it', 10.01, weight: 1.2, checkIn: said),
+        _placed('alone', 20, checkIn: said),
+        _placed('hard talk', 30, checkIn: said, isLight: true),
+      ]),
+      ['event', 'alone'],
     );
   });
 

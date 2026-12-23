@@ -19547,6 +19547,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelCalm => 'Klidně';
 
   @override
+  String get timeTunnelChooseQuote => 'Vybrat úryvek';
+
+  @override
+  String get timeTunnelChooseQuoteHint =>
+      'Klepni na slova, která chceš znovu slyšet.';
+
+  @override
   String get timeTunnelEmpty =>
       'Tento rok je zatím otevřený temný prostor. Události, které zaznamenáš, čas, který věnuješ projektu, a check-iny s lidmi ho rozsvítí.';
 
@@ -19576,13 +19583,25 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelNothingTracked => 'Žádný zaznamenaný čas';
 
   @override
+  String get timeTunnelOpenCheckIn => 'Otevřít hlášení';
+
+  @override
+  String get timeTunnelOpenDay => 'Otevřít den';
+
+  @override
   String get timeTunnelOpenEvent => 'Otevřít událost';
 
   @override
   String get timeTunnelOpenProject => 'Otevřít projekt';
 
   @override
+  String get timeTunnelOwnWords => 'Tvými vlastními slovy';
+
+  @override
   String get timeTunnelPlay => 'Přehrát můj rok';
+
+  @override
+  String get timeTunnelPlayRecording => 'Přehrát celou nahrávku';
 
   @override
   String get timeTunnelQuieted =>
@@ -19590,6 +19609,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelQuietMemory => 'Tichá vzpomínka';
+
+  @override
+  String get timeTunnelRemoveQuote => 'Odebrat citát';
 
   @override
   String get timeTunnelShowDay => 'Zobrazit den';
@@ -19677,6 +19699,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelYearStripLabel => 'Pozice v roce';
+
+  @override
+  String get timeTunnelYourDay => 'Tvůj den';
 
   @override
   String get transcriptCorrectionNotSaved =>

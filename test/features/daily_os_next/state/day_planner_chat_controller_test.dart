@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
     show dayPlannerChatServiceProvider;
+import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:mocktail/mocktail.dart';
@@ -22,14 +25,18 @@ void main() {
   DayPlannerChatState state() =>
       container.read(dayPlannerChatControllerProvider(day));
 
+  late MockDayRecapKeeper recaps;
+
   setUp(() {
     service = MockDayPlannerChatService();
     prompts = MockEveningPlanPrompts();
+    recaps = MockDayRecapKeeper();
     when(() => prompts.onDayPlanned(any())).thenAnswer((_) async {});
     container =
         ProviderContainer(
             overrides: [
               dayPlannerChatServiceProvider.overrideWithValue(service),
+              dayRecapKeeperProvider.overrideWithValue(recaps),
               eveningPlanPromptsProvider.overrideWithValue(prompts),
             ],
           )
@@ -38,6 +45,94 @@ void main() {
   });
 
   tearDown(() => container.dispose());
+
+  group('what was dictated into the box', () {
+    final agentId = perDayAgentIdForDate(day);
+    SpokenTake take(String words) => SpokenTake(
+      filePath: '/tmp/$words.m4a',
+      transcript: words,
+      startedAt: day,
+      duration: const Duration(seconds: 5),
+    );
+    final first = take('The ice held.');
+    final second = take('Then soup.');
+
+    test('goes with the turn it is sent in, and what the planner did not keep '
+        'goes once it has answered', () async {
+      when(
+        () => service.send(
+          day: day,
+          text: any(named: 'text'),
+        ),
+      ).thenAnswer((_) async {});
+      controller()
+        ..addTake(first)
+        ..addTake(second)
+        ..updateDraft('The ice held. Then soup.');
+      verifyNever(() => recaps.hold(any(), any()));
+      await controller().send();
+
+      verifyInOrder([
+        () => recaps.hold(agentId, [first, second]),
+        () => service.send(day: day, text: 'The ice held. Then soup.'),
+        () => recaps.letGo(agentId),
+      ]);
+
+      // The next turn has none of it.
+      controller().updateDraft('Thanks');
+      await controller().send();
+      verify(() => recaps.hold(agentId, [])).called(1);
+    });
+
+    test('waits for Retry when the turn failed', () async {
+      when(
+        () => service.send(
+          day: day,
+          text: any(named: 'text'),
+        ),
+      ).thenThrow(const DayChatTurnException('offline'));
+      controller()
+        ..addTake(first)
+        ..updateDraft('The ice held.');
+      await controller().send();
+      verifyNever(() => recaps.letGo(any()));
+
+      when(
+        () => service.send(
+          day: day,
+          text: any(named: 'text'),
+        ),
+      ).thenAnswer((_) async {});
+      await controller().retry();
+      verify(() => recaps.letGo(agentId)).called(1);
+      verifyNever(() => recaps.discard(any()));
+    });
+
+    test('is deleted when the box is cleared', () {
+      controller()
+        ..addTake(first)
+        ..updateDraft('The ice held')
+        ..updateDraft('');
+      verify(() => recaps.discard([first])).called(1);
+    });
+
+    test('stays with the draft when a tapped reply is sent instead', () async {
+      when(
+        () => service.send(
+          day: day,
+          text: any(named: 'text'),
+        ),
+      ).thenAnswer((_) async {});
+      controller()
+        ..addTake(first)
+        ..updateDraft('The ice held.');
+      await controller().sendText('Yes');
+      verifyNever(() => recaps.hold(any(), any()));
+
+      await controller().send();
+      verify(() => recaps.hold(agentId, [first])).called(1);
+    });
+  });
 
   test('sending the draft empties the box at once, while the planner still '
       'answers, and tells the planning prompts the day may now be planned '

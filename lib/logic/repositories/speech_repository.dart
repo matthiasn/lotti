@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/audio_note.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/spoken_passage.dart';
 
 /// The [SpeechRepository] bound to the scope's persistence services.
 final speechRepositoryProvider = Provider<SpeechRepository>(
@@ -24,8 +26,9 @@ final speechRepositoryProvider = Provider<SpeechRepository>(
 ///
 /// [createAudioEntry] persists a recorded `AudioNote` as a `JournalAudio` entry
 /// (optionally linked to another entry and category-scoped), [updateLanguage]
-/// sets the detected/selected transcription language on an entry, and
-/// [removeAudioTranscript] drops a transcript from an existing entry.
+/// sets the detected/selected transcription language on an entry,
+/// [removeAudioTranscript] drops a transcript from an existing entry, and
+/// [setBestMoment] keeps the passage of it an agent chose.
 class SpeechRepository {
   new({
     required this._persistenceLogic,
@@ -193,5 +196,44 @@ class SpeechRepository {
       );
     }
     return true;
+  }
+
+  /// Keeps [quote] as the best moment of the recording [journalEntityId],
+  /// chosen by an agent. The recording has to say it word for word, as it is
+  /// stored now, and one that has a best moment, or whose owner wants none,
+  /// keeps what it has. Returns whether [quote] is now stored.
+  Future<bool> setBestMoment(String journalEntityId, String quote) async {
+    try {
+      // Reset per run: the update can call this again on a newer version.
+      var taken = false;
+      final written = await _persistenceLogic.updateEntity(
+        journalEntityId,
+        (stored) {
+          taken = false;
+          if (stored is! JournalAudio || stored.data.highlight != null) {
+            return null;
+          }
+          final highlight = spokenHighlight(
+            stored,
+            quote: quote,
+            source: AudioHighlightSource.agent,
+          );
+          if (highlight == null) return null;
+          taken = true;
+          return stored.copyWith(
+            data: stored.data.copyWith(highlight: highlight),
+          );
+        },
+      );
+      return taken && written;
+    } catch (exception, stackTrace) {
+      _domainLogger.error(
+        LogDomain.persistence,
+        exception,
+        stackTrace: stackTrace,
+        subDomain: 'setBestMoment',
+      );
+      return false;
+    }
   }
 }

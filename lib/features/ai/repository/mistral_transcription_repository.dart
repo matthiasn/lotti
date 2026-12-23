@@ -54,8 +54,8 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
   /// should pay special attention to. Each term is sent as a repeated
   /// `context_bias` multipart text field, preserving phrase boundaries.
   /// [onSegments] receives validated recording-relative timings when requested
-  /// by an evidence caller. Ordinary transcription remains text-only and also
-  /// accepts responses without usable timestamps.
+  /// by an evidence caller. With [segmentsOptional] a response without usable
+  /// timestamps is still a transcript, and [onSegments] is not called.
   Stream<ChatStreamEvent> transcribeAudio({
     required String model,
     required String audioBase64,
@@ -64,6 +64,7 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
     List<String>? contextBias,
     Duration? timeout,
     void Function(List<AudioTimedSegment>)? onSegments,
+    bool segmentsOptional = false,
   }) {
     if (model.isEmpty) {
       throw ArgumentError('Model name cannot be empty');
@@ -108,7 +109,7 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
 
           final request = http.MultipartRequest('POST', uri)
             // Timing requests must not redirect private audio off HTTPS.
-            ..followRedirects = onSegments == null
+            ..followRedirects = onSegments == null || segmentsOptional
             ..headers['Authorization'] = 'Bearer $apiKey'
             ..files.add(
               http.MultipartFile.fromBytes(
@@ -231,7 +232,11 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
 
           final text = _extractText(result);
           if (onSegments != null) {
-            onSegments(parseTimedTranscriptSegments(result['segments']));
+            try {
+              onSegments(parseTimedTranscriptSegments(result['segments']));
+            } on FormatException {
+              if (!segmentsOptional) rethrow;
+            }
           }
 
           domainLogger.log(

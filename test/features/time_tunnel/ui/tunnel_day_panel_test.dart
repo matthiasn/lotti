@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
@@ -366,6 +369,48 @@ void main() {
       expect(around(menu[1]), menu);
       expect(around('Swept all of it.').first, 'Sweep the landing pad');
       expect(tester.element(find.text(menu[1])), same(shown));
+    });
+
+    testWidgets('has what was said about that day, with a sign for how', (
+      tester,
+    ) async {
+      final said = [
+        for (final (id, spoken) in [('spoken', true), ('typed', false)])
+          TunnelCheckInSource(
+            id: id,
+            at: day.add(const Duration(hours: 12)),
+            checkIn: TunnelCheckIn(
+              kind: TunnelCheckInKind.goal,
+              name: 'Ice journal',
+              path: '/goals/details/coach/entries/$id',
+              summary: 'This was $id.',
+              recording: spoken ? penguinRecording(id, day, '') : null,
+            ),
+          ),
+      ];
+      await pump(
+        tester,
+        TunnelDayDetail.full,
+        year: buildTunnelYear(
+          TunnelSources(
+            now: busy.now,
+            checkIns: said,
+            daySeconds: busy.daySeconds,
+          ),
+        ),
+      );
+      for (final (text, icon) in [
+        ('This was spoken.', LottiIcons.voice),
+        ('This was typed.', LottiIcons.note),
+      ]) {
+        final row = tester.getCenter(find.text(text)).dy;
+        expect(
+          tester.getCenter(find.byIcon(icon)).dy,
+          moreOrLessEquals(row, epsilon: 6),
+        );
+        await tester.tap(find.text(text));
+      }
+      expect(opened, ['spoken', 'typed']);
     });
 
     testWidgets('leads to each original it can open', (tester) async {

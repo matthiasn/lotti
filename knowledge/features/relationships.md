@@ -3195,7 +3195,8 @@ stateDiagram-v2
   words to `PersonRecordingSummarizer`
   ([person_recording_summarizer.dart](../../lib/features/relationships/service/person_recording_summarizer.dart))
   — one forced `summarize_person_recording` call on the person's briefing
-  route, saved with `saveRecordingSummary`. Only for a person with an active
+  route, saved with `saveRecordingSummary`; the call names the recording's
+  [best moment](speech/best-moment.md) too. Only for a person with an active
   relationship agent (`usableRelationshipAgent`): that agent's route already
   reads every check-in about them, and the fallback chain a person without
   one would resolve to never has. One two-minute deadline covers the call and

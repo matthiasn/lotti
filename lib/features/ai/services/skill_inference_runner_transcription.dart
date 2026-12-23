@@ -101,6 +101,12 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
             provider.inferenceProviderType == InferenceProviderType.melious
             ? InferenceImpactCollector()
             : null;
+        List<AudioTimedSegment>? segments;
+        // The only provider that times what it hears with every transcript.
+        final onSegments =
+            provider.inferenceProviderType == InferenceProviderType.mistral
+            ? (List<AudioTimedSegment> heard) => segments = heard
+            : null;
         final responseStream = impactCollector == null
             ? _cloudRepository.generateWithAudio(
                 promptResult.userMessage,
@@ -114,6 +120,7 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
                 speechDictionaryTerms: speechDictionaryTerms.isNotEmpty
                     ? speechDictionaryTerms
                     : null,
+                onSegments: onSegments,
               )
             : _cloudRepository.generateWithAudio(
                 promptResult.userMessage,
@@ -222,6 +229,16 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
           textAtStart: entity.entryText,
           transcript: transcript,
           proposed: proposed,
+          timings: segments == null
+              ? const {}
+              : spokenTimings(
+                  text: response,
+                  audioBytes: bytes,
+                  providerId: provider.id,
+                  model: modelId,
+                  segments: segments!,
+                  createdAt: transcript.created,
+                ),
         );
         proposalsWait = writtenText != null && proposed.isNotEmpty;
         // The transcript is saved, so the run succeeded: a bookkeeping
@@ -287,8 +304,9 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
   }
 
   /// Appends [transcript] to the recording's history, with the corrections
-  /// [proposed] for it, and sets its text to the words as heard, re-reading
-  /// the recording first so a change made during the inference is kept.
+  /// [proposed] for it and the [timings] of its words, and sets its text to
+  /// the words as heard, re-reading the recording first so a change made
+  /// during the inference is kept.
   /// Returns the text written, or null when an edit was kept instead.
   ///
   /// Two rules decide what the write carries:
@@ -316,6 +334,7 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
     required EntryText? textAtStart,
     required AudioTranscript transcript,
     required List<TranscriptCorrection> proposed,
+    required Map<String, AudioTranscriptTiming> timings,
   }) async {
     final text = transcript.transcript;
     final written = EntryText(plainText: text, markdown: text);
@@ -351,6 +370,10 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
             else
               transcript.copyWith(corrections: proposed),
           ],
+          transcriptTimings: {
+            ...currentAudio.data.transcriptTimings,
+            ...timings,
+          },
         ),
         entryText: editedDuringRun ? currentAudio.entryText : written,
       );

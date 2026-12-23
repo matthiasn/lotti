@@ -7,6 +7,7 @@ import 'package:lotti/classes/ai/ai_call_impact.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_enums.dart';
+import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
@@ -216,7 +217,8 @@ class AudioTranscriptionService {
   /// categories ([_categoryNames]) lead the speech dictionary
   /// entries that reach [dictionaryCategoryId] (with none, those that apply
   /// to every category). Together they are the engine's vocabulary hint; the
-  /// words are yielded as the engine heard them.
+  /// words are yielded as the engine heard them. [onSegments] receives when
+  /// each part was spoken, from a provider that says so.
   Stream<String> transcribeStream(
     String filePath, {
     List<String> knownTerms = const [],
@@ -224,6 +226,7 @@ class AudioTranscriptionService {
     AiAttributionSession? attributionSession,
     bool terminalizeAttributionFailure = true,
     ({AiConfigInferenceProvider provider, AiConfigModel model})? target,
+    void Function(List<AudioTimedSegment>)? onSegments,
   }) async* {
     // An explicit target (e.g. the caller's inference-profile transcription
     // slot) skips discovery entirely.
@@ -266,6 +269,7 @@ class AudioTranscriptionService {
               ? model.geminiThinkingMode
               : null,
           impactCollector: impactCollector,
+          onSegments: onSegments,
         )) {
           final content = chunk.textDelta ?? '';
           if (content.trim().isNotEmpty) {

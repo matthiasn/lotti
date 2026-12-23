@@ -149,7 +149,7 @@ class TunnelMotionController extends ChangeNotifier {
   bool get isRiding => _ride != null;
 
   /// Whether there is a memory for [play] to stop at.
-  bool get canPlay => _moments.any((m) => !m.moment.isSummary && !m.isPoint);
+  bool get canPlay => _moments.any((m) => m.moment.isEvent && !m.isPoint);
 
   /// How much of the path's meander shows; none of it on a calm ride.
   double get sway => _sway;

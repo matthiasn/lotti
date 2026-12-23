@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
+import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/category_icon/category_icon.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/entity_definitions.dart';
@@ -32,6 +33,7 @@ import '../../../helpers/real_journal_persistence.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../categories/test_utils.dart';
+import '../test_utils.dart';
 
 final _today = DateTime(2026, 12, 21, 15);
 final _now = DateTime(2026, 12, 22);
@@ -258,6 +260,12 @@ void main() {
   setUp(() async {
     await bench.setUp();
     agents = MockAgentRepository();
+    when(
+      () => agents.getLinksToMultiple(any(), type: any(named: 'type')),
+    ).thenAnswer((_) async => {});
+    when(
+      () => agents.getEntitiesByIds(any()),
+    ).thenAnswer((_) async => {});
     showPrivate = false;
     linkCount = 0;
     stubReports();
@@ -1038,6 +1046,29 @@ void main() {
       );
       // Nothing else of the persistence layer is used for a mark.
       verifyNever(() => persistence.updateDbEntity(any()));
+    });
+
+    test('another best moment goes on the recording, and on nothing '
+        'else', () async {
+      const chosen = AudioHighlight(
+        source: AudioHighlightSource.user,
+        quote: 'It snowed.',
+      );
+      final recording = penguinRecording(
+        'said',
+        DateTime(2026, 5, 14),
+        'It snowed. We stayed.',
+        quote: 'We stayed.',
+      );
+      await save(recording);
+
+      expect(await repository.setHighlight('said', chosen), isTrue);
+      final stored =
+          await bench.journalDb.journalEntityById('said') as JournalAudio?;
+      expect(stored!.data, recording.data.copyWith(highlight: chosen));
+
+      expect(await repository.setHighlight('liftoff', chosen), isFalse);
+      expect(await repository.setHighlight('gone', chosen), isFalse);
     });
 
     test('a mark on an entry that is gone is not saved', () async {
