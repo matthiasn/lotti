@@ -258,6 +258,12 @@ task play the first one — `play` ran while `setAudioNote` was still resolving
 the new path, took its reopen branch against the not-yet-replaced
 `state.audioNote`, and re-opened the previous file on top of the new one.
 
+`pauseAudioNote(id)` takes the request to play that recording back **at the moment
+of the call**, before it waits its turn. A file that is slow to open therefore
+stays silent once its card is closed, whether it opens late, fails, or belongs to
+a request that was given up on. Each request counts by itself, so asking for the
+same recording again plays it.
+
 Teardown does not go through that queue: the completion timer and provider
 disposal dispose the `Player` directly. A generation counter, bumped on every
 note change and every teardown, lets an operation suspended on an `await`
