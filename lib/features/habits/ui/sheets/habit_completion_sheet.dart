@@ -12,6 +12,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/habits/state/habit_reflections_slot.dart';
 import 'package:lotti/features/habits/state/habit_signal_status_controller.dart';
+import 'package:lotti/features/habits/ui/habit_outcome_words.dart';
 import 'package:lotti/features/habits/ui/pages/habit_editor_launcher.dart';
 import 'package:lotti/features/habits/ui/widgets/habit_signal_row.dart';
 import 'package:lotti/features/habits/ui/widgets/measurable_quick_record_chips.dart';
@@ -556,18 +557,17 @@ class _CompletionForm extends StatelessWidget {
                     // Positive-first reading order: the pre-selected Success
                     // leads, the negative "Missed" is tucked last.
                     segments: [
-                      DsSegment(
-                        HabitCompletionType.success,
-                        messages.completeHabitSuccessButton,
-                      ),
-                      DsSegment(
-                        HabitCompletionType.skip,
-                        messages.completeHabitSkipButton,
-                      ),
-                      DsSegment(
-                        HabitCompletionType.fail,
-                        messages.completeHabitFailButton,
-                      ),
+                      for (final offered in habitOutcomes(
+                        isMedicine: habitDefinition.isMedicine,
+                      ))
+                        DsSegment(
+                          offered,
+                          habitOutcomeLabel(
+                            messages,
+                            offered,
+                            isMedicine: habitDefinition.isMedicine,
+                          ),
+                        ),
                     ],
                   ),
                 ),

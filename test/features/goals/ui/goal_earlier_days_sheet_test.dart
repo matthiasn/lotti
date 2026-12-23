@@ -28,27 +28,30 @@ void main() {
   setUpAll(registerAllFallbackValues);
   setUp(() => service = MockGoalHabitCompletionService());
 
-  GoalProgressView progress(Map<DateTime, HabitCompletionType> outcomes) =>
-      GoalProgressView(
-        today: today,
-        habits: [
-          GoalHabitProgressView(
-            habitId: flossing,
-            name: 'Flossing',
-            targetCount: 5,
-            days: [
-              for (var back = 6; back >= 0; back--)
-                GoalProgressDay(
-                  day: today.subtract(Duration(days: back)),
-                  value: 0,
-                  habitCompletionType:
-                      outcomes[today.subtract(Duration(days: back))],
-                ),
-            ],
-            successfulWeeks: null,
-          ),
+  GoalProgressView progress(
+    Map<DateTime, HabitCompletionType> outcomes, {
+    bool isMedicine = false,
+  }) => GoalProgressView(
+    today: today,
+    habits: [
+      GoalHabitProgressView(
+        habitId: flossing,
+        name: 'Flossing',
+        isMedicine: isMedicine,
+        targetCount: 5,
+        days: [
+          for (var back = 6; back >= 0; back--)
+            GoalProgressDay(
+              day: today.subtract(Duration(days: back)),
+              value: 0,
+              habitCompletionType:
+                  outcomes[today.subtract(Duration(days: back))],
+            ),
         ],
-      );
+        successfulWeeks: null,
+      ),
+    ],
+  );
 
   Finder row(DateTime day) => find.byKey(
     ValueKey(
@@ -67,6 +70,7 @@ void main() {
     WidgetTester tester, {
     Map<DateTime, HabitCompletionType> outcomes = const {},
     HabitDefinition? definition,
+    bool isMedicine = false,
   }) async {
     var shown = outcomes;
     final overrides = <Override>[
@@ -81,7 +85,9 @@ void main() {
       habitsNowProvider.overrideWithValue(() => now),
       goalAgentProgressViewForSpanProvider(
         goalHomeProgressRequest('goal-1'),
-      ).overrideWith((ref) async => progress(shown)),
+      ).overrideWith(
+        (ref) async => progress(shown, isMedicine: isMedicine),
+      ),
     ];
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -244,6 +250,22 @@ void main() {
       find.widgetWithText(DesignSystemButton, 'Mark done'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a medicine is taken or skipped, on an earlier day too', (
+    tester,
+  ) async {
+    await pumpSheet(
+      tester,
+      isMedicine: true,
+      outcomes: {
+        today.subtract(const Duration(days: 1)): HabitCompletionType.skip,
+      },
+    );
+
+    expect(find.text('Skipped'), findsOneWidget);
+    expect(find.widgetWithText(DesignSystemButton, 'Taken'), findsNWidgets(2));
+    expect(find.text('Mark done'), findsNothing);
   });
 
   testWidgets('a day the service kept as it was leaves the row open and '

@@ -17,11 +17,35 @@ class _HabitDimensionCard extends StatelessWidget {
   final DateTime today;
   final GoalHabitOutcomeSelected? onHabitOutcomeSelected;
 
+  /// Today's dose, stated: a medicine is never "behind" (ADR 0208).
+  _DimensionVerdict _medicineVerdict(BuildContext context) {
+    final colors = context.designTokens.colors;
+    return switch (habit.days
+        .where((entry) => DateUtils.isSameDay(entry.day, today))
+        .firstOrNull
+        ?.habitCompletionType) {
+      HabitCompletionType.success => (
+        label: context.messages.habitMedicineTakenToday,
+        ink: colors.alert.success.ink,
+      ),
+      HabitCompletionType.skip || HabitCompletionType.fail => (
+        label: context.messages.habitMedicineSkippedToday,
+        ink: colors.text.mediumEmphasis,
+      ),
+      HabitCompletionType.open || null => (
+        label: context.messages.habitMedicineOpenToday,
+        ink: colors.text.mediumEmphasis,
+      ),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
+    // No weeks kept in a row for a medicine: that is a streak (ADR 0208).
     final successfulWeeks =
-        habit.window == const GoalWindow.rollingDays(count: 7)
+        !habit.isMedicine &&
+            habit.window == const GoalWindow.rollingDays(count: 7)
         ? habit.successfulWeeks
         : null;
     // The shallow foot pays for the centering slack an interactive day track
@@ -50,7 +74,9 @@ class _HabitDimensionCard extends StatelessWidget {
           _DimensionHeader(
             kind: GoalDimensionKind.habit,
             title: habit.name,
-            source: context.messages.goalDimensionHabitSource,
+            source: habit.isMedicine
+                ? context.messages.habitMedicineSource
+                : context.messages.goalDimensionHabitSource,
             // The reading names its window CONCRETELY — "1 of 3 · calendar
             // week" — because the track below can show several windows'
             // worth of days, and "this window" read as a claim about the
@@ -71,6 +97,7 @@ class _HabitDimensionCard extends StatelessWidget {
                   ),
             met: habit.deficit == 0,
             hasData: true,
+            verdict: habit.isMedicine ? _medicineVerdict(context) : null,
           ),
           // step2: with the deficit note and the reliability tail both riding
           // the window line, the header sits directly above ONE caption row —
@@ -97,6 +124,9 @@ typedef _BloodPressureMetrics = ({
   GoalMetricProgressView systolic,
   GoalMetricProgressView diastolic,
 });
+
+/// A verdict under a card's reading, where the dimension has one of its own.
+typedef _DimensionVerdict = ({String label, Color ink});
 typedef _MetricSummary = ({
   num current,
   num latest,
@@ -175,6 +205,8 @@ _MetricSummary _metricSummary(
     GoalDirection.atMost => current <= metric.target,
   };
   final latestDay = observed.lastOrNull;
+  // The last single reading: a day with several is drawn at their mean.
+  final reading = metric.latestReading;
   final isSupportedHealth = GoalHealthDataTypes.supported.contains(
     metric.sourceId,
   );
@@ -182,14 +214,18 @@ _MetricSummary _metricSummary(
       isSupportedHealth &&
       latestDay != null &&
       DateUtils.isSameDay(latestDay.day, today) &&
-      _valueMeetsTarget(latestDay.value, metric.target, metric.direction);
+      _valueMeetsTarget(
+        reading?.value ?? latestDay.value,
+        metric.target,
+        metric.direction,
+      );
   return (
     current: current,
     // The most recent observation. Point-sample vitals display this instead
     // of the period aggregate. An on-target reading recorded today also gets
     // a positive daily presentation without changing the persisted rolling
     // evaluation result.
-    latest: observed.isEmpty ? 0 : observed.last.value,
+    latest: reading?.value ?? observed.lastOrNull?.value ?? 0,
     hasData: observed.isNotEmpty,
     latestOnTargetToday: latestOnTargetToday,
     met:
@@ -216,131 +252,6 @@ num _metricDisplayValue(
 ) => GoalHealthDataTypes.supported.contains(metric.sourceId)
     ? summary.latest
     : summary.current;
-
-class _BloodPressureDimensionCard extends StatelessWidget {
-  const new({
-    required this.metrics,
-    required this.today,
-    this.scrollGroup,
-  });
-
-  final LinkedScrollGroup? scrollGroup;
-  final _BloodPressureMetrics metrics;
-  final DateTime today;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final number = NumberFormat.decimalPattern(locale);
-    final systolic = _metricSummary(metrics.systolic, today: today);
-    final diastolic = _metricSummary(metrics.diastolic, today: today);
-    final hasData = systolic.hasData && diastolic.hasData;
-    final met = hasData && systolic.met && diastolic.met;
-    final onTargetToday =
-        systolic.latestOnTargetToday && diastolic.latestOnTargetToday;
-    final systolicColor = tokens.colors.alert.error.defaultColor;
-    final diastolicColor = tokens.colors.alert.info.defaultColor;
-    final range = _metricDateRange([metrics.systolic, metrics.diastolic]);
-    final unit = metrics.systolic.unitName?.trim() ?? '';
-    final unitSuffix = unit.isEmpty ? '' : ' $unit';
-    final yValues = <num>[
-      metrics.systolic.target,
-      metrics.diastolic.target,
-      ...metrics.systolic.days
-          .where((day) => day.isObserved)
-          .map((day) => day.value),
-      ...metrics.diastolic.days
-          .where((day) => day.isObserved)
-          .map((day) => day.value),
-    ];
-    final reading = hasData
-        ? '${formatGoalAggregate(number, _metricDisplayValue(metrics.systolic, systolic))} / '
-              '${formatGoalAggregate(number, _metricDisplayValue(metrics.diastolic, diastolic))}'
-              '$unitSuffix'
-        : '—';
-    return DesignSystemSectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _DimensionHeader(
-            kind: GoalDimensionKind.health,
-            title: context.messages.dashboardHealthBloodPressure,
-            source: context.messages.goalDimensionHealthSource,
-            reading: reading,
-            met: met,
-            hasData: hasData,
-            onTargetToday: onTargetToday,
-          ),
-          // No data, no plot: an empty frame with a date range under it and
-          // nothing between them reads as a chart that failed to draw.
-          if (range != null && hasData) ...[
-            SizedBox(height: tokens.spacing.step4),
-            SizedBox(
-              height: tokens.spacing.step13,
-              child: TimeSeriesMultiLineChart(
-                lineBarsData: [
-                  _bloodPressureLine(metrics.systolic, systolicColor),
-                  _bloodPressureLine(metrics.diastolic, diastolicColor),
-                ],
-                rangeStart: range.start,
-                rangeEnd: range.end,
-                minVal: yValues.reduce(math.min),
-                maxVal: yValues.reduce(math.max),
-                unit: unit,
-                dateOnly: true,
-                seriesLabels: [
-                  context.messages.dashboardHealthSystolic,
-                  context.messages.dashboardHealthDiastolic,
-                ],
-                horizontalLines: [
-                  _targetLine(metrics.systolic.target, systolicColor),
-                  _targetLine(metrics.diastolic.target, diastolicColor),
-                ],
-              ),
-            ),
-            DashboardChartDateAxis(
-              rangeStart: range.start,
-              rangeEnd: range.end,
-              dateOnly: true,
-            ),
-            SizedBox(height: tokens.spacing.step3),
-            // Two lines, two entries. Each carries its own threshold as a
-            // quiet annotation instead of claiming a second swatch of the
-            // same hue. Centered: the legend annotates the card, it is not a
-            // row in the leading-aligned data stack.
-            SizedBox(
-              width: double.infinity,
-              child: DashboardChartLegend(
-                alignment: WrapAlignment.center,
-                entries: [
-                  DashboardLegendEntry(
-                    color: systolicColor,
-                    label: context.messages.dashboardHealthSystolic,
-                    annotation: _targetAnnotation(context, metrics.systolic),
-                  ),
-                  DashboardLegendEntry(
-                    color: diastolicColor,
-                    label: context.messages.dashboardHealthDiastolic,
-                    annotation: _targetAnnotation(context, metrics.diastolic),
-                  ),
-                ],
-              ),
-            ),
-          ]
-          // See [_MetricDimensionCard]: only the no-data case says something
-          // the header's status caption does not.
-          else ...[
-            SizedBox(height: tokens.spacing.step3),
-            _DimensionSummaryNote(
-              text: context.messages.goalDimensionNoDataNote,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
 
 /// The one-sentence reading under a signal card, centered under the legend
 /// it concludes — the balanced closing line of the card rather than another
@@ -442,7 +353,7 @@ String _targetThreshold(BuildContext context, GoalMetricProgressView metric) {
 String _metricTitle(BuildContext context, GoalMetricProgressView metric) =>
     metric.sourceId == GoalHealthDataTypes.steps
     ? context.messages.goalChartStepsPerDay
-    : metric.name;
+    : goalMetricName(context.messages, metric);
 
 /// What ONE day's value of [metric] is called.
 ///
@@ -455,7 +366,7 @@ String goalMetricDayRowLabel(
   GoalMetricProgressView metric,
 ) => metric.sourceId == GoalHealthDataTypes.steps
     ? context.messages.goalChartStepsDaily
-    : metric.name;
+    : goalMetricName(context.messages, metric);
 String _metricSource(BuildContext context, GoalMetricProgressView metric) =>
     metric.sourceId == GoalHealthDataTypes.steps
     ? context.messages.goalCreateStepsTargetLabel
@@ -523,6 +434,12 @@ class _MetricDimensionCard extends StatelessWidget {
             reading: reading,
             met: summary.met,
             hasData: summary.hasData,
+            verdict: switch (metric.readingVerdict) {
+              final verdict?
+                  when summary.hasData && !summary.latestOnTargetToday =>
+                _readingVerdict(context, metric, verdict),
+              _ => null,
+            },
             onTargetToday: summary.latestOnTargetToday,
             averageReading: latestAverage == null
                 ? null
@@ -548,6 +465,22 @@ class _MetricDimensionCard extends StatelessWidget {
               _MetricHealthSeries(metric: metric)
             else
               _MetricProgressSeries(metric: metric, scrollGroup: scrollGroup),
+            if (metric.readingVerdict case final verdict?) ...[
+              SizedBox(height: tokens.spacing.step3),
+              _DimensionSummaryNote(
+                text: _readingSentence(
+                  context,
+                  metric,
+                  verdict: verdict,
+                  average: formatGoalAggregate(
+                    number,
+                    summary.current,
+                    against: metric.target,
+                  ),
+                  target: formatGoalAggregate(number, metric.target),
+                ),
+              ),
+            ],
           ]
           // Nothing observed: the header reads "Not enough data" but says
           // nothing about why the card is empty, so the note survives for
@@ -590,6 +523,7 @@ class _DimensionHeader extends StatelessWidget {
     required this.hasData,
     this.averageReading,
     this.averageColor,
+    this.verdict,
     this.onTargetToday = false,
   });
 
@@ -610,6 +544,10 @@ class _DimensionHeader extends StatelessWidget {
   /// spending a word on saying so.
   final String? averageReading;
   final Color? averageColor;
+
+  /// Said instead of the wording derived from [met], [hasData] and
+  /// [onTargetToday].
+  final _DimensionVerdict? verdict;
   final bool onTargetToday;
 
   @override
@@ -658,7 +596,10 @@ class _DimensionHeader extends StatelessWidget {
         ),
       ],
     );
-    final statusLabel = !hasData
+    final verdict = this.verdict;
+    final statusLabel = verdict != null
+        ? verdict.label
+        : !hasData
         ? context.messages.goalCoarseHealthNotEnoughData
         : onTargetToday
         ? context.messages.goalDimensionOnTargetTodayStatus
@@ -667,7 +608,9 @@ class _DimensionHeader extends StatelessWidget {
         : context.messages.goalDimensionNeedsAttentionStatus;
     // On-target-today is good news whatever the period verdict says — the
     // positive label must never wear the warning ink.
-    final statusColor = !hasData
+    final statusColor = verdict != null
+        ? verdict.ink
+        : !hasData
         ? tokens.colors.text.mediumEmphasis
         : onTargetToday || met
         ? tokens.colors.alert.success.ink

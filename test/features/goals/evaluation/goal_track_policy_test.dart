@@ -11,14 +11,16 @@ void main() {
     double attainment = 0,
     bool satisfied = false,
     double coverage = 1.0,
-    bool? paceFeasible,
+    double? overallCoverage,
+    bool quotaLost = false,
     bool onTrackByTrend = false,
   }) => GoalEvaluation(
     attainment: attainment,
     satisfied: satisfied,
     dataCoverage: coverage,
     results: const {},
-    paceFeasible: paceFeasible,
+    overallCoverage: overallCoverage,
+    quotaLost: quotaLost,
     onTrackByTrend: onTrackByTrend,
   );
 
@@ -78,10 +80,19 @@ void main() {
     );
   });
 
-  test('an infeasible quota is offTrack regardless of attainment so far', () {
+  test('few readings hold back the final verdict, not the running one', () {
+    final thin = eval(attainment: 1, overallCoverage: 0.1);
+    expect(policy.derive(evaluation: thin), GoalTrackStatus.onTrack);
+    expect(
+      policy.derive(evaluation: thin, targetDatePassed: true),
+      GoalTrackStatus.insufficientData,
+    );
+  });
+
+  test('a lost quota is offTrack regardless of attainment so far', () {
     expect(
       policy.derive(
-        evaluation: eval(attainment: 0.9, paceFeasible: false),
+        evaluation: eval(attainment: 0.9, quotaLost: true),
         // Even a perfect short-term trend cannot rescue a dead quota.
         shortTermAttainment: 1,
       ),
@@ -168,7 +179,7 @@ void main() {
       );
       expect(
         policy.derive(
-          evaluation: eval(attainment: 0.2, paceFeasible: false),
+          evaluation: eval(attainment: 0.2, quotaLost: true),
           justStarted: true,
         ),
         GoalTrackStatus.insufficientData,
@@ -339,7 +350,7 @@ void main() {
                   // attainment, nor an unmet one at it; the policy must still
                   // be total over the impossible combinations.
                   for (final trend in [false, true]) {
-                    for (final pace in const <bool?>[null, true, false]) {
+                    for (final lost in const [false, true]) {
                       for (final shortTerm in shortTerms) {
                         for (final (priors, standing) in [
                           for (final priors in priorLists)
@@ -353,7 +364,7 @@ void main() {
                               satisfied: satisfied,
                               dataCoverage: coverage,
                               results: const {},
-                              paceFeasible: pace,
+                              quotaLost: lost,
                               onTrackByTrend: trend,
                               pacedAttainment: standing.paced,
                               lastChance: standing.last,
@@ -374,9 +385,7 @@ void main() {
                           final tight = !meetsNow && !tooNew && paced >= 1;
                           final judged = live && !meetsNow && !tight && !tooNew;
                           final recovers =
-                              pace != false &&
-                              shortTerm != null &&
-                              shortTerm >= 1;
+                              !lost && shortTerm != null && shortTerm >= 1;
                           final badStreak = priors
                               .takeWhile((prior) => prior < thr)
                               .length;
@@ -393,20 +402,15 @@ void main() {
                             GoalTrackStatus.recovering: judged && recovers,
                             GoalTrackStatus.offTrack:
                                 (covered && passed && !satisfied) ||
-                                (judged &&
-                                    (pace == false ||
-                                        (!recovers && graceSpent))),
+                                (judged && (lost || (!recovers && graceSpent))),
                             GoalTrackStatus.atRisk:
                                 (live && tight) ||
-                                (judged &&
-                                    pace != false &&
-                                    !recovers &&
-                                    !graceSpent),
+                                (judged && !lost && !recovers && !graceSpent),
                           };
                           final input =
                               'coverage $coverage passed $passed satisfied '
                               '$satisfied attainment $attainment trend '
-                              '$trend pace $pace short $shortTerm priors '
+                              '$trend lost $lost short $shortTerm priors '
                               '$priors standing $standing';
                           expect(
                             expected.values.where((holds) => holds),
@@ -426,7 +430,7 @@ void main() {
               }
             }
           }
-          expect(cases, 4 * 2 * 2 * 5 * 2 * 3 * 4 * 15 * 8);
+          expect(cases, 4 * 2 * 2 * 5 * 2 * 2 * 4 * 15 * 8);
         },
       );
     }
@@ -544,7 +548,7 @@ extension _AnyPolicyInput on glados.Any {
             satisfied: satisfied,
             dataCoverage: coverage / 100,
             results: const {},
-            paceFeasible: pace,
+            quotaLost: pace == false,
             onTrackByTrend: trend,
           ),
           shortTerm < 0 ? null : shortTerm / 100,

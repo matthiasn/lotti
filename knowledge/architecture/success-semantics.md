@@ -71,7 +71,8 @@ flowchart LR
     B --> C[canonical values<br/>12 significant digits]
     S --> L[leaf verdicts<br/>actual, ratio, satisfied,<br/>pace, deficit, buffer]
     C --> L
-    L --> F[composite fold<br/>allOf / anyOf / atLeastCount]
+    L --> F[composite fold of the actions<br/>allOf / anyOf / atLeastCount]
+    L --> R[measurement verdicts<br/>said beside the status]
     F --> P[GoalTrackPolicy<br/>one status]
     S --> H[HabitRuleEvaluator<br/>habit leaves]
     C --> H
@@ -149,15 +150,37 @@ An unmet composite reports a ratio of at most `1 − 2⁻⁵³`. The binary mean
 `(1 + (1 − 2⁻⁵³)) / 2` rounds to exactly 1.0, which would read as full attainment
 for a goal that is not met.
 
+## Actions and measurements
+
+The status is about what the user **does**
+([ADR 0208](../../docs/adr/0208-measurements-apart-from-actions.md)).
+`goalActionPart` takes the measurements (weight, blood pressure) out of every
+`allOf`. A tree that is only measurements stays whole, and so do `anyOf` and
+`atLeastCount`. `ratio`, paced ratio, coverage, trend and short-term attainment
+at the root are those of the action part. `satisfied` and `overallCoverage` are
+those of the whole tree, and only the verdict on the target date reads them.
+
+Each measurement keeps its leaf result and gets a verdict
+(`goalReadingVerdict`), the first that holds:
+
+| Verdict | When |
+|---|---|
+| none | no day of the window has a reading |
+| few | fewer than half of the elapsed days have one |
+| on target / off target | the leaf is satisfied / is not |
+
+A day with several health readings counts as their mean (`GoalSignalReader`).
+
 ## What can still be made up
 
 The **paced ratio** is the ratio with everything counted as kept that the period
 can still make up ([ADR 0203](../../docs/adr/0203-a-goal-is-behind-only-on-what-it-missed.md)).
-It decides the status and is never shown. It equals `ratio` except in three leaves,
+It decides the status and is never shown. It equals `ratio` except in four leaves,
 all of them unsatisfied:
 
 | Leaf | Paced ratio | Last chance |
 |---|---|---|
+| Habit, calendar week or month, not `paceFeasible` | `(\|D\| + days left) / T` | never |
 | Habit, calendar week or month, `paceFeasible` | 1 | the days left are exactly the days needed, and `T` is below the length of the period |
 | Check-in time, a minimum over a calendar week or month | 1 | today is the last day of the period |
 | Habit, rolling, `T ≥ k`, today uncredited | `min(1, (\|D\| + 1) / T)` | never |
@@ -165,6 +188,10 @@ all of them unsatisfied:
 A composite folds the paced ratios as it folds the ratios, and stays at or below
 `1 − 2⁻⁵³` unless enough children are at 1. `lastChance` passes only through
 `allOf`: in the other two another branch may still carry the goal.
+
+A calendar quota is **lost** (`quotaLost`) when its paced ratio is below the
+threshold of 0.8: six of seven days is a slip, five of seven is not. A composite
+is lost when fewer children than it needs are not lost.
 
 Coverage is the minimum over the leaves. For a numeric leaf it is sampled days
 divided by elapsed days. Habit and tracked-time leaves always have coverage 1,
@@ -174,7 +201,8 @@ because a missing completion or a missing timer row is itself a real signal.
 
 `GoalTrackPolicy.derive` takes the root evaluation, the short-term attainment `s`,
 the prior attainments (most recent first), whether the target date has passed and
-whether the goal is in its first week. Phase A counts that week from the day the
+whether the goal is in its first week. Coverage is the action part's, and the whole
+tree's once the target date has passed. Phase A counts that week from the day the
 goal was made, or its start day if later (`goalFirstWeekDays`), and passes a prior
 day that was on track as 1.
 The first matching rule wins:
@@ -188,7 +216,7 @@ The first matching rule wins:
 flowchart TD
     C{coverage below minimum?} -- yes --> ID[insufficientData]
     C -- no --> D{target date passed?}
-    D -- yes --> DS{satisfied?}
+    D -- yes --> DS{everything satisfied?}
     DS -- yes --> ACH[achieved]
     DS -- no --> OFF1[offTrack]
     D -- no --> M{satisfied, ratio 1,<br/>or on track by trend?}
@@ -199,7 +227,7 @@ flowchart TD
     NEW -- yes --> ID2[insufficientData]
     NEW -- no --> LC{paced ratio 1?}
     LC -- yes --> RISK0[atRisk]
-    LC -- no --> PF{pace infeasible?}
+    LC -- no --> PF{quota lost?}
     PF -- yes --> OFF2[offTrack]
     PF -- no --> R{short-term s ≥ 1?}
     R -- yes --> REC[recovering]

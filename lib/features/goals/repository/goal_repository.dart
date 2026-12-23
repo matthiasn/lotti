@@ -1,5 +1,4 @@
 import 'package:clock/clock.dart';
-import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/goal_criterion.dart';
@@ -13,6 +12,7 @@ import 'package:lotti/features/goals/model/goal_entry_ids.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/workflow/goal_criterion_names.dart';
+import 'package:lotti/features/goals/workflow/goal_habit_done_proposal.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 
@@ -139,22 +139,12 @@ class GoalRepository {
   /// absent. `closed` are the days the habit takes no completion for
   /// ([GoalHabitCompletionService.isRecordableDay]): before it started,
   /// after it ended, all of them for one that is inactive or unknown here.
-  Future<
-    Map<
-      String,
-      ({Map<DateTime, HabitCompletionType> outcomes, Set<DateTime> closed})
-    >
-  >
-  habitOutcomes(
+  Future<Map<String, GoalHabitRecorded>> habitOutcomes(
     Set<String> habitIds, {
     required DateTime from,
     required DateTime to,
   }) async {
-    final held =
-        <
-          String,
-          ({Map<DateTime, HabitCompletionType> outcomes, Set<DateTime> closed})
-        >{};
+    final held = <String, GoalHabitRecorded>{};
     for (final habitId in habitIds) {
       final definition = await _journalDb.getHabitById(habitId);
       final entries = await _journalDb
@@ -185,6 +175,7 @@ class GoalRepository {
                 ))
               GoalWindow.dayUtc(day),
         },
+        isMedicine: definition?.isMedicine ?? false,
       );
     }
     return held;

@@ -396,7 +396,7 @@ void main() {
       final ranges = <String, (DateTime, DateTime)>{};
       stubHabits({
         'walk': habitFlossing.copyWith(id: 'walk'),
-        'stretch': habitFlossing.copyWith(id: 'stretch'),
+        'stretch': habitFlossing.copyWith(id: 'stretch', isMedicine: true),
       });
       stubCompletions(
         ranges: ranges,
@@ -430,6 +430,8 @@ void main() {
         DateTime.utc(2026, 8, 16): HabitCompletionType.skip,
       });
       expect(held['stretch']!.outcomes, isEmpty);
+      expect(held['walk']!.isMedicine, isFalse);
+      expect(held['stretch']!.isMedicine, isTrue);
       // Both run on every day asked for.
       expect(held['walk']!.closed, isEmpty);
       expect(held['stretch']!.closed, isEmpty);

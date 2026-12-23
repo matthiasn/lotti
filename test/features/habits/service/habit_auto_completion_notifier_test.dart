@@ -36,11 +36,13 @@ void main() {
     String reason = 'Steps · 7412',
     DateTime? day,
     bool notify = true,
+    bool isMedicine = false,
   }) {
     final habit = habitFlossing.copyWith(
       id: id,
       name: name,
       autoCompleteNotify: notify,
+      isMedicine: isMedicine,
     );
     final data = HabitCompletionData(
       dateFrom: now,
@@ -146,6 +148,27 @@ void main() {
     expect(row.habitIds, ['walk', 'water', 'meds']);
     expect(row.title, '3 habits checked off automatically');
     expect(row.body, 'Walk, Drink water, Take medication');
+  });
+
+  test('a medicine is counted, never named: alone or beside habits', () {
+    run((async) {
+      completions.add(
+        completion(id: 'meds', name: 'Take Ramipril', isMedicine: true),
+      );
+      async.elapse(const Duration(seconds: 4));
+      completions
+        ..add(completion(id: 'walk', name: 'Walk'))
+        ..add(
+          completion(id: 'meds', name: 'Take Ramipril', isMedicine: true),
+        );
+      async.elapse(const Duration(seconds: 4));
+    });
+    final [alone, beside] = rows();
+    expect(alone.title, '1 habit checked off automatically');
+    expect(alone.body, 'Open Lotti to see what it is for.');
+    expect(beside.title, '2 habits checked off automatically');
+    expect(beside.body, 'Walk');
+    expect(beside.habitIds, ['walk', 'meds']);
   });
 
   test('the window is measured from the first completion, not the last', () {

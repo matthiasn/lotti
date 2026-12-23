@@ -359,6 +359,11 @@ sealed class EntityDefinition with _$EntityDefinition {
 
     /// The goal agent a promise serves; set together with `cue`.
     String? goalAgentId,
+
+    /// Whether this is a medicine: recorded as taken or skipped, without a
+    /// streak, and never named in a notification (ADR 0208). A build that
+    /// does not know the field drops it when it saves the habit.
+    @Default(false) bool isMedicine,
   }) = HabitDefinition;
 
   const factory dashboard({

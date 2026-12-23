@@ -10,6 +10,7 @@ import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/goals/evaluation/goal_progress_evaluator.dart';
+import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_measurable_capture_state.dart';
@@ -28,6 +29,7 @@ GoalProgressView buildGoalProgressView({
   required DateTime reference,
   int? historyDays,
   Map<String, String> habitNames = const {},
+  Set<String> medicineHabitIds = const {},
   Map<String, MeasurableDataType> measurableDefinitions = const {},
   Map<String, String> categoryNames = const {},
   Map<String, String> labelNames = const {},
@@ -74,6 +76,12 @@ GoalProgressView buildGoalProgressView({
     }
   }
 
+  // Judged on what the user does, like the status; a measurement it leaves
+  // out is marked, so that its own verdict is said beside it.
+  final actions = goalActionPart(criteria);
+  final judgedOn = const GoalProgressEvaluator()
+      .evaluate(actions, signals, reference)
+      .results;
   visit(criteria);
   final habits = [
     for (final habit in habitLeaves)
@@ -83,6 +91,7 @@ GoalProgressView buildGoalProgressView({
         reference: reference,
         today: today,
         habitNames: habitNames,
+        isMedicine: medicineHabitIds.contains(habit.habitId),
         historyDays: historyDays,
       ),
   ];
@@ -93,7 +102,7 @@ GoalProgressView buildGoalProgressView({
     GoalCriterionAtLeastCount() => [
       for (var offset = (historyDays ?? 7) - 1; offset >= 0; offset--)
         _criterionDayState(
-          criteria,
+          actions,
           signals,
           GoalWindow.dayUtc(today.subtract(Duration(days: offset))),
         ),
@@ -110,6 +119,7 @@ GoalProgressView buildGoalProgressView({
         projectedOnTrack:
             evaluation.results[metric.criterionId]?.projectedDaysToTarget !=
             null,
+        judgedApart: !judgedOn.containsKey(metric.criterionId),
       ),
     for (final measurable in measurableLeaves)
       _measurableProgressView(
@@ -175,7 +185,7 @@ GoalProgressView buildGoalProgressView({
       GoalCriterionAtLeastCount() => GoalCompositeRuleKind.atLeast,
       _ => null,
     },
-    requiredSuccesses: switch (criteria) {
+    requiredSuccesses: switch (actions) {
       GoalCriterionAtLeastCount(:final successes) => successes,
       GoalCriterionAllOf(criteria: final children) => children.length,
       GoalCriterionAnyOf() => 1,

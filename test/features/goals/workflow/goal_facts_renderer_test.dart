@@ -147,6 +147,7 @@ void main() {
     Map<String, Object?>? userVoiceHistory,
     int newCheckIns = 0,
     GoalBriefingLanguage? language,
+    Map<String, Object?>? habitDays,
   }) {
     final text = withClock(
       fixedClock,
@@ -167,6 +168,7 @@ void main() {
         userVoiceHistory: userVoiceHistory,
         newCheckInsSinceLastReport: newCheckIns,
         language: language,
+        habitDays: habitDays,
       ),
     );
     expect(
@@ -506,6 +508,75 @@ void main() {
     final steps = (evaluation['criterionResults'] as List).single;
     expect((steps as Map<String, dynamic>)['daysToRecover'], 2);
     expect(steps['bufferDays'], 1);
+  });
+
+  test('no combined percentage is given to quote: a result has its actual '
+      'and target, and readings have a section of their own', () {
+    Map<String, dynamic> evaluationOf(GoalCriterion? criteria) =>
+        renderedJson(criteria: criteria)['evaluation'] as Map<String, dynamic>;
+
+    final steps = evaluationOf(null);
+    expect(
+      (steps['criterionResults'] as List).single,
+      isNot(contains('ratio')),
+    );
+    expect(steps, isNot(contains('measurements')));
+
+    final readings =
+        evaluationOf(
+              const GoalCriterion.allOf(
+                criterionId: 'root',
+                criteria: [
+                  GoalCriterion.habit(
+                    criterionId: 'walk',
+                    habitId: 'walk',
+                    window: GoalWindow.rollingDays(count: 7),
+                    targetCount: 3,
+                  ),
+                  // Answers to the one result the facts fixture carries.
+                  GoalCriterion.metric(
+                    criterionId: 'steps',
+                    dataType: GoalHealthDataTypes.weight,
+                    window: GoalWindow.rollingDays(count: 7),
+                    aggregation: GoalAggregation.dailySumThenAverage,
+                    target: 90,
+                    direction: GoalDirection.atMost,
+                  ),
+                ],
+              ),
+            )['measurements']
+            as Map<String, dynamic>;
+    expect(
+      (readings['readings'] as List).single,
+      containsPair(
+        'verdict',
+        'offTarget',
+      ),
+    );
+  });
+
+  test('a medicine has no days to recover, and neither has its goal', () {
+    for (final isMedicine in [true, false]) {
+      final evaluation =
+          renderedJson(
+                wakeFacts: facts(deficit: 2),
+                habitDays: {
+                  'steps': {
+                    'title': 'Evening tablet',
+                    if (isMedicine) 'medicine': 'As prescribed.',
+                    'days': const <String, String>{},
+                  },
+                },
+              )['evaluation']
+              as Map<String, dynamic>;
+      final result = (evaluation['criterionResults'] as List).single;
+
+      expect(evaluation.containsKey('daysToRecover'), !isMedicine);
+      expect(
+        (result as Map<String, dynamic>).containsKey('daysToRecover'),
+        !isMedicine,
+      );
+    }
   });
 
   test('the criterion actual is quantized with the card display rule', () {

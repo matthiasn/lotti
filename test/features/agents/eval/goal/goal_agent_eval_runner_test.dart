@@ -38,7 +38,7 @@ void main() {
     List<Object?> now = const [],
     List<Object?> later = const [],
   }) => jsonEncode({
-    'status': 'insufficientData',
+    'status': 'onTrack',
     'oneLiner': currentPeriod,
     'report': {
       'tldr': tldr ?? currentPeriod,
@@ -1176,7 +1176,7 @@ void main() {
     test('complex health eval rejects an incomplete structured report', () {
       final scenario = scenarioById('gh_complex_latest_on_target');
       const incomplete =
-          '{"status":"insufficientData","oneLiner":"125/84 on target", '
+          '{"status":"onTrack","oneLiner":"125/84 on target", '
           '"report":{"nextActions":{"now":[],"later":[]}},'
           '"tldr":"129/94 improved to 125/84; rolling 127/89; weight 94 '
           'and average 95; two readings are sparse and logging complete."}';

@@ -86,6 +86,30 @@ void main() {
       });
     }
 
+    test('taking a medicine is marked so, and only with a routine', () {
+      expect(_parse(_full).routineIsMedicine, isFalse);
+      expect(
+        _parse({..._full, 'routine_is_medicine': 'yes'}).routineIsMedicine,
+        isFalse,
+      );
+      final tablet = _parse({..._full, 'routine_is_medicine': true});
+      expect(tablet.routineIsMedicine, isTrue);
+      // Kept when another part is changed, dropped when the user says so.
+      expect(tablet.copyWith(title: 'Dive').routineIsMedicine, isTrue);
+      expect(
+        tablet.copyWith(routineIsMedicine: false).routineIsMedicine,
+        isFalse,
+      );
+      expect(
+        _parse({
+          ..._full,
+          'routine': '',
+          'routine_is_medicine': true,
+        }).routineIsMedicine,
+        isFalse,
+      );
+    });
+
     test('a count without a name is no routine either', () {
       final proposal = _parse({..._full, 'routine': '  '});
       expect(proposal.hasRoutine, isFalse);

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/features/dashboards/ui/pages/measurables/measurables_page.dart';
+import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/habits/state/habit_editor_providers.dart';
 import 'package:lotti/features/habits/state/habit_settings_controller.dart';
 import 'package:lotti/features/habits/ui/pages/habit_editor_page.dart';
@@ -491,6 +492,22 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(savedHabit().autoCompleteNotify, isTrue);
       expect(beamedTo, '/settings/habits');
+    });
+
+    testWidgets('a habit can be marked as a medicine', (tester) async {
+      await pumpEditor(tester, habitId: ruledHabit.id);
+      final medicine = find.byKey(const Key('habit_medicine'));
+      await tester.ensureVisible(medicine);
+      await tester.tap(
+        find.descendant(
+          of: medicine,
+          matching: find.byType(DesignSystemToggle),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('habit-editor-primary')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(savedHabit().isMedicine, isTrue);
     });
 
     testWidgets('removing a signal saves a smaller rule', (tester) async {

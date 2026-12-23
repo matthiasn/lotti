@@ -14,7 +14,9 @@ import 'package:lotti/features/design_system/components/toasts/toast_messenger.d
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/ui/unified/goal_reading_words.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/habits/ui/habit_outcome_words.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -382,8 +384,11 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
                   else if (_status(habit) == _TodayStatus.done)
                     Semantics(
                       label:
-                          '${context.messages.completeHabitSuccessButton}: '
-                          '${habit.name}',
+                          '${habitOutcomeLabel(
+                            context.messages,
+                            HabitCompletionType.success,
+                            isMedicine: habit.isMedicine,
+                          )}: ${habit.name}',
                       child: Icon(
                         LottiIcons.confirmCircled,
                         key: ValueKey('goal-log-today-done-${habit.habitId}'),
@@ -394,9 +399,9 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
                   else
                     DesignSystemButton(
                       key: ValueKey('goal-log-today-mark-${habit.habitId}'),
-                      label: context.messages.goalHabitCheckOffAction,
+                      label: goalCheckOffLabel(context.messages, habit),
                       semanticsLabel:
-                          '${context.messages.goalHabitCheckOffAction}: '
+                          '${goalCheckOffLabel(context.messages, habit)}: '
                           '${habit.name}',
                       onPressed: _saving.contains(habit.habitId)
                           ? null
@@ -414,7 +419,7 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      metric.name,
+                      goalMetricName(context.messages, metric),
                       style: tokens.typography.styles.body.bodyMedium.copyWith(
                         color: tokens.colors.text.mediumEmphasis,
                       ),

@@ -41,6 +41,7 @@ void main() {
     // empty reply standing in for silence, and the ad rule's "no fresh active
     // ad" spelled out.
     expect(goalAgentSystemPrompt.length, lessThan(4300));
+    expect(goalAgentSystemPrompt, contains('or quote attainment'));
     expect(
       goalAgentSystemPrompt,
       contains(

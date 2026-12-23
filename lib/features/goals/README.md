@@ -49,6 +49,10 @@ synced-signal dispatcher, `service/` transactional goal creation, and
 agent runtime (merged in `app_bootstrap.dart`). Persistence entities live
 on `AgentDomainEntity` (`goalSpecVersion`/`goalSpecHead`/`goalProgress`/
 `goalNudge`) with `GoalSpecValidator` gating every decode path.
+The status is about what the user does. Weight and blood pressure have a verdict
+of their own beside it, and a habit marked as a medicine is taken or skipped,
+without streaks
+([ADR 0208](../../../docs/adr/0208-measurements-apart-from-actions.md)).
 Each goal-progress period retains one `GoalCriterionProgress` result per stable
 criterion id, so multi-dimensional goals remain accountable beneath the
 composite health result. Subjective daily ratings are deliberately not written
@@ -102,7 +106,7 @@ pushed phone page or the shared desktop side sheet over the page (the §4b detai
 dashboard: full-width hero stack of This-week + timestamped Agent's read —
 the read carrying its automation controls; the agent's cost sits in Agent
 internals — Habits and
-Signals sections, and a goal-scoped completion-rate chart). Agent replies retain their Markdown
+Signals sections, and a completion-rate chart for a goal that is one habit). Agent replies retain their Markdown
 structure, while long replies start compact and can be expanded in place.
 The detail grid follows each habit's authored day, rolling, week, or month
 window and can record success, skip, miss, or clear on any day inside the
@@ -199,8 +203,8 @@ health-linked habit check-off is a separate, deliberate follow-up).
 Blood-pressure and weight headers quote the latest reading while their
 verdicts stay on the rolling-average target. When today's latest sample meets
 its target, the card celebrates that today's logging is on target even if the
-rolling average still needs recovery; an over-target rolling average remains
-actionable when today has not been measured. Agent FACTS carry the newest 100
+rolling average is above it; otherwise the card shows the average's own verdict.
+Agent FACTS carry the newest 100
 exact samples per supported health criterion plus total and omitted counts,
 anchored to the same evaluation instant as the rolling aggregate. The latest
 sample also carries today's completion state and its direction since the

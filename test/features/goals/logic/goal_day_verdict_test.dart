@@ -165,6 +165,30 @@ void main() {
       );
     });
 
+    test('a measurement judged apart is neither met nor evidence', () {
+      GoalProgressView progressOn(num habitValue) => GoalProgressView(
+        today: today,
+        habits: [
+          habit('gym', [GoalProgressDay(day: today, value: habitValue)]),
+        ],
+        metrics: [
+          GoalMetricProgressView(
+            name: 'Systolic',
+            target: 130,
+            direction: GoalDirection.atMost,
+            judgedApart: true,
+            days: [GoalProgressDay(day: today, value: 142)],
+          ),
+        ],
+      );
+
+      // A high reading does not turn a day done into a mixed one, and a
+      // reading alone says nothing about what was done.
+      expect(suggestedDayVerdict(progressOn(1), today), DayVerdict.met);
+      expect(suggestedDayVerdict(progressOn(0), today), isNull);
+      expect(goalDayOutcome(progressOn(1), today).total, 1);
+    });
+
     test('an at-most metric is met by staying under its target', () {
       final progress = GoalProgressView(
         today: today,

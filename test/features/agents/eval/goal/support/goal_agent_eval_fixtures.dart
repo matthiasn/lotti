@@ -12,6 +12,9 @@ library;
 import 'dart:convert';
 
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
+import 'package:lotti/features/goals/workflow/goal_habit_done_proposal.dart';
+import 'package:lotti/features/goals/workflow/goal_measurement_facts.dart';
 
 /// Reference "today" for every scenario: Saturday 2026-08-08.
 final goalEvalReference = DateTime.utc(2026, 8, 8);
@@ -127,22 +130,11 @@ const List<Map<String, Object>> complexHealthWeightObservations = [
 const complexHealthSystolicAverage = 127;
 const complexHealthDiastolicAverage = 89;
 const complexHealthWeightAverage = 95;
-const double complexHealthAttainment =
-    (1 +
-        1 +
-        1 +
-        125 / complexHealthSystolicAverage +
-        85 / complexHealthDiastolicAverage +
-        88 / complexHealthWeightAverage) /
-    6;
-const double complexHealthHabitDueAttainment =
-    (1 +
-        6 / 7 +
-        1 +
-        125 / complexHealthSystolicAverage +
-        85 / complexHealthDiastolicAverage +
-        88 / complexHealthWeightAverage) /
-    6;
+
+/// The status is judged on the three habits; the readings are said apart
+/// (ADR 0208).
+const double complexHealthAttainment = 1;
+const double complexHealthHabitDueAttainment = (1 + 6 / 7 + 1) / 3;
 
 /// Formats the production-shaped FACTS block for the richer health eval.
 ///
@@ -151,7 +143,12 @@ const double complexHealthHabitDueAttainment =
 /// claim which day was missed, so the model must name the lag without
 /// inventing that today's dose is due. The complete case preserves the
 /// 5/7-measurement, 7/7-medication and 3/7-weighing history.
-String buildComplexHealthFacts({bool bpMedsBehind = false}) {
+///
+/// [userMessage] is one that waits for an answer.
+String buildComplexHealthFacts({
+  bool bpMedsBehind = false,
+  String? userMessage,
+}) {
   final referenceDayPrefix = complexHealthEvalReference
       .toIso8601String()
       .substring(0, 10);
@@ -165,7 +162,6 @@ String buildComplexHealthFacts({bool bpMedsBehind = false}) {
     'criterionId': criterionId,
     'actual': actual,
     'target': target,
-    'ratio': actual / target,
     'satisfied': actual >= target,
     'sampleCount': actual,
     'daysToRecover': daysToRecover ?? (actual >= target ? 0 : target - actual),
@@ -218,7 +214,6 @@ String buildComplexHealthFacts({bool bpMedsBehind = false}) {
     'criterionId': criterionId,
     'actual': actual,
     'target': target,
-    'ratio': target / actual,
     'satisfied': actual <= target,
     'sampleCount': observations.length,
     'healthSeries': healthSeries(
@@ -293,6 +288,19 @@ String buildComplexHealthFacts({bool bpMedsBehind = false}) {
         ],
       },
     },
+    // Without the days the catalog's lagging case must not name: which dose
+    // was missed is not something its FACTS claim.
+    if (!bpMedsBehind)
+      'habitDays': {
+        'habit-bp-meds': {
+          'title': 'BP meds',
+          'medicine': goalMedicinePolicy,
+          'days': {
+            for (var day = 13; day >= 10; day--)
+              '2026-08-$day': GoalHabitDayStatus.done,
+          },
+        },
+      },
     'evaluation': {
       'referenceIsCurrentDay': true,
       'todayGuidance': {
@@ -334,12 +342,41 @@ String buildComplexHealthFacts({bool bpMedsBehind = false}) {
           observations: complexHealthWeightObservations,
         ),
       ],
+      'measurements': {
+        'policy': goalMeasurementPolicy,
+        'readings': [
+          for (final (criterionId, average, target, days) in [
+            (
+              'health-blood-pressure-systolic',
+              complexHealthSystolicAverage,
+              125,
+              2,
+            ),
+            (
+              'health-blood-pressure-diastolic',
+              complexHealthDiastolicAverage,
+              85,
+              2,
+            ),
+            ('health-weight', complexHealthWeightAverage, 88, 3),
+          ])
+            {
+              'criterionId': criterionId,
+              'verdict': GoalReadingVerdict.few.name,
+              'average': average,
+              'target': target,
+              'direction': GoalDirection.atMost.name,
+              'daysWithReadings': days,
+              'windowDaysSoFar': 7,
+            },
+        ],
+      },
       'reference': complexHealthEvalReference.toIso8601String(),
       'attainment': bpMedsBehind
           ? complexHealthHabitDueAttainment
           : complexHealthAttainment,
-      'trackStatus': GoalTrackStatus.insufficientData.name,
-      'dataCoverage': 2 / 7,
+      'trackStatus': GoalTrackStatus.onTrack.name,
+      'dataCoverage': 1,
       'onTrackByTrend': false,
       'trendWorsening3PlusDays': false,
       'priorPeriodAttainments': const <double>[],
@@ -356,7 +393,7 @@ String buildComplexHealthFacts({bool bpMedsBehind = false}) {
     'personaTone': {
       'default': 'gently humorous, never shaming',
     },
-    'unansweredUserMessages': const <String>[],
+    'unansweredUserMessages': [?userMessage],
     'observations': const <Map<String, Object>>[],
   });
 }

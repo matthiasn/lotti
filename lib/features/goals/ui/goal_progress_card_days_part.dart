@@ -156,7 +156,7 @@ class _HabitProgressRowState extends State<_HabitProgressRow> {
     // flattened by repetition. A habit that is AT its rate says nothing here:
     // the header already reads "On track", and the cryptic "at rate" beside
     // the reliability tail read as part of that figure.
-    final note = habit.deficit == 0
+    final note = habit.deficit == 0 || habit.isMedicine
         ? null
         : context.messages.goalDaysToRecover(habit.deficit);
     // NO cadence line at all: the corner block now carries count, target AND
@@ -185,6 +185,7 @@ class _HabitProgressRowState extends State<_HabitProgressRow> {
             _ProgressDayCell(
               day: activeDays[index],
               habitId: habit.habitId,
+              isMedicine: habit.isMedicine,
               today: DateUtils.isSameDay(
                 activeDays[index].day,
                 widget.today,
@@ -200,7 +201,8 @@ class _HabitProgressRowState extends State<_HabitProgressRow> {
               // weeks before the window.
               agingOut:
                   index == _windowStartIndex(habit, activeDays) &&
-                  habit.oldestSuccessAgesOutTonight,
+                  habit.oldestSuccessAgesOutTonight &&
+                  !habit.isMedicine,
               saving: _savingDay == activeDays[index].day,
               enabled: !activeDays[index].day.isAfter(widget.today),
               onOutcomeSelected: widget.onOutcomeSelected == null
@@ -330,9 +332,9 @@ class _HabitProgressRowState extends State<_HabitProgressRow> {
                 ),
                 trailing: DesignSystemButton(
                   key: ValueKey('goal-habit-checkoff-${habit.habitId}'),
-                  label: context.messages.goalHabitCheckOffAction,
+                  label: goalCheckOffLabel(context.messages, habit),
                   semanticsLabel:
-                      '${context.messages.goalHabitCheckOffAction}: '
+                      '${goalCheckOffLabel(context.messages, habit)}: '
                       '${habit.name}',
                   onPressed: _savingDay != null
                       ? null
@@ -366,6 +368,7 @@ class _ProgressDayCell extends StatelessWidget {
   const new({
     required this.day,
     required this.habitId,
+    required this.isMedicine,
     required this.agingOut,
     required this.saving,
     required this.enabled,
@@ -376,6 +379,7 @@ class _ProgressDayCell extends StatelessWidget {
 
   final GoalProgressDay day;
   final String habitId;
+  final bool isMedicine;
 
   /// Whether this is the current day. Empty and unjudged, it draws as the
   /// dashed unresolved outline rather than a past day's neutral fill.
@@ -455,14 +459,11 @@ class _ProgressDayCell extends StatelessWidget {
     // year is noise in a week view.
     final date = DateFormat.yMMMd(locale).format(day.day);
     final menuDate = DateFormat.MMMEd(locale).format(day.day);
-    final measured = switch (completionType) {
-      HabitCompletionType.success =>
-        context.messages.completeHabitSuccessButton,
-      HabitCompletionType.skip => context.messages.completeHabitSkipButton,
-      HabitCompletionType.fail => context.messages.completeHabitFailButton,
-      HabitCompletionType.open ||
-      null => context.messages.goalProgressHabitDayNoEntry,
-    };
+    final measured = habitOutcomeLabel(
+      context.messages,
+      completionType,
+      isMedicine: isMedicine,
+    );
     // Spoken and hovered as the verdict where one stands, the measurement
     // otherwise — the cell must say what it shows. The ages-out fact rides
     // along: the square has no room to draw it.
@@ -502,6 +503,7 @@ class _ProgressDayCell extends StatelessWidget {
         key: ValueKey('goal-habit-day-$habitId-$dayKey'),
         child: _HabitDayOutcomeMenu(
           enabled: enabled && !saving,
+          isMedicine: isMedicine,
           currentOutcome: completionType,
           headerKey: ValueKey('goal-habit-day-date-$habitId-$dayKey'),
           menuDate: menuDate,
@@ -525,12 +527,13 @@ class _ProgressDayCell extends StatelessWidget {
 /// The goal-details quick picker for one habit day.
 ///
 /// This stays intentionally smaller than the full habit-recording dialog: a
-/// date header and four immediate actions. The old Material popup left its
+/// date header and four immediate actions, three for a medicine. The old Material popup left its
 /// last hover band above the rounded bottom edge; the design-system menu uses
 /// one clipped, edge-to-edge surface so the highlight follows both corners.
 class _HabitDayOutcomeMenu extends StatefulWidget {
   const new({
     required this.enabled,
+    required this.isMedicine,
     required this.currentOutcome,
     required this.headerKey,
     required this.menuDate,
@@ -541,6 +544,7 @@ class _HabitDayOutcomeMenu extends StatefulWidget {
   });
 
   final bool enabled;
+  final bool isMedicine;
   final HabitCompletionType? currentOutcome;
   final Key headerKey;
   final String menuDate;
@@ -594,7 +598,11 @@ class _HabitDayOutcomeMenuState extends State<_HabitDayOutcomeMenu> {
           items: [
             DesignSystemContextMenuItem(
               key: const ValueKey('goal-habit-day-success'),
-              label: context.messages.completeHabitSuccessButton,
+              label: habitOutcomeLabel(
+                context.messages,
+                HabitCompletionType.success,
+                isMedicine: widget.isMedicine,
+              ),
               icon: LottiIcons.confirm,
               iconColor: tokens.colors.alert.success.ink,
               isSelected: _isSelected(HabitCompletionType.success),
@@ -602,20 +610,25 @@ class _HabitDayOutcomeMenuState extends State<_HabitDayOutcomeMenu> {
             ),
             DesignSystemContextMenuItem(
               key: const ValueKey('goal-habit-day-skipped'),
-              label: context.messages.completeHabitSkipButton,
+              label: habitOutcomeLabel(
+                context.messages,
+                HabitCompletionType.skip,
+                isMedicine: widget.isMedicine,
+              ),
               icon: LottiIcons.remove,
               iconColor: tokens.colors.text.mediumEmphasis,
               isSelected: _isSelected(HabitCompletionType.skip),
               onTap: () => _select(HabitCompletionType.skip),
             ),
-            DesignSystemContextMenuItem(
-              key: const ValueKey('goal-habit-day-missed'),
-              label: context.messages.completeHabitFailButton,
-              icon: LottiIcons.close,
-              iconColor: tokens.colors.alert.error.ink,
-              isSelected: _isSelected(HabitCompletionType.fail),
-              onTap: () => _select(HabitCompletionType.fail),
-            ),
+            if (!widget.isMedicine)
+              DesignSystemContextMenuItem(
+                key: const ValueKey('goal-habit-day-missed'),
+                label: context.messages.completeHabitFailButton,
+                icon: LottiIcons.close,
+                iconColor: tokens.colors.alert.error.ink,
+                isSelected: _isSelected(HabitCompletionType.fail),
+                onTap: () => _select(HabitCompletionType.fail),
+              ),
             DesignSystemContextMenuItem(
               key: const ValueKey('goal-habit-day-none'),
               label: context.messages.goalProgressHabitDayNoEntry,

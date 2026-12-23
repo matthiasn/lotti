@@ -767,6 +767,39 @@ void main() {
     });
   });
 
+  group('a medicine', () {
+    final tablet = habitFlossing.copyWith(isMedicine: true);
+    setUp(() {
+      when(
+        () => mockCacheService.getHabitById(habitFlossing.id),
+      ).thenReturn(tablet);
+    });
+
+    testWidgets('swiped left is skipped, never missed', (tester) async {
+      await pumpRow(tester, habit: tablet);
+      final row = find.byKey(ValueKey<String>('habit-swipe-${tablet.id}'));
+      final gesture = await tester.startGesture(tester.getCenter(row));
+      await gesture.moveBy(const Offset(-40, 0));
+      await gesture.moveBy(const Offset(-200, 0));
+      await tester.pump();
+      expect(find.text('Skipped'), findsOneWidget);
+      expect(find.text('Missed'), findsNothing);
+      await gesture.moveBy(const Offset(-400, 0));
+      await gesture.up();
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(captureCompletionData().completionType, HabitCompletionType.skip);
+    });
+
+    testWidgets('shows no streak', (tester) async {
+      await pumpRow(tester, habit: tablet, currentStreak: 12);
+      expect(find.text('12'), findsNothing);
+      expect(find.byType(DayMarkStrip), findsNothing);
+    });
+  });
+
   group('auto-completed row', () {
     testWidgets('shows the auto pill and the signal caption', (tester) async {
       await pumpRow(

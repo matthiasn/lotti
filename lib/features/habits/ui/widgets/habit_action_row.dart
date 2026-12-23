@@ -13,6 +13,7 @@ import 'package:lotti/features/design_system/components/lists/design_system_swip
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
+import 'package:lotti/features/habits/ui/habit_outcome_words.dart';
 import 'package:lotti/features/habits/ui/pages/habit_editor_launcher.dart';
 import 'package:lotti/features/habits/ui/sheets/habit_completion_sheet.dart';
 import 'package:lotti/get_it.dart';
@@ -202,7 +203,8 @@ class _HabitActionRowState extends ConsumerState<HabitActionRow>
 
   /// Records a one-tap completion for *today* with [completionType] and no
   /// comment — the fast path shared by the trailing check button (success) and
-  /// the horizontal swipe gestures (success / fail). The detailed dialog (date,
+  /// the horizontal swipe gestures ([habitOutcomes]'
+  /// first and last). The detailed dialog (date,
   /// comment, linked dashboard) stays one tap away on the row body.
   ///
   /// Confirms with a brief outcome SnackBar so the action is acknowledged
@@ -294,6 +296,10 @@ class _HabitActionRowState extends ConsumerState<HabitActionRow>
 
     final tokens = context.designTokens;
     final messages = context.messages;
+    // The swipe away from done: missed, or skipped for a medicine (ADR 0208).
+    final otherOutcome = habitOutcomes(
+      isMedicine: habitDefinition.isMedicine,
+    ).last;
     final doneColor = habitCompletionColor(HabitCompletionType.success);
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
@@ -349,19 +355,27 @@ class _HabitActionRowState extends ConsumerState<HabitActionRow>
                 color: habitCompletionColor(HabitCompletionType.success),
                 foregroundColor: tokens.colors.text.highEmphasis,
                 icon: LottiIcons.confirmCircled,
-                label: messages.completeHabitSuccessButton,
+                label: habitOutcomeLabel(
+                  messages,
+                  HabitCompletionType.success,
+                  isMedicine: habitDefinition.isMedicine,
+                ),
               ),
               secondaryBackground: DesignSystemSwipeActionBackground(
                 alignment: Alignment.centerRight,
-                color: habitCompletionColor(HabitCompletionType.fail),
+                color: habitCompletionColor(otherOutcome),
                 foregroundColor: tokens.colors.text.highEmphasis,
                 icon: LottiIcons.closeCircled,
-                label: messages.completeHabitFailButton,
+                label: habitOutcomeLabel(
+                  messages,
+                  otherOutcome,
+                  isMedicine: habitDefinition.isMedicine,
+                ),
               ),
               confirmDismiss: (direction) async {
                 final completionType = direction == DismissDirection.startToEnd
                     ? HabitCompletionType.success
-                    : HabitCompletionType.fail;
+                    : otherOutcome;
                 await _recordQuickCompletion(completionType, habitDefinition);
                 // Record, then snap back — the row reflects the new state via its
                 // host's state; it is never removed from the list.
@@ -373,7 +387,9 @@ class _HabitActionRowState extends ConsumerState<HabitActionRow>
                 autoCompleted: widget.autoCompleted,
                 autoCompleteReason: widget.autoCompleteReason,
                 autoCompletedAt: widget.autoCompletedAt,
-                currentStreak: widget.currentStreak,
+                currentStreak: habitDefinition.isMedicine
+                    ? 0
+                    : widget.currentStreak,
                 doneColor: doneColor,
                 celebrate: celebrate,
                 history: widget.history,

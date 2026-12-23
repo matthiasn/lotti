@@ -245,6 +245,8 @@ class HabitSettingsController extends Notifier<HabitSettingsState> {
       private: private,
       active: active,
       priority: priority,
+      isMedicine:
+          formData['medicine'] as bool? ?? state.habitDefinition.isMedicine,
       // The edit's own time, which the editor shows back as last modified.
       updatedAt: clock.now(),
     );

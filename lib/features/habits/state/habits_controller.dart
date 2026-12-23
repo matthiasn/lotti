@@ -286,7 +286,8 @@ class HabitsController extends Notifier<HabitsState> {
     final habitSuccessDays = <String, Set<String>>{};
 
     for (final item in _habitCompletions) {
-      if (_habitDefinitionsMap.containsKey(item.habitId) &&
+      // No streak is counted for a medicine (ADR 0208).
+      if (_habitDefinitionsMap[item.habitId]?.isMedicine == false &&
           item.completionType == HabitCompletionType.success) {
         final day = item.dateFrom.ymd;
         habitSuccessDays.putIfAbsent(item.habitId, () => <String>{}).add(day);

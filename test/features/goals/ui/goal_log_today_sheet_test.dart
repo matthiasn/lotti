@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/habit_completion_record.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
@@ -31,13 +32,17 @@ void main() {
     completionService = MockGoalHabitCompletionService();
   });
 
-  GoalProgressView progress({int measureValueToday = 0}) => GoalProgressView(
+  GoalProgressView progress({
+    int measureValueToday = 0,
+    bool isMedicine = false,
+  }) => GoalProgressView(
     today: today,
     habits: [
       GoalHabitProgressView(
         habitId: 'measure',
         name: 'Measure Blood Pressure',
         targetCount: 5,
+        isMedicine: isMedicine,
         days: [
           for (var offset = 6; offset >= 0; offset--)
             GoalProgressDay(
@@ -73,6 +78,7 @@ void main() {
   Future<void> pumpSheet(
     WidgetTester tester, {
     int measureValueToday = 0,
+    bool isMedicine = false,
     GoalRowWrite? onWrite,
   }) async {
     await tester.pumpWidget(
@@ -80,7 +86,10 @@ void main() {
         Scaffold(
           body: GoalLogTodaySheet(
             agentId: 'goal-1',
-            progress: progress(measureValueToday: measureValueToday),
+            progress: progress(
+              measureValueToday: measureValueToday,
+              isMedicine: isMedicine,
+            ),
             onWrite: onWrite,
           ),
         ),
@@ -385,6 +394,22 @@ void main() {
     await tester.pump(const Duration(hours: 25));
     await tester.pumpAndSettle();
     expect(find.byType(GoalLogTodaySheet), findsNothing);
+  });
+
+  testWidgets('a medicine is recorded as taken', (tester) async {
+    await pumpSheet(tester, isMedicine: true);
+    expect(
+      find.bySemanticsLabel('Taken: Measure Blood Pressure'),
+      findsOneWidget,
+    );
+    expect(find.text('Mark done'), findsNothing);
+
+    await pumpSheet(tester, isMedicine: true, measureValueToday: 1);
+    expect(
+      find.bySemanticsLabel('Taken: Measure Blood Pressure'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(DesignSystemButton, 'Taken'), findsNothing);
   });
 
   testWidgets('a habit already completed today opens as done', (tester) async {

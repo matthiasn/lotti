@@ -240,6 +240,17 @@ void main() {
     direction: direction,
   );
 
+  for (final isMedicine in [true, false]) {
+    test('the routine is written as a medicine: $isMedicine', () async {
+      await accept(_proposal.copyWith(routineIsMedicine: isMedicine));
+
+      final habit = verify(
+        () => persistence.upsertEntityDefinition(captureAny()),
+      ).captured.whereType<HabitDefinition>().first;
+      expect(habit.isMedicine, isMedicine);
+    });
+  }
+
   test('a target is counted beside the routine, in a shape the goal form '
       'can edit', () async {
     await accept(

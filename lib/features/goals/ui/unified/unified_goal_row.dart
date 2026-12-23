@@ -7,6 +7,7 @@ import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_health_direction.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
+import 'package:lotti/features/goals/ui/unified/goal_reading_words.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -75,26 +76,30 @@ class UnifiedGoalRow extends ConsumerWidget {
             ? status != UnifiedGoalStatus.onTrack &&
                   status != UnifiedGoalStatus.noData
             : !(status == UnifiedGoalStatus.noData && hasStanding));
+    final progress = count != null || health?.spec == null
+        ? null
+        : ref
+              .watch(
+                goalAgentProgressViewForSpanProvider(
+                  goalHomeProgressRequest(agentId),
+                ),
+              )
+              .value;
     // Beside a count the slots already say what is left to do.
-    final recoveryHint = switch (health?.deficit) {
-      final int deficit when deficit > 0 && count == null =>
-        messages.goalDaysToRecover(deficit),
-      _ => null,
-    };
+    final recoveryHint = count != null
+        ? null
+        : goalRecoveryHint(
+            messages,
+            deficit: health?.deficit,
+            progress: progress,
+          );
+    final readingHint = goalReadingHint(messages, progress);
     final summary = status == null || count != null
         ? null
         : unifiedGoalSummary(
             messages,
             status: status,
-            progress: health?.spec == null
-                ? null
-                : ref
-                      .watch(
-                        goalAgentProgressViewForSpanProvider(
-                          goalHomeProgressRequest(agentId),
-                        ),
-                      )
-                      .value,
+            progress: progress,
             oneLiner: health?.reportOneLiner,
           );
     final title = health?.spec?.title ?? identity.displayName;
@@ -129,7 +134,11 @@ class UnifiedGoalRow extends ConsumerWidget {
           openToday: home?.openHabits.isNotEmpty ?? false,
         ),
       if (showMark)
-        UnifiedGoalStatusMark(status: status, recoveryHint: recoveryHint),
+        UnifiedGoalStatusMark(
+          status: status,
+          recoveryHint: recoveryHint,
+          readingHint: readingHint,
+        ),
       if (failed)
         Text(
           messages.goalDetailHealthUnavailable,
@@ -150,7 +159,12 @@ class UnifiedGoalRow extends ConsumerWidget {
       title,
       ?countLabel,
       if (showMark)
-        unifiedGoalStatusText(messages, status, recoveryHint: recoveryHint),
+        unifiedGoalStatusText(
+          messages,
+          status,
+          recoveryHint: recoveryHint,
+          readingHint: readingHint,
+        ),
       if (failed) messages.goalDetailHealthUnavailable,
       if (count == null)
         if (health?.direction case final direction?)

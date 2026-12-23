@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 
 part 'goal_criterion.freezed.dart';
@@ -258,3 +259,32 @@ Set<String> goalCriterionMetricDataTypes(GoalCriterion criterion) =>
       GoalCriterionCheckInTime() ||
       GoalCriterionUnsupported() => const {},
     };
+
+/// Whether [criterion] is a reading of the body — a blood pressure, a weight —
+/// rather than something the user does. A reading can be above target after a
+/// week in which everything asked was done, so it is judged apart (ADR 0208).
+///
+/// Read from the health type, not stored: goals that exist already get it
+/// without a migration, and every device agrees on it.
+bool isGoalMeasurement(GoalCriterion criterion) =>
+    criterion is GoalCriterionMetric &&
+    GoalHealthDataTypes.supported.contains(criterion.dataType);
+
+/// The part of [criterion] that answers "did I do my part?": the tree without
+/// the measurements every one of which is also required.
+///
+/// Only an `allOf` gives its measurements up. "Any of" and "at least N of" are
+/// rules the user chose over what they listed, and taking a reading out would
+/// change the rule. A goal of measurements alone is returned whole: there is
+/// nothing else to judge it on.
+GoalCriterion goalActionPart(GoalCriterion criterion) =>
+    _withoutMeasurements(criterion) ?? criterion;
+
+GoalCriterion? _withoutMeasurements(GoalCriterion criterion) {
+  if (isGoalMeasurement(criterion)) return null;
+  if (criterion is! GoalCriterionAllOf) return criterion;
+  final kept = [
+    for (final child in criterion.criteria) ?_withoutMeasurements(child),
+  ];
+  return kept.isEmpty ? null : criterion.copyWith(criteria: kept);
+}

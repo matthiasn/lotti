@@ -65,12 +65,15 @@ Future<GoalProgressView?> _progressView(
   collect(spec.criteria);
   final db = ref.watch(journalDbProvider);
   final names = <String, String>{};
+  final medicineHabitIds = <String>{};
   final measurableDefinitions = <String, MeasurableDataType>{};
   final categoryNames = <String, String>{};
   final labelNames = <String, String>{};
   for (final habitId in habitIds) {
     final habit = await db.getHabitById(habitId);
-    if (habit != null) names[habitId] = habit.name;
+    if (habit == null) continue;
+    names[habitId] = habit.name;
+    if (habit.isMedicine) medicineHabitIds.add(habitId);
   }
   final measurableIds = <String>{};
   final categoryIds = <String>{};
@@ -142,6 +145,7 @@ Future<GoalProgressView?> _progressView(
     reference: reference,
     historyDays: historyDays,
     habitNames: names,
+    medicineHabitIds: medicineHabitIds,
     measurableDefinitions: measurableDefinitions,
     categoryNames: categoryNames,
     labelNames: labelNames,

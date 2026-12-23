@@ -23,12 +23,15 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/components/tooltips/ds_tooltip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
 import 'package:lotti/features/goals/logic/goal_aggregate_rounding.dart';
 import 'package:lotti/features/goals/logic/goal_metric_series.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_day_marks.dart';
+import 'package:lotti/features/goals/ui/unified/goal_reading_words.dart';
+import 'package:lotti/features/habits/ui/habit_outcome_words.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/widgets/charts/time_series_utils.dart';
@@ -42,6 +45,7 @@ import 'package:material_ui/material_ui.dart';
 
 part 'goal_progress_card_days_part.dart';
 part 'goal_progress_card_dimensions_part.dart';
+part 'goal_progress_card_readings_part.dart';
 part 'goal_progress_card_series_part.dart';
 
 /// Formats an aggregate for display at a precision the number can actually
@@ -255,12 +259,13 @@ class GoalThisWeekCard extends StatelessWidget {
           (day) => DateUtils.isSameDay(day.day, yesterday) && day.hasValue,
         ),
       for (final metric in progress.metrics)
-        metric.days.any(
-          (day) =>
-              // The shared per-day policy, so this tally cannot disagree with
-              // the reflection sheet the strip above it opens.
-              DateUtils.isSameDay(day.day, yesterday) && metric.dayMark(day),
-        ),
+        if (!metric.judgedApart)
+          metric.days.any(
+            (day) =>
+                // The shared per-day policy, so this tally cannot disagree with
+                // the reflection sheet the strip above it opens.
+                DateUtils.isSameDay(day.day, yesterday) && metric.dayMark(day),
+          ),
     ].where((met) => met).length;
     final required = progress.requiredSuccesses ?? progress.dimensionCount;
     return DesignSystemSectionCard(
@@ -347,11 +352,16 @@ class GoalThisWeekCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: Text(
-                context.messages.goalCompositeProgressSummary(
-                  metYesterday,
-                  progress.dimensionCount,
-                  required,
-                ),
+                progress.compositeRule == GoalCompositeRuleKind.all
+                    ? context.messages.goalDaysActionsSummary(
+                        metYesterday,
+                        progress.actionCount,
+                      )
+                    : context.messages.goalCompositeProgressSummary(
+                        metYesterday,
+                        progress.dimensionCount,
+                        required,
+                      ),
                 textAlign: TextAlign.center,
                 style: tokens.typography.styles.body.bodySmall.copyWith(
                   color: tokens.colors.text.mediumEmphasis,

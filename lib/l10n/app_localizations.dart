@@ -14409,6 +14409,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 check-in} other{{count} check-ins}}'**
   String goalDayCheckInCount(int count);
 
+  /// No description provided for @goalDaysActionsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday: {met} of {total} done.'**
+  String goalDaysActionsSummary(int met, int total);
+
   /// Rolling-window goal behind target: days-to-recovery (creditable days needed).
   ///
   /// In en, this message translates to:
@@ -15696,6 +15702,60 @@ abstract class AppLocalizations {
   /// **'Dismiss the question'**
   String get goalQuestionDismiss;
 
+  /// No description provided for @goalReadingAboveTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Above target'**
+  String get goalReadingAboveTarget;
+
+  /// No description provided for @goalReadingAboveTargetNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: above target'**
+  String goalReadingAboveTargetNamed(String name);
+
+  /// The average of a body reading over its window, e.g. blood pressure
+  ///
+  /// In en, this message translates to:
+  /// **'{average} on average, from {count, plural, =1{1 day} other{{count} days}} of readings. Target: {target}.'**
+  String goalReadingAverage(String average, int count, String target);
+
+  /// No description provided for @goalReadingBelowTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Below target'**
+  String get goalReadingBelowTarget;
+
+  /// No description provided for @goalReadingBelowTargetNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: below target'**
+  String goalReadingBelowTargetNamed(String name);
+
+  /// No description provided for @goalReadingFew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}} of readings so far. A few more make a fair average.'**
+  String goalReadingFew(int count);
+
+  /// No description provided for @goalReadingFewNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: too few readings'**
+  String goalReadingFewNamed(String name);
+
+  /// No description provided for @goalReadingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No reading lately. The last one is from {date}.'**
+  String goalReadingNone(String date);
+
+  /// No description provided for @goalReadingOnTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'On target'**
+  String get goalReadingOnTarget;
+
   /// No description provided for @goalRecordOfferConflict.
   ///
   /// In en, this message translates to:
@@ -16811,6 +16871,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hold to log another day'**
   String get habitLogOtherDayHint;
+
+  /// No description provided for @habitMedicineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded as taken or skipped, without a streak. Notifications never name it.'**
+  String get habitMedicineDescription;
+
+  /// No description provided for @habitMedicineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a medicine'**
+  String get habitMedicineLabel;
+
+  /// No description provided for @habitMedicineOpenToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded today'**
+  String get habitMedicineOpenToday;
+
+  /// No description provided for @habitMedicineReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Lotti to see what it is for.'**
+  String get habitMedicineReminderBody;
+
+  /// Lock-screen title of a medicine reminder: must not say it is a medicine
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder from you'**
+  String get habitMedicineReminderTitle;
+
+  /// No description provided for @habitMedicineSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get habitMedicineSkipped;
+
+  /// No description provided for @habitMedicineSkippedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped today'**
+  String get habitMedicineSkippedToday;
+
+  /// No description provided for @habitMedicineSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get habitMedicineSource;
+
+  /// No description provided for @habitMedicineTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get habitMedicineTaken;
+
+  /// No description provided for @habitMedicineTakenToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken today'**
+  String get habitMedicineTakenToday;
 
   /// No description provided for @habitNotRecordedLabel.
   ///

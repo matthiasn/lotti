@@ -1589,6 +1589,37 @@ void main() {
       );
     });
 
+    test('a medicine reminder names neither the medicine nor that it is '
+        'one', () async {
+      final service = await buildHabitService();
+      await withClock(Clock.fixed(DateTime(2024, 12, 30, 6)), () async {
+        await service.scheduleHabitNotification(
+          habit(
+            schedule: HabitSchedule.daily(
+              requiredCompletions: 1,
+              alertAtTime: DateTime(2024, 1, 1, 7, 45),
+            ),
+          ).copyWith(
+            name: 'Ramipril',
+            description: '5 mg',
+            isMedicine: true,
+          ),
+        );
+      });
+
+      verify(
+        () => delegate.scheduleNotification(
+          title: 'A reminder from you',
+          body: 'Open Lotti to see what it is for.',
+          showOnMobile: true,
+          showOnDesktop: false,
+          notifyAt: any(named: 'notifyAt'),
+          notificationId: 'habit-1'.hashCode,
+          deepLink: '/habits',
+        ),
+      ).called(1);
+    });
+
     test(
       'daily schedule with alertAtTime delegates with the alert hour/minute',
       () async {

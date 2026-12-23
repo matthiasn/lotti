@@ -27,6 +27,7 @@ import 'package:lotti/features/design_system/components/ds_dashed_border.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/components/tooltips/ds_tooltip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
@@ -3909,7 +3910,7 @@ void main() {
     );
 
     expect(
-      find.text('Yesterday: 1 of 1 dimensions · 1 required.'),
+      find.text('Yesterday: 1 of 1 done.'),
       findsOneWidget,
     );
   });
@@ -4546,5 +4547,241 @@ void main() {
     );
     await gesture.moveTo(Offset.zero);
     await tester.pumpAndSettle();
+  });
+
+  group('a measurement judged on its average', () {
+    GoalMetricProgressView reading(
+      String type,
+      num average,
+      num target,
+      GoalReadingVerdict verdict, {
+      num latest = 142,
+      int readingDays = 7,
+      DateTime? recordedAt,
+      String unit = 'mmHg',
+      bool judgedApart = true,
+    }) => GoalMetricProgressView(
+      criterionId: type,
+      sourceId: type,
+      name: type,
+      target: target,
+      direction: GoalDirection.atMost,
+      unitName: unit,
+      evaluatedActual: average,
+      readingVerdict: verdict,
+      readingDays: readingDays,
+      judgedApart: judgedApart,
+      latestReading: GoalMetricObservation(
+        recordedAt: recordedAt ?? today.add(const Duration(hours: 8)),
+        value: latest,
+      ),
+      // The day's mean, which its last reading can differ from.
+      days: [day(1, average), day(0, average)],
+    );
+    Future<void> pump(
+      WidgetTester tester,
+      List<GoalMetricProgressView> metrics,
+    ) => tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        SingleChildScrollView(
+          child: GoalProgressCard(
+            progress: GoalProgressView(today: today, metrics: metrics),
+          ),
+        ),
+      ),
+    );
+    const systolic = GoalHealthDataTypes.bloodPressureSystolic;
+    const diastolic = GoalHealthDataTypes.bloodPressureDiastolic;
+
+    testWidgets('blood pressure shows the last reading, the average, the '
+        'verdict of its worse half, and what they rest on', (tester) async {
+      await pump(tester, [
+        reading(systolic, 128, 130, GoalReadingVerdict.onTarget),
+        reading(diastolic, 84, 80, GoalReadingVerdict.offTarget, latest: 90),
+      ]);
+
+      expect(find.text('142 / 90 mmHg'), findsOneWidget);
+      expect(find.text('Ø 128 / 84'), findsOneWidget);
+      expect(find.text('Above target'), findsOneWidget);
+      expect(
+        find.text(
+          '128 / 84 mmHg on average, from 7 days of readings. '
+          'Target: ≤ 130 / 80 mmHg.',
+        ),
+        findsOneWidget,
+      );
+      // Named, never by the raw health type.
+      expect(find.textContaining('HealthDataType'), findsNothing);
+    });
+
+    testWidgets('too few readings give no average and say how many there '
+        'are', (tester) async {
+      await pump(tester, [
+        reading(
+          systolic,
+          132,
+          130,
+          GoalReadingVerdict.few,
+          readingDays: 1,
+        ),
+        reading(diastolic, 83, 80, GoalReadingVerdict.few, readingDays: 1),
+      ]);
+
+      expect(find.textContaining('Ø'), findsNothing);
+      expect(find.text('Not enough data'), findsOneWidget);
+      expect(
+        find.text('1 day of readings so far. A few more make a fair average.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no reading in the window is no "On track": the last one is '
+        'dated', (tester) async {
+      await pump(tester, [
+        reading(
+          GoalHealthDataTypes.weight,
+          0,
+          90,
+          GoalReadingVerdict.none,
+          latest: 95,
+          readingDays: 0,
+          recordedAt: DateTime(2026, 7, 28, 7),
+          unit: 'kg',
+        ),
+      ]);
+
+      expect(find.text('Weight'), findsWidgets);
+      expect(find.text('On track'), findsNothing);
+      expect(find.text('Not enough data'), findsOneWidget);
+      expect(
+        find.text('No reading lately. The last one is from July 28.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('weight on target says its average and target', (
+      tester,
+    ) async {
+      await pump(tester, [
+        reading(
+          GoalHealthDataTypes.weight,
+          89.5,
+          90,
+          GoalReadingVerdict.onTarget,
+          latest: 91,
+          unit: 'kg',
+        ),
+      ]);
+
+      expect(find.text('On target'), findsOneWidget);
+      expect(
+        find.text(
+          '89.5 kg on average, from 7 days of readings. Target: ≤ 90 kg.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the tally of yesterday counts what was done, not what was '
+        'measured', (tester) async {
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          GoalThisWeekCard(
+            progress: GoalProgressView(
+              today: today,
+              compositeRule: GoalCompositeRuleKind.all,
+              habits: [
+                GoalHabitProgressView(
+                  habitId: 'tablet',
+                  name: 'Evening tablet',
+                  targetCount: 7,
+                  days: [day(1, 1), day(0, 0)],
+                  successfulWeeks: null,
+                ),
+              ],
+              metrics: [
+                // Yesterday's was on target: still not something done.
+                reading(systolic, 128, 130, GoalReadingVerdict.onTarget),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Yesterday: 1 of 1 done.'), findsOneWidget);
+    });
+  });
+
+  group('a medicine', () {
+    GoalHabitProgressView tablet(HabitCompletionType? outcome) =>
+        GoalHabitProgressView(
+          habitId: 'tablet',
+          name: 'Evening tablet',
+          targetCount: 7,
+          isMedicine: true,
+          successfulWeeks: 4,
+          days: [
+            for (var ago = 6; ago > 0; ago--)
+              day(ago, 0, type: HabitCompletionType.skip),
+            day(0, 0, type: outcome),
+          ],
+        );
+    Future<void> pump(WidgetTester tester, HabitCompletionType? outcome) =>
+        tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            GoalProgressCard(
+              progress: GoalProgressView(
+                today: today,
+                habits: [tablet(outcome)],
+              ),
+              onHabitOutcomeSelected: ({
+                required habitId,
+                required day,
+                required outcome,
+              }) async => true,
+            ),
+          ),
+        );
+
+    for (final (outcome, said) in [
+      (HabitCompletionType.success, 'Taken today'),
+      (HabitCompletionType.skip, 'Skipped today'),
+      (HabitCompletionType.fail, 'Skipped today'),
+      (null, 'Not recorded today'),
+    ]) {
+      testWidgets('${outcome?.name ?? 'nothing'} today reads "$said", with '
+          'no days to recover and no weeks in a row', (tester) async {
+        await pump(tester, outcome);
+
+        expect(find.text(said), findsOneWidget);
+        expect(find.text('Medicine'), findsOneWidget);
+        expect(find.textContaining('needed to recover'), findsNothing);
+        expect(find.textContaining('weeks'), findsNothing);
+        expect(find.text('Needs attention'), findsNothing);
+      });
+    }
+
+    testWidgets('a day offers Taken and Skipped, never Missed', (
+      tester,
+    ) async {
+      await pump(tester, null);
+      await tester.tap(
+        find.byKey(ValueKey('goal-habit-day-tablet-${dayKey(0)}')),
+      );
+      await tester.pumpAndSettle();
+      final menu = find.byType(DesignSystemContextMenu);
+
+      for (final (label, matcher) in [
+        ('Taken', findsOneWidget),
+        ('Skipped', findsOneWidget),
+        ('Missed', findsNothing),
+        ('Success', findsNothing),
+      ]) {
+        expect(
+          find.descendant(of: menu, matching: find.text(label)),
+          matcher,
+        );
+      }
+    });
   });
 }

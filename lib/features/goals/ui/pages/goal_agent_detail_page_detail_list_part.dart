@@ -96,6 +96,7 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
         identity: goalIdentity,
         health: health,
         healthAvailable: healthAsync.hasValue,
+        progress: progress,
         spec: spec,
         // An ACTIVE goal's header stays tidy — the title names the goal
         // and the full definition lives behind Edit goal. A dormant goal
@@ -250,7 +251,13 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       // carry the new spec while the progress deliberately retains the
       // old one, and mixing the two flashed an empty chart scoped by a
       // habit set the visible rows do not show.
-      if (!rangeFailed && progress != null && progress.habits.isNotEmpty) ...[
+      // Only where the goal is that one habit: a rate over several, or beside
+      // readings, is a percentage of nothing the user could act on, and a
+      // medicine has none (ADR 0208).
+      if (!rangeFailed &&
+          progress != null &&
+          progress.dimensionCount == 1 &&
+          progress.habits.any((habit) => !habit.isMedicine)) ...[
         SizedBox(height: tokens.spacing.cardItemSpacing),
         HabitsChartCard(
           habitIds: {for (final habit in progress.habits) habit.habitId},

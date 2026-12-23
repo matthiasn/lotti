@@ -107,10 +107,14 @@ String? unifiedGoalSummary(
 /// on-track status would blow the glance budget for no decision value. The
 /// status mark shows it and a goal row's spoken label says it, so the two
 /// can never word it differently.
+///
+/// [readingHint] is what the status leaves out (`goalReadingHint`): "On track
+/// · Blood pressure: above target". It is said whatever the status.
 String unifiedGoalStatusText(
   AppLocalizations messages,
   UnifiedGoalStatus status, {
   String? recoveryHint,
+  String? readingHint,
 }) {
   final hint =
       recoveryHint != null &&
@@ -119,7 +123,11 @@ String unifiedGoalStatusText(
               status == UnifiedGoalStatus.recovering)
       ? recoveryHint
       : null;
-  return [unifiedGoalStatusLabel(messages, status), ?hint].join(' · ');
+  return [
+    unifiedGoalStatusLabel(messages, status),
+    ?hint,
+    ?readingHint,
+  ].join(' · ');
 }
 
 /// The goal's status as a glyph and a word, the way a People row carries
@@ -140,6 +148,7 @@ class UnifiedGoalStatusMark extends StatelessWidget {
   const new({
     required this.status,
     this.recoveryHint,
+    this.readingHint,
     super.key,
   });
 
@@ -150,6 +159,9 @@ class UnifiedGoalStatusMark extends StatelessWidget {
   /// would blow the glance budget for no decision value.
   final String? recoveryHint;
 
+  /// See [unifiedGoalStatusText].
+  final String? readingHint;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
@@ -158,6 +170,7 @@ class UnifiedGoalStatusMark extends StatelessWidget {
       context.messages,
       status,
       recoveryHint: recoveryHint,
+      readingHint: readingHint,
     );
     final (glyph, glyphColor) = switch (status) {
       UnifiedGoalStatus.behind => (

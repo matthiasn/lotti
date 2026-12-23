@@ -117,7 +117,9 @@ class HabitAutoCompletionNotifier {
     final dayKey = DateFormat('yyyy-MM-dd').format(day);
     final String title;
     final String body;
-    if (group.length == 1) {
+    // Anyone can read a lock screen: a medicine is counted, never named.
+    final named = group.where((completion) => !completion.habit.isMedicine);
+    if (group.length == 1 && named.isNotEmpty) {
       final only = group.single;
       final signal = only.entry.data.autoCompleteReason ?? '';
       title = messages.habitAutoCompletedTitle(only.habit.name);
@@ -129,7 +131,9 @@ class HabitAutoCompletionNotifier {
           : messages.habitAutoCompletedBody(signal);
     } else {
       title = messages.habitAutoCompletedGroupTitle(group.length);
-      body = group.map((completion) => completion.habit.name).join(', ');
+      body = named.isEmpty
+          ? messages.habitMedicineReminderBody
+          : named.map((completion) => completion.habit.name).join(', ');
     }
     await _notifications.createHabitAutoCompletion(
       linkedHabitIds: group.map((completion) => completion.habit.id).toList(),

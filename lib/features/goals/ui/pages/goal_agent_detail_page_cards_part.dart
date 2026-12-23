@@ -7,6 +7,7 @@ typedef _GoalChatHeader = ({
   UnifiedGoalStatus? status,
   bool hasStandingAssessment,
   String? recoveryHint,
+  String? readingHint,
 });
 
 /// The §4b conversation panel, hosted in the shared side sheet on desktop.
@@ -84,6 +85,7 @@ class _GoalChatDrawer extends StatelessWidget {
                           UnifiedGoalStatusMark(
                             status: status,
                             recoveryHint: recoveryHint,
+                            readingHint: header.readingHint,
                           ),
                       ],
                     ),
@@ -114,6 +116,7 @@ class _GoalHeader extends StatelessWidget {
     required this.identity,
     required this.health,
     required this.healthAvailable,
+    required this.progress,
     required this.spec,
     required this.hasStandingAssessment,
     required this.showStatement,
@@ -123,6 +126,9 @@ class _GoalHeader extends StatelessWidget {
   final AgentIdentityEntity identity;
   final GoalAgentHealth? health;
   final bool healthAvailable;
+
+  /// The goal's dimensions, for what the status leaves out.
+  final GoalProgressView? progress;
   final GoalSpecVersionEntity? spec;
 
   /// Whether the header renders the goal statement. False on an active
@@ -150,10 +156,6 @@ class _GoalHeader extends StatelessWidget {
     final showPill =
         status != null &&
         !(status == UnifiedGoalStatus.noData && hasStandingAssessment);
-    final recoveryHint = switch (health?.deficit) {
-      final int deficit when deficit > 0 => messages.goalDaysToRecover(deficit),
-      _ => null,
-    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -197,7 +199,12 @@ class _GoalHeader extends StatelessWidget {
             if (showPill)
               UnifiedGoalStatusMark(
                 status: status,
-                recoveryHint: recoveryHint,
+                recoveryHint: goalRecoveryHint(
+                  messages,
+                  deficit: health?.deficit,
+                  progress: progress,
+                ),
+                readingHint: goalReadingHint(messages, progress),
               ),
             // Gated on the RAW health: with too little data to judge
             // the goal, a green "Trending up" was the most confident

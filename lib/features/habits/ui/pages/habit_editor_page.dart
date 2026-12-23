@@ -438,6 +438,13 @@ class HabitEditorPageState extends ConsumerState<HabitEditorPage> {
                   mode: CupertinoDatePickerMode.time,
                 ),
               ],
+            FormSwitch(
+              name: 'medicine',
+              key: const Key('habit_medicine'),
+              initialValue: item.isMedicine,
+              title: messages.habitMedicineLabel,
+              subtitle: messages.habitMedicineDescription,
+            ),
           ],
         ),
     ];

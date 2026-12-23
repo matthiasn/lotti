@@ -95,6 +95,7 @@ class GoalSetupService {
             habitSchedule: const HabitSchedule.daily(requiredCompletions: 1),
             active: true,
             private: false,
+            isMedicine: proposal.routineIsMedicine,
           ),
         );
         counted.add(

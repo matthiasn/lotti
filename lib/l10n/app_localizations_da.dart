@@ -8566,6 +8566,11 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String goalDaysActionsSummary(int met, int total) {
+    return 'I går: $met af $total gjort.';
+  }
+
+  @override
   String goalDaysToRecover(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9449,6 +9454,57 @@ class AppLocalizationsDa extends AppLocalizations {
   String get goalQuestionDismiss => 'Luk spørgsmålet';
 
   @override
+  String get goalReadingAboveTarget => 'Over målet';
+
+  @override
+  String goalReadingAboveTargetNamed(String name) {
+    return '$name: over målet';
+  }
+
+  @override
+  String goalReadingAverage(String average, int count, String target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dage',
+      one: '1 dag',
+    );
+    return '$average i gennemsnit fra $_temp0 med målinger. Mål: $target.';
+  }
+
+  @override
+  String get goalReadingBelowTarget => 'Under målet';
+
+  @override
+  String goalReadingBelowTargetNamed(String name) {
+    return '$name: under målet';
+  }
+
+  @override
+  String goalReadingFew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dage',
+      one: '1 dag',
+    );
+    return 'Indtil nu $_temp0 med målinger. Et par mere giver et rimeligt gennemsnit.';
+  }
+
+  @override
+  String goalReadingFewNamed(String name) {
+    return '$name: for få målinger';
+  }
+
+  @override
+  String goalReadingNone(String date) {
+    return 'Ingen måling for nylig. Den seneste er fra $date.';
+  }
+
+  @override
+  String get goalReadingOnTarget => 'På målet';
+
+  @override
   String get goalRecordOfferConflict =>
       'Du har allerede logget dette målbare på en af ​​disse dage. Spørg, hvad der skal opbevares, før du optager noget.';
 
@@ -10115,6 +10171,38 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get habitLogOtherDayHint => 'Hold for at logge en anden dag';
+
+  @override
+  String get habitMedicineDescription =>
+      'Registreres som taget eller sprunget over, uden stime. Notifikationer nævner det aldrig.';
+
+  @override
+  String get habitMedicineLabel => 'Det er medicin';
+
+  @override
+  String get habitMedicineOpenToday => 'Ikke registreret i dag';
+
+  @override
+  String get habitMedicineReminderBody =>
+      'Åbn Lotti for at se, hvad den handler om.';
+
+  @override
+  String get habitMedicineReminderTitle => 'En påmindelse fra dig';
+
+  @override
+  String get habitMedicineSkipped => 'Sprunget over';
+
+  @override
+  String get habitMedicineSkippedToday => 'Sprunget over i dag';
+
+  @override
+  String get habitMedicineSource => 'Medicin';
+
+  @override
+  String get habitMedicineTaken => 'Taget';
+
+  @override
+  String get habitMedicineTakenToday => 'Taget i dag';
 
   @override
   String get habitNotRecordedLabel => 'Ikke registreret';

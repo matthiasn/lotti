@@ -12,6 +12,7 @@ import 'package:lotti/features/goals/logic/goal_setup_words.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
 import 'package:lotti/features/goals/ui/goal_promise_sheet.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/widgets/settings/settings_switch_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The routine count a row starts from when the proposal had none.
@@ -138,6 +139,7 @@ class GoalSetupProposalView extends StatelessWidget {
                 text: proposal.hasRoutine
                     ? '${proposal.routine} · '
                           '${messages.goalSetupTimesPerWeek(proposal.routinePerWeek)}'
+                          '${proposal.routineIsMedicine ? ' · ${messages.habitMedicineSource}' : ''}'
                     : '',
                 origin: origin(GoalSetupPart.routine, set: proposal.hasRoutine),
                 onTap: locked ? null : () => _editRoutine(context),
@@ -240,11 +242,13 @@ class GoalSetupProposalView extends StatelessWidget {
     builder: (_) => _RoutineForm(
       name: proposal.routine,
       perWeek: proposal.hasRoutine ? proposal.routinePerWeek : _defaultPerWeek,
+      isMedicine: proposal.routineIsMedicine,
       canRemove: proposal.hasRoutine,
-      onSave: (name, perWeek) => onChanged(
+      onSave: (name, perWeek, {required isMedicine}) => onChanged(
         proposal.copyWith(
           routine: name,
           routinePerWeek: name.isEmpty ? 0 : perWeek,
+          routineIsMedicine: name.isNotEmpty && isMedicine,
         ),
       ),
     ),
@@ -452,16 +456,19 @@ class _RoutineForm extends StatefulWidget {
   const new({
     required this.name,
     required this.perWeek,
+    required this.isMedicine,
     required this.canRemove,
     required this.onSave,
   });
 
   final String name;
   final int perWeek;
+  final bool isMedicine;
   final bool canRemove;
 
   /// An empty name takes the routine away.
-  final void Function(String name, int perWeek) onSave;
+  final void Function(String name, int perWeek, {required bool isMedicine})
+  onSave;
 
   @override
   State<_RoutineForm> createState() => _RoutineFormState();
@@ -471,6 +478,7 @@ class _RoutineFormState extends State<_RoutineForm> {
   late final _name = TextEditingController(text: widget.name)
     ..addListener(() => setState(() {}));
   late int _perWeek = widget.perWeek;
+  late bool _isMedicine = widget.isMedicine;
 
   @override
   void dispose() {
@@ -479,7 +487,7 @@ class _RoutineFormState extends State<_RoutineForm> {
   }
 
   void _close(String name) {
-    widget.onSave(name, _perWeek);
+    widget.onSave(name, _perWeek, isMedicine: _isMedicine);
     Navigator.of(context).pop();
   }
 
@@ -510,6 +518,13 @@ class _RoutineFormState extends State<_RoutineForm> {
             onDecrement: _perWeek > 1 ? () => setState(() => _perWeek--) : null,
             onIncrement: _perWeek < 7 ? () => setState(() => _perWeek++) : null,
           ),
+        ),
+        SettingsSwitchRow(
+          key: const ValueKey('goal-setup-routine-medicine'),
+          title: messages.habitMedicineLabel,
+          subtitle: messages.habitMedicineDescription,
+          value: _isMedicine,
+          onChanged: (value) => setState(() => _isMedicine = value),
         ),
         SizedBox(height: tokens.spacing.step5),
         DesignSystemModalActionBar(

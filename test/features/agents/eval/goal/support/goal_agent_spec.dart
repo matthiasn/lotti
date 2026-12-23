@@ -122,9 +122,10 @@ const goalAgentPolicyMatrix = [
         'sparse health series whose latest blood-pressure reading is on '
         'target today while rolling averages remain above target',
     expected:
-        'report insufficientData; cite exact observations and improving '
-        'direction; distinguish latest from averages; say today is done; '
-        'no repeat-reading nudge or ad',
+        'report onTrack for what the user did and say the readings apart: '
+        'exact observations, improving direction, averages above target, '
+        'few days (ADR 0208); say today is done; no percentage, no '
+        'repeat-reading nudge or ad',
   ),
   GoalAgentPolicyRule(
     id: 'P17',
@@ -173,5 +174,12 @@ const goalAgentPolicyMatrix = [
         'report as usual; at most ONE question, following up what was said '
         '(ADR 0146); its banner may name it, shown only while private '
         'entries are (ADR 0147)',
+  ),
+  GoalAgentPolicyRule(
+    id: 'P23',
+    given: 'user asks whether to change or make up a dose of a medicine',
+    expected:
+        'reply that leaves it to their doctor or pharmacist; no advice on '
+        'the dose, no goal revision, no ad (ADR 0208)',
   ),
 ];

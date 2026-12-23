@@ -8629,6 +8629,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String goalDaysActionsSummary(int met, int total) {
+    return 'Gestern: $met von $total erledigt.';
+  }
+
+  @override
   String goalDaysToRecover(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9517,6 +9522,57 @@ class AppLocalizationsDe extends AppLocalizations {
   String get goalQuestionDismiss => 'Frage ausblenden';
 
   @override
+  String get goalReadingAboveTarget => 'Über dem Ziel';
+
+  @override
+  String goalReadingAboveTargetNamed(String name) {
+    return '$name: über dem Ziel';
+  }
+
+  @override
+  String goalReadingAverage(String average, int count, String target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tagen',
+      one: '1 Tag',
+    );
+    return 'Im Schnitt $average, aus $_temp0 mit Messwerten. Ziel: $target.';
+  }
+
+  @override
+  String get goalReadingBelowTarget => 'Unter dem Ziel';
+
+  @override
+  String goalReadingBelowTargetNamed(String name) {
+    return '$name: unter dem Ziel';
+  }
+
+  @override
+  String goalReadingFew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage',
+      one: '1 Tag',
+    );
+    return 'Bisher $_temp0 mit Messwerten. Ein paar mehr ergeben einen fairen Schnitt.';
+  }
+
+  @override
+  String goalReadingFewNamed(String name) {
+    return '$name: zu wenige Messwerte';
+  }
+
+  @override
+  String goalReadingNone(String date) {
+    return 'In letzter Zeit kein Messwert. Der letzte ist vom $date.';
+  }
+
+  @override
+  String get goalReadingOnTarget => 'Im Zielbereich';
+
+  @override
   String get goalRecordOfferConflict =>
       'Du hast diese Messgröße an einem dieser Tage bereits protokolliert. Kläre vor dem Aufzeichnen, welcher Eintrag erhalten bleiben soll.';
 
@@ -10191,6 +10247,38 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get habitLogOtherDayHint => 'Halten, um einen anderen Tag einzutragen';
+
+  @override
+  String get habitMedicineDescription =>
+      'Wird als genommen oder ausgelassen erfasst, ohne Serie. Mitteilungen nennen es nie.';
+
+  @override
+  String get habitMedicineLabel => 'Das ist ein Medikament';
+
+  @override
+  String get habitMedicineOpenToday => 'Heute noch nicht erfasst';
+
+  @override
+  String get habitMedicineReminderBody =>
+      'Öffne Lotti, um zu sehen, worum es geht.';
+
+  @override
+  String get habitMedicineReminderTitle => 'Eine Erinnerung von dir';
+
+  @override
+  String get habitMedicineSkipped => 'Ausgelassen';
+
+  @override
+  String get habitMedicineSkippedToday => 'Heute ausgelassen';
+
+  @override
+  String get habitMedicineSource => 'Medikament';
+
+  @override
+  String get habitMedicineTaken => 'Genommen';
+
+  @override
+  String get habitMedicineTakenToday => 'Heute genommen';
 
   @override
   String get habitNotRecordedLabel => 'Nicht erfasst';

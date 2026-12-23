@@ -10,16 +10,19 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/dashboards/ui/pages/measurables/measurables_page.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
+import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
 import 'package:lotti/features/goals/service/goal_chat_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_dictation_provider.dart';
 import 'package:lotti/features/goals/state/goal_measurable_capture_state.dart';
+import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_agent_chat_pane.dart';
 import 'package:lotti/features/goals/ui/goal_record_offer_card.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -189,6 +192,60 @@ void main() {
     expect(
       view.resolveDictionaryCategory,
       same(dictation.dictionaryCategory),
+    );
+  });
+
+  testWidgets('the header says a reading above its target beside the status', (
+    tester,
+  ) async {
+    final goals = MockGoalRepository();
+    when(() => goals.goalIdForAgent('goal-1')).thenReturn('goal-entry-1');
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        const Scaffold(body: GoalAgentChatPane(agentId: 'goal-1')),
+        overrides: [
+          agentIdentityProvider('goal-1').overrideWith((ref) async => null),
+          goalAgentHealthProvider('goal-1').overrideWith(
+            (ref) async => (
+              trackStatus: GoalTrackStatus.onTrack,
+              attainment: 1.0,
+              reportOneLiner: null,
+              pendingProposals: 0,
+              spec: null,
+              direction: null,
+              deficit: null,
+              buffer: null,
+            ),
+          ),
+          goalAgentProgressViewProvider('goal-1').overrideWith(
+            (ref) async => GoalProgressView(
+              today: DateTime.utc(2026, 8, 11),
+              metrics: const [
+                GoalMetricProgressView(
+                  sourceId: GoalHealthDataTypes.bloodPressureSystolic,
+                  name: 'Systolic',
+                  target: 130,
+                  direction: GoalDirection.atMost,
+                  days: [],
+                  judgedApart: true,
+                  readingVerdict: GoalReadingVerdict.offTarget,
+                ),
+              ],
+            ),
+          ),
+          agentChatProjectionProvider(
+            'goal-1',
+          ).overrideWith((ref) async => const []),
+          goalRepositoryProvider.overrideWithValue(goals),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      find.text('On track · Blood Pressure: above target'),
+      findsOneWidget,
     );
   });
 

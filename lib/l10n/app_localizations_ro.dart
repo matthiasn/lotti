@@ -8732,6 +8732,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String goalDaysActionsSummary(int met, int total) {
+    return 'Ieri: $met din $total făcute.';
+  }
+
+  @override
   String goalDaysToRecover(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9627,6 +9632,59 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalQuestionDismiss => 'Închideți întrebarea';
 
   @override
+  String get goalReadingAboveTarget => 'Peste țintă';
+
+  @override
+  String goalReadingAboveTargetNamed(String name) {
+    return '$name: peste țintă';
+  }
+
+  @override
+  String goalReadingAverage(String average, int count, String target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de zile',
+      few: '$count zile',
+      one: '1 zi',
+    );
+    return '$average în medie, din $_temp0 cu măsurători. Ținta: $target.';
+  }
+
+  @override
+  String get goalReadingBelowTarget => 'Sub țintă';
+
+  @override
+  String goalReadingBelowTargetNamed(String name) {
+    return '$name: sub țintă';
+  }
+
+  @override
+  String goalReadingFew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de zile',
+      few: '$count zile',
+      one: '1 zi',
+    );
+    return '$_temp0 cu măsurători până acum. Încă vreo câteva dau o medie corectă.';
+  }
+
+  @override
+  String goalReadingFewNamed(String name) {
+    return '$name: prea puține măsurători';
+  }
+
+  @override
+  String goalReadingNone(String date) {
+    return 'Nicio măsurătoare în ultima vreme. Ultima este din $date.';
+  }
+
+  @override
+  String get goalReadingOnTarget => 'La țintă';
+
+  @override
   String get goalRecordOfferConflict =>
       'Ați înregistrat deja acest element măsurabil într-una dintre aceste zile. Întrebați ce ar trebui păstrat înainte de a înregistra ceva.';
 
@@ -10309,6 +10367,38 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get habitLogOtherDayHint =>
       'Țineți apăsat pentru a înregistra altă zi';
+
+  @override
+  String get habitMedicineDescription =>
+      'Se înregistrează ca luat sau omis, fără serie. Notificările nu îl numesc niciodată.';
+
+  @override
+  String get habitMedicineLabel => 'Este un medicament';
+
+  @override
+  String get habitMedicineOpenToday => 'Neînregistrat astăzi';
+
+  @override
+  String get habitMedicineReminderBody =>
+      'Deschideți Lotti pentru a vedea despre ce este vorba.';
+
+  @override
+  String get habitMedicineReminderTitle => 'Un memento de la dumneavoastră';
+
+  @override
+  String get habitMedicineSkipped => 'Omis';
+
+  @override
+  String get habitMedicineSkippedToday => 'Omis astăzi';
+
+  @override
+  String get habitMedicineSource => 'Medicament';
+
+  @override
+  String get habitMedicineTaken => 'Luat';
+
+  @override
+  String get habitMedicineTakenToday => 'Luat astăzi';
 
   @override
   String get habitNotRecordedLabel => 'Neînregistrat';

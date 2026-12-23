@@ -27,7 +27,7 @@ bool goalInFirstWeek({
 /// documented on [derive].
 class GoalTrackPolicy {
   const new({
-    this.offTrackThreshold = 0.8,
+    this.offTrackThreshold = goalOffTrackThreshold,
     this.minDataCoverage = 0.5,
     this.priorBadPeriodsForOffTrack = 1,
     this.shortTermDays = 3,
@@ -53,8 +53,10 @@ class GoalTrackPolicy {
   ///
   /// Rule order (first match wins):
   /// 1. Coverage below [minDataCoverage] → [GoalTrackStatus.insufficientData].
-  /// 2. Target date passed → [GoalTrackStatus.achieved] if satisfied, else
-  ///    [GoalTrackStatus.offTrack] — the period is over, grace is meaningless.
+  ///    Few readings count here only once the target date has passed.
+  /// 2. Target date passed → [GoalTrackStatus.achieved] if satisfied,
+  ///    measurements included, else [GoalTrackStatus.offTrack] — the period is
+  ///    over, grace is meaningless.
   /// 3. Satisfied (or attainment at 100%) → [GoalTrackStatus.onTrack].
   /// 4. A supported health trajectory projected to reach its target within
   ///    the bounded horizon → [GoalTrackStatus.onTrack].
@@ -64,8 +66,9 @@ class GoalTrackPolicy {
   /// 6. [justStarted] → [GoalTrackStatus.insufficientData]: the days being
   ///    judged lie before the goal.
   /// 7. The same without a day to spare → [GoalTrackStatus.atRisk].
-  /// 8. A calendar quota that can no longer be completed →
-  ///    [GoalTrackStatus.offTrack] regardless of attainment so far.
+  /// 8. A calendar quota that can no longer come close
+  ///    ([GoalEvaluation.quotaLost]) → [GoalTrackStatus.offTrack] regardless
+  ///    of attainment so far. One missed day of seven is not that.
   /// 9. Behind overall but the trailing [shortTermDays] days are at or above
   ///    pace → [GoalTrackStatus.recovering] (retires "you're behind" nudges).
   /// 10. Paced attainment at or above [offTrackThreshold] →
@@ -81,7 +84,10 @@ class GoalTrackPolicy {
     bool targetDatePassed = false,
     bool justStarted = false,
   }) {
-    if (evaluation.dataCoverage < minDataCoverage) {
+    final coverage = targetDatePassed
+        ? evaluation.overallCoverage
+        : evaluation.dataCoverage;
+    if (coverage < minDataCoverage) {
       return GoalTrackStatus.insufficientData;
     }
     if (targetDatePassed) {
@@ -97,9 +103,7 @@ class GoalTrackPolicy {
     if (onPace && !evaluation.lastChance) return GoalTrackStatus.onTrack;
     if (justStarted) return GoalTrackStatus.insufficientData;
     if (onPace) return GoalTrackStatus.atRisk;
-    if (evaluation.paceFeasible == false) {
-      return GoalTrackStatus.offTrack;
-    }
+    if (evaluation.quotaLost) return GoalTrackStatus.offTrack;
     if (shortTermAttainment != null && shortTermAttainment >= 1) {
       return GoalTrackStatus.recovering;
     }

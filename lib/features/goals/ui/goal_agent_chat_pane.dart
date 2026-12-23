@@ -12,7 +12,9 @@ import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_chat_controller.dart';
 import 'package:lotti/features/goals/state/goal_dictation_provider.dart';
 import 'package:lotti/features/goals/state/goal_measurable_capture_state.dart';
+import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_record_offer_card.dart';
+import 'package:lotti/features/goals/ui/unified/goal_reading_words.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,7 +160,17 @@ class GoalAgentChatPane extends ConsumerWidget {
                             ),
                             child: Align(
                               alignment: AlignmentDirectional.centerStart,
-                              child: UnifiedGoalStatusMark(status: status),
+                              child: UnifiedGoalStatusMark(
+                                status: status,
+                                readingHint: goalReadingHint(
+                                  context.messages,
+                                  ref
+                                      .watch(
+                                        goalAgentProgressViewProvider(agentId),
+                                      )
+                                      .value,
+                                ),
+                              ),
                             ),
                           ),
                       ],

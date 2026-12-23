@@ -2456,6 +2456,7 @@ void main() {
           'habit-walk': (
             outcomes: {DateTime.utc(2027, 3, 3): HabitCompletionType.success},
             closed: const {},
+            isMedicine: false,
           ),
         },
         names: const {},

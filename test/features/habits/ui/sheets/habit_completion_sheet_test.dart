@@ -331,6 +331,23 @@ void main() {
           as HabitCompletionData;
 
   group('recording', () {
+    clockedWidgets('a medicine is recorded as taken or skipped', (
+      tester,
+    ) async {
+      when(
+        () => cache.getHabitById(habitFlossing.id),
+      ).thenReturn(habitFlossing.copyWith(isMedicine: true));
+      await pumpSheet(tester);
+
+      expect(find.text('Taken'), findsWidgets);
+      expect(find.text('Missed'), findsNothing);
+      await tester.tap(find.text('Skipped').first);
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('habit_save')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(captured().completionType, HabitCompletionType.skip);
+    });
+
     clockedWidgets('Record persists a success completion by default', (
       tester,
     ) async {

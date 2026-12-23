@@ -38,6 +38,9 @@ const goalTodayPortionMetRetireReason = "today's part done";
 ///
 /// [evaluation] is the window evaluation of the same [criterion], [signals]
 /// and [reference]; the evaluator only re-runs over the day slice.
+///
+/// Only what the user does counts (`goalActionPart`): a blood pressure is not
+/// a part of the day to be done.
 bool goalTodayPortionMet({
   required GoalCriterion criterion,
   required GoalSignalWindow signals,
@@ -48,8 +51,9 @@ bool goalTodayPortionMet({
   // The evaluator scores an unknown leaf as never met, so the slice is safe
   // to evaluate; the veto below keeps an `anyOf` sibling from vouching for a
   // goal this build cannot read at all.
+  final actions = goalActionPart(criterion);
   final today = evaluator.evaluate(
-    _todaySlice(criterion, reference),
+    _todaySlice(actions, reference),
     signals,
     reference,
   );
@@ -69,7 +73,7 @@ bool goalTodayPortionMet({
           satisfied(today, node.criterionId),
   };
 
-  return !goalCriterionHasUnsupported(criterion) && done(criterion);
+  return !goalCriterionHasUnsupported(criterion) && done(actions);
 }
 
 /// [node] re-windowed to the reference day, every leaf keeping its id so its

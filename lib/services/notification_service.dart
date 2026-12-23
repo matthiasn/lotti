@@ -623,9 +623,12 @@ class NotificationService {
         );
       }
 
+      // Anyone can read a lock screen: a medicine is never named there.
+      final messages = habitDefinition.isMedicine ? _resolveMessages() : null;
       await scheduleNotification(
-        title: habitDefinition.name,
-        body: habitDefinition.description,
+        title: messages?.habitMedicineReminderTitle ?? habitDefinition.name,
+        body:
+            messages?.habitMedicineReminderBody ?? habitDefinition.description,
         showOnMobile: true,
         showOnDesktop: false,
         notifyAt: notifyAt,

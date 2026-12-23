@@ -8666,6 +8666,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String goalDaysActionsSummary(int met, int total) {
+    return 'Ontem: $met de $total feitas.';
+  }
+
+  @override
   String goalDaysToRecover(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9552,6 +9557,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalQuestionDismiss => 'Dispensar a pergunta';
 
   @override
+  String get goalReadingAboveTarget => 'Acima da meta';
+
+  @override
+  String goalReadingAboveTargetNamed(String name) {
+    return '$name: acima da meta';
+  }
+
+  @override
+  String goalReadingAverage(String average, int count, String target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return '$average em média, de $_temp0 com medições. Meta: $target.';
+  }
+
+  @override
+  String get goalReadingBelowTarget => 'Abaixo da meta';
+
+  @override
+  String goalReadingBelowTargetNamed(String name) {
+    return '$name: abaixo da meta';
+  }
+
+  @override
+  String goalReadingFew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return '$_temp0 com medições até agora. Mais algumas dão uma média justa.';
+  }
+
+  @override
+  String goalReadingFewNamed(String name) {
+    return '$name: poucas medições';
+  }
+
+  @override
+  String goalReadingNone(String date) {
+    return 'Nenhuma medição recente. A última é de $date.';
+  }
+
+  @override
+  String get goalReadingOnTarget => 'Dentro da meta';
+
+  @override
   String get goalRecordOfferConflict =>
       'Você já registrou esse mensurável em um dia desses. Pergunte o que deve ser guardado antes de gravar qualquer coisa.';
 
@@ -10221,6 +10277,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get habitLogOtherDayHint => 'Segure para registrar outro dia';
+
+  @override
+  String get habitMedicineDescription =>
+      'Registado como tomado ou saltado, sem sequência. As notificações nunca o nomeiam.';
+
+  @override
+  String get habitMedicineLabel => 'É um medicamento';
+
+  @override
+  String get habitMedicineOpenToday => 'Não registado hoje';
+
+  @override
+  String get habitMedicineReminderBody =>
+      'Abre o Lotti para veres do que se trata.';
+
+  @override
+  String get habitMedicineReminderTitle => 'Um lembrete teu';
+
+  @override
+  String get habitMedicineSkipped => 'Saltado';
+
+  @override
+  String get habitMedicineSkippedToday => 'Saltado hoje';
+
+  @override
+  String get habitMedicineSource => 'Medicamento';
+
+  @override
+  String get habitMedicineTaken => 'Tomado';
+
+  @override
+  String get habitMedicineTakenToday => 'Tomado hoje';
 
   @override
   String get habitNotRecordedLabel => 'Não registado';
