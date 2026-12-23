@@ -80,10 +80,13 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   Future<void> sendText(String text) async {
     final message = text.trim();
     if (state.isSending || message.isEmpty) return;
+    final recaps = ref.read(dayRecapKeeperProvider);
+    final agentId = perDayAgentIdForDate(_day);
+    // This one takes the place of a turn that failed, so nothing said in that
+    // one is kept with the answer to this.
+    recaps.letGo(agentId).ignore();
     if (message == state.draft.trim()) {
-      ref.read(dayRecapKeeperProvider).hold(perDayAgentIdForDate(_day), [
-        ..._takes,
-      ]);
+      recaps.hold(agentId, [..._takes]);
       _takes.clear();
     }
     state = _sending(message);

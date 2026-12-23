@@ -119,10 +119,23 @@ void main() {
       tester,
       summary: null,
       ownWords: null,
-      recording: recording(),
+      recording: penguinRecording('said', at, ''),
     );
     expect(find.text('Ice journal'), findsOneWidget);
     expect(find.text('Play the whole recording'), findsOneWidget);
+    expect(choose, findsNothing);
+  });
+
+  testWidgets('a note beside a recording nobody wrote down offers no passage '
+      'of it to choose', (tester) async {
+    await pump(
+      tester,
+      summary: null,
+      ownWords: 'A long walk.',
+      recording: penguinRecording('said', at, ''),
+    );
+    expect(find.text('A long walk.'), findsOneWidget);
+    expect(find.byType(RecordingPlayback), findsOneWidget);
     expect(choose, findsNothing);
   });
 

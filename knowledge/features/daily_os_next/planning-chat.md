@@ -439,6 +439,7 @@ stateDiagram-v2
   InDraft --> Waiting: sent
   Waiting --> Recording: write_day_summary keeps it
   Waiting --> Deleted: answered without keeping it
+  Waiting --> Deleted: another message instead of Retry
   Waiting --> Waiting: the turn failed, Retry
 ```
 
@@ -451,6 +452,8 @@ stateDiagram-v2
   journal entry, so the keeper writes the link itself.
 - **A reply tapped instead of typed** (`sendText`) leaves the draft and its
   audio alone.
+- **Another message in place of Retry lets the failed turn's audio go**, before
+  its own takes wait, so a recap never takes in what an earlier turn said.
 - **Waiting audio is in memory only.** After a restart a failed turn can be
   sent again, without its audio.
 

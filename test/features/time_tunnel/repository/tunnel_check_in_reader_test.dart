@@ -293,10 +293,27 @@ void main() {
           sentiment: CheckInSentiment.strained,
         );
         final typed = _met('typed', 'flaps', _day, text: 'He plays accordion.');
+        // Its note is what the agent made of the recording.
+        final filed = _met('filed', 'flaps', _day, text: 'Plans for the ice.');
+        await save(
+          penguinRecording('call', _day, 'He wants to see the ice shelf.'),
+          under: 'filed',
+        );
+        // Nobody has written down what this one says.
+        final unheard = _met('unheard', 'flaps', _day, text: 'A long walk.');
+        await save(penguinRecording('walk', _day, ''), under: 'unheard');
         final ticked = _met('ticked', 'flaps', _day);
         final hidden = _met('hidden', 'secret', _day, text: 'Hush.');
         final old = _met('old', 'flaps', DateTime(2025, 6), text: 'Long ago.');
-        for (final it in [spoken, typed, ticked, hidden, old]) {
+        for (final it in [
+          spoken,
+          typed,
+          filed,
+          unheard,
+          ticked,
+          hidden,
+          old,
+        ]) {
           await save(it);
         }
         await save(
@@ -314,10 +331,13 @@ void main() {
         await save(_line('line', 'A hard talk.', _day), under: 'second');
 
         final all = await read(
-          withPeople: [spoken, typed, ticked, hidden, old],
+          withPeople: [spoken, typed, filed, unheard, ticked, hidden, old],
           names: {'flaps': 'Sir Flaps-a-Lot'},
         );
-        expect(all.keys, unorderedEquals(['spoken', 'typed']));
+        expect(
+          all.keys,
+          unorderedEquals(['spoken', 'typed', 'filed', 'unheard']),
+        );
         final said = all['spoken']!;
         expect(said.personId, 'flaps');
         expect(said.sentiment, CheckInSentiment.strained);
@@ -328,6 +348,12 @@ void main() {
         expect(said.checkIn.ownWords, 'We did not agree about the shuttle.');
         expect(said.checkIn.summary, 'A hard talk.');
         expect(all['typed']!.checkIn.words, 'He plays accordion.');
+        final call = all['filed']!.checkIn;
+        expect(call.ownWords, 'He wants to see the ice shelf.');
+        expect(call.summary, 'Plans for the ice.');
+        final walk = all['unheard']!.checkIn;
+        expect(walk.ownWords, 'A long walk.');
+        expect(walk.summary, isNull);
       },
     );
   });

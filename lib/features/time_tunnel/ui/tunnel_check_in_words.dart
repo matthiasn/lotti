@@ -54,6 +54,7 @@ class _TunnelCheckInWordsState extends State<TunnelCheckInWords> {
     final messages = context.messages;
     final recording = _checkIn.recording;
     final ownWords = _checkIn.ownWords;
+    final spoken = recording?.entryText?.plainText.trim() ?? '';
     final quote = _highlight?.quote;
     final summary = _checkIn.summary;
     final gap = SizedBox(height: tokens.spacing.step4);
@@ -66,7 +67,7 @@ class _TunnelCheckInWordsState extends State<TunnelCheckInWords> {
         children: [
           Text(messages.timeTunnelChooseQuoteHint, style: body),
           gap,
-          for (final sentence in spokenSentences(ownWords ?? ''))
+          for (final sentence in spokenSentences(spoken))
             InkWell(
               onTap: () {
                 final chosen = spokenHighlight(
@@ -164,7 +165,7 @@ class _TunnelCheckInWordsState extends State<TunnelCheckInWords> {
             recording,
             label: messages.timeTunnelPlayRecording,
           ),
-          if (ownWords != null)
+          if (spoken.isNotEmpty)
             Wrap(
               spacing: tokens.spacing.step4,
               children: [

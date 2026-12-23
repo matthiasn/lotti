@@ -73,6 +73,7 @@ void main() {
       await controller().send();
 
       verifyInOrder([
+        () => recaps.letGo(agentId),
         () => recaps.hold(agentId, [first, second]),
         () => service.send(day: day, text: 'The ice held. Then soup.'),
         () => recaps.letGo(agentId),
@@ -95,7 +96,7 @@ void main() {
         ..addTake(first)
         ..updateDraft('The ice held.');
       await controller().send();
-      verifyNever(() => recaps.letGo(any()));
+      verify(() => recaps.letGo(agentId)).called(1);
 
       when(
         () => service.send(
@@ -107,6 +108,32 @@ void main() {
       verify(() => recaps.letGo(agentId)).called(1);
       verifyNever(() => recaps.discard(any()));
     });
+
+    test(
+      'goes when another message takes the place of the turn that failed',
+      () async {
+        when(
+          () => service.send(
+            day: day,
+            text: any(named: 'text'),
+          ),
+        ).thenThrow(const DayChatTurnException('offline'));
+        controller()
+          ..addTake(first)
+          ..updateDraft('The ice held.');
+        await controller().send();
+        clearInteractions(recaps);
+
+        controller()
+          ..addTake(second)
+          ..updateDraft('Then soup.');
+        await controller().send();
+        verifyInOrder([
+          () => recaps.letGo(agentId),
+          () => recaps.hold(agentId, [second]),
+        ]);
+      },
+    );
 
     test('is deleted when the box is cleared', () {
       controller()

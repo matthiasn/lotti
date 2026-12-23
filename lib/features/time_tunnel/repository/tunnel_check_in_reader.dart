@@ -160,14 +160,12 @@ class TunnelCheckInReader {
       for (final checkIn in checkIns)
         if ((
               recordings[checkIn.meta.id],
-              _wordsOf(checkIn) ??
-                  (recordings[checkIn.meta.id] == null
-                      ? null
-                      : _wordsOf(recordings[checkIn.meta.id]!)),
+              _wordsOf(recordings[checkIn.meta.id]),
+              _wordsOf(checkIn),
             )
-            case (final recording, final words)
+            case (final recording, final spoken, final note)
             // A contact somebody only ticked off says nothing.
-            when recording != null || words != null)
+            when recording != null || note != null)
           TunnelCheckInSource(
             id: checkIn.meta.id,
             at: checkIn.meta.dateFrom,
@@ -180,8 +178,12 @@ class TunnelCheckInReader {
               path:
                   '/people/${checkIn.data.relationshipId}'
                   '/check-ins/${checkIn.meta.id}',
-              summary: recording == null ? null : lines[recording.meta.id],
-              ownWords: words,
+              // Beside a recording the note is about it, and may be written
+              // by the agent.
+              summary:
+                  (recording == null ? null : lines[recording.meta.id]) ??
+                  (spoken == null ? null : note),
+              ownWords: spoken ?? note,
               recording: recording,
             ),
           ),
@@ -274,8 +276,8 @@ class TunnelCheckInReader {
     return linked;
   }
 
-  static String? _wordsOf(JournalEntity entry) =>
-      _text(entry.entryText?.plainText);
+  static String? _wordsOf(JournalEntity? entry) =>
+      _text(entry?.entryText?.plainText);
 
   static String? _text(String? value) {
     final trimmed = value?.trim();
