@@ -13316,6 +13316,28 @@
   "timeTunnelMattered": "This one mattered",
   "timeTunnelModeCalendar": "Calendar",
   "timeTunnelModeMemory": "Memory",
+  "timeTunnelMonthBannerCta": "Look back",
+  "@timeTunnelMonthBannerCta": {
+    "description": "Button on that banner."
+  },
+  "timeTunnelMonthBannerHeadline": "Your {month} is ready.",
+  "@timeTunnelMonthBannerHeadline": {
+    "description": "Banner once a month is over; month is its name, such as November. It opens the time tunnel at the end of that month.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelMonthBannerSemanticLabel": "Banner about your {month}",
+  "@timeTunnelMonthBannerSemanticLabel": {
+    "description": "Accessibility label of that banner; month is the name of the month.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "timeTunnelNextMemory": "Next memory",
   "timeTunnelNothingTracked": "No time tracked",
   "timeTunnelOpenCheckIn": "Open check-in",

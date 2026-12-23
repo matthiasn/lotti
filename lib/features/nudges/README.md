@@ -12,7 +12,7 @@ what its banners advertise).
   `AgentDomainEntity` (`goalNudge`, `relationshipNudge` — siblings with
   identical banner-facing fields but no common supertype), plus
   `NudgeBannerEntry`/`NudgeBannerKind`/`NudgeBannerSurface` and the
-  per-kind surface rule: goal and new-AI-model banners speak on
+  per-kind surface rule: goal, new-AI-model and month banners speak on
   tasks/dailyOs/habits; relationship banners add the People pages.
 - `logic/` — snooze and rest-of-day dismissal as pure entity rewrites,
   DST-safe, idempotent per event id, dual-writing the legacy provenance
@@ -34,8 +34,9 @@ This module never imports a producing feature. Every producer registers
 its source in `app_bootstrap.dart`: goals contributes
 `activeGoalNudgesProvider`, relationships contributes
 `activeRelationshipNudgesProvider`, Daily OS contributes
-`activeEveningPlanNudgesProvider` for the evening plan and settings
-contributes `activeAiModelWatchNudgesProvider` for new AI models, so the dock's
+`activeEveningPlanNudgesProvider` for the evening plan, settings
+contributes `activeAiModelWatchNudgesProvider` for new AI models and the time
+tunnel contributes `activeTunnelMonthNudgesProvider` for a month that is over, so the dock's
 multi-source merge and the per-kind surface gate are live paths, not
 future-proofing.
 

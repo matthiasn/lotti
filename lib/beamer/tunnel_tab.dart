@@ -25,7 +25,7 @@ const _overTunnel = {
 class TunnelTab extends ConsumerStatefulWidget {
   const new({required this.view, super.key});
 
-  final ({TunnelFilter? filter, String? eventId}) view;
+  final TunnelView view;
 
   @override
   ConsumerState<TunnelTab> createState() => _TunnelTabState();
@@ -71,7 +71,13 @@ class _TunnelTabState extends ConsumerState<TunnelTab> {
     if (_isShown == _wasShown) return;
     // Routes can change while the shell builds.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      setState(() {});
+      // An event and a month are where one visit starts, not the next.
+      final (filter: _, :eventId, :month) = widget.view;
+      if (!_isShown && (eventId != null || month != null)) {
+        _nav.tunnelDelegate.beamToReplacementNamed(tunnelRootPath);
+      }
     });
     WidgetsBinding.instance.scheduleFrame();
   }

@@ -32,6 +32,10 @@ sources:
     resource: ../../lib/features/time_tunnel/repository/tunnel_goal_reader.dart
     title: TunnelGoalReader — the goal whose good weeks light the scene
     last_modified: 2026-12-23
+  - id: month
+    resource: ../../lib/features/time_tunnel/service/tunnel_month_banners.dart
+    title: TunnelMonthBanners — one banner per month, for all devices
+    last_modified: 2026-12-23
   - id: threads
     resource: ../../lib/features/time_tunnel/logic/tunnel_threads.dart
     title: tunnelPlaces and tunnelThreadHome — where a category runs
@@ -162,10 +166,11 @@ stateDiagram-v2
 
 - **The route says what the tunnel shows.** `tunnelViewOf` reads it:
   `/tunnel?person=<id>`, `?project=<id>` and `?category=<id>` narrow the year,
-  `?event=<id>` opens it at that event. `tunnelFilterPath` and
-  `tunnelEventPath` write it, and `watchTunnelWayIn` gives a page its way in, or
-  null while the tunnel is off. An event offers one only when `tunnelHolds` says
-  that the year has it, and a private one only while private entries are shown.
+  `?event=<id>` opens it at that event and `?month=2026-11` at the end of that
+  month. `tunnelFilterPath`, `tunnelEventPath` and `tunnelMonthPath` write it,
+  and `watchTunnelWayIn` gives a page its way in, or null while the tunnel is
+  off. An event offers one only when `tunnelHolds` says that the year has it, and
+  a private one only while private entries are shown.
 - **An original opens over the scene, in this tab.** Its route is `/tunnel`
   followed by the route it has in its own tab, with the view kept:
   `/tunnel/events/<id>?person=<id>`. `TunnelLocation` stacks its page over the
@@ -232,6 +237,47 @@ stateDiagram-v2
   shows each as a chip, except what the year is narrowed to already.
 - **The trail** (`TunnelTrail`) is the list of views this visit went through.
   Going back to one drops those after it. Only its last step is in the route.
+
+## A month that is over
+
+Once a month has ended, one banner says so in the
+[banner dock](nudges.md): *Your November is ready.*
+([ADR 0212](../../docs/adr/0212-a-month-that-is-over-says-so-once.md)).
+`TunnelMonthBanners` raises it and takes it down;
+`activeTunnelMonthNudgesProvider` is its source.
+
+![A month that is over](diagrams/time_tunnel-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Speaking: month ended and holds a memory
+  Speaking --> Dismissed: tunnel opened at that month
+  Speaking --> Quiet: seven days since the month ended
+```
+
+</details>
+
+- **One row per month for all devices.** It is a synced `goalNudge` with the id
+  `time_tunnel_month:2026-11`. A row in any state means that the month was
+  announced. Two devices that raise it at once write the same row, and
+  *dismissed* wins the merge. The later `staleAt` wins too, so it is derived from
+  the month (`tunnelMonthQuietAt`): a device opened late raises nothing any more.
+- **Only the month that ended last** is looked at, on start, on resume, when the
+  month turns, on a change to the row and when a memory arrives or changes. `TimeTunnelRepository.holdsMemories`
+  says whether it holds an event that took place or a check-in with words. It is
+  asked again while the banner speaks, and when private entries are hidden.
+- **The way in** jumps to the last day of the month, without playing, and marks
+  the month behind the bars of the year strip. The mark belongs to the route:
+  narrowing the year leaves it, and so does leaving the tunnel. `TunnelTab` then
+  resets a route with a month or an event to the root, as those are where one
+  visit starts.
+- **`Quiet` is no stored status.** The row stays active with its `staleAt` in the
+  past, and the source leaves it out. So it does with a snoozed one and one put off
+  for the day, until a timer of its own brings it back: the dock does not redraw
+  for an unchanged list.
 
 # What each drawn thing reads
 
@@ -381,7 +427,7 @@ lands on. The others ease back in once it is over.
 The ride ends on the oldest memory and rests there. The page then fades to dark
 and jumps to now; *Today* does the same.
 
-![Travel](diagrams/time_tunnel-4.svg)
+![Travel](diagrams/time_tunnel-5.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -542,7 +588,7 @@ saved.
 
 # The memory mark
 
-![The memory mark](diagrams/time_tunnel-5.svg)
+![The memory mark](diagrams/time_tunnel-6.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -566,7 +612,7 @@ carry one, so its card offers none. Unset is stored as an absent key, and *quiet
 1.1.145. A long press on a card, or its
 semantics action, sets *quiet* straight away with an undo in the toast.
 
-![The memory mark](diagrams/time_tunnel-6.svg)
+![The memory mark](diagrams/time_tunnel-7.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -604,7 +650,7 @@ flowchart LR
 
 # The day in focus
 
-![The day in focus](diagrams/time_tunnel-7.svg)
+![The day in focus](diagrams/time_tunnel-8.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -637,7 +683,7 @@ graphics card with the companion riding along. It is a prototype with its own
 flag, `enable_year_in_space`, and its own Settings row.
 Neither needs the other, and the canvas tunnel does not know about it.
 
-![The year in space](diagrams/time_tunnel-8.svg)
+![The year in space](diagrams/time_tunnel-9.svg)
 
 <details>
 <summary>Mermaid source</summary>

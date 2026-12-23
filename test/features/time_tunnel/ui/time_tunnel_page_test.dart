@@ -21,7 +21,9 @@ import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
+import 'package:lotti/features/time_tunnel/service/tunnel_month_banners.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
@@ -111,6 +113,8 @@ const List<TunnelDayEntry> _dayEntries = [
 
 class _MockRepository extends Mock implements TimeTunnelRepository;
 
+class _MockMonth extends Mock implements TunnelMonthBanners;
+
 class _MockGoals extends Mock implements TunnelGoalReader;
 
 const _phone = Size(390, 844);
@@ -136,9 +140,10 @@ void main() {
   });
 
   Widget tunnel({
-    ({TunnelFilter? filter, String? eventId}) view = (
+    TunnelView view = (
       filter: null,
       eventId: null,
+      month: null,
     ),
     VoidCallback? onShowAll,
     ValueChanged<TunnelFilter>? onFilter,
@@ -1485,6 +1490,7 @@ void main() {
   group('a view of the year', () {
     late ProviderContainer providers;
     late _MockRepository year;
+    late _MockMonth month;
     late List<String> planned;
 
     /// The page over the real controller, which is what narrows the year.
@@ -1500,6 +1506,8 @@ void main() {
       registerFallbackValue(DateTime(2026));
       registerFallbackValue(TunnelMark.none);
       planned = [];
+      month = _MockMonth();
+      when(() => month.opened(any())).thenAnswer((_) async {});
       final repository = year = _MockRepository();
       when(() => repository.load(any())).thenAnswer(
         (_) async => penguinTunnelSources(checkIns: penguinCheckIns()),
@@ -1521,6 +1529,7 @@ void main() {
         overrides: [
           timeTunnelRepositoryProvider.overrideWithValue(repository),
           loggingServiceProvider.overrideWithValue(MockLoggingService()),
+          tunnelMonthBannersProvider.overrideWithValue(month),
           // As wired in the app: known only a moment after it is first asked.
           tunnelPlannerProvider.overrideWith(
             (ref) => ref.watch(_peopleOn).value ?? false
@@ -1547,17 +1556,20 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
 
-    ({TunnelFilter? filter, String? eventId}) narrowed(
+    TunnelView narrowed(
       TunnelFilterKind kind,
       String id,
-    ) => (filter: TunnelFilter(kind, id), eventId: null);
+    ) => (filter: TunnelFilter(kind, id), eventId: null, month: null);
 
     Set<String> memories(WidgetTester tester) => {
       for (final placed in layer(tester).scene.moments) placed.moment.id,
     };
 
     testWidgets('opens at its event', (tester) async {
-      await show(tester, tunnel(view: (filter: null, eventId: 'summit')));
+      await show(
+        tester,
+        tunnel(view: (filter: null, eventId: 'summit', month: null)),
+      );
       final cards = layer(tester);
       final event = cards.scene.moments.singleWhere(
         (placed) => placed.moment.id == 'summit',
@@ -1603,6 +1615,40 @@ void main() {
         expect(layer(tester).motion.tau, closeTo(start.tau, 0.3));
       });
     }
+    testWidgets('of a month opens on its last day, marks it, and takes its '
+        'banner down', (tester) async {
+      await show(
+        tester,
+        tunnel(
+          view: (filter: null, eventId: null, month: DateTime(2026, 11)),
+        ),
+      );
+      final it = layer(tester);
+      expect(
+        it.scene.year.dayAt(it.motion.tau),
+        DateTime(2026, 11, 30),
+      );
+      TunnelYearStrip strip() => tester.widget(find.byType(TunnelYearStrip));
+      expect(strip().month, DateTime(2026, 11));
+      verify(() => month.opened(DateTime(2026, 11))).called(1);
+      // It never starts by itself.
+      await tester.pump(const Duration(seconds: 5));
+      expect(it.scene.year.dayAt(it.motion.tau), DateTime(2026, 11, 30));
+
+      await show(tester, tunnel());
+      expect(strip().month, isNull);
+      verifyNever(() => month.opened(any()));
+
+      // Also with the tunnel open already.
+      await show(
+        tester,
+        tunnel(
+          view: (filter: null, eventId: null, month: DateTime(2026, 10)),
+        ),
+      );
+      expect(it.scene.year.dayAt(it.motion.tau), DateTime(2026, 10, 31));
+      verify(() => month.opened(DateTime(2026, 10))).called(1);
+    });
 
     testWidgets('of a person opens at now, with how things are with '
         'them', (tester) async {
@@ -1695,7 +1741,7 @@ void main() {
       TunnelFilter? asked;
       final all = <void>[];
       Widget page(TunnelFilter? filter) => tunnel(
-        view: (filter: filter, eventId: null),
+        view: (filter: filter, eventId: null, month: null),
         onFilter: (it) => asked = it,
         onShowAll: () => all.add(null),
       );
@@ -1774,7 +1820,10 @@ void main() {
     ) async {
       await show(tester, tunnel());
       expect(layer(tester).motion.tau, 0);
-      await show(tester, tunnel(view: (filter: null, eventId: 'summit')));
+      await show(
+        tester,
+        tunnel(view: (filter: null, eventId: 'summit', month: null)),
+      );
       expect(layer(tester).motion.tau, greaterThan(5));
     });
 

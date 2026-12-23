@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 484 568" width="484" height="568" role="img" aria-labelledby="time-tunnel-4-title time-tunnel-4-desc" data-source-hash="59a331c03512d8fe">
-<title id="time-tunnel-4-title">Travel</title>
-<desc id="time-tunnel-4-desc">State machine covering Resting, Gliding, Riding, Fading.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 392" width="372" height="392" role="img" aria-labelledby="time-tunnel-4-title time-tunnel-4-desc" data-source-hash="3ca5af03f8aded86">
+<title id="time-tunnel-4-title">A month that is over</title>
+<desc id="time-tunnel-4-desc">State machine covering Speaking, Dismissed, Quiet.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,27 +83,15 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="484" height="568" rx="10"/>
-<path class="edge" d="M445,286 L445,326 Q445,334 437,334 L290,334 Q282,334 282,342 L282,354" marker-end="url(#ah)"/>
-<path class="edge" d="M238,354 L238,240 Q238,232 246,232 L339,232 Q347,232 347,224 L347,212" marker-end="url(#ah)"/>
-<path class="edge" d="M368,212 L368,238 Q368,246 360,246 L355,246 Q347,246 347,254 L347,298 Q347,306 339,306 L261,306 Q253,306 253,314 L253,354" marker-end="url(#ah)"/>
-<path class="edge" d="M389,212 L389,224 Q389,232 397,232 L404,232 Q412,232 412,240 L412,312 Q412,320 404,320 L276,320 Q268,320 268,328 L268,354" marker-end="url(#ah)"/>
-<path class="edge" d="M224,354 L224,314 Q224,306 216,306 L183,306 Q175,306 175,298 L175,64" marker-end="url(#ah)"/>
-<path class="edge" d="M155,64 L155,83.5 Q155,84 154.5,84 L154.5,84 Q154,84 154,84.5 L154,470 Q154,478 162,478 L209,478 Q217,478 217,486 L217,502" marker-end="url(#ah)"/>
-<path class="edge" d="M238,394 L238,502" marker-end="url(#ah)"/>
-<path class="edge" d="M259,502 L259,418.5 Q259,414 263.5,414 L263.5,414 Q268,414 268,409.5 L268,394" marker-end="url(#ah)"/>
-<path class="edge" d="M195,64 L195,76 Q195,84 203,84 L360,84 Q368,84 368,92 L368,172" marker-end="url(#ah)"/>
-<rect class="mask" x="196" y="266" width="36" height="20" rx="3"/><text class="label" x="214" y="279.2" text-anchor="middle">flick</text>
-<rect class="mask" x="253" y="266" width="88" height="20" rx="3"/><text class="label" x="297" y="279.2" text-anchor="middle">on a memory</text>
-<rect class="mask" x="362" y="266" width="44" height="20" rx="3"/><text class="label" x="384" y="279.2" text-anchor="middle">touch</text>
-<rect class="mask" x="182" y="182" width="120" height="20" rx="3"/><text class="label" x="242" y="195.2" text-anchor="middle">play, from here on</text>
-<rect class="mask" x="24" y="266" width="124" height="20" rx="3"/><text class="label" x="86" y="279.2" text-anchor="middle">rests on the oldest</text>
-<rect class="mask" x="184" y="438" width="48" height="20" rx="3"/><text class="label" x="208" y="451.2" text-anchor="middle">Today</text>
-<rect class="mask" x="266" y="438" width="52" height="20" rx="3"/><text class="label" x="292" y="451.2" text-anchor="middle">at now</text>
-<rect class="mask" x="375" y="108" width="84" height="20" rx="3"/><text class="label" x="417" y="121.2" text-anchor="middle">touch or key</text>
-<circle class="dot" cx="445" cy="278" r="7"/>
-<rect class="node" x="209" y="354" width="88" height="40" rx="6"/><text class="name" x="253" y="377.8" text-anchor="middle">Resting</text>
-<rect class="node" x="326" y="172" width="84" height="40" rx="6"/><text class="name" x="368" y="195.8" text-anchor="middle">Gliding</text>
-<rect class="node" x="135" y="24" width="80" height="40" rx="6"/><text class="name" x="175" y="47.8" text-anchor="middle">Riding</text>
-<rect class="node" x="196" y="502" width="84" height="40" rx="6"/><text class="name" x="238" y="525.8" text-anchor="middle">Fading</text>
+<rect class="bg" x="0" y="0" width="372" height="392" rx="10"/>
+<path class="edge" d="M186,40 L186,164" marker-end="url(#ah)"/>
+<path class="edge" d="M169,204 L169,328" marker-end="url(#ah)"/>
+<path class="edge" d="M203,204 L203,296 Q203,304 211,304 L275,304 Q283,304 283,312 L283,328" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="84" width="156" height="36" rx="3"/><text class="label" x="102" y="97.2" text-anchor="middle">month ended and holds a</text><text class="label" x="102" y="113.2" text-anchor="middle">memory</text>
+<rect class="mask" x="27" y="248" width="136" height="36" rx="3"/><text class="label" x="95" y="261.2" text-anchor="middle">tunnel opened at that</text><text class="label" x="95" y="277.2" text-anchor="middle">month</text>
+<rect class="mask" x="210" y="248" width="136" height="36" rx="3"/><text class="label" x="278" y="261.2" text-anchor="middle">seven days since the</text><text class="label" x="278" y="277.2" text-anchor="middle">month ended</text>
+<circle class="dot" cx="186" cy="32" r="7"/>
+<rect class="node" x="136" y="164" width="100" height="40" rx="6"/><text class="name" x="186" y="187.8" text-anchor="middle">Speaking</text>
+<rect class="node" x="115" y="328" width="108" height="40" rx="6"/><text class="name" x="169" y="351.8" text-anchor="middle">Dismissed</text>
+<rect class="node" x="247" y="328" width="72" height="40" rx="6"/><text class="name" x="283" y="351.8" text-anchor="middle">Quiet</text>
 </svg>

@@ -81,6 +81,7 @@ import 'package:lotti/features/sync/state/synced_audio_inference_providers.dart'
 import 'package:lotti/features/sync/sync_service.dart';
 import 'package:lotti/features/tasks/state/task_goal_ports.dart';
 import 'package:lotti/features/tasks/state/task_people_ports.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -481,6 +482,7 @@ List<Override> appFeatureWiringOverrides() => [
       activeRelationshipNudgesProvider,
       activeEveningPlanNudgesProvider,
       activeAiModelWatchNudgesProvider,
+      activeTunnelMonthNudgesProvider,
     ],
   ),
   // The planning goal follows another goal: when that one is done for the

@@ -1,8 +1,11 @@
+import 'package:beamer/beamer.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/beamer/tunnel_tab.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/service/tunnel_month_banners.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -17,6 +20,29 @@ class _Year extends TunnelYearController {
   Future<TunnelYear> build() async => penguinTunnelYear();
 }
 
+class _Month extends Mock implements TunnelMonthBanners {
+  @override
+  Future<void> opened(DateTime month) async {}
+}
+
+class _Delegate extends Mock implements BeamerDelegate {
+  new(this.go);
+
+  final void Function(String to) go;
+
+  @override
+  void beamToReplacementNamed(
+    String uri, {
+    Object? routeState,
+    Object? data,
+    String? popToNamed,
+    TransitionDelegate<dynamic>? transitionDelegate,
+    bool? beamBackOnPop,
+    bool? popBeamLocationOnPop,
+    bool? stacked,
+  }) => go(uri);
+}
+
 /// The service as far as the tab needs it: which route is active, and what the
 /// tunnel's own tab is at.
 class _Nav extends MockNavService {
@@ -29,6 +55,8 @@ class _Nav extends MockNavService {
     route.value = to;
   }
 
+  @override
+  BeamerDelegate get tunnelDelegate => _Delegate((to) => tunnel = to);
   @override
   Listenable get activeRouteChanges => route;
   @override
@@ -61,6 +89,7 @@ void main() {
           navServiceProvider.overrideWithValue(nav),
           tunnelYearControllerProvider.overrideWith(_Year.new),
           journalDbProvider.overrideWithValue(MockJournalDb()),
+          tunnelMonthBannersProvider.overrideWithValue(_Month()),
         ],
       ),
     );
@@ -92,6 +121,29 @@ void main() {
     expect(scene(tester), isNull);
     await go(tester, '/tunnel');
     expect(scene(tester), isNot(same(first)));
+  });
+
+  testWidgets('an event or a month is where one visit starts, what it is '
+      'narrowed to stays', (tester) async {
+    nav.go('/tunnel?month=2026-11');
+    await pump(tester);
+    expect(page(tester).view.month, DateTime(2026, 11));
+    // Looking at an original is part of the visit.
+    page(tester).goTo!('/calendar/plan/2026-11-18')!();
+    await tester.pump();
+    await tester.pump();
+    expect(nav.tunnel, '/tunnel?month=2026-11');
+
+    for (final (left, next) in [
+      ('/tunnel?month=2026-11', '/tunnel'),
+      ('/tunnel?event=feast', '/tunnel'),
+      ('/tunnel?person=pebble', '/tunnel?person=pebble'),
+    ]) {
+      await go(tester, left);
+      expect(nav.tunnel, left);
+      await go(tester, '/tasks');
+      expect(nav.tunnel, next);
+    }
   });
 
   testWidgets('an original opens inside the tab, under the same view, and the '

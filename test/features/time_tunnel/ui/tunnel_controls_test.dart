@@ -278,7 +278,7 @@ void main() {
     });
 
     group('painter', () {
-      TunnelRecordingCanvas paint(Size size) {
+      TunnelRecordingCanvas paint(Size size, {DateTime? month}) {
         final canvas = TunnelRecordingCanvas();
         TunnelYearStripPainter(
           scene: scene,
@@ -287,6 +287,7 @@ void main() {
           labels: labels,
           barsHeight: 40,
           labelGap: 4,
+          month: month,
         ).paint(canvas, size);
         return canvas;
       }
@@ -351,6 +352,37 @@ void main() {
         expect(bars[1].rect.height, 40);
         expect(bars[0].rect.height, lessThan(12));
         expect(bars[1].rect.width, greaterThan(bars[0].rect.width));
+      });
+
+      testWidgets('marks the month the visit is about, from its first day to '
+          'its last', (tester) async {
+        build(tester, penguinTunnelYear());
+        const size = Size(358, 64);
+        final plain = paint(size).rects;
+        final marked = paint(size, month: DateTime(2026, 11)).rects;
+        expect(marked, hasLength(plain.length + 1));
+        double xOf(DateTime at) =>
+            (1 -
+                motion.depths.zOf(scene.year.weeksBack(at)) /
+                    motion.depths.total) *
+            size.width;
+        // Beneath the bars, so it comes first.
+        final mark = marked.first.rect;
+        expect(mark.left, closeTo(xOf(DateTime(2026, 11)), 1e-6));
+        expect(mark.right, closeTo(xOf(DateTime(2026, 12)), 1e-6));
+        // It leaves the names of the months alone.
+        expect(mark.bottom, 40);
+
+        // The month that runs ends at now; one the year does not hold has
+        // nothing to mark.
+        expect(
+          paint(size, month: DateTime(2026, 12)).rects.first.rect.right,
+          closeTo(size.width, 1e-6),
+        );
+        expect(
+          paint(size, month: DateTime(2024, 5)).rects,
+          hasLength(plain.length),
+        );
       });
 
       testWidgets('a narrowed year dims the weeks that hold nothing of it', (

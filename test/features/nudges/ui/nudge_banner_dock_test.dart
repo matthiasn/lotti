@@ -116,6 +116,7 @@ void main() {
       NudgeBannerKind.goal => '/goals/details/goal-$id',
       NudgeBannerKind.relationship => '/people/person-$id',
       NudgeBannerKind.aiModels => '/settings/ai/provider/provider-$id',
+      NudgeBannerKind.month => '/tunnel?month=2026-11',
     },
   );
 
@@ -434,6 +435,21 @@ void main() {
     await pumpDock(tester, [tenant], surface: NudgeBannerSurface.people);
 
     expect(find.text('Mistral has 2 new models'), findsNothing);
+  });
+
+  testWidgets('a month tenant is announced by its month', (tester) async {
+    await pumpDock(tester, [
+      entry(
+        id: 'n1',
+        headline: 'Your November is ready.',
+        kind: NudgeBannerKind.month,
+        subjectTitle: 'November',
+      ),
+    ]);
+    expect(
+      find.bySemanticsLabel(RegExp('Banner about your November')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a relationship tenant stays off no surface — it also speaks '

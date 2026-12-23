@@ -19693,6 +19693,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelModeMemory => 'Paměť';
 
   @override
+  String get timeTunnelMonthBannerCta => 'Ohlédnout se';
+
+  @override
+  String timeTunnelMonthBannerHeadline(String month) {
+    return 'Tvůj měsíc $month je připravený.';
+  }
+
+  @override
+  String timeTunnelMonthBannerSemanticLabel(String month) {
+    return 'Banner o tvém měsíci $month';
+  }
+
+  @override
   String get timeTunnelNextMemory => 'Další vzpomínka';
 
   @override
