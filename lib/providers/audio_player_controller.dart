@@ -483,6 +483,15 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
   /// Pauses playback.
   Future<void> pause() => _serialize(_pause);
 
+  /// Pauses the recording [audioId] if it is the one that plays, also when it
+  /// was asked for and is still opening. Any other recording plays on.
+  Future<void> pauseAudioNote(String audioId) => _serialize(() async {
+    if (state.status == AudioPlayerStatus.playing &&
+        state.audioNote?.meta.id == audioId) {
+      await _pause();
+    }
+  });
+
   Future<void> _pause() async {
     try {
       final player = _ensurePlayer();

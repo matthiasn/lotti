@@ -93,6 +93,8 @@ class _TunnelQuotePlayerState extends ConsumerState<TunnelQuotePlayer> {
       return;
     }
     final player = ref.read(playerFactoryProvider)();
+    // Read now: the card may have closed by the time something fails.
+    final logging = ref.read(loggingServiceProvider);
     setState(() => _player = player);
     try {
       if (ref.read(audioPlayerControllerProvider).status ==
@@ -113,14 +115,12 @@ class _TunnelQuotePlayerState extends ConsumerState<TunnelQuotePlayer> {
       if (_player != player) return;
       await player.open(Media(path, start: _start, end: _end));
     } on Object catch (error, stackTrace) {
-      ref
-          .read(loggingServiceProvider)
-          .captureException(
-            error,
-            domain: 'TIME_TUNNEL',
-            subDomain: 'playQuote',
-            stackTrace: stackTrace,
-          );
+      logging.captureException(
+        error,
+        domain: 'TIME_TUNNEL',
+        subDomain: 'playQuote',
+        stackTrace: stackTrace,
+      );
       if (mounted && _player == player) setState(_release);
     }
   }

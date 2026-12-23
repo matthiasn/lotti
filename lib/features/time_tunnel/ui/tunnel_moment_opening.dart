@@ -3,7 +3,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:lotti/classes/audio_player_state.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -104,13 +103,13 @@ void openTunnelMoment(
     // The tunnel has no player to stop a recording with, so it ends with the
     // card it was started from.
     final providers = ProviderScope.containerOf(context, listen: false);
-    closed.whenComplete(() {
-      final player = providers.read(audioPlayerControllerProvider);
-      if (player.status == AudioPlayerStatus.playing &&
-          player.audioNote?.meta.id == recording.meta.id) {
-        return providers.read(audioPlayerControllerProvider.notifier).pause();
-      }
-    }).ignore();
+    closed
+        .whenComplete(
+          () => providers
+              .read(audioPlayerControllerProvider.notifier)
+              .pauseAudioNote(recording.meta.id),
+        )
+        .ignore();
   }
 }
 

@@ -1,9 +1,12 @@
+import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/ui/widgets/recording_playback.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_quote_player.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/spoken_passage.dart';
@@ -13,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// the owner's own voice, the short summary, and all of their own words. The
 /// moment can be swapped for another passage, or taken away; the recording
 /// stays as it is.
-class TunnelCheckInWords extends StatefulWidget {
+class TunnelCheckInWords extends ConsumerStatefulWidget {
   const new({required this.moment, required this.onHighlight, super.key});
 
   final TunnelMoment moment;
@@ -22,10 +25,10 @@ class TunnelCheckInWords extends StatefulWidget {
   final Future<bool> Function(AudioHighlight highlight) onHighlight;
 
   @override
-  State<TunnelCheckInWords> createState() => _TunnelCheckInWordsState();
+  ConsumerState<TunnelCheckInWords> createState() => _TunnelCheckInWordsState();
 }
 
-class _TunnelCheckInWordsState extends State<TunnelCheckInWords> {
+class _TunnelCheckInWordsState extends ConsumerState<TunnelCheckInWords> {
   late AudioHighlight? _highlight =
       widget.moment.checkIn!.recording?.data.highlight;
   bool _choosing = false;
@@ -35,20 +38,36 @@ class _TunnelCheckInWordsState extends State<TunnelCheckInWords> {
   TunnelCheckIn get _checkIn => widget.moment.checkIn!;
 
   Future<void> _choose(AudioHighlight highlight) async {
-    if (_saving) return;
-    _saving = true;
     final before = _highlight;
     setState(() {
+      _saving = true;
       _highlight = highlight;
       _choosing = false;
     });
     final saved = await widget.onHighlight(highlight);
-    _saving = false;
-    if (!saved && mounted) setState(() => _highlight = before);
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (!saved) _highlight = before;
+    });
   }
+
+  /// The best moment as the year has it.
+  AudioHighlight? _highlightIn(AsyncValue<TunnelYear> year) => year
+      .value
+      ?.moments
+      .firstWhereOrNull((moment) => moment.id == widget.moment.id)
+      ?.checkIn
+      ?.recording
+      ?.data
+      .highlight;
 
   @override
   Widget build(BuildContext context) {
+    // One saved from before this card was opened lands here.
+    ref.listen(tunnelYearControllerProvider.select(_highlightIn), (_, next) {
+      if (next != null && !_saving) setState(() => _highlight = next);
+    });
     final tokens = context.designTokens;
     final styles = tokens.typography.styles;
     final messages = context.messages;
@@ -143,8 +162,8 @@ class _TunnelCheckInWordsState extends State<TunnelCheckInWords> {
           // A long one unfolds on a tap.
           Semantics(
             button: !_unfolded,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(tokens.radii.s),
               onTap: () => setState(() => _unfolded = !_unfolded),
               child: Text(
                 ownWords,
@@ -175,7 +194,9 @@ class _TunnelCheckInWordsState extends State<TunnelCheckInWords> {
                   variant: DesignSystemButtonVariant.tertiary,
                   size: DesignSystemButtonSize.dense,
                   alignsLabelToLeadingEdge: true,
-                  onPressed: () => setState(() => _choosing = true),
+                  onPressed: _saving
+                      ? null
+                      : () => setState(() => _choosing = true),
                 ),
                 if (quote != null)
                   DesignSystemButton(
@@ -184,9 +205,13 @@ class _TunnelCheckInWordsState extends State<TunnelCheckInWords> {
                     variant: DesignSystemButtonVariant.tertiary,
                     size: DesignSystemButtonSize.dense,
                     alignsLabelToLeadingEdge: true,
-                    onPressed: () => _choose(
-                      const AudioHighlight(source: AudioHighlightSource.user),
-                    ),
+                    onPressed: _saving
+                        ? null
+                        : () => _choose(
+                            const AudioHighlight(
+                              source: AudioHighlightSource.user,
+                            ),
+                          ),
                   ),
               ],
             ),

@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/audio_player_state.dart';
-import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -50,18 +49,13 @@ class _Year {
 
 /// The app's player, which plays when the test says so.
 class _AppPlayer extends AudioPlayerController {
-  int pauses = 0;
+  final List<String> paused = [];
 
   @override
   AudioPlayerState build() => const AudioPlayerState();
 
-  void playNow(JournalAudio recording) => state = AudioPlayerState(
-    status: AudioPlayerStatus.playing,
-    audioNote: recording,
-  );
-
   @override
-  Future<void> pause() async => pauses++;
+  Future<void> pauseAudioNote(String audioId) async => paused.add(audioId);
 }
 
 class _FakeYearController extends TunnelYearController {
@@ -478,25 +472,16 @@ void main() {
       ]);
     });
 
-    testWidgets('takes its voice with it when it closes, and leaves any other '
-        'recording alone', (tester) async {
+    testWidgets('takes its voice with it when it closes', (tester) async {
       await openCheckIn(tester, 'said-choir');
-      Finder close() => find.descendant(
-        of: find.byType(TunnelOpenedCard),
-        matching: closeButton,
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TunnelOpenedCard),
+          matching: closeButton,
+        ),
       );
-      player.playNow(penguinRecording('another', DateTime(2026), ''));
-      await tester.tap(close());
       await tester.pumpAndSettle();
-      expect(player.pauses, 0);
-
-      await tester.pumpWidget(const SizedBox());
-      await openCheckIn(tester, 'said-choir');
-      player.playNow(penguinRecording('said-choir', DateTime(2026), ''));
-      await tester.pump();
-      await tester.tap(close());
-      await tester.pumpAndSettle();
-      expect(player.pauses, 1);
+      expect(player.paused, ['said-choir']);
     });
   });
 

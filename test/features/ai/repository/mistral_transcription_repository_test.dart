@@ -203,6 +203,8 @@ void main() {
           for (final broken in [
             null,
             <Object>[],
+            'none',
+            [null],
             [
               {'text': 'It snowed.', 'start': 3, 'end': 1},
             ],

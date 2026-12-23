@@ -451,8 +451,8 @@ flowchart LR
   year from the sources it already holds.
 - **Saves run one after another**, in the order asked, so storage ends on
   the mark asked for last whichever card instance asked. The queue
-  (`TunnelMarkSaves`) outlives the screen, and the next visit waits for it
-  before it reads the year.
+  (`TunnelSaves`), which best moments go through too, outlives the screen, and
+  the next visit waits for it before it reads the year.
 - **Only the latest request for a memory rolls back**, and to the mark that
   is stored, not to an earlier unsaved one. An older save that fails late
   changes nothing, even when the newer request set the same mark again. An

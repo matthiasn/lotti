@@ -80,7 +80,9 @@ does a passage over `spokenHighlightMaxChars`.
 
 A recording can be transcribed again and its text edited, so times are kept
 beside the text they belong to: `AudioData.transcriptTimings`, keyed by the
-hash of that text. `spokenHighlight` reads them with `timedPassage`. A passage
+hash of that text. `spokenHighlight` reads them with `timedPassage`, from the
+text as it stands or, when that was edited by hand, the newest transcript, and
+never from an older one. A passage
 that was said twice, or whose words the timed parts do not have, has no times;
 it can be read and not played.
 

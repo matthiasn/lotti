@@ -217,7 +217,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   Future<void> _keepQuiet(TunnelPlacedMoment placed) async {
     if (_tookOver) return;
     final controller = ref.read(tunnelYearControllerProvider.notifier);
-    final saves = ref.read(tunnelMarkSavesProvider);
+    final saves = ref.read(tunnelSavesProvider);
     final before = placed.moment.mark;
     final saved = await controller.setMark(placed.moment.id, TunnelMark.quiet);
     if (!saved || !mounted) return;
@@ -230,7 +230,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
         // The toast can outlive the screen, and the undo with it.
         onPressed: () => mounted
             ? controller.setMark(placed.moment.id, before)
-            : saves.save(placed.moment.id, before),
+            : saves.mark(placed.moment.id, before),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:crypto/crypto.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/audio_transcript_timing.dart';
@@ -99,6 +100,9 @@ String? verbatimPassage(String text, String quote) {
   );
 }
 
+String _fingerprint(String text) =>
+    sha256.convert(utf8.encode(text)).toString();
+
 /// [segments] as the timing of a recording whose stored text is [text], keyed
 /// by that text in [AudioData.transcriptTimings].
 Map<String, AudioTranscriptTiming> spokenTimings({
@@ -109,7 +113,7 @@ Map<String, AudioTranscriptTiming> spokenTimings({
   required List<AudioTimedSegment> segments,
   required DateTime createdAt,
 }) {
-  final fingerprint = sha256.convert(utf8.encode(text)).toString();
+  final fingerprint = _fingerprint(text);
   return {
     fingerprint: AudioTranscriptTiming(
       createdAt: createdAt,
@@ -134,10 +138,14 @@ AudioHighlight? spokenHighlight(
   final text = recording.entryText?.plainText ?? '';
   final passage = verbatimPassage(text, quote);
   if (passage == null || passage.length > spokenHighlightMaxChars) return null;
-  ({int start, int end})? at;
-  for (final timing in recording.data.transcriptTimings.values) {
-    at ??= timedPassage(timing.segments, passage);
-  }
+  final timings = recording.data.transcriptTimings;
+  // The times of the text as it stands, or of the newest transcript when that
+  // text was edited by hand. An older one may have heard a passage once that
+  // is said twice.
+  final timing =
+      timings[_fingerprint(text)] ??
+      timings.values.sortedBy((timing) => timing.createdAt).lastOrNull;
+  final at = timing == null ? null : timedPassage(timing.segments, passage);
   return AudioHighlight(
     source: source,
     quote: passage,

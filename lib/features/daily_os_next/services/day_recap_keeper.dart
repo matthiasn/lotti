@@ -34,15 +34,21 @@ class DayRecapKeeper {
   /// The takes of the turn each planner is answering, by its agent id.
   final Map<String, List<SpokenTake>> _waiting = {};
 
+  /// Recaps that could not be stored, for the next try.
+  final List<_Recap> _unsaved = [];
+
   /// Holds [takes] while the planner [agentId] answers the turn they are in.
   void hold(String agentId, List<SpokenTake> takes) {
     if (takes.isEmpty) return;
     (_waiting[agentId] ??= []).addAll(takes);
   }
 
-  /// The planner [agentId] has answered: what it did not keep goes.
-  Future<void> letGo(String agentId) =>
-      discard(_waiting.remove(agentId) ?? const []);
+  /// The planner [agentId] has answered: what it did not keep goes. A recap
+  /// it kept but that could not be stored is tried again.
+  Future<void> letGo(String agentId) async {
+    await discard(_waiting.remove(agentId) ?? const []);
+    await _store();
+  }
 
   /// Deletes [takes] that will not be sent.
   Future<void> discard(List<SpokenTake> takes) async {
@@ -74,12 +80,35 @@ class DayRecapKeeper {
             ))) {
       return;
     }
-    for (final take in [...takes]) {
+    _waiting.remove(agentId);
+    for (final take in takes) {
+      _unsaved.add(_Recap(take, dayId: dayId, day: day, quote: bestMoment));
+    }
+    await _store();
+  }
+
+  /// Stores every recap that waits for it. One that fails waits on, with its
+  /// audio, unless that is gone.
+  Future<void> _store() async {
+    final due = [..._unsaved];
+    _unsaved.clear();
+    for (final recap in due) {
       try {
-        if (!await _save(take, dayId, day, bestMoment)) continue;
-        _waiting[agentId]?.remove(take);
-        await discard([take]);
+        if (recap.recordingId == null && !await _save(recap)) {
+          _unsaved.add(recap);
+          continue;
+        }
+        // A day's plan is no journal entry, so the create does not link to it.
+        await _persistence.createLink(
+          fromId: recap.dayId,
+          toId: recap.recordingId!,
+        );
+        await discard([recap.take]);
       } on Object catch (error, stackTrace) {
+        if (recap.recordingId != null ||
+            File(recap.take.filePath).existsSync()) {
+          _unsaved.add(recap);
+        }
         _logger.error(
           LogDomain.persistence,
           error,
@@ -90,12 +119,9 @@ class DayRecapKeeper {
     }
   }
 
-  Future<bool> _save(
-    SpokenTake take,
-    String dayId,
-    DateTime day,
-    String? bestMoment,
-  ) async {
+  /// Makes the recording of [recap] and notes its id.
+  Future<bool> _save(_Recap recap) async {
+    final _Recap(:take, :day, quote: bestMoment) = recap;
     final directory = AudioMetadataExtractor.computeRelativePath(
       take.startedAt,
     );
@@ -167,18 +193,27 @@ class DayRecapKeeper {
             ),
           ) ==
           true;
-      // A day's plan is no journal entry, so the create does not link to it.
-      if (saved) {
-        await _persistence.createLink(
-          fromId: dayId,
-          toId: recording.meta.id,
-        );
-      }
+      if (saved) recap.recordingId = recording.meta.id;
       return saved;
     } finally {
       if (!saved) await file.delete();
     }
   }
+}
+
+/// What was said about a day, on its way to a recording.
+class _Recap {
+  new(this.take, {required this.dayId, required this.day, required this.quote});
+
+  final SpokenTake take;
+  final String dayId;
+  final DateTime day;
+
+  /// The best moment the planner chose, on the take that says it.
+  final String? quote;
+
+  /// The recording, once it is stored; only its link to the day may miss.
+  String? recordingId;
 }
 
 final dayRecapKeeperProvider = Provider<DayRecapKeeper>(

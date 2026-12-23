@@ -438,6 +438,9 @@ stateDiagram-v2
   InDraft --> Deleted: the box is cleared
   InDraft --> Waiting: sent
   Waiting --> Recording: write_day_summary keeps it
+  Waiting --> Unsaved: it could not be stored
+  Unsaved --> Unsaved: the next try fails too
+  Unsaved --> Recording: tried again as a turn starts or ends
   Waiting --> Deleted: answered without keeping it
   Waiting --> Deleted: another message instead of Retry
   Waiting --> Waiting: the turn failed, Retry
@@ -454,8 +457,11 @@ stateDiagram-v2
   audio alone.
 - **Another message in place of Retry lets the failed turn's audio go**, before
   its own takes wait, so a recap never takes in what an earlier turn said.
-- **Waiting audio is in memory only.** After a restart a failed turn can be
-  sent again, without its audio.
+- **A recap that could not be stored keeps its audio** and is tried again when
+  a turn starts or ends. One that only missed its link to the day gets the
+  link, not a second recording.
+- **Waiting and unsaved audio is in memory only.** After a restart a failed
+  turn can be sent again, without its audio.
 
 # What raises the prompt
 

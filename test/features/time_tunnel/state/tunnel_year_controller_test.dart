@@ -316,7 +316,7 @@ void main() {
         error,
         domain: 'TIME_TUNNEL',
         subDomain: 'setMark',
-        stackTrace: any<dynamic>(named: 'stackTrace'),
+        stackTrace: any<dynamic>(named: 'stackTrace', that: isNotNull),
       ),
     ).called(1);
   });
@@ -366,9 +366,28 @@ void main() {
           error,
           domain: 'TIME_TUNNEL',
           subDomain: 'setHighlight',
-          stackTrace: any<dynamic>(named: 'stackTrace'),
+          stackTrace: any<dynamic>(named: 'stackTrace', that: isNotNull),
         ),
       ).called(1);
+    });
+
+    test('still being saved is waited for by the next visit', () async {
+      await load();
+      final saving = Completer<bool>();
+      when(
+        () => repository.setHighlight('said-choir', _chosen),
+      ).thenAnswer((_) => saving.future);
+      unawaited(choose('said-choir'));
+      await pumpEventQueue();
+      clearInteractions(repository);
+
+      container.invalidate(tunnelYearControllerProvider);
+      final again = load();
+      await pumpEventQueue();
+      verifyNever(() => repository.load(any()));
+      saving.complete(true);
+      await again;
+      verify(() => repository.load(any())).called(1);
     });
 
     test('needs a recording to sit on', () async {

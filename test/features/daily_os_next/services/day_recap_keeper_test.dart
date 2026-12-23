@@ -12,6 +12,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/real_journal_persistence.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -212,7 +213,7 @@ void main() {
       () => logger.error(
         any(),
         any(),
-        stackTrace: any(named: 'stackTrace'),
+        stackTrace: any(named: 'stackTrace', that: isNotNull),
         subDomain: 'dayRecap.keep',
       ),
     ).called(1);
@@ -221,5 +222,84 @@ void main() {
       await AudioUtils.getFullAudioPath((await kept()).single),
     ).parent;
     expect(folder.listSync().whereType<File>(), hasLength(1));
+  });
+
+  group('a recap that could not be stored', () {
+    late MockPersistenceLogic persistence;
+    var stores = true;
+    var links = true;
+
+    setUpAll(() => registerFallbackValue(testTextEntry));
+    setUp(() {
+      stores = links = true;
+      persistence = MockPersistenceLogic();
+      final real = bench.persistenceLogic;
+      when(
+        () => persistence.createMetadata(
+          dateFrom: any(named: 'dateFrom'),
+          dateTo: any(named: 'dateTo'),
+        ),
+      ).thenAnswer(
+        (it) => real.createMetadata(
+          dateFrom: it.namedArguments[#dateFrom] as DateTime?,
+          dateTo: it.namedArguments[#dateTo] as DateTime?,
+        ),
+      );
+      when(() => persistence.createDbEntity(any())).thenAnswer(
+        (it) async =>
+            stores &&
+            await real.createDbEntity(
+                  it.positionalArguments.single as JournalEntity,
+                ) ==
+                true,
+      );
+      when(
+        () => persistence.createLink(
+          fromId: any(named: 'fromId'),
+          toId: any(named: 'toId'),
+        ),
+      ).thenAnswer((it) {
+        if (!links) throw StateError('disk full');
+        return real.createLink(
+          fromId: it.namedArguments[#fromId] as String,
+          toId: it.namedArguments[#toId] as String,
+        );
+      });
+      keeper = DayRecapKeeper(persistence: persistence, logger: logger);
+    });
+
+    Future<void> keep() =>
+        keeper.keep(agentId: agentId, dayId: dayId, day: day, isRecap: true);
+
+    test('keeps its audio when the turn is over, and is stored with the '
+        'next one', () async {
+      stores = false;
+      final said = take('The airlock held.');
+      keeper.hold(agentId, [said]);
+      await keep();
+      await keeper.letGo(agentId);
+      expect(await kept(), isEmpty);
+      expect(File(said.filePath).existsSync(), isTrue);
+
+      stores = true;
+      await keeper.letGo(agentId);
+      expect((await kept()).single.entryText?.plainText, 'The airlock held.');
+      expect(File(said.filePath).existsSync(), isFalse);
+      await keeper.letGo(agentId);
+      expect(await kept(), hasLength(1));
+    });
+
+    test('but only missed its link to the day gets that, not a second '
+        'recording', () async {
+      links = false;
+      keeper.hold(agentId, [take('The airlock held.')]);
+      await keep();
+      expect(await kept(), isEmpty);
+
+      links = true;
+      await keeper.letGo(agentId);
+      expect(await kept(), hasLength(1));
+      verify(() => persistence.createDbEntity(any())).called(1);
+    });
   });
 }

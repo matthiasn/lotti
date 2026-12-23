@@ -240,13 +240,20 @@ class TimeTunnelRepository {
       );
 
   /// Saves the best moment the owner chose on the recording [recordingId].
-  Future<bool> setHighlight(String recordingId, AudioHighlight highlight) =>
-      _persistence.updateEntity(
-        recordingId,
-        (stored) => stored is JournalAudio
-            ? stored.copyWith(data: stored.data.copyWith(highlight: highlight))
-            : null,
-      );
+  /// False when that is no recording.
+  Future<bool> setHighlight(
+    String recordingId,
+    AudioHighlight highlight,
+  ) async {
+    var isRecording = false;
+    final stored = await _persistence.updateEntity(recordingId, (stored) {
+      isRecording = stored is JournalAudio;
+      return stored is JournalAudio
+          ? stored.copyWith(data: stored.data.copyWith(highlight: highlight))
+          : null;
+    });
+    return stored && isRecording;
+  }
 
   TunnelProjectSource _projectSource(
     ProjectEntry project,

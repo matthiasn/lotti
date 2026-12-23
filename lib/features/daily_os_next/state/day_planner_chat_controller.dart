@@ -67,7 +67,8 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
       ref.read(dayRecapKeeperProvider).discard([..._takes]).ignore();
       _takes.clear();
     }
-    state = DayPlannerChatState(draft: value);
+    // The turn that is being answered goes on while the next words are typed.
+    state = DayPlannerChatState(draft: value, isSending: state.isSending);
   }
 
   /// Words were dictated into the box: [take] goes with them.

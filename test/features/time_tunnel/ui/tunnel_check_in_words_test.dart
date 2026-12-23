@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/speech/ui/widgets/recording_playback.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_check_in_words.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_quote_player.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +21,12 @@ const _words =
     'wanted to leave the hall. I should go to bed earlier though.';
 const _quote =
     'We finally got the third verse, and nobody wanted to leave the hall.';
+
+class _Year extends TunnelYearController {
+  @override
+  Future<TunnelYear> build() async => penguinTunnelYear();
+}
+
 const _summary = 'The choir got the third verse and stayed on.';
 
 void main() {
@@ -26,6 +35,7 @@ void main() {
   final remove = find.byKey(const ValueKey('timeTunnelRemoveQuote'));
   late List<AudioHighlight> saved;
   late Future<bool> Function() save;
+  late TunnelMoment moment;
 
   setUp(() {
     saved = [];
@@ -45,7 +55,7 @@ void main() {
       Scaffold(
         body: SingleChildScrollView(
           child: TunnelCheckInWords(
-            moment: TunnelMoment(
+            moment: moment = TunnelMoment(
               id: 'said',
               at: at,
               title: '',
@@ -67,6 +77,7 @@ void main() {
           ),
         ),
       ),
+      overrides: [tunnelYearControllerProvider.overrideWith(_Year.new)],
     ),
   );
 
@@ -197,9 +208,61 @@ void main() {
     expect(saved, const [AudioHighlight(source: AudioHighlightSource.user)]);
     expect(find.text('“$_quote”'), findsNothing);
     expect(find.text(_summary), findsOneWidget);
+    // Nothing can be chosen that would not be saved.
+    await tester.tap(choose);
+    await tester.pump();
+    expect(find.text('Cancel'), findsNothing);
 
     saving.complete(false);
     await tester.pump();
+    await tester.pump();
     expect(find.text('“$_quote”'), findsOneWidget);
+    await tester.tap(choose);
+    await tester.pump();
+    expect(find.text('Cancel'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a card opened while a choice was still being saved shows it once '
+    'the year has it',
+    (tester) async {
+      await pump(tester, recording: recording(quote: _quote));
+      await tester.pump();
+      final year = penguinTunnelYear();
+      ProviderScope.containerOf(tester.element(find.byType(TunnelCheckInWords)))
+          .read(tunnelYearControllerProvider.notifier)
+          .state = AsyncData(
+        TunnelYear(
+          now: year.now,
+          weeks: year.weeks,
+          currents: year.currents,
+          moments: [
+            TunnelMoment(
+              id: moment.id,
+              at: at,
+              title: '',
+              cue: '',
+              weight: 0,
+              checkIn: moment.checkIn!.withRecording(
+                recording(quote: 'Choir went late again.'),
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(find.text('“Choir went late again.”'), findsOneWidget);
+      expect(saved, isEmpty);
+    },
+  );
+
+  testWidgets('the words unfold from the keyboard too', (tester) async {
+    final long = List.filled(30, _words).join(' ');
+    await pump(tester, ownWords: long);
+    final folded = tester.getSize(find.text(long)).height;
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(tester.getSize(find.text(long)).height, greaterThan(folded * 3));
   });
 }

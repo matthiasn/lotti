@@ -177,7 +177,9 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
           final result = jsonDecode(response.body) as Map<String, dynamic>;
 
           // Log response structure for diarization diagnostics
-          final segments = result['segments'] as List<dynamic>?;
+          // Only for the log: whoever needs the times parses them below.
+          final rawSegments = result['segments'];
+          final segments = rawSegments is List<dynamic> ? rawSegments : null;
           final segmentCount = segments?.length ?? 0;
           final speakerKeys =
               segments
@@ -207,11 +209,10 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
             'uniqueSpeakers: $uniqueSpeakers',
             subDomain: _providerName,
           );
-          if (segments != null && segments.isNotEmpty) {
+          if (segments?.firstOrNull case final Map<String, dynamic> first) {
             domainLogger.log(
               LogDomain.speech,
-              'First segment keys: '
-              '${(segments.first as Map<String, dynamic>).keys.toList()}',
+              'First segment keys: ${first.keys.toList()}',
               subDomain: _providerName,
             );
           }
@@ -317,9 +318,9 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
   /// lack speaker info, or contain only a single speaker.
   static String _extractText(Map<String, dynamic> result) {
     final text = result['text'] as String;
-    final segments = result['segments'] as List<dynamic>?;
+    final segments = result['segments'];
 
-    if (segments == null || segments.isEmpty) {
+    if (segments is! List<dynamic> || segments.isEmpty) {
       return text;
     }
 

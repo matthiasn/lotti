@@ -28,7 +28,9 @@ class TunnelCheckIn {
   /// The short summary its agent wrote.
   final String? summary;
 
-  /// All that was said or typed.
+  /// All that was said or typed. For a person without a recording it is the
+  /// note of the check-in, which an agent may have written, so it is only
+  /// called the owner's words beside a summary or a quote.
   final String? ownWords;
   final JournalAudio? recording;
 

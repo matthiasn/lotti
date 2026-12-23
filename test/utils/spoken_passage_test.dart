@@ -161,6 +161,43 @@ void main() {
       );
     });
 
+    test('has no times when the text it is in says it twice, though an older '
+        'transcript heard it once', () {
+      Map<String, AudioTranscriptTiming> heard(
+        String text,
+        DateTime at,
+      ) => spokenTimings(
+        text: text,
+        audioBytes: const [1, 2, 3],
+        providerId: 'provider',
+        model: 'model',
+        segments: [
+          for (final (index, sentence) in spokenSentences(text).indexed)
+            AudioTimedSegment(
+              text: sentence,
+              startMilliseconds: index * 1000,
+              endMilliseconds: index * 1000 + 900,
+            ),
+        ],
+        createdAt: at,
+      );
+      const now = 'It works. Soup next. It works.';
+      final timings = {
+        ...heard('It works. Soup next.', DateTime(2026, 12, 18)),
+        ...heard(now, DateTime(2026, 12, 19)),
+      };
+      int? startIn(String text) => spokenHighlight(
+        _recording(text, timings: timings),
+        quote: 'It works.',
+        source: AudioHighlightSource.user,
+      )!.startMilliseconds;
+
+      expect(startIn(now), isNull);
+      // Edited by hand: the newest transcript is the one that was edited.
+      expect(startIn('It works! Soup came next.'), isNull);
+      expect(startIn('It works. Soup next.'), 0);
+    });
+
     test('is nothing for a retelling, or for words nobody said', () {
       final long = List.filled(60, 'waddle').join(' ');
       expect(long.length, greaterThan(spokenHighlightMaxChars));

@@ -1576,6 +1576,30 @@ void main() {
       });
     });
 
+    test('pauseAudioNote stops the note it names, also one that is still '
+        'opening, and no other', () {
+      fakeAsync((async) {
+        final controller = container.read(
+          audioPlayerControllerProvider.notifier,
+        );
+        AudioPlayerStatus status() =>
+            container.read(audioPlayerControllerProvider).status;
+
+        // Asked for before the file is open.
+        controller
+          ..playAudioNote(audioOne)
+          ..pauseAudioNote(audioOne.meta.id);
+        async.flushMicrotasks();
+        expect(status(), AudioPlayerStatus.paused);
+
+        controller
+          ..playAudioNote(audioTwo)
+          ..pauseAudioNote(audioOne.meta.id);
+        async.flushMicrotasks();
+        expect(status(), AudioPlayerStatus.playing);
+      });
+    });
+
     test('replaying the already-loaded note does not reopen the file', () {
       fakeAsync((async) {
         final controller = container.read(

@@ -1067,7 +1067,10 @@ void main() {
           await bench.journalDb.journalEntityById('said') as JournalAudio?;
       expect(stored!.data, recording.data.copyWith(highlight: chosen));
 
+      final event = _event('liftoff', DateTime(2026, 5, 13));
+      await save(event);
       expect(await repository.setHighlight('liftoff', chosen), isFalse);
+      expect(await bench.journalDb.journalEntityById('liftoff'), event);
       expect(await repository.setHighlight('gone', chosen), isFalse);
     });
 

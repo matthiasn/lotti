@@ -70,6 +70,7 @@ void main() {
   late MockLoggingService logging;
 
   Error? openFails;
+  Completer<void>? opening;
 
   setUp(() async {
     await setUpTestGetIt(
@@ -78,6 +79,7 @@ void main() {
         ..registerSingleton<Directory>(Directory('/docs')),
     );
     openFails = null;
+    opening = null;
     voices = [];
     app = _AppPlayer();
     logging = MockLoggingService();
@@ -100,6 +102,11 @@ void main() {
               voices.add(voice);
               if (openFails case final error?) {
                 when(() => voice.player.open(any())).thenThrow(error);
+              }
+              if (opening case final pending?) {
+                when(
+                  () => voice.player.open(any()),
+                ).thenAnswer((_) => pending.future);
               }
               return voice.player;
             }),
@@ -228,6 +235,27 @@ void main() {
     expect(find.byTooltip('Play audio'), findsOneWidget);
   });
 
+  testWidgets('one that fails to open after its card has closed is still '
+      'logged', (tester) async {
+    final pending = opening = Completer<void>();
+    await pump(tester);
+    await tester.tap(button);
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+
+    final broken = StateError('no file');
+    pending.completeError(broken);
+    await tester.pump();
+    verify(
+      () => logging.captureException(
+        broken,
+        domain: 'TIME_TUNNEL',
+        subDomain: 'playQuote',
+        stackTrace: any<Object?>(named: 'stackTrace', that: isNotNull),
+      ),
+    ).called(1);
+  });
+
   testWidgets('a recording that cannot be opened leaves the button as it was, '
       'and is logged', (tester) async {
     final broken = openFails = StateError('no file');
@@ -250,7 +278,7 @@ void main() {
         broken,
         domain: 'TIME_TUNNEL',
         subDomain: 'playQuote',
-        stackTrace: any<Object?>(named: 'stackTrace'),
+        stackTrace: any<Object?>(named: 'stackTrace', that: isNotNull),
       ),
     ).called(1);
   });

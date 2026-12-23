@@ -19583,7 +19583,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelNothingTracked => 'Žádný zaznamenaný čas';
 
   @override
-  String get timeTunnelOpenCheckIn => 'Otevřít hlášení';
+  String get timeTunnelOpenCheckIn => 'Otevřít check-in';
 
   @override
   String get timeTunnelOpenDay => 'Otevřít den';

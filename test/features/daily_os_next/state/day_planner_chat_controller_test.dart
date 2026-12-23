@@ -85,6 +85,30 @@ void main() {
       verify(() => recaps.hold(agentId, [])).called(1);
     });
 
+    test('stays with its own turn: no other is sent while one is being '
+        'answered, whatever is typed meanwhile', () async {
+      final answer = Completer<void>();
+      when(
+        () => service.send(
+          day: day,
+          text: any(named: 'text'),
+        ),
+      ).thenAnswer((_) => answer.future);
+      controller().updateDraft('The ice held.');
+      final turn = controller().send();
+      controller()
+        ..addTake(second)
+        ..updateDraft('Then soup.');
+      expect(state().isSending, isTrue);
+      await controller().send();
+      verifyNever(() => service.send(day: day, text: 'Then soup.'));
+
+      answer.complete();
+      await turn;
+      expect(state().isSending, isFalse);
+      expect(state().draft, 'Then soup.');
+    });
+
     test('waits for Retry when the turn failed', () async {
       when(
         () => service.send(
