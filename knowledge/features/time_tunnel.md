@@ -126,7 +126,7 @@ flowchart LR
 | Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
 | Colour of the walls | The date in focus alone: `TunnelStyle.season` blends the four `TunnelSceneHues.seasons` |
 | Bar of a week on the year strip | `TunnelScene.weekTimes`: `TunnelYear.daySeconds` added up per category, in the order of the threads (busiest of the year at the bottom), so bars compare. The seconds come from `bucketize`, as in the time analysis: parallel timers in one category count once. Time in no category, or in one that does not show, is neutral. A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
-| The day in focus above it | `TunnelDayPanel`, for `TunnelYear.dayAt(tau)`: `line`, `summary` (at most 0.2 of the height) or `full`. Times come from the loaded year; what they were tracked on is read per day by `tunnelDayEntriesProvider` after a short wait, so days only passed are not read. An entry goes to the task that gives it its category: the newest one that has any |
+| The day in focus above it | `TunnelDayPanel`, for `TunnelYear.dayAt(tau)`: `line`, `summary` (at most 0.2 of the height) or `full`. Times come from the loaded year; what they were tracked on is read per day by `tunnelDayEntriesProvider` after a short wait, so days only passed are not read. An entry goes to the task that gives it its category: the newest one that has any. What was done on a task comes from `dayTaskNotesProvider` ([Task lines of a day](daily_os_next/task-lines.md)) |
 | Scene warmth | Daily `cumulative_step_count` entries, as a weekly average a day; today is left out, since it is not over |
 | Colour | A project or trip takes its category colour; a person takes `PersonaAccentHues.forId` |
 
@@ -427,6 +427,9 @@ stateDiagram-v2
 changes the day and never the size. While it is larger than the line it takes
 the place of the buttons above the strip, and stays lit during fast travel. A
 year without tracked time has no line, so there is no way in.
+
+Only `full` reads the task lines, so opening it is what writes the missing ones
+of a day.
 
 # Pitfalls
 

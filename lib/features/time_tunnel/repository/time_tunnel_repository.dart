@@ -6,11 +6,11 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/category_icon/category_icon.dart';
 import 'package:lotti/classes/entity_definitions.dart';
-import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/daily_os_next/logic/day_tracked_work.dart';
 import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
 import 'package:lotti/features/insights/logic/time_bucketing.dart';
@@ -402,83 +402,35 @@ class TimeTunnelRepository {
   /// What the time of [day] was tracked on, the most first: its tasks, and
   /// the entries on none that have words of their own.
   Future<List<TunnelDayEntry>> loadDay(DateTime day) async {
-    final end = nextLocalMidnight(day);
-    final rows = await _db.insightsTimeRows(start: day, end: end);
-    if (rows.isEmpty) return const [];
-    final (:links, :tasks) = await _linkedTasks(rows);
-    // The task that gives an entry its category: the newest one that has any,
-    // as in the query of the rows.
-    final taskByEntry = <String, Task>{};
-    for (final link in links) {
-      final task = tasks[link.fromId];
-      if (task == null) continue;
-      final current = taskByEntry[link.toId];
-      if (current == null || _comesFirst(task, current)) {
-        taskByEntry[link.toId] = task;
-      }
-    }
+    final tracked = await loadDayTracked(_db, day);
     final loose = {
       for (final entry in await _db.getJournalEntitiesForIdsUnordered({
-        for (final row in rows)
-          if (!taskByEntry.containsKey(row.entryId)) row.entryId,
+        for (final entry in tracked)
+          if (entry.task == null) entry.entryId,
       }))
         entry.meta.id: entry,
     };
     final entries = <(String, String?), TunnelDayEntry>{};
     final ranges = <(String, String?), List<TimeRange>>{};
-    for (final row in rows) {
-      final task = taskByEntry[row.entryId];
+    for (final (:entryId, :categoryId, :range, :task) in tracked) {
       final title =
           task?.data.title ??
-          loose[row.entryId]?.entryText?.plainText.trim().split('\n').first;
+          loose[entryId]?.entryText?.plainText.trim().split('\n').first;
       if (title == null || title.isEmpty) continue;
-      final from = row.dateFrom.isBefore(day) ? day : row.dateFrom;
-      final to = row.dateTo.isAfter(end) ? end : row.dateTo;
-      final id = task?.meta.id ?? row.entryId;
-      final key = (id, row.categoryId);
-      final tracked = ranges.putIfAbsent(key, () => [])
-        ..add(TimeRange(start: from, end: to));
+      final id = task?.meta.id ?? entryId;
+      final key = (id, categoryId);
+      final ofKey = ranges.putIfAbsent(key, () => [])..add(range);
       entries[key] = (
         id: id,
         title: title,
-        categoryId: row.categoryId,
+        categoryId: categoryId,
         isTask: task != null,
         // Two timers at once are one here too, as in the total above it.
-        seconds: intervalSeconds(mergeOverlappingRanges(tracked)),
+        seconds: intervalSeconds(mergeOverlappingRanges(ofKey)),
       );
     }
     return entries.values.toList()
       ..sort((a, b) => b.seconds.compareTo(a.seconds));
-  }
-
-  static bool _comesFirst(Task a, Task b) {
-    final categorized = (b.meta.categoryId == null ? 1 : 0).compareTo(
-      a.meta.categoryId == null ? 1 : 0,
-    );
-    if (categorized != 0) return categorized > 0;
-    final byDate = a.meta.dateFrom.compareTo(b.meta.dateFrom);
-    return byDate != 0 ? byDate > 0 : a.meta.id.compareTo(b.meta.id) < 0;
-  }
-
-  /// The links into the entries of [rows], and the tasks among their sources.
-  Future<({List<EntryLink> links, Map<String, Task> tasks})> _linkedTasks(
-    List<InsightsTimeRowRecord> rows,
-  ) async {
-    final links = await _db.basicLinksForEntryIds({
-      for (final row in rows) row.entryId,
-    });
-    // A link can come from anything; the lookup returns only what is live
-    // and visible under the private switch.
-    final tasks = <String, Task>{};
-    for (final chunk in _chunks({for (final l in links) l.fromId}.toList())) {
-      final sources = await _db.getJournalEntitiesForIdsUnordered(
-        chunk.toSet(),
-      );
-      for (final task in sources.whereType<Task>()) {
-        tasks[task.meta.id] = task;
-      }
-    }
-    return (links: links, tasks: tasks);
   }
 
   /// The recorded time of each project: a time entry belongs to the project
@@ -488,7 +440,9 @@ class TimeTunnelRepository {
     List<InsightsTimeRowRecord> rows,
   ) async {
     if (rows.isEmpty) return const {};
-    final (:links, :tasks) = await _linkedTasks(rows);
+    final (:links, :tasks) = await linkedTasksOf(_db, {
+      for (final row in rows) row.entryId,
+    });
     final projectByTask = await _db.getProjectIdMapForTasks(
       tasks.keys.toSet(),
     );

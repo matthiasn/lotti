@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -98,6 +101,7 @@ void main() {
     TunnelDayDetail detail, {
     TunnelYear? year,
     List<TunnelDayEntry> entries = const [],
+    ValueNotifier<Future<Map<String, String>>>? notes,
     double width = 358,
   }) async {
     scene = TunnelScene(year ?? busy, freeMomentColor: _blue);
@@ -136,6 +140,11 @@ void main() {
           tunnelDayEntriesProvider.overrideWith(
             (ref, of) async => of == day ? entries : const [],
           ),
+          dayTaskNotesProvider.overrideWith((ref, day) async {
+            notes?.addListener(ref.invalidateSelf);
+            ref.onDispose(() => notes?.removeListener(ref.invalidateSelf));
+            return await notes?.value ?? const {};
+          }),
         ],
       ),
     );
@@ -307,6 +316,56 @@ void main() {
         'Sweep the landing pad',
         '5m',
       ]);
+    });
+
+    testWidgets('says what was done under each task, and stays while the rest '
+        'is written', (tester) async {
+      final notes = ValueNotifier(
+        Future.syncValue({
+          'menu': 'Settled on fish soup and krill.',
+          'gone': 'Hidden.',
+        }),
+      );
+      addTearDown(notes.dispose);
+      await pump(
+        tester,
+        TunnelDayDetail.full,
+        entries: entries,
+        notes: notes,
+      );
+      await tester.pump();
+      await tester.pump();
+      List<String?> around(String line) {
+        final all = texts(tester);
+        final at = all.indexOf(line);
+        return all.sublist(at - 1, at + 2);
+      }
+
+      const menu = [
+        'Plan the feast menu',
+        'Settled on fish soup and krill.',
+        '1h 30m',
+      ];
+      expect(around(menu[1]), menu);
+      expect(find.text('Hidden.'), findsNothing);
+
+      // Nothing goes or is built anew while they are read again.
+      final shown = tester.element(find.text(menu[1]));
+      final again = Completer<Map<String, String>>();
+      notes.value = again.future;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(around(menu[1]), menu);
+
+      again.complete({
+        'menu': 'Settled on fish soup and krill.',
+        'stray': 'Swept all of it.',
+      });
+      await tester.pump();
+      await tester.pump();
+      expect(around(menu[1]), menu);
+      expect(around('Swept all of it.').first, 'Sweep the landing pad');
+      expect(tester.element(find.text(menu[1])), same(shown));
     });
 
     testWidgets('leads to each original it can open', (tester) async {

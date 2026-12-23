@@ -693,6 +693,36 @@ Map<String, dynamic> _$EveningPlanEntityToJson(EveningPlanEntity instance) =>
       'runtimeType': instance.$type,
     };
 
+DayTaskNotesEntity _$DayTaskNotesEntityFromJson(Map<String, dynamic> json) =>
+    DayTaskNotesEntity(
+      id: json['id'] as String,
+      agentId: json['agentId'] as String,
+      dayId: json['dayId'] as String,
+      lines: Map<String, String>.from(json['lines'] as Map),
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      updatedAt: DateTime.parse(json['updatedAt'] as String),
+      vectorClock: json['vectorClock'] == null
+          ? null
+          : VectorClock.fromJson(json['vectorClock'] as Map<String, dynamic>),
+      deletedAt: json['deletedAt'] == null
+          ? null
+          : DateTime.parse(json['deletedAt'] as String),
+      $type: json['runtimeType'] as String?,
+    );
+
+Map<String, dynamic> _$DayTaskNotesEntityToJson(DayTaskNotesEntity instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'agentId': instance.agentId,
+      'dayId': instance.dayId,
+      'lines': instance.lines,
+      'createdAt': instance.createdAt.toIso8601String(),
+      'updatedAt': instance.updatedAt.toIso8601String(),
+      'vectorClock': instance.vectorClock,
+      'deletedAt': instance.deletedAt?.toIso8601String(),
+      'runtimeType': instance.$type,
+    };
+
 DayDirectiveEntity _$DayDirectiveEntityFromJson(Map<String, dynamic> json) =>
     DayDirectiveEntity(
       id: json['id'] as String,

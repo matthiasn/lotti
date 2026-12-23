@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/insights/ui/widgets/insights_format.dart';
@@ -424,6 +425,7 @@ class _DayRows extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final entries = ref.watch(tunnelDayEntriesProvider(day)).value ?? const [];
+    final notes = ref.watch(dayTaskNotesProvider(day)).value ?? const {};
     bool isToday(DateTime at) => DateUtils.isSameDay(at, day);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -453,6 +455,7 @@ class _DayRows extends ConsumerWidget {
             if (_isOf(entry, time))
               _DayRow(
                 title: entry.title,
+                note: notes[entry.id],
                 seconds: entry.seconds,
                 onTap: goTo(
                   '/${entry.isTask ? 'tasks' : 'journal'}/${entry.id}',
@@ -473,12 +476,16 @@ class _DayRow extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.seconds,
+    this.note,
   });
 
   final String title;
   final VoidCallback? onTap;
   final IconData? icon;
   final int? seconds;
+
+  /// What was done on it that day.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -492,6 +499,9 @@ class _DayRow extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: tokens.spacing.step3),
         child: Row(
+          crossAxisAlignment: note == null
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
             SizedBox(
               width: tokens.spacing.step5,
@@ -505,13 +515,23 @@ class _DayRow extends StatelessWidget {
             ),
             SizedBox(width: tokens.spacing.step3),
             Expanded(
-              child: Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: icon == null
-                    ? style
-                    : style.copyWith(color: tokens.colors.text.highEmphasis),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: style.copyWith(
+                      color: tokens.colors.text.highEmphasis,
+                    ),
+                  ),
+                  if (note case final note?)
+                    Padding(
+                      padding: EdgeInsets.only(top: tokens.spacing.step1),
+                      child: Text(note, style: style),
+                    ),
+                ],
               ),
             ),
             if (seconds case final seconds?) ...[

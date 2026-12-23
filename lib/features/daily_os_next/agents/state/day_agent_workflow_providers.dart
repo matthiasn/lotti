@@ -10,6 +10,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_conte
 import 'package:lotti/features/daily_os_next/agents/service/day_audio_entry_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
+import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
@@ -54,6 +55,8 @@ DayAgentWorkflow dayAgentWorkflow(Ref ref) {
       assetRoot: getIt(),
     ),
     domainLogger: ref.watch(domainLoggerProvider),
+    onDayOver: (day) =>
+        ref.read(dayTaskNotesServiceProvider).ensure(day).ignore(),
     onPersistedStateChanged: persistedStateChangedNotifier(notifications),
     logSummarizer: AgentLogLlmSummarizer(
       inferenceRepository: ref.watch(cloudInferenceRepositoryProvider),

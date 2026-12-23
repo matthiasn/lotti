@@ -377,6 +377,25 @@ EveningPlanEntity makeTestEveningPlan({
   ) as EveningPlanEntity;
 }
 
+DayTaskNotesEntity makeTestDayTaskNotes({
+  String dayId = 'dayplan-2026-05-25',
+  Map<String, String> lines = const {'task-1': 'Patched the feeder.'},
+  DateTime? createdAt,
+  DateTime? updatedAt,
+  DateTime? deletedAt,
+}) {
+  return AgentDomainEntity.dayTaskNotes(
+    id: 'day_task_notes:$dayId',
+    agentId: 'daily_os_planner',
+    dayId: dayId,
+    lines: lines,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: null,
+    deletedAt: deletedAt,
+  ) as DayTaskNotesEntity;
+}
+
 DayDirectiveEntity makeTestDayDirective({
   String? id,
   String agentId = 'daily_os_planner',

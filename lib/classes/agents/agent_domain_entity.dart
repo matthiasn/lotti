@@ -251,23 +251,15 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
 
   /// Submitted Daily OS capture transcript.
   ///
-  /// [dayId] is the planning day workspace this capture belongs to
-  /// (`dayplan-YYYY-MM-DD`, ADR 0022). It is **defaulted, never required**: a
-  /// capture synced from an older peer carries no `dayId`, and a required,
-  /// non-defaulted field would throw on `fromJson`. The repository materializes
-  /// a stable day when storing such a row and preserves it across later legacy
-  /// rewrites; `captureDayId` retains the captured-date fallback for raw,
-  /// not-yet-persisted legacy entities.
+  /// [dayId] is the day it belongs to (`dayplan-YYYY-MM-DD`, ADR 0022).
+  /// Defaulted, never required: an older peer's row has none. The repository
+  /// then stores a stable day; `captureDayId` falls back to the captured date.
   ///
-  /// [parseCompletedAt] records a successful `parse_capture_to_items` call,
-  /// including the explicit-empty result. Once non-null it is preserved
-  /// monotonically at the repository write boundary because older peers omit
-  /// it from whole-row rewrites. Successful parses also write an independent
-  /// basic-link artifact that peers predating this field preserve, so
-  /// completion converges even when a fresh device receives a causally newer
-  /// marker-less rewrite first. Existing parsed-item links remain the
-  /// compatibility signal for captures that completed before either artifact
-  /// existed.
+  /// [parseCompletedAt] records a successful `parse_capture_to_items`, an empty
+  /// result included. The repository never clears it, because older peers omit
+  /// it when they rewrite the row. A basic link written beside it, which those
+  /// peers keep, lets completion converge on a fresh device too. Captures older
+  /// than both count as parsed by their parsed-item links.
   const factory capture({
     required String id,
     required String agentId,
@@ -371,19 +363,12 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
     DateTime? deletedAt,
   }) = DayPlanEntity;
 
-  /// Contemporaneous day summary — the planner's own testimony about one day
-  /// (`day_agent_summary:<dayId>`), written at/near day close in its own words
-  /// for its own consumption.
-  ///
-  /// A keyed mutable register, NOT an append-only log entry: the id is
-  /// deterministic per day, within-window self-rewrites upsert in place, and
-  /// concurrent versions resolve **earliest `createdAt` wins** (the most
-  /// contemporaneous testimony is canonical — see
-  /// `resolveConcurrentAgentEntityOverride`). Deliberate amendment to
-  /// ADR 0016 D3 / ADR 0018 D1. Facts are never derived from this text; it is
-  /// rendered next to the deterministic facts line in `<recent_days>` so the
-  /// model can self-audit. Compaction-exempt for now (retention revisited with
-  /// compaction integration).
+  /// The planner's own testimony about one day (`day_agent_summary:<dayId>`),
+  /// written at or near day close, for its own later prompts. A keyed register:
+  /// rewrites upsert in place, and of concurrent versions the **earliest
+  /// `createdAt`** wins (`resolveConcurrentAgentEntityOverride`), an amendment
+  /// to ADR 0016 D3 / ADR 0018 D1. Facts are never derived from this text.
+  /// Compaction-exempt for now.
   const factory daySummary({
     required String id,
     required String agentId,
@@ -407,6 +392,20 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
     required VectorClock? vectorClock,
     DateTime? deletedAt,
   }) = EveningPlanEntity;
+
+  /// What was done on each task of [dayId], one line per task id, id
+  /// `day_task_notes:<dayId>` (ADR 0206). An empty line means the records said
+  /// nothing worth one. Newest `updatedAt` wins.
+  const factory dayTaskNotes({
+    required String id,
+    required String agentId,
+    required String dayId,
+    required Map<String, String> lines,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required VectorClock? vectorClock,
+    DateTime? deletedAt,
+  }) = DayTaskNotesEntity;
 
   /// Coordinator-issued directive for one day (ADR 0032 §2, phase 3).
   ///

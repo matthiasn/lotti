@@ -132,6 +132,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.da
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_task_proposals.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_task_notes_service.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
 import 'package:lotti/features/daily_os_next/services/day_audio_transcript_writer.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
@@ -1561,6 +1562,8 @@ class MockImagePathMigrationService extends Mock
 
 class MockSleepAsleepBackfillService extends Mock
     implements SleepAsleepBackfillService;
+
+class MockDayTaskNotesService extends Mock implements DayTaskNotesService;
 
 class MockChecklistRepository extends Mock implements ChecklistRepository;
 
