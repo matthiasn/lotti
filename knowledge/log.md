@@ -1,6 +1,9 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-23
+* **Update**: [Time tunnel](features/time_tunnel.md) — a narrowed year widens in
+  steps and keeps a trail, every name on a card leads to its own view, and a
+  person's year opens at today (ADR 0211).
 * **Update**: [Time tunnel](features/time_tunnel.md) — a tab of its own that
   other pages lead into; originals open over the scene, the year can be narrowed
   to a person, a project or a category, and a goal of the user's choice lights it

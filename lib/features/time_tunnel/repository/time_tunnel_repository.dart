@@ -18,6 +18,7 @@ import 'package:lotti/features/insights/logic/time_bucketing.dart';
 import 'package:lotti/features/insights/model/insights_models.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_check_in_reader.dart';
 import 'package:lotti/logic/event_cover.dart';
@@ -107,6 +108,7 @@ class TimeTunnelRepository {
       peopleByEvent,
       eventReports,
       projectReports,
+      personReports,
     ) = await (
       _rowsByProject(timeRows),
       _linkedEntries(eventIds),
@@ -115,6 +117,9 @@ class TimeTunnelRepository {
       _reports([
         for (final project in projects) project.meta.id,
       ], AgentLinkTypes.agentProject),
+      _latestReports({
+        for (final person in people) relationshipAgentIdFor(person.meta.id),
+      }),
     ).wait;
 
     final taskIds = {
@@ -175,6 +180,12 @@ class TimeTunnelRepository {
                 if (checkIn.data.relationshipId == person.meta.id)
                   checkIn.meta.dateFrom,
             ],
+            oneLiner: _text(
+              personReports[relationshipAgentIdFor(person.meta.id)]?.oneLiner,
+            ),
+            summary: _text(
+              personReports[relationshipAgentIdFor(person.meta.id)]?.tldr,
+            ),
           ),
       ],
       events: [
@@ -534,9 +545,19 @@ class TimeTunnelRepository {
         agentByEntry[entry.key] = entry.value.selectPrimary().fromId;
       }
     }
-    if (agentByEntry.isEmpty) return const {};
+    final reports = await _latestReports(agentByEntry.values.toSet());
+    return {
+      for (final entry in agentByEntry.entries)
+        if (reports[entry.value] != null) entry.key: reports[entry.value]!,
+    };
+  }
+
+  /// The latest report of each agent, by agent id.
+  Future<Map<String, AgentReportEntity>> _latestReports(
+    Set<String> agentIds,
+  ) async {
     final reports = <String, AgentReportEntity>{};
-    for (final chunk in _chunks(agentByEntry.values.toSet().toList())) {
+    for (final chunk in _chunks(agentIds.toList())) {
       reports.addAll(
         await _agents.getLatestReportsByAgentIds(
           chunk,
@@ -544,10 +565,7 @@ class TimeTunnelRepository {
         ),
       );
     }
-    return {
-      for (final entry in agentByEntry.entries)
-        if (reports[entry.value] != null) entry.key: reports[entry.value]!,
-    };
+    return reports;
   }
 
   static Iterable<List<String>> _chunks(List<String> ids) sync* {

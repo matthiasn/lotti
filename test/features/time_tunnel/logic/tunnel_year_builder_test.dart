@@ -9,6 +9,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 import '../test_utils.dart';
@@ -1285,13 +1286,20 @@ void main() {
         expect(moment.staysLight, isFalse);
         expect(moment.weight, greaterThan(0));
       }
-      expect(
-        {
-          for (final current in year.currents)
-            if (current.kind == TunnelCurrentKind.person) current.id,
-        },
-        {'flaps'},
-      );
+      // Nobody else runs along, also where others were at the same event.
+      for (final id in ['flaps', 'pebble', 'krill']) {
+        final year = buildTunnelYear(
+          penguinTunnelSources(),
+          filter: TunnelFilter(TunnelFilterKind.person, id),
+        );
+        expect(
+          {
+            for (final current in year.currents)
+              if (current.kind == TunnelCurrentKind.person) current.id,
+          },
+          {id},
+        );
+      }
       expect(kept(TunnelFilterKind.person, 'pebble'), contains('feast'));
       expect(kept(TunnelFilterKind.person, 'pebble'), isNot(contains('snow')));
     });
@@ -1340,6 +1348,117 @@ void main() {
         [for (final week in one.weeks) week.goalLevel],
         [for (final week in all.weeks) week.goalLevel],
       );
+    });
+
+    test('to a person: ends in how things are with them now', () {
+      final sources = penguinTunnelSources();
+      TunnelMoment? present(TunnelFilter? filter) => buildTunnelYear(
+        sources,
+        filter: filter,
+      ).moments.where((it) => it.isPerson).firstOrNull;
+      final pebble = present(
+        const TunnelFilter(TunnelFilterKind.person, 'pebble'),
+      )!;
+      expect(pebble.id, 'pebble');
+      expect(pebble.title, 'Pebble');
+      expect(pebble.cue, 'Sings with you every week.');
+      expect(pebble.body, 'You sing together. The far floe is next.');
+      // The last thing of today, with room of its own, and nothing to mark.
+      expect(sources.now.difference(pebble.at), const Duration(seconds: 1));
+      expect(pebble.weight, greaterThan(0));
+      expect(pebble.canMark, isFalse);
+      expect(present(null), isNull);
+      expect(
+        present(const TunnelFilter(TunnelFilterKind.project, 'ice-shelf')),
+        isNull,
+      );
+    });
+
+    test('and one week with all that happened in it', () {
+      final sources = penguinTunnelSources(checkIns: penguinCheckIns());
+      final all = buildTunnelYear(sources);
+      int weekOf(TunnelMoment moment) => all.weeksBack(moment.at).floor();
+      const filter = TunnelFilter(TunnelFilterKind.person, 'krill');
+      final snow = weekOf(all.moments.singleWhere((it) => it.id == 'snow'));
+      final alone = buildTunnelYear(sources, filter: filter);
+      final wider = buildTunnelYear(sources, filter: filter, alsoWeek: snow);
+      Set<String> ids(TunnelYear year) => {
+        for (final it in year.moments) it.id,
+      };
+      expect(ids(alone), isNot(contains('snow')));
+      expect(ids(wider), {
+        ...ids(alone),
+        for (final it in all.moments)
+          if (!it.isSummary && weekOf(it) == snow) it.id,
+      });
+      expect(wider.litWeeks, {...alone.litWeeks!, snow});
+      // Also a week in which nothing happened: it is the one asked about.
+      final empty = Iterable<int>.generate(all.weeks.length).firstWhere(
+        (week) => !all.moments.any((it) => weekOf(it) == week),
+      );
+      expect(
+        buildTunnelYear(sources, filter: filter, alsoWeek: empty).litWeeks,
+        {...alone.litWeeks!, empty},
+      );
+      expect(wider.weeks[snow].weight, greaterThan(alone.weeks[snow].weight));
+
+      // The check-ins that come back are lights and lines as in the year.
+      final talk = weekOf(
+        all.moments.firstWhere((it) => it.checkIn?.name == 'Ice journal'),
+      );
+      final back = buildTunnelYear(
+        sources,
+        filter: filter,
+        alsoWeek: talk,
+      ).moments.where((it) => it.checkIn?.name == 'Ice journal');
+      expect(back, isNotEmpty);
+      expect(back.map((it) => it.weight), everyElement(0));
+    });
+
+    test('lights the weeks that hold something of it', () {
+      final sources = penguinTunnelSources();
+      final all = buildTunnelYear(sources);
+      expect(all.litWeeks, isNull);
+      Set<int> lit(TunnelFilterKind kind, String id) =>
+          buildTunnelYear(sources, filter: TunnelFilter(kind, id)).litWeeks!;
+      int weekOf(String id) => all
+          .weeksBack(all.moments.singleWhere((it) => it.id == id).at)
+          .floor();
+      final krill = lit(TunnelFilterKind.person, 'krill');
+      expect(krill, contains(weekOf('krill40')));
+      // How things are now is no memory of this week.
+      expect(krill, isNot(contains(0)));
+      // Time tracked on it counts as well as what came of it.
+      final talk = all.currents.singleWhere((it) => it.id == 'colony-talk');
+      expect(lit(TunnelFilterKind.project, 'colony-talk'), {
+        for (final (week, seconds) in talk.weekSeconds.indexed)
+          if (seconds > 0) week,
+        weekOf('rehearsal'),
+        weekOf('colony-talk'),
+      });
+    });
+
+    test('memories say who and what they are about', () {
+      final year = buildTunnelYear(
+        penguinTunnelSources(checkIns: penguinCheckIns()),
+      );
+      List<(TunnelFilterKind, String)> about(TunnelMoment moment) => [
+        for (final it in moment.about) (it.filter.kind, it.name),
+      ];
+      TunnelMoment of(String id) =>
+          year.moments.singleWhere((it) => it.id == id);
+      expect(about(of('market')), [(TunnelFilterKind.person, 'Pebble')]);
+      expect(about(of('rehearsal')), [
+        (TunnelFilterKind.person, 'Sir Flaps-a-Lot'),
+        (TunnelFilterKind.project, 'Colony briefing'),
+        (TunnelFilterKind.category, 'Colony'),
+      ]);
+      // A finished project: also who took part.
+      expect(about(of('colony-talk')), about(of('rehearsal')));
+      final said = year.moments.firstWhere(
+        (it) => it.checkIn?.name == 'Sir Flaps-a-Lot',
+      );
+      expect(about(said), [(TunnelFilterKind.person, 'Sir Flaps-a-Lot')]);
     });
 
     test('to something it does not know leaves an empty year', () {

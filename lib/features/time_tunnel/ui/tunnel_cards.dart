@@ -13,7 +13,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// The face of a moment up close: a date or kind line, the title and one
 /// cue line on dark glass, edged in the colour of the current it hangs on.
-/// An event with a cover photo is the photo, with its words along the foot.
+/// An event with a cover photo is the photo with its date: the title and the
+/// summary follow on a tap.
 ///
 /// Laid out at its width in design units; the card layer scales it with
 /// distance, so the text stays crisp and upright.
@@ -72,7 +73,12 @@ class TunnelCard extends StatelessWidget {
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: tunnelCardTextScale,
         child: moment.checkIn == null
-            ? _Words(moment: moment, whenLine: whenLine, color: placed.color)
+            ? _Words(
+                moment: moment,
+                whenLine: whenLine,
+                color: placed.color,
+                isWhole: photo == null,
+              )
             : _Said(moment: moment, whenLine: whenLine, color: placed.color),
       ),
     );
@@ -125,7 +131,25 @@ class TunnelCard extends StatelessWidget {
               : Stack(
                   fit: StackFit.expand,
                   children: [
-                    if (loadPhoto) TunnelPhoto(path: photo),
+                    if (loadPhoto)
+                      TunnelPhoto(
+                        path: photo,
+                        missing: Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(tokens.spacing.step4),
+                            child: Text(
+                              moment.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: tokens.typography.styles.subtitle.subtitle2
+                                  .copyWith(
+                                    color: tokens.colors.text.highEmphasis,
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ),
                     FadeTransition(
                       opacity: words,
                       child: Align(
@@ -202,11 +226,15 @@ class _Words extends StatelessWidget {
     required this.moment,
     required this.whenLine,
     required this.color,
+    required this.isWhole,
   });
 
   final TunnelMoment moment;
   final String whenLine;
   final Color color;
+
+  /// Whether the title and the summary show too, and not only the date.
+  final bool isWhole;
 
   @override
   Widget build(BuildContext context) {
@@ -244,27 +272,29 @@ class _Words extends StatelessWidget {
               ),
           ],
         ),
-        SizedBox(height: tokens.spacing.step1),
-        Text(
-          moment.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style:
-              (moment.isSummary
-                      ? styles.subtitle.subtitle1
-                      : styles.subtitle.subtitle2)
-                  .copyWith(color: tokens.colors.text.highEmphasis),
-        ),
-        if (moment.cue.isNotEmpty) ...[
+        if (isWhole) ...[
           SizedBox(height: tokens.spacing.step1),
           Text(
-            moment.cue,
+            moment.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: styles.others.caption.copyWith(
-              color: tokens.colors.text.mediumEmphasis,
-            ),
+            style:
+                (moment.isSummary
+                        ? styles.subtitle.subtitle1
+                        : styles.subtitle.subtitle2)
+                    .copyWith(color: tokens.colors.text.highEmphasis),
           ),
+          if (moment.cue.isNotEmpty) ...[
+            SizedBox(height: tokens.spacing.step1),
+            Text(
+              moment.cue,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: styles.others.caption.copyWith(
+                color: tokens.colors.text.mediumEmphasis,
+              ),
+            ),
+          ],
         ],
       ],
     );

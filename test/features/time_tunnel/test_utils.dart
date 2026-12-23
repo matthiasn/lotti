@@ -9,6 +9,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
 
@@ -294,6 +295,8 @@ TunnelSources penguinTunnelSources({
         id: 'pebble',
         name: 'Pebble',
         color: _mint,
+        oneLiner: 'Sings with you every week.',
+        summary: 'You sing together. The far floe is next.',
         checkIns: [
           _d(2026, 8, 15),
           _d(2026, 6, 6),

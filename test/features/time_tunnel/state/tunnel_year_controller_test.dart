@@ -656,6 +656,24 @@ void main() {
     await controller.setMark('snow', TunnelMark.quiet);
     expect(ids(), isNot(contains('snow')));
 
+    // All of one week comes back beside it, and goes again.
+    final snow = container
+        .read(tunnelYearControllerProvider)
+        .value!
+        .weeksBack(
+          penguinTunnelSources().events
+              .singleWhere(
+                (it) => it.id == 'snow',
+              )
+              .at,
+        )
+        .floor();
+    const krill = TunnelFilter(TunnelFilterKind.person, 'krill');
+    controller.narrow(krill, alsoWeek: snow);
+    expect(ids(), contains('snow'));
+    controller.narrow(krill);
+    expect(ids(), isNot(contains('snow')));
+
     controller.narrow(null);
     expect(ids(), all);
     expect(moment('snow').mark, TunnelMark.quiet);

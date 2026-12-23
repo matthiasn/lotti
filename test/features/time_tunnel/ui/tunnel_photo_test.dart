@@ -8,10 +8,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../../helpers/test_app.dart';
 
 void main() {
-  Future<void> pump(WidgetTester tester, String path) => tester.pumpWidget(
+  Future<void> pump(
+    WidgetTester tester,
+    String path, {
+    Widget missing = const SizedBox.shrink(),
+  }) => tester.pumpWidget(
     makeTestableWidgetNoScroll(
       Center(
-        child: SizedBox.square(dimension: 80, child: TunnelPhoto(path: path)),
+        child: SizedBox.square(
+          dimension: 80,
+          child: TunnelPhoto(path: path, missing: missing),
+        ),
       ),
     ),
   );
@@ -49,11 +56,10 @@ void main() {
     expect(provider.policy, ResizeImagePolicy.fit);
   });
 
-  testWidgets('a photo that cannot be read leaves its space empty', (
-    tester,
-  ) async {
+  testWidgets('a photo that cannot be read leaves its space to what the '
+      'caller has', (tester) async {
     await tester.runAsync(() async {
-      await pump(tester, '/nowhere/gone.jpg');
+      await pump(tester, '/nowhere/gone.jpg', missing: const Text('Sunrise'));
       await precacheImage(
         TunnelPhoto.providerFor('/nowhere/gone.jpg'),
         tester.element(find.byType(TunnelPhoto)),
@@ -63,5 +69,6 @@ void main() {
     });
     expect(tester.takeException(), isNull);
     expect(find.byType(RawImage), findsNothing);
+    expect(find.text('Sunrise'), findsOneWidget);
   });
 }

@@ -7,6 +7,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
@@ -91,6 +92,15 @@ void main() {
         mark: TunnelMark.quiet,
       ),
       moment('dive', DateTime(2026, 12, 19)),
+      TunnelMoment(
+        id: 'with-pebble',
+        at: day.add(const Duration(hours: 23)),
+        title: 'The two of us',
+        cue: '',
+        weight: 0.5,
+        isSummary: true,
+        summaryKind: TunnelCurrentKind.person,
+      ),
     ],
     daySeconds: days,
   );

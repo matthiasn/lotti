@@ -3,9 +3,11 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -16,6 +18,7 @@ import 'package:lotti/services/nav_service.dart';
 /// When [moment] was: its date, or how long the trip or project ran. A
 /// check-in says first what it is about.
 String tunnelWhenLine(BuildContext context, TunnelMoment moment) {
+  if (moment.isPerson) return context.messages.timeTunnelTogetherToday;
   final span = moment.span;
   if (!moment.isSummary || span == null) {
     final day = DateFormat.MMMd(
@@ -61,12 +64,16 @@ typedef TunnelGoTo = VoidCallback? Function(String path);
 
 /// Opens the card of [placed], which shows [mark] and can change it. [goTo]
 /// leads to the original; without one, over the whole window, it closes first.
+/// [onFilter] narrows the year to someone or something the memory is about,
+/// other than what it is narrowed to by [filter] already.
 void openTunnelMoment(
   BuildContext context,
   WidgetRef ref,
   TunnelPlacedMoment placed,
   ValueListenable<TunnelMark> mark, {
   TunnelGoTo? goTo,
+  TunnelFilter? filter,
+  ValueChanged<TunnelFilter>? onFilter,
 }) {
   final moment = placed.moment;
   final when = moment.isSummary
@@ -76,16 +83,21 @@ void openTunnelMoment(
         ).format(moment.at);
   final current = placed.current;
   final checkIn = moment.checkIn;
-  final path =
-      checkIn?.path ??
-      '/${moment.isSummary ? 'projects' : 'events'}/${moment.id}';
+  final root = moment.isPerson
+      ? 'people'
+      : moment.isSummary
+      ? 'projects'
+      : 'events';
+  final path = checkIn?.path ?? '/$root/${moment.id}';
+  final planner = moment.isPerson ? ref.read(tunnelPlannerProvider) : null;
   final closed = showTunnelOpenedCard(
     context,
     placed: placed,
     mark: mark,
     kindLine: checkIn != null
         ? '${_aboutLine(context, checkIn)} · $when'
-        : current == null || moment.isSummary
+        // Its names are on the card where they lead somewhere.
+        : current == null || moment.isSummary || onFilter != null
         ? when
         : '${current.name} · $when',
     onHighlight: checkIn?.recording == null
@@ -96,6 +108,22 @@ void openTunnelMoment(
     onMark: (mark) => ref
         .read(tunnelYearControllerProvider.notifier)
         .setMark(moment.id, mark),
+    about: [
+      for (final it in moment.about)
+        if (it.filter != filter) it,
+    ],
+    onFilter: onFilter == null
+        ? null
+        : (filter) {
+            Navigator.of(context, rootNavigator: true).pop();
+            onFilter(filter);
+          },
+    onPlan: planner == null
+        ? null
+        : () {
+            Navigator.of(context, rootNavigator: true).pop();
+            planner(context, moment.id).ignore();
+          },
     onGo: switch ((goTo ?? tunnelGoTo(context, ref))(path)) {
       null => null,
       final go => () {

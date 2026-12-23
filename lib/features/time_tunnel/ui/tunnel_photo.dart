@@ -5,11 +5,18 @@ import 'package:material_ui/material_ui.dart';
 
 /// The cover photo of an event, filling its space. Decoded small: a card is
 /// never wider than a few hundred pixels. A photo that is not on this device
-/// or cannot be read leaves the space empty, so the caller's ground shows.
+/// or cannot be read leaves the space to [missing].
 class TunnelPhoto extends StatelessWidget {
-  const new({required this.path, super.key});
+  const new({
+    required this.path,
+    this.missing = const SizedBox.shrink(),
+    super.key,
+  });
 
   final String path;
+
+  /// Shows in place of a photo that cannot.
+  final Widget missing;
 
   /// Enough for the opened card on a dense screen.
   static const int _decodeWidth = 1080;
@@ -34,6 +41,6 @@ class TunnelPhoto extends StatelessWidget {
             duration: MotionDurations.medium4,
             child: child,
           ),
-    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    errorBuilder: (_, _, _) => missing,
   );
 }

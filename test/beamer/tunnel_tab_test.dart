@@ -147,6 +147,16 @@ void main() {
     expect(page(tester).onClose, isNull);
   });
 
+  testWidgets('a name on a card narrows the year to it', (tester) async {
+    await pump(tester);
+    page(tester).onFilter!(
+      const TunnelFilter(TunnelFilterKind.project, 'ice-shelf'),
+    );
+    await tester.pump();
+    expect(nav.activeRoute, '/tunnel?project=ice-shelf');
+    expect(page(tester).view.filter?.id, 'ice-shelf');
+  });
+
   testWidgets('taking the filter away shows the whole year', (tester) async {
     nav.go('/tunnel?person=pebble');
     await pump(tester);

@@ -19680,6 +19680,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get timeTunnelOpenEvent => 'Apri evento';
 
   @override
+  String get timeTunnelOpenPerson => 'Apri persona';
+
+  @override
   String get timeTunnelOpenProject => 'Apri progetto';
 
   @override
@@ -19708,7 +19711,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get timeTunnelShowDay => 'Mostra il giorno';
 
   @override
+  String get timeTunnelShowEverything => 'Mostra tutto';
+
+  @override
   String get timeTunnelShowIn => 'Mostra nel tunnel del tempo';
+
+  @override
+  String get timeTunnelShowThatWeek => 'Mostra tutta quella settimana';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -19760,15 +19769,24 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelThatWeek => 'Quella settimana';
+
+  @override
   String get timeTunnelThisWeek => 'Questa settimana';
 
   @override
   String get timeTunnelTitle => 'Tunnel del tempo';
 
   @override
+  String get timeTunnelTogetherToday => 'Il vostro rapporto, oggi';
+
+  @override
   String timeTunnelTracked(String time) {
     return '$time registrate';
   }
+
+  @override
+  String get timeTunnelTrailAll => 'Tutto';
 
   @override
   String timeTunnelWeeksBack(int count) {
@@ -19779,6 +19797,11 @@ class AppLocalizationsIt extends AppLocalizations {
       one: 'Una settimana fa',
     );
     return '$_temp0';
+  }
+
+  @override
+  String timeTunnelWith(String name) {
+    return 'Con $name';
   }
 
   @override

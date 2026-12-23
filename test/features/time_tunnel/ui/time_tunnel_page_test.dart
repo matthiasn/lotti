@@ -17,10 +17,12 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
@@ -28,6 +30,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -134,11 +137,13 @@ void main() {
       eventId: null,
     ),
     VoidCallback? onShowAll,
+    ValueChanged<TunnelFilter>? onFilter,
   }) => TimeTunnelPage(
     view: view,
     goTo: (path) => path == shut ? null : () => went.add(path),
     onClose: () => closed++,
     onShowAll: onShowAll,
+    onFilter: onFilter,
   );
 
   Future<void> pump(
@@ -1475,6 +1480,8 @@ void main() {
 
   group('a view of the year', () {
     late ProviderContainer providers;
+    late _MockRepository year;
+    late List<String> planned;
 
     /// The page over the real controller, which is what narrows the year.
     Widget app(Widget page) => UncontrolledProviderScope(
@@ -1487,7 +1494,9 @@ void main() {
 
     setUp(() {
       registerFallbackValue(DateTime(2026));
-      final repository = _MockRepository();
+      registerFallbackValue(TunnelMark.none);
+      planned = [];
+      final repository = year = _MockRepository();
       when(() => repository.load(any())).thenAnswer(
         (_) async => penguinTunnelSources(checkIns: penguinCheckIns()),
       );
@@ -1508,6 +1517,9 @@ void main() {
         overrides: [
           timeTunnelRepositoryProvider.overrideWithValue(repository),
           loggingServiceProvider.overrideWithValue(MockLoggingService()),
+          tunnelPlannerProvider.overrideWithValue(
+            (_, personId) async => planned.add(personId),
+          ),
           tunnelGoalReaderProvider.overrideWithValue(goals),
           settingsDbProvider.overrideWithValue(settings),
           domainLoggerProvider.overrideWithValue(MockDomainLogger()),
@@ -1559,43 +1571,153 @@ void main() {
       expect(find.text('Colony briefing'), findsWidgets);
     });
 
-    testWidgets(
-      'of a person opens where they were last there, says whose it is, '
-      'and widens in place',
-      (tester) async {
-        var widened = 0;
-        await show(
-          tester,
-          tunnel(
-            view: narrowed(TunnelFilterKind.person, 'krill'),
-            onShowAll: () => widened++,
-          ),
-        );
-        final chip = find.byKey(const ValueKey('timeTunnelFilter'));
-        // The newest thing with words, not the hard talk after it.
-        final newest = layer(tester).scene.moments.firstWhere(
-          (placed) => !placed.moment.staysLight,
-        );
-        expect(newest.tau, greaterThan(1));
-        expect(layer(tester).motion.tau, closeTo(newest.tau, 0.1));
-        expect(
-          find.descendant(of: chip, matching: find.text('Captain Krill')),
-          findsOneWidget,
-        );
-        expect(memories(tester), isNot(contains('snow')));
-        await tester.tap(chip);
-        expect(widened, 1);
+    testWidgets('of a person opens at now, with how things are with '
+        'them', (tester) async {
+      await show(
+        tester,
+        tunnel(view: narrowed(TunnelFilterKind.person, 'pebble')),
+      );
+      expect(layer(tester).motion.tau, 0);
+      expect(memories(tester), isNot(contains('snow')));
+      expect(find.text('The two of you, today'), findsOneWidget);
+      expect(find.text('Sings with you every week.'), findsOneWidget);
+      expect(find.text('With Pebble'), findsOneWidget);
+      // The hint has made room for the trail.
+      expect(find.byType(TunnelHint), findsNothing);
+    });
 
-        layer(tester).motion.jumpToWeek(12);
-        await tester.pump();
-        await show(tester, tunnel());
-        expect(chip, findsNothing);
-        expect(memories(tester), contains('snow'));
-        expect(layer(tester).motion.tau, closeTo(12, 0.1));
-      },
-    );
+    testWidgets('of a person leads on to planning the next time with '
+        'them', (tester) async {
+      await show(
+        tester,
+        tunnel(view: narrowed(TunnelFilterKind.person, 'pebble')),
+      );
+      final card = find.text('Sings with you every week.');
+      // There is nothing to keep quiet about it.
+      await tester.longPress(card);
+      await tester.pump();
+      verifyNever(() => year.setMark(any(), any()));
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('You sing together. The far floe is next.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Plan a meeting with Pebble'));
+      await tester.pumpAndSettle();
+      expect(planned, ['pebble']);
+      expect(find.byType(TunnelOpenedCard), findsNothing);
 
-    testWidgets('that changes goes to where the new one starts', (
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open person'));
+      await tester.pumpAndSettle();
+      expect(went, ['/people/pebble']);
+    });
+
+    testWidgets('widens by a week, then to everything, at the same '
+        'date', (tester) async {
+      var widened = 0;
+      final view = narrowed(TunnelFilterKind.person, 'krill');
+      Widget page() => tunnel(view: view, onShowAll: () => widened++);
+      await show(tester, page());
+      final chip = find.byKey(const ValueKey('timeTunnelFilter'));
+      final snow = (await year.load(DateTime(2026))).events
+          .singleWhere((it) => it.id == 'snow')
+          .at;
+      layer(tester).motion.jumpToWeek(layer(tester).scene.year.weeksBack(snow));
+      await tester.pump();
+      final at = layer(tester).motion.tau;
+
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      expect(memories(tester), contains('snow'));
+      expect(memories(tester), isNot(contains('feast')));
+      expect(layer(tester).motion.tau, closeTo(at, 0.01));
+      expect(find.text('That week'), findsOneWidget);
+      expect(widened, 0);
+
+      // One step back on the trail is only this person again.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TunnelTrail),
+          matching: find.text('Captain Krill'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(memories(tester), isNot(contains('snow')));
+
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      expect(widened, 1);
+      await show(tester, tunnel());
+      expect(chip, findsNothing);
+      expect(memories(tester), containsAll(['snow', 'feast']));
+      expect(layer(tester).motion.tau, closeTo(at, 0.01));
+    });
+
+    testWidgets('changes with a name on a card, stays at the date, and keeps '
+        'the way there', (tester) async {
+      TunnelFilter? asked;
+      final all = <void>[];
+      Widget page(TunnelFilter? filter) => tunnel(
+        view: (filter: filter, eventId: null),
+        onFilter: (it) => asked = it,
+        onShowAll: () => all.add(null),
+      );
+      await show(
+        tester,
+        page(const TunnelFilter(TunnelFilterKind.person, 'pebble')),
+      );
+      final feast = layer(tester).scene.moments.singleWhere(
+        (it) => it.moment.id == 'feast',
+      );
+      layer(tester).motion.jumpTo(feast);
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('timeTunnelFilter')));
+      await tester.pumpAndSettle();
+      expect(find.text('That week'), findsOneWidget);
+      final at = layer(tester).motion.tau;
+      layer(tester).onOpen(feast);
+      await tester.pumpAndSettle();
+      final card = find.byType(TunnelOpenedCard);
+      // What it is narrowed to already is no way to go.
+      expect(
+        find.descendant(of: card, matching: find.text('Pebble')),
+        findsNothing,
+      );
+      await tester.tap(
+        find.descendant(of: card, matching: find.text('Ice shelf expedition')),
+      );
+      await tester.pumpAndSettle();
+      expect(card, findsNothing);
+      expect(
+        asked,
+        const TunnelFilter(TunnelFilterKind.project, 'ice-shelf'),
+      );
+
+      await show(tester, page(asked));
+      expect(layer(tester).motion.tau, closeTo(at, 0.01));
+      // The week was one of the view before.
+      expect(find.text('That week'), findsNothing);
+      final trail = find.byType(TunnelTrail);
+      List<String> steps() => [
+        for (final step in tester.widget<TunnelTrail>(trail).steps) step.name,
+      ];
+      expect(steps(), ['Pebble', 'Ice shelf expedition']);
+      await tester.tap(
+        find.descendant(of: trail, matching: find.text('Pebble')),
+      );
+      expect(asked?.id, 'pebble');
+      // Back at a step, what came after it is gone.
+      await show(tester, page(asked));
+      expect(steps(), ['Pebble']);
+      await tester.tap(find.descendant(of: trail, matching: find.text('All')));
+      expect(all, hasLength(1));
+    });
+
+    testWidgets('that changes to an event goes there', (
       tester,
     ) async {
       await show(tester, tunnel());

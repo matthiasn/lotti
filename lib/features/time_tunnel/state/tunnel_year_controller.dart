@@ -6,6 +6,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
@@ -111,6 +112,7 @@ tunnelYearControllerProvider =
 class TunnelYearController extends AsyncNotifier<TunnelYear> {
   TunnelSources? _sources;
   TunnelFilter? _filter;
+  int? _alsoWeek;
 
   /// The marks as they are stored: what a failed save goes back to.
   Map<String, TunnelMark> _stored = const {};
@@ -139,13 +141,15 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     // Another one was picked while this one was read.
     final picked = ref.read(tunnelGoalProvider);
     if (picked != goalId) _lightBy(picked).ignore();
-    return buildTunnelYear(sources, filter: _filter);
+    return _build(sources);
   }
 
-  /// Narrows the year to [filter], or widens it again without one.
-  void narrow(TunnelFilter? filter) {
-    if (filter == _filter) return;
+  /// Narrows the year to [filter], or widens it again without one. [alsoWeek]
+  /// brings back all of that week.
+  void narrow(TunnelFilter? filter, {int? alsoWeek}) {
+    if (filter == _filter && alsoWeek == _alsoWeek) return;
     _filter = filter;
+    _alsoWeek = alsoWeek;
     if (_sources case final sources?) _show(sources);
   }
 
@@ -235,6 +239,9 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
 
   void _show(TunnelSources sources) {
     _sources = sources;
-    state = AsyncData(buildTunnelYear(sources, filter: _filter));
+    state = AsyncData(_build(sources));
   }
+
+  TunnelYear _build(TunnelSources sources) =>
+      buildTunnelYear(sources, filter: _filter, alsoWeek: _alsoWeek);
 }
