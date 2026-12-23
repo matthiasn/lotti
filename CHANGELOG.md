@@ -4,6 +4,85 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.148]
+
+### Added
+
+- **An event shows where it happened.** Its page now has a map with a pin for
+  each place its photos, notes and voice memos were recorded. It shows only
+  what was recorded between the event's start and end, so a memo you record
+  at home afterwards does not put your home on the map. To see the rest, open
+  the section's menu and turn on "Show all linked entries". The map pictures
+  come from OpenStreetMap, which can tell the area you are looking at.
+- **Projects show the time you spent, not only the time you planned.** Each
+  task in a project now shows its tracked time against its estimate with a
+  small progress bar, which turns red once the estimate is exceeded. The
+  project list shows the total time tracked on each project, counting
+  overlapping entries once, and the project agent knows that total too. The
+  short summary under a task or project is now shown in full, not cut off.
+- **The time tunnel goes back to your first entry.** Keep pulling and it goes
+  on past the last year. The strip at the bottom shows the year you are in,
+  and below it a tap takes you to any other. *Show in time tunnel* works for
+  every past event, and the view of a person, now called *Our time*, covers
+  all of it.
+- **Show the memories you keep quiet.** The eye beside the date in the time
+  tunnel turns them back into cards, with their words and photo, until you
+  leave. *Play my year* still passes them by.
+- **Events and finished projects tell their story.** Open one in the time
+  tunnel to read a paragraph about it: when it was, who was there, how long
+  it took, where, and what went wrong on the way. The agent writes it from
+  what you recorded, the next time it updates.
+- **The year with someone opens on today.** *Our year* starts with how things
+  are between you and offers to plan the next meeting. From there you travel
+  back through what you did together.
+- **Go from one memory to the next thread.** On an opened memory in the time
+  tunnel, tap a person, project or category to see only that, at the same
+  date. The steps you took stay above the controls, so you can go back.
+- **Widen the view bit by bit.** Tap *With …* once to see everything from
+  that week, and again to see the whole year.
+- **Your month is ready.** When a month ends, a banner invites you to look
+  back on it. It opens the time tunnel on the last day of that month, with
+  the month marked on the year strip, and from there you travel at your own
+  pace. Each month is announced once across your devices, and only if it
+  holds memories.
+- **Voice notes that belong to no task show up in the bell.** With "Voice
+  notes in the bell" switched on under Settings → Flags, the bell lists the
+  recordings of the last two weeks that are not attached to anything, under
+  your notifications. Each one can be opened, turned into a task with one tap
+  — the task keeps the recording, lands in the note's category (or the one
+  your task list is filtered to) and gets that category's agent — or kept as
+  the note it is, which takes it off the list without deleting anything and
+  can be undone. "Keep as note" is remembered on the device you tapped it on.
+
+### Changed
+
+- **Event cards without a photo are compact.** On the Events page a card used
+  to keep the full cover area, filled with colour, even when the event had no
+  cover. It is now only as tall as its text, so more events fit on the
+  screen. Cards with a cover look as before.
+- **Maps follow the dark theme.** The map on an entry used to stay bright in
+  dark mode.
+- **A photo in the time tunnel stands for itself.** Its card shows only the
+  date; the title and the story open with a tap.
+- **The widget's voice button opens the companion already listening.** With
+  the companion chat switched on, tapping the microphone on the home screen
+  widget opens her chat with the recording running, so you can say what you
+  want done instead of leaving a loose recording behind. With the companion
+  off, or while lockdown is active, the button records a plain voice note as
+  before.
+- **A task made from the widget starts in the category you were looking at.**
+  When your task list is filtered to a single category, the widget's task
+  button now creates the new task there, as the add button on the Tasks page
+  already did.
+
+### Fixed
+
+- **Maps credit OpenStreetMap.** The map on an entry did not name its source,
+  which OpenStreetMap requires. The credit is now on every map and opens the
+  licence page.
+- **The time tunnel starts at today again.** Opened once from an event, it
+  kept starting at that event on every later visit.
+
 ## [1.1.147]
 
 ### Added
