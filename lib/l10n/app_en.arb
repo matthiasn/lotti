@@ -4905,6 +4905,9 @@
     "description": "Title of the sheet showing a photo's full AI analysis, opened from an event's timeline."
   },
   "eventsPhotosSection": "Photos",
+  "eventsPlacesNoneDuringEvent": "No place was recorded between the event's start and end.",
+  "eventsPlacesSection": "Places",
+  "eventsPlacesShowAll": "Show all linked entries",
   "eventsRatingStarLabel": "Rate {starIndex} of {totalStars} stars",
   "@eventsRatingStarLabel": {
     "description": "Screen-reader label of one star in an event's rating: tapping it sets the rating to that many stars.",
@@ -8854,6 +8857,7 @@
   "maintenanceSyncDefinitions": "Sync measurables, dashboards, habits, categories, AI settings",
   "maintenanceSyncDefinitionsDescription": "Sync measurables, dashboards, habits, categories, and AI settings",
   "manageLinks": "Manage links…",
+  "mapAttribution": "© OpenStreetMap contributors",
   "markdownRemoteImageBlocked": "Image from {host} not loaded",
   "@markdownRemoteImageBlocked": {
     "description": "Shown in place of an image in AI or agent text: the app does not fetch remote images there, so a prompt-injected URL cannot leak data. host is where the image would have come from.",

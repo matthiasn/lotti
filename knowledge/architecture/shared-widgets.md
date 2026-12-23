@@ -12,6 +12,10 @@ sources:
     resource: ../../lib/widgets
     title: Shared widgets source
     last_modified: 2026-10-05
+  - id: map
+    resource: ../../lib/widgets/misc/map_widget.dart
+    title: MapWidget — pins, camera fit, tiles and attribution
+    last_modified: 2026-12-23
   - id: startup-orientation
     resource: ../../lib/main.dart
     title: App startup orientation policy
@@ -43,7 +47,7 @@ composition and app-shell chrome.
 | `nav_bar/` | The bottom navigation shell and its FAB clearance wrapper |
 | `media/` | The lifecycle scope that temporarily permits landscape in full-screen image viewers |
 | `day_indicators/` | The `DayMark` model and the day cells, strip and track geometry goals and habits share |
-| `misc/` | The sidebar activity summary and similar cross-feature pieces |
+| `misc/` | The sidebar activity summary, `MapWidget` and similar cross-feature pieces |
 
 **Buttons are not here.** They all come from `DesignSystemButton` and its
 relatives.
@@ -53,6 +57,35 @@ holds sixteen groups; the eight not described above — `cards/`, `charts/`,
 `create/`, `date_time/`, `flags/`, `form/`, `search/`, `ui/` — are
 undocumented here. Read them directly, and do not infer from this concept that a
 widget has no shared home just because it is absent.
+
+# The map asks OpenStreetMap
+
+`MapWidget` is the one map: an entry's own location and an
+[event's places](../features/events.md#where-it-was). It pins each distinct
+place, fits the camera to them (zoom 13 for one, never closer than 17) and
+refits only when the places change, so a rebuild leaves the user's view alone.
+
+Tiles come from `tile.openstreetmap.org`, under its
+[usage policy](https://operations.osmfoundation.org/policies/tiles/):
+
+| The policy asks for | Here |
+|---------------------|------|
+| Visible attribution, linked to the licence | `SimpleAttributionLayer` on the map. It was missing until December 2026, and that was the breach |
+| A distinct, stable `User-Agent` | `com.matthiasn.lotti`; a library default is refused |
+| The server's cache headers honoured | `CachedTileProvider` through `flutter_cache_manager`: `max-age`, then the `ETag` |
+| No bulk download, prefetch or offline packs | Only the tiles around the current view |
+
+**The debug log still prints the policy notice.** `flutter_map` prints it in
+debug builds for every OpenStreetMap address, whatever the app does; it says
+"review this", not "this is wrong". The server is donated and may refuse an app
+that outgrows it. Another provider is then the way out, and that is an account,
+a key and a second party that learns where the user was: the owner's decision.
+
+**OpenStreetMap has no dark tiles.** A dark theme recolours the same tiles on
+the device (`darkModeTileBuilder`), so changing the theme requests nothing.
+
+A mounted map tells the tile server roughly which area it shows. Mount it only
+with something to show.
 
 # Day indicators are the one cross-feature data figure
 

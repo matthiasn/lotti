@@ -4,6 +4,10 @@
 * **Update**: [Time tunnel](features/time_tunnel.md) and
   [Nudges](features/nudges.md) — a month that is over says so once in the banner
   dock, and leads to its last day in the tunnel (ADR 0212).
+* **Update**: [Events](features/events.md) — a map of where the event was, by
+  default only from what was recorded while it ran.
+  [Shared widgets](architecture/shared-widgets.md) — the map, its tiles and
+  what OpenStreetMap's usage policy asks of it.
 * **Update**: [Time tunnel](features/time_tunnel.md) — a narrowed year widens in
   steps and keeps a trail, every name on a card leads to its own view, and a
   person's year opens at today (ADR 0211).

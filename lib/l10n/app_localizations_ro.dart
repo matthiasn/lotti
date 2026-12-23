@@ -7280,6 +7280,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsPhotosSection => 'Fotografii';
 
   @override
+  String get eventsPlacesNoneDuringEvent =>
+      'Nu a fost înregistrat niciun loc între începutul și sfârșitul evenimentului.';
+
+  @override
+  String get eventsPlacesSection => 'Locuri';
+
+  @override
+  String get eventsPlacesShowAll => 'Afișați toate intrările asociate';
+
+  @override
   String eventsRatingStarLabel(int starIndex, int totalStars) {
     return 'Acordați $starIndex din $totalStars stele';
   }
@@ -12410,6 +12420,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get manageLinks => 'Gestionați legăturile…';
+
+  @override
+  String get mapAttribution => '© contribuitorii OpenStreetMap';
 
   @override
   String markdownRemoteImageBlocked(String host) {

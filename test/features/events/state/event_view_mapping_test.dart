@@ -5,6 +5,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
@@ -788,6 +789,88 @@ void main() {
     test('summary is null with no note and no AI response', () {
       final data = detail(_event(), const []);
       expect(data.summary, isNull);
+    });
+
+    group('places', () {
+      final start = DateTime(2026, 5, 12, 19);
+      final end = DateTime(2026, 5, 12, 23);
+      final gala = _event().copyWith(
+        meta: _event().meta.copyWith(dateFrom: start, dateTo: end),
+      );
+
+      /// A note recorded at [at]; [locatedAt] is when its location was taken,
+      /// which only a note dated by hand keeps apart from its own time.
+      JournalEntity note(
+        DateTime at, {
+        double latitude = 52.5,
+        DateTime? locatedAt,
+      }) => testTextEntry.copyWith(
+        meta: testTextEntry.meta.copyWith(dateFrom: at, dateTo: at),
+        geolocation: Geolocation(
+          createdAt: locatedAt ?? at,
+          latitude: latitude,
+          longitude: 13.4,
+          geohashString: '',
+        ),
+      );
+
+      List<double> latitudes(List<Geolocation> places) => [
+        for (final place in places) place.latitude,
+      ];
+
+      test('only entries recorded between start and end count as during', () {
+        const tick = Duration(milliseconds: 1);
+        final data = detail(gala, [
+          note(start.subtract(tick), latitude: 1),
+          note(start, latitude: 2),
+          note(DateTime(2026, 5, 12, 21), latitude: 3),
+          // The same instant as the end, as another device stores it.
+          note(end.toUtc(), latitude: 4),
+          note(end.add(tick), latitude: 5),
+          note(DateTime(2026, 5, 13, 9), latitude: 6),
+        ]);
+
+        expect(latitudes(data.placesDuringEvent), [2, 3, 4]);
+        expect(latitudes(data.places), [1, 2, 3, 4, 5, 6]);
+      });
+
+      test('a note dated back into the event keeps where it was typed out', () {
+        final data = detail(gala, [
+          note(
+            DateTime(2026, 5, 12, 21),
+            locatedAt: DateTime(2026, 5, 13, 9),
+          ),
+        ]);
+
+        expect(data.placesDuringEvent, isEmpty);
+        expect(data.places, hasLength(1));
+      });
+
+      test('an event without a span places nothing during it', () {
+        for (final dateTo in [
+          start,
+          start.subtract(const Duration(hours: 1)),
+        ]) {
+          final data = detail(
+            gala.copyWith(meta: gala.meta.copyWith(dateTo: dateTo)),
+            [note(start), note(dateTo)],
+          );
+          expect(data.placesDuringEvent, isEmpty);
+          expect(data.places, hasLength(2));
+        }
+      });
+
+      test('entries without a usable location are left out of both', () {
+        final at = DateTime(2026, 5, 12, 21);
+        final data = detail(gala, [
+          note(at).copyWith(geolocation: null),
+          note(at, latitude: double.nan),
+          note(at, latitude: 0),
+        ]);
+
+        expect(data.places, isEmpty);
+        expect(data.placesDuringEvent, isEmpty);
+      });
     });
   });
 }

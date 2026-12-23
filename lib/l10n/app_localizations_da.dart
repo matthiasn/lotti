@@ -7149,6 +7149,16 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsPhotosSection => 'Fotos';
 
   @override
+  String get eventsPlacesNoneDuringEvent =>
+      'Der blev ikke registreret noget sted mellem begivenhedens start og slutning.';
+
+  @override
+  String get eventsPlacesSection => 'Steder';
+
+  @override
+  String get eventsPlacesShowAll => 'Vis alle tilknyttede poster';
+
+  @override
   String eventsRatingStarLabel(int starIndex, int totalStars) {
     return 'Giv $starIndex af $totalStars stjerner';
   }
@@ -12166,6 +12176,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get manageLinks => 'Administrer links…';
+
+  @override
+  String get mapAttribution => '© OpenStreetMap-bidragydere';
 
   @override
   String markdownRemoteImageBlocked(String host) {

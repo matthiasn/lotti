@@ -22,3 +22,10 @@ abstract class Geolocation with _$Geolocation {
 
   factory fromJson(Map<String, dynamic> json) => _$GeolocationFromJson(json);
 }
+
+extension GeolocationPlot on Geolocation {
+  /// Whether this is a place a map can show: finite, on the globe, and not the
+  /// latitude 0 a source without a fix reports.
+  bool get isPlottable =>
+      latitude != 0 && latitude.abs() <= 90 && longitude.abs() <= 180;
+}

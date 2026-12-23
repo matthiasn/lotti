@@ -7259,6 +7259,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsPhotosSection => 'Fotky';
 
   @override
+  String get eventsPlacesNoneDuringEvent =>
+      'Mezi začátkem a koncem události nebylo zaznamenáno žádné místo.';
+
+  @override
+  String get eventsPlacesSection => 'Místa';
+
+  @override
+  String get eventsPlacesShowAll => 'Zobrazit všechny propojené záznamy';
+
+  @override
   String eventsRatingStarLabel(int starIndex, int totalStars) {
     return 'Ohodnoť $starIndex z $totalStars hvězdiček';
   }
@@ -12348,6 +12358,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get manageLinks => 'Spravovat propojení…';
+
+  @override
+  String get mapAttribution => '© přispěvatelé OpenStreetMap';
 
   @override
   String markdownRemoteImageBlocked(String host) {

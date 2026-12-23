@@ -68,7 +68,7 @@ class EntryDetailFooter extends ConsumerWidget {
               top: tokens.spacing.step1,
               bottom: tokens.spacing.step3,
             ),
-            child: MapWidget(geolocation: entry.geolocation),
+            child: MapWidget(locations: [?entry.geolocation]),
           ),
       ],
     );

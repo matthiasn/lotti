@@ -568,42 +568,6 @@ class _HeroMenuButton extends StatelessWidget {
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  const new({required this.title, required this.count});
-
-  final String title;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final cs = context.colorScheme;
-    return Padding(
-      padding: EdgeInsets.only(
-        top: tokens.spacing.step6,
-        bottom: tokens.spacing.step3,
-      ),
-      child: Row(
-        children: [
-          Text(
-            title,
-            style: tokens.typography.styles.heading.heading3.copyWith(
-              color: cs.onSurface,
-            ),
-          ),
-          SizedBox(width: tokens.spacing.step2),
-          Text(
-            '$count',
-            style: tokens.typography.styles.subtitle.subtitle1.copyWith(
-              color: cs.outline,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Quiet placeholder under the Timeline header while nothing is linked yet.
 /// It names what the action bar along the bottom edge adds — photos, notes,
 /// a voice memo — so a fresh event reads as an invitation rather than a blank

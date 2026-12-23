@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
 
@@ -216,6 +217,8 @@ class EventDetailData {
     this.timeline = const [],
     this.tasks = const [],
     this.photos = const [],
+    this.places = const [],
+    this.placesDuringEvent = const [],
   });
 
   final EventCardData card;
@@ -232,4 +235,11 @@ class EventDetailData {
   /// Every linked photo, oldest first — the source for the Photos gallery
   /// (a flat grid, distinct from the narrative [timeline]).
   final List<EventPhoto> photos;
+
+  /// Where every linked entry with a usable location was recorded.
+  final List<Geolocation> places;
+
+  /// The [places] recorded between the event's start and end — the only ones
+  /// shown unasked, since a later one can be the user's home.
+  final List<Geolocation> placesDuringEvent;
 }

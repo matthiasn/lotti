@@ -28,6 +28,10 @@ sources:
     resource: ../../lib/features/events/ui/widgets/event_photo_analysis_sheet.dart
     title: The sheet a timeline photo opens — its whole analysis
     last_modified: 2026-12-07
+  - id: places
+    resource: ../../lib/features/events/ui/widgets/event_places_section.dart
+    title: EventPlacesSection — the map of where the event was, and the sheet that widens it
+    last_modified: 2026-12-23
   - id: plan
     resource: ../../docs/implementation_plans/2026-11-01_event_agent_record.md
     title: Event agent record plan — image analysis, on-device search, person links
@@ -402,6 +406,33 @@ The grid tile and `EventCoverImage` bound theirs the same way. Handing
 4032 × 3024 — about 1.9 GB of decoded pixels — and the app was closed on
 opening the event on a phone; bounded, the same forty take about 20 MB.
 Only the full-screen viewer decodes a photo whole, one page at a time.
+
+# Where it was
+
+Once a linked entry has a usable location (`Geolocation.isPlottable`), a
+**Places** section between the people and the photos shows it on a map:
+`EventPlacesSection`, over the [shared map](../architecture/shared-widgets.md#the-map-asks-openstreetmap).
+The event's own location is not on it: that is where the event was typed in.
+
+**It opens on what was recorded while the event ran**
+(`EventDetailData.placesDuringEvent`), because an entry linked afterwards can
+hold the user's home. *Show all linked entries* adds the rest
+(`EventDetailData.places`): a switch in the `DsActionModal` behind the section
+header's `⋮`, off on every visit and never stored. `eventDetailDataFromEntities`
+decides which is which, and leans towards hiding:
+
+- **Both times must fall in the event**, its first and last instant included:
+  the entry's `dateFrom` and its location's `createdAt`. A note typed at home
+  and dated back into the event keeps the location of where it was typed; only
+  the second time gives it away.
+- **No span, no places.** A new event starts and ends at the same instant, and
+  an end before the start brackets nothing. The card then says that no place
+  was recorded between start and end, and no map mounts, so no tile is
+  requested.
+- Without any usable location there is no section.
+
+The page scrolls over the map: only a pinch moves it, since a drag or the wheel
+would be swallowed by it.
 
 # What a photo shows
 

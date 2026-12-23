@@ -5,6 +5,45 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/geolocation.dart';
 
 void main() {
+  test('isPlottable takes the whole globe and nothing off it', () {
+    bool plottable(double latitude, double longitude) => Geolocation(
+      createdAt: DateTime(2024, 3, 15),
+      latitude: latitude,
+      longitude: longitude,
+      geohashString: '',
+    ).isPlottable;
+
+    for (final (latitude, longitude) in [
+      (52.5, 13.4),
+      (-33.9, -70.7),
+      (90.0, 180.0),
+      (-90.0, -180.0),
+      (51.5, 0.0),
+    ]) {
+      expect(
+        plottable(latitude, longitude),
+        isTrue,
+        reason: '$latitude, $longitude',
+      );
+    }
+    for (final (latitude, longitude) in [
+      (0.0, 0.0),
+      (0.0, 13.4),
+      (90.1, 13.4),
+      (52.5, -180.1),
+      (double.nan, 13.4),
+      (52.5, double.nan),
+      (double.infinity, 13.4),
+      (52.5, double.negativeInfinity),
+    ]) {
+      expect(
+        plottable(latitude, longitude),
+        isFalse,
+        reason: '$latitude, $longitude',
+      );
+    }
+  });
+
   group('Geolocation JSON round-trips — static examples', () {
     Geolocation roundTrip(Geolocation g) => Geolocation.fromJson(
       jsonDecode(jsonEncode(g.toJson())) as Map<String, dynamic>,

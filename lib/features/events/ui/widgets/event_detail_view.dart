@@ -13,6 +13,8 @@ import 'package:lotti/features/events/ui/widgets/event_overlay_pill.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_people_row.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
+import 'package:lotti/features/events/ui/widgets/event_places_section.dart';
+import 'package:lotti/features/events/ui/widgets/event_section_header.dart';
 import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/events/ui/widgets/event_status_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
@@ -208,9 +210,7 @@ class EventDetailView extends StatelessWidget {
                         final twoColumn =
                             data.tasks.isNotEmpty &&
                             constraints.maxWidth >= _twoColumnBreakpoint;
-                        return twoColumn
-                            ? _twoColumnBody(context)
-                            : _oneColumnBody(context);
+                        return _body(context, twoColumn: twoColumn);
                       },
                     ),
                   ),
@@ -231,19 +231,11 @@ class EventDetailView extends StatelessWidget {
     );
   }
 
-  Widget _oneColumnBody(BuildContext context) {
-    final tokens = context.designTokens;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ..._mainColumn(context),
-        if (data.tasks.isNotEmpty) ..._tasksBlock(context),
-        SizedBox(height: tokens.spacing.step2),
-      ],
-    );
-  }
-
-  Widget _twoColumnBody(BuildContext context) {
+  /// The main column, with the tasks below it or in a rail beside it.
+  ///
+  /// Both keep the main column at the same place in the tree, so a first task
+  /// or a resized window does not reset what its sections hold.
+  Widget _body(BuildContext context, {required bool twoColumn}) {
     final tokens = context.designTokens;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,17 +243,25 @@ class EventDetailView extends StatelessWidget {
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: _mainColumn(context),
+            children: [
+              ..._mainColumn(context),
+              if (!twoColumn) ...[
+                if (data.tasks.isNotEmpty) ..._tasksBlock(context),
+                SizedBox(height: tokens.spacing.step2),
+              ],
+            ],
           ),
         ),
-        SizedBox(width: tokens.spacing.step6),
-        SizedBox(
-          width: 320,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: _tasksBlock(context),
+        if (twoColumn) ...[
+          SizedBox(width: tokens.spacing.step6),
+          SizedBox(
+            width: 320,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: _tasksBlock(context),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -283,7 +283,7 @@ class EventDetailView extends StatelessWidget {
       // Who it was with, under what happened: a section once anyone is
       // linked, and until then only the chip that adds them.
       if (people.isNotEmpty) ...[
-        _SectionHeader(
+        EventSectionHeader(
           title: context.messages.eventsPeopleSection,
           count: people.length,
         ),
@@ -296,15 +296,24 @@ class EventDetailView extends StatelessWidget {
         SizedBox(height: context.designTokens.spacing.step4),
         EventPeopleRow(people: const [], onEditPeople: onEditPeople),
       ],
+      // Where it was, once anything linked knows.
+      if (data.places.isNotEmpty)
+        EventPlacesSection(
+          // Sections above come and go; the key keeps the switch through
+          // that, and drops it when the page turns to another event.
+          key: ValueKey('event-places-${data.card.id}'),
+          duringEvent: data.placesDuringEvent,
+          all: data.places,
+        ),
       // A flat, scannable photo wall (distinct from the narrative timeline).
       if (data.photos.isNotEmpty) ...[
-        _SectionHeader(
+        EventSectionHeader(
           title: context.messages.eventsPhotosSection,
           count: data.photos.length,
         ),
         EventPhotoGrid(photos: data.photos, onSetCover: onSetCover),
       ],
-      _SectionHeader(
+      EventSectionHeader(
         title: context.messages.eventsTimelineSection,
         count: data.timeline.length,
       ),
@@ -324,7 +333,7 @@ class EventDetailView extends StatelessWidget {
   /// the first one, so an empty section would only repeat what the bar says.
   List<Widget> _tasksBlock(BuildContext context) {
     return [
-      _SectionHeader(
+      EventSectionHeader(
         title: context.messages.eventsTasksSection,
         count: data.tasks.length,
       ),
