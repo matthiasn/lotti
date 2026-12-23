@@ -42,4 +42,32 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
   });
+
+  testWidgets('a world that does not load is not a step that passed', (
+    tester,
+  ) async {
+    // The last launch stopped before it wrote anything.
+    log.writeAsStringSync('');
+    await tester.pumpWidget(
+      YearInSpaceProbe(
+        log: log,
+        holdYear: const Duration(seconds: 2),
+        steps: const [ProbeStep.year, ProbeStep.done],
+      ),
+    );
+    expect(find.textContaining('nothing written'), findsOneWidget);
+
+    // The view shows its fallback and only reports the error.
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    // Gives the error handlers back, or a failed expectation would hang.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+    final lines = log.readAsLinesSync();
+    expect(lines.first, 'year: start');
+    expect(lines[1], contains('No GPU backend'));
+    expect(lines.last, startsWith('year: Dart error, no crash: '));
+    expect(lines.join('\n'), isNot(contains('ok')));
+  });
 }

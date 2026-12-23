@@ -13,7 +13,9 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show ErrorCallback, PlatformDispatcher;
 
+import 'package:flutter/foundation.dart' show FlutterExceptionHandler;
 import 'package:flutter_gpu/gpu.dart' as gpu;
 import 'package:flutter_scene/scene.dart';
 import 'package:lotti/features/companion/model/companion_look.dart';
@@ -44,6 +46,7 @@ class YearInSpaceProbe extends StatefulWidget {
     required this.log,
     this.hold = const Duration(seconds: 4),
     this.holdYear = const Duration(seconds: 60),
+    this.steps = ProbeStep.values,
     super.key,
   });
 
@@ -53,6 +56,7 @@ class YearInSpaceProbe extends StatefulWidget {
   /// How long a scene stays up before the next step.
   final Duration hold;
   final Duration holdYear;
+  final List<ProbeStep> steps;
 
   @override
   State<YearInSpaceProbe> createState() => _YearInSpaceProbeState();
@@ -67,11 +71,25 @@ class _YearInSpaceProbeState extends State<YearInSpaceProbe>
   String _now = '';
   Widget _world = const SizedBox.shrink();
 
+  /// What a scene reported instead of throwing it to [_climb].
+  Object? _failure;
+  final FlutterExceptionHandler? _onFlutterError = FlutterError.onError;
+  final ErrorCallback? _onPlatformError = PlatformDispatcher.instance.onError;
+
   @override
   void initState() {
     super.initState();
+    FlutterError.onError = (details) {
+      _fail(details.exception);
+      FlutterError.dumpErrorToConsole(details);
+    };
+    PlatformDispatcher.instance.onError = (error, stack) {
+      _fail(error);
+      return false;
+    };
     if (widget.log.existsSync()) {
-      _before = 'last run ended at: ${widget.log.readAsLinesSync().last}';
+      final lines = widget.log.readAsLinesSync();
+      _before = 'last run ended at: ${lines.lastOrNull ?? 'nothing written'}';
     }
     widget.log.writeAsStringSync('');
     _mark(_before, keep: false);
@@ -80,6 +98,8 @@ class _YearInSpaceProbeState extends State<YearInSpaceProbe>
 
   @override
   void dispose() {
+    FlutterError.onError = _onFlutterError;
+    PlatformDispatcher.instance.onError = _onPlatformError;
     _motion.dispose();
     super.dispose();
   }
@@ -87,12 +107,26 @@ class _YearInSpaceProbeState extends State<YearInSpaceProbe>
   void _mark(String line, {bool keep = true}) {
     debugPrint('YEAR_PROBE $line');
     if (!keep) return;
-    widget.log.writeAsStringSync('$line\n', mode: FileMode.append, flush: true);
+    _write(line);
     if (mounted) setState(() => _now = line);
   }
 
+  void _write(String line) => widget.log.writeAsStringSync(
+    '$line\n',
+    mode: FileMode.append,
+    flush: true,
+  );
+
+  /// Only to disk: this can come in the middle of a build. [_show] ends the
+  /// step.
+  void _fail(Object error) {
+    if (_failure != null) return;
+    _failure = error;
+    _write('reported: $error');
+  }
+
   Future<void> _climb() async {
-    for (final step in ProbeStep.values) {
+    for (final step in widget.steps) {
       _mark('${step.name}: start');
       // Lets the line reach the screen before the step can block it.
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -191,6 +225,7 @@ class _YearInSpaceProbeState extends State<YearInSpaceProbe>
     for (var second = 1; second <= time.inSeconds; second++) {
       await Future<void>.delayed(const Duration(seconds: 1));
       if (!mounted) return;
+      if (_failure case final failure?) throw StateError('$failure');
       final memory = ProcessInfo.currentRss >> 20;
       _mark('${step.name}: alive after ${second}s, $memory MB');
     }
