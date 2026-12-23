@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
@@ -22,6 +23,7 @@ TunnelPlacedMoment _placed({
   TunnelMark mark = TunnelMark.none,
   String? photoPath,
   bool isSummary = false,
+  TunnelCurrentKind? summaryKind,
   TunnelCheckIn? checkIn,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
@@ -34,6 +36,7 @@ TunnelPlacedMoment _placed({
     mark: mark,
     photoPath: photoPath,
     isSummary: isSummary,
+    summaryKind: summaryKind,
     checkIn: checkIn,
   ),
   tau: 6,
@@ -69,6 +72,9 @@ void main() {
     Size size = const Size(390, 780),
     double textScale = 1,
     VoidCallback? onGo,
+    List<TunnelAbout> about = const [],
+    ValueChanged<TunnelFilter>? onFilter,
+    VoidCallback? onPlan,
   }) async {
     marks = [];
     stored = ValueNotifier(placed.moment.mark);
@@ -85,6 +91,9 @@ void main() {
                 mark: stored,
                 kindLine: 'Ice shelf expedition · November 5, 2026',
                 onGo: onGo,
+                about: about,
+                onFilter: onFilter,
+                onPlan: onPlan,
                 onMark: (mark) async {
                   marks.add(mark);
                   final before = stored.value;
@@ -134,6 +143,50 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await open(tester, _placed());
     expect(find.text('Open event'), findsNothing);
+  });
+
+  testWidgets('names who and what it is about, and each leads to their view', (
+    tester,
+  ) async {
+    const pebble = TunnelFilter(TunnelFilterKind.person, 'pebble');
+    const about = [
+      (filter: pebble, name: 'Pebble', color: _pink),
+      (
+        filter: TunnelFilter(TunnelFilterKind.project, 'shelf'),
+        name: 'Ice shelf',
+        color: _pink,
+      ),
+    ];
+    final asked = <TunnelFilter>[];
+    await open(tester, _placed(), about: about, onFilter: asked.add);
+    expect(find.text('Ice shelf'), findsOneWidget);
+    await tester.tap(find.text('Pebble'));
+    expect(asked, [pebble]);
+
+    // Over a year that cannot be narrowed they would lead nowhere.
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, _placed(), about: about);
+    expect(find.text('Pebble'), findsNothing);
+  });
+
+  testWidgets('of a person leads on to the next time with them, and has '
+      'nothing to mark', (tester) async {
+    var planned = 0;
+    var gone = 0;
+    await open(
+      tester,
+      _placed(isSummary: true, summaryKind: TunnelCurrentKind.person),
+      onGo: () => gone++,
+      onPlan: () => planned++,
+    );
+    expect(_mattered, findsNothing);
+    expect(_quiet, findsNothing);
+    await tester.tap(
+      find.text('Plan a meeting with The far shelf at sunrise'),
+    );
+    expect(planned, 1);
+    await tester.tap(find.text('Open person'));
+    expect(gone, 1);
   });
 
   testWidgets('shows the full text of the memory, dark like the scene', (

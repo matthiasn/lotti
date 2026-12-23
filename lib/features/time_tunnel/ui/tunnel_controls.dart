@@ -266,6 +266,10 @@ class TunnelYearStrip extends StatelessWidget {
   }
 }
 
+/// How much of its light a week keeps that holds nothing of what the year is
+/// narrowed to.
+const double tunnelUnlitWeek = 0.25;
+
 class TunnelYearStripPainter extends CustomPainter {
   new({
     required this.scene,
@@ -299,22 +303,28 @@ class TunnelYearStripPainter extends CustomPainter {
     double xOf(double z) => (1 - z / total) * size.width;
 
     final weeks = scene.year.weeks;
+    final lit = scene.year.litWeeks;
     final paint = Paint();
     Color colorOf(TunnelCurrent? category) => category == null
         ? style.light.withValues(alpha: 0.4)
         : style.lifted(category.color, 0.12);
-    // The strip is lit where the traveller is, and dims away from there.
     final playhead = xOf(depths.zOf(motion.tau));
-    Color lit(Color color, double x) {
-      final away = ((x - playhead).abs() / (size.width * _lightReach)).clamp(
-        0.0,
-        1.0,
-      );
-      return Color.lerp(
-        color,
-        TunnelSceneHues.space,
-        _dimmest * tunnelSmoothStep(away),
-      )!;
+    // How much of its colour the bar of [week] at [x] keeps, solid, as the parts
+    // of a bar lie over each other. Of a narrowed year the weeks that hold
+    // something of it are lit, and only they. The whole year is lit where the
+    // traveller is, and dims away from there.
+    Color shown(Color color, int week, double x) {
+      final double dark;
+      if (lit != null) {
+        dark = lit.contains(week) ? 0 : 1 - tunnelUnlitWeek;
+      } else {
+        final away = ((x - playhead).abs() / (size.width * _lightReach)).clamp(
+          0.0,
+          1.0,
+        );
+        dark = _dimmest * tunnelSmoothStep(away);
+      }
+      return Color.lerp(color, TunnelSceneHues.space, dark)!;
     }
 
     final hours = [
@@ -343,13 +353,14 @@ class TunnelYearStripPainter extends CustomPainter {
           topRight: corner,
         ),
         paint
-          ..color = lit(
+          ..color = shown(
             times.isEmpty
                 ? style
                       .season(scene.year.dateAt(i + 0.5))
                       .crest
                       .withValues(alpha: 0.4)
                 : colorOf(times.last.category),
+            i,
             centre,
           ),
       );
@@ -360,7 +371,7 @@ class TunnelYearStripPainter extends CustomPainter {
         final part = height * seconds / hours[i];
         canvas.drawRect(
           Rect.fromLTWH(left, bottom - part, wide, part),
-          paint..color = lit(colorOf(category), centre),
+          paint..color = shown(colorOf(category), i, centre),
         );
         bottom -= part;
       }

@@ -6,6 +6,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
@@ -26,6 +27,7 @@ TunnelPlacedMoment _placed({
   String? photoPath,
   bool isCrowded = false,
   TunnelCheckIn? checkIn,
+  bool isPerson = false,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: 'seals',
@@ -34,7 +36,8 @@ TunnelPlacedMoment _placed({
     cue: cue,
     photoPath: photoPath,
     weight: 0.8,
-    isSummary: isSummary,
+    isSummary: isSummary || isPerson,
+    summaryKind: isPerson ? TunnelCurrentKind.person : null,
     mark: mark,
     checkIn: checkIn,
   ),
@@ -120,7 +123,7 @@ void main() {
       );
     });
 
-    testWidgets('an event with a cover is its photo, words along the foot', (
+    testWidgets('an event with a cover is its photo and its date', (
       tester,
     ) async {
       await pump(tester, _placed(photoPath: '/nowhere/seals.jpg'));
@@ -129,9 +132,15 @@ void main() {
       final photo = find.byType(TunnelPhoto);
       expect(tester.widget<TunnelPhoto>(photo).path, '/nowhere/seals.jpg');
       expect(tester.getSize(photo), tunnelPhotoCardSize);
-      final title = tester.getRect(find.text('The far shelf at sunrise'));
-      expect(title.top, greaterThan(card.top + card.height * 0.4));
-      expect(title.bottom, lessThan(card.bottom));
+      final date = tester.getRect(find.text('Nov 5'));
+      expect(date.top, greaterThan(card.top + card.height * 0.4));
+      expect(date.bottom, lessThan(card.bottom));
+      // The rest follows on a tap, and a screen reader has the title.
+      expect(find.text('The far shelf at sunrise'), findsNothing);
+      expect(
+        tester.getSemantics(find.byType(TunnelCard)).label,
+        startsWith('The far shelf at sunrise'),
+      );
     });
 
     testWidgets('faces stay within the room the layout keeps for them', (
@@ -299,6 +308,19 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('what cannot be marked does not offer to be kept quiet', (
+      tester,
+    ) async {
+      await pump(tester, _placed(isPerson: true));
+      expect(
+        tester
+            .getSemantics(find.byType(TunnelCard))
+            .getSemanticsData()
+            .hasAction(SemanticsAction.customAction),
+        isFalse,
+      );
+    });
+
     testWidgets('a long press and a screen reader can keep it quiet', (
       tester,
     ) async {
@@ -320,7 +342,7 @@ void main() {
           .widget<FadeTransition>(
             find
                 .ancestor(
-                  of: find.text('The far shelf at sunrise'),
+                  of: find.text('Nov 5'),
                   matching: find.byType(FadeTransition),
                 )
                 .first,

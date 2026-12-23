@@ -435,7 +435,13 @@ Map<String, TunnelPlacement> tunnelLayout(
       continue;
     }
     final rect = tunnelCardRect(placed, at);
-    final rank = placed.moment.isEvent ? tunnelMomentRank(placed.moment) : 0.0;
+    final rank = placed.moment.isEvent
+        ? tunnelMomentRank(placed.moment)
+        // At now there is no way further to the front, so what is right behind
+        // it waits.
+        : placed.moment.isPerson
+        ? double.infinity
+        : 0.0;
     final own = _claim(placed, at);
     var free = 1.0;
     for (final nearer in shown) {

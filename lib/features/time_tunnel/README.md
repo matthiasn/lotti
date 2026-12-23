@@ -17,8 +17,15 @@ its own once **Time tunnel** is on under Settings → Sections.
 - **Opens from what it shows.** An event's menu leads to that event in the
   tunnel. *Show in time tunnel* on a project or a category, and *Our year* on a
   person, open the year narrowed to it: its events, the projects and people they
-  touch, and on a person what was said about them. A chip names what is shown, and a tap on it
-  brings back the whole year around the same date.
+  touch, and on a person what was said about them. In the year strip only their
+  weeks stay lit.
+- **Widens step by step.** A chip above the controls names what is shown, such
+  as *With Pebble*. One tap adds all of the week in focus, the next brings back
+  everything, at the same date. On an opened card every person, project and
+  category leads to its own view, and the steps taken so far are a trail to go
+  back on.
+- **Ends a shared year in today.** *Our year* opens on how things are with that
+  person, as their agent keeps it, and offers to plan the next meeting.
 - **Plays the year.** *Play my year* glides through it by itself in about three
   quarters of a minute. It stops at up to eight memories, spread over the
   year; everything else stays a point of light. It rests on the oldest and
@@ -39,8 +46,8 @@ its own once **Time tunnel** is on under Settings → Sections.
   line that leaves its category when it begins, lights up in the weeks it took
   time and merges back where it was finished. A person is a line that lights
   up at each contact and joins a trip they came along on.
-- **Lets a memory be read.** A card carries a title and one cue line, over the
-  event's cover photo when it has one; tapping it opens the full text under
+- **Lets a memory be read.** A card carries a title and one cue line, or the
+  event's cover photo and its date; tapping it opens the full text under
   the photo. One memory at a time grows to fill the screen, and its words step
   aside while the travel is too fast to read. Cards never lie over each
   other: a memory behind another waits as a point of light until its turn. In
@@ -118,7 +125,7 @@ the user chose on a recording, the place of a category's thread on the category,
 and the *Calm* choice and the goal that lights the year, which stay on the device.
 
 It does not write summaries. The cue and the full text on a card come from the
-reports the event and project agents already keep; without one, an event shows what
+reports the event, project and relationship agents already keep; without one, an event shows what
 the user wrote on it, or its title alone. The summary and the best moment of a
 check-in come from the agent that reads it: the goal's coach, the person's agent
 or the day's planner.

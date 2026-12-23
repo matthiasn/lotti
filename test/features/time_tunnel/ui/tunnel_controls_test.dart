@@ -6,6 +6,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
@@ -293,6 +294,7 @@ void main() {
       TunnelYear yearOf(
         List<TunnelCurrent> currents, [
         Map<DateTime, Map<String?, int>> days = const {},
+        Set<int>? litWeeks,
       ]) => TunnelYear(
         now: penguinTunnelNow,
         weeks: [
@@ -307,6 +309,7 @@ void main() {
         currents: currents,
         moments: const [],
         daySeconds: days,
+        litWeeks: litWeeks,
       );
       TunnelCurrent category(String id, Color color) => TunnelCurrent(
         id: id,
@@ -348,6 +351,35 @@ void main() {
         expect(bars[1].rect.height, 40);
         expect(bars[0].rect.height, lessThan(12));
         expect(bars[1].rect.width, greaterThan(bars[0].rect.width));
+      });
+
+      testWidgets('a narrowed year dims the weeks that hold nothing of it', (
+        tester,
+      ) async {
+        const blue = Color(0xFF7FA8FF);
+        final days = {
+          for (final day in [21, 14, 7])
+            DateTime(2026, 12, day): <String?, int>{'colony': 3600},
+        };
+        List<Color> bars(Set<int>? lit) {
+          build(tester, yearOf([category('colony', blue)], days, lit));
+          return [
+            for (final bar in paint(const Size(358, 64)).rects) bar.color,
+          ];
+        }
+
+        final all = bars({0, 1, 2});
+        final some = bars({1});
+        // Dim says only that: being far from the traveller does not count.
+        expect(all.toSet(), hasLength(1));
+        expect(some[1], all[1]);
+        for (final week in [0, 2]) {
+          expect(
+            some[week].computeLuminance(),
+            lessThan(all[week].computeLuminance() / 3),
+          );
+          expect(some[week].a, 1);
+        }
       });
 
       testWidgets('a bar is as high as the time tracked in the week, in the '

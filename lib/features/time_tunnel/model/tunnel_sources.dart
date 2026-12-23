@@ -1,0 +1,260 @@
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+import 'package:lotti/classes/audio_highlight.dart';
+import 'package:lotti/classes/check_in_data.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+
+/// A category, with all the time tracked in it.
+@immutable
+class TunnelCategorySource {
+  const new({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.place,
+    this.weekSeconds = const [],
+  });
+
+  final String id;
+  final String name;
+  final Color color;
+
+  /// Its stored place around the path; see `tunnelThreadHome`.
+  final int place;
+
+  /// Time recorded per week, on a project or not.
+  final List<int> weekSeconds;
+}
+
+/// A project or trip as the database holds it.
+@immutable
+class TunnelProjectSource {
+  const new({
+    required this.id,
+    required this.title,
+    required this.color,
+    required this.createdAt,
+    required this.weekSeconds,
+    this.isTrip = false,
+    this.categoryId,
+    this.endedAt,
+    this.completed = false,
+    this.oneLiner,
+    this.summary,
+  });
+
+  final String id;
+  final String title;
+  final Color color;
+  final bool isTrip;
+  final String? categoryId;
+  final DateTime createdAt;
+
+  /// When the project was completed or archived. Null while it is open.
+  final DateTime? endedAt;
+
+  /// Whether it ended by being completed; only then does it get a summary.
+  final bool completed;
+
+  /// Time recorded per week, indexed like [TunnelYear.weeks].
+  final List<int> weekSeconds;
+  final String? oneLiner;
+  final String? summary;
+}
+
+/// A person from relationship tracking, with their dated check-ins.
+@immutable
+class TunnelPersonSource {
+  const new({
+    required this.id,
+    required this.name,
+    required this.color,
+    this.checkIns = const [],
+    this.oneLiner,
+    this.summary,
+  });
+
+  final String id;
+  final String name;
+  final Color color;
+  final List<DateTime> checkIns;
+
+  /// How things are with them, as their agent keeps it.
+  final String? oneLiner;
+  final String? summary;
+}
+
+/// An event that took place.
+@immutable
+class TunnelEventSource {
+  const new({
+    required this.id,
+    required this.at,
+    required this.title,
+    this.projectId,
+    this.categoryId,
+    this.personIds = const [],
+    this.oneLiner,
+    this.summary,
+    this.mediaCount = 0,
+    this.stars = 0,
+    this.novelty,
+    this.color,
+    this.photoPath,
+  });
+
+  final String id;
+  final DateTime at;
+  final String title;
+
+  /// The colour of the event's category, for when it hangs on no current.
+  final Color? color;
+
+  /// The project one of the event's tasks belongs to.
+  final String? projectId;
+  final String? categoryId;
+  final List<String> personIds;
+  final String? oneLiner;
+  final String? summary;
+
+  /// Recordings and photos linked to the event.
+  final int mediaCount;
+
+  /// The owner's own rating, 1 to 5. 0 without one.
+  final double stars;
+
+  /// How new it was, in the owner's word.
+  final EventNovelty? novelty;
+
+  /// The event's cover photo on this device.
+  final String? photoPath;
+}
+
+/// A check-in with a goal, a person or the day.
+@immutable
+class TunnelCheckInSource {
+  const new({
+    required this.id,
+    required this.at,
+    required this.checkIn,
+    this.personId,
+    this.sentiment,
+    this.mark = TunnelMark.none,
+    this.staysLight = false,
+  });
+
+  final String id;
+
+  /// The day it is about, whenever it was said.
+  final DateTime at;
+  final TunnelCheckIn checkIn;
+
+  /// The person it is about, whose line it sits beside.
+  final String? personId;
+
+  /// How the owner said a talk went.
+  final CheckInSentiment? sentiment;
+
+  /// The owner's mark as it is stored.
+  final TunnelMark mark;
+
+  /// Whether it never shows its words by itself.
+  final bool staysLight;
+
+  /// Whether the owner called it a hard one.
+  bool get wasHard =>
+      sentiment == CheckInSentiment.strained ||
+      sentiment == CheckInSentiment.difficult;
+
+  /// This check-in with [highlight] on its recording.
+  TunnelCheckInSource withHighlight(AudioHighlight highlight) {
+    final recording = checkIn.recording;
+    if (recording == null) return this;
+    return TunnelCheckInSource(
+      id: id,
+      at: at,
+      checkIn: checkIn.withRecording(
+        recording.copyWith(data: recording.data.copyWith(highlight: highlight)),
+      ),
+      personId: personId,
+      sentiment: sentiment,
+      mark: mark,
+      staysLight: staysLight,
+    );
+  }
+}
+
+/// Everything read from the device for one year.
+@immutable
+class TunnelSources {
+  const new({
+    required this.now,
+    this.categories = const [],
+    this.projects = const [],
+    this.people = const [],
+    this.events = const [],
+    this.checkIns = const [],
+    this.goal = const TunnelGoal(),
+    this.goalByDay = const {},
+    this.daySeconds = const {},
+    this.marks = const {},
+  });
+
+  /// End of week 0: the start of tomorrow, local time.
+  final DateTime now;
+  final List<TunnelCategorySource> categories;
+  final List<TunnelProjectSource> projects;
+  final List<TunnelPersonSource> people;
+  final List<TunnelEventSource> events;
+  final List<TunnelCheckInSource> checkIns;
+
+  /// The goal that lights the scene.
+  final TunnelGoal goal;
+
+  /// Its value on each day that has one.
+  final Map<DateTime, num> goalByDay;
+
+  /// The time tracked on each day, by category. Null is time without one.
+  final Map<DateTime, Map<String?, int>> daySeconds;
+
+  /// The owner's marks, by the id of the entry they sit on.
+  final Map<String, TunnelMark> marks;
+
+  /// These sources with [mark] on the entry [id].
+  TunnelSources withMark(String id, TunnelMark mark) =>
+      _copy(marks: {...marks, id: mark});
+
+  /// These sources with [highlight] on the recording of the check-in [id].
+  TunnelSources withHighlight(String id, AudioHighlight highlight) => _copy(
+    checkIns: [
+      for (final checkIn in checkIns)
+        if (checkIn.id == id) checkIn.withHighlight(highlight) else checkIn,
+    ],
+  );
+
+  /// These sources lit by another [goal].
+  TunnelSources withGoal(TunnelGoal goal, Map<DateTime, num> byDay) =>
+      _copy(goal: goal, goalByDay: byDay);
+
+  TunnelSources _copy({
+    List<TunnelCheckInSource>? checkIns,
+    Map<String, TunnelMark>? marks,
+    TunnelGoal? goal,
+    Map<DateTime, num>? goalByDay,
+  }) => TunnelSources(
+    now: now,
+    categories: categories,
+    projects: projects,
+    people: people,
+    events: events,
+    checkIns: checkIns ?? this.checkIns,
+    goal: goal ?? this.goal,
+    goalByDay: goalByDay ?? this.goalByDay,
+    daySeconds: daySeconds,
+    marks: marks ?? this.marks,
+  );
+}

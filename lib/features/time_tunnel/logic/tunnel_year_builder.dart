@@ -1,16 +1,14 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart';
-import 'package:lotti/classes/audio_highlight.dart';
-import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_matching.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
-import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 /// The most projects and trips, and the most people, drawn as currents. The
@@ -26,250 +24,6 @@ const int tunnelCheckInsPerWeek = 2;
 
 /// The level a week takes when the scene goal has no reading for it.
 const double tunnelNeutralGoalLevel = 0.5;
-
-/// A category, with all the time tracked in it.
-@immutable
-class TunnelCategorySource {
-  const new({
-    required this.id,
-    required this.name,
-    required this.color,
-    required this.place,
-    this.weekSeconds = const [],
-  });
-
-  final String id;
-  final String name;
-  final Color color;
-
-  /// Its stored place around the path; see `tunnelThreadHome`.
-  final int place;
-
-  /// Time recorded per week, on a project or not.
-  final List<int> weekSeconds;
-}
-
-/// A project or trip as the database holds it.
-@immutable
-class TunnelProjectSource {
-  const new({
-    required this.id,
-    required this.title,
-    required this.color,
-    required this.createdAt,
-    required this.weekSeconds,
-    this.isTrip = false,
-    this.categoryId,
-    this.endedAt,
-    this.completed = false,
-    this.oneLiner,
-    this.summary,
-  });
-
-  final String id;
-  final String title;
-  final Color color;
-  final bool isTrip;
-  final String? categoryId;
-  final DateTime createdAt;
-
-  /// When the project was completed or archived. Null while it is open.
-  final DateTime? endedAt;
-
-  /// Whether it ended by being completed; only then does it get a summary.
-  final bool completed;
-
-  /// Time recorded per week, indexed like [TunnelYear.weeks].
-  final List<int> weekSeconds;
-  final String? oneLiner;
-  final String? summary;
-}
-
-/// A person from relationship tracking, with their dated check-ins.
-@immutable
-class TunnelPersonSource {
-  const new({
-    required this.id,
-    required this.name,
-    required this.color,
-    this.checkIns = const [],
-  });
-
-  final String id;
-  final String name;
-  final Color color;
-  final List<DateTime> checkIns;
-}
-
-/// An event that took place.
-@immutable
-class TunnelEventSource {
-  const new({
-    required this.id,
-    required this.at,
-    required this.title,
-    this.projectId,
-    this.categoryId,
-    this.personIds = const [],
-    this.oneLiner,
-    this.summary,
-    this.mediaCount = 0,
-    this.stars = 0,
-    this.novelty,
-    this.color,
-    this.photoPath,
-  });
-
-  final String id;
-  final DateTime at;
-  final String title;
-
-  /// The colour of the event's category, for when it hangs on no current.
-  final Color? color;
-
-  /// The project one of the event's tasks belongs to.
-  final String? projectId;
-  final String? categoryId;
-  final List<String> personIds;
-  final String? oneLiner;
-  final String? summary;
-
-  /// Recordings and photos linked to the event.
-  final int mediaCount;
-
-  /// The owner's own rating, 1 to 5. 0 without one.
-  final double stars;
-
-  /// How new it was, in the owner's word.
-  final EventNovelty? novelty;
-
-  /// The event's cover photo on this device.
-  final String? photoPath;
-}
-
-/// A check-in with a goal, a person or the day.
-@immutable
-class TunnelCheckInSource {
-  const new({
-    required this.id,
-    required this.at,
-    required this.checkIn,
-    this.personId,
-    this.sentiment,
-    this.mark = TunnelMark.none,
-    this.staysLight = false,
-  });
-
-  final String id;
-
-  /// The day it is about, whenever it was said.
-  final DateTime at;
-  final TunnelCheckIn checkIn;
-
-  /// The person it is about, whose line it sits beside.
-  final String? personId;
-
-  /// How the owner said a talk went.
-  final CheckInSentiment? sentiment;
-
-  /// The owner's mark as it is stored.
-  final TunnelMark mark;
-
-  /// Whether it never shows its words by itself.
-  final bool staysLight;
-
-  bool get _wasHard =>
-      sentiment == CheckInSentiment.strained ||
-      sentiment == CheckInSentiment.difficult;
-
-  /// This check-in with [highlight] on its recording.
-  TunnelCheckInSource withHighlight(AudioHighlight highlight) {
-    final recording = checkIn.recording;
-    if (recording == null) return this;
-    return TunnelCheckInSource(
-      id: id,
-      at: at,
-      checkIn: checkIn.withRecording(
-        recording.copyWith(data: recording.data.copyWith(highlight: highlight)),
-      ),
-      personId: personId,
-      sentiment: sentiment,
-      mark: mark,
-      staysLight: staysLight,
-    );
-  }
-}
-
-/// Everything read from the device for one year.
-@immutable
-class TunnelSources {
-  const new({
-    required this.now,
-    this.categories = const [],
-    this.projects = const [],
-    this.people = const [],
-    this.events = const [],
-    this.checkIns = const [],
-    this.goal = const TunnelGoal(),
-    this.goalByDay = const {},
-    this.daySeconds = const {},
-    this.marks = const {},
-  });
-
-  /// End of week 0: the start of tomorrow, local time.
-  final DateTime now;
-  final List<TunnelCategorySource> categories;
-  final List<TunnelProjectSource> projects;
-  final List<TunnelPersonSource> people;
-  final List<TunnelEventSource> events;
-  final List<TunnelCheckInSource> checkIns;
-
-  /// The goal that lights the scene.
-  final TunnelGoal goal;
-
-  /// Its value on each day that has one.
-  final Map<DateTime, num> goalByDay;
-
-  /// The time tracked on each day, by category. Null is time without one.
-  final Map<DateTime, Map<String?, int>> daySeconds;
-
-  /// The owner's marks, by the id of the entry they sit on.
-  final Map<String, TunnelMark> marks;
-
-  /// These sources with [mark] on the entry [id].
-  TunnelSources withMark(String id, TunnelMark mark) =>
-      _copy(marks: {...marks, id: mark});
-
-  /// These sources with [highlight] on the recording of the check-in [id].
-  TunnelSources withHighlight(String id, AudioHighlight highlight) => _copy(
-    checkIns: [
-      for (final checkIn in checkIns)
-        if (checkIn.id == id) checkIn.withHighlight(highlight) else checkIn,
-    ],
-  );
-
-  /// These sources lit by another [goal].
-  TunnelSources withGoal(TunnelGoal goal, Map<DateTime, num> byDay) =>
-      _copy(goal: goal, goalByDay: byDay);
-
-  TunnelSources _copy({
-    List<TunnelCheckInSource>? checkIns,
-    Map<String, TunnelMark>? marks,
-    TunnelGoal? goal,
-    Map<DateTime, num>? goalByDay,
-  }) => TunnelSources(
-    now: now,
-    categories: categories,
-    projects: projects,
-    people: people,
-    events: events,
-    checkIns: checkIns ?? this.checkIns,
-    goal: goal ?? this.goal,
-    goalByDay: goalByDay ?? this.goalByDay,
-    daySeconds: daySeconds,
-    marks: marks ?? this.marks,
-  );
-}
 
 /// Time recorded per week for the year ending at [now]: each span is split
 /// over the weeks it touches. Index 0 is the week ending at [now].
@@ -322,11 +76,13 @@ double tunnelEventEdge({int peopleCount = 0, int mediaCount = 0}) =>
 /// year on every device.
 ///
 /// With [filter] only what matches it is in the scene, and memory time counts
-/// nothing else. The chart keeps the whole year.
+/// nothing else. The chart keeps the whole year. [alsoWeek] brings back all
+/// that happened in that one week.
 TunnelYear buildTunnelYear(
   TunnelSources sources, {
   int weekCount = tunnelWeekCount,
   TunnelFilter? filter,
+  int? alsoWeek,
 }) {
   final now = sources.now;
   final yearStart = now.subtract(Duration(days: 7 * weekCount));
@@ -364,12 +120,17 @@ TunnelYear buildTunnelYear(
     if (trip != null) eventProject[event.id] = trip.id;
   }
 
-  final matching = _matching(sources, events, eventProject, filter);
-  events.retainWhere(matching.events.contains);
+  final matching = tunnelMatching(sources, events, eventProject, filter);
+  final ownCheckIns = matching.checkIns.toSet();
+  bool isAlso(DateTime at) =>
+      alsoWeek != null && weeksBack(at).floor() == alsoWeek;
+  events.retainWhere(
+    (event) => matching.events.contains(event) || isAlso(event.at),
+  );
 
   // A trip is under way from its first event to its last.
   final tripSpans = <String, ({DateTime from, DateTime to})>{};
-  for (final event in events) {
+  for (final event in matching.events) {
     final project = projectById[eventProject[event.id]];
     if (project == null || !project.isTrip) continue;
     final span = tripSpans[project.id];
@@ -521,6 +282,33 @@ TunnelYear buildTunnelYear(
   }
 
   // ── Moments ───────────────────────────────────────────────────────────
+  final personById = {for (final p in sources.people) p.id: p};
+  final categoryById = {for (final c in sources.categories) c.id: c};
+  List<TunnelAbout> about({
+    Iterable<String> personIds = const [],
+    String? projectId,
+    String? categoryId,
+  }) => [
+    for (final id in personIds)
+      if (personById[id] case final person?)
+        (
+          filter: TunnelFilter(TunnelFilterKind.person, id),
+          name: person.name,
+          color: person.color,
+        ),
+    if (projectById[projectId] case final project?)
+      (
+        filter: TunnelFilter(TunnelFilterKind.project, project.id),
+        name: project.title,
+        color: project.color,
+      ),
+    if (categoryById[categoryId] case final category?)
+      (
+        filter: TunnelFilter(TunnelFilterKind.category, category.id),
+        name: category.name,
+        color: category.color,
+      ),
+  ];
   final moments = <TunnelMoment>[];
   for (final event in events) {
     final host = eventProject[event.id];
@@ -554,18 +342,35 @@ TunnelYear buildTunnelYear(
         color: event.color,
         photoPath: event.photoPath,
         mark: sources.marks[event.id] ?? TunnelMark.none,
+        about: about(
+          personIds: event.personIds,
+          projectId: host,
+          categoryId: event.categoryId ?? projectById[host]?.categoryId,
+        ),
       ),
     );
   }
   final busiestProject = projects.fold(0, (a, p) => math.max(a, total(p)));
-  for (final project in projects) {
-    if (!summaries.contains(project.id)) continue;
+  for (final project in [
+    for (final project in projects)
+      if (summaries.contains(project.id)) project,
+    for (final project in sources.projects)
+      if (!matching.projects.contains(project) &&
+          project.completed &&
+          project.endedAt != null &&
+          isAlso(project.endedAt!))
+        project,
+  ]) {
     final start = project.createdAt;
     moments.add(
       TunnelMoment(
         id: project.id,
         at: project.endedAt!,
-        currentId: project.id,
+        currentId: shownProjectIds.contains(project.id)
+            ? project.id
+            : threads.containsKey(project.categoryId)
+            ? project.categoryId
+            : null,
         title: project.title,
         cue: project.oneLiner ?? '',
         body: project.summary,
@@ -580,6 +385,14 @@ TunnelYear buildTunnelYear(
         // It takes the room, and still lets an event come up before it.
         edge: -0.3,
         mark: sources.marks[project.id] ?? TunnelMark.none,
+        about: about(
+          personIds: {
+            for (final event in events)
+              if (eventProject[event.id] == project.id) ...event.personIds,
+          },
+          projectId: project.id,
+          categoryId: project.categoryId,
+        ),
       ),
     );
   }
@@ -587,16 +400,52 @@ TunnelYear buildTunnelYear(
   moments.addAll(
     _checkIns(
       [
-        for (final checkIn in matching.checkIns)
-          if (inYear(checkIn.at)) checkIn,
+        for (final checkIn in sources.checkIns)
+          if (inYear(checkIn.at) &&
+              (ownCheckIns.contains(checkIn) || isAlso(checkIn.at)))
+            checkIn,
       ],
       marks: sources.marks,
       eventDays: {for (final event in events) _dayOf(event.at)},
       shownPersonIds: shownPersonIds,
       weekOf: (at) => weeksBack(at).floor(),
-      isFiltered: filter != null,
+      fills: filter == null ? const {} : ownCheckIns,
+      aboutPerson: (id) => about(personIds: [?id]),
     ),
   );
+  // Before how things are with a person is added, which is no memory.
+  final litWeeks = filter == null
+      ? null
+      : {
+          for (final moment in moments) weeksBack(moment.at).floor(),
+          for (final current in currents)
+            if (current.id == filter.id)
+              for (final (week, seconds) in current.weekSeconds.indexed)
+                if (seconds > 0) week,
+          // Also contact that left no words, and so no memory.
+          if (filter.kind == TunnelFilterKind.person)
+            for (final at in contacts[filter.id] ?? const <DateTime>[])
+              weeksBack(at).floor(),
+          ?alsoWeek,
+        };
+  if (filter?.kind == TunnelFilterKind.person) {
+    if (personById[filter?.id] case final person?) {
+      moments.add(
+        TunnelMoment(
+          id: person.id,
+          at: now.subtract(const Duration(seconds: 1)),
+          currentId: shownPersonIds.contains(person.id) ? person.id : null,
+          title: person.name,
+          cue: person.oneLiner ?? '',
+          body: person.summary,
+          isSummary: true,
+          summaryKind: TunnelCurrentKind.person,
+          color: person.color,
+          weight: tunnelEventWeight(null),
+        ),
+      );
+    }
+  }
 
   // ── Weeks ─────────────────────────────────────────────────────────────
   final goal = _weeklyGoal(
@@ -641,6 +490,7 @@ TunnelYear buildTunnelYear(
         : _threads(sources.categories).values.toList(),
     goal: sources.goal,
     daySeconds: sources.daySeconds,
+    litWeeks: litWeeks,
   );
 }
 
@@ -682,81 +532,6 @@ Map<String, TunnelCurrent> _threads(
   };
 }
 
-/// What [filter] leaves of [sources]: all of it without one.
-({
-  Set<TunnelEventSource> events,
-  List<TunnelProjectSource> projects,
-  List<TunnelPersonSource> people,
-  List<TunnelCategorySource> categories,
-  List<TunnelCheckInSource> checkIns,
-})
-_matching(
-  TunnelSources sources,
-  List<TunnelEventSource> events,
-  Map<String, String> eventProject,
-  TunnelFilter? filter,
-) {
-  if (filter == null) {
-    return (
-      events: events.toSet(),
-      projects: sources.projects,
-      people: sources.people,
-      categories: sources.categories,
-      checkIns: sources.checkIns,
-    );
-  }
-  final id = filter.id;
-  final categoryOf = {for (final p in sources.projects) p.id: p.categoryId};
-  final kept = {
-    for (final event in events)
-      if (switch (filter.kind) {
-        TunnelFilterKind.person => event.personIds.contains(id),
-        TunnelFilterKind.project => eventProject[event.id] == id,
-        TunnelFilterKind.category =>
-          event.categoryId == id || categoryOf[eventProject[event.id]] == id,
-      })
-        event,
-  };
-  final hosts = {for (final event in kept) eventProject[event.id]};
-  final projects = [
-    for (final project in sources.projects)
-      if (switch (filter.kind) {
-        TunnelFilterKind.person => hosts.contains(project.id),
-        TunnelFilterKind.project => project.id == id,
-        TunnelFilterKind.category => project.categoryId == id,
-      })
-        project,
-  ];
-  // A stream keeps the thread it branches off, and with it its place.
-  final threads = {for (final project in projects) project.categoryId};
-  final isPerson = filter.kind == TunnelFilterKind.person;
-  final companions = {for (final event in kept) ...event.personIds};
-  return (
-    events: kept,
-    projects: projects,
-    people: [
-      for (final person in sources.people)
-        if (isPerson && person.id == id)
-          person
-        // Who took part in something is lit where they did.
-        else if (!isPerson && companions.contains(person.id))
-          TunnelPersonSource(
-            id: person.id,
-            name: person.name,
-            color: person.color,
-          ),
-    ],
-    categories: [
-      for (final category in sources.categories)
-        if (category.id == id || threads.contains(category.id)) category,
-    ],
-    checkIns: [
-      for (final checkIn in sources.checkIns)
-        if (isPerson && checkIn.personId == id) checkIn,
-    ],
-  );
-}
-
 DateTime _dayOf(DateTime at) => DateTime(at.year, at.month, at.day);
 
 /// The check-ins as moments. Up to two of each week show their words: those
@@ -764,15 +539,16 @@ DateTime _dayOf(DateTime at) => DateTime(at.year, at.month, at.day);
 /// day that also held an event, then the newest. A hard talk never does.
 ///
 /// They weigh nothing: the days they tell of have their events for that. Only
-/// a mark gives one room. In a filtered year they are what it is about: each
-/// has room and shows its words.
+/// a mark gives one room. Those in [fills] are what a narrowed year is about:
+/// each has room and shows its words.
 List<TunnelMoment> _checkIns(
   List<TunnelCheckInSource> checkIns, {
   required Map<String, TunnelMark> marks,
   required Set<DateTime> eventDays,
   required Set<String> shownPersonIds,
   required int Function(DateTime at) weekOf,
-  required bool isFiltered,
+  required Set<TunnelCheckInSource> fills,
+  required List<TunnelAbout> Function(String? id) aboutPerson,
 }) {
   int rank(TunnelCheckInSource it) =>
       (marks[it.id] == TunnelMark.mattered ? 4 : 0) +
@@ -788,8 +564,9 @@ List<TunnelMoment> _checkIns(
   final shownInWeek = <int, int>{};
   final moments = <TunnelMoment>[];
   for (final it in ranked) {
+    final isFull = fills.contains(it);
     final mark = marks[it.id] ?? TunnelMark.none;
-    final isHeldBack = it.checkIn.words == null || it._wasHard || it.staysLight;
+    final isHeldBack = it.checkIn.words == null || it.wasHard || it.staysLight;
     final week = weekOf(it.at);
     // Its place among those of its week that show their words.
     final place = isHeldBack || mark == TunnelMark.quiet
@@ -802,14 +579,14 @@ List<TunnelMoment> _checkIns(
         at: it.at,
         currentId: shownPersonIds.contains(it.personId) ? it.personId : null,
         // The words of a hard talk show nowhere before it is tapped.
-        title: (it._wasHard ? null : it.checkIn.words) ?? it.checkIn.name,
+        title: (it.wasHard ? null : it.checkIn.words) ?? it.checkIn.name,
         cue: '',
-        weight: isFiltered ? tunnelEventWeight(null) : 0,
+        weight: isFull ? tunnelEventWeight(null) : 0,
         mark: mark,
         checkIn: it.checkIn,
-        isLight:
-            isHeldBack || !isFiltered && (place ?? 0) >= tunnelCheckInsPerWeek,
+        isLight: isHeldBack || !isFull && (place ?? 0) >= tunnelCheckInsPerWeek,
         leadsWeek: place == 0,
+        about: aboutPerson(it.personId),
       ),
     );
   }

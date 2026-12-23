@@ -20,6 +20,7 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/utils/color.dart';
@@ -684,6 +685,25 @@ void main() {
         sources.events.singleWhere((event) => event.id == id).summary;
     expect(summary('noted'), 'We danced until the ice sang.');
     expect(summary('bare'), isNull);
+  });
+
+  test('people carry how things are with them, as their agent keeps '
+      'it', () async {
+    await save(_person('pebble'));
+    await save(_person('flaps'));
+    final agent = relationshipAgentIdFor('pebble');
+    stubReports(
+      reports: {
+        agent: _report(agent, oneLiner: ' Sings with you. ', tldr: 'A duet.'),
+      },
+    );
+    final sources = await repository.load(_today);
+    final pebble = sources.people.singleWhere((p) => p.id == 'pebble');
+    expect(pebble.oneLiner, 'Sings with you.');
+    expect(pebble.summary, 'A duet.');
+    final flaps = sources.people.singleWhere((p) => p.id == 'flaps');
+    expect(flaps.oneLiner, isNull);
+    expect(flaps.summary, isNull);
   });
 
   test('people carry their check-ins and a colour of their own', () async {

@@ -103,6 +103,7 @@ class _TunnelTabState extends ConsumerState<TunnelTab> {
       // The sidebar is the way out where there is one.
       onClose: _nav.isDesktopMode ? null : () => _nav.beamToNamed(_before),
       onShowAll: () => _nav.beamToNamed(tunnelRootPath),
+      onFilter: (filter) => _nav.beamToNamed(tunnelFilterPath(filter)),
     );
   }
 }

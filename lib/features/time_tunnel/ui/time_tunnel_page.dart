@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
-import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
@@ -19,6 +18,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
@@ -27,6 +27,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_goal_picker.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +44,7 @@ class TimeTunnelPage extends ConsumerStatefulWidget {
     this.goTo,
     this.onClose,
     this.onShowAll,
+    this.onFilter,
     super.key,
   });
 
@@ -57,6 +59,9 @@ class TimeTunnelPage extends ConsumerStatefulWidget {
 
   /// Takes the filter away.
   final VoidCallback? onShowAll;
+
+  /// Narrows the year to someone or something else.
+  final ValueChanged<TunnelFilter>? onFilter;
 
   @override
   ConsumerState<TimeTunnelPage> createState() => _TimeTunnelPageState();
@@ -150,6 +155,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       (_, calm) => _motion.calm = calm,
       fireImmediately: true,
     );
+    // Only read when a card opens: without a listener it would not know yet
+    // whether there is anything to plan with.
+    ref.listenManual(tunnelPlannerProvider, (_, _) {});
     _motion.addListener(_onMotion);
   }
 
@@ -157,15 +165,18 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   bool _arrives = true;
 
   /// Goes to where the view starts: its event, the last week something came of
-  /// what the year is narrowed to, and now for the whole year.
+  /// a project or a category, and now for a person and for the whole year.
   void _arrive() {
     final (:filter, :eventId) = widget.view;
     final moments = _scene!.moments;
     if (moments.where((it) => it.moment.id == eventId).firstOrNull
         case final event?) {
       _motion.jumpTo(event);
-    } else if (filter != null) {
+    } else if (filter == null || filter.kind == TunnelFilterKind.person) {
+      _motion.jumpTo(null);
+    } else {
       final weeks = [
+        // One that shows a card, where there is any.
         if (moments.where((it) => !it.moment.staysLight).firstOrNull ??
                 moments.firstOrNull
             case final newest?)
@@ -177,9 +188,32 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
               week.toDouble(),
       ];
       if (weeks.isNotEmpty) _motion.jumpToWeek(weeks.reduce(math.min));
-    } else {
-      _motion.jumpTo(null);
     }
+  }
+
+  /// What the year was narrowed to, one after the other, up to what it is
+  /// narrowed to now. Back at an earlier one, the way to it is what is left.
+  late List<TunnelFilter> _trail = [?widget.view.filter];
+
+  /// Whether all of one week shows beside what the year is narrowed to.
+  bool _withWeek = false;
+
+  void _showWeek(bool shows) {
+    setState(() => _withWeek = shows);
+    ref
+        .read(tunnelYearControllerProvider.notifier)
+        .narrow(
+          widget.view.filter,
+          alsoWeek: shows ? _motion.tau.floor() : null,
+        );
+  }
+
+  /// What was asked for on this page, by a name on a card or on the trail.
+  TunnelFilter? _asked;
+
+  void _narrowTo(TunnelFilter filter) {
+    _asked = filter;
+    widget.onFilter?.call(filter);
   }
 
   @override
@@ -187,9 +221,16 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     super.didUpdateWidget(oldWidget);
     final view = widget.view;
     if (oldWidget.view == view) return;
-    // Without the filter the traveller stays where they are; every other view
-    // has a place to start at.
-    _arrives = view.filter != null || view.eventId != null;
+    _withWeek = false;
+    _trail = switch (view.filter) {
+      null => [],
+      final filter => [..._trail.takeWhile((it) => it != filter), filter],
+    };
+    // Narrowed or widened from here, the traveller stays at the same date. An
+    // event, and a view asked for elsewhere, is a place to go to.
+    _arrives =
+        view.eventId != null || (view.filter != null && view.filter != _asked);
+    _asked = null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(tunnelYearControllerProvider.notifier).narrow(view.filter);
@@ -302,7 +343,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   /// Keeps a memory quiet from its card, with a way back. The card is gone at
   /// once, so it says where it went.
   Future<void> _keepQuiet(TunnelPlacedMoment placed) async {
-    if (_tookOver) return;
+    if (_tookOver || !placed.moment.canMark) return;
     final controller = ref.read(tunnelYearControllerProvider.notifier);
     final saves = ref.read(tunnelSavesProvider);
     final before = placed.moment.mark;
@@ -332,6 +373,8 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       placed,
       mark,
       goTo: widget.goTo ?? (_) => null,
+      filter: widget.view.filter,
+      onFilter: widget.onFilter == null ? null : _narrowTo,
     );
   }
 
@@ -590,10 +633,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                   // The day takes the place of the controls while it is open.
                   if (_day == TunnelDayDetail.line)
                     _fading(
-                      switch (_filterChip(context)) {
-                        final scope? => Align(
+                      switch (_trailOf(context)) {
+                        final trail? => Align(
                           alignment: AlignmentDirectional.centerStart,
-                          child: scope,
+                          child: trail,
                         ),
                         null => TunnelHint(motion: _motion),
                       },
@@ -678,22 +721,25 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     ),
   );
 
-  /// Names what the year is narrowed to, and widens it again.
-  Widget? _filterChip(BuildContext context) {
-    final filter = widget.view.filter;
-    if (filter == null) return null;
-    final name = ref.read(tunnelYearControllerProvider.notifier).nameOf(filter);
-    if (name == null) return null;
-    return ActiveFilterChip(
-      key: const ValueKey('timeTunnelFilter'),
-      label: name,
-      accentColor: TunnelSceneHues.warm,
-      leadingIcon: switch (filter.kind) {
-        TunnelFilterKind.person => LottiIcons.person,
-        TunnelFilterKind.project => LottiIcons.folder,
-        TunnelFilterKind.category => LottiIcons.category,
-      },
-      onRemove: () => widget.onShowAll?.call(),
+  /// Names what the year is narrowed to and how it came to that, and widens it
+  /// again.
+  Widget? _trailOf(BuildContext context) {
+    final controller = ref.read(tunnelYearControllerProvider.notifier);
+    final steps = [
+      for (final filter in _trail)
+        if (controller.nameOf(filter) case final name?)
+          (filter: filter, name: name),
+    ];
+    if (steps.lastOrNull?.filter != widget.view.filter || steps.isEmpty) {
+      return null;
+    }
+    return TunnelTrail(
+      steps: steps,
+      withWeek: _withWeek,
+      onStep: (filter) =>
+          filter == widget.view.filter ? _showWeek(false) : _narrowTo(filter),
+      onAll: () => widget.onShowAll?.call(),
+      onWeek: () => _showWeek(true),
     );
   }
 

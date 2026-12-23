@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 
@@ -19,6 +20,7 @@ class TunnelYear {
     required this.moments,
     List<TunnelCurrent>? categories,
     this.daySeconds = const {},
+    this.litWeeks,
     this.goal = const TunnelGoal(),
   }) : categories = categories ?? currents;
 
@@ -37,6 +39,10 @@ class TunnelYear {
 
   /// The time tracked on each day, by category. Null is time without one.
   final Map<DateTime, Map<String?, int>> daySeconds;
+
+  /// The weeks that hold something of what the year is narrowed to. Null while
+  /// it is not.
+  final Set<int>? litWeeks;
 
   /// The goal that lights the scene.
   final TunnelGoal goal;
@@ -174,6 +180,10 @@ enum TunnelMark { none, mattered, quiet }
 /// The light of a moment the owner has not rated.
 const double tunnelUnratedGlow = 0.7;
 
+/// A person, project or category a memory is about, which the tunnel can be
+/// narrowed to.
+typedef TunnelAbout = ({TunnelFilter filter, String name, Color color});
+
 /// One thing worth remembering: an event, the summary of a finished project
 /// or trip, or something the owner said.
 @immutable
@@ -197,6 +207,7 @@ class TunnelMoment {
     this.checkIn,
     this.isLight = false,
     this.leadsWeek = false,
+    this.about = const [],
   });
 
   final String id;
@@ -214,7 +225,8 @@ class TunnelMoment {
   final bool isSummary;
 
   /// Summaries only: whether a project or a trip ended here, and how long
-  /// it ran. The card face says both instead of a date.
+  /// it ran, which the card face says instead of a date. For a person it is
+  /// how things are with them now, at the near end of the year with them.
   final TunnelCurrentKind? summaryKind;
   final Duration? span;
 
@@ -246,6 +258,14 @@ class TunnelMoment {
   /// Whether this is the check-in of its week that has a place before the
   /// events do.
   final bool leadsWeek;
+
+  /// Who and what it is about.
+  final List<TunnelAbout> about;
+
+  bool get isPerson => summaryKind == TunnelCurrentKind.person;
+
+  /// Whether a mark can sit on it.
+  bool get canMark => checkIn?.canMark ?? !isPerson;
 
   bool get isQuiet => mark == TunnelMark.quiet;
 

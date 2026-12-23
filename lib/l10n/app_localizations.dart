@@ -32129,6 +32129,12 @@ abstract class AppLocalizations {
   /// **'Open event'**
   String get timeTunnelOpenEvent;
 
+  /// No description provided for @timeTunnelOpenPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Open person'**
+  String get timeTunnelOpenPerson;
+
   /// No description provided for @timeTunnelOpenProject.
   ///
   /// In en, this message translates to:
@@ -32183,11 +32189,23 @@ abstract class AppLocalizations {
   /// **'Show the day'**
   String get timeTunnelShowDay;
 
+  /// No description provided for @timeTunnelShowEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everything'**
+  String get timeTunnelShowEverything;
+
   /// Menu item of an event, a project or a category: opens the time tunnel at it.
   ///
   /// In en, this message translates to:
   /// **'Show in time tunnel'**
   String get timeTunnelShowIn;
+
+  /// No description provided for @timeTunnelShowThatWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all of that week'**
+  String get timeTunnelShowThatWeek;
 
   /// No description provided for @timeTunnelStepsPerDay.
   ///
@@ -32219,6 +32237,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Trip, one week} other{Trip, {count} weeks}}'**
   String timeTunnelSummaryTripWeeks(int count);
 
+  /// Last step of the path that shows how the time tunnel was narrowed, after a person, project or category: everything of the week in focus shows too.
+  ///
+  /// In en, this message translates to:
+  /// **'That week'**
+  String get timeTunnelThatWeek;
+
   /// No description provided for @timeTunnelThisWeek.
   ///
   /// In en, this message translates to:
@@ -32231,17 +32255,35 @@ abstract class AppLocalizations {
   /// **'Time tunnel'**
   String get timeTunnelTitle;
 
+  /// Above a person's name on the card with how things are with them now. "You" is the user and that person.
+  ///
+  /// In en, this message translates to:
+  /// **'The two of you, today'**
+  String get timeTunnelTogetherToday;
+
   /// No description provided for @timeTunnelTracked.
   ///
   /// In en, this message translates to:
   /// **'{time} tracked'**
   String timeTunnelTracked(String time);
 
+  /// First step of the path that shows how the time tunnel was narrowed: the whole year.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get timeTunnelTrailAll;
+
   /// No description provided for @timeTunnelWeeksBack.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{One week back} other{{count} weeks back}}'**
   String timeTunnelWeeksBack(int count);
+
+  /// What the time tunnel is narrowed to: the year with one person.
+  ///
+  /// In en, this message translates to:
+  /// **'With {name}'**
+  String timeTunnelWith(String name);
 
   /// No description provided for @timeTunnelYearStripLabel.
   ///

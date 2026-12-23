@@ -19708,6 +19708,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelOpenEvent => 'Otevřít událost';
 
   @override
+  String get timeTunnelOpenPerson => 'Otevřít osobu';
+
+  @override
   String get timeTunnelOpenProject => 'Otevřít projekt';
 
   @override
@@ -19736,7 +19739,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelShowDay => 'Zobrazit den';
 
   @override
+  String get timeTunnelShowEverything => 'Zobrazit vše';
+
+  @override
   String get timeTunnelShowIn => 'Zobrazit v tunelu času';
+
+  @override
+  String get timeTunnelShowThatWeek => 'Zobrazit celý ten týden';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -19796,15 +19805,24 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelThatWeek => 'Ten týden';
+
+  @override
   String get timeTunnelThisWeek => 'Tento týden';
 
   @override
   String get timeTunnelTitle => 'Tunel času';
 
   @override
+  String get timeTunnelTogetherToday => 'Váš vztah dnes';
+
+  @override
   String timeTunnelTracked(String time) {
     return 'Zaznamenáno $time';
   }
+
+  @override
+  String get timeTunnelTrailAll => 'Vše';
 
   @override
   String timeTunnelWeeksBack(int count) {
@@ -19817,6 +19835,11 @@ class AppLocalizationsCs extends AppLocalizations {
       one: 'Před týdnem',
     );
     return '$_temp0';
+  }
+
+  @override
+  String timeTunnelWith(String name) {
+    return 'S osobou $name';
   }
 
   @override

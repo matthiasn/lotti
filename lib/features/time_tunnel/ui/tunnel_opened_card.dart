@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:lotti/classes/audio_highlight.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
@@ -10,6 +12,7 @@ import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_check_in_words.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,7 +20,9 @@ import 'package:material_ui/material_ui.dart';
 /// two marks: that it mattered, or that it is to be kept quiet. [mark] is the
 /// mark as the year has it; [onMark] asks for another and answers once it is
 /// saved or taken back. [onGo] leaves for the original itself; without it
-/// there is nowhere to go. The week stretches behind the card.
+/// there is nowhere to go. [onFilter] narrows the tunnel to one of [about],
+/// and [onPlan] plans the next time with the person the card is of. The week
+/// stretches behind the card.
 Future<void> showTunnelOpenedCard(
   BuildContext context, {
   required TunnelPlacedMoment placed,
@@ -26,6 +31,9 @@ Future<void> showTunnelOpenedCard(
   required Future<bool> Function(TunnelMark mark) onMark,
   required VoidCallback? onGo,
   Future<bool> Function(AudioHighlight highlight)? onHighlight,
+  List<TunnelAbout> about = const [],
+  ValueChanged<TunnelFilter>? onFilter,
+  VoidCallback? onPlan,
 }) {
   final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return showGeneralDialog<void>(
@@ -46,6 +54,9 @@ Future<void> showTunnelOpenedCard(
         onMark: onMark,
         onGo: onGo,
         onHighlight: onHighlight,
+        about: about,
+        onFilter: onFilter,
+        onPlan: onPlan,
       ),
     ),
     transitionBuilder: (context, animation, _, child) {
@@ -76,6 +87,9 @@ class TunnelOpenedCard extends StatefulWidget {
     required this.onMark,
     required this.onGo,
     this.onHighlight,
+    this.about = const [],
+    this.onFilter,
+    this.onPlan,
     super.key,
   });
 
@@ -93,6 +107,13 @@ class TunnelOpenedCard extends StatefulWidget {
 
   /// Check-ins only: saves another best moment of the recording.
   final Future<bool> Function(AudioHighlight highlight)? onHighlight;
+
+  /// Who and what the tunnel can be narrowed to from here.
+  final List<TunnelAbout> about;
+  final ValueChanged<TunnelFilter>? onFilter;
+
+  /// People only: plans the next time with them.
+  final VoidCallback? onPlan;
 
   @override
   State<TunnelOpenedCard> createState() => _TunnelOpenedCardState();
@@ -188,6 +209,30 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                               ),
                             ),
                           ],
+                          if (widget.onFilter case final onFilter?
+                              when widget.about.isNotEmpty) ...[
+                            SizedBox(height: tokens.spacing.step4),
+                            Wrap(
+                              spacing: tokens.spacing.step2,
+                              runSpacing: tokens.spacing.step2,
+                              children: [
+                                for (final (:filter, :name, :color)
+                                    in widget.about)
+                                  DesignSystemChip(
+                                    label: name,
+                                    semanticsLabel:
+                                        '$name, ${context.messages.timeTunnelShowIn}',
+                                    avatar: Icon(
+                                      tunnelFilterIcon(filter.kind),
+                                      size: IconSizes.xs,
+                                      color: color,
+                                    ),
+                                    size: DesignSystemChipSize.compactPillTouch,
+                                    onPressed: () => onFilter(filter),
+                                  ),
+                              ],
+                            ),
+                          ],
                           SizedBox(height: tokens.spacing.step5),
                           // One row: the way to the original first.
                           SizedBox(
@@ -198,15 +243,26 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                               spacing: tokens.spacing.step3,
                               runSpacing: tokens.spacing.step3,
                               children: [
+                                if (widget.onPlan case final onPlan?)
+                                  DesignSystemButton(
+                                    label: context.messages
+                                        .relationshipPlanMeeting(moment.title),
+                                    onPressed: onPlan,
+                                  ),
                                 if (widget.onGo case final onGo?)
                                   DesignSystemButton(
                                     label: _goLabel(context, moment),
+                                    // One step leads on; the page is the
+                                    // quieter way.
+                                    variant: widget.onPlan == null
+                                        ? DesignSystemButtonVariant.primary
+                                        : DesignSystemButtonVariant.outlined,
                                     onPressed: onGo,
                                   ),
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    if (moment.checkIn?.canMark ?? true) ...[
+                                    if (moment.canMark) ...[
                                       _markButton(
                                         TunnelMark.mattered,
                                         context.messages.timeTunnelMattered,
@@ -250,6 +306,7 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
   String _goLabel(BuildContext context, TunnelMoment moment) {
     final messages = context.messages;
     return switch (moment.checkIn?.kind) {
+      null when moment.isPerson => messages.timeTunnelOpenPerson,
       null when moment.isSummary => messages.timeTunnelOpenProject,
       null => messages.timeTunnelOpenEvent,
       TunnelCheckInKind.day => messages.timeTunnelOpenDay,

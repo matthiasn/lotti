@@ -19815,6 +19815,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelOpenEvent => 'Deschideți evenimentul';
 
   @override
+  String get timeTunnelOpenPerson => 'Deschideți persoana';
+
+  @override
   String get timeTunnelOpenProject => 'Deschideți proiectul';
 
   @override
@@ -19843,7 +19846,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelShowDay => 'Afișați ziua';
 
   @override
+  String get timeTunnelShowEverything => 'Afișați tot';
+
+  @override
   String get timeTunnelShowIn => 'Afișați în tunelul timpului';
+
+  @override
+  String get timeTunnelShowThatWeek => 'Afișați toată săptămâna aceea';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -19899,15 +19908,24 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelThatWeek => 'Săptămâna aceea';
+
+  @override
   String get timeTunnelThisWeek => 'Săptămâna aceasta';
 
   @override
   String get timeTunnelTitle => 'Tunelul timpului';
 
   @override
+  String get timeTunnelTogetherToday => 'Relația dumneavoastră, astăzi';
+
+  @override
   String timeTunnelTracked(String time) {
     return '$time înregistrate';
   }
+
+  @override
+  String get timeTunnelTrailAll => 'Tot';
 
   @override
   String timeTunnelWeeksBack(int count) {
@@ -19919,6 +19937,11 @@ class AppLocalizationsRo extends AppLocalizations {
       one: 'Acum o săptămână',
     );
     return '$_temp0';
+  }
+
+  @override
+  String timeTunnelWith(String name) {
+    return 'Cu $name';
   }
 
   @override
