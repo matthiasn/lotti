@@ -24,6 +24,7 @@ class _MappingStep extends StatelessWidget {
     required this.stepsTarget,
     required this.watchesCheckInTime,
     required this.checkInMinutes,
+    required this.checkInsPerWeek,
     required this.onCheckInTimeChanged,
     required this.checkInsAreSubstance,
     required this.onCheckInsAreSubstanceChanged,
@@ -87,6 +88,9 @@ class _MappingStep extends StatelessWidget {
   /// The time spent checking in on the goal, as one of its signals.
   final bool watchesCheckInTime;
   final TextEditingController checkInMinutes;
+
+  /// The minutes are for a calendar week, as the guided setup asks for them.
+  final bool checkInsPerWeek;
   final ValueChanged<bool> onCheckInTimeChanged;
 
   /// Whether the goal's check-ins are its substance, as it stands now.
@@ -157,6 +161,32 @@ class _MappingStep extends StatelessWidget {
   onLabelTimeCategoryChanged;
   final void Function(GoalFormCompositeRule rule, int requiredSuccesses)
   onCompositeRuleChanged;
+
+  /// Which days a week is made of. What a guided goal counts keeps its
+  /// calendar week here while every other weekly target counts back from
+  /// today, so what it counts is named. Label time has a target per day.
+  String _windowNote(AppLocalizations messages) {
+    bool byCalendarWeek(String habitId) =>
+        mapping.habitWindows[habitId] == const GoalWindow.calendarWeek();
+    final byCalendar = [
+      for (final habit in habits)
+        if (habitTargets.containsKey(habit.id) && byCalendarWeek(habit.id))
+          _plainName(habit.name),
+      if (watchesCheckInTime && checkInsPerWeek)
+        messages.goalFormCheckInTimeTitle,
+    ];
+    if (byCalendar.isEmpty) return messages.goalFormRollingNote;
+    final countsBackFromToday =
+        watchesSteps ||
+        healthTargets.isNotEmpty ||
+        measurableTargets.isNotEmpty ||
+        categoryTimeTargets.isNotEmpty ||
+        habitTargets.keys.any((id) => !byCalendarWeek(id));
+    return [
+      messages.goalFormCalendarWeekNote(byCalendar.join(', ')),
+      if (countsBackFromToday) messages.goalFormRollingNoteOthers,
+    ].join(' ');
+  }
 
   /// One habit signal band: provenance glyph, emoji-free name, cadence
   /// stepper trailing on wide rows or on the secondary line on compact ones.
@@ -283,7 +313,9 @@ class _MappingStep extends StatelessWidget {
                     child: DesignSystemTextInput(
                       key: const ValueKey('goal-form-check-in-time-target'),
                       controller: checkInMinutes,
-                      label: messages.goalFormCheckInMinutesPerDay,
+                      label: checkInsPerWeek
+                          ? messages.goalFormCheckInMinutesPerWeek
+                          : messages.goalFormCheckInMinutesPerDay,
                       keyboardType: TextInputType.number,
                       errorText: targetErrors.contains('check-in-time')
                           ? messages.goalFormValidationTarget
@@ -847,7 +879,7 @@ class _MappingStep extends StatelessWidget {
                 SizedBox(width: tokens.spacing.step3),
                 Expanded(
                   child: Text(
-                    messages.goalFormRollingNote,
+                    _windowNote(messages),
                     style: tokens.typography.styles.others.caption.copyWith(
                       color: tokens.colors.text.mediumEmphasis,
                     ),

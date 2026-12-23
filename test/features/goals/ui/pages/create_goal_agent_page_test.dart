@@ -4009,6 +4009,98 @@ void main() {
     },
   );
 
+  testWidgets('a guided goal opens editable, its week named as a week', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        const CreateGoalAgentPage(agentId: 'goal-1'),
+        overrides: withServiceOverrides(
+          overrides(
+            editSpec: _spec(
+              criteria: const GoalCriterion.allOf(
+                criterionId: 'routine-group',
+                criteria: [
+                  GoalCriterion.habit(
+                    criterionId: 'routine',
+                    habitId: 'gym',
+                    window: GoalWindow.calendarWeek(),
+                    targetCount: 3,
+                  ),
+                  GoalCriterion.checkInTime(
+                    criterionId: 'check-in-time',
+                    window: GoalWindow.calendarWeek(),
+                    aggregation: GoalAggregation.sum,
+                    targetMinutes: 3,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('can’t safely rewrite'), findsNothing);
+    expect(find.text('Minutes per week'), findsOneWidget);
+    expect(find.text('Minutes per day'), findsNothing);
+    expect(find.text('3×/week'), findsOneWidget);
+    // Its own week, and no word of another: nothing here counts back.
+    expect(
+      find.text('Counted Monday to Sunday: Gym, Check-in time.'),
+      findsOneWidget,
+    );
+  });
+
+  for (final (name, criteria, note) in [
+    (
+      'steps beside a guided habit count back from today',
+      [_guidedGym, _steps],
+      'Counted Monday to Sunday: Gym. Other weekly targets count today and '
+          'the previous 6 days.',
+    ),
+    (
+      'steps beside guided check-ins count back from today',
+      [_guidedCheckIns, _steps],
+      'Counted Monday to Sunday: Check-in time. Other weekly targets count '
+          'today and the previous 6 days.',
+    ),
+    (
+      'label time beside a guided habit has a target per day, not a week',
+      [_guidedGym, _labelTime],
+      'Counted Monday to Sunday: Gym.',
+    ),
+  ]) {
+    testWidgets('the note on which days count: $name', (tester) async {
+      tester.view.physicalSize = const Size(900, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          const CreateGoalAgentPage(agentId: 'goal-1'),
+          overrides: withServiceOverrides(
+            overrides(
+              editSpec: _spec(
+                criteria: GoalCriterion.allOf(
+                  criterionId: 'routine-group',
+                  criteria: criteria,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('can’t safely rewrite'), findsNothing);
+      expect(find.text(note), findsOneWidget);
+    });
+  }
+
   testWidgets('editing preserves an unsupported mapping while renaming', (
     tester,
   ) async {
@@ -4018,7 +4110,7 @@ void main() {
     const unsupported = GoalCriterion.habit(
       criterionId: 'habit-gym',
       habitId: 'gym',
-      window: GoalWindow.calendarWeek(),
+      window: GoalWindow.calendarMonth(),
       targetCount: 4,
     );
     final current = _spec(criteria: unsupported);
@@ -7403,3 +7495,34 @@ void main() {
     });
   });
 }
+
+const _guidedGym = GoalCriterion.habit(
+  criterionId: 'routine',
+  habitId: 'gym',
+  window: GoalWindow.calendarWeek(),
+  targetCount: 3,
+);
+
+const _guidedCheckIns = GoalCriterion.checkInTime(
+  criterionId: 'check-in-time',
+  window: GoalWindow.calendarWeek(),
+  aggregation: GoalAggregation.sum,
+  targetMinutes: 3,
+);
+
+const _steps = GoalCriterion.metric(
+  criterionId: 'steps',
+  dataType: GoalHealthDataTypes.steps,
+  window: GoalWindow.rollingDays(count: 7),
+  aggregation: GoalAggregation.dailySumThenAverage,
+  target: 8000,
+);
+
+const _labelTime = GoalCriterion.labelTime(
+  criterionId: 'label-time',
+  labelId: 'deep-work',
+  title: 'Deep work',
+  window: GoalWindow.day(),
+  aggregation: GoalAggregation.sum,
+  targetHours: 1,
+);

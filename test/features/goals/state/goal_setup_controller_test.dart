@@ -5,6 +5,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -54,6 +55,7 @@ void main() {
         proposal: any(named: 'proposal'),
         statement: any(named: 'statement'),
         why: any(named: 'why'),
+        languageCode: any(named: 'languageCode'),
       ),
     ).thenAnswer((_) async => 'goal-1');
   });
@@ -274,7 +276,7 @@ void main() {
       final changed = _proposal.copyWith(title: 'Dive with the chicks');
       controllerOf(container).edit(changed);
 
-      final accepting = controllerOf(container).accept();
+      final accepting = controllerOf(container).accept('en');
       expect(stateOf(container).saving, isTrue);
       await accepting;
 
@@ -287,17 +289,19 @@ void main() {
           proposal: changed,
           statement: 'Teach the chicks to dive',
           why: 'Seeing them catch krill',
+          languageCode: 'en',
         ),
       ).called(1);
 
       // A goal that is made is not made twice.
-      await controllerOf(container).accept();
+      await controllerOf(container).accept('en');
       verifyNever(
         () => service.accept(
           sessionId: any(named: 'sessionId'),
           proposal: any(named: 'proposal'),
           statement: any(named: 'statement'),
           why: any(named: 'why'),
+          languageCode: any(named: 'languageCode'),
         ),
       );
     });
@@ -311,6 +315,7 @@ void main() {
           proposal: any(named: 'proposal'),
           statement: any(named: 'statement'),
           why: any(named: 'why'),
+          languageCode: any(named: 'languageCode'),
         ),
       ).thenAnswer((_) async {
         if (calls++ == 0) throw StateError('disk full');
@@ -320,7 +325,7 @@ void main() {
       answerAll(container);
       await pumpEventQueue();
 
-      await controllerOf(container).accept();
+      await controllerOf(container).accept('en');
       expect(stateOf(container).failure, GoalSetupFailure.save);
       expect(stateOf(container).proposal, _proposal);
       expect(stateOf(container).goalAgentId, isNull);
@@ -344,6 +349,7 @@ void main() {
           proposal: any(named: 'proposal'),
           statement: any(named: 'statement'),
           why: any(named: 'why'),
+          languageCode: any(named: 'languageCode'),
         ),
       ).captured;
       expect(sessions, hasLength(2));
@@ -355,7 +361,7 @@ void main() {
       answerAll(container);
       await pumpEventQueue();
 
-      await controllerOf(container).accept();
+      await controllerOf(container).accept('en');
 
       expect(stateOf(container).failure, GoalSetupFailure.save);
       expect(stateOf(container).goalAgentId, isNull);
@@ -363,7 +369,7 @@ void main() {
 
     test('does nothing before there is a proposal', () async {
       final container = makeContainer();
-      await controllerOf(container).accept();
+      await controllerOf(container).accept('en');
       expect(stateOf(container).saving, isFalse);
       verifyZeroInteractions(service);
     });
@@ -380,6 +386,7 @@ void main() {
         proposal: any(named: 'proposal'),
         statement: any(named: 'statement'),
         why: any(named: 'why'),
+        languageCode: any(named: 'languageCode'),
       ),
     ).thenAnswer((_) => saving.future);
 
@@ -395,7 +402,7 @@ void main() {
     final second = makeContainer();
     answerAll(second);
     await pumpEventQueue();
-    final accepting = controllerOf(second).accept();
+    final accepting = controllerOf(second).accept('en');
     second.dispose();
     saving.completeError(StateError('disk full'));
     await accepting;
@@ -550,6 +557,9 @@ void main() {
         goalAgentServiceProvider.overrideWithValue(MockGoalAgentService()),
         goalTaskRepositoryProvider.overrideWithValue(goalTasks),
         persistenceLogicProvider.overrideWithValue(MockPersistenceLogic()),
+        agentKnowledgeServiceProvider.overrideWithValue(
+          MockAgentKnowledgeService(),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -562,6 +572,7 @@ void main() {
           proposal: const GoalSetupProposal(title: 'Teach the chicks to dive'),
           statement: 'Teach the chicks to dive',
           why: '',
+          languageCode: 'en',
         );
 
     expect(written, agentId);

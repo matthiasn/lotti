@@ -1957,17 +1957,17 @@ abstract class AppLocalizations {
   /// **'Set title to \"{title}\"'**
   String agentSummarySetTitle(Object title);
 
-  /// No description provided for @agentSummarySuggestFollowUpTask.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggest a follow-up task'**
-  String get agentSummarySuggestFollowUpTask;
-
   /// Proposal row on an event's page: confirming sets when the event started and ended. {range} is a localized day and time range.
   ///
   /// In en, this message translates to:
   /// **'Set the event\'s time to {range}'**
   String agentSummarySuggestEventTime(String range);
+
+  /// No description provided for @agentSummarySuggestFollowUpTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a follow-up task'**
+  String get agentSummarySuggestFollowUpTask;
 
   /// Proposal row sentence: the event agent wrote a note of what happened; confirming adds it to the event's timeline.
   ///
@@ -14712,6 +14712,12 @@ abstract class AppLocalizations {
   /// **'Use {language}'**
   String goalFormBriefingLanguageUse(String language);
 
+  /// No description provided for @goalFormCalendarWeekNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted Monday to Sunday: {habits}.'**
+  String goalFormCalendarWeekNote(String habits);
+
   /// No description provided for @goalFormCategoryTimeCadence.
   ///
   /// In en, this message translates to:
@@ -14739,6 +14745,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minutes per day'**
   String get goalFormCheckInMinutesPerDay;
+
+  /// Label of the weekly minutes input of the check-in time signal.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes per week'**
+  String get goalFormCheckInMinutesPerWeek;
 
   /// No description provided for @goalFormCheckInsAreSubstanceSubtitle.
   ///
@@ -15126,6 +15138,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weekly targets count today and the previous 6 days.'**
   String get goalFormRollingNote;
+
+  /// No description provided for @goalFormRollingNoteOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Other weekly targets count today and the previous 6 days.'**
+  String get goalFormRollingNoteOthers;
 
   /// No description provided for @goalFormSaveChanges.
   ///
@@ -15774,6 +15792,24 @@ abstract class AppLocalizations {
   /// **'The wider window'**
   String get goalReportSectionWindow;
 
+  /// Privacy line: the AI provider that receives what the user says or writes here.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {provider}'**
+  String goalSentTo(String provider);
+
+  /// A watched reading with the lowest value it should have.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure}: at least {target}'**
+  String goalSetupAtLeast(String measure, String target);
+
+  /// A watched reading with the highest value it should have.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure}: at most {target}'**
+  String goalSetupAtMost(String measure, String target);
+
   /// Button that leaves the guided goal setup for the form.
   ///
   /// In en, this message translates to:
@@ -15828,17 +15864,47 @@ abstract class AppLocalizations {
   /// **'Less often'**
   String get goalSetupLessOften;
 
+  /// The coach's fixed safety line when an answer would stop, start or change medicine. Shown and spoken in full.
+  ///
+  /// In en, this message translates to:
+  /// **'This is about changing your medicine, so I left it out of the plan. Please ask your doctor or pharmacist before you change anything.'**
+  String get goalSetupMedicineCaution;
+
   /// Tooltip of the stepper's plus in the routine sheet.
   ///
   /// In en, this message translates to:
   /// **'More often'**
   String get goalSetupMoreOften;
 
+  /// After a proposal row label: this is the coach's idea, not something the user said.
+  ///
+  /// In en, this message translates to:
+  /// **'My suggestion'**
+  String get goalSetupMySuggestion;
+
   /// The coach's line when no model is set up for the proposal.
   ///
   /// In en, this message translates to:
   /// **'I need a model to put your goal together. Choose one in Settings, or fill it in yourself.'**
   String get goalSetupNoModel;
+
+  /// A watched reading the user named no number for.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure}: no target yet'**
+  String goalSetupNoTarget(String measure);
+
+  /// Label above what the user said that the proposal does not cover.
+  ///
+  /// In en, this message translates to:
+  /// **'Not included yet'**
+  String get goalSetupNotIncluded;
+
+  /// Under the list of what the proposal does not cover.
+  ///
+  /// In en, this message translates to:
+  /// **'I will remember this, but nothing counts it yet.'**
+  String get goalSetupNotIncludedHelp;
 
   /// Value of a proposal row that has nothing yet.
   ///
@@ -15863,6 +15929,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap a part to change it.'**
   String get goalSetupPartsHint;
+
+  /// Label of a proposal row that names a reading the goal watches, for example blood pressure.
+  ///
+  /// In en, this message translates to:
+  /// **'What we watch'**
+  String get goalSetupPartWatch;
 
   /// The coach's line above the proposal.
   ///
@@ -15942,6 +16014,24 @@ abstract class AppLocalizations {
   /// **'Yes, start'**
   String get goalSetupStart;
 
+  /// Label of the weight target field.
+  ///
+  /// In en, this message translates to:
+  /// **'Target in kilograms'**
+  String get goalSetupTargetKilograms;
+
+  /// Label of the diastolic target field.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower number'**
+  String get goalSetupTargetLower;
+
+  /// Label of the systolic target field.
+  ///
+  /// In en, this message translates to:
+  /// **'Upper number'**
+  String get goalSetupTargetUpper;
+
   /// The coach's line while the proposal is made.
   ///
   /// In en, this message translates to:
@@ -15966,17 +16056,41 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get goalSetupTryAgain;
 
+  /// A blood pressure as it is said aloud, systolic over diastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'{upper} over {lower}'**
+  String goalSetupUpperOverLower(String upper, String lower);
+
+  /// Name of blood pressure in the goal setup proposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure'**
+  String get goalSetupWatchBloodPressure;
+
   /// Hint in the answer field of the guided goal setup.
   ///
   /// In en, this message translates to:
   /// **'Write here'**
   String get goalSetupWriteHere;
 
+  /// After a proposal row label: these are words from the user's answers.
+  ///
+  /// In en, this message translates to:
+  /// **'You said'**
+  String get goalSetupYouSaid;
+
   /// Goals list: the first load of the goals failed.
   ///
   /// In en, this message translates to:
   /// **'Your goals didn\'t load.'**
   String get goalsLoadFailed;
+
+  /// Privacy line: no outside AI provider receives what the user says or writes here.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays on your devices'**
+  String get goalStaysOnDevices;
 
   /// Screen-reader label of one goal check-in row: its kind, its time and what was said.
   ///

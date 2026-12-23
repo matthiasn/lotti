@@ -26,7 +26,8 @@ class FixedGoalSetup extends GoalSetupController {
       calls.add('retry:$languageCode');
 
   @override
-  Future<void> accept() async => calls.add('accept');
+  Future<void> accept(String languageCode) async =>
+      calls.add('accept:$languageCode');
 
   /// Publishes [next], as the real controller does when a step is done.
   // ignore: use_setters_to_change_properties

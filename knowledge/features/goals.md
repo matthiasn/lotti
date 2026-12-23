@@ -3556,9 +3556,27 @@ thinking and return no proposal. `parseGoalSetupToolCall` refuses a
 proposal without a title and drops what is half there: a routine without a
 name or outside one to seven times a week, a promise missing either part.
 
+**What the user said is decided in code**
+([ADR 0205](../../docs/adr/0205-setup-keeps-what-the-user-said.md)), because
+`parseGoalSetupToolCall` also gets the answers. A `GoalSetupMeasurement`
+(blood pressure, weight, steps) keeps its target only when the number stands in
+them, read as either language writes it (`10,000`, `10.000`); pounds become
+kilograms. A part whose words do not stand in them (`isGroundedIn`, the rule
+that also guards remembered facts) goes into `suggested`, and so does a routine
+whose count the model cannot quote from them, or whose quote holds another
+digit. A `not_included` item with a word
+that does not stand in the answers is kept in `reworded`, shown as *My
+suggestion* and remembered as `agentInferred`. When the model sets
+`changes_medicine`, its step, routine, promise and left-out list are thrown
+away, and the answers to the last two questions are listed instead.
+
 **The proposal** (`GoalSetupProposalView`) shows the goal, the next step,
-the routine and the promise as rows the user taps to change. Changing the
-step drops the day the model gave it.
+the routine, what is watched and the promise as rows the user taps to change,
+each captioned *You said* or *My suggestion*. Changing a part makes it the
+user's; changing the step drops the day the model gave it. *Not included yet*
+lists what no row holds. `goalSetupSpokenLine` is what the coach says there:
+the targets with their numbers, what is left out or the medicine caution in
+full, then the question that is also the heading.
 
 **Acceptance converges on one goal.** `GoalSetupService.accept` derives the
 goal's agent id and the routine habit's id from the session id, and the
@@ -3570,9 +3588,14 @@ when the goal has none, the promise when it has none, the next step when no
 task serves the goal. A next step made by an earlier try whose link failed is
 linked, not made again (`GoalNextStepService.add` looks the derived id up
 first). A goal with a
-routine is counted by it (`GoalCriterion.habit`, calendar week); one without
-is counted by three minutes of check-ins a week with
-`checkInsAreSubstance`.
+routine is counted by it (`GoalCriterion.habit`, calendar week), and each
+target adds a `GoalCriterion.metric` over a rolling seven days, joined by
+`allOf` when there is more than one criterion. Without a routine
+`checkInsAreSubstance` is set, and without any criterion three minutes of
+check-ins a week are counted. What was left out is written last, as confirmed
+knowledge under `said-at-setup-not-counted-<n>`: the left-out items, except
+after a change of medicine, and each reading that has no target yet. `GoalFormMapping` reads both the calendar week of a guided goal and
+the rolling week of the form, and writes each back as it was.
 
 A part the write layer refuses without an error of its own (a charter entry
 or promise that comes back null, a next step that was not made or whose link
@@ -3589,7 +3612,10 @@ the question. With *Sound* on she says each new line once
 the remembered choice before her first line. The
 microphone, sending an answer, skipping, going back and every exit, a system
 back included, stop her at once. A take belongs to the question it was
-started on: moving to another question cancels it. With a screen reader the app's voice stays silent, since the line
+started on: moving to another question cancels it. The first question says
+where the answers go (`GoalPrivacyLine`), and the check-in sheet says it above
+*Save check-in* for the profile the goal's coach runs on
+(`goalAgentProfileProvider`). With a screen reader the app's voice stays silent, since the line
 is a live region. Answers are typed or dictated into the shared chat input;
 dictated words land in the field for the user to check before sending.
 

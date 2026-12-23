@@ -13,6 +13,7 @@ import 'package:lotti/features/design_system/components/textareas/design_system_
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_duration.dart';
+import 'package:lotti/features/goals/ui/goal_privacy_line.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -478,6 +479,10 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer>
           growWithContent: true,
         ),
         SizedBox(height: tokens.spacing.step5),
+        GoalPrivacyLine(
+          profile: ref.watch(goalAgentProfileProvider(widget.agentId)).value,
+        ),
+        SizedBox(height: tokens.spacing.step3),
         Row(
           children: [
             Expanded(

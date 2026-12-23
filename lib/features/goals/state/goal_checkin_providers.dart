@@ -1,9 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/state/agent_query_providers.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
+import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/goals/logic/goal_timeline_projection.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
@@ -182,3 +190,36 @@ final ProviderFamily<AgentChatMessage?, String> goalOpenQuestionProvider =
           .any((entry) => entry.meta.createdAt.isAfter(asked));
       return repliedInChat || checkedInSince ? null : question;
     }, name: 'goalOpenQuestionProvider');
+
+/// Resolves again when a model, provider or profile changes, or another
+/// profile becomes the default: a line that says where words go must not name
+/// the route they took before.
+void watchGoalModelSettings(Ref ref) {
+  ref.watch(defaultInferenceProfileControllerProvider.select((v) => v.value));
+  for (final type in [
+    AiConfigType.inferenceProfile,
+    AiConfigType.model,
+    AiConfigType.inferenceProvider,
+  ]) {
+    ref.watch(aiConfigByTypeControllerProvider(type).select((v) => v.value));
+  }
+}
+
+/// The profile a goal's coach reads check-ins with, resolved as its runs
+/// resolve it; null when it has none to run on.
+final FutureProviderFamily<ResolvedProfile?, String> goalAgentProfileProvider =
+    FutureProvider.autoDispose.family<ResolvedProfile?, String>((
+      ref,
+      agentId,
+    ) async {
+      final agent = await ref.watch(agentIdentityProvider(agentId).future);
+      if (agent is! AgentIdentityEntity) return null;
+      watchGoalModelSettings(ref);
+      final setup = await ref
+          .watch(profileResolverProvider)
+          .resolveStandalone(
+            agentConfig: agent.config,
+            legacyModelId: meliousGlm52ModelId,
+          );
+      return setup.profile;
+    }, name: 'goalAgentProfileProvider');

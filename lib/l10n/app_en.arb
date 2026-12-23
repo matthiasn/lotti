@@ -6341,6 +6341,14 @@
       }
     }
   },
+  "goalFormCalendarWeekNote": "Counted Monday to Sunday: {habits}.",
+  "@goalFormCalendarWeekNote": {
+    "placeholders": {
+      "habits": {
+        "type": "String"
+      }
+    }
+  },
   "goalFormCategoryTimeCadence": "{categoryName}: {direction} {target} {target, select, 1{hour} other{hours}} per rolling 7 days",
   "@goalFormCategoryTimeCadence": {
     "placeholders": {
@@ -6360,6 +6368,10 @@
   "goalFormCheckInMinutesPerDay": "Minutes per day",
   "@goalFormCheckInMinutesPerDay": {
     "description": "Label of the daily minutes input of the check-in time signal."
+  },
+  "goalFormCheckInMinutesPerWeek": "Minutes per week",
+  "@goalFormCheckInMinutesPerWeek": {
+    "description": "Label of the weekly minutes input of the check-in time signal."
   },
   "goalFormCheckInsAreSubstanceSubtitle": "Not just whether you checked in.",
   "goalFormCheckInsAreSubstanceTitle": "I'll answer what you tell me",
@@ -6556,6 +6568,7 @@
     }
   },
   "goalFormRollingNote": "Weekly targets count today and the previous 6 days.",
+  "goalFormRollingNoteOthers": "Other weekly targets count today and the previous 6 days.",
   "goalFormSaveChanges": "Save new version",
   "goalFormStatementInWordsLabel": "In your words",
   "goalFormStatementLabel": "Your goal, in your words",
@@ -7070,6 +7083,39 @@
   },
   "goalReportSectionStanding": "Where things stand",
   "goalReportSectionWindow": "The wider window",
+  "goalSentTo": "Sent to {provider}",
+  "@goalSentTo": {
+    "description": "Privacy line: the AI provider that receives what the user says or writes here.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSetupAtLeast": "{measure}: at least {target}",
+  "@goalSetupAtLeast": {
+    "description": "A watched reading with the lowest value it should have.",
+    "placeholders": {
+      "measure": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSetupAtMost": "{measure}: at most {target}",
+  "@goalSetupAtMost": {
+    "description": "A watched reading with the highest value it should have.",
+    "placeholders": {
+      "measure": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "goalSetupByHand": "Fill it in myself",
   "@goalSetupByHand": {
     "description": "Button that leaves the guided goal setup for the form."
@@ -7122,13 +7168,38 @@
   "@goalSetupLessOften": {
     "description": "Tooltip of the stepper's minus in the routine sheet."
   },
+  "goalSetupMedicineCaution": "This is about changing your medicine, so I left it out of the plan. Please ask your doctor or pharmacist before you change anything.",
+  "@goalSetupMedicineCaution": {
+    "description": "The coach's fixed safety line when an answer would stop, start or change medicine. Shown and spoken in full."
+  },
   "goalSetupMoreOften": "More often",
   "@goalSetupMoreOften": {
     "description": "Tooltip of the stepper's plus in the routine sheet."
   },
+  "goalSetupMySuggestion": "My suggestion",
+  "@goalSetupMySuggestion": {
+    "description": "After a proposal row label: this is the coach's idea, not something the user said."
+  },
   "goalSetupNoModel": "I need a model to put your goal together. Choose one in Settings, or fill it in yourself.",
   "@goalSetupNoModel": {
     "description": "The coach's line when no model is set up for the proposal."
+  },
+  "goalSetupNoTarget": "{measure}: no target yet",
+  "@goalSetupNoTarget": {
+    "description": "A watched reading the user named no number for.",
+    "placeholders": {
+      "measure": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSetupNotIncluded": "Not included yet",
+  "@goalSetupNotIncluded": {
+    "description": "Label above what the user said that the proposal does not cover."
+  },
+  "goalSetupNotIncludedHelp": "I will remember this, but nothing counts it yet.",
+  "@goalSetupNotIncludedHelp": {
+    "description": "Under the list of what the proposal does not cover."
   },
   "goalSetupNotSet": "Not set",
   "@goalSetupNotSet": {
@@ -7145,6 +7216,10 @@
   "goalSetupPartsHint": "Tap a part to change it.",
   "@goalSetupPartsHint": {
     "description": "Hint under the proposal's rows."
+  },
+  "goalSetupPartWatch": "What we watch",
+  "@goalSetupPartWatch": {
+    "description": "Label of a proposal row that names a reading the goal watches, for example blood pressure."
   },
   "goalSetupProposalLine": "This is your goal: {title}. Shall we start?",
   "@goalSetupProposalLine": {
@@ -7208,6 +7283,18 @@
   "@goalSetupStart": {
     "description": "Button that accepts the proposal and creates the goal."
   },
+  "goalSetupTargetKilograms": "Target in kilograms",
+  "@goalSetupTargetKilograms": {
+    "description": "Label of the weight target field."
+  },
+  "goalSetupTargetLower": "Lower number",
+  "@goalSetupTargetLower": {
+    "description": "Label of the diastolic target field."
+  },
+  "goalSetupTargetUpper": "Upper number",
+  "@goalSetupTargetUpper": {
+    "description": "Label of the systolic target field."
+  },
   "goalSetupThinking": "I am putting your goal together.",
   "@goalSetupThinking": {
     "description": "The coach's line while the proposal is made."
@@ -7229,13 +7316,37 @@
   "@goalSetupTryAgain": {
     "description": "Button that retries the proposal or the save."
   },
+  "goalSetupUpperOverLower": "{upper} over {lower}",
+  "@goalSetupUpperOverLower": {
+    "description": "A blood pressure as it is said aloud, systolic over diastolic.",
+    "placeholders": {
+      "upper": {
+        "type": "String"
+      },
+      "lower": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSetupWatchBloodPressure": "Blood pressure",
+  "@goalSetupWatchBloodPressure": {
+    "description": "Name of blood pressure in the goal setup proposal."
+  },
   "goalSetupWriteHere": "Write here",
   "@goalSetupWriteHere": {
     "description": "Hint in the answer field of the guided goal setup."
   },
+  "goalSetupYouSaid": "You said",
+  "@goalSetupYouSaid": {
+    "description": "After a proposal row label: these are words from the user's answers."
+  },
   "goalsLoadFailed": "Your goals didn't load.",
   "@goalsLoadFailed": {
     "description": "Goals list: the first load of the goals failed."
+  },
+  "goalStaysOnDevices": "Stays on your devices",
+  "@goalStaysOnDevices": {
+    "description": "Privacy line: no outside AI provider receives what the user says or writes here."
   },
   "goalTimelineRowLabel": "{kind}, {time}. {text}",
   "@goalTimelineRowLabel": {

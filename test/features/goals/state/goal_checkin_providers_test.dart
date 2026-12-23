@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_config.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
@@ -11,6 +14,11 @@ import 'package:lotti/classes/goal_data.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/state/agent_query_providers.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
@@ -29,6 +37,8 @@ import '../../../helpers/fake_linked_entries_controller.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../helpers/test_get_it.dart';
 import '../../../mocks/mocks.dart';
+import '../../agents/test_data/ai_config_factories.dart';
+import '../../agents/test_data/entity_factories.dart';
 
 void main() {
   final at = DateTime(2026, 8, 18, 9);
@@ -546,6 +556,115 @@ void main() {
           goalAudioTranscriptionFailedProvider('audio-1').future,
         ),
         isFalse,
+      );
+    });
+  });
+
+  group('goalAgentProfileProvider', () {
+    setUpAll(() {
+      registerFallbackValue(const AgentConfig());
+      registerFallbackValue(AiConfigType.model);
+    });
+
+    Future<(ResolvedProfile?, MockProfileResolver)> read(
+      AgentDomainEntity? agent,
+      ResolvedAgentSetup setup,
+    ) async {
+      final resolver = MockProfileResolver();
+      when(
+        () => resolver.resolveStandalone(
+          agentConfig: any(named: 'agentConfig'),
+          legacyModelId: any(named: 'legacyModelId'),
+        ),
+      ).thenAnswer((_) async => setup);
+      final c = ProviderContainer(
+        overrides: [
+          agentIdentityProvider('agent-1').overrideWith((ref) async => agent),
+          profileResolverProvider.overrideWithValue(resolver),
+        ],
+      );
+      addTearDown(c.dispose);
+      final profile = await c.read(goalAgentProfileProvider('agent-1').future);
+      return (profile, resolver);
+    }
+
+    final profile = ResolvedProfile(
+      thinkingModelId: 'm',
+      thinkingProvider: testInferenceProvider(),
+    );
+
+    test("resolves the coach's own setup, as its runs do", () async {
+      const config = AgentConfig(profileId: 'chosen');
+      final (found, resolver) = await read(
+        makeTestIdentity(agentId: 'agent-1', config: config),
+        ResolvedAgentSetup(
+          status: AgentSetupResolutionStatus.resolved,
+          profile: profile,
+        ),
+      );
+
+      expect(found, profile);
+      verify(
+        () => resolver.resolveStandalone(
+          agentConfig: config,
+          legacyModelId: meliousGlm52ModelId,
+        ),
+      ).called(1);
+    });
+
+    test('follows a change of the AI settings while it is shown', () async {
+      final local = ResolvedProfile(
+        thinkingModelId: 'local',
+        thinkingProvider: testInferenceProvider(),
+      );
+      final answers = [local, profile];
+      final resolver = MockProfileResolver();
+      when(
+        () => resolver.resolveStandalone(
+          agentConfig: any(named: 'agentConfig'),
+          legacyModelId: any(named: 'legacyModelId'),
+        ),
+      ).thenAnswer(
+        (_) async => ResolvedAgentSetup(
+          status: AgentSetupResolutionStatus.resolved,
+          profile: answers.first,
+        ),
+      );
+      final configs = MockAiConfigRepository();
+      final profiles = StreamController<List<AiConfig>>.broadcast();
+      addTearDown(profiles.close);
+      when(
+        () => configs.watchConfigsByType(any()),
+      ).thenAnswer((_) => profiles.stream);
+      final c = ProviderContainer(
+        overrides: [
+          agentIdentityProvider('agent-1').overrideWith(
+            (ref) async => makeTestIdentity(agentId: 'agent-1'),
+          ),
+          profileResolverProvider.overrideWithValue(resolver),
+          aiConfigRepositoryProvider.overrideWithValue(configs),
+        ],
+      );
+      addTearDown(c.dispose);
+      final shown = c.listen(goalAgentProfileProvider('agent-1'), (_, _) {});
+      await pumpEventQueue();
+      expect(shown.read().value, local);
+
+      answers.removeAt(0);
+      profiles.add(const []);
+      await pumpEventQueue();
+
+      expect(shown.read().value, profile);
+    });
+
+    test('is null for a coach that is gone or has nothing to run on', () async {
+      const broken = ResolvedAgentSetup(
+        status: AgentSetupResolutionStatus.broken,
+      );
+      expect((await read(null, broken)).$1, isNull);
+      expect(
+        (await read(makeTestIdentity(agentId: 'agent-1'), broken)).$1,
+        isNull,
       );
     });
   });

@@ -88,17 +88,24 @@ bool goalFactIsUserConfirmed(
   if (userMessage == null || request.source != KnowledgeSource.userStated) {
     return false;
   }
-  final said = _contentWords(userMessage);
-  bool groundedInSaid(String text) {
-    final words = _contentWords(text);
-    if (words.isEmpty) return false;
-    final grounded = words.where(
-      (word) => said.any((other) => _sameWord(word, other)),
-    );
-    return grounded.length >= words.length * goalFactGroundingShare;
-  }
+  return isGroundedIn(request.statement, userMessage) &&
+      isGroundedIn(request.hook, userMessage);
+}
 
-  return groundedInSaid(request.statement) && groundedInSaid(request.hook);
+/// Whether [text] is the user's own: at least [share] of its words stand in
+/// what they [said].
+bool isGroundedIn(
+  String text,
+  String said, {
+  double share = goalFactGroundingShare,
+}) {
+  final words = _contentWords(text);
+  if (words.isEmpty) return false;
+  final saidWords = _contentWords(said);
+  final grounded = words.where(
+    (word) => saidWords.any((other) => _sameWord(word, other)),
+  );
+  return grounded.length >= words.length * share;
 }
 
 final _word = RegExp(r'[\p{L}\p{N}]+', unicode: true);

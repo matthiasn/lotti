@@ -1158,13 +1158,13 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get agentSummarySuggestFollowUpTask =>
-      'Propuneți o sarcină ulterioară';
-
-  @override
   String agentSummarySuggestEventTime(String range) {
     return 'Setați ora evenimentului: $range';
   }
+
+  @override
+  String get agentSummarySuggestFollowUpTask =>
+      'Propuneți o sarcină ulterioară';
 
   @override
   String get agentSummarySuggestNote => 'Adăugați această notă la eveniment';
@@ -8943,6 +8943,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String goalFormCalendarWeekNote(String habits) {
+    return 'Se numără de luni până duminică: $habits.';
+  }
+
+  @override
   String goalFormCategoryTimeCadence(
     String categoryName,
     String direction,
@@ -8967,6 +8972,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalFormCheckInMinutesPerDay => 'Minute pe zi';
+
+  @override
+  String get goalFormCheckInMinutesPerWeek => 'Minute pe săptămână';
 
   @override
   String get goalFormCheckInsAreSubstanceSubtitle =>
@@ -9221,6 +9229,10 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get goalFormRollingNote =>
       'Obiectivele săptămânale includ ziua de azi și cele 6 zile anterioare.';
+
+  @override
+  String get goalFormRollingNoteOthers =>
+      'Celelalte obiective săptămânale includ ziua de azi și cele 6 zile anterioare.';
 
   @override
   String get goalFormSaveChanges => 'Salvați versiunea nouă';
@@ -9691,6 +9703,21 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalReportSectionWindow => 'Fereastra mai largă';
 
   @override
+  String goalSentTo(String provider) {
+    return 'Se trimite la $provider';
+  }
+
+  @override
+  String goalSetupAtLeast(String measure, String target) {
+    return '$measure: cel puțin $target';
+  }
+
+  @override
+  String goalSetupAtMost(String measure, String target) {
+    return '$measure: cel mult $target';
+  }
+
+  @override
   String get goalSetupByHand => 'Completez eu';
 
   @override
@@ -9724,11 +9751,30 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalSetupLessOften => 'Mai rar';
 
   @override
+  String get goalSetupMedicineCaution =>
+      'Este vorba despre modificarea medicației dumneavoastră, așa că nu am inclus-o în plan. Vă rog să întrebați medicul sau farmacistul înainte de a schimba ceva.';
+
+  @override
   String get goalSetupMoreOften => 'Mai des';
+
+  @override
+  String get goalSetupMySuggestion => 'Sugestia mea';
 
   @override
   String get goalSetupNoModel =>
       'Am nevoie de un model pentru a vă pregăti obiectivul. Alegeți unul în Setări sau completați dumneavoastră.';
+
+  @override
+  String goalSetupNoTarget(String measure) {
+    return '$measure: încă fără țintă';
+  }
+
+  @override
+  String get goalSetupNotIncluded => 'Încă neinclus';
+
+  @override
+  String get goalSetupNotIncludedHelp =>
+      'Voi ține minte acest lucru, dar încă nu se numără.';
 
   @override
   String get goalSetupNotSet => 'Nesetat';
@@ -9741,6 +9787,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalSetupPartsHint => 'Atingeți o parte pentru a o schimba.';
+
+  @override
+  String get goalSetupPartWatch => 'Ce urmărim';
 
   @override
   String goalSetupProposalLine(String title) {
@@ -9790,6 +9839,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalSetupStart => 'Da, începem';
 
   @override
+  String get goalSetupTargetKilograms => 'Țintă în kilograme';
+
+  @override
+  String get goalSetupTargetLower => 'Valoarea inferioară';
+
+  @override
+  String get goalSetupTargetUpper => 'Valoarea superioară';
+
+  @override
   String get goalSetupThinking => 'Vă pregătesc obiectivul.';
 
   @override
@@ -9811,10 +9869,24 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalSetupTryAgain => 'Încercați din nou';
 
   @override
+  String goalSetupUpperOverLower(String upper, String lower) {
+    return '$upper cu $lower';
+  }
+
+  @override
+  String get goalSetupWatchBloodPressure => 'Tensiunea arterială';
+
+  @override
   String get goalSetupWriteHere => 'Scrieți aici';
 
   @override
+  String get goalSetupYouSaid => 'Ați spus dumneavoastră';
+
+  @override
   String get goalsLoadFailed => 'Obiectivele dumneavoastră nu s-au încărcat.';
+
+  @override
+  String get goalStaysOnDevices => 'Rămâne pe dispozitivele dumneavoastră';
 
   @override
   String goalTimelineRowLabel(String kind, String time, String text) {

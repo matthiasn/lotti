@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -10,6 +11,7 @@ import 'package:lotti/features/goals/repository/goal_task_repository.dart';
 import 'package:lotti/features/goals/service/goal_setup_service.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -84,7 +86,10 @@ typedef GoalSetupWrite = Future<GoalSetupProposal> Function(
 /// Settings, never a built-in model.
 final FutureProvider<ResolvedProfile?> goalSetupProfileProvider =
     FutureProvider.autoDispose<ResolvedProfile?>(
-      (ref) => ref.watch(profileResolverProvider).resolveDefaultProfile(),
+      (ref) {
+        watchGoalModelSettings(ref);
+        return ref.watch(profileResolverProvider).resolveDefaultProfile();
+      },
       name: 'goalSetupProfileProvider',
     );
 
@@ -122,6 +127,7 @@ final Provider<GoalSetupService?> goalSetupServiceProvider =
         nextSteps: nextSteps,
         promises: promises,
         persistence: ref.read(persistenceLogicProvider),
+        knowledge: ref.watch(agentKnowledgeServiceProvider),
       );
     }, name: 'goalSetupServiceProvider');
 
@@ -182,7 +188,7 @@ class GoalSetupController extends Notifier<GoalSetupState> {
   /// Asks for the proposal again after a failed try, or writes the accepted
   /// one again after a failed save.
   Future<void> retry(String languageCode) {
-    if (state.failure == GoalSetupFailure.save) return accept();
+    if (state.failure == GoalSetupFailure.save) return accept(languageCode);
     state = GoalSetupState(
       step: GoalSetupStep.thinking,
       answers: state.answers,
@@ -233,8 +239,9 @@ class GoalSetupController extends Notifier<GoalSetupState> {
 
   /// Writes the proposal as it stands. [GoalSetupState.goalAgentId] is set
   /// once the goal is there; a write that fails leaves the proposal up with
-  /// [GoalSetupFailure.save], to be tried again.
-  Future<void> accept() async {
+  /// [GoalSetupFailure.save], to be tried again. What the goal keeps in the
+  /// coach's words is in [languageCode].
+  Future<void> accept(String languageCode) async {
     final proposal = state.proposal;
     if (proposal == null || state.saving || state.goalAgentId != null) return;
     state = GoalSetupState(
@@ -253,6 +260,7 @@ class GoalSetupController extends Notifier<GoalSetupState> {
             proposal: proposal,
             statement: state.answers[0],
             why: state.answers[1],
+            languageCode: languageCode,
           );
     } on Object catch (error, stackTrace) {
       _log(logger, error, stackTrace, 'The new goal could not be saved');

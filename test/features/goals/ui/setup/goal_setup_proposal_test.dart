@@ -1,6 +1,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/goals/service/goal_setup_writer.dart';
 import 'package:lotti/features/goals/ui/setup/goal_setup_proposal.dart';
@@ -75,9 +76,193 @@ void main() {
     );
     // Each row says what a tap on it changes.
     expect(
-      find.bySemanticsLabel('Change Goal: Teach the chicks to dive'),
+      find.bySemanticsLabel(
+        'Change Goal · You said: Teach the chicks to dive',
+      ),
       findsOneWidget,
     );
+  });
+
+  testWidgets("each row says whose words it is; an empty one is nobody's", (
+    tester,
+  ) async {
+    await pumpView(
+      tester,
+      proposal: const GoalSetupProposal(
+        title: 'Teach the chicks to dive',
+        routine: 'Diving lesson',
+        routinePerWeek: 3,
+        suggested: {GoalSetupPart.routine, GoalSetupPart.promise},
+      ),
+    );
+
+    expect(find.text('Goal · You said'), findsOneWidget);
+    expect(find.text('Each week · My suggestion'), findsOneWidget);
+    expect(find.text('Next step'), findsOneWidget);
+    expect(find.text('Your promise'), findsOneWidget);
+    expect(find.byKey(const ValueKey('goal-setup-not-included')), findsNothing);
+    expect(find.byKey(const ValueKey('goal-setup-medicine')), findsNothing);
+  });
+
+  testWidgets('what is not in it is listed, with what happens to it', (
+    tester,
+  ) async {
+    await pumpView(
+      tester,
+      proposal: const GoalSetupProposal(
+        title: 'Teach the chicks to dive',
+        notIncluded: ['Walk more', 'by summer'],
+        reworded: {'by summer'},
+      ),
+    );
+
+    expect(find.text('Not included yet'), findsOneWidget);
+    expect(find.text('Walk more'), findsOneWidget);
+    // Not in their words, so it does not pass for them.
+    expect(find.text('by summer · My suggestion'), findsOneWidget);
+    expect(
+      find.text('I will remember this, but nothing counts it yet.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a change of medicine shows the caution above the button, '
+      'announced, and does not claim to remember the change', (tester) async {
+    await pumpView(
+      tester,
+      proposal: const GoalSetupProposal(
+        title: 'Teach the chicks to dive',
+        notIncluded: ['Halve the dose from tomorrow'],
+        changesMedicine: true,
+      ),
+    );
+
+    final caution = find.textContaining('ask your doctor or pharmacist');
+    expect(caution, findsOneWidget);
+    expect(
+      tester.getBottomLeft(caution).dy,
+      lessThan(tester.getTopLeft(find.text('Yes, start')).dy),
+    );
+    expect(
+      tester
+          .getSemantics(caution)
+          .getSemanticsData()
+          .flagsCollection
+          .isLiveRegion,
+      isTrue,
+    );
+    expect(find.text('Halve the dose from tomorrow'), findsOneWidget);
+    expect(find.textContaining('I will remember this'), findsNothing);
+  });
+
+  group('the target of what is watched', () {
+    const pressure = GoalSetupMeasurement(
+      measure: GoalSetupMeasure.bloodPressure,
+      target: 135,
+      lowerTarget: 85,
+    );
+    const steps = GoalSetupMeasurement(
+      measure: GoalSetupMeasure.steps,
+      direction: GoalDirection.atLeast,
+    );
+    const watching = GoalSetupProposal(
+      title: 'Teach the chicks to dive',
+      measurements: [pressure, steps],
+    );
+
+    Future<void> openWatch(WidgetTester tester, GoalSetupMeasure measure) =>
+        open(tester, 'watch-${measure.name}');
+
+    bool canSave(WidgetTester tester) =>
+        tester
+            .widget<DesignSystemButton>(
+              find.byKey(const ValueKey('goal-setup-target-save')),
+            )
+            .onPressed !=
+        null;
+
+    testWidgets('is changed in its sheet, the others untouched', (
+      tester,
+    ) async {
+      await pumpView(tester, proposal: watching);
+      expect(find.text('What we watch · You said'), findsNWidgets(2));
+      await openWatch(tester, GoalSetupMeasure.bloodPressure);
+
+      await tester.enterText(fieldIn('goal-setup-target'), '130');
+      await tester.enterText(fieldIn('goal-setup-target-lower'), '80');
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('goal-setup-target-save')));
+      await tester.pumpAndSettle();
+
+      final [first, second] = changes.single.measurements;
+      expect((first.target, first.lowerTarget), (130, 80));
+      expect(first.direction, GoalDirection.atMost);
+      expect(second, same(steps));
+    });
+
+    testWidgets('waits for numbers that make sense', (tester) async {
+      await pumpView(tester, proposal: watching);
+      await openWatch(tester, GoalSetupMeasure.bloodPressure);
+
+      for (final (upper, lower, ok) in [
+        ('135', '85', true),
+        ('135', '', true),
+        ('', '85', false),
+        ('135', '140', false),
+        ('135', 'low', false),
+        ('-3', '', false),
+        ('∞', '', false),
+      ]) {
+        await tester.enterText(fieldIn('goal-setup-target'), upper);
+        await tester.enterText(fieldIn('goal-setup-target-lower'), lower);
+        await tester.pump();
+        expect(canSave(tester), ok, reason: '$upper/$lower');
+      }
+    });
+
+    testWidgets('is filled in where none was said', (tester) async {
+      await pumpView(tester, proposal: watching);
+      await openWatch(tester, GoalSetupMeasure.steps);
+      expect(canSave(tester), isFalse);
+      expect(
+        find.byKey(const ValueKey('goal-setup-target-lower')),
+        findsNothing,
+      );
+
+      await tester.enterText(fieldIn('goal-setup-target'), '8,000');
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('goal-setup-target-save')));
+      await tester.pumpAndSettle();
+
+      final changed = changes.single.measurements.last;
+      expect(changed.target, 8000);
+      expect(changed.direction, GoalDirection.atLeast);
+    });
+
+    testWidgets('is taken away, or left as it was', (tester) async {
+      await pumpView(
+        tester,
+        proposal: const GoalSetupProposal(
+          title: 'Teach the chicks to dive',
+          measurements: [
+            GoalSetupMeasurement(
+              measure: GoalSetupMeasure.weight,
+              target: 5,
+            ),
+          ],
+        ),
+      );
+      await openWatch(tester, GoalSetupMeasure.weight);
+      expect(find.text('Target in kilograms'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(changes, isEmpty);
+
+      await openWatch(tester, GoalSetupMeasure.weight);
+      await tester.tap(find.byKey(const ValueKey('goal-setup-target-remove')));
+      await tester.pumpAndSettle();
+      expect(changes.single.measurements, isEmpty);
+    });
   });
 
   testWidgets('a part the proposal leaves out reads Not set', (tester) async {

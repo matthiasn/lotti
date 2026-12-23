@@ -16,8 +16,10 @@ import 'package:lotti/features/design_system/components/spinners/design_system_s
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_setup_words.dart';
 import 'package:lotti/features/goals/state/goal_setup_controller.dart';
 import 'package:lotti/features/goals/ui/coach_session_voice.dart';
+import 'package:lotti/features/goals/ui/goal_privacy_line.dart';
 import 'package:lotti/features/goals/ui/setup/goal_setup_proposal.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
@@ -52,6 +54,24 @@ String goalSetupLine(AppLocalizations messages, GoalSetupState state) =>
         state.proposal?.title ?? '',
       ),
     };
+
+/// What the coach says aloud at [state]: [goalSetupLine], and on the proposal
+/// first what she understood to watch, with its numbers, what she left out, and
+/// the caution about medicine in full. The question comes last, since it wants the answer.
+String goalSetupSpokenLine(AppLocalizations messages, GoalSetupState state) {
+  final line = goalSetupLine(messages, state);
+  final proposal = state.proposal;
+  if (proposal == null) return line;
+  return [
+    if (proposal.measurements.isNotEmpty) '${messages.goalSetupPartWatch}.',
+    for (final measurement in proposal.measurements)
+      '${goalSetupMeasurementText(messages, measurement, spoken: true)}.',
+    if (proposal.notIncluded.isNotEmpty)
+      '${messages.goalSetupNotIncluded}: ${proposal.notIncluded.join(', ')}.',
+    if (proposal.changesMedicine) messages.goalSetupMedicineCaution,
+    line,
+  ].join(' ');
+}
 
 /// A new goal as a short talk with the coach: four questions, one at a
 /// time, answered by voice or by typing, then her proposal to accept or
@@ -235,6 +255,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
     listenForPlaybackFailure(ref, context, goalSetupSpeechSourceId);
 
     final line = goalSetupLine(messages, state);
+    final spoken = goalSetupSpokenLine(messages, state);
     // With a screen reader the line is announced; two voices would talk
     // over each other.
     // Held from here: her own play control can start her without this page.
@@ -244,7 +265,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
         canSpeak &&
         !profile.isLoading &&
         !MediaQuery.accessibleNavigationOf(context)) {
-      sayWhenNew(line, voice);
+      sayWhenNew(spoken, voice);
     }
 
     final question = state.question;
@@ -366,7 +387,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
                             if (canSpeak)
                               SummaryReadAloudButton(
                                 sourceId: goalSetupSpeechSourceId,
-                                text: line,
+                                text: spoken,
                                 cloudRoute: voice,
                                 playLabel: messages.goalCoachPlayAloud,
                               ),
@@ -378,6 +399,14 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
                             style: body.bodyMedium.copyWith(
                               color: tokens.colors.text.mediumEmphasis,
                             ),
+                          ),
+                        // Said before the first answer, which is the first
+                        // thing that leaves.
+                        if (question == 0)
+                          GoalPrivacyLine(
+                            profile: profile.value,
+                            listens: true,
+                            speaks: canSpeak,
                           ),
                         if (question != null && question > 0)
                           Row(
@@ -449,7 +478,7 @@ class _GoalSetupPageState extends ConsumerState<GoalSetupPage>
                             proposal: proposal,
                             saving: state.saving,
                             saveFailed: state.failure == GoalSetupFailure.save,
-                            onAccept: controller.accept,
+                            onAccept: () => controller.accept(_languageCode),
                             onChanged: controller.edit,
                           ),
                         Wrap(
