@@ -293,7 +293,8 @@ while the profile switch below is on — identities and one cached read per
 distinct profile), then stored on each
 `ProjectListItemData`. Rows therefore render a stable subtitle without one
 provider/query chain per card, and local search matches the same one-liner text
-that the list displays. The named profile is the one the agent
+that the list displays. Both the project row and the task row show their
+one-liner in full, however many lines it takes. The named profile is the one the agent
 runs on: `AgentConfig.assignedProfileId` (a profile the user gave it, nothing
 for a disabled setup, the legacy `profileId` otherwise; template and model
 fallbacks are not assignments), and for an agent that follows its category the

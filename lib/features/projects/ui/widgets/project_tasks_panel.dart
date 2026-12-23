@@ -791,8 +791,6 @@ class _TaskSummaryRowSurfaceState extends State<_TaskSummaryRowSurface> {
                           SizedBox(height: tokens.spacing.step1),
                           Text(
                             oneLiner,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
                             style: tokens.typography.styles.others.caption
                                 .copyWith(
                                   color: ShowcasePalette.lowText(context),
@@ -912,7 +910,7 @@ class _TaskTimeMeta extends ConsumerWidget {
                       format(estimate),
                     )
                   : noEstimateLabel,
-              style: tokens.typography.styles.body.bodySmall.copyWith(
+              style: tokens.typography.styles.others.caption.copyWith(
                 color: color,
                 fontWeight: tokens.typography.weight.regular,
               ),

@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/task.dart';
@@ -129,16 +130,16 @@ void main() {
         expect(subtitle.style?.fontWeight, FontWeight.w400);
         expect(subtitle.style?.height, closeTo(1.3333, 0.0001));
         expect(subtitle.style?.letterSpacing, 0.25);
-        expect(subtitle.maxLines, 3);
       },
     );
 
     testWidgets(
-      'uses the same body-small typography for duration and task status',
+      'duration and task status are as small as the one-liner',
       (tester) async {
         final summary = makeTestTaskSummary(
           task: makeTestTask(id: 't1', title: 'Build feature'),
           estimatedDuration: const Duration(minutes: 45),
+          oneLiner: 'Halfway there',
         );
 
         await tester.pumpWidget(
@@ -146,19 +147,52 @@ void main() {
         );
         await tester.pump();
 
+        final oneLiner = tester.widget<Text>(find.text('Halfway there'));
         final duration = tester.widget<Text>(
           find.text('0h 0m of 0h 45m'),
         );
         final status = tester.widget<Text>(find.text('Open'));
 
-        expect(duration.style?.fontSize, 14);
-        expect(duration.style?.fontWeight, FontWeight.w400);
-        expect(duration.style?.height, closeTo(1.4286, 0.0001));
+        expect(duration.style?.fontSize, 12);
+        expect(duration.style?.fontSize, oneLiner.style?.fontSize);
+        expect(duration.style?.fontWeight, oneLiner.style?.fontWeight);
+        expect(duration.style?.height, oneLiner.style?.height);
         expect(status.style?.fontSize, duration.style?.fontSize);
         expect(status.style?.fontWeight, duration.style?.fontWeight);
         expect(status.style?.height, duration.style?.height);
       },
     );
+
+    testWidgets('shows a long one-liner in full', (tester) async {
+      const oneLiner =
+          'Implementation is done, the review comments are answered, the '
+          'migration ran on every device and the release notes are written; '
+          'next comes the release itself, then a week of watching the sync '
+          'queue before the old code path can go and the project can close';
+      await tester.pumpWidget(
+        wrap(
+          SizedBox(
+            width: 320,
+            child: TaskSummaryRow(
+              summary: makeTestTaskSummary(
+                task: makeTestTask(id: 't1', title: 'Build feature'),
+                oneLiner: oneLiner,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text(oneLiner),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(paragraph.size.height, greaterThan(3 * 16));
+      expect(paragraph.didExceedMaxLines, isFalse);
+    });
 
     testWidgets('uses a 16px timer icon in the metadata row', (tester) async {
       final summary = makeTestTaskSummary(
@@ -1059,7 +1093,7 @@ void main() {
           reason: 'The card header scrolls away.',
         );
 
-        await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
         await tester.pump();
         expect(
           tester.getRect(find.text('August 2026')).top,

@@ -287,7 +287,9 @@ class TaskStatePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final label = status.localizedLabel(context);
-    final labelStyle = tokens.typography.styles.body.bodySmall;
+    final labelStyle = compact
+        ? tokens.typography.styles.others.caption
+        : tokens.typography.styles.body.bodySmall;
     final labelColor = compact
         ? ShowcasePalette.lowText(context)
         : ShowcasePalette.mediumText(context);

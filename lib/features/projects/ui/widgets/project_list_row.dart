@@ -91,8 +91,6 @@ class ProjectRow extends StatelessWidget {
                   SizedBox(height: tokens.spacing.step1),
                   Text(
                     oneLiner,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: tokens.typography.styles.others.caption.copyWith(
                       color: ShowcasePalette.lowText(context),
                     ),

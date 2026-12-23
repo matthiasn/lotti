@@ -419,9 +419,9 @@ void main() {
 
       expect(svg.width, 16);
       expect(svg.height, 16);
-      expect(label.style?.fontSize, 14);
+      expect(label.style?.fontSize, 12);
       expect(label.style?.fontWeight, FontWeight.w400);
-      expect(label.style?.height, closeTo(1.4286, 0.0001));
+      expect(label.style?.height, closeTo(1.3333, 0.0001));
       expect(label.style?.color, ShowcasePalette.lowText(context));
     });
   });

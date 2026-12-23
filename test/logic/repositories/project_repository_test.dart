@@ -806,7 +806,7 @@ void main() {
       ('time logged on a project task', 'task-001'),
       ('a tracked entry edited on another device', 'entry-001'),
     ]) {
-      test('re-fetches the total after $source', () async {
+      test('re-fetches the total after $source', () {
         var hours = 1;
         when(() => mockDb.getVisibleProjects()).thenAnswer(
           (_) async => [projectEntry],
@@ -832,22 +832,29 @@ void main() {
             ],
           },
         );
-        final totals = <Duration>[];
-        final subscription = repository
-            .watchProjectsOverview(query: const ProjectsQuery())
-            .listen(
-              (snapshot) => totals.add(
-                snapshot.groups.single.projects.single.taskRollup.timeSpent,
-              ),
-            );
-        addTearDown(subscription.cancel);
-        await pumpEventQueue();
+        fakeAsync((async) {
+          final totals = <Duration>[];
+          final subscription = repository
+              .watchProjectsOverview(query: const ProjectsQuery())
+              .listen(
+                (snapshot) => totals.add(
+                  snapshot.groups.single.projects.single.taskRollup.timeSpent,
+                ),
+              );
+          async.flushMicrotasks();
+          expect(totals, const [Duration(hours: 1)]);
 
-        hours = 3;
-        updateStreamController.add({changedId, textEntryNotification});
-        await pumpEventQueue();
+          hours = 3;
+          updateStreamController.add({changedId, textEntryNotification});
+          async
+            ..flushMicrotasks()
+            ..elapse(Duration.zero)
+            ..flushMicrotasks();
 
-        expect(totals, const [Duration(hours: 1), Duration(hours: 3)]);
+          expect(totals, const [Duration(hours: 1), Duration(hours: 3)]);
+          subscription.cancel();
+          async.flushMicrotasks();
+        });
       });
     }
 
