@@ -97,10 +97,17 @@ class TunnelReadout extends StatelessWidget {
     );
   }
 
-  Widget _shown(Widget child) => FadeTransition(
-    opacity: controls,
-    alwaysIncludeSemantics: true,
-    child: child,
+  Widget _shown(Widget child) => ListenableBuilder(
+    listenable: controls,
+    builder: (context, child) => IgnorePointer(
+      ignoring: !controls.isForwardOrCompleted,
+      child: child,
+    ),
+    child: FadeTransition(
+      opacity: controls,
+      alwaysIncludeSemantics: true,
+      child: child,
+    ),
   );
 
   /// What lights the scene, and how much of it the week in focus had. A tap

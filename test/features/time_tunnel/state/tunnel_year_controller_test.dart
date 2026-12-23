@@ -574,7 +574,8 @@ void main() {
 
     test('is read again when the same goal is picked again', () async {
       await load();
-      when(() => goals.read('gone', any())).thenThrow(StateError('busy'));
+      when(() => goals.read('gone', any()))
+          .thenAnswer((_) async => throw StateError('busy'));
       await pick('gone');
       await pumpEventQueue();
       expect(year().goal.id, isNull);
@@ -613,7 +614,7 @@ void main() {
       );
       when(
         () => goals.read(any(that: isNull), any()),
-      ).thenThrow(StateError('no database'));
+      ).thenAnswer((_) async => throw StateError('no database'));
       expect((await load()).moments, isNotEmpty);
       expect(year().weeks.map((w) => w.goalValue), everyElement(isNull));
       await pick('run');
@@ -625,7 +626,8 @@ void main() {
         'logged', () async {
       await load();
       final error = StateError('no database');
-      when(() => goals.read('gone', any())).thenThrow(error);
+      when(() => goals.read('gone', any()))
+          .thenAnswer((_) async => throw error);
       await pick('gone');
       await pumpEventQueue();
       expect(year().goal.id, isNull);

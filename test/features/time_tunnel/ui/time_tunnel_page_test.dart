@@ -1624,7 +1624,17 @@ void main() {
 
     testWidgets('what lights it is picked from its first line', (tester) async {
       await show(tester, tunnel());
-      await tester.tap(find.byKey(const ValueKey('timeTunnelLight')));
+      final line = find.byKey(const ValueKey('timeTunnelLight'));
+      // Not while it is hidden: that touch only stops the ride.
+      await tester.tap(find.byKey(const ValueKey('timeTunnelPlay')));
+      await fly(tester, 3);
+      expect(layer(tester).motion.isRiding, isTrue);
+      await tester.tapAt(tester.getCenter(line));
+      await tester.pumpAndSettle();
+      expect(layer(tester).motion.isRiding, isFalse);
+      expect(find.text('Run on the ice'), findsNothing);
+
+      await tester.tap(line);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Run on the ice'));
       await tester.pumpAndSettle();
