@@ -1578,6 +1578,32 @@ void main() {
       expect(find.text('Colony briefing'), findsWidgets);
     });
 
+    for (final (:quiet, :opensAt) in [
+      (quiet: ['ice-shelf', 'feast'], opensAt: 'seals'),
+      // With no card to see, it still opens where something was.
+      (
+        quiet: ['ice-shelf', 'feast', 'seals', 'ridge', 'summit', 'stuck'],
+        opensAt: 'ice-shelf',
+      ),
+    ]) {
+      testWidgets('of a project opens at $opensAt with ${quiet.length} of its '
+          'memories kept quiet', (tester) async {
+        when(() => year.load(any())).thenAnswer(
+          (_) async => penguinTunnelSources(
+            marks: {for (final id in quiet) id: TunnelMark.quiet},
+          ),
+        );
+        await show(
+          tester,
+          tunnel(view: narrowed(TunnelFilterKind.project, 'ice-shelf')),
+        );
+        final start = layer(tester).scene.moments.singleWhere(
+          (it) => it.moment.id == opensAt,
+        );
+        expect(layer(tester).motion.tau, closeTo(start.tau, 0.3));
+      });
+    }
+
     testWidgets('of a person opens at now, with how things are with '
         'them', (tester) async {
       await show(

@@ -176,7 +176,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       _motion.jumpTo(null);
     } else {
       final weeks = [
-        if (moments.firstOrNull case final newest?)
+        // One that shows a card, where there is any.
+        if (moments.where((it) => !it.moment.staysLight).firstOrNull ??
+                moments.firstOrNull
+            case final newest?)
           _scene!.year.weeksBack(newest.moment.at),
         for (final current in _scene!.year.currents)
           if (current.id == filter.id)

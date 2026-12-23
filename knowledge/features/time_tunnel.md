@@ -199,7 +199,7 @@ weaker cards. Opened, it offers the next
 meeting through `tunnelPlannerProvider`, which `lib/beamer/tunnel_plan_wiring.dart`
 fills while People is on. The page listens to it all along: it is only read when
 the card opens, and would not know yet whether People is on. A project or a category opens where something last came
-of it: the newest memory, or the last week with tracked time. So nobody
+of it: the newest memory that is not kept quiet, or the last week with tracked time. So nobody
 lands in an empty scene.
 
 **It widens in steps** ([ADR 0211](../../docs/adr/0211-a-narrowed-year-widens-in-steps.md)).
