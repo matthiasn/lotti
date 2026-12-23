@@ -4,6 +4,86 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.147]
+
+### Added
+
+- **A new goal keeps the numbers you name.** Tell the coach a target for your
+  blood pressure, weight or daily steps and it becomes part of the goal. She
+  reads it back before you say yes, and never makes up a number.
+- **See what is yours and what is the coach's.** Each part of a proposed goal
+  says *You said* or *My suggestion*. Anything she could not fit in is listed
+  under *Not included yet*, and she remembers it.
+- **See where your words go.** The first question of a new goal and the
+  check-in sheet name the AI provider your words are sent to, or say that
+  they stay on your devices.
+- **See what you did on a task that day.** Open a day in the time tunnel and
+  each task you tracked time on has one line about it, taken from your notes,
+  recordings and checked-off items of that day. Yesterday's lines are written
+  in the morning; an older day gets them when you open it. This happens only
+  in categories where automatic AI is on.
+- **Say how new an event was.** Its page asks once it is over, and one tap
+  picks *Routine*, *A bit different* or *First time*.
+- **Mark a habit as a medicine.** It is then *Taken* or *Skipped*, never
+  missed. It has no streak, and its reminders no longer name it on the lock
+  screen. The switch is in the habit's settings, and a new goal's guided
+  setup can set it.
+- **Hear yourself in the time tunnel.** Your check-ins on goals, about people
+  and about your day float by as small warm lights, up to two a week with the
+  best moment in your own words. Tap one to read the summary and everything
+  you said, and to play the recording. You can pick another passage or remove
+  the quote. A talk that was strained or difficult keeps its words to itself
+  until you tap it.
+- **What you tell your day planner about your day keeps its recording.** It
+  is filed under that day. Instructions such as "move the gym to five" are
+  still deleted once they are written down.
+- **See the year you shared with someone.** *Our year* on a person opens the
+  time tunnel with only what you did together and what you said about them.
+  *Show in time tunnel* does the same for a project or a category, and on an
+  event it takes you to that moment.
+- **Let a goal of yours light the time tunnel.** Tap the line about your
+  steps and pick another goal, such as a habit, your weight or hours in a
+  category. Its good weeks glow warm.
+- **Fly through your last year in 3D.** *Year in space* turns your year into
+  a world with a ring of light for every month and your memories on panes of
+  glass. Your companion rides along and points out what comes up. Drag to
+  travel or look around, tap a memory to open it, or press *Play my year*. It
+  is an early version: turn it on under Settings → Advanced Settings → Config
+  Flags, and it appears in Settings next to the time tunnel, which stays as
+  it is.
+
+### Changed
+
+- **The coach keeps a change of medicine out of a new goal.** When she
+  notices that you want to stop a medicine or change its dose, she leaves it
+  out of the plan and asks you to talk to your doctor or pharmacist first.
+- **New things get more room in the time tunnel.** A week with a first time
+  is longer than a week full of routine. Your stars now decide how brightly
+  an event glows.
+- **A goal's status is about what you do.** Blood pressure and weight no
+  longer pull it down. How they are doing is shown beside it, for example "On
+  track · Blood pressure: above target", with the average and the days it
+  rests on.
+- **Too few readings no longer hide how the rest of a goal is going.** Only
+  the reading itself says that it needs more days.
+- **Several readings on one day count as their average**, not only the last
+  one.
+- **One missed day in a seven-day week no longer makes a goal Behind.**
+- **Goals with several parts no longer show one combined percentage.**
+- **The time tunnel has its own place in the menu.** Turn it on under
+  Settings → Sections. If you had it on before, it stays on.
+- **Coming back from an event, project or check-in returns you to the same
+  spot** in the time tunnel instead of starting over.
+- **The time tunnel's controls are one calm row on the year strip**, each
+  always in the same place. Play goes on from where you are, not only from
+  today, and the touch that stops it does nothing else. The strip is
+  brightest where you are, with a handle to drag.
+
+### Fixed
+
+- **Goals made with the coach can be edited.** Their targets now open in the
+  goal form.
+
 ## [1.1.146]
 
 ### Added
