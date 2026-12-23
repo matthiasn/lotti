@@ -7056,7 +7056,7 @@
       }
     }
   },
-  "goalReadingFew": "{count, plural, =1{1 day} other{{count} days}} of readings so far. A few more make a fair average.",
+  "goalReadingFew": "{count, plural, =1{1 day} other{{count} days}} of readings so far. Readings on a few more days make a fair average.",
   "@goalReadingFew": {
     "placeholders": {
       "count": {
@@ -7718,6 +7718,14 @@
   "habitLogOtherDayHint": "Hold to log another day",
   "habitMedicineDescription": "Recorded as taken or skipped, without a streak. Notifications never name it.",
   "habitMedicineLabel": "This is a medicine",
+  "habitMedicineLateBody": "Counted for {day}. Open Lotti to see what it is for.",
+  "@habitMedicineLateBody": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "habitMedicineOpenToday": "Not recorded today",
   "habitMedicineReminderBody": "Open Lotti to see what it is for.",
   "habitMedicineReminderTitle": "A reminder from you",

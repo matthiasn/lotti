@@ -9622,7 +9622,7 @@ class AppLocalizationsCs extends AppLocalizations {
       few: '$count dny',
       one: '1 den',
     );
-    return 'Zatím $_temp0 s měřením. Pár dalších dá spravedlivý průměr.';
+    return 'Zatím $_temp0 s měřením. Měření v několika dalších dnech dá spravedlivý průměr.';
   }
 
   @override
@@ -10315,6 +10315,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get habitMedicineLabel => 'Jde o lék';
+
+  @override
+  String habitMedicineLateBody(String day) {
+    return 'Počítá se pro $day. Otevři Lotti a uvidíš, čeho se týká.';
+  }
 
   @override
   String get habitMedicineOpenToday => 'Dnes nezaznamenáno';

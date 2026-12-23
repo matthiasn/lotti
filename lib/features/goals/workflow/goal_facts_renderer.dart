@@ -11,6 +11,7 @@ import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:lotti/features/goals/evaluation/goal_evaluation.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
+import 'package:lotti/features/goals/evaluation/goal_track_policy.dart';
 import 'package:lotti/features/goals/logic/goal_aggregate_rounding.dart';
 import 'package:lotti/features/goals/logic/goal_briefing_language.dart';
 import 'package:lotti/features/goals/logic/goal_user_voice.dart';
@@ -93,7 +94,7 @@ class GoalFactsRenderer {
     final now = clock.now();
     final active = nudges.where((n) => n.status == NudgeStatus.active).toList();
     // A dose is never made up: no days to recover for a medicine, nor for a
-    // goal that holds one (ADR 0208).
+    // goal that holds one (ADR 0208), nor while no one can say which are.
     final medicines = {
       for (final MapEntry(:key, :value) in (habitDays ?? const {}).entries)
         if (value case {'medicine': _}) key,
@@ -191,13 +192,18 @@ class GoalFactsRenderer {
               metric: leafCriteria.metrics[result.criterionId],
               facts: facts,
               evaluationReference: evaluationReference,
-              isMedicine: medicines.contains(result.criterionId),
+              isRecoverable:
+                  habitDays != null && !medicines.contains(result.criterionId),
             ),
         ],
         'measurements': ?goalMeasurementFacts(
           criteria: version.criteria,
           evaluation: facts.evaluation,
           reference: evaluationReference,
+          targetDatePassed: goalTargetDatePassed(
+            version.targetDate,
+            evaluationReference,
+          ),
         ),
         'reference': evaluationReference.toIso8601String(),
         'attainment': facts.evaluation.attainment,
@@ -206,7 +212,9 @@ class GoalFactsRenderer {
           'firstWeek': 'The goal is new: earlier days do not count against it.',
         'dataCoverage': facts.evaluation.dataCoverage,
         'onTrackByTrend': facts.evaluation.onTrackByTrend,
-        if (facts.evaluation.deficit != null && medicines.isEmpty)
+        if (facts.evaluation.deficit != null &&
+            habitDays != null &&
+            medicines.isEmpty)
           'daysToRecover': facts.evaluation.deficit,
         if (facts.evaluation.buffer != null)
           'bufferDays': facts.evaluation.buffer,
@@ -338,7 +346,7 @@ class GoalFactsRenderer {
     required GoalCriterionMetric? metric,
     required GoalWakeFacts facts,
     required DateTime evaluationReference,
-    required bool isMedicine,
+    required bool isRecoverable,
   }) {
     final healthSeries = metric == null
         ? null
@@ -362,7 +370,7 @@ class GoalFactsRenderer {
       // Rolling-window habit facts: days-to-recovery, and the buffer before
       // the count drops below target. The LLM may restate these but never
       // recomputes them.
-      if (result.deficit != null && !isMedicine)
+      if (result.deficit != null && isRecoverable)
         'daysToRecover': result.deficit,
       if (result.buffer != null) 'bufferDays': result.buffer,
       if (result.projectedDaysToTarget != null)

@@ -15735,7 +15735,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalReadingFew.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day} other{{count} days}} of readings so far. A few more make a fair average.'**
+  /// **'{count, plural, =1{1 day} other{{count} days}} of readings so far. Readings on a few more days make a fair average.'**
   String goalReadingFew(int count);
 
   /// No description provided for @goalReadingFewNamed.
@@ -16883,6 +16883,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is a medicine'**
   String get habitMedicineLabel;
+
+  /// No description provided for @habitMedicineLateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted for {day}. Open Lotti to see what it is for.'**
+  String habitMedicineLateBody(String day);
 
   /// No description provided for @habitMedicineOpenToday.
   ///

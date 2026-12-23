@@ -526,7 +526,7 @@ void main() {
         expect(meds['actual'], 6);
         expect(meds['target'], 7);
         expect(meds['satisfied'], isFalse);
-        expect(meds['daysToRecover'], 1);
+        expect(meds.containsKey('daysToRecover'), isFalse);
         expect(
           (decodedFacts(habitDue)['evaluation']
               as Map<String, dynamic>)['todayGuidance'],

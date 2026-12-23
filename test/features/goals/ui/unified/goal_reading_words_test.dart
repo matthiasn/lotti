@@ -133,6 +133,8 @@ void main() {
     expect(recovery(2, isMedicine: true), isNull);
     expect(recovery(0), isNull);
     expect(recovery(null), isNull);
+    // Before the habits are read, one of them may be a medicine.
+    expect(goalRecoveryHint(messages, deficit: 2, progress: null), isNull);
   });
 
   test('a medicine is taken, a habit marked done', () {

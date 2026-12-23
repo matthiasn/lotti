@@ -63,7 +63,11 @@ void main() {
     );
   }
 
+  // The habits as they are now; one that is missing is as the completion says.
+  final definitions = <String, HabitDefinition>{};
+
   setUp(() {
+    definitions.clear();
     service = MockHabitAutoCompletionService();
     notifications = MockNotificationRepository();
     logger = MockDomainLogger();
@@ -81,6 +85,7 @@ void main() {
       service: service,
       notifications: notifications,
       logger: logger,
+      habitById: (id) => definitions[id],
       messages: AppLocalizationsEn.new,
     );
   });
@@ -169,6 +174,39 @@ void main() {
     expect(beside.title, '2 habits checked off automatically');
     expect(beside.body, 'Walk');
     expect(beside.habitIds, ['walk', 'meds']);
+  });
+
+  test('a habit marked as a medicine while its notice waits is not named', () {
+    run((async) {
+      final waiting = completion(id: 'meds', name: 'Take Ramipril');
+      completions.add(waiting);
+      async.elapse(const Duration(seconds: 1));
+      definitions['meds'] = waiting.habit.copyWith(isMedicine: true);
+      async.elapse(const Duration(seconds: 3));
+    });
+    final row = rows().single;
+    expect(row.title, '1 habit checked off automatically');
+    expect(row.body, 'Open Lotti to see what it is for.');
+  });
+
+  test('a medicine counted for an earlier day says which', () {
+    run((async) {
+      completions.add(
+        completion(
+          id: 'meds',
+          name: 'Take Ramipril',
+          isMedicine: true,
+          day: todayKey.subtract(const Duration(days: 1)),
+        ),
+      );
+      async.elapse(const Duration(seconds: 4));
+    });
+    final row = rows().single;
+    expect(row.dayKey, '2026-08-07');
+    expect(
+      row.body,
+      'Counted for Friday. Open Lotti to see what it is for.',
+    );
   });
 
   test('the window is measured from the first completion, not the last', () {

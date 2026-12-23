@@ -9556,7 +9556,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$count Tage',
       one: '1 Tag',
     );
-    return 'Bisher $_temp0 mit Messwerten. Ein paar mehr ergeben einen fairen Schnitt.';
+    return 'Bisher $_temp0 mit Messwerten. Messwerte an ein paar weiteren Tagen ergeben einen fairen Schnitt.';
   }
 
   @override
@@ -10254,6 +10254,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get habitMedicineLabel => 'Das ist ein Medikament';
+
+  @override
+  String habitMedicineLateBody(String day) {
+    return 'Zählt für $day. Öffne Lotti, um zu sehen, worum es geht.';
+  }
 
   @override
   String get habitMedicineOpenToday => 'Heute noch nicht erfasst';

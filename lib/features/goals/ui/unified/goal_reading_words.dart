@@ -81,8 +81,8 @@ int goalReadingRank(GoalReadingVerdict verdict) => switch (verdict) {
 };
 
 /// The days it takes to be back at a goal's rate, or null when there are none
-/// to name — or when a medicine is part of the goal: nobody makes up doses
-/// (ADR 0208).
+/// to name — or when a medicine is, or may be, part of the goal: nobody makes
+/// up doses (ADR 0208). Until [progress] is read it may be.
 String? goalRecoveryHint(
   AppLocalizations messages, {
   required int? deficit,
@@ -90,7 +90,7 @@ String? goalRecoveryHint(
 }) =>
     deficit == null ||
         deficit <= 0 ||
-        (progress?.habits.any((habit) => habit.isMedicine) ?? false)
+        (progress?.habits.any((habit) => habit.isMedicine) ?? true)
     ? null
     : messages.goalDaysToRecover(deficit);
 

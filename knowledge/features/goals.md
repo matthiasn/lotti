@@ -894,7 +894,9 @@ handler would retract it; that wiring is a follow-up.
   measurement's verdict, average, target and days with readings, with the policy
   to say them apart from the status. FACTS hold no `ratio`, and the contract
   forbids quoting attainment. A medicine in `habitDays` carries its own policy,
-  no advice on a dose, and its criterion has no `daysToRecover`
+  no advice on a dose, and its criterion has no `daysToRecover`. When the habits
+  cannot be read, no criterion has. Past the target date the status counts the
+  measurements, and their policy says so
   ([ADR 0208](../../docs/adr/0208-measurements-apart-from-actions.md)).
   `update_goal_report` collects evaluated-period state, rolling standing,
   latest change, coverage, and actions as separate required slots; the strategy

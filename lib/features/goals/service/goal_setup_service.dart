@@ -7,6 +7,7 @@ import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_service.dart';
 import 'package:lotti/features/agents/service/agent_service.dart';
@@ -38,6 +39,7 @@ class GoalSetupService {
     required this._promises,
     required this._persistence,
     required this._knowledge,
+    required this._journalDb,
   });
 
   final AgentService _agents;
@@ -49,6 +51,7 @@ class GoalSetupService {
   final GoalPromiseService _promises;
   final PersistenceLogic _persistence;
   final AgentKnowledgeService _knowledge;
+  final JournalDb _journalDb;
 
   static const _uuid = Uuid();
 
@@ -83,21 +86,24 @@ class GoalSetupService {
       final counted = <GoalCriterion>[];
       if (proposal.hasRoutine) {
         final habitId = _id(sessionId, 'routine');
-        final now = clock.now();
-        await _persistence.upsertEntityDefinition(
-          HabitDefinition(
-            id: habitId,
-            name: proposal.routine,
-            description: '',
-            createdAt: now,
-            updatedAt: now,
-            vectorClock: null,
-            habitSchedule: const HabitSchedule.daily(requiredCompletions: 1),
-            active: true,
-            private: false,
-            isMedicine: proposal.routineIsMedicine,
-          ),
-        );
+        // One an earlier try left behind may have been edited since.
+        if (await _journalDb.getHabitByIdForIntegrity(habitId) == null) {
+          final now = clock.now();
+          await _persistence.upsertEntityDefinition(
+            HabitDefinition(
+              id: habitId,
+              name: proposal.routine,
+              description: '',
+              createdAt: now,
+              updatedAt: now,
+              vectorClock: null,
+              habitSchedule: const HabitSchedule.daily(requiredCompletions: 1),
+              active: true,
+              private: false,
+              isMedicine: proposal.routineIsMedicine,
+            ),
+          );
+        }
         counted.add(
           GoalCriterion.habit(
             criterionId: 'routine',

@@ -29,8 +29,18 @@ extension SyncEventProcessorDefinitionHandlers on SyncEventProcessor {
   Future<void> _applyEntityDefinition({
     required SyncEntityDefinition msg,
     required JournalDb journalDb,
+    AfterCommitSink? afterCommit,
   }) async {
     final entityDefinition = msg.entityDefinition;
+    final newMedicine = switch (entityDefinition) {
+      final HabitDefinition habit
+          when habit.isMedicine &&
+              (await journalDb.getHabitByIdForIntegrity(habit.id))
+                      ?.isMedicine ==
+                  false =>
+        habit,
+      _ => null,
+    };
     final measurable = entityDefinition is MeasurableDataType
         ? entityDefinition
         : null;
@@ -88,6 +98,17 @@ extension SyncEventProcessorDefinitionHandlers on SyncEventProcessor {
         {entityDefinition.id, typeNotification},
         fromSync: true,
       );
+      final effects = _notificationPreferenceEffects;
+      if (newMedicine != null && effects != null) {
+        Future<void> rearm() =>
+            effects(journalDb).rearmMedicineReminder(newMedicine);
+        // A platform call: not inside a transaction that holds the writer.
+        if (afterCommit != null) {
+          afterCommit(rearm);
+        } else {
+          await rearm();
+        }
+      }
     }
     // A label's name is part of a task's embedded text.
     await _notifyEmbeddingDependency(

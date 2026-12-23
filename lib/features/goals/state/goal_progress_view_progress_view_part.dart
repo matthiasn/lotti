@@ -9,6 +9,14 @@ Future<GoalProgressView?> _progressView(
   // Guard the computation itself, including that interval between generations.
   var disposed = false;
   ref.onDispose(() => disposed = true);
+  // A habit's name and whether it is a medicine come from its definition.
+  final definitions = ref
+      .read(maybeUpdateNotificationsProvider)
+      ?.updateStream
+      .listen((ids) {
+        if (ids.contains(habitsNotification)) ref.invalidateSelf();
+      });
+  ref.onDispose(() => definitions?.cancel());
   final health = await ref.watch(goalAgentHealthProvider(agentId).future);
   // A dependency may complete after navigation or a reload disposed this
   // computation. Never register a timer or read another provider in that case.

@@ -9515,7 +9515,7 @@ class AppLocalizationsNl extends AppLocalizations {
       other: '$count dagen',
       one: '1 dag',
     );
-    return 'Tot nu toe $_temp0 met metingen. Een paar meer geven een eerlijk gemiddelde.';
+    return 'Tot nu toe $_temp0 met metingen. Metingen op nog een paar dagen geven een eerlijk gemiddelde.';
   }
 
   @override
@@ -10208,6 +10208,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get habitMedicineLabel => 'Dit is een medicijn';
+
+  @override
+  String habitMedicineLateBody(String day) {
+    return 'Telt voor $day. Open Lotti om te zien waar het om gaat.';
+  }
 
   @override
   String get habitMedicineOpenToday => 'Vandaag niet vastgelegd';

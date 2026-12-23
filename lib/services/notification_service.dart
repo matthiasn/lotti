@@ -637,6 +637,9 @@ class NotificationService {
         // route, and the page is where the day's completions are recorded.
         deepLink: '/habits',
       );
+    } else {
+      // The alert time was taken away: so is the alarm armed for it.
+      await cancelNotification(habitDefinition.id.hashCode);
     }
   }
 

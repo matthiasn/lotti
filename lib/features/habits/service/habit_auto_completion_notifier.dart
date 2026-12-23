@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:intl/intl.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/habits/service/habit_auto_completion_service.dart';
 import 'package:lotti/features/notifications/repository/notification_repository.dart';
 import 'package:lotti/l10n/app_localizations.dart';
@@ -24,6 +25,7 @@ class HabitAutoCompletionNotifier {
     required this._service,
     required this._notifications,
     required this._logger,
+    required this._habitById,
     AppLocalizations Function()? messages,
     this.groupingWindow = const Duration(seconds: 3),
   }) : _messages = messages ?? deviceMessages;
@@ -31,6 +33,9 @@ class HabitAutoCompletionNotifier {
   final HabitAutoCompletionService _service;
   final NotificationRepository _notifications;
   final DomainLogger _logger;
+
+  /// The habit as it is now; a completion carries it as it was.
+  final HabitDefinition? Function(String id) _habitById;
   final AppLocalizations Function() _messages;
 
   /// How long after the first completion of a batch to wait for more.
@@ -118,7 +123,10 @@ class HabitAutoCompletionNotifier {
     final String title;
     final String body;
     // Anyone can read a lock screen: a medicine is counted, never named.
-    final named = group.where((completion) => !completion.habit.isMedicine);
+    final named = group.where(
+      (completion) =>
+          !(_habitById(completion.habit.id) ?? completion.habit).isMedicine,
+    );
     if (group.length == 1 && named.isNotEmpty) {
       final only = group.single;
       final signal = only.entry.data.autoCompleteReason ?? '';
@@ -132,7 +140,9 @@ class HabitAutoCompletionNotifier {
     } else {
       title = messages.habitAutoCompletedGroupTitle(group.length);
       body = named.isEmpty
-          ? messages.habitMedicineReminderBody
+          ? group.first.isLate(now)
+                ? messages.habitMedicineLateBody(DateFormat.EEEE().format(day))
+                : messages.habitMedicineReminderBody
           : named.map((completion) => completion.habit.name).join(', ');
     }
     await _notifications.createHabitAutoCompletion(

@@ -46,10 +46,17 @@ class _BloodPressureDimensionCard extends StatelessWidget {
               '${formatGoalAggregate(number, _metricDisplayValue(metrics.diastolic, diastolic))}'
               '$unitSuffix'
         : '—';
-    final verdict =
-        goalReadingRank(systolicVerdict) >= goalReadingRank(diastolicVerdict)
-        ? systolicVerdict
-        : diastolicVerdict;
+    final (
+      judged,
+      verdict,
+    ) = goalReadingRank(systolicVerdict) >= goalReadingRank(diastolicVerdict)
+        ? (metrics.systolic, systolicVerdict)
+        : (metrics.diastolic, diastolicVerdict);
+    // The pair rests on no more days than the half with fewer.
+    final readingDays = [
+      metrics.systolic.readingDays,
+      metrics.diastolic.readingDays,
+    ].where((days) => days > 0).fold(judged.readingDays, math.min);
     String pair(num upper, num lower) =>
         '${formatGoalAggregate(number, upper, against: metrics.systolic.target)}'
         ' / '
@@ -73,7 +80,7 @@ class _BloodPressureDimensionCard extends StatelessWidget {
                 : '$goalAverageSymbol $average',
             averageColor: tokens.colors.text.mediumEmphasis,
             verdict: hasData && !onTargetToday
-                ? _readingVerdict(context, metrics.systolic, verdict)
+                ? _readingVerdict(context, judged, verdict)
                 : null,
             onTargetToday: onTargetToday,
           ),
@@ -136,8 +143,9 @@ class _BloodPressureDimensionCard extends StatelessWidget {
             _DimensionSummaryNote(
               text: _readingSentence(
                 context,
-                metrics.systolic,
+                judged,
                 verdict: verdict,
+                readingDays: readingDays,
                 average: pair(systolic.current, diastolic.current),
                 target: pair(
                   metrics.systolic.target,
@@ -195,14 +203,16 @@ String _readingSentence(
   required GoalReadingVerdict verdict,
   required String average,
   required String target,
+  int? readingDays,
 }) {
   final messages = context.messages;
+  final days = readingDays ?? metric.readingDays;
   final last = metric.latestReading?.recordedAt;
   if (verdict == GoalReadingVerdict.none && last != null) {
     final locale = Localizations.localeOf(context).toLanguageTag();
     return messages.goalReadingNone(DateFormat.MMMMd(locale).format(last));
   }
-  if (!_hasAverage(verdict)) return messages.goalReadingFew(metric.readingDays);
+  if (!_hasAverage(verdict)) return messages.goalReadingFew(days);
   final sign = switch (metric.direction) {
     GoalDirection.atLeast => '≥',
     GoalDirection.atMost => '≤',
@@ -210,7 +220,7 @@ String _readingSentence(
   final unit = metric.unitName;
   return messages.goalReadingAverage(
     _valueWithUnit(average, unit),
-    metric.readingDays,
+    days,
     '$sign ${_valueWithUnit(target, unit)}',
   );
 }

@@ -17,6 +17,8 @@ import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_measurable_capture_state.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/providers/service_providers.dart' show journalDbProvider;
+import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -1142,6 +1144,10 @@ void main() {
   test('provider reads the active spec, resolves habit names and preserves the '
       'fixed evaluation date', () async {
     final reference = DateTime(2026, 8, 11, 14);
+    final updates = StreamController<Set<String>>.broadcast();
+    addTearDown(updates.close);
+    final notifications = MockUpdateNotifications();
+    when(() => notifications.updateStream).thenAnswer((_) => updates.stream);
     final db = MockJournalDb();
     when(
       () => db.getHabitCompletionsByHabitId(
@@ -1188,6 +1194,7 @@ void main() {
     ) as GoalSpecVersionEntity;
     final container = ProviderContainer(
       overrides: withServiceOverrides([
+        maybeUpdateNotificationsProvider.overrideWithValue(notifications),
         journalDbProvider.overrideWithValue(db),
         goalAgentHealthProvider('goal-1').overrideWith(
           (ref) async => (
@@ -1215,6 +1222,22 @@ void main() {
     expect(view?.habits.single.isMedicine, isTrue);
     expect(view?.habits.single.days, hasLength(7));
     verify(() => db.getHabitById(habitFlossing.id)).called(1);
+
+    // Its mark is taken off, here or on another device: an open page follows.
+    final open = container.listen(
+      goalAgentProgressViewProvider('goal-1'),
+      (_, _) {},
+    );
+    addTearDown(open.close);
+    when(
+      () => db.getHabitById(habitFlossing.id),
+    ).thenAnswer((_) async => habitFlossing);
+    updates.add({'another-token'});
+    await pumpEventQueue();
+    expect(open.read().value?.habits.single.isMedicine, isTrue);
+    updates.add({habitFlossing.id, habitsNotification});
+    await pumpEventQueue();
+    expect(open.read().value?.habits.single.isMedicine, isFalse);
   });
 
   test(

@@ -9507,7 +9507,7 @@ class AppLocalizationsSv extends AppLocalizations {
       other: '$count dagar',
       one: '1 dag',
     );
-    return 'Hittills $_temp0 med mätningar. Några till ger ett rättvist genomsnitt.';
+    return 'Hittills $_temp0 med mätningar. Mätningar på några dagar till ger ett rättvist genomsnitt.';
   }
 
   @override
@@ -10200,6 +10200,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get habitMedicineLabel => 'Det här är en medicin';
+
+  @override
+  String habitMedicineLateBody(String day) {
+    return 'Räknas för $day. Öppna Lotti för att se vad den gäller.';
+  }
 
   @override
   String get habitMedicineOpenToday => 'Inte registrerad i dag';

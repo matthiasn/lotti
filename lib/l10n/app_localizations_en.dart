@@ -9453,7 +9453,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count days',
       one: '1 day',
     );
-    return '$_temp0 of readings so far. A few more make a fair average.';
+    return '$_temp0 of readings so far. Readings on a few more days make a fair average.';
   }
 
   @override
@@ -10143,6 +10143,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitMedicineLabel => 'This is a medicine';
+
+  @override
+  String habitMedicineLateBody(String day) {
+    return 'Counted for $day. Open Lotti to see what it is for.';
+  }
 
   @override
   String get habitMedicineOpenToday => 'Not recorded today';

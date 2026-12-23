@@ -128,6 +128,7 @@ final Provider<GoalSetupService?> goalSetupServiceProvider =
         promises: promises,
         persistence: ref.read(persistenceLogicProvider),
         knowledge: ref.watch(agentKnowledgeServiceProvider),
+        journalDb: ref.read(journalDbProvider),
       );
     }, name: 'goalSetupServiceProvider');
 

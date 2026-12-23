@@ -352,7 +352,11 @@ setup.
   shows none.
 - **Not named outside the app**: the reminder reads "A reminder from you", and
   the auto-completion notice does not name it, since anyone can read a lock
-  screen.
+  screen. The notice asks for the habit as it is when it is written, not as it
+  was when it was checked off. An alarm already armed with the name is replaced
+  on save, and on a peer when the mark arrives by sync
+  (`NotificationPreferenceEffects.rearmMedicineReminder`). A habit saved without
+  an alert time loses its alarm.
 
 Read outcome labels through `habitOutcomeLabel`, never from the message catalog
 directly, or a medicine is called missed.

@@ -19,6 +19,11 @@ bool goalInFirstWeek({
   return GoalWindow.dayUtc(now).difference(first).inDays < goalFirstWeekDays;
 }
 
+/// Whether a goal's [targetDate] lies before the day of [now].
+bool goalTargetDatePassed(DateTime? targetDate, DateTime now) =>
+    targetDate != null &&
+    GoalWindow.dayUtc(now).isAfter(GoalWindow.dayUtc(targetDate));
+
 /// Deterministic derivation of [GoalTrackStatus] from evaluator output.
 ///
 /// The classification is policy, not model judgment (ADR 0054): every device

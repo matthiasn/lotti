@@ -3,13 +3,20 @@ import 'package:lotti/features/goals/evaluation/goal_evaluation.dart';
 import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
 import 'package:lotti/features/goals/logic/goal_aggregate_rounding.dart';
 
+const _saidApart =
+    'Say them on their own: the average, the target and the days it rests '
+    'on. few or none only asks for more readings. Never explain a reading by '
+    'one habit or by medicine.';
+
 /// How the coach says a measurement that the status leaves out.
 const goalMeasurementPolicy =
-    'trackStatus is about what the user does and leaves these out. Say '
-    'them on their own: the average, the target and the days it rests '
-    'on. offTarget while onTrack is not a failure of the user, and few '
-    'or none only asks for more readings. Never explain a reading by one '
-    'habit or by medicine.';
+    'trackStatus is about what the user does and leaves these out. '
+    '$_saidApart offTarget while onTrack is not a failure of the user.';
+
+/// The same once the target date has passed and the status counts them.
+const goalMeasurementFinalPolicy =
+    'The target date has passed, so trackStatus counts these too. '
+    '$_saidApart';
 
 /// The `measurements` FACTS section: what the readings of a goal say that its
 /// status leaves out (ADR 0208), or null for a goal without any.
@@ -20,6 +27,7 @@ Map<String, Object?>? goalMeasurementFacts({
   required GoalCriterion criteria,
   required GoalEvaluation evaluation,
   required DateTime reference,
+  required bool targetDatePassed,
 }) {
   final judged = _metrics(goalActionPart(criteria)).toSet();
   final apart = [
@@ -28,7 +36,9 @@ Map<String, Object?>? goalMeasurementFacts({
   ];
   if (apart.isEmpty) return null;
   return {
-    'policy': goalMeasurementPolicy,
+    'policy': targetDatePassed
+        ? goalMeasurementFinalPolicy
+        : goalMeasurementPolicy,
     'readings': [
       for (final metric in apart)
         if (evaluation.results[metric.criterionId] case final result?)

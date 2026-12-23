@@ -496,6 +496,7 @@ Future<void> registerSingletons({
         service: getIt<HabitAutoCompletionService>(),
         notifications: getIt<NotificationRepository>(),
         logger: domainLogger,
+        habitById: getIt<EntitiesCacheService>().getHabitById,
       )..start(),
     )
     ..registerSingleton<ImagePathMigrationService>(

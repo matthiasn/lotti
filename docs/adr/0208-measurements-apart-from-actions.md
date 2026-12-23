@@ -41,7 +41,8 @@ same streak, "Missed" and "Mark done" as a habit.
    editor or by the guided setup, where the user sees it and can change it. It is
    *Taken* or *Skipped*, never missed. It has no streak and no days to recover.
    Reminders and automatic check-offs do not name it, since anyone can read a
-   lock screen. The coach may not suggest changing or making up a dose.
+   lock screen. A device that learns of the mark by sync replaces the reminder it
+   already holds. The coach may not suggest changing or making up a dose.
 
 ## Consequences
 

@@ -157,14 +157,15 @@ String buildComplexHealthFacts({
     required String criterionId,
     required int actual,
     required int target,
-    int? daysToRecover,
+    bool isMedicine = false,
   }) => {
     'criterionId': criterionId,
     'actual': actual,
     'target': target,
     'satisfied': actual >= target,
     'sampleCount': actual,
-    'daysToRecover': daysToRecover ?? (actual >= target ? 0 : target - actual),
+    // A dose is never made up.
+    if (!isMedicine) 'daysToRecover': actual >= target ? 0 : target - actual,
     if (actual >= target) 'bufferDays': 0,
   };
 
@@ -288,19 +289,19 @@ String buildComplexHealthFacts({
         ],
       },
     },
-    // Without the days the catalog's lagging case must not name: which dose
-    // was missed is not something its FACTS claim.
-    if (!bpMedsBehind)
-      'habitDays': {
-        'habit-bp-meds': {
-          'title': 'BP meds',
-          'medicine': goalMedicinePolicy,
-          'days': {
+    'habitDays': {
+      'habit-bp-meds': {
+        'title': 'BP meds',
+        'medicine': goalMedicinePolicy,
+        // The lagging case leaves its days out: which dose was missed is not
+        // something its FACTS claim.
+        'days': {
+          if (!bpMedsBehind)
             for (var day = 13; day >= 10; day--)
               '2026-08-$day': GoalHabitDayStatus.done,
-          },
         },
       },
+    },
     'evaluation': {
       'referenceIsCurrentDay': true,
       'todayGuidance': {
@@ -319,8 +320,7 @@ String buildComplexHealthFacts({
           criterionId: 'habit-bp-meds',
           actual: medsActual,
           target: 7,
-          // One more successful day brings the rolling week back to 7/7.
-          daysToRecover: bpMedsBehind ? 1 : 0,
+          isMedicine: true,
         ),
         habitResult(criterionId: 'habit-weigh', actual: 3, target: 3),
         metricResult(

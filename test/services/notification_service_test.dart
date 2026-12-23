@@ -1567,14 +1567,19 @@ void main() {
       },
     );
 
-    test('a habit without an alert time reads no preference', () async {
+    test('a habit without an alert time reads no preference and loses the '
+        'alarm it had', () async {
+      _usePlatform(TargetPlatform.macOS);
       final service = await buildHabitService();
+      channel.calls.clear();
 
       await service.scheduleHabitNotification(
         habit(schedule: const HabitSchedule.daily(requiredCompletions: 1)),
       );
 
       verifyNever(() => sharedDb.getConfigFlag(notifyHabitRemindersFlag));
+      expect(channel.methods, ['cancel']);
+      expect(channel.calls.single.arguments, 'habit-1'.hashCode);
       verifyNever(
         () => delegate.scheduleNotification(
           title: any(named: 'title'),

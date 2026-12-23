@@ -9668,7 +9668,7 @@ class AppLocalizationsRo extends AppLocalizations {
       few: '$count zile',
       one: '1 zi',
     );
-    return '$_temp0 cu măsurători până acum. Încă vreo câteva dau o medie corectă.';
+    return '$_temp0 cu măsurători până acum. Măsurători în încă vreo câteva zile dau o medie corectă.';
   }
 
   @override
@@ -10374,6 +10374,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get habitMedicineLabel => 'Este un medicament';
+
+  @override
+  String habitMedicineLateBody(String day) {
+    return 'Contează pentru $day. Deschideți Lotti pentru a vedea despre ce este vorba.';
+  }
 
   @override
   String get habitMedicineOpenToday => 'Neînregistrat astăzi';

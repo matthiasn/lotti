@@ -392,4 +392,81 @@ void main() {
 
     verifyRecorded();
   });
+
+  group('a habit marked as a medicine on a peer', () {
+    late MockNotificationPreferenceEffects effects;
+    final medicine = habitFlossing.copyWith(isMedicine: true);
+
+    void stored(HabitDefinition? habit) => when(
+      () => journalDb.getHabitByIdForIntegrity(medicine.id),
+    ).thenAnswer((_) async => habit);
+
+    Future<void> process(
+      HabitDefinition incoming, {
+      int linesAffected = 1,
+      void Function(Future<void> Function())? afterCommit,
+    }) async {
+      journalAnswers(linesAffected);
+      receive(incoming);
+      final prepared = await processor.prepare(envelope: event);
+      await processor.apply(
+        prepared: prepared!,
+        journalDb: journalDb,
+        afterCommit: afterCommit,
+      );
+    }
+
+    setUp(() {
+      effects = MockNotificationPreferenceEffects();
+      when(
+        () => effects.rearmMedicineReminder(any()),
+      ).thenAnswer((_) async {});
+      processor = SyncEventProcessor(
+        loggingService: loggingService,
+        updateNotifications: updateNotifications,
+        aiConfigRepository: aiConfigRepository,
+        savedTaskFiltersRepository: savedTaskFiltersRepository,
+        settingsDb: settingsDb,
+        journalEntityLoader: journalEntityLoader,
+        sequenceLogService: sequenceLog,
+        notificationPreferenceEffects: (_) => effects,
+      )..definitionClockStamper = stamper;
+    });
+
+    test("replaces this device's alarm, which still names it", () async {
+      stored(habitFlossing);
+      await process(medicine);
+
+      final rearmed =
+          verify(
+                () => effects.rearmMedicineReminder(captureAny()),
+              ).captured.single
+              as HabitDefinition;
+      expect(rearmed.id, medicine.id);
+      expect(rearmed.isMedicine, isTrue);
+    });
+
+    test('waits for the commit when there is one', () async {
+      stored(habitFlossing);
+      final deferred = <Future<void> Function()>[];
+      await process(medicine, afterCommit: deferred.add);
+
+      verifyNever(() => effects.rearmMedicineReminder(any()));
+      await deferred.single();
+      verify(() => effects.rearmMedicineReminder(any())).called(1);
+    });
+
+    test('leaves the alarm alone when nothing about that changed', () async {
+      stored(medicine);
+      await process(medicine);
+      stored(null);
+      await process(medicine);
+      stored(habitFlossing);
+      await process(habitFlossing);
+      // The journal kept its own, newer copy.
+      await process(medicine, linesAffected: 0);
+
+      verifyNever(() => effects.rearmMedicineReminder(any()));
+    });
+  });
 }

@@ -9604,7 +9604,7 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$count días',
       one: '1 día',
     );
-    return '$_temp0 con mediciones hasta ahora. Unas cuantas más dan una media justa.';
+    return '$_temp0 con mediciones hasta ahora. Con mediciones en algunos días más, la media será justa.';
   }
 
   @override
@@ -10305,6 +10305,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get habitMedicineLabel => 'Es un medicamento';
+
+  @override
+  String habitMedicineLateBody(String day) {
+    return 'Cuenta para el $day. Abre Lotti para ver de qué se trata.';
+  }
 
   @override
   String get habitMedicineOpenToday => 'Sin registrar hoy';

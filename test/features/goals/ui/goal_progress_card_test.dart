@@ -4630,9 +4630,34 @@ void main() {
       expect(find.textContaining('Ø'), findsNothing);
       expect(find.text('Not enough data'), findsOneWidget);
       expect(
-        find.text('1 day of readings so far. A few more make a fair average.'),
+        find.text(
+          '1 day of readings so far. Readings on a few more days make a fair '
+          'average.',
+        ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a pair rests on the days of the half with fewer', (
+      tester,
+    ) async {
+      await pump(tester, [
+        reading(systolic, 128, 130, GoalReadingVerdict.onTarget),
+        reading(diastolic, 79, 80, GoalReadingVerdict.few, readingDays: 1),
+      ]);
+      expect(find.textContaining('1 day of readings so far'), findsOneWidget);
+
+      await pump(tester, [
+        reading(systolic, 128, 130, GoalReadingVerdict.onTarget),
+        reading(
+          diastolic,
+          84,
+          80,
+          GoalReadingVerdict.offTarget,
+          readingDays: 5,
+        ),
+      ]);
+      expect(find.textContaining('from 5 days of readings'), findsOneWidget);
     });
 
     testWidgets('no reading in the window is no "On track": the last one is '

@@ -35,7 +35,10 @@ void main() {
     direction: GoalDirection.atMost,
   );
 
-  Map<String, Object?>? facts(GoalCriterion criteria) => goalMeasurementFacts(
+  Map<String, Object?>? facts(
+    GoalCriterion criteria, {
+    bool targetDatePassed = false,
+  }) => goalMeasurementFacts(
     criteria: criteria,
     evaluation: const GoalProgressEvaluator().evaluate(
       criteria,
@@ -50,6 +53,7 @@ void main() {
       reference,
     ),
     reference: reference,
+    targetDatePassed: targetDatePassed,
   );
 
   test('each measurement the status leaves out says its average, its target '
@@ -87,6 +91,20 @@ void main() {
         'windowDaysSoFar': 7,
       },
     ]);
+  });
+
+  test('once the target date has passed the status counts them, and the '
+      'policy says so', () {
+    final section = facts(
+      const GoalCriterion.allOf(
+        criterionId: 'root',
+        criteria: [tablet, pressure],
+      ),
+      targetDatePassed: true,
+    )!;
+
+    expect(section['policy'], contains('counts these too'));
+    expect(section['policy'], isNot(contains('leaves these out')));
   });
 
   test('a goal without one, or judged on it, has no such section', () {

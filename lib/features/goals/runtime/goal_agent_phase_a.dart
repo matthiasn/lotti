@@ -636,7 +636,6 @@ class GoalAgentPhaseA {
       versionId: version.id,
     );
     final priors = await _priorRegisterRows(agentId, now, version.id);
-    final targetDate = version.targetDate;
     final identity = await _repository.getEntity(agentId);
     final justStarted =
         identity is AgentIdentityEntity &&
@@ -655,9 +654,7 @@ class GoalAgentPhaseA {
           if (row.trackStatus == GoalTrackStatus.onTrack) 1 else row.attainment,
       ],
       justStarted: justStarted,
-      targetDatePassed:
-          targetDate != null &&
-          GoalWindow.dayUtc(now).isAfter(GoalWindow.dayUtc(targetDate)),
+      targetDatePassed: goalTargetDatePassed(version.targetDate, now),
     );
 
     // The transition compares against the LAST PERSISTED status — today's
