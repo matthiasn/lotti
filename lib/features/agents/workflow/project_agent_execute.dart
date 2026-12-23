@@ -163,8 +163,9 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
     // 6c2. What a finished project is remembered by.
     final howItWent = await _contextBuilder.buildFinishedContext(projectEntity);
 
-    // The log keeps whatever it once captured, and the agent's own notes and
-    // its last report were written from it. A story that others may read is told without them.
+    // The log keeps whatever it once captured, and the agent's own notes, its
+    // last report and its proposals were written from it. A story that others
+    // may read is told without them.
     final withholdsPast =
         projectEntity is ProjectEntry &&
         isFinishedProject(projectEntity.data.status) &&
@@ -191,7 +192,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       linkedTasksContext: directory.json,
       finishedContext: howItWent,
       triggerTokens: triggerTokens,
-      ledger: ledger,
+      ledger: withholdsPast ? const ProposalLedger.empty() : ledger,
       // Only attach the compacted log when the read actually flips; the
       // legacy sections render otherwise — the project's entries among them,
       // as a task agent's legacy context carries its log entries.
@@ -265,7 +266,8 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
           project: (project) => project.data.status,
           orElse: () => null,
         ),
-        retractionService: retractionService,
+        // Its answers quote the proposals.
+        retractionService: withholdsPast ? null : retractionService,
         // The project's captured entries and the agent's notes, with
         // everything a fold has taken out of the prompt.
         memoryRecall: withholdsPast
@@ -278,7 +280,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       );
 
       final tools = _buildToolDefinitions(
-        hasOpenProposals: ledger.open.isNotEmpty,
+        hasOpenProposals: ledger.open.isNotEmpty && !withholdsPast,
         hasFoldedHistory: memoryView.activeSummaryId != null && !withholdsPast,
       );
       final inferenceRepo = CloudInferenceWrapper(
@@ -312,34 +314,54 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       // 9. Run the conversation.
       preparationTimer.stop();
       conversationTimer.start();
-      InferenceUsage? usage;
-      try {
-        usage = await conversationRepository.sendMessage(
-          conversationId: conversationId,
-          message: userMessage,
-          model: modelId,
-          provider: provider,
-          inferenceRepo: inferenceRepo,
-          tools: tools,
-          temperature: 0.3,
-          strategy: strategy,
-          consumptionAgentId: recordConsumption ? agentId : null,
-          consumptionTaskId: recordConsumption ? projectId : null,
-          consumptionCategoryId: recordConsumption
-              ? projectEntity.categoryId
-              : null,
-          consumptionWakeRunKey: recordConsumption ? runKey : null,
-          consumptionThreadId: recordConsumption ? threadId : null,
-          rethrowInferenceErrors: true,
-        );
-      } catch (e, stackTrace) {
-        // The report is there already; only its episode was still asked for.
-        if (!strategy.askedForEpisode) rethrow;
-        logError(
-          'the turn for a lost episode failed — keeping the report',
-          error: e,
-          stackTrace: stackTrace,
-        );
+      Future<InferenceUsage?> send(
+        String message,
+        List<Tool> tools, {
+        int? turnBudget,
+      }) => conversationRepository.sendMessage(
+        conversationId: conversationId,
+        message: message,
+        model: modelId,
+        provider: provider,
+        inferenceRepo: inferenceRepo,
+        tools: tools,
+        temperature: 0.3,
+        strategy: strategy,
+        consumptionAgentId: recordConsumption ? agentId : null,
+        consumptionTaskId: recordConsumption ? projectId : null,
+        consumptionCategoryId: recordConsumption
+            ? projectEntity.categoryId
+            : null,
+        consumptionWakeRunKey: recordConsumption ? runKey : null,
+        consumptionThreadId: recordConsumption ? threadId : null,
+        rethrowInferenceErrors: true,
+        turnBudget: turnBudget,
+      );
+
+      var usage = await send(userMessage, tools);
+
+      // The report has no episode, which the one before had.
+      if (strategy.lostEpisode) {
+        try {
+          final asked = await send(
+            episodeMissingPrompt,
+            [
+              for (final tool in tools)
+                if (tool.function.name ==
+                    ProjectAgentToolNames.updateProjectReport)
+                  tool,
+            ],
+            // Its own turn: the report before it may have used every one.
+            turnBudget: 1,
+          );
+          usage = InferenceUsage.sumCalls([usage, asked]);
+        } catch (e, stackTrace) {
+          logError(
+            'the request for a lost episode failed — keeping the report',
+            error: e,
+            stackTrace: stackTrace,
+          );
+        }
       }
 
       conversationTimer.stop();

@@ -5,7 +5,6 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/agents/tools/event_language_handler.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
-import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/event_agent_strategy.dart';
 import 'package:lotti/features/agents/workflow/event_duration_evidence.dart';
 import 'package:lotti/features/agents/workflow/event_people_directory.dart';
@@ -249,27 +248,23 @@ void main() {
       ),
     ).captured.cast<String>();
 
-    test('asks once for an episode the recap before had', () async {
+    test('knows an episode was lost that the recap before had', () async {
       final strategy = telling(tookPlace: true, hadEpisode: true);
+      expect(strategy.lostEpisode, isFalse);
       await report(strategy);
       expect(answers(), ['Recap updated successfully.']);
       expect(strategy.extractReportContent(), 'c');
-      // It gets one more turn for it, and no other when it stays without.
-      expect(strategy.getContinuationPrompt(mockManager), episodeMissingPrompt);
-      await report(strategy);
+      expect(strategy.lostEpisode, isTrue);
       expect(strategy.getContinuationPrompt(mockManager), isNull);
       await report(strategy, 'A Saturday in March.');
       expect(strategy.extractReportEpisode(), 'A Saturday in March.');
-      expect(strategy.getContinuationPrompt(mockManager), isNull);
+      expect(strategy.lostEpisode, isFalse);
     });
 
-    test('asks for no episode that is there or never was', () async {
-      final kept = telling(tookPlace: true, hadEpisode: true);
-      await report(kept, 'A Saturday in March.');
-      expect(kept.getContinuationPrompt(mockManager), isNull);
+    test('loses no episode that never was', () async {
       final first = telling(tookPlace: true, hadEpisode: false);
       await report(first);
-      expect(first.getContinuationPrompt(mockManager), isNull);
+      expect(first.lostEpisode, isFalse);
     });
 
     test('an event that did not take place has no episode', () async {
@@ -278,7 +273,7 @@ void main() {
       expect(answers(), ['Recap updated successfully.']);
       expect(strategy.extractReportEpisode(), isNull);
       expect(strategy.extractReportContent(), 'c');
-      expect(strategy.getContinuationPrompt(mockManager), isNull);
+      expect(strategy.lostEpisode, isFalse);
     });
 
     for (final missing in EventAgentReportToolArgs.required) {

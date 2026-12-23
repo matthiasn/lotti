@@ -40,8 +40,9 @@ String? episodeFrom(Object? raw) {
 bool isFinishedProject(ProjectStatus? status) =>
     status is ProjectCompleted || status is ProjectArchived;
 
-/// Asks for the paragraph a report lost that the one before it had, in one more
-/// turn. The report is kept as it is; the model may pass it again, whole.
+/// Asks for the paragraph a report lost that the one before it had, in a request
+/// of its own once the run is over. The report is kept as it is, also when that
+/// fails; the model may pass it again, whole.
 const episodeMissingPrompt =
     'Saved, but without `episode`, which the report before had. Unless there '
     'is nothing left to tell, call this tool once more with all the same '

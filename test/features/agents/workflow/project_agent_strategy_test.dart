@@ -12,7 +12,6 @@ import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/service/suggestion_retraction_service.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/workflow/deferred_change_items.dart';
-import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/project_agent_strategy.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -174,48 +173,48 @@ void main() {
         }
       });
 
-      test('asks once for the episode the report before had, of a finished '
-          'project only', () async {
-        final at = DateTime(2026, 5, 20);
-        for (final (status, asked) in [
-          (ProjectStatus.completed(id: 's', createdAt: at, utcOffset: 0), true),
-          (ProjectStatus.active(id: 's', createdAt: at, utcOffset: 0), false),
-        ]) {
-          final strategy = ProjectAgentStrategy(
-            domainLogger: mockDomainLogger,
-            syncService: mockSyncService,
-            agentId: _agentId,
-            threadId: _threadId,
-            runKey: _runKey,
-            currentProjectStatus: status,
-            hadEpisode: true,
-          );
-          Future<void> report() => strategy.processToolCalls(
-            toolCalls: [
-              _makeToolCall(
-                name: ProjectAgentToolNames.updateProjectReport,
-                args: {
-                  'markdown': 'All good.',
-                  'tldr': 'Done.',
-                  'health_band': 'on_track',
-                  'health_rationale': 'Landed.',
-                },
-              ),
-            ],
-            manager: mockManager,
-          );
-          await report();
-          expect(
-            strategy.getContinuationPrompt(mockManager),
-            asked ? episodeMissingPrompt : isNull,
-            reason: '$status',
-          );
-          // Once: a report that stays without is taken as it is.
-          await report();
-          expect(strategy.getContinuationPrompt(mockManager), isNull);
-          expect(strategy.extractReportContent(), 'All good.');
-        }
-      });
+      test(
+        'knows the episode was lost that the report before had, of a finished '
+        'project only',
+        () async {
+          final at = DateTime(2026, 5, 20);
+          for (final (status, lost) in [
+            (
+              ProjectStatus.completed(id: 's', createdAt: at, utcOffset: 0),
+              true,
+            ),
+            (ProjectStatus.active(id: 's', createdAt: at, utcOffset: 0), false),
+          ]) {
+            final strategy = ProjectAgentStrategy(
+              domainLogger: mockDomainLogger,
+              syncService: mockSyncService,
+              agentId: _agentId,
+              threadId: _threadId,
+              runKey: _runKey,
+              currentProjectStatus: status,
+              hadEpisode: true,
+            );
+            Future<void> report() => strategy.processToolCalls(
+              toolCalls: [
+                _makeToolCall(
+                  name: ProjectAgentToolNames.updateProjectReport,
+                  args: {
+                    'markdown': 'All good.',
+                    'tldr': 'Done.',
+                    'health_band': 'on_track',
+                    'health_rationale': 'Landed.',
+                  },
+                ),
+              ],
+              manager: mockManager,
+            );
+            await report();
+            expect(strategy.lostEpisode, lost, reason: '$status');
+            expect(strategy.getContinuationPrompt(mockManager), isNull);
+            expect(strategy.extractReportContent(), 'All good.');
+          }
+        },
+      );
 
       test('oneLiner defaults to null when omitted', () async {
         final toolCalls = [

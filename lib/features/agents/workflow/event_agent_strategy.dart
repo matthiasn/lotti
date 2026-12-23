@@ -126,13 +126,10 @@ class EventAgentStrategy extends ConversationStrategy
   String? _reportTldr;
   String? _reportOneLiner;
   String? _reportEpisode;
-  bool _askedForEpisode = false;
-
-  /// Whether a turn was added after a valid report, only for its episode.
-  bool get askedForEpisode => _askedForEpisode;
-
-  /// Whether the report at hand lacks one that the report before had.
   bool _lostEpisode = false;
+
+  /// Whether the report at hand lacks an episode that the report before had.
+  bool get lostEpisode => _lostEpisode;
   String? _finalResponse;
   final _observations = <ObservationRecord>[];
   final _deferredItems = <Map<String, dynamic>>[];
@@ -252,10 +249,6 @@ class EventAgentStrategy extends ConversationStrategy
 
   @override
   String? getContinuationPrompt(ConversationManager manager) {
-    if (_lostEpisode && !_askedForEpisode) {
-      _askedForEpisode = true;
-      return episodeMissingPrompt;
-    }
     if (_reportContent != null) return null;
     return 'Continue. If you have finished the recap, call `update_report` '
         'with the full updated event recap.';

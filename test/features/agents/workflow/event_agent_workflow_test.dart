@@ -1135,91 +1135,95 @@ void main() {
       expect(reports.single.content, '# Forced\nrecovered.');
     });
 
-    for (final reported in [true, false]) {
-      test('a turn that fails ${reported ? 'after' : 'before'} the recap '
-          '${reported ? 'keeps it' : 'fails the wake'}', () async {
-        when(() => mockAgentRepository.getLatestReport(any(), any()))
-            .thenAnswer(
-              (_) async => AgentDomainEntity.agentReport(
-                id: 'before',
-                agentId: agentId,
-                scope: AgentReportScopes.current,
-                createdAt: DateTime(2026, 5, 20),
-                vectorClock: null,
-                content: 'the report before',
-                episode: 'A Friday in May.',
-              ) as AgentReportEntity,
-            );
-        stubReportPublishingRun();
-
-        mockConversationRepository.sendMessageDelegate =
-            ({
-              required conversationId,
-              required message,
-              required model,
-              required provider,
-              required inferenceRepo,
-              tools,
-              toolChoice,
-              temperature = 0.7,
-              strategy,
-            }) async {
-              if (reported) {
-                await strategy!.processToolCalls(
-                  toolCalls: [
-                    ToolCall(
-                      id: 'report',
-                      type: 'function',
-                      function: FunctionCall(
-                        name: EventAgentToolNames.updateReport,
-                        arguments: jsonEncode(const {
-                          'oneLiner': 'a',
-                          'tldr': 'b',
-                          'content': 'New.',
-                        }),
+    for (final (reported, answered) in [
+      (true, true),
+      (true, false),
+      (false, false),
+    ]) {
+      test(
+        reported
+            ? 'a report without its episode is asked for it once, and kept when that '
+                  '${answered ? 'brings none' : 'fails'}'
+            : 'a provider that fails before a report fails the wake',
+        () async {
+          when(() => mockAgentRepository.getLatestReport(any(), any()))
+              .thenAnswer(
+                (_) async => AgentDomainEntity.agentReport(
+                  id: 'before',
+                  agentId: agentId,
+                  scope: AgentReportScopes.current,
+                  createdAt: DateTime(2026, 5, 20),
+                  vectorClock: null,
+                  content: 'the report before',
+                  episode: 'A Friday in May.',
+                ) as AgentReportEntity,
+              );
+          stubReportPublishingRun();
+          final requests = <(String, int?)>[];
+          mockConversationRepository
+            ..maxDelegateCalls = 2
+            ..sendMessageDelegate =
+                ({
+                  required conversationId,
+                  required message,
+                  required model,
+                  required provider,
+                  required inferenceRepo,
+                  tools,
+                  toolChoice,
+                  temperature = 0.7,
+                  strategy,
+                }) async {
+                  requests.add((message, tools?.length));
+                  if (!reported || requests.length > 1 && !answered) {
+                    throw StateError('provider away');
+                  }
+                  await strategy!.processToolCalls(
+                    toolCalls: [
+                      ToolCall(
+                        id: 'report',
+                        type: 'function',
+                        function: FunctionCall(
+                          name: EventAgentToolNames.updateReport,
+                          arguments: jsonEncode(const {
+                            'oneLiner': 'a',
+                            'tldr': 'b',
+                            'content': 'New.',
+                          }),
+                        ),
                       ),
-                    ),
-                  ],
-                  manager: mockConversationManager,
-                );
-                // Its one more turn, which does not get through.
-                expect(
-                  strategy.getContinuationPrompt(mockConversationManager),
-                  episodeMissingPrompt,
-                );
-              }
-              throw StateError('provider away');
-            };
+                    ],
+                    manager: mockConversationManager,
+                  );
 
-        expect((await run()).success, reported);
-        // Nothing is sent again after a provider that failed.
-        expect(mockConversationRepository.turnBudgets, [null]);
-        final reports = verify(
-          () => mockSyncService.upsertEntity(captureAny()),
-        ).captured.whereType<AgentReportEntity>();
-        expect(
-          [for (final it in reports) it.content],
-          [if (reported) 'New.'],
-        );
-      });
-    }
+                  return const InferenceUsage(inputTokens: 5, outputTokens: 2);
+                };
 
-    test('leaves the forced recap a turn for an episode it lost', () async {
-      stubForcedRetryPublishing();
-      when(() => mockAgentRepository.getLatestReport(any(), any())).thenAnswer(
-        (_) async => AgentDomainEntity.agentReport(
-          id: 'before',
-          agentId: agentId,
-          scope: AgentReportScopes.current,
-          createdAt: DateTime(2026, 5, 20),
-          vectorClock: null,
-          content: 'Before.',
-          episode: 'A Friday in May.',
-        ) as AgentReportEntity,
+          expect((await run()).success, reported);
+          final saved = verify(() => mockSyncService.upsertEntity(captureAny()))
+              .captured;
+          final reports = saved.whereType<AgentReportEntity>();
+          expect(
+            [for (final it in reports) it.content],
+            [if (reported) 'New.'],
+          );
+          // The request has a turn of its own and the report tool alone.
+          expect(mockConversationRepository.turnBudgets, [
+            null,
+            if (reported) 1,
+          ]);
+          if (reported) expect(requests.last, (episodeMissingPrompt, 1));
+          // What the report cost counts, whatever became of the request.
+          expect(
+            [
+              for (final it in saved.whereType<WakeTokenUsageEntity>())
+                it.inputTokens,
+            ],
+            [if (reported && answered) 10 else if (reported) 5],
+          );
+        },
       );
-      expect((await run()).success, isTrue);
-      expect(mockConversationRepository.turnBudgets, [null, 2]);
-    });
+    }
 
     test('keeps the gate armed and counts a failure when even the retry '
         'produces no recap', () async {

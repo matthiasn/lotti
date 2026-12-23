@@ -35,7 +35,7 @@ the way.
 6. **It is only about what happened.** An event that lies ahead or was called off
    has none.
 7. **It is not lost by accident.** A report that leaves out the episode the last
-   one had is followed by one more turn that asks for it.
+   one had is followed by one more request that asks for it.
 
 ## Consequences
 

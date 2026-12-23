@@ -23,6 +23,7 @@ import 'package:lotti/features/agents/workflow/agent_report_embedding.dart';
 import 'package:lotti/features/agents/workflow/agent_template_context.dart';
 import 'package:lotti/features/agents/workflow/carrierless_attribution.dart';
 import 'package:lotti/features/agents/workflow/deferred_change_items.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/event_agent_context_builder.dart';
 import 'package:lotti/features/agents/workflow/event_agent_strategy.dart';
 import 'package:lotti/features/agents/workflow/event_duration_evidence.dart';
@@ -320,35 +321,31 @@ class EventAgentWorkflow with AgentErrorLogging {
       }
 
       // 6. Run the conversation.
-      InferenceUsage? usage;
-      try {
-        usage = await conversationRepository.sendMessage(
-          conversationId: conversationId,
-          message: userMessage,
-          model: modelId,
-          provider: provider,
-          inferenceRepo: inferenceRepo,
-          tools: tools,
-          temperature: 0.3,
-          strategy: strategy,
-          consumptionAgentId: recordConsumption ? agentId : null,
-          consumptionTaskId: recordConsumption ? eventId : null,
-          consumptionCategoryId: recordConsumption
-              ? eventEntity.meta.categoryId
-              : null,
-          consumptionWakeRunKey: recordConsumption ? runKey : null,
-          consumptionThreadId: recordConsumption ? threadId : null,
-          rethrowInferenceErrors: true,
-        );
-      } catch (e, stackTrace) {
-        // The report is there already; only its episode was still asked for.
-        if (!strategy.askedForEpisode) rethrow;
-        logError(
-          'the turn for a lost episode failed — keeping the report',
-          error: e,
-          stackTrace: stackTrace,
-        );
-      }
+      Future<InferenceUsage?> send(
+        String message,
+        List<Tool> tools, {
+        int? turnBudget,
+      }) => conversationRepository.sendMessage(
+        conversationId: conversationId,
+        message: message,
+        model: modelId,
+        provider: provider,
+        inferenceRepo: inferenceRepo,
+        tools: tools,
+        temperature: 0.3,
+        strategy: strategy,
+        consumptionAgentId: recordConsumption ? agentId : null,
+        consumptionTaskId: recordConsumption ? eventId : null,
+        consumptionCategoryId: recordConsumption
+            ? eventEntity.meta.categoryId
+            : null,
+        consumptionWakeRunKey: recordConsumption ? runKey : null,
+        consumptionThreadId: recordConsumption ? threadId : null,
+        rethrowInferenceErrors: true,
+        turnBudget: turnBudget,
+      );
+
+      var usage = await send(userMessage, tools);
 
       // 6b. Forced-report retry: if the model stopped without publishing a
       // recap, give it one more pass with `update_report` pinned. Without this,
@@ -370,6 +367,29 @@ class EventAgentWorkflow with AgentErrorLogging {
           consumptionThreadId: recordConsumption ? threadId : null,
         );
         usage = InferenceUsage.sumCalls([usage, retryUsage]);
+      }
+
+      // 6c. The recap has no episode, which the one before had.
+      if (strategy.lostEpisode) {
+        try {
+          final asked = await send(
+            episodeMissingPrompt,
+            [
+              for (final tool in tools)
+                if (tool.function.name == EventAgentToolNames.updateReport)
+                  tool,
+            ],
+            // Its own turn: the report before it may have used every one.
+            turnBudget: 1,
+          );
+          usage = InferenceUsage.sumCalls([usage, asked]);
+        } catch (e, stackTrace) {
+          logError(
+            'the request for a lost episode failed — keeping the report',
+            error: e,
+            stackTrace: stackTrace,
+          );
+        }
       }
 
       await persistWakeTokenUsage(
@@ -697,9 +717,8 @@ class EventAgentWorkflow with AgentErrorLogging {
         consumptionWakeRunKey: consumptionWakeRunKey,
         consumptionThreadId: consumptionThreadId,
         rethrowInferenceErrors: true,
-        // Its own turns: the recap before it may have used every one. The
-        // second is for an episode it left out.
-        turnBudget: strategy.hadEpisode ? 2 : 1,
+        // Its own turn: the recap before it may have used every one.
+        turnBudget: 1,
       );
     } catch (e, s) {
       logError(

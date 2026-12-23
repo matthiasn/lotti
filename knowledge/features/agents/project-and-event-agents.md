@@ -624,15 +624,16 @@ shows it on the opened card; no other page does.
   What the agent captured, noted and reported earlier may hold a private entry
   too. So a finished project that has one, shown or hidden, or had one that was
   taken off or deleted since, is told without its log, its observations, its
-  previous report and `search_memory` (`_mayRememberPrivate`): its open entries are
-  listed instead. Private entries that are hidden at the moment stay out of a
+  previous report, its proposals and `search_memory` (`_mayRememberPrivate`): its
+  open entries are listed instead. Private entries that are hidden at the moment stay out of a
   private project as well, as they do of everything a model reads.
 - **A finished project is told anew when one of its events changes**
   (`_finishedProjectsWithEvent`), or when an event is linked to it or taken off.
 - **An episode that would be lost is asked for once more.** When the last report
-  had one and the new one leaves it out, `getContinuationPrompt` keeps the
-  conversation open for one more turn (`episodeMissingPrompt`). What comes of
-  that stands either way: when the turn fails, the report is kept. A forced recap has a second turn for it.
+  had one and the new one leaves it out (`lostEpisode`), the workflow sends one
+  more request with the report tool alone (`episodeMissingPrompt`), with a turn of
+  its own. What comes of that stands either way: when it fails, the report is
+  kept.
 - **An event that lies ahead or was called off** has none.
 - **A report without one is accepted**, and nothing goes back to write the
   paragraph of an older event: it comes with the agent's next run.
