@@ -393,7 +393,8 @@ class _TunnelCardLayerState extends State<TunnelCardLayer> {
     widget.motion.cameraZ,
   );
 
-  void _lookAround() {
+  /// The memories of the years in sight.
+  (int, int) _around() {
     final moments = widget.scene.moments;
     final edges = widget.scene.yearEdges;
     final tau = widget.motion.tau;
@@ -401,20 +402,24 @@ class _TunnelCardLayerState extends State<TunnelCardLayer> {
     // The year the traveller is in, also where nothing of it is in sight.
     final near = from == to ? tau : math.min(tau, moments[from].tau);
     final far = from == to ? tau : math.max(tau, moments[to - 1].tau);
-    _here = (
+    return (
       tunnelMomentsBefore(moments, edges.lastWhere((it) => it <= near)),
       tunnelMomentsBefore(
         moments,
         edges.firstWhere((it) => it > far, orElse: () => double.infinity),
       ),
     );
-    _moments = moments.sublist(_here.$1, _here.$2);
+  }
+
+  void _lookAround() {
+    _here = _around();
+    _moments = widget.scene.moments.sublist(_here.$1, _here.$2);
   }
 
   /// Another year comes in sight long before one of its cards does.
   void _follow() {
-    final (from, to) = _inSight();
-    if (from == to || (from >= _here.$1 && to <= _here.$2)) return;
+    final (from, to) = _around();
+    if (from >= _here.$1 && to <= _here.$2) return;
     setState(_lookAround);
   }
 

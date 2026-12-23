@@ -127,6 +127,9 @@ class EventAgentStrategy extends ConversationStrategy
   String? _reportOneLiner;
   String? _reportEpisode;
   bool _askedForEpisode = false;
+
+  /// Whether the report at hand lacks one that the report before had.
+  bool _lostEpisode = false;
   String? _finalResponse;
   final _observations = <ObservationRecord>[];
   final _deferredItems = <Map<String, dynamic>>[];
@@ -246,6 +249,10 @@ class EventAgentStrategy extends ConversationStrategy
 
   @override
   String? getContinuationPrompt(ConversationManager manager) {
+    if (_lostEpisode && !_askedForEpisode) {
+      _askedForEpisode = true;
+      return episodeMissingPrompt;
+    }
     if (_reportContent != null) return null;
     return 'Continue. If you have finished the recap, call `update_report` '
         'with the full updated event recap.';
@@ -335,14 +342,11 @@ class EventAgentStrategy extends ConversationStrategy
         ? episodeFrom(args[EventAgentReportToolArgs.episode])
         : null;
 
-    final lostEpisode = hadEpisode && tookPlace && _reportEpisode == null;
+    _lostEpisode = hadEpisode && tookPlace && _reportEpisode == null;
     manager.addToolResponse(
       toolCallId: callId,
-      response: lostEpisode && !_askedForEpisode
-          ? episodeMissingReply
-          : 'Recap updated successfully.',
+      response: 'Recap updated successfully.',
     );
-    _askedForEpisode |= lostEpisode;
     await recordToolResultMessage(
       toolName: EventAgentToolNames.updateReport,
     );

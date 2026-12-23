@@ -27,11 +27,16 @@ void main() {
   late TunnelMotionController motion;
   late List<int> asked;
 
-  Future<void> pump(WidgetTester tester, {double width = 358}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    double width = 358,
+    double at = 0,
+  }) async {
     final year = _life();
     asked = [];
     motion = TunnelMotionController(vsync: tester)
-      ..setWeeks(year.weeks, edges: tunnelYearEdges(year));
+      ..setWeeks(year.weeks, edges: tunnelYearEdges(year))
+      ..jumpToWeek(at);
     addTearDown(motion.dispose);
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -99,6 +104,14 @@ void main() {
     motion.jumpToWeek(0);
     await tester.pumpAndSettle();
     expect(find.text('2026').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('start with the year the traveller is in already', (
+    tester,
+  ) async {
+    await pump(tester, width: 200, at: 500);
+    await tester.pump();
+    expect(find.text('2017').hitTestable(), findsOneWidget);
   });
 
   testWidgets('follow another traveller', (tester) async {

@@ -100,6 +100,9 @@ class ProjectAgentStrategy extends ConversationStrategy
   String? _reportOneLiner;
   String? _reportEpisode;
   bool _askedForEpisode = false;
+
+  /// Whether the report at hand lacks one that the report before had.
+  bool _lostEpisode = false;
   String? _reportHealthBand;
   String? _reportHealthRationale;
   double? _reportHealthConfidence;
@@ -252,6 +255,10 @@ class ProjectAgentStrategy extends ConversationStrategy
 
   @override
   String? getContinuationPrompt(ConversationManager manager) {
+    if (_lostEpisode && !_askedForEpisode) {
+      _askedForEpisode = true;
+      return episodeMissingPrompt;
+    }
     if (_reportContent != null) return null;
     return 'Continue. If you have finished your analysis, call '
         '`update_project_report` with the full updated report.';
@@ -376,17 +383,14 @@ class ProjectAgentStrategy extends ConversationStrategy
     _reportHealthRationale = healthRationale;
     _reportHealthConfidence = healthConfidence;
 
-    final lostEpisode =
+    _lostEpisode =
         hadEpisode &&
         isFinishedProject(currentProjectStatus) &&
         _reportEpisode == null;
     manager.addToolResponse(
       toolCallId: callId,
-      response: lostEpisode && !_askedForEpisode
-          ? episodeMissingReply
-          : 'Report updated successfully.',
+      response: 'Report updated successfully.',
     );
-    _askedForEpisode |= lostEpisode;
     await recordToolResultMessage(
       toolName: ProjectAgentToolNames.updateProjectReport,
     );

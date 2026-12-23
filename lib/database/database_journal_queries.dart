@@ -258,7 +258,8 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
   }
 
   /// When the first event, check-in, recording or tracked time [before] a date
-  /// was, and the calendar years that hold any, the newest first.
+  /// was, and the calendar years that hold any, the newest first. A recording of
+  /// January that is filed under a day of the year before counts for that one.
   Future<({DateTime? first, List<int> years})> getEntryYears({
     required DateTime before,
     required bool showPrivate,
@@ -266,18 +267,25 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
     // Tracked time is by far the most of it, and has an index of its own that
     // holds all that is asked here.
     final rows = await customSelect(
-      '''
+      r'''
         SELECT
-          CAST(strftime('%Y', date_from, 'unixepoch', 'localtime') AS INTEGER)
-            AS year,
+          CAST(COALESCE(
+            filed,
+            strftime('%Y', date_from, 'unixepoch', 'localtime')
+          ) AS INTEGER) AS year,
           MIN(date_from) AS first
         FROM (
-          SELECT date_from FROM journal INDEXED BY idx_journal_insights_time
+          SELECT date_from, NULL AS filed FROM journal INDEXED BY idx_journal_insights_time
           WHERE type = 'JournalEntry' AND deleted = FALSE
             AND date_from < ?1 AND date_to > date_from
             AND private IN (FALSE, ?2)
           UNION ALL
-          SELECT date_from FROM journal
+          SELECT date_from, CASE
+            WHEN type = 'JournalAudio' AND
+              strftime('%m', date_from, 'unixepoch', 'localtime') = '01'
+            THEN substr(json_extract(serialized, '$.data.referencedDay'), 1, 4)
+          END AS filed
+          FROM journal
           WHERE type IN ('JournalEvent', 'CheckIn', 'JournalAudio')
             AND deleted = FALSE
             AND date_from < ?1
@@ -290,7 +298,7 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
       readsFrom: {journal},
     ).get();
     return (
-      first: rows.lastOrNull?.read<DateTime>('first'),
+      first: rows.map((row) => row.read<DateTime>('first')).minOrNull,
       years: [for (final row in rows) row.read<int>('year')],
     );
   }

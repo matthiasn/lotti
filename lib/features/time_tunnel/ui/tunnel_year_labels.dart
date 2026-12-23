@@ -33,6 +33,7 @@ class _TunnelYearLabelsState extends State<TunnelYearLabels> {
   void initState() {
     super.initState();
     widget.motion.addListener(_follow);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
   }
 
   @override
@@ -53,7 +54,11 @@ class _TunnelYearLabelsState extends State<TunnelYearLabels> {
     final year = _yearInFocus;
     if (year == _current) return;
     setState(() => _current = year);
-    if (_keys[year]?.currentContext case final label?) {
+    _reveal();
+  }
+
+  void _reveal() {
+    if (_keys[_current]?.currentContext case final label?) {
       Scrollable.ensureVisible(label, alignment: 0.5);
     }
   }

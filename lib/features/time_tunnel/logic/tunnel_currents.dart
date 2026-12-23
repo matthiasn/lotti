@@ -42,6 +42,14 @@ const double _joinEaseWeeks = 1.6;
 const double _rampWeeks = 0.3;
 const double _rampLead = 0.2;
 
+/// Where a join from [far] to [near] weeks back is at its full weight. It eases
+/// in within the 52 weeks it began in: those after them were there before it was
+/// read, and nothing in them may move.
+double _easedIn(double near, double far) {
+  final seam = ((far / tunnelWeekCount).ceil() - 1) * tunnelWeekCount;
+  return seam <= 0 ? near : math.max(near, seam + _joinEaseWeeks);
+}
+
 class _ResolvedJoin {
   new({
     required this.host,
@@ -102,7 +110,7 @@ class TunnelCurrentPath {
         path._joins.add(
           _ResolvedJoin(
             host: host,
-            near: year.weeksBack(join.to),
+            near: _easedIn(year.weeksBack(join.to), year.weeksBack(join.from)),
             far: year.weeksBack(join.from),
             strength: join.strength,
             offset: Offset(

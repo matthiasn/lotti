@@ -252,11 +252,24 @@ void main() {
     test('asks once for an episode the recap before had', () async {
       final strategy = telling(tookPlace: true, hadEpisode: true);
       await report(strategy);
-      await report(strategy);
-      expect(answers(), [episodeMissingReply, 'Recap updated successfully.']);
+      expect(answers(), ['Recap updated successfully.']);
       expect(strategy.extractReportContent(), 'c');
+      // It gets one more turn for it, and no other when it stays without.
+      expect(strategy.getContinuationPrompt(mockManager), episodeMissingPrompt);
+      await report(strategy);
+      expect(strategy.getContinuationPrompt(mockManager), isNull);
       await report(strategy, 'A Saturday in March.');
       expect(strategy.extractReportEpisode(), 'A Saturday in March.');
+      expect(strategy.getContinuationPrompt(mockManager), isNull);
+    });
+
+    test('asks for no episode that is there or never was', () async {
+      final kept = telling(tookPlace: true, hadEpisode: true);
+      await report(kept, 'A Saturday in March.');
+      expect(kept.getContinuationPrompt(mockManager), isNull);
+      final first = telling(tookPlace: true, hadEpisode: false);
+      await report(first);
+      expect(first.getContinuationPrompt(mockManager), isNull);
     });
 
     test('an event that did not take place has no episode', () async {
@@ -265,6 +278,7 @@ void main() {
       expect(answers(), ['Recap updated successfully.']);
       expect(strategy.extractReportEpisode(), isNull);
       expect(strategy.extractReportContent(), 'c');
+      expect(strategy.getContinuationPrompt(mockManager), isNull);
     });
 
     for (final missing in EventAgentReportToolArgs.required) {

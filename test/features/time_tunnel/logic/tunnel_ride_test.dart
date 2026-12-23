@@ -302,6 +302,15 @@ void main() {
       }
     });
 
+    test('never goes back over where it sets off', () {
+      // What is before that is the year after.
+      final ride = TunnelRide.throughYear(from: 24, stops: [24.05, 38]);
+      for (var t = 0.0; t <= ride.seconds; t += 1 / 60) {
+        expect(ride.depthAt(t), greaterThanOrEqualTo(24));
+      }
+      expect(ride.depthAt(ride.seconds), 38);
+    });
+
     test('a full year takes about three quarters of a minute, calm rather '
         'longer', () {
       final full = [for (var i = 1; i <= 8; i++) i * 4.8];

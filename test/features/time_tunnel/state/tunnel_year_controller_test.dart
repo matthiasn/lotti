@@ -564,6 +564,20 @@ void main() {
       expect(year().weeks[0].goalValue, 1);
     });
 
+    test('is the goal picked while only the first entry was awaited', () async {
+      final life = Completer<TunnelLife>();
+      when(() => repository.life(any())).thenAnswer((_) => life.future);
+      final loaded = load();
+      await pumpEventQueue();
+      await pick('run');
+      await pumpEventQueue();
+      life.complete((first: null, years: const <int>[]));
+      await loaded;
+      await pumpEventQueue();
+      expect(year().goal.id, 'run');
+      expect(year().weeks[0].goalValue, 1);
+    });
+
     test('is the goal picked last, whichever is read first', () async {
       await load();
       final slow = Completer<TunnelGoalSource>();

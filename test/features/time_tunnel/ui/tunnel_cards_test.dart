@@ -590,13 +590,14 @@ void main() {
       motion.jumpToWeek(25);
       await tester.pump();
       expect(here(), last);
+      // So can the next, also where nothing of it is in sight yet.
+      motion.jumpToWeek(77);
+      await tester.pump();
+      expect(here(), older);
       // Both are there where one goes over into the other.
       motion.jumpToWeek(49);
       await tester.pump();
       expect(here(), [...last, ...older]);
-      motion.jumpToWeek(75);
-      await tester.pump();
-      expect(here(), containsAll(older));
       motion.jumpToWeek(130);
       await tester.pump();
       expect(here().map((it) => it.$1), isNot(contains('0-2')));

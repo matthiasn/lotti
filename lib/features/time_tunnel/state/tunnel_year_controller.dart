@@ -150,11 +150,12 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     // Waited for below; until then its failure is nobody's.
     final life = repository.life(_today)..ignore();
     final year = await _readYear(0);
+    // There from here on, for a light picked while the rest is waited for.
+    _years = [year];
+    _stored = year.marks;
     final (:first, years: lifeYears) = await life;
     _lifeWeeks = tunnelLifeWeeks(first, year.now);
     _lifeYears = lifeYears;
-    _years = [year];
-    _stored = year.marks;
     return _build();
   }
 

@@ -172,6 +172,25 @@ void main() {
       final all = await read(showPrivate: true);
       expect(all.first, DateTime(2018, 5, 6));
       expect(all.years, [2026, 2024, 2018]);
+
+      // Told over New Year, about the last day of the year before.
+      final told = DateTime(2024, 1, 2);
+      await db.updateJournalEntity(
+        JournalEntity.journalAudio(
+          meta: meta('told', told),
+          data: AudioData(
+            dateFrom: told,
+            dateTo: told,
+            audioFile: 'told.m4a',
+            audioDirectory: '/audio/',
+            duration: Duration.zero,
+            referencedDay: DateTime.utc(2023, 12, 31),
+          ),
+        ),
+      );
+      final filed = await read();
+      expect(filed.first, newYear);
+      expect(filed.years, [2026, 2024, 2023]);
     });
   });
 

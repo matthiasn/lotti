@@ -1712,6 +1712,30 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('does not go to a year when something else was asked for '
+        'meanwhile', (tester) async {
+      livedLonger();
+      final older = Completer<TunnelSources>();
+      when(
+        () => year.load(any(), yearsBack: 1),
+      ).thenAnswer((_) => older.future);
+      await show(tester, tunnel());
+      await tester.tap(find.text('2025'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpWidget(
+        app(tunnel(view: (filter: null, eventId: 'liftoff', month: null))),
+      );
+      await tester.pump();
+      older.complete(
+        TunnelSources(
+          now: penguinTunnelNow.subtract(const Duration(days: 364)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(layer(tester).motion.tau, lessThan(52));
+      expect(layer(tester).motion.tau, isNot(0));
+    });
+
     testWidgets('is not left in the dark when it is asked for something else '
         'on the way', (tester) async {
       livedLonger();

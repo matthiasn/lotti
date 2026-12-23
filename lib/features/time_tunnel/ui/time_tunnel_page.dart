@@ -340,16 +340,20 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   }
 
   /// Goes to the last day of the calendar [year], or to now in this one.
-  Future<void> _goToYear(int year) => _throughDark(() async {
-    final edges = _scene!.yearEdges;
-    final weeks = tunnelYearStart(_scene!.year, edges, year);
-    final edge = edges.firstWhere(
-      (edge) => edge > weeks,
-      orElse: () => edges.last,
-    );
-    await ref.read(tunnelYearControllerProvider.notifier).reach(edge);
-    if (mounted) _motion.jumpToWeek(weeks);
-  });
+  Future<void> _goToYear(int year) {
+    final view = widget.view;
+    return _throughDark(() async {
+      final edges = _scene!.yearEdges;
+      final weeks = tunnelYearStart(_scene!.year, edges, year);
+      final edge = edges.firstWhere(
+        (edge) => edge > weeks,
+        orElse: () => edges.last,
+      );
+      await ref.read(tunnelYearControllerProvider.notifier).reach(edge);
+      // Unless something else was asked for meanwhile.
+      if (mounted && widget.view == view) _motion.jumpToWeek(weeks);
+    });
+  }
 
   /// Whether the memories that are kept quiet show, on this visit.
   bool _showsQuiet = false;

@@ -686,8 +686,9 @@ class EventAgentWorkflow with AgentErrorLogging {
         consumptionWakeRunKey: consumptionWakeRunKey,
         consumptionThreadId: consumptionThreadId,
         rethrowInferenceErrors: true,
-        // Its own turn: the recap before it may have used every one.
-        turnBudget: 1,
+        // Its own turns: the recap before it may have used every one. The
+        // second is for an episode it left out.
+        turnBudget: strategy.hadEpisode ? 2 : 1,
       );
     } catch (e, s) {
       logError(

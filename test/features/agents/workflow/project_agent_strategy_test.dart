@@ -190,38 +190,30 @@ void main() {
             currentProjectStatus: status,
             hadEpisode: true,
           );
-          for (var i = 0; i < 2; i++) {
-            await strategy.processToolCalls(
-              toolCalls: [
-                _makeToolCall(
-                  name: ProjectAgentToolNames.updateProjectReport,
-                  args: {
-                    'markdown': 'All good.',
-                    'tldr': 'Done.',
-                    'health_band': 'on_track',
-                    'health_rationale': 'Landed.',
-                  },
-                ),
-              ],
-              manager: mockManager,
-            );
-          }
-          expect(
-            verify(
-              () => mockManager.addToolResponse(
-                toolCallId: any(named: 'toolCallId'),
-                response: captureAny(named: 'response'),
+          Future<void> report() => strategy.processToolCalls(
+            toolCalls: [
+              _makeToolCall(
+                name: ProjectAgentToolNames.updateProjectReport,
+                args: {
+                  'markdown': 'All good.',
+                  'tldr': 'Done.',
+                  'health_band': 'on_track',
+                  'health_rationale': 'Landed.',
+                },
               ),
-            ).captured,
-            [
-              if (asked)
-                episodeMissingReply
-              else
-                'Report updated successfully.',
-              'Report updated successfully.',
             ],
+            manager: mockManager,
+          );
+          await report();
+          expect(
+            strategy.getContinuationPrompt(mockManager),
+            asked ? episodeMissingPrompt : isNull,
             reason: '$status',
           );
+          // Once: a report that stays without is taken as it is.
+          await report();
+          expect(strategy.getContinuationPrompt(mockManager), isNull);
+          expect(strategy.extractReportContent(), 'All good.');
         }
       });
 

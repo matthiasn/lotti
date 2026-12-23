@@ -163,6 +163,14 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
     // 6c2. What a finished project is remembered by.
     final howItWent = await _contextBuilder.buildFinishedContext(projectEntity);
 
+    // The log keeps whatever it once captured, and the agent's own notes were
+    // written from it. A story that others may read is told without them.
+    final withholdsPast =
+        projectEntity is ProjectEntry &&
+        isFinishedProject(projectEntity.data.status) &&
+        await _hasPrivateEntry(projectEntity);
+    final useLog = memoryView.useCompactedLog && !withholdsPast;
+
     // 6d. Load the proposals the user has not decided yet. Wakes used to be
     // blind to them and re-proposed the same change every time, so the
     // "Proposed changes" band grew a fresh identical row per wake. The ledger
@@ -179,7 +187,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
     final builtMessage = _buildUserMessage(
       projectEntity: projectEntity,
       lastReport: lastReport,
-      observations: journalObservations,
+      observations: withholdsPast ? const [] : journalObservations,
       linkedTasksContext: directory.json,
       finishedContext: howItWent,
       triggerTokens: triggerTokens,
@@ -187,10 +195,8 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       // Only attach the compacted log when the read actually flips; the
       // legacy sections render otherwise — the project's entries among them,
       // as a task agent's legacy context carries its log entries.
-      compactedLog: memoryView.useCompactedLog ? memoryView.compactedLog : null,
-      projectEntries: memoryView.useCompactedLog
-          ? const []
-          : rendered?.sources ?? const [],
+      compactedLog: useLog ? memoryView.compactedLog : null,
+      projectEntries: useLog ? const [] : rendered?.sources ?? const [],
     );
     final userMessage = builtMessage.text;
 
@@ -271,7 +277,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
 
       final tools = _buildToolDefinitions(
         hasOpenProposals: ledger.open.isNotEmpty,
-        hasFoldedHistory: memoryView.activeSummaryId != null,
+        hasFoldedHistory: memoryView.activeSummaryId != null && !withholdsPast,
       );
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: this.cloudInferenceRepository,

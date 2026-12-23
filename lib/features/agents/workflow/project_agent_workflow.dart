@@ -28,6 +28,7 @@ import 'package:lotti/features/agents/workflow/agent_template_context.dart';
 import 'package:lotti/features/agents/workflow/agent_wake_memory.dart';
 import 'package:lotti/features/agents/workflow/carrierless_attribution.dart';
 import 'package:lotti/features/agents/workflow/deferred_change_items.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/project_agent_context_builder.dart';
 import 'package:lotti/features/agents/workflow/project_agent_strategy.dart';
 import 'package:lotti/features/agents/workflow/project_proposal_reconciler.dart';
@@ -291,6 +292,21 @@ class ProjectAgentWorkflow with AgentErrorLogging {
     } catch (e) {
       logError('failed to render project entries', error: e);
       return null;
+    }
+  }
+
+  /// Whether an entry of [project] is private while the project is not, shown
+  /// right now or hidden. So it is when that cannot be read.
+  Future<bool> _hasPrivateEntry(JournalEntity project) async {
+    if (project.meta.private ?? false) return false;
+    try {
+      final linked = await journalRepository.getLinkedEntitiesIncludingPrivate(
+        linkedTo: project.meta.id,
+      );
+      return linked.any((entry) => entry.meta.private ?? false);
+    } catch (e) {
+      logError('failed to look for private project entries', error: e);
+      return true;
     }
   }
 

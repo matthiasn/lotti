@@ -130,7 +130,8 @@ class TunnelRide {
     }
 
     for (final (index, stop) in stops.indexed) {
-      final before = math.max(0, stop - _drift).toDouble();
+      // Never back over where it sets off, into the year after.
+      final before = math.max(from, stop - _drift);
       final distance = (before - at).abs();
       go(before, calm ? 2 + distance / 2 : 1.5 + 0.35 * distance);
       go(stop, index == stops.length - 1 ? 3.5 : 2.4, drift: true);

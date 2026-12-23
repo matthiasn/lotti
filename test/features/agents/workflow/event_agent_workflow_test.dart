@@ -1134,6 +1134,23 @@ void main() {
       expect(reports.single.content, '# Forced\nrecovered.');
     });
 
+    test('leaves the forced recap a turn for an episode it lost', () async {
+      stubForcedRetryPublishing();
+      when(() => mockAgentRepository.getLatestReport(any(), any())).thenAnswer(
+        (_) async => AgentDomainEntity.agentReport(
+          id: 'before',
+          agentId: agentId,
+          scope: AgentReportScopes.current,
+          createdAt: DateTime(2026, 5, 20),
+          vectorClock: null,
+          content: 'Before.',
+          episode: 'A Friday in May.',
+        ) as AgentReportEntity,
+      );
+      expect((await run()).success, isTrue);
+      expect(mockConversationRepository.turnBudgets, [null, 2]);
+    });
+
     test('keeps the gate armed and counts a failure when even the retry '
         'produces no recap', () async {
       mockConversationRepository.sendMessageDelegate = ({

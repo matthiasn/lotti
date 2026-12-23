@@ -1010,6 +1010,69 @@ void main() {
           expect(record['tail']! as String, contains('## Project Context'));
           expect(record['head'], isNot(contains('captured project note')));
           expect(record['tail'], isNot(contains('captured project note')));
+
+          // A finished project is told from its log too, but not when a
+          // private entry may be in there that others are not to read.
+          Future<String> told({
+            required bool private,
+            bool finished = true,
+            bool readable = true,
+            bool projectPrivate = false,
+          }) async {
+            final project = _fakeProjectEntity() as ProjectEntry;
+            when(
+              () => mockJournalRepository.getJournalEntityById(projectId),
+            ).thenAnswer(
+              (_) async => project.copyWith(
+                meta: project.meta.copyWith(private: projectPrivate),
+                data: project.data.copyWith(
+                  status: finished
+                      ? ProjectStatus.completed(
+                          id: 'done',
+                          createdAt: DateTime(2024, 7),
+                          utcOffset: 0,
+                        )
+                      : project.data.status,
+                ),
+              ),
+            );
+            when(
+              () => mockJournalRepository.getLinkedEntitiesIncludingPrivate(
+                linkedTo: projectId,
+              ),
+            ).thenAnswer((_) async {
+              if (!readable) throw StateError('journal unavailable');
+              return [
+                project.copyWith(
+                  meta: project.meta.copyWith(id: 'note', private: private),
+                ),
+              ];
+            });
+            sendCapturingRepo.maxDelegateCalls++;
+            sentMessages.clear();
+            final result = await compactedWorkflow.execute(
+              agentIdentity: testAgentIdentity,
+              runKey: runKey,
+              triggerTokens: {'entity-a'},
+              threadId: threadId,
+            );
+            expect(result.success, isTrue);
+            return sentMessages.first;
+          }
+
+          final past = allOf(
+            contains('captured project note'),
+            contains('a private project observation'),
+          );
+          final nothing = allOf(
+            isNot(contains('captured project note')),
+            isNot(contains('a private project observation')),
+          );
+          expect(await told(private: false), past);
+          expect(await told(private: true), nothing);
+          expect(await told(private: false, readable: false), nothing);
+          expect(await told(private: true, projectPrivate: true), past);
+          expect(await told(private: true, finished: false), past);
         },
       );
 

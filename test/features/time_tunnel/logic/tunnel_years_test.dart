@@ -169,6 +169,47 @@ void main() {
     }
   });
 
+  test(
+    'somebody who joins a project in an older year does not move after it',
+    () {
+      const pip = [TunnelPersonSource(id: 'pip', name: 'Pip', color: _blue)];
+      TunnelSources with_(int back, int hours) => TunnelSources(
+        now: _endOf(back),
+        people: pip,
+        projects: [
+          _project(
+            'rocket',
+            createdAt: _endOf(2),
+            seconds: {for (var week = 0; week < 52; week++) week: 3600},
+          ),
+        ],
+        events: [
+          for (final at in [hours, hours + 24 * 60])
+            TunnelEventSource(
+              id: 'event-$back-$at',
+              at: _endOf(back).subtract(Duration(hours: at)),
+              title: 'event',
+              projectId: 'rocket',
+              personIds: const ['pip'],
+            ),
+        ],
+      );
+      TunnelCurrentPath path(List<TunnelSources> years) => TunnelScene(
+        buildTunnelYears(years, lifeWeeks: 104),
+        freeMomentColor: _blue,
+      ).paths['pip']!;
+      final newer = with_(0, 24 * 100);
+      final before = path([newer]);
+      // The older year ends with an evening together.
+      final after = path([newer, with_(1, 4)]);
+      for (var tau = 0.0; tau <= 52; tau += 0.1) {
+        expect(after.positionAt(tau), before.positionAt(tau), reason: '$tau');
+        expect(after.joinedAt(tau), before.joinedAt(tau), reason: '$tau');
+      }
+      expect(after.joinedAt(55), greaterThan(0));
+    },
+  );
+
   test('a frame that looks only at what is in sight shows the same', () {
     final scene = TunnelScene(
       buildTunnelYears([
