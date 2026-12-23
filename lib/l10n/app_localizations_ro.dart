@@ -4485,7 +4485,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelDescription =>
-      'Parcurgeți înapoi ultimul dvs. an: proiectele, călătoriile și oamenii trec ca niște curenți de lumină. Se deschide din setări.';
+      'Parcurgeți înapoi ultimul dvs. an: proiectele, călătoriile și oamenii trec ca niște curenți de lumină. Are propriul loc în navigare.';
 
   @override
   String get configFlagEnableTooltip => 'Activați sfaturile';
@@ -17339,9 +17339,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get settingsThemingTitle => 'Tematică';
 
   @override
-  String get settingsTimeTunnelSubtitle => 'Parcurgeți înapoi ultimul dvs. an';
-
-  @override
   String get settingsTreeCategoryEmptyBody =>
       'Selectați o sub-setare din stânga.';
 
@@ -19759,10 +19756,35 @@ class AppLocalizationsRo extends AppLocalizations {
       'Acest an este încă un spațiu întunecat și deschis. Evenimentele pe care le înregistrați, timpul dedicat unui proiect și check-in-urile cu oamenii îl vor lumina.';
 
   @override
+  String timeTunnelGoalAverage(String goal, String value) {
+    return '$goal: în medie $value';
+  }
+
+  @override
+  String timeTunnelGoalPerDay(String goal, String value) {
+    return '$goal: în medie $value pe zi';
+  }
+
+  @override
+  String timeTunnelGoalPerWeek(String goal, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'de $count de ori în acea săptămână',
+      few: 'de $count ori în acea săptămână',
+      one: 'o dată în acea săptămână',
+    );
+    return '$goal: $_temp0';
+  }
+
+  @override
   String get timeTunnelHint => 'Trageți în jos pentru a merge înapoi';
 
   @override
   String get timeTunnelKeepQuiet => 'Păstrați discret';
+
+  @override
+  String get timeTunnelLightTitle => 'Ce luminează anul';
 
   @override
   String get timeTunnelLoadError =>
@@ -19796,6 +19818,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelOpenProject => 'Deschideți proiectul';
 
   @override
+  String get timeTunnelOurYear => 'Anul nostru';
+
+  @override
   String get timeTunnelOwnWords => 'Cu propriile dumneavoastră cuvinte';
 
   @override
@@ -19816,6 +19841,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelShowDay => 'Afișați ziua';
+
+  @override
+  String get timeTunnelShowIn => 'Afișați în tunelul timpului';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

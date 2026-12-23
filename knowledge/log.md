@@ -1,6 +1,13 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-23
+* **Update**: [Time tunnel](features/time_tunnel.md) — a tab of its own that
+  other pages lead into; originals open over the scene, the year can be narrowed
+  to a person, a project or a category, and a goal of the user's choice lights it
+  (ADR 0210). Its controls are one row on the year strip, and play goes on from
+  where the traveller is. [Navigation](architecture/navigation.md) — eleven stacks, one of
+  them empty until it is active. [Settings](features/settings.md) — the tunnel's
+  row is gone.
 * **Creation**: [Best moment of a recording](features/speech/best-moment.md) —
   one passage in the user's own words, chosen in the call that summarizes the
   recording (ADR 0209). [Time tunnel](features/time_tunnel.md) — check-ins on

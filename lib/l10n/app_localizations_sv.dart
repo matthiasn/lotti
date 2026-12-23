@@ -4421,7 +4421,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelDescription =>
-      'Driv tillbaka genom ditt senaste år: projekt, resor och människor flyter förbi som ljusströmmar. Öppnas från inställningarna.';
+      'Driv tillbaka genom ditt senaste år: projekt, resor och människor flyter förbi som ljusströmmar. Har en egen plats i navigeringen.';
 
   @override
   String get configFlagEnableTooltip => 'Aktivera verktygstips';
@@ -17034,10 +17034,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsThemingTitle => 'Tematisering';
 
   @override
-  String get settingsTimeTunnelSubtitle =>
-      'Driv tillbaka genom ditt senaste år';
-
-  @override
   String get settingsTreeCategoryEmptyBody =>
       'Välj en underinställning till vänster.';
 
@@ -19414,10 +19410,34 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det här året är fortfarande öppen, mörk rymd. Händelser du sparar, tid du lägger på ett projekt och avstämningar med människor lyser upp det.';
 
   @override
+  String timeTunnelGoalAverage(String goal, String value) {
+    return '$goal: i snitt $value';
+  }
+
+  @override
+  String timeTunnelGoalPerDay(String goal, String value) {
+    return '$goal: i snitt $value om dagen';
+  }
+
+  @override
+  String timeTunnelGoalPerWeek(String goal, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gånger den veckan',
+      one: 'en gång den veckan',
+    );
+    return '$goal: $_temp0';
+  }
+
+  @override
   String get timeTunnelHint => 'Dra nedåt för att driva tillbaka';
 
   @override
   String get timeTunnelKeepQuiet => 'Låt det vila';
+
+  @override
+  String get timeTunnelLightTitle => 'Vad som lyser upp året';
 
   @override
   String get timeTunnelLoadError => 'Året kunde inte läsas på den här enheten.';
@@ -19450,6 +19470,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelOpenProject => 'Öppna projekt';
 
   @override
+  String get timeTunnelOurYear => 'Vårt år';
+
+  @override
   String get timeTunnelOwnWords => 'Med dina egna ord';
 
   @override
@@ -19470,6 +19493,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelShowDay => 'Visa dagen';
+
+  @override
+  String get timeTunnelShowIn => 'Visa i tidstunneln';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

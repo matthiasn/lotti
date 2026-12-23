@@ -9,6 +9,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/ui/agent_chat_button.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -30,6 +31,7 @@ import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/app_bar/glass_action_button.dart';
 import 'package:lotti/widgets/app_bar/glass_back_button.dart';
 import 'package:lotti/widgets/media/thumb_hash_backed_image.dart';
@@ -273,6 +275,32 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(navigated, ['/people/${person().meta.id}/edit']);
+    });
+
+    testWidgets('the menu leads to the year with this person, while the time '
+        'tunnel is on', (tester) async {
+      final navigated = <String>[];
+      beamToNamedOverride = navigated.add;
+      addTearDown(() => beamToNamedOverride = null);
+      final entry = find.byKey(const ValueKey('person-menu-ourYear'));
+      for (final on in [false, true]) {
+        await tester.pumpWidget(const SizedBox());
+        await pump(
+          tester,
+          overrides: [
+            configFlagProvider(
+              enableTimeTunnelFlag,
+            ).overrideWith((ref) => Stream.value(on)),
+          ],
+        );
+        await tester.tap(find.byKey(const ValueKey('person-menu')));
+        await tester.pumpAndSettle();
+        expect(entry, on ? findsOneWidget : findsNothing);
+      }
+      expect(find.text('Our year'), findsOneWidget);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(navigated, ['/tunnel?person=${person().meta.id}']);
     });
 
     testWidgets('a person with no agent gets no agent entry — a chat bubble '

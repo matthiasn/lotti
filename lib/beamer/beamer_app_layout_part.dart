@@ -296,6 +296,9 @@ extension _AppScreenLayout on _AppScreenState {
     // [projectsRouteHidesBottomNav], [goalsRouteHidesBottomNav] and
     // [habitsRouteHidesBottomNav] and [peopleRouteHidesBottomNav].
     final slideNavAway =
+        // The tunnel has the whole screen and its own way out, and so has
+        // what is opened from it.
+        destinations[index].kind == _AppNavigationDestinationKind.tunnel ||
         (destinations[index].kind == _AppNavigationDestinationKind.settings &&
             settingsRouteHidesBottomNav(
               navService.settingsDelegate.currentBeamLocation,
@@ -573,6 +576,7 @@ extension _AppScreenLayout on _AppScreenState {
       calendarRouteShowsDay(navService.calendarDelegate.currentBeamLocation)
           ? dailyOsDockAction(context, ref)
           : null,
+    _AppNavigationDestinationKind.tunnel ||
     _AppNavigationDestinationKind.dashboards ||
     _AppNavigationDestinationKind.settings => null,
   };
@@ -581,6 +585,7 @@ extension _AppScreenLayout on _AppScreenState {
     required BuildContext context,
     required bool isProjectsPageEnabled,
     required bool isDailyOsPageEnabled,
+    required bool isTimeTunnelEnabled,
     required bool isUnifiedGoalsPageEnabled,
     required bool isHabitsPageEnabled,
     required bool isDashboardsPageEnabled,
@@ -604,6 +609,11 @@ extension _AppScreenLayout on _AppScreenState {
         // Analysis sub-entry sits under the calendar and opens the
         // full-screen analytics surface at /calendar/time.
         expandedChildBuilder: () => const DailyOsSidebarSection(),
+      ),
+      _AppNavigationDestination(
+        kind: _AppNavigationDestinationKind.tunnel,
+        label: context.messages.timeTunnelTitle,
+        iconBuilder: ({required active}) => const Icon(LottiIcons.route),
       ),
       _AppNavigationDestination(
         kind: _AppNavigationDestinationKind.projects,
@@ -661,6 +671,7 @@ extension _AppScreenLayout on _AppScreenState {
     final enabledKinds = _enabledDestinationKinds(
       isProjectsPageEnabled: isProjectsPageEnabled,
       isDailyOsPageEnabled: isDailyOsPageEnabled,
+      isTimeTunnelEnabled: isTimeTunnelEnabled,
       isUnifiedGoalsPageEnabled: isUnifiedGoalsPageEnabled,
       isHabitsPageEnabled: isHabitsPageEnabled,
       isDashboardsPageEnabled: isDashboardsPageEnabled,
@@ -694,6 +705,7 @@ extension _AppScreenLayout on _AppScreenState {
     final index = _enabledDestinationKinds(
       isProjectsPageEnabled: navService.isProjectsPageEnabled,
       isDailyOsPageEnabled: navService.isDailyOsPageEnabled,
+      isTimeTunnelEnabled: navService.isTimeTunnelEnabled,
       isUnifiedGoalsPageEnabled: navService.isUnifiedGoalsPageEnabled,
       isHabitsPageEnabled: navService.isHabitsPageEnabled,
       isDashboardsPageEnabled: navService.isDashboardsPageEnabled,

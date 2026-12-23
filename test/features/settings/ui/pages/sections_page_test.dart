@@ -55,6 +55,10 @@ Set<ConfigFlag> _storedFlags({Set<String> on = const {}}) => {
         m.navTabTitleCalendar,
         m.configFlagEnableDailyOsDescription,
       ),
+      enableTimeTunnelFlag => (
+        m.timeTunnelTitle,
+        m.configFlagEnableTimeTunnelDescription,
+      ),
       enableProjectsFlag => (
         m.navTabTitleProjects,
         m.configFlagEnableProjectsDescription,

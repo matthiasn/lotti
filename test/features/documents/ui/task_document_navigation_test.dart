@@ -1,3 +1,4 @@
+import 'package:beamer/beamer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_navigation.dart';
@@ -32,19 +33,32 @@ void main() {
   Future<void> pumpAndOpen(
     WidgetTester tester, {
     required MediaQueryData media,
+    bool overTunnel = false,
   }) async {
+    final page = Builder(
+      builder: (context) => TextButton(
+        onPressed: () => openTaskDocument(
+          context,
+          taskId: key.taskId,
+          documentId: key.documentId,
+        ),
+        child: const Text('open'),
+      ),
+    );
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () => openTaskDocument(
-              context,
-              taskId: key.taskId,
-              documentId: key.documentId,
-            ),
-            child: const Text('open'),
-          ),
-        ),
+        overTunnel
+            ? Navigator(
+                pages: [
+                  BeamPage(
+                    key: const ValueKey('task'),
+                    popToNamed: '/tunnel',
+                    child: page,
+                  ),
+                ],
+                onDidRemovePage: (_) {},
+              )
+            : page,
         mediaQueryData: media,
         overrides: [
           taskDocumentProvider(key).overrideWith(
@@ -71,6 +85,18 @@ void main() {
       expect(find.byType(TaskDocumentPage), findsNothing);
     },
   );
+
+  testWidgets('over the time tunnel a desktop pushes the page too', (
+    tester,
+  ) async {
+    await pumpAndOpen(
+      tester,
+      media: desktopLayoutMediaQueryData,
+      overTunnel: true,
+    );
+    expect(desktopDocument.value, isNull);
+    expect(find.byType(TaskDocumentPage), findsOneWidget);
+  });
 
   testWidgets('on a phone, pushes the document page', (tester) async {
     await pumpAndOpen(tester, media: phoneMediaQueryData);

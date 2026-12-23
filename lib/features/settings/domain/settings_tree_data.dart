@@ -31,7 +31,6 @@ List<SettingsNode> buildSettingsTree({
   required bool enableWhatsNew,
   bool enableSpeechTts = false,
   bool enableCompanion = false,
-  bool enableTimeTunnel = false,
   bool enableYearInSpace = false,
   bool enableHealthImport = false,
   bool syncFeatureAvailable = true,
@@ -75,14 +74,8 @@ List<SettingsNode> buildSettingsTree({
         LottiIcons.verified,
         action: SettingsNodeAction.openWhatsNew,
       ),
-    // The time tunnel is a place to visit, not a setting: an action row
+    // The year in space is a place to visit, not a setting: an action row
     // that opens it full screen, shown while its flag is on.
-    if (enableTimeTunnel)
-      leaf(
-        'time-tunnel',
-        LottiIcons.route,
-        action: SettingsNodeAction.openTimeTunnel,
-      ),
     if (enableYearInSpace)
       leaf(
         'year-in-space',

@@ -6,7 +6,8 @@ import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/nav_service.dart';
-import 'package:lotti/widgets/app_bar/title_app_bar.dart' show isPushedPage;
+import 'package:lotti/widgets/app_bar/title_app_bar.dart'
+    show liesOverItsOrigin;
 import 'package:material_ui/material_ui.dart';
 
 /// Navigation helper used when the user taps a linked task from inside
@@ -16,8 +17,8 @@ import 'package:material_ui/material_ui.dart';
 /// linked task is shown on top of the base task *strictly within the
 /// right-hand details pane*. The list pane on the left stays visible.
 ///
-/// Mobile, or a task page that was itself pushed ([isPushedPage]) — over the
-/// companion's chat, where the split pane is hidden beneath —
+/// Mobile, or a task page that itself lies over another surface
+/// ([liesOverItsOrigin]) — the companion's chat, the time tunnel —
 /// pushes a [MaterialPageRoute] onto the navigator, layering the linked task
 /// on the page the user is looking at.
 ///
@@ -38,7 +39,7 @@ void openLinkedTaskDetail({
         .publishSuggestionFocus();
   }
 
-  if (isDesktopLayout(context) && !isPushedPage(context)) {
+  if (isDesktopLayout(context) && !liesOverItsOrigin(context)) {
     getIt<NavService>().pushDesktopTaskDetail(taskId);
     return;
   }

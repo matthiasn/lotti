@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/category_icon/category_icon.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/ui/profile_selector.dart';
 import 'package:lotti/features/agents/ui/template_selector.dart';
@@ -25,6 +26,7 @@ import 'package:lotti/features/github/ui/github_repository_field.dart';
 import 'package:lotti/features/keyboard/ui/save_shortcut_scope.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/services/tunnel_way_in.dart';
 import 'package:lotti/utils/color.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/category_icon_data.dart';
@@ -261,6 +263,21 @@ class _CategoryDetailsPageState extends ConsumerState<CategoryDetailsPage> {
       child: SettingsDetailScaffold(
         title: context.messages.settingsCategoriesDetailsLabel,
         onBack: () => beamToNamed('/settings/categories'),
+        headerActions: [
+          if (category != null)
+            if (watchTunnelWayIn(
+                  ref,
+                  tunnelFilterPath(
+                    TunnelFilter(TunnelFilterKind.category, category.id),
+                  ),
+                )
+                case final show?)
+              IconButton(
+                icon: const Icon(LottiIcons.route),
+                tooltip: context.messages.timeTunnelShowIn,
+                onPressed: show,
+              ),
+        ],
         actionBar: SettingsFormActionBar(
           primaryLabel: context.messages.saveButton,
           onPrimary: _handleSave,

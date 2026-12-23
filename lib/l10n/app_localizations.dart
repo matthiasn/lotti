@@ -7455,7 +7455,7 @@ abstract class AppLocalizations {
   /// No description provided for @configFlagEnableTimeTunnelDescription.
   ///
   /// In en, this message translates to:
-  /// **'Drift back through your last year: projects, trips and people flow past as currents of light. Opens from Settings.'**
+  /// **'Drift back through your last year: projects, trips and people flow past as currents of light. Has its own place in the navigation.'**
   String get configFlagEnableTimeTunnelDescription;
 
   /// No description provided for @configFlagEnableTooltip.
@@ -28085,12 +28085,6 @@ abstract class AppLocalizations {
   /// **'Theming'**
   String get settingsThemingTitle;
 
-  /// No description provided for @settingsTimeTunnelSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Drift back through your last year'**
-  String get settingsTimeTunnelSubtitle;
-
   /// No description provided for @settingsTreeCategoryEmptyBody.
   ///
   /// In en, this message translates to:
@@ -32045,6 +32039,24 @@ abstract class AppLocalizations {
   /// **'This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.'**
   String get timeTunnelEmpty;
 
+  /// The average of a goal's readings in one week, e.g. 'Weight: avg. 72.4 kg'.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal}: avg. {value}'**
+  String timeTunnelGoalAverage(String goal, String value);
+
+  /// The average time a day in one week, e.g. 'Reading: avg. 1.5 h a day'.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal}: avg. {value} a day'**
+  String timeTunnelGoalPerDay(String goal, String value);
+
+  /// How often a habit was done in one week.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal}: {count, plural, =1{once that week} other{{count} times that week}}'**
+  String timeTunnelGoalPerWeek(String goal, int count);
+
   /// No description provided for @timeTunnelHint.
   ///
   /// In en, this message translates to:
@@ -32056,6 +32068,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep this quiet'**
   String get timeTunnelKeepQuiet;
+
+  /// Title of the sheet that picks the goal whose good weeks make the time tunnel brighter.
+  ///
+  /// In en, this message translates to:
+  /// **'What lights the year'**
+  String get timeTunnelLightTitle;
 
   /// No description provided for @timeTunnelLoadError.
   ///
@@ -32117,6 +32135,12 @@ abstract class AppLocalizations {
   /// **'Open project'**
   String get timeTunnelOpenProject;
 
+  /// Menu item of a person: opens the time tunnel with only what was shared with them.
+  ///
+  /// In en, this message translates to:
+  /// **'Our year'**
+  String get timeTunnelOurYear;
+
   /// No description provided for @timeTunnelOwnWords.
   ///
   /// In en, this message translates to:
@@ -32158,6 +32182,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show the day'**
   String get timeTunnelShowDay;
+
+  /// Menu item of an event, a project or a category: opens the time tunnel at it.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in time tunnel'**
+  String get timeTunnelShowIn;
 
   /// No description provided for @timeTunnelStepsPerDay.
   ///

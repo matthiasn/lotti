@@ -91,6 +91,7 @@ Future<MockNavService> _stubNavService() async {
   when(mockNav.getIndexStream).thenAnswer((_) => indexStream);
   when(() => mockNav.isProjectsPageEnabled).thenReturn(false);
   when(() => mockNav.isDailyOsPageEnabled).thenReturn(true);
+  when(() => mockNav.isTimeTunnelEnabled).thenReturn(false);
   when(() => mockNav.isHabitsPageEnabled).thenReturn(true);
   when(() => mockNav.isDashboardsPageEnabled).thenReturn(true);
   when(() => mockNav.isEventsPageEnabled).thenReturn(false);
@@ -112,6 +113,9 @@ Future<MockNavService> _stubNavService() async {
   );
   when(() => mockNav.calendarDelegate).thenReturn(
     await _createEmptyDelegate('/calendar'),
+  );
+  when(() => mockNav.tunnelDelegate).thenReturn(
+    await _createEmptyDelegate('/tunnel'),
   );
   when(() => mockNav.habitsDelegate).thenReturn(
     await _createEmptyDelegate('/habits'),

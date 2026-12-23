@@ -1,10 +1,11 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
@@ -29,6 +30,17 @@ void main() {
     addTearDown(labels.dispose);
   }
 
+  /// [color] as the strip of [width] shows it around [x]: full at the playhead,
+  /// dimmer away from there.
+  Color dimmed(Color color, double x, double width) {
+    final away = (x - motion.fraction * width).abs() / (width * 0.22);
+    return Color.lerp(
+      color,
+      TunnelSceneHues.space,
+      0.45 * tunnelSmoothStep(away.clamp(0.0, 1.0)),
+    )!;
+  }
+
   Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
     makeTestableWidgetNoScroll(
       Scaffold(
@@ -39,6 +51,90 @@ void main() {
   );
 
   group('TunnelReadout', () {
+    testWidgets('says how much of the goal the week had, in its unit', (
+      tester,
+    ) async {
+      for (final (unit, unitName, value, line) in [
+        (TunnelGoalUnit.reading, 'kg', 9.5, 'Chores: avg. 9.5 kg'),
+        (TunnelGoalUnit.reading, null, 9.5, 'Chores: avg. 9.5'),
+        (TunnelGoalUnit.hoursADay, null, 1.5, 'Chores: avg. 1.5 h a day'),
+        (TunnelGoalUnit.minutesADay, null, 4, 'Chores: avg. 4 min a day'),
+        (TunnelGoalUnit.timesAWeek, null, 1, 'Chores: 7 times that week'),
+      ]) {
+        build(
+          tester,
+          buildTunnelYear(
+            penguinTunnelSources().withGoal(
+              TunnelGoal(
+                id: 'g',
+                title: 'Chores',
+                unit: unit,
+                unitName: unitName,
+              ),
+              {
+                for (var back = 1; back <= 14; back++)
+                  DateTime.utc(2026, 12, 22 - back): value,
+              },
+            ),
+          ),
+        );
+        await pump(tester, TunnelReadout(scene: scene, motion: motion));
+        expect(find.text(line), findsOneWidget, reason: line);
+      }
+    });
+
+    testWidgets('the light can be picked, also where nothing lights it yet', (
+      tester,
+    ) async {
+      var picks = 0;
+      build(
+        tester,
+        buildTunnelYear(
+          penguinTunnelSources().withGoal(const TunnelGoal(), const {}),
+        ),
+      );
+      await pump(
+        tester,
+        TunnelReadout(scene: scene, motion: motion, onLight: () => picks++),
+      );
+      await tester.tap(find.text('What lights the year'));
+      expect(picks, 1);
+      await pump(tester, TunnelReadout(scene: scene, motion: motion));
+      expect(find.text('What lights the year'), findsNothing);
+    });
+
+    testWidgets('what sits beside the date stays there, however long the name '
+        'of the goal', (tester) async {
+      for (final title in ['Swim', 'Swim to the far floe and back ' * 3]) {
+        build(
+          tester,
+          buildTunnelYear(
+            penguinTunnelSources().withGoal(
+              TunnelGoal(
+                id: 'g',
+                title: title,
+                unit: TunnelGoalUnit.hoursADay,
+              ),
+              {DateTime.utc(2026, 12, 20): 7},
+            ),
+          ),
+        );
+        await pump(
+          tester,
+          TunnelReadout(
+            scene: scene,
+            motion: motion,
+            onLight: () {},
+            trailing: const Text('switch'),
+          ),
+        );
+        expect(
+          tester.getTopLeft(find.text('switch')).dy,
+          tester.getTopLeft(find.text('Dec 21, 2026')).dy,
+        );
+      }
+    });
+
     testWidgets('says the date in focus, how far back, and the steps', (
       tester,
     ) async {
@@ -219,11 +315,10 @@ void main() {
         color: color,
         home: Offset.zero,
       );
-      int seasonOf(int week) => _style
+      Color seasonOf(int week) => _style
           .season(scene.year.dateAt(week + 0.5))
           .crest
-          .withValues(alpha: 0.4)
-          .toARGB32();
+          .withValues(alpha: 0.4);
 
       testWidgets('draws a bar per week, as wide as the week is deep', (
         tester,
@@ -244,7 +339,10 @@ void main() {
           expect(bar.right, lessThanOrEqualTo(right));
           expect(bar.bottom, 40);
           // In a year without tracked time: its season, dimmed.
-          expect(bars[week].color.toARGB32(), seasonOf(week));
+          expect(
+            bars[week].color,
+            isSameColorAs(dimmed(seasonOf(week), bar.center.dx, size.width)),
+          );
         }
         // And as high as what the week holds.
         expect(bars[1].rect.height, 40);
@@ -268,24 +366,45 @@ void main() {
           ),
         );
         final bars = paint(const Size(358, 64)).rects;
-        int lit(Color color) => _style.lifted(color, 0.12).toARGB32();
+        // What bar [i] shows of [color].
+        Matcher shown(int i, Color color) => isSameColorAs(
+          dimmed(color, bars[i].rect.center.dx, 358),
+        );
+        Color lit(Color color) => _style.lifted(color, 0.12);
         // The busiest week: the busiest category of the year is at the bottom.
         expect(bars[0].rect.height, 40);
-        expect(bars[0].color.toARGB32(), lit(blue));
-        expect(bars[1].color.toARGB32(), lit(pink));
+        expect(bars[0].color, shown(0, lit(blue)));
+        expect(bars[1].color, shown(1, lit(pink)));
         expect(bars[1].rect.height, closeTo(30, 1e-6));
         expect(bars[1].rect.bottom, 40);
         expect(bars[1].rect.width, bars[0].rect.width);
         // Nothing tracked, however much the week holds: low, in its season.
         expect(bars[2].rect.height, closeTo(40 * 0.14, 1e-6));
-        expect(bars[2].color.toARGB32(), seasonOf(1));
+        expect(bars[2].color, shown(2, seasonOf(1)));
         // Half the time of the busiest.
         expect(bars[3].rect.height, closeTo(40 * (0.14 + 0.86 / 2), 1e-6));
         expect(
-          bars[3].color.toARGB32(),
-          _style.light.withValues(alpha: 0.4).toARGB32(),
+          bars[3].color,
+          shown(3, _style.light.withValues(alpha: 0.4)),
         );
-        expect(bars[4].color.toARGB32(), lit(blue));
+        expect(bars[4].color, shown(4, lit(blue)));
+      });
+
+      testWidgets('is lit where the traveller is and dims away from there', (
+        tester,
+      ) async {
+        build(tester, penguinTunnelYear());
+        // The nearest and the farthest bar, before and after the way there.
+        double light(int end) {
+          final bars = paint(const Size(358, 64)).rects;
+          return (end == 0 ? bars.first : bars.last).color.computeLuminance();
+        }
+
+        final nearHere = light(0);
+        final farThere = light(1);
+        motion.jumpToFraction(0);
+        expect(light(0), lessThan(nearHere * 0.6));
+        expect(light(1), greaterThan(farThere * 1.6));
       });
 
       testWidgets('in calendar time every bar is as wide as the next', (
@@ -318,6 +437,10 @@ void main() {
           expect(line.to.dy, greaterThan(40));
         }
         expect(canvas.lines.last.width, closeTo(2, 1e-6));
+        // With a handle on it, clear of the bars.
+        final handle = canvas.circles.single;
+        expect(handle.centre.dx, closeTo(size.width * 0.25, 1e-6));
+        expect(handle.centre.dy + handle.radius, lessThan(0));
 
         // Month names sit under the bars, and crowded ones are left out.
         expect(canvas.texts.length, inInclusiveRange(4, 12));
@@ -396,35 +519,61 @@ void main() {
           onNext: () => calls.add('next'),
           onHome: () => calls.add('home'),
           onCalm: () => calls.add('calm'),
+          legend: const Text('Kitchen'),
         ),
       );
     }
+
+    DsGlassRoundButton button(WidgetTester tester, String key) =>
+        tester.widget(find.byKey(ValueKey(key)));
 
     testWidgets('at now the year can be played, calmly if picked', (
       tester,
     ) async {
       build(tester, penguinTunnelYear());
       await show(tester);
-      expect(find.text('Back to today'), findsNothing);
-      await tester.tap(find.text('Play my year'));
-      await tester.tap(find.text('Calm'));
+      expect(find.text('Today').hitTestable(), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Play my year'));
+      await tester.tap(find.bySemanticsLabel('Calm'));
       expect(calls, ['play', 'calm']);
-      DesignSystemChip chip() => tester.widget(find.byType(DesignSystemChip));
-      expect(chip().selected, isFalse);
+      expect(button(tester, 'timeTunnelCalm').outlineColor, isNull);
+      SemanticsNode calm() =>
+          tester.getSemantics(find.byKey(const ValueKey('timeTunnelCalm')));
+      expect(calm(), isSemantics(label: 'Calm', isToggled: false));
       motion.calm = true;
       await tester.pumpAndSettle();
-      expect(chip().selected, isTrue);
+      expect(button(tester, 'timeTunnelCalm').outlineColor, isNotNull);
+      expect(calm(), isSemantics(label: 'Calm', isToggled: true));
     });
 
-    testWidgets('further back there is a way home', (tester) async {
+    testWidgets('further back it plays on from the same place, and there is a '
+        'way home', (tester) async {
       build(tester, penguinTunnelYear());
       await show(tester);
+      final play = tester.getRect(find.bySemanticsLabel('Play my year'));
+      final calm = tester.getRect(find.bySemanticsLabel('Calm'));
       motion.stepWeeks(5);
       await tester.pump();
-      expect(find.text('Play my year'), findsNothing);
-      expect(find.text('Next memory'), findsNothing);
-      await tester.tap(find.text('Back to today'));
-      expect(calls, ['home']);
+      expect(tester.getRect(find.bySemanticsLabel('Play my year')), play);
+      expect(tester.getRect(find.bySemanticsLabel('Calm')), calm);
+      expect(find.bySemanticsLabel('Next memory'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Play my year'));
+      await tester.tap(find.text('Today'));
+      expect(calls, ['play', 'home']);
+      expect(find.bySemanticsLabel('Back to today'), findsOneWidget);
+    });
+
+    testWidgets('play is the pause while the ride goes', (tester) async {
+      build(tester, penguinTunnelYear());
+      await show(tester);
+      expect(button(tester, 'timeTunnelPlay').icon, LottiIconsFilled.play);
+      motion.play(onEnd: () {});
+      await tester.pump();
+      expect(button(tester, 'timeTunnelPlay').icon, LottiIconsFilled.pause);
+      expect(find.bySemanticsLabel('Pause'), findsOneWidget);
+      motion.stopRide();
+      await tester.pump();
+      expect(find.bySemanticsLabel('Play my year'), findsOneWidget);
     });
 
     testWidgets('stepwise, the next memory is offered until the last', (
@@ -432,23 +581,28 @@ void main() {
     ) async {
       build(tester, penguinTunnelYear());
       await show(tester, stepwise: true);
-      expect(find.text('Calm'), findsNothing);
-      await tester.tap(find.text('Play my year'));
+      expect(find.bySemanticsLabel('Calm'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Next memory'));
       motion.stepWeeks(5);
       await tester.pump();
-      await tester.tap(find.text('Next memory'));
+      await tester.tap(find.bySemanticsLabel('Next memory'));
       expect(calls, ['next', 'next']);
+      final legend = tester.getRect(find.text('Kitchen'));
       motion.jumpToFraction(0);
       await tester.pump();
-      expect(find.text('Next memory'), findsNothing);
-      expect(find.text('Back to today'), findsOneWidget);
+      expect(tester.getRect(find.text('Kitchen')), legend);
+      expect(
+        find.bySemanticsLabel('Next memory').hitTestable(),
+        findsNothing,
+      );
+      expect(find.text('Today').hitTestable(), findsOneWidget);
     });
 
     testWidgets('an empty year has nothing to play', (tester) async {
       build(tester, buildTunnelYear(TunnelSources(now: penguinTunnelNow)));
       await show(tester);
-      expect(find.text('Play my year'), findsNothing);
-      expect(find.text('Calm'), findsNothing);
+      expect(find.bySemanticsLabel('Play my year'), findsNothing);
+      expect(find.bySemanticsLabel('Calm'), findsNothing);
     });
   });
 }

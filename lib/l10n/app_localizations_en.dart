@@ -4399,7 +4399,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelDescription =>
-      'Drift back through your last year: projects, trips and people flow past as currents of light. Opens from Settings.';
+      'Drift back through your last year: projects, trips and people flow past as currents of light. Has its own place in the navigation.';
 
   @override
   String get configFlagEnableTooltip => 'Enable tooltips';
@@ -16921,9 +16921,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemingTitle => 'Theming';
 
   @override
-  String get settingsTimeTunnelSubtitle => 'Drift back through your last year';
-
-  @override
   String get settingsTreeCategoryEmptyBody => 'Pick a sub-setting on the left.';
 
   @override
@@ -19278,10 +19275,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.';
 
   @override
+  String timeTunnelGoalAverage(String goal, String value) {
+    return '$goal: avg. $value';
+  }
+
+  @override
+  String timeTunnelGoalPerDay(String goal, String value) {
+    return '$goal: avg. $value a day';
+  }
+
+  @override
+  String timeTunnelGoalPerWeek(String goal, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times that week',
+      one: 'once that week',
+    );
+    return '$goal: $_temp0';
+  }
+
+  @override
   String get timeTunnelHint => 'Pull down to drift back';
 
   @override
   String get timeTunnelKeepQuiet => 'Keep this quiet';
+
+  @override
+  String get timeTunnelLightTitle => 'What lights the year';
 
   @override
   String get timeTunnelLoadError =>
@@ -19315,6 +19336,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelOpenProject => 'Open project';
 
   @override
+  String get timeTunnelOurYear => 'Our year';
+
+  @override
   String get timeTunnelOwnWords => 'In your own words';
 
   @override
@@ -19335,6 +19359,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeTunnelShowDay => 'Show the day';
+
+  @override
+  String get timeTunnelShowIn => 'Show in time tunnel';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

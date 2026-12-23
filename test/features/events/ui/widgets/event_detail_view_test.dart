@@ -776,6 +776,24 @@ void main() {
       expect(find.text('Routine'), findsOneWidget);
     });
 
+    testWidgets('the overflow menu leads into the time tunnel', (tester) async {
+      var shown = 0;
+      await pumpEventScreen(
+        tester,
+        EventDetailView(
+          data: buildEventDetailData(),
+          onDelete: () {},
+          onShowInTunnel: () => shown++,
+        ),
+        size: _tallMobile,
+      );
+      await tester.tap(find.byIcon(LottiIcons.more));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show in time tunnel'));
+      await tester.pumpAndSettle();
+      expect(shown, 1);
+    });
+
     testWidgets('the overflow menu deletes the event', (tester) async {
       var deletes = 0;
       await pumpEventScreen(

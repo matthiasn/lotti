@@ -56,6 +56,7 @@ class EventDetailView extends StatelessWidget {
     this.onSetNovelty,
     this.onAddCover,
     this.onChangeCover,
+    this.onShowInTunnel,
     this.onSetCover,
     this.onDelete,
     this.onOpenTimelineEntry,
@@ -104,6 +105,9 @@ class EventDetailView extends StatelessWidget {
   /// Changes the cover photo through the picker, offered only in the hero's
   /// overflow menu once the event has a cover.
   final VoidCallback? onChangeCover;
+
+  /// Opens the time tunnel at the event. Null for one it does not hold.
+  final VoidCallback? onShowInTunnel;
 
   /// Makes the linked photo with this id the cover, from the photo gallery:
   /// the full-screen viewer's "Set cover" pill reports the photo in view,
@@ -173,6 +177,7 @@ class EventDetailView extends StatelessWidget {
               onBack: onBack,
               onDelete: onDelete,
               onChangeCover: onChangeCover,
+              onShowInTunnel: onShowInTunnel,
               onRenameTitle: onRenameTitle,
               onTapCategory: onTapCategory,
               onTapStatus: onTapStatus,

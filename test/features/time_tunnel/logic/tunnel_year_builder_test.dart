@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 import '../test_utils.dart';
@@ -877,6 +879,45 @@ void main() {
         expect(year.weeks.first.goalValue, 7000);
       });
 
+      test('counts a habit as often as it was done, today included', () {
+        TunnelYear habit(Map<DateTime, num> byDay) => buildTunnelYear(
+          TunnelSources(
+            now: DateTime(2026, 12, 23),
+            goal: const TunnelGoal(id: 'g', unit: TunnelGoalUnit.timesAWeek),
+            goalByDay: byDay,
+          ),
+        );
+        final year = habit({
+          // The first week it was done in has only three days.
+          for (final day in [12, 13, 14]) DateTime.utc(2026, 12, day): 1,
+          for (final day in [16, 17, 18, 19, 20, 21])
+            DateTime.utc(2026, 12, day): 1,
+          DateTime.utc(2026, 12, 22): 0,
+        });
+        expect(year.weeks[0].goalValue, 6);
+        expect(year.weeks[1].goalValue, 3);
+        expect(year.weeks[2].goalValue, isNull);
+        // The light still compares days: both weeks missed none.
+        expect(year.weeks[0].goalLevel, 1);
+        expect(year.weeks[1].goalLevel, 1);
+        final begunToday = habit({DateTime.utc(2026, 12, 22): 1});
+        expect(begunToday.weeks[0].goalValue, 1);
+        expect(begunToday.weeks[0].goalLevel, 0.5);
+      });
+
+      test('compares readings below zero where less is more', () {
+        final year = buildTunnelYear(
+          TunnelSources(
+            now: _now,
+            goal: const TunnelGoal(id: 'g', lessIsMore: true),
+            goalByDay: days({0: -10, 1: -5}),
+          ),
+        );
+        expect(year.weeks[0].goalLevel, 1);
+        expect(year.weeks[1].goalLevel, 0);
+        expect(year.weeks[2].goalLevel, 0.5);
+      });
+
       test('stays neutral when every reading is zero', () {
         final year = _build(goalByDay: days({0: 0, 1: 0}));
         expect(year.weeks[0].goalValue, 0);
@@ -1214,5 +1255,117 @@ void main() {
       expect(year.weeks, hasLength(4));
       expect(year.moments.map((m) => m.id), ['recent']);
     });
+  });
+
+  group('narrowed', () {
+    List<String> kept(TunnelFilterKind kind, String id) {
+      final year = buildTunnelYear(
+        penguinTunnelSources(checkIns: penguinCheckIns()),
+        filter: TunnelFilter(kind, id),
+      );
+      return [
+        for (final moment in year.moments)
+          if (moment.checkIn == null && !moment.isSummary) moment.id,
+      ];
+    }
+
+    test('to a person: what they were at, and what was said about them', () {
+      final year = buildTunnelYear(
+        penguinTunnelSources(checkIns: penguinCheckIns()),
+        filter: const TunnelFilter(TunnelFilterKind.person, 'flaps'),
+      );
+      final checkIns = [
+        for (final moment in year.moments)
+          if (moment.checkIn case final checkIn?) (moment, checkIn),
+      ];
+      expect(checkIns, isNotEmpty);
+      for (final (moment, checkIn) in checkIns) {
+        expect(checkIn.name, 'Sir Flaps-a-Lot');
+        // It is what the view is about, so it has words and room.
+        expect(moment.staysLight, isFalse);
+        expect(moment.weight, greaterThan(0));
+      }
+      expect(
+        {
+          for (final current in year.currents)
+            if (current.kind == TunnelCurrentKind.person) current.id,
+        },
+        {'flaps'},
+      );
+      expect(kept(TunnelFilterKind.person, 'pebble'), contains('feast'));
+      expect(kept(TunnelFilterKind.person, 'pebble'), isNot(contains('snow')));
+    });
+
+    test('to a project: its own moments and its own stream, on the thread it '
+        'branches off', () {
+      expect(kept(TunnelFilterKind.project, 'colony-talk'), ['rehearsal']);
+      final year = buildTunnelYear(
+        penguinTunnelSources(checkIns: penguinCheckIns()),
+        filter: const TunnelFilter(TunnelFilterKind.project, 'colony-talk'),
+      );
+      final ids = {for (final current in year.currents) current.id};
+      expect(ids, containsAll(['colony-talk', 'colony', 'flaps']));
+      expect(ids, isNot(contains('waddle')));
+      expect(year.moments.where((it) => it.checkIn != null), isEmpty);
+    });
+
+    test('to a category: what is filed in it, or in one of its projects', () {
+      final colony = kept(TunnelFilterKind.category, 'colony');
+      expect(colony, contains('rehearsal'));
+      expect(colony, isNot(contains('feast')));
+      final expeditions = kept(TunnelFilterKind.category, 'expeditions');
+      expect(expeditions, contains('feast'));
+      expect(expeditions, isNot(contains('rehearsal')));
+    });
+
+    test('keeps the chart and the light of the whole year', () {
+      final sources = penguinTunnelSources();
+      final all = buildTunnelYear(sources);
+      final one = buildTunnelYear(
+        sources,
+        filter: const TunnelFilter(TunnelFilterKind.person, 'krill'),
+      );
+      expect(one.daySeconds, all.daySeconds);
+      expect(one.currents.map((it) => it.id), isNot(contains('colony')));
+      expect(
+        [for (final category in one.categories) (category.id, category.color)],
+        [
+          for (final it in all.currents)
+            if (it.kind == TunnelCurrentKind.thread &&
+                it.weekSeconds.any((seconds) => seconds > 0))
+              (it.id, it.color),
+        ],
+      );
+      expect(
+        [for (final week in one.weeks) week.goalLevel],
+        [for (final week in all.weeks) week.goalLevel],
+      );
+    });
+
+    test('to something it does not know leaves an empty year', () {
+      expect(kept(TunnelFilterKind.person, 'nobody'), isEmpty);
+    });
+  });
+
+  test('where less is more, the weeks with less are the bright ones', () {
+    TunnelYear lit({required bool lessIsMore}) => buildTunnelYear(
+      penguinTunnelSources().withGoal(
+        TunnelGoal(id: 'g', title: 'Snacks', lessIsMore: lessIsMore),
+        {
+          for (var back = 1; back <= 70; back++)
+            DateTime.utc(2026, 12, 22 - back): (back - 1) ~/ 7,
+        },
+      ),
+    );
+    final less = lit(lessIsMore: true);
+    final more = lit(lessIsMore: false);
+    expect(less.goal.title, 'Snacks');
+    expect(less.weeks[0].goalLevel, 1);
+    expect(less.weeks[9].goalLevel, 0);
+    expect(less.weeks[2].goalLevel, greaterThan(less.weeks[6].goalLevel));
+    expect(more.weeks[2].goalLevel, lessThan(more.weeks[6].goalLevel));
+    // A week without a value is neither.
+    expect(less.weeks[20].goalLevel, tunnelNeutralGoalLevel);
+    expect(less.weeks[2].goalValue, 2);
   });
 }

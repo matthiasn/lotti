@@ -35,8 +35,6 @@ List<SettingsNode> watchSettingsTree(BuildContext context, WidgetRef ref) {
     // The companion's page shows exactly when she does.
     enableCompanion:
         ref.watch(configFlagProvider(enableCompanionFlag)).value ?? false,
-    enableTimeTunnel:
-        ref.watch(configFlagProvider(enableTimeTunnelFlag)).value ?? false,
     enableYearInSpace:
         ref.watch(configFlagProvider(enableYearInSpaceFlag)).value ?? false,
     // Health import is an iOS/Android-only utility; it surfaces under the

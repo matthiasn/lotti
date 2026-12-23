@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/audio_player_state.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -15,8 +16,11 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
+import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
@@ -26,13 +30,13 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
-import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/test_app.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_utils/screenshot_harness.dart';
+import '../../goals/helpers/goal_task_fixtures.dart';
 import '../test_utils.dart';
 
 /// What the fake controller answers and what it was asked to save.
@@ -104,6 +108,8 @@ const List<TunnelDayEntry> _dayEntries = [
 
 class _MockRepository extends Mock implements TimeTunnelRepository;
 
+class _MockGoals extends Mock implements TunnelGoalReader;
+
 const _phone = Size(390, 844);
 
 void main() {
@@ -112,19 +118,35 @@ void main() {
   late _Year year;
   late ProviderContainer container;
 
-  final nav = MockNavService();
-  setUp(() => when(() => nav.canBeamTo(any())).thenReturn(true));
-  tearDown(() {
-    reset(nav);
-    beamToNamedOverride = null;
+  /// Where the page was asked to lead, and how often to close.
+  final went = <String>[];
+  var closed = 0;
+  String? shut;
+  setUp(() {
+    went.clear();
+    closed = 0;
+    shut = null;
   });
+
+  Widget tunnel({
+    ({TunnelFilter? filter, String? eventId}) view = (
+      filter: null,
+      eventId: null,
+    ),
+    VoidCallback? onShowAll,
+  }) => TimeTunnelPage(
+    view: view,
+    goTo: (path) => path == shut ? null : () => went.add(path),
+    onClose: () => closed++,
+    onShowAll: onShowAll,
+  );
 
   Future<void> pump(
     WidgetTester tester, {
     List<Future<TunnelYear> Function()>? loads,
     Size size = _phone,
     bool reduceMotion = false,
-    Widget page = const TimeTunnelPage(),
+    Widget? page,
     TimeTunnelRepository? repository,
     List<Override> overrides = const [],
   }) async {
@@ -134,9 +156,8 @@ void main() {
     addTearDown(tester.view.reset);
     year = _Year(loads ?? [() async => penguinTunnelYear()]);
     final app = makeTestableWidgetWithContainer(
-      page,
+      page ?? tunnel(),
       overrides: [
-        navServiceProvider.overrideWithValue(nav),
         ...overrides,
         tunnelYearControllerProvider.overrideWith(
           () => _FakeYearController(year),
@@ -375,27 +396,14 @@ void main() {
     expect(find.byType(TunnelOpenedCard), findsNothing);
   });
 
-  testWidgets('an opened card leads to the event or project itself, and the '
-      'tunnel makes way', (tester) async {
-    final went = <String>[];
-    beamToNamedOverride = went.add;
+  testWidgets('an opened card leads to the event or project itself', (
+    tester,
+  ) async {
     for (final (id, label, path) in [
       ('market', 'Open event', '/events/market'),
       ('ice-shelf', 'Open project', '/projects/ice-shelf'),
     ]) {
-      await pump(
-        tester,
-        page: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const TimeTunnelPage()),
-            ),
-            child: const Text('settings'),
-          ),
-        ),
-      );
-      await tester.tap(find.text('settings'));
-      await tester.pumpAndSettle();
+      await pump(tester);
       tester
           .widgetList<TunnelCard>(find.byType(TunnelCard))
           .singleWhere((card) => card.placed.moment.id == id)
@@ -404,8 +412,7 @@ void main() {
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(went.removeLast(), path);
-      expect(find.byType(TimeTunnelPage), findsNothing);
-      expect(find.text('settings'), findsOneWidget);
+      expect(find.byType(TunnelOpenedCard), findsNothing);
       await tester.pumpWidget(const SizedBox());
     }
   });
@@ -430,8 +437,6 @@ void main() {
     testWidgets('says what it is about and leads to the original', (
       tester,
     ) async {
-      final went = <String>[];
-      beamToNamedOverride = went.add;
       for (final (id, about, label, path) in [
         (
           'said-choir',
@@ -488,7 +493,7 @@ void main() {
   testWidgets('an opened card leads nowhere while the Events tab is off', (
     tester,
   ) async {
-    when(() => nav.canBeamTo('/events/market')).thenReturn(false);
+    shut = '/events/market';
     await pump(tester);
     await tester.tap(find.text('Winter market with Pebble'));
     await tester.pumpAndSettle();
@@ -762,25 +767,15 @@ void main() {
     expect(find.text('Trip, one day'), findsOneWidget);
   });
 
-  testWidgets('the close button leaves the tunnel', (tester) async {
-    await pump(
-      tester,
-      page: Builder(
-        builder: (context) => TextButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const TimeTunnelPage()),
-          ),
-          child: const Text('enter'),
-        ),
-      ),
-    );
-    await tester.tap(find.text('enter'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TimeTunnelPage), findsOneWidget);
-
+  testWidgets('the close button asks to leave, and is not there where '
+      'something else leads out', (tester) async {
+    await pump(tester);
     await tester.tap(closeButton);
-    await tester.pumpAndSettle();
-    expect(find.byType(TimeTunnelPage), findsNothing);
+    expect(closed, 1);
+
+    await pump(tester, page: const TimeTunnelPage());
+    expect(find.byType(TunnelReadout), findsOneWidget);
+    expect(closeButton, findsNothing);
   });
 
   testWidgets('before the year has loaded there is only dark space', (
@@ -809,17 +804,8 @@ void main() {
     await pump(
       tester,
       loads: [() async => throw StateError('no database')],
-      page: Builder(
-        builder: (context) => TextButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const TimeTunnelPage()),
-          ),
-          child: const Text('enter'),
-        ),
-      ),
     );
-    await tester.tap(find.text('enter'));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(
       find.text('The year could not be read on this device.'),
@@ -827,8 +813,7 @@ void main() {
     );
     expect(find.byType(TunnelReadout), findsNothing);
     await tester.tap(closeButton);
-    await tester.pumpAndSettle();
-    expect(find.byType(TimeTunnelPage), findsNothing);
+    expect(closed, 1);
   });
 
   testWidgets('an empty year invites the first memories', (tester) async {
@@ -973,24 +958,10 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('a row leads to the task, and the tunnel makes way', (
+    testWidgets('a row leads to the task', (
       tester,
     ) async {
-      final went = <String>[];
-      beamToNamedOverride = went.add;
-      await pump(
-        tester,
-        page: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const TimeTunnelPage()),
-            ),
-            child: const Text('settings'),
-          ),
-        ),
-      );
-      await tester.tap(find.text('settings'));
-      await tester.pumpAndSettle();
+      await pump(tester);
       comeTo(tester, 'rehearsal');
       await tester.pumpAndSettle();
       await tester.tap(line);
@@ -1000,8 +971,6 @@ void main() {
       await tester.tap(find.text('Cut the briefing to forty minutes'));
       await tester.pumpAndSettle();
       expect(went, ['/tasks/briefing']);
-      expect(find.byType(TimeTunnelPage), findsNothing);
-      expect(find.text('settings'), findsOneWidget);
     });
 
     testWidgets('the wheel over its list scrolls that, not the year', (
@@ -1065,7 +1034,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: makeTestableWidget2(
-          const TimeTunnelPage(),
+          tunnel(),
           mediaQueryData: const MediaQueryData(
             size: _phone,
             textScaler: TextScaler.linear(1.6),
@@ -1096,7 +1065,7 @@ void main() {
       'the controls out of the way', (tester) async {
     await pump(tester);
     expect(controls(tester), 1);
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     await tester.pump();
     final motion = layer(tester).motion;
     expect(motion.isRiding, isTrue);
@@ -1135,13 +1104,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('This week'), findsOneWidget);
     expect(controls(tester), 1);
-    expect(find.text('Play my year').hitTestable(), findsOneWidget);
+    expect(find.bySemanticsLabel('Play my year').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a touch while the end of the ride fades keeps the traveller '
       'there', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     await tester.pump();
     final motion = layer(tester).motion;
     // The veil is the only thing that runs once the oldest is reached.
@@ -1160,7 +1129,7 @@ void main() {
     expect(motion.isRiding, isFalse);
     expect(motion.tau, closeTo(end, 1e-6));
     expect(controls(tester), 1);
-    expect(find.text('Back to today').hitTestable(), findsOneWidget);
+    expect(find.text('Today').hitTestable(), findsOneWidget);
     final veil = tester.widget<FadeTransition>(
       find.byWidgetPredicate(
         (widget) => widget is FadeTransition && widget.child is ColoredBox,
@@ -1183,7 +1152,7 @@ void main() {
       () => tester.sendKeyEvent(LogicalKeyboardKey.arrowUp),
     ]) {
       await pump(tester);
-      await tester.tap(find.text('Play my year'));
+      await tester.tap(find.bySemanticsLabel('Play my year'));
       await fly(tester, 6);
       final motion = layer(tester).motion;
       expect(motion.isRiding, isTrue);
@@ -1198,12 +1167,67 @@ void main() {
       expect(controls(tester), 1);
       expect(find.byType(TunnelOpenedCard), findsNothing);
 
-      await tester.tap(find.text('Back to today'));
+      await tester.tap(find.text('Today'));
       await tester.pumpAndSettle();
       expect(find.text('This week'), findsOneWidget);
-      expect(find.text('Back to today'), findsNothing);
+      expect(find.text('Today').hitTestable(), findsNothing);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('the touch that stops a ride does nothing else, and play goes on '
+      'from there', (tester) async {
+    await pump(tester);
+    final play = find.byKey(const ValueKey('timeTunnelPlay'));
+    final motion = layer(tester).motion;
+    for (final touched in [
+      () => tester.getCenter(play),
+      () => tester.getRect(find.byType(TunnelYearStrip)).centerLeft,
+      () => tester.getCenter(find.byKey(const ValueKey('timeTunnelShowDay'))),
+    ]) {
+      final from = motion.tau;
+      await tester.tap(play);
+      await fly(tester, 6);
+      expect(motion.isRiding, isTrue);
+      final at = motion.cameraZ;
+      expect(motion.tau, greaterThan(from));
+
+      await tester.tapAt(touched());
+      await tester.pumpAndSettle();
+      expect(motion.isRiding, isFalse);
+      expect(motion.cameraZ, closeTo(at, 0.7));
+      expect(
+        tester.widget<TunnelDayPanel>(find.byType(TunnelDayPanel)).detail,
+        TunnelDayDetail.line,
+      );
+    }
+    // The next touch of the strip is one again.
+    await tester.tapAt(
+      tester.getRect(find.byType(TunnelYearStrip)).centerRight -
+          const Offset(1, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(motion.tau, lessThan(1));
+  });
+
+  testWidgets('played at the oldest memory, the year starts over from today '
+      'through the dark', (tester) async {
+    await pump(tester);
+    final motion = layer(tester).motion..jumpToFraction(0);
+    await tester.pumpAndSettle();
+    expect(motion.nextStop, isNull);
+    await tester.tap(find.bySemanticsLabel('Play my year'));
+    await tester.pump(const Duration(milliseconds: 50));
+    // Not a jump in plain sight, nor for who presses twice.
+    expect(motion.tau, greaterThan(40));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(motion.tau, greaterThan(40));
+    await fly(tester, 4);
+    expect(motion.isRiding, isTrue);
+    expect(motion.tau, lessThan(20));
+    await tester.tapAt(const Offset(195, 60));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('opening a memory stops the travel under it', (tester) async {
@@ -1220,7 +1244,7 @@ void main() {
     await pump(tester);
     final motion = layer(tester).motion;
     expect(motion.calm, isFalse);
-    await tester.tap(find.text('Calm'));
+    await tester.tap(find.bySemanticsLabel('Calm'));
     await tester.pumpAndSettle();
     expect(motion.calm, isTrue);
     expect(motion.sway, 0);
@@ -1247,17 +1271,21 @@ void main() {
           ),
     );
     // No flight, so nothing to calm either.
-    expect(find.text('Calm'), findsNothing);
+    expect(find.bySemanticsLabel('Calm'), findsNothing);
     final motion = layer(tester).motion;
 
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Next memory'));
     await tester.pumpAndSettle();
     expect(motion.isRiding, isFalse);
     final places = [motion.tau];
     expect(places.single, greaterThan(0));
 
-    while (find.text('Next memory').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Next memory'));
+    while (find
+        .bySemanticsLabel('Next memory')
+        .hitTestable()
+        .evaluate()
+        .isNotEmpty) {
+      await tester.tap(find.bySemanticsLabel('Next memory'));
       await tester.pumpAndSettle();
       expect(motion.tau, greaterThan(places.last));
       places.add(motion.tau);
@@ -1266,7 +1294,7 @@ void main() {
     expect(spoken, hasLength(places.length));
     expect(spoken.first, 'The far shelf at sunrise, Nov 5');
 
-    await tester.tap(find.text('Back to today'));
+    await tester.tap(find.text('Today'));
     await tester.pumpAndSettle();
     expect(motion.tau, 0);
   });
@@ -1289,7 +1317,7 @@ void main() {
   testWidgets('holding on to a memory that flies by stops the ride and does '
       'not hide it', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     await fly(tester, 3);
     expect(layer(tester).motion.isRiding, isTrue);
     final card = find.byType(TunnelCard).hitTestable().first;
@@ -1378,23 +1406,23 @@ void main() {
           data: MediaQuery.of(context).copyWith(accessibleNavigation: value),
           child: child!,
         ),
-        child: const TimeTunnelPage(),
+        child: tunnel(),
       ),
     );
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     await fly(tester, 3);
     expect(controls(tester), 0);
     spoken.value = true;
     await tester.pumpAndSettle();
     expect(layer(tester).motion.isRiding, isFalse);
     expect(controls(tester), 1);
-    expect(find.text('Next memory'), findsOneWidget);
+    expect(find.bySemanticsLabel('Next memory'), findsOneWidget);
   });
 
   testWidgets('after a touch has ended a ride, the screen reader action still '
       'keeps a memory quiet', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     await fly(tester, 3);
     await tester.tapAt(const Offset(195, 60));
     await tester.pumpAndSettle();
@@ -1419,7 +1447,11 @@ void main() {
         body: Builder(
           builder: (context) => TextButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const TimeTunnelPage()),
+              MaterialPageRoute<void>(
+                builder: (context) => TimeTunnelPage(
+                  onClose: Navigator.of(context).pop,
+                ),
+              ),
             ),
             child: const Text('Open'),
           ),
@@ -1439,5 +1471,181 @@ void main() {
     await tester.pump();
     verify(() => repository.setMark('market', TunnelMark.none)).called(1);
     await tester.pumpAndSettle();
+  });
+
+  group('a view of the year', () {
+    late ProviderContainer providers;
+
+    /// The page over the real controller, which is what narrows the year.
+    Widget app(Widget page) => UncontrolledProviderScope(
+      container: providers,
+      child: makeTestableWidget2(
+        page,
+        mediaQueryData: const MediaQueryData(size: _phone),
+      ),
+    );
+
+    setUp(() {
+      registerFallbackValue(DateTime(2026));
+      final repository = _MockRepository();
+      when(() => repository.load(any())).thenAnswer(
+        (_) async => penguinTunnelSources(checkIns: penguinCheckIns()),
+      );
+      when(() => repository.loadDay(any())).thenAnswer((_) async => const []);
+      final goals = _MockGoals();
+      when(() => goals.read(any(), any())).thenAnswer(
+        (_) async => (goal: const TunnelGoal(), byDay: const <DateTime, num>{}),
+      );
+      when(goals.choices).thenAnswer(
+        (_) async => [goalTestEntry('run', title: 'Run on the ice')],
+      );
+      final settings = MockSettingsDb();
+      when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
+      when(
+        () => settings.saveSettingsItem(any(), any()),
+      ).thenAnswer((_) async => 1);
+      providers = ProviderContainer(
+        overrides: [
+          timeTunnelRepositoryProvider.overrideWithValue(repository),
+          loggingServiceProvider.overrideWithValue(MockLoggingService()),
+          tunnelGoalReaderProvider.overrideWithValue(goals),
+          settingsDbProvider.overrideWithValue(settings),
+          domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+          dayTaskNotesProvider.overrideWith((ref, day) => const {}),
+        ],
+      );
+    });
+    tearDown(() => providers.dispose());
+
+    Future<void> show(WidgetTester tester, Widget page) async {
+      tester.view
+        ..physicalSize = _phone
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app(page));
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    ({TunnelFilter? filter, String? eventId}) narrowed(
+      TunnelFilterKind kind,
+      String id,
+    ) => (filter: TunnelFilter(kind, id), eventId: null);
+
+    Set<String> memories(WidgetTester tester) => {
+      for (final placed in layer(tester).scene.moments) placed.moment.id,
+    };
+
+    testWidgets('opens at its event', (tester) async {
+      await show(tester, tunnel(view: (filter: null, eventId: 'summit')));
+      final cards = layer(tester);
+      final event = cards.scene.moments.singleWhere(
+        (placed) => placed.moment.id == 'summit',
+      );
+      expect(event.tau, greaterThan(5));
+      expect(cards.motion.tau, closeTo(event.tau, 0.5));
+    });
+
+    testWidgets('of a project opens where something last came of it, and holds '
+        'only that', (tester) async {
+      await show(
+        tester,
+        tunnel(view: narrowed(TunnelFilterKind.project, 'colony-talk')),
+      );
+      expect(memories(tester), {'colony-talk', 'rehearsal'});
+      // It ended on October 10, ten weeks before now.
+      expect(layer(tester).motion.tau, closeTo(10, 1));
+      expect(find.text('Colony briefing'), findsWidgets);
+    });
+
+    testWidgets(
+      'of a person opens where they were last there, says whose it is, '
+      'and widens in place',
+      (tester) async {
+        var widened = 0;
+        await show(
+          tester,
+          tunnel(
+            view: narrowed(TunnelFilterKind.person, 'krill'),
+            onShowAll: () => widened++,
+          ),
+        );
+        final chip = find.byKey(const ValueKey('timeTunnelFilter'));
+        // The newest thing with words, not the hard talk after it.
+        final newest = layer(tester).scene.moments.firstWhere(
+          (placed) => !placed.moment.staysLight,
+        );
+        expect(newest.tau, greaterThan(1));
+        expect(layer(tester).motion.tau, closeTo(newest.tau, 0.1));
+        expect(
+          find.descendant(of: chip, matching: find.text('Captain Krill')),
+          findsOneWidget,
+        );
+        expect(memories(tester), isNot(contains('snow')));
+        await tester.tap(chip);
+        expect(widened, 1);
+
+        layer(tester).motion.jumpToWeek(12);
+        await tester.pump();
+        await show(tester, tunnel());
+        expect(chip, findsNothing);
+        expect(memories(tester), contains('snow'));
+        expect(layer(tester).motion.tau, closeTo(12, 0.1));
+      },
+    );
+
+    testWidgets('that changes goes to where the new one starts', (
+      tester,
+    ) async {
+      await show(tester, tunnel());
+      expect(layer(tester).motion.tau, 0);
+      await show(tester, tunnel(view: (filter: null, eventId: 'summit')));
+      expect(layer(tester).motion.tau, greaterThan(5));
+    });
+
+    testWidgets('of a category says which one, with its sign', (tester) async {
+      await show(
+        tester,
+        tunnel(view: narrowed(TunnelFilterKind.category, 'colony')),
+      );
+      final chip = find.byKey(const ValueKey('timeTunnelFilter'));
+      for (final inside in [
+        find.text('Colony'),
+        find.byIcon(LottiIcons.category),
+      ]) {
+        expect(find.descendant(of: chip, matching: inside), findsOneWidget);
+      }
+      expect(memories(tester), isNot(contains('market')));
+    });
+
+    testWidgets('of something that is gone has no name to show', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        tunnel(view: narrowed(TunnelFilterKind.person, 'nobody')),
+      );
+      expect(find.byKey(const ValueKey('timeTunnelFilter')), findsNothing);
+    });
+
+    testWidgets('what lights it is picked from its first line', (tester) async {
+      await show(tester, tunnel());
+      final line = find.byKey(const ValueKey('timeTunnelLight'));
+      // Not while it is hidden: that touch only stops the ride.
+      await tester.tap(find.byKey(const ValueKey('timeTunnelPlay')));
+      await fly(tester, 3);
+      expect(layer(tester).motion.isRiding, isTrue);
+      await tester.tapAt(tester.getCenter(line));
+      await tester.pumpAndSettle();
+      expect(layer(tester).motion.isRiding, isFalse);
+      expect(find.text('Run on the ice'), findsNothing);
+
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Run on the ice'));
+      await tester.pumpAndSettle();
+      expect(providers.read(tunnelGoalProvider), 'run');
+    });
   });
 }

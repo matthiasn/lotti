@@ -204,8 +204,9 @@ void main() {
     MediaQueryData? mediaQueryData,
     List<JournalEntity> timelineEntries = const [],
     String relationshipId = 'rel-1',
+    VoidCallback? onBack,
   }) => makeTestableWidgetNoScroll(
-    RelationshipDetailsPage(relationshipId: relationshipId),
+    RelationshipDetailsPage(relationshipId: relationshipId, onBack: onBack),
     mediaQueryData: mediaQueryData,
     overrides: [
       // The app bootstrap's override: the header's category selector names
@@ -831,6 +832,12 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('person-page-state-back')));
     expect(beamedTo, ['/people']);
+
+    // Opened from elsewhere, it leads back there.
+    await tester.pumpWidget(buildPage(onBack: () => beamedTo.add('there')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('person-page-state-back')));
+    expect(beamedTo.last, 'there');
   });
 
   testWidgets("the menu's edit beams to the person's editor page", (

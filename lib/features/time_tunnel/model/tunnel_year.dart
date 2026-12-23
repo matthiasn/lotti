@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 
 /// Number of weeks the tunnel shows: the last year, ending with this week.
 const int tunnelWeekCount = 52;
@@ -16,8 +17,10 @@ class TunnelYear {
     required this.weeks,
     required this.currents,
     required this.moments,
+    List<TunnelCurrent>? categories,
     this.daySeconds = const {},
-  });
+    this.goal = const TunnelGoal(),
+  }) : categories = categories ?? currents;
 
   /// End of week 0. Week `i` covers the seven days ending `i` weeks before
   /// this instant.
@@ -28,8 +31,15 @@ class TunnelYear {
   final List<TunnelCurrent> currents;
   final List<TunnelMoment> moments;
 
+  /// What the time of a day went to: all of the year's categories, also while
+  /// [currents] is narrowed.
+  final List<TunnelCurrent> categories;
+
   /// The time tracked on each day, by category. Null is time without one.
   final Map<DateTime, Map<String?, int>> daySeconds;
+
+  /// The goal that lights the scene.
+  final TunnelGoal goal;
 
   /// Weeks back from [now] to [at]; fractional, negative in the future.
   double weeksBack(DateTime at) =>
@@ -72,8 +82,8 @@ class TunnelWeek {
   /// How strong the week was against the scene goal, 0 to 1.
   final double goalLevel;
 
-  /// The plain value for the readout, such as steps a day. Null when the
-  /// week has no reading.
+  /// The plain value for the readout, such as steps a day or times that week.
+  /// Null when the week has no reading.
   final double? goalValue;
 }
 

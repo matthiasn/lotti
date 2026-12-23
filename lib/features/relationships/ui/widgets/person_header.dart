@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/agents/ui/agent_chat_button.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
@@ -27,6 +28,7 @@ import 'package:lotti/features/relationships/ui/widgets/contact_link_action.dart
 import 'package:lotti/features/relationships/ui/widgets/person_reminders_pill.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/services/tunnel_way_in.dart';
 import 'package:lotti/widgets/app_bar/glass_action_button.dart';
 import 'package:lotti/widgets/app_bar/glass_back_button.dart';
 import 'package:lotti/widgets/media/thumb_hash_backed_image.dart';
@@ -499,6 +501,7 @@ class _PersonHeroDelegate extends SliverPersistentHeaderDelegate {
 /// and delete — which says it takes the check-ins with it.
 enum PersonMenuAction {
   edit,
+  ourYear,
   internals,
   linkContact,
   refreshContact,
@@ -547,11 +550,19 @@ class PersonMenuButton extends ConsumerWidget {
           ref.watch(contactRefKeyProvider).value,
         );
 
+    final showOurYear = watchTunnelWayIn(
+      ref,
+      tunnelFilterPath(
+        TunnelFilter(TunnelFilterKind.person, relationship.id),
+      ),
+    );
+
     void run(PersonMenuAction action) => unawaited(switch (action) {
       // The person editor, a page like the goal editor.
       PersonMenuAction.edit => Future<void>.sync(
         () => beamToNamed('/people/${relationship.id}/edit'),
       ),
+      PersonMenuAction.ourYear => Future<void>.sync(() => showOurYear?.call()),
       // The person's agent, in the side sheet over this page: its reports,
       // conversations and what it has cost — never a trip to Settings.
       PersonMenuAction.internals => AgentInternalsPanel.show(
@@ -601,6 +612,12 @@ class PersonMenuButton extends ConsumerWidget {
           LottiIcons.edit,
           messages.relationshipEditTitle,
         ),
+        if (showOurYear != null)
+          item(
+            PersonMenuAction.ourYear,
+            LottiIcons.route,
+            messages.timeTunnelOurYear,
+          ),
         if (contactsSupported && !linked)
           item(
             PersonMenuAction.linkContact,

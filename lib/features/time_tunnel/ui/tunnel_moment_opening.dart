@@ -56,13 +56,18 @@ Future<void> announceTunnelMoment(BuildContext context, TunnelMoment moment) =>
       Directionality.of(context),
     );
 
-/// Opens the card of [placed], which shows [mark] and can change it.
+/// The way to the page at a path, or null while its tab is off.
+typedef TunnelGoTo = VoidCallback? Function(String path);
+
+/// Opens the card of [placed], which shows [mark] and can change it. [goTo]
+/// leads to the original; without one, over the whole window, it closes first.
 void openTunnelMoment(
   BuildContext context,
   WidgetRef ref,
   TunnelPlacedMoment placed,
-  ValueListenable<TunnelMark> mark,
-) {
+  ValueListenable<TunnelMark> mark, {
+  TunnelGoTo? goTo,
+}) {
   final moment = placed.moment;
   final when = moment.isSummary
       ? tunnelWhenLine(context, moment)
@@ -91,7 +96,7 @@ void openTunnelMoment(
     onMark: (mark) => ref
         .read(tunnelYearControllerProvider.notifier)
         .setMark(moment.id, mark),
-    onGo: switch (tunnelGoTo(context, ref, path)) {
+    onGo: switch ((goTo ?? tunnelGoTo(context, ref))(path)) {
       null => null,
       final go => () {
         Navigator.of(context, rootNavigator: true).pop();
@@ -113,10 +118,9 @@ void openTunnelMoment(
   }
 }
 
-/// The way to the page at [path], or null while its tab is off. The year
-/// covers the whole window, so it closes first.
-VoidCallback? tunnelGoTo(BuildContext context, WidgetRef ref, String path) =>
-    ref.read(navServiceProvider).canBeamTo(path)
+/// The ways out of a year that covers the whole window, so it closes first.
+TunnelGoTo tunnelGoTo(BuildContext context, WidgetRef ref) =>
+    (path) => ref.read(navServiceProvider).canBeamTo(path)
     ? () {
         Navigator.of(context, rootNavigator: true).pop();
         beamToNamed(path);

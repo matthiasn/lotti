@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 396" width="564" height="396" role="img" aria-labelledby="time-tunnel-5-title time-tunnel-5-desc" data-source-hash="1e9c20483941e4ed">
-<title id="time-tunnel-5-title">The day in focus</title>
-<desc id="time-tunnel-5-desc">State machine covering Line, Summary, Full.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 528" width="452" height="528" role="img" aria-labelledby="time-tunnel-5-title time-tunnel-5-desc" data-source-hash="07668081589f0b17">
+<title id="time-tunnel-5-title">The memory mark</title>
+<desc id="time-tunnel-5-desc">Flowchart covering TunnelOpenedCard, TunnelYearController.setMark, TunnelYear, TimeTunnelRepository.setMark, PersistenceLogic.updateEntity.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,22 +83,20 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="564" height="396" rx="10"/>
-<path class="edge" d="M418,276 L418,302 Q418,310 410,310 L403,310 Q395,310 395,318 L395,330" marker-end="url(#ah)"/>
-<path class="edge" d="M341,330 L341,318 Q341,310 333,310 L70,310 Q62,310 62,302 L62,240 Q62,232 70,232 L169,232 Q177,232 177,224 L177,212" marker-end="url(#ah)"/>
-<path class="edge" d="M186,172 L186,92 Q186,84 194,84 L196,84 Q204,84 204,76 L204,64" marker-end="url(#ah)"/>
-<path class="edge" d="M220,64 L220,172" marker-end="url(#ah)"/>
-<path class="edge" d="M203,212 L203,288 Q203,296 211,296 L347,296 Q355,296 355,304 L355,330" marker-end="url(#ah)"/>
-<path class="edge" d="M229,212 L229,224 Q229,232 237,232 L360,232 Q368,232 368,240 L368,330" marker-end="url(#ah)"/>
-<path class="edge" d="M236,64 L236,76 Q236,84 244,84 L381,84 Q389,84 389,92 L389,292 Q389,296 385,296 L385,296 Q381,296 381,300 L381,330" marker-end="url(#ah)"/>
-<rect class="mask" x="24" y="256" width="32" height="20" rx="3"/><text class="label" x="40" y="269.2" text-anchor="middle">tap</text>
-<rect class="mask" x="68" y="108" width="112" height="20" rx="3"/><text class="label" x="124" y="121.2" text-anchor="middle">expand or pull up</text>
-<rect class="mask" x="227" y="108" width="136" height="20" rx="3"/><text class="label" x="295" y="121.2" text-anchor="middle">collapse or pull down</text>
-<rect class="mask" x="77" y="256" width="120" height="20" rx="3"/><text class="label" x="137" y="269.2" text-anchor="middle">close or pull down</text>
-<rect class="mask" x="218" y="256" width="144" height="20" rx="3"/><text class="label" x="290" y="269.2" text-anchor="middle">Escape or a ride starts</text>
-<rect class="mask" x="396" y="182" width="144" height="20" rx="3"/><text class="label" x="468" y="195.2" text-anchor="middle">Escape or a ride starts</text>
-<circle class="dot" cx="418" cy="268" r="7"/>
-<rect class="node" x="328" y="330" width="80" height="40" rx="6"/><text class="name" x="368" y="353.8" text-anchor="middle">Line</text>
-<rect class="node" x="151" y="172" width="104" height="40" rx="6"/><text class="name" x="203" y="195.8" text-anchor="middle">Summary</text>
-<rect class="node" x="188" y="24" width="64" height="40" rx="6"/><text class="name" x="220" y="47.8" text-anchor="middle">Full</text>
+<rect class="bg" x="0" y="0" width="452" height="528" rx="10"/>
+<path class="edge" d="M102,188 L102,200 Q102,208 110,208 L119,208 Q127,208 127,216 L127,296" marker-end="url(#ah)"/>
+<path class="edge" d="M148,356 L148,464" marker-end="url(#ah)"/>
+<path class="edge" d="M84,296 L84,280 Q84,272 76,272 L32,272 Q24,272 24,264 L24,112 Q24,104 32,104 L259,104 Q267,104 267,96 L267,84" marker-end="url(#ah)"/>
+<path class="edge" d="M337,84 L337,128" marker-end="url(#ah)"/>
+<path class="edge" d="M337,188 L337,264 Q337,272 329,272 L220,272 Q212,272 212,280 L212,296" marker-end="url(#ah)"/>
+<path class="edge" d="M169,296 L169,280 Q169,272 161,272 L150,272 Q142,272 142,264 L142,216 Q142,208 150,208 L152,208 Q160,208 160,200 L160,188" marker-end="url(#ah)"/>
+<rect class="mask" x="45" y="232" width="76" height="20" rx="3"/><text class="label" x="83" y="245.2" text-anchor="middle">tap a mark</text>
+<rect class="mask" x="34" y="400" width="108" height="20" rx="3"/><text class="label" x="88" y="413.2" text-anchor="middle">shows it at once</text>
+<rect class="mask" x="247" y="232" width="84" height="20" rx="3"/><text class="label" x="289" y="245.2" text-anchor="middle">saved or not</text>
+<rect class="mask" x="149" y="232" width="84" height="20" rx="3"/><text class="label" x="191" y="245.2" text-anchor="middle">saved or not</text>
+<rect class="node" x="45" y="148" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="131" y="171.8" text-anchor="middle">TunnelOpenedCard</text>
+<rect class="node" x="42" y="296" width="212" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="148" y="320.3" text-anchor="middle">TunnelYearController.</text><text class="name mono" style="font-size:13px" x="148" y="339.3" text-anchor="middle">setMark</text>
+<rect class="node" x="88" y="464" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="148" y="487.8" text-anchor="middle">TunnelYear</text>
+<rect class="node" x="196" y="24" width="212" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="302" y="48.3" text-anchor="middle">TimeTunnelRepository.</text><text class="name mono" style="font-size:13px" x="302" y="67.3" text-anchor="middle">setMark</text>
+<rect class="node" x="247" y="128" width="180" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="337" y="152.3" text-anchor="middle">PersistenceLogic.</text><text class="name mono" style="font-size:13px" x="337" y="171.3" text-anchor="middle">updateEntity</text>
 </svg>

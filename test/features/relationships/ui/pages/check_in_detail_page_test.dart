@@ -34,15 +34,18 @@ void main() {
     beamToNamedOverride = navigated.add;
     addTearDown(() => beamToNamedOverride = null);
 
-    await tester.pumpWidget(
-      makeTestableWidgetNoScroll(
-        const CheckInDetailPage(relationshipId: 'rel-001', checkInId: 'c-1'),
-        overrides: [
-          relationshipRepositoryProvider.overrideWithValue(repository),
-          personTimelineOverride(),
-        ],
+    Widget page({VoidCallback? onBack}) => makeTestableWidgetNoScroll(
+      CheckInDetailPage(
+        relationshipId: 'rel-001',
+        checkInId: 'c-1',
+        onBack: onBack,
       ),
+      overrides: [
+        relationshipRepositoryProvider.overrideWithValue(repository),
+        personTimelineOverride(),
+      ],
     );
+    await tester.pumpWidget(page());
     await tester.pumpAndSettle();
 
     final view = tester.widget<CheckInDetailView>(
@@ -53,5 +56,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('check-in-detail-back')));
 
     expect(navigated, ['/people/rel-001']);
+
+    // Opened from elsewhere, it leads back there.
+    await tester.pumpWidget(page(onBack: () => navigated.add('there')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('check-in-detail-back')));
+    expect(navigated.last, 'there');
   });
 }

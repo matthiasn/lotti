@@ -3112,7 +3112,7 @@
   "configFlagEnableTaskDocuments": "Task documents",
   "configFlagEnableTaskDocumentsDescription": "Tasks can hold markdown documents, and the task agent and the task's chat write and revise them when you ask. Experimental.",
   "configFlagEnableTimeTunnel": "Time tunnel",
-  "configFlagEnableTimeTunnelDescription": "Drift back through your last year: projects, trips and people flow past as currents of light. Opens from Settings.",
+  "configFlagEnableTimeTunnelDescription": "Drift back through your last year: projects, trips and people flow past as currents of light. Has its own place in the navigation.",
   "configFlagEnableTooltip": "Enable tooltips",
   "configFlagEnableTooltipDescription": "Show helpful tooltips throughout the app to guide you through features.",
   "configFlagEnableUnifiedGoals": "Enable unified Goals page",
@@ -11801,7 +11801,6 @@
   "settingsThemingLight": "Light Appearance",
   "settingsThemingSubtitle": "Customize app appearance and themes",
   "settingsThemingTitle": "Theming",
-  "settingsTimeTunnelSubtitle": "Drift back through your last year",
   "settingsTreeCategoryEmptyBody": "Pick a sub-setting on the left.",
   "settingsTreeEmptyStateBody": "Pick a section on the left to begin.",
   "settingsTreeResizeHandleLabel": "Resize settings tree",
@@ -13271,8 +13270,48 @@
   "timeTunnelChooseQuote": "Choose a passage",
   "timeTunnelChooseQuoteHint": "Tap the words worth hearing again.",
   "timeTunnelEmpty": "This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.",
+  "timeTunnelGoalAverage": "{goal}: avg. {value}",
+  "@timeTunnelGoalAverage": {
+    "description": "The average of a goal's readings in one week, e.g. 'Weight: avg. 72.4 kg'.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelGoalPerDay": "{goal}: avg. {value} a day",
+  "@timeTunnelGoalPerDay": {
+    "description": "The average time a day in one week, e.g. 'Reading: avg. 1.5 h a day'.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelGoalPerWeek": "{goal}: {count, plural, =1{once that week} other{{count} times that week}}",
+  "@timeTunnelGoalPerWeek": {
+    "description": "How often a habit was done in one week.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeTunnelHint": "Pull down to drift back",
   "timeTunnelKeepQuiet": "Keep this quiet",
+  "timeTunnelLightTitle": "What lights the year",
+  "@timeTunnelLightTitle": {
+    "description": "Title of the sheet that picks the goal whose good weeks make the time tunnel brighter."
+  },
   "timeTunnelLoadError": "The year could not be read on this device.",
   "timeTunnelMattered": "This one mattered",
   "timeTunnelModeCalendar": "Calendar",
@@ -13283,6 +13322,10 @@
   "timeTunnelOpenDay": "Open day",
   "timeTunnelOpenEvent": "Open event",
   "timeTunnelOpenProject": "Open project",
+  "timeTunnelOurYear": "Our year",
+  "@timeTunnelOurYear": {
+    "description": "Menu item of a person: opens the time tunnel with only what was shared with them."
+  },
   "timeTunnelOwnWords": "In your own words",
   "timeTunnelPlay": "Play my year",
   "timeTunnelPlayRecording": "Play the whole recording",
@@ -13290,6 +13333,10 @@
   "timeTunnelQuietMemory": "Quiet memory",
   "timeTunnelRemoveQuote": "Remove this quote",
   "timeTunnelShowDay": "Show the day",
+  "timeTunnelShowIn": "Show in time tunnel",
+  "@timeTunnelShowIn": {
+    "description": "Menu item of an event, a project or a category: opens the time tunnel at it."
+  },
   "timeTunnelStepsPerDay": "Avg. {steps} steps a day",
   "@timeTunnelStepsPerDay": {
     "placeholders": {

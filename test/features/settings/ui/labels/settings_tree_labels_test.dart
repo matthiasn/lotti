@@ -88,11 +88,6 @@ void main() {
       expect(resolve('advanced/flags').title, 'Config Flags');
       expect(resolve('advanced').title, 'Advanced Settings');
       expect(resolve('whats-new').title, "What's New");
-      expect(resolve('time-tunnel').title, 'Time tunnel');
-      expect(
-        resolve('time-tunnel').desc,
-        'Drift back through your last year',
-      );
       expect(resolve('year-in-space').title, 'Year in space');
       expect(
         resolve('year-in-space').desc,

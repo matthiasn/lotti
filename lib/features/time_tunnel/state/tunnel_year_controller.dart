@@ -2,9 +2,14 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/audio_highlight.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/tunnel_view.dart';
+import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
+import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 
@@ -18,6 +23,21 @@ final timeTunnelRepositoryProvider = Provider<TimeTunnelRepository>(
   ),
   name: 'timeTunnelRepositoryProvider',
 );
+
+final tunnelGoalReaderProvider = Provider<TunnelGoalReader>(
+  (ref) => TunnelGoalReader(
+    db: ref.watch(journalDbProvider),
+    signals: ref.watch(goalSignalReaderProvider),
+  ),
+  name: 'tunnelGoalReaderProvider',
+);
+
+/// The goals that can light the scene.
+final FutureProvider<List<GoalEntry>> tunnelGoalChoicesProvider =
+    FutureProvider.autoDispose<List<GoalEntry>>(
+      (ref) => ref.watch(tunnelGoalReaderProvider).choices(),
+      name: 'tunnelGoalChoicesProvider',
+    );
 
 /// The saves of marks and of best moments, one after another across visits: a
 /// save still running when the screen closes is waited for by the next visit.
@@ -90,9 +110,13 @@ tunnelYearControllerProvider =
 
 class TunnelYearController extends AsyncNotifier<TunnelYear> {
   TunnelSources? _sources;
+  TunnelFilter? _filter;
 
   /// The marks as they are stored: what a failed save goes back to.
   Map<String, TunnelMark> _stored = const {};
+
+  /// The number of the latest request for a light.
+  int _lightRequest = 0;
 
   /// The number of the latest request per memory.
   final Map<String, int> _requests = {};
@@ -102,10 +126,70 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     final repository = ref.watch(timeTunnelRepositoryProvider);
     // What the visit before changed is stored before the year is read.
     await ref.watch(tunnelSavesProvider).last;
-    final sources = await repository.load(clock.now());
+    ref.listen(tunnelGoalProvider, (_, id) => _lightBy(id));
+    final read = await repository.load(clock.now());
+    final goalId = ref.read(tunnelGoalProvider);
+    // A light that cannot be read leaves the year without one, not closed.
+    final light = await _read(goalId, read.now);
+    final sources = light == null
+        ? read
+        : read.withGoal(light.goal, light.byDay);
     _sources = sources;
     _stored = sources.marks;
-    return buildTunnelYear(sources);
+    // Another one was picked while this one was read.
+    final picked = ref.read(tunnelGoalProvider);
+    if (picked != goalId) _lightBy(picked).ignore();
+    return buildTunnelYear(sources, filter: _filter);
+  }
+
+  /// Narrows the year to [filter], or widens it again without one.
+  void narrow(TunnelFilter? filter) {
+    if (filter == _filter) return;
+    _filter = filter;
+    if (_sources case final sources?) _show(sources);
+  }
+
+  /// The name of the person, project or category the year is narrowed to.
+  /// Null for one it does not know.
+  String? nameOf(TunnelFilter filter) {
+    final sources = _sources;
+    if (sources == null) return null;
+    final id = filter.id;
+    return switch (filter.kind) {
+      TunnelFilterKind.person =>
+        sources.people.where((it) => it.id == id).firstOrNull?.name,
+      TunnelFilterKind.project =>
+        sources.projects.where((it) => it.id == id).firstOrNull?.title,
+      TunnelFilterKind.category =>
+        sources.categories.where((it) => it.id == id).firstOrNull?.name,
+    };
+  }
+
+  /// Lights the year by the goal [id], or by the steps.
+  Future<void> _lightBy(String? id) async {
+    final before = _sources;
+    if (before == null) return;
+    final request = ++_lightRequest;
+    final light = await _read(id, before.now);
+    if (light == null || !ref.mounted || request != _lightRequest) return;
+    _show(_sources!.withGoal(light.goal, light.byDay));
+  }
+
+  /// The light of the goal [id] in the year up to [now], or null when it
+  /// cannot be read.
+  Future<TunnelGoalSource?> _read(String? id, DateTime now) async {
+    final logging = ref.read(loggingServiceProvider);
+    try {
+      return await ref.read(tunnelGoalReaderProvider).read(id, now);
+    } on Object catch (error, stackTrace) {
+      logging.captureException(
+        error,
+        domain: 'TIME_TUNNEL',
+        subDomain: 'lightBy',
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
   }
 
   /// Marks the moment [id] and saves the mark on its entry. The year shows
@@ -151,6 +235,6 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
 
   void _show(TunnelSources sources) {
     _sources = sources;
-    state = AsyncData(buildTunnelYear(sources));
+    state = AsyncData(buildTunnelYear(sources, filter: _filter));
   }
 }

@@ -39,12 +39,8 @@ List<Override> _flags({
   bool whatsNew = false,
   bool speechTts = false,
   bool companion = false,
-  bool timeTunnel = false,
   bool yearInSpace = false,
 }) => [
-  configFlagProvider(
-    enableTimeTunnelFlag,
-  ).overrideWith((ref) => Stream.value(timeTunnel)),
   configFlagProvider(
     enableYearInSpaceFlag,
   ).overrideWith((ref) => Stream.value(yearInSpace)),
@@ -210,27 +206,6 @@ void main() {
     expect(ids.contains('definitions/measurables'), isTrue);
   });
 
-  testWidgets('the time tunnel row is absent while its flag is off', (
-    tester,
-  ) async {
-    final ids = _ids(await _buildTree(tester, overrides: _flags()));
-    expect(ids, isNot(contains('time-tunnel')));
-  });
-
-  testWidgets('the time tunnel row appears when its flag is on', (
-    tester,
-  ) async {
-    final tree = await _buildTree(
-      tester,
-      overrides: _flags(timeTunnel: true),
-    );
-    final tunnel = tree.firstWhere((n) => n.id == 'time-tunnel');
-    expect(tunnel.title, 'Time tunnel');
-    expect(tunnel.desc, 'Drift back through your last year');
-    expect(tunnel.action, SettingsNodeAction.openTimeTunnel);
-    expect(_ids(tree), isNot(contains('year-in-space')));
-  });
-
   testWidgets('the year in space has a row of its own when its flag is on', (
     tester,
   ) async {
@@ -242,7 +217,9 @@ void main() {
     expect(space.title, 'Year in space');
     expect(space.desc, 'Fly through your last year in 3D');
     expect(space.action, SettingsNodeAction.openYearInSpace);
-    expect(_ids(tree), isNot(contains('time-tunnel')));
+    await tester.pumpWidget(const SizedBox());
+    final off = await _buildTree(tester, overrides: _flags());
+    expect(_ids(off), isNot(contains('year-in-space')));
   });
 
   testWidgets('whats-new is absent when its flag is off', (tester) async {

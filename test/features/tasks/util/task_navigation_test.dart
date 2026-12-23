@@ -1,3 +1,4 @@
+import 'package:beamer/beamer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/history/domain/history_entry.dart';
@@ -47,23 +48,37 @@ void main() {
     required double width,
     bool focusSuggestions = false,
     ProviderContainer? container,
+    bool overTunnel = false,
   }) async {
     final observer = _PushTrackingObserver();
+    final page = Builder(
+      builder: (context) => TextButton(
+        onPressed: () => openLinkedTaskDetail(
+          context: context,
+          taskId: 'task-9',
+          focusSuggestions: focusSuggestions,
+        ),
+        child: const Text('open'),
+      ),
+    );
     final app = MaterialApp(
       builder: LegacyMaterialBridge.builder,
-      navigatorObservers: [observer],
+      navigatorObservers: [if (!overTunnel) observer],
       home: MediaQuery(
         data: MediaQueryData(size: Size(width, 800)),
-        child: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => openLinkedTaskDetail(
-              context: context,
-              taskId: 'task-9',
-              focusSuggestions: focusSuggestions,
-            ),
-            child: const Text('open'),
-          ),
-        ),
+        child: overTunnel
+            ? Navigator(
+                observers: [observer],
+                pages: [
+                  BeamPage(
+                    key: const ValueKey('task'),
+                    popToNamed: '/tunnel',
+                    child: page,
+                  ),
+                ],
+                onDidRemovePage: (_) {},
+              )
+            : page,
       ),
     );
 
@@ -88,6 +103,21 @@ void main() {
       verify(() => mockNavService.pushDesktopTaskDetail('task-9')).called(1);
       // No navigator route was pushed — the list pane stays visible.
       expect(observer.pushedRoutes, isEmpty);
+    });
+
+    testWidgets('over the time tunnel a desktop pushes a page too, as the '
+        'split is not there', (tester) async {
+      final observer = await pumpLauncher(
+        tester,
+        width: 1280,
+        overTunnel: true,
+      );
+      await tester.tap(find.text('open'));
+
+      verifyNever(() => mockNavService.pushDesktopTaskDetail(any()));
+      expect(observer.pushedRoutes, hasLength(1));
+      observer.pushedRoutes.single.navigator!.pop();
+      await tester.pump();
     });
 
     testWidgets('mobile widths push a MaterialPageRoute instead', (

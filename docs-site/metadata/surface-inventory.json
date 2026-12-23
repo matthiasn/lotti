@@ -302,12 +302,12 @@
       "status": "verified"
     },
     {
-      "id": "settings-time-tunnel",
+      "id": "time-tunnel",
       "title": "Time tunnel",
-      "kind": "settings-page",
-      "source": "lib/features/settings/domain/settings_tree_data.dart",
-      "sourcePattern": "'time-tunnel'",
-      "locator": "settings:time-tunnel",
+      "kind": "route-page",
+      "source": "lib/classes/tunnel_view.dart",
+      "sourcePattern": "'/tunnel'",
+      "locator": "/tunnel",
       "page": "organize-and-reflect/time-tunnel",
       "status": "planned"
     },

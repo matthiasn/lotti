@@ -20,6 +20,18 @@ sources:
     resource: ../../lib/features/time_tunnel/repository/tunnel_check_in_reader.dart
     title: TunnelCheckInReader — what the user said, and the way back to it
     last_modified: 2026-12-23
+  - id: tab
+    resource: ../../lib/beamer/tunnel_tab.dart
+    title: TunnelTab — when the scene is there, and the ways out of it and back
+    last_modified: 2026-12-23
+  - id: routes
+    resource: ../../lib/beamer/locations/tunnel_location.dart
+    title: TunnelLocation — the scene, and an original over it
+    last_modified: 2026-12-23
+  - id: goal
+    resource: ../../lib/features/time_tunnel/repository/tunnel_goal_reader.dart
+    title: TunnelGoalReader — the goal whose good weeks light the scene
+    last_modified: 2026-12-23
   - id: threads
     resource: ../../lib/features/time_tunnel/logic/tunnel_threads.dart
     title: tunnelPlaces and tunnelThreadHome — where a category runs
@@ -77,9 +89,11 @@ sources:
 # What it is
 
 A full-screen, read-only view of the last 52 weeks, ending with the current
-week. It opens from a Settings row that exists only while the
-`enable_time_tunnel` flag is on, and is pushed on the root navigator so it
-covers the desktop sidebar. The scene is always dark, whatever the app theme.
+week. It is a tab of its own, `/tunnel`, while the `enable_time_tunnel` flag is
+on. On a phone the menu row leaves for it, and its close button leads back to
+where the user was; on a desktop the sidebar stays. The scene is always dark,
+whatever the app theme. How it is entered and left is
+[ADR 0210](../../docs/adr/0210-the-time-tunnel-is-a-place-in-the-app.md).
 
 Product behaviour is in the
 [feature README](../../lib/features/time_tunnel/README.md).
@@ -114,13 +128,71 @@ flowchart LR
 - **`buildTunnelYear`** is pure. Same sources, same year: nothing in it reads
   a clock, a random number or a platform hash.
 - **`TunnelYearController`** loads once when the screen opens. It does not
-  watch the databases; a change made elsewhere shows on the next visit.
+  watch the databases; a change made elsewhere shows on the next visit. Another
+  view or another goal builds a new year from the sources it already holds, the
+  goal's values aside, so the scene stays on screen meanwhile.
 - **`TunnelScene`** is built once per loaded year and holds what does not
   change while travelling: the current paths, the placed moments, the month
   starts, the dust, the strands on the walls and where the tracked time of
   each week went.
 - **`TunnelMotionController`** owns the position in time. The painter and the
   card layer repaint from it through `Listenable`, without rebuilding widgets.
+
+# Ways in and back
+
+![Ways in and back](diagrams/time_tunnel-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Gone
+  Gone --> Scene: tab, or Show in time tunnel
+  Scene --> Under: original with a page in this tab
+  Under --> Scene: back, same spot
+  Scene --> Waiting: original in another tab
+  Waiting --> Scene: back to the tunnel, same spot
+  Scene --> Gone: another tab
+  Under --> Gone: another tab
+  Waiting --> Gone: a third tab
+```
+
+</details>
+
+- **The route says what the tunnel shows.** `tunnelViewOf` reads it:
+  `/tunnel?person=<id>`, `?project=<id>` and `?category=<id>` narrow the year,
+  `?event=<id>` opens it at that event. `tunnelFilterPath` and
+  `tunnelEventPath` write it, and `watchTunnelWayIn` gives a page its way in, or
+  null while the tunnel is off. An event offers one only when `tunnelHolds` says
+  that the year has it, and a private one only while private entries are shown.
+- **An original opens over the scene, in this tab.** Its route is `/tunnel`
+  followed by the route it has in its own tab, with the view kept:
+  `/tunnel/events/<id>?person=<id>`. `TunnelLocation` stacks its page over the
+  scene, so back uncovers the same spot. That is so for events, projects, people,
+  check-ins, tasks and entries, each while its own tab is on.
+- **A day and a chat open in their own tab.** `TunnelTab` then keeps the scene
+  waiting while the user stays there, and drops it once they go elsewhere.
+- **The scene is not kept with the other tabs.** The shell keeps every tab
+  mounted, and this one reads a year and opens at now. So `TunnelTab` is an empty
+  box until its route is active, and each visit starts afresh.
+
+**A narrowed year** (`buildTunnelYear(filter:)`) keeps what belongs to the view:
+
+| View | Moments | Beside them |
+|------|---------|-------------|
+| Person | events they were at, check-ins about them | the projects and trips of those events, with their categories |
+| Project or trip | its events and its end | its category; its people as beads where they took part |
+| Category | its events and the ends of its projects | its projects; people as beads |
+
+On a person every check-in has the room of an unrated event and shows its words,
+since they are what the view is about; hard ones still wait for a tap. Memory time
+counts only what is shown. The year strip and the times of a day keep all
+categories (`TunnelYear.categories`).
+
+It opens where something last came of it: the newest memory with words, or the
+last week with tracked time. So nobody lands in an empty scene. Showing
+everything again keeps the date in focus.
 
 # What each drawn thing reads
 
@@ -138,9 +210,9 @@ flowchart LR
 | Cue and full text | `oneLiner` and `tldr` of the current report of the entry's event or project agent |
 | Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
 | Colour of the walls | The date in focus alone: `TunnelStyle.season` blends the four `TunnelSceneHues.seasons` |
-| Bar of a week on the year strip | `TunnelScene.weekTimes`: `TunnelYear.daySeconds` added up per category, in the order of the threads (busiest of the year at the bottom), so bars compare. The seconds come from `bucketize`, as in the time analysis: parallel timers in one category count once. Time in no category, or in one that does not show, is neutral. A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
+| Bar of a week on the year strip | Full colour at the playhead, dimmer away from it. `TunnelScene.weekTimes`: `TunnelYear.daySeconds` added up per category, in the order of the threads (busiest of the year at the bottom), so bars compare. The seconds come from `bucketize`, as in the time analysis: parallel timers in one category count once. Time in no category, or in one that does not show, is neutral. A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
 | The day in focus above it | `TunnelDayPanel`, for `TunnelYear.dayAt(tau)`: `line`, `summary` (at most 0.2 of the height) or `full`. Times come from the loaded year; what they were tracked on is read per day by `tunnelDayEntriesProvider` after a short wait, so days only passed are not read. An entry goes to the task that gives it its category: the newest one that has any. What was done on a task comes from `dayTaskNotesProvider` ([Task lines of a day](daily_os_next/task-lines.md)) |
-| Scene warmth | Daily `cumulative_step_count` entries, as a weekly average a day; today is left out, since it is not over |
+| Scene warmth | The goal picked for the scene (`tunnelGoalProvider`), daily `cumulative_step_count` entries to begin with. See [The light of a goal](#the-light-of-a-goal) |
 | Colour | A project or trip takes its category colour; a person takes `PersonaAccentHues.forId` |
 
 Private entries are read only while the private switch is on. At most ten
@@ -148,9 +220,24 @@ project and trip currents and six people are drawn: the ones with the most
 time and the most contacts. A project outside the ten leaves no summary card
 either: a summary sits where its current ends.
 
-**There is no step goal in the app**, so warmth is relative: the level of a
-week is its average against the year's 90th-percentile week. A week without
-data takes the median, and a year without data sits at the neutral middle.
+## The light of a goal
+
+`TunnelGoalReader` reads the goal through `GoalSignalReader`, the way its own
+page does, so the two agree. A goal of several parts is lit by the first one that
+is measured; one with none cannot be picked. A goal that was deleted, or that
+is hidden right now, gives way to the steps. A light that cannot be read leaves
+the year as it is, without one when it just opens. Picking the same goal again
+reads it again, and only the newest read counts.
+
+- **Warmth is relative to the year, not to the target.** The level of a week is
+  its average a day against the year's 90th-percentile week. Where less is more
+  (`TunnelGoal.lessIsMore`), it is how far the week stays below the 90th
+  percentile on the way to the 10th.
+- **Today is left out**, since it is not over. Only the number of times a habit
+  was done that week includes it: that is a count, not an average.
+- **A week without data takes the median**, and a year without data sits at the
+  neutral middle. A habit not done and an hour not spent count as zero from the
+  first day there was one; a reading not taken does not.
 
 **Brightness of a project is relative to itself**: its busiest week is full
 brightness, so a small project is as visible as a large one. **The width of a
@@ -253,9 +340,9 @@ streaks. In fast manual travel the same holds for all but the memory a flick
 lands on. The others ease back in once it is over.
 
 The ride ends on the oldest memory and rests there. The page then fades to dark
-and jumps to now; *Back to today* does the same.
+and jumps to now; *Today* does the same.
 
-![Travel](diagrams/time_tunnel-2.svg)
+![Travel](diagrams/time_tunnel-3.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -266,9 +353,9 @@ stateDiagram-v2
   Resting --> Gliding: flick
   Gliding --> Resting: on a memory
   Gliding --> Resting: touch
-  Resting --> Riding: Play my year
+  Resting --> Riding: play, from here on
   Riding --> Fading: rests on the oldest
-  Resting --> Fading: Back to today
+  Resting --> Fading: Today
   Fading --> Resting: at now
   Riding --> Gliding: touch or key
 ```
@@ -276,11 +363,24 @@ stateDiagram-v2
 </details>
 
 A ride that is taken over ends where it is, or glides to a memory right beside
-it.
+it. `play` goes on from there: only the stops further back are left. With none
+left it starts over from now, through the dark.
+
+**The touch that takes over does only that.** `_tookOver` is on from the pointer
+going down in a ride until just after it is up, because whatever lies under it
+hears of the tap last. The cards, the year strip (`mayJump`) and the pause
+button ask it, so a press on *Pause* does not set off again at once.
+
+**One row of controls** (`TunnelActions`) lies on the year strip, as wide as it.
+Play, calm, the legend and *Today* each keep their place in every state;
+*Today* is hidden at now, not taken out. The line above has either the
+narrowed view's chip or the hint, never both. For a ride only play stays, as the
+pause, dimmed like the strip. The legend names one category where two do not
+fit.
 
 **Words leave while travel is fast.** `isFast` goes on above one speed and off
 below a lower one, so words do not flicker. The page fades the words on photos
-and the line of tracked time with it. The controls, and the names and months
+and the line of tracked time with it. The other controls, and the names and months
 on the light, stay away for the whole of a ride. A hidden control takes no taps but stays in the semantics tree.
 
 **Calm** (`tunnelCalmProvider`, stored on the device) lowers the flick cap,
@@ -303,7 +403,7 @@ stays where it is until the traveller leaves it.
 
 With reduced motion the release velocity is dropped and a mode switch applies
 at once. With reduced motion or a screen reader the page does not fly:
-*Play my year* and *Next memory* go to `nextStop` behind a dark veil, and the
+the play button is *Next memory* and goes to `nextStop` behind a dark veil, and the
 memory is announced. The stops are the ones of the ride.
 
 # What is painted and what is a widget
@@ -360,8 +460,8 @@ and the keyboard all read its result.
   date in a full year.
 
 An opened card leads to `/events/<id>`, `/projects/<id>` or the page of the
-check-in while that tab is on (`NavService.canBeamTo`). The tunnel covers the
-whole window, so it closes first.
+check-in while that tab is on (`NavService.canBeamTo`); see
+[Ways in and back](#ways-in-and-back).
 
 # Check-ins
 
@@ -403,7 +503,7 @@ saved.
 
 # The memory mark
 
-![The memory mark](diagrams/time_tunnel-3.svg)
+![The memory mark](diagrams/time_tunnel-4.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -427,7 +527,7 @@ carry one, so its card offers none. Unset is stored as an absent key, and *quiet
 1.1.145. A long press on a card, or its
 semantics action, sets *quiet* straight away with an undo in the toast.
 
-![The memory mark](diagrams/time_tunnel-4.svg)
+![The memory mark](diagrams/time_tunnel-5.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -465,7 +565,7 @@ flowchart LR
 
 # The day in focus
 
-![The day in focus](diagrams/time_tunnel-5.svg)
+![The day in focus](diagrams/time_tunnel-6.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -495,10 +595,10 @@ of a day.
 
 `YearInSpacePage` is a second renderer for the same year: a 3D world on the
 graphics card with the companion riding along. It is a prototype with its own
-flag, `enable_year_in_space`, and its own Settings row beside the tunnel's.
+flag, `enable_year_in_space`, and its own Settings row.
 Neither needs the other, and the canvas tunnel does not know about it.
 
-![The year in space](diagrams/time_tunnel-6.svg)
+![The year in space](diagrams/time_tunnel-7.svg)
 
 <details>
 <summary>Mermaid source</summary>

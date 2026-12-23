@@ -5,6 +5,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/project_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
@@ -30,6 +31,7 @@ import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/services/tunnel_way_in.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:lotti/widgets/projects/project_status_attributes.dart';
 import 'package:lotti/widgets/ui/error_state_widget.dart';
@@ -163,6 +165,12 @@ class ProjectDetailsPage extends ConsumerWidget {
                   _pickTargetDate(context, ref, record.project),
               onStatusTap: () => _pickStatus(context, ref, record.project),
               onEdit: () => beamToNamed('/projects/$projectId/edit'),
+              onShowInTunnel: watchTunnelWayIn(
+                ref,
+                tunnelFilterPath(
+                  TunnelFilter(TunnelFilterKind.project, projectId),
+                ),
+              ),
               onArchive: record.project.data.status is ProjectArchived
                   ? null
                   : () => _archiveProject(context, ref),

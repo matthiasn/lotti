@@ -5,10 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 /// The most projects and trips, and the most people, drawn as currents. The
@@ -208,6 +210,7 @@ class TunnelSources {
     this.people = const [],
     this.events = const [],
     this.checkIns = const [],
+    this.goal = const TunnelGoal(),
     this.goalByDay = const {},
     this.daySeconds = const {},
     this.marks = const {},
@@ -221,7 +224,10 @@ class TunnelSources {
   final List<TunnelEventSource> events;
   final List<TunnelCheckInSource> checkIns;
 
-  /// The scene goal's daily value by calendar day, such as steps.
+  /// The goal that lights the scene.
+  final TunnelGoal goal;
+
+  /// Its value on each day that has one.
   final Map<DateTime, num> goalByDay;
 
   /// The time tracked on each day, by category. Null is time without one.
@@ -242,9 +248,15 @@ class TunnelSources {
     ],
   );
 
+  /// These sources lit by another [goal].
+  TunnelSources withGoal(TunnelGoal goal, Map<DateTime, num> byDay) =>
+      _copy(goal: goal, goalByDay: byDay);
+
   TunnelSources _copy({
     List<TunnelCheckInSource>? checkIns,
     Map<String, TunnelMark>? marks,
+    TunnelGoal? goal,
+    Map<DateTime, num>? goalByDay,
   }) => TunnelSources(
     now: now,
     categories: categories,
@@ -252,7 +264,8 @@ class TunnelSources {
     people: people,
     events: events,
     checkIns: checkIns ?? this.checkIns,
-    goalByDay: goalByDay,
+    goal: goal ?? this.goal,
+    goalByDay: goalByDay ?? this.goalByDay,
     daySeconds: daySeconds,
     marks: marks ?? this.marks,
   );
@@ -307,9 +320,13 @@ double tunnelEventEdge({int peopleCount = 0, int mediaCount = 0}) =>
 
 /// Builds the year the tunnel draws. Pure: the same sources give the same
 /// year on every device.
+///
+/// With [filter] only what matches it is in the scene, and memory time counts
+/// nothing else. The chart keeps the whole year.
 TunnelYear buildTunnelYear(
   TunnelSources sources, {
   int weekCount = tunnelWeekCount,
+  TunnelFilter? filter,
 }) {
   final now = sources.now;
   final yearStart = now.subtract(Duration(days: 7 * weekCount));
@@ -347,6 +364,9 @@ TunnelYear buildTunnelYear(
     if (trip != null) eventProject[event.id] = trip.id;
   }
 
+  final matching = _matching(sources, events, eventProject, filter);
+  events.retainWhere(matching.events.contains);
+
   // A trip is under way from its first event to its last.
   final tripSpans = <String, ({DateTime from, DateTime to})>{};
   for (final event in events) {
@@ -365,7 +385,7 @@ TunnelYear buildTunnelYear(
 
   // ── Projects and trips ────────────────────────────────────────────────
   final summaries = {
-    for (final project in sources.projects)
+    for (final project in matching.projects)
       if (project.completed &&
           project.endedAt != null &&
           inYear(project.endedAt!))
@@ -374,7 +394,7 @@ TunnelYear buildTunnelYear(
   int total(TunnelProjectSource p) => p.weekSeconds.fold(0, (a, b) => a + b);
   final shown =
       [
-        for (final project in sources.projects)
+        for (final project in matching.projects)
           if (total(project) > 0 ||
               summaries.contains(project.id) ||
               tripSpans.containsKey(project.id))
@@ -389,7 +409,7 @@ TunnelYear buildTunnelYear(
   // ── People: check-ins and shared events are contact ───────────────────
   final contacts = <String, List<DateTime>>{};
   final shared = <String, Map<String, List<DateTime>>>{};
-  for (final person in sources.people) {
+  for (final person in matching.people) {
     contacts[person.id] = [
       for (final at in person.checkIns)
         if (inYear(at)) at,
@@ -411,7 +431,7 @@ TunnelYear buildTunnelYear(
   }
   final people =
       [
-        for (final person in sources.people)
+        for (final person in matching.people)
           if (contacts[person.id]!.isNotEmpty) person,
       ]..sort((a, b) {
         final byContact = contacts[b.id]!.length.compareTo(
@@ -423,41 +443,11 @@ TunnelYear buildTunnelYear(
   final shownPersonIds = {for (final p in shownPeople) p.id};
 
   // ── Threads: every category that held something this year ─────────────
-  int tracked(TunnelCategorySource c) => c.weekSeconds.fold(0, (a, b) => a + b);
   final usedCategories = {
     for (final project in projects) project.categoryId,
     for (final event in events) event.categoryId,
   };
-  final categories =
-      [
-        for (final category in sources.categories)
-          if (tracked(category) > 0 || usedCategories.contains(category.id))
-            category,
-      ]..sort((a, b) {
-        final byTime = tracked(b).compareTo(tracked(a));
-        return byTime != 0 ? byTime : a.id.compareTo(b.id);
-      });
-  // One scale for all of them, so threads compare: the busiest week of any.
-  final busiestWeek = categories.fold(
-    0,
-    (most, category) => category.weekSeconds.fold(most, math.max),
-  );
-  final threads = {
-    for (final (rank, category) in categories.indexed)
-      category.id: TunnelCurrent(
-        id: category.id,
-        name: category.name,
-        kind: TunnelCurrentKind.thread,
-        color: category.color,
-        home: tunnelThreadHome(category.place),
-        weekSeconds: category.weekSeconds,
-        intensity: [
-          for (final seconds in category.weekSeconds)
-            seconds / math.max(1, busiestWeek),
-        ],
-        isFaint: rank >= tunnelMaxBrightThreads,
-      ),
-  };
+  final threads = _threads(matching.categories, usedCategories);
 
   // ── Currents ──────────────────────────────────────────────────────────
   final homes = _TunnelHomes();
@@ -597,18 +587,24 @@ TunnelYear buildTunnelYear(
   moments.addAll(
     _checkIns(
       [
-        for (final checkIn in sources.checkIns)
+        for (final checkIn in matching.checkIns)
           if (inYear(checkIn.at)) checkIn,
       ],
       marks: sources.marks,
       eventDays: {for (final event in events) _dayOf(event.at)},
       shownPersonIds: shownPersonIds,
       weekOf: (at) => weeksBack(at).floor(),
+      isFiltered: filter != null,
     ),
   );
 
   // ── Weeks ─────────────────────────────────────────────────────────────
-  final goal = _weeklyGoal(sources.goalByDay, now, weekCount);
+  final goal = _weeklyGoal(
+    sources.goalByDay,
+    now,
+    weekCount,
+    sources.goal,
+  );
   final weeks = <TunnelWeek>[];
   for (var week = 0; week < weekCount; week++) {
     final inWeek = [
@@ -640,7 +636,124 @@ TunnelYear buildTunnelYear(
     weeks: weeks,
     currents: currents,
     moments: moments,
+    categories: filter == null
+        ? null
+        : _threads(sources.categories).values.toList(),
+    goal: sources.goal,
     daySeconds: sources.daySeconds,
+  );
+}
+
+/// The threads of those [categories] that held something this year, tracked
+/// time or one of [used], the busiest first.
+Map<String, TunnelCurrent> _threads(
+  List<TunnelCategorySource> categories, [
+  Set<String?> used = const {},
+]) {
+  int tracked(TunnelCategorySource c) => c.weekSeconds.fold(0, (a, b) => a + b);
+  final shown =
+      [
+        for (final category in categories)
+          if (tracked(category) > 0 || used.contains(category.id)) category,
+      ]..sort((a, b) {
+        final byTime = tracked(b).compareTo(tracked(a));
+        return byTime != 0 ? byTime : a.id.compareTo(b.id);
+      });
+  // One scale for all of them, so threads compare: the busiest week of any.
+  final busiestWeek = shown.fold(
+    0,
+    (most, category) => category.weekSeconds.fold(most, math.max),
+  );
+  return {
+    for (final (rank, category) in shown.indexed)
+      category.id: TunnelCurrent(
+        id: category.id,
+        name: category.name,
+        kind: TunnelCurrentKind.thread,
+        color: category.color,
+        home: tunnelThreadHome(category.place),
+        weekSeconds: category.weekSeconds,
+        intensity: [
+          for (final seconds in category.weekSeconds)
+            seconds / math.max(1, busiestWeek),
+        ],
+        isFaint: rank >= tunnelMaxBrightThreads,
+      ),
+  };
+}
+
+/// What [filter] leaves of [sources]: all of it without one.
+({
+  Set<TunnelEventSource> events,
+  List<TunnelProjectSource> projects,
+  List<TunnelPersonSource> people,
+  List<TunnelCategorySource> categories,
+  List<TunnelCheckInSource> checkIns,
+})
+_matching(
+  TunnelSources sources,
+  List<TunnelEventSource> events,
+  Map<String, String> eventProject,
+  TunnelFilter? filter,
+) {
+  if (filter == null) {
+    return (
+      events: events.toSet(),
+      projects: sources.projects,
+      people: sources.people,
+      categories: sources.categories,
+      checkIns: sources.checkIns,
+    );
+  }
+  final id = filter.id;
+  final categoryOf = {for (final p in sources.projects) p.id: p.categoryId};
+  final kept = {
+    for (final event in events)
+      if (switch (filter.kind) {
+        TunnelFilterKind.person => event.personIds.contains(id),
+        TunnelFilterKind.project => eventProject[event.id] == id,
+        TunnelFilterKind.category =>
+          event.categoryId == id || categoryOf[eventProject[event.id]] == id,
+      })
+        event,
+  };
+  final hosts = {for (final event in kept) eventProject[event.id]};
+  final projects = [
+    for (final project in sources.projects)
+      if (switch (filter.kind) {
+        TunnelFilterKind.person => hosts.contains(project.id),
+        TunnelFilterKind.project => project.id == id,
+        TunnelFilterKind.category => project.categoryId == id,
+      })
+        project,
+  ];
+  // A stream keeps the thread it branches off, and with it its place.
+  final threads = {for (final project in projects) project.categoryId};
+  final isPerson = filter.kind == TunnelFilterKind.person;
+  final companions = {for (final event in kept) ...event.personIds};
+  return (
+    events: kept,
+    projects: projects,
+    people: [
+      for (final person in sources.people)
+        if (isPerson && person.id == id)
+          person
+        // Who took part in something is lit where they did.
+        else if (!isPerson && companions.contains(person.id))
+          TunnelPersonSource(
+            id: person.id,
+            name: person.name,
+            color: person.color,
+          ),
+    ],
+    categories: [
+      for (final category in sources.categories)
+        if (category.id == id || threads.contains(category.id)) category,
+    ],
+    checkIns: [
+      for (final checkIn in sources.checkIns)
+        if (isPerson && checkIn.personId == id) checkIn,
+    ],
   );
 }
 
@@ -651,13 +764,15 @@ DateTime _dayOf(DateTime at) => DateTime(at.year, at.month, at.day);
 /// day that also held an event, then the newest. A hard talk never does.
 ///
 /// They weigh nothing: the days they tell of have their events for that. Only
-/// a mark gives one room.
+/// a mark gives one room. In a filtered year they are what it is about: each
+/// has room and shows its words.
 List<TunnelMoment> _checkIns(
   List<TunnelCheckInSource> checkIns, {
   required Map<String, TunnelMark> marks,
   required Set<DateTime> eventDays,
   required Set<String> shownPersonIds,
   required int Function(DateTime at) weekOf,
+  required bool isFiltered,
 }) {
   int rank(TunnelCheckInSource it) =>
       (marks[it.id] == TunnelMark.mattered ? 4 : 0) +
@@ -689,10 +804,11 @@ List<TunnelMoment> _checkIns(
         // The words of a hard talk show nowhere before it is tapped.
         title: (it._wasHard ? null : it.checkIn.words) ?? it.checkIn.name,
         cue: '',
-        weight: 0,
+        weight: isFiltered ? tunnelEventWeight(null) : 0,
         mark: mark,
         checkIn: it.checkIn,
-        isLight: isHeldBack || (place ?? 0) >= tunnelCheckInsPerWeek,
+        isLight:
+            isHeldBack || !isFiltered && (place ?? 0) >= tunnelCheckInsPerWeek,
         leadsWeek: place == 0,
       ),
     );
@@ -721,25 +837,31 @@ TunnelJoin _join(
 }
 
 /// Weekly average a day of the scene goal, without today, which is not over,
-/// and its level against a strong week, the 90th percentile of the year.
+/// and its level against a strong week, the 90th percentile of the year. Where
+/// less is more, the level is how far a week stays below the year's highest
+/// weeks, on the way to its lowest. What is counted by the week has its real
+/// count as the value instead, with today's.
 ({List<double> levels, List<double?> values}) _weeklyGoal(
   Map<DateTime, num> byDay,
   DateTime now,
   int weekCount,
+  TunnelGoal goal,
 ) {
   final sums = List<double>.filled(weekCount, 0);
   final days = List<int>.filled(weekCount, 0);
+  final counts = List<double?>.filled(weekCount, null);
   for (final entry in byDay.entries) {
     final day = entry.key;
     // Noon of the calendar day, so a day never straddles two weeks.
     final noon = DateTime(day.year, day.month, day.day, 12);
-    // [now] is the start of tomorrow, so this is today.
-    if (now.difference(noon).inHours < 24) continue;
     final week =
         (now.difference(noon).inMicroseconds /
                 (7 * Duration.microsecondsPerDay))
             .floor();
     if (week < 0 || week >= weekCount) continue;
+    counts[week] = (counts[week] ?? 0) + entry.value;
+    // [now] is the start of tomorrow, so this is today.
+    if (now.difference(noon).inHours < 24) continue;
     sums[week] += entry.value;
     days[week]++;
   }
@@ -747,11 +869,26 @@ TunnelJoin _join(
     weekCount,
     (week) => days[week] == 0 ? null : sums[week] / days[week],
   );
+  final shown = goal.unit == TunnelGoalUnit.timesAWeek ? counts : values;
   final known = values.whereType<double>().toList()..sort();
-  if (known.isEmpty || known.last <= 0) {
+  if (known.isEmpty || (known.last <= 0 && !goal.lessIsMore)) {
     return (
       levels: List.filled(weekCount, tunnelNeutralGoalLevel),
-      values: values,
+      values: shown,
+    );
+  }
+  if (goal.lessIsMore) {
+    final low = known[((known.length - 1) * 0.1).round()];
+    final high = known[((known.length - 1) * 0.9).round()];
+    return (
+      levels: [
+        for (final value in values)
+          if (value == null || high == low)
+            tunnelNeutralGoalLevel
+          else
+            ((high - value) / (high - low)).clamp(0.0, 1.0),
+      ],
+      values: shown,
     );
   }
   final strong = math.max(
@@ -763,7 +900,7 @@ TunnelJoin _join(
     levels: values
         .map((value) => ((value ?? median * strong) / strong).clamp(0.0, 1.0))
         .toList(),
-    values: values,
+    values: shown,
   );
 }
 

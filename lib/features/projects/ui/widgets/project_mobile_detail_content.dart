@@ -49,6 +49,7 @@ class ProjectMobileDetailContent extends StatefulWidget {
     this.onTargetDateTap,
     this.onStatusTap,
     this.onEdit,
+    this.onShowInTunnel,
     this.onArchive,
     this.onDelete,
     this.onAddTask,
@@ -72,6 +73,7 @@ class ProjectMobileDetailContent extends StatefulWidget {
   final VoidCallback? onTargetDateTap;
   final VoidCallback? onStatusTap;
   final VoidCallback? onEdit;
+  final VoidCallback? onShowInTunnel;
   final VoidCallback? onArchive;
   final FutureOr<void> Function()? onDelete;
   final Future<void> Function()? onAddTask;
@@ -198,6 +200,12 @@ class _ProjectMobileDetailContentState
           label: context.messages.projectActionEdit,
           icon: LottiIcons.edit,
           onTap: isMutating ? null : widget.onEdit,
+        ),
+      if (widget.onShowInTunnel != null)
+        DesignSystemContextMenuItem(
+          label: context.messages.timeTunnelShowIn,
+          icon: LottiIcons.route,
+          onTap: isMutating ? null : widget.onShowInTunnel,
         ),
       if (widget.onArchive != null)
         DesignSystemContextMenuItem(

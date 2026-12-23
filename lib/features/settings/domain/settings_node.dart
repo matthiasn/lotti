@@ -3,12 +3,11 @@ import 'package:flutter/widgets.dart';
 
 /// An immediate action a Settings tree row performs instead of opening a
 /// settings page: the Manual leaves the app for the browser, What's New opens
-/// its release-notes modal over whatever is on screen, and the time tunnel
-/// opens full screen.
+/// its release-notes modal over whatever is on screen, and the year in
+/// space opens full screen.
 enum SettingsNodeAction {
   openManual,
   openWhatsNew,
-  openTimeTunnel,
   openYearInSpace,
 }
 

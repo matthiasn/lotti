@@ -73,6 +73,13 @@ class TunnelScene {
   /// The first day of each month inside the year, as weeks back from now.
   late final List<({double tau, DateTime date})> monthStarts;
 
+  late final Map<String, TunnelCurrent> _categories = {
+    for (final category in year.categories) category.id: category,
+  };
+
+  /// The category [id] tracked time went to, when it shows.
+  TunnelCurrent? categoryOf(String? id) => _categories[id];
+
   /// Where the tracked time of each week went.
   late final List<List<TunnelTime>> weekTimes;
 
@@ -129,12 +136,12 @@ class TunnelScene {
     final sums = <TunnelCurrent?, int>{};
     for (final day in days) {
       for (final MapEntry(key: id, value: seconds) in day.entries) {
-        final category = paths[id]?.current;
+        final category = categoryOf(id);
         sums[category] = (sums[category] ?? 0) + seconds;
       }
     }
     return [
-      for (final category in [...year.currents, null])
+      for (final category in [...year.categories, null])
         if (sums[category] case final seconds? when seconds > 0)
           (category: category, seconds: seconds),
     ];

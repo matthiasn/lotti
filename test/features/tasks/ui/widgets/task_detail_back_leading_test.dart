@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:beamer/beamer.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -131,6 +132,35 @@ void main() {
 
       expect(find.text('origin'), findsOne);
       expect(find.byType(TaskDetailDesktopLeading), findsNothing);
+      verifyNever(() => mockNavService.popDesktopTaskDetail());
+    });
+
+    testWidgets('over a place that Beamer goes back to, such as the time '
+        'tunnel, goes back there and leaves the stack alone', (tester) async {
+      stack.value = const ['base-task', 'linked-task'];
+      final removed = <Object?>[];
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          Navigator(
+            pages: const [
+              MaterialPage<void>(child: Text('tunnel')),
+              BeamPage(
+                key: ValueKey('task'),
+                popToNamed: '/tunnel',
+                child: Scaffold(body: TaskDetailDesktopLeading()),
+              ),
+            ],
+            onDidRemovePage: (page) => removed.add(page.key),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      stack.value = const ['base-task'];
+      await tester.pump();
+
+      await tester.tap(find.byType(GlassBackButton));
+      await tester.pumpAndSettle();
+      expect(removed, [const ValueKey('task')]);
       verifyNever(() => mockNavService.popDesktopTaskDetail());
     });
 

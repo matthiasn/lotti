@@ -70,17 +70,17 @@ Future<void> _pumpView(
 
 void main() {
   testWidgets(
-    'without a scope, shows the time tunnel row when its flag is on',
+    'without a scope, shows the year in space row when its flag is on',
     (
       tester,
     ) async {
       await _pumpView(tester);
-      expect(find.text('Time tunnel'), findsNothing);
+      expect(find.text('Year in space'), findsNothing);
 
       // Regression: the view's own tree left the flag out.
-      await _pumpView(tester, flags: {enableTimeTunnelFlag: true});
-      expect(find.text('Time tunnel'), findsOneWidget);
-      expect(find.text('Drift back through your last year'), findsOneWidget);
+      await _pumpView(tester, flags: {enableYearInSpaceFlag: true});
+      expect(find.text('Year in space'), findsOneWidget);
+      expect(find.text('Fly through your last year in 3D'), findsOneWidget);
     },
   );
 

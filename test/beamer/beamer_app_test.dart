@@ -406,6 +406,7 @@ Future<void> _stubNavService(
   required bool Function() isDashboardsEnabled,
   bool Function() isEventsEnabled = _eventsDisabledByDefault,
   bool? isUnifiedGoalsEnabled,
+  bool isTimeTunnelEnabled = false,
   BeamerDelegate? settingsDelegate,
   BeamerDelegate? projectsDelegate,
   BeamerDelegate? goalsDelegate,
@@ -414,6 +415,7 @@ Future<void> _stubNavService(
   BeamerDelegate? eventsDelegate,
   BeamerDelegate? journalDelegate,
   BeamerDelegate? calendarDelegate,
+  BeamerDelegate? tunnelDelegate,
 }) async {
   final taskStack = ValueNotifier<List<String>>([]);
   when(() => navService.desktopTaskDetailStack).thenReturn(taskStack);
@@ -432,6 +434,7 @@ Future<void> _stubNavService(
   projectsDelegate ??= await _createEmptyDelegate('/projects');
   relationshipsDelegate ??= await _createEmptyDelegate('/people');
   calendarDelegate ??= await _createEmptyDelegate('/calendar');
+  tunnelDelegate ??= await _createEmptyDelegate('/tunnel');
   habitsDelegate ??= await _createEmptyDelegate('/habits');
   final dashboardsDelegate = await _createEmptyDelegate('/dashboards');
   journalDelegate ??= await _createEmptyDelegate('/journal');
@@ -452,6 +455,8 @@ Future<void> _stubNavService(
   when(() => navService.tasksDelegate).thenReturn(tasksDelegate);
   when(() => navService.projectsDelegate).thenReturn(projectsDelegate);
   when(() => navService.calendarDelegate).thenReturn(calendarDelegate);
+  when(() => navService.tunnelDelegate).thenReturn(tunnelDelegate);
+  when(() => navService.isTimeTunnelEnabled).thenReturn(isTimeTunnelEnabled);
   when(() => navService.habitsDelegate).thenReturn(habitsDelegate);
   when(() => navService.dashboardsDelegate).thenReturn(dashboardsDelegate);
   when(() => navService.journalDelegate).thenReturn(journalDelegate);
@@ -4543,6 +4548,49 @@ void main() {
         await tester.pump(const Duration(milliseconds: 450));
       },
     );
+
+    testWidgets('has the tunnel after Daily OS, with the bar out of its way', (
+      tester,
+    ) async {
+      final mockNavService = MockNavService();
+      final indexController = StreamController<int>.broadcast();
+      addTearDown(indexController.close);
+      await _stubNavService(
+        mockNavService,
+        indexStream: indexController.stream,
+        isProjectsEnabled: () => true,
+        isDailyOsEnabled: () => true,
+        isHabitsEnabled: () => false,
+        isDashboardsEnabled: () => false,
+        isTimeTunnelEnabled: true,
+      );
+      await _registerAppScreenGetIt(mockNavService);
+      addTearDown(tearDownTestGetIt);
+      await _pumpAppScreen(tester, navService: mockNavService);
+
+      Offset slide() => tester
+          .widget<AnimatedSlide>(
+            find
+                .ancestor(
+                  of: find.byType(MobileNavigationLauncher),
+                  matching: find.byType(AnimatedSlide),
+                )
+                .first,
+          )
+          .offset;
+      for (final (index, hidden) in const [(1, false), (2, true), (3, false)]) {
+        indexController.add(index);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 450));
+        expect(slide(), hidden ? const Offset(0, 1) : Offset.zero);
+      }
+      await _openMobileDrawer(tester);
+      final labels = [
+        for (final label in ['DailyOS', 'Time tunnel', 'Projects'])
+          tester.getTopLeft(_sidebarText(label)).dy,
+      ];
+      expect(labels, [...labels]..sort());
+    });
 
     testWidgets(
       'slides the bar away inside a Habits editor and back on the list',
