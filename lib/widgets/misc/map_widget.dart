@@ -55,6 +55,8 @@ class _MapWidgetState extends State<MapWidget> {
       if (location.isPlottable) LatLng(location.latitude, location.longitude),
   };
 
+  // shortcut: pins on both sides of the 180th meridian fit the whole world,
+  // fit the shorter way round once events happen there.
   CameraFit get _fit => CameraFit.coordinates(
     coordinates: _points.toList(),
     // Half a pin on every side, plus air: a pin stands on its point.

@@ -210,9 +210,7 @@ class EventDetailView extends StatelessWidget {
                         final twoColumn =
                             data.tasks.isNotEmpty &&
                             constraints.maxWidth >= _twoColumnBreakpoint;
-                        return twoColumn
-                            ? _twoColumnBody(context)
-                            : _oneColumnBody(context);
+                        return _body(context, twoColumn: twoColumn);
                       },
                     ),
                   ),
@@ -233,19 +231,11 @@ class EventDetailView extends StatelessWidget {
     );
   }
 
-  Widget _oneColumnBody(BuildContext context) {
-    final tokens = context.designTokens;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ..._mainColumn(context),
-        if (data.tasks.isNotEmpty) ..._tasksBlock(context),
-        SizedBox(height: tokens.spacing.step2),
-      ],
-    );
-  }
-
-  Widget _twoColumnBody(BuildContext context) {
+  /// The main column, with the tasks below it or in a rail beside it.
+  ///
+  /// Both keep the main column at the same place in the tree, so a first task
+  /// or a resized window does not reset what its sections hold.
+  Widget _body(BuildContext context, {required bool twoColumn}) {
     final tokens = context.designTokens;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,17 +243,25 @@ class EventDetailView extends StatelessWidget {
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: _mainColumn(context),
+            children: [
+              ..._mainColumn(context),
+              if (!twoColumn) ...[
+                if (data.tasks.isNotEmpty) ..._tasksBlock(context),
+                SizedBox(height: tokens.spacing.step2),
+              ],
+            ],
           ),
         ),
-        SizedBox(width: tokens.spacing.step6),
-        SizedBox(
-          width: 320,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: _tasksBlock(context),
+        if (twoColumn) ...[
+          SizedBox(width: tokens.spacing.step6),
+          SizedBox(
+            width: 320,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: _tasksBlock(context),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

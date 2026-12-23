@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/geolocation.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
@@ -235,8 +236,10 @@ void main() {
         expect(find.byType(EventPlacesSection), findsNothing);
       });
 
-      testWidgets('the switch outlives a section appearing above it, and not '
-          'a turn to another event', (tester) async {
+      testWidgets('the switch outlives a section appearing above it and a '
+          'first task beside it, and not a turn to another event', (
+        tester,
+      ) async {
         // None of the places is from during the event, so a map means all.
         bool showsAll() => find.byType(MapWidget).evaluate().isNotEmpty;
         Future<void> tapAndSettle(Finder finder) async {
@@ -248,16 +251,18 @@ void main() {
         Future<void> pump({
           String eventId = 'e1',
           List<EventPerson> people = const [],
+          List<Task> tasks = const [],
         }) => pumpEventScreen(
           tester,
           EventDetailView(
             data: buildEventDetailData(
               card: buildEventCardData(id: eventId),
               places: [place(52.5), place(52.4)],
+              tasks: tasks,
             ),
             people: people,
           ),
-          size: _tallMobile,
+          size: _tallDesktop,
         );
 
         await pump();
@@ -277,6 +282,13 @@ void main() {
         await pump(
           people: const [EventPerson(id: 'pip', name: 'Pip')],
         );
+        expect(showsAll(), isTrue);
+
+        // The first task opens the rail: one column becomes two.
+        await pump(
+          tasks: [eventTestTask(id: 'task-1', title: 'Book it')],
+        );
+        expect(find.text('Book it'), findsOneWidget);
         expect(showsAll(), isTrue);
 
         await pump(eventId: 'e2');

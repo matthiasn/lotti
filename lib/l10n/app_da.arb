@@ -3268,7 +3268,7 @@
   "eventsPhotosSection": "Fotos",
   "eventsPlacesNoneDuringEvent": "Der blev ikke registreret noget sted mellem begivenhedens start og slutning.",
   "eventsPlacesSection": "Steder",
-  "eventsPlacesShowAll": "Vis alle tilknyttede indgange",
+  "eventsPlacesShowAll": "Vis alle tilknyttede poster",
   "eventsRatingStarLabel": "Giv {starIndex} af {totalStars} stjerner",
   "eventsRecapAwaitingContent": "Tilføj et foto eller en note, og resuméet vil dukke op her.",
   "eventsRecapUnavailable": "Kunne ikke indlæse recapet.",

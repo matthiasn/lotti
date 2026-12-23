@@ -7156,7 +7156,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsPlacesSection => 'Steder';
 
   @override
-  String get eventsPlacesShowAll => 'Vis alle tilknyttede indgange';
+  String get eventsPlacesShowAll => 'Vis alle tilknyttede poster';
 
   @override
   String eventsRatingStarLabel(int starIndex, int totalStars) {
