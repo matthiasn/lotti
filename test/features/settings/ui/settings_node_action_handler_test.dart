@@ -14,6 +14,9 @@ import '../../time_tunnel/test_utils.dart';
 class _PenguinYear extends TunnelYearController {
   @override
   Future<TunnelYear> build() async => penguinTunnelYear();
+
+  @override
+  TunnelYear? get lastYear => state.value;
 }
 
 SettingsNode _node(SettingsNodeAction? action) => SettingsNode(
