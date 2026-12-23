@@ -61,8 +61,8 @@ List<String> spokenWords(String text) => [
   return (first: first, second: null);
 }
 
-/// The part of [text] that says [quote], exactly as [text] has it, with the
-/// mark that ends its sentence. Null when [text] does not say it: a passage
+/// The part of [text] that says [quote], word for word as [text] has it, on
+/// one line and with the mark that ends its sentence. Null when [text] does not say it: a passage
 /// is never put into anybody's mouth.
 String? verbatimPassage(String text, String quote) {
   final spoken = text.replaceAll(_speaker, '');
@@ -74,8 +74,10 @@ String? verbatimPassage(String text, String quote) {
   if (at == null) return null;
   final end = matches[at + phrase.length - 1].end;
   final stop = RegExp('[.!?…]+').matchAsPrefix(spoken, end);
-  return spoken.substring(matches[at].start, stop?.end ?? end);
+  return _onOneLine(spoken.substring(matches[at].start, stop?.end ?? end));
 }
+
+String _onOneLine(String text) => text.trim().replaceAll(RegExp(r'\s+'), ' ');
 
 /// Where [quote] is in a recording with the timed [segments], in
 /// milliseconds. Null when they do not have it, or have it twice.
@@ -158,7 +160,7 @@ List<String> spokenSentences(String text) => [
   for (final match in RegExp(
     r'[^.!?…\n]+[.!?…]*',
   ).allMatches(text.replaceAll(_speaker, '')))
-    if (match.group(0)!.trim() case final sentence
+    if (_onOneLine(match.group(0)!) case final sentence
         when _word.hasMatch(sentence) &&
             sentence.length <= spokenHighlightMaxChars)
       sentence,

@@ -92,8 +92,16 @@ void main() {
           '[Speaker 1] It was late.\n[Speaker 2] Nobody left.',
           'It was late. Nobody left.',
         ),
-        'It was late.\nNobody left.',
+        'It was late. Nobody left.',
       );
+    });
+
+    test('takes no account of gaps between the words, so whatever is offered '
+        'can be chosen', () {
+      // The first time it is said it runs over a gap longer than a moment.
+      final text = 'We${' ' * spokenHighlightMaxChars}won.\nWe won.';
+      expect(spokenSentences(text), ['We won.', 'We won.']);
+      expect(verbatimPassage(text, 'We won.'), 'We won.');
     });
   });
 
