@@ -13,6 +13,7 @@ import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.da
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
+import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
@@ -142,6 +143,7 @@ Future<void> _pumpDayPage(
   return (
     service: service,
     overrides: [
+      dayRecapKeeperProvider.overrideWithValue(MockDayRecapKeeper()),
       dayPlannerChatServiceProvider.overrideWithValue(service),
       eveningPlanPromptsProvider.overrideWithValue(prompts),
       agentChatProjectionProvider(
