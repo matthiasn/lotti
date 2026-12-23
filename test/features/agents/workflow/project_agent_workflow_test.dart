@@ -751,6 +751,38 @@ void main() {
             'Two leopard seals by the east ledge.',
           );
           expect(analysisSource.content['refersTo'], 'img-1');
+
+          // A private one of a photo that is not stays out of a shared project.
+          when(
+            () => mockJournalRepository.getBulkLinkedEntities({'img-1'}),
+          ).thenAnswer(
+            (_) async => {
+              'img-1': [
+                analysis.copyWith(meta: analysis.meta.copyWith(private: true)),
+              ],
+            },
+          );
+          for (final private in [false, true]) {
+            final project = _fakeProjectEntity();
+            when(
+              () => mockJournalRepository.getJournalEntityById(projectId),
+            ).thenAnswer(
+              (_) async => project.copyWith(
+                meta: project.meta.copyWith(private: private),
+              ),
+            );
+            final recorder = _RecordingCaptureService();
+            await buildWorkflow(inputCaptureService: recorder).execute(
+              agentIdentity: testAgentIdentity,
+              runKey: runKey,
+              triggerTokens: {'entity-a'},
+              threadId: threadId,
+            );
+            expect(
+              [for (final it in recorder.sources) it.content['entryType']],
+              private ? contains('image_analysis') : ['image'],
+            );
+          }
         },
       );
 
@@ -1032,6 +1064,8 @@ void main() {
             bool finished = true,
             bool readable = true,
             bool projectPrivate = false,
+            // What the log has from an entry that is not linked any more.
+            bool? unlinkedPrivate = false,
           }) async {
             final project = _fakeProjectEntity() as ProjectEntry;
             when(
@@ -1062,6 +1096,18 @@ void main() {
                 ),
               ];
             });
+            when(
+              () => mockJournalRepository.getJournalEntityById('e1'),
+            ).thenAnswer(
+              (_) async => unlinkedPrivate == null
+                  ? null
+                  : project.copyWith(
+                      meta: project.meta.copyWith(
+                        id: 'e1',
+                        private: unlinkedPrivate,
+                      ),
+                    ),
+            );
             sendCapturingRepo.maxDelegateCalls++;
             sentMessages.clear();
             final result = await compactedWorkflow.execute(
@@ -1087,6 +1133,9 @@ void main() {
           expect(await told(private: false), past);
           expect(await told(private: true), nothing);
           expect(await told(private: false, readable: false), nothing);
+          expect(await told(private: false, unlinkedPrivate: true), nothing);
+          // Deleted: nothing says any more what it was.
+          expect(await told(private: false, unlinkedPrivate: null), nothing);
           expect(await told(private: true, projectPrivate: true), past);
           expect(await told(private: true, finished: false), past);
         },

@@ -168,7 +168,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
     final withholdsPast =
         projectEntity is ProjectEntry &&
         isFinishedProject(projectEntity.data.status) &&
-        await _hasPrivateEntry(projectEntity);
+        await _mayRememberPrivate(agentId, projectEntity);
     final useLog = memoryView.useCompactedLog && !withholdsPast;
 
     // 6d. Load the proposals the user has not decided yet. Wakes used to be

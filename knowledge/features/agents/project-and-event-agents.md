@@ -622,8 +622,9 @@ shows it on the opened card; no other page does.
   an event, a note, tracked time and a person: an event one of whose people is
   private is named without its one-liner, which could tell who was there.
   What the agent captured, noted and reported earlier may hold a private entry
-  too. So a finished project that has one, shown or hidden, is told without its
-  log, its observations, its previous report and `search_memory` (`_hasPrivateEntry`): its open entries are
+  too. So a finished project that has one, shown or hidden, or had one that was
+  taken off or deleted since, is told without its log, its observations, its
+  previous report and `search_memory` (`_mayRememberPrivate`): its open entries are
   listed instead. Private entries that are hidden at the moment stay out of a
   private project as well, as they do of everything a model reads.
 - **A finished project is told anew when one of its events changes**
