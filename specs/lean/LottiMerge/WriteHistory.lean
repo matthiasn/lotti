@@ -80,9 +80,10 @@ theorem succeeds_of_rle {a b : Row N} (h : RLe a b) : Succeeds a b := by
   have hk := congrArg Row.key h
   have hc := congrArg Row.clock h
   have hcur := congrArg Row.current h
+  have hseal := congrArg Row.sealedAs h
   have hdel := congrArg Row.deletedAt h
-  simp only [merge] at hk hc hcur hdel
-  refine ⟨fun n => ?_, fun hlt => ?_, hcur, hdel⟩
+  simp only [merge] at hk hc hcur hseal hdel
+  refine ⟨fun n => ?_, fun hlt => ?_, hcur, hseal, hdel⟩
   · have := congrFun hc n
     simp only [join] at this
     rw [← this, rank_optMax]
@@ -102,6 +103,8 @@ structure WriteFrom (r x : Row N) (h : N) (c : Nat) : Prop where
   /-- Stamped no earlier than what it edits: the clamp on `editInstant`. -/
   key : ¬KeyLt x.key r.key
   current : optMax r.current x.current = x.current
+  /-- A sealed chapter keeps its seal through every later write. -/
+  sealed : optMin r.sealedAs x.sealedAs = x.sealedAs
   deleted : optMin r.deletedAt x.deletedAt = x.deletedAt
 
 /-- A first version, written by host `h` with counter `c`. -/
@@ -255,10 +258,10 @@ theorem bump_ne (cnt : N → Nat) {h n : N} (hn : n ≠ h) : bump cnt h n = cnt 
 /-- An edit ranks at or above the row it edits. -/
 theorem write_rle {r x : Row N} {h : N} {c : Nat} (hw : WriteFrom r x h c)
     (hc : rank (r.clock h) ≤ c) : RLe r x := by
-  obtain ⟨k, cur, del, cl⟩ := x
+  obtain ⟨k, cur, sl, del, cl⟩ := x
   unfold RLe merge
   simp only [Row.mk.injEq]
-  refine ⟨keyMax_of_not_lt hw.key, hw.current, hw.deleted, funext fun n => ?_⟩
+  refine ⟨keyMax_of_not_lt hw.key, hw.current, hw.sealed, hw.deleted, funext fun n => ?_⟩
   simp only [join]
   by_cases hn : n = h
   · subst hn

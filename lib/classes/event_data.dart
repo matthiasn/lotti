@@ -9,6 +9,9 @@ part 'event_data.g.dart';
 /// stars, which say how much they liked it.
 enum EventNovelty { routine, different, firstTime }
 
+/// How strongly an event hit the user, whether it felt good or bad.
+enum EventIntensity { light, clear, deep }
+
 @freezed
 abstract class EventData with _$EventData {
   const factory({
@@ -46,6 +49,13 @@ abstract class EventData with _$EventData {
       unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
     )
     EventNovelty? novelty,
+
+    /// How strongly it was felt. Null like [novelty].
+    @JsonKey(
+      includeIfNull: false,
+      unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
+    )
+    EventIntensity? intensity,
   }) = _EventData;
 
   factory fromJson(Map<String, dynamic> json) => _$EventDataFromJson(json);

@@ -4,7 +4,8 @@ part 'task_document_data.freezed.dart';
 part 'task_document_data.g.dart';
 
 /// Payload of a `JournalEntity.taskDocument`: a markdown document a task
-/// holds, linked to that task by an `EntryLink` (ADR 0167).
+/// holds, linked to that task by an `EntryLink` (ADR 0167). One an event
+/// holds is a chapter about it (ADR 0216).
 ///
 /// The text is not stored here. It lives in append-only
 /// [TaskDocumentVersionData] rows, and this row only names the [title] and
@@ -24,10 +25,43 @@ abstract class TaskDocumentData with _$TaskDocumentData {
     /// the version row itself never changes. It counts only while [current]
     /// is the version it names.
     TaskDocumentDescription? description,
+
+    /// Chapters: the version the user approved, and when. Set once; what is
+    /// written afterwards is a version of its own.
+    @JsonKey(includeIfNull: false) TaskDocumentSeal? seal,
   }) = _TaskDocumentData;
 
   factory fromJson(Map<String, dynamic> json) =>
       _$TaskDocumentDataFromJson(json);
+}
+
+/// The user's word on a chapter: this text is right, and nothing is missing.
+@freezed
+abstract class TaskDocumentSeal with _$TaskDocumentSeal {
+  const factory({
+    /// The version that was sealed.
+    required String versionId,
+    required DateTime sealedAt,
+  }) = _TaskDocumentSeal;
+
+  factory fromJson(Map<String, dynamic> json) =>
+      _$TaskDocumentSealFromJson(json);
+}
+
+/// A sentence of a chapter that its writer did not take from the user's own
+/// typing, and the entries it rests on. One without any is to be looked at by
+/// the user, until they say that it is right ([confirmed]).
+@freezed
+abstract class DocumentPassage with _$DocumentPassage {
+  const factory({
+    /// The sentence, as it stands in the text.
+    required String text,
+    @Default(<String>[]) List<String> sourceIds,
+    @Default(false) bool confirmed,
+  }) = _DocumentPassage;
+
+  factory fromJson(Map<String, dynamic> json) =>
+      _$DocumentPassageFromJson(json);
 }
 
 /// What the text of one version is, written by a model after the user wrote
@@ -145,6 +179,16 @@ abstract class TaskDocumentVersionData with _$TaskDocumentVersionData {
     /// the version a skill wrote; an unknown name is one a newer client
     /// stored.
     List<String>? sources,
+
+    /// The document's title from this version on, on one that changed it.
+    @JsonKey(includeIfNull: false) String? title,
+
+    /// Chapters: the sentences the agent wrote that are still in the text,
+    /// with what each rests on. Everything else is the user's own.
+    @JsonKey(includeIfNull: false) List<DocumentPassage>? passages,
+
+    /// Chapters: every entry the agent read for the text, used or not.
+    @JsonKey(includeIfNull: false) List<String>? sourceIds,
   }) = _TaskDocumentVersionData;
 
   factory fromJson(Map<String, dynamic> json) =>

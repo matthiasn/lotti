@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
@@ -1020,20 +1021,170 @@ void main() {
     });
   });
 
-  group('rename', () {
-    test('renames the document and keeps the version it shows', () async {
+  group('a new title', () {
+    test('is on the document and on the version that brought it, and what was '
+        'said of the same text is said again without asking a model', () async {
       final document = await created();
       final v1 = await written(document, 'one');
+      await repository.describe(
+        documentId: document.id,
+        versionId: v1.id,
+        oneLiner: 'About one.',
+      );
+      handWritten.clear();
 
-      expect(await repository.rename(document.id, 'Meeting summary'), isTrue);
+      final renamed = await repository.writeVersion(
+        documentId: document.id,
+        markdown: 'one',
+        author: TaskDocumentAuthor.user,
+        baseVersionId: v1.id,
+        title: 'Meeting summary',
+      );
 
       final stored = await repository.document(document.id);
       expect(stored?.data.title, 'Meeting summary');
-      expect(stored?.data.current?.id, v1.id);
+      expect(stored?.data.current?.id, renamed.version!.id);
+      expect(renamed.version!.data.title, 'Meeting summary');
+      expect(renamed.version!.data.oneLiner, 'About one.');
+      expect(handWritten, isEmpty);
     });
 
-    test('renames nothing that does not exist', () async {
-      expect(await repository.rename('no-such-document', 'Notes'), isFalse);
+    test('that is the old one is no change', () async {
+      final document = await created();
+
+      final result = await repository.writeVersion(
+        documentId: document.id,
+        markdown: 'one',
+        author: TaskDocumentAuthor.user,
+        baseVersionId: null,
+        title: 'Client one-pager',
+      );
+
+      expect(result.version!.data.title, isNull);
+    });
+  });
+
+  group('a chapter (ADR 0216)', () {
+    const passages = [
+      DocumentPassage(text: 'We rowed out at six.', sourceIds: ['memo']),
+      DocumentPassage(text: 'It rained.'),
+    ];
+    const text = 'We rowed out at six. It rained.';
+    late TaskDocumentEntry chapter;
+    late TaskDocumentVersionEntry draft;
+
+    setUp(() async {
+      await persistence.createDbEntity(
+        testRehearsalEvent.copyWith(
+          meta: testRehearsalEvent.meta.copyWith(categoryId: 'colony'),
+        ),
+      );
+      chapter = (await repository.create(
+        taskId: testRehearsalEvent.meta.id,
+        title: 'The regatta',
+      ))!;
+      draft = (await repository.writeVersion(
+        documentId: chapter.id,
+        markdown: text,
+        author: TaskDocumentAuthor.agent,
+        baseVersionId: null,
+        passages: passages,
+        sourceIds: ['memo', 'note'],
+      )).version!;
+    });
+
+    Future<TaskDocumentWriteResult> edit(
+      String markdown, {
+      TaskDocumentAuthor author = TaskDocumentAuthor.user,
+    }) async => repository.writeVersion(
+      documentId: chapter.id,
+      markdown: markdown,
+      author: author,
+      baseVersionId: (await repository.document(chapter.id))!.data.current?.id,
+    );
+
+    Future<TaskDocumentSeal?> sealOf() async =>
+        (await repository.document(chapter.id))?.data.seal;
+
+    test('is held by its event, in its category', () async {
+      final held = await repository.forTask(testRehearsalEvent.meta.id);
+
+      expect(held.map((it) => it.id), [chapter.id]);
+      expect(chapter.meta.categoryId, 'colony');
+    });
+
+    test('keeps where a sentence comes from until the user changes it, and has '
+        'it back with the version that had it', () async {
+      final edited = await edit('We rowed out at six. It poured.');
+      expect(edited.version!.data.passages, [passages.first]);
+      expect(edited.version!.data.sourceIds, ['memo', 'note']);
+
+      final restored = await repository.restore(
+        versionId: draft.id,
+        baseVersionId: edited.version!.id,
+      );
+      expect(restored.version!.data.passages, passages);
+    });
+
+    test('is sealed with the version the user approved, once', () async {
+      final at = DateTime.utc(2024, 7, 2, 21, 30);
+      await withClock(Clock.fixed(at), () async {
+        expect(
+          await repository.seal(documentId: chapter.id, versionId: draft.id),
+          TaskDocumentWriteStatus.written,
+        );
+      });
+      final sealed = TaskDocumentSeal(versionId: draft.id, sealedAt: at);
+      expect(await sealOf(), sealed);
+
+      // Still the user's to change, and the sealed text stays readable.
+      final edited = await edit('We rowed out at seven.');
+      expect(edited.status, TaskDocumentWriteStatus.written);
+      expect(
+        await repository.seal(
+          documentId: chapter.id,
+          versionId: edited.version!.id,
+        ),
+        TaskDocumentWriteStatus.written,
+      );
+      expect(await sealOf(), sealed);
+      expect((await repository.version(draft.id))!.data.markdown, text);
+    });
+
+    test('is not sealed with a text nobody approved', () async {
+      await edit('We rowed out at seven.');
+
+      expect(
+        await repository.seal(documentId: chapter.id, versionId: draft.id),
+        TaskDocumentWriteStatus.stale,
+      );
+      expect(await sealOf(), isNull);
+      expect(
+        await repository.seal(documentId: 'nobody', versionId: draft.id),
+        TaskDocumentWriteStatus.missing,
+      );
+      persistence.refuseDocumentUpdates = true;
+      final shown = (await repository.document(chapter.id))!.data.current!;
+      expect(
+        await repository.seal(documentId: chapter.id, versionId: shown.id),
+        TaskDocumentWriteStatus.failed,
+      );
+    });
+
+    test('takes nothing more from the agent once it is sealed, also when that '
+        'happens while the agent writes', () async {
+      persistence.afterVersionCreated = () => repository.seal(
+        documentId: chapter.id,
+        versionId: draft.id,
+      );
+      for (var i = 0; i < 2; i++) {
+        final late = await edit('More.', author: TaskDocumentAuthor.agent);
+        expect(late.status, TaskDocumentWriteStatus.stale);
+      }
+      expect(
+        (await repository.document(chapter.id))!.data.current?.id,
+        draft.id,
+      );
     });
   });
 

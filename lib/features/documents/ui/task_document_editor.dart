@@ -42,8 +42,8 @@ Future<void> showTaskDocumentEditor(
 /// and the form stays open with the user's text, saying so. Saving again is
 /// then the user's choice to keep their text: it is written over the newer
 /// version, which stays in the history, so nothing is lost on either side.
-/// Only what changed is written: a new title renames, new text writes a
-/// version.
+/// Nothing is written when nothing changed. A new title is a version too, so
+/// the history has it.
 class TaskDocumentEditor extends ConsumerStatefulWidget {
   const new({required this.taskId, required this.document, super.key});
 
@@ -112,17 +112,13 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
 
     String? error;
     final document = widget.document;
-    if (title != document.data.title &&
-        !await repository.rename(document.id, title)) {
-      error = messages.saveFailedRetry;
-    }
-
-    if (error == null && text != _loadedText) {
+    if (title != document.data.title || text != _loadedText) {
       final result = await repository.writeVersion(
         documentId: document.id,
         markdown: text,
         author: TaskDocumentAuthor.user,
         baseVersionId: _baseVersionId,
+        title: title,
       );
       switch (result.status) {
         case TaskDocumentWriteStatus.written:
