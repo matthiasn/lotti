@@ -64,7 +64,7 @@ fragment {
     float rim = smoothstep(-0.02, 0.0, d), line = smoothstep(-0.0075, -0.003, d);
     vec3 color = mix(vec3(0.003, 0.016, 0.037) * (0.75 + 0.5 * uv.y), ink * 1.05, cover);
     float a = mix(0.5, 1.0, cover);
-    float sweep = smoothstep(0.12, 0.0, abs(fract(uv.x * 0.6 + uv.y * 0.35 - material_params.time * 0.09 + GetWorldPosition().z * 0.13) - 0.5));
+    float sweep = 1.0 - smoothstep(0.0, 0.12, abs(fract(uv.x * 0.6 + uv.y * 0.35 - material_params.time * 0.09 + GetWorldPosition().z * 0.13) - 0.5));
     color += mirror * (0.10 + fres * 0.9) + edge * (line * 1.2 + rim * 0.18 + sweep * 0.05 + lit * 0.10);
     a = clamp(a + line * 0.5 + fres * 0.35 + lit * 0.15, 0.0, 1.0);
     material.base_color = vec4(color, a * alpha);

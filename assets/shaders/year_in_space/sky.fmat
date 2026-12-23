@@ -32,7 +32,7 @@ sky {
     vec3 hit = d * length(at) / facing - at;
     vec3 u = normalize(cross(vec3(0.0, 1.0, 0.0), n)), v = cross(n, u);
     vec2 q = abs(vec2(dot(hit, u), dot(hit, v))) - size * 0.5;
-    return color * smoothstep(0.3, -0.3, max(q.x, q.y));
+    return color * (1.0 - smoothstep(-0.3, 0.3, max(q.x, q.y)));
   }
 
   vec3 Sky(vec3 direction) {
@@ -60,7 +60,7 @@ sky {
       if (h > 0.9972) {
         vec3 f = fract(d * 170.0) - 0.5;
         c += mix(vec3(0.6, 0.8, 1.0), vec3(1.0, 0.8, 0.6), hash31(g + 3.0)) *
-             smoothstep(0.42, 0.0, length(f)) * (h - 0.9972) * 900.0;
+             (1.0 - smoothstep(0.0, 0.42, length(f))) * (h - 0.9972) * 900.0;
       }
     }
     if (material_params.boxes > 0.5) {

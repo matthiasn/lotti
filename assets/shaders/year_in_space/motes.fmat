@@ -40,7 +40,7 @@ fragment {
   void Surface(inout MaterialInputs material) {
     vec4 seed = GetVertexColor();
     float d = length(GetUV0() * 2.0 - 1.0);
-    float a = exp(-d * d * 5.0) * smoothstep(1.0, 0.6, d);
+    float a = exp(-d * d * 5.0) * (1.0 - smoothstep(0.6, 1.0, d));
     a *= 0.45 + 0.55 * sin(material_params.time * (1.0 + seed.r * 2.0) + seed.g * 30.0);
     vec3 color = mix(vec3(0.274, 0.791, 1.0), vec3(1.0, 0.445, 0.195), seed.r) * 2.4;
     material.base_color = vec4(color * max(a, 0.0) * seed.b, 1.0);

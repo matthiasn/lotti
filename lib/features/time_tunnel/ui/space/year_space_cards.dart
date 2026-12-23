@@ -55,7 +55,8 @@ List<TunnelPlacedMoment> yearSpaceMemories(
   for (final placed in ranked) {
     final z = placed.depthIn(depths);
     if (kept.every((k) => (k.depthIn(depths) - z).abs() >= spacing)) {
-      kept.add(placed);
+      // Crowding is about room on the canvas; here a pane means a stop.
+      kept.add(placed.uncrowded());
     }
   }
   return kept..sort((a, b) => a.tau.compareTo(b.tau));

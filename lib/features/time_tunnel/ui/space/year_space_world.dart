@@ -602,7 +602,9 @@ class YearSpaceWorld {
     final face = await _texture(
       await yearSpaceCardFace(placed, whenLineFor(placed)),
     );
-    if (!_isUp(pane) || pane.placed != placed) return;
+    // A refresh paints again only what reads differently, so this one counts
+    // unless it did.
+    if (!_isUp(pane) || !yearSpaceSaysTheSame(pane.placed, placed)) return;
     pane.material?.parameters.setTextureSource('face', face);
     pane.ready = true;
   }

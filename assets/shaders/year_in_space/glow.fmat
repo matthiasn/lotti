@@ -36,7 +36,7 @@ fragment {
     float a = 0.0;
     float r = length(p - 0.5) * 2.0;
     if (material_params.kind < 0.5) {
-      float body = smoothstep(1.0, 0.25, r) * smoothstep(0.08, 0.55, r);
+      float body = (1.0 - smoothstep(0.25, 1.0, r)) * smoothstep(0.08, 0.55, r);
       if (body > 0.0) a = 0.42 * body * pow(fbm(vec3(p * 3.4 + material_params.seed, t * 0.12)), 1.8);
     } else if (material_params.kind < 1.5) {
       a = 0.75 * pow(max(0.0, 1.0 - r), 2.4);

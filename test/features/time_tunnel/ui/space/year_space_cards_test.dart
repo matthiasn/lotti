@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_ride.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/space/year_space_cards.dart';
 
@@ -14,7 +15,9 @@ TunnelPlacedMoment _placed(
   TunnelMark mark = TunnelMark.none,
   String title = 'Ice rink opening',
   String? photoPath,
+  bool isCrowded = false,
 }) => TunnelPlacedMoment(
+  isCrowded: isCrowded,
   moment: TunnelMoment(
     id: id,
     at: DateTime(2026, 6, 15),
@@ -56,6 +59,21 @@ void main() {
       ]),
       ['beside'],
     );
+  });
+
+  test('a memory with a pane is a stop, however crowded the canvas is', () {
+    final panes = yearSpaceMemories([
+      _placed('busy', 10, weight: 0.9, isCrowded: true),
+      _placed('later', 30),
+    ], depths);
+    expect(
+      [
+        for (final stop in tunnelRideStops(panes, depths, limit: 50))
+          stop.moment.id,
+      ],
+      ['busy', 'later'],
+    );
+    expect(panes.first.tau, 10);
   });
 
   test(
