@@ -1,8 +1,9 @@
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/geolocation.dart';
+import 'package:lotti/features/design_system/components/action_modal/ds_action_modal.dart';
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
-import 'package:lotti/features/events/ui/widgets/event_places_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_places_section.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
@@ -25,6 +26,7 @@ void main() {
     WidgetTester tester, {
     required List<Geolocation> duringEvent,
     ScrollController? scrollController,
+    bool present = true,
   }) async {
     await tester.pumpWidget(
       makeTestableWidget2(
@@ -33,10 +35,11 @@ void main() {
             controller: scrollController,
             child: Column(
               children: [
-                EventPlacesCard(
-                  duringEvent: duringEvent,
-                  all: [_venue, _home],
-                ),
+                if (present)
+                  EventPlacesSection(
+                    duringEvent: duringEvent,
+                    all: [_venue, _home],
+                  ),
                 const SizedBox(height: 2000),
               ],
             ),
@@ -53,24 +56,46 @@ void main() {
       marker.point.latitude,
   ];
 
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  Future<void> openOptions(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Show menu'));
+    await settle(tester);
+  }
+
   Future<void> flip(WidgetTester tester) async {
     await tester.tap(find.text('Show all linked entries'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
+    await settle(tester);
   }
+
+  bool switchValue(WidgetTester tester) =>
+      tester.widget<DesignSystemToggle>(find.byType(DesignSystemToggle)).value;
 
   testWidgets('shows a place from after the event only while asked to', (
     tester,
   ) async {
     await pumpCard(tester, duringEvent: [_venue]);
-    expect(
-      tester.widget<DesignSystemToggle>(find.byType(DesignSystemToggle)).value,
-      isFalse,
-    );
     expect(pinLatitudes(tester), [_venue.latitude]);
+    expect(find.text('Show all linked entries'), findsNothing);
+
+    await openOptions(tester);
+    expect(find.byType(DsActionModalHeader), findsOneWidget);
+    expect(switchValue(tester), isFalse);
 
     await flip(tester);
+    expect(switchValue(tester), isTrue);
     expect(pinLatitudes(tester), [_venue.latitude, _home.latitude]);
+
+    await tester.tap(find.byTooltip('Close'));
+    await settle(tester);
+    expect(find.byType(DsActionModalHeader), findsNothing);
+    expect(pinLatitudes(tester), [_venue.latitude, _home.latitude]);
+
+    await openOptions(tester);
+    expect(switchValue(tester), isTrue);
 
     await flip(tester);
     expect(pinLatitudes(tester), [_venue.latitude]);
@@ -83,9 +108,22 @@ void main() {
     expect(find.text(_noneDuringEvent), findsOneWidget);
     expect(find.byType(FlutterMap), findsNothing);
 
+    await openOptions(tester);
     await flip(tester);
     expect(find.text(_noneDuringEvent), findsNothing);
     expect(pinLatitudes(tester), [_venue.latitude, _home.latitude]);
+  });
+
+  testWidgets('the switch still works after the section has gone', (
+    tester,
+  ) async {
+    await pumpCard(tester, duringEvent: [_venue]);
+    await openOptions(tester);
+    await pumpCard(tester, duringEvent: [_venue], present: false);
+    expect(find.byType(EventPlacesSection), findsNothing);
+
+    await flip(tester);
+    expect(switchValue(tester), isTrue);
   });
 
   testWidgets('a finger dragged over the map scrolls the page', (tester) async {

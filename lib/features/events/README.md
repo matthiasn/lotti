@@ -37,7 +37,8 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
 - **Shows where it was.** A map pins the places its photos, notes and voice
   memos were recorded. It opens on what was recorded between the event's start
   and end, so a memo recorded at home afterwards does not put home on the map;
-  **Show all linked entries** adds the rest until the page is left.
+  **Show all linked entries**, in the section's `⋮` menu, adds the rest until
+  the page is left.
 - **Says what happened.** With an event agent attached, its recap's one-liner
   reads under the title, and a small **AI summary** link below opens the whole
   recap; each photo on the timeline carries the one-line caption its image

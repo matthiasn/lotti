@@ -14,11 +14,12 @@ import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_people_row.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
-import 'package:lotti/features/events/ui/widgets/event_places_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_places_section.dart';
 import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
 import 'package:lotti/features/journal/ui/widgets/time_span_bar.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
+import 'package:lotti/widgets/misc/map_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../test_utils.dart';
@@ -231,14 +232,19 @@ void main() {
         );
 
         expect(find.text('Places'), findsNothing);
-        expect(find.byType(EventPlacesCard), findsNothing);
+        expect(find.byType(EventPlacesSection), findsNothing);
       });
 
-      testWidgets('the toggle outlives a section appearing above it, and not '
+      testWidgets('the switch outlives a section appearing above it, and not '
           'a turn to another event', (tester) async {
-        bool showsAll() => tester
-            .widget<DesignSystemToggle>(find.byType(DesignSystemToggle))
-            .value;
+        // None of the places is from during the event, so a map means all.
+        bool showsAll() => find.byType(MapWidget).evaluate().isNotEmpty;
+        Future<void> tapAndSettle(Finder finder) async {
+          await tester.tap(finder);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+
         Future<void> pump({
           String eventId = 'e1',
           List<EventPerson> people = const [],
@@ -257,8 +263,15 @@ void main() {
         await pump();
         expect(find.text('Places'), findsOneWidget);
         expect(showsAll(), isFalse);
-        await tester.tap(find.byType(DesignSystemToggle));
-        await tester.pump();
+        await tapAndSettle(
+          find.descendant(
+            of: find.byType(EventPlacesSection),
+            matching: find.byIcon(LottiIcons.moreVertical),
+          ),
+        );
+        await tapAndSettle(find.byType(DesignSystemToggle));
+        await tapAndSettle(find.byTooltip('Close'));
+        expect(find.byType(DesignSystemToggle), findsNothing);
         expect(showsAll(), isTrue);
 
         await pump(

@@ -29,8 +29,8 @@ sources:
     title: The sheet a timeline photo opens — its whole analysis
     last_modified: 2026-12-07
   - id: places
-    resource: ../../lib/features/events/ui/widgets/event_places_card.dart
-    title: EventPlacesCard — the map of where the event was, and its toggle
+    resource: ../../lib/features/events/ui/widgets/event_places_section.dart
+    title: EventPlacesSection — the map of where the event was, and the sheet that widens it
     last_modified: 2026-12-23
   - id: plan
     resource: ../../docs/implementation_plans/2026-11-01_event_agent_record.md
@@ -411,13 +411,14 @@ Only the full-screen viewer decodes a photo whole, one page at a time.
 
 Once a linked entry has a usable location (`Geolocation.isPlottable`), a
 **Places** section between the people and the photos shows it on a map:
-`EventPlacesCard`, over the [shared map](../architecture/shared-widgets.md#the-map-asks-openstreetmap).
+`EventPlacesSection`, over the [shared map](../architecture/shared-widgets.md#the-map-asks-openstreetmap).
 The event's own location is not on it: that is where the event was typed in.
 
 **It opens on what was recorded while the event ran**
 (`EventDetailData.placesDuringEvent`), because an entry linked afterwards can
-hold the user's home. *Show all linked entries*, off on every visit and never
-stored, adds the rest (`EventDetailData.places`). `eventDetailDataFromEntities`
+hold the user's home. *Show all linked entries* adds the rest
+(`EventDetailData.places`): a switch in the `DsActionModal` behind the section
+header's `⋮`, off on every visit and never stored. `eventDetailDataFromEntities`
 decides which is which, and leans towards hiding:
 
 - **Both times must fall in the event**, its first and last instant included:
@@ -426,8 +427,8 @@ decides which is which, and leans towards hiding:
   the second time gives it away.
 - **No span, no places.** A new event starts and ends at the same instant, and
   an end before the start brackets nothing. The card then says that no place
-  was recorded between start and end, beside the toggle, and no map mounts, so
-  no tile is requested.
+  was recorded between start and end, and no map mounts, so no tile is
+  requested.
 - Without any usable location there is no section.
 
 The page scrolls over the map: only a pinch moves it, since a drag or the wheel

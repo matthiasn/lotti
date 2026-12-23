@@ -13,7 +13,8 @@ import 'package:lotti/features/events/ui/widgets/event_overlay_pill.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_people_row.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
-import 'package:lotti/features/events/ui/widgets/event_places_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_places_section.dart';
+import 'package:lotti/features/events/ui/widgets/event_section_header.dart';
 import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/events/ui/widgets/event_status_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
@@ -284,7 +285,7 @@ class EventDetailView extends StatelessWidget {
       // Who it was with, under what happened: a section once anyone is
       // linked, and until then only the chip that adds them.
       if (people.isNotEmpty) ...[
-        _SectionHeader(
+        EventSectionHeader(
           title: context.messages.eventsPeopleSection,
           count: people.length,
         ),
@@ -298,25 +299,23 @@ class EventDetailView extends StatelessWidget {
         EventPeopleRow(people: const [], onEditPeople: onEditPeople),
       ],
       // Where it was, once anything linked knows.
-      if (data.places.isNotEmpty) ...[
-        _SectionHeader(title: context.messages.eventsPlacesSection),
-        EventPlacesCard(
-          // Sections above come and go; the key keeps the toggle through
+      if (data.places.isNotEmpty)
+        EventPlacesSection(
+          // Sections above come and go; the key keeps the switch through
           // that, and drops it when the page turns to another event.
           key: ValueKey('event-places-${data.card.id}'),
           duringEvent: data.placesDuringEvent,
           all: data.places,
         ),
-      ],
       // A flat, scannable photo wall (distinct from the narrative timeline).
       if (data.photos.isNotEmpty) ...[
-        _SectionHeader(
+        EventSectionHeader(
           title: context.messages.eventsPhotosSection,
           count: data.photos.length,
         ),
         EventPhotoGrid(photos: data.photos, onSetCover: onSetCover),
       ],
-      _SectionHeader(
+      EventSectionHeader(
         title: context.messages.eventsTimelineSection,
         count: data.timeline.length,
       ),
@@ -336,7 +335,7 @@ class EventDetailView extends StatelessWidget {
   /// the first one, so an empty section would only repeat what the bar says.
   List<Widget> _tasksBlock(BuildContext context) {
     return [
-      _SectionHeader(
+      EventSectionHeader(
         title: context.messages.eventsTasksSection,
         count: data.tasks.length,
       ),
