@@ -20,6 +20,11 @@ _EventData _$EventDataFromJson(Map<String, dynamic> json) => _EventData(
         unknownValue: ChangeSource.user,
       ) ??
       ChangeSource.user,
+  novelty: $enumDecodeNullable(
+    _$EventNoveltyEnumMap,
+    json['novelty'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
+  ),
 );
 
 Map<String, dynamic> _$EventDataToJson(_EventData instance) =>
@@ -31,6 +36,7 @@ Map<String, dynamic> _$EventDataToJson(_EventData instance) =>
       'coverArtCropX': instance.coverArtCropX,
       'languageCode': instance.languageCode,
       'languageSource': _$ChangeSourceEnumMap[instance.languageSource]!,
+      'novelty': ?_$EventNoveltyEnumMap[instance.novelty],
     };
 
 const _$EventStatusEnumMap = {
@@ -47,4 +53,10 @@ const _$EventStatusEnumMap = {
 const _$ChangeSourceEnumMap = {
   ChangeSource.user: 'user',
   ChangeSource.agent: 'agent',
+};
+
+const _$EventNoveltyEnumMap = {
+  EventNovelty.routine: 'routine',
+  EventNovelty.different: 'different',
+  EventNovelty.firstTime: 'firstTime',
 };

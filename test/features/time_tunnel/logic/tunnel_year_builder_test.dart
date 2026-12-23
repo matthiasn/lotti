@@ -1,6 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
@@ -152,30 +154,39 @@ void main() {
     });
   });
 
-  test('stars decide what an event weighs', () {
-    expect(tunnelEventWeight(), 0.5);
+  test('how new it was decides the room an event gives its week', () {
     expect(
-      [
-        for (var stars = 1; stars <= 5; stars++)
-          tunnelEventWeight(stars: stars.toDouble()),
-      ],
-      [
-        for (final weight in [0.2, 0.4, 0.6, 0.8, 1.0]) closeTo(weight, 1e-12),
-      ],
+      [for (final novelty in EventNovelty.values) tunnelEventWeight(novelty)],
+      [0.2, 0.6, 1.0],
     );
-    // Company adds a little; photos and recordings settle a tie, and no pile
-    // of them outweighs a star.
-    expect(tunnelEventWeight(peopleCount: 1), closeTo(0.6, 1e-12));
-    expect(tunnelEventWeight(peopleCount: 9), closeTo(0.6, 1e-12));
-    expect(tunnelEventWeight(mediaCount: 1), closeTo(0.53, 1e-12));
-    expect(tunnelEventWeight(mediaCount: 50), closeTo(0.59, 1e-12));
+    // Not rated is a little less than a bit different.
+    expect(tunnelEventWeight(null), 0.5);
+  });
+
+  test('how much it was liked decides its light', () {
+    expect(tunnelEventGlow(0), 0.7);
     expect(
-      tunnelEventWeight(stars: 3, mediaCount: 50),
-      lessThan(tunnelEventWeight(stars: 4)),
+      [
+        for (final stars in [0.5, 1.0, 2.5, 5.0]) tunnelEventGlow(stars),
+      ],
+      [
+        for (final glow in [0.55, 0.6, 0.75, 1.0]) closeTo(glow, 1e-12),
+      ],
     );
     // Out of range counts as the nearest rating, below nothing as none.
-    expect(tunnelEventWeight(stars: 9), closeTo(1, 1e-12));
-    expect(tunnelEventWeight(stars: -1, mediaCount: -2), 0.5);
+    expect(tunnelEventGlow(9), 1);
+    expect(tunnelEventGlow(-1), 0.7);
+  });
+
+  test('company settles a tie, then recordings and photos', () {
+    expect(tunnelEventEdge(), 0);
+    expect(tunnelEventEdge(peopleCount: 1), tunnelEventEdge(peopleCount: 9));
+    expect(tunnelEventEdge(mediaCount: 1), closeTo(0.03, 1e-12));
+    expect(
+      tunnelEventEdge(mediaCount: 50),
+      lessThan(tunnelEventEdge(peopleCount: 1)),
+    );
+    expect(tunnelEventEdge(mediaCount: -2), 0);
   });
 
   test('withMark sets one mark and keeps everything else', () {
@@ -279,7 +290,8 @@ void main() {
       expect(seals.title, 'The far shelf at sunrise');
       expect(seals.cue, 'Eleven seals before breakfast.');
       expect(seals.body, 'Four hours at the far shelf.');
-      expect(seals.weight, closeTo(0.59, 1e-12));
+      expect(seals.weight, 0.5);
+      expect(seals.edge, closeTo(0.09, 1e-12));
       expect(seals.color, _pink);
       expect(seals.isSummary, isFalse);
       expect(seals.currentId, isNull);
@@ -411,7 +423,7 @@ void main() {
           DateTime(2026, 5, 14).difference(DateTime(2026, 2, 2)),
         );
         // A quarter of the busiest project's time: 0.5 + 0.1 * 10 / 40.
-        expect(summary.weight, closeTo(0.525, 1e-12));
+        expect(summary.weight, closeTo(0.85, 1e-12));
         // Archived without being completed: its current ends, no summary.
         expect(year.moments, hasLength(1));
         expect(_current(year, 'shelved').end, DateTime(2026, 8));
@@ -429,7 +441,7 @@ void main() {
             ),
           ],
         );
-        expect(_moment(year, 'quiet').weight, 0.5);
+        expect(_moment(year, 'quiet').weight, 0.8);
         expect(_moment(year, 'quiet').cue, '');
         expect(_current(year, 'quiet').intensity, everyElement(0));
       });
@@ -673,8 +685,9 @@ void main() {
         );
         expect(_moment(year, 'snow').mark, TunnelMark.mattered);
         expect(_moment(year, 'market').mark, TunnelMark.none);
-        expect(year.weeks[0].unmarkedWeight, closeTo(1.21, 1e-12));
-        expect(year.weeks[0].weight, closeTo(2.41, 1e-12));
+        // 0.18, the first of the two in full and the other half.
+        expect(year.weeks[0].unmarkedWeight, closeTo(0.93, 1e-12));
+        expect(year.weeks[0].weight, closeTo(2.13, 1e-12));
         expect(year.weeks[1].weight, year.weeks[1].unmarkedWeight);
       });
 
@@ -695,6 +708,75 @@ void main() {
         expect(
           year.weeks[week].weight,
           closeTo(year.weeks[week].unmarkedWeight + 1.2, 1e-12),
+        );
+      });
+    });
+
+    group('ratings', () {
+      TunnelYear yearOf(List<TunnelEventSource> events) =>
+          buildTunnelYear(TunnelSources(now: _now, events: events));
+      TunnelEventSource rated(
+        String id, {
+        EventNovelty? novelty,
+        double stars = 0,
+        int day = 18,
+      }) => TunnelEventSource(
+        id: id,
+        at: DateTime(2026, 12, day),
+        title: id,
+        novelty: novelty,
+        stars: stars,
+      );
+
+      test('novelty gives room and stars give light, each on its own', () {
+        final year = yearOf([
+          rated('dinner', novelty: EventNovelty.routine, stars: 5),
+          rated('trip', novelty: EventNovelty.firstTime, stars: 1, day: 5),
+        ]);
+        final dinner = _moment(year, 'dinner');
+        final trip = _moment(year, 'trip');
+        expect((dinner.weight, dinner.glow), (0.2, 1.0));
+        expect((trip.weight, trip.glow), (1.0, 0.6));
+      });
+
+      test('one first time outweighs a week full of routine', () {
+        final routine = yearOf([
+          for (var i = 0; i < 40; i++)
+            rated('r$i', novelty: EventNovelty.routine),
+        ]);
+        final first = yearOf([rated('f', novelty: EventNovelty.firstTime)]);
+        expect(first.weeks[0].weight, closeTo(1.18, 1e-12));
+        expect(routine.weeks[0].weight, lessThan(0.6));
+      });
+
+      test('a finished project takes more room than most events, and still '
+          'lets one with a photo come up first', () {
+        final year = buildTunnelYear(
+          TunnelSources(
+            now: _now,
+            projects: [
+              _project(
+                'waddle',
+                createdAt: DateTime(2026, 2, 2),
+                endedAt: DateTime(2026, 5, 14),
+                completed: true,
+              ),
+            ],
+            events: [
+              TunnelEventSource(
+                id: 'snow',
+                at: DateTime(2026, 5, 13),
+                title: 'snow',
+                photoPath: '/snow.jpg',
+              ),
+            ],
+          ),
+        );
+        final summary = _moment(year, 'waddle');
+        expect(summary.weight, inInclusiveRange(0.8, 1.0));
+        expect(
+          tunnelMomentRank(summary),
+          lessThan(tunnelMomentRank(_moment(year, 'snow'))),
         );
       });
     });

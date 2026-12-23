@@ -7213,6 +7213,18 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsNoResults => 'Žádné odpovídající události';
 
   @override
+  String get eventsNoveltyDifferent => 'Trochu jiné';
+
+  @override
+  String get eventsNoveltyFirstTime => 'Poprvé';
+
+  @override
+  String get eventsNoveltyQuestion => 'Jak nové to bylo?';
+
+  @override
+  String get eventsNoveltyRoutine => 'Rutina';
+
+  @override
   String get eventsPageTitle => 'Události';
 
   @override

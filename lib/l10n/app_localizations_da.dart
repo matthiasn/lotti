@@ -7103,6 +7103,18 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsNoResults => 'Ingen matchende begivenheder';
 
   @override
+  String get eventsNoveltyDifferent => 'Lidt anderledes';
+
+  @override
+  String get eventsNoveltyFirstTime => 'Første gang';
+
+  @override
+  String get eventsNoveltyQuestion => 'Hvor nyt var det?';
+
+  @override
+  String get eventsNoveltyRoutine => 'Hverdag';
+
+  @override
   String get eventsPageTitle => 'Begivenheder';
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 /// Depth of one week in calendar time.
@@ -15,7 +16,7 @@ const double tunnelMaxWeekWeight = 3.6;
 /// Added to a week while a trip is under way.
 const double tunnelTripWeekBonus = 0.25;
 
-/// Added for each moment marked "This one mattered".
+/// The room each moment marked "This one mattered" adds to its week.
 const double tunnelMatteredBonus = 1.2;
 
 enum TunnelTimeMode { memory, calendar }
@@ -25,26 +26,35 @@ double tunnelSmoothStep(double x) {
   return t * t * (3 - 2 * t);
 }
 
-/// What one moment adds to its week, with or without the owner's mark. A
-/// quiet one keeps its room: the year does not pretend nothing happened.
-double tunnelMomentWeight(TunnelMoment moment, {bool withMark = true}) =>
-    withMark && moment.mark == TunnelMark.mattered
-    ? moment.weight + tunnelMatteredBonus
-    : moment.weight;
+/// What the owner's "This one mattered" adds to the rank of a memory: more
+/// than all the rest together can, so it always comes first.
+const double _matteredRank = 3;
 
 /// Which memory comes first where only one can: what it weighs, and a little
-/// more with a photo, which lands faster than words.
+/// more with a photo, which lands faster than words. How much the owner liked
+/// it counts for twice its light, so a loved evening is not outdone by a photo.
 double tunnelMomentRank(TunnelMoment moment) =>
-    tunnelMomentWeight(moment) + (moment.photoPath == null ? 0 : 0.3);
+    moment.weight +
+    2 * (moment.glow - tunnelUnratedGlow) +
+    moment.edge +
+    (moment.photoPath == null ? 0 : 0.3) +
+    (moment.mark == TunnelMark.mattered ? _matteredRank : 0);
 
 /// Memory-time weight of a week from the weights of its moments.
+///
+/// The heaviest counts in full and each further one half as much as the one
+/// before, so a week of routine never outgrows one that held something new.
+/// A mark is the owner's own word and always counts in full.
 double tunnelWeekWeight({
   required Iterable<double> momentWeights,
   required bool tripUnderWay,
+  int matteredCount = 0,
 }) {
-  var weight = tunnelBaseWeekWeight;
-  for (final w in momentWeights) {
-    weight += w;
+  var weight = tunnelBaseWeekWeight + matteredCount * tunnelMatteredBonus;
+  var share = 1.0;
+  for (final w in momentWeights.sorted((a, b) => b.compareTo(a))) {
+    weight += w * share;
+    share /= 2;
   }
   if (tripUnderWay) weight += tunnelTripWeekBonus;
   return math.min(tunnelMaxWeekWeight, weight);

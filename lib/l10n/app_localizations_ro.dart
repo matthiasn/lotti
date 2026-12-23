@@ -7233,6 +7233,18 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsNoResults => 'Niciun eveniment corespunzător';
 
   @override
+  String get eventsNoveltyDifferent => 'Puțin diferit';
+
+  @override
+  String get eventsNoveltyFirstTime => 'Prima dată';
+
+  @override
+  String get eventsNoveltyQuestion => 'Cât de nou a fost?';
+
+  @override
+  String get eventsNoveltyRoutine => 'Rutină';
+
+  @override
   String get eventsPageTitle => 'Evenimente';
 
   @override

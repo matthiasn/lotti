@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
@@ -726,6 +727,53 @@ void main() {
       // The third star sets three stars.
       await tester.tap(find.bySemanticsLabel('Rate 3 of 5 stars'));
       expect(ratings, [3.0]);
+    });
+
+    testWidgets('asks how new it was once the event took place, until it is '
+        'answered; a tap on the answer takes it back', (tester) async {
+      final said = <EventNovelty?>[];
+      Future<void> show(EventCardData card) => pumpEventScreen(
+        tester,
+        EventDetailView(
+          data: buildEventDetailData(card: card),
+          onSetNovelty: said.add,
+        ),
+        size: _tallMobile,
+      );
+      final question = find.text('How new was it?');
+      await show(buildEventCardData(status: EventStatus.tentative, stars: 0));
+      expect(question, findsNothing);
+
+      await show(buildEventCardData());
+      expect(question, findsOneWidget);
+      await tester.tap(find.text('First time'));
+
+      await show(buildEventCardData(novelty: EventNovelty.firstTime));
+      expect(question, findsNothing);
+      expect(find.text('Routine'), findsNothing);
+      await tester.tap(find.text('First time'));
+      expect(said, [EventNovelty.firstTime, null]);
+    });
+
+    testWidgets('shows how new it was without asking where it is read only', (
+      tester,
+    ) async {
+      await pumpEventScreen(
+        tester,
+        EventDetailView(data: buildEventDetailData()),
+        size: _tallMobile,
+      );
+      expect(find.text('How new was it?'), findsNothing);
+      await pumpEventScreen(
+        tester,
+        EventDetailView(
+          data: buildEventDetailData(
+            card: buildEventCardData(novelty: EventNovelty.routine),
+          ),
+        ),
+        size: _tallMobile,
+      );
+      expect(find.text('Routine'), findsOneWidget);
     });
 
     testWidgets('the overflow menu deletes the event', (tester) async {

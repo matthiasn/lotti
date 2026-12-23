@@ -19,8 +19,10 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   fades back to today. Any touch or key takes over. *Calm* flies slower still,
   and straight.
 - **Comes to rest on memories.** A flick ends on an event where there is one
-  near, not between two. The event's stars and the user's mark decide which
-  one, here and for the stops of the ride.
+  near, not between two. How new the event was, its stars and the user's mark
+  decide which one, here and for the stops of the ride.
+- **Gives new things more room.** A week that held a first time is longer than
+  one full of routine. The more an event was liked, the brighter it glows.
 - **Shows what ran through the year.** A category is a soft band that is there
   all year. It is as wide as the time tracked in it that week, on a project or
   not, and always runs in the same place. A project or a trip is a brighter

@@ -47,6 +47,22 @@ void main() {
       expect(newer.languageSource, ChangeSource.user);
     });
 
+    test('how new it was survives, and is left out while unsaid', () {
+      const d = EventData(
+        title: 'First sledge ride',
+        stars: 2,
+        status: EventStatus.completed,
+        novelty: EventNovelty.firstTime,
+      );
+      expect(roundTrip(d), d);
+      expect(d.toJson()['novelty'], 'firstTime');
+      expect(d.copyWith(novelty: null).toJson(), isNot(contains('novelty')));
+      expect(
+        EventData.fromJson({...d.toJson(), 'novelty': 'someNewWord'}).novelty,
+        isNull,
+      );
+    });
+
     test('EventData with tentative status survives JSON round-trip', () {
       const d = EventData(
         title: 'Team standup',

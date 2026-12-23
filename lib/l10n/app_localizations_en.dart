@@ -7074,6 +7074,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventsNoResults => 'No matching events';
 
   @override
+  String get eventsNoveltyDifferent => 'A bit different';
+
+  @override
+  String get eventsNoveltyFirstTime => 'First time';
+
+  @override
+  String get eventsNoveltyQuestion => 'How new was it?';
+
+  @override
+  String get eventsNoveltyRoutine => 'Routine';
+
+  @override
   String get eventsPageTitle => 'Events';
 
   @override

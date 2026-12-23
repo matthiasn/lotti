@@ -5,6 +5,10 @@ import 'package:lotti/classes/event_status.dart';
 part 'event_data.freezed.dart';
 part 'event_data.g.dart';
 
+/// How new an event was to the user, their own word on it. Apart from the
+/// stars, which say how much they liked it.
+enum EventNovelty { routine, different, firstTime }
+
 @freezed
 abstract class EventData with _$EventData {
   const factory({
@@ -34,6 +38,14 @@ abstract class EventData with _$EventData {
     @Default(ChangeSource.user)
     @JsonKey(unknownEnumValue: ChangeSource.user)
     ChangeSource languageSource,
+
+    /// How new it was. Null while the user has not said; a value a newer
+    /// build wrote and this one does not know reads as that too.
+    @JsonKey(
+      includeIfNull: false,
+      unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
+    )
+    EventNovelty? novelty,
   }) = _EventData;
 
   factory fromJson(Map<String, dynamic> json) => _$EventDataFromJson(json);

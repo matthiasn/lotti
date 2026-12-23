@@ -7130,6 +7130,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventsNoResults => 'Geen overeenkomende gebeurtenissen';
 
   @override
+  String get eventsNoveltyDifferent => 'Net even anders';
+
+  @override
+  String get eventsNoveltyFirstTime => 'Eerste keer';
+
+  @override
+  String get eventsNoveltyQuestion => 'Hoe nieuw was het?';
+
+  @override
+  String get eventsNoveltyRoutine => 'Routine';
+
+  @override
   String get eventsPageTitle => 'Gebeurtenissen';
 
   @override

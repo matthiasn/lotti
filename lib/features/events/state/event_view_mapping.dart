@@ -288,6 +288,7 @@ EventCardData eventCardDataFromEvent(
     photoCount: photoCount,
     taskCount: taskCount,
     languageCode: event.data.languageCode,
+    novelty: event.data.novelty,
   );
 }
 

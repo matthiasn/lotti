@@ -7117,6 +7117,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventsNoResults => 'Inga matchande evenemang';
 
   @override
+  String get eventsNoveltyDifferent => 'Lite annorlunda';
+
+  @override
+  String get eventsNoveltyFirstTime => 'Första gången';
+
+  @override
+  String get eventsNoveltyQuestion => 'Hur nytt var det?';
+
+  @override
+  String get eventsNoveltyRoutine => 'Vardag';
+
+  @override
   String get eventsPageTitle => 'Evenemang';
 
   @override

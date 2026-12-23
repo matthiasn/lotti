@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
@@ -310,6 +311,51 @@ void main() {
       ..travel(1)
       ..stop();
     expect(bench.paint().circles, isEmpty);
+  });
+
+  testWidgets('the more an event was liked, the brighter its point', (
+    tester,
+  ) async {
+    // How bright the screen is where its point is.
+    Future<int> lightWith(double stars) async {
+      final bench = _Bench(
+        tester,
+        buildTunnelYear(
+          TunnelSources(
+            now: _now,
+            events: [
+              TunnelEventSource(
+                id: 'liftoff',
+                at: _back(8),
+                title: 'Lift-off',
+                stars: stars,
+              ),
+            ],
+          ),
+        ),
+      );
+      final placed = bench.scene.moments.single;
+      final point = bench.onScreen(placed.anchor, placed.tau).at;
+      final recorder = ui.PictureRecorder();
+      bench.painter.paint(Canvas(recorder), _size);
+      final width = _size.width.toInt();
+      final image = recorder.endRecording().toImageSync(
+        width,
+        _size.height.toInt(),
+      );
+      addTearDown(image.dispose);
+      final pixels = await image.toByteData();
+      final at = 4 * (point.dy.round() * width + point.dx.round() + 3);
+      return [for (var i = 0; i < 3; i++) pixels!.getUint8(at + i)].sum;
+    }
+
+    final light = await tester.runAsync(
+      () async => [
+        for (final stars in [1.0, 0.0, 5.0]) await lightWith(stars),
+      ],
+    );
+    expect(light![0], lessThan(light[1]));
+    expect(light[1], lessThan(light[2]));
   });
 
   testWidgets('a summary shows as a larger point than an event', (

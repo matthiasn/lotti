@@ -11981,6 +11981,30 @@ abstract class AppLocalizations {
   /// **'No matching events'**
   String get eventsNoResults;
 
+  /// No description provided for @eventsNoveltyDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'A bit different'**
+  String get eventsNoveltyDifferent;
+
+  /// No description provided for @eventsNoveltyFirstTime.
+  ///
+  /// In en, this message translates to:
+  /// **'First time'**
+  String get eventsNoveltyFirstTime;
+
+  /// No description provided for @eventsNoveltyQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How new was it?'**
+  String get eventsNoveltyQuestion;
+
+  /// No description provided for @eventsNoveltyRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get eventsNoveltyRoutine;
+
   /// No description provided for @eventsPageTitle.
   ///
   /// In en, this message translates to:

@@ -10,15 +10,6 @@ TunnelWeek _week(double weight, [double? unmarked]) => TunnelWeek(
   goalValue: null,
 );
 
-TunnelMoment _moment(double weight, TunnelMark mark) => TunnelMoment(
-  id: 'm',
-  at: DateTime(2026, 12),
-  title: 'Lift-off',
-  cue: '',
-  weight: weight,
-  mark: mark,
-);
-
 /// Week weights in hundredths, across the whole range a week can take.
 final glados.Generator<List<int>> _anyWeights = glados.any
     .listWithLengthInRange(
@@ -37,54 +28,79 @@ void main() {
     expect(tunnelSmoothStep(9), 1);
   });
 
-  test('a mark changes what a moment adds to its week', () {
-    expect(tunnelMomentWeight(_moment(0.7, TunnelMark.none)), 0.7);
-    expect(
-      tunnelMomentWeight(_moment(0.7, TunnelMark.mattered)),
-      closeTo(1.9, 1e-12),
+  test('a mark ranks before all else, and a photo before words', () {
+    TunnelMoment moment(
+      double weight, {
+      TunnelMark? mark,
+      String? photo,
+      double glow = tunnelUnratedGlow,
+      double edge = 0,
+    }) => TunnelMoment(
+      id: 'm',
+      at: DateTime(2026),
+      title: 'm',
+      cue: '',
+      weight: weight,
+      photoPath: photo,
+      glow: glow,
+      edge: edge,
+      mark: mark ?? TunnelMark.none,
     );
-    // A quiet one keeps its room.
-    expect(tunnelMomentWeight(_moment(0.7, TunnelMark.quiet)), 0.7);
-    // Without the mark every moment weighs what was computed for it.
-    for (final mark in TunnelMark.values) {
-      expect(tunnelMomentWeight(_moment(0.7, mark), withMark: false), 0.7);
-    }
-  });
-
-  test('a mark ranks before stars, and a photo before words', () {
-    TunnelMoment moment(double weight, {TunnelMark? mark, String? photo}) =>
-        TunnelMoment(
-          id: 'm',
-          at: DateTime(2026),
-          title: 'm',
-          cue: '',
-          weight: weight,
-          photoPath: photo,
-          mark: mark ?? TunnelMark.none,
-        );
     expect(tunnelMomentRank(moment(0.5)), 0.5);
+    // Loved, it comes before one with a photo; disliked, after its equals.
+    expect(
+      tunnelMomentRank(moment(0.5, glow: 1)),
+      greaterThan(tunnelMomentRank(moment(0.5, photo: '/a.jpg'))),
+    );
+    expect(tunnelMomentRank(moment(0.5, glow: 0.6)), lessThan(0.5));
+    expect(tunnelMomentRank(moment(0.5, edge: 0.1)), greaterThan(0.5));
     expect(
       tunnelMomentRank(moment(0.5, photo: '/a.jpg')),
       greaterThan(tunnelMomentRank(moment(0.7))),
     );
+    // The least with a mark comes before the most without.
     expect(
-      tunnelMomentRank(moment(0.2, mark: TunnelMark.mattered)),
-      greaterThan(tunnelMomentRank(moment(1))),
+      tunnelMomentRank(moment(0.2, glow: 0.5, mark: TunnelMark.mattered)),
+      greaterThan(
+        tunnelMomentRank(moment(1, glow: 1, edge: 0.19, photo: '/a.jpg')),
+      ),
     );
+    // Being kept quiet changes nothing in the order.
+    expect(tunnelMomentRank(moment(0.5, mark: TunnelMark.quiet)), 0.5);
   });
 
   test('a week weighs its moments, a trip bonus, and never above the cap', () {
     expect(tunnelWeekWeight(momentWeights: [], tripUnderWay: false), 0.18);
-    expect(
-      tunnelWeekWeight(momentWeights: [0.5, 0.8], tripUnderWay: false),
-      closeTo(1.48, 1e-12),
-    );
+    // The heaviest in full, each further one half as much as the one before,
+    // in whatever order they come.
+    for (final weights in [
+      [1.0, 0.6, 0.2],
+      [0.2, 1.0, 0.6],
+    ]) {
+      expect(
+        tunnelWeekWeight(momentWeights: weights, tripUnderWay: false),
+        closeTo(0.18 + 1 + 0.3 + 0.05, 1e-12),
+      );
+    }
     expect(
       tunnelWeekWeight(momentWeights: [0.5], tripUnderWay: true),
       closeTo(0.93, 1e-12),
     );
+    // Marks are not halved.
     expect(
-      tunnelWeekWeight(momentWeights: [1, 1, 1, 1, 1], tripUnderWay: true),
+      tunnelWeekWeight(
+        momentWeights: [0.5, 0.5],
+        tripUnderWay: false,
+        matteredCount: 2,
+      ),
+      closeTo(0.18 + 0.75 + 2.4, 1e-12),
+    );
+    expect(
+      tunnelWeekWeight(
+        momentWeights: [1, 1, 1],
+        tripUnderWay: true,
+        matteredCount: 2,
+      ),
       3.6,
     );
   });

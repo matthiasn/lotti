@@ -5,7 +5,7 @@ description: One year of the journal as a scene to travel through. Where each dr
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-22T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-23T09:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -175,12 +175,17 @@ sits in the scene. `TunnelDepths` converts both ways and is piecewise linear
 per week.
 
 - **Calendar time** gives every week `tunnelCalendarWeekDepth`.
-- **An event weighs what its stars say** (`tunnelEventWeight`), a little more
-  with a person along; photos and recordings only settle a tie. An event
-  without stars counts as an average one. Summaries stay below a good event.
+- **An event weighs how new it was** (`tunnelEventWeight`), in the user's own
+  word: a routine little, a first time the most, an unrated one in between. A
+  finished project or trip weighs nearly as much as a first time.
+- **Its stars are its light** (`tunnelEventGlow`), not its room. The two are
+  independent: a loved habit is bright and short, a dull first time long and
+  dim.
 - **Memory time** gives a week room in proportion to its weight:
-  `tunnelWeekWeight` sums the weights of its moments on a small base, adds a
-  bonus while a trip is under way, and caps the result.
+  `tunnelWeekWeight` starts from a small base, adds the heaviest moment in
+  full and each further one half as much as the one before, adds a bonus while
+  a trip is under way, and caps the result. So forty routine events do not
+  outgrow one first time. A mark always counts in full.
 - **Both modes span the same total depth.** The scale that ensures it is
   computed from the weights *without* marks. So *This one mattered* makes the
   year longer in memory time, instead of quietly taking room from every other
@@ -208,7 +213,9 @@ focus does not move. A drag moves `tau` directly; on release the velocity
 decays. A frame step is capped, so a stalled frame cannot throw the scene.
 
 **One ranking decides what matters**: `tunnelMomentRank`, the weight of a
-moment plus a bonus for the *mattered* mark and a smaller one for a photo. It
+moment, twice its light, a bonus for the *mattered* mark and a smaller one for
+a photo. People who were there, then photos and recordings, settle a tie
+(`tunnelEventEdge`); a summary stands behind its equals. It
 picks where a flick lands, where the ride stops and which memory takes the
 screen. Quiet memories are left out of all three.
 

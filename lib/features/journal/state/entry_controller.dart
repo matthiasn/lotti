@@ -627,6 +627,10 @@ class EntryController extends AsyncNotifier<EntryState?> {
   Future<bool> updateRating(double stars) =>
       _updateEventData((data) => data.copyWith(stars: stars));
 
+  /// Sets how new an event was, or takes the word back with null.
+  Future<bool> updateEventNovelty(EventNovelty? novelty) =>
+      _updateEventData((data) => data.copyWith(novelty: novelty));
+
   /// Renames an event inline.
   Future<bool> updateEventTitle(String title) =>
       _updateEventData((data) => data.copyWith(title: title.trim()));

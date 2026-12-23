@@ -4866,6 +4866,10 @@
   },
   "eventsNewEvent": "New event",
   "eventsNoResults": "No matching events",
+  "eventsNoveltyDifferent": "A bit different",
+  "eventsNoveltyFirstTime": "First time",
+  "eventsNoveltyQuestion": "How new was it?",
+  "eventsNoveltyRoutine": "Routine",
   "eventsPageTitle": "Events",
   "eventsPeopleAdd": "Add people",
   "@eventsPeopleAdd": {

@@ -603,8 +603,8 @@ inference run.
 
 ## The human-authorship invariant
 
-> **Rating and cover are human-only.** The event's star rating and cover photo
-> are the user's own authorship of their memory.
+> **Rating and cover are human-only.** The event's star rating, how new it was
+> and its cover photo are the user's own authorship of their memory.
 
 This is enforced at three independent layers, not by directive: the event agent
 has **no tool** that can set them, the context builder never renders them, and no

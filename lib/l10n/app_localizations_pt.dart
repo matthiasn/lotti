@@ -7190,6 +7190,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eventsNoResults => 'Nenhum evento correspondente';
 
   @override
+  String get eventsNoveltyDifferent => 'Um pouco diferente';
+
+  @override
+  String get eventsNoveltyFirstTime => 'Primeira vez';
+
+  @override
+  String get eventsNoveltyQuestion => 'Quão novo foi?';
+
+  @override
+  String get eventsNoveltyRoutine => 'Rotina';
+
+  @override
   String get eventsPageTitle => 'Eventos';
 
   @override

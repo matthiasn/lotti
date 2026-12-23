@@ -8,7 +8,8 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
 ## What it does for the user
 
 - **Gives a moment its own page.** A photographic detail page with a cover image,
-  a title, when it happened, its status and its rating.
+  a title, when it happened, its status and its rating: stars for how much you
+  liked it, and one word for how new it was.
 - **Collects everything about it.** Photos, notes and voice memos added to the
   event link straight back to it and appear on its timeline. Photos open in a
   swipeable full-screen gallery that follows phone rotation on iOS and Android.

@@ -401,6 +401,7 @@ class EventDetailPage extends ConsumerWidget {
       onTapDateTime: () =>
           EntryDateTimeMultiPageModal.show(context: context, entry: entry),
       onSetRating: controller.updateRating,
+      onSetNovelty: controller.updateEventNovelty,
       onAddCover: addLinkedEntry,
       onChangeCover: data.card.coverImage == null ? null : changeCover,
       onSetCover: controller.updateEventCover,
