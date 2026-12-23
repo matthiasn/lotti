@@ -729,7 +729,11 @@ flowchart LR
   `.dart_tool/hooks_runner/lotti/*/stderr.txt`, not in the build output.
 - **Flutter GPU** has to be on for the engine, which each platform's runner or
   manifest does. It opens the API and changes nothing for the rest of the app.
-  Where the world cannot start, the page says so in one line.
+  Where the world cannot start, the page says so in one line. That covers
+  Dart errors while it loads, not a native crash and not a draw that fails later.
+- **To find where it dies on a device**, run `tool/year_in_space_probe.dart`. It
+  climbs from the graphics context to the whole world over a made-up year, and
+  the next launch names the step that did not come back.
 - **No lens blur.** `flutter_scene`'s depth of field works in tiles, and their
   edges show as squares in this scene.
 
