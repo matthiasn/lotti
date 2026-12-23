@@ -879,6 +879,32 @@ void main() {
         expect(year.weeks.first.goalValue, 7000);
       });
 
+      test('counts a habit as often as it was done, today included', () {
+        TunnelYear habit(Map<DateTime, num> byDay) => buildTunnelYear(
+          TunnelSources(
+            now: DateTime(2026, 12, 23),
+            goal: const TunnelGoal(id: 'g', unit: TunnelGoalUnit.timesAWeek),
+            goalByDay: byDay,
+          ),
+        );
+        final year = habit({
+          // The first week it was done in has only three days.
+          for (final day in [12, 13, 14]) DateTime.utc(2026, 12, day): 1,
+          for (final day in [16, 17, 18, 19, 20, 21])
+            DateTime.utc(2026, 12, day): 1,
+          DateTime.utc(2026, 12, 22): 0,
+        });
+        expect(year.weeks[0].goalValue, 6);
+        expect(year.weeks[1].goalValue, 3);
+        expect(year.weeks[2].goalValue, isNull);
+        // The light still compares days: both weeks missed none.
+        expect(year.weeks[0].goalLevel, 1);
+        expect(year.weeks[1].goalLevel, 1);
+        final begunToday = habit({DateTime.utc(2026, 12, 22): 1});
+        expect(begunToday.weeks[0].goalValue, 1);
+        expect(begunToday.weeks[0].goalLevel, 0.5);
+      });
+
       test('stays neutral when every reading is zero', () {
         final year = _build(goalByDay: days({0: 0, 1: 0}));
         expect(year.weeks[0].goalValue, 0);

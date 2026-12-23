@@ -173,7 +173,7 @@ class TunnelReadout extends StatelessWidget {
       ),
       TunnelGoalUnit.timesAWeek => messages.timeTunnelGoalPerWeek(
         goal.title,
-        (value * 7).round(),
+        value.round(),
       ),
     };
   }

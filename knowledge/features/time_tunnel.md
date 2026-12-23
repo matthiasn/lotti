@@ -231,7 +231,8 @@ is hidden right now, gives way to the steps.
   its average a day against the year's 90th-percentile week. Where less is more
   (`TunnelGoal.lessIsMore`), it is how far the week stays below the 90th
   percentile on the way to the 10th.
-- **Today is left out**, since it is not over.
+- **Today is left out**, since it is not over. Only the number of times a habit
+  was done that week includes it: that is a count, not an average.
 - **A week without data takes the median**, and a year without data sits at the
   neutral middle. A habit not done and an hour not spent count as zero from the
   first day there was one; a reading not taken does not.

@@ -603,7 +603,7 @@ TunnelYear buildTunnelYear(
     sources.goalByDay,
     now,
     weekCount,
-    lessIsMore: sources.goal.lessIsMore,
+    sources.goal,
   );
   final weeks = <TunnelWeek>[];
   for (var week = 0; week < weekCount; week++) {
@@ -839,26 +839,29 @@ TunnelJoin _join(
 /// Weekly average a day of the scene goal, without today, which is not over,
 /// and its level against a strong week, the 90th percentile of the year. Where
 /// less is more, the level is how far a week stays below the year's highest
-/// weeks, on the way to its lowest.
+/// weeks, on the way to its lowest. What is counted by the week has its real
+/// count as the value instead, with today's.
 ({List<double> levels, List<double?> values}) _weeklyGoal(
   Map<DateTime, num> byDay,
   DateTime now,
-  int weekCount, {
-  required bool lessIsMore,
-}) {
+  int weekCount,
+  TunnelGoal goal,
+) {
   final sums = List<double>.filled(weekCount, 0);
   final days = List<int>.filled(weekCount, 0);
+  final counts = List<double?>.filled(weekCount, null);
   for (final entry in byDay.entries) {
     final day = entry.key;
     // Noon of the calendar day, so a day never straddles two weeks.
     final noon = DateTime(day.year, day.month, day.day, 12);
-    // [now] is the start of tomorrow, so this is today.
-    if (now.difference(noon).inHours < 24) continue;
     final week =
         (now.difference(noon).inMicroseconds /
                 (7 * Duration.microsecondsPerDay))
             .floor();
     if (week < 0 || week >= weekCount) continue;
+    counts[week] = (counts[week] ?? 0) + entry.value;
+    // [now] is the start of tomorrow, so this is today.
+    if (now.difference(noon).inHours < 24) continue;
     sums[week] += entry.value;
     days[week]++;
   }
@@ -866,14 +869,15 @@ TunnelJoin _join(
     weekCount,
     (week) => days[week] == 0 ? null : sums[week] / days[week],
   );
+  final shown = goal.unit == TunnelGoalUnit.timesAWeek ? counts : values;
   final known = values.whereType<double>().toList()..sort();
   if (known.isEmpty || known.last <= 0) {
     return (
       levels: List.filled(weekCount, tunnelNeutralGoalLevel),
-      values: values,
+      values: shown,
     );
   }
-  if (lessIsMore) {
+  if (goal.lessIsMore) {
     final low = known[((known.length - 1) * 0.1).round()];
     final high = known[((known.length - 1) * 0.9).round()];
     return (
@@ -884,7 +888,7 @@ TunnelJoin _join(
           else
             ((high - value) / (high - low)).clamp(0.0, 1.0),
       ],
-      values: values,
+      values: shown,
     );
   }
   final strong = math.max(
@@ -896,7 +900,7 @@ TunnelJoin _join(
     levels: values
         .map((value) => ((value ?? median * strong) / strong).clamp(0.0, 1.0))
         .toList(),
-    values: values,
+    values: shown,
   );
 }
 

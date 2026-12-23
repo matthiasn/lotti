@@ -82,8 +82,8 @@ class TunnelWeek {
   /// How strong the week was against the scene goal, 0 to 1.
   final double goalLevel;
 
-  /// The plain value for the readout, such as steps a day. Null when the
-  /// week has no reading.
+  /// The plain value for the readout, such as steps a day or times that week.
+  /// Null when the week has no reading.
   final double? goalValue;
 }
 
