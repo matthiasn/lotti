@@ -1,0 +1,48 @@
+// Specks of light that stream past. Each is a quad that turns to the camera;
+// they wrap round, so the box around the rider never runs empty.
+material {
+  name: "YearMotes",
+  shading_model: unlit,
+  blending: additive,
+  culling: none,
+  parameters: [
+    { name: "time", type: float, default: 0.0 },
+    { name: "center", type: float, default: 0.0 },
+  ],
+}
+
+vertex {
+  void Vertex(inout VertexInputs vertex) {
+    float t = material_params.time;
+    vec4 seed = vertex.color;
+    vec3 p = vertex.position;
+    p += vec3(sin(t * 0.31 + seed.r * 40.0), sin(t * 0.23 + seed.g * 50.0), cos(t * 0.27 + seed.r * 60.0)) * 0.25;
+    float length_z = 68.0;
+    float low = material_params.center - 56.0;
+    p.z = low + mod(p.z - low + t * 2.2 * (0.5 + seed.g), length_z);
+    vec3 to_eye = vertex.camera_position - p;
+    float away = max(length(to_eye), 0.05);
+    vec3 n = to_eye / away;
+    vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), n));
+    vec3 up = cross(n, right);
+    // Never thinner than about a pixel and a half: a speck fades instead.
+    float size = 0.022 * (0.35 + seed.g * seed.g * 1.6) * 0.5;
+    float least = away * 0.0011;
+    float drawn = max(size, least);
+    vec2 corner = vertex.uv * 2.0 - 1.0;
+    vertex.world_position = p + (right * corner.x + up * corner.y) * drawn * 1.6;
+    float seen = min(1.0, size / least) * smoothstep(0.15, 0.9, away);
+    vertex.color = vec4(seed.r, seed.g, seen, 1.0);
+  }
+}
+
+fragment {
+  void Surface(inout MaterialInputs material) {
+    vec4 seed = GetVertexColor();
+    float d = length(GetUV0() * 2.0 - 1.0);
+    float a = exp(-d * d * 5.0) * (1.0 - smoothstep(0.6, 1.0, d));
+    a *= 0.45 + 0.55 * sin(material_params.time * (1.0 + seed.r * 2.0) + seed.g * 30.0);
+    vec3 color = mix(vec3(0.274, 0.791, 1.0), vec3(1.0, 0.445, 0.195), seed.r) * 2.4;
+    material.base_color = vec4(color * max(a, 0.0) * seed.b, 1.0);
+  }
+}

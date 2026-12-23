@@ -1806,6 +1806,7 @@
   "configFlagEnableUnifiedGoalsDescription": "Muestra la página unificada de Objetivos en la navegación principal: objetivos con sus hábitos dentro, una sola superficie para ambos.",
   "configFlagEnableWhatsNew": "Mostrar «Novedades»",
   "configFlagEnableWhatsNewDescription": "Resalta nuevas funciones y cambios dentro del árbol de Ajustes.",
+  "configFlagEnableYearInSpaceDescription": "Vuela por tu último año en 3D con tu acompañante: un anillo por cada mes y tus recuerdos en láminas de cristal. Se abre desde los ajustes.",
   "configFlagHomeWidgetTitles": "Títulos de tareas en widgets",
   "configFlagHomeWidgetTitlesDescription": "Muestra los títulos de tus tareas que vencen en los widgets de inicio, donde cualquiera que vea tu teléfono puede leerlos.",
   "configFlagPrivate": "¿Mostrar entradas privadas?",
@@ -6320,6 +6321,7 @@
   "settingsTreeRootCrumb": "Ajustes",
   "settingsWhatsNewSubtitle": "Mira las últimas actualizaciones y funciones",
   "settingsWhatsNewTitle": "Novedades",
+  "settingsYearInSpaceSubtitle": "Vuela por tu último año en 3D",
   "sherpaAllFamilies": "Todas las familias",
   "sherpaCatalogMatches": "{count} de {total} modelos",
   "sherpaDeleteModel": "Eliminar {model} de este dispositivo",
@@ -7282,5 +7284,7 @@
   "viewMenuZoomReset": "Tamaño real",
   "whatsNewBadgeNew": "NUEVO",
   "whatsNewDoneButton": "Listo",
-  "whatsNewSkipButton": "Omitir"
+  "whatsNewSkipButton": "Omitir",
+  "yearInSpaceTitle": "Año en el espacio",
+  "yearInSpaceUnavailable": "El año en el espacio necesita gráficos 3D, que no se han iniciado en este dispositivo."
 }

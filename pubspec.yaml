@@ -58,6 +58,8 @@ dependencies:
   # entered manually.
   flutter_contacts: ^2.6.0
   flutter_form_builder: ^11.0.0
+  flutter_gpu:
+    sdk: flutter
   flutter_image_compress: ^2.5.1
   flutter_lame: 1.0.3
   flutter_linkify: ^6.0.0
@@ -69,6 +71,7 @@ dependencies:
   flutter_quill: ^11.6.0
   flutter_rating: ^2.0.2
   flutter_riverpod: ^3.5.0
+  flutter_scene: ^0.25.1
   flutter_secure_storage: ^11.2.0
   flutter_svg: ^2.5.1
   flutter_vodozemac: ^0.10.0
@@ -86,6 +89,7 @@ dependencies:
   gpt_markdown: ^1.4.1
   health: ^13.3.1
   home_widget: ^0.11.0
+  hooks: ^2.2.0
   http: ^1.6.0
   image: ^4.13.1
   infinite_scroll_pagination: ^6.0.0
@@ -280,6 +284,21 @@ flutter:
     # from https://www.iconfinder.com/recepkutuk
     - assets/images/map/728975_location_map_marker_pin_place_icon.png
     - assets/images/tutorial/
+    - flutter_scene_generated/
+    - path: flutter_scene_generated/metal_ios/
+      platforms:
+        - ios
+    - path: flutter_scene_generated/metal_desktop/
+      platforms:
+        - macos
+    - path: flutter_scene_generated/opengl_es_vulkan/
+      platforms:
+        - android
+        - linux
+        - windows
+    - path: flutter_scene_generated/opengl_es/
+      platforms:
+        - web
 
 flutter_native_splash:
   color: "#333333"

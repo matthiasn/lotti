@@ -312,6 +312,16 @@
       "status": "planned"
     },
     {
+      "id": "settings-year-in-space",
+      "title": "Year in space",
+      "kind": "settings-page",
+      "source": "lib/features/settings/domain/settings_tree_data.dart",
+      "sourcePattern": "'year-in-space'",
+      "locator": "settings:year-in-space",
+      "page": "organize-and-reflect/year-in-space",
+      "status": "planned"
+    },
+    {
       "id": "settings-onboarding",
       "title": "Onboarding settings",
       "kind": "settings-page",

@@ -4498,6 +4498,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Evidenzia nuove funzionalità e modifiche all\'interno dell\'albero Impostazioni.';
 
   @override
+  String get configFlagEnableYearInSpaceDescription =>
+      'Vola nel tuo ultimo anno in 3D, con il tuo compagno: un anello per ogni mese e i tuoi ricordi su lastre di vetro. Si apre dalle impostazioni.';
+
+  @override
   String get configFlagHomeWidgetTitles => 'Titoli delle attività nei widget';
 
   @override
@@ -17157,6 +17161,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsWhatsNewTitle => 'Novità';
 
   @override
+  String get settingsYearInSpaceSubtitle => 'Vola nel tuo ultimo anno in 3D';
+
+  @override
   String get sherpaAllFamilies => 'Tutte le famiglie';
 
   @override
@@ -19779,4 +19786,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Salta';
+
+  @override
+  String get yearInSpaceTitle => 'Anno nello spazio';
+
+  @override
+  String get yearInSpaceUnavailable =>
+      'L’anno nello spazio ha bisogno della grafica 3D, che non si è avviata su questo dispositivo.';
 }

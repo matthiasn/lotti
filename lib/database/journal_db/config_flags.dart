@@ -256,6 +256,14 @@ Future<void> initConfigFlags(
     ),
   );
 
+  await db.insertFlagIfNotExists(
+    const ConfigFlag(
+      name: enableYearInSpaceFlag,
+      description: 'Enable the year in space?',
+      status: false,
+    ),
+  );
+
   // No additional flags for label guardrails: always-on behavior.
 
   for (final flagName in retiredConfigFlags) {

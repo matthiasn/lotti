@@ -72,6 +72,22 @@ plain fade. With that or a screen reader on, the year is not flown but walked:
 is. Every card is a button, read in date order by a screen reader, and
 the year strip is a slider whose value is a date.
 
+## The year in space
+
+A second way to see the same year, as a 3D world: a ring of light for every
+month, the strongest memories on panes of glass, and the companion on a disc
+that flies along and points at what comes up. It is a prototype behind its own
+**Year in space** flag, with its own row in Settings beside the tunnel's.
+
+Dragging up or down travels, dragging across looks around her, a tap on a pane
+opens the memory and a tap on her makes her wave. *Play my year*, *Calm* and the
+opened card are the tunnel's own. It has no day panel, year strip or calendar
+time yet, and memories without a pane do not show. A screen reader
+hears each memory *Next memory* comes to and finds it as one button; the tunnel
+offers every card. With reduced motion nothing moves on its own.
+
+It needs 3D graphics. A device that cannot start them shows a line saying so.
+
 ## What it owns
 
 Reading one year from the local databases, turning it into the view model,
@@ -93,6 +109,7 @@ lib/features/time_tunnel/
 ├── repository/   reads the year, saves a mark
 ├── state/        the loaded year, travel through it, the Calm choice
 └── ui/           page, light painter, cards, photo, opened card, day panel, controls
+    └── space/    the year in space: page, view, world, companion, meshes, card faces
 ```
 
 How it works at runtime is in the

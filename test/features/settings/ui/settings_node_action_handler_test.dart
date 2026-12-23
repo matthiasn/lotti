@@ -5,6 +5,7 @@ import 'package:lotti/features/settings/domain/settings_node.dart';
 import 'package:lotti/features/settings/ui/settings_node_action_handler.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
+import 'package:lotti/features/time_tunnel/ui/space/year_in_space_page.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -80,6 +81,31 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(TimeTunnelPage), findsNothing);
+    expect(find.text('row'), findsOneWidget);
+  });
+
+  testWidgets('the year in space opens over the whole window, and not the '
+      'tunnel', (tester) async {
+    await pump(tester, _node(SettingsNodeAction.openYearInSpace));
+    await tester.tap(find.text('row'));
+    await tester.pumpAndSettle();
+    // The test engine has no Flutter GPU to draw the world with.
+    expect('${tester.takeException()}', contains('No GPU backend'));
+
+    expect(handled, [true]);
+    expect(find.byType(YearInSpacePage), findsOneWidget);
+    expect(find.byType(TimeTunnelPage), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('pane')),
+        matching: find.byType(YearInSpacePage),
+      ),
+      findsNothing,
+    );
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(YearInSpacePage), findsNothing);
     expect(find.text('row'), findsOneWidget);
   });
 }

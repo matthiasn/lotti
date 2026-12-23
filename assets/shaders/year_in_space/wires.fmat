@@ -1,0 +1,23 @@
+// The year's streams along the walls: bright packets on fine wires. The vertex
+// colour carries each wire's seed.
+material {
+  name: "YearWires",
+  shading_model: unlit,
+  blending: additive,
+  parameters: [
+    { name: "time", type: float, default: 0.0 },
+  ],
+}
+
+fragment {
+  float hash11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+
+  void Surface(inout MaterialInputs material) {
+    float seed = GetVertexColor().r * 40.0;
+    float speed = 0.5 + hash11(floor(seed * 9.0)) * 1.3;
+    float k = fract(GetWorldPosition().z * 0.055 * speed - material_params.time * speed * 0.55 + hash11(seed));
+    float packet = pow(k, 18.0) * 4.0 + 0.05;
+    vec3 color = mix(vec3(0.16, 0.72, 1.0), vec3(1.0, 0.42, 0.12), step(0.72, hash11(floor(seed * 7.0) + 2.0)));
+    material.base_color = vec4(color * packet * 0.85, 1.0);
+  }
+}

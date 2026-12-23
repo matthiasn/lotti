@@ -40,10 +40,14 @@ List<Override> _flags({
   bool speechTts = false,
   bool companion = false,
   bool timeTunnel = false,
+  bool yearInSpace = false,
 }) => [
   configFlagProvider(
     enableTimeTunnelFlag,
   ).overrideWith((ref) => Stream.value(timeTunnel)),
+  configFlagProvider(
+    enableYearInSpaceFlag,
+  ).overrideWith((ref) => Stream.value(yearInSpace)),
   configFlagProvider(
     enableAiSummaryTtsFlag,
   ).overrideWith((ref) => Stream.value(speechTts)),
@@ -224,6 +228,21 @@ void main() {
     expect(tunnel.title, 'Time tunnel');
     expect(tunnel.desc, 'Drift back through your last year');
     expect(tunnel.action, SettingsNodeAction.openTimeTunnel);
+    expect(_ids(tree), isNot(contains('year-in-space')));
+  });
+
+  testWidgets('the year in space has a row of its own when its flag is on', (
+    tester,
+  ) async {
+    final tree = await _buildTree(
+      tester,
+      overrides: _flags(yearInSpace: true),
+    );
+    final space = tree.firstWhere((n) => n.id == 'year-in-space');
+    expect(space.title, 'Year in space');
+    expect(space.desc, 'Fly through your last year in 3D');
+    expect(space.action, SettingsNodeAction.openYearInSpace);
+    expect(_ids(tree), isNot(contains('time-tunnel')));
   });
 
   testWidgets('whats-new is absent when its flag is off', (tester) async {

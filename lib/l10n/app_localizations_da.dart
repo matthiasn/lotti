@@ -4439,6 +4439,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Fremhæv nye funktioner og ændringer i indstillingstræet.';
 
   @override
+  String get configFlagEnableYearInSpaceDescription =>
+      'Flyv gennem dit seneste år i 3D sammen med din følgesvend: en ring for hver måned, dine minder på glas. Åbnes fra indstillingerne.';
+
+  @override
   String get configFlagHomeWidgetTitles => 'Opgavetitler i widgets';
 
   @override
@@ -16937,6 +16941,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsWhatsNewTitle => 'Hvad er nyt';
 
   @override
+  String get settingsYearInSpaceSubtitle => 'Flyv gennem dit seneste år i 3D';
+
+  @override
   String get sherpaAllFamilies => 'Alle familier';
 
   @override
@@ -19537,4 +19544,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get whatsNewSkipButton => 'Spring over';
+
+  @override
+  String get yearInSpaceTitle => 'Året i rummet';
+
+  @override
+  String get yearInSpaceUnavailable =>
+      'Året i rummet kræver 3D-grafik, som ikke startede på denne enhed.';
 }

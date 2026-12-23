@@ -88,6 +88,16 @@ class TunnelPlacedMoment {
   final Color color;
 
   Size get cardSize => _cardSize(moment);
+
+  /// This memory where it has a place of its own, however full the canvas is.
+  TunnelPlacedMoment uncrowded() => TunnelPlacedMoment(
+    moment: moment,
+    tau: tau,
+    anchor: anchor,
+    color: color,
+    threadEnd: threadEnd,
+    current: current,
+  );
 }
 
 Size _cardSize(TunnelMoment moment) => moment.isSummary

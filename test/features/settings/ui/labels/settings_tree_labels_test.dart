@@ -93,6 +93,11 @@ void main() {
         resolve('time-tunnel').desc,
         'Drift back through your last year',
       );
+      expect(resolve('year-in-space').title, 'Year in space');
+      expect(
+        resolve('year-in-space').desc,
+        'Fly through your last year in 3D',
+      );
       expect(resolve('onboarding').title, 'Onboarding');
     });
 

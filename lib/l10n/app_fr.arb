@@ -1806,6 +1806,7 @@
   "configFlagEnableUnifiedGoalsDescription": "Affiche la page Objectifs unifiée dans la navigation principale. Les objectifs et leurs habitudes y apparaissent ensemble, sur une seule page.",
   "configFlagEnableWhatsNew": "Afficher « Nouveautés »",
   "configFlagEnableWhatsNewDescription": "Met en évidence les nouvelles fonctionnalités et modifications dans l'arborescence des Réglages.",
+  "configFlagEnableYearInSpaceDescription": "Traverse ta dernière année en 3D avec ton compagnon : un anneau par mois, tes souvenirs sur des plaques de verre. S’ouvre depuis les réglages.",
   "configFlagHomeWidgetTitles": "Titres des tâches dans les widgets",
   "configFlagHomeWidgetTitlesDescription": "Affiche les titres de tes tâches à échéance dans les widgets de l’écran d’accueil, où quiconque voit ton téléphone peut les lire.",
   "configFlagPrivate": "Afficher les entrées privées ?",
@@ -6320,6 +6321,7 @@
   "settingsTreeRootCrumb": "Paramètres",
   "settingsWhatsNewSubtitle": "Découvre les dernières mises à jour et fonctionnalités",
   "settingsWhatsNewTitle": "Quoi de neuf",
+  "settingsYearInSpaceSubtitle": "Traverse ta dernière année en 3D",
   "sherpaAllFamilies": "Toutes les familles",
   "sherpaCatalogMatches": "{count} sur {total} modèles",
   "sherpaDeleteModel": "Supprimer {model} de cet appareil",
@@ -7282,5 +7284,7 @@
   "viewMenuZoomReset": "Taille réelle",
   "whatsNewBadgeNew": "NOUVEAU",
   "whatsNewDoneButton": "Terminé",
-  "whatsNewSkipButton": "Ignorer"
+  "whatsNewSkipButton": "Ignorer",
+  "yearInSpaceTitle": "Année dans l’espace",
+  "yearInSpaceUnavailable": "L’année dans l’espace a besoin de graphismes 3D, qui n’ont pas démarré sur cet appareil."
 }

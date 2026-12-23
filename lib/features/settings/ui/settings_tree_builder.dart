@@ -37,6 +37,8 @@ List<SettingsNode> watchSettingsTree(BuildContext context, WidgetRef ref) {
         ref.watch(configFlagProvider(enableCompanionFlag)).value ?? false,
     enableTimeTunnel:
         ref.watch(configFlagProvider(enableTimeTunnelFlag)).value ?? false,
+    enableYearInSpace:
+        ref.watch(configFlagProvider(enableYearInSpaceFlag)).value ?? false,
     // Health import is an iOS/Android-only utility; it surfaces under the
     // mobile Advanced hub and is absent on desktop platforms (matching the
     // pre-unification behaviour, where the entry was `if (isMobile)`).

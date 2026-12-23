@@ -1,0 +1,79 @@
+// The live drawing of the companion, lit so she stands in the scene. The left
+// of the texture is the drawing; the right holds her parts (head red, arms
+// green, the rest blue), softly blurred above and widely below.
+material {
+  name: "YearCompanion",
+  shading_model: unlit,
+  blending: alpha,
+  culling: none,
+  depth_write: true,
+  parameters: [
+    { name: "exposure", type: float, default: 1.0 },
+    { name: "saturation", type: float, default: 1.0 },
+    { name: "art", type: sampler2D, hint: default_white },
+  ],
+}
+
+fragment {
+  const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+  vec3 Parts(vec2 uv, float wide) {
+    vec2 at = clamp(uv, vec2(0.02), vec2(0.98));
+    return texture(art, vec2((2.0 + at.x) / 3.0, (at.y + wide) * 0.5)).rgb;
+  }
+
+  vec2 Slope(vec2 uv, float r, float wide, vec3 part) {
+    vec2 s = vec2(r * 485.0 / 320.0, r);
+    return vec2(dot(Parts(uv + vec2(s.x, 0.0), wide) - Parts(uv - vec2(s.x, 0.0), wide), part),
+                dot(Parts(uv - vec2(0.0, s.y), wide) - Parts(uv + vec2(0.0, s.y), wide), part));
+  }
+
+  // The light that the ACES tone mapping turns into exactly this colour.
+  vec3 Ungrade(vec3 shown) {
+    const mat3 from_display = mat3(vec3(0.64304, 0.05927, 0.00596), vec3(0.31119, 0.93144, 0.06393), vec3(0.04578, 0.00929, 0.93012));
+    const mat3 from_film = mat3(vec3(1.76474, -0.14703, -0.03634), vec3(-0.67578, 1.16025, -0.16244), vec3(-0.08896, -0.01322, 1.19877));
+    vec3 y = clamp(from_display * min(shown, vec3(0.93)), 0.0, 0.97);
+    vec3 a = 1.0 - 0.983729 * y, b = 0.0245786 - 0.4329510 * y, c = -(0.000090537 + 0.238081 * y);
+    vec3 v = (-b + sqrt(b * b - 4.0 * a * c)) / (2.0 * a);
+    vec3 x = from_film * v * 0.6;
+    float grey = dot(x, LUMA);
+    return max(grey + (x - grey) / material_params.saturation, 0.0) / material_params.exposure;
+  }
+
+  void Surface(inout MaterialInputs material) {
+    vec2 uv = GetUV0();
+    // The drawing is larger than it shows, and has no smaller copies.
+    vec2 dx = dFdx(uv) * 0.25, dy = dFdy(uv) * 0.25, k = vec2(2.0 / 3.0, 1.0);
+    vec4 t = (texture(art, (uv + dx + dy) * k) + texture(art, (uv + dx - dy) * k) +
+              texture(art, (uv - dx + dy) * k) + texture(art, (uv - dx - dy) * k)) * 0.25;
+    if (t.a < 0.02) discard;
+    vec3 drawn = t.rgb / t.a;
+    vec3 near = Parts(uv, 0.0), far = Parts(uv, 1.0);
+    float head = smoothstep(0.35, 0.65, near.r), arm = smoothstep(0.35, 0.65, near.g);
+    float rb = drawn.r - drawn.b;
+    float skin = smoothstep(0.07, 0.13, rb) * (1.0 - smoothstep(0.36, 0.48, rb)) * smoothstep(0.55, 0.72, drawn.r);
+    vec3 c = SRGBToLinear(drawn);
+    c = mix(c, max(vec3(0.0), mix(vec3(dot(c, LUMA)), c, 1.3)) * vec3(1.02, 0.965, 0.93), skin);
+    // Roundness comes from the outline of each part.
+    vec2 g = Slope(uv, 0.012, 0.0, vec3(1.0)) * 0.5 + Slope(uv, 0.03, 1.0, vec3(1.0)) * 0.7;
+    g = mix(g, Slope(uv, 0.02, 0.0, vec3(1.0, 0.0, 0.0)) * 0.4 + Slope(uv, 0.07, 1.0, vec3(1.0, 0.0, 0.0)) * 0.85, head);
+    g = mix(g, Slope(uv, 0.008, 0.0, vec3(0.0, 1.0, 0.0)) * 1.1, arm);
+    vec3 from = normalize(vec3(-0.5, 0.5, 0.7));
+    vec3 n = normalize(vec3(-g, 0.8));
+    float light = dot(n, from) / from.z;
+    float shade = 1.0 - smoothstep(0.1, mix(0.96, 0.86, head), light);
+    // What stands in front throws a soft shadow on what is behind.
+    vec2 off = vec2(from.x * 485.0 / 320.0, -from.y);
+    float thrown = max(Parts(uv + off * 0.022, 0.0).g * (1.0 - arm) * 0.75,
+                       Parts(uv + off * 0.05, 0.0).r * (1.0 - head) * 0.7);
+    shade = clamp(max(shade, thrown) + 0.12 * smoothstep(0.5, 1.0, uv.y), 0.0, 1.0);
+    // Shade deepens her colours instead of greying them.
+    vec3 deep = mix(pow(c, vec3(1.45)) * 0.62, c * vec3(0.66, 0.40, 0.31), skin);
+    c = mix(c, deep, shade * 0.85) * (1.0 + 0.16 * smoothstep(1.0, 1.3, light));
+    float edge = 1.0 - dot(near, vec3(1.0));
+    float side = smoothstep(-0.1, 0.7, dot(normalize(n.xy + 1e-4), -from.xy));
+    c += vec3(0.098, 0.686, 1.0) * smoothstep(0.12, 0.55, edge) * side * 0.4;
+    c *= min(1.0, 0.84 / max(max(c.r, max(c.g, c.b)), 0.001));
+    material.base_color = vec4(Ungrade(c), t.a);
+  }
+}

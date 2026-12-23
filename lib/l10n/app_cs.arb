@@ -1813,6 +1813,7 @@
   "configFlagEnableUnifiedGoalsDescription": "Zobrazí sjednocenou stránku Cíle v hlavní navigaci – cíle s jejich návyky uvnitř, jedna plocha pro obojí.",
   "configFlagEnableWhatsNew": "Zobrazit „Co je nového\"",
   "configFlagEnableWhatsNewDescription": "Zvýrazňuje nové funkce a změny ve stromu Nastavení.",
+  "configFlagEnableYearInSpaceDescription": "Proleť se společníkem svým posledním rokem ve 3D: prstenec za každý měsíc a tvé vzpomínky na skle. Otevírá se z nastavení.",
   "configFlagHomeWidgetTitles": "Názvy úkolů ve widgetech",
   "configFlagHomeWidgetTitlesDescription": "Zobrazuj názvy úkolů s termínem ve widgetech na ploše, kde si je přečte každý, kdo uvidí tvůj telefon.",
   "configFlagPrivate": "Zobrazit soukromé záznamy?",
@@ -6327,6 +6328,7 @@
   "settingsTreeRootCrumb": "Nastavení",
   "settingsWhatsNewSubtitle": "Podívej se na nejnovější aktualizace a funkce",
   "settingsWhatsNewTitle": "Co je nového",
+  "settingsYearInSpaceSubtitle": "Proleť svým posledním rokem ve 3D",
   "sherpaAllFamilies": "Všechny rodiny",
   "sherpaCatalogMatches": "{count} z {total} modelů",
   "sherpaDeleteModel": "Odebrat {model} z tohoto zařízení",
@@ -7289,5 +7291,7 @@
   "viewMenuZoomReset": "Skutečná velikost",
   "whatsNewBadgeNew": "NOVÉ",
   "whatsNewDoneButton": "Hotovo",
-  "whatsNewSkipButton": "Přeskočit"
+  "whatsNewSkipButton": "Přeskočit",
+  "yearInSpaceTitle": "Rok ve vesmíru",
+  "yearInSpaceUnavailable": "Rok ve vesmíru potřebuje 3D grafiku, která se na tomto zařízení nespustila."
 }

@@ -211,6 +211,7 @@ A node id must stay one tree segment per level for the same reason:
 flowchart LR
   Landing["/settings (tree root)"] --> WhatsNew["What's New — action, if enableWhatsNew"]
   Landing --> TimeTunnel["Time tunnel — action, if enableTimeTunnel"]
+  Landing --> YearInSpace["Year in space — action, if enableYearInSpace"]
   Landing --> Onboarding["Onboarding"]
   Landing --> Sections["Sections — the app-section toggles"]
   Landing --> AI["AI"]
@@ -272,9 +273,10 @@ explainer tile (`sync-unavailable`). A project opened from a category
 
 AI and Agents have pages of their own on mobile whose tabs are the tree's
 children, so on a phone those children add no page; on desktop each child is a
-panel showing one tab. The three **action** leaves never become pages on either
+panel showing one tab. The four **action** leaves never become pages on either
 surface: `handleSettingsNodeAction` opens the Manual in the browser, What's
-New in its modal, and the [time tunnel](time_tunnel.md) as a full-screen page
+New in its modal, and the [time tunnel](time_tunnel.md) and the
+[year in space](time_tunnel.md#the-year-in-space) each as a full-screen page
 on the root navigator.
 
 # The desktop detail pane
