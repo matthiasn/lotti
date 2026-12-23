@@ -18,7 +18,6 @@ import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
 import 'package:lotti/features/agents/ui/widgets/agent_card_status_pill.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/projects/state/project_detail_record_provider.dart';
 import 'package:lotti/features/projects/ui/model/project_list_detail_models.dart';
 import 'package:lotti/features/projects/ui/widgets/project_health_indicator.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_showcase_chips.dart';
@@ -89,7 +88,6 @@ class _ProjectAgentSummaryCardState
       if (widget.hasProjectAgent) {
         return _ProjectReportSummary(
           record: widget.record,
-          now: ref.watch(projectDetailNowProvider)(),
           actions: widget.actions,
           onViewBlocker: widget.isMutating ? null : widget.onViewBlocker,
         );
@@ -179,7 +177,6 @@ class _ProjectAgentSummaryCardState
     );
     return _ProjectReportSummary(
       record: widget.record,
-      now: ref.watch(projectDetailNowProvider)(),
       cloudRoute: cloudRoute,
       onOpenInternals: openInternals,
       onViewBlocker: widget.isMutating ? null : widget.onViewBlocker,
@@ -199,7 +196,6 @@ class _ProjectAgentSummaryCardState
 class _ProjectReportSummary extends StatefulWidget {
   const new({
     required this.record,
-    required this.now,
     required this.actions,
     required this.onViewBlocker,
     this.cloudRoute,
@@ -209,8 +205,6 @@ class _ProjectReportSummary extends StatefulWidget {
 
   final ProjectRecord record;
 
-  /// The page clock, for the report's age in the header.
-  final DateTime now;
   final Widget? actions;
   final VoidCallback? onViewBlocker;
 

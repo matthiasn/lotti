@@ -11,13 +11,13 @@ import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
-import 'package:lotti/features/agents/ui/agent_automation_row.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/assign_agent_cta_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
-import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
+import 'package:lotti/features/agents/ui/widgets/plain_card_header.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
@@ -33,7 +33,6 @@ import 'package:lotti/features/tts/state/tts_audio_player.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_model_repository.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
-import 'package:lotti/features/tts/ui/widgets/tts_play_button.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +40,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/agent_card_test_utils.dart';
 import '../../../agents/test_utils.dart';
 import '../../../tts/test_utils.dart';
 
@@ -141,15 +141,15 @@ void main() {
 
       expect(find.byType(EventPassiveSummaryCard), findsOneWidget);
       expect(find.byType(DesignSystemSectionCard), findsOneWidget);
-      expect(find.byType(AgentSummaryCardSurface), findsNothing);
+      expect(find.byType(AgentCardShell), findsNothing);
       expect(
         find.text('A passive summary from a linked note.'),
         findsOneWidget,
       );
-      // The report header in its plain form: no AI accent for text no agent
-      // wrote, and no trigger for an agent that is not there.
-      expect(tester.widget<TldrHeader>(find.byType(TldrHeader)).plain, isTrue);
-      expect(find.byType(AgentAutomationRow), findsNothing);
+      // The plain header: no AI accent for text no agent wrote, and no
+      // trigger for an agent that is not there.
+      expect(find.byType(PlainCardHeader), findsOneWidget);
+      expect(agentCardStatus, findsNothing);
       // The offer to assign one sits below the passive summary.
       final cta = tester.widget<AssignAgentCta>(find.byType(AssignAgentCta));
       expect(cta.kind, AgentTemplateKind.eventAgent);
@@ -168,7 +168,7 @@ void main() {
       await pumpCard(tester, overrides: agentOverrides(), fallbackSummary: ' ');
 
       expect(find.byType(EventPassiveSummaryCard), findsNothing);
-      expect(find.byType(TldrHeader), findsNothing);
+      expect(find.byType(PlainCardHeader), findsNothing);
       expect(find.text('Assign Agent'), findsOneWidget);
       expect(
         find.text(
@@ -223,18 +223,19 @@ void main() {
         ),
       );
 
-      // The recap reads on the page, folded to its TLDR, under the report
-      // header — the task card's collapsed state, not a single link.
-      expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
-      expect(find.byType(TldrHeader), findsOneWidget);
-      expect(find.text('A recap.'), findsOneWidget);
+      // The recap reads on the page, folded to its TLDR — the task card's
+      // collapsed state, not a single link.
+      expect(find.byType(AgentCardShell), findsOneWidget);
+      expect(find.textContaining('A recap.'), findsOneWidget);
       expect(tester.widget<TldrBody>(find.byType(TldrBody)).expanded, isFalse);
       // Nothing opens a sheet: the card is already where the reader is.
       expect(find.byType(BottomSheet), findsNothing);
     });
 
-    testWidgets("wears the task agent's card: shared surface, report header, "
-        'TLDR body and freshness strip', (tester) async {
+    testWidgets('Read more opens the full recap at the foot of the card', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
       await pumpCard(
         tester,
         overrides: agentOverrides(
@@ -246,37 +247,26 @@ void main() {
           ),
         ),
       );
+      expect(find.bySemanticsLabel('AI summary'), findsOneWidget);
+      expect(find.byType(AgentReportDetail), findsNothing);
 
-      expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
-      // The shared surface casts no shadow — the slab under the old card is
-      // what this card replaced.
-      final surface = tester.widget<DecoratedBox>(
-        find
-            .descendant(
-              of: find.byType(AgentSummaryCardSurface),
-              matching: find.byType(DecoratedBox),
-            )
-            .first,
-      );
-      expect((surface.decoration as BoxDecoration).boxShadow, isNull);
-
-      final header = tester.widget<TldrHeader>(find.byType(TldrHeader));
-      expect(header.plain, isFalse);
-      expect(header.agentName, 'Event Agent');
-
-      // Folded to the TLDR at first, as a task's card is.
-      final body = tester.widget<TldrBody>(find.byType(TldrBody));
-      expect(body.tldr, 'A warm rooftop birthday.');
-      expect(body.expanded, isFalse);
-      expect(body.additionalReport, contains('The long recap'));
-      expect(find.byType(AgentAutomationRow), findsOneWidget);
-
-      // The disclosure opens the full recap.
       await tester.tap(
         find.byKey(const ValueKey('eventAgentReportDisclosure')),
       );
       await tester.pump();
       expect(tester.widget<TldrBody>(find.byType(TldrBody)).expanded, isTrue);
+      expect(
+        tester.widget<AgentReportDetail>(find.byType(AgentReportDetail)).report,
+        contains('The long recap'),
+      );
+      // Under the suggestions, which stay where they were.
+      expect(
+        tester.getTopLeft(find.byType(AgentReportDetail)).dy,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.byType(EventSuggestionsBand)).dy,
+        ),
+      );
+      semantics.dispose();
     });
 
     testWidgets("the agent's proposals sit inside its card, their history "
@@ -294,7 +284,7 @@ void main() {
       );
 
       final band = find.descendant(
-        of: find.byType(AgentSummaryCardSurface),
+        of: find.byType(AgentCardShell),
         matching: find.byType(EventSuggestionsBand),
       );
       expect(band, findsOneWidget);
@@ -323,7 +313,7 @@ void main() {
 
       final body = tester.widget<TldrBody>(find.byType(TldrBody));
       expect(body.tldr, 'Just a body recap.');
-      expect(body.additionalReport, isNull);
+      expect(body.onToggle, isNull);
     });
 
     testWidgets('before the first recap the body is the awaiting hint', (
@@ -334,7 +324,10 @@ void main() {
       expect(find.text(awaitingHint), findsOneWidget);
       expect(find.byType(TldrBody), findsNothing);
       // The agent can still be asked to try.
-      expect(find.text('Update now'), findsOneWidget);
+      expect(
+        find.descendant(of: agentCardStatus, matching: find.text('Update')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a first load in flight shows neither hint', (tester) async {
@@ -349,7 +342,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(TldrHeader), findsOneWidget);
+      expect(find.byType(AgentCardShell), findsOneWidget);
       expect(find.text(awaitingHint), findsNothing);
       expect(find.text("Couldn't load the recap."), findsNothing);
     });
@@ -382,8 +375,9 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Update now'));
-      await tester.pump();
+      await openAgentCardMenu(tester);
+      await tester.tap(agentCardMenuRow('update'));
+      await tester.pump(const Duration(milliseconds: 300));
 
       verify(() => service.triggerReanalysis(agentId)).called(1);
     });
@@ -391,58 +385,58 @@ void main() {
     testWidgets('with its model switched off the agent cannot be woken', (
       tester,
     ) async {
+      final service = MockEventAgentService();
       await pumpCard(
         tester,
         overrides: agentOverrides(
           agent: agentIdentity,
           report: () => makeTestReport(agentId: agentId, tldr: 'recap'),
           inferenceDisabled: true,
+          service: service,
         ),
       );
 
-      final strip = tester.widget<AgentAutomationRow>(
-        find.byType(AgentAutomationRow),
-      );
-      expect(strip.inferenceAvailable, isFalse);
-      expect(strip.onRunNow, isNull);
+      expect(agentCardStatus, findsNothing);
+      await openAgentCardMenu(tester);
+      expect(agentCardMenuRow('details'), findsOneWidget);
+      await tester.tap(agentCardMenuRow('update'), warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 300));
+      verifyNever(() => service.triggerReanalysis(any<String>()));
     });
 
-    testWidgets("the agent's template names the card, unless it is blank", (
-      tester,
-    ) async {
-      await pumpCard(
-        tester,
-        overrides: agentOverrides(
-          agent: agentIdentity,
-          report: () => makeTestReport(agentId: agentId, tldr: 'recap'),
-          template: makeTestTemplate(
-            displayName: '  Trip chronicler  ',
-            kind: AgentTemplateKind.eventAgent,
+    testWidgets("the agent's details open under its template's name, or its "
+        'own when that is blank', (tester) async {
+      for (final (template, name) in [
+        ('  Trip chronicler  ', 'Trip chronicler'),
+        ('   ', 'Event Agent'),
+      ]) {
+        // A fresh scope, so each tree's overrides are its own.
+        await tester.pumpWidget(const SizedBox.shrink());
+        await pumpCard(
+          tester,
+          overrides: agentOverrides(
+            agent: agentIdentity,
+            report: () => makeTestReport(agentId: agentId, tldr: 'recap'),
+            template: makeTestTemplate(
+              displayName: template,
+              kind: AgentTemplateKind.eventAgent,
+            ),
           ),
-        ),
-      );
-      expect(
-        tester.widget<TldrHeader>(find.byType(TldrHeader)).agentName,
-        'Trip chronicler',
-      );
+        );
+        await openAgentCardMenu(tester);
+        await tester.tap(agentCardMenuRow('details'));
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
 
-      // A fresh scope, so the next tree's overrides are its own.
-      await tester.pumpWidget(const SizedBox.shrink());
-      await pumpCard(
-        tester,
-        overrides: agentOverrides(
-          agent: agentIdentity,
-          report: () => makeTestReport(agentId: agentId, tldr: 'recap'),
-          template: makeTestTemplate(
-            displayName: '   ',
-            kind: AgentTemplateKind.eventAgent,
-          ),
-        ),
-      );
-      expect(
-        tester.widget<TldrHeader>(find.byType(TldrHeader)).agentName,
-        'Event Agent',
-      );
+        final panel = tester.widget<AgentInternalsPanel>(
+          find.byType(AgentInternalsPanel),
+        );
+        expect(panel.agentId, agentId);
+        expect(panel.agentName, name);
+        // No maintenance scope: the event agent's schedule is not the task's.
+        expect(panel.maintenance, isNull);
+      }
     });
 
     testWidgets('a recap behind a newer change reads as out of date', (
@@ -461,17 +455,13 @@ void main() {
         ),
       );
 
-      expect(
-        tester
-            .widget<AgentAutomationRow>(find.byType(AgentAutomationRow))
-            .isStale,
-        isTrue,
-      );
-      expect(find.text('Out of date'), findsOneWidget);
+      expect(find.text('Out of date · Update'), findsOneWidget);
     });
 
     testWidgets('a change queued behind the coalescing window makes the '
-        'recap out of date and counts down on Update now', (tester) async {
+        'recap out of date, with the time left on Update now in the menu', (
+      tester,
+    ) async {
       final now = DateTime(2026, 7, 16, 22);
       final queued = makeTestState(
         agentId: agentId,
@@ -488,40 +478,20 @@ void main() {
           ),
         );
 
-        final strip = tester.widget<AgentAutomationRow>(
-          find.byType(AgentAutomationRow),
-        );
         // No stale mark was written; the queued wake alone makes it behind.
         expect(queued.isReportStale, isFalse);
-        expect(strip.isStale, isTrue);
-        expect(strip.nextWakeAt, queued.nextWakeAt);
-        expect(find.text('Out of date'), findsOneWidget);
+        expect(find.text('Out of date · Update'), findsOneWidget);
+        await openAgentCardMenu(tester);
+        expect(
+          find.descendant(
+            of: agentCardMenuRow('update'),
+            matching: find.text('in 0:42'),
+          ),
+          findsOneWidget,
+        );
+        // Its queued run cannot be skipped from here.
+        expect(agentCardMenuRow('skip'), findsNothing);
       });
-    });
-
-    testWidgets("the agent's name opens this agent's internals", (
-      tester,
-    ) async {
-      await pumpCard(
-        tester,
-        overrides: agentOverrides(
-          agent: agentIdentity,
-          report: () => makeTestReport(agentId: agentId, tldr: 'recap'),
-        ),
-      );
-
-      tester.widget<TldrHeader>(find.byType(TldrHeader)).onAgentTap!();
-      for (var i = 0; i < 5; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
-      final panel = tester.widget<AgentInternalsPanel>(
-        find.byType(AgentInternalsPanel),
-      );
-      expect(panel.agentId, agentId);
-      expect(panel.agentName, 'Event Agent');
-      // No maintenance scope: the event agent's schedule is not the task's.
-      expect(panel.maintenance, isNull);
     });
   });
 
@@ -573,22 +543,17 @@ void main() {
       }
     }
 
-    testWidgets('the header carries the playback control for the recap', (
+    testWidgets('the card reads the recap aloud', (
       tester,
     ) async {
       await pumpVoiceCard(tester, companion: false);
 
-      final header = find.byType(TldrHeader);
-      expect(
-        find.descendant(of: header, matching: find.byType(TtsPlayButton)),
-        findsOneWidget,
-      );
-      final control = tester.widget<SummaryReadAloudButton>(
-        find.byType(SummaryReadAloudButton),
+      final control = tester.widget<SummaryReadAloudTransport>(
+        find.byType(SummaryReadAloudTransport),
       );
       expect(control.sourceId, eventId);
-      expect(control.text, 'A warm rooftop birthday.');
-      // Without her flag she is not drawn: the sparkle badge stays.
+      expect(control.text, startsWith('A warm rooftop birthday.'));
+      // Without her flag she is not drawn: the sparkle stands in for her.
       expect(find.byType(CompanionSpeaker), findsNothing);
       expect(find.byIcon(LottiIcons.aiSpark), findsOneWidget);
     });
@@ -598,7 +563,7 @@ void main() {
     ) async {
       await pumpVoiceCard(tester, companion: true, tts: false);
 
-      expect(find.byType(TtsPlayButton), findsNothing);
+      expect(find.byType(SummaryReadAloudTransport), findsNothing);
       expect(find.byType(CompanionSpeaker), findsNothing);
     });
 
@@ -606,12 +571,12 @@ void main() {
         'her up on her stage', (tester) async {
       await pumpVoiceCard(tester, companion: true);
 
-      final speaker = find.byKey(const ValueKey('eventAgentCompanion'));
+      final speaker = find.byKey(const ValueKey('agent-card-companion'));
       expect(speaker, findsOneWidget);
       expect(tester.widget<CompanionSpeaker>(speaker).sourceId, eventId);
       expect(
         find.descendant(
-          of: find.byType(AgentSummaryCardSurface),
+          of: find.byType(AgentCardShell),
           matching: speaker,
         ),
         findsOneWidget,
@@ -688,7 +653,7 @@ void main() {
       expect(
         tester.getTopLeft(find.byType(DesignSystemInlineCallout)).dy,
         greaterThan(
-          tester.getTopLeft(find.byType(AgentSummaryCardSurface)).dy,
+          tester.getTopLeft(find.byType(AgentCardShell)).dy,
         ),
       );
     });
@@ -734,7 +699,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(DesignSystemInlineCallout), findsNothing);
-      expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
+      expect(find.byType(AgentCardShell), findsOneWidget);
     });
 
     testWidgets('an event without a category shows no callout', (

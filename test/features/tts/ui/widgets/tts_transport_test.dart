@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/progress_bars/audio_progress_bar.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens_filled.dart';
 import 'package:lotti/features/tts/model/tts_playback_state.dart';
 import 'package:lotti/features/tts/model/tts_settings.dart';
@@ -36,7 +37,8 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     TtsPlaybackState state, {
-    TtsTransportLayout layout = TtsTransportLayout.rail,
+    TtsTransportLayout layout = TtsTransportLayout.edge,
+    bool showsSpeed = true,
     double speed = 1,
   }) async {
     played = <String>[];
@@ -45,6 +47,7 @@ void main() {
         TtsTransport(
           sourceId: 'task-1',
           layout: layout,
+          showsSpeed: showsSpeed,
           estimate: const Duration(seconds: 130),
           onPlay: (_) => played.add('play'),
         ),
@@ -68,15 +71,16 @@ void main() {
     duration: Duration(seconds: 130),
   );
 
-  group('idle on a rail', () {
+  group('idle on the edge', () {
     testWidgets('says how long the reading runs and starts it', (
       tester,
     ) async {
       await pump(tester, const TtsPlaybackState());
 
-      expect(find.text('Listen · about 3 min'), findsOneWidget);
+      expect(find.text('3 min'), findsOneWidget);
+      expect(find.byIcon(LottiIcons.volume), findsOneWidget);
       expect(find.bySemanticsLabel('Back 15 seconds'), findsNothing);
-      await tester.tap(find.text('Listen · about 3 min'));
+      await tester.tap(find.text('3 min'));
       await tester.pump();
       expect(played, ['play']);
     });
@@ -92,8 +96,9 @@ void main() {
         ),
       );
 
-      expect(find.text('Play again'), findsOneWidget);
-      expect(find.textContaining('Listen'), findsNothing);
+      expect(find.byIcon(LottiIcons.replay), findsOneWidget);
+      expect(find.byIcon(LottiIcons.volume), findsNothing);
+      expect(find.bySemanticsLabel('Play again'), findsOneWidget);
     });
 
     testWidgets('takes the voice over from another source, stopping it '
@@ -103,14 +108,14 @@ void main() {
         playing.copyWith(sourceId: 'task-2'),
       );
 
-      await tester.tap(find.text('Listen · about 3 min'));
+      await tester.tap(find.text('3 min'));
       await tester.pump();
       expect(playback.events, ['tts.stop']);
       expect(played, ['play']);
     });
   });
 
-  group('playing on a rail', () {
+  group('playing on the edge', () {
     testWidgets('pauses, skips back and forward, and shows the time and '
         'progress', (tester) async {
       await pump(tester, playing);
@@ -170,7 +175,7 @@ void main() {
     });
   });
 
-  testWidgets('on the rail, a time that gains a digit keeps its width', (
+  testWidgets('on the edge, a time that gains a digit keeps its width', (
     tester,
   ) async {
     TtsPlaybackState at(Duration position) => playing.copyWith(
@@ -184,6 +189,22 @@ void main() {
     await tester.pump();
     expect(find.text('10:00 / 12:00'), findsOneWidget);
     expect(tester.getSize(find.byType(TtsTransport)), before);
+  });
+
+  testWidgets('an edge without room for it leaves the speed out', (
+    tester,
+  ) async {
+    await pump(tester, playing);
+    final full = tester.getSize(find.byType(TtsTransport));
+    expect(find.text('1×'), findsOneWidget);
+
+    await pump(tester, playing, showsSpeed: false);
+    expect(find.text('1×'), findsNothing);
+    expect(find.text('0:42 / 2:10'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(TtsTransport)).width,
+      lessThan(full.width),
+    );
   });
 
   testWidgets('the speed steps on through the sequence and wraps round', (

@@ -360,7 +360,7 @@ class _AgentReadCardState extends ConsumerState<_AgentReadCard> {
     final sourceId = goalReportSpeechSourceId(widget.agentId);
     // The whole report the card shows, not its first paragraph: the
     // summary, what it made of the check-ins, what comes next, and — while
-    // Show more is open — the sections behind it.
+    // Read more is open — the sections behind it.
     final spokenText = goalReportSpokenText(
       report: report,
       fallback: oneLiner,

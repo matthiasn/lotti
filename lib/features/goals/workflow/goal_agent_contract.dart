@@ -313,7 +313,7 @@ class GoalStructuredReport {
   /// Composes the **expanded** report body from model-authored localized
   /// sentences, without injecting English headings. [tldr] is deliberately
   /// absent: it is the collapsed view shown above this, and repeating it as
-  /// the first paragraph would make "Show more" open with what the reader
+  /// the first paragraph would make "Read more" open with what the reader
   /// just finished reading.
   ///
   /// Only explicitly authorized current actions are included.

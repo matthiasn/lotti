@@ -174,7 +174,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Listen · about 1 min'));
+      await tester.tap(find.text('1 min'));
       await tester.pump();
       expect(playback.spoken, [(sourceId: 'task-1', text: 'Two left.')]);
       expect(playback.routes, [route]);
