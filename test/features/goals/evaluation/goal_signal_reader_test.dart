@@ -305,8 +305,8 @@ void main() {
     },
   );
 
-  test('identical point-sample timestamps break the tie by entity id, '
-      'independent of query return order', () async {
+  test('a day with several health readings counts as their mean, whatever '
+      'order the query returns them in', () async {
     const weight = GoalCriterion.metric(
       criterionId: 'weight',
       dataType: 'HealthDataType.WEIGHT',
@@ -347,8 +347,7 @@ void main() {
           8,
           8,
         )],
-        79.4,
-        reason: 'the greater id must win regardless of row order',
+        80.3,
       );
     }
   });

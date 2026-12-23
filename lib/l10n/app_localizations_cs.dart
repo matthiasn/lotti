@@ -8686,6 +8686,11 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String goalDaysActionsSummary(int met, int total) {
+    return 'Včera: hotovo $met z $total.';
+  }
+
+  @override
   String goalDaysToRecover(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9582,6 +9587,58 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalQuestionDismiss => 'Zavřít otázku';
 
   @override
+  String get goalReadingAboveTarget => 'Nad cílem';
+
+  @override
+  String goalReadingAboveTargetNamed(String name) {
+    return '$name: nad cílem';
+  }
+
+  @override
+  String goalReadingAverage(String average, int count, String target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'z $count dnů',
+      one: 'z 1 dne',
+    );
+    return 'V průměru $average, $_temp0 s měřením. Cíl: $target.';
+  }
+
+  @override
+  String get goalReadingBelowTarget => 'Pod cílem';
+
+  @override
+  String goalReadingBelowTargetNamed(String name) {
+    return '$name: pod cílem';
+  }
+
+  @override
+  String goalReadingFew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dnů',
+      few: '$count dny',
+      one: '1 den',
+    );
+    return 'Zatím $_temp0 s měřením. Měření v několika dalších dnech dá spravedlivý průměr.';
+  }
+
+  @override
+  String goalReadingFewNamed(String name) {
+    return '$name: málo měření';
+  }
+
+  @override
+  String goalReadingNone(String date) {
+    return 'V poslední době žádné měření. Poslední je z $date.';
+  }
+
+  @override
+  String get goalReadingOnTarget => 'V cíli';
+
+  @override
   String get goalRecordOfferConflict =>
       'V jeden z těchto dnů už máš tuto veličinu zaznamenanou. Než něco uložíš, ujasni si, který záznam se má zachovat.';
 
@@ -10251,6 +10308,43 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get habitLogOtherDayHint => 'Podržením zaznamenáš jiný den';
+
+  @override
+  String get habitMedicineDescription =>
+      'Zaznamenává se jako užito nebo vynecháno, bez série. Oznámení ho nikdy nejmenují.';
+
+  @override
+  String get habitMedicineLabel => 'Jde o lék';
+
+  @override
+  String habitMedicineLateBody(String day) {
+    return 'Počítá se pro $day. Otevři Lotti a uvidíš, čeho se týká.';
+  }
+
+  @override
+  String get habitMedicineOpenToday => 'Dnes nezaznamenáno';
+
+  @override
+  String get habitMedicineReminderBody =>
+      'Otevři Lotti a uvidíš, čeho se týká.';
+
+  @override
+  String get habitMedicineReminderTitle => 'Připomínka od tebe';
+
+  @override
+  String get habitMedicineSkipped => 'Vynecháno';
+
+  @override
+  String get habitMedicineSkippedToday => 'Dnes vynecháno';
+
+  @override
+  String get habitMedicineSource => 'Lék';
+
+  @override
+  String get habitMedicineTaken => 'Užito';
+
+  @override
+  String get habitMedicineTakenToday => 'Dnes užito';
 
   @override
   String get habitNotRecordedLabel => 'Nezaznamenáno';

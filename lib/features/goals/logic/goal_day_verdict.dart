@@ -11,6 +11,9 @@ typedef GoalDayOutcome = ({int met, int total});
 /// A criterion with no observation for that day counts toward the total but not
 /// the met count: "not recorded" is not the same as "met", and a day nobody logged
 /// must not read as a clean sweep.
+///
+/// A measurement the status leaves out is no criterion of the day: a blood
+/// pressure is read, not done (ADR 0208).
 GoalDayOutcome goalDayOutcome(GoalProgressView progress, DateTime day) {
   var met = 0;
   var total = 0;
@@ -21,7 +24,7 @@ GoalDayOutcome goalDayOutcome(GoalProgressView progress, DateTime day) {
         .firstOrNull;
     if (entry?.hasValue ?? false) met++;
   }
-  for (final metric in progress.metrics) {
+  for (final metric in progress.metrics.where((m) => !m.judgedApart)) {
     total++;
     final entry = metric.days
         .where((value) => DateUtils.isSameDay(value.day, day))
@@ -100,7 +103,7 @@ bool _anyEvidence(GoalProgressView progress, DateTime day) {
       return true;
     }
   }
-  for (final metric in progress.metrics) {
+  for (final metric in progress.metrics.where((m) => !m.judgedApart)) {
     final entry = metric.days
         .where((value) => DateUtils.isSameDay(value.day, day))
         .firstOrNull;

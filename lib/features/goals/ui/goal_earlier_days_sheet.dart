@@ -11,7 +11,9 @@ import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
+import 'package:lotti/features/goals/ui/unified/goal_reading_words.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/habits/ui/habit_outcome_words.dart';
 import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -183,17 +185,19 @@ class _GoalEarlierDaysSheetState extends ConsumerState<GoalEarlierDaysSheet> {
                     ),
                     final outcome? when outcome != HabitCompletionType.open =>
                       Text(
-                        outcome == HabitCompletionType.skip
-                            ? messages.completeHabitSkipButton
-                            : messages.completeHabitFailButton,
+                        habitOutcomeLabel(
+                          messages,
+                          outcome,
+                          isMedicine: habit.isMedicine,
+                        ),
                         style: tokens.typography.styles.body.bodySmall.copyWith(
                           color: tokens.colors.text.mediumEmphasis,
                         ),
                       ),
                     _ => DesignSystemButton(
-                      label: messages.goalHabitCheckOffAction,
+                      label: goalCheckOffLabel(messages, habit),
                       semanticsLabel:
-                          '${messages.goalHabitCheckOffAction}: '
+                          '${goalCheckOffLabel(messages, habit)}: '
                           '${habit.name}, ${format.format(day)}',
                       variant: DesignSystemButtonVariant.secondary,
                       size: DesignSystemButtonSize.dense,

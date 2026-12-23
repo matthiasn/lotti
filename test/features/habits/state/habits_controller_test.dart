@@ -502,6 +502,39 @@ void main() {
       expect(state.shortStreakCount, greaterThanOrEqualTo(1));
     });
 
+    test('a medicine counts towards no streak', () async {
+      when(
+        () => mockRepository.getHabitCompletionsInRange(
+          rangeStart: any(named: 'rangeStart'),
+        ),
+      ).thenAnswer(
+        (_) async => habitCompletionRecordsFrom([
+          for (var i = 0; i <= 8; i++)
+            createCompletion(
+              id: 'c$i',
+              habitId: 'habit-1',
+              date: controllerToday.subtract(Duration(days: i)),
+              completionType: HabitCompletionType.success,
+            ),
+        ]),
+      );
+
+      container.read(habitsControllerProvider);
+      await pumpEventQueue();
+      definitionsController.add([testHabit1.copyWith(isMedicine: true)]);
+      await pumpEventQueue();
+      final medicine = container.read(habitsControllerProvider);
+      expect(medicine.shortStreakCount, 0);
+      expect(medicine.longStreakCount, 0);
+
+      // The same days on an ordinary habit are both.
+      definitionsController.add([testHabit1]);
+      await pumpEventQueue();
+      final habit = container.read(habitsControllerProvider);
+      expect(habit.shortStreakCount, 1);
+      expect(habit.longStreakCount, 1);
+    });
+
     test('a skip prevents a habit from qualifying for a streak', () async {
       final completions = <JournalEntity>[
         for (var i = 0; i <= 3; i++)

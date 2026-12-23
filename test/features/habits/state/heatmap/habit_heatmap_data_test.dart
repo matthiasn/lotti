@@ -403,6 +403,18 @@ void main() {
       expect(result['h1'], 3);
     });
 
+    test('a medicine has no streak at all', () {
+      final result = currentStreaksByHabit(
+        completions: habitCompletionRecordsFrom([
+          _completion(habitId: 'h1', date: DateTime(2026, 6, 16)),
+          _completion(habitId: 'h1', date: DateTime(2026, 6, 17)),
+        ]),
+        habitDefinitions: [habit.copyWith(isMedicine: true)],
+        todayYmd: today,
+      );
+      expect(result, isEmpty);
+    });
+
     test('counts from yesterday when today is not recorded yet', () {
       final result = streaks([
         _completion(habitId: 'h1', date: DateTime(2026, 6, 15)),

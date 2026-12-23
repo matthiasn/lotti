@@ -70,6 +70,7 @@ import 'package:lotti/features/goals/ui/knowledge/goal_knowledge_section.dart';
 import 'package:lotti/features/goals/ui/pages/goal_page_state.dart';
 import 'package:lotti/features/goals/ui/pages/goal_report_sections.dart';
 import 'package:lotti/features/goals/ui/unified/goal_companion.dart';
+import 'package:lotti/features/goals/ui/unified/goal_reading_words.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
@@ -702,13 +703,12 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
       identity: goalIdentity,
       status: unifiedStatus,
       hasStandingAssessment: hasStandingAssessment,
-      recoveryHint: switch (health?.deficit) {
-        final int deficit when deficit > 0 =>
-          context.messages.goalDaysToRecover(
-            deficit,
-          ),
-        _ => null,
-      },
+      recoveryHint: goalRecoveryHint(
+        context.messages,
+        deficit: health?.deficit,
+        progress: progress,
+      ),
+      readingHint: goalReadingHint(context.messages, progress),
     );
     if (_chatHeader.value != chatHeader) {
       // After the frame: the sheet listening to it is another route, and

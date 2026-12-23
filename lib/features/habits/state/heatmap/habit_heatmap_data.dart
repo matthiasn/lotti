@@ -158,7 +158,7 @@ int _weekdayRowIndex(String ymd, int firstDayOfWeekIndex) {
 /// breaks the run; only an absent/open current day may leave yesterday's run
 /// visible while today is pending. Computed over the heatmap's deep history,
 /// so it isn't capped by the tab's short fetch window. Streaks are per habit,
-/// independent of the category filter.
+/// independent of the category filter. A medicine has none (ADR 0208).
 Map<String, int> currentStreaksByHabit({
   required List<HabitCompletionRecord> completions,
   required List<HabitDefinition> habitDefinitions,
@@ -179,10 +179,11 @@ Map<String, int> currentStreaksByHabit({
 
   return {
     for (final habit in habitDefinitions)
-      habit.id: _streakFromOutcomes(
-        outcomesByHabit[habit.id] ?? const <String, HabitCompletionType?>{},
-        todayYmd,
-      ),
+      if (!habit.isMedicine)
+        habit.id: _streakFromOutcomes(
+          outcomesByHabit[habit.id] ?? const <String, HabitCompletionType?>{},
+          todayYmd,
+        ),
   };
 }
 

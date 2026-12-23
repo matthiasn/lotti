@@ -16,6 +16,7 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_trigger_tokens.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -1941,6 +1942,26 @@ void main() {
       final rolling = await healthFor(composite);
       expect(rolling.direction, GoalHealthDirection.up);
     }
+
+    // A measurement is not in the attainment: its calendar window resets
+    // nothing the arrow compares.
+    final beside = await healthFor(
+      const GoalCriterion.allOf(
+        criterionId: 'root',
+        criteria: [
+          rollingA,
+          GoalCriterion.metric(
+            criterionId: 'weight',
+            dataType: GoalHealthDataTypes.weight,
+            window: GoalWindow.calendarWeek(),
+            aggregation: GoalAggregation.dailySumThenAverage,
+            target: 90,
+            direction: GoalDirection.atMost,
+          ),
+        ],
+      ),
+    );
+    expect(beside.direction, GoalHealthDirection.up);
 
     // One CALENDAR child taints the composite → no arrow.
     final mixed = await healthFor(

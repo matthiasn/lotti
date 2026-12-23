@@ -9,6 +9,14 @@ Future<GoalProgressView?> _progressView(
   // Guard the computation itself, including that interval between generations.
   var disposed = false;
   ref.onDispose(() => disposed = true);
+  // A habit's name and whether it is a medicine come from its definition.
+  final definitions = ref
+      .read(maybeUpdateNotificationsProvider)
+      ?.updateStream
+      .listen((ids) {
+        if (ids.contains(habitsNotification)) ref.invalidateSelf();
+      });
+  ref.onDispose(() => definitions?.cancel());
   final health = await ref.watch(goalAgentHealthProvider(agentId).future);
   // A dependency may complete after navigation or a reload disposed this
   // computation. Never register a timer or read another provider in that case.
@@ -65,12 +73,15 @@ Future<GoalProgressView?> _progressView(
   collect(spec.criteria);
   final db = ref.watch(journalDbProvider);
   final names = <String, String>{};
+  final medicineHabitIds = <String>{};
   final measurableDefinitions = <String, MeasurableDataType>{};
   final categoryNames = <String, String>{};
   final labelNames = <String, String>{};
   for (final habitId in habitIds) {
     final habit = await db.getHabitById(habitId);
-    if (habit != null) names[habitId] = habit.name;
+    if (habit == null) continue;
+    names[habitId] = habit.name;
+    if (habit.isMedicine) medicineHabitIds.add(habitId);
   }
   final measurableIds = <String>{};
   final categoryIds = <String>{};
@@ -142,6 +153,7 @@ Future<GoalProgressView?> _progressView(
     reference: reference,
     historyDays: historyDays,
     habitNames: names,
+    medicineHabitIds: medicineHabitIds,
     measurableDefinitions: measurableDefinitions,
     categoryNames: categoryNames,
     labelNames: labelNames,

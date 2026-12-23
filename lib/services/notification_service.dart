@@ -623,9 +623,12 @@ class NotificationService {
         );
       }
 
+      // Anyone can read a lock screen: a medicine is never named there.
+      final messages = habitDefinition.isMedicine ? _resolveMessages() : null;
       await scheduleNotification(
-        title: habitDefinition.name,
-        body: habitDefinition.description,
+        title: messages?.habitMedicineReminderTitle ?? habitDefinition.name,
+        body:
+            messages?.habitMedicineReminderBody ?? habitDefinition.description,
         showOnMobile: true,
         showOnDesktop: false,
         notifyAt: notifyAt,
@@ -634,6 +637,9 @@ class NotificationService {
         // route, and the page is where the day's completions are recorded.
         deepLink: '/habits',
       );
+    } else {
+      // The alert time was taken away: so is the alarm armed for it.
+      await cancelNotification(habitDefinition.id.hashCode);
     }
   }
 

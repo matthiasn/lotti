@@ -8679,6 +8679,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String goalDaysActionsSummary(int met, int total) {
+    return 'Ieri: $met di $total fatte.';
+  }
+
+  @override
   String goalDaysToRecover(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9570,6 +9575,57 @@ class AppLocalizationsIt extends AppLocalizations {
   String get goalQuestionDismiss => 'Chiudi la domanda';
 
   @override
+  String get goalReadingAboveTarget => 'Sopra l’obiettivo';
+
+  @override
+  String goalReadingAboveTargetNamed(String name) {
+    return '$name: sopra l’obiettivo';
+  }
+
+  @override
+  String goalReadingAverage(String average, int count, String target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni',
+      one: '1 giorno',
+    );
+    return '$average in media, da $_temp0 di misurazioni. Obiettivo: $target.';
+  }
+
+  @override
+  String get goalReadingBelowTarget => 'Sotto l’obiettivo';
+
+  @override
+  String goalReadingBelowTargetNamed(String name) {
+    return '$name: sotto l’obiettivo';
+  }
+
+  @override
+  String goalReadingFew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni',
+      one: '1 giorno',
+    );
+    return 'Finora $_temp0 di misurazioni. Misurazioni in qualche altro giorno danno una media attendibile.';
+  }
+
+  @override
+  String goalReadingFewNamed(String name) {
+    return '$name: troppo poche misurazioni';
+  }
+
+  @override
+  String goalReadingNone(String date) {
+    return 'Nessuna misurazione recente. L’ultima è del $date.';
+  }
+
+  @override
+  String get goalReadingOnTarget => 'Nell’obiettivo';
+
+  @override
   String get goalRecordOfferConflict =>
       'Hai già registrato questo misurabile in uno di questi giorni. Chiedi cosa dovrebbe essere conservato prima di registrare qualsiasi cosa.';
 
@@ -10012,7 +10068,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get habitCompletionStatusOpen => 'Aprire';
 
   @override
-  String get habitCompletionStatusSkipped => 'Abilitato';
+  String get habitCompletionStatusSkipped => 'Saltato';
 
   @override
   String get habitDeleteConfirm => 'Sì, elimina questa abitudine';
@@ -10240,6 +10296,43 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get habitLogOtherDayHint => 'Tenere per registrare un altro giorno';
+
+  @override
+  String get habitMedicineDescription =>
+      'Registrato come preso o saltato, senza serie. Le notifiche non lo nominano mai.';
+
+  @override
+  String get habitMedicineLabel => 'È un farmaco';
+
+  @override
+  String habitMedicineLateBody(String day) {
+    return 'Conteggiato per $day. Apri Lotti per vedere di cosa si tratta.';
+  }
+
+  @override
+  String get habitMedicineOpenToday => 'Non registrato oggi';
+
+  @override
+  String get habitMedicineReminderBody =>
+      'Apri Lotti per vedere di cosa si tratta.';
+
+  @override
+  String get habitMedicineReminderTitle => 'Un promemoria da parte tua';
+
+  @override
+  String get habitMedicineSkipped => 'Saltato';
+
+  @override
+  String get habitMedicineSkippedToday => 'Saltato oggi';
+
+  @override
+  String get habitMedicineSource => 'Farmaco';
+
+  @override
+  String get habitMedicineTaken => 'Preso';
+
+  @override
+  String get habitMedicineTakenToday => 'Preso oggi';
 
   @override
   String get habitNotRecordedLabel => 'Non registrato';

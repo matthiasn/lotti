@@ -1567,14 +1567,19 @@ void main() {
       },
     );
 
-    test('a habit without an alert time reads no preference', () async {
+    test('a habit without an alert time reads no preference and loses the '
+        'alarm it had', () async {
+      _usePlatform(TargetPlatform.macOS);
       final service = await buildHabitService();
+      channel.calls.clear();
 
       await service.scheduleHabitNotification(
         habit(schedule: const HabitSchedule.daily(requiredCompletions: 1)),
       );
 
       verifyNever(() => sharedDb.getConfigFlag(notifyHabitRemindersFlag));
+      expect(channel.methods, ['cancel']);
+      expect(channel.calls.single.arguments, 'habit-1'.hashCode);
       verifyNever(
         () => delegate.scheduleNotification(
           title: any(named: 'title'),
@@ -1587,6 +1592,37 @@ void main() {
           deepLink: any(named: 'deepLink'),
         ),
       );
+    });
+
+    test('a medicine reminder names neither the medicine nor that it is '
+        'one', () async {
+      final service = await buildHabitService();
+      await withClock(Clock.fixed(DateTime(2024, 12, 30, 6)), () async {
+        await service.scheduleHabitNotification(
+          habit(
+            schedule: HabitSchedule.daily(
+              requiredCompletions: 1,
+              alertAtTime: DateTime(2024, 1, 1, 7, 45),
+            ),
+          ).copyWith(
+            name: 'Ramipril',
+            description: '5 mg',
+            isMedicine: true,
+          ),
+        );
+      });
+
+      verify(
+        () => delegate.scheduleNotification(
+          title: 'A reminder from you',
+          body: 'Open Lotti to see what it is for.',
+          showOnMobile: true,
+          showOnDesktop: false,
+          notifyAt: any(named: 'notifyAt'),
+          notificationId: 'habit-1'.hashCode,
+          deepLink: '/habits',
+        ),
+      ).called(1);
     });
 
     test(

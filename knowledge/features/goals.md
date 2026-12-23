@@ -661,8 +661,21 @@ handler would retract it; that wiring is a follow-up.
   values connect each leaf to its persisted `GoalCriterionProgress` result in
   every period register: actual, target, ratio, satisfaction, sample count,
   pace feasibility, and coverage remain inspectable instead of disappearing
-  into one overall score. The composite result controls goal health, while its
-  children retain the evidence for which dimension carried or missed it.
+  into one overall score. The composite of the actions controls goal health,
+  while its children retain the evidence for which dimension carried or missed
+  it.
+- **Measurements stand beside the status, never in it** ([ADR 0208](../../docs/adr/0208-measurements-apart-from-actions.md)).
+  In an `allOf`, weight and blood pressure do not move the status
+  ([rules](../architecture/success-semantics.md#actions-and-measurements)). Each
+  has its own `GoalReadingVerdict`, worded by `ui/unified/goal_reading_words.dart`.
+  Every surface that shows the status shows the reading worth saying as its
+  `readingHint` ("On track · Blood pressure: above target"): the goal row, the
+  goal page's header and the chat. A new place that shows the status needs the
+  hint too, or it hides a high reading. There is no combined percentage. The
+  completion rate chart appears only for a goal that is one habit.
+- **A medicine is taken or skipped** (`HabitDefinition.isMedicine`,
+  [habits](habits.md#a-medicine)). Its card has no weeks in a row, no days to
+  recover and no "Missed", and no recovery hint shows on a goal that holds one.
 - **Borrowed data semantics.** Leaf loading and day bucketing are delegated
   to the neutral [signals logic](../architecture/signals.md) (`SignalReader`,
   `signal_day_buckets.dart` in `lib/logic/signals/`), which habits share. Quantitative day totals follow the health
@@ -877,6 +890,14 @@ handler would retract it; that wiring is a follow-up.
   copy says the evaluated day's logging is complete, describes any lagging
   rolling average separately, and does not ask for another reading. A delayed
   wake names the evaluated date and makes no claim about current-day actions.
+  `evaluation.measurements` (`goal_measurement_facts.dart`) carries each
+  measurement's verdict, average, target and days with readings, with the policy
+  to say them apart from the status. FACTS hold no `ratio`, and the contract
+  forbids quoting attainment. A medicine in `habitDays` carries its own policy,
+  no advice on a dose, and its criterion has no `daysToRecover`. When the habits
+  cannot be read, no criterion has. Past the target date the status counts the
+  measurements, and their policy says so
+  ([ADR 0208](../../docs/adr/0208-measurements-apart-from-actions.md)).
   `update_goal_report` collects evaluated-period state, rolling standing,
   latest change, coverage, and actions as separate required slots; the strategy
   parses the same complete shape used by the eval classifier and assembles the
@@ -1545,11 +1566,12 @@ handler would retract it; that wiring is a follow-up.
   ("Last 7 days") and its summary counts dimensions with an explicit
   "Yesterday:" frame, so the day-dots and the dimension arithmetic stop
   reading as one contradictory statistic. Point-sample health headers (weight, blood pressure — the
-  `GoalHealthDataTypes.supported` set) quote the LATEST observation while
-  the persisted evaluator result stays on its rolling-average basis. If the
-  latest observation was recorded today and meets the target, the card uses a
-  positive daily status and encouragement; otherwise an over-target rolling
-  average still shows Needs attention, including when today is unmeasured.
+  `GoalHealthDataTypes.supported` set) quote the LATEST observation with the
+  average beside it, while the persisted evaluator result stays on its
+  rolling-average basis. If the latest observation was recorded today and meets
+  the target, the card uses a positive daily status; otherwise it shows the
+  measurement's own verdict. One sentence under the plot gives the average, the
+  days it rests on and the target, or says that there are too few readings.
   Aggregate dimensions keep quoting their period aggregate. When a
   health/measurable
   dimension records an observation today and a habit whose name shares a

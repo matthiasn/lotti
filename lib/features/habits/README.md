@@ -17,6 +17,8 @@ derived from combining the two.
   caption, and streak badges — where a streak requires *every* day in the window,
   and only successful completions maintain it; skips, failures and missing past
   days break it.
+- **Knows a medicine from a habit.** One marked as a medicine is *Taken* or
+  *Skipped*, never missed. It has no streak, and reminders do not name it.
 - **Shows the long view.** A full-width consistency heatmap of per-day completion
   intensity across all habits, going back years.
 - **Charts completion rates** over selectable time spans, with day-level

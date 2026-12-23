@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 
 void main() {
@@ -280,6 +281,67 @@ void main() {
         ),
         isFalse,
       );
+    });
+  });
+
+  group('goalActionPart', () {
+    const week = GoalWindow.calendarWeek();
+    const walk = GoalCriterion.habit(
+      criterionId: 'walk',
+      habitId: 'h1',
+      window: week,
+      targetCount: 3,
+    );
+    GoalCriterion metric(String type) => GoalCriterion.metric(
+      criterionId: type,
+      dataType: type,
+      window: week,
+      aggregation: GoalAggregation.dailySumThenAverage,
+      target: 1,
+    );
+    final weight = metric(GoalHealthDataTypes.weight);
+    final steps = metric(GoalHealthDataTypes.steps);
+    GoalCriterion allOf(List<GoalCriterion> criteria) =>
+        GoalCriterion.allOf(criterionId: 'all', criteria: criteria);
+
+    test('a body reading is a measurement; steps and habits are done', () {
+      expect(isGoalMeasurement(weight), isTrue);
+      expect(isGoalMeasurement(steps), isFalse);
+      expect(isGoalMeasurement(walk), isFalse);
+    });
+
+    test('an all-of goal gives up its measurements, nested ones too', () {
+      expect(
+        goalActionPart(
+          allOf([
+            walk,
+            weight,
+            allOf([steps, weight]),
+            allOf([weight]),
+          ]),
+        ),
+        allOf([
+          walk,
+          allOf([steps]),
+        ]),
+      );
+    });
+
+    test('a goal of measurements alone, and a rule the user chose, stay '
+        'whole', () {
+      final either = GoalCriterion.anyOf(
+        criterionId: 'any',
+        criteria: [walk, weight],
+      );
+      for (final goal in [
+        weight,
+        allOf([weight]),
+        either,
+        walk,
+      ]) {
+        expect(goalActionPart(goal), goal);
+      }
+      expect(goalActionPart(allOf([either, weight])), allOf([either]));
     });
   });
 }

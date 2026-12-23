@@ -8601,6 +8601,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String goalDaysActionsSummary(int met, int total) {
+    return 'Gisteren: $met van $total gedaan.';
+  }
+
+  @override
   String goalDaysToRecover(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9476,6 +9481,57 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalQuestionDismiss => 'Vraag sluiten';
 
   @override
+  String get goalReadingAboveTarget => 'Boven doel';
+
+  @override
+  String goalReadingAboveTargetNamed(String name) {
+    return '$name: boven doel';
+  }
+
+  @override
+  String goalReadingAverage(String average, int count, String target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagen',
+      one: '1 dag',
+    );
+    return 'Gemiddeld $average, uit $_temp0 met metingen. Doel: $target.';
+  }
+
+  @override
+  String get goalReadingBelowTarget => 'Onder doel';
+
+  @override
+  String goalReadingBelowTargetNamed(String name) {
+    return '$name: onder doel';
+  }
+
+  @override
+  String goalReadingFew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagen',
+      one: '1 dag',
+    );
+    return 'Tot nu toe $_temp0 met metingen. Metingen op nog een paar dagen geven een eerlijk gemiddelde.';
+  }
+
+  @override
+  String goalReadingFewNamed(String name) {
+    return '$name: te weinig metingen';
+  }
+
+  @override
+  String goalReadingNone(String date) {
+    return 'De laatste tijd geen meting. De laatste is van $date.';
+  }
+
+  @override
+  String get goalReadingOnTarget => 'Op doel';
+
+  @override
   String get goalRecordOfferConflict =>
       'Je hebt dit op één van deze dagen al meetbaar vastgelegd. Vraag wat u moet bewaren voordat u iets opneemt.';
 
@@ -10145,6 +10201,43 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get habitLogOtherDayHint => 'Wacht om een andere dag in te loggen';
+
+  @override
+  String get habitMedicineDescription =>
+      'Vastgelegd als ingenomen of overgeslagen, zonder reeks. Meldingen noemen het nooit.';
+
+  @override
+  String get habitMedicineLabel => 'Dit is een medicijn';
+
+  @override
+  String habitMedicineLateBody(String day) {
+    return 'Telt voor $day. Open Lotti om te zien waar het om gaat.';
+  }
+
+  @override
+  String get habitMedicineOpenToday => 'Vandaag niet vastgelegd';
+
+  @override
+  String get habitMedicineReminderBody =>
+      'Open Lotti om te zien waar het om gaat.';
+
+  @override
+  String get habitMedicineReminderTitle => 'Een herinnering van jezelf';
+
+  @override
+  String get habitMedicineSkipped => 'Overgeslagen';
+
+  @override
+  String get habitMedicineSkippedToday => 'Vandaag overgeslagen';
+
+  @override
+  String get habitMedicineSource => 'Medicijn';
+
+  @override
+  String get habitMedicineTaken => 'Ingenomen';
+
+  @override
+  String get habitMedicineTakenToday => 'Vandaag ingenomen';
 
   @override
   String get habitNotRecordedLabel => 'Niet geregistreerd';

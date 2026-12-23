@@ -159,7 +159,8 @@ chart labels and `minY`.
 `countHabitsWithStreak` counts habits whose explicit success-day set covers
 *every* day — a skip, failure, legacy `null`, or missing day disqualifies it.
 The deep-history current streak follows the same rule, except an open current
-day leaves yesterday's run visible until today resolves. Manual and
+day leaves yesterday's run visible until today resolves. A
+[medicine](#a-medicine) counts in none of them. Manual and
 auto-completions are both ordinary `success` records and maintain the streak.
 
 **The controller filters to `habit.active == true` immediately.** Archived habits
@@ -331,9 +332,34 @@ The fields around it:
   unknown-value fallback is `today`.
 - `HabitDefinition.autoCompleteNotify` (default `true`) gates the
   auto-completion notification.
+- `HabitDefinition.isMedicine` (default `false`) marks
+  [a medicine](#a-medicine). An app version that does not know the field drops it
+  when it saves the habit.
 - `HabitCompletionData.source` (`manual` | `auto`, default `manual`, unknown
   values decode as `manual`) and `autoCompleteReason` record who wrote a
   completion.
+
+# A medicine
+
+A habit with `isMedicine` is taken as prescribed or it is not, and that is all the
+app says about it ([ADR 0208](../../docs/adr/0208-measurements-apart-from-actions.md)).
+It is set by the switch in the editor's Settings section, or by the guided goal
+setup.
+
+- **Words**: `ui/habit_outcome_words.dart` gives *Taken* and *Skipped*. There is
+  no *Missed* to choose. The swipe that records a miss records a skip.
+- **No streaks**: it counts in no streak on the tab or the heatmap, and its row
+  shows none.
+- **Not named outside the app**: the reminder reads "A reminder from you", and
+  the auto-completion notice does not name it, since anyone can read a lock
+  screen. The notice asks for the habit as it is when it is written, not as it
+  was when it was checked off. An alarm already armed with the name is replaced
+  on save, and on a peer when the mark arrives by sync
+  (`NotificationPreferenceEffects.rearmMedicineReminder`). A habit saved without
+  an alert time loses its alarm.
+
+Read outcome labels through `habitOutcomeLabel`, never from the message catalog
+directly, or a medicine is called missed.
 
 # Auto-completion: the engine only fills empty days
 
@@ -423,7 +449,8 @@ import that completes three habits should be heard about once — and writes
 `NotificationRepository.createHabitAutoCompletion`, which the scheduler
 projects to an OS banner on write (see
 [notifications](notifications.md#where-a-notification-leads)). A single
-completion reads `✓ {habit} done` / `Checked off automatically from {signal}.`;
+completion reads `✓ {habit} done` / `Checked off automatically from {signal}.`,
+without the name for a [medicine](#a-medicine);
 a late one names the day it counted for; a group reads
 `{n} habits checked off automatically` with the names as the body.
 Disposal discards batches still in the grouping window, waits for writes

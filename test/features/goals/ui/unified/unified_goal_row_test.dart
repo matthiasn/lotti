@@ -8,6 +8,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/companion/ui/companion_view.dart';
@@ -15,6 +16,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/components/lists/grouped_card_row_surface.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
@@ -369,6 +371,54 @@ void main() {
     expect(find.text(habitFlossing.name), findsNothing);
     expect(find.text(habitFlossingDueLater.name), findsNothing);
     expect(find.textContaining('this window'), findsNothing);
+  });
+
+  testWidgets('the status never stands alone over a reading above its target, '
+      'on screen or spoken, and names no days to recover for a medicine', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(
+      tester,
+      agentHealth: health(
+        agentId: 'goal-1',
+        trackStatus: GoalTrackStatus.atRisk,
+        deficit: 2,
+      ),
+      progressView: GoalProgressView(
+        today: today,
+        habits: [
+          const GoalHabitProgressView(
+            habitId: 'tablet',
+            name: 'Evening tablet',
+            targetCount: 7,
+            days: [],
+            successfulWeeks: null,
+            isMedicine: true,
+          ),
+        ],
+        metrics: [
+          const GoalMetricProgressView(
+            sourceId: GoalHealthDataTypes.bloodPressureSystolic,
+            name: 'Systolic',
+            target: 130,
+            direction: GoalDirection.atMost,
+            days: [],
+            judgedApart: true,
+            readingVerdict: GoalReadingVerdict.offTarget,
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('At risk · Blood Pressure: above target'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        RegExp('At risk · Blood Pressure: above target'),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 
   testWidgets('no-data with a standing one-liner shows the one-liner and '

@@ -1,3 +1,5 @@
+import 'package:clock/clock.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/notifications/model/notification_kind_flags.dart';
 import 'package:lotti/features/notifications/scheduler/notification_scheduler.dart';
@@ -73,6 +75,30 @@ class NotificationPreferenceEffects implements ConfigFlagEffects {
         }
     }
   }
+
+  /// Replaces the alarm this device holds for [habit], which a peer marked as
+  /// a medicine: the old one still names it on the lock screen (ADR 0208).
+  Future<void> rearmMedicineReminder(HabitDefinition habit) => _bestEffort(
+    'medicineReminder',
+    () async {
+      final service = _notificationService();
+      if (!habit.active) {
+        return service.cancelNotification(habit.id.hashCode);
+      }
+      final now = clock.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final recorded = await _journalDb
+          .getHabitCompletionsByHabitIdIncludingPrivate(
+            habitId: habit.id,
+            rangeStart: today,
+            rangeEnd: DateTime(now.year, now.month, now.day + 1),
+          );
+      await service.scheduleHabitNotification(
+        habit,
+        daysToAdd: recorded.isEmpty ? 0 : 1,
+      );
+    },
+  );
 
   Future<void> _reconcileRows() =>
       reconcileScheduledNotifications(scheduler: _scheduler(), logger: _logger);

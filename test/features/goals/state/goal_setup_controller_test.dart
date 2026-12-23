@@ -556,6 +556,7 @@ void main() {
         agentServiceProvider.overrideWithValue(agents),
         goalAgentServiceProvider.overrideWithValue(MockGoalAgentService()),
         goalTaskRepositoryProvider.overrideWithValue(goalTasks),
+        journalDbProvider.overrideWithValue(MockJournalDb()),
         persistenceLogicProvider.overrideWithValue(MockPersistenceLogic()),
         agentKnowledgeServiceProvider.overrideWithValue(
           MockAgentKnowledgeService(),

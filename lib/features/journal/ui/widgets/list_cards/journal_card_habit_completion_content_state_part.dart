@@ -263,7 +263,13 @@ class _HabitCompletionContentState extends State<_HabitCompletionContent> {
                 .copyWith(color: context.designTokens.colors.text.highEmphasis),
           ),
           dateLabel: widget.dateLabel,
-          metaChips: [_statusChip(context, completion)],
+          metaChips: [
+            _statusChip(
+              context,
+              completion,
+              isMedicine: habit?.isMedicine ?? false,
+            ),
+          ],
           secondary: note.isEmpty
               ? null
               : Text(
@@ -282,15 +288,23 @@ class _HabitCompletionContentState extends State<_HabitCompletionContent> {
     );
   }
 
-  Widget _statusChip(BuildContext context, HabitCompletionType type) {
+  Widget _statusChip(
+    BuildContext context,
+    HabitCompletionType type, {
+    required bool isMedicine,
+  }) {
     final cs = context.colorScheme;
     final (label, color) = switch (type) {
       HabitCompletionType.success => (
-        context.messages.habitCompletionStatusCompleted,
+        isMedicine
+            ? context.messages.habitMedicineTaken
+            : context.messages.habitCompletionStatusCompleted,
         context.designTokens.colors.alert.success.ink,
       ),
       HabitCompletionType.skip => (
-        context.messages.habitCompletionStatusSkipped,
+        isMedicine
+            ? context.messages.habitMedicineSkipped
+            : context.messages.habitCompletionStatusSkipped,
         cs.onSurfaceVariant,
       ),
       HabitCompletionType.fail => (

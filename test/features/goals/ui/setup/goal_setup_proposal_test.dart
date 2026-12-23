@@ -346,6 +346,29 @@ void main() {
     expect(find.text('Teach the chicks to dive'), findsOneWidget);
   });
 
+  testWidgets('a medicine is said to be one, and the user can say it is not', (
+    tester,
+  ) async {
+    await pumpView(
+      tester,
+      proposal: _proposal.copyWith(routineIsMedicine: true),
+    );
+    expect(find.textContaining('· Medicine'), findsOneWidget);
+
+    await open(tester, 'routine');
+    expect(find.text('This is a medicine'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('goal-setup-routine-medicine')),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('goal-setup-routine-save')));
+    await tester.pumpAndSettle();
+    expect(changes.single.routineIsMedicine, isFalse);
+
+    await pumpView(tester);
+    expect(find.textContaining('Medicine'), findsNothing);
+  });
+
   testWidgets('the goal can be reworded, but not emptied', (tester) async {
     await pumpView(tester);
     await open(tester, 'goal');

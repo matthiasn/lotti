@@ -12,6 +12,7 @@ import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_earlier_days_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
+import 'package:lotti/features/goals/ui/unified/goal_reading_words.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
@@ -184,8 +185,8 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
       ),
       (_, [final habit]) => DesignSystemButton(
         key: const ValueKey('goal-today-done'),
-        label: messages.goalHabitCheckOffAction,
-        semanticsLabel: '${messages.goalHabitCheckOffAction}: ${habit.name}',
+        label: goalCheckOffLabel(messages, habit),
+        semanticsLabel: '${goalCheckOffLabel(messages, habit)}: ${habit.name}',
         variant: widget.primary
             ? DesignSystemButtonVariant.primary
             : DesignSystemButtonVariant.secondary,

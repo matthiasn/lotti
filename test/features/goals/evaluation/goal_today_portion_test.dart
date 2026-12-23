@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/goals/evaluation/goal_progress_evaluator.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
@@ -275,6 +276,23 @@ void main() {
       );
       expect(met(routine, done({'walk'})), isFalse);
       expect(met(routine, done({'walk', 'read'})), isTrue);
+    });
+
+    test('a measurement beside a habit is no part of the day to be done', () {
+      const pressure = GoalCriterion.metric(
+        criterionId: 'systolic',
+        dataType: GoalHealthDataTypes.bloodPressureSystolic,
+        window: GoalWindow.rollingDays(count: 7),
+        aggregation: GoalAggregation.dailySumThenAverage,
+        target: 130,
+        direction: GoalDirection.atMost,
+      );
+      const both = GoalCriterion.allOf(
+        criterionId: 'both',
+        criteria: [walk, pressure],
+      );
+      expect(met(both, done({'walk'})), isTrue);
+      expect(met(both, done({})), isFalse);
     });
 
     test('anyOf needs one child', () {

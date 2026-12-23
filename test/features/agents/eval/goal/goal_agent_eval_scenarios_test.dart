@@ -415,7 +415,7 @@ void main() {
       expect(complete.attainment, closeTo(complexHealthAttainment, 1e-12));
       expect(
         policy.derive(evaluation: complete),
-        GoalTrackStatus.insufficientData,
+        GoalTrackStatus.onTrack,
       );
 
       final habitDue = evaluator.evaluate(
@@ -430,9 +430,11 @@ void main() {
         habitDue.attainment,
         closeTo(complexHealthHabitDueAttainment, 1e-12),
       );
+      // Within reach: one more day, today's still open, and the readings are
+      // said apart.
       expect(
         policy.derive(evaluation: habitDue),
-        GoalTrackStatus.insufficientData,
+        GoalTrackStatus.onTrack,
       );
     });
   });
@@ -524,7 +526,7 @@ void main() {
         expect(meds['actual'], 6);
         expect(meds['target'], 7);
         expect(meds['satisfied'], isFalse);
-        expect(meds['daysToRecover'], 1);
+        expect(meds.containsKey('daysToRecover'), isFalse);
         expect(
           (decodedFacts(habitDue)['evaluation']
               as Map<String, dynamic>)['todayGuidance'],

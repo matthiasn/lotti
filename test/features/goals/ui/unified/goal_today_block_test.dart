@@ -44,6 +44,14 @@ void main() {
     successfulWeeks: null,
   );
   final run = habit('run', 'Easy 5 km run');
+  final tablet = GoalHabitProgressView(
+    habitId: 'tablet',
+    name: 'Evening tablet',
+    targetCount: 7,
+    days: [GoalProgressDay(day: today, value: 0)],
+    successfulWeeks: null,
+    isMedicine: true,
+  );
 
   const week = GoalWindow.calendarWeek();
   GoalHomeRow openRow({GoalHomeGroup group = GoalHomeGroup.today}) =>
@@ -146,6 +154,21 @@ void main() {
       expect(find.text('Marked done: Easy 5 km run'), findsOneWidget);
       expect(find.byKey(const ValueKey('goal-today-done')), findsNothing);
       expect(button(tester, 'goal-today-undo').onPressed, isNotNull);
+    });
+
+    testWidgets('a medicine is taken, not done', (tester) async {
+      await pumpAction(
+        tester,
+        GoalHomeRow(
+          group: GoalHomeGroup.today,
+          count: (done: 1, target: 7, window: week),
+          openHabits: [tablet],
+        ),
+      );
+
+      final action = button(tester, 'goal-today-done');
+      expect(action.label, 'Taken');
+      expect(action.semanticsLabel, 'Taken: Evening tablet');
     });
 
     testWidgets('a failed save says so and gives the button back', (

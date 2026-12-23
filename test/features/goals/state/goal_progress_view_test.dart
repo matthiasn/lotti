@@ -11,11 +11,14 @@ import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_measurable_capture_state.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/providers/service_providers.dart' show journalDbProvider;
+import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -1141,6 +1144,10 @@ void main() {
   test('provider reads the active spec, resolves habit names and preserves the '
       'fixed evaluation date', () async {
     final reference = DateTime(2026, 8, 11, 14);
+    final updates = StreamController<Set<String>>.broadcast();
+    addTearDown(updates.close);
+    final notifications = MockUpdateNotifications();
+    when(() => notifications.updateStream).thenAnswer((_) => updates.stream);
     final db = MockJournalDb();
     when(
       () => db.getHabitCompletionsByHabitId(
@@ -1151,7 +1158,7 @@ void main() {
     ).thenAnswer((_) async => []);
     when(
       () => db.getHabitById(habitFlossing.id),
-    ).thenAnswer((_) async => habitFlossing);
+    ).thenAnswer((_) async => habitFlossing.copyWith(isMedicine: true));
     final spec = AgentDomainEntity.goalSpecVersion(
       id: 'goal-1:spec-v1',
       agentId: 'goal-1',
@@ -1187,6 +1194,7 @@ void main() {
     ) as GoalSpecVersionEntity;
     final container = ProviderContainer(
       overrides: withServiceOverrides([
+        maybeUpdateNotificationsProvider.overrideWithValue(notifications),
         journalDbProvider.overrideWithValue(db),
         goalAgentHealthProvider('goal-1').overrideWith(
           (ref) async => (
@@ -1211,8 +1219,25 @@ void main() {
 
     expect(view?.today, DateTime.utc(2026, 8, 11));
     expect(view?.habits.single.name, habitFlossing.name);
+    expect(view?.habits.single.isMedicine, isTrue);
     expect(view?.habits.single.days, hasLength(7));
     verify(() => db.getHabitById(habitFlossing.id)).called(1);
+
+    // Its mark is taken off, here or on another device: an open page follows.
+    final open = container.listen(
+      goalAgentProgressViewProvider('goal-1'),
+      (_, _) {},
+    );
+    addTearDown(open.close);
+    when(
+      () => db.getHabitById(habitFlossing.id),
+    ).thenAnswer((_) async => habitFlossing);
+    updates.add({'another-token'});
+    await pumpEventQueue();
+    expect(open.read().value?.habits.single.isMedicine, isTrue);
+    updates.add({habitFlossing.id, habitsNotification});
+    await pumpEventQueue();
+    expect(open.read().value?.habits.single.isMedicine, isFalse);
   });
 
   test(
@@ -1587,5 +1612,87 @@ void main() {
       water.agentRecordedProvenanceByDay[recordedDay]?.agentName,
       'Hydrate mindfully',
     );
+  });
+
+  group('actions and measurements apart', () {
+    const systolic = GoalHealthDataTypes.bloodPressureSystolic;
+    const tablet = GoalCriterion.habit(
+      criterionId: 'tablet',
+      habitId: 'tablet',
+      window: GoalWindow.rollingDays(count: 7),
+      targetCount: 7,
+    );
+    const pressure = GoalCriterion.metric(
+      criterionId: 'systolic',
+      dataType: systolic,
+      window: GoalWindow.rollingDays(count: 7),
+      aggregation: GoalAggregation.dailySumThenAverage,
+      target: 130,
+      direction: GoalDirection.atMost,
+    );
+
+    GoalProgressView build(GoalCriterion criteria, {int days = 7}) =>
+        buildGoalProgressView(
+          criteria: criteria,
+          signals: GoalSignalWindow(
+            habitSuccessesByDay: {
+              'tablet': {for (var ago = 0; ago < 7; ago++) day(ago): 1},
+            },
+            quantitativeDailySums: {
+              systolic: {for (var ago = 0; ago < days; ago++) day(ago): 133},
+            },
+            quantitativeObservationsByType: {
+              systolic: [
+                GoalMetricObservation(
+                  recordedAt: today.add(const Duration(hours: 8)),
+                  value: 142,
+                ),
+              ],
+            },
+          ),
+          reference: today,
+          medicineHabitIds: const {'tablet'},
+        );
+
+    test('a reading above its target keeps its own verdict and leaves the '
+        'days of a goal whose actions are done green', () {
+      final view = build(
+        const GoalCriterion.allOf(
+          criterionId: 'root',
+          criteria: [tablet, pressure],
+        ),
+      );
+      final metric = view.metrics.single;
+
+      expect(metric.judgedApart, isTrue);
+      expect(metric.readingVerdict, GoalReadingVerdict.offTarget);
+      expect(metric.readingDays, 7);
+      expect(metric.latestReading?.value, 142);
+      expect(view.actionCount, 1);
+      expect(view.dimensionCount, 2);
+      expect(view.compositeCompactWindow?.last, DayMarkState.full);
+      expect(view.habits.single.isMedicine, isTrue);
+    });
+
+    test('few readings are said to be few', () {
+      final view = build(
+        const GoalCriterion.allOf(
+          criterionId: 'root',
+          criteria: [tablet, pressure],
+        ),
+        days: 1,
+      );
+
+      expect(view.metrics.single.readingVerdict, GoalReadingVerdict.few);
+      expect(view.metrics.single.readingDays, 1);
+    });
+
+    test('a goal that is only the measurement is judged on it', () {
+      final view = build(pressure);
+
+      expect(view.metrics.single.judgedApart, isFalse);
+      expect(view.metrics.single.readingVerdict, GoalReadingVerdict.offTarget);
+      expect(view.actionCount, 1);
+    });
   });
 }

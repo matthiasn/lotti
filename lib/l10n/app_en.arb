@@ -6076,6 +6076,17 @@
       }
     }
   },
+  "goalDaysActionsSummary": "Yesterday: {met} of {total} done.",
+  "@goalDaysActionsSummary": {
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "goalDaysToRecover": "{count, plural, =1{1 successful day needed to recover} other{{count} successful days needed to recover}}",
   "@goalDaysToRecover": {
     "description": "Rolling-window goal behind target: days-to-recovery (creditable days needed).",
@@ -7012,6 +7023,64 @@
   "@goalQuestionDismiss": {
     "description": "Tooltip of the close button on the agent's question bubble above a goal's action bar."
   },
+  "goalReadingAboveTarget": "Above target",
+  "goalReadingAboveTargetNamed": "{name}: above target",
+  "@goalReadingAboveTargetNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalReadingAverage": "{average} on average, from {count, plural, =1{1 day} other{{count} days}} of readings. Target: {target}.",
+  "@goalReadingAverage": {
+    "description": "The average of a body reading over its window, e.g. blood pressure",
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalReadingBelowTarget": "Below target",
+  "goalReadingBelowTargetNamed": "{name}: below target",
+  "@goalReadingBelowTargetNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalReadingFew": "{count, plural, =1{1 day} other{{count} days}} of readings so far. Readings on a few more days make a fair average.",
+  "@goalReadingFew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalReadingFewNamed": "{name}: too few readings",
+  "@goalReadingFewNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalReadingNone": "No reading lately. The last one is from {date}.",
+  "@goalReadingNone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalReadingOnTarget": "On target",
   "goalRecordOfferConflict": "You already logged this measurable on one of these days. Ask what should be kept before recording anything.",
   "goalRecordOfferDeselectRow": "Deselect row",
   "goalRecordOfferDismiss": "Dismiss",
@@ -7647,6 +7716,27 @@
     }
   },
   "habitLogOtherDayHint": "Hold to log another day",
+  "habitMedicineDescription": "Recorded as taken or skipped, without a streak. Notifications never name it.",
+  "habitMedicineLabel": "This is a medicine",
+  "habitMedicineLateBody": "Counted for {day}. Open Lotti to see what it is for.",
+  "@habitMedicineLateBody": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitMedicineOpenToday": "Not recorded today",
+  "habitMedicineReminderBody": "Open Lotti to see what it is for.",
+  "habitMedicineReminderTitle": "A reminder from you",
+  "@habitMedicineReminderTitle": {
+    "description": "Lock-screen title of a medicine reminder: must not say it is a medicine"
+  },
+  "habitMedicineSkipped": "Skipped",
+  "habitMedicineSkippedToday": "Skipped today",
+  "habitMedicineSource": "Medicine",
+  "habitMedicineTaken": "Taken",
+  "habitMedicineTakenToday": "Taken today",
   "habitNotRecordedLabel": "Not recorded",
   "habitPriorityLabel": "Priority",
   "habitReflectInGoal": "Reflect on this day in {goal}",

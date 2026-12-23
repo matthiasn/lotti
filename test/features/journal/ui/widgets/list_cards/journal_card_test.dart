@@ -922,6 +922,33 @@ void main() {
       expect(find.byIcon(LottiIcons.confirmCircled), findsWidgets);
     });
 
+    for (final (outcome, said) in [
+      (HabitCompletionType.success, 'Taken'),
+      (HabitCompletionType.skip, 'Skipped'),
+    ]) {
+      testWidgets('a medicine that was ${outcome.name} reads "$said"', (
+        tester,
+      ) async {
+        when(
+          () => mockJournalDb.getHabitById(any()),
+        ).thenAnswer((_) async => habitFlossing.copyWith(isMedicine: true));
+        final entry = testHabitCompletionEntry;
+        await tester.pumpWidget(
+          makeTestableWidget(
+            ModernJournalCard(
+              item: entry.copyWith(
+                data: entry.data.copyWith(completionType: outcome),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(find.text(said), findsOneWidget);
+        expect(find.text('Completed'), findsNothing);
+      });
+    }
+
     testWidgets('leads with a category-coloured glyph tile, not a badge', (
       tester,
     ) async {

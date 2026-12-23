@@ -906,7 +906,7 @@ final FutureProviderFamily<GoalAgentHealth, String> goalAgentHealthProvider =
       GoalHealthDirection? direction;
       if (registers.length >= 2 &&
           spec != null &&
-          _attainmentTrendIsSound(spec.criteria) &&
+          _attainmentTrendIsSound(goalActionPart(spec.criteria)) &&
           registers[0].trackStatus != GoalTrackStatus.insufficientData &&
           registers[1].trackStatus != GoalTrackStatus.insufficientData) {
         const deadband = 0.02;

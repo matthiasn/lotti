@@ -8530,6 +8530,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String goalDaysActionsSummary(int met, int total) {
+    return 'Yesterday: $met of $total done.';
+  }
+
+  @override
   String goalDaysToRecover(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9414,6 +9419,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalQuestionDismiss => 'Dismiss the question';
 
   @override
+  String get goalReadingAboveTarget => 'Above target';
+
+  @override
+  String goalReadingAboveTargetNamed(String name) {
+    return '$name: above target';
+  }
+
+  @override
+  String goalReadingAverage(String average, int count, String target) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$average on average, from $_temp0 of readings. Target: $target.';
+  }
+
+  @override
+  String get goalReadingBelowTarget => 'Below target';
+
+  @override
+  String goalReadingBelowTargetNamed(String name) {
+    return '$name: below target';
+  }
+
+  @override
+  String goalReadingFew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 of readings so far. Readings on a few more days make a fair average.';
+  }
+
+  @override
+  String goalReadingFewNamed(String name) {
+    return '$name: too few readings';
+  }
+
+  @override
+  String goalReadingNone(String date) {
+    return 'No reading lately. The last one is from $date.';
+  }
+
+  @override
+  String get goalReadingOnTarget => 'On target';
+
+  @override
   String get goalRecordOfferConflict =>
       'You already logged this measurable on one of these days. Ask what should be kept before recording anything.';
 
@@ -10080,6 +10136,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitLogOtherDayHint => 'Hold to log another day';
+
+  @override
+  String get habitMedicineDescription =>
+      'Recorded as taken or skipped, without a streak. Notifications never name it.';
+
+  @override
+  String get habitMedicineLabel => 'This is a medicine';
+
+  @override
+  String habitMedicineLateBody(String day) {
+    return 'Counted for $day. Open Lotti to see what it is for.';
+  }
+
+  @override
+  String get habitMedicineOpenToday => 'Not recorded today';
+
+  @override
+  String get habitMedicineReminderBody => 'Open Lotti to see what it is for.';
+
+  @override
+  String get habitMedicineReminderTitle => 'A reminder from you';
+
+  @override
+  String get habitMedicineSkipped => 'Skipped';
+
+  @override
+  String get habitMedicineSkippedToday => 'Skipped today';
+
+  @override
+  String get habitMedicineSource => 'Medicine';
+
+  @override
+  String get habitMedicineTaken => 'Taken';
+
+  @override
+  String get habitMedicineTakenToday => 'Taken today';
 
   @override
   String get habitNotRecordedLabel => 'Not recorded';

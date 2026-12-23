@@ -30,6 +30,7 @@ const goalHabitLedgerDecisions = 200;
 typedef GoalHabitRecorded = ({
   Map<DateTime, HabitCompletionType> outcomes,
   Set<DateTime> closed,
+  bool isMedicine,
 });
 
 /// Reads what a goal's habits hold, by habit id, for the days from [from]
@@ -80,7 +81,14 @@ typedef GoalHabitDaysOf = ({
   String habitId,
   String title,
   Map<String, String> days,
+  bool isMedicine,
 });
+
+/// How the coach speaks of a medicine (ADR 0208).
+const goalMedicinePolicy =
+    'Taken or skipped as prescribed. A skipped dose is not a failure and is '
+    'never made up. Never suggest starting, stopping or changing it: that is '
+    'for their doctor.';
 
 /// A goal's habits over today and the [goalCheckInBackfillDays] before it:
 /// the `habitDays` FACTS section, and what a `propose_goal_habit_done` call
@@ -96,7 +104,11 @@ class GoalHabitDays {
   Map<String, Object?> toFacts() => {
     for (final MapEntry(key: criterionId, value: habit)
         in byCriterionId.entries)
-      criterionId: {'title': habit.title, 'days': habit.days},
+      criterionId: {
+        'title': habit.title,
+        if (habit.isMedicine) 'medicine': goalMedicinePolicy,
+        'days': habit.days,
+      },
   };
 
   /// The proposal in a `propose_goal_habit_done` call's [args], or the error
@@ -189,6 +201,7 @@ GoalHabitDays goalHabitDays({
       criterionId: (
         habitId: habit.habitId,
         title: habit.title ?? names[habit.habitId] ?? criterionId,
+        isMedicine: recorded[habit.habitId]?.isMedicine ?? false,
         days: {
           for (final day in goalCheckInDayChoices(now))
             goalDayKey(day): switch (recorded[habit.habitId]

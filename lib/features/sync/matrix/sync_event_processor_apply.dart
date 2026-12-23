@@ -44,7 +44,11 @@ extension SyncEventProcessorApply on SyncEventProcessor {
           journalDb: journalDb,
         );
       case final SyncEntityDefinition msg:
-        await _applyEntityDefinition(msg: msg, journalDb: journalDb);
+        await _applyEntityDefinition(
+          msg: msg,
+          journalDb: journalDb,
+          afterCommit: afterCommit,
+        );
         return null;
       case SyncAiConfig(
         :final aiConfig,

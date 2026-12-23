@@ -59,6 +59,7 @@ class GoalSetupProposal {
     this.nextStepDue,
     this.routine = '',
     this.routinePerWeek = 0,
+    this.routineIsMedicine = false,
     this.promiseWhen = '',
     this.promiseThen = '',
     this.measurements = const [],
@@ -80,6 +81,9 @@ class GoalSetupProposal {
 
   /// How often a week [routine] is done, 1 to 7; 0 without a routine.
   final int routinePerWeek;
+
+  /// The routine is taking a medicine: see `HabitDefinition.isMedicine`.
+  final bool routineIsMedicine;
 
   /// The promise's two parts; both empty without one.
   final String promiseWhen;
@@ -113,6 +117,7 @@ class GoalSetupProposal {
     String? nextStep,
     String? routine,
     int? routinePerWeek,
+    bool? routineIsMedicine,
     String? promiseWhen,
     String? promiseThen,
     List<GoalSetupMeasurement>? measurements,
@@ -123,6 +128,7 @@ class GoalSetupProposal {
     nextStepDue: nextStep == null ? nextStepDue : null,
     routine: routine ?? this.routine,
     routinePerWeek: routinePerWeek ?? this.routinePerWeek,
+    routineIsMedicine: routineIsMedicine ?? this.routineIsMedicine,
     promiseWhen: promiseWhen ?? this.promiseWhen,
     promiseThen: promiseThen ?? this.promiseThen,
     measurements: measurements ?? this.measurements,
@@ -218,6 +224,12 @@ const Tool goalSetupTool = Tool(
               'The words from their answers that say how often the routine is '
               'done, copied exactly (for example "three times a week"). Empty '
               'when they did not say it and the count is your suggestion.',
+        },
+        'routine_is_medicine': {
+          'type': 'boolean',
+          'description':
+              'True when the routine is taking a medicine, a tablet or an '
+              'injection. It is then kept out of notifications.',
         },
         'measurements': {
           'type': 'array',
@@ -456,6 +468,8 @@ GoalSetupProposal parseGoalSetupToolCall(
     nextStepDue: nextStep.isEmpty ? null : _calendarDay(text('next_step_due')),
     routine: routine,
     routinePerWeek: routine.isEmpty ? 0 : perWeek,
+    routineIsMedicine:
+        routine.isNotEmpty && arguments['routine_is_medicine'] == true,
     promiseWhen: hasPromise ? when : '',
     promiseThen: hasPromise ? then : '',
     measurements: measurements,

@@ -1,5 +1,8 @@
 import 'package:lotti/classes/goal_enums.dart';
 
+/// The share of a target below which a period counts as a bad one.
+const goalOffTrackThreshold = 0.8;
+
 /// Result of evaluating one criterion node for one period.
 class GoalCriterionResult {
   const new({
@@ -80,29 +83,44 @@ class GoalEvaluation {
     this.onTrackByTrend = false,
     double? pacedAttainment,
     this.lastChance = false,
-  }) : pacedAttainment = pacedAttainment ?? attainment;
+    this.quotaLost = false,
+    double? overallCoverage,
+  }) : pacedAttainment = pacedAttainment ?? attainment,
+       overallCoverage = overallCoverage ?? dataCoverage;
 
-  /// Overall progress 0..1 (composite fold of leaf ratios).
+  /// Progress 0..1 on what the user does: the composite fold of leaf ratios
+  /// over `goalActionPart`. Measurements are judged apart, in [results].
   final double attainment;
 
   /// [attainment] with what is still open counted as done where the period
   /// leaves room for it: a weekly quota its remaining days can complete, and
-  /// today's part of an everyday habit until the day is over. What the status
-  /// is judged on — a week half gone is not a week missed.
+  /// today's part of an everyday habit until the day is over. A quota that can
+  /// no longer be met counts for the share still in reach. What the status is
+  /// judged on — a week half gone is not a week missed, and neither is one
+  /// with a single day missed.
   final double pacedAttainment;
 
   /// Whether a quota counted as open in [pacedAttainment] needs every day its
   /// period has left.
   final bool lastChance;
 
-  /// Whether the root criterion is satisfied.
+  /// Whether a calendar quota the goal needs can no longer reach even
+  /// [goalOffTrackThreshold] of its count.
+  final bool quotaLost;
+
+  /// Whether the root criterion is satisfied, measurements included.
   final bool satisfied;
 
   /// The most pessimistic leaf data coverage: sampled days divided by
   /// elapsed days of that leaf's period. Habit leaves always report full
   /// coverage — the absence of a completion *is* signal, unlike a silent
-  /// sensor. Drives [GoalTrackStatus.insufficientData].
+  /// sensor. Drives [GoalTrackStatus.insufficientData]. Measurements judged
+  /// apart do not count: few readings say nothing about what was done.
   final double dataCoverage;
+
+  /// [dataCoverage] with every measurement counted: what the final verdict
+  /// needs, once the target date has passed.
+  final double overallCoverage;
 
   /// Per-node results keyed by criterion id (leaves and composites).
   final Map<String, GoalCriterionResult> results;

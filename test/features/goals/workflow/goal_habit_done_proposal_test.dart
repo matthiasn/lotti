@@ -53,6 +53,7 @@ GoalHabitDays _days({
       habitId: (
         outcomes: outcomes[habitId] ?? const {},
         closed: closed[habitId] ?? const {},
+        isMedicine: false,
       ),
   },
   names: names,
@@ -99,6 +100,34 @@ void main() {
           '2027-03-01': 'open',
         },
       });
+    });
+
+    test('a medicine carries how to speak of it; a habit does not', () {
+      final facts = goalHabitDays(
+        criteria: const GoalCriterion.allOf(
+          criterionId: 'root',
+          criteria: [_walk, _stretch],
+        ),
+        recorded: {
+          'habit-walk': (
+            outcomes: const {},
+            closed: const {},
+            isMedicine: true,
+          ),
+        },
+        names: const {},
+        proposals: const [],
+        now: DateTime(2027, 3, 4, 21),
+      ).toFacts();
+
+      expect(
+        (facts['walk']! as Map<String, Object?>)['medicine'],
+        contains('their doctor'),
+      );
+      expect(
+        facts['stretch']! as Map<String, Object?>,
+        isNot(contains('medicine')),
+      );
     });
 
     test('names a habit by its own title, then its habit, then its id', () {

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/goals/evaluation/goal_evaluation.dart';
 import 'package:lotti/features/goals/evaluation/goal_progress_evaluator.dart';
@@ -124,6 +125,211 @@ void main() {
 
       expect(evaluation.pacedAttainment, 1);
       expect(evaluation.lastChance, isFalse);
+    });
+  });
+
+  // The situations of docs/research/2026-12-22_complex_goal_coaching_evaluation
+  // as a table: synthetic readings, a walk and a tablet (ADR 0208).
+  group('what the user does and what they measure, judged apart', () {
+    const walk = GoalCriterion.habit(
+      criterionId: 'walk',
+      habitId: 'walk',
+      window: GoalWindow.calendarWeek(),
+      targetCount: 3,
+    );
+    const tablet = GoalCriterion.habit(
+      criterionId: 'tablet',
+      habitId: 'tablet',
+      window: GoalWindow.calendarWeek(),
+      targetCount: 7,
+    );
+    const systolic = GoalCriterion.metric(
+      criterionId: 'systolic',
+      dataType: GoalHealthDataTypes.bloodPressureSystolic,
+      window: GoalWindow.rollingDays(count: 7),
+      aggregation: GoalAggregation.dailySumThenAverage,
+      target: 130,
+      direction: GoalDirection.atMost,
+    );
+    const all = [walk, tablet, systolic];
+    const goal = GoalCriterion.allOf(criterionId: 'root', criteria: all);
+    final sunday = d(9);
+
+    GoalSignalWindow week({
+      List<int> walks = const [4, 6, 9],
+      List<int> tablets = const [3, 4, 5, 6, 7, 8, 9],
+      Map<int, num> readings = const {},
+    }) => GoalSignalWindow(
+      habitSuccessesByDay: {
+        'walk': {for (final day in walks) d(day): 1},
+        'tablet': {for (final day in tablets) d(day): 1},
+      },
+      quantitativeDailySums: {
+        GoalHealthDataTypes.bloodPressureSystolic: {
+          for (final MapEntry(:key, :value) in readings.entries) d(key): value,
+        },
+      },
+    );
+    Map<int, num> daily(num value) => {
+      for (var day = 3; day <= 9; day++) day: value,
+    };
+
+    for (final (name, criterion, signals, passed, expected)
+        in <(String, GoalCriterion, GoalSignalWindow, bool, GoalTrackStatus)>[
+          (
+            'everything done, the average above target',
+            goal,
+            week(readings: daily(142)),
+            false,
+            GoalTrackStatus.onTrack,
+          ),
+          (
+            'everything done, one reading in the week',
+            goal,
+            week(readings: {4: 142}),
+            false,
+            GoalTrackStatus.onTrack,
+          ),
+          (
+            'everything done, no reading at all',
+            goal,
+            week(),
+            false,
+            GoalTrackStatus.onTrack,
+          ),
+          (
+            'one tablet missed, on an excellent average',
+            goal,
+            week(tablets: [3, 4, 6, 7, 8, 9], readings: daily(118)),
+            false,
+            GoalTrackStatus.atRisk,
+          ),
+          (
+            'nothing done, on an excellent average',
+            goal,
+            week(walks: [], tablets: [], readings: daily(118)),
+            false,
+            GoalTrackStatus.offTrack,
+          ),
+          (
+            'the end date passed with the average above target',
+            goal,
+            week(readings: daily(142)),
+            true,
+            GoalTrackStatus.offTrack,
+          ),
+          (
+            'the end date passed with the average on target',
+            goal,
+            week(readings: daily(118)),
+            true,
+            GoalTrackStatus.achieved,
+          ),
+          (
+            'the end date passed with one reading in the week',
+            goal,
+            week(readings: {4: 118}),
+            true,
+            GoalTrackStatus.insufficientData,
+          ),
+          (
+            'a goal of readings alone is judged on them',
+            systolic,
+            week(readings: daily(190)),
+            false,
+            GoalTrackStatus.offTrack,
+          ),
+          (
+            'a goal of readings alone, one reading in the week',
+            const GoalCriterion.allOf(
+              criterionId: 'root',
+              criteria: [systolic],
+            ),
+            week(readings: {4: 142}),
+            false,
+            GoalTrackStatus.insufficientData,
+          ),
+          (
+            'a rule the user chose keeps counting the readings',
+            const GoalCriterion.atLeastCount(
+              criterionId: 'root',
+              criteria: all,
+              successes: 3,
+            ),
+            week(readings: daily(142)),
+            false,
+            GoalTrackStatus.atRisk,
+          ),
+        ]) {
+      test(name, () {
+        final status = const GoalTrackPolicy().derive(
+          evaluation: evaluator.evaluate(criterion, signals, sunday),
+          priorAttainments: const [0],
+          targetDatePassed: passed,
+        );
+        expect(status, expected);
+      });
+    }
+
+    test('each reading keeps its own result, and the goal is not satisfied '
+        'without it', () {
+      final evaluation = evaluator.evaluate(
+        goal,
+        week(readings: daily(142)),
+        sunday,
+      );
+
+      expect(evaluation.attainment, 1);
+      expect(evaluation.satisfied, isFalse);
+      expect(evaluation.results['systolic']!.actual, 142);
+      expect(evaluation.results['systolic']!.satisfied, isFalse);
+      expect(evaluation.results['root']!.actual, 2);
+      expect(evaluation.results['root']!.target, 3);
+    });
+
+    test('three bad readings in a row do not hide a turnaround, nor do three '
+        'good ones make one', () {
+      expect(
+        evaluator.shortTermAttainment(goal, week(readings: daily(118)), sunday),
+        isNull,
+      );
+    });
+
+    test('one missed day of seven is a day missed; a week is behind once '
+        'under four fifths is left in reach', () {
+      GoalEvaluation on(int day, List<int> tablets) => evaluator.evaluate(
+        tablet,
+        week(tablets: tablets),
+        d(day),
+      );
+
+      // Monday missed: six of seven are still in reach.
+      final one = on(4, const []);
+      expect(one.paceFeasible, isFalse);
+      expect(one.pacedAttainment, closeTo(6 / 7, 1e-12));
+      expect(one.quotaLost, isFalse);
+      // Monday and Tuesday missed: five of seven.
+      expect(on(5, const []).pacedAttainment, closeTo(5 / 7, 1e-12));
+      expect(on(5, const []).quotaLost, isTrue);
+    });
+
+    test('a lost quota sinks a goal that needs it, not a rule that has '
+        'enough others', () {
+      final lost = week(tablets: const []);
+      expect(evaluator.evaluate(goal, lost, sunday).quotaLost, isTrue);
+      expect(
+        evaluator
+            .evaluate(
+              const GoalCriterion.anyOf(
+                criterionId: 'root',
+                criteria: [walk, tablet],
+              ),
+              lost,
+              sunday,
+            )
+            .quotaLost,
+        isFalse,
+      );
     });
   });
 

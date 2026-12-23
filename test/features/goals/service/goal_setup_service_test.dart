@@ -36,6 +36,7 @@ void main() {
   late MockGoalPromiseService promises;
   late MockPersistenceLogic persistence;
   late MockAgentKnowledgeService knowledge;
+  late MockJournalDb journalDb;
   late GoalSetupService service;
 
   final now = DateTime(2027, 1, 6, 15);
@@ -56,6 +57,10 @@ void main() {
     promises = MockGoalPromiseService();
     persistence = MockPersistenceLogic();
     knowledge = MockAgentKnowledgeService();
+    journalDb = MockJournalDb();
+    when(
+      () => journalDb.getHabitByIdForIntegrity(any()),
+    ).thenAnswer((_) async => null);
     service = GoalSetupService(
       agents: agents,
       goalAgents: goalAgents,
@@ -66,6 +71,7 @@ void main() {
       promises: promises,
       persistence: persistence,
       knowledge: knowledge,
+      journalDb: journalDb,
     );
     when(() => agents.getAgent(any())).thenAnswer((_) async => null);
     when(
@@ -239,6 +245,17 @@ void main() {
     target: target,
     direction: direction,
   );
+
+  for (final isMedicine in [true, false]) {
+    test('the routine is written as a medicine: $isMedicine', () async {
+      await accept(_proposal.copyWith(routineIsMedicine: isMedicine));
+
+      final habit = verify(
+        () => persistence.upsertEntityDefinition(captureAny()),
+      ).captured.whereType<HabitDefinition>().first;
+      expect(habit.isMedicine, isMedicine);
+    });
+  }
 
   test('a target is counted beside the routine, in a shape the goal form '
       'can edit', () async {
@@ -542,6 +559,27 @@ void main() {
         uuidV5Input: any(named: 'uuidV5Input'),
       ),
     ).called(1);
+  });
+
+  test('a routine an earlier try left behind is counted, not written over: '
+      'it may have been marked as a medicine since', () async {
+    when(
+      () => journalDb.getHabitByIdForIntegrity(any()),
+    ).thenAnswer((_) async => habitFlossing.copyWith(isMedicine: true));
+
+    expect(await accept(_proposal), agentId);
+
+    verifyNever(() => persistence.upsertEntityDefinition(any()));
+    final criteria = verify(
+      () => goalAgents.createGoalAgent(
+        title: any(named: 'title'),
+        statement: any(named: 'statement'),
+        criteria: captureAny(named: 'criteria'),
+        agentId: any(named: 'agentId'),
+        checkInsAreSubstance: any(named: 'checkInsAreSubstance'),
+      ),
+    ).captured.single;
+    expect(criteria, isA<GoalCriterionHabit>());
   });
 
   test('a goal that already has its first task gets no second one', () async {

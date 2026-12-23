@@ -41,6 +41,7 @@ class GoalHabitProgressView {
     this.slippedDay,
     this.suggestedFromDimensionName,
     this.evaluatedSuccesses,
+    this.isMedicine = false,
   });
 
   final String habitId;
@@ -61,6 +62,10 @@ class GoalHabitProgressView {
   final int? successfulWeeks;
   final GoalWindow window;
   final GoalProgressDay? slippedDay;
+
+  /// Whether the habit is a medicine: said as taken or skipped, with no days
+  /// to recover (ADR 0208).
+  final bool isMedicine;
 
   /// The EVALUATOR's creditable-success count for this criterion — the same
   /// number the agent is handed in FACTS. The view-side fold below mirrors
@@ -124,6 +129,10 @@ class GoalMetricProgressView {
     this.projectedOnTrack = false,
     this.evaluatedActual,
     this.warmupValues = const {},
+    this.readingVerdict,
+    this.readingDays = 0,
+    this.latestReading,
+    this.judgedApart = false,
   });
 
   final String name;
@@ -151,6 +160,20 @@ class GoalMetricProgressView {
   final num? evaluatedActual;
   final GoalWindow window;
   final GoalDirection direction;
+
+  /// What the readings of a measurement say over its window; null for every
+  /// other dimension.
+  final GoalReadingVerdict? readingVerdict;
+
+  /// How many days of the window carry a reading.
+  final int readingDays;
+
+  /// The last single reading, which a day's mean in [days] can differ from.
+  final GoalMetricObservation? latestReading;
+
+  /// Whether the goal's status leaves this measurement out (`goalActionPart`),
+  /// so that its own verdict has to be said beside it.
+  final bool judgedApart;
 
   /// Observed values for the days immediately BEFORE [days] — the run-up a
   /// trailing average needs to have a full window on the first visible day.
@@ -272,6 +295,10 @@ class GoalProgressView {
   final bool rootSatisfied;
 
   int get dimensionCount => habits.length + metrics.length;
+
+  /// The dimensions the status is judged on.
+  int get actionCount =>
+      habits.length + metrics.where((metric) => !metric.judgedApart).length;
 
   GoalMetricProgressView? get metric => metrics.firstOrNull;
 
@@ -420,6 +447,8 @@ GoalHabitProgressView _withCheckOffSuggestion({
       window: habit.window,
       slippedDay: habit.slippedDay,
       suggestedFromDimensionName: metric.name,
+      evaluatedSuccesses: habit.evaluatedSuccesses,
+      isMedicine: habit.isMedicine,
     );
   }
   return habit;
@@ -476,10 +505,14 @@ GoalMetricProgressView _metricProgressView({
   required GoalSignalWindow signals,
   required DateTime reference,
   bool projectedOnTrack = false,
+  bool judgedApart = false,
   int? historyDays,
 }) {
   return _numericProgressView(
     historyDays: historyDays,
+    judgedApart: judgedApart,
+    latestReading:
+        signals.quantitativeObservationsByType[metric.dataType]?.lastOrNull,
     criterion: metric,
     criterionId: metric.criterionId,
     sourceId: metric.dataType,
@@ -680,9 +713,14 @@ GoalMetricProgressView _numericProgressView({
       const {},
   List<GoalCategoryTimeSession> categoryTimeSessions = const [],
   bool projectedOnTrack = false,
+  bool judgedApart = false,
+  GoalMetricObservation? latestReading,
   int? historyDays,
 }) {
   final range = window.periodRange(reference);
+  final result = const GoalProgressEvaluator()
+      .evaluate(criterion, signals, reference)
+      .results[criterionId];
   final today = GoalWindow.dayUtc(reference);
   final start = _historyStart(
     rangeStart: range.start,
@@ -691,10 +729,16 @@ GoalMetricProgressView _numericProgressView({
   );
   final end = _historyEnd(rangeEnd: range.end, today: today);
   return GoalMetricProgressView(
-    evaluatedActual: const GoalProgressEvaluator()
-        .evaluate(criterion, signals, reference)
-        .results[criterionId]
-        ?.actual,
+    evaluatedActual: result?.actual,
+    readingVerdict: result == null || !isGoalMeasurement(criterion)
+        ? null
+        : goalReadingVerdict(
+            result,
+            elapsedDays: window.elapsedDays(reference),
+          ),
+    readingDays: result?.sampleCount ?? 0,
+    latestReading: latestReading,
+    judgedApart: judgedApart,
     criterionId: criterionId,
     sourceId: sourceId,
     kind: kind,
@@ -790,6 +834,7 @@ GoalHabitProgressView _habitProgressView({
   required DateTime reference,
   required DateTime today,
   required Map<String, String> habitNames,
+  required bool isMedicine,
   int? historyDays,
 }) {
   final range = habit.window.periodRange(reference);
@@ -814,6 +859,7 @@ GoalHabitProgressView _habitProgressView({
         .satisfied,
   );
   return GoalHabitProgressView(
+    isMedicine: isMedicine,
     evaluatedSuccesses: const GoalProgressEvaluator()
         .evaluate(habit, signals, reference)
         .results[habit.criterionId]

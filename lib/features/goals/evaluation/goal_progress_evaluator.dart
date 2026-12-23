@@ -32,6 +32,9 @@ class GoalProgressEvaluator {
   static const double maxUnmetRatio = 1 - 1 / (1 << 53);
 
   /// Evaluates [criterion] for the period containing [reference].
+  ///
+  /// `satisfied` and the per-node results cover the whole tree. Everything
+  /// the status is judged on covers [goalActionPart] alone.
   GoalEvaluation evaluate(
     GoalCriterion criterion,
     GoalSignalWindow signals,
@@ -39,17 +42,21 @@ class GoalProgressEvaluator {
   ) {
     final results = <String, GoalCriterionResult>{};
     final root = _node(criterion, signals, reference, results);
+    final actions = goalActionPart(criterion);
+    final part = _node(actions, signals, reference, {});
     return GoalEvaluation(
-      attainment: root.result.ratio,
+      attainment: part.result.ratio,
       satisfied: root.result.satisfied,
-      dataCoverage: root.coverage,
+      dataCoverage: part.coverage,
+      overallCoverage: root.coverage,
       results: results,
-      paceFeasible: root.result.paceFeasible,
-      deficit: root.result.deficit,
-      buffer: root.result.buffer,
-      onTrackByTrend: _onTrackByTrend(criterion, results),
-      pacedAttainment: root.pacedRatio,
-      lastChance: root.lastChance,
+      paceFeasible: part.result.paceFeasible,
+      deficit: part.result.deficit,
+      buffer: part.result.buffer,
+      onTrackByTrend: _onTrackByTrend(actions, results),
+      pacedAttainment: part.pacedRatio,
+      lastChance: part.lastChance,
+      quotaLost: part.quotaLost,
     );
   }
 
@@ -61,13 +68,20 @@ class GoalProgressEvaluator {
   /// habit leaves are excluded (a weekly quota has no meaningful 3-day
   /// slice). Composites fold the included children — mean for allOf and
   /// atLeastCount, max for anyOf. Returns null when the tree contains no
-  /// re-windowable leaf.
+  /// re-windowable leaf. Judges [goalActionPart], like the status it turns.
   double? shortTermAttainment(
     GoalCriterion criterion,
     GoalSignalWindow signals,
     DateTime reference, {
     int days = 3,
-  }) {
+  }) => _shortTerm(goalActionPart(criterion), signals, reference, days);
+
+  double? _shortTerm(
+    GoalCriterion criterion,
+    GoalSignalWindow signals,
+    DateTime reference,
+    int days,
+  ) {
     final window = GoalWindow.rollingDays(count: days);
     switch (criterion) {
       case GoalCriterionUnsupported():
@@ -201,8 +215,7 @@ class GoalProgressEvaluator {
     int days,
   ) => [
     for (final child in criteria)
-      if (shortTermAttainment(child, signals, reference, days: days)
-          case final double value)
+      if (_shortTerm(child, signals, reference, days) case final double value)
         value,
   ];
 
@@ -625,6 +638,7 @@ class GoalProgressEvaluator {
     // against; each remaining day is worth at most one creditable success,
     // and today only counts if it has not already been credited.
     bool? paceFeasible;
+    double? pacedRatio;
     var lastChance = false;
     if (!satisfied &&
         (window is GoalWindowCalendarWeek ||
@@ -634,6 +648,7 @@ class GoalProgressEvaluator {
       final creditableRemaining =
           range.end.difference(day).inDays + (todayCredited ? 0 : 1);
       paceFeasible = targetCount - actual <= creditableRemaining;
+      pacedRatio = math.min(1, (actual + creditableRemaining) / targetCount);
       // A quota of every day never had a day to spare, so having none left
       // says nothing.
       lastChance =
@@ -641,8 +656,9 @@ class GoalProgressEvaluator {
           targetCount < window.lengthInDays(reference);
     }
     return _NodeOutcome(
-      pacedRatio: paceFeasible ?? false ? 1 : null,
+      pacedRatio: pacedRatio,
       lastChance: lastChance,
+      quotaLost: pacedRatio != null && pacedRatio < goalOffTrackThreshold,
       result: GoalCriterionResult(
         criterionId: criterionId,
         actual: actual,
@@ -825,6 +841,7 @@ class GoalProgressEvaluator {
       pacedRatio: pacedRatio,
       lastChance:
           kind == _CompositeKind.allOf && children.any((c) => c.lastChance),
+      quotaLost: children.where((c) => !c.quotaLost).length < target,
       result: GoalCriterionResult(
         criterionId: criterionId,
         actual: satisfiedCount,
@@ -945,6 +962,7 @@ class _NodeOutcome {
     required this.coverage,
     double? pacedRatio,
     this.lastChance = false,
+    this.quotaLost = false,
   }) : pacedRatio = pacedRatio ?? result.ratio;
 
   final GoalCriterionResult result;
@@ -955,6 +973,9 @@ class _NodeOutcome {
 
   /// See [GoalEvaluation.lastChance].
   final bool lastChance;
+
+  /// See [GoalEvaluation.quotaLost].
+  final bool quotaLost;
 }
 
 /// Leaf ratio for [GoalProgressEvaluator.shortTermAttainment] — same compare

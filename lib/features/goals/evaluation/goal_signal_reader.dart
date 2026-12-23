@@ -23,7 +23,8 @@ import 'package:lotti/utils/time_range_utils.dart';
 ///   health charts (`aggregateByType`): `cumulative_step_count` is a
 ///   running counter, so its day total is the day's max, not a sum.
 ///   Diverging here would make the goal agent disagree with the chart the
-///   user is looking at.
+///   user is looking at. Body readings are the exception: a day with several
+///   counts as their mean, where the chart keeps the latest (ADR 0208).
 /// - Habit days use the SAME latest-completion-per-day collapse as the
 ///   habits UI (`getHabitCompletionsByHabitId`), and only
 ///   [HabitCompletionType.success] counts toward a quota.
@@ -94,12 +95,12 @@ class GoalSignalReader {
         rangeEnd: rangeEnd,
         notAfter: reference,
       );
-      quantitative[dataType] = bucketQuantitativeByDay(entities, dataType);
       if (GoalHealthDataTypes.supported.contains(dataType)) {
-        quantitativeObservations[dataType] = _rawQuantitativeObservations(
-          entities,
-          dataType,
-        );
+        final observations = _rawQuantitativeObservations(entities, dataType);
+        quantitativeObservations[dataType] = observations;
+        quantitative[dataType] = _dailyAverages(observations);
+      } else {
+        quantitative[dataType] = bucketQuantitativeByDay(entities, dataType);
       }
     }
 
@@ -615,6 +616,25 @@ class GoalSignalReader {
       return byTime != 0 ? byTime : a.tieBreaker.compareTo(b.tieBreaker);
     });
     return observations;
+  }
+
+  /// The mean of each day's readings. The charts keep a day's latest sample;
+  /// a goal's average must not rest on whichever reading came last (ADR 0208).
+  static Map<DateTime, num> _dailyAverages(
+    List<GoalMetricObservation> observations,
+  ) {
+    final byDay = <DateTime, List<num>>{};
+    for (final observation in observations) {
+      byDay
+          .putIfAbsent(signalDayKey(observation.recordedAt), () => [])
+          .add(observation.value);
+    }
+    return byDay.map(
+      (day, values) => MapEntry(
+        day,
+        canonicalSignalValue(canonicalSignalSum(values) / values.length),
+      ),
+    );
   }
 
   /// Minutes spent checking in on the goal at [goalEntryId], per day.

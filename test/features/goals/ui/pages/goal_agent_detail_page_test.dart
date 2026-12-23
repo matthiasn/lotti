@@ -16,6 +16,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_trigger_tokens.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -52,6 +53,7 @@ import 'package:lotti/features/design_system/components/dividers/design_system_d
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/model/goal_surface.dart';
@@ -4451,6 +4453,122 @@ void main() {
     });
   });
 
+  group('a completion rate is only shown for a goal that is one habit', () {
+    final today = DateTime.utc(2026, 8, 11);
+    GoalHabitProgressView habit(String id, {bool isMedicine = false}) =>
+        GoalHabitProgressView(
+          habitId: id,
+          name: id,
+          targetCount: 7,
+          days: [GoalProgressDay(day: today, value: 0)],
+          successfulWeeks: null,
+          isMedicine: isMedicine,
+        );
+    const pressure = GoalMetricProgressView(
+      sourceId: GoalHealthDataTypes.bloodPressureSystolic,
+      name: 'Systolic',
+      target: 130,
+      direction: GoalDirection.atMost,
+      days: [],
+      judgedApart: true,
+      readingVerdict: GoalReadingVerdict.offTarget,
+    );
+
+    for (final (name, progress, status) in [
+      (
+        'two habits',
+        GoalProgressView(today: today, habits: [habit('walk'), habit('run')]),
+        'At risk · 2 successful days needed to recover',
+      ),
+      (
+        'a habit and a reading',
+        GoalProgressView(
+          today: today,
+          habits: [habit('walk')],
+          metrics: const [pressure],
+        ),
+        'At risk · 2 successful days needed to recover · '
+            'Blood Pressure: above target',
+      ),
+      (
+        'a medicine',
+        GoalProgressView(
+          today: today,
+          habits: [habit('walk', isMedicine: true)],
+        ),
+        'At risk',
+      ),
+    ]) {
+      testWidgets('not for $name; the header reads "$status"', (tester) async {
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            const GoalAgentDetailPage(agentId: 'goal-1'),
+            overrides: [
+              habitsControllerProvider.overrideWith(
+                () => FakeHabitsController(
+                  HabitsState.initial(now: DateTime(2026, 8, 11)).copyWith(
+                    habitDefinitions: [
+                      habitFlossing.copyWith(id: 'walk', name: 'Walk'),
+                    ],
+                  ),
+                ),
+              ),
+              agentIdentityProvider(
+                'goal-1',
+              ).overrideWith((ref) async => goalIdentity),
+              goalAgentHealthProvider('goal-1').overrideWith(
+                (ref) async => (
+                  trackStatus: GoalTrackStatus.atRisk,
+                  attainment: 0.8,
+                  reportOneLiner: null,
+                  pendingProposals: 0,
+                  spec: AgentDomainEntity.goalSpecVersion(
+                    id: 'goal-1:spec-v1',
+                    agentId: 'goal-1',
+                    version: 1,
+                    status: GoalSpecVersionStatus.active,
+                    authoredBy: 'user',
+                    title: 'Move more',
+                    statement: 'Walk this week.',
+                    criteria: const GoalCriterion.habit(
+                      criterionId: 'walk',
+                      habitId: 'walk',
+                      window: GoalWindow.rollingDays(count: 7),
+                      targetCount: 7,
+                    ),
+                    createdAt: DateTime(2026, 8),
+                    vectorClock: null,
+                  ) as GoalSpecVersionEntity,
+                  direction: null,
+                  deficit: 2,
+                  buffer: null,
+                ),
+              ),
+              goalAgentProgressViewForSpanProvider((
+                agentId: 'goal-1',
+                historyDays: 14,
+              )).overrideWith((ref) async => progress),
+              activeGoalNudgesProvider.overrideWith((ref) async => []),
+              nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
+              selfTargetedSuggestionListProvider('goal-1').overrideWith(
+                (ref) async => const UnifiedSuggestionList.empty(),
+              ),
+              agentMessagesByThreadProvider(
+                'goal-1',
+              ).overrideWith((ref) async => {}),
+              agentReportProvider('goal-1').overrideWith((ref) async => null),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(status), findsOneWidget);
+        expect(find.byType(HabitCompletionRateChart), findsNothing);
+        expect(find.text('Goal completion rate'), findsNothing);
+      });
+    }
+  });
+
   testWidgets('a marathon-length agent name cannot overflow the desktop '
       'toolbar or the chat drawer, and the Talk-to button shows its label in '
       'full', (
@@ -4481,11 +4599,47 @@ void main() {
               attainment: 0.8,
               reportOneLiner: 'Close, not there.',
               pendingProposals: 0,
-              spec: null,
+              spec: AgentDomainEntity.goalSpecVersion(
+                id: 'goal-1:spec-v1',
+                agentId: 'goal-1',
+                version: 1,
+                status: GoalSpecVersionStatus.active,
+                authoredBy: 'user',
+                title: 'Move more',
+                statement: 'Walk this week.',
+                criteria: const GoalCriterion.metric(
+                  criterionId: 'systolic',
+                  dataType: GoalHealthDataTypes.bloodPressureSystolic,
+                  window: GoalWindow.rollingDays(count: 7),
+                  aggregation: GoalAggregation.dailySumThenAverage,
+                  target: 130,
+                ),
+                createdAt: DateTime(2026, 8),
+                vectorClock: null,
+              ) as GoalSpecVersionEntity,
               direction: null,
               // A deficit folds the recovery hint into the drawer pill too.
               deficit: 2,
               buffer: null,
+            ),
+          ),
+          goalAgentProgressViewForSpanProvider((
+            agentId: 'goal-1',
+            historyDays: 14,
+          )).overrideWith(
+            (ref) async => GoalProgressView(
+              today: DateTime.utc(2026, 8, 11),
+              metrics: const [
+                GoalMetricProgressView(
+                  sourceId: GoalHealthDataTypes.bloodPressureSystolic,
+                  name: 'Systolic',
+                  target: 130,
+                  direction: GoalDirection.atMost,
+                  days: [],
+                  judgedApart: true,
+                  readingVerdict: GoalReadingVerdict.offTarget,
+                ),
+              ],
             ),
           ),
           selfTargetedSuggestionListProvider('goal-1')
@@ -4523,7 +4677,10 @@ void main() {
     expect(tester.takeException(), isNull);
     // And it folds the recovery hint into its pill, like the page header.
     expect(
-      find.text('At risk · 2 successful days needed to recover'),
+      find.text(
+        'At risk · 2 successful days needed to recover · '
+        'Blood Pressure: above target',
+      ),
       findsNWidgets(2),
     );
   });
