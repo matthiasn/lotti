@@ -60,7 +60,19 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       state = latestState;
     }
 
-    // 2a. Render this wake's project-linked journal entries — same renderer
+    // 3. Load the project: whether it is private decides what may be read.
+    final projectEntity = await this.journalRepository.getJournalEntityById(
+      projectId,
+    );
+    if (projectEntity == null) {
+      logInfo(
+        'project not found in journal — aborting wake',
+        subDomain: 'execute',
+      );
+      throw StateError('Project not found');
+    }
+
+    // 3a. Render this wake's project-linked journal entries — same renderer
     // as the task agent (only text/audio/image log entries are kept, an
     // image with its AI analyses; member TASKS are state, not log, and stay
     // in the linked-tasks context) — and capture them into the log
@@ -72,7 +84,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       logSummarizer: logSummarizer,
       domainLogger: domainLogger,
     );
-    final rendered = await _renderProjectEntries(projectId);
+    final rendered = await _renderProjectEntries(projectEntity);
     var captureSucceeded = false;
     // Only a complete snapshot is captured: one missing its image analyses
     // would retract them from the log. This wake then reads the inline list.
@@ -88,18 +100,6 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       } catch (e) {
         logError('failed to capture wake inputs', error: e);
       }
-    }
-
-    // 3. Load project entity and linked task context.
-    final projectEntity = await this.journalRepository.getJournalEntityById(
-      projectId,
-    );
-    if (projectEntity == null) {
-      logInfo(
-        'project not found in journal — aborting wake',
-        subDomain: 'execute',
-      );
-      throw StateError('Project not found');
     }
 
     // 4. Load observations.
@@ -160,6 +160,9 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       projectEntity,
     );
 
+    // 6c2. What a finished project is remembered by.
+    final howItWent = await _contextBuilder.buildFinishedContext(projectEntity);
+
     // 6d. Load the proposals the user has not decided yet. Wakes used to be
     // blind to them and re-proposed the same change every time, so the
     // "Proposed changes" band grew a fresh identical row per wake. The ledger
@@ -178,6 +181,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       lastReport: lastReport,
       observations: journalObservations,
       linkedTasksContext: directory.json,
+      finishedContext: howItWent,
       triggerTokens: triggerTokens,
       ledger: ledger,
       // Only attach the compacted log when the read actually flips; the
@@ -250,6 +254,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
         runKey: runKey,
         projectId: projectId,
         readProjectTasks: directory.read,
+        hadEpisode: lastReport?.episode != null,
         currentProjectStatus: projectEntity.maybeMap(
           project: (project) => project.data.status,
           orElse: () => null,
@@ -353,6 +358,10 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       final reportOneLiner = rawOneLiner == null
           ? null
           : sanitizeAgentReportText(rawOneLiner);
+      final rawEpisode = strategy.extractReportEpisode();
+      final reportEpisode = rawEpisode == null
+          ? null
+          : sanitizeAgentReportText(rawEpisode);
       final reportHealthBand = strategy.extractReportHealthBand();
       final reportHealthRationale = strategy.extractReportHealthRationale();
       final reportHealthConfidence = strategy.extractReportHealthConfidence();
@@ -408,6 +417,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
               content: reportContent,
               tldr: reportTldr,
               oneLiner: reportOneLiner,
+              episode: reportEpisode,
               provenance: <String, Object?>{
                 ProjectAgentReportProvenanceKeys.healthBand: reportHealthBand,
                 ProjectAgentReportProvenanceKeys.healthRationale:

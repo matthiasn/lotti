@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 /// One mote of dust at a fixed place in the tunnel.
@@ -52,7 +53,7 @@ double tunnelAurora(double angle, double z) {
 /// The time tracked in one category. Null is time without one that shows.
 typedef TunnelTime = ({TunnelCurrent? category, int seconds});
 
-/// Everything about a year that does not change while travelling: where each
+/// Everything about the years that have been read that does not change while travelling: where each
 /// current runs, where each moment floats, the dust and the month starts.
 /// Built once per [TunnelYear]; the painter and the card layer read it every
 /// frame.
@@ -70,8 +71,17 @@ class TunnelScene {
   /// Newest first.
   late final List<TunnelPlacedMoment> moments;
 
+  /// Those of [moments] a frame has to look at with the camera at [cameraZ].
+  List<TunnelPlacedMoment> momentsInSight(TunnelDepths depths, double cameraZ) {
+    final (from, to) = tunnelMomentsInSight(moments, depths, cameraZ);
+    return moments.sublist(from, to);
+  }
+
   /// The first day of each month inside the year, as weeks back from now.
   late final List<({double tau, DateTime date})> monthStarts;
+
+  /// Where its years begin and end; see [tunnelYearEdges].
+  late final List<double> yearEdges = tunnelYearEdges(year);
 
   late final Map<String, TunnelCurrent> _categories = {
     for (final category in year.categories) category.id: category,

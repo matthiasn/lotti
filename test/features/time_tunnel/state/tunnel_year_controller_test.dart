@@ -11,6 +11,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
@@ -53,6 +54,9 @@ void main() {
     when(
       () => repository.load(any()),
     ).thenAnswer((_) async => penguinTunnelSources());
+    when(
+      () => repository.life(any()),
+    ).thenAnswer((_) async => const (first: null, years: <int>[]));
     when(() => repository.setMark(any(), any())).thenAnswer((_) async => true);
     logging = MockLoggingService();
     goals = _MockGoals();
@@ -690,5 +694,195 @@ void main() {
     expect(name(TunnelFilterKind.project, 'waddle'), 'Project Waddle');
     expect(name(TunnelFilterKind.category, 'colony'), 'Colony');
     expect(name(TunnelFilterKind.category, 'waddle'), isNull);
+  });
+
+  group('older years', () {
+    final asked = <int>[];
+
+    /// Three years and a bit, each with one event of its own.
+    TunnelSources yearOf(int back) => TunnelSources(
+      now: penguinTunnelNow.subtract(Duration(days: 364 * back)),
+      events: [
+        TunnelEventSource(
+          id: 'event-$back',
+          at: penguinTunnelNow.subtract(Duration(days: 364 * back + 30)),
+          title: 'Event $back',
+        ),
+      ],
+      marks: {if (back == 1) 'event-1': TunnelMark.quiet},
+    );
+
+    setUp(() {
+      asked.clear();
+      when(() => repository.life(any())).thenAnswer(
+        (_) async => (
+          first: penguinTunnelNow.subtract(const Duration(days: 1200)),
+          years: const [2026, 2025, 2024, 2023],
+        ),
+      );
+      when(
+        () => repository.load(any(), yearsBack: any(named: 'yearsBack')),
+      ).thenAnswer((call) async {
+        final back = call.namedArguments[#yearsBack] as int;
+        asked.add(back);
+        return yearOf(back);
+      });
+    });
+
+    TunnelYear shown() => container.read(tunnelYearControllerProvider).value!;
+    TunnelYearController controller() =>
+        container.read(tunnelYearControllerProvider.notifier);
+
+    test('are read once they are asked for, and no further', () async {
+      final year = await load();
+      expect(year.weeks, hasLength(52));
+      expect(year.hasOlder, isTrue);
+      expect(year.lifeYears, [2026, 2025, 2024, 2023]);
+      expect(asked, [0]);
+
+      await controller().reach(52);
+      expect(asked, [0]);
+      await controller().reach(60);
+      expect(asked, [0, 1]);
+      expect(shown().weeks, hasLength(104));
+      expect({for (final it in shown().moments) it.id}, {'event-0', 'event-1'});
+
+      // To the first entry, and not beyond it.
+      await controller().reach(999);
+      expect(asked, [0, 1, 2, 3]);
+      expect(shown().weeks, hasLength(173));
+      expect(shown().hasOlder, isFalse);
+      await controller().reach(9999);
+      expect(asked, [0, 1, 2, 3]);
+      verify(() => goals.read(any(), any())).called(4);
+    });
+
+    test('are each read once, however often they are asked for', () async {
+      await load();
+      await Future.wait([
+        controller().reach(60),
+        controller().reach(80),
+        controller().reach(120),
+      ]);
+      expect(asked, [0, 1, 2]);
+      expect(shown().weeks, hasLength(156));
+    });
+
+    test('end the tunnel where one cannot be read, which is logged', () async {
+      await load();
+      when(() => repository.load(any(), yearsBack: 2)).thenAnswer((_) async {
+        asked.add(2);
+        throw StateError('damaged');
+      });
+      await controller().reach(999);
+      expect(asked, [0, 1, 2]);
+      expect(shown().weeks, hasLength(104));
+      expect(shown().hasOlder, isFalse);
+      expect(shown().lifeYears, [2026, 2025, 2024]);
+      verify(
+        () => logging.captureException(
+          any<Object>(),
+          domain: 'TIME_TUNNEL',
+          subDomain: 'reach',
+          stackTrace: any<StackTrace?>(named: 'stackTrace'),
+        ),
+      ).called(1);
+      // Not tried again on this visit.
+      await controller().reach(9999);
+      expect(asked, [0, 1, 2]);
+    });
+
+    test('that arrive after the screen has closed change nothing', () async {
+      await load();
+      final reading = Completer<TunnelSources>();
+      when(
+        () => repository.load(any(), yearsBack: 1),
+      ).thenAnswer((_) => reading.future);
+      final reached = controller().reach(60);
+      container.dispose();
+      reading.complete(yearOf(1));
+      await reached;
+      verifyNever(() => repository.load(any(), yearsBack: 2));
+    });
+
+    test('take a mark, and give it back when it is not saved', () async {
+      await load();
+      await controller().reach(60);
+      expect(moment('event-1').mark, TunnelMark.quiet);
+      when(
+        () => repository.setMark('event-1', TunnelMark.mattered),
+      ).thenAnswer((_) async => false);
+      final saved = controller().setMark('event-1', TunnelMark.mattered);
+      expect(moment('event-1').mark, TunnelMark.mattered);
+      expect(await saved, isFalse);
+      expect(moment('event-1').mark, TunnelMark.quiet);
+    });
+
+    test('are lit by another goal together with the last one', () async {
+      await load();
+      await controller().reach(60);
+      when(() => goals.read('run', any())).thenAnswer((call) async {
+        final now = call.positionalArguments[1] as DateTime;
+        return (
+          goal: const TunnelGoal(id: 'run', title: 'Run'),
+          byDay: {now.subtract(const Duration(days: 3)): 1},
+        );
+      });
+      unawaited(container.read(tunnelGoalProvider.notifier).pick('run'));
+      await pumpEventQueue();
+      expect(shown().goal.id, 'run');
+      expect(shown().weeks[0].goalValue, isNotNull);
+      expect(shown().weeks[52].goalValue, isNotNull);
+      expect(shown().weeks[1].goalValue, isNull);
+    });
+
+    test('keep their light when it changes while one is read', () async {
+      await load();
+      final reading = Completer<TunnelSources>();
+      when(
+        () => repository.load(any(), yearsBack: 1),
+      ).thenAnswer((_) => reading.future);
+      final reached = controller().reach(60);
+      when(() => goals.read('run', any())).thenAnswer(
+        (call) async => (
+          goal: const TunnelGoal(id: 'run', title: 'Run'),
+          byDay: {
+            (call.positionalArguments[1] as DateTime).subtract(
+              const Duration(days: 3),
+            ): 1,
+          },
+        ),
+      );
+      unawaited(container.read(tunnelGoalProvider.notifier).pick('run'));
+      await pumpEventQueue();
+      reading.complete(yearOf(1));
+      await reached;
+      expect(shown().goal.id, 'run');
+      expect(shown().weeks[52].goalValue, isNotNull);
+    });
+
+    test(
+      'leave the last one as it is, for the view that shows no more',
+      () async {
+        expect(controller().lastYear, isNull);
+        await load();
+        await controller().reach(60);
+        final last = controller().lastYear!;
+        expect(last.weeks, hasLength(52));
+        expect([for (final it in last.moments) it.id], ['event-0']);
+      },
+    );
+
+    test('hold quiet memories that speak only when asked to', () async {
+      await load();
+      await controller().reach(60);
+      expect(moment('event-1').staysLight, isTrue);
+      controller().showQuiet(value: true);
+      expect(moment('event-1').staysLight, isFalse);
+      expect(moment('event-1').isQuiet, isTrue);
+      controller().showQuiet(value: false);
+      expect(moment('event-1').staysLight, isTrue);
+      expect(asked, [0, 1]);
+    });
   });
 }

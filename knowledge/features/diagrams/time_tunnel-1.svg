@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 424 612" width="424" height="612" role="img" aria-labelledby="time-tunnel-1-title time-tunnel-1-desc" data-source-hash="87c028540242039e">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 424 612" width="424" height="612" role="img" aria-labelledby="time-tunnel-1-title time-tunnel-1-desc" data-source-hash="549efac993dd307f">
 <title id="time-tunnel-1-title">From the databases to the screen</title>
-<desc id="time-tunnel-1-desc">Flowchart covering JournalDb, TimeTunnelRepository.load, Agent database, TunnelSources, buildTunnelYear, TunnelYear and more.</desc>
+<desc id="time-tunnel-1-desc">Flowchart covering JournalDb, TimeTunnelRepository.load, Agent database, TunnelSources, buildTunnelYears, TunnelYear and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -96,7 +96,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <rect class="node" x="33" y="108" width="212" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="139" y="132.3" text-anchor="middle">TimeTunnelRepository.</text><text class="name mono" style="font-size:13px" x="139" y="151.3" text-anchor="middle">load</text>
 <rect class="node store" x="184" y="24" width="144" height="40" rx="6"/><line class="edge" x1="184" y1="30" x2="328" y2="30" style="stroke-width:1"/><text class="name" x="256" y="47.8" text-anchor="middle">Agent database</text>
 <rect class="node" x="67" y="212" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="139" y="235.8" text-anchor="middle">TunnelSources</text>
-<rect class="node" x="57" y="296" width="164" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="139" y="319.8" text-anchor="middle">buildTunnelYear</text>
+<rect class="node" x="53" y="296" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="139" y="319.8" text-anchor="middle">buildTunnelYears</text>
 <rect class="node" x="79" y="380" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="139" y="403.8" text-anchor="middle">TunnelYear</text>
 <rect class="node" x="75" y="464" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="139" y="487.8" text-anchor="middle">TunnelScene</text>
 <rect class="node" x="24" y="548" width="188" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="118" y="571.8" text-anchor="middle">TunnelLightPainter</text>

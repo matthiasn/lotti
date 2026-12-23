@@ -8,6 +8,7 @@ import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/event_agent_context_builder.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -178,6 +179,17 @@ void main() {
       expect(prompt, isNot(contains('## Your Personality')));
     });
 
+    test('asks for the episode, from the record alone', () {
+      final prompt = builder.buildSystemPrompt(
+        version: null,
+        soulVersion: null,
+      );
+
+      expect(prompt, contains('## Episode'));
+      expect(prompt, contains(episodeRules));
+      expect(prompt, contains('Never guess or hint at a place from a photo'));
+    });
+
     test('allows a duration only from a named day, trusted photo times and '
         'what the user says', () {
       final prompt = builder.buildSystemPrompt(
@@ -276,6 +288,7 @@ void main() {
         observations: [observation],
         linkedEntriesContext: '### Photos (3)\n- toast on the rooftop',
         triggerTokens: {'event-001', 'img-1'},
+        tookPlace: true,
       );
 
       expect(message, contains("**Title**: Maya's 30th"));
@@ -312,6 +325,7 @@ void main() {
         observations: const [],
         linkedEntriesContext: '',
         triggerTokens: const {},
+        tookPlace: true,
       );
 
       expect(message, contains('- **Language**: de (German)'));
@@ -324,6 +338,7 @@ void main() {
         observations: const [],
         linkedEntriesContext: '',
         triggerTokens: const {},
+        tookPlace: true,
       );
       final event = eventEntity();
 
@@ -344,6 +359,26 @@ void main() {
       expect(EventAgentContextBuilder.eventLanguageLine(null), 'not set');
     });
 
+    test('ends with the episode when there is something to tell', () {
+      String prompt({
+        String? note,
+        String linked = '',
+        bool tookPlace = true,
+      }) => builder.buildUserMessage(
+        eventEntity: eventEntity(note: note),
+        lastReport: null,
+        observations: const [],
+        linkedEntriesContext: linked,
+        triggerTokens: const {'img-1'},
+        tookPlace: tookPlace,
+      );
+      final asks = endsWith('Pass `episode` with this recap.\n');
+      expect(prompt(note: 'A night.'), asks);
+      expect(prompt(linked: '### Photos (1)'), asks);
+      expect(prompt(), isNot(asks));
+      expect(prompt(note: 'Bring boots.', tookPlace: false), isNot(asks));
+    });
+
     test('omits empty sections', () {
       final message = builder.buildUserMessage(
         eventEntity: eventEntity(),
@@ -351,6 +386,7 @@ void main() {
         observations: const [],
         linkedEntriesContext: '',
         triggerTokens: const {},
+        tookPlace: true,
       );
 
       expect(message, isNot(contains('## Linked Entries')));
@@ -368,6 +404,7 @@ void main() {
         observations: const [],
         linkedEntriesContext: '',
         triggerTokens: const {},
+        tookPlace: true,
       );
 
       expect(message, contains('Event entity: note-x'));

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
@@ -33,6 +34,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_year_labels.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -1494,11 +1496,11 @@ void main() {
     late List<String> planned;
 
     /// The page over the real controller, which is what narrows the year.
-    Widget app(Widget page) => UncontrolledProviderScope(
+    Widget app(Widget page, {bool still = false}) => UncontrolledProviderScope(
       container: providers,
       child: makeTestableWidget2(
         page,
-        mediaQueryData: const MediaQueryData(size: _phone),
+        mediaQueryData: MediaQueryData(size: _phone, disableAnimations: still),
       ),
     );
 
@@ -1512,6 +1514,9 @@ void main() {
       when(() => repository.load(any())).thenAnswer(
         (_) async => penguinTunnelSources(checkIns: penguinCheckIns()),
       );
+      when(
+        () => repository.life(any()),
+      ).thenAnswer((_) async => const (first: null, years: <int>[]));
       when(() => repository.loadDay(any())).thenAnswer((_) async => const []);
       final goals = _MockGoals();
       when(() => goals.read(any(), any())).thenAnswer(
@@ -1576,6 +1581,232 @@ void main() {
       );
       expect(event.tau, greaterThan(5));
       expect(cards.motion.tau, closeTo(event.tau, 0.5));
+    });
+
+    /// A life of four years: each with an event a month before its end, and one
+    /// that is kept quiet.
+    void livedLonger({List<int> fails = const []}) {
+      when(() => year.life(any())).thenAnswer(
+        (_) async => (
+          first: penguinTunnelNow.subtract(const Duration(days: 1400)),
+          years: const [2026, 2025, 2024, 2023],
+        ),
+      );
+      for (final back in [1, 2, 3]) {
+        when(() => year.load(any(), yearsBack: back)).thenAnswer((_) async {
+          if (fails.contains(back)) throw StateError('damaged');
+          final end = penguinTunnelNow.subtract(Duration(days: 364 * back));
+          return TunnelSources(
+            now: end,
+            events: [
+              for (final (id, days) in [('choir', 30), ('quiet', 60)])
+                TunnelEventSource(
+                  id: '$id-$back',
+                  at: end.subtract(Duration(days: days)),
+                  title: '$id $back',
+                ),
+            ],
+            marks: {'quiet-$back': TunnelMark.quiet},
+          );
+        });
+      }
+    }
+
+    testWidgets('that was before the last one is read half a year ahead', (
+      tester,
+    ) async {
+      livedLonger();
+      await show(tester, tunnel());
+      final motion = layer(tester).motion;
+      expect(find.byType(TunnelYearLabels), findsOneWidget);
+      motion.jumpToWeek(25);
+      await tester.pumpAndSettle();
+      verifyNever(() => year.load(any(), yearsBack: 1));
+
+      motion.jumpToWeek(27);
+      final z = motion.cameraZ;
+      await tester.pumpAndSettle();
+      // All that the next strip shows, and the traveller stays where they are.
+      verify(() => year.load(any(), yearsBack: 1)).called(1);
+      verifyNever(() => year.load(any(), yearsBack: 3));
+      expect(motion.tau, 27);
+      expect(motion.cameraZ, closeTo(z, 1e-9));
+      expect(memories(tester), contains('choir-1'));
+      motion.jumpToWeek(58);
+      await tester.pumpAndSettle();
+      expect(find.text('choir 1'), findsWidgets);
+    });
+
+    testWidgets('has no labels of others while there is only the last', (
+      tester,
+    ) async {
+      await show(tester, tunnel());
+      expect(find.byType(TunnelYearLabels), findsNothing);
+    });
+
+    testWidgets('is gone to with its label, and played on its own', (
+      tester,
+    ) async {
+      livedLonger();
+      await show(tester, tunnel());
+      final it = layer(tester);
+      await tester.tap(find.text('2024'));
+      await tester.pumpAndSettle();
+      DateTime day() =>
+          layer(tester).scene.year.dayAt(layer(tester).motion.tau);
+      expect(day(), DateTime(2024, 12, 31));
+      verifyNever(() => year.load(any(), yearsBack: 3));
+
+      // It ends in its own year, and comes back to where that begins.
+      await tester.tap(find.bySemanticsLabel('Play my year'));
+      await tester.pump();
+      var oldest = 0.0;
+      for (var i = 0; i < 1200; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        oldest = math.max(oldest, it.motion.tau);
+        if (i > 10 && !it.motion.isRiding) break;
+      }
+      await tester.pumpAndSettle();
+      expect(it.motion.isRiding, isFalse);
+      expect(oldest, greaterThan(105));
+      expect(oldest, lessThan(it.motion.year.far));
+      expect(day(), DateTime(2024, 12, 31));
+
+      await tester.tap(find.text('2026'));
+      await tester.pumpAndSettle();
+      expect(it.motion.tau, 0);
+    });
+
+    testWidgets('opens at an event of long ago', (tester) async {
+      livedLonger();
+      await show(
+        tester,
+        tunnel(view: (filter: null, eventId: 'choir-3', month: null)),
+      );
+      await tester.pumpAndSettle();
+      final it = layer(tester);
+      final event = it.scene.moments.singleWhere(
+        (placed) => placed.moment.id == 'choir-3',
+      );
+      expect(event.tau, greaterThan(156));
+      expect(it.motion.tau, closeTo(event.tau, 0.5));
+      expect(find.text('choir 3'), findsWidgets);
+    });
+
+    testWidgets('that looks for an event it cannot find opens at now', (
+      tester,
+    ) async {
+      livedLonger(fails: [2]);
+      await show(
+        tester,
+        tunnel(view: (filter: null, eventId: 'choir-3', month: null)),
+      );
+      await tester.pumpAndSettle();
+      expect(layer(tester).motion.tau, 0);
+      expect(layer(tester).scene.weekCount, 104);
+      // Out of the dark again.
+      await tester.tap(find.bySemanticsLabel('Play my year'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(layer(tester).motion.isRiding, isTrue);
+      await tester.tapAt(const Offset(195, 60));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('is not left in the dark when it is asked for something else '
+        'on the way', (tester) async {
+      livedLonger();
+      final older = Completer<TunnelSources>();
+      when(
+        () => year.load(any(), yearsBack: 1),
+      ).thenAnswer((_) => older.future);
+      // Nothing came of it in the last year.
+      await show(
+        tester,
+        tunnel(view: narrowed(TunnelFilterKind.project, 'long-ago')),
+      );
+      await tester.pumpWidget(app(tunnel()));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final motion = layer(tester).motion;
+      await tester.tap(find.bySemanticsLabel('Play my year'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(motion.isRiding, isTrue);
+      motion.stop();
+
+      // Through the dark and out of it works again.
+      older.complete(
+        TunnelSources(
+          now: penguinTunnelNow.subtract(const Duration(days: 364)),
+        ),
+      );
+      motion.jumpToWeek(20);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Today'));
+      await tester.pumpAndSettle();
+      expect(motion.tau, 0);
+    });
+
+    testWidgets('is walked on into years that are not read yet', (
+      tester,
+    ) async {
+      livedLonger();
+      when(
+        () => year.load(any()),
+      ).thenAnswer((_) async => TunnelSources(now: penguinTunnelNow));
+      tester.view
+        ..physicalSize = _phone
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app(tunnel(), still: true));
+      await tester.pumpAndSettle();
+      // The last year has none at all, so the one before is there already.
+      final next = find.bySemanticsLabel('Next memory');
+      final walked = <String>[];
+      for (var i = 0; i < 3; i++) {
+        final stop = layer(tester).motion.nextStop!;
+        walked.add(stop.moment.id);
+        await tester.tap(next);
+        await tester.pumpAndSettle();
+        expect(layer(tester).motion.tau, closeTo(stop.tau, 0.5));
+      }
+      expect(walked, ['choir-1', 'choir-2', 'choir-3']);
+    });
+
+    testWidgets('shows quiet memories for as long as it is open', (
+      tester,
+    ) async {
+      livedLonger();
+      await show(tester, tunnel());
+      final button = find.byKey(const ValueKey('timeTunnelShowQuiet'));
+      // Nothing is quiet in what has been read.
+      expect(button, findsNothing);
+      await tester.tap(find.text('2025'));
+      await tester.pumpAndSettle();
+      layer(tester).motion.jumpToWeek(60.2);
+      await tester.pumpAndSettle();
+      expect(find.text('quiet 1'), findsNothing);
+
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('quiet 1'), findsWidgets);
+      expect(layer(tester).motion.tau, 60.2);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('quiet 1'), findsNothing);
+
+      // The next visit starts without them, also while the year is still held.
+      await tester.tap(button);
+      final held = providers.listen(tunnelYearControllerProvider, (_, _) {});
+      await tester.pumpWidget(app(const SizedBox()));
+      await tester.pumpWidget(app(tunnel()));
+      await tester.pumpAndSettle();
+      expect(
+        layer(tester).scene.moments
+            .singleWhere((it) => it.moment.id == 'quiet-1')
+            .isPoint,
+        isTrue,
+      );
+      held.close();
     });
 
     testWidgets('of a project opens where something last came of it, and holds '

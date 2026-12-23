@@ -360,7 +360,7 @@ void main() {
         expect(_current(year, 'big').color, _blue);
       });
 
-      test('is open on the far side when it began before the year', () {
+      test('begins when it did, also before the year', () {
         final year = _build(
           projects: [
             _project('old', createdAt: DateTime(2024, 3)),
@@ -371,7 +371,7 @@ void main() {
             ),
           ],
         );
-        expect(_current(year, 'old').start, isNull);
+        expect(_current(year, 'old').start, DateTime(2024, 3));
         expect(_current(year, 'old').end, isNull);
         expect(_current(year, 'new').start, DateTime(2026, 9));
         expect(_current(year, 'new').end, DateTime(2026, 11));
@@ -976,7 +976,7 @@ void main() {
         expect(
           [
             for (final current in year.currents)
-              if (current.isFaint) current.id,
+              if (current.yearLight.single < 1) current.id,
           ],
           ['c1', 'c0'],
         );

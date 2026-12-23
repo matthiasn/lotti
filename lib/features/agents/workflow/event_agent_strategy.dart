@@ -10,6 +10,7 @@ import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
 import 'package:lotti/features/agents/workflow/agent_message_recording.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/agents/workflow/agent_tool_arg_parsing.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/event_duration_evidence.dart';
 import 'package:lotti/features/agents/workflow/event_people_directory.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
@@ -19,7 +20,8 @@ import 'package:openai_dart/openai_dart.dart';
 /// [ConversationStrategy] implementation for the Event Agent.
 ///
 /// Five tools are handled immediately and locally:
-/// - `update_report` — accumulates the event recap (oneLiner / tldr / content).
+/// - `update_report` — accumulates the event recap (oneLiner / tldr /
+///   content, and the episode).
 /// - `record_observations` — accumulates private observation notes.
 /// - `list_people` and `list_event_people` — answer from the
 ///   [EventPeopleDirectory] [loadPeople] reads, once per wake: everyone the
@@ -65,7 +67,17 @@ class EventAgentStrategy extends ConversationStrategy
     required this.hasPendingNote,
     required this.loadFollowUpTitles,
     required this.loadDurationEvidence,
+    required this.tookPlace,
+    required this.hadEpisode,
   });
+
+  /// Whether the event has started and was not called off. One that has not
+  /// is no episode yet, whatever the model wrote.
+  final bool tookPlace;
+
+  /// Whether the recap before this wake had an episode. The model is asked
+  /// once more when the new one lost it.
+  final bool hadEpisode;
 
   /// Reads what a suggested event time is checked against, each time one is
   /// made.
@@ -113,6 +125,8 @@ class EventAgentStrategy extends ConversationStrategy
   String? _reportContent;
   String? _reportTldr;
   String? _reportOneLiner;
+  String? _reportEpisode;
+  bool _askedForEpisode = false;
   String? _finalResponse;
   final _observations = <ObservationRecord>[];
   final _deferredItems = <Map<String, dynamic>>[];
@@ -256,6 +270,10 @@ class EventAgentStrategy extends ConversationStrategy
   /// Extracts the one-liner published via `update_report`.
   String? extractReportOneLiner() => _reportOneLiner;
 
+  /// The paragraph the event is remembered by, or null when none was given or
+  /// the event did not take place.
+  String? extractReportEpisode() => _reportEpisode;
+
   /// Returns observations accumulated from `record_observations` calls.
   List<ObservationRecord> extractObservations() =>
       List.unmodifiable(_observations);
@@ -313,11 +331,18 @@ class EventAgentStrategy extends ConversationStrategy
     _reportContent = content;
     _reportTldr = tldr;
     _reportOneLiner = oneLiner;
+    _reportEpisode = tookPlace
+        ? episodeFrom(args[EventAgentReportToolArgs.episode])
+        : null;
 
+    final lostEpisode = hadEpisode && tookPlace && _reportEpisode == null;
     manager.addToolResponse(
       toolCallId: callId,
-      response: 'Recap updated successfully.',
+      response: lostEpisode && !_askedForEpisode
+          ? episodeMissingReply
+          : 'Recap updated successfully.',
     );
+    _askedForEpisode |= lostEpisode;
     await recordToolResultMessage(
       toolName: EventAgentToolNames.updateReport,
     );

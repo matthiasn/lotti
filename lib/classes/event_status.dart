@@ -13,6 +13,18 @@ enum EventStatus {
 }
 
 extension EventStatusX on EventStatus {
+  /// Whether an event with this status counts as one that happened.
+  bool get tookPlace => switch (this) {
+    EventStatus.cancelled ||
+    EventStatus.missed ||
+    EventStatus.postponed => false,
+    EventStatus.tentative ||
+    EventStatus.planned ||
+    EventStatus.ongoing ||
+    EventStatus.completed ||
+    EventStatus.rescheduled => true,
+  };
+
   /// Human-readable, localized status label for UI surfaces.
   String localizedLabel(BuildContext context) => switch (this) {
     EventStatus.tentative => context.messages.eventsStatusTentative,

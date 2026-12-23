@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 464" width="460" height="464" role="img" aria-labelledby="time-tunnel-6-title time-tunnel-6-desc" data-source-hash="1397754d3d663dc4">
-<title id="time-tunnel-6-title">The memory mark</title>
-<desc id="time-tunnel-6-desc">State machine covering Unset, Mattered, Quiet.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 484 584" width="484" height="584" role="img" aria-labelledby="time-tunnel-6-title time-tunnel-6-desc" data-source-hash="350be8b712d3d949">
+<title id="time-tunnel-6-title">Travel</title>
+<desc id="time-tunnel-6-desc">State machine covering Resting, Gliding, Riding, Fading.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,22 +83,27 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="460" height="464" rx="10"/>
-<path class="edge" d="M192,40 L192,84" marker-end="url(#ah)"/>
-<path class="edge" d="M169,124 L169,136 Q169,144 161,144 L158,144 Q150,144 150,152 L150,242" marker-end="url(#ah)"/>
-<path class="edge" d="M200,124 L200,150 Q200,158 208,158 L339,158 Q347,158 347,166 L347,358 Q347,366 339,366 L206,366 Q198,366 198,374 L198,400" marker-end="url(#ah)"/>
-<path class="edge" d="M184,242 L184,124" marker-end="url(#ah)"/>
-<path class="edge" d="M213,400 L213,388 Q213,380 221,380 L354,380 Q362,380 362,372 L362,152 Q362,144 354,144 L223,144 Q215,144 215,136 L215,124" marker-end="url(#ah)"/>
-<path class="edge" d="M150,282 L150,358 Q150,366 158,366 L161,366 Q169,366 169,374 L169,400" marker-end="url(#ah)"/>
-<path class="edge" d="M184,400 L184,282" marker-end="url(#ah)"/>
-<rect class="mask" x="24" y="178" width="120" height="20" rx="3"/><text class="label" x="84" y="191.2" text-anchor="middle">This one mattered</text>
-<rect class="mask" x="241" y="252" width="100" height="20" rx="3"/><text class="label" x="291" y="265.2" text-anchor="middle">Keep this quiet</text>
-<rect class="mask" x="191" y="178" width="64" height="20" rx="3"/><text class="label" x="223" y="191.2" text-anchor="middle">tap again</text>
-<rect class="mask" x="369" y="252" width="64" height="20" rx="3"/><text class="label" x="401" y="265.2" text-anchor="middle">tap again</text>
-<rect class="mask" x="44" y="326" width="100" height="20" rx="3"/><text class="label" x="94" y="339.2" text-anchor="middle">Keep this quiet</text>
-<rect class="mask" x="191" y="326" width="120" height="20" rx="3"/><text class="label" x="251" y="339.2" text-anchor="middle">This one mattered</text>
-<circle class="dot" cx="192" cy="32" r="7"/>
-<rect class="node" x="154" y="84" width="76" height="40" rx="6"/><text class="name" x="192" y="107.8" text-anchor="middle">Unset</text>
-<rect class="node" x="117" y="242" width="100" height="40" rx="6"/><text class="name" x="167" y="265.8" text-anchor="middle">Mattered</text>
-<rect class="node" x="155" y="400" width="72" height="40" rx="6"/><text class="name" x="191" y="423.8" text-anchor="middle">Quiet</text>
+<rect class="bg" x="0" y="0" width="484" height="584" rx="10"/>
+<path class="edge" d="M445,286 L445,326 Q445,334 437,334 L290,334 Q282,334 282,342 L282,354" marker-end="url(#ah)"/>
+<path class="edge" d="M238,354 L238,240 Q238,232 246,232 L339,232 Q347,232 347,224 L347,212" marker-end="url(#ah)"/>
+<path class="edge" d="M368,212 L368,238 Q368,246 360,246 L355,246 Q347,246 347,254 L347,298 Q347,306 339,306 L261,306 Q253,306 253,314 L253,354" marker-end="url(#ah)"/>
+<path class="edge" d="M389,212 L389,224 Q389,232 397,232 L404,232 Q412,232 412,240 L412,312 Q412,320 404,320 L276,320 Q268,320 268,328 L268,354" marker-end="url(#ah)"/>
+<path class="edge" d="M224,354 L224,314 Q224,306 216,306 L183,306 Q175,306 175,298 L175,64" marker-end="url(#ah)"/>
+<path class="edge" d="M155,64 L155,83.5 Q155,84 154.5,84 L154.5,84 Q154,84 154,84.5 L154,486 Q154,494 162,494 L209,494 Q217,494 217,502 L217,518" marker-end="url(#ah)"/>
+<path class="edge" d="M238,394 L238,518" marker-end="url(#ah)"/>
+<path class="edge" d="M259,518 L259,418.5 Q259,414 263.5,414 L263.5,414 Q268,414 268,409.5 L268,394" marker-end="url(#ah)"/>
+<path class="edge" d="M195,64 L195,76 Q195,84 203,84 L360,84 Q368,84 368,92 L368,172" marker-end="url(#ah)"/>
+<rect class="mask" x="196" y="266" width="36" height="20" rx="3"/><text class="label" x="214" y="279.2" text-anchor="middle">flick</text>
+<rect class="mask" x="253" y="266" width="88" height="20" rx="3"/><text class="label" x="297" y="279.2" text-anchor="middle">on a memory</text>
+<rect class="mask" x="362" y="266" width="44" height="20" rx="3"/><text class="label" x="384" y="279.2" text-anchor="middle">touch</text>
+<rect class="mask" x="182" y="182" width="120" height="20" rx="3"/><text class="label" x="242" y="195.2" text-anchor="middle">play, from here on</text>
+<rect class="mask" x="24" y="266" width="124" height="20" rx="3"/><text class="label" x="86" y="279.2" text-anchor="middle">rests on the oldest</text>
+<rect class="mask" x="184" y="446" width="48" height="20" rx="3"/><text class="label" x="208" y="459.2" text-anchor="middle">Today</text>
+<rect class="mask" x="266" y="438" width="132" height="36" rx="3"/><text class="label" x="332" y="451.2" text-anchor="middle">at now, or the year's</text><text class="label" x="332" y="467.2" text-anchor="middle">last day</text>
+<rect class="mask" x="375" y="108" width="84" height="20" rx="3"/><text class="label" x="417" y="121.2" text-anchor="middle">touch or key</text>
+<circle class="dot" cx="445" cy="278" r="7"/>
+<rect class="node" x="209" y="354" width="88" height="40" rx="6"/><text class="name" x="253" y="377.8" text-anchor="middle">Resting</text>
+<rect class="node" x="326" y="172" width="84" height="40" rx="6"/><text class="name" x="368" y="195.8" text-anchor="middle">Gliding</text>
+<rect class="node" x="135" y="24" width="80" height="40" rx="6"/><text class="name" x="175" y="47.8" text-anchor="middle">Riding</text>
+<rect class="node" x="196" y="518" width="84" height="40" rx="6"/><text class="name" x="238" y="541.8" text-anchor="middle">Fading</text>
 </svg>

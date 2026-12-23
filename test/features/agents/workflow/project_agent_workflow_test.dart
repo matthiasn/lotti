@@ -178,6 +178,7 @@ void main() {
                     'health_band': 'on_track',
                     'health_rationale': 'Work is landing.',
                     'health_confidence': 0.8,
+                    'episode': 'It took a week longer than planned.',
                   }),
                 ),
               ),
@@ -649,6 +650,57 @@ void main() {
           expect(
             recorder.sources.single.content['text'],
             'project kickoff note',
+          );
+        },
+      );
+
+      test(
+        'a private entry stays out of a project that is not private',
+        () async {
+          JournalEntity note(String id, {required bool private}) =>
+              JournalEntity.journalEntry(
+                meta: Metadata(
+                  id: id,
+                  createdAt: DateTime(2024, 5),
+                  updatedAt: DateTime(2024, 5),
+                  dateFrom: DateTime(2024, 5),
+                  dateTo: DateTime(2024, 5),
+                  private: private,
+                ),
+                entryText: EntryText(plainText: id),
+              );
+          when(
+            () => mockJournalRepository.getLinkedEntities(linkedTo: projectId),
+          ).thenAnswer(
+            (_) async => [
+              note('open', private: false),
+              note('hidden', private: true),
+            ],
+          );
+
+          Future<List<Object?>> captured(JournalEntity project) async {
+            when(
+              () => mockJournalRepository.getJournalEntityById(projectId),
+            ).thenAnswer((_) async => project);
+            final recorder = _RecordingCaptureService();
+            await buildWorkflow(inputCaptureService: recorder).execute(
+              agentIdentity: testAgentIdentity,
+              runKey: runKey,
+              triggerTokens: {'entity-a'},
+              threadId: threadId,
+            );
+            return [
+              for (final source in recorder.sources) source.content['text'],
+            ];
+          }
+
+          final project = _fakeProjectEntity();
+          expect(await captured(project), ['open']);
+          expect(
+            await captured(
+              project.copyWith(meta: project.meta.copyWith(private: true)),
+            ),
+            unorderedEquals(['open', 'hidden']),
           );
         },
       );
@@ -2415,6 +2467,75 @@ void main() {
           expect(capturedMessage, contains('Waiting for vendor delivery'));
         },
       );
+
+      test('a finished project is told as a whole, and remembered by its '
+          'episode', () async {
+        when(
+          () => mockJournalRepository.getJournalEntityById(projectId),
+        ).thenAnswer(
+          (_) async => JournalEntity.project(
+            meta: Metadata(
+              id: projectId,
+              createdAt: DateTime(2024, 6, 15),
+              updatedAt: DateTime(2024, 6, 15),
+              dateFrom: DateTime(2024, 6, 15),
+              dateTo: DateTime(2024, 6, 15),
+            ),
+            data: ProjectData(
+              title: 'Project Waddle',
+              status: ProjectStatus.completed(
+                id: 'done',
+                createdAt: DateTime(2024, 9, 3),
+                utcOffset: 0,
+              ),
+              dateFrom: DateTime(2024, 6, 15),
+              dateTo: DateTime(2024, 12, 31),
+            ),
+          ),
+        );
+        respondWithReport();
+        final respond = mockConversationRepository.sendMessageDelegate!;
+        String? told;
+        mockConversationRepository.sendMessageDelegate =
+            ({
+              required conversationId,
+              required message,
+              required model,
+              required provider,
+              required inferenceRepo,
+              tools,
+              toolChoice,
+              temperature = 0.7,
+              strategy,
+            }) {
+              told ??= message;
+              return respond(
+                conversationId: conversationId,
+                message: message,
+                model: model,
+                provider: provider,
+                inferenceRepo: inferenceRepo,
+                tools: tools,
+                toolChoice: toolChoice,
+                temperature: temperature,
+                strategy: strategy,
+              );
+            };
+
+        await workflow.execute(
+          agentIdentity: testAgentIdentity,
+          runKey: runKey,
+          triggerTokens: {'entity-a'},
+          threadId: threadId,
+        );
+
+        expect(told, contains('### How it went'));
+        expect(told, contains('**Ended**: Tuesday 2024-09-03'));
+        final report = verify(
+          () => mockSyncService.upsertEntity(captureAny()),
+        ).captured.whereType<AgentReportEntity>().single;
+        expect(report.episode, 'It took a week longer than planned.');
+      });
 
       test(
         'publishes each next step directly without an opaque change set',

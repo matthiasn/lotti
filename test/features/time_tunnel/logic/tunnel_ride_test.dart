@@ -35,6 +35,22 @@ TunnelPlacedMoment _memory(
   color: const Color(0xFFFFFFFF),
 );
 
+/// One that is kept quiet, and shown all the same.
+TunnelPlacedMoment _shown(double tau) => TunnelPlacedMoment(
+  moment: TunnelMoment(
+    id: 'shown',
+    at: DateTime(2026, 8),
+    title: '',
+    cue: '',
+    weight: 3,
+    mark: TunnelMark.quiet,
+    showsQuiet: true,
+  ),
+  tau: tau,
+  anchor: Offset.zero,
+  color: const Color(0xFFFFFFFF),
+);
+
 const _checkIn = TunnelCheckIn(
   kind: TunnelCheckInKind.goal,
   name: 'Ice journal',
@@ -87,6 +103,8 @@ void main() {
       final quiet = _memory('quiet', 10, weight: 5, mark: TunnelMark.quiet);
       expect(land([quiet]), isNull);
       expect(land([quiet, _memory('other', 12)]), 'other');
+      // Nor while it is shown again.
+      expect(land([_shown(10)]), isNull);
     });
 
     test('is never behind the traveller, nor right in front of them', () {
@@ -129,6 +147,41 @@ void main() {
         ]),
         ['event'],
       );
+    });
+
+    test('never are a quiet memory that shows again', () {
+      final quiet = _memory('quiet', 20, mark: TunnelMark.quiet);
+      final shown = _shown(20);
+      expect(quiet.isPoint, isTrue);
+      expect(shown.isPoint, isFalse);
+      expect(
+        [
+          for (final it in tunnelRideStops(
+            [_memory('other', 10), shown],
+            _depths,
+            limit: _limit,
+          ))
+            it.moment.id,
+        ],
+        ['other'],
+      );
+    });
+
+    test('are as many in a year, however many years are behind it', () {
+      final years = TunnelDepths(List.filled(520, 1));
+      final memories = [
+        for (var week = 1.0; week < 52; week += 2) _memory('m$week', week),
+      ];
+      List<String> stops(TunnelDepths depths) => [
+        for (final it in tunnelRideStops(
+          memories,
+          depths,
+          limit: _limit,
+          weeks: 52,
+        ))
+          it.moment.id,
+      ];
+      expect(stops(years), stops(_depths));
     });
 
     test('never are a check-in, whatever it says', () {

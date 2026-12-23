@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 776 424" width="776" height="424" role="img" aria-labelledby="time-tunnel-2-title time-tunnel-2-desc" data-source-hash="c8de2e0b7c1d765a">
-<title id="time-tunnel-2-title">Ways in and back</title>
-<desc id="time-tunnel-2-desc">State machine covering Gone, Scene, Under, Waiting.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 964 292" width="964" height="292" role="img" aria-labelledby="time-tunnel-2-title time-tunnel-2-desc" data-source-hash="2623fd9f50869980">
+<title id="time-tunnel-2-title">Years</title>
+<desc id="time-tunnel-2-desc">State machine covering Whole, Open, Reading.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,27 +83,21 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="776" height="424" rx="10"/>
-<path class="edge" d="M246,128 L246,140 Q246,148 254,148 L336,148 Q344,148 344,156 L344,172" marker-end="url(#ah)"/>
-<path class="edge" d="M351,212 L351,360" marker-end="url(#ah)"/>
-<path class="edge" d="M328,360 L328,334 Q328,326 320,326 L178,326 Q170,326 170,318 L170,64" marker-end="url(#ah)"/>
-<path class="edge" d="M189,64 L189,82 Q189,84 187,84 L187,84 Q185,84 185,86 L185,304 Q185,312 193,312 L332,312 Q340,312 340,320 L340,360" marker-end="url(#ah)"/>
-<path class="edge" d="M374,360 L374,334 Q374,326 382,326 L566,326 Q574,326 574,318 L574,87.5 Q574,84 570.5,84 L570.5,84 Q567,84 567,80.5 L567,64" marker-end="url(#ah)"/>
-<path class="edge" d="M589,64 L589,332 Q589,340 581,340 L394,340 Q386,340 386,348 L386,360" marker-end="url(#ah)"/>
-<path class="edge" d="M363,360 L363,319 Q363,312 370,312 L370,312 Q377,312 377,305 L377,212" marker-end="url(#ah)"/>
-<path class="edge" d="M208,64 L208,76 Q208,84 216,84 L356,84 Q364,84 364,92 L364,172" marker-end="url(#ah)"/>
-<path class="edge" d="M545,64 L545,140 Q545,148 537,148 L392,148 Q384,148 384,156 L384,172" marker-end="url(#ah)"/>
-<rect class="mask" x="213" y="256" width="132" height="36" rx="3"/><text class="label" x="279" y="269.2" text-anchor="middle">tab, or Show in time</text><text class="label" x="279" y="285.2" text-anchor="middle">tunnel</text>
-<rect class="mask" x="24" y="174" width="140" height="36" rx="3"/><text class="label" x="94" y="187.2" text-anchor="middle">original with a page in</text><text class="label" x="94" y="203.2" text-anchor="middle">this tab</text>
-<rect class="mask" x="192" y="182" width="108" height="20" rx="3"/><text class="label" x="246" y="195.2" text-anchor="middle">back, same spot</text>
-<rect class="mask" x="428" y="182" width="140" height="20" rx="3"/><text class="label" x="498" y="195.2" text-anchor="middle">original in another tab</text>
-<rect class="mask" x="596" y="174" width="156" height="36" rx="3"/><text class="label" x="674" y="187.2" text-anchor="middle">back to the tunnel, same</text><text class="label" x="674" y="203.2" text-anchor="middle">spot</text>
-<rect class="mask" x="384" y="264" width="80" height="20" rx="3"/><text class="label" x="424" y="277.2" text-anchor="middle">another tab</text>
-<rect class="mask" x="278" y="108" width="80" height="20" rx="3"/><text class="label" x="318" y="121.2" text-anchor="middle">another tab</text>
-<rect class="mask" x="467" y="108" width="72" height="20" rx="3"/><text class="label" x="503" y="121.2" text-anchor="middle">a third tab</text>
-<circle class="dot" cx="246" cy="120" r="7"/>
-<rect class="node" x="324" y="172" width="80" height="40" rx="6"/><text class="name" x="364" y="195.8" text-anchor="middle">Gone</text>
-<rect class="node" x="317" y="360" width="80" height="40" rx="6"/><text class="name" x="357" y="383.8" text-anchor="middle">Scene</text>
-<rect class="node" x="151" y="24" width="76" height="40" rx="6"/><text class="name" x="189" y="47.8" text-anchor="middle">Under</text>
-<rect class="node" x="523" y="24" width="88" height="40" rx="6"/><text class="name" x="567" y="47.8" text-anchor="middle">Waiting</text>
+<rect class="bg" x="0" y="0" width="964" height="292" rx="10"/>
+<path class="edge" d="M120,64 L120,104 Q120,112 128,112 L605,112 Q613,112 613,120 L613,196 Q613,204 621,204 L743,204 Q751,204 751,212 L751,228" marker-end="url(#ah)"/>
+<path class="edge" d="M114,64 L114,196 Q114,204 122,204 L252,204 Q260,204 260,212 L260,228" marker-end="url(#ah)"/>
+<path class="edge" d="M277,228 L277,205 Q277,204 278,204 L278,204 Q279,204 279,203 L279,64" marker-end="url(#ah)"/>
+<path class="edge" d="M298,64 L298,82 Q298,84 296,84 L296,84 Q294,84 294,86 L294,228" marker-end="url(#ah)"/>
+<path class="edge" d="M316,64 L316,90 Q316,98 324,98 L766,98 Q774,98 774,106 L774,202 Q774,204 772,204 L772,204 Q770,204 770,206 L770,228" marker-end="url(#ah)"/>
+<path class="edge" d="M335,64 L335,76 Q335,84 343,84 L781,84 Q789,84 789,92 L789,228" marker-end="url(#ah)"/>
+<rect class="mask" x="463" y="140" width="144" height="36" rx="3"/><text class="label" x="535" y="153.2" text-anchor="middle">nothing before the last</text><text class="label" x="535" y="169.2" text-anchor="middle">year</text>
+<rect class="mask" x="24" y="148" width="84" height="20" rx="3"/><text class="label" x="66" y="161.2" text-anchor="middle">older entries</text>
+<rect class="mask" x="129" y="132" width="144" height="52" rx="3"/><text class="label" x="201" y="145.2" text-anchor="middle">traveller half a year</text><text class="label" x="201" y="161.2" text-anchor="middle">from the end, or a year</text><text class="label" x="201" y="177.2" text-anchor="middle">tapped</text>
+<rect class="mask" x="301" y="148" width="148" height="20" rx="3"/><text class="label" x="375" y="161.2" text-anchor="middle">read, and more to come</text>
+<rect class="mask" x="628" y="140" width="140" height="36" rx="3"/><text class="label" x="698" y="153.2" text-anchor="middle">read down to the first</text><text class="label" x="698" y="169.2" text-anchor="middle">entry</text>
+<rect class="mask" x="796" y="140" width="144" height="36" rx="3"/><text class="label" x="868" y="153.2" text-anchor="middle">could not be read, until</text><text class="label" x="868" y="169.2" text-anchor="middle">the next visit</text>
+<circle class="dot" cx="117" cy="56" r="7"/>
+<rect class="node" x="732" y="228" width="76" height="40" rx="6"/><text class="name" x="770" y="251.8" text-anchor="middle">Whole</text>
+<rect class="node" x="243" y="228" width="68" height="40" rx="6"/><text class="name" x="277" y="251.8" text-anchor="middle">Open</text>
+<rect class="node" x="261" y="24" width="92" height="40" rx="6"/><text class="name" x="307" y="47.8" text-anchor="middle">Reading</text>
 </svg>

@@ -5,6 +5,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/agents/tools/event_language_handler.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/event_agent_strategy.dart';
 import 'package:lotti/features/agents/workflow/event_duration_evidence.dart';
 import 'package:lotti/features/agents/workflow/event_people_directory.dart';
@@ -126,6 +127,8 @@ void main() {
       hasPendingNote: () => hasPendingNote(),
       loadFollowUpTitles: () => loadFollowUpTitles(),
       loadDurationEvidence: () => loadDurationEvidence(),
+      tookPlace: true,
+      hadEpisode: false,
     );
   });
 
@@ -180,6 +183,88 @@ void main() {
           response: 'Recap updated successfully.',
         ),
       ).called(1);
+    });
+
+    test('keeps the episode, and takes a recap without one', () async {
+      Future<void> publish(Map<String, Object?> more) =>
+          strategy.processToolCalls(
+            toolCalls: [
+              _makeToolCall(
+                name: EventAgentToolNames.updateReport,
+                args: {'oneLiner': 'a', 'tldr': 'b', 'content': 'c', ...more},
+              ),
+            ],
+            manager: mockManager,
+          );
+
+      await publish({'episode': ' A Saturday in March,\nin the wrong boots. '});
+      expect(
+        strategy.extractReportEpisode(),
+        'A Saturday in March, in the wrong boots.',
+      );
+      // The last call of a wake is the one that counts.
+      await publish(const {});
+      expect(strategy.extractReportContent(), 'c');
+      expect(strategy.extractReportEpisode(), isNull);
+    });
+
+    EventAgentStrategy telling({
+      required bool tookPlace,
+      required bool hadEpisode,
+    }) => EventAgentStrategy(
+      domainLogger: mockDomainLogger,
+      syncService: mockSyncService,
+      agentId: _agentId,
+      threadId: _threadId,
+      runKey: _runKey,
+      loadPeople: () => loadPeople(),
+      setLanguage: (code) => setLanguage(code),
+      hasPendingNote: () => hasPendingNote(),
+      loadFollowUpTitles: () => loadFollowUpTitles(),
+      loadDurationEvidence: () => loadDurationEvidence(),
+      tookPlace: tookPlace,
+      hadEpisode: hadEpisode,
+    );
+
+    Future<void> report(EventAgentStrategy strategy, [String? episode]) =>
+        strategy.processToolCalls(
+          toolCalls: [
+            _makeToolCall(
+              name: EventAgentToolNames.updateReport,
+              args: {
+                'oneLiner': 'a',
+                'tldr': 'b',
+                'content': 'c',
+                'episode': ?episode,
+              },
+            ),
+          ],
+          manager: mockManager,
+        );
+
+    List<String> answers() => verify(
+      () => mockManager.addToolResponse(
+        toolCallId: any(named: 'toolCallId'),
+        response: captureAny(named: 'response'),
+      ),
+    ).captured.cast<String>();
+
+    test('asks once for an episode the recap before had', () async {
+      final strategy = telling(tookPlace: true, hadEpisode: true);
+      await report(strategy);
+      await report(strategy);
+      expect(answers(), [episodeMissingReply, 'Recap updated successfully.']);
+      expect(strategy.extractReportContent(), 'c');
+      await report(strategy, 'A Saturday in March.');
+      expect(strategy.extractReportEpisode(), 'A Saturday in March.');
+    });
+
+    test('an event that did not take place has no episode', () async {
+      final strategy = telling(tookPlace: false, hadEpisode: true);
+      await report(strategy, 'A Saturday to come.');
+      expect(answers(), ['Recap updated successfully.']);
+      expect(strategy.extractReportEpisode(), isNull);
+      expect(strategy.extractReportContent(), 'c');
     });
 
     for (final missing in EventAgentReportToolArgs.required) {

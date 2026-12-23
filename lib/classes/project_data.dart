@@ -104,3 +104,17 @@ extension ProjectStatusExtension on ProjectStatus {
     ProjectArchived() => 'Archived',
   };
 }
+
+extension ProjectDataEnd on ProjectData {
+  /// The status that ended the project, or null while it runs. One archived
+  /// straight after it was completed ended when it was completed; one that ran
+  /// on in between ended when it was archived.
+  ProjectStatus? get end => switch (status) {
+    ProjectCompleted() => status,
+    ProjectArchived() => switch (statusHistory.lastOrNull) {
+      final ProjectCompleted completed => completed,
+      _ => status,
+    },
+    _ => null,
+  };
+}

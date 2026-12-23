@@ -193,9 +193,24 @@ void main() {
     test('toward returns the target itself once it has arrived', () {
       final target = TunnelDepths([0.5, 1.5, 1.00001]);
       expect(depths.toward(target, 0.5), same(target));
-      // A year of another length cannot be eased into.
-      final longer = TunnelDepths([1, 1, 1, 1]);
-      expect(depths.toward(longer, 0.5), same(longer));
+      // A shorter year cannot be eased into.
+      final shorter = TunnelDepths([1, 1]);
+      expect(depths.toward(shorter, 0.5), same(shorter));
+    });
+
+    test('toward puts an older year behind without a jump', () {
+      final longer = TunnelDepths([1.5, 1.5, 1, 3, 2]);
+      final next = depths.toward(longer, 0.5);
+      expect(next.weekCount, 5);
+      for (var i = 0; i <= 3; i++) {
+        expect(
+          next.boundaries[i],
+          closeTo((depths.boundaries[i] + longer.boundaries[i]) / 2, 1e-9),
+        );
+      }
+      // What was not there before is as deep as it will be, from the start.
+      expect(next.boundaries[4] - next.boundaries[3], closeTo(3, 1e-9));
+      expect(next.boundaries[5] - next.boundaries[4], closeTo(2, 1e-9));
     });
   });
 

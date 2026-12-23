@@ -853,9 +853,7 @@ class JournalRepository {
   /// Contrast with [getLinkedToEntities], which returns the incoming sources.
   Future<List<JournalEntity>> getLinkedEntities({
     required String linkedTo,
-  }) async {
-    return _journalDb.getLinkedEntities(linkedTo);
-  }
+  }) => _journalDb.getLinkedEntities(linkedTo);
 
   /// [getLinkedEntities] without the private-entry filter: every live,
   /// shown entry [linkedTo] links to. Only for checks that must know an
@@ -865,14 +863,17 @@ class JournalRepository {
     required String linkedTo,
   }) => _journalDb.getLinkedEntitiesIncludingPrivate(linkedTo);
 
+  /// [getLinkedEntitiesIncludingPrivate] for many parents at once.
+  Future<Map<String, List<JournalEntity>>>
+  getBulkLinkedEntitiesIncludingPrivate(Set<String> fromIds) =>
+      _journalDb.getBulkLinkedEntitiesIncludingPrivate(fromIds);
+
   /// The entities each of [fromIds] links *to*, keyed by that id, in one
   /// read — the outgoing direction of [getLinkedEntities] for many parents at
   /// once, so a caller walking several photos' analyses avoids N+1 queries.
   Future<Map<String, List<JournalEntity>>> getBulkLinkedEntities(
     Set<String> fromIds,
-  ) {
-    return _journalDb.getBulkLinkedEntities(fromIds);
-  }
+  ) => _journalDb.getBulkLinkedEntities(fromIds);
 
   /// Everyone on the People page — the live relationships, through the
   /// private-entry filter, so a reader never learns of a private person while
@@ -880,10 +881,8 @@ class JournalRepository {
   Future<List<RelationshipEntry>> getRelationships() =>
       _journalDb.getRelationships();
 
-  /// Returns all JournalImage entries linked to the given task.
-  ///
-  /// This is a convenience method that filters the linked entities
-  /// to only include images, useful for reference image selection.
+  /// Returns all JournalImage entries linked to the given task, such as for
+  /// reference image selection.
   Future<List<JournalImage>> getLinkedImagesForTask(String taskId) async {
     final linkedEntities = await getLinkedEntities(linkedTo: taskId);
     return linkedEntities.whereType<JournalImage>().toList();

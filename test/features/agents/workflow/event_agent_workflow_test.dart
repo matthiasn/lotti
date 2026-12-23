@@ -210,6 +210,7 @@ void main() {
                     'oneLiner': "Maya's 30th, rooftop at dusk.",
                     'tldr': 'A warm rooftop birthday. 🎂',
                     'content': '# The night\nEveryone showed up.',
+                    'episode': 'A Friday in May. The lift was out.',
                   }),
                 ),
               ),
@@ -528,6 +529,36 @@ void main() {
       expect(resolved.reportId, head.reportId);
     });
 
+    for (final (name, change, told) in [
+      ('that took place', (JournalEvent event) => event, true),
+      (
+        'that lies ahead',
+        (JournalEvent event) => event.copyWith(
+          meta: event.meta.copyWith(dateFrom: DateTime(2199)),
+        ),
+        false,
+      ),
+      (
+        'that was called off',
+        (JournalEvent event) => event.copyWith(
+          data: event.data.copyWith(status: EventStatus.cancelled),
+        ),
+        false,
+      ),
+    ]) {
+      test('an event $name ${told ? 'gets its' : 'gets no'} episode', () async {
+        stubReportPublishingRun();
+        when(
+          () => mockJournalRepository.getJournalEntityById(eventId),
+        ).thenAnswer((_) async => change(eventEntity() as JournalEvent));
+        expect((await run()).success, isTrue);
+        final report = verify(
+          () => mockSyncService.upsertEntity(captureAny()),
+        ).captured.whereType<AgentReportEntity>().single;
+        expect(report.episode, told ? isNotNull : isNull);
+      });
+    }
+
     test(
       'persists the recap, updates the head, and clears the content gate',
       () async {
@@ -545,6 +576,7 @@ void main() {
         expect(reports.first.content, '# The night\nEveryone showed up.');
         expect(reports.first.tldr, 'A warm rooftop birthday. 🎂');
         expect(reports.first.oneLiner, "Maya's 30th, rooftop at dusk.");
+        expect(reports.first.episode, 'A Friday in May. The lift was out.');
         // No health band / provenance for events.
         expect(reports.first.provenance, isEmpty);
 

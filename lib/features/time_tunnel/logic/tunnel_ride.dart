@@ -17,8 +17,8 @@ double _depthOf(TunnelPlacedMoment placed, TunnelDepths depths, double limit) =>
     placed.depthIn(depths).clamp(0.0, limit);
 
 /// The memory that travel from [from] to [to] should come to rest on, or
-/// null when none is within [reach] of [to]. Never one behind the traveller, never one
-/// kept quiet, and a finished project only where there is no event.
+/// null when none is within [reach] of [to]. Never one behind the traveller, never
+/// one kept quiet, shown or not, and a finished project only where there is no event.
 TunnelPlacedMoment? tunnelLanding(
   List<TunnelPlacedMoment> moments,
   TunnelDepths depths, {
@@ -31,7 +31,7 @@ TunnelPlacedMoment? tunnelLanding(
   TunnelPlacedMoment? best;
   var bestScore = double.negativeInfinity;
   for (final placed in moments) {
-    if (placed.isPoint) continue;
+    if (placed.isPoint || placed.moment.isQuiet) continue;
     final z = _depthOf(placed, depths, limit);
     if ((z - to).abs() > reach) continue;
     // Well on the way, so a flick is not cut short.
@@ -51,15 +51,18 @@ TunnelPlacedMoment? tunnelLanding(
 /// The memories a ride through the year slows down for, newest first: the
 /// oldest one, those the owner marked as having mattered, then the strongest
 /// of each stretch of the year, so a full year does not bunch up in its last
-/// weeks. Only events.
+/// weeks. Only events, and none that is kept quiet, shown or not. [weeks] is how
+/// long the year is.
 List<TunnelPlacedMoment> tunnelRideStops(
   List<TunnelPlacedMoment> moments,
   TunnelDepths depths, {
   required double limit,
+  double? weeks,
 }) {
   final events = [
     for (final placed in moments)
-      if (placed.moment.isEvent && !placed.isPoint) placed,
+      if (placed.moment.isEvent && !placed.isPoint && !placed.moment.isQuiet)
+        placed,
   ]..sort((a, b) => a.tau.compareTo(b.tau));
   if (events.isEmpty) return const [];
   final ranked = [...events]
@@ -69,7 +72,10 @@ List<TunnelPlacedMoment> tunnelRideStops(
       ).compareTo(tunnelMomentRank(a.moment));
       return byRank != 0 ? byRank : a.tau.compareTo(b.tau);
     });
-  final stretch = math.max(1, depths.weekCount / tunnelMaxRideStops);
+  final stretch = math.max(
+    1,
+    (weeks ?? depths.weekCount) / tunnelMaxRideStops,
+  );
   final seen = <int>{};
   final candidates = [
     events.last,

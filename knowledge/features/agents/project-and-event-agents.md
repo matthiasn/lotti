@@ -64,6 +64,14 @@ sources:
     resource: ../../../lib/features/agents/workflow/event_agent_context_builder.dart
     title: EventAgentContextBuilder — the linked-entries digest, the event's language, the language and note rules
     last_modified: 2026-11-02
+  - id: episode
+    resource: ../../../lib/features/agents/workflow/episode_paragraph.dart
+    title: episodeRules — how both agents write the paragraph
+    last_modified: 2026-12-23
+  - id: episode-facts
+    resource: ../../../lib/features/agents/workflow/project_episode_facts.dart
+    title: ProjectEpisodeFacts — a finished project as a whole
+    last_modified: 2026-12-23
   - id: event-language
     resource: ../../../lib/features/agents/tools/event_language_handler.dart
     title: EventLanguageHandler — fills an empty language from the first voice memo
@@ -590,6 +598,38 @@ Legacy confirmed change-set decisions still use
 `recordConfirmedRecommendations`; newly generated next steps bypass that batch
 confirmation path.
 
+# The episode
+
+Both agents write one paragraph the user reads again years from now: when it
+was, who was along, how long it took, where, and what went wrong on the way
+([ADR 0213](../../../docs/adr/0213-an-episode-is-told-in-one-paragraph.md)). It
+is `AgentReportEntity.episode`, an optional argument of the call that publishes
+the report. The [time tunnel](../time_tunnel.md#what-each-drawn-thing-reads)
+shows it on the opened card; no other page does.
+
+- **`episodeRules`** in `episode_paragraph.dart` is the one text both prompts
+  carry: only what the record says, silence about the rest, no place guessed
+  from a photo, no length from photo times, and the user is "you".
+- **An event** gets it with every recap, in the event's language. The Event
+  Context already has the time, the people and the notes.
+- **A project** gets it once it is completed or archived. `ProjectEpisodeFacts`
+  then adds *How it went* to the project context: its start and end, the time
+  tracked on its tasks (overlaps count once), and up to 40 events linked to
+  those tasks from either side, each with its people and its agent's one-liner.
+  While the project runs nothing is
+  read, and `ProjectAgentStrategy` drops an episode the model wrote anyway.
+- **Nothing private gets in**, unless the project itself is private. That goes for
+  an event, a note, tracked time and a person: an event one of whose people is
+  private is named without its one-liner, which could tell who was there.
+- **A finished project is told anew when one of its events changes**
+  (`_finishedProjectsWithEvent`), or when an event is linked to it or taken off.
+- **An episode that would be lost is asked for once more.** When the last report
+  had one and the new one leaves it out, the tool call is answered with a request
+  to write it again. The second answer stands either way.
+- **An event that lies ahead or was called off** has none.
+- **A report without one is accepted**, and nothing goes back to write the
+  paragraph of an older event: it comes with the agent's next run.
+
 # Event agents
 
 An event agent narrates a first-class Event — a trip, a birthday, a gathering —
@@ -707,7 +747,8 @@ wake stands.
 ## Tools
 
 Immediate local, reusing the task agent's scope-agnostic contract:
-`update_report` (`oneLiner` / `tldr` / `content`), `record_observations` — and
+`update_report` (`oneLiner` / `tldr` / `content`, and the
+[episode](#the-episode)), `record_observations` — and
 three of its own: the reads `list_people` and `list_event_people`, and
 `set_event_language`, which only ever fills an empty field. Deferred, for the
 user to confirm or dismiss:

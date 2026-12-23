@@ -1,6 +1,12 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-23
+* **Update**: [Time tunnel](features/time_tunnel.md) — it goes back to the first
+  entry, a year at a time, with scales of its own for each, and a switch shows
+  the memories that are kept quiet (ADR 0214).
+* **Update**: [Project and event agents](features/agents/project-and-event-agents.md)
+  — an event and a finished project are told in one paragraph, the episode,
+  which the [time tunnel](features/time_tunnel.md) shows (ADR 0213).
 * **Update**: [Time tunnel](features/time_tunnel.md) and
   [Nudges](features/nudges.md) — a month that is over says so once in the banner
   dock, and leads to its last day in the tunnel (ADR 0212).

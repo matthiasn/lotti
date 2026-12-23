@@ -7,6 +7,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/projects_overview_models.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/classes/sync_sequence_payload_type.dart';
@@ -123,6 +124,8 @@ class ProjectRepository {
   /// This includes:
   /// - project IDs that were updated directly
   /// - project IDs linked to any updated task IDs
+  /// - finished projects whose tasks are linked with an updated event: only
+  ///   those are told with their events
   ///
   /// The task lookup relies on the denormalized `project_id` column, so child
   /// entry updates that bubble up to their parent task IDs also mark the owning
@@ -138,7 +141,30 @@ class ProjectRepository {
       _journalDb.getExistingProjectIds(normalized),
       _journalDb.getProjectIdsForTaskIds(normalized),
     ).wait;
-    return {...directProjectIds, ...taskProjectIds};
+    return {
+      ...directProjectIds,
+      ...taskProjectIds,
+      // A link changes who was there, and which task the event belongs to.
+      if (normalized.contains(eventNotification) ||
+          normalized.contains(linkNotification))
+        ...await _finishedProjectsWithEvent(normalized),
+    };
+  }
+
+  /// The finished projects with a task that is linked with an event among
+  /// [ids], from either side.
+  Future<Set<String>> _finishedProjectsWithEvent(Set<String> ids) async {
+    final links = await _journalDb.typedLinksForTaskIds(
+      await _journalDb.getEventIdsAmong(ids),
+      types: {entryLinkTypeDbName(EntryLinkType.basic)},
+    );
+    final projectIds = await _journalDb.getProjectIdsForTaskIds({
+      for (final link in links) ...[link.fromId, link.toId],
+    });
+    return {
+      for (final id in projectIds)
+        if ((await getProjectById(id))?.data.end != null) id,
+    };
   }
 
   /// Returns the grouped overview snapshot used by the top-level projects tab.

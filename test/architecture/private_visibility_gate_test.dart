@@ -88,6 +88,8 @@ const _ungatedDeclarations = <String, String>{
       'id-to-id resolution for project ids the caller holds; no row content',
   'lib/database/database_project_queries.dart:getExistingProjectIds':
       'existence check on project ids the caller holds; no row content',
+  'lib/database/database_project_queries.dart:getEventIdsAmong':
+      'type check on ids the caller holds; no row content',
   'lib/database/database_project_queries.dart:getProjectIdsForTaskIds':
       'id-to-id resolution for task ids the caller holds; no row content',
   'lib/database/database_project_queries.dart:getProjectIdMapForTasks':

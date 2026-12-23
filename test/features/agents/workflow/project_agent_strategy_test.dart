@@ -12,6 +12,7 @@ import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/service/suggestion_retraction_service.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/workflow/deferred_change_items.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/project_agent_strategy.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -133,6 +134,95 @@ void main() {
             response: 'Report updated successfully.',
           ),
         ).called(1);
+      });
+
+      test('keeps the episode of a finished project only', () async {
+        final at = DateTime(2026, 5, 20);
+        for (final (status, kept) in [
+          (ProjectStatus.completed(id: 's', createdAt: at, utcOffset: 0), true),
+          (ProjectStatus.active(id: 's', createdAt: at, utcOffset: 0), false),
+        ]) {
+          final strategy = ProjectAgentStrategy(
+            domainLogger: mockDomainLogger,
+            syncService: mockSyncService,
+            agentId: _agentId,
+            threadId: _threadId,
+            runKey: _runKey,
+            currentProjectStatus: status,
+          );
+          await strategy.processToolCalls(
+            toolCalls: [
+              _makeToolCall(
+                name: ProjectAgentToolNames.updateProjectReport,
+                args: {
+                  'markdown': 'All good.',
+                  'tldr': 'Done.',
+                  'health_band': 'on_track',
+                  'health_rationale': 'Landed.',
+                  'episode': 'It took a week longer than planned.',
+                },
+              ),
+            ],
+            manager: mockManager,
+          );
+          expect(strategy.extractReportContent(), 'All good.');
+          expect(
+            strategy.extractReportEpisode(),
+            kept ? 'It took a week longer than planned.' : isNull,
+            reason: '$status',
+          );
+        }
+      });
+
+      test('asks once for the episode the report before had, of a finished '
+          'project only', () async {
+        final at = DateTime(2026, 5, 20);
+        for (final (status, asked) in [
+          (ProjectStatus.completed(id: 's', createdAt: at, utcOffset: 0), true),
+          (ProjectStatus.active(id: 's', createdAt: at, utcOffset: 0), false),
+        ]) {
+          final strategy = ProjectAgentStrategy(
+            domainLogger: mockDomainLogger,
+            syncService: mockSyncService,
+            agentId: _agentId,
+            threadId: _threadId,
+            runKey: _runKey,
+            currentProjectStatus: status,
+            hadEpisode: true,
+          );
+          for (var i = 0; i < 2; i++) {
+            await strategy.processToolCalls(
+              toolCalls: [
+                _makeToolCall(
+                  name: ProjectAgentToolNames.updateProjectReport,
+                  args: {
+                    'markdown': 'All good.',
+                    'tldr': 'Done.',
+                    'health_band': 'on_track',
+                    'health_rationale': 'Landed.',
+                  },
+                ),
+              ],
+              manager: mockManager,
+            );
+          }
+          expect(
+            verify(
+              () => mockManager.addToolResponse(
+                toolCallId: any(named: 'toolCallId'),
+                response: captureAny(named: 'response'),
+              ),
+            ).captured,
+            [
+              if (asked)
+                episodeMissingReply
+              else
+                'Report updated successfully.',
+              'Report updated successfully.',
+            ],
+            reason: '$status',
+          );
+        }
       });
 
       test('oneLiner defaults to null when omitted', () async {

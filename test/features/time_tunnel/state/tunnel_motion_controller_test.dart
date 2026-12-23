@@ -692,6 +692,7 @@ void main() {
         ..setWeeks(_even, moments: [moments[1]])
         ..play(onEnd: () {});
       expect(motion.canPlay, isFalse);
+      expect(motion.hasStops, isFalse);
       expect(motion.isRiding, isFalse);
       expect(motion.nextStop, isNull);
       expect(withMemories(tester).canPlay, isTrue);
@@ -798,6 +799,127 @@ void main() {
       expect(motion.tau, closeTo(1, 1e-9));
       motion.stop();
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('through more than a year', () {
+    /// 52 weeks, then a calendar year of 40, then 24 more; 92 of them read.
+    const edges = <double>[0, 52, 92, 116];
+    final weeks = List.filled(92, _week(1));
+    final memories = [
+      _memory('last-a', 20),
+      _memory('last-b', 48),
+      _memory('older-a', 60),
+      _memory('older-b', 85),
+    ];
+
+    void begin(WidgetTester tester) =>
+        create(tester, weeks).setWeeks(weeks, moments: memories, edges: edges);
+
+    testWidgets('the strip is of the year the traveller is in', (tester) async {
+      begin(tester);
+      expect(motion.year, (near: 0, far: 52));
+      motion.jumpToWeek(51.9);
+      expect(motion.year, (near: 0, far: 52));
+      motion.jumpToWeek(52);
+      expect(motion.year, (near: 52, far: 92));
+      expect(motion.fraction, closeTo(1, 1e-9));
+      motion.jumpToWeek(72);
+      expect(motion.fraction, closeTo(0.5, 1e-9));
+
+      // From one end to the other, it does not leave that year.
+      for (final (fraction, tau) in [
+        (0.25, 82.0),
+        (0.0, motion.maxTau),
+        (1.0, 52.0),
+        (7.0, 52.0),
+      ]) {
+        motion.jumpToFraction(fraction);
+        expect(motion.tau, closeTo(tau, 1e-6));
+        expect(motion.year, (near: 52, far: 92));
+      }
+      motion
+        ..jumpToWeek(10)
+        ..jumpToFraction(0);
+      expect(motion.year, (near: 0, far: 52));
+      expect(motion.fraction, closeTo(0, 1e-3));
+    });
+
+    testWidgets('a year still to be read is no place to be', (tester) async {
+      begin(tester);
+      motion.jumpToWeek(110);
+      expect(motion.tau, motion.maxTau);
+      expect(motion.year, (near: 52, far: 92));
+
+      // Once it is there it goes on, and nothing moves for that.
+      final tau = motion.tau;
+      final z = motion.cameraZ;
+      motion.setWeeks(
+        List.filled(116, _week(1)),
+        moments: memories,
+        edges: edges,
+      );
+      expect(motion.tau, tau);
+      expect(motion.cameraZ, closeTo(z, 1e-9));
+      motion.jumpToWeek(110);
+      expect(motion.tau, 110);
+      expect(motion.year, (near: 92, far: 116));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a ride ends with its year, and starts over there', (
+      tester,
+    ) async {
+      begin(tester);
+      var ended = 0;
+      for (final (start, oldest) in [(0.0, 48.0), (52.0, 85.0)]) {
+        motion.jumpToWeek(start);
+        expect(motion.isYearOver, isFalse);
+        motion.play(onEnd: () => ended++);
+        final from = ended;
+        for (var i = 0; i < 1500 && ended == from; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(ended, from + 1);
+        // It rests just before the memory, so that it is seen.
+        expect(motion.tau, closeTo(oldest, 1.5));
+        expect(motion.isYearOver, isTrue);
+        motion.play(onEnd: () {});
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(motion.tau, closeTo(start, 1));
+        motion.stop();
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('a year without a memory has nothing to play', (tester) async {
+      create(tester, List.filled(116, _week(1))).setWeeks(
+        List.filled(116, _week(1)),
+        moments: [
+          for (final it in memories)
+            if (it.tau < 52 || it.tau > 92) it,
+        ],
+        edges: edges,
+      );
+      expect(motion.canPlay, isTrue);
+      motion.jumpToWeek(60);
+      expect(motion.canPlay, isFalse);
+      expect(motion.hasStops, isTrue);
+    });
+
+    testWidgets('memory by memory it goes on into the year before', (
+      tester,
+    ) async {
+      begin(tester);
+      final walked = <String>[];
+      for (var i = 0; i < 9; i++) {
+        final next = motion.nextStop;
+        if (next == null) break;
+        walked.add(next.moment.id);
+        motion.jumpTo(next);
+      }
+      expect(walked, ['last-a', 'last-b', 'older-a', 'older-b']);
     });
   });
 }

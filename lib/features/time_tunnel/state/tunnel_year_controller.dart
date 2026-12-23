@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -5,7 +7,7 @@ import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
-import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
@@ -99,9 +101,10 @@ tunnelDayEntriesProvider = FutureProvider.autoDispose
       return ref.read(timeTunnelRepositoryProvider).loadDay(day);
     }, name: 'tunnelDayEntriesProvider');
 
-/// The year the tunnel shows: read once when the screen opens, then rebuilt
-/// in memory whenever the owner marks a memory, so the week stretches at
-/// once while the mark is saved.
+/// The years the tunnel shows: the last one is read when the screen opens, those
+/// before it as the traveller comes near. They are rebuilt in memory whenever
+/// the owner marks a memory, so the week stretches at once while the mark is
+/// saved.
 final AsyncNotifierProvider<TunnelYearController, TunnelYear>
 tunnelYearControllerProvider =
     AsyncNotifierProvider.autoDispose<TunnelYearController, TunnelYear>(
@@ -110,9 +113,23 @@ tunnelYearControllerProvider =
     );
 
 class TunnelYearController extends AsyncNotifier<TunnelYear> {
-  TunnelSources? _sources;
+  /// What has been read, the last year first. Empty until there is one.
+  List<TunnelSources> _years = const [];
+
+  /// How long the tunnel is, read or not, and the years with something in them.
+  int _lifeWeeks = tunnelWeekCount;
+  List<int> _lifeYears = const [];
+
+  /// The day of the visit: every year is counted back from it.
+  DateTime _today = DateTime(0);
+
+  /// How many weeks have been asked for, and the reading of them under way.
+  double _wanted = 0;
+  Future<void>? _reaching;
+
   TunnelFilter? _filter;
   int? _alsoWeek;
+  bool _showQuiet = false;
 
   /// The marks as they are stored: what a failed save goes back to.
   Map<String, TunnelMark> _stored = const {};
@@ -129,34 +146,88 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     // What the visit before changed is stored before the year is read.
     await ref.watch(tunnelSavesProvider).last;
     ref.listen(tunnelGoalProvider, (_, id) => _lightBy(id));
-    final read = await repository.load(clock.now());
-    final goalId = ref.read(tunnelGoalProvider);
-    // A light that cannot be read leaves the year without one, not closed.
-    final light = await _read(goalId, read.now);
-    final sources = light == null
-        ? read
-        : read.withGoal(light.goal, light.byDay);
-    _sources = sources;
-    _stored = sources.marks;
-    // Another one was picked while this one was read.
-    final picked = ref.read(tunnelGoalProvider);
-    if (picked != goalId) _lightBy(picked).ignore();
-    return _build(sources);
+    _today = clock.now();
+    // Waited for below; until then its failure is nobody's.
+    final life = repository.life(_today)..ignore();
+    final year = await _readYear(0);
+    final (:first, years: lifeYears) = await life;
+    _lifeWeeks = tunnelLifeWeeks(first, year.now);
+    _lifeYears = lifeYears;
+    _years = [year];
+    _stored = year.marks;
+    return _build();
   }
 
-  /// Narrows the year to [filter], or widens it again without one. [alsoWeek]
+  /// Reads the year that ends [yearsBack] times 52 weeks before today, with its
+  /// light.
+  Future<TunnelSources> _readYear(int yearsBack) async {
+    final read = await ref
+        .read(timeTunnelRepositoryProvider)
+        .load(_today, yearsBack: yearsBack);
+    // Another light can be picked while this one is read.
+    while (true) {
+      if (!ref.mounted) return read;
+      final goalId = ref.read(tunnelGoalProvider);
+      // One that cannot be read leaves the year without it, not closed.
+      final light = await _readLight(goalId, read.now);
+      if (!ref.mounted || ref.read(tunnelGoalProvider) == goalId) {
+        return light == null ? read : read.withGoal(light.goal, light.byDay);
+      }
+    }
+  }
+
+  /// Reads older years until the tunnel is [weeks] long or at its first entry.
+  /// One that cannot be read is where the tunnel ends on this visit.
+  Future<void> reach(double weeks) {
+    _wanted = math.max(_wanted, weeks);
+    return _reaching ??= _reach().whenComplete(() => _reaching = null);
+  }
+
+  Future<void> _reach() async {
+    while (_years.isNotEmpty && !state.isLoading) {
+      final built = state.value;
+      if (built == null || !built.hasOlder) return;
+      final today = _today;
+      if (built.weeks.length >= _wanted) return;
+      try {
+        final year = await _readYear(_years.length);
+        // All of it is being read again.
+        if (!ref.mounted || today != _today) return;
+        _years = [..._years, year];
+        _stored = {...year.marks, ..._stored};
+      } on Object catch (error, stackTrace) {
+        if (!ref.mounted || today != _today) return;
+        _log('reach', error, stackTrace);
+        _lifeWeeks = built.weeks.length;
+      }
+      _show(_years);
+    }
+  }
+
+  /// Narrows the tunnel to [filter], or widens it again without one. [alsoWeek]
   /// brings back all of that week.
   void narrow(TunnelFilter? filter, {int? alsoWeek}) {
     if (filter == _filter && alsoWeek == _alsoWeek) return;
     _filter = filter;
     _alsoWeek = alsoWeek;
-    if (_sources case final sources?) _show(sources);
+    if (_years.isNotEmpty) _show(_years);
   }
 
-  /// The name of the person, project or category the year is narrowed to.
+  /// Lets the memories the owner keeps quiet speak, for this visit.
+  void showQuiet({required bool value}) {
+    if (_showQuiet == value) return;
+    _showQuiet = value;
+    if (_years.isNotEmpty) _show(_years);
+  }
+
+  /// The last year alone, however much more has been read.
+  TunnelYear? get lastYear =>
+      _years.isEmpty ? null : buildTunnelYears([_years.first], filter: _filter);
+
+  /// The name of the person, project or category the tunnel is narrowed to.
   /// Null for one it does not know.
   String? nameOf(TunnelFilter filter) {
-    final sources = _sources;
+    final sources = _years.firstOrNull;
     if (sources == null) return null;
     final id = filter.id;
     return switch (filter.kind) {
@@ -169,22 +240,34 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     };
   }
 
-  /// Lights the year by the goal [id], or by the steps.
+  /// Lights the years by the goal [id], or by the steps.
   Future<void> _lightBy(String? id) async {
-    final before = _sources;
-    if (before == null) return;
     final request = ++_lightRequest;
-    final light = await _read(id, before.now);
-    if (light == null || !ref.mounted || request != _lightRequest) return;
-    _show(_sources!.withGoal(light.goal, light.byDay));
+    final lit = <TunnelSources>[];
+    // One that is read meanwhile has its light already.
+    for (final year in _years) {
+      final light = await _readLight(id, year.now);
+      if (light == null || !ref.mounted || request != _lightRequest) return;
+      lit.add(year.withGoal(light.goal, light.byDay));
+    }
+    if (lit.isEmpty) return;
+    _show([
+      for (final (index, year) in _years.indexed)
+        if (index < lit.length)
+          year.withGoal(lit[index].goal, lit[index].goalByDay)
+        else
+          year,
+    ]);
   }
 
   /// The light of the goal [id] in the year up to [now], or null when it
   /// cannot be read.
-  Future<TunnelGoalSource?> _read(String? id, DateTime now) async {
+  Future<TunnelGoalSource?> _readLight(String? id, DateTime now) async {
+    // Read first: a provider that is gone by the time of a failure has none.
+    final reader = ref.read(tunnelGoalReaderProvider);
     final logging = ref.read(loggingServiceProvider);
     try {
-      return await ref.read(tunnelGoalReaderProvider).read(id, now);
+      return await reader.read(id, now);
     } on Object catch (error, stackTrace) {
       logging.captureException(
         error,
@@ -196,24 +279,32 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     }
   }
 
+  void _log(String what, Object error, StackTrace stackTrace) => ref
+      .read(loggingServiceProvider)
+      .captureException(
+        error,
+        domain: 'TIME_TUNNEL',
+        subDomain: what,
+        stackTrace: stackTrace,
+      );
+
   /// Marks the moment [id] and saves the mark on its entry. The year shows
   /// the mark at once. Returns whether it was saved; when it was not, the
   /// year shows the stored mark again.
   Future<bool> setMark(String id, TunnelMark mark) async {
-    final before = _sources;
-    if (before == null) return false;
-    _show(before.withMark(id, mark));
+    if (_years.isEmpty) return false;
+    _show([for (final year in _years) year.withMark(id, mark)]);
     final request = _requests[id] = (_requests[id] ?? 0) + 1;
     // One after another, so storage ends on the mark asked for last and
     // [_stored] follows it.
     final saved = await ref.read(tunnelSavesProvider).mark(id, mark);
-    final shown = _sources;
     if (saved) {
       _stored = {..._stored, id: mark};
-    } else if (ref.mounted && shown != null && _requests[id] == request) {
+    } else if (ref.mounted && _requests[id] == request) {
       // Only the latest request for a memory takes its mark back: an
       // earlier one that fails late leaves the newer mark alone.
-      _show(shown.withMark(id, _stored[id] ?? TunnelMark.none));
+      final stored = _stored[id] ?? TunnelMark.none;
+      _show([for (final year in _years) year.withMark(id, stored)]);
     }
     return saved;
   }
@@ -221,7 +312,8 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// Puts [highlight] on the recording of the check-in [id], and shows it.
   /// Returns whether it was saved.
   Future<bool> setHighlight(String id, AudioHighlight highlight) async {
-    final recording = _sources?.checkIns
+    final recording = _years
+        .expand((year) => year.checkIns)
         .where((source) => source.id == id)
         .firstOrNull
         ?.checkIn
@@ -230,18 +322,23 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     final saved = await ref
         .read(tunnelSavesProvider)
         .highlight(recording.meta.id, highlight);
-    final shown = _sources;
-    if (saved && ref.mounted && shown != null) {
-      _show(shown.withHighlight(id, highlight));
+    if (saved && ref.mounted) {
+      _show([for (final year in _years) year.withHighlight(id, highlight)]);
     }
     return saved;
   }
 
-  void _show(TunnelSources sources) {
-    _sources = sources;
-    state = AsyncData(_build(sources));
+  void _show(List<TunnelSources> years) {
+    _years = years;
+    state = AsyncData(_build());
   }
 
-  TunnelYear _build(TunnelSources sources) =>
-      buildTunnelYear(sources, filter: _filter, alsoWeek: _alsoWeek);
+  TunnelYear _build() => buildTunnelYears(
+    _years,
+    lifeWeeks: _lifeWeeks,
+    lifeYears: _lifeYears,
+    filter: _filter,
+    alsoWeek: _alsoWeek,
+    showQuiet: _showQuiet,
+  );
 }

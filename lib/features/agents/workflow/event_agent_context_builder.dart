@@ -8,6 +8,7 @@ import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
 import 'package:lotti/features/agents/util/agent_error_logging.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/agents/workflow/agent_system_prompt.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/event_people_directory.dart';
 import 'package:lotti/features/ai/util/image_ai_responses.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
@@ -41,7 +42,8 @@ class EventAgentContextBuilder {
     required AgentTemplateVersionEntity? version,
     required SoulDocumentVersionEntity? soulVersion,
   }) {
-    const scaffold = '''
+    const scaffold =
+        '''
 You are an Event Agent — you narrate a personal event into a short, warm recap
 the user would actually want to re-read. An event happened once; write a story,
 not a status report.
@@ -60,7 +62,8 @@ Your job each wake is to:
 ## Language
 
 The Event Context names the language the event's record is kept in. Write
-every word you publish in it — the recap's `oneLiner`, `tldr` and `content`,
+every word you publish in it — the recap's `oneLiner`, `tldr`, `content`
+and `episode`,
 and every suggestion (a follow-up's title and notes, a note's text) — even
 when a photo analysis or a note reads in another language. When the language
 is not set and the event has a voice memo, call `set_event_language` first
@@ -152,6 +155,14 @@ markdown. Ground every detail in the linked entries; never invent specifics.
 Do not repeat the event title as a heading — the UI renders it separately — and
 do not repeat the TLDR inside the body.
 
+## Episode
+
+Pass `episode` with every recap, in the event's language.
+
+$episodeRules
+
+Leave it out when the event lies ahead or holds nothing to narrate yet.
+
 ## User Sovereignty
 
 The user's **rating** (stars) and **cover photo** are their own authorship of
@@ -176,6 +187,7 @@ persist across recaps but are not shown to the user.''';
     required List<RecalledObservation> observations,
     required String linkedEntriesContext,
     required Set<String> triggerTokens,
+    required bool tookPlace,
   }) {
     final buf = StringBuffer()
       ..writeln('## Event Context')
@@ -218,6 +230,15 @@ persist across recaps but are not shown to the user.''';
         ..writeln(sortedTriggerTokens.join(', '));
     }
 
+    final note = eventEntity.entryText?.plainText.trim() ?? '';
+    if (tookPlace &&
+        (note.isNotEmpty || linkedEntriesContext.trim().isNotEmpty)) {
+      // Models skip an optional argument that only the system prompt asks for.
+      buf
+        ..writeln()
+        ..writeln('Pass `episode` with this recap.');
+    }
+
     return buf.toString();
   }
 
@@ -233,6 +254,7 @@ persist across recaps but are not shown to the user.''';
       ..writeln('- **Status**: ${data.status.name}')
       ..writeln(
         '- **When**: '
+        '${promptWeekday(entity.meta.dateFrom)} '
         '${entity.meta.dateFrom.toIso8601String()} → '
         '${entity.meta.dateTo.toIso8601String()}'
         '${entity.meta.dateTo.isAfter(entity.meta.dateFrom) ? '' : ' (no duration recorded)'}',

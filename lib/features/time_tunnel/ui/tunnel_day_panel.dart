@@ -449,7 +449,7 @@ class _DayRows extends ConsumerWidget {
         for (final placed in scene.moments)
           // A quiet memory does not come up by itself, here neither.
           if (isToday(placed.moment.at) &&
-              !placed.moment.isQuiet &&
+              !placed.moment.isHushed &&
               !placed.moment.isPerson)
             _DayRow(
               icon: switch (placed.moment.checkIn) {

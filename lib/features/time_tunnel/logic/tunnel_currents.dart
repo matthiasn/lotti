@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:collection/collection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
@@ -80,7 +81,7 @@ class TunnelCurrentPath {
           : year.weeksBack(current.start!),
       contactTaus = [
         for (final contact in current.contacts) year.weeksBack(contact),
-      ];
+      ]..sort();
 
   /// The paths of every current of [year], by id. People are resolved
   /// against the projects and trips they joined.
@@ -150,11 +151,22 @@ class TunnelCurrentPath {
     TunnelCurrentKind.person => 0,
     _ => 0.16,
   };
-  double get opacityGain => switch (current.kind) {
-    TunnelCurrentKind.thread => current.isFaint ? 0.1 : 0.4,
+  double opacityGainAt(double tau) => switch (current.kind) {
+    TunnelCurrentKind.thread => 0.4 * _yearLight(tau),
     TunnelCurrentKind.person => 1.1,
     _ => 0.8,
   };
+
+  /// How strong a thread is at [tau], eased from one year into the next.
+  double _yearLight(double tau) {
+    final years = current.yearLight;
+    double of(int year) => years[year.clamp(0, years.length - 1)];
+    final edge = (tau / tunnelWeekCount).round();
+    final past = tau - edge * tunnelWeekCount;
+    if (past.abs() >= 0.5) return of(tau ~/ tunnelWeekCount);
+    final before = of(edge - 1);
+    return before + (of(edge) - before) * tunnelSmoothStep(past + 0.5);
+  }
 
   /// Where the current runs on its own: a slow wander around its home spot. A
   /// stream follows its thread instead, beside it while it is alive and on it
@@ -209,7 +221,7 @@ class TunnelCurrentPath {
   /// Whether the thing is alive at [tau], easing in and out at its ends;
   /// 0 to 1. A person is present wherever their current is lit.
   double presenceAt(double tau) {
-    if (isThread) return 1;
+    if (isThread) return math.min(1, _yearLight(tau) / tunnelFaintThread);
     if (isPerson) return intensityAt(tau) > tunnelDarkThreshold ? 1 : 0;
     return tunnelSmoothStep((tau - _near + _rampLead) / _rampWeeks) *
         tunnelSmoothStep((_far + _rampLead - tau) / _rampWeeks);
@@ -219,8 +231,14 @@ class TunnelCurrentPath {
   double intensityAt(double tau) {
     if (!isPerson) return _weekValue(tau) * presenceAt(tau);
     var light = 0.0;
-    for (final contact in contactTaus) {
-      final d = (tau - contact) / _contactSpreadWeeks;
+    // The nearest one on either side is the brightest here.
+    final next = lowerBound(contactTaus, tau);
+    for (
+      var i = math.max(0, next - 1);
+      i <= next && i < contactTaus.length;
+      i++
+    ) {
+      final d = (tau - contactTaus[i]) / _contactSpreadWeeks;
       light = math.max(light, tunnelContactLight * math.exp(-d * d));
     }
     for (final join in _joins) {

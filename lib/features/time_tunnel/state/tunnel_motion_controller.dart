@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_ride.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 /// Where the traveller is and how the year is stretched: the one listenable
@@ -70,6 +71,7 @@ class TunnelMotionController extends ChangeNotifier {
   late final Ticker _ticker;
   Duration _lastTick = Duration.zero;
   List<TunnelWeek> _weeks = const [];
+  List<double> _edges = const [0];
   TunnelTimeMode _mode = TunnelTimeMode.memory;
   TunnelDepths _depths = TunnelDepths(const []);
   TunnelDepths _target = TunnelDepths(const []);
@@ -117,10 +119,28 @@ class TunnelMotionController extends ChangeNotifier {
   /// Whether the traveller has moved yet; the hint leaves once they have.
   bool get hasTravelled => _hasTravelled;
 
-  /// Where the camera is along the year strip: 1 is now, 0 a year ago.
+  /// The year the traveller is in, from its last day to its first, in weeks back
+  /// from now. The strip shows it, and a ride goes through it.
+  ({double near, double far}) get year => _yearAt(_tau);
+
+  ({double near, double far}) _yearAt(double tau) {
+    final loaded = _weeks.length.toDouble();
+    for (var i = 1; i < _edges.length; i++) {
+      if (tau >= _edges[i] && i < _edges.length - 1 && _edges[i] < loaded) {
+        continue;
+      }
+      return (near: _edges[i - 1], far: math.min(_edges[i], loaded));
+    }
+    return (near: 0, far: loaded);
+  }
+
+  /// Where the camera is along the strip of its year: 1 is the last day, 0 the
+  /// first.
   double get fraction {
-    final total = _depths.total;
-    return total <= 0 ? 1 : 1 - cameraZ / total;
+    final (:near, :far) = year;
+    final from = _depths.zOf(near);
+    final deep = _depths.zOf(far) - from;
+    return deep <= 0 ? 1 : 1 - (cameraZ - from) / deep;
   }
 
   bool get isAnimating => _ticker.isActive;
@@ -148,8 +168,17 @@ class TunnelMotionController extends ChangeNotifier {
   /// Whether [play] is flying.
   bool get isRiding => _ride != null;
 
-  /// Whether there is a memory for [play] to stop at.
-  bool get canPlay => _moments.any((m) => m.moment.isEvent && !m.isPoint);
+  /// Whether there is a memory to stop at, in any year read so far.
+  bool get hasStops => _moments.any(_isStop);
+
+  /// Whether there is one for [play], in the year the traveller is in.
+  bool get canPlay {
+    final (:near, :far) = year;
+    return _moments.any((m) => m.tau >= near && m.tau <= far && _isStop(m));
+  }
+
+  static bool _isStop(TunnelPlacedMoment it) =>
+      it.moment.isEvent && !it.isPoint && !it.moment.isQuiet;
 
   /// How much of the path's meander shows; none of it on a calm ride.
   double get sway => _sway;
@@ -194,16 +223,19 @@ class TunnelMotionController extends ChangeNotifier {
     _stopIfIdle();
   }
 
-  /// The year to travel through. The first year snaps into place; a later
-  /// one, such as after a mark, eases its depths while the date in focus
-  /// stays put.
-  /// [moments] are the memories travel can come to rest on.
+  /// The weeks to travel through. The first ones snap into place; later ones,
+  /// such as after a mark, ease their depths while the date in focus stays put,
+  /// and an older year goes on behind them.
+  /// [moments] are the memories travel can come to rest on, and [edges] where
+  /// the years begin and end; see `tunnelYearEdges`.
   void setWeeks(
     List<TunnelWeek> weeks, {
     List<TunnelPlacedMoment> moments = const [],
+    List<double>? edges,
   }) {
-    final first = _weeks.length != weeks.length;
+    final first = _weeks.isEmpty || weeks.length < _weeks.length;
     _weeks = weeks;
+    _edges = edges ?? [0, weeks.length.toDouble()];
     _moments = moments;
     _retarget(snap: first);
   }
@@ -220,6 +252,8 @@ class TunnelMotionController extends ChangeNotifier {
       _depths = _target;
       if (snap) _tau = _tau.clamp(0.0, maxTau);
     } else {
+      // An older year can be gone to at once; what was there eases over.
+      _depths = _depths.toward(_target, 0);
       _start();
     }
     notifyListeners();
@@ -301,13 +335,15 @@ class TunnelMotionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Flies through the year from here to its oldest memory, slowing down for
-  /// the ones that mattered most; from now when the oldest is where it stands.
+  /// Flies through the year the traveller is in, from here to its oldest memory,
+  /// slowing down for the ones that mattered most; from its last day when the
+  /// oldest is where it stands.
   /// [onEnd] runs when it gets there, not when the traveller takes over; the
   /// ride then rests there until something else moves the camera.
   void play({required VoidCallback onEnd}) {
-    final limit = _target.zOf(maxTau);
-    final all = tunnelRideStops(_moments, _target, limit: limit);
+    final year = this.year;
+    final limit = _yearEnd(_target, year);
+    final all = _stopsIn(year, _target);
     if (all.isEmpty) return;
     _halt();
     // From here on, or once more from now when the oldest is behind.
@@ -315,7 +351,7 @@ class TunnelMotionController extends ChangeNotifier {
       for (final placed in all)
         if (_isAhead(placed, _target, limit)) placed,
     ];
-    if (ahead.isEmpty) _tau = 0;
+    if (ahead.isEmpty) _tau = tunnelJustInside(year.near);
     final stops = ahead.isEmpty ? all : ahead;
     _stops = {for (final placed in stops) placed.moment.id};
     _onRideEnd = onEnd;
@@ -352,14 +388,38 @@ class TunnelMotionController extends ChangeNotifier {
   bool _isAhead(TunnelPlacedMoment placed, TunnelDepths depths, double limit) =>
       placed.depthIn(depths).clamp(0.0, limit) > depths.zOf(_tau) + 0.05;
 
-  /// The next memory further back that [play] would stop at. Null past the
-  /// last one.
+  /// How deep into [year] the camera goes: a little short of its first day.
+  double _yearEnd(TunnelDepths depths, ({double near, double far}) year) =>
+      math.max(0, depths.zOf(year.far) - _farMargin * tunnelCalendarWeekDepth);
+
+  List<TunnelPlacedMoment> _stopsIn(
+    ({double near, double far}) year,
+    TunnelDepths depths,
+  ) => tunnelRideStops(
+    [
+      for (final placed in _moments)
+        if (placed.tau >= year.near && placed.tau <= year.far) placed,
+    ],
+    depths,
+    limit: _yearEnd(depths, year),
+    weeks: year.far - year.near,
+  );
+
+  TunnelPlacedMoment? _nextIn(({double near, double far}) year) => _stopsIn(
+    year,
+    _depths,
+  ).where((it) => _isAhead(it, _depths, _yearEnd(_depths, year))).firstOrNull;
+
+  /// Whether a ride would start over: the oldest memory of the year is reached.
+  bool get isYearOver => _nextIn(year) == null;
+
+  /// The next memory further back that [play] would stop at, in this year or in
+  /// one before it. Null past the last one.
   TunnelPlacedMoment? get nextStop {
-    final limit = _depths.zOf(maxTau);
-    for (final placed in tunnelRideStops(_moments, _depths, limit: limit)) {
-      if (_isAhead(placed, _depths, limit)) return placed;
+    for (var it = year; ; it = _yearAt(it.far)) {
+      if (_nextIn(it) case final next?) return next;
+      if (it.far >= _weeks.length) return null;
     }
-    return null;
   }
 
   /// Goes to [placed] at once, or to now without one.
@@ -401,11 +461,15 @@ class TunnelMotionController extends ChangeNotifier {
       ? speed > _rideSlowSpeed
       : speed > (_isFast ? _slowSpeed : _fastSpeed);
 
-  /// Jumps to a place along the year strip: 1 is now, 0 a year ago.
+  /// Jumps to a place along the strip of the year the traveller is in: 1 is its
+  /// last day, 0 its first. It stays in that year.
   void jumpToFraction(double fraction) {
     _halt();
-    final z = (1 - fraction.clamp(0.0, 1.0)) * _depths.total;
-    _setTau(_depths.tauOf(z));
+    final (:near, :far) = year;
+    final from = _depths.zOf(near);
+    final deep = _depths.zOf(far) - from;
+    final tau = _depths.tauOf(from + (1 - fraction.clamp(0.0, 1.0)) * deep);
+    _setTau(tau.clamp(near, math.max(near, far - 0.01)));
   }
 
   void _move(double depth) {

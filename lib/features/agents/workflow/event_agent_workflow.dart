@@ -5,6 +5,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
@@ -191,11 +192,16 @@ class EventAgentWorkflow with AgentErrorLogging {
       version: templateCtx?.version,
       soulVersion: templateCtx?.soulVersion,
     );
+    final tookPlace =
+        eventEntity is JournalEvent &&
+        eventEntity.data.status.tookPlace &&
+        !eventEntity.meta.dateFrom.isAfter(now);
     final userMessage = _contextBuilder.buildUserMessage(
       eventEntity: eventEntity,
       lastReport: lastReport,
       observations: observations,
       linkedEntriesContext: linkedEntriesContext,
+      tookPlace: tookPlace,
       triggerTokens: triggerTokens,
     );
 
@@ -252,6 +258,8 @@ class EventAgentWorkflow with AgentErrorLogging {
         agentId: agentId,
         threadId: threadId,
         runKey: runKey,
+        tookPlace: tookPlace,
+        hadEpisode: lastReport?.episode != null,
         loadPeople: () => EventPeopleDirectory.load(
           journalRepository: journalRepository,
           agentRepository: agentRepository,
@@ -383,6 +391,10 @@ class EventAgentWorkflow with AgentErrorLogging {
       final reportOneLiner = rawOneLiner == null
           ? null
           : sanitizeAgentReportText(rawOneLiner);
+      final rawEpisode = strategy.extractReportEpisode();
+      final reportEpisode = rawEpisode == null
+          ? null
+          : sanitizeAgentReportText(rawEpisode);
       // A recap is the whole point of the wake. If it is still empty here, the
       // forced `update_report` retry above also produced nothing, so this wake
       // is a failure — not a no-op success.
@@ -438,6 +450,7 @@ class EventAgentWorkflow with AgentErrorLogging {
               content: reportContent,
               tldr: reportTldr,
               oneLiner: reportOneLiner,
+              episode: reportEpisode,
               provenance: <String, Object?>{
                 if (attributionEnvelope != null)
                   aiAttributionProvenanceKey: attributionEnvelope.toJson(),
@@ -656,8 +669,9 @@ class EventAgentWorkflow with AgentErrorLogging {
         conversationId: conversationId,
         message:
             'You did not call `update_report` before stopping. Call it now '
-            'with a concise `oneLiner`, a 1-2 sentence `tldr`, and the full '
-            'markdown `content`. This is the final, mandatory step of the '
+            'with a concise `oneLiner`, a 1-2 sentence `tldr`, the full '
+            'markdown `content` and, if there is something to tell, the '
+            '`episode` paragraph. This is the final, mandatory step of the '
             'recap — respond with nothing else.',
         model: modelId,
         provider: provider,

@@ -24,6 +24,9 @@ class _FakeYearController extends TunnelYearController {
   @override
   Future<TunnelYear> build() => _load();
 
+  @override
+  TunnelYear? get lastYear => state.value;
+
   void refresh(TunnelYear year) => state = AsyncData(year);
 }
 

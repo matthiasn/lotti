@@ -501,7 +501,7 @@ class _PersonHeroDelegate extends SliverPersistentHeaderDelegate {
 /// and delete — which says it takes the check-ins with it.
 enum PersonMenuAction {
   edit,
-  ourYear,
+  ourTime,
   internals,
   linkContact,
   refreshContact,
@@ -550,7 +550,7 @@ class PersonMenuButton extends ConsumerWidget {
           ref.watch(contactRefKeyProvider).value,
         );
 
-    final showOurYear = watchTunnelWayIn(
+    final showOurTime = watchTunnelWayIn(
       ref,
       tunnelFilterPath(
         TunnelFilter(TunnelFilterKind.person, relationship.id),
@@ -562,7 +562,7 @@ class PersonMenuButton extends ConsumerWidget {
       PersonMenuAction.edit => Future<void>.sync(
         () => beamToNamed('/people/${relationship.id}/edit'),
       ),
-      PersonMenuAction.ourYear => Future<void>.sync(() => showOurYear?.call()),
+      PersonMenuAction.ourTime => Future<void>.sync(() => showOurTime?.call()),
       // The person's agent, in the side sheet over this page: its reports,
       // conversations and what it has cost — never a trip to Settings.
       PersonMenuAction.internals => AgentInternalsPanel.show(
@@ -612,11 +612,11 @@ class PersonMenuButton extends ConsumerWidget {
           LottiIcons.edit,
           messages.relationshipEditTitle,
         ),
-        if (showOurYear != null)
+        if (showOurTime != null)
           item(
-            PersonMenuAction.ourYear,
+            PersonMenuAction.ourTime,
             LottiIcons.route,
-            messages.timeTunnelOurYear,
+            messages.timeTunnelOurTime,
           ),
         if (contactsSupported && !linked)
           item(

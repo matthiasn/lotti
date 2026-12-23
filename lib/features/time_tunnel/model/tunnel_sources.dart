@@ -8,6 +8,10 @@ import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
+/// When the first entry was made, and the calendar years that hold any, the
+/// newest first.
+typedef TunnelLife = ({DateTime? first, List<int> years});
+
 /// A category, with all the time tracked in it.
 @immutable
 class TunnelCategorySource {

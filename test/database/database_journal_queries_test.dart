@@ -79,6 +79,102 @@ void main() {
   final mockLoggingService = MockDomainLogger();
   late Directory testDirectory;
 
+  group('entries by date', () {
+    late JournalDb db;
+    setUp(() {
+      getIt.registerSingleton<DomainLogger>(MockDomainLogger());
+      db = JournalDb(inMemoryDatabase: true, overriddenFilename: 'by_date.db');
+    });
+    tearDown(() async {
+      await db.close();
+      await getIt.reset();
+    });
+
+    Metadata meta(
+      String id,
+      DateTime from, {
+      DateTime? to,
+      bool private = false,
+      bool deleted = false,
+    }) => Metadata(
+      id: id,
+      createdAt: from,
+      updatedAt: from,
+      dateFrom: from,
+      dateTo: to ?? from,
+      private: private,
+      deletedAt: deleted ? from : null,
+    );
+    JournalEntity checkIn(Metadata meta) => JournalEntity.checkIn(
+      meta: meta,
+      data: const CheckInData(
+        relationshipId: 'pebble',
+        interactionType: CheckInInteractionType.call,
+      ),
+    );
+
+    test('are those that began in the range, newest first', () async {
+      final from = DateTime(2025, 3);
+      final to = DateTime(2025, 4);
+      for (final it in [
+        checkIn(meta('before', from.subtract(const Duration(seconds: 1)))),
+        checkIn(meta('first', from)),
+        checkIn(meta('last', to.subtract(const Duration(seconds: 1)))),
+        checkIn(meta('after', to)),
+        checkIn(meta('hidden', DateTime(2025, 3, 5), private: true)),
+        checkIn(meta('gone', DateTime(2025, 3, 6), deleted: true)),
+        JournalEntity.journalEntry(meta: meta('other', DateTime(2025, 3, 7))),
+      ]) {
+        await db.updateJournalEntity(it);
+      }
+      Future<List<String>> read({required bool showPrivate}) async => [
+        for (final it in await db.getEntriesMadeBetween(
+          type: 'CheckIn',
+          from: from,
+          to: to,
+          showPrivate: showPrivate,
+        ))
+          it.meta.id,
+      ];
+      expect(await read(showPrivate: false), ['last', 'first']);
+      expect(await read(showPrivate: true), ['last', 'hidden', 'first']);
+    });
+
+    test('tell the first of them and the years that hold any', () async {
+      Future<({DateTime? first, List<int> years})> read({
+        bool showPrivate = false,
+      }) => db.getEntryYears(
+        before: DateTime(2026, 12, 22),
+        showPrivate: showPrivate,
+      );
+      final empty = await read();
+      expect(empty.first, isNull);
+      expect(empty.years, isEmpty);
+
+      final newYear = DateTime(2024);
+      for (final it in [
+        checkIn(meta('ahead', DateTime(2027))),
+        checkIn(meta('now', DateTime(2026, 12, 21, 23))),
+        // By the clock on the wall, not by universal time.
+        JournalEntity.journalEntry(
+          meta: meta('timer', newYear, to: DateTime(2024, 1, 1, 1)),
+        ),
+        // Neither tracked time nor a day in a life.
+        JournalEntity.journalEntry(meta: meta('note', DateTime(2020))),
+        checkIn(meta('gone', DateTime(2019), deleted: true)),
+        checkIn(meta('hidden', DateTime(2018, 5, 6), private: true)),
+      ]) {
+        await db.updateJournalEntity(it);
+      }
+      final open = await read();
+      expect(open.first, newYear);
+      expect(open.years, [2026, 2024]);
+      final all = await read(showPrivate: true);
+      expect(all.first, DateTime(2018, 5, 6));
+      expect(all.years, [2026, 2024, 2018]);
+    });
+  });
+
   group('JournalDb journal queries - ', () {
     // The expensive ~40-step migration ladder runs once for the whole file;
     // each test re-uses the instance and starts clean via clearAllTables.

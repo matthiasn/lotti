@@ -236,6 +236,7 @@ class ProjectAgentWorkflow with AgentErrorLogging {
     required AgentReportEntity? lastReport,
     required List<RecalledObservation> observations,
     required String linkedTasksContext,
+    required String finishedContext,
     required Set<String> triggerTokens,
     required ProposalLedger ledger,
     String? compactedLog,
@@ -245,27 +246,33 @@ class ProjectAgentWorkflow with AgentErrorLogging {
     lastReport: lastReport,
     observations: observations,
     linkedTasksContext: linkedTasksContext,
+    finishedContext: finishedContext,
     triggerTokens: triggerTokens,
     compactedLog: compactedLog,
     projectEntries: projectEntries,
     ledger: ledger,
   );
 
-  /// The journal entries linked straight to [projectId], rendered as the log
+  /// The journal entries linked straight to [project], rendered as the log
   /// shows them: text, audio transcripts, and each image with its AI
-  /// analyses (fetched in bulk, as the task agent does). Null when they
-  /// could not be read.
+  /// analyses (fetched in bulk, as the task agent does). A private one stays
+  /// out of what is written about a project that is not. Null when they could
+  /// not be read.
   ///
   /// `complete` is false when the analyses could not be read: the sources
   /// then lack them, which is fine to show but must not be captured — a
   /// capture is a full snapshot, so the missing analyses would be retracted
   /// from the log on a passing read failure.
   Future<({List<RenderedSource> sources, bool complete})?>
-  _renderProjectEntries(String projectId) async {
+  _renderProjectEntries(JournalEntity project) async {
     try {
-      final linked = await journalRepository.getLinkedEntities(
-        linkedTo: projectId,
-      );
+      final linked = [
+        for (final entry in await journalRepository.getLinkedEntities(
+          linkedTo: project.meta.id,
+        ))
+          if ((project.meta.private ?? false) || !(entry.meta.private ?? false))
+            entry,
+      ];
       var analyses = const <String, List<AiResponseEntry>>{};
       var complete = true;
       try {

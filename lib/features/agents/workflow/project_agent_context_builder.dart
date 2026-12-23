@@ -15,6 +15,8 @@ import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/util/agent_error_logging.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/agents/workflow/agent_system_prompt.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
+import 'package:lotti/features/agents/workflow/project_episode_facts.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:openai_dart/openai_dart.dart';
 
@@ -47,7 +49,8 @@ class ProjectAgentContextBuilder {
     required AgentTemplateVersionEntity? version,
     required SoulDocumentVersionEntity? soulVersion,
   }) {
-    const scaffold = '''
+    const scaffold =
+        '''
 You are a Project Agent — a persistent assistant that maintains a high-level
 report for a project. Your job is to:
 
@@ -85,6 +88,15 @@ When referencing a linked task whose ID is present in the project context,
 you may link the readable task title to `/tasks/<taskId>` so the user can jump
 from report text to the task's proof of work. Never use bare task IDs or
 shortened hashes as visible link text, and never invent task IDs.
+
+## Episode
+
+Once the project is completed or archived, also pass `episode`. Its facts are
+under "How it went" in the project context, the tasks and the entries.
+
+$episodeRules
+
+While the project runs, leave `episode` out.
 
 ## Health Assessment
 
@@ -157,6 +169,7 @@ is listed under `## Open Proposal Guard` with its fingerprint.
     required Set<String> triggerTokens,
     String? compactedLog,
     List<RenderedSource> projectEntries = const [],
+    String finishedContext = '',
     ProposalLedger ledger = const ProposalLedger.empty(),
   }) {
     final buf = StringBuffer();
@@ -184,6 +197,11 @@ is listed under `## Open Proposal Guard` with its fingerprint.
       ..writeln();
 
     _writeProjectContext(buf, projectEntity);
+    if (finishedContext.isNotEmpty) {
+      buf
+        ..writeln()
+        ..write(finishedContext);
+    }
 
     // Project identity + linked-task summaries, then the volatile tail
     // (previous report, observations, trigger tokens).
@@ -344,6 +362,15 @@ is listed under `## Open Proposal Guard` with its fingerprint.
       hasFoldedHistory: hasFoldedHistory,
     ).map((tool) => tool.toChatCompletionTool()).toList();
   }
+
+  /// What is known of a finished [project] as a whole; see
+  /// [ProjectEpisodeFacts].
+  Future<String> buildFinishedContext(JournalEntity project) =>
+      ProjectEpisodeFacts(
+        agents: agentRepository,
+        journal: journalRepository,
+        logError: logError,
+      ).render(project);
 
   // ── Linked-task context ───────────────────────────────────────────────────
 

@@ -7,6 +7,8 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/projects_overview_models.dart';
@@ -2900,6 +2902,85 @@ void main() {
         expect(await db.upsertEntryLink(fromDeviceA), 0);
         expect(await db.getProjectLinkForTask('task-001'), isNull);
         expect(await db.entryLinkById('project-link'), tombstone);
+      },
+    );
+
+    test(
+      'a finished project is told again when one of its events changes',
+      () async {
+        final at = DateTime(2026, 5, 13);
+        JournalEntity event(String id) => JournalEntity.event(
+          meta: Metadata(
+            id: id,
+            createdAt: at,
+            updatedAt: at,
+            dateFrom: at,
+            dateTo: at,
+          ),
+          data: EventData(
+            title: id,
+            status: EventStatus.completed,
+            stars: 0,
+          ),
+        );
+        Future<void> link(String from, String to) => db.upsertEntryLink(
+          EntryLink.basic(
+            id: '$from-$to',
+            fromId: from,
+            toId: to,
+            createdAt: at,
+            updatedAt: at,
+            vectorClock: null,
+          ),
+        );
+        Future<void> saveProject(ProjectStatus status) =>
+            db.upsertJournalDbEntity(
+              toDbEntity(
+                projectEntry.copyWith(
+                  meta: projectEntry.meta.copyWith(
+                    updatedAt: status.createdAt,
+                  ),
+                  data: projectEntry.data.copyWith(status: status),
+                ),
+              ),
+            );
+        Future<Set<String>> affected(String id, String token) =>
+            repository.resolveAffectedProjectIds({id, token});
+
+        await saveProject(
+          ProjectStatus.active(id: 'a', createdAt: at, utcOffset: 0),
+        );
+        await db.upsertJournalDbEntity(toDbEntity(taskEntry));
+        await repository.linkTaskToProject(
+          projectId: 'project-001',
+          taskId: 'task-001',
+        );
+        final deleted = event('from-task');
+        for (final entry in [
+          event('to-task'),
+          deleted.copyWith(meta: deleted.meta.copyWith(deletedAt: at)),
+          event('alone'),
+        ]) {
+          await db.upsertJournalDbEntity(toDbEntity(entry));
+        }
+        await link('to-task', 'task-001');
+        await link('task-001', 'from-task');
+
+        // While it runs, its events are not told.
+        expect(await affected('to-task', eventNotification), isEmpty);
+
+        await saveProject(
+          ProjectStatus.completed(
+            id: 'c',
+            createdAt: DateTime(2026, 5, 20),
+            utcOffset: 0,
+          ),
+        );
+        expect(await affected('to-task', eventNotification), {'project-001'});
+        // Somebody was added to the event.
+        expect(await affected('to-task', linkNotification), {'project-001'});
+        expect(await affected('from-task', eventNotification), {'project-001'});
+        expect(await affected('alone', eventNotification), isEmpty);
       },
     );
 
