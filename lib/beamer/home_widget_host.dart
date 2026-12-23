@@ -6,12 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/companion/model/companion_look.dart';
 import 'package:lotti/features/companion/state/companion_look_controller.dart';
+import 'package:lotti/features/front_agent/ui/front_chat_surface.dart';
 import 'package:lotti/features/home_widget/model/home_widget_link.dart';
 import 'package:lotti/features/home_widget/model/home_widget_snapshot.dart';
 import 'package:lotti/features/home_widget/service/companion_portrait.dart';
 import 'package:lotti/features/home_widget/service/home_widget_publisher.dart';
 import 'package:lotti/features/home_widget/service/home_widget_snapshot_builder.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
+import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
+import 'package:lotti/features/tasks/state/task_list_creation_category.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
@@ -272,24 +275,54 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
         // navigator to push on until it has drawn.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || (launch && _launchLinkFollowed)) return;
-          if (launch) _launchLinkFollowed = true;
-          _capture(kind); // Handles its own errors.
+          _capture(kind, launch: launch); // Handles its own errors.
         });
         WidgetsBinding.instance.scheduleFrame();
     }
   }
 
-  Future<void> _capture(CaptureKind kind) async {
+  /// Whether this host may act on the capture now, marking the [launch]
+  /// link followed as it does. False for a host replaced while it looked
+  /// something up — the link stays pending for its successor — and for a
+  /// launch link another host has acted on meanwhile.
+  bool _claimCapture({required bool launch}) {
+    if (!mounted || (launch && _launchLinkFollowed)) return false;
+    if (launch) _launchLinkFollowed = true;
+    return true;
+  }
+
+  Future<void> _capture(CaptureKind kind, {bool launch = false}) async {
     try {
       final entries = ref.read(entryCreationServiceProvider);
       switch (kind) {
         case CaptureKind.voice:
-          await entries.startRecording();
+          // With the companion's chat on, talking goes to her: she opens
+          // already listening and files what was said. Without it, or
+          // under lockdown, a plain recording is all there is.
+          final flagOn = await ref
+              .read(journalDbProvider)
+              .getConfigFlag(enableFrontAgentFlag);
+          if (!_claimCapture(launch: launch)) return;
+          final frontChat =
+              flagOn && !ref.read(lockdownControllerProvider).isActive;
+          final target = frontChat ? widget.navigatorContext() : null;
+          if (target != null && target.mounted) {
+            await ref.read(frontChatListeningOpenerProvider)(target);
+          } else {
+            await entries.startRecording();
+          }
         case CaptureKind.note:
+          if (!_claimCapture(launch: launch)) return;
           await entries.createTextEntry();
         case CaptureKind.task:
-          await entries.createTaskAndOpen();
+          // The widget has no filter of its own, so the task starts in the
+          // category the task list was last narrowed to, with that
+          // category's agent, rather than as an empty shell.
+          final categoryId = await ref.read(taskListCreationCategoryProvider)();
+          if (!_claimCapture(launch: launch)) return;
+          await entries.createTaskAndOpen(categoryId: categoryId);
         case CaptureKind.photo:
+          if (!_claimCapture(launch: launch)) return;
           final target = widget.navigatorContext();
           if (target != null && target.mounted) {
             await entries.importImage(target);

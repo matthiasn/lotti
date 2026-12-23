@@ -3123,6 +3123,8 @@
   "@configFlagEnableUnifiedGoalsDescription": {
     "description": "Settings flag description for the unified Goals page."
   },
+  "configFlagEnableVoiceNoteInbox": "Voice notes in the bell",
+  "configFlagEnableVoiceNoteInboxDescription": "List voice notes that belong to no task under your notifications, so you can turn them into a task or dismiss them.",
   "configFlagEnableWhatsNew": "Show What's New",
   "configFlagEnableWhatsNewDescription": "Highlight new features and changes inside the Settings tree.",
   "configFlagEnableYearInSpaceDescription": "Fly through your last year in 3D with your companion: a ring for every month, your memories on panes of glass. Opens from Settings.",
@@ -9056,6 +9058,7 @@
       }
     }
   },
+  "notificationBellVoiceNotesSemantics": "Notifications, voice notes waiting",
   "notificationChannelRemindersDescription": "Check-in reminders, habit reminders and alerts from Lotti.",
   "notificationChannelRemindersName": "Reminders",
   "notificationInboxDismiss": "Dismiss notification",
@@ -13586,6 +13589,14 @@
   "viewMenuZoomIn": "Zoom In",
   "viewMenuZoomOut": "Zoom Out",
   "viewMenuZoomReset": "Actual Size",
+  "voiceNoteInboxDismiss": "Keep as note",
+  "voiceNoteInboxKept": "Taken off this list",
+  "voiceNoteInboxKeptDescription": "The recording is still in your logbook.",
+  "voiceNoteInboxMakeTask": "Make it a task",
+  "voiceNoteInboxMakeTaskFailed": "Couldn't make the task",
+  "voiceNoteInboxMakeTaskFailedDescription": "The voice note is still here.",
+  "voiceNoteInboxTitle": "Voice notes without a task",
+  "voiceNoteInboxUntitled": "Not transcribed yet",
   "whatsNewBadgeNew": "NEW",
   "@whatsNewBadgeNew": {
     "description": "Badge displayed on the newest release in the What's New view."

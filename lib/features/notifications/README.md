@@ -40,6 +40,18 @@ restarts and stay consistent across the user's devices.
   instead of a fixed line. Off by default: those words can carry details, and
   an alert shows on the lock screen.
 
+- **Lists voice notes that belong to no task** (behind the
+  `enable_voice_note_inbox` flag, off by default). Under the alerts the bell
+  offers the recordings of the last two weeks that nothing links to — the
+  newest five, leaving out any that belong to a Daily OS day, and none at all
+  under lockdown. Each can
+  be opened, made into a task that holds it — in the note's category, else the
+  one the task list is narrowed to, with that category's agent — or kept as
+  the note it is, which takes it off the list and can be undone from the
+  toast. These are not notifications: nothing is stored or synced for them,
+  the red badge does not count them (a bell holding only voice notes shows a
+  small dot), and "Keep as note" is remembered on this device only.
+
 ## What it owns
 
 The notification store and repository; the scheduling of alerts, including
@@ -80,7 +92,8 @@ timestamps rather than whole-row last-write-wins, which two rows never leave
 the device, what Android needed before it worked at all, why some variants
 stay out of the inbox until they are due, how a tap on the OS alert finds its
 screen, which kinds the user can switch off and what a switch does at once,
-how an agent may re-word an armed alert, and what every producer shares, are
-documented in the knowledge bundle:
+how an agent may re-word an armed alert, what every producer shares, and why
+the voice notes in the bell are a read over the journal rather than
+notifications, are documented in the knowledge bundle:
 
 **→ [knowledge/features/notifications.md](../../../knowledge/features/notifications.md)**

@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/front_agent/state/front_listen_on_open.dart';
 import 'package:lotti/features/front_agent/ui/front_chat_pane.dart';
 import 'package:lotti/widgets/misc/wolt_modal_config.dart';
 import 'package:lotti/widgets/modal/modal_escape_scope.dart';
@@ -22,8 +24,46 @@ Future<void> showFrontChat(BuildContext context) => showDialog<void>(
     isDark: Theme.of(context).brightness == Brightness.dark,
     context: context,
   ),
+  routeSettings: const RouteSettings(name: frontChatRouteName),
   builder: (_) => const FrontChatSurface(),
 );
+
+/// The name of her surface's route, by which a second request to open her
+/// finds her already in front.
+const frontChatRouteName = 'front-chat';
+
+/// Opens her to be spoken to: her chat comes up already listening, as if the
+/// microphone had been tapped. Where she is already in front, she is left as
+/// she is — one tap from listening — rather than opened twice.
+Future<void> showFrontChatListening(
+  BuildContext context,
+  FrontListenOnOpen listen,
+) async {
+  var inFront = false;
+  Navigator.of(context, rootNavigator: true).popUntil((route) {
+    inFront = route.settings.name == frontChatRouteName;
+    return true;
+  });
+  if (inFront) return;
+  listen.request();
+  try {
+    await showFrontChat(context);
+  } finally {
+    listen.clear();
+  }
+}
+
+/// Opens her listening over a context: [showFrontChatListening] with this
+/// scope's request, as a provider so a caller above the pages — the home
+/// screen widget's host — is tested without her whole surface.
+final frontChatListeningOpenerProvider =
+    Provider<Future<void> Function(BuildContext context)>(
+      (ref) =>
+          (context) => showFrontChatListening(
+            context,
+            ref.read(frontListenOnOpenProvider),
+          ),
+    );
 
 /// Her surface: the whole screen below the page breakpoint, else a panel up
 /// to the detail measure, inset from the window; on a desktop-width window

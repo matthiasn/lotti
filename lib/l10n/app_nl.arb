@@ -2025,6 +2025,8 @@
   "configFlagEnableTooltipDescription": "Toon handige tooltips in de hele app om u door functies te leiden.",
   "configFlagEnableUnifiedGoals": "Uniforme doelenpagina inschakelen",
   "configFlagEnableUnifiedGoalsDescription": "Toon de uniforme doelenpagina in de hoofdnavigatie. Doelen en hun gewoontes verschijnen daar samen op één pagina.",
+  "configFlagEnableVoiceNoteInbox": "Spraaknotities in de bel",
+  "configFlagEnableVoiceNoteInboxDescription": "Toon spraaknotities zonder taak onder je meldingen, zodat je er een taak van kunt maken of ze kunt negeren.",
   "configFlagEnableWhatsNew": "Toon wat nieuw is",
   "configFlagEnableWhatsNewDescription": "Nieuwe functies en wijzigingen in de instellingenboom markeren.",
   "configFlagEnableYearInSpaceDescription": "Vlieg in 3D door je afgelopen jaar, samen met je metgezel: een ring voor elke maand, je herinneringen op glas. Opent vanuit de instellingen.",
@@ -5137,6 +5139,7 @@
       }
     }
   },
+  "notificationBellVoiceNotesSemantics": "Meldingen, spraaknotities wachten",
   "notificationChannelRemindersDescription": "Contactherinneringen, gewoonteherinneringen en meldingen van Lotti.",
   "notificationChannelRemindersName": "Herinneringen",
   "notificationInboxDismiss": "Melding sluiten",
@@ -8013,6 +8016,14 @@
   "viewMenuZoomIn": "Inzoomen",
   "viewMenuZoomOut": "Uitzoomen",
   "viewMenuZoomReset": "Werkelijke grootte",
+  "voiceNoteInboxDismiss": "Als notitie bewaren",
+  "voiceNoteInboxKept": "Van deze lijst gehaald",
+  "voiceNoteInboxKeptDescription": "De opname staat nog in je logboek.",
+  "voiceNoteInboxMakeTask": "Maak er een taak van",
+  "voiceNoteInboxMakeTaskFailed": "De taak kon niet worden gemaakt",
+  "voiceNoteInboxMakeTaskFailedDescription": "De spraaknotitie staat er nog.",
+  "voiceNoteInboxTitle": "Spraaknotities zonder taak",
+  "voiceNoteInboxUntitled": "Nog niet getranscribeerd",
   "whatsNewBadgeNew": "NIEUW",
   "@whatsNewBadgeNew": {
     "description": "Badge displayed on the newest release in the What's New view."

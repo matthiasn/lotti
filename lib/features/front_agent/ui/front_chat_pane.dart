@@ -34,6 +34,7 @@ import 'package:lotti/features/front_agent/state/front_chat_thread_provider.dart
 import 'package:lotti/features/front_agent/state/front_conversation_providers.dart';
 import 'package:lotti/features/front_agent/state/front_inbox_filter.dart';
 import 'package:lotti/features/front_agent/state/front_journal_access_provider.dart';
+import 'package:lotti/features/front_agent/state/front_listen_on_open.dart';
 import 'package:lotti/features/front_agent/state/front_mention_categories.dart';
 import 'package:lotti/features/front_agent/ui/a2ui/front_reply_catalog.dart';
 import 'package:lotti/features/front_agent/ui/front_ask_options_row.dart';
@@ -699,6 +700,7 @@ class _FrontChatThreadViewState extends ConsumerState<FrontChatThreadView> {
       onQuickReply: controller.sendText,
       child: AgentChatView(
         agentId: frontAgentId,
+        takeListenOnOpen: ref.read(frontListenOnOpenProvider).take,
         threadOverlay: AnimatedSwitcher(
           duration: MotionDurations.short4,
           child: cardFor == null

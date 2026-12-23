@@ -64,6 +64,8 @@ abstract final class ConfigFlagLabels {
       case enableHomeWidgetsFlag:
       case homeWidgetTitlesFlag:
         return LottiIcons.dashboard;
+      case enableVoiceNoteInboxFlag:
+        return LottiIcons.mic;
       case enableEventsFlag:
         return LottiIcons.calendar;
       case enableRelationshipsFlag:
@@ -115,6 +117,8 @@ abstract final class ConfigFlagLabels {
         return context.messages.configFlagEnableHomeWidgets;
       case homeWidgetTitlesFlag:
         return context.messages.configFlagHomeWidgetTitles;
+      case enableVoiceNoteInboxFlag:
+        return context.messages.configFlagEnableVoiceNoteInbox;
       case resendAttachments:
         return context.messages.configFlagResendAttachments;
       case enableHabitsPageFlag:
@@ -176,6 +180,8 @@ abstract final class ConfigFlagLabels {
         return context.messages.configFlagEnableHomeWidgetsDescription;
       case homeWidgetTitlesFlag:
         return context.messages.configFlagHomeWidgetTitlesDescription;
+      case enableVoiceNoteInboxFlag:
+        return context.messages.configFlagEnableVoiceNoteInboxDescription;
       case resendAttachments:
         return context.messages.configFlagResendAttachmentsDescription;
       case enableHabitsPageFlag:

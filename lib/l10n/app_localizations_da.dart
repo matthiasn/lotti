@@ -4432,6 +4432,13 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vis den samlede målside i hovednavigationen. Mål og deres vaner vises der sammen på én side.';
 
   @override
+  String get configFlagEnableVoiceNoteInbox => 'Stemmenoter i klokken';
+
+  @override
+  String get configFlagEnableVoiceNoteInboxDescription =>
+      'Vis stemmenoter uden opgave under dine notifikationer, så du kan gøre dem til en opgave eller afvise dem.';
+
+  @override
   String get configFlagEnableWhatsNew => 'Vis hvad der er nyt';
 
   @override
@@ -12534,6 +12541,10 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get notificationBellVoiceNotesSemantics =>
+      'Notifikationer, stemmenoter venter';
+
+  @override
   String get notificationChannelRemindersDescription =>
       'Påmindelser om kontakt, vanepåmindelser og beskeder fra Lotti.';
 
@@ -19733,6 +19744,32 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get viewMenuZoomReset => 'Faktisk størrelse';
+
+  @override
+  String get voiceNoteInboxDismiss => 'Behold som note';
+
+  @override
+  String get voiceNoteInboxKept => 'Fjernet fra denne liste';
+
+  @override
+  String get voiceNoteInboxKeptDescription =>
+      'Optagelsen ligger stadig i din logbog.';
+
+  @override
+  String get voiceNoteInboxMakeTask => 'Gør den til en opgave';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailed => 'Opgaven kunne ikke oprettes';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailedDescription =>
+      'Stemmenoten er her stadig.';
+
+  @override
+  String get voiceNoteInboxTitle => 'Stemmenoter uden opgave';
+
+  @override
+  String get voiceNoteInboxUntitled => 'Ikke transskriberet endnu';
 
   @override
   String get whatsNewBadgeNew => 'NYT';

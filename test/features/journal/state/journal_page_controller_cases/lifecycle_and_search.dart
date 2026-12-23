@@ -615,6 +615,58 @@ void _registerLifecycleAndSearch(JournalControllerTestSetup setup) {
     });
   });
 
+  group('Saved filters loaded signal', () {
+    test('is not done until the saved filter is in the state', () {
+      fakeAsync((async) {
+        final stored = Completer<String?>();
+        when(
+          () => setup.mockSettingsDb.itemByKey(
+            JournalPageController.tasksCategoryFiltersKey,
+          ),
+        ).thenAnswer((_) => stored.future);
+
+        final controller = setup.container.read(
+          journalPageControllerProvider(true).notifier,
+        );
+        var loaded = false;
+        unawaited(
+          controller.persistedFiltersLoaded.then((_) => loaded = true),
+        );
+        async.flushMicrotasks();
+
+        // Still the defaults: nothing may act on the filter yet.
+        expect(loaded, isFalse);
+        expect(controller.state.selectedCategoryIds, isNot({'cat-saved'}));
+
+        stored.complete(
+          jsonEncode(
+            const TasksFilter(selectedCategoryIds: {'cat-saved'}).toJson(),
+          ),
+        );
+        async.flushMicrotasks();
+
+        expect(loaded, isTrue);
+        expect(controller.state.selectedCategoryIds, {'cat-saved'});
+        settle(async);
+      });
+    });
+
+    test('is done when nothing was saved', () {
+      fakeAsync((async) {
+        final controller = setup.container.read(
+          journalPageControllerProvider(true).notifier,
+        );
+        var loaded = false;
+        unawaited(
+          controller.persistedFiltersLoaded.then((_) => loaded = true),
+        );
+        settle(async);
+
+        expect(loaded, isTrue);
+      });
+    });
+  });
+
   group('Error Handling', () {
     test('handles malformed JSON in persisted filters gracefully', () {
       fakeAsync((async) {

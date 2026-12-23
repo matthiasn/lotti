@@ -32,6 +32,7 @@ const enableCompanionFlag = 'enable_companion';
 const enableFrontAgentFlag = 'enable_front_agent';
 const enableHomeWidgetsFlag = 'enable_home_widgets';
 const homeWidgetTitlesFlag = 'home_widget_titles';
+const enableVoiceNoteInboxFlag = 'enable_voice_note_inbox';
 const resendAttachments = 'resend_attachments';
 const enableLoggingFlag = 'enable_logging';
 

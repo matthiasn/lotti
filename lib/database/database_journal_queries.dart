@@ -5,6 +5,72 @@ part of 'database.dart';
 /// range reads (also coalesced), and the vector-clock streams used by
 /// sync backfill.
 mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
+  /// Recordings nothing holds: live audio entries dated on or after [since]
+  /// that no entry links to and that belong to no Daily OS day, newest
+  /// first, at most [limit], as far as the private flag lets the user see.
+  ///
+  /// A recording made inside a task, an event or a chat is linked from it,
+  /// and one made for a day's plan carries that day's id; what is left is a
+  /// voice note that only ever reached the logbook. A hidden link still
+  /// counts: someone filed the recording and then tidied the link away. A
+  /// removed link (a tombstone, `deletedAt` set) does not.
+  ///
+  /// [excludeIds] are left out before [limit] is applied, so a caller that
+  /// hides some of them still gets [limit] rows without over-fetching.
+  Future<List<JournalAudio>> getUnlinkedAudioSince(
+    DateTime since, {
+    required int limit,
+    Set<String> excludeIds = const {},
+  }) async {
+    final privateStatuses = await _visiblePrivateStatuses();
+    final variables = <Variable<Object>>[
+      Variable<DateTime>(since),
+      Variable<int>(limit),
+    ];
+    final buffer = StringBuffer()
+      ..write('SELECT * FROM journal ')
+      ..write("WHERE type = 'JournalAudio' ")
+      ..write('AND deleted = FALSE ')
+      ..write('AND day_id IS NULL ')
+      ..write('AND date_from >= ?1 ')
+      ..write('AND NOT EXISTS (')
+      ..write('SELECT 1 FROM linked_entries ')
+      ..write('WHERE linked_entries.to_id = journal.id ')
+      // A removed link stays in the table as a tombstone; it holds nothing.
+      ..write(r"AND json_extract(linked_entries.serialized, '$.deletedAt') ")
+      ..write('IS NULL) ');
+    if (!_matchesAllPrivateStates(privateStatuses)) {
+      buffer.write('AND private IN (');
+      for (var i = 0; i < privateStatuses.length; i++) {
+        if (i > 0) buffer.write(', ');
+        variables.add(Variable<bool>(privateStatuses[i]));
+        buffer.write('?${variables.length}');
+      }
+      buffer.write(') ');
+    }
+    if (excludeIds.isNotEmpty) {
+      buffer.write('AND id NOT IN (');
+      var first = true;
+      for (final id in excludeIds) {
+        if (!first) buffer.write(', ');
+        first = false;
+        variables.add(Variable<String>(id));
+        buffer.write('?${variables.length}');
+      }
+      buffer.write(') ');
+    }
+    buffer.write('ORDER BY date_from DESC LIMIT ?2');
+    final rows = await customSelect(
+      buffer.toString(),
+      variables: variables,
+      readsFrom: {journal, linkedEntries},
+    ).asyncMap(journal.mapFromRow).get();
+    return rows
+        .map(fromDbEntity)
+        .whereType<JournalAudio>()
+        .toList(growable: false);
+  }
+
   /// All live Daily OS audio entries for [dayId] the private flag lets the
   /// user see, served by the denormalized `idx_journal_day_audio` index
   /// rather than scanning serialized rows.

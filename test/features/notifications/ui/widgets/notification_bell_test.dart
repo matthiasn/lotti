@@ -1,21 +1,30 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:form_builder_validators/localization/l10n.dart';
+import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/notification_entity.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/notifications/repository/notification_repository.dart';
 import 'package:lotti/features/notifications/state/notification_inbox_controller.dart';
+import 'package:lotti/features/notifications/state/voice_note_inbox.dart';
+import 'package:lotti/features/notifications/state/voice_note_task_maker.dart';
 import 'package:lotti/features/notifications/ui/widgets/notification_bell.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/task_focus_controller.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
+import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 
 const _phoneSize = Size(390, 844);
@@ -75,6 +84,14 @@ void main() {
   });
 
   tearDown(tearDownTestGetIt);
+
+  group('resolvePopoverListHeight', () {
+    test('is most of the screen, tall or short', () {
+      expect(NotificationBell.resolvePopoverListHeight(1000), 600);
+      // No floor: on a short screen the title above still has room.
+      expect(NotificationBell.resolvePopoverListHeight(400), 240);
+    });
+  });
 
   group('resolvePopoverWidth', () {
     test('returns the preferred width on a roomy desktop window', () {
@@ -775,6 +792,412 @@ void main() {
       expect(find.text('Cannot dismiss'), findsOneWidget);
     },
   );
+
+  group('voice notes without a task', () {
+    late MockDomainLogger logger;
+
+    setUp(() => logger = MockDomainLogger());
+
+    Future<void> openBell(
+      WidgetTester tester, {
+      required List<NotificationEntity> alerts,
+      required List<JournalAudio> notes,
+      Future<Task?> Function(JournalAudio note)? makeTask,
+      bool inboxFails = false,
+      Set<String>? inFlight,
+      _StaticVoiceNotes? inbox,
+    }) async {
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          const NotificationBell(),
+          overrides: [
+            unseenNotificationCountProvider.overrideWith(_ZeroUnseen.new),
+            inboxNotificationsProvider.overrideWith(
+              inboxFails ? _FailingInbox.new : () => _StaticInbox(alerts),
+            ),
+            voiceNoteInboxProvider.overrideWith(
+              () => inbox ?? _StaticVoiceNotes(notes),
+            ),
+            domainLoggerProvider.overrideWithValue(logger),
+            if (inFlight != null)
+              voiceNoteTasksInFlightProvider.overrideWithValue(inFlight),
+            if (makeTask != null)
+              voiceNoteTaskMakerProvider.overrideWithValue(makeTask),
+          ],
+        ),
+      );
+      await tester.tap(find.byIcon(LottiIcons.notification));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('are listed under the alerts, set apart by a rule', (
+      tester,
+    ) async {
+      await openBell(
+        tester,
+        alerts: [
+          _makeNotification(id: 'alert', title: 'An alert', body: ''),
+        ],
+        notes: [_voiceNote('note-1', 'Order more herring')],
+      );
+
+      expect(find.text('An alert'), findsOneWidget);
+      expect(find.text('Notifications'), findsOneWidget);
+      expect(find.text('Voice notes without a task'), findsOneWidget);
+      expect(find.byType(Divider), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Order more herring')).dy,
+        greaterThan(tester.getTopLeft(find.text('An alert')).dy),
+      );
+    });
+
+    testWidgets('put a quiet dot, not a number, on the closed bell', (
+      tester,
+    ) async {
+      Future<void> pumpBell({
+        required List<JournalAudio> notes,
+        required int unseen,
+      }) async {
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            const NotificationBell(),
+            overrides: [
+              unseenNotificationCountProvider.overrideWith(
+                () => _CountUnseen(unseen),
+              ),
+              inboxNotificationsProvider.overrideWith(_EmptyInbox.new),
+              voiceNoteInboxProvider.overrideWith(
+                () => _StaticVoiceNotes(notes),
+              ),
+            ],
+          ),
+        );
+        await tester.pump();
+      }
+
+      final dot = find.byKey(const ValueKey('bell-voice-notes-dot'));
+
+      await pumpBell(notes: [_voiceNote('n', 'A note')], unseen: 0);
+      expect(dot, findsOneWidget);
+      expect(find.textContaining(RegExp(r'^\d')), findsNothing);
+      // Voice notes are not alerts: the bell keeps its idle glyph.
+      expect(find.byIcon(LottiIcons.notification), findsOneWidget);
+      // And says so to a screen reader, instead of "no unread alerts".
+      expect(
+        find.bySemanticsLabel('Notifications, voice notes waiting'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('leave the red number alone when alerts are unseen too', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          const NotificationBell(),
+          overrides: [
+            unseenNotificationCountProvider.overrideWith(() => _CountUnseen(3)),
+            inboxNotificationsProvider.overrideWith(_EmptyInbox.new),
+            voiceNoteInboxProvider.overrideWith(
+              () => _StaticVoiceNotes([_voiceNote('n', 'A note')]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('3'), findsOneWidget);
+      expect(find.byKey(const ValueKey('bell-voice-notes-dot')), findsNothing);
+    });
+
+    testWidgets('no dot on a bell that holds no voice note', (tester) async {
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          const NotificationBell(),
+          overrides: [
+            unseenNotificationCountProvider.overrideWith(_ZeroUnseen.new),
+            inboxNotificationsProvider.overrideWith(_EmptyInbox.new),
+            voiceNoteInboxProvider.overrideWith(
+              () => _StaticVoiceNotes(const []),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byKey(const ValueKey('bell-voice-notes-dot')), findsNothing);
+    });
+
+    testWidgets('replace "all caught up" when they are all there is', (
+      tester,
+    ) async {
+      await openBell(
+        tester,
+        alerts: const [],
+        notes: [_voiceNote('note-1', 'Order more herring')],
+      );
+
+      expect(find.text("You're all caught up."), findsNothing);
+      expect(find.text('Order more herring'), findsOneWidget);
+      // The popover takes the list's name, said once.
+      expect(find.text('Notifications'), findsNothing);
+      expect(find.text('Voice notes without a task'), findsOneWidget);
+      // No alerts above, so no rule either.
+      expect(find.byType(Divider), findsNothing);
+    });
+
+    testWidgets('stay listed when the alerts fail to load', (tester) async {
+      await openBell(
+        tester,
+        alerts: const [],
+        notes: [_voiceNote('note-1', 'Order more herring')],
+        inboxFails: true,
+      );
+
+      expect(find.text('Order more herring'), findsOneWidget);
+      // The failed alert list keeps the popover's own name.
+      expect(find.text('Notifications'), findsOneWidget);
+      expect(find.text('Voice notes without a task'), findsOneWidget);
+    });
+
+    testWidgets('tapping one closes the bell and opens the recording', (
+      tester,
+    ) async {
+      final beamedTo = _captureBeams();
+      await openBell(
+        tester,
+        alerts: const [],
+        notes: [_voiceNote('note-1', 'Order more herring')],
+      );
+
+      await tester.tap(find.text('Order more herring'));
+      await tester.pumpAndSettle();
+
+      expect(beamedTo, ['/journal/note-1']);
+      expect(find.text('Order more herring'), findsNothing);
+    });
+
+    testWidgets('"Make it a task" closes the bell and opens the new task', (
+      tester,
+    ) async {
+      final beamedTo = _captureBeams();
+      final asked = <String>[];
+      await openBell(
+        tester,
+        alerts: const [],
+        notes: [_voiceNote('note-1', 'Order more herring')],
+        makeTask: (note) async {
+          asked.add(note.meta.id);
+          return testTask.copyWith(
+            meta: testTask.meta.copyWith(id: 'made-task'),
+          );
+        },
+      );
+
+      await tester.tap(find.text('Make it a task'));
+      await tester.pumpAndSettle();
+
+      expect(asked, ['note-1']);
+      expect(beamedTo, ['/tasks/made-task']);
+      expect(find.text('Order more herring'), findsNothing);
+      // Nothing went wrong, so nothing is said.
+      expect(find.textContaining("Couldn't make the task"), findsNothing);
+    });
+
+    testWidgets('offer no task button while nothing can make a task', (
+      tester,
+    ) async {
+      await openBell(
+        tester,
+        alerts: const [],
+        notes: [_voiceNote('note-1', 'Order more herring')],
+      );
+
+      expect(find.text('Order more herring'), findsOneWidget);
+      expect(find.text('Make it a task'), findsNothing);
+    });
+
+    testWidgets('says so and goes nowhere when the task could not be made', (
+      tester,
+    ) async {
+      final beamedTo = _captureBeams();
+      await openBell(
+        tester,
+        alerts: const [],
+        notes: [_voiceNote('note-1', 'Order more herring')],
+        makeTask: (_) async => null,
+      );
+
+      await tester.tap(find.text('Make it a task'));
+      await tester.pumpAndSettle();
+
+      expect(beamedTo, isEmpty);
+      expect(find.text("Couldn't make the task"), findsOneWidget);
+      expect(find.text('The voice note is still here.'), findsOneWidget);
+    });
+
+    testWidgets('takes the note off the list once its task is made, and '
+        'leaves it when the task is not', (tester) async {
+      _captureBeams();
+      final notes = [_voiceNote('note-1', 'Order more herring')];
+      final inbox = _StaticVoiceNotes(notes);
+      Task? result;
+      await openBell(
+        tester,
+        alerts: const [],
+        notes: notes,
+        inbox: inbox,
+        makeTask: (_) async => result,
+      );
+
+      await tester.tap(find.text('Make it a task'));
+      await tester.pumpAndSettle();
+      expect(inbox.heldIds, isEmpty);
+
+      result = testTask;
+      await tester.tap(find.byIcon(LottiIcons.notification));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Make it a task'));
+      await tester.pumpAndSettle();
+      expect(inbox.heldIds, ['note-1']);
+
+      // And it is no longer offered.
+      await tester.tap(find.byIcon(LottiIcons.notification));
+      await tester.pumpAndSettle();
+      expect(find.text('Order more herring'), findsNothing);
+    });
+
+    testWidgets('fits a short screen: nothing overflows and the last row '
+        'can be reached', (tester) async {
+      tester.view
+        ..physicalSize = const Size(800, 400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final beamedTo = _captureBeams();
+      await openBell(
+        tester,
+        alerts: [
+          for (var i = 0; i < 4; i++)
+            _makeNotification(id: 'alert-$i', title: 'Alert $i', body: ''),
+        ],
+        notes: [
+          for (var i = 0; i < 5; i++) _voiceNote('note-$i', 'Voice note $i'),
+        ],
+      );
+      // A panel taller than the menu's room would report an overflow here.
+      expect(tester.takeException(), isNull);
+
+      final last = find.text('Voice note 4');
+      await tester.ensureVisible(last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      // Wholly on the screen, not cut at the menu's edge.
+      expect(tester.getRect(last).bottom, lessThanOrEqualTo(400));
+
+      await tester.tap(last);
+      await tester.pumpAndSettle();
+      expect(beamedTo, ['/journal/note-4']);
+    });
+
+    testWidgets('reads the list again each time the bell opens', (
+      tester,
+    ) async {
+      final notes = [_voiceNote('note-1', 'Order more herring')];
+      final inbox = _StaticVoiceNotes(notes);
+      await openBell(tester, alerts: const [], notes: notes, inbox: inbox);
+
+      expect(inbox.refreshes, 1);
+    });
+
+    testWidgets('a note another bell is already making a task from makes no '
+        'second task, and is free again afterwards', (tester) async {
+      // Each page has its own bell; they share what is under way.
+      final inFlight = {'note-1'};
+      var asked = 0;
+      await openBell(
+        tester,
+        alerts: const [],
+        notes: [_voiceNote('note-1', 'Order more herring')],
+        inFlight: inFlight,
+        makeTask: (_) async {
+          asked++;
+          return null;
+        },
+      );
+
+      await tester.tap(find.text('Make it a task'));
+      await tester.pumpAndSettle();
+      expect(asked, 0);
+      // Not this bell's to release.
+      expect(inFlight, {'note-1'});
+
+      inFlight.clear();
+      await tester.tap(find.byIcon(LottiIcons.notification));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Make it a task'));
+      await tester.pumpAndSettle();
+      expect(asked, 1);
+      expect(inFlight, isEmpty);
+    });
+
+    testWidgets('a second tap while the task is being made makes no second '
+        'task', (tester) async {
+      final beamedTo = _captureBeams();
+      final gate = Completer<Task?>();
+      var asked = 0;
+      await openBell(
+        tester,
+        alerts: const [],
+        notes: [_voiceNote('note-1', 'Order more herring')],
+        makeTask: (_) {
+          asked++;
+          return gate.future;
+        },
+      );
+
+      await tester.tap(find.text('Make it a task'));
+      await tester.pumpAndSettle();
+      // The note is still listed until its link lands: open the bell again.
+      await tester.tap(find.byIcon(LottiIcons.notification));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Make it a task'));
+      await tester.pumpAndSettle();
+      expect(asked, 1);
+
+      gate.complete(
+        testTask.copyWith(meta: testTask.meta.copyWith(id: 'made-task')),
+      );
+      await tester.pumpAndSettle();
+      expect(beamedTo, ['/tasks/made-task']);
+    });
+
+    testWidgets('says so when making the task throws', (tester) async {
+      final beamedTo = _captureBeams();
+      await openBell(
+        tester,
+        alerts: const [],
+        notes: [_voiceNote('note-1', 'Order more herring')],
+        makeTask: (_) async => throw StateError('db gone'),
+      );
+
+      await tester.tap(find.text('Make it a task'));
+      await tester.pumpAndSettle();
+
+      expect(beamedTo, isEmpty);
+      expect(tester.takeException(), isNull);
+      verify(
+        () => logger.error(
+          LogDomain.notifications,
+          any<Object>(that: isA<StateError>()),
+          stackTrace: any(named: 'stackTrace'),
+          subDomain: 'voiceNoteInbox',
+          message: any(named: 'message', that: contains('note-1')),
+        ),
+      ).called(1);
+      expect(find.text("Couldn't make the task"), findsOneWidget);
+      expect(find.text('The voice note is still here.'), findsOneWidget);
+    });
+  });
 }
 
 /// Pumps the bell hosting a single unseen [entity] at [size] and opens the
@@ -840,6 +1263,51 @@ Widget _makeBellHarness({
       ),
     ),
   );
+}
+
+JournalAudio _voiceNote(String id, String text) {
+  final at = DateTime(2026, 12, 23, 8, 12);
+  return JournalEntity.journalAudio(
+    meta: Metadata(
+      id: id,
+      createdAt: at,
+      updatedAt: at,
+      dateFrom: at,
+      dateTo: at,
+    ),
+    data: AudioData(
+      dateFrom: at,
+      dateTo: at,
+      audioFile: '$id.m4a',
+      audioDirectory: '/audio/',
+      duration: const Duration(seconds: 30),
+    ),
+    entryText: EntryText(plainText: text),
+  ) as JournalAudio;
+}
+
+class _StaticVoiceNotes extends VoiceNoteInbox {
+  new(this._notes);
+  final List<JournalAudio> _notes;
+
+  int refreshes = 0;
+  final List<String> heldIds = [];
+
+  @override
+  Future<void> held(String id) async {
+    heldIds.add(id);
+    // As the real inbox does: the row goes at once.
+    state = AsyncData([
+      for (final note in _notes)
+        if (note.meta.id != id) note,
+    ]);
+  }
+
+  @override
+  Future<List<JournalAudio>> build() async => _notes;
+
+  @override
+  Future<void> refresh() async => refreshes++;
 }
 
 NotificationEntity _makeNotification({

@@ -4438,6 +4438,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa den samlade målsidan i huvudnavigeringen. Mål och deras vanor visas där tillsammans på en sida.';
 
   @override
+  String get configFlagEnableVoiceNoteInbox => 'Röstanteckningar i klockan';
+
+  @override
+  String get configFlagEnableVoiceNoteInboxDescription =>
+      'Visa röstanteckningar utan uppgift under dina aviseringar, så att du kan göra dem till en uppgift eller avfärda dem.';
+
+  @override
   String get configFlagEnableWhatsNew => 'Visa vad som är nytt';
 
   @override
@@ -12555,6 +12562,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get notificationBellVoiceNotesSemantics =>
+      'Aviseringar, röstanteckningar väntar';
+
+  @override
   String get notificationChannelRemindersDescription =>
       'Påminnelser om att höra av dig, vanepåminnelser och aviseringar från Lotti.';
 
@@ -19762,6 +19773,33 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get viewMenuZoomReset => 'Faktisk storlek';
+
+  @override
+  String get voiceNoteInboxDismiss => 'Behåll som anteckning';
+
+  @override
+  String get voiceNoteInboxKept => 'Borttagen från den här listan';
+
+  @override
+  String get voiceNoteInboxKeptDescription =>
+      'Inspelningen finns kvar i din loggbok.';
+
+  @override
+  String get voiceNoteInboxMakeTask => 'Gör den till en uppgift';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailed =>
+      'Det gick inte att skapa uppgiften';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailedDescription =>
+      'Röstanteckningen finns kvar.';
+
+  @override
+  String get voiceNoteInboxTitle => 'Röstanteckningar utan uppgift';
+
+  @override
+  String get voiceNoteInboxUntitled => 'Inte transkriberad än';
 
   @override
   String get whatsNewBadgeNew => 'NYTT';

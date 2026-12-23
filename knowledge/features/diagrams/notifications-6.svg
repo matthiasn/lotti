@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 764 1076" width="764" height="1076" role="img" aria-labelledby="notifications-6-title notifications-6-desc" data-source-hash="2cbed8d78bc48fc3">
-<title id="notifications-6-title">A tap on the OS alert opens the same place</title>
-<desc id="notifications-6-desc">Flowchart covering user taps the OS alert, Dart plugin, onDidReceiveNotificationResponse, parked natively; answered only by, NotificationTapRouter.handleTap, routeNotificationLaunch at boot, and more.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 492" width="580" height="492" role="img" aria-labelledby="notifications-6-title notifications-6-desc" data-source-hash="fdfcfd67b128a683">
+<title id="notifications-6-title">Voice notes without a task share the bell, not the store</title>
+<desc id="notifications-6-desc">State machine covering Offered, Held, Dismissed, AgedOut.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,31 +83,26 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="764" height="1076" rx="10"/>
-<path class="edge" d="M454,64 L454,108" marker-end="url(#ah)"/>
-<path class="edge" d="M426,168 L426,180 Q426,188 418,188 L198,188 Q190,188 190,196 L190,454" marker-end="url(#ah)"/>
-<path class="edge" d="M482,168 L482,324" marker-end="url(#ah)"/>
-<path class="edge" d="M190,526 L190,548 Q190,556 198,556 L400,556 Q408,556 408,564 L408,580" marker-end="url(#ah)"/>
-<path class="edge" d="M482,400 L482,444" marker-end="url(#ah)"/>
-<path class="edge" d="M482,536 L482,580" marker-end="url(#ah)"/>
-<path class="edge" d="M408,640 L408,684" marker-end="url(#ah)"/>
-<path class="edge" d="M482,640 L482,652 Q482,660 490,660 L620,660 Q628,660 628,668 L628,684" marker-end="url(#ah)"/>
-<path class="edge" d="M408,764 L408,808" marker-end="url(#ah)"/>
-<path class="edge" d="M384,868 L384,976" marker-end="url(#ah)"/>
-<path class="edge" d="M432,868 L432,944 Q432,952 440,952 L622,952 Q630,952 630,960 L630,976" marker-end="url(#ah)"/>
-<rect class="mask" x="24" y="228" width="160" height="36" rx="3"/><text class="label" x="104" y="241.2" text-anchor="middle">yes — app running,</text><text class="label" x="104" y="257.2" text-anchor="middle">foreground or background</text>
-<rect class="mask" x="489" y="212" width="128" height="68" rx="3"/><text class="label" x="553" y="225.2" text-anchor="middle">no — cold start, or a</text><text class="label" x="553" y="241.2" text-anchor="middle">Darwin</text><text class="label" x="553" y="257.2" text-anchor="middle">process that never</text><text class="label" x="553" y="273.2" text-anchor="middle">initialised</text>
-<rect class="mask" x="346" y="912" width="32" height="20" rx="3"/><text class="label" x="362" y="925.2" text-anchor="middle">yes</text>
-<rect class="mask" x="439" y="912" width="52" height="20" rx="3"/><text class="label" x="465" y="925.2" text-anchor="middle">not yet</text>
-<rect class="node" x="358" y="24" width="192" height="40" rx="6"/><text class="name" x="454" y="47.8" text-anchor="middle">user taps the OS alert</text>
-<path class="node" d="M390,108 L518,108 L538,138 L518,168 L390,168 L370,138 z"/><text class="name" x="454" y="133.8" text-anchor="middle">Dart plugin</text><text class="sub" x="454" y="150.7" text-anchor="middle">already initialised?</text>
-<rect class="node" x="36" y="454" width="308" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="190" y="477.8" text-anchor="middle">onDidReceiveNotificationResponse</text><text class="sub" x="190" y="494.7" text-anchor="middle">Android onNewIntent · Darwin</text><text class="sub" x="190" y="510.7" text-anchor="middle">delegate</text>
-<rect class="node" x="352" y="324" width="260" height="76" rx="6"/><text class="name" x="482" y="348.3" text-anchor="middle">parked natively; answered</text><text class="name" x="482" y="367.3" text-anchor="middle">only by</text><text class="sub mono" style="font-size:11px" x="482" y="384.2" text-anchor="middle">getNotificationAppLaunchDetails</text>
-<rect class="node focal" x="335" y="580" width="220" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="445" y="604.3" text-anchor="middle">NotificationTapRouter.</text><text class="name mono" style="font-size:13px" x="445" y="623.3" text-anchor="middle">handleTap</text>
-<rect class="node" x="368" y="444" width="228" height="92" rx="6"/><text class="name" x="482" y="468.3" text-anchor="middle">routeNotificationLaunch at</text><text class="name" x="482" y="487.3" text-anchor="middle">boot,</text><text class="sub" x="482" y="504.2" text-anchor="middle">after restoreNavigationState,</text><text class="sub" x="482" y="520.2" text-anchor="middle">once per process</text>
-<rect class="node" x="306" y="684" width="204" height="80" rx="6"/><text class="name mono" style="font-size:13px" x="408" y="708.8" text-anchor="middle">NavService.</text><text class="name mono" style="font-size:13px" x="408" y="727.8" text-anchor="middle">beamToNamedWhenReady</text><text class="name mono" style="font-size:13px" x="408" y="746.8" text-anchor="middle">(route)</text>
-<rect class="node" x="534" y="684" width="188" height="76" rx="6"/><text class="name" x="628" y="708.3" text-anchor="middle">markSeen(inboxId) —</text><text class="name" x="628" y="727.3" text-anchor="middle">best-effort,</text><text class="sub" x="628" y="744.2" text-anchor="middle">after the beam</text>
-<path class="node" d="M356,808 L460,808 L480,838 L460,868 L356,868 L336,838 z"/><text class="name" x="408" y="833.8" text-anchor="middle">config flags</text><text class="sub" x="408" y="850.7" text-anchor="middle">received?</text>
-<rect class="node" x="272" y="976" width="224" height="60" rx="6"/><text class="name" x="384" y="1000.3" text-anchor="middle">beamToNamed — the bell's</text><text class="name" x="384" y="1019.3" text-anchor="middle">own route</text>
-<rect class="node" x="520" y="976" width="220" height="76" rx="6"/><text class="name" x="630" y="1000.3" text-anchor="middle">parked; beamed on the</text><text class="name" x="630" y="1019.3" text-anchor="middle">first flag</text><text class="sub" x="630" y="1036.2" text-anchor="middle">emission, after the restored tab</text>
+<rect class="bg" x="0" y="0" width="580" height="492" rx="10"/>
+<path class="edge" d="M264,64 L264,156 Q264,164 272,164 L359,164 Q367,164 367,172 L367,188" marker-end="url(#ah)"/>
+<path class="edge" d="M367,228 L367,240 Q367,248 359,248 L194,248 Q186,248 186,256 L186,362" marker-end="url(#ah)"/>
+<path class="edge" d="M389,228 L389,254 Q389,262 381,262 L209,262 Q201,262 201,270 L201,334.5 Q201,338 204.5,338 L204.5,338 Q208,338 208,341.5 L208,362" marker-end="url(#ah)"/>
+<path class="edge" d="M389,188 L389,64" marker-end="url(#ah)"/>
+<path class="edge" d="M416,64 L416,81.5 Q416,84 413.5,84 L413.5,84 Q411,84 411,86.5 L411,188" marker-end="url(#ah)"/>
+<path class="edge" d="M411,228 L411,240 Q411,248 419,248 L480,248 Q488,248 488,256 L488,362" marker-end="url(#ah)"/>
+<path class="edge" d="M197,402 L197,414 Q197,422 205,422 L475,422 Q483,422 483,430 L483,446" marker-end="url(#ah)"/>
+<path class="edge" d="M443,64 L443,76 Q443,84 451,84 L546,84 Q554,84 554,92 L554,414 Q554,422 546,422 L501,422 Q493,422 493,430 L493,446" marker-end="url(#ah)"/>
+<path class="edge" d="M488,402 L488,446" marker-end="url(#ah)"/>
+<rect class="mask" x="114" y="108" width="144" height="36" rx="3"/><text class="label" x="186" y="121.2" text-anchor="middle">recorded, nothing links</text><text class="label" x="186" y="137.2" text-anchor="middle">to it</text>
+<rect class="mask" x="24" y="282" width="156" height="36" rx="3"/><text class="label" x="102" y="295.2" text-anchor="middle">&quot;Make it a task&quot; links it</text><text class="label" x="102" y="311.2" text-anchor="middle">under a new task</text>
+<rect class="mask" x="208" y="282" width="140" height="36" rx="3"/><text class="label" x="278" y="295.2" text-anchor="middle">linked from anywhere</text><text class="label" x="278" y="311.2" text-anchor="middle">else</text>
+<rect class="mask" x="279" y="116" width="104" height="20" rx="3"/><text class="label" x="331" y="129.2" text-anchor="middle">&quot;Keep as note&quot;</text>
+<rect class="mask" x="418" y="116" width="116" height="20" rx="3"/><text class="label" x="476" y="129.2" text-anchor="middle">Undo on the toast</text>
+<rect class="mask" x="362" y="290" width="120" height="20" rx="3"/><text class="label" x="422" y="303.2" text-anchor="middle">older than 14 days</text>
+<circle class="dot" cx="264" cy="56" r="7"/>
+<rect class="node" x="345" y="188" width="88" height="40" rx="6"/><text class="name" x="389" y="211.8" text-anchor="middle">Offered</text>
+<rect class="node" x="165" y="362" width="64" height="40" rx="6"/><text class="name" x="197" y="385.8" text-anchor="middle">Held</text>
+<rect class="node" x="362" y="24" width="108" height="40" rx="6"/><text class="name" x="416" y="47.8" text-anchor="middle">Dismissed</text>
+<rect class="node" x="442" y="362" width="92" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="488" y="385.8" text-anchor="middle">AgedOut</text>
+<circle class="ring" cx="488" cy="456" r="9"/><circle class="dot" cx="488" cy="456" r="5"/>
 </svg>

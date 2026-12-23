@@ -2026,6 +2026,8 @@
   "configFlagEnableTooltipDescription": "Visa användbara verktygstips genom hela appen för att vägleda dig genom funktioner.",
   "configFlagEnableUnifiedGoals": "Aktivera den samlade målsidan",
   "configFlagEnableUnifiedGoalsDescription": "Visa den samlade målsidan i huvudnavigeringen. Mål och deras vanor visas där tillsammans på en sida.",
+  "configFlagEnableVoiceNoteInbox": "Röstanteckningar i klockan",
+  "configFlagEnableVoiceNoteInboxDescription": "Visa röstanteckningar utan uppgift under dina aviseringar, så att du kan göra dem till en uppgift eller avfärda dem.",
   "configFlagEnableWhatsNew": "Visa vad som är nytt",
   "configFlagEnableWhatsNewDescription": "Lyft fram nya funktioner och förändringar i Inställningar-trädet.",
   "configFlagEnableYearInSpaceDescription": "Flyg genom ditt senaste år i 3D med din följeslagare: en ring för varje månad, dina minnen på glas. Öppnas från inställningarna.",
@@ -5138,6 +5140,7 @@
       }
     }
   },
+  "notificationBellVoiceNotesSemantics": "Aviseringar, röstanteckningar väntar",
   "notificationChannelRemindersDescription": "Påminnelser om att höra av dig, vanepåminnelser och aviseringar från Lotti.",
   "notificationChannelRemindersName": "Påminnelser",
   "notificationInboxDismiss": "Avvisa avisering",
@@ -8014,6 +8017,14 @@
   "viewMenuZoomIn": "Zooma in",
   "viewMenuZoomOut": "Zooma ut",
   "viewMenuZoomReset": "Faktisk storlek",
+  "voiceNoteInboxDismiss": "Behåll som anteckning",
+  "voiceNoteInboxKept": "Borttagen från den här listan",
+  "voiceNoteInboxKeptDescription": "Inspelningen finns kvar i din loggbok.",
+  "voiceNoteInboxMakeTask": "Gör den till en uppgift",
+  "voiceNoteInboxMakeTaskFailed": "Det gick inte att skapa uppgiften",
+  "voiceNoteInboxMakeTaskFailedDescription": "Röstanteckningen finns kvar.",
+  "voiceNoteInboxTitle": "Röstanteckningar utan uppgift",
+  "voiceNoteInboxUntitled": "Inte transkriberad än",
   "whatsNewBadgeNew": "NYTT",
   "@whatsNewBadgeNew": {
     "description": "Badge displayed on the newest release in the What's New view."

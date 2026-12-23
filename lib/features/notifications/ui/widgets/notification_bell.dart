@@ -1,13 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/notification_entity.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/notifications/repository/notification_repository.dart';
 import 'package:lotti/features/notifications/state/notification_inbox_controller.dart';
+import 'package:lotti/features/notifications/state/voice_note_inbox.dart';
+import 'package:lotti/features/notifications/state/voice_note_task_maker.dart';
+import 'package:lotti/features/notifications/ui/widgets/voice_note_inbox_section.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/task_focus_controller.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/goal_routes.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,6 +51,12 @@ class NotificationBell extends ConsumerStatefulWidget {
     if (available >= popoverPreferredWidth) return popoverPreferredWidth;
     return available;
   }
+
+  /// How tall the popover's list may grow before it scrolls: most of the
+  /// screen's height. A share with no floor, so on a short screen the title
+  /// above the list still fits and the last row is not clipped.
+  static double resolvePopoverListHeight(double screenHeight) =>
+      screenHeight * 3 / 5;
 
   @override
   ConsumerState<NotificationBell> createState() => _NotificationBellState();
@@ -99,6 +113,57 @@ class _NotificationBellState extends ConsumerState<NotificationBell> {
     }
   }
 
+  /// Closes the popover and opens the recording itself in the logbook.
+  void _openVoiceNote(JournalAudio note) {
+    _menu.close();
+    beamToNamed('/journal/${note.meta.id}');
+  }
+
+  /// Closes the popover, makes [note] a task that holds it and opens that
+  /// task. When the task could not be made, a toast says so and the note
+  /// stays in the bell.
+  Future<void> _makeTaskFromVoiceNote(JournalAudio note) async {
+    // Read before the popover closes and the await: both outlive neither.
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final messages = context.messages;
+    final logger = ref.read(domainLoggerProvider);
+    // Read now: the bell may be gone by the time the task is made.
+    final inFlight = ref.read(voiceNoteTasksInFlightProvider);
+    final inbox = ref.read(voiceNoteInboxProvider.notifier);
+    _menu.close();
+    // The note stays listed until its link lands, so a bell — this one or
+    // another page's — can be opened again meanwhile: a second tap must not
+    // make a second task.
+    if (!inFlight.add(note.meta.id)) return;
+    Task? task;
+    try {
+      task = await ref.read(voiceNoteTaskMakerProvider)?.call(note);
+      // Off the list before the guard below is released, so the row cannot
+      // be tapped again in the moment before the list catches up.
+      if (task != null) inbox.held(note.meta.id).ignore();
+    } catch (error, stackTrace) {
+      logger.error(
+        LogDomain.notifications,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'voiceNoteInbox',
+        message: 'Could not make a task from voice note ${note.meta.id}',
+      );
+    } finally {
+      inFlight.remove(note.meta.id);
+    }
+    if (task != null) {
+      beamToNamed('/tasks/${task.meta.id}');
+      return;
+    }
+    messenger?.showDesignSystemToast(
+      tone: DesignSystemToastTone.error,
+      title: messages.voiceNoteInboxMakeTaskFailed,
+      description: messages.voiceNoteInboxMakeTaskFailedDescription,
+      replaceCurrent: true,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
@@ -107,12 +172,19 @@ class _NotificationBellState extends ConsumerState<NotificationBell> {
 
     final unseen = ref.watch(unseenNotificationCountProvider).value ?? 0;
     final hasUnseen = unseen > 0;
+    // Voice notes are not alerts and never count, but a bell that holds
+    // some must not look empty: a quiet dot, not the red number.
+    final hasVoiceNotes =
+        ref.watch(voiceNoteInboxProvider).value?.isNotEmpty ?? false;
     final iconData = hasUnseen
         ? LottiIcons.notificationActive
         : LottiIcons.notification;
 
     return MenuAnchor(
       controller: _menu,
+      // The two-week window moves with the clock, and nothing in the journal
+      // marks a note leaving it: read again when the list is about to show.
+      onOpen: () => ref.read(voiceNoteInboxProvider.notifier).refresh(),
       style: MenuStyle(
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
@@ -139,7 +211,15 @@ class _NotificationBellState extends ConsumerState<NotificationBell> {
               MediaQuery.sizeOf(context).width,
             ),
           ),
-          child: _InboxPanel(onSelectEntry: _openEntry),
+          child: _InboxPanel(
+            onSelectEntry: _openEntry,
+            onOpenVoiceNote: _openVoiceNote,
+            // No button where nothing can make a task (the seam is unbound).
+            onMakeTaskFromVoiceNote:
+                ref.watch(voiceNoteTaskMakerProvider) == null
+                ? null
+                : _makeTaskFromVoiceNote,
+          ),
         ),
       ],
       builder: (context, controller, _) {
@@ -147,6 +227,8 @@ class _NotificationBellState extends ConsumerState<NotificationBell> {
           button: true,
           label: hasUnseen
               ? messages.notificationBellUnseenSemantics(unseen)
+              : hasVoiceNotes
+              ? messages.notificationBellVoiceNotesSemantics
               : messages.notificationBellEmptySemantics,
           child: Tooltip(
             message: messages.notificationBellTooltip,
@@ -168,6 +250,27 @@ class _NotificationBellState extends ConsumerState<NotificationBell> {
                         // and the InkResponse wraps the whole 36x36 hit box.
                         child: IgnorePointer(
                           child: _UnseenBadge(count: unseen),
+                        ),
+                      )
+                    else if (hasVoiceNotes)
+                      Positioned(
+                        top: tokens.spacing.step3,
+                        right: tokens.spacing.step3,
+                        child: IgnorePointer(
+                          child: Container(
+                            key: const ValueKey('bell-voice-notes-dot'),
+                            width: tokens.spacing.step3,
+                            height: tokens.spacing.step3,
+                            decoration: BoxDecoration(
+                              // The accent, not the glyph's own ink, so
+                              // the dot stands clear of the bell's stroke.
+                              color: tokens.colors.interactive.enabled,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: tokens.colors.background.level01,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                   ],
@@ -226,7 +329,9 @@ class _UnseenBadge extends StatelessWidget {
   }
 }
 
-/// Body of the bell popover: a title, then the live inbox list.
+/// Body of the bell popover: a title, the live inbox list, then the voice
+/// notes that belong to no task ([VoiceNoteInboxSection]), which draws
+/// nothing while there are none.
 ///
 /// Watches [inboxNotificationsProvider] and renders one [_InboxRow] per entry,
 /// falling back to [_InboxEmptyState] when the list is empty or errored and to
@@ -235,7 +340,12 @@ class _UnseenBadge extends StatelessWidget {
 class _InboxPanel extends ConsumerWidget {
   const new({
     required this.onSelectEntry,
+    required this.onOpenVoiceNote,
+    this.onMakeTaskFromVoiceNote,
   });
+
+  final void Function(JournalAudio note) onOpenVoiceNote;
+  final void Function(JournalAudio note)? onMakeTaskFromVoiceNote;
 
   /// Called when the user taps a row. The callback owns both popover
   /// dismissal and the navigation — closing the menu tears the row down, so
@@ -248,6 +358,16 @@ class _InboxPanel extends ConsumerWidget {
     final tokens = context.designTokens;
     final messages = context.messages;
     final asyncInbox = ref.watch(inboxNotificationsProvider);
+    final hasVoiceNotes =
+        ref.watch(voiceNoteInboxProvider).value?.isNotEmpty ?? false;
+    final hasAlerts = asyncInbox.value?.isNotEmpty ?? false;
+    // With no alert to list, the voice notes are all the popover holds, so
+    // it takes their name instead of stacking two headings.
+    final onlyVoiceNotes =
+        hasVoiceNotes &&
+        asyncInbox.hasValue &&
+        !hasAlerts &&
+        !asyncInbox.hasError;
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: tokens.spacing.step3),
@@ -258,53 +378,85 @@ class _InboxPanel extends ConsumerWidget {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step4),
             child: Text(
-              messages.notificationInboxTitle,
+              onlyVoiceNotes
+                  ? messages.voiceNoteInboxTitle
+                  : messages.notificationInboxTitle,
               style: tokens.typography.styles.subtitle.subtitle1.copyWith(
                 color: tokens.colors.text.highEmphasis,
               ),
             ),
           ),
           SizedBox(height: tokens.spacing.step3),
-          asyncInbox.when(
-            data: (entries) {
-              if (entries.isEmpty) {
-                return _InboxEmptyState(text: messages.notificationInboxEmpty);
-              }
-              // MenuAnchor measures its panel via intrinsic-height layout,
-              // which rejects shrink-wrapping viewports — so a plain
-              // SingleChildScrollView + Column is the right primitive here.
-              // The inbox is bounded in practice (a handful of alerts), so
-              // ListView.builder's lazy advantage does not apply, but each
-              // row still gets a ValueKey so reordering preserves widget
-              // state when the stream pushes incremental updates.
-              return ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 360),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final entry in entries)
-                        _InboxRow(
-                          key: ValueKey(entry.id),
-                          entity: entry,
-                          onSelectEntry: onSelectEntry,
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            },
-            loading: () => Padding(
-              padding: EdgeInsets.symmetric(vertical: tokens.spacing.step5),
-              child: const Center(
-                child: SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
+          // MenuAnchor measures its panel via intrinsic-height layout,
+          // which rejects shrink-wrapping viewports — so a plain
+          // SingleChildScrollView + Column is the right primitive here.
+          // The inbox is bounded in practice (a handful of alerts and at
+          // most `voiceNoteInboxLimit` voice notes), so ListView.builder's
+          // lazy advantage does not apply, but each row still gets a
+          // ValueKey so reordering preserves widget state when the stream
+          // pushes incremental updates.
+          ConstrainedBox(
+            // Follows the screen, so a tall phone or window shows whole
+            // rows instead of cutting the last one at a fixed height.
+            constraints: BoxConstraints(
+              maxHeight: NotificationBell.resolvePopoverListHeight(
+                MediaQuery.sizeOf(context).height,
               ),
             ),
-            error: (_, _) => _InboxEmptyState(
-              text: messages.notificationInboxError,
+            child: SingleChildScrollView(
+              // Not the page's own scroll position: the popover floats over
+              // a page that may already hold the primary one.
+              primary: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  asyncInbox.when(
+                    data: (entries) {
+                      if (entries.isEmpty) {
+                        // Voice notes waiting below are something to do, so
+                        // "all caught up" would be untrue above them.
+                        return hasVoiceNotes
+                            ? const SizedBox.shrink()
+                            : _InboxEmptyState(
+                                text: messages.notificationInboxEmpty,
+                              );
+                      }
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final entry in entries)
+                            _InboxRow(
+                              key: ValueKey(entry.id),
+                              entity: entry,
+                              onSelectEntry: onSelectEntry,
+                            ),
+                        ],
+                      );
+                    },
+                    loading: () => Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: tokens.spacing.step5,
+                      ),
+                      child: const Center(
+                        child: SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    ),
+                    error: (_, _) => _InboxEmptyState(
+                      text: messages.notificationInboxError,
+                    ),
+                  ),
+                  VoiceNoteInboxSection(
+                    divided: hasAlerts,
+                    showHeader: !onlyVoiceNotes,
+                    onOpen: onOpenVoiceNote,
+                    onMakeTask: onMakeTaskFromVoiceNote,
+                  ),
+                ],
+              ),
             ),
           ),
         ],

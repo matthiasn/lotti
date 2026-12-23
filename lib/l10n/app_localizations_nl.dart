@@ -4457,6 +4457,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Toon de uniforme doelenpagina in de hoofdnavigatie. Doelen en hun gewoontes verschijnen daar samen op één pagina.';
 
   @override
+  String get configFlagEnableVoiceNoteInbox => 'Spraaknotities in de bel';
+
+  @override
+  String get configFlagEnableVoiceNoteInboxDescription =>
+      'Toon spraaknotities zonder taak onder je meldingen, zodat je er een taak van kunt maken of ze kunt negeren.';
+
+  @override
   String get configFlagEnableWhatsNew => 'Toon wat nieuw is';
 
   @override
@@ -12571,6 +12578,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get notificationBellVoiceNotesSemantics =>
+      'Meldingen, spraaknotities wachten';
+
+  @override
   String get notificationChannelRemindersDescription =>
       'Contactherinneringen, gewoonteherinneringen en meldingen van Lotti.';
 
@@ -19801,6 +19812,32 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get viewMenuZoomReset => 'Werkelijke grootte';
+
+  @override
+  String get voiceNoteInboxDismiss => 'Als notitie bewaren';
+
+  @override
+  String get voiceNoteInboxKept => 'Van deze lijst gehaald';
+
+  @override
+  String get voiceNoteInboxKeptDescription =>
+      'De opname staat nog in je logboek.';
+
+  @override
+  String get voiceNoteInboxMakeTask => 'Maak er een taak van';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailed => 'De taak kon niet worden gemaakt';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailedDescription =>
+      'De spraaknotitie staat er nog.';
+
+  @override
+  String get voiceNoteInboxTitle => 'Spraaknotities zonder taak';
+
+  @override
+  String get voiceNoteInboxUntitled => 'Nog niet getranscribeerd';
 
   @override
   String get whatsNewBadgeNew => 'NIEUW';

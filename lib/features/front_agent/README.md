@@ -100,6 +100,9 @@ tap wrote can be
 opened or undone,
 and a proposal she got wrong goes to the inbox rather than being retyped.
 
+The home screen widget's voice button opens her already listening, as if
+the microphone had been tapped: talking is one tap from the home screen.
+
 While she works on a turn, the composer's send is **Stop**: the turn stays
 in the thread marked *Stopped*, unanswered, and no device routes it later.
 A long press on one of the user's own messages opens a small window, headed

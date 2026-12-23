@@ -4503,6 +4503,13 @@ class AppLocalizationsRo extends AppLocalizations {
       'Afișează pagina unificată de Obiective în navigarea principală – obiective cu obiceiurile lor, o singură suprafață pentru ambele.';
 
   @override
+  String get configFlagEnableVoiceNoteInbox => 'Note vocale în clopoțel';
+
+  @override
+  String get configFlagEnableVoiceNoteInboxDescription =>
+      'Afișează notele vocale fără sarcină sub notificări, pentru a le transforma într-o sarcină sau a le respinge.';
+
+  @override
   String get configFlagEnableWhatsNew => 'Afișează „Noutăți\"';
 
   @override
@@ -12782,6 +12789,10 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get notificationBellVoiceNotesSemantics =>
+      'Notificări, note vocale în așteptare';
+
+  @override
   String get notificationChannelRemindersDescription =>
       'Memento-uri pentru contact, memento-uri pentru obiceiuri și notificări de la Lotti.';
 
@@ -20122,6 +20133,32 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get viewMenuZoomReset => 'Dimensiune reală';
+
+  @override
+  String get voiceNoteInboxDismiss => 'Păstrați ca notă';
+
+  @override
+  String get voiceNoteInboxKept => 'Scoasă din această listă';
+
+  @override
+  String get voiceNoteInboxKeptDescription =>
+      'Înregistrarea rămâne în jurnalul dumneavoastră.';
+
+  @override
+  String get voiceNoteInboxMakeTask => 'Transformați în sarcină';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailed => 'Sarcina nu a putut fi creată';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailedDescription =>
+      'Nota vocală este încă aici.';
+
+  @override
+  String get voiceNoteInboxTitle => 'Note vocale fără sarcină';
+
+  @override
+  String get voiceNoteInboxUntitled => 'Încă netranscrisă';
 
   @override
   String get whatsNewBadgeNew => 'NOU';

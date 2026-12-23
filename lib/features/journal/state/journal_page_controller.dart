@@ -614,34 +614,48 @@ class JournalPageController extends Notifier<JournalPageState>
         : JournalPageController.journalCategoryFiltersKey;
   }
 
+  /// Completes once the filters saved by the last session are in [state]
+  /// (or there turned out to be none). Until then the state holds the
+  /// defaults, so a reader that acts on the filter right after a cold start
+  /// — a task made from a home screen widget — awaits this first.
+  Future<void> get persistedFiltersLoaded => _persistedFiltersLoaded.future;
+  final _persistedFiltersLoaded = Completer<void>();
+
   Future<void> _loadPersistedFilters() async {
     final perTabKey = _getCategoryFiltersKey();
-    final tasksFilter = await _persistence.loadFilters(perTabKey);
-    if (tasksFilter == null) return;
+    final TasksFilter? loaded;
+    try {
+      loaded = await _persistence.loadFilters(perTabKey);
+      if (loaded != null) {
+        if (_showTasks) {
+          _selectedTaskStatuses = loaded.selectedTaskStatuses;
+          _selectedProjectIds = loaded.selectedProjectIds;
+          _selectedLabelIds = loaded.selectedLabelIds;
+          _selectedPriorities = loaded.selectedPriorities;
+          _sortOption = loaded.sortOption;
+          _showCreationDate = loaded.showCreationDate;
+          _showDueDate = loaded.showDueDate;
+          _showCoverArt = loaded.showCoverArt;
+          _showProjectsHeader = loaded.showProjectsHeader;
+          _showDistances = loaded.showDistances;
+          _agentAssignmentFilter = loaded.agentAssignmentFilter;
+          _dueFilter = loaded.dueFilter;
+        } else {
+          _selectedLabelIds = {};
+          _selectedPriorities = {};
+        }
 
-    if (_showTasks) {
-      _selectedTaskStatuses = tasksFilter.selectedTaskStatuses;
-      _selectedProjectIds = tasksFilter.selectedProjectIds;
-      _selectedLabelIds = tasksFilter.selectedLabelIds;
-      _selectedPriorities = tasksFilter.selectedPriorities;
-      _sortOption = tasksFilter.sortOption;
-      _showCreationDate = tasksFilter.showCreationDate;
-      _showDueDate = tasksFilter.showDueDate;
-      _showCoverArt = tasksFilter.showCoverArt;
-      _showProjectsHeader = tasksFilter.showProjectsHeader;
-      _showDistances = tasksFilter.showDistances;
-      _agentAssignmentFilter = tasksFilter.agentAssignmentFilter;
-      _dueFilter = tasksFilter.dueFilter;
-    } else {
-      _selectedLabelIds = {};
-      _selectedPriorities = {};
+        // Persisted state is the raw selection by definition — it bypasses the
+        // lockdown guard on the setter.
+        _rawCategoryIds = loaded.selectedCategoryIds;
+        _emitState();
+      }
+    } finally {
+      if (!_persistedFiltersLoaded.isCompleted) {
+        _persistedFiltersLoaded.complete();
+      }
     }
-
-    // Persisted state is the raw selection by definition — it bypasses the
-    // lockdown guard on the setter.
-    _rawCategoryIds = tasksFilter.selectedCategoryIds;
-    _emitState();
-    await refreshQuery();
+    if (loaded != null) await refreshQuery();
   }
 
   Future<void> _loadPersistedEntryTypes() async {

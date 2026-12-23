@@ -7,9 +7,13 @@ import 'package:lotti/beamer/home_widget_host.dart';
 import 'package:lotti/features/companion/model/companion_customization.dart';
 import 'package:lotti/features/companion/model/companion_look.dart';
 import 'package:lotti/features/companion/state/companion_look_controller.dart';
+import 'package:lotti/features/front_agent/ui/front_chat_surface.dart';
 import 'package:lotti/features/home_widget/service/companion_portrait.dart';
 import 'package:lotti/features/home_widget/service/home_widget_publisher.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
+import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
+import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
+import 'package:lotti/features/tasks/state/task_list_creation_category.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -29,6 +33,16 @@ class _Seed extends Notifier<int> {
   void roll() => state++;
 }
 
+/// Lockdown as the test left it, without the category cache it mirrors to.
+class _Lockdown extends LockdownController {
+  new(this._state);
+
+  final LockdownState _state;
+
+  @override
+  LockdownState build() => _state;
+}
+
 final _seedProvider = NotifierProvider<_Seed, int>(_Seed.new);
 
 void main() {
@@ -44,6 +58,10 @@ void main() {
   late StreamController<bool> widgets;
   late bool widgetsOn;
   late List<(CompanionLook, CompanionPortrait)> drawn;
+  late Future<String?> Function() taskListCategory;
+  late bool frontChatOn;
+  late LockdownState lockdown;
+  late List<BuildContext> listeningOpens;
 
   setUpAll(() => registerFallbackValue(MockBuildContext()));
 
@@ -93,7 +111,16 @@ void main() {
     ).thenAnswer((_) async => []);
     when(entries.startRecording).thenAnswer((_) async => null);
     when(entries.createTextEntry).thenAnswer((_) async => null);
-    when(entries.createTaskAndOpen).thenAnswer((_) async => null);
+    when(
+      () => entries.createTaskAndOpen(categoryId: any(named: 'categoryId')),
+    ).thenAnswer((_) async => null);
+    taskListCategory = () async => null;
+    frontChatOn = false;
+    lockdown = LockdownState.inactive;
+    listeningOpens = [];
+    when(
+      () => journalDb.getConfigFlag(enableFrontAgentFlag),
+    ).thenAnswer((_) async => frontChatOn);
     when(() => entries.importImage(any())).thenAnswer((_) async {});
   });
 
@@ -124,6 +151,13 @@ void main() {
             ),
           ),
           navServiceProvider.overrideWithValue(nav),
+          lockdownControllerProvider.overrideWith(() => _Lockdown(lockdown)),
+          frontChatListeningOpenerProvider.overrideWithValue((context) async {
+            listeningOpens.add(context);
+          }),
+          taskListCreationCategoryProvider.overrideWithValue(
+            () => taskListCategory(),
+          ),
           entryCreationServiceProvider.overrideWithValue(entries),
           journalDbProvider.overrideWithValue(journalDb),
           updateNotificationsProvider.overrideWithValue(notifications),
@@ -354,6 +388,89 @@ void main() {
     verify(entries.startRecording).called(1);
   });
 
+  testWidgets('a host replaced while her switch is read leaves the launch '
+      'tap to the next', (tester) async {
+    final first = Completer<bool>();
+    when(
+      () => journalDb.getConfigFlag(enableFrontAgentFlag),
+    ).thenAnswer((_) => first.future);
+    bridge.launchUri = Uri.parse('lotti://capture/voice?homeWidget');
+    await pump(tester);
+    await tester.pump(const Duration(seconds: 2));
+
+    // The host goes while it asks whether her chat is on.
+    await tester.pumpWidget(const SizedBox.shrink());
+    first.complete(false);
+    await tester.idle();
+    verifyNever(entries.startRecording);
+
+    // The tap was not used up: the next host records.
+    when(
+      () => journalDb.getConfigFlag(enableFrontAgentFlag),
+    ).thenAnswer((_) async => false);
+    await pump(tester);
+    await tester.pump(const Duration(seconds: 2));
+    verify(entries.startRecording).called(1);
+
+    // And only once: a third host leaves it alone.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester);
+    await tester.pump(const Duration(seconds: 2));
+    verifyNever(entries.startRecording);
+  });
+
+  testWidgets('with her chat on, the voice button opens her listening', (
+    tester,
+  ) async {
+    frontChatOn = true;
+    await pump(tester);
+
+    bridge.taps.add(Uri.parse('lotti://capture/voice?homeWidget'));
+    await tester.pump();
+    await tester.pump();
+
+    // Over the pages, and no plain recording beside her.
+    expect(listeningOpens, hasLength(1));
+    expect(listeningOpens.single.mounted, isTrue);
+    verifyNever(entries.startRecording);
+  });
+
+  testWidgets('under lockdown the voice button keeps to a plain recording', (
+    tester,
+  ) async {
+    frontChatOn = true;
+    lockdown = const LockdownState(categoryIds: {'work'});
+    await pump(tester);
+
+    bridge.taps.add(Uri.parse('lotti://capture/voice?homeWidget'));
+    await tester.pump();
+    await tester.pump();
+
+    // Her thread spans every category: lockdown keeps that door shut.
+    expect(listeningOpens, isEmpty);
+    verify(entries.startRecording).called(1);
+  });
+
+  testWidgets('a host gone before her switch is read records nothing', (
+    tester,
+  ) async {
+    final flag = Completer<bool>();
+    when(
+      () => journalDb.getConfigFlag(enableFrontAgentFlag),
+    ).thenAnswer((_) => flag.future);
+    await pump(tester);
+
+    bridge.taps.add(Uri.parse('lotti://capture/voice?homeWidget'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    flag.complete(true);
+    await tester.pump();
+
+    expect(listeningOpens, isEmpty);
+    verifyNever(entries.startRecording);
+  });
+
   testWidgets('switching task titles publishes at once', (tester) async {
     await pump(tester);
     // The stored value, read as the host starts, only joins the publish
@@ -387,6 +504,38 @@ void main() {
     verify(entries.createTextEntry).called(1);
     verify(entries.createTaskAndOpen).called(1);
     verify(() => entries.importImage(any())).called(1);
+  });
+
+  testWidgets("a task from the widget starts in the task list's category", (
+    tester,
+  ) async {
+    taskListCategory = () async => 'work';
+    await pump(tester);
+
+    bridge.taps.add(Uri.parse('lotti://capture/task?homeWidget'));
+    await tester.pump();
+    await tester.pump();
+
+    verify(() => entries.createTaskAndOpen(categoryId: 'work')).called(1);
+  });
+
+  testWidgets('a host gone before the category is known makes no task', (
+    tester,
+  ) async {
+    final category = Completer<String?>();
+    taskListCategory = () => category.future;
+    await pump(tester);
+
+    bridge.taps.add(Uri.parse('lotti://capture/task?homeWidget'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    category.complete('work');
+    await tester.pump();
+
+    verifyNever(
+      () => entries.createTaskAndOpen(categoryId: any(named: 'categoryId')),
+    );
   });
 
   testWidgets('switched off, nothing of the journal reaches the widgets', (

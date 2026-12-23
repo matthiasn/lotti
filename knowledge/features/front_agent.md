@@ -5,7 +5,7 @@ description: The one agent the user talks to in one place — how a durable user
 resource: ../../lib/features/front_agent
 tags: [agents, front-agent, routing, dispatch, doors, filing, inbox, companion, chat]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-12-14T14:26:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-23T17:30:00Z }
 stale_after: 2027-06-13
 sources:
   - id: front-coding-prompt
@@ -2264,6 +2264,20 @@ above Settings, the phone launcher's utility button beside the menu, or the
 `openFrontChat` keyboard command (Cmd/Ctrl+L), all gated by
 `enable_front_agent` and all closed under lockdown: her thread spans every
 category.
+
+**She can open already listening.** `showFrontChatListening` is the fourth
+door: the home screen widget's voice button, which opens her to be spoken to
+rather than starting a recording nothing files
+([home screen widgets](home_widget.md)). It sets a request on
+`FrontListenOnOpen` and opens her; her chat's `AgentChatView` takes the
+request once, in `initState` (`takeListenOnOpen`), and after the first frame
+starts the recorder exactly as a tap on the microphone does — same
+transcription target, same spoken-take handling. The request is a plain
+object, not a notifier, because it is used up during a build. It is taken
+only by a chat with a composer, withdrawn when her surface closes without
+one having taken it, and never set while she is already the route in front
+(found by `frontChatRouteName`): then she is left as she is, one tap from
+listening, rather than opened twice.
 
 ## The category scope
 

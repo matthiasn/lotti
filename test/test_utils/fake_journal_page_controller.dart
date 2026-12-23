@@ -48,6 +48,13 @@ class FakeJournalPageController extends JournalPageController {
   @override
   JournalPageState build() => _initialState;
 
+  /// When the saved filters count as loaded. Done from the start; a test of
+  /// a cold start hands in a future it completes itself.
+  Future<void> filtersLoaded = Future<void>.value();
+
+  @override
+  Future<void> get persistedFiltersLoaded => filtersLoaded;
+
   /// Moves the controller to [newState] and notifies every listener, the way
   /// a real filter change does.
   ///

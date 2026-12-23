@@ -2025,6 +2025,8 @@
   "configFlagEnableTooltipDescription": "Mostre dicas úteis em todo o aplicativo para guiá-lo pelos recursos.",
   "configFlagEnableUnifiedGoals": "Ativar a página unificada de Objetivos",
   "configFlagEnableUnifiedGoalsDescription": "Mostra a página unificada de Objetivos na navegação principal — objetivos com os seus hábitos, uma única superfície para ambos.",
+  "configFlagEnableVoiceNoteInbox": "Notas de voz no sino",
+  "configFlagEnableVoiceNoteInboxDescription": "Lista as notas de voz sem tarefa por baixo das tuas notificações, para as transformares numa tarefa ou as dispensares.",
   "configFlagEnableWhatsNew": "Mostrar o que há de novo",
   "configFlagEnableWhatsNewDescription": "Destaque novos recursos e alterações na árvore Configurações.",
   "configFlagEnableYearInSpaceDescription": "Voa pelo teu último ano em 3D, com o teu acompanhante: um anel por cada mês e as tuas memórias em placas de vidro. Abre a partir das configurações.",
@@ -5137,6 +5139,7 @@
       }
     }
   },
+  "notificationBellVoiceNotesSemantics": "Notificações, notas de voz à espera",
   "notificationChannelRemindersDescription": "Lembretes de contacto, lembretes de hábitos e avisos do Lotti.",
   "notificationChannelRemindersName": "Lembretes",
   "notificationInboxDismiss": "Ignorar notificação",
@@ -8013,6 +8016,14 @@
   "viewMenuZoomIn": "Ampliar",
   "viewMenuZoomOut": "Diminuir zoom",
   "viewMenuZoomReset": "Tamanho real",
+  "voiceNoteInboxDismiss": "Manter como nota",
+  "voiceNoteInboxKept": "Retirada desta lista",
+  "voiceNoteInboxKeptDescription": "A gravação continua no teu diário.",
+  "voiceNoteInboxMakeTask": "Transformar em tarefa",
+  "voiceNoteInboxMakeTaskFailed": "Não foi possível criar a tarefa",
+  "voiceNoteInboxMakeTaskFailedDescription": "A nota de voz continua aqui.",
+  "voiceNoteInboxTitle": "Notas de voz sem tarefa",
+  "voiceNoteInboxUntitled": "Ainda não transcrita",
   "whatsNewBadgeNew": "NOVO",
   "@whatsNewBadgeNew": {
     "description": "Badge displayed on the newest release in the What's New view."

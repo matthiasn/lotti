@@ -4470,6 +4470,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeigt die einheitliche Zielseite in der Hauptnavigation. Ziele und ihre Gewohnheiten erscheinen dort gemeinsam auf einer Seite.';
 
   @override
+  String get configFlagEnableVoiceNoteInbox => 'Sprachnotizen in der Glocke';
+
+  @override
+  String get configFlagEnableVoiceNoteInboxDescription =>
+      'Liste Sprachnotizen ohne Aufgabe unter deinen Benachrichtigungen auf, damit du sie in eine Aufgabe verwandeln oder ausblenden kannst.';
+
+  @override
   String get configFlagEnableWhatsNew => '„Neu\"-Hinweise anzeigen';
 
   @override
@@ -12620,6 +12627,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get notificationBellVoiceNotesSemantics =>
+      'Benachrichtigungen, Sprachnotizen warten';
+
+  @override
   String get notificationChannelRemindersDescription =>
       'Check-in-Erinnerungen, Gewohnheits-Erinnerungen und Hinweise von Lotti.';
 
@@ -19879,6 +19890,33 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get viewMenuZoomReset => 'Originalgröße';
+
+  @override
+  String get voiceNoteInboxDismiss => 'Als Notiz behalten';
+
+  @override
+  String get voiceNoteInboxKept => 'Von dieser Liste genommen';
+
+  @override
+  String get voiceNoteInboxKeptDescription =>
+      'Die Aufnahme ist weiter in deinem Logbuch.';
+
+  @override
+  String get voiceNoteInboxMakeTask => 'Aufgabe daraus machen';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailed =>
+      'Die Aufgabe konnte nicht erstellt werden';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailedDescription =>
+      'Die Sprachnotiz ist noch da.';
+
+  @override
+  String get voiceNoteInboxTitle => 'Sprachnotizen ohne Aufgabe';
+
+  @override
+  String get voiceNoteInboxUntitled => 'Noch nicht transkribiert';
 
   @override
   String get whatsNewBadgeNew => 'NEU';
