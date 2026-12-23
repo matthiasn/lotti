@@ -91,6 +91,12 @@ type ramp), and Inter is bundled into the extension through `UIAppFonts`.
   be opened.
 - The tap that launched the app is followed once per process: the plugin
   keeps returning it, and a profile switch mounts a new host.
+- The Capture widget's voice button opens the companion's chat already
+  listening (`frontChatListeningOpenerProvider`) while `enable_front_agent`
+  is on and the app is not under lockdown: what is said there she files, as
+  a task in a category if asked. Otherwise it starts a plain recording, as
+  before. The flag is read once from the database at the tap, since the tap
+  can be what starts the app.
 - A task made from the Capture widget starts in the category the task list
   was last narrowed to, when that is exactly one, and gets that category's
   agent (`taskListCreationCategoryProvider`). The widget's tap can be what

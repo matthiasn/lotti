@@ -121,6 +121,13 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
       ..addListener(_onTyped);
     _review = DictationReview(_controller);
     _wasSending = widget.isSending;
+    if (widget.composerEnabled && (widget.takeListenOnOpen?.call() ?? false)) {
+      // After the first frame: the recorder's state change rebuilds the
+      // composer, which is not built yet.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _startRecording().ignore();
+      });
+    }
     // A host that keeps replies where they start (query chat, which steps
     // away to a cited source and back) has its conversation restored where
     // it was left: what is already there is no new turn to bring down. A
@@ -224,6 +231,17 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
         ..selection = TextSelection.collapsed(offset: widget.draft.length);
     }
   }
+
+  /// Starts dictation with the host's transcription setup: the microphone's
+  /// tap, and the chat opened already listening.
+  Future<void> _startRecording() => ref
+      .read(chatRecorderControllerProvider.notifier)
+      .start(
+        resolveTranscriptionTarget: widget.resolveTranscriptionTarget,
+        proposeCorrections: widget.proposeCorrections,
+        resolveDictionaryCategory: widget.resolveDictionaryCategory,
+        onTake: widget.onSpokenTake,
+      );
 
   @override
   void dispose() {
@@ -641,10 +659,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
                 onSend: _send,
                 onStop: widget.onStop,
                 voiceFirst: widget.voiceFirst,
-                resolveTranscriptionTarget: widget.resolveTranscriptionTarget,
-                proposeCorrections: widget.proposeCorrections,
-                resolveDictionaryCategory: widget.resolveDictionaryCategory,
-                onSpokenTake: widget.onSpokenTake,
+                onStartRecording: _startRecording,
               ),
           ],
         );

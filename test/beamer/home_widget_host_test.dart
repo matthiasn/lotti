@@ -7,9 +7,12 @@ import 'package:lotti/beamer/home_widget_host.dart';
 import 'package:lotti/features/companion/model/companion_customization.dart';
 import 'package:lotti/features/companion/model/companion_look.dart';
 import 'package:lotti/features/companion/state/companion_look_controller.dart';
+import 'package:lotti/features/front_agent/ui/front_chat_surface.dart';
 import 'package:lotti/features/home_widget/service/companion_portrait.dart';
 import 'package:lotti/features/home_widget/service/home_widget_publisher.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
+import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
+import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
 import 'package:lotti/features/tasks/state/task_list_creation_category.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
@@ -30,6 +33,16 @@ class _Seed extends Notifier<int> {
   void roll() => state++;
 }
 
+/// Lockdown as the test left it, without the category cache it mirrors to.
+class _Lockdown extends LockdownController {
+  new(this._state);
+
+  final LockdownState _state;
+
+  @override
+  LockdownState build() => _state;
+}
+
 final _seedProvider = NotifierProvider<_Seed, int>(_Seed.new);
 
 void main() {
@@ -46,6 +59,9 @@ void main() {
   late bool widgetsOn;
   late List<(CompanionLook, CompanionPortrait)> drawn;
   late Future<String?> Function() taskListCategory;
+  late bool frontChatOn;
+  late LockdownState lockdown;
+  late List<BuildContext> listeningOpens;
 
   setUpAll(() => registerFallbackValue(MockBuildContext()));
 
@@ -99,6 +115,12 @@ void main() {
       () => entries.createTaskAndOpen(categoryId: any(named: 'categoryId')),
     ).thenAnswer((_) async => null);
     taskListCategory = () async => null;
+    frontChatOn = false;
+    lockdown = LockdownState.inactive;
+    listeningOpens = [];
+    when(
+      () => journalDb.getConfigFlag(enableFrontAgentFlag),
+    ).thenAnswer((_) async => frontChatOn);
     when(() => entries.importImage(any())).thenAnswer((_) async {});
   });
 
@@ -129,6 +151,10 @@ void main() {
             ),
           ),
           navServiceProvider.overrideWithValue(nav),
+          lockdownControllerProvider.overrideWith(() => _Lockdown(lockdown)),
+          frontChatListeningOpenerProvider.overrideWithValue((context) async {
+            listeningOpens.add(context);
+          }),
           taskListCreationCategoryProvider.overrideWithValue(
             () => taskListCategory(),
           ),
@@ -360,6 +386,58 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
 
     verify(entries.startRecording).called(1);
+  });
+
+  testWidgets('with her chat on, the voice button opens her listening', (
+    tester,
+  ) async {
+    frontChatOn = true;
+    await pump(tester);
+
+    bridge.taps.add(Uri.parse('lotti://capture/voice?homeWidget'));
+    await tester.pump();
+    await tester.pump();
+
+    // Over the pages, and no plain recording beside her.
+    expect(listeningOpens, hasLength(1));
+    expect(listeningOpens.single.mounted, isTrue);
+    verifyNever(entries.startRecording);
+  });
+
+  testWidgets('under lockdown the voice button keeps to a plain recording', (
+    tester,
+  ) async {
+    frontChatOn = true;
+    lockdown = const LockdownState(categoryIds: {'work'});
+    await pump(tester);
+
+    bridge.taps.add(Uri.parse('lotti://capture/voice?homeWidget'));
+    await tester.pump();
+    await tester.pump();
+
+    // Her thread spans every category: lockdown keeps that door shut.
+    expect(listeningOpens, isEmpty);
+    verify(entries.startRecording).called(1);
+  });
+
+  testWidgets('a host gone before her switch is read records nothing', (
+    tester,
+  ) async {
+    final flag = Completer<bool>();
+    when(
+      () => journalDb.getConfigFlag(enableFrontAgentFlag),
+    ).thenAnswer((_) => flag.future);
+    await pump(tester);
+
+    bridge.taps.add(Uri.parse('lotti://capture/voice?homeWidget'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    flag.complete(true);
+    await tester.pump();
+
+    expect(listeningOpens, isEmpty);
+    verifyNever(entries.startRecording);
   });
 
   testWidgets('switching task titles publishes at once', (tester) async {

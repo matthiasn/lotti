@@ -97,6 +97,7 @@ void main() {
     double? contentMaxWidth,
     bool composerEnabled = true,
     AgentReplyBodyBuilder? replyBodyBuilder,
+    bool Function()? takeListenOnOpen,
   }) async {
     final recorder = _Recorder(status);
     await tester.pumpWidget(
@@ -124,6 +125,7 @@ void main() {
                 contentMaxWidth: contentMaxWidth,
                 composerEnabled: composerEnabled,
                 replyBodyBuilder: replyBodyBuilder,
+                takeListenOnOpen: takeListenOnOpen,
               ),
             ),
           ),
@@ -136,6 +138,73 @@ void main() {
     await tester.pump();
     return recorder;
   }
+
+  group('opened to be spoken to', () {
+    testWidgets('a chat asked to listen is recording once it is shown', (
+      tester,
+    ) async {
+      var asked = 0;
+      final recorder = await pumpView(
+        tester,
+        takeListenOnOpen: () {
+          asked++;
+          return true;
+        },
+      );
+
+      expect(recorder.starts, 1);
+      expect(recorder.state.status, ChatRecorderStatus.recording);
+      // The composer shows the take, as after a tap on the microphone.
+      expect(
+        tester
+            .widget<DesignSystemChatInput>(find.byType(DesignSystemChatInput))
+            .phase,
+        DesignSystemChatInputPhase.recording,
+      );
+
+      // A rebuild neither asks again nor starts a second take.
+      await tester.pump();
+      await tester.pump();
+      expect(asked, 1);
+      expect(recorder.starts, 1);
+    });
+
+    testWidgets('a chat not asked to listen waits for the microphone', (
+      tester,
+    ) async {
+      final recorder = await pumpView(tester, takeListenOnOpen: () => false);
+
+      expect(recorder.starts, 0);
+      expect(recorder.state.status, ChatRecorderStatus.idle);
+    });
+
+    testWidgets('a chat with no one to ask waits for the microphone', (
+      tester,
+    ) async {
+      final recorder = await pumpView(tester);
+
+      expect(recorder.starts, 0);
+      expect(recorder.state.status, ChatRecorderStatus.idle);
+    });
+
+    testWidgets('a chat without a composer leaves the request untaken', (
+      tester,
+    ) async {
+      var asked = 0;
+      final recorder = await pumpView(
+        tester,
+        composerEnabled: false,
+        takeListenOnOpen: () {
+          asked++;
+          return true;
+        },
+      );
+
+      // Nowhere to show a take, so the request is left for a chat that can.
+      expect(asked, 0);
+      expect(recorder.starts, 0);
+    });
+  });
 
   group('a conversation', () {
     testWidgets('her words are unboxed prose, nobody carries a name and '

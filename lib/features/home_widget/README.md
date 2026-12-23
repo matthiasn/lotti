@@ -11,7 +11,9 @@ companion, they say where to turn them on, and their taps only open the app.
 - **Capture** (medium): one tap starts a voice recording, a note, a photo
   import or a task. A task starts in the category the task list was last
   filtered to, when that is a single one, with that category's agent
-  assigned. Voice is the primary button. With the Companion on, each
+  assigned. Voice is the primary button: with the companion's chat on it
+  opens her already listening, so what you say can become a task; without
+  it, it records a plain voice note. With the Companion on, each
   button shows her holding up its tool, drawn after the app's own icon for
   that kind of entry, in a different outfit per button.
 - **Tasks due** (small and medium): the open tasks due by today, split into

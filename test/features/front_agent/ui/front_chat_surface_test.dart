@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/ai_consumption/model/consumption_aggregation_models.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -10,6 +13,7 @@ import 'package:lotti/features/front_agent/model/front_chat_thread.dart';
 import 'package:lotti/features/front_agent/model/front_conversation.dart';
 import 'package:lotti/features/front_agent/state/front_chat_thread_provider.dart';
 import 'package:lotti/features/front_agent/state/front_conversation_providers.dart';
+import 'package:lotti/features/front_agent/state/front_listen_on_open.dart';
 import 'package:lotti/features/front_agent/ui/front_chat_drawer.dart';
 import 'package:lotti/features/front_agent/ui/front_chat_header.dart';
 import 'package:lotti/features/front_agent/ui/front_chat_pane.dart';
@@ -228,4 +232,115 @@ void main() {
 
     expect(find.byType(FrontChatPane), findsNothing);
   });
+
+  group('opened to be spoken to', () {
+    Future<FrontListenOnOpen> pumpOpener(WidgetTester tester) async {
+      await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      setTestSurfaceSize(tester, const Size(1400, 900));
+      final listen = FrontListenOnOpen();
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Consumer(
+            builder: (context, ref, _) => TextButton(
+              onPressed: () =>
+                  ref.read(frontChatListeningOpenerProvider)(context),
+              child: const Text('Talk'),
+            ),
+          ),
+          mediaQueryData: const MediaQueryData(size: Size(1400, 900)),
+          overrides: [
+            frontListenOnOpenProvider.overrideWithValue(listen),
+            frontChatThreadProvider.overrideWith(
+              (ref) async => FrontChatThread.empty,
+            ),
+            frontAllChatsThreadProvider.overrideWith(
+              (ref) async => FrontChatThread.empty,
+            ),
+            frontConversationsProvider.overrideWith(
+              (ref) async => FrontConversationIndex.empty,
+            ),
+            configFlagProvider.overrideWith((ref, _) => Stream.value(false)),
+            agentConsumptionTotalsProvider(
+              frontAgentId,
+            ).overrideWith((ref) => const Stream<ConsumptionTotals>.empty()),
+            chatRecorderControllerProvider.overrideWith(_Recorder.new),
+          ],
+        ),
+      );
+      return listen;
+    }
+
+    _Recorder recorderOf(WidgetTester tester) => ProviderScope.containerOf(
+      tester.element(find.byType(FrontChatPane)),
+    ).read(chatRecorderControllerProvider.notifier) as _Recorder;
+
+    testWidgets('she opens already listening', (tester) async {
+      final listen = await pumpOpener(tester);
+
+      await tester.tap(find.text('Talk'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FrontChatPane), findsOneWidget);
+      expect(recorderOf(tester).starts, 1);
+      // Her chat used the request up.
+      expect(listen.take(), isFalse);
+    });
+
+    testWidgets('a request her chat never took is withdrawn as she closes', (
+      tester,
+    ) async {
+      final listen = await pumpOpener(tester);
+      await tester.tap(find.text('Talk'));
+      await tester.pumpAndSettle();
+      // As if no chat had taken it: asked again while she is open.
+      listen.request();
+
+      await tester.tap(find.byKey(FrontChatHeaderKeys.close));
+      await tester.pumpAndSettle();
+
+      // Opened by hand later, she must not start recording.
+      expect(listen.take(), isFalse);
+    });
+
+    testWidgets('already in front, she is not opened a second time', (
+      tester,
+    ) async {
+      final listen = await pumpOpener(tester);
+      await tester.tap(find.text('Talk'));
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(FrontChatPane));
+
+      await showFrontChatListening(context, listen);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FrontChatPane), findsOneWidget);
+      expect(recorderOf(tester).starts, 1);
+      expect(listen.take(), isFalse);
+    });
+  });
+}
+
+/// A recorder that only counts its takes.
+class _Recorder extends ChatRecorderController {
+  int starts = 0;
+
+  @override
+  ChatRecorderState build() => const ChatRecorderState.initial();
+
+  @override
+  List<double> getNormalizedAmplitudeHistory() => const [];
+
+  @override
+  Future<void> start({
+    ChatTranscriptionTargetResolver? resolveTranscriptionTarget,
+    ChatCorrectionProposer? proposeCorrections,
+    ChatDictionaryCategoryResolver? resolveDictionaryCategory,
+    void Function(SpokenTake take)? onTake,
+  }) async {
+    starts++;
+  }
+
+  @override
+  Future<void> cancel() async {}
 }

@@ -70,6 +70,7 @@ class AgentChatView extends ConsumerStatefulWidget {
     this.proposeCorrections,
     this.resolveDictionaryCategory,
     this.onSpokenTake,
+    this.takeListenOnOpen,
     this.conversational = false,
     this.voiceFirst = false,
     this.contentMaxWidth,
@@ -215,6 +216,13 @@ class AgentChatView extends ConsumerStatefulWidget {
   /// keep or delete. Without it, it is deleted once the words are read.
   final void Function(SpokenTake take)? onSpokenTake;
 
+  /// Asked once, when the chat is first shown: true starts dictation at
+  /// once, as a tap on the microphone would. For a host opened *to* be
+  /// spoken to — a home screen widget's voice button. A function rather
+  /// than a flag so the host's request is used up by the chat that honours
+  /// it, not by a rebuild or a second chat opened later.
+  final bool Function()? takeListenOnOpen;
+
   @override
   ConsumerState<AgentChatView> createState() => _AgentChatViewState();
 }
@@ -236,15 +244,12 @@ class _ChatComposer extends ConsumerWidget {
     required this.allowDraftWhileSending,
     required this.sendingLabel,
     required this.onSend,
+    required this.onStartRecording,
     this.onStop,
     this.leading,
     this.mentionOptions = const [],
     this.voiceFirst = false,
     this.contentMaxWidth,
-    this.resolveTranscriptionTarget,
-    this.proposeCorrections,
-    this.resolveDictionaryCategory,
-    this.onSpokenTake,
     this.textStyle,
   });
 
@@ -269,10 +274,7 @@ class _ChatComposer extends ConsumerWidget {
   final String sendingLabel;
   final VoidCallback onSend;
   final VoidCallback? onStop;
-  final ChatTranscriptionTargetResolver? resolveTranscriptionTarget;
-  final ChatCorrectionProposer? proposeCorrections;
-  final ChatDictionaryCategoryResolver? resolveDictionaryCategory;
-  final void Function(SpokenTake take)? onSpokenTake;
+  final VoidCallback onStartRecording;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -300,12 +302,7 @@ class _ChatComposer extends ConsumerWidget {
       partialTranscript: recorderState.partialTranscript,
       onSend: isSending ? null : onSend,
       onStop: isSending ? onStop : null,
-      onStartRecording: () => recorder.start(
-        resolveTranscriptionTarget: resolveTranscriptionTarget,
-        proposeCorrections: proposeCorrections,
-        resolveDictionaryCategory: resolveDictionaryCategory,
-        onTake: onSpokenTake,
-      ),
+      onStartRecording: onStartRecording,
       // Done hands the take back: its words land in the field to be read.
       onFinishRecording: recorder.stopAndTranscribe,
       onCancelRecording: recorder.cancel,
