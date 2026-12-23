@@ -14,8 +14,20 @@ import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/l10n/device_messages.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// A change that can make a month one to look back on, or no longer one.
+const Set<String> _memoryTokens = {
+  eventNotification,
+  checkInNotification,
+  audioNotification,
+  textEntryNotification,
+  goalNotification,
+  relationshipNotification,
+  linkNotification,
+};
 
 String _nameOf(DateTime month) =>
     DateFormat('LLLL', deviceMessages().localeName).format(month);
@@ -52,8 +64,15 @@ final FutureProvider<List<NudgeBannerEntry>> activeTunnelMonthNudgesProvider =
       if (!isOn) return const [];
       // A timer does not run while the device sleeps.
       final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
+      // Memories can arrive after the app was opened, from another device.
+      final memories = ref
+          .watch(updateNotificationsProvider)
+          .updateStream
+          .where((ids) => ids.any(_memoryTokens.contains))
+          .listen((_) => ref.invalidateSelf());
       ref
         ..onDispose(lifecycle.dispose)
+        ..onDispose(memories.cancel)
         ..watch(agentUpdateStreamProvider(tunnelMonthAgentId))
         // What a month holds depends on it.
         ..watch(configFlagProvider(privateFlag));

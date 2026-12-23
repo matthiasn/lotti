@@ -266,7 +266,7 @@ stateDiagram-v2
   *dismissed* wins the merge. The later `staleAt` wins too, so it is derived from
   the month (`tunnelMonthQuietAt`): a device opened late raises nothing any more.
 - **Only the month that ended last** is looked at, on start, on resume, when the
-  month turns and on a change to the row. `TimeTunnelRepository.holdsMemories`
+  month turns, on a change to the row and when a memory arrives or changes. `TimeTunnelRepository.holdsMemories`
   says whether it holds an event that took place or a check-in with words. It is
   asked again while the banner speaks, and when private entries are hidden.
 - **The way in** jumps to the last day of the month, without playing, and marks

@@ -153,7 +153,8 @@ so neither source re-reads its rows on it:
   watched at all — and writes its own rows — see
   [AI settings](ai/settings-ui.md#new-model-notices).
 - **A month that is over** watches the time tunnel's flag and the token of its
-  own owner id, and re-reads on resume and when the month turns — see
+  own owner id, and re-reads on resume, when the month turns and when memories
+  arrive — see
   [Time tunnel](time_tunnel.md#a-month-that-is-over).
 
 Interaction writes notify nothing. The dock invalidates the sources itself

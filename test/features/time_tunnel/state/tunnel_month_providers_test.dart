@@ -17,6 +17,7 @@ import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -47,9 +48,10 @@ void main() {
     )
     body, {
     bool isOn = true,
+    bool holdsAtFirst = true,
   }) => fakeAsync((async) {
     rows = {};
-    holds = true;
+    holds = holdsAtFirst;
     private = StreamController<bool>()..add(true);
     final agents = MockAgentRepository();
     when(() => agents.getEntity(any())).thenAnswer(
@@ -162,6 +164,20 @@ void main() {
       );
       async.elapse(Duration.zero);
       expect(entries(), isEmpty);
+    });
+  });
+
+  test('looks again when a memory arrives from another device', () {
+    on(DateTime(2026, 12), holdsAtFirst: false, (async, container, entries) {
+      expect(entries(), isEmpty);
+      holds = true;
+      final notifications = container.read(updateNotificationsProvider)
+        ..notifyUiOnly({'some-task', taskNotification});
+      async.elapse(Duration.zero);
+      expect(entries(), isEmpty);
+      notifications.notifyUiOnly({'feast', eventNotification});
+      async.elapse(Duration.zero);
+      expect(entries().single.subjectTitle, 'November');
     });
   });
 
