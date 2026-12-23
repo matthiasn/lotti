@@ -235,7 +235,7 @@ void main() {
     });
   });
 
-  test('looks again when a snooze is over, and on the day after "not '
+  test('comes back when a snooze is over, and on the day after "not '
       'today"', () {
     final id = tunnelMonthNudgeId(DateTime(2026, 11));
     for (final (quieted, until) in [
@@ -255,17 +255,14 @@ void main() {
         container.read(updateNotificationsProvider).notifyUiOnly({
           tunnelMonthAgentId,
         });
-        async.elapse(Duration.zero);
-        var reads = 0;
-        container.listen(activeTunnelMonthNudgesProvider, (_, next) {
-          if (!next.isLoading) reads++;
-        });
-        async.elapse(
-          until.difference(clock.now()) - const Duration(seconds: 1),
-        );
-        expect(reads, 0);
+        async
+          ..elapse(Duration.zero)
+          ..elapse(
+            until.difference(clock.now()) - const Duration(seconds: 1),
+          );
+        expect(entries(), isEmpty);
         async.elapse(const Duration(seconds: 2));
-        expect(reads, 1);
+        expect(entries(), hasLength(1));
       });
     }
   });

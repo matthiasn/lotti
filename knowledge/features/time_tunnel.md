@@ -275,7 +275,9 @@ stateDiagram-v2
   resets a route with a month or an event to the root, as those are where one
   visit starts.
 - **`Quiet` is no stored status.** The row stays active with its `staleAt` in the
-  past, and the source leaves it out.
+  past, and the source leaves it out. So it does with a snoozed one and one put off
+  for the day, until a timer of its own brings it back: the dock does not redraw
+  for an unchanged list.
 
 # What each drawn thing reads
 

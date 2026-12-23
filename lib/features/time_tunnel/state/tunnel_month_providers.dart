@@ -94,20 +94,22 @@ final FutureProvider<List<NudgeBannerEntry>> activeTunnelMonthNudgesProvider =
       final entries = <NudgeBannerEntry>[];
       if (banner != null) {
         final view = NudgeEntityView.of(banner)!;
-        // Snoozes and "not today" only quiet the dock, which applies them
-        // itself; the deadlines refresh it when they pass.
+        final isPutOff = nudgeBannerIsDismissedForDay(view, now);
         deadlines.addAll([
           tunnelMonthQuietAt(month),
           ?nudgeBannerSnoozedUntil(view),
-          if (nudgeBannerIsDismissedForDay(view, now))
-            nudgeBannerNextLocalMidnight(now),
+          if (isPutOff) nudgeBannerNextLocalMidnight(now),
         ]);
-        entries.add((
-          nudge: view,
-          subjectTitle: _nameOf(month, messages),
-          kind: NudgeBannerKind.month,
-          tapRoute: tunnelMonthPath(month),
-        ));
+        // Left out while it is quiet: the dock does not redraw for the same
+        // banners again, and would not bring it back.
+        if (!isPutOff && !nudgeBannerIsSnoozed(view, now)) {
+          entries.add((
+            nudge: view,
+            subjectTitle: _nameOf(month, messages),
+            kind: NudgeBannerKind.month,
+            tapRoute: tunnelMonthPath(month),
+          ));
+        }
       }
       final next = deadlines
           .where((it) => it.isAfter(now))
