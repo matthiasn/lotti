@@ -4492,6 +4492,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiche la page Objectifs unifiée dans la navigation principale. Les objectifs et leurs habitudes y apparaissent ensemble, sur une seule page.';
 
   @override
+  String get configFlagEnableVoiceNoteInbox => 'Notes vocales dans la cloche';
+
+  @override
+  String get configFlagEnableVoiceNoteInboxDescription =>
+      'Liste les notes vocales sans tâche sous tes notifications, pour en faire une tâche ou les ignorer.';
+
+  @override
   String get configFlagEnableWhatsNew => 'Afficher « Nouveautés »';
 
   @override
@@ -12722,6 +12729,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get notificationBellVoiceNotesSemantics =>
+      'Notifications, notes vocales en attente';
+
+  @override
   String get notificationChannelRemindersDescription =>
       'Rappels de prise de nouvelles, rappels d\'habitudes et alertes de Lotti.';
 
@@ -20005,6 +20016,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewMenuZoomReset => 'Taille réelle';
+
+  @override
+  String get voiceNoteInboxDismiss => 'Garder comme note';
+
+  @override
+  String get voiceNoteInboxKept => 'Retirée de cette liste';
+
+  @override
+  String get voiceNoteInboxKeptDescription =>
+      'L’enregistrement reste dans ton journal.';
+
+  @override
+  String get voiceNoteInboxMakeTask => 'En faire une tâche';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailed => 'Impossible de créer la tâche';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailedDescription =>
+      'La note vocale est toujours là.';
+
+  @override
+  String get voiceNoteInboxTitle => 'Notes vocales sans tâche';
+
+  @override
+  String get voiceNoteInboxUntitled => 'Pas encore transcrite';
 
   @override
   String get whatsNewBadgeNew => 'NOUVEAU';

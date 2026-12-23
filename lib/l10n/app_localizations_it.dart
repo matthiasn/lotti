@@ -4491,6 +4491,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mostra la pagina Obiettivi unificata nella navigazione principale: obiettivi con le loro abitudini, un\'unica superficie per entrambi.';
 
   @override
+  String get configFlagEnableVoiceNoteInbox => 'Note vocali nella campanella';
+
+  @override
+  String get configFlagEnableVoiceNoteInboxDescription =>
+      'Elenca le note vocali senza attività sotto le tue notifiche, per trasformarle in un\'attività o ignorarle.';
+
+  @override
   String get configFlagEnableWhatsNew => 'Mostra cosa è nuovo';
 
   @override
@@ -12687,6 +12694,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get notificationBellVoiceNotesSemantics =>
+      'Notifiche, note vocali in attesa';
+
+  @override
   String get notificationChannelRemindersDescription =>
       'Promemoria di contatto, promemoria delle abitudini e avvisi di Lotti.';
 
@@ -19945,6 +19956,32 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get viewMenuZoomReset => 'Dimensioni effettive';
+
+  @override
+  String get voiceNoteInboxDismiss => 'Tieni come nota';
+
+  @override
+  String get voiceNoteInboxKept => 'Tolta da questo elenco';
+
+  @override
+  String get voiceNoteInboxKeptDescription =>
+      'La registrazione è ancora nel tuo diario.';
+
+  @override
+  String get voiceNoteInboxMakeTask => 'Trasformala in attività';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailed => 'Impossibile creare l\'attività';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailedDescription =>
+      'La nota vocale è ancora qui.';
+
+  @override
+  String get voiceNoteInboxTitle => 'Note vocali senza attività';
+
+  @override
+  String get voiceNoteInboxUntitled => 'Non ancora trascritta';
 
   @override
   String get whatsNewBadgeNew => 'NUOVO';

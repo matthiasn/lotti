@@ -61,6 +61,8 @@ import 'package:lotti/features/journal/state/journal_card_ports.dart';
 import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/journal/state/task_title_hooks.dart';
 import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
+import 'package:lotti/features/notifications/state/voice_note_inbox.dart';
+import 'package:lotti/features/notifications/state/voice_note_task_maker.dart';
 import 'package:lotti/features/nudges/state/nudge_banner_providers.dart';
 import 'package:lotti/features/onboarding/state/onboarding_trigger_service.dart';
 import 'package:lotti/features/onboarding/ui/demo_ai_setup_sheet.dart';
@@ -79,6 +81,7 @@ import 'package:lotti/features/sync/state/agent_sync_attachment.dart';
 import 'package:lotti/features/sync/state/matrix_service_provider.dart';
 import 'package:lotti/features/sync/state/synced_audio_inference_providers.dart';
 import 'package:lotti/features/sync/sync_service.dart';
+import 'package:lotti/features/tasks/state/task_from_voice_note.dart';
 import 'package:lotti/features/tasks/state/task_goal_ports.dart';
 import 'package:lotti/features/tasks/state/task_people_ports.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
@@ -425,6 +428,13 @@ List<Override> appFeatureWiringOverrides() => [
   journalChecklistCountsProvider.overrideWith(checklistCountsFromTasks),
   journalRelationshipNameProvider.overrideWith(
     relationshipNameFromRelationships,
+  ),
+  // The bell makes a task from a voice note that belongs to none.
+  voiceNoteTaskMakerProvider.overrideWith(taskFromVoiceNote),
+  // Under lockdown the bell lists no voice notes: the list is not narrowed
+  // by category, and a row shows what the note says.
+  voiceNoteInboxWithheldProvider.overrideWith(
+    (ref) => ref.watch(lockdownControllerProvider).isActive,
   ),
   // A task shows, and changes, who it is with.
   taskPeopleProvider.overrideWith(taskPeopleFromRelationships),

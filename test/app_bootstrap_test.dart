@@ -56,6 +56,8 @@ import 'package:lotti/features/journal/state/task_title_hooks.dart';
 import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
 import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
 import 'package:lotti/features/notifications/repository/notification_repository.dart';
+import 'package:lotti/features/notifications/state/voice_note_inbox.dart';
+import 'package:lotti/features/notifications/state/voice_note_task_maker.dart';
 import 'package:lotti/features/nudges/state/nudge_banner_providers.dart';
 import 'package:lotti/features/onboarding/ui/demo_ai_setup_sheet.dart';
 import 'package:lotti/features/profiles/model/profile.dart';
@@ -1010,6 +1012,8 @@ void main() {
       expect(container.read(agentRuntimeMaintenanceProvider), hasLength(4));
       expect(container.read(promptLogWrapRenderersProvider), hasLength(2));
       expect(container.read(dailyOsSetupSheetLauncherProvider), isNotNull);
+      // Unbound, the bell would list voice notes with no way to file them.
+      expect(container.read(voiceNoteTaskMakerProvider), isNotNull);
     });
 
     test('the feature wiring stands alone, as the integration harnesses '
@@ -1134,6 +1138,25 @@ void main() {
         containerWith(enabled: false).read(taskDocumentGeneratorProvider),
         isNull,
       );
+    });
+
+    test('an active lockdown withholds the voice notes from the bell, an '
+        'idle one does not', () {
+      bool withheldUnder(LockdownState state) {
+        final container = ProviderContainer(
+          overrides: [
+            ...appFeatureWiringOverrides(),
+            lockdownControllerProvider.overrideWith(
+              () => TestLockdownController(state),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        return container.read(voiceNoteInboxWithheldProvider);
+      }
+
+      expect(withheldUnder(const LockdownState(categoryIds: {'work'})), isTrue);
+      expect(withheldUnder(LockdownState.inactive), isFalse);
     });
 
     test('an active lockdown scopes the category lists, an idle one does '

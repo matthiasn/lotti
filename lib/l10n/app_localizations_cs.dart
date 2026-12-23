@@ -4491,6 +4491,13 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zobrazí sjednocenou stránku Cíle v hlavní navigaci – cíle s jejich návyky uvnitř, jedna plocha pro obojí.';
 
   @override
+  String get configFlagEnableVoiceNoteInbox => 'Hlasové poznámky ve zvonku';
+
+  @override
+  String get configFlagEnableVoiceNoteInboxDescription =>
+      'Zobrazuj hlasové poznámky bez úkolu pod svými oznámeními, abys z nich mohl udělat úkol nebo je skrýt z tohoto seznamu.';
+
+  @override
   String get configFlagEnableWhatsNew => 'Zobrazit „Co je nového\"';
 
   @override
@@ -12706,6 +12713,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get notificationBellVoiceNotesSemantics =>
+      'Oznámení, čekají hlasové poznámky';
+
+  @override
   String get notificationChannelRemindersDescription =>
       'Připomenutí kontaktu, připomenutí návyků a upozornění z Lotti.';
 
@@ -19987,6 +19998,32 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get viewMenuZoomReset => 'Skutečná velikost';
+
+  @override
+  String get voiceNoteInboxDismiss => 'Nechat jako poznámku';
+
+  @override
+  String get voiceNoteInboxKept => 'Odebráno z tohoto seznamu';
+
+  @override
+  String get voiceNoteInboxKeptDescription =>
+      'Nahrávka zůstává ve tvém deníku.';
+
+  @override
+  String get voiceNoteInboxMakeTask => 'Udělat z ní úkol';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailed => 'Úkol se nepodařilo vytvořit';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailedDescription =>
+      'Hlasová poznámka tu zůstává.';
+
+  @override
+  String get voiceNoteInboxTitle => 'Hlasové poznámky bez úkolu';
+
+  @override
+  String get voiceNoteInboxUntitled => 'Zatím nepřepsáno';
 
   @override
   String get whatsNewBadgeNew => 'NOVÉ';

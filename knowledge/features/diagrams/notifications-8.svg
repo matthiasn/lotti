@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1184 700" width="1184" height="700" role="img" aria-labelledby="notifications-8-title notifications-8-desc" data-source-hash="52f226a12636f94e">
-<title id="notifications-8-title">The agent may re-word an armed alert</title>
-<desc id="notifications-8-desc">Sequence diagram covering Phase A (deterministic), Phase B (LLM wake), AgentAlertCopy, NotificationRepository, OS alarm.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 592 808" width="592" height="808" role="img" aria-labelledby="notifications-8-title notifications-8-desc" data-source-hash="ffe0730366e2cf67">
+<title id="notifications-8-title">Producers share one episode contract</title>
+<desc id="notifications-8-desc">Flowchart covering NotificationEpisodeProducer&lt;S, D&gt;, notificationEpisodeId, NotificationRepository, deterministic tier, NotificationEpisodeSink&lt;S, D&gt;.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,24 +83,18 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="1184" height="700" rx="10"/>
-<line class="life" x1="124" y1="64" x2="124" y2="676"/>
-<line class="life" x1="348" y1="64" x2="348" y2="676"/>
-<line class="life" x1="580" y1="64" x2="580" y2="676"/>
-<line class="life" x1="844" y1="64" x2="844" y2="676"/>
-<line class="life" x1="1100" y1="64" x2="1100" y2="676"/>
-<rect class="node" x="24" y="24" width="200" height="40" rx="6"/><text class="name" x="124" y="47.3" text-anchor="middle">Phase A (deterministic)</text>
-<rect class="node" x="256" y="24" width="184" height="40" rx="6"/><text class="name" x="348" y="47.3" text-anchor="middle">Phase B (LLM wake)</text>
-<rect class="node" x="506" y="24" width="148" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="580" y="47.3" text-anchor="middle">AgentAlertCopy</text>
-<rect class="node" x="736" y="24" width="216" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="844" y="47.3" text-anchor="middle">NotificationRepository</text>
-<rect class="node" x="1052" y="24" width="96" height="40" rx="6"/><text class="name" x="1100" y="47.3" text-anchor="middle">OS alarm</text>
-<rect class="mask" x="395" y="92" width="177.9" height="18" rx="3"/><text class="label" x="484" y="103.2" text-anchor="middle">arm episode — template copy</text><line class="edge" x1="129" y1="116" x2="838" y2="116" marker-end="url(#ah)"/>
-<rect class="mask" x="886.8" y="140" width="170.5" height="18" rx="3"/><text class="label" x="972" y="151.2" text-anchor="middle">schedule(id, &quot;Anna is due&quot;)</text><line class="edge" x1="849" y1="164" x2="1094" y2="164" marker-end="url(#ah)"/>
-<path class="edge" d="M352,192 L382,192 Q388,192 388,198 L388,230 Q388,236 382,236 L354,236" marker-end="url(#ah)"/><text class="label" x="398" y="209.2" text-anchor="start">create_*_ad → NudgeBrief</text><text class="label" x="398" y="225.2" text-anchor="start">persisted (txn)</text>
-<rect class="mask" x="365.6" y="260" width="196.9" height="34" rx="3"/><text class="label" x="464" y="271.2" text-anchor="middle">restate(subjectId, brief) — after</text><text class="label" x="464" y="287.2" text-anchor="middle">the txn</text><line class="edge" x1="353" y1="300" x2="574" y2="300" marker-end="url(#ah)"/>
-<path class="edge" d="M584,328 L614,328 Q620,328 620,334 L620,366 Q620,372 614,372 L586,372" marker-end="url(#ah)"/><text class="label" x="630" y="345.2" text-anchor="start">notify_agent_copy on? headline</text><text class="label" x="630" y="361.2" text-anchor="start">→ title, tagline → body, fit</text>
-<rect class="mask" x="639.1" y="396" width="145.8" height="34" rx="3"/><text class="label" x="712" y="407.2" text-anchor="middle">restateOpenRows(kind,</text><text class="label" x="712" y="423.2" text-anchor="middle">subjectId, title, body)</text><line class="edge" x1="585" y1="436" x2="838" y2="436" marker-end="url(#ah)"/>
-<path class="edge" d="M848,464 L878,464 Q884,464 884,470 L884,502 Q884,508 878,508 L850,508" marker-end="url(#ah)"/><text class="label" x="894" y="481.2" text-anchor="start">open + not yet due + words</text><text class="label" x="894" y="497.2" text-anchor="start">differ? bump updatedAt, clock</text>
-<rect class="mask" x="870.2" y="532" width="203.6" height="34" rx="3"/><text class="label" x="972" y="543.2" text-anchor="middle">schedule(id, &quot;Check in with Anna</text><text class="label" x="972" y="559.2" text-anchor="middle">— it's been 2 weeks.&quot;)</text><line class="edge" x1="849" y1="572" x2="1094" y2="572" marker-end="url(#ah)"/>
-<path class="edge dash" d="M848,600 L878,600 Q884,600 884,606 L884,638 Q884,644 878,644 L850,644" marker-end="url(#ah)"/><text class="label" x="894" y="617.2" text-anchor="start">enqueue whole row → peers</text><text class="label" x="894" y="633.2" text-anchor="start">converge by updatedAt</text>
+<rect class="bg" x="0" y="0" width="592" height="808" rx="10"/>
+<rect class="zone l1" x="76" y="506" width="492" height="276" rx="8"/><text class="zone-label" x="90" y="530">notifications feature</text>
+<rect class="zone l1" x="64" y="24" width="344" height="316" rx="8"/><text class="zone-label" x="78" y="48">agent runtime — imports lib/classes only</text>
+<path class="edge" d="M246,120 L246,196" marker-end="url(#ah)"/>
+<path class="edge" d="M202,670 L202,690" marker-end="url(#ah)"/>
+<path class="edge" d="M290,670 L290,675 Q290,680 295,680 L433,680 Q438,680 438,685 L438,690" marker-end="url(#ah)"/>
+<path class="edge dash" d="M246,320 L246,546" marker-end="url(#ah)"/>
+<rect class="mask l1" x="84" y="140" width="160" height="36" rx="3"/><text class="label" x="164" y="153.2" text-anchor="middle">after its own transaction</text><text class="label" x="164" y="169.2" text-anchor="middle">commits</text>
+<rect class="mask" x="24" y="389" width="216" height="68" rx="3"/><text class="label" x="132" y="402.2" text-anchor="middle">implemented by a</text><text class="label" x="132" y="418.2" text-anchor="middle">subclass:</text><text class="label mono" style="font-size:11px" x="132" y="434.2" text-anchor="middle">RelationshipReminderService,</text><text class="label mono" style="font-size:11px" x="132" y="450.2" text-anchor="middle">GoalOffTrackAlertService</text>
+<rect class="node" x="114" y="546" width="264" height="124" rx="6"/><text class="name" x="246" y="570.3" text-anchor="middle">NotificationEpisodeProducer&lt;S,</text><text class="name" x="246" y="589.3" text-anchor="middle">D&gt;</text><text class="sub" x="246" y="606.2" text-anchor="middle">kind · subjectIdOf ·</text><text class="sub" x="246" y="622.2" text-anchor="middle">episodeKeyOf</text><text class="sub" x="246" y="638.2" text-anchor="middle">scheduledInstantOf ·</text><text class="sub" x="246" y="654.2" text-anchor="middle">categoryOf · buildRow</text>
+<rect class="node" x="96" y="690" width="212" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="202" y="713.8" text-anchor="middle">notificationEpisodeId</text><text class="sub" x="202" y="730.7" text-anchor="middle">uuid5(kind, subjectId,</text><text class="sub" x="202" y="746.7" text-anchor="middle">episodeKey)</text>
+<rect class="node" x="328" y="690" width="220" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="438" y="713.8" text-anchor="middle">NotificationRepository</text><text class="sub" x="438" y="730.7" text-anchor="middle">armEpisode · retractOpenRows</text>
+<rect class="node" x="144" y="64" width="204" height="56" rx="6"/><text class="name" x="246" y="87.8" text-anchor="middle">deterministic tier</text><text class="sub mono" style="font-size:11px" x="246" y="104.7" text-anchor="middle">RelationshipAgentPhaseA</text>
+<rect class="node focal" x="104" y="196" width="284" height="124" rx="6"/><text class="name" x="246" y="220.3" text-anchor="middle">NotificationEpisodeSink&lt;S,</text><text class="name" x="246" y="239.3" text-anchor="middle">D&gt;</text><text class="sub mono" style="font-size:11px" x="246" y="256.2" text-anchor="middle">lib/classes/notification_producer.</text><text class="sub mono" style="font-size:11px" x="246" y="272.2" text-anchor="middle">dart</text><text class="sub" x="246" y="288.2" text-anchor="middle">arm(subject, derivation) ·</text><text class="sub" x="246" y="304.2" text-anchor="middle">clearFor(subjectId)</text>
 </svg>

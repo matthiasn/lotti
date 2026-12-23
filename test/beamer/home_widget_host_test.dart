@@ -388,6 +388,37 @@ void main() {
     verify(entries.startRecording).called(1);
   });
 
+  testWidgets('a host replaced while her switch is read leaves the launch '
+      'tap to the next', (tester) async {
+    final first = Completer<bool>();
+    when(
+      () => journalDb.getConfigFlag(enableFrontAgentFlag),
+    ).thenAnswer((_) => first.future);
+    bridge.launchUri = Uri.parse('lotti://capture/voice?homeWidget');
+    await pump(tester);
+    await tester.pump(const Duration(seconds: 2));
+
+    // The host goes while it asks whether her chat is on.
+    await tester.pumpWidget(const SizedBox.shrink());
+    first.complete(false);
+    await tester.idle();
+    verifyNever(entries.startRecording);
+
+    // The tap was not used up: the next host records.
+    when(
+      () => journalDb.getConfigFlag(enableFrontAgentFlag),
+    ).thenAnswer((_) async => false);
+    await pump(tester);
+    await tester.pump(const Duration(seconds: 2));
+    verify(entries.startRecording).called(1);
+
+    // And only once: a third host leaves it alone.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester);
+    await tester.pump(const Duration(seconds: 2));
+    verifyNever(entries.startRecording);
+  });
+
   testWidgets('with her chat on, the voice button opens her listening', (
     tester,
   ) async {

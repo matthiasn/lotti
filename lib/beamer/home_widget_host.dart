@@ -275,14 +275,23 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
         // navigator to push on until it has drawn.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || (launch && _launchLinkFollowed)) return;
-          if (launch) _launchLinkFollowed = true;
-          _capture(kind); // Handles its own errors.
+          _capture(kind, launch: launch); // Handles its own errors.
         });
         WidgetsBinding.instance.scheduleFrame();
     }
   }
 
-  Future<void> _capture(CaptureKind kind) async {
+  /// Whether this host may act on the capture now, marking the [launch]
+  /// link followed as it does. False for a host replaced while it looked
+  /// something up — the link stays pending for its successor — and for a
+  /// launch link another host has acted on meanwhile.
+  bool _claimCapture({required bool launch}) {
+    if (!mounted || (launch && _launchLinkFollowed)) return false;
+    if (launch) _launchLinkFollowed = true;
+    return true;
+  }
+
+  Future<void> _capture(CaptureKind kind, {bool launch = false}) async {
     try {
       final entries = ref.read(entryCreationServiceProvider);
       switch (kind) {
@@ -293,7 +302,7 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
           final flagOn = await ref
               .read(journalDbProvider)
               .getConfigFlag(enableFrontAgentFlag);
-          if (!mounted) return;
+          if (!_claimCapture(launch: launch)) return;
           final frontChat =
               flagOn && !ref.read(lockdownControllerProvider).isActive;
           final target = frontChat ? widget.navigatorContext() : null;
@@ -303,15 +312,17 @@ class _HomeWidgetHostState extends ConsumerState<HomeWidgetHost>
             await entries.startRecording();
           }
         case CaptureKind.note:
+          if (!_claimCapture(launch: launch)) return;
           await entries.createTextEntry();
         case CaptureKind.task:
           // The widget has no filter of its own, so the task starts in the
           // category the task list was last narrowed to, with that
           // category's agent, rather than as an empty shell.
           final categoryId = await ref.read(taskListCreationCategoryProvider)();
-          if (!mounted) return;
+          if (!_claimCapture(launch: launch)) return;
           await entries.createTaskAndOpen(categoryId: categoryId);
         case CaptureKind.photo:
+          if (!_claimCapture(launch: launch)) return;
           final target = widget.navigatorContext();
           if (target != null && target.mounted) {
             await entries.importImage(target);

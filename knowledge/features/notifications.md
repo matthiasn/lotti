@@ -5,7 +5,7 @@ description: Durable app-level alerts stored outside the journal, converging acr
 resource: ../../lib/features/notifications
 tags: [notifications, sync, convergence]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-09-25T18:55:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-23T21:30:00Z }
 stale_after: 2027-03-01
 sources:
   - id: src
@@ -588,6 +588,115 @@ what its pageless push does to every exit the shell offers, lives with the
 shell under
 [a pageless push is invisible to the router](../architecture/navigation.md#a-pageless-push-is-invisible-to-the-router).
 
+# Voice notes without a task share the bell, not the store
+
+With `enable_voice_note_inbox` on (off by default), the popover lists a second
+group under the alerts: recordings that belong to nothing. They are **not**
+notifications. Nothing is written to `notifications.sqlite`, nothing syncs,
+nothing reaches the OS, and `unseenNotificationCountProvider` does not count
+them — the red badge still means "an alert is waiting". A bell that holds
+voice notes and no unseen alert shows a small accent dot instead, with its own
+semantics label, so it does not look empty.
+
+`voiceNoteInboxProvider` is a read over the journal:
+`JournalDb.getUnlinkedAudioSince` returns live `JournalAudio` rows from the
+last `voiceNoteInboxWindow` (14 days) that no `linked_entries` row points *to*
+and that carry no Daily OS `day_id`, newest first, respecting the private
+switch. A hidden link still counts as a link; a removed one, which stays in
+the table as a tombstone, does not, so an unlinked recording is offered
+again. The provider re-reads on
+`audioNotification`, `linkNotification` and `privateToggleNotification`, with
+the same epoch guard as the alert list, and shows at most
+`voiceNoteInboxLimit` (5). The window moves with the clock and no journal
+change marks a note leaving it, so the bell also asks for a re-read each time
+it opens (`VoiceNoteInbox.refresh`), and a listed note already past the
+window is dropped before that read, not after it. A note that ages out while
+the popover stays open, or behind the closed bell's dot, lingers until the
+next open or journal change: an expiry timer in a kept-alive provider was
+judged too much machinery for that edge.
+
+The list is **withheld under lockdown**. It is not narrowed by category, and
+a row shows what the note says, so `voiceNoteInboxWithheldProvider` — a seam,
+because lockdown ranks above notifications, bound in
+`appFeatureWiringOverrides` to the lockdown controller — empties it while a
+lockdown is active. While the list is not offered (flag off or withheld) no
+new read starts, including the re-read that follows a dismissal still being
+saved when the flag went off. A read already under way still finishes its
+query; the epoch guard keeps its result off the screen. On
+`privateToggleNotification` the private notes are dropped from the list
+before the re-read rather than after it.
+
+![Voice notes without a task share the bell, not the store](diagrams/notifications-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+    [*] --> Offered: recorded, nothing links to it
+    Offered --> Held: "Make it a task" links it under a new task
+    Offered --> Held: linked from anywhere else
+    Offered --> Dismissed: "Keep as note"
+    Dismissed --> Offered: Undo on the toast
+    Offered --> AgedOut: older than 14 days
+    Held --> [*]
+    Dismissed --> [*]
+    AgedOut --> [*]
+```
+
+</details>
+
+- **Made a task** — the bell calls `voiceNoteTaskMakerProvider`, a seam this
+  module declares and `appFeatureWiringOverrides` binds to the tasks
+  feature's `taskFromVoiceNote`, because task creation ranks above
+  notifications in the layer order. Unbound, the rows carry no "Make it a
+  task" button. It creates a task in the note's category, else the one the
+  task list is narrowed to
+  (`taskListCreationCategoryProvider`), carries the note's privacy over with
+  `inheritContextFrom`, then writes the link **task → note**, the direction a
+  recording made inside a task has, so the task's agent reads it. The
+  category's agent, where its category has a default template, is assigned
+  before the bell beams to `/tasks/<id>`; a failed assignment is logged and
+  the task opens without one. The
+  link is what takes the note out of the list; nothing else marks it. So
+  when the link cannot be written (false, or a throw) the attempt is reported
+  failed, the note stays listed, and the task is deleted again so that a
+  retry makes one task rather than a second. That delete can fail too. Then
+  it is logged and the task is remembered in memory by note id, and a retry
+  in the same run links that task instead of making another — if it is
+  still stored; one that turns out to be gone is replaced. After a
+  restart the memory is gone: the empty task is left for the user, and a
+  retry then does make a new one. On success the bell takes the note off the
+  list itself (`VoiceNoteInbox.held`) before it lets go of the guard. Until
+  the link lands the note stays listed, and every page has its own bell, so
+  the ids being converted live in one shared set
+  (`voiceNoteTasksInFlightProvider`) that any bell checks before starting.
+- **Dismissed** — the row ends in the close icon an alert row ends in, with
+  the tooltip "Keep as note". Beside one's own recording an X can read as
+  "delete it", and this deletes nothing, so a toast says the recording is
+  still in the logbook and offers Undo (`VoiceNoteInbox.restore`). The id joins a JSON list under `VOICE_NOTE_INBOX_DISMISSED`
+  in the settings database, capped at `voiceNoteInboxDismissedCap` (200),
+  oldest dropped first. This is **device-local on purpose**: the journal has
+  no synced field for "seen in the bell", and adding one to every recording
+  for a list behind a flag was not worth a schema change. A note dismissed on
+  the phone is still offered on the desktop. An id whose write is still under
+  way is left out of every read in the meantime, so a re-read cannot flash
+  the row back.
+- **Aged out** — a note past the window just stops being offered. The
+  recording itself is never touched by any of the three.
+
+The section (`VoiceNoteInboxSection`) draws nothing while the list is empty,
+so with the flag off the popover is the alert list it was. When there are
+voice notes but no alerts, the "all caught up" line is left out — it would be
+untrue above them — and the popover takes the list's name as its title
+instead of stacking two headings. A voice-note row is built on the alert
+row's skeleton — accent glyph, semibold name, quiet second line, close icon —
+and adds one borderless "Make it a task" action under its text, so the bell
+reads as one list rather than alerts with a different component bolted on.
+The list's height follows the screen
+(`NotificationBell.resolvePopoverListHeight`), so a row is not cut at a fixed
+360.
+
 # A tap on the OS alert opens the same place
 
 What the plugin hands back on a tap is the string the alert was armed with,
@@ -603,7 +712,7 @@ decodable rather than turning it into a dead tap on upgrade.
 Two paths bring a tap into Dart, and they are disjoint by the plugin's design
 rather than by care:
 
-![A tap on the OS alert opens the same place](diagrams/notifications-6.svg)
+![A tap on the OS alert opens the same place](diagrams/notifications-7.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -671,7 +780,7 @@ and answering them per kind is how the repository grew one create, one retract
 and one id helper per variant. ADR 0072 collapses that into one contract with
 three layers:
 
-![Producers share one episode contract](diagrams/notifications-7.svg)
+![Producers share one episode contract](diagrams/notifications-8.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -782,7 +891,7 @@ the tagline (or else the call to action) the body, fitted to one line each
 within lock-screen room. Nothing is minted and nothing is decided: *whether*
 and *when* an alert exists stays the deterministic tier's.
 
-![The agent may re-word an armed alert](diagrams/notifications-8.svg)
+![The agent may re-word an armed alert](diagrams/notifications-9.svg)
 
 <details>
 <summary>Mermaid source</summary>

@@ -148,6 +148,151 @@ void main() {
       expect(ids.toSet(), {'live-entry', 'live-task'});
     });
 
+    group('Recordings nothing holds -', () {
+      JournalEntity note(String id, DateTime at) => buildAudioEntry(
+        id: id,
+        timestamp: at,
+        audioDirectory: '/audio/',
+        audioFile: '$id.wav',
+      );
+
+      Future<void> linkTo(String toId, {bool hidden = false}) =>
+          db!.upsertEntryLink(
+            EntryLink.basic(
+              id: 'link-$toId',
+              fromId: 'holder-of-$toId',
+              toId: toId,
+              createdAt: DateTime(2026, 12, 20),
+              updatedAt: DateTime(2026, 12, 20),
+              vectorClock: null,
+              hidden: hidden,
+            ),
+          );
+
+      Future<List<String>> read({int limit = 10}) async =>
+          (await db!.getUnlinkedAudioSince(
+            DateTime(2026, 12, 10),
+            limit: limit,
+          )).map((entry) => entry.meta.id).toList();
+
+      test('are the unlinked ones since the cut-off, newest first', () async {
+        for (final entry in [
+          note('loose-older', DateTime(2026, 12, 18, 9)),
+          note('loose-newer', DateTime(2026, 12, 21, 9)),
+          note('too-old', DateTime(2026, 12, 9, 23)),
+          note('held', DateTime(2026, 12, 20, 9)),
+          note('held-hidden', DateTime(2026, 12, 20, 10)),
+        ]) {
+          await db!.upsertJournalDbEntity(toDbEntity(entry));
+        }
+        await linkTo('held');
+        // Filed, then tidied out of sight: still filed.
+        await linkTo('held-hidden', hidden: true);
+        // Filed, then unlinked: the tombstone that stays holds nothing.
+        await db!.upsertEntryLink(
+          EntryLink.basic(
+            id: 'link-removed',
+            fromId: 'former-holder',
+            toId: 'loose-older',
+            createdAt: DateTime(2026, 12, 20),
+            updatedAt: DateTime(2026, 12, 21),
+            vectorClock: null,
+            hidden: true,
+            deletedAt: DateTime(2026, 12, 21),
+          ),
+        );
+        // Only a link *to* a recording holds it; one from it does not.
+        await db!.upsertEntryLink(
+          EntryLink.basic(
+            id: 'link-from-loose',
+            fromId: 'loose-older',
+            toId: 'something-else',
+            createdAt: DateTime(2026, 12, 20),
+            updatedAt: DateTime(2026, 12, 20),
+            vectorClock: null,
+          ),
+        );
+
+        expect(await read(), ['loose-newer', 'loose-older']);
+        expect(await read(limit: 1), ['loose-newer']);
+        // Left out before the limit counts, so the next one takes its place.
+        expect(
+          (await db!.getUnlinkedAudioSince(
+            DateTime(2026, 12, 10),
+            limit: 1,
+            excludeIds: {'loose-newer', 'not-a-row'},
+          )).map((entry) => entry.meta.id),
+          ['loose-older'],
+        );
+      });
+
+      test("leave out other entries, deleted ones and a day's own", () async {
+        await db!.upsertJournalDbEntity(
+          toDbEntity(note('loose', DateTime(2026, 12, 21, 9))),
+        );
+        await db!.upsertJournalDbEntity(
+          toDbEntity(
+            buildJournalEntry(
+              id: 'a-text-note',
+              timestamp: DateTime(2026, 12, 21, 10),
+              text: 'not a recording',
+            ),
+          ),
+        );
+        final gone = note('deleted', DateTime(2026, 12, 21, 11));
+        await db!.upsertJournalDbEntity(
+          toDbEntity(
+            gone.copyWith(
+              meta: gone.meta.copyWith(deletedAt: DateTime(2026, 12, 22)),
+            ),
+          ),
+        );
+        await db!.upsertJournalDbEntity(
+          toDbEntity(
+            buildAudioEntry(
+              id: 'for-a-day',
+              timestamp: DateTime(2026, 12, 21, 12),
+              audioDirectory: '/audio/',
+              audioFile: 'day.wav',
+              dayContext: DayAudioContext(
+                dayId: 'dayplan-2026-12-21',
+                planDate: DateTime(2026, 12, 21),
+                recordingSessionId: 'session-day',
+                activityEntryId: 'activity-day',
+                processingJobId: 'transcribe_day',
+                capturedAt: DateTime(2026, 12, 21, 12),
+                intent: 'dayPlan',
+              ),
+            ),
+          ),
+        );
+
+        expect(await read(), ['loose']);
+      });
+
+      test('drop private recordings while the flag is off', () async {
+        final secret = note('loose-private', DateTime(2026, 12, 21, 10));
+        await db!.upsertJournalDbEntity(
+          toDbEntity(note('loose-public', DateTime(2026, 12, 21, 9))),
+        );
+        await db!.upsertJournalDbEntity(
+          toDbEntity(
+            secret.copyWith(meta: secret.meta.copyWith(private: true)),
+          ),
+        );
+
+        expect(await read(), ['loose-private', 'loose-public']);
+        await db!.upsertConfigFlag(
+          const ConfigFlag(
+            name: privateFlag,
+            description: 'Show private entries?',
+            status: false,
+          ),
+        );
+        expect(await read(), ['loose-public']);
+      });
+    });
+
     group('Daily OS audio lookups -', () {
       DayAudioContext context({
         required String dayId,

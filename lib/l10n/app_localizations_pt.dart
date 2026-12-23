@@ -4479,6 +4479,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostra a página unificada de Objetivos na navegação principal — objetivos com os seus hábitos, uma única superfície para ambos.';
 
   @override
+  String get configFlagEnableVoiceNoteInbox => 'Notas de voz no sino';
+
+  @override
+  String get configFlagEnableVoiceNoteInboxDescription =>
+      'Lista as notas de voz sem tarefa por baixo das tuas notificações, para as transformares numa tarefa ou as dispensares.';
+
+  @override
   String get configFlagEnableWhatsNew => 'Mostrar o que há de novo';
 
   @override
@@ -12647,6 +12654,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get notificationBellVoiceNotesSemantics =>
+      'Notificações, notas de voz à espera';
+
+  @override
   String get notificationChannelRemindersDescription =>
       'Lembretes de contacto, lembretes de hábitos e avisos do Lotti.';
 
@@ -19887,6 +19898,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get viewMenuZoomReset => 'Tamanho real';
+
+  @override
+  String get voiceNoteInboxDismiss => 'Manter como nota';
+
+  @override
+  String get voiceNoteInboxKept => 'Retirada desta lista';
+
+  @override
+  String get voiceNoteInboxKeptDescription =>
+      'A gravação continua no teu diário.';
+
+  @override
+  String get voiceNoteInboxMakeTask => 'Transformar em tarefa';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailed => 'Não foi possível criar a tarefa';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailedDescription =>
+      'A nota de voz continua aqui.';
+
+  @override
+  String get voiceNoteInboxTitle => 'Notas de voz sem tarefa';
+
+  @override
+  String get voiceNoteInboxUntitled => 'Ainda não transcrita';
 
   @override
   String get whatsNewBadgeNew => 'NOVO';

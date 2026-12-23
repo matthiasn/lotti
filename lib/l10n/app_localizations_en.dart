@@ -4416,6 +4416,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show the unified Goals page in the main navigation — goals with their habits inside, one surface for both.';
 
   @override
+  String get configFlagEnableVoiceNoteInbox => 'Voice notes in the bell';
+
+  @override
+  String get configFlagEnableVoiceNoteInboxDescription =>
+      'List voice notes that belong to no task under your notifications, so you can turn them into a task or dismiss them.';
+
+  @override
   String get configFlagEnableWhatsNew => 'Show What\'s New';
 
   @override
@@ -12467,6 +12474,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notificationBellVoiceNotesSemantics =>
+      'Notifications, voice notes waiting';
+
+  @override
   String get notificationChannelRemindersDescription =>
       'Check-in reminders, habit reminders and alerts from Lotti.';
 
@@ -19596,6 +19607,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewMenuZoomReset => 'Actual Size';
+
+  @override
+  String get voiceNoteInboxDismiss => 'Keep as note';
+
+  @override
+  String get voiceNoteInboxKept => 'Taken off this list';
+
+  @override
+  String get voiceNoteInboxKeptDescription =>
+      'The recording is still in your logbook.';
+
+  @override
+  String get voiceNoteInboxMakeTask => 'Make it a task';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailed => 'Couldn\'t make the task';
+
+  @override
+  String get voiceNoteInboxMakeTaskFailedDescription =>
+      'The voice note is still here.';
+
+  @override
+  String get voiceNoteInboxTitle => 'Voice notes without a task';
+
+  @override
+  String get voiceNoteInboxUntitled => 'Not transcribed yet';
 
   @override
   String get whatsNewBadgeNew => 'NEW';

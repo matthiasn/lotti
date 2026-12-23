@@ -2026,6 +2026,8 @@
   "configFlagEnableTooltipDescription": "Mostra utili tooltips in tutta l'app per guidarti attraverso le funzionalità.",
   "configFlagEnableUnifiedGoals": "Attiva la pagina Obiettivi unificata",
   "configFlagEnableUnifiedGoalsDescription": "Mostra la pagina Obiettivi unificata nella navigazione principale: obiettivi con le loro abitudini, un'unica superficie per entrambi.",
+  "configFlagEnableVoiceNoteInbox": "Note vocali nella campanella",
+  "configFlagEnableVoiceNoteInboxDescription": "Elenca le note vocali senza attività sotto le tue notifiche, per trasformarle in un'attività o ignorarle.",
   "configFlagEnableWhatsNew": "Mostra cosa è nuovo",
   "configFlagEnableWhatsNewDescription": "Evidenzia nuove funzionalità e modifiche all'interno dell'albero Impostazioni.",
   "configFlagEnableYearInSpaceDescription": "Vola nel tuo ultimo anno in 3D, con il tuo compagno: un anello per ogni mese e i tuoi ricordi su lastre di vetro. Si apre dalle impostazioni.",
@@ -5134,6 +5136,7 @@
       }
     }
   },
+  "notificationBellVoiceNotesSemantics": "Notifiche, note vocali in attesa",
   "notificationChannelRemindersDescription": "Promemoria di contatto, promemoria delle abitudini e avvisi di Lotti.",
   "notificationChannelRemindersName": "Promemoria",
   "notificationInboxDismiss": "Chiudi notifica",
@@ -7998,6 +8001,14 @@
   "viewMenuZoomIn": "Zoom in su",
   "viewMenuZoomOut": "Zoom fuori",
   "viewMenuZoomReset": "Dimensioni effettive",
+  "voiceNoteInboxDismiss": "Tieni come nota",
+  "voiceNoteInboxKept": "Tolta da questo elenco",
+  "voiceNoteInboxKeptDescription": "La registrazione è ancora nel tuo diario.",
+  "voiceNoteInboxMakeTask": "Trasformala in attività",
+  "voiceNoteInboxMakeTaskFailed": "Impossibile creare l'attività",
+  "voiceNoteInboxMakeTaskFailedDescription": "La nota vocale è ancora qui.",
+  "voiceNoteInboxTitle": "Note vocali senza attività",
+  "voiceNoteInboxUntitled": "Non ancora trascritta",
   "whatsNewBadgeNew": "NUOVO",
   "@whatsNewBadgeNew": {
     "description": "Badge displayed on the newest release in the What's New view."

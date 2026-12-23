@@ -7482,6 +7482,18 @@ abstract class AppLocalizations {
   /// **'Show the unified Goals page in the main navigation — goals with their habits inside, one surface for both.'**
   String get configFlagEnableUnifiedGoalsDescription;
 
+  /// No description provided for @configFlagEnableVoiceNoteInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice notes in the bell'**
+  String get configFlagEnableVoiceNoteInbox;
+
+  /// No description provided for @configFlagEnableVoiceNoteInboxDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'List voice notes that belong to no task under your notifications, so you can turn them into a task or dismiss them.'**
+  String get configFlagEnableVoiceNoteInboxDescription;
+
   /// No description provided for @configFlagEnableWhatsNew.
   ///
   /// In en, this message translates to:
@@ -20875,6 +20887,12 @@ abstract class AppLocalizations {
   /// **'Notifications, {count} unread {count, plural, =1{alert} other{alerts}}'**
   String notificationBellUnseenSemantics(int count);
 
+  /// No description provided for @notificationBellVoiceNotesSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, voice notes waiting'**
+  String get notificationBellVoiceNotesSemantics;
+
   /// No description provided for @notificationChannelRemindersDescription.
   ///
   /// In en, this message translates to:
@@ -32464,6 +32482,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Actual Size'**
   String get viewMenuZoomReset;
+
+  /// No description provided for @voiceNoteInboxDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as note'**
+  String get voiceNoteInboxDismiss;
+
+  /// No description provided for @voiceNoteInboxKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off this list'**
+  String get voiceNoteInboxKept;
+
+  /// No description provided for @voiceNoteInboxKeptDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording is still in your logbook.'**
+  String get voiceNoteInboxKeptDescription;
+
+  /// No description provided for @voiceNoteInboxMakeTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it a task'**
+  String get voiceNoteInboxMakeTask;
+
+  /// No description provided for @voiceNoteInboxMakeTaskFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make the task'**
+  String get voiceNoteInboxMakeTaskFailed;
+
+  /// No description provided for @voiceNoteInboxMakeTaskFailedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice note is still here.'**
+  String get voiceNoteInboxMakeTaskFailedDescription;
+
+  /// No description provided for @voiceNoteInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice notes without a task'**
+  String get voiceNoteInboxTitle;
+
+  /// No description provided for @voiceNoteInboxUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not transcribed yet'**
+  String get voiceNoteInboxUntitled;
 
   /// Badge displayed on the newest release in the What's New view.
   ///
