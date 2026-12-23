@@ -308,122 +308,73 @@ void main() {
   });
 
   group('TaskStatePill', () {
-    testWidgets('renders localised label for open task', (tester) async {
-      await tester.pumpWidget(
-        wrap(
-          TaskStatePill(
-            status: TaskStatus.open(
-              id: 't',
-              createdAt: DateTime(2026),
-              utcOffset: 0,
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final svg = tester.widget<SvgPicture>(find.byType(SvgPicture));
-      final loader = svg.bytesLoader as SvgAssetLoader;
-      final context = tester.element(find.byType(TaskStatePill));
-
-      expect(find.text('Open'), findsOneWidget);
-      expect(loader.assetName, 'assets/design_system/task_status_open.svg');
-      expect(
-        svg.colorFilter,
-        equals(
-          ColorFilter.mode(
-            ShowcasePalette.mediumText(context),
-            BlendMode.srcIn,
-          ),
-        ),
-      );
-    });
-
-    testWidgets('renders blocked status with warning icon', (tester) async {
-      await tester.pumpWidget(
-        wrap(
-          TaskStatePill(
-            status: TaskStatus.blocked(
-              id: 'b',
-              createdAt: DateTime(2026),
-              utcOffset: 0,
-              reason: 'test',
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final svg = tester.widget<SvgPicture>(find.byType(SvgPicture));
-      final loader = svg.bytesLoader as SvgAssetLoader;
-      final context = tester.element(find.byType(TaskStatePill));
-
-      expect(find.text('Blocked'), findsOneWidget);
-      expect(loader.assetName, 'assets/design_system/task_status_blocked.svg');
-      expect(
-        svg.colorFilter,
-        equals(
-          ColorFilter.mode(
-            ShowcasePalette.error(context),
-            BlendMode.srcIn,
-          ),
-        ),
-      );
-    });
-
-    testWidgets('renders plain icon-plus-label styling without a filled pill', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        wrap(
-          TaskStatePill(
-            status: TaskStatus.open(
-              id: 't',
-              createdAt: DateTime(2026),
-              utcOffset: 0,
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final label = tester.widget<Text>(find.text('Open'));
-
-      expect(find.byType(Container), findsNothing);
-      expect(label.style?.fontSize, 14);
-      expect(label.style?.fontWeight, FontWeight.w400);
-      expect(label.style?.height, closeTo(1.4286, 0.0001));
-    });
-
-    testWidgets('uses the compact metadata styling in compact mode', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        wrap(
-          TaskStatePill(
-            status: TaskStatus.onHold(
-              id: 'h',
-              createdAt: DateTime(2026),
+    for (final brightness in Brightness.values) {
+      testWidgets(
+        'names each status in its readable colour, ${brightness.name}',
+        (
+          tester,
+        ) async {
+          final at = DateTime(2024, 3, 15);
+          final statuses = [
+            TaskStatus.open(id: 's', createdAt: at, utcOffset: 0),
+            TaskStatus.groomed(id: 's', createdAt: at, utcOffset: 0),
+            TaskStatus.inProgress(id: 's', createdAt: at, utcOffset: 0),
+            TaskStatus.blocked(
+              id: 's',
+              createdAt: at,
               utcOffset: 0,
               reason: 'waiting',
             ),
-            compact: true,
-          ),
-        ),
+            TaskStatus.onHold(
+              id: 's',
+              createdAt: at,
+              utcOffset: 0,
+              reason: 'paused',
+            ),
+            TaskStatus.done(id: 's', createdAt: at, utcOffset: 0),
+            TaskStatus.rejected(id: 's', createdAt: at, utcOffset: 0),
+          ];
+          await tester.pumpWidget(
+            makeTestableWidget2(
+              Theme(
+                data: brightness == Brightness.light
+                    ? DesignSystemTheme.light()
+                    : DesignSystemTheme.dark(),
+                child: Scaffold(
+                  body: Column(
+                    children: [
+                      for (final status in statuses)
+                        TaskStatePill(status: status),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+
+          final context = tester.element(find.byType(TaskStatePill).first);
+          final alert = context.designTokens.colors.alert;
+          expect(
+            {
+              for (final text in tester.widgetList<Text>(find.byType(Text)))
+                text.data: text.style?.color,
+            },
+            {
+              'Open': ShowcasePalette.mediumText(context),
+              'Groomed': alert.info.ink,
+              'In progress': alert.warning.ink,
+              'Blocked': alert.error.ink,
+              'On Hold': alert.warning.ink,
+              'Done': alert.success.ink,
+              'Rejected': alert.error.ink,
+            },
+          );
+          expect(find.byType(SvgPicture), findsNothing);
+          expect(find.byType(Icon), findsNothing);
+        },
       );
-      await tester.pump();
-
-      final svg = tester.widget<SvgPicture>(find.byType(SvgPicture));
-      final label = tester.widget<Text>(find.text('On Hold'));
-      final context = tester.element(find.byType(TaskStatePill));
-
-      expect(svg.width, 16);
-      expect(svg.height, 16);
-      expect(label.style?.fontSize, 12);
-      expect(label.style?.fontWeight, FontWeight.w400);
-      expect(label.style?.height, closeTo(1.3333, 0.0001));
-      expect(label.style?.color, ShowcasePalette.lowText(context));
-    });
+    }
   });
 
   group('CountDotBadge', () {
@@ -698,156 +649,6 @@ void main() {
       await tester.pump();
 
       expect(tapped, isTrue);
-    });
-  });
-
-  group('TaskStatePill - all status variants', () {
-    testWidgets('renders in-progress status with colored active glyph', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        wrap(
-          TaskStatePill(
-            status: TaskStatus.inProgress(
-              id: 'ip',
-              createdAt: DateTime(2024, 3, 15),
-              utcOffset: 0,
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final svg = tester.widget<SvgPicture>(find.byType(SvgPicture));
-      final loader = svg.bytesLoader as SvgAssetLoader;
-      final context = tester.element(find.byType(TaskStatePill));
-
-      expect(find.text('In progress'), findsOneWidget);
-      expect(
-        loader.assetName,
-        'assets/design_system/project_status_active.svg',
-      );
-      expect(
-        svg.colorFilter,
-        equals(
-          ColorFilter.mode(
-            ShowcasePalette.amber(context),
-            BlendMode.srcIn,
-          ),
-        ),
-      );
-    });
-
-    testWidgets('renders groomed status', (tester) async {
-      await tester.pumpWidget(
-        wrap(
-          TaskStatePill(
-            status: TaskStatus.groomed(
-              id: 'g',
-              createdAt: DateTime(2024, 3, 15),
-              utcOffset: 0,
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final svg = tester.widget<SvgPicture>(find.byType(SvgPicture));
-      final loader = svg.bytesLoader as SvgAssetLoader;
-
-      expect(find.text('Groomed'), findsOneWidget);
-      expect(loader.assetName, 'assets/design_system/task_status_groomed.svg');
-    });
-
-    testWidgets('renders on-hold status with colored pause glyph', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        wrap(
-          TaskStatePill(
-            status: TaskStatus.onHold(
-              id: 'oh',
-              createdAt: DateTime(2024, 3, 15),
-              utcOffset: 0,
-              reason: 'paused',
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final svg = tester.widget<SvgPicture>(find.byType(SvgPicture));
-      final loader = svg.bytesLoader as SvgAssetLoader;
-      final context = tester.element(find.byType(TaskStatePill));
-
-      expect(find.text('On Hold'), findsOneWidget);
-      expect(
-        loader.assetName,
-        'assets/design_system/task_status_on_hold.svg',
-      );
-      expect(
-        svg.colorFilter,
-        equals(
-          ColorFilter.mode(
-            ShowcasePalette.amber(context),
-            BlendMode.srcIn,
-          ),
-        ),
-      );
-    });
-
-    testWidgets('renders done status with colored completed glyph', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        wrap(
-          TaskStatePill(
-            status: TaskStatus.done(
-              id: 'd',
-              createdAt: DateTime(2024, 3, 15),
-              utcOffset: 0,
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final svg = tester.widget<SvgPicture>(find.byType(SvgPicture));
-      final loader = svg.bytesLoader as SvgAssetLoader;
-      final context = tester.element(find.byType(TaskStatePill));
-
-      expect(find.text('Done'), findsOneWidget);
-      expect(
-        loader.assetName,
-        'assets/design_system/project_status_completed.svg',
-      );
-      expect(
-        svg.colorFilter,
-        equals(
-          ColorFilter.mode(
-            ShowcasePalette.timeGreen(context),
-            BlendMode.srcIn,
-          ),
-        ),
-      );
-    });
-
-    testWidgets('renders rejected status', (tester) async {
-      await tester.pumpWidget(
-        wrap(
-          TaskStatePill(
-            status: TaskStatus.rejected(
-              id: 'r',
-              createdAt: DateTime(2024, 3, 15),
-              utcOffset: 0,
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.text('Rejected'), findsOneWidget);
-      expect(find.byIcon(LottiIcons.closeCircled), findsOneWidget);
     });
   });
 }

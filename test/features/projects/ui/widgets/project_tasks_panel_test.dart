@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -64,7 +65,6 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('0h 0m of 0h 45m'), findsOneWidget);
-      expect(find.byIcon(LottiIcons.timer), findsOneWidget);
       expect(find.byIcon(LottiIcons.chevronRight), findsNothing);
     });
 
@@ -194,19 +194,33 @@ void main() {
       expect(paragraph.didExceedMaxLines, isFalse);
     });
 
-    testWidgets('uses a 16px timer icon in the metadata row', (tester) async {
-      final summary = makeTestTaskSummary(
-        task: makeTestTask(id: 't1', title: 'Build feature'),
-        estimatedDuration: const Duration(minutes: 45),
-      );
-
+    testWidgets('separates time and status by a grey dot, without icons', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        wrap(TaskSummaryRow(summary: summary)),
+        wrap(
+          TaskSummaryRow(
+            summary: makeTestTaskSummary(
+              task: makeTestTask(id: 't1', title: 'Build feature'),
+              estimatedDuration: const Duration(minutes: 45),
+            ),
+          ),
+        ),
       );
       await tester.pump();
 
-      final icon = tester.widget<Icon>(find.byIcon(LottiIcons.timer));
-      expect(icon.size, 16);
+      final dot = tester.getRect(find.text('·'));
+      final bar = tester.getRect(find.byType(LinearProgressIndicator));
+      final status = tester.getRect(find.byType(TaskStatePill));
+      expect(dot.left, greaterThan(bar.right));
+      expect(dot.right, lessThan(status.left));
+      expect(dot.center.dy, status.center.dy);
+      expect(
+        tester.widget<Text>(find.text('·')).style?.color,
+        ShowcasePalette.lowText(tester.element(find.text('·'))),
+      );
+      expect(find.byType(Icon), findsNothing);
+      expect(find.byType(SvgPicture), findsNothing);
     });
 
     group('tracked against estimated time', () {
@@ -760,8 +774,7 @@ void main() {
       for (final finder in [
         find.byType(CountDotBadge),
         find.text('3h 40m'),
-        // The rows carry a timer glyph too; the header's is the first built.
-        find.byIcon(LottiIcons.timer).first,
+        find.byIcon(LottiIcons.timer),
         find.byIcon(LottiIcons.sort),
         find.text('Add task'),
       ]) {

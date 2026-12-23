@@ -807,10 +807,16 @@ class _TaskSummaryRowSurfaceState extends State<_TaskSummaryRowSurface> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         _TaskTimeMeta(summary: widget.summary),
-                        TaskStatePill(
-                          status: widget.summary.task.data.status,
-                          compact: true,
+                        ExcludeSemantics(
+                          child: Text(
+                            '·',
+                            style: tokens.typography.styles.others.caption
+                                .copyWith(
+                                  color: ShowcasePalette.lowText(context),
+                                ),
+                          ),
                         ),
+                        TaskStatePill(status: widget.summary.task.data.status),
                       ],
                     ),
                   ],
@@ -896,12 +902,6 @@ class _TaskTimeMeta extends ConsumerWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            LottiIcons.timer,
-            size: tokens.typography.lineHeight.caption,
-            color: color,
-          ),
-          SizedBox(width: tokens.spacing.step1),
           Flexible(
             child: Text(
               hasEstimate

@@ -272,90 +272,30 @@ class _ProjectStatusIcon extends StatelessWidget {
   }
 }
 
-/// A pill showing a task's status icon and localised label.
+/// A task's status as coloured text, for the task card's quiet meta line.
+///
+/// The colours are the ink steps, which stay readable as small text in both
+/// themes. The word itself carries the status, so colour is never the only cue.
 class TaskStatePill extends StatelessWidget {
-  const new({
-    required this.status,
-    this.compact = false,
-    super.key,
-  });
+  const new({required this.status, super.key});
 
   final TaskStatus status;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final label = status.localizedLabel(context);
-    final labelStyle = compact
-        ? tokens.typography.styles.others.caption
-        : tokens.typography.styles.body.bodySmall;
-    final labelColor = compact
-        ? ShowcasePalette.lowText(context)
-        : ShowcasePalette.mediumText(context);
-    final glyphSize = tokens.typography.lineHeight.caption;
-    final (:iconColor, :assetName, :fallbackIcon) = switch (status) {
-      TaskOpen() => (
-        iconColor: ShowcasePalette.mediumText(context),
-        assetName: 'assets/design_system/task_status_open.svg',
-        fallbackIcon: null,
-      ),
-      TaskInProgress() => (
-        iconColor: ShowcasePalette.amber(context),
-        assetName: 'assets/design_system/project_status_active.svg',
-        fallbackIcon: null,
-      ),
-      TaskGroomed() => (
-        iconColor: ShowcasePalette.timeGreen(context),
-        assetName: 'assets/design_system/task_status_groomed.svg',
-        fallbackIcon: null,
-      ),
-      TaskBlocked() => (
-        iconColor: ShowcasePalette.error(context),
-        assetName: 'assets/design_system/task_status_blocked.svg',
-        fallbackIcon: null,
-      ),
-      TaskOnHold() => (
-        iconColor: ShowcasePalette.amber(context),
-        assetName: 'assets/design_system/task_status_on_hold.svg',
-        fallbackIcon: null,
-      ),
-      TaskDone() => (
-        iconColor: ShowcasePalette.timeGreen(context),
-        assetName: 'assets/design_system/project_status_completed.svg',
-        fallbackIcon: null,
-      ),
-      TaskRejected() => (
-        iconColor: ShowcasePalette.error(context),
-        assetName: null,
-        fallbackIcon: LottiIcons.closeCircled,
-      ),
+    final alert = tokens.colors.alert;
+    final color = switch (status) {
+      TaskOpen() => ShowcasePalette.mediumText(context),
+      TaskGroomed() => alert.info.ink,
+      TaskInProgress() || TaskOnHold() => alert.warning.ink,
+      TaskBlocked() || TaskRejected() => alert.error.ink,
+      TaskDone() => alert.success.ink,
     };
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (assetName != null)
-          SvgPicture.asset(
-            assetName,
-            width: glyphSize,
-            height: glyphSize,
-            colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
-          )
-        else if (fallbackIcon != null)
-          Icon(
-            fallbackIcon,
-            size: glyphSize,
-            color: iconColor,
-          ),
-        SizedBox(width: tokens.spacing.step1),
-        Text(
-          label,
-          style: labelStyle.copyWith(
-            color: labelColor,
-          ),
-        ),
-      ],
+    return Text(
+      status.localizedLabel(context),
+      style: tokens.typography.styles.others.caption.copyWith(color: color),
     );
   }
 }
