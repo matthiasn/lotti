@@ -367,7 +367,7 @@ class _GoalStepDueState extends ConsumerState<GoalStepDue> {
 /// ([goalHomeRowProvider] is the one reading behind both).
 ///
 /// Renders nothing — not even its gap — for a goal with no single count and
-/// nothing to record today.
+/// nothing to record today; an earlier day is then in the bar's **+**.
 class GoalTodayCard extends ConsumerWidget {
   const new({required this.agentId, super.key});
 
@@ -393,12 +393,12 @@ class GoalTodayCard extends ConsumerWidget {
             ?.habits
             .isNotEmpty ??
         false;
-    if (count == null && !hasAction && !hasHabit) {
+    if (count == null && !hasAction) {
       return const SizedBox.shrink();
     }
     return Padding(
-      // The gap below travels with the card: absent, it leaves no hole.
-      padding: EdgeInsets.only(bottom: tokens.spacing.cardItemSpacing),
+      // The gap travels with the card: absent, it leaves no hole.
+      padding: EdgeInsets.only(top: tokens.spacing.cardItemSpacing),
       child: DesignSystemSectionCard(
         key: const ValueKey('goal-today-card'),
         child: Column(

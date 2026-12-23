@@ -2,7 +2,10 @@ import 'package:clock/clock.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/goals/model/goal_checkin_day.dart';
+import 'package:lotti/features/goals/model/goal_habit_proposal.dart';
+import 'package:lotti/features/goals/repository/goal_repository.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
+import 'package:lotti/features/goals/service/goal_habit_proposal_service.dart';
 import 'package:lotti/features/goals/service/goal_next_step_service.dart';
 import 'package:lotti/features/goals/service/goal_spec_revision_service.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
@@ -14,7 +17,8 @@ import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
 /// version and moves the head, and `propose_goal_next_step`, whose
 /// acceptance creates the task and ties it to the goal (ADR 0194), and
 /// `propose_goal_habit_done`, whose acceptance marks the habit done for the
-/// day it names (ADR 0201).
+/// day it names (ADR 0201), and `propose_goal_habit`, whose acceptance makes
+/// or links the habit and marks its past days (ADR 0215).
 ///
 /// Definitive refusals return `success: false` and `nonRetryable: true`,
 /// allowing the confirmation service to retract a proposal whose immutable
@@ -25,6 +29,8 @@ class GoalToolDispatcher {
     required this._revisionService,
     this._nextStepService,
     this._habitCompletionService,
+    this._habitProposalService,
+    this._goalRepository,
   });
 
   final GoalSpecRevisionService _revisionService;
@@ -36,6 +42,12 @@ class GoalToolDispatcher {
   /// Null without a journal stack; accepting a habit check-off then stays
   /// retryable until one is there.
   final GoalHabitCompletionService? _habitCompletionService;
+
+  /// Null without a journal stack, as above.
+  final GoalHabitProposalService? _habitProposalService;
+
+  /// Answers where a new habit belongs: with its goal.
+  final GoalRepository? _goalRepository;
 
   Future<ToolExecutionResult> dispatch(
     String toolName,
@@ -49,6 +61,8 @@ class GoalToolDispatcher {
         return _handleProposeNextStep(args, agentId);
       case GoalAgentToolNames.proposeGoalHabitDone:
         return _handleProposeHabitDone(args, agentId);
+      case GoalAgentToolNames.proposeGoalHabit:
+        return _handleProposeHabit(args, agentId);
       case GoalAgentToolNames.legacyProposeGoalRevision:
         return const ToolExecutionResult(
           success: false,
@@ -95,6 +109,61 @@ class GoalToolDispatcher {
       success: true,
       output: 'Next step added as a task: ${proposal.title}',
       mutatedEntityId: taskId,
+    );
+  }
+
+  /// Makes or links the habit, counts it in the goal and marks its past days
+  /// ([GoalHabitProposalService.apply]). A habit made under the same name
+  /// since it was proposed is taken, unless the user asked for a new one.
+  Future<ToolExecutionResult> _handleProposeHabit(
+    Map<String, dynamic> rawArgs,
+    String agentId,
+  ) async {
+    final (:effect, :args) = ChangeEffect.takeFrom(rawArgs);
+    final habit = GoalHabitProposal.fromArgs(args);
+    if (habit == null) {
+      return const ToolExecutionResult(
+        success: false,
+        output: 'Error: the proposal names no habit',
+        errorMessage: 'Invalid habit proposal',
+        nonRetryable: true,
+      );
+    }
+    final service = _habitProposalService;
+    final goal = await _goalRepository?.getGoalForAgent(agentId);
+    if (service == null || goal == null || effect == null) {
+      return const ToolExecutionResult(
+        success: false,
+        output: 'Error: habits cannot be added here yet',
+        errorMessage: 'Habits unavailable',
+      );
+    }
+    // A day that could not be saved throws, which leaves the proposal open:
+    // what was written stays, and accepting again writes the rest.
+    final applied = await service.apply(
+      agentId: agentId,
+      proposal: args[goalHabitAsNewArg] == true
+          ? habit
+          : await service.resolved(habit),
+      // The same on every device and every try, so accepting again finds the
+      // habit it made.
+      newHabitId: effect.entityId('habit'),
+      categoryId: goal.meta.categoryId,
+      private: goal.meta.private ?? false,
+    );
+    if (applied.habitId == null) {
+      return ToolExecutionResult(
+        success: false,
+        output: 'Error: ${applied.refusal}',
+        errorMessage: 'Habit not added',
+        nonRetryable: !applied.retryable,
+      );
+    }
+    return ToolExecutionResult(
+      success: true,
+      output:
+          'Habit added to the goal; ${applied.daysAdded} past days marked done',
+      mutatedEntityId: applied.habitId,
     );
   }
 

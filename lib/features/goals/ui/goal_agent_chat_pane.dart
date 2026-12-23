@@ -198,6 +198,7 @@ class GoalAgentChatPane extends ConsumerWidget {
             resolveTranscriptionTarget: dictation.resolveTarget,
             proposeCorrections: dictation.proposeCorrections,
             resolveDictionaryCategory: dictation.dictionaryCategory,
+            offersAutoSend: true,
           ),
         ),
       ],

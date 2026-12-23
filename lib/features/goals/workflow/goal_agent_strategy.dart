@@ -14,6 +14,7 @@ import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_habit_done_proposal.dart';
+import 'package:lotti/features/goals/workflow/goal_habit_tool.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:lotti/features/goals/workflow/goal_next_step_proposal.dart';
@@ -70,6 +71,7 @@ class GoalAgentStrategy extends ConversationStrategy
     this.userMessage,
     this.unreflectedCheckInIds = const {},
     this._habitDays,
+    this.habitAsk,
   }) : _knownAdIds = knownAdIds,
        _activeAdIds = activeAdIds ?? knownAdIds;
 
@@ -140,32 +142,31 @@ class GoalAgentStrategy extends ConversationStrategy
   /// The next step this wake proposed (ADR 0194), if any.
   GoalNextStepProposal? nextStepProposal;
 
-  /// The goal's habits over the days this wake may propose a check-off for;
-  /// null on a wake that was not shown them.
+  /// The goal's habits over the days a check-off may be proposed for.
   final GoalHabitDays? _habitDays;
 
-  /// The habit check-offs this wake proposed (ADR 0201), each habit and day
-  /// once.
+  /// The habits this wake may propose (ADR 0215).
+  final GoalHabitAsk? habitAsk;
+
+  /// The check-offs this wake proposed (ADR 0201), each once.
   final habitDoneProposals = <GoalHabitDoneProposal>[];
   final _observations = <ObservationRecord>[];
   final _unresolvedRejectedTools = <String>{};
   final _rejectedToolBatchByName = <String, int>{};
   var _toolCallBatch = 0;
 
-  /// Recall from the goal's whole history (`search_goal_memory`); null on a
-  /// wake that has none, where the tool answers that recall is unavailable.
+  /// Recall from the goal's whole history; null where it is unavailable.
   final GoalMemorySearcher? _memorySearcher;
   var _memorySearches = 0;
 
-  /// Whether the batch just processed recalled something — the one case the
-  /// conversation goes on, so the model reads what it asked for.
+  /// Whether the last batch recalled something the model has yet to read.
   var _recalledThisBatch = false;
 
   /// What the reply announced and what was called (ADR 0199).
   final announcements = GoalAnnouncedActions();
 
-  /// The user's chat message this wake answers, or null on any other wake —
-  /// the only words a fact can be kept on (`goalFactIsUserConfirmed`).
+  /// The chat message this wake answers, or null: the only words a fact can
+  /// be kept on (`goalFactIsUserConfirmed`).
   final String? userMessage;
 
   final _rememberedFacts = <({GoalFactRequest fact, bool confirmed})>[];
@@ -294,6 +295,8 @@ class GoalAgentStrategy extends ConversationStrategy
           await _handleNextStep(call, args, manager);
         case GoalAgentToolNames.proposeGoalHabitDone:
           await _handleHabitDone(call, args, manager);
+        case GoalAgentToolNames.proposeGoalHabit:
+          await _handleHabit(call, args, manager);
         default:
           await _reject(
             call: call,

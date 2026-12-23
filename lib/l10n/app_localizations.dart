@@ -13925,12 +13925,6 @@ abstract class AppLocalizations {
   /// **'Write about this goal'**
   String get goalCharterAdd;
 
-  /// No description provided for @goalCharterEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell your coach what this goal is for and how you want to be coached. Your coach reads this before every reply.'**
-  String get goalCharterEmpty;
-
   /// No description provided for @goalCharterHint.
   ///
   /// In en, this message translates to:
@@ -15492,12 +15486,6 @@ abstract class AppLocalizations {
   /// **'By {date}'**
   String goalNextStepDue(String date);
 
-  /// Shown on the goal page's Next step card when no task serves the goal yet.
-  ///
-  /// In en, this message translates to:
-  /// **'No next step yet. One small thing you can do this week keeps a goal moving.'**
-  String get goalNextStepEmpty;
-
   /// How many open tasks serve the goal besides the next step.
   ///
   /// In en, this message translates to:
@@ -15659,12 +15647,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change your promise'**
   String get goalPromiseEdit;
-
-  /// Shown on a goal's page while the goal has no promise yet.
-  ///
-  /// In en, this message translates to:
-  /// **'A promise is what you do when it gets hard. It keeps you going on the days you would rather stop.'**
-  String get goalPromiseEmpty;
 
   /// Button on the promise card: the promise was kept today.
   ///
@@ -15936,11 +15918,11 @@ abstract class AppLocalizations {
   /// **'Fill it in myself'**
   String get goalSetupByHand;
 
-  /// Header of the guided goal setup while a question is asked.
+  /// Caption of a guided goal setup question.
   ///
   /// In en, this message translates to:
-  /// **'New goal. Question {number} of {total}'**
-  String goalSetupCaption(int number, int total);
+  /// **'New goal. Question {number}'**
+  String goalSetupCaption(int number);
 
   /// Header of the guided goal setup on the proposal.
   ///
@@ -16014,35 +15996,11 @@ abstract class AppLocalizations {
   /// **'{measure}: no target yet'**
   String goalSetupNoTarget(String measure);
 
-  /// Label above what the user said that the proposal does not cover.
-  ///
-  /// In en, this message translates to:
-  /// **'Not included yet'**
-  String get goalSetupNotIncluded;
-
-  /// Under the list of what the proposal does not cover.
-  ///
-  /// In en, this message translates to:
-  /// **'I will remember this, but nothing counts it yet.'**
-  String get goalSetupNotIncludedHelp;
-
-  /// Value of a proposal row that has nothing yet.
-  ///
-  /// In en, this message translates to:
-  /// **'Not set'**
-  String get goalSetupNotSet;
-
   /// Label of the goal row in the proposal.
   ///
   /// In en, this message translates to:
   /// **'Goal'**
   String get goalSetupPartGoal;
-
-  /// Label of the weekly routine row in the proposal.
-  ///
-  /// In en, this message translates to:
-  /// **'Each week'**
-  String get goalSetupPartRoutine;
 
   /// Hint under the proposal's rows.
   ///
@@ -16062,30 +16020,6 @@ abstract class AppLocalizations {
   /// **'This is your goal: {title}. Shall we start?'**
   String goalSetupProposalLine(String title);
 
-  /// Second question of the guided goal setup.
-  ///
-  /// In en, this message translates to:
-  /// **'What would be the best thing about it?'**
-  String get goalSetupQuestionBest;
-
-  /// Fourth question of the guided goal setup.
-  ///
-  /// In en, this message translates to:
-  /// **'Some days it will be hard. What will you do then?'**
-  String get goalSetupQuestionHard;
-
-  /// Help under the fourth question of the guided goal setup.
-  ///
-  /// In en, this message translates to:
-  /// **'This becomes your promise.'**
-  String get goalSetupQuestionHardHelp;
-
-  /// Third question of the guided goal setup.
-  ///
-  /// In en, this message translates to:
-  /// **'What is one small step you can take this week?'**
-  String get goalSetupQuestionStep;
-
   /// First question of the guided goal setup.
   ///
   /// In en, this message translates to:
@@ -16097,12 +16031,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Say it or write it the way you would tell a friend.'**
   String get goalSetupQuestionWantHelp;
-
-  /// Label of the routine's name field.
-  ///
-  /// In en, this message translates to:
-  /// **'What you do'**
-  String get goalSetupRoutineName;
 
   /// The answer to the question before, shown under the current one.
   ///
@@ -16158,7 +16086,7 @@ abstract class AppLocalizations {
   /// **'I am putting your goal together.'**
   String get goalSetupThinking;
 
-  /// How often a week a routine is done.
+  /// How often a week a habit is done.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Once a week} other{{count} times a week}}'**
@@ -16193,12 +16121,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write here'**
   String get goalSetupWriteHere;
-
-  /// After a proposal row label: these are words from the user's answers.
-  ///
-  /// In en, this message translates to:
-  /// **'You said'**
-  String get goalSetupYouSaid;
 
   /// Goals list: the first load of the goals failed.
   ///
@@ -22723,12 +22645,6 @@ abstract class AppLocalizations {
   /// **'Unavailable category'**
   String get projectsUnavailableCategory;
 
-  /// Time tracked on a project's tasks, in the project list, or on one task that has no estimate.
-  ///
-  /// In en, this message translates to:
-  /// **'{duration} tracked'**
-  String projectTimeTracked(String duration);
-
   /// No description provided for @projectTargetDateLabel.
   ///
   /// In en, this message translates to:
@@ -22878,6 +22794,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Timeline'**
   String get projectTimelineTitle;
+
+  /// Time tracked on a project's tasks, in the project list, or on one task that has no estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} tracked'**
+  String projectTimeTracked(String duration);
 
   /// No description provided for @projectTitleLabel.
   ///
@@ -32608,6 +32530,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The year in space needs 3D graphics, which did not start on this device.'**
   String get yearInSpaceUnavailable;
+
+  /// Button that adds a habit to a goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a habit'**
+  String get goalHabitAdd;
+
+  /// Label of what checks a habit off by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked off by'**
+  String get goalHabitChecksOff;
+
+  /// Heading above the past days a habit was done on.
+  ///
+  /// In en, this message translates to:
+  /// **'Days already done'**
+  String get goalHabitDays;
+
+  /// How many past days a proposed habit marks as done.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day already done} other{{count} days already done}}'**
+  String goalHabitDaysDone(int count);
+
+  /// Button that shows two more weeks in the day grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show earlier days'**
+  String get goalHabitDaysEarlier;
+
+  /// Explains the day grid of a proposed habit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day to add it or take it out. Days you already recorded stay as they are.'**
+  String get goalHabitDaysHelp;
+
+  /// Shows the words past days were worked out from, for the user to check.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from “{words}”. Please check.'**
+  String goalHabitDaysSaid(String words);
+
+  /// How often a habit is done: every day of the week.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get goalHabitEveryDay;
+
+  /// Says a proposed habit is one the user already has.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your habits'**
+  String get goalHabitExisting;
+
+  /// Choice to make a new habit rather than use one the user has.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new habit'**
+  String get goalHabitMakeNew;
+
+  /// How often a habit the user has was done lately.
+  ///
+  /// In en, this message translates to:
+  /// **'Done on {count} of the last 28 days'**
+  String goalHabitMatchDone(int count);
+
+  /// Under a proposed habit when the user has one with a similar name.
+  ///
+  /// In en, this message translates to:
+  /// **'You may already have it: {name}'**
+  String goalHabitMayBe(String name);
+
+  /// Heading above habits that a proposed one may already be.
+  ///
+  /// In en, this message translates to:
+  /// **'You may already have this one'**
+  String get goalHabitMayExist;
+
+  /// Label of a proposed habit’s name field.
+  ///
+  /// In en, this message translates to:
+  /// **'What you do'**
+  String get goalHabitName;
+
+  /// Button that picks the measurements that check a habit off.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose measurements'**
+  String get goalHabitPickSignals;
+
+  /// Button under a habit the coach proposes: opens the sheet to check and change it before accepting.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and change'**
+  String get goalHabitReview;
+
+  /// Title of the sheet that reviews one proposed habit.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit'**
+  String get goalHabitTitle;
+
+  /// Heading above what the coach remembers without counting it.
+  ///
+  /// In en, this message translates to:
+  /// **'I will also remember'**
+  String get goalSetupAlsoRemember;
+
+  /// Button that ends the questions of the guided goal setup and shows the proposal.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s all'**
+  String get goalSetupFinish;
+
+  /// Heading above the habits a new goal counts.
+  ///
+  /// In en, this message translates to:
+  /// **'What you will do'**
+  String get goalSetupHabits;
+
+  /// Button that turns something the user said into a habit.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it a habit'**
+  String get goalSetupMakeHabit;
+
+  /// Explains what of a picked measurement is sent to the model.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the ones you pick are sent, by name and unit. Your recorded values stay here.'**
+  String get goalSetupMeasurablesHelp;
+
+  /// Shown while the coach thinks of her next question.
+  ///
+  /// In en, this message translates to:
+  /// **'Let me think what to ask next.'**
+  String get goalSetupNextThinking;
+
+  /// Button that opens the picker of measurements the coach may see.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the coach my measurements'**
+  String get goalSetupShowMeasurables;
+
+  /// Button that opens the system sheet where the user shares medicines with the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose in Apple Health'**
+  String get medicationChoose;
+
+  /// Field label: how much of a medicine is usually taken in a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual dose a day'**
+  String get medicationDose;
+
+  /// Shown when the medicines could not be read from Apple Health.
+  ///
+  /// In en, this message translates to:
+  /// **'The medicines could not be read. Please try again.'**
+  String get medicationFailed;
+
+  /// Explains picking medicines and their usual dose for a habit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the medicines this habit is about and set your usual dose. The habit is checked off once each of them was taken that day.'**
+  String get medicationHelp;
+
+  /// Shown when no medicine from Apple Health is shared with the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Lotti sees no medicines yet. Choose in Apple Health which ones it may read.'**
+  String get medicationNone;
+
+  /// Title of the sheet and button that pick medicines from Apple Health for a habit.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines from Apple Health'**
+  String get medicationTitle;
+
+  /// Switch under a voice input: a dictated answer is sent as soon as it is transcribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Send when I finish speaking'**
+  String get voiceAutoSend;
 }
 
 class _AppLocalizationsDelegate

@@ -8274,10 +8274,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalCharterAdd => 'Skriv om det här målet';
 
   @override
-  String get goalCharterEmpty =>
-      'Berätta för din coach vad det här målet är till för och hur du vill bli coachad. Din coach läser det före varje svar.';
-
-  @override
   String get goalCharterHint =>
       'Vad är det här målet till för, vad är viktigt för dig, och hur ska din coach arbeta med dig? Till exempel: ställ en guidad fråga till mig varje morgon.';
 
@@ -9329,10 +9325,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get goalNextStepEmpty =>
-      'Inget nästa steg ännu. En liten sak du kan göra den här veckan håller ett mål i rörelse.';
-
-  @override
   String goalNextStepMoreOpen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9442,10 +9434,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalPromiseEdit => 'Ändra ditt löfte';
-
-  @override
-  String get goalPromiseEmpty =>
-      'Ett löfte är det du gör när det blir svårt. Det håller dig igång de dagar du helst vill sluta.';
 
   @override
   String get goalPromiseKeep => 'Jag höll det idag';
@@ -9651,8 +9639,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalSetupByHand => 'Fyll i själv';
 
   @override
-  String goalSetupCaption(int number, int total) {
-    return 'Nytt mål. Fråga $number av $total';
+  String goalSetupCaption(int number) {
+    return 'Nytt mål. Fråga $number';
   }
 
   @override
@@ -9700,20 +9688,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get goalSetupNotIncluded => 'Inte med än';
-
-  @override
-  String get goalSetupNotIncludedHelp =>
-      'Jag kommer ihåg det, men det räknas inte än.';
-
-  @override
-  String get goalSetupNotSet => 'Inte satt';
-
-  @override
   String get goalSetupPartGoal => 'Mål';
-
-  @override
-  String get goalSetupPartRoutine => 'Varje vecka';
 
   @override
   String get goalSetupPartsHint => 'Tryck på en del för att ändra den.';
@@ -9727,28 +9702,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get goalSetupQuestionBest => 'Vad skulle vara det bästa med det?';
-
-  @override
-  String get goalSetupQuestionHard =>
-      'Vissa dagar blir det svårt. Vad gör du då?';
-
-  @override
-  String get goalSetupQuestionHardHelp => 'Det här blir ditt löfte.';
-
-  @override
-  String get goalSetupQuestionStep =>
-      'Vilket litet steg kan du ta den här veckan?';
-
-  @override
   String get goalSetupQuestionWant => 'Vad vill du i år?';
 
   @override
   String get goalSetupQuestionWantHelp =>
       'Säg eller skriv det som du skulle berätta för en vän.';
-
-  @override
-  String get goalSetupRoutineName => 'Vad du gör';
 
   @override
   String goalSetupSaved(String answer) {
@@ -9806,9 +9764,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalSetupWriteHere => 'Skriv här';
-
-  @override
-  String get goalSetupYouSaid => 'Det sa du';
 
   @override
   String get goalsLoadFailed => 'Dina mål kunde inte laddas.';
@@ -13714,11 +13669,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get projectsUnavailableCategory => 'Otillgänglig kategori';
 
   @override
-  String projectTimeTracked(String duration) {
-    return '$duration registrerat';
-  }
-
-  @override
   String get projectTargetDateLabel => 'Måldatum';
 
   @override
@@ -13801,6 +13751,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get projectTimelineTitle => 'Tidslinje';
+
+  @override
+  String projectTimeTracked(String duration) {
+    return '$duration registrerat';
+  }
 
   @override
   String get projectTitleLabel => 'Projekttitel';
@@ -19816,4 +19771,115 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Året i rymden behöver 3D-grafik, som inte startade på den här enheten.';
+
+  @override
+  String get goalHabitAdd => 'Lägg till en vana';
+
+  @override
+  String get goalHabitChecksOff => 'Bockas av av';
+
+  @override
+  String get goalHabitDays => 'Dagar redan gjorda';
+
+  @override
+  String goalHabitDaysDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagar redan gjorda',
+      one: '1 dag redan gjord',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalHabitDaysEarlier => 'Visa tidigare dagar';
+
+  @override
+  String get goalHabitDaysHelp =>
+      'Tryck på en dag för att lägga till eller ta bort den. Dagar du redan har registrerat ändras inte.';
+
+  @override
+  String goalHabitDaysSaid(String words) {
+    return 'Uttolkat från ”$words”. Kontrollera gärna.';
+  }
+
+  @override
+  String get goalHabitEveryDay => 'Varje dag';
+
+  @override
+  String get goalHabitExisting => 'Finns redan bland dina vanor';
+
+  @override
+  String get goalHabitMakeNew => 'Skapa en ny vana';
+
+  @override
+  String goalHabitMatchDone(int count) {
+    return 'Gjort $count av de senaste 28 dagarna';
+  }
+
+  @override
+  String goalHabitMayBe(String name) {
+    return 'Du kanske redan har den: $name';
+  }
+
+  @override
+  String get goalHabitMayExist => 'Du kanske redan har den';
+
+  @override
+  String get goalHabitName => 'Vad du gör';
+
+  @override
+  String get goalHabitPickSignals => 'Välj mätvärden';
+
+  @override
+  String get goalHabitReview => 'Kontrollera och ändra';
+
+  @override
+  String get goalHabitTitle => 'Vana';
+
+  @override
+  String get goalSetupAlsoRemember => 'Jag kommer också ihåg';
+
+  @override
+  String get goalSetupFinish => 'Det var allt';
+
+  @override
+  String get goalSetupHabits => 'Det här gör du';
+
+  @override
+  String get goalSetupMakeHabit => 'Gör det till en vana';
+
+  @override
+  String get goalSetupMeasurablesHelp =>
+      'Bara de du väljer skickas, med namn och enhet. Dina registrerade värden stannar här.';
+
+  @override
+  String get goalSetupNextThinking => 'Jag funderar på nästa fråga.';
+
+  @override
+  String get goalSetupShowMeasurables => 'Visa coachen mina mätvärden';
+
+  @override
+  String get medicationChoose => 'Välj i Apple Hälsa';
+
+  @override
+  String get medicationDose => 'Vanlig dos per dag';
+
+  @override
+  String get medicationFailed => 'Medicinerna kunde inte läsas. Försök igen.';
+
+  @override
+  String get medicationHelp =>
+      'Välj medicinerna för den här vanan och ange din vanliga dos. Vanan bockas av när alla har tagits den dagen.';
+
+  @override
+  String get medicationNone =>
+      'Lotti ser inga mediciner än. Välj i Apple Hälsa vilka den får läsa.';
+
+  @override
+  String get medicationTitle => 'Mediciner från Apple Hälsa';
+
+  @override
+  String get voiceAutoSend => 'Skicka när jag har talat klart';
 }

@@ -18,6 +18,7 @@ import 'package:lotti/features/design_system/components/callouts/design_system_i
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
+import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -25,6 +26,7 @@ import 'package:lotti/features/design_system/components/tooltips/ds_tooltip.dart
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
 import 'package:lotti/features/goals/logic/goal_aggregate_rounding.dart';
+import 'package:lotti/features/goals/logic/goal_habit_words.dart';
 import 'package:lotti/features/goals/logic/goal_metric_series.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
@@ -47,6 +49,7 @@ part 'goal_progress_card_days_part.dart';
 part 'goal_progress_card_dimensions_part.dart';
 part 'goal_progress_card_readings_part.dart';
 part 'goal_progress_card_series_part.dart';
+part 'goal_progress_card_starting_part.dart';
 
 /// Formats an aggregate for display at a precision the number can actually
 /// carry.
@@ -89,10 +92,17 @@ class GoalProgressCard extends StatelessWidget {
     this.scrollGroup,
     this.assessments = const [],
     this.specVersionId,
+    this.isNew = false,
     super.key,
   });
 
   final GoalProgressView progress;
+
+  /// Whether what the goal counts was agreed only days ago. Nothing can be
+  /// behind yet, so its dimensions say how often they are meant to happen in
+  /// place of what is missing, and one with nothing recorded is a line in a
+  /// list rather than a card of empty days.
+  final bool isNew;
   final GoalHabitOutcomeSelected? onHabitOutcomeSelected;
 
   /// The goal's reflection history. A habit day the user judged in the
@@ -129,7 +139,26 @@ class GoalProgressCard extends StatelessWidget {
           metric.kind == GoalDimensionKind.categoryTime &&
           metric.categoryTimeSessions.isNotEmpty,
     );
-    final bloodPressure = _bloodPressureMetrics(progress.metrics);
+    final startingHabits = [
+      if (isNew)
+        for (final habit in progress.habits)
+          if (!_hasRecord(habit)) habit,
+    ];
+    final startingMetrics = [
+      if (isNew)
+        for (final metric in progress.metrics)
+          if (!metric.days.any((day) => day.isObserved)) metric,
+    ];
+    final metrics = [
+      for (final metric in progress.metrics)
+        if (!startingMetrics.contains(metric)) metric,
+    ];
+    final bloodPressure = _bloodPressureMetrics(metrics);
+    // Without a drawn day there is no range to pick.
+    final rangePicker =
+        startingHabits.length == progress.habits.length && metrics.isEmpty
+        ? null
+        : habitsHeadingTrailing;
     final hasSignalCards =
         progress.metrics.isNotEmpty || patternMetrics.isNotEmpty;
     Widget sectionHeading(String title, {Widget? trailing}) => Padding(
@@ -157,15 +186,40 @@ class GoalProgressCard extends StatelessWidget {
         if (progress.habits.isNotEmpty)
           sectionHeading(
             context.messages.navTabTitleHabits,
-            trailing: habitsHeadingTrailing,
+            trailing: rangePicker,
           ),
-        for (var index = 0; index < progress.habits.length; index++) ...[
-          _HabitDimensionCard(
-            habit: progress.habits[index],
-            today: progress.today,
-            onHabitOutcomeSelected: onHabitOutcomeSelected,
-            scrollGroup: scrollGroup,
-            verdictsByDay: verdictsByHabit[index],
+        for (var index = 0; index < progress.habits.length; index++)
+          if (!startingHabits.contains(progress.habits[index])) ...[
+            _HabitDimensionCard(
+              isNew: isNew,
+              habit: progress.habits[index],
+              today: progress.today,
+              onHabitOutcomeSelected: onHabitOutcomeSelected,
+              scrollGroup: scrollGroup,
+              verdictsByDay: verdictsByHabit[index],
+            ),
+            SizedBox(height: tokens.spacing.step3),
+          ],
+        if (startingHabits.isNotEmpty) ...[
+          _StartingDimensions(
+            key: const ValueKey('goal-starting-habits'),
+            lines: [
+              for (final habit in startingHabits)
+                (
+                  id: habit.criterionId,
+                  title: habit.name,
+                  detail: _cadence(context, habit),
+                  card: _HabitDimensionCard(
+                    isNew: isNew,
+                    habit: habit,
+                    today: progress.today,
+                    onHabitOutcomeSelected: onHabitOutcomeSelected,
+                    scrollGroup: scrollGroup,
+                    verdictsByDay:
+                        verdictsByHabit[progress.habits.indexOf(habit)],
+                  ),
+                ),
+            ],
           ),
           SizedBox(height: tokens.spacing.step3),
         ],
@@ -174,9 +228,9 @@ class GoalProgressCard extends StatelessWidget {
             context.messages.goalDetailSignalsTitle,
             // A signal-only goal has no Habits heading; the range picker
             // lands on its first heading instead of vanishing.
-            trailing: progress.habits.isEmpty ? habitsHeadingTrailing : null,
+            trailing: progress.habits.isEmpty ? rangePicker : null,
           ),
-        for (final metric in progress.metrics)
+        for (final metric in metrics)
           if (bloodPressure == null || metric != bloodPressure.diastolic) ...[
             if (bloodPressure != null && metric == bloodPressure.systolic)
               _BloodPressureDimensionCard(
@@ -192,6 +246,28 @@ class GoalProgressCard extends StatelessWidget {
               ),
             SizedBox(height: tokens.spacing.step3),
           ],
+        if (startingMetrics.isNotEmpty) ...[
+          _StartingDimensions(
+            key: const ValueKey('goal-starting-signals'),
+            lines: [
+              for (final metric in startingMetrics)
+                (
+                  id: metric.criterionId,
+                  title: _metricTitle(context, metric),
+                  detail: _valueWithUnit(
+                    _targetAnnotation(context, metric),
+                    _metricUnit(context, metric),
+                  ),
+                  card: _MetricDimensionCard(
+                    metric: metric,
+                    today: progress.today,
+                    scrollGroup: scrollGroup,
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: tokens.spacing.step3),
+        ],
         for (final patternMetric in patternMetrics) ...[
           _CategoryPatternCard(metric: patternMetric),
           SizedBox(height: tokens.spacing.step3),

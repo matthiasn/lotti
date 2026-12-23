@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 364 520" width="364" height="520" role="img" aria-labelledby="goals-20-title goals-20-desc" data-source-hash="271bb3656eb5a31e">
-<title id="goals-20-title">Go through today</title>
-<desc id="goals-20-desc">State machine covering asking, finished.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 752" width="864" height="752" role="img" aria-labelledby="goals-20-title goals-20-desc" data-source-hash="935f7ddcdf344f7c">
+<title id="goals-20-title">The guided setup</title>
+<desc id="goals-20-desc">State machine covering asking, following, thinking, proposal, failed.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,19 +83,36 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="364" height="520" rx="10"/>
-<path class="edge" d="M224,40 L224,148" marker-end="url(#ah)"/>
-<path class="edge" d="M184,161.3 L172.7,161.3 Q166,161.3 166,168 L166,168 Q166,174.7 172.7,174.7 L184,174.7" marker-end="url(#ah)"/>
-<path class="edge" d="M211,188 L211,312" marker-end="url(#ah)"/>
-<path class="edge" d="M237,188 L237,200 Q237,208 245,208 L273,208 Q281,208 281,216 L281,444 Q281,452 273,452 L225,452 Q217,452 217,460 L217,476" marker-end="url(#ah)"/>
-<path class="edge" d="M211,352 L211,476" marker-end="url(#ah)"/>
-<rect class="mask" x="106" y="84" width="112" height="20" rx="3"/><text class="label" x="162" y="97.2" text-anchor="middle">Go through today</text>
-<rect class="mask" x="24" y="150" width="136" height="36" rx="3"/><text class="label" x="92" y="163.2" text-anchor="middle">answered or skipped,</text><text class="label" x="92" y="179.2" text-anchor="middle">another goal waits</text>
-<rect class="mask" x="57" y="232" width="148" height="36" rx="3"/><text class="label" x="131" y="245.2" text-anchor="middle">answered or skipped, it</text><text class="label" x="131" y="261.2" text-anchor="middle">was the last</text>
-<rect class="mask" x="288" y="322" width="52" height="20" rx="3"/><text class="label" x="314" y="335.2" text-anchor="middle">closed</text>
-<rect class="mask" x="69" y="396" width="136" height="36" rx="3"/><text class="label" x="137" y="409.2" text-anchor="middle">Back to your goals or</text><text class="label" x="137" y="425.2" text-anchor="middle">Back to your day</text>
-<circle class="dot" cx="224" cy="32" r="7"/>
-<rect class="node" x="184" y="148" width="80" height="40" rx="6"/><text class="name" x="224" y="171.8" text-anchor="middle">asking</text>
-<rect class="node" x="165" y="312" width="92" height="40" rx="6"/><text class="name" x="211" y="335.8" text-anchor="middle">finished</text>
-<circle class="ring" cx="214" cy="486" r="9"/><circle class="dot" cx="214" cy="486" r="5"/>
+<rect class="bg" x="0" y="0" width="864" height="752" rx="10"/>
+<path class="edge" d="M497,64 L497,213.6" marker-end="url(#ah)"/>
+<path class="edge" d="M513,213.6 L513,182 Q513,174 521,174 L566,174 Q574,174 574,166 L574,64" marker-end="url(#ah)"/>
+<path class="edge" d="M594,64 L594,81.5 Q594,84 591.5,84 L591.5,84 Q589,84 589,86.5 L589,180 Q589,188 581,188 L537,188 Q529,188 529,196 L529,213.6" marker-end="url(#ah)"/>
+<path class="edge" d="M614,64 L614,90 Q614,98 622,98 L740,98 Q748,98 748,106 L748,352 Q748,360 740,360 L528,360 Q520,360 520,368 L520,394" marker-end="url(#ah)"/>
+<path class="edge" d="M505,253.6 L505,394" marker-end="url(#ah)"/>
+<path class="edge" d="M634,64 L634,76 Q634,84 642,84 L755,84 Q763,84 763,92 L763,366 Q763,374 755,374 L544,374 Q536,374 536,382 L536,394" marker-end="url(#ah)"/>
+<path class="edge" d="M505,434 L505,542" marker-end="url(#ah)"/>
+<path class="edge" d="M474,394 L474,382 Q474,374 466,374 L182,374 Q174,374 174,366 L174,64" marker-end="url(#ah)"/>
+<path class="edge" d="M193,64 L193,82 Q193,84 191,84 L191,84 Q189,84 189,86 L189,352 Q189,360 197,360 L482,360 Q490,360 490,368 L490,394" marker-end="url(#ah)"/>
+<path class="edge" d="M212,64 L212,76 Q212,84 220,84 L356,84 Q364,84 364,92 L364,166 Q364,174 372,174 L473,174 Q481,174 481,182 L481,213.6" marker-end="url(#ah)"/>
+<path class="edge" d="M457,555.3 L445.7,555.3 Q439,555.3 439,562 L439,562 Q439,568.7 445.7,568.7 L457,568.7" marker-end="url(#ah)"/>
+<path class="edge" d="M505,582 L505,706" marker-end="url(#ah)"/>
+<rect class="mask" x="379" y="126" width="112" height="20" rx="3"/><text class="label" x="435" y="139.2" text-anchor="middle">the first question</text>
+<rect class="mask" x="512" y="126" width="56" height="20" rx="3"/><text class="label" x="540" y="139.2" text-anchor="middle">answer</text>
+<rect class="mask" x="596" y="118" width="132" height="36" rx="3"/><text class="label" x="662" y="131.2" text-anchor="middle">the model asked one</text><text class="label" x="662" y="147.2" text-anchor="middle">more</text>
+<rect class="mask" x="598" y="208" width="144" height="68" rx="3"/><text class="label" x="670" y="221.2" text-anchor="middle">enough is known, the</text><text class="label" x="670" y="237.2" text-anchor="middle">fourth</text><text class="label" x="670" y="253.2" text-anchor="middle">answer, no question in</text><text class="label" x="670" y="269.2" text-anchor="middle">15 s</text>
+<rect class="mask" x="431" y="320" width="68" height="20" rx="3"/><text class="label" x="465" y="333.2" text-anchor="middle">That's all</text>
+<rect class="mask" x="770" y="232" width="68" height="20" rx="3"/><text class="label" x="804" y="245.2" text-anchor="middle">That's all</text>
+<rect class="mask" x="371" y="478" width="128" height="20" rx="3"/><text class="label" x="435" y="491.2" text-anchor="middle">the model proposed</text>
+<rect class="mask" x="24" y="232" width="144" height="20" rx="3"/><text class="label" x="96" y="245.2" text-anchor="middle">no model, error or 40 s</text>
+<rect class="mask" x="196" y="232" width="68" height="20" rx="3"/><text class="label" x="230" y="245.2" text-anchor="middle">Try again</text>
+<rect class="mask" x="210" y="126" width="148" height="20" rx="3"/><text class="label" x="284" y="139.2" text-anchor="middle">Change my last answer</text>
+<rect class="mask" x="293" y="544" width="140" height="36" rx="3"/><text class="label" x="363" y="557.2" text-anchor="middle">a part changed, or the</text><text class="label" x="363" y="573.2" text-anchor="middle">write failed</text>
+<rect class="mask" x="367" y="626" width="132" height="36" rx="3"/><text class="label" x="433" y="639.2" text-anchor="middle">accepted, the goal's</text><text class="label" x="433" y="655.2" text-anchor="middle">page opens</text>
+<circle class="dot" cx="497" cy="56" r="7"/>
+<rect class="node" x="465" y="213.6" width="80" height="40" rx="6"/><text class="name" x="505" y="237.4" text-anchor="middle">asking</text>
+<rect class="node" x="554" y="24" width="100" height="40" rx="6"/><text class="name" x="604" y="47.8" text-anchor="middle">following</text>
+<rect class="node" x="459" y="394" width="92" height="40" rx="6"/><text class="name" x="505" y="417.8" text-anchor="middle">thinking</text>
+<rect class="node" x="457" y="542" width="96" height="40" rx="6"/><text class="name" x="505" y="565.8" text-anchor="middle">proposal</text>
+<rect class="node" x="155" y="24" width="76" height="40" rx="6"/><text class="name" x="193" y="47.8" text-anchor="middle">failed</text>
+<circle class="ring" cx="505" cy="716" r="9"/><circle class="dot" cx="505" cy="716" r="5"/>
 </svg>

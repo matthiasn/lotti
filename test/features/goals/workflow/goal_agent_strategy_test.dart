@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
@@ -14,6 +15,7 @@ import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_strategy.dart';
 import 'package:lotti/features/goals/workflow/goal_announced_actions.dart';
 import 'package:lotti/features/goals/workflow/goal_habit_done_proposal.dart';
+import 'package:lotti/features/goals/workflow/goal_habit_tool.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:lotti/features/goals/workflow/goal_memory_search.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -2432,6 +2434,63 @@ void main() {
       await propose({'title': ''}, id: 'call-n2');
       expect(strategy.nextStepProposal, isNull);
       expect(rejection(), contains('"title"'));
+    });
+  });
+
+  group('propose_goal_habit (ADR 0215)', () {
+    GoalAgentStrategy strategyWith(GoalHabitAsk? ask) => GoalAgentStrategy(
+      domainLogger: domainLogger,
+      syncService: syncService,
+      agentId: 'goal-1',
+      threadId: 'thread-1',
+      runKey: 'run-1',
+      knownAdIds: const {},
+      habitAsk: ask,
+    );
+
+    Future<void> propose(GoalAgentStrategy on, Map<String, dynamic> args) =>
+        on.processToolCalls(
+          toolCalls: [
+            _call(
+              name: GoalAgentToolNames.proposeGoalHabit,
+              args: args,
+              id: 'call-p',
+            ),
+          ],
+          manager: manager,
+        );
+
+    test(
+      'keeps the habit, and an unusable call has to be made again',
+      () async {
+        final on = strategyWith(
+          GoalHabitAsk(
+            said: 'at least one PR a day',
+            today: DateTime(2027, 3, 4),
+            ledger: () async => const ProposalLedger(open: [], resolved: []),
+          ),
+        );
+        await propose(on, {'countQuote': ''});
+        expect(
+          on.unresolvedRejectedTools,
+          {GoalAgentToolNames.proposeGoalHabit},
+        );
+
+        await propose(on, {
+          'title': 'Open a PR',
+          'timesPerWeek': 7,
+          'countQuote': 'at least one PR a day',
+        });
+        expect(on.unresolvedRejectedTools, isEmpty);
+        expect(on.habitAsk!.proposals.single.title, 'Open a PR');
+      },
+    );
+
+    test('a wake that cannot propose habits says so instead of failing the '
+        'turn', () async {
+      final on = strategyWith(null);
+      await propose(on, {'title': 'Open a PR', 'timesPerWeek': 7});
+      expect(on.unresolvedRejectedTools, isEmpty);
     });
   });
 

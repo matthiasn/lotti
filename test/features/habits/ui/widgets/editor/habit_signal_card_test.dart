@@ -71,6 +71,31 @@ void main() {
     expect(adds, 1);
   });
 
+  testWidgets('medicines have a row of their own where they can be picked', (
+    tester,
+  ) async {
+    await pump(tester, const HabitSignalsForm());
+    const row = ValueKey('habit-signal-medications-row');
+    expect(find.byKey(row), findsNothing);
+
+    var picks = 0;
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        HabitSignalCard(
+          form: const HabitSignalsForm(),
+          measurablesById: const {},
+          onChanged: changes.add,
+          onAddSignal: () => adds++,
+          onChangeComposite: () => composites++,
+          onPickMedications: () => picks++,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(row));
+    expect((picks, adds), (1, 0));
+  });
+
   testWidgets(
     'a measurable row offers any / total ≥ / total ≤ and a threshold',
     (

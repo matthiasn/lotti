@@ -5730,7 +5730,6 @@
     }
   },
   "goalCharterAdd": "Write about this goal",
-  "goalCharterEmpty": "Tell your coach what this goal is for and how you want to be coached. Your coach reads this before every reply.",
   "goalCharterHint": "What is this goal for, what matters to you, and how should your coach work with you? For example: ask me one guided question each morning.",
   "goalCharterOverBudget": "Your coach can only read the first part of this. Shorten or combine entries so all of it is read.",
   "goalCharterRecord": "Speak about this goal",
@@ -6636,6 +6635,10 @@
     }
   },
   "goalFormYourMeasurables": "Your measurables",
+  "goalHabitAdd": "Add a habit",
+  "@goalHabitAdd": {
+    "description": "Button that adds a habit to a goal."
+  },
   "goalHabitCheckOffAction": "Mark done",
   "@goalHabitCheckOffAction": {
     "description": "Button that records the suggested habit completion for today."
@@ -6645,6 +6648,40 @@
     "description": "Inline suggestion to check off a habit because matching data was recorded today.",
     "placeholders": {
       "dimension": {
+        "type": "String"
+      }
+    }
+  },
+  "goalHabitChecksOff": "Checked off by",
+  "@goalHabitChecksOff": {
+    "description": "Label of what checks a habit off by itself."
+  },
+  "goalHabitDays": "Days already done",
+  "@goalHabitDays": {
+    "description": "Heading above the past days a habit was done on."
+  },
+  "goalHabitDaysDone": "{count, plural, =1{1 day already done} other{{count} days already done}}",
+  "@goalHabitDaysDone": {
+    "description": "How many past days a proposed habit marks as done.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalHabitDaysEarlier": "Show earlier days",
+  "@goalHabitDaysEarlier": {
+    "description": "Button that shows two more weeks in the day grid."
+  },
+  "goalHabitDaysHelp": "Tap a day to add it or take it out. Days you already recorded stay as they are.",
+  "@goalHabitDaysHelp": {
+    "description": "Explains the day grid of a proposed habit."
+  },
+  "goalHabitDaysSaid": "Worked out from “{words}”. Please check.",
+  "@goalHabitDaysSaid": {
+    "description": "Shows the words past days were worked out from, for the user to check.",
+    "placeholders": {
+      "words": {
         "type": "String"
       }
     }
@@ -6660,6 +6697,56 @@
         "type": "String"
       }
     }
+  },
+  "goalHabitEveryDay": "Every day",
+  "@goalHabitEveryDay": {
+    "description": "How often a habit is done: every day of the week."
+  },
+  "goalHabitExisting": "Already in your habits",
+  "@goalHabitExisting": {
+    "description": "Says a proposed habit is one the user already has."
+  },
+  "goalHabitMakeNew": "Make a new habit",
+  "@goalHabitMakeNew": {
+    "description": "Choice to make a new habit rather than use one the user has."
+  },
+  "goalHabitMatchDone": "Done on {count} of the last 28 days",
+  "@goalHabitMatchDone": {
+    "description": "How often a habit the user has was done lately.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalHabitMayBe": "You may already have it: {name}",
+  "@goalHabitMayBe": {
+    "description": "Under a proposed habit when the user has one with a similar name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalHabitMayExist": "You may already have this one",
+  "@goalHabitMayExist": {
+    "description": "Heading above habits that a proposed one may already be."
+  },
+  "goalHabitName": "What you do",
+  "@goalHabitName": {
+    "description": "Label of a proposed habit’s name field."
+  },
+  "goalHabitPickSignals": "Choose measurements",
+  "@goalHabitPickSignals": {
+    "description": "Button that picks the measurements that check a habit off."
+  },
+  "goalHabitReview": "Check and change",
+  "@goalHabitReview": {
+    "description": "Button under a habit the coach proposes: opens the sheet to check and change it before accepting."
+  },
+  "goalHabitTitle": "Habit",
+  "@goalHabitTitle": {
+    "description": "Title of the sheet that reviews one proposed habit."
   },
   "goalHealthTrendDown": "Trending down",
   "@goalHealthTrendDown": {
@@ -6855,10 +6942,6 @@
       }
     }
   },
-  "goalNextStepEmpty": "No next step yet. One small thing you can do this week keeps a goal moving.",
-  "@goalNextStepEmpty": {
-    "description": "Shown on the goal page's Next step card when no task serves the goal yet."
-  },
   "goalNextStepMoreOpen": "{count, plural, =1{1 more to do} other{{count} more to do}}",
   "@goalNextStepMoreOpen": {
     "description": "How many open tasks serve the goal besides the next step.",
@@ -6980,10 +7063,6 @@
   "goalPromiseEdit": "Change your promise",
   "@goalPromiseEdit": {
     "description": "Tooltip of the edit action on the promise card."
-  },
-  "goalPromiseEmpty": "A promise is what you do when it gets hard. It keeps you going on the days you would rather stop.",
-  "@goalPromiseEmpty": {
-    "description": "Shown on a goal's page while the goal has no promise yet."
   },
   "goalPromiseKeep": "I kept it today",
   "@goalPromiseKeep": {
@@ -7171,6 +7250,10 @@
       }
     }
   },
+  "goalSetupAlsoRemember": "I will also remember",
+  "@goalSetupAlsoRemember": {
+    "description": "Heading above what the coach remembers without counting it."
+  },
   "goalSetupAtLeast": "{measure}: at least {target}",
   "@goalSetupAtLeast": {
     "description": "A watched reading with the lowest value it should have.",
@@ -7199,14 +7282,11 @@
   "@goalSetupByHand": {
     "description": "Button that leaves the guided goal setup for the form."
   },
-  "goalSetupCaption": "New goal. Question {number} of {total}",
+  "goalSetupCaption": "New goal. Question {number}",
   "@goalSetupCaption": {
-    "description": "Header of the guided goal setup while a question is asked.",
+    "description": "Caption of a guided goal setup question.",
     "placeholders": {
       "number": {
-        "type": "int"
-      },
-      "total": {
         "type": "int"
       }
     }
@@ -7239,6 +7319,14 @@
   "@goalSetupFailed": {
     "description": "The coach's line when the proposal could not be made."
   },
+  "goalSetupFinish": "That's all",
+  "@goalSetupFinish": {
+    "description": "Button that ends the questions of the guided goal setup and shows the proposal."
+  },
+  "goalSetupHabits": "What you will do",
+  "@goalSetupHabits": {
+    "description": "Heading above the habits a new goal counts."
+  },
   "goalSetupHeardRight": "Did I hear you right? Change the words if not, then send.",
   "@goalSetupHeardRight": {
     "description": "Shown under the answer field after spoken words landed in it."
@@ -7246,6 +7334,14 @@
   "goalSetupLessOften": "Less often",
   "@goalSetupLessOften": {
     "description": "Tooltip of the stepper's minus in the routine sheet."
+  },
+  "goalSetupMakeHabit": "Make it a habit",
+  "@goalSetupMakeHabit": {
+    "description": "Button that turns something the user said into a habit."
+  },
+  "goalSetupMeasurablesHelp": "Only the ones you pick are sent, by name and unit. Your recorded values stay here.",
+  "@goalSetupMeasurablesHelp": {
+    "description": "Explains what of a picked measurement is sent to the model."
   },
   "goalSetupMedicineCaution": "This is about changing your medicine, so I left it out of the plan. Please ask your doctor or pharmacist before you change anything.",
   "@goalSetupMedicineCaution": {
@@ -7258,6 +7354,10 @@
   "goalSetupMySuggestion": "My suggestion",
   "@goalSetupMySuggestion": {
     "description": "After a proposal row label: this is the coach's idea, not something the user said."
+  },
+  "goalSetupNextThinking": "Let me think what to ask next.",
+  "@goalSetupNextThinking": {
+    "description": "Shown while the coach thinks of her next question."
   },
   "goalSetupNoModel": "I need a model to put your goal together. Choose one in Settings, or fill it in yourself.",
   "@goalSetupNoModel": {
@@ -7272,25 +7372,9 @@
       }
     }
   },
-  "goalSetupNotIncluded": "Not included yet",
-  "@goalSetupNotIncluded": {
-    "description": "Label above what the user said that the proposal does not cover."
-  },
-  "goalSetupNotIncludedHelp": "I will remember this, but nothing counts it yet.",
-  "@goalSetupNotIncludedHelp": {
-    "description": "Under the list of what the proposal does not cover."
-  },
-  "goalSetupNotSet": "Not set",
-  "@goalSetupNotSet": {
-    "description": "Value of a proposal row that has nothing yet."
-  },
   "goalSetupPartGoal": "Goal",
   "@goalSetupPartGoal": {
     "description": "Label of the goal row in the proposal."
-  },
-  "goalSetupPartRoutine": "Each week",
-  "@goalSetupPartRoutine": {
-    "description": "Label of the weekly routine row in the proposal."
   },
   "goalSetupPartsHint": "Tap a part to change it.",
   "@goalSetupPartsHint": {
@@ -7309,22 +7393,6 @@
       }
     }
   },
-  "goalSetupQuestionBest": "What would be the best thing about it?",
-  "@goalSetupQuestionBest": {
-    "description": "Second question of the guided goal setup."
-  },
-  "goalSetupQuestionHard": "Some days it will be hard. What will you do then?",
-  "@goalSetupQuestionHard": {
-    "description": "Fourth question of the guided goal setup."
-  },
-  "goalSetupQuestionHardHelp": "This becomes your promise.",
-  "@goalSetupQuestionHardHelp": {
-    "description": "Help under the fourth question of the guided goal setup."
-  },
-  "goalSetupQuestionStep": "What is one small step you can take this week?",
-  "@goalSetupQuestionStep": {
-    "description": "Third question of the guided goal setup."
-  },
   "goalSetupQuestionWant": "What do you want this year?",
   "@goalSetupQuestionWant": {
     "description": "First question of the guided goal setup."
@@ -7332,10 +7400,6 @@
   "goalSetupQuestionWantHelp": "Say it or write it the way you would tell a friend.",
   "@goalSetupQuestionWantHelp": {
     "description": "Help under the first question of the guided goal setup."
-  },
-  "goalSetupRoutineName": "What you do",
-  "@goalSetupRoutineName": {
-    "description": "Label of the routine's name field."
   },
   "goalSetupSaved": "Noted: {answer}",
   "@goalSetupSaved": {
@@ -7349,6 +7413,10 @@
   "goalSetupSaveFailed": "That did not work. Nothing is lost.",
   "@goalSetupSaveFailed": {
     "description": "Shown when the accepted goal could not be saved."
+  },
+  "goalSetupShowMeasurables": "Show the coach my measurements",
+  "@goalSetupShowMeasurables": {
+    "description": "Button that opens the picker of measurements the coach may see."
   },
   "goalSetupSkip": "Skip this question",
   "@goalSetupSkip": {
@@ -7380,7 +7448,7 @@
   },
   "goalSetupTimesPerWeek": "{count, plural, =1{Once a week} other{{count} times a week}}",
   "@goalSetupTimesPerWeek": {
-    "description": "How often a week a routine is done.",
+    "description": "How often a week a habit is done.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7414,10 +7482,6 @@
   "goalSetupWriteHere": "Write here",
   "@goalSetupWriteHere": {
     "description": "Hint in the answer field of the guided goal setup."
-  },
-  "goalSetupYouSaid": "You said",
-  "@goalSetupYouSaid": {
-    "description": "After a proposal row label: these are words from the user's answers."
   },
   "goalsLoadFailed": "Your goals didn't load.",
   "@goalsLoadFailed": {
@@ -8962,6 +9026,30 @@
   "mediaShowInFinderAction": "Show in Finder",
   "@mediaShowInFinderAction": {
     "description": "Context menu action that reveals a media file in macOS Finder."
+  },
+  "medicationChoose": "Choose in Apple Health",
+  "@medicationChoose": {
+    "description": "Button that opens the system sheet where the user shares medicines with the app."
+  },
+  "medicationDose": "Usual dose a day",
+  "@medicationDose": {
+    "description": "Field label: how much of a medicine is usually taken in a day."
+  },
+  "medicationFailed": "The medicines could not be read. Please try again.",
+  "@medicationFailed": {
+    "description": "Shown when the medicines could not be read from Apple Health."
+  },
+  "medicationHelp": "Pick the medicines this habit is about and set your usual dose. The habit is checked off once each of them was taken that day.",
+  "@medicationHelp": {
+    "description": "Explains picking medicines and their usual dose for a habit."
+  },
+  "medicationNone": "Lotti sees no medicines yet. Choose in Apple Health which ones it may read.",
+  "@medicationNone": {
+    "description": "Shown when no medicine from Apple Health is shared with the app."
+  },
+  "medicationTitle": "Medicines from Apple Health",
+  "@medicationTitle": {
+    "description": "Title of the sheet and button that pick medicines from Apple Health for a habit."
   },
   "modalityAudioDescription": "Audio processing capabilities",
   "modalityAudioName": "Audio",
@@ -13589,6 +13677,10 @@
   "viewMenuZoomIn": "Zoom In",
   "viewMenuZoomOut": "Zoom Out",
   "viewMenuZoomReset": "Actual Size",
+  "voiceAutoSend": "Send when I finish speaking",
+  "@voiceAutoSend": {
+    "description": "Switch under a voice input: a dictated answer is sent as soon as it is transcribed."
+  },
   "voiceNoteInboxDismiss": "Keep as note",
   "voiceNoteInboxKept": "Taken off this list",
   "voiceNoteInboxKeptDescription": "The recording is still in your logbook.",

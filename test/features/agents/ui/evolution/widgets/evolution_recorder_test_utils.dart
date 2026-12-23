@@ -108,6 +108,14 @@ class TranscriptEmittingController extends ChatRecorderController {
     );
   }
 
+  /// What was heard so far of a take that is still being transcribed.
+  void emitPartialTranscript(String partial) {
+    state = state.copyWith(
+      status: ChatRecorderStatus.processing,
+      partialTranscript: partial,
+    );
+  }
+
   void emitRecording() {
     state = state.copyWith(status: ChatRecorderStatus.recording);
   }

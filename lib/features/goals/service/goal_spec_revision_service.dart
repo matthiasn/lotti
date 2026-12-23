@@ -236,6 +236,70 @@ class GoalSpecRevisionService {
     }
   }
 
+  /// Has [agentId]'s goal count [habitId] on [perWeek] days of a calendar
+  /// week, for a habit proposal the user accepted: a new version with the
+  /// criterion added, or with its count changed when the goal has it.
+  ///
+  /// Not bound to the version the proposal was made on. It adds one habit
+  /// and moves no other target, so it applies to whatever the goal is now,
+  /// and a second accepted habit does not outdate the first. Answers null
+  /// when the goal already counts the habit that way, so a repeated accept
+  /// changes nothing.
+  Future<GoalSpecRevisionOutcome?> linkHabit({
+    required String agentId,
+    required String habitId,
+    required int perWeek,
+    required String rationale,
+  }) => _syncService.runInTransaction(() async {
+    final identity = await _repository.getEntity(agentId);
+    if (identity is! AgentIdentityEntity ||
+        identity.kind != AgentKinds.goalAgent ||
+        identity.lifecycle != AgentLifecycle.active) {
+      return const GoalSpecRevisionRefused('goal agent is not active');
+    }
+    final head = await _repository.getEntity(goalSpecHeadId(agentId));
+    final current = head is GoalSpecHeadEntity
+        ? await _repository.getEntity(head.versionId)
+        : null;
+    if (head is! GoalSpecHeadEntity || current is! GoalSpecVersionEntity) {
+      return const GoalSpecRevisionRefused(
+        'the goal is not on this device yet',
+        retryable: true,
+      );
+    }
+    final result = applyGoalHabit(
+      criteria: current.criteria,
+      habitId: habitId,
+      perWeek: perWeek,
+    );
+    if (result == null) return null;
+    if (result is GoalRevisionRejected) {
+      return GoalSpecRevisionRefused(result.reason);
+    }
+    final applied = result as GoalRevisionApplied;
+    final issues = GoalSpecValidator.authoringIssues(applied.criteria);
+    if (issues.isNotEmpty) {
+      return GoalSpecRevisionRefused(
+        'the revised criteria fail validation: ${issues.join('; ')}',
+      );
+    }
+    return _mintRevision(
+      identity: identity,
+      head: head,
+      current: current,
+      displayName: identity.displayName,
+      title: current.title,
+      statement: current.statement,
+      criteria: applied.criteria,
+      checkInsAreSubstance: current.checkInsAreSubstance,
+      authoredBy: AgentKinds.goalAgent,
+      rationale: rationale,
+      sourceThreadId: null,
+      changeSummaries: applied.changeSummaries,
+      now: clock.now(),
+    );
+  });
+
   Future<GoalSpecRevisionOutcome> _reviseInTransaction({
     required String agentId,
     required String baseVersionId,

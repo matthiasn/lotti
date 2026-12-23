@@ -246,6 +246,10 @@ void main() {
   });
 
   group('humanHealthTypeName', () {
+    test('says medicine rather than the opaque id of one', () {
+      expect(humanHealthTypeName('Medication.YnBsaXN0'), 'Medication');
+    });
+
     test('uses the curated display name for a known type', () {
       expect(
         humanHealthTypeName('HealthDataType.BLOOD_PRESSURE_SYSTOLIC'),

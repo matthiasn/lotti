@@ -11,6 +11,7 @@ import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
+import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/ui/agent_automation_row.dart';
 import 'package:lotti/features/agents/ui/agent_chat_button.dart';
@@ -51,8 +52,11 @@ import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/ui/a2ui/goal_block_catalog.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_card.dart';
+import 'package:lotti/features/goals/ui/charter/goal_charter_recording.dart';
+import 'package:lotti/features/goals/ui/charter/goal_charter_sheet.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
 import 'package:lotti/features/goals/ui/goal_action_bar.dart';
@@ -60,11 +64,13 @@ import 'package:lotti/features/goals/ui/goal_agent_chat_pane.dart';
 import 'package:lotti/features/goals/ui/goal_assessment_widgets.dart';
 import 'package:lotti/features/goals/ui/goal_banner_card.dart';
 import 'package:lotti/features/goals/ui/goal_create_menu.dart';
+import 'package:lotti/features/goals/ui/goal_earlier_days_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_health_direction.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_next_step_card.dart';
 import 'package:lotti/features/goals/ui/goal_progress_card.dart';
 import 'package:lotti/features/goals/ui/goal_promise_card.dart';
+import 'package:lotti/features/goals/ui/goal_promise_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_suggestions_band.dart';
 import 'package:lotti/features/goals/ui/knowledge/goal_knowledge_section.dart';
 import 'package:lotti/features/goals/ui/pages/goal_page_state.dart';
@@ -90,6 +96,7 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/goal_routes.dart';
 import 'package:lotti/utils/relative_age_label.dart';
+import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:lotti/widgets/day_indicators/day_track.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:lotti/widgets/misc/linked_scroll_group.dart';
@@ -282,14 +289,14 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
   /// speaking. The chosen flow opens once the menu is gone, so no sheet
   /// stacks on another.
   Future<void> _addToGoal({
+    required Set<GoalCreateChoice> offered,
     required GoalSpecVersionEntity? spec,
     required GoalProgressView? progress,
     required List<GoalAssessmentRecord> assessments,
   }) async {
     final choice = await showGoalCreateMenu(
       context: context,
-      canReflect: spec != null && progress != null,
-      canLogToday: progress != null && progress.habits.isNotEmpty,
+      offered: offered,
     );
     if (choice == null || !mounted) return;
     switch (choice) {
@@ -305,6 +312,20 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
           // reflection under yesterday.
           day: GoalWindow.dayUtc(clock.now()),
         );
+      case GoalCreateChoice.earlierDay:
+        await showGoalEarlierDaysSheet(context: context, agentId: agentId);
+      case GoalCreateChoice.nextStep:
+        await addGoalNextStep(context: context, ref: ref, agentId: agentId);
+      case GoalCreateChoice.promise:
+        await showGoalPromiseSheet(
+          context: context,
+          ref: ref,
+          agentId: agentId,
+        );
+      case GoalCreateChoice.writeAbout:
+        await showGoalCharterSheet(context: context, agentId: agentId);
+      case GoalCreateChoice.speakAbout:
+        await recordGoalCharterEntry(context, agentId: agentId);
     }
   }
 
@@ -416,7 +437,12 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     final spec = health?.spec;
     // Opening a goal pulls the health signals it watches forward, so the
     // cards are never a day behind the phone's health store.
-    refreshHealthSignals([?spec?.criteria]);
+    refreshHealthSignals(
+      [?spec?.criteria],
+      habits: ref.watch(
+        habitsControllerProvider.select((state) => state.habitDefinitions),
+      ),
+    );
     // The page's ONE time range: the same shared span the completion chart
     // reads, applied to every day track so any date lines up vertically
     // down the page.
@@ -581,6 +607,7 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     // an event's and a project's page. A dormant goal takes nothing new, so
     // it has no bar.
     final canReflect = spec != null && progress != null;
+    final promise = ref.watch(goalPromiseProvider(agentId));
     final canLogToday = progress != null && progress.habits.isNotEmpty;
     final bar = !isActive
         ? null
@@ -588,13 +615,24 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
             agentId: agentId,
             route: goalDetailPath(agentId),
             onWrite: openComposer,
-            onAdd: canReflect || canLogToday
-                ? () => _addToGoal(
-                    spec: spec,
-                    progress: progress,
-                    assessments: assessments,
-                  )
-                : null,
+            onAdd: () => _addToGoal(
+              offered: {
+                if (canLogToday) ...{
+                  GoalCreateChoice.logToday,
+                  GoalCreateChoice.earlierDay,
+                },
+                if (canReflect) GoalCreateChoice.reflectToday,
+                GoalCreateChoice.nextStep,
+                // One promise a goal; a hidden private one is still one.
+                if (promise.hasValue && promise.value == null)
+                  GoalCreateChoice.promise,
+                GoalCreateChoice.writeAbout,
+                GoalCreateChoice.speakAbout,
+              },
+              spec: spec,
+              progress: progress,
+              assessments: assessments,
+            ),
             categoryId: goalCategoryId,
           );
     final appBar = AppBar(

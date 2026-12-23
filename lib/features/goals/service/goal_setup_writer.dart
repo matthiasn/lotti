@@ -2,11 +2,15 @@ import 'dart:convert';
 
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/one_shot_text_generation.dart';
 import 'package:lotti/features/ai/util/forced_tool_choice.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
+import 'package:lotti/features/goals/model/goal_habit_proposal.dart';
+import 'package:lotti/features/goals/model/goal_setup_input.dart';
 import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 import 'package:openai_dart/openai_dart.dart';
 
@@ -15,17 +19,8 @@ import 'package:openai_dart/openai_dart.dart';
 /// made the call (1 of 15 proposals; 15 of 15 with this and minimal thinking).
 const goalSetupMaxTokens = 8000;
 
-/// What the user answered to the coach's four questions, as said or
-/// written. A skipped question is empty.
-typedef GoalSetupAnswers = ({
-  String want,
-  String best,
-  String firstStep,
-  String hardDays,
-});
-
 /// A part of the proposal the coach words.
-enum GoalSetupPart { title, nextStep, routine, promise }
+enum GoalSetupPart { title, nextStep, promise }
 
 /// What a goal can watch by itself, from the readings already on the device.
 enum GoalSetupMeasure { bloodPressure, weight, steps }
@@ -55,11 +50,11 @@ class GoalSetupMeasurement {
 class GoalSetupProposal {
   const new({
     required this.title,
+    this.about = '',
+    this.why = '',
     this.nextStep = '',
     this.nextStepDue,
-    this.routine = '',
-    this.routinePerWeek = 0,
-    this.routineIsMedicine = false,
+    this.habits = const [],
     this.promiseWhen = '',
     this.promiseThen = '',
     this.measurements = const [],
@@ -72,18 +67,19 @@ class GoalSetupProposal {
   /// The goal: the outcome, in the user's words.
   final String title;
 
+  /// What they said about the goal, tidied: a dictated answer carries every
+  /// false start, and the goal page shows this for good.
+  final String about;
+
+  /// Why it matters to them; empty when they did not say.
+  final String why;
+
   /// The one task to do first, or empty.
   final String nextStep;
   final DateTime? nextStepDue;
 
-  /// A habit counted each week, when the goal has one; empty otherwise.
-  final String routine;
-
-  /// How often a week [routine] is done, 1 to 7; 0 without a routine.
-  final int routinePerWeek;
-
-  /// The routine is taking a medicine: see `HabitDefinition.isMedicine`.
-  final bool routineIsMedicine;
+  /// What they do over and over, each counted by the week.
+  final List<GoalHabitProposal> habits;
 
   /// The promise's two parts; both empty without one.
   final String promiseWhen;
@@ -100,39 +96,37 @@ class GoalSetupProposal {
   final Set<String> reworded;
 
   /// An answer would stop, start or change medicine. The coach then proposes
-  /// no step, routine or promise: it lists the answers instead (ADR 0205).
+  /// no step, habit or promise: it lists the answers instead (ADR 0205).
   final bool changesMedicine;
 
-  /// The parts that are the coach's idea rather than the user's words.
+  /// The parts that are the coach's idea rather than the user's words. A
+  /// habit says so itself ([GoalHabitProposal.suggested]).
   final Set<GoalSetupPart> suggested;
 
-  bool get hasRoutine => routine.isNotEmpty && routinePerWeek > 0;
   bool get hasPromise => promiseWhen.isNotEmpty && promiseThen.isNotEmpty;
 
   /// A copy with the named parts replaced by the user, who then is the one
-  /// who said them. A routine or promise is dropped by passing its parts
-  /// empty.
+  /// who said them. A promise is dropped by passing its parts empty.
   GoalSetupProposal copyWith({
     String? title,
     String? nextStep,
-    String? routine,
-    int? routinePerWeek,
-    bool? routineIsMedicine,
+    List<GoalHabitProposal>? habits,
     String? promiseWhen,
     String? promiseThen,
     List<GoalSetupMeasurement>? measurements,
+    List<String>? notIncluded,
   }) => GoalSetupProposal(
     title: title ?? this.title,
+    about: about,
+    why: why,
     nextStep: nextStep ?? this.nextStep,
     // The day belonged to the step it was proposed for.
     nextStepDue: nextStep == null ? nextStepDue : null,
-    routine: routine ?? this.routine,
-    routinePerWeek: routinePerWeek ?? this.routinePerWeek,
-    routineIsMedicine: routineIsMedicine ?? this.routineIsMedicine,
+    habits: habits ?? this.habits,
     promiseWhen: promiseWhen ?? this.promiseWhen,
     promiseThen: promiseThen ?? this.promiseThen,
     measurements: measurements ?? this.measurements,
-    notIncluded: notIncluded,
+    notIncluded: notIncluded ?? this.notIncluded,
     reworded: reworded,
     changesMedicine: changesMedicine,
     suggested: {
@@ -140,7 +134,6 @@ class GoalSetupProposal {
         if (switch (part) {
           GoalSetupPart.title => title == null,
           GoalSetupPart.nextStep => nextStep == null,
-          GoalSetupPart.routine => routine == null && routinePerWeek == null,
           GoalSetupPart.promise => promiseWhen == null && promiseThen == null,
         })
           part,
@@ -169,6 +162,16 @@ const goalSetupToolName = 'propose_goal_setup';
 /// The longest goal title, next step or promise part taken from the model.
 const goalSetupTextLimit = 160;
 
+/// The longest tidied account of the goal, or of why it matters.
+const goalSetupAboutLimit = 400;
+
+/// The most habits taken from one conversation.
+const goalSetupHabitLimit = 10;
+
+/// The weekly count a habit starts from when neither the user nor the model
+/// gave one.
+const goalSetupDefaultPerWeek = 3;
+
 /// The most left-out items taken from the model.
 const goalSetupNotIncludedLimit = 5;
 
@@ -179,8 +182,8 @@ const Tool goalSetupTool = Tool(
   function: FunctionDefinition(
     name: goalSetupToolName,
     description:
-        'Proposes the goal the user described, its first next step, and, '
-        'where the answers give them, a weekly routine and a promise.',
+        'Proposes the goal the user described, the habits that carry it, its '
+        'next step and, where the answers give one, a promise.',
     parameters: {
       'type': 'object',
       'properties': {
@@ -191,11 +194,24 @@ const Tool goalSetupTool = Tool(
               'words, without a full stop. Never a number, date or measure '
               'they did not say.',
         },
+        'about': {
+          'type': 'string',
+          'description':
+              'What they said about the goal, in one to three tidy sentences: '
+              'their words and meaning without filler, false starts and '
+              'repetition. No commitments that are in habits.',
+        },
+        'why': {
+          'type': 'string',
+          'description':
+              'Why it matters to them, in one tidy sentence of theirs. Empty '
+              'when they did not say.',
+        },
         'next_step': {
           'type': 'string',
           'description':
-              'One small concrete action to do first, from their answer '
-              'about the first step. Empty when they named none.',
+              'One concrete action they said they will do once, next. Empty '
+              'when they named none. Never something they do repeatedly.',
         },
         'next_step_due': {
           'type': 'string',
@@ -203,33 +219,26 @@ const Tool goalSetupTool = Tool(
               'The day the next step is due as YYYY-MM-DD, only when the '
               'user named a day. Otherwise empty.',
         },
-        'routine': {
-          'type': 'string',
+        'habits': {
+          'type': 'array',
           'description':
-              'Only when the goal is reached by repeating one activity: '
-              'that activity in two to four words (for example "Run"). '
-              'Empty for a goal that is reached by a series of different '
-              'steps.',
-        },
-        'routine_times_per_week': {
-          'type': 'integer',
-          'description':
-              'How often a week the routine is done, 1 to 7. Take the '
-              'number the user said; without one, suggest a modest start. '
-              '0 without a routine.',
-        },
-        'routine_count_quote': {
-          'type': 'string',
-          'description':
-              'The words from their answers that say how often the routine is '
-              'done, copied exactly (for example "three times a week"). Empty '
-              'when they did not say it and the count is your suggestion.',
-        },
-        'routine_is_medicine': {
-          'type': 'boolean',
-          'description':
-              'True when the routine is taking a medicine, a tablet or an '
-              'injection. It is then kept out of notifications.',
+              'Everything they do, or want to do, over and over: one habit for '
+              'each activity with its own count. "One release on iOS and one '
+              'on Android every week" is two habits. Something they already do '
+              'and want tracked is a habit too. Empty when there is none.',
+          'items': {
+            'type': 'object',
+            'properties': {
+              ...goalHabitFields,
+              'measurable': {
+                'type': 'string',
+                'description':
+                    'The name of the one of their_measurements that records '
+                    'this activity, copied exactly. Otherwise empty.',
+              },
+            },
+            'required': ['title', 'timesPerWeek'],
+          },
         },
         'measurements': {
           'type': 'array',
@@ -277,12 +286,10 @@ const Tool goalSetupTool = Tool(
           'type': 'array',
           'items': {'type': 'string'},
           'description':
-              'Activities, plans, deadlines and measures from their answers '
-              'that are not in next_step, routine, measurements or the '
-              'promise, at most four short items in their own words. There '
-              'is room for one routine only, so a second activity goes here, '
-              'even when the title names it. Leave out the best thing about '
-              'it: that is kept as it is.',
+              'Plans, deadlines and measures from their answers that no other '
+              'field holds, at most four short items in their own words. '
+              'Anything repeated belongs in habits, not here. Leave out '
+              'what is in about or why.',
         },
         'changes_medicine': {
           'type': 'boolean',
@@ -294,22 +301,23 @@ const Tool goalSetupTool = Tool(
         'promise_when': {
           'type': 'string',
           'description':
-              'The hard situation from their last answer, as a clause that '
-              'starts with the word for "When" in their language (for '
-              'example "When I want to skip a run"). Empty when they '
-              'skipped that question.',
+              'The hard situation they said they have a plan for, as a clause '
+              'that starts with the word for "When" in their language (for '
+              'example "When I want to skip a run"). Empty when they named '
+              'none.',
         },
         'promise_then': {
           'type': 'string',
           'description':
               'What they said they will do then, as a first-person '
               'sentence without a full stop (for example "I put on my shoes '
-              'and walk for ten minutes"). Empty when they skipped that '
-              'question.',
+              'and walk for ten minutes"). Empty when they named none.',
         },
       },
       'required': [
         'goal_title',
+        'about',
+        'habits',
         'measurements',
         'not_included',
         'changes_medicine',
@@ -320,47 +328,28 @@ const Tool goalSetupTool = Tool(
 
 /// The system message: how the proposal is made, in [languageCode].
 String goalSetupSystemMessage(String languageCode) =>
-    'You are a warm, plain-spoken coach. A person answered four questions '
-    'about something they want. Turn the answers into one proposal by '
-    'calling $goalSetupToolName exactly once. Keep their words and their '
-    'meaning; tidy spelling and filler only. Never add ambitions, numbers, '
-    'deadlines or advice they did not give, apart from the weekly count of '
-    'a routine when they named none. What fits '
-    'no other field goes into not_included. Decide quickly. Write every field in the '
-    'language with the code "$languageCode".';
+    'You are a warm, plain-spoken coach. A person told you about something '
+    'they want. Turn the conversation into one proposal by calling '
+    '$goalSetupToolName exactly once. Keep their words and their meaning; '
+    'tidy spelling and filler only. Never add ambitions, numbers, deadlines '
+    'or advice they did not give, apart from the weekly count of a habit '
+    'when they named none. Something they already do is a habit to track, '
+    'not a first step to take. Days they say they already did it on go into '
+    "that habit's done fields. What fits no other field goes into "
+    'not_included. Decide quickly. Write every field in the language with '
+    'the code "$languageCode".';
 
-/// The prompt: the four answers, and today for a day the user named.
-String goalSetupPrompt(GoalSetupAnswers answers, DateTime today) =>
-    'Today is ${today.toIso8601String().substring(0, 10)} '
-    '(${_weekdays[today.weekday - 1]}).\n'
-    '${const JsonEncoder.withIndent('  ').convert({
-      'what_they_want': answers.want,
-      'the_best_thing_about_it': answers.best,
-      'a_small_first_step_this_week': answers.firstStep,
-      'what_they_will_do_when_it_gets_hard': answers.hardDays,
-    })}';
-
-const _weekdays = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
-
-/// Asks [profile]'s thinking model for the proposal. Only the four answers
-/// and today's date reach the model.
+/// Asks [profile]'s thinking model for the proposal. What reaches it is
+/// [goalSetupPrompt] and nothing else.
 Future<GoalSetupProposal> writeGoalSetup({
   required CloudInferenceRepository repository,
   required ResolvedProfile profile,
-  required GoalSetupAnswers answers,
+  required GoalSetupInput input,
   required String languageCode,
   required DateTime today,
 }) async {
   final answer = await repository.generateToolCalls(
-    prompt: goalSetupPrompt(answers, today),
+    prompt: goalSetupPrompt(input, today),
     systemMessage: goalSetupSystemMessage(languageCode),
     model: profile.thinkingModelId,
     provider: profile.thinkingProvider,
@@ -377,22 +366,23 @@ Future<GoalSetupProposal> writeGoalSetup({
       workType: AiWorkType.textGeneration,
     ),
   );
-  return parseGoalSetupToolCall(answer.toolCalls, answers);
+  return parseGoalSetupToolCall(answer.toolCalls, input, today: today);
 }
 
 /// The proposal in [toolCalls]' [goalSetupToolName] call, checked against
-/// the [answers] it was made from.
+/// the [input] it was made from.
 ///
-/// A routine needs its name and a count of 1 to 7, a promise both parts, a
-/// due day a real date: anything less drops that part and keeps the rest.
+/// A habit needs its name, a promise both parts, a due day a real date:
+/// anything less drops that part and keeps the rest.
 ///
 /// What the user said is decided here, not by the model: a target counts
 /// only when its digits stand in the answers, and a part whose words do not
 /// is marked [GoalSetupProposal.suggested].
 GoalSetupProposal parseGoalSetupToolCall(
   List<ToolCall> toolCalls,
-  GoalSetupAnswers answers,
-) {
+  GoalSetupInput input, {
+  required DateTime today,
+}) {
   final call = toolCalls
       .where((c) => c.function.name == goalSetupToolName)
       .firstOrNull;
@@ -408,55 +398,52 @@ GoalSetupProposal parseGoalSetupToolCall(
   }
   final arguments = decoded;
   String text(String key) => _text(arguments[key]);
-  final said = [
-    answers.want,
-    answers.best,
-    answers.firstStep,
-    answers.hardDays,
-  ].join('\n');
+  final said = input.said;
 
   final title = text('goal_title');
   if (title.isEmpty) throw const GoalSetupException('no goal title');
-  final perWeek = switch (arguments['routine_times_per_week']) {
-    final num count when count >= 1 && count <= 7 => count.toInt(),
-    _ => 0,
-  };
-  final routine = perWeek == 0 ? '' : text('routine');
   final when = text('promise_when');
   final then = text('promise_then');
   final hasPromise = when.isNotEmpty && then.isNotEmpty;
   final nextStep = text('next_step');
   final measurements = _measurements(arguments['measurements'], said);
+  final about = _text(arguments['about'], limit: goalSetupAboutLimit);
+  final why = _text(arguments['why'], limit: goalSetupAboutLimit);
   if (arguments['changes_medicine'] == true) {
     // No part of the model's wording is trusted here: a softened "take it
     // easier with the tablets" would still be a dose change as a task.
     return GoalSetupProposal(
       title: title,
+      about: input.turns.first.answer,
+      why: standsInWords(why, said) ? why : '',
       measurements: measurements,
       changesMedicine: true,
       notIncluded: [
-        for (final answer in [answers.firstStep, answers.hardDays])
-          if (answer.trim().isNotEmpty) _text(answer),
+        for (final turn in input.turns.skip(1))
+          if (turn.answer.trim().isNotEmpty) _text(turn.answer),
       ],
       suggested: {if (!isGroundedIn(title, said)) GoalSetupPart.title},
     );
   }
-  final countQuote = text('routine_count_quote');
-  final countsQuoted = {
-    for (final match in _weeklyCount.allMatches(countQuote))
-      int.parse(match[0]!),
-  };
-  final countSaid =
-      _standsIn(countQuote, said) &&
-      // shortcut: only digits are compared, so "twice" beside a count of 3 is
-      // believed; compare number words per language if a model ever does that.
-      (countsQuoted.isEmpty || countsQuoted.contains(perWeek));
+  final habits = <GoalHabitProposal>[];
+  if (arguments['habits'] case final List<dynamic> items) {
+    for (final item in items.whereType<Map<String, dynamic>>()) {
+      final habit = _habit(item, input, today: today);
+      if (habit != null && !habits.any(habit.sameHabit)) habits.add(habit);
+      if (habits.length == goalSetupHabitLimit) break;
+    }
+  }
   final notIncluded = switch (arguments['not_included']) {
     final List<dynamic> items =>
       items
           .map(_text)
-          // What is good about the goal is saved as its reason.
-          .where((item) => item.isNotEmpty && !_standsIn(item, answers.best))
+          // What the goal's own words hold is not left out of it.
+          .where(
+            (item) =>
+                item.isNotEmpty &&
+                !standsInWords(item, about) &&
+                !standsInWords(item, why),
+          )
           .toSet()
           .take(goalSetupNotIncludedLimit)
           .toList(),
@@ -464,56 +451,66 @@ GoalSetupProposal parseGoalSetupToolCall(
   };
   return GoalSetupProposal(
     title: title,
+    // Words that are not theirs are no account of what they said.
+    about: isGroundedIn(about, said) ? about : input.turns.first.answer,
+    why: isGroundedIn(why, said) ? why : '',
     nextStep: nextStep,
-    nextStepDue: nextStep.isEmpty ? null : _calendarDay(text('next_step_due')),
-    routine: routine,
-    routinePerWeek: routine.isEmpty ? 0 : perWeek,
-    routineIsMedicine:
-        routine.isNotEmpty && arguments['routine_is_medicine'] == true,
+    nextStepDue: nextStep.isEmpty ? null : parseGoalDay(text('next_step_due')),
+    habits: habits,
     promiseWhen: hasPromise ? when : '',
     promiseThen: hasPromise ? then : '',
     measurements: measurements,
     notIncluded: notIncluded,
     reworded: {
       for (final item in notIncluded)
-        if (!_standsIn(item, said) && !isGroundedIn(item, said, share: 1)) item,
+        if (!standsInWords(item, said) && !isGroundedIn(item, said, share: 1))
+          item,
     },
     suggested: {
       if (!isGroundedIn(title, said)) GoalSetupPart.title,
       if (nextStep.isNotEmpty && !isGroundedIn(nextStep, said))
         GoalSetupPart.nextStep,
-      if (routine.isNotEmpty && !(countSaid && isGroundedIn(routine, said)))
-        GoalSetupPart.routine,
       if (hasPromise && !isGroundedIn('$when $then', said))
         GoalSetupPart.promise,
     },
   );
 }
 
-/// [value] trimmed and cut to [goalSetupTextLimit]; empty when no string.
-String _text(Object? value) {
-  if (value is! String) return '';
-  final trimmed = value.trim();
-  return trimmed.length <= goalSetupTextLimit
-      ? trimmed
-      : trimmed.substring(0, goalSetupTextLimit);
+/// The habit in [item], counted by the week. One of the measurables the user
+/// chose checks it off when the model names it; any other name is ignored.
+GoalHabitProposal? _habit(
+  Map<String, dynamic> item,
+  GoalSetupInput input, {
+  required DateTime today,
+}) {
+  final habit = parseGoalHabit(item, today: today, said: input.said);
+  if (habit == null) return null;
+  final measurable = input.measurables
+      .where((chosen) => chosen.name == _text(item['measurable']))
+      .firstOrNull;
+  return GoalHabitProposal(
+    title: habit.title,
+    perWeek: habit.perWeek == 0 ? goalSetupDefaultPerWeek : habit.perWeek,
+    isMedicine: habit.isMedicine,
+    days: habit.days,
+    daysSaid: habit.daysSaid,
+    searchWords: habit.searchWords,
+    checkedBy: measurable == null
+        ? null
+        : AutoCompleteRule.measurable(
+            dataTypeId: measurable.id,
+            title: measurable.name,
+          ),
+    suggested: habit.suggested || habit.perWeek == 0,
+  );
 }
 
-/// [text] to compare by: lower-case words between single spaces, with one at
-/// either end so that only whole words match.
-String _squashed(String text) =>
-    ' ${text.toLowerCase().replaceAll(_notWord, ' ').trim()} ';
-
-/// Whether [words] stand in [text] as they are, letter case and punctuation
-/// aside. Nothing stands nowhere.
-bool _standsIn(String words, String text) =>
-    _squashed(words).trim().isNotEmpty &&
-    _squashed(text).contains(_squashed(words));
-
-/// A count of 1 to 7 on its own, not a digit of "8,000" or "10".
-final _weeklyCount = RegExp(r'(?<!\d|\d[.,])[1-7](?!\d|[.,]\d)');
-
-final _notWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+/// [value] trimmed and cut to [limit]; empty when no string.
+String _text(Object? value, {int limit = goalSetupTextLimit}) {
+  if (value is! String) return '';
+  final trimmed = value.trim();
+  return trimmed.length <= limit ? trimmed : trimmed.substring(0, limit);
+}
 
 /// The measurements in [value], one per kind. A target [said] does not hold
 /// is left open rather than believed.
@@ -571,17 +568,3 @@ Set<num> _numbersIn(String text) => {
   ).allMatches(text))
     ?num.tryParse(match[0]!.replaceAll(RegExp(r'\D'), '')),
 };
-
-/// The local day `YYYY-MM-DD` names, or null when it is no such day:
-/// `DateTime` would roll the 30th of February over into March.
-DateTime? _calendarDay(String value) {
-  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(value);
-  if (match == null) return null;
-  final year = int.parse(match[1]!);
-  final month = int.parse(match[2]!);
-  final day = int.parse(match[3]!);
-  final date = DateTime(year, month, day);
-  return date.year == year && date.month == month && date.day == day
-      ? date
-      : null;
-}

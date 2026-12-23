@@ -167,10 +167,12 @@ import 'package:lotti/features/goals/service/goal_checkin_digest_service.dart';
 import 'package:lotti/features/goals/service/goal_checkin_notifier.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
+import 'package:lotti/features/goals/service/goal_habit_proposal_service.dart';
 import 'package:lotti/features/goals/service/goal_mirror_service.dart';
 import 'package:lotti/features/goals/service/goal_next_step_service.dart';
 import 'package:lotti/features/goals/service/goal_promise_service.dart';
 import 'package:lotti/features/goals/service/goal_setup_service.dart';
+import 'package:lotti/features/goals/service/goal_spec_revision_service.dart';
 import 'package:lotti/features/habits/repository/habits_repository.dart';
 import 'package:lotti/features/habits/service/habit_auto_completion_notifier.dart';
 import 'package:lotti/features/habits/service/habit_auto_completion_service.dart';
@@ -262,6 +264,7 @@ import 'package:lotti/features/user_activity/state/user_activity_gate.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/features/whats_new/model/whats_new_release.dart';
 import 'package:lotti/features/whats_new/repository/whats_new_service.dart';
+import 'package:lotti/logic/apple_medications.dart';
 import 'package:lotti/logic/health_import.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
@@ -1139,6 +1142,14 @@ class FakeJournalImage extends Fake implements JournalImage;
 class MockGoalRepository extends Mock implements GoalRepository;
 
 class MockGoalTaskRepository extends Mock implements GoalTaskRepository;
+
+class MockAppleMedications extends Mock implements AppleMedications;
+
+class MockGoalHabitProposalService extends Mock
+    implements GoalHabitProposalService;
+
+class MockGoalSpecRevisionService extends Mock
+    implements GoalSpecRevisionService;
 
 class MockGoalNextStepService extends Mock implements GoalNextStepService;
 

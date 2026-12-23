@@ -10,7 +10,6 @@ import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/goals/logic/goal_charter.dart';
 import 'package:lotti/features/goals/state/goal_charter_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
@@ -80,7 +79,7 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('lists the charter in full, in the order it was written', (
+  testWidgets('lists the charter in the order it was written', (
     tester,
   ) async {
     await pump(
@@ -97,7 +96,6 @@ void main() {
       find.text('Ask me one guided question each morning.'),
     );
     expect(purpose.dy, lessThan(style.dy));
-    expect(find.byKey(const ValueKey('goal-charter-add')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('goal-charter-over-budget')),
       findsNothing,
@@ -119,40 +117,6 @@ void main() {
     expect(form.agentId, 'agent-1');
   });
 
-  testWidgets('the header adds a new entry', (tester) async {
-    await pump(
-      tester,
-      entries: () async => [entry('purpose', 'This goal is my journal.')],
-    );
-
-    await tester.tap(find.byKey(const ValueKey('goal-charter-add')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(
-      tester.widget<GoalCharterForm>(find.byType(GoalCharterForm)).entry,
-      isNull,
-    );
-  });
-
-  testWidgets('with no charter yet, the card invites one', (tester) async {
-    await pump(tester, entries: () async => const []);
-
-    expect(
-      find.text(
-        'Tell your coach what this goal is for and how you want to be '
-        'coached. Your coach reads this before every reply.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('goal-charter-add')), findsNothing);
-
-    await tester.tap(find.byKey(const ValueKey('goal-charter-empty-cta')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(GoalCharterForm), findsOneWidget);
-  });
-
   testWidgets('a dormant goal shows its charter but changes nothing', (
     tester,
   ) async {
@@ -163,7 +127,6 @@ void main() {
     );
 
     expect(find.text('This goal is my journal.'), findsOneWidget);
-    expect(find.byKey(const ValueKey('goal-charter-add')), findsNothing);
     expect(
       find.byKey(const ValueKey('goal-charter-entry-purpose')),
       findsNothing,
@@ -365,42 +328,41 @@ void main() {
     });
   });
 
-  testWidgets('an active goal records from the header', (tester) async {
-    await pump(
-      tester,
-      entries: () async => [entry('purpose', 'This goal is my journal.')],
-    );
-
-    expect(
-      tester
-          .widget<DesignSystemIconAction>(
-            find.byKey(const ValueKey('goal-charter-record')),
-          )
-          .tooltip,
-      'Speak about this goal',
-    );
-  });
-
-  testWidgets('an empty charter invites a recording as well as writing', (
+  testWidgets('a goal without a charter has no card: the bar adds one', (
     tester,
   ) async {
     await pump(tester, entries: () async => const []);
 
-    expect(
-      find.byKey(const ValueKey('goal-charter-empty-record')),
-      findsOneWidget,
-    );
-    expect(find.text('Speak about this goal'), findsOneWidget);
-    expect(find.byKey(const ValueKey('goal-charter-empty-cta')), findsOne);
+    expect(find.byKey(const ValueKey('goal-charter-card')), findsNothing);
+    expect(tester.getSize(find.byType(GoalCharterCard)).height, 0);
   });
 
-  testWidgets('a dormant goal records nothing either', (tester) async {
+  testWidgets('a long recording is folded to its first lines, opens in '
+      'place, and its words still open the sheet', (tester) async {
+    final said = [for (var i = 0; i < 60; i++) 'the penguins walk'].join(' ');
     await pump(
       tester,
-      editable: false,
-      entries: () async => [entry('purpose', 'This goal is my journal.')],
+      entries: () async => [recording('spoken', transcript: said)],
     );
+    final words = find.byKey(const ValueKey('folded-words-charter-spoken'));
+    final folded = tester.getSize(words).height;
+    expect(tester.widget<Text>(words).maxLines, 3);
 
-    expect(find.byKey(const ValueKey('goal-charter-record')), findsNothing);
+    await tester.tap(find.text('Show more'));
+    await tester.pump();
+    expect(tester.getSize(words).height, greaterThan(folded));
+    expect(find.byType(GoalCharterForm), findsNothing);
+
+    await tester.tap(words);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      tester
+          .widget<GoalCharterForm>(find.byType(GoalCharterForm))
+          .entry
+          ?.meta
+          .id,
+      'spoken',
+    );
   });
 }

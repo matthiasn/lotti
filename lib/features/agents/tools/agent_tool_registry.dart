@@ -232,6 +232,18 @@ abstract final class AgentToolRegistry {
       'sources',
       'imageIds',
     },
+    // The literal spelling: `features/agents` must not import goals.
+    'propose_goal_habit': {
+      'title',
+      'perWeek',
+      'habitId',
+      'isMedicine',
+      'days',
+      'daysSaid',
+      'searchWords',
+      'checkedBy',
+      'asNew',
+    },
   };
 
   /// [args] of a [toolName] item with the user's [choices] applied; a null

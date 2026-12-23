@@ -276,6 +276,30 @@ void main() {
       expect(const HabitSignalsForm(signals: [longRun]).isComplete, isTrue);
     });
 
+    test('medicines are all needed, replace the ones before, and leave the '
+        'other signals', () {
+      const krill = HabitSignalForm(
+        kind: HabitSignalKind.health,
+        id: 'Medication.krill',
+        mode: HabitSignalMode.atLeast,
+        threshold: 1,
+      );
+      const kelp = HabitSignalForm(
+        kind: HabitSignalKind.health,
+        id: 'Medication.kelp',
+        mode: HabitSignalMode.atLeast,
+        threshold: 2,
+      );
+      final form = const HabitSignalsForm(
+        signals: [krill, water, steps],
+      ).withMedications([kelp]);
+
+      expect(form.signals, [water, steps, kelp]);
+      expect(form.medications, [kelp]);
+      expect(form.composite, HabitCompositeRule.all);
+      expect(form.withMedications(const []).signals, [water, steps]);
+    });
+
     test('an or root reads back as "any"', () {
       final form = HabitFormMapping.fromRule(
         const AutoCompleteRule.or(

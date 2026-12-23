@@ -9,6 +9,7 @@ import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/state/voice_auto_send_controller.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/agent_typing_indicator.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
@@ -17,6 +18,7 @@ import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech_dictionary/repository/speech_dictionary_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -2172,6 +2174,120 @@ void main() {
       );
       expect(draft, 'I walked this morning.');
       expect(find.byKey(DesignSystemChatInputKeys.send), findsOneWidget);
+    });
+
+    group('with Send when I finish speaking', () {
+      late MockSettingsDb settings;
+      late TranscriptEmittingController controller;
+      late List<String> sent;
+      var sending = false;
+
+      setUp(() {
+        sent = [];
+        sending = false;
+        settings = MockSettingsDb();
+        when(
+          () => settings.itemByKey(voiceAutoSendSettingsKey),
+        ).thenAnswer((_) async => 'true');
+        when(
+          () => settings.saveSettingsItem(any(), any()),
+        ).thenAnswer((_) async => 1);
+      });
+
+      Future<void> pump(WidgetTester tester, {bool offers = true}) async {
+        var draft = '';
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            StatefulBuilder(
+              builder: (context, setState) => Scaffold(
+                body: AgentChatView(
+                  agentId: 'goal-1',
+                  agentName: 'Juno',
+                  draft: draft,
+                  isSending: sending,
+                  offersAutoSend: offers,
+                  onDraftChanged: (v) => setState(() => draft = v),
+                  onSend: () {
+                    sent.add(draft);
+                    setState(() => draft = '');
+                  },
+                  onRetry: () {},
+                ),
+              ),
+            ),
+            overrides: [
+              settingsDbProvider.overrideWithValue(settings),
+              agentChatProjectionProvider(
+                'goal-1',
+              ).overrideWith((ref) async => const []),
+              chatRecorderControllerProvider.overrideWith(
+                () => controller = TranscriptEmittingController(),
+              ),
+            ],
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      Future<void> hear(WidgetTester tester, void Function() emit) async {
+        emit();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      testWidgets('on, a final transcript is sent once and a partial one '
+          'never', (tester) async {
+        await pump(tester);
+        await hear(tester, () => controller.emitPartialTranscript('I wal'));
+        expect(sent, isEmpty);
+        await hear(tester, () => controller.emitTranscript('I walked.'));
+        await tester.pump(const Duration(seconds: 1));
+        expect(sent, ['I walked.']);
+
+        // The next utterance is a turn of its own.
+        await hear(tester, () => controller.emitTranscript('I swam.'));
+        expect(sent, ['I walked.', 'I swam.']);
+      });
+
+      testWidgets('words that may be misheard, and words for a chat that is '
+          'still answering, wait for Send', (tester) async {
+        await pump(tester);
+        await hear(
+          tester,
+          () => controller.emitTranscript(
+            correctedRecordingWords,
+            corrections: correctedRecording().pendingCorrections,
+          ),
+        );
+        expect(sent, isEmpty);
+
+        sending = true;
+        await pump(tester);
+        await hear(tester, () => controller.emitTranscript('I walked.'));
+        expect(sent, isEmpty);
+      });
+
+      testWidgets('switched off, the words wait in the field', (tester) async {
+        await pump(tester);
+        await tester.tap(find.byKey(const ValueKey('voice-auto-send')));
+        await tester.pump();
+        await hear(tester, () => controller.emitTranscript('I walked.'));
+
+        expect(sent, isEmpty);
+        await tester.tap(find.byKey(DesignSystemChatInputKeys.send));
+        await tester.pump();
+        expect(sent, ['I walked.']);
+      });
+
+      testWidgets('a chat that does not offer it never sends by itself', (
+        tester,
+      ) async {
+        await pump(tester, offers: false);
+        expect(find.byKey(const ValueKey('voice-auto-send')), findsNothing);
+        await hear(tester, () => controller.emitTranscript('I walked.'));
+        expect(sent, isEmpty);
+      });
     });
 
     testWidgets('dictated words land as heard, and a correction reaches '

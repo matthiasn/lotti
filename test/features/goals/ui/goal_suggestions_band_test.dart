@@ -10,8 +10,12 @@ import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposals_section_part.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_habit_matching.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_habit_proposal_providers.dart';
 import 'package:lotti/features/goals/ui/goal_suggestions_band.dart';
+import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
+import 'package:lotti/logic/apple_medications.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -22,6 +26,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 import '../../agents/test_utils.dart';
+import '../helpers/goal_habit_fixtures.dart';
 
 void main() {
   const agentId = 'goal-1';
@@ -74,6 +79,7 @@ void main() {
     WidgetTester tester,
     UnifiedSuggestionList list, {
     bool showHistory = false,
+    List<GoalHabitMatch> matches = const [],
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -90,6 +96,8 @@ void main() {
           goalChangeSetConfirmationServiceProvider.overrideWithValue(service),
           updateNotificationsProvider.overrideWithValue(notifications),
           domainLoggerProvider.overrideWithValue(logger),
+          goalHabitMatchesProvider.overrideWith((ref, asked) async => matches),
+          medicationsSupportedProvider.overrideWith((ref) async => false),
         ],
       ),
     );
@@ -110,6 +118,129 @@ void main() {
     expect(find.text('Confirm all'), findsOneWidget);
     expect(find.textContaining('propose_goal_habit_done'), findsNothing);
     expect(find.textContaining('2026-08-15'), findsNothing);
+  });
+
+  group('a proposed habit', () {
+    ChangeSetEntity habit(String title) => makeTestChangeSet(
+      id: 'set-$title',
+      agentId: agentId,
+      taskId: agentId,
+      items: [
+        ChangeItem(
+          toolName: GoalAgentToolNames.proposeGoalHabit,
+          args: {'title': title, 'perWeek': 7},
+          humanSummary: 'Habit: $title',
+        ),
+      ],
+    );
+    final similar = [
+      GoalHabitMatch(
+        habit: goalTestHabit('review', 'Review a pull request'),
+        sameName: false,
+      ),
+    ];
+    late List<Map<String, Object?>?> confirmed;
+
+    setUp(() {
+      confirmed = [];
+      when(
+        () => service.confirmItem(
+          any(),
+          any(),
+          choices: any(named: 'choices'),
+        ),
+      ).thenAnswer((invocation) async {
+        confirmed.add(
+          invocation.namedArguments[#choices] as Map<String, Object?>?,
+        );
+        return const ToolExecutionResult(success: true, output: 'Done');
+      });
+    });
+
+    Future<void> tapKey(WidgetTester tester, String key) async {
+      final target = find.byKey(ValueKey(key));
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    Finder confirm() => find.bySemanticsLabel('Confirm');
+
+    // The sheet is taller than the default view.
+    void tall(WidgetTester tester) {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    testWidgets('is a row with its count, accepted as it stands with ✓', (
+      tester,
+    ) async {
+      tall(tester);
+      await pump(tester, makeTestSuggestionList([habit('Open a PR')]));
+      expect(find.text('Habit · Open a PR · Every day'), findsOneWidget);
+
+      await tester.tap(confirm());
+      await tester.pumpAndSettle();
+      expect(confirmed, [null]);
+    });
+
+    testWidgets('can be changed first, and what the user left is what is '
+        'confirmed', (tester) async {
+      tall(tester);
+      await pump(tester, makeTestSuggestionList([habit('Open a PR')]));
+      await tapKey(tester, 'goal-habit-review');
+      await tapKey(tester, 'goal-habit-less');
+      await tapKey(tester, 'goal-habit-save');
+
+      expect(confirmed.single, containsPair('perWeek', 6));
+      expect(confirmed.single, containsPair('asNew', true));
+    });
+
+    testWidgets('much like one the user has names it, and ✓ asks which it is '
+        'before anything is made', (tester) async {
+      tall(tester);
+      await pump(
+        tester,
+        makeTestSuggestionList([habit('Pull request')]),
+        matches: similar,
+      );
+      expect(
+        find.text('You may already have it: Review a pull request'),
+        findsOneWidget,
+      );
+
+      await tester.tap(confirm());
+      await tester.pumpAndSettle();
+      expect(confirmed, isEmpty);
+      await tapKey(tester, 'goal-habit-match-review');
+      await tapKey(tester, 'goal-habit-save');
+      expect(confirmed.single, containsPair('habitId', 'review'));
+    });
+
+    testWidgets('closing its sheet leaves it waiting, and Confirm all leaves '
+        'one that needs a choice', (tester) async {
+      tall(tester);
+      await pump(
+        tester,
+        makeTestSuggestionList([habit('Pull request'), saturday]),
+        matches: similar,
+      );
+      await tester.tap(confirm().first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(confirmed, isEmpty);
+
+      await tester.tap(find.text('Confirm all'));
+      await tester.pumpAndSettle();
+      verify(
+        () => service.confirmItem(saturday, 0, choices: any(named: 'choices')),
+      ).called(1);
+      expect(confirmed, hasLength(1));
+      expect(find.textContaining('Pull request ·'), findsOneWidget);
+    });
   });
 
   testWidgets('nothing proposed, no section and no height', (tester) async {

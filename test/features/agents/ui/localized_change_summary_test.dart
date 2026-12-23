@@ -1111,6 +1111,26 @@ void main() {
     );
   });
 
+  test('a proposed habit reads as its name, how often and its past days', () {
+    const args = {
+      'title': 'Open a PR',
+      'perWeek': 7,
+      'days': ['2027-03-02', '2027-03-03'],
+    };
+    expect(
+      localizedChangeSummary(en, 'propose_goal_habit', args),
+      'Open a PR · Every day · 2 days already done',
+    );
+    expect(
+      localizedChangeSummary(en, 'propose_goal_habit', const {
+        'title': 'Linux release',
+        'perWeek': 1,
+      }),
+      'Linux release · Once a week',
+    );
+    expect(localizedChangeSummary(en, 'propose_goal_habit', const {}), '?');
+  });
+
   group('goal revision proposals', () {
     test('the structured changes render localized, joined and in order', () {
       final args = {

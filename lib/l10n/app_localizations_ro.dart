@@ -8402,10 +8402,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalCharterAdd => 'Scrieți despre acest obiectiv';
 
   @override
-  String get goalCharterEmpty =>
-      'Spuneți-i antrenorului la ce servește acest obiectiv și cum doriți să vă îndrume. Antrenorul citește aceste informații înaintea fiecărui răspuns.';
-
-  @override
   String get goalCharterHint =>
       'La ce servește acest obiectiv, ce contează pentru dvs. și cum ar trebui să vă îndrume antrenorul? De exemplu: puneți-mi o întrebare ghidată în fiecare dimineață.';
 
@@ -9486,10 +9482,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get goalNextStepEmpty =>
-      'Încă nu există un pas următor. Un lucru mic pe care îl puteți face săptămâna aceasta menține un obiectiv în mișcare.';
-
-  @override
   String goalNextStepMoreOpen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9601,10 +9593,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalPromiseEdit => 'Modificați promisiunea';
-
-  @override
-  String get goalPromiseEmpty =>
-      'O promisiune este ceea ce faceți când devine greu. Vă ține în mișcare în zilele în care ați prefera să vă opriți.';
 
   @override
   String get goalPromiseKeep => 'Am respectat-o astăzi';
@@ -9812,8 +9800,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalSetupByHand => 'Completez eu';
 
   @override
-  String goalSetupCaption(int number, int total) {
-    return 'Obiectiv nou. Întrebarea $number din $total';
+  String goalSetupCaption(int number) {
+    return 'Obiectiv nou. Întrebarea $number';
   }
 
   @override
@@ -9861,20 +9849,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get goalSetupNotIncluded => 'Încă neinclus';
-
-  @override
-  String get goalSetupNotIncludedHelp =>
-      'Voi ține minte acest lucru, dar încă nu se numără.';
-
-  @override
-  String get goalSetupNotSet => 'Nesetat';
-
-  @override
   String get goalSetupPartGoal => 'Obiectiv';
-
-  @override
-  String get goalSetupPartRoutine => 'În fiecare săptămână';
 
   @override
   String get goalSetupPartsHint => 'Atingeți o parte pentru a o schimba.';
@@ -9888,29 +9863,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get goalSetupQuestionBest => 'Care ar fi cel mai bun lucru?';
-
-  @override
-  String get goalSetupQuestionHard =>
-      'În unele zile va fi greu. Ce veți face atunci?';
-
-  @override
-  String get goalSetupQuestionHardHelp =>
-      'Aceasta devine promisiunea dumneavoastră.';
-
-  @override
-  String get goalSetupQuestionStep =>
-      'Ce pas mic puteți face săptămâna aceasta?';
-
-  @override
   String get goalSetupQuestionWant => 'Ce vă doriți anul acesta?';
 
   @override
   String get goalSetupQuestionWantHelp =>
       'Spuneți sau scrieți așa cum i-ați spune unui prieten.';
-
-  @override
-  String get goalSetupRoutineName => 'Ce faceți';
 
   @override
   String goalSetupSaved(String answer) {
@@ -9969,9 +9926,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalSetupWriteHere => 'Scrieți aici';
-
-  @override
-  String get goalSetupYouSaid => 'Ați spus dumneavoastră';
 
   @override
   String get goalsLoadFailed => 'Obiectivele dumneavoastră nu s-au încărcat.';
@@ -13952,11 +13906,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get projectsUnavailableCategory => 'Categorie indisponibilă';
 
   @override
-  String projectTimeTracked(String duration) {
-    return '$duration înregistrat';
-  }
-
-  @override
   String get projectTargetDateLabel => 'Data țintă';
 
   @override
@@ -14040,6 +13989,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get projectTimelineTitle => 'Cronologie';
+
+  @override
+  String projectTimeTracked(String duration) {
+    return '$duration înregistrat';
+  }
 
   @override
   String get projectTitleLabel => 'Titlu proiect';
@@ -20175,4 +20129,117 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv.';
+
+  @override
+  String get goalHabitAdd => 'Adăugați un obicei';
+
+  @override
+  String get goalHabitChecksOff => 'Bifat de';
+
+  @override
+  String get goalHabitDays => 'Zile deja făcute';
+
+  @override
+  String goalHabitDaysDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de zile deja făcute',
+      few: '$count zile deja făcute',
+      one: '1 zi deja făcută',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalHabitDaysEarlier => 'Afișați zilele anterioare';
+
+  @override
+  String get goalHabitDaysHelp =>
+      'Atingeți o zi pentru a o adăuga sau a o scoate. Zilele deja înregistrate rămân neschimbate.';
+
+  @override
+  String goalHabitDaysSaid(String words) {
+    return 'Dedus din „$words”. Vă rugăm să verificați.';
+  }
+
+  @override
+  String get goalHabitEveryDay => 'În fiecare zi';
+
+  @override
+  String get goalHabitExisting => 'Există deja în obiceiurile dumneavoastră';
+
+  @override
+  String get goalHabitMakeNew => 'Creați un obicei nou';
+
+  @override
+  String goalHabitMatchDone(int count) {
+    return 'Făcut în $count din ultimele 28 de zile';
+  }
+
+  @override
+  String goalHabitMayBe(String name) {
+    return 'Poate îl aveți deja: $name';
+  }
+
+  @override
+  String get goalHabitMayExist => 'Poate îl aveți deja';
+
+  @override
+  String get goalHabitName => 'Ce faceți';
+
+  @override
+  String get goalHabitPickSignals => 'Alegeți măsurătorile';
+
+  @override
+  String get goalHabitReview => 'Verificați și modificați';
+
+  @override
+  String get goalHabitTitle => 'Obicei';
+
+  @override
+  String get goalSetupAlsoRemember => 'Voi ține minte și';
+
+  @override
+  String get goalSetupFinish => 'Asta este tot';
+
+  @override
+  String get goalSetupHabits => 'Ce veți face';
+
+  @override
+  String get goalSetupMakeHabit => 'Transformați în obicei';
+
+  @override
+  String get goalSetupMeasurablesHelp =>
+      'Se trimit doar cele alese, cu nume și unitate. Valorile înregistrate rămân aici.';
+
+  @override
+  String get goalSetupNextThinking => 'Mă gândesc la următoarea întrebare.';
+
+  @override
+  String get goalSetupShowMeasurables => 'Arătați antrenorului măsurătorile';
+
+  @override
+  String get medicationChoose => 'Alegeți în Apple Sănătate';
+
+  @override
+  String get medicationDose => 'Doza zilnică obișnuită';
+
+  @override
+  String get medicationFailed =>
+      'Medicamentele nu au putut fi citite. Încercați din nou.';
+
+  @override
+  String get medicationHelp =>
+      'Alegeți medicamentele pentru acest obicei și setați doza obișnuită. Obiceiul se bifează după ce toate au fost luate în ziua respectivă.';
+
+  @override
+  String get medicationNone =>
+      'Lotti nu vede încă niciun medicament. Alegeți în Apple Sănătate pe care le poate citi.';
+
+  @override
+  String get medicationTitle => 'Medicamente din Apple Sănătate';
+
+  @override
+  String get voiceAutoSend => 'Trimiteți când termin de vorbit';
 }

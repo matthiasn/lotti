@@ -17,11 +17,13 @@ import 'package:lotti/features/habits/state/habit_settings_controller.dart';
 import 'package:lotti/features/habits/ui/widgets/editor/habit_composite_picker.dart';
 import 'package:lotti/features/habits/ui/widgets/editor/habit_signal_card.dart';
 import 'package:lotti/features/habits/ui/widgets/editor/habit_signal_picker.dart';
+import 'package:lotti/features/habits/ui/widgets/editor/medication_picker.dart';
 import 'package:lotti/features/habits/ui/widgets/habit_category.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/domain/app_command_handler.dart';
 import 'package:lotti/features/keyboard/ui/app_command_scope.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/logic/apple_medications.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/widgets/layout/empty_scaffold.dart';
@@ -219,6 +221,18 @@ class HabitEditorPageState extends ConsumerState<HabitEditorPage> {
         ),
       );
 
+  Future<void> _pickMedications(HabitSettingsState state) async {
+    final picked = await showMedicationPicker(
+      context,
+      selected: _formFrom(state).medications,
+    );
+    if (picked == null || !mounted) return;
+    _setSignals(_formFrom(state).withMedications(picked));
+    if (picked.isNotEmpty) {
+      state.formKey.currentState?.fields['medicine']?.didChange(true);
+    }
+  }
+
   Future<void> _openComposite(HabitSettingsState state) {
     final form = _formFrom(state);
     return ModalUtils.showSinglePageModal<void>(
@@ -378,6 +392,9 @@ class HabitEditorPageState extends ConsumerState<HabitEditorPage> {
       onChanged: _setSignals,
       onAddSignal: () => _openPicker(state),
       onChangeComposite: () => _openComposite(state),
+      onPickMedications: ref.watch(medicationsSupportedProvider).value ?? false
+          ? () => _pickMedications(state)
+          : null,
       foot: notifyFoot,
     );
     final settings = <Widget>[

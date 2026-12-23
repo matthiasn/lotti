@@ -507,6 +507,28 @@ Three different notions of "platform" meet here, and conflating them is easy:
   sample is persisted. A failure resolving them is logged and the import
   continues: losing a device model must not lose the data.
 
+# Medicines
+
+The `health` package has no medicines, so they come through a channel of our own:
+`AppleMedications` ([`apple_medications.dart`](../../lib/logic/apple_medications.dart))
+in Dart and `ios/Runner/AppleMedications.swift` behind it. HealthKit shares
+medicines from iOS 26 on. `isSupported` is false everywhere else, and no
+surface offers them there.
+
+- **Permission is per medicine.** `choose` raises Apple's own sheet, in which the
+  user ticks single medicines. The app sees only those. No import raises it.
+- **What is stored** is one `cumulative` entry per medicine and day,
+  `Medication.<id>` with the amount taken, as steps are. It goes through the same
+  queue (`_fetchDoses`). A dose can be logged late or taken back, so the seven days
+  before the newest stored one are read again and rewritten in place, to zero when
+  no dose is left. The entries sync, so another device can evaluate a habit it
+  cannot import for.
+- **Who asks.** Opening the Habits page or the page of a goal whose habits are
+  checked off by medicines.
+- **Nothing is logged by name.** The Swift side answers an error as `failed`
+  without its text. The id is Apple's identifier, archived; it has no text form of
+  its own.
+
 # The plugin seam
 
 `HealthService` wraps the plugin's `Health` facade so the import logic stays

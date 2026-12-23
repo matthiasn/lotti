@@ -361,6 +361,24 @@ setup.
 Read outcome labels through `habitOutcomeLabel`, never from the message catalog
 directly, or a medicine is called missed.
 
+# A habit checked off by its medicines
+
+In the signal card's *Medicines from Apple Health* (iOS 26 on, `medication_picker.dart`) the user
+picks medicines they shared from Apple Health and sets a standard dose for each.
+`HabitSignalsForm.withMedications` makes them `AutoCompleteRule.health` leaves
+under one `and`, each with the dose as its minimum. The
+[engine](#auto-completion-the-engine-only-fills-empty-days) needs nothing new:
+
+| The day | What happens |
+| --- | --- |
+| one of two medicines taken, or less than a dose | nothing |
+| every dose reached | one success, `source: auto`, with the reason |
+| the same doses imported again | nothing, the day has an outcome |
+| checked off, or skipped, by hand before | the person's entry stays |
+
+A dose taken back later corrects the stored total, not the check-off. How the
+totals get here is in [health import](health_import.md#medicines).
+
 # Auto-completion: the engine only fills empty days
 
 `HabitAutoCompletionService` (`service/habit_auto_completion_service.dart`,

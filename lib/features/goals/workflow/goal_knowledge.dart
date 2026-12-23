@@ -103,10 +103,24 @@ bool isGroundedIn(
   if (words.isEmpty) return false;
   final saidWords = _contentWords(said);
   final grounded = words.where(
-    (word) => saidWords.any((other) => _sameWord(word, other)),
+    (word) => saidWords.any((other) => isSameWord(word, other)),
   );
   return grounded.length >= words.length * share;
 }
+
+/// Whether [words] stand in [text] as they are, letter case and punctuation
+/// aside. Nothing stands nowhere.
+bool standsInWords(String words, String text) {
+  final part = _squashed(words);
+  return part.trim().isNotEmpty && _squashed(text).contains(part);
+}
+
+/// [text] to compare by: lower-case words between single spaces, with one at
+/// either end so that only whole words match.
+String _squashed(String text) =>
+    ' ${text.toLowerCase().replaceAll(_notWord, ' ').trim()} ';
+
+final _notWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 
 final _word = RegExp(r'[\p{L}\p{N}]+', unicode: true);
 
@@ -119,7 +133,7 @@ Set<String> _contentWords(String text) => {
 
 /// One word, allowing for inflection: equal, or one a prefix of the other
 /// past four letters ("walk", "walks", "walking").
-bool _sameWord(String a, String b) {
+bool isSameWord(String a, String b) {
   if (a == b) return true;
   final (short, long) = a.length <= b.length ? (a, b) : (b, a);
   return short.length >= 4 && long.startsWith(short);

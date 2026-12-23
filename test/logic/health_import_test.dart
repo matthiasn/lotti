@@ -10,6 +10,7 @@ import 'package:lotti/classes/health.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/apple_medications.dart';
 import 'package:lotti/logic/health_import.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/platform.dart' as platform;
@@ -51,6 +52,7 @@ void main() {
     registerFallbackValue(FakeQuantitativeData());
     registerFallbackValue(FakeDiscreteQuantityData());
     registerFallbackValue(FakeWorkoutData());
+    registerFallbackValue(DateTime(2024));
   });
 
   setUp(() {
@@ -309,6 +311,117 @@ void main() {
         0,
       );
       verifyNever(() => mockPersistenceLogic.createQuantitativeEntry(any()));
+    });
+  });
+
+  group('medicines', () {
+    late MockAppleMedications medications;
+    late HealthImport import;
+    late List<QuantitativeData> stored;
+    final now = DateTime(2024, 3, 20, 12);
+
+    setUp(() {
+      stubHealthStore();
+      medications = MockAppleMedications();
+      stored = [];
+      when(medications.isSupported).thenAnswer((_) async => true);
+      when(
+        () => mockJournalDb.latestQuantitativeByType('Medication.krill'),
+      ).thenAnswer((_) async => null);
+      when(
+        () => mockJournalDb.getQuantitativeByType(
+          type: any(named: 'type'),
+          rangeStart: any(named: 'rangeStart'),
+          rangeEnd: any(named: 'rangeEnd'),
+        ),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => mockPersistenceLogic.createQuantitativeEntry(any()),
+      ).thenAnswer((invocation) async {
+        stored.add(invocation.positionalArguments.single as QuantitativeData);
+        return null;
+      });
+      final base = createMobileHealthImport();
+      import = HealthImport(
+        persistenceLogic: base.persistenceLogic,
+        db: mockJournalDb,
+        health: mockHealthService,
+        deviceInfo: mockDeviceInfoPlugin,
+        medications: medications,
+      );
+    });
+
+    void stubTaken(List<AppleMedicationDose> doses) => when(
+      () => medications.taken('krill', any()),
+    ).thenAnswer((_) async => doses);
+
+    Future<void> refresh() => withClock(Clock.fixed(now), () async {
+      await import.fetchHealthDataDelta('Medication.krill');
+      await pumpEventQueue();
+    });
+
+    List<(DateTime, num)> days() => [
+      for (final day in stored) (day.dateFrom, day.value),
+    ];
+
+    test('are stored as one total a day, under the medicine alone', () async {
+      stubTaken([
+        (at: DateTime(2024, 3, 19, 8), quantity: 1),
+        (at: DateTime(2024, 3, 19, 20), quantity: 0.5),
+        (at: DateTime(2024, 3, 20, 8), quantity: 1),
+      ]);
+      await refresh();
+
+      expect(days(), [
+        (DateTime(2024, 3, 19), 1.5),
+        (DateTime(2024, 3, 20), 1),
+      ]);
+      expect({for (final day in stored) day.dataType}, {'Medication.krill'});
+    });
+
+    test('are read again for the week before the newest day, and a day whose '
+        'dose was taken back goes to zero', () async {
+      QuantitativeEntry day(DateTime at) => QuantitativeEntry(
+        meta: Metadata(
+          id: 'row-${at.day}',
+          createdAt: at,
+          updatedAt: at,
+          dateFrom: at,
+          dateTo: at,
+        ),
+        data: QuantitativeData.cumulativeQuantityData(
+          dateFrom: at,
+          dateTo: at,
+          value: 1,
+          dataType: 'Medication.krill',
+          unit: '',
+        ),
+      );
+      final newest = day(DateTime(2024, 3, 19));
+      when(
+        () => mockJournalDb.latestQuantitativeByType('Medication.krill'),
+      ).thenAnswer((_) async => newest);
+      when(
+        () => mockJournalDb.getQuantitativeByType(
+          type: 'Medication.krill',
+          rangeStart: DateTime(2024, 3, 12),
+          rangeEnd: now,
+        ),
+      ).thenAnswer((_) async => [day(DateTime(2024, 3, 18)), newest]);
+      stubTaken([(at: DateTime(2024, 3, 19, 8), quantity: 1)]);
+      await refresh();
+
+      verify(
+        () => medications.taken('krill', DateTime(2024, 3, 12)),
+      ).called(1);
+      expect(days(), [(DateTime(2024, 3, 18), 0), (DateTime(2024, 3, 19), 1)]);
+    });
+
+    test('are left as they are where the device shares none', () async {
+      when(medications.isSupported).thenAnswer((_) async => false);
+      await refresh();
+      verifyNever(() => medications.taken(any(), any()));
+      expect(stored, isEmpty);
     });
   });
 

@@ -61,6 +61,32 @@ extension _GoalAgentStrategyProposals on GoalAgentStrategy {
     await _accept(call, manager, 'Next step queued for the user to accept.');
   }
 
+  /// `propose_goal_habit` (ADR 0215). As for a check-off below, what cannot
+  /// be proposed is answered rather than rejected, and not kept.
+  Future<void> _handleHabit(
+    ToolCall call,
+    Map<String, dynamic> args,
+    ConversationManager manager,
+  ) async {
+    final ask = habitAsk;
+    if (ask == null) {
+      await _accept(
+        call,
+        manager,
+        'Nothing was proposed: habits cannot be proposed from here. Tell the '
+        'user so instead of implying one was added.',
+        kept: false,
+      );
+      return;
+    }
+    final (:answer, :proposed, :invalid) = await ask.propose(args);
+    if (invalid) {
+      await _reject(call: call, manager: manager, error: answer);
+    } else {
+      await _accept(call, manager, answer, kept: proposed);
+    }
+  }
+
   Future<void> _handleHabitDone(
     ToolCall call,
     Map<String, dynamic> args,

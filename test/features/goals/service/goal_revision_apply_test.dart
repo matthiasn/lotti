@@ -698,4 +698,87 @@ void main() {
       ),
     );
   });
+
+  group('applyGoalHabit', () {
+    const steps = GoalCriterion.metric(
+      criterionId: 'steps',
+      dataType: 'cumulative_step_count',
+      window: GoalWindow.rollingDays(count: 7),
+      aggregation: GoalAggregation.dailySumThenAverage,
+      target: 8000,
+    );
+
+    GoalCriterion added(GoalCriterion to, {int perWeek = 7}) =>
+        (applyGoalHabit(criteria: to, habitId: 'pr', perWeek: perWeek)!
+                as GoalRevisionApplied)
+            .criteria;
+
+    test('a goal with one criterion asks for both', () {
+      expect(
+        added(steps),
+        GoalCriterion.allOf(
+          criterionId: 'with-pr',
+          criteria: [steps, goalWeeklyHabit('pr', 7)],
+        ),
+      );
+    });
+
+    test('it joins a group that asks for all, and never becomes a way to '
+        'pass one that asks for any', () {
+      const all = GoalCriterion.allOf(criterionId: 'all', criteria: [steps]);
+      const any = GoalCriterion.anyOf(criterionId: 'any', criteria: [steps]);
+
+      expect(
+        added(all),
+        GoalCriterion.allOf(
+          criterionId: 'all',
+          criteria: [steps, goalWeeklyHabit('pr', 7)],
+        ),
+      );
+      expect(
+        added(any),
+        GoalCriterion.allOf(
+          criterionId: 'with-pr',
+          criteria: [any, goalWeeklyHabit('pr', 7)],
+        ),
+      );
+    });
+
+    test('a habit the goal has gets the new count, and the same count '
+        'changes nothing', () {
+      final once = added(steps, perWeek: 3);
+
+      expect(added(once), added(steps));
+      expect(applyGoalHabit(criteria: once, habitId: 'pr', perWeek: 3), isNull);
+      expect(applyGoalHabit(criteria: once, habitId: 'pr', perWeek: 0), isNull);
+    });
+
+    test('a habit counted by the month keeps its own rule', () {
+      const monthly = GoalCriterion.habit(
+        criterionId: 'pr',
+        habitId: 'pr',
+        window: GoalWindow.calendarMonth(),
+        targetCount: 10,
+      );
+
+      expect(
+        applyGoalHabit(criteria: monthly, habitId: 'pr', perWeek: 7),
+        isNull,
+      );
+    });
+
+    test('no count for a new habit, or a criterion this build cannot read, '
+        'is refused', () {
+      const unknown = GoalCriterion.unsupported(criterionId: 'later');
+
+      expect(
+        applyGoalHabit(criteria: steps, habitId: 'pr', perWeek: 0),
+        isA<GoalRevisionRejected>(),
+      );
+      expect(
+        applyGoalHabit(criteria: unknown, habitId: 'pr', perWeek: 7),
+        isA<GoalRevisionRejected>(),
+      );
+    });
+  });
 }

@@ -503,195 +503,217 @@ class _AgentReadCardState extends ConsumerState<_AgentReadCard> {
             ),
           );
 
-    return DecoratedBox(
-      key: const ValueKey('goal-agent-read-card'),
-      decoration: aiCardDecoration(context),
-      child: ClipRRect(
-        borderRadius: aiCardRadius(context),
-        // The goal's status down the card's leading side, in the colour its
-        // card wears in the Goals list — and by that list's rule: only a
-        // resolved health carries a verdict, and "no data" beside a standing
-        // read carries none.
-        child: DsLeadingBand(
-          bandKey: const ValueKey('goal-agent-read-status-band'),
-          color: switch (widget.healthAsync.hasValue
-              ? unifiedGoalStatusChip(
-                  widget.healthAsync.value?.trackStatus,
-                  hasStandingAssessment: true,
-                )
-              : null) {
-            final status? => unifiedGoalStatusColor(status, tokens.colors),
-            null => null,
-          },
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CompanionReportScaffold(
-                companion: companionEnabled
-                    ? (framing) => CompanionSpeaker(
-                        key: const ValueKey('goalAgentCompanion'),
-                        sourceId: sourceId,
-                        framing: framing,
-                        mood: pose.mood,
-                        holding: pose.gesture,
-                      )
-                    : null,
-                // Her bust, or her card-sized figure, is too small to watch her
-                // mouth: a tap stands her up large, reading this report.
-                // …in the goal's pose, as the bust that was tapped wears it.
-                onFigureTap: () => openCompanionStage(
-                  context,
-                  sourceId: sourceId,
-                  spokenText: spokenText,
-                  mood: pose.mood,
-                  holding: pose.gesture,
-                  cloudRoute: cloudRoute,
-                ),
-                // The same header as the task agent section: the badge (or her),
-                // the persona underneath, tap → internals. Titled for the coach.
-                header: (slot) => TldrHeader(
-                  title: messages.goalCoachTitle,
-                  agentName: widget.identity.displayName,
-                  onAgentTap: _openInternals,
-                  figure: slot.figure,
-                  onFigureTap: slot.onFigureTap,
-                  figureLabel: messages.aiCardCompanionOpenFullScreen,
-                  badge: slot.badge,
-                  trailing: canReadAloud
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: tokens.spacing.step3,
-                          children: [
-                            Flexible(child: meta),
-                            SummaryReadAloudButton(
-                              sourceId: sourceId,
-                              text: spokenText,
-                              cloudRoute: cloudRoute,
-                            ),
-                          ],
+    // Before the first report there is nothing to read: no card, until the
+    // coach writes, asks for a decision or could not.
+    final asks =
+        widget.canRefresh &&
+        (ref
+                .watch(selfTargetedSuggestionListProvider(widget.agentId))
+                .value
+                ?.open
+                .isNotEmpty ??
+            false);
+    if (!hasReadContent &&
+        !asks &&
+        !isRefreshing &&
+        updateFailure == null &&
+        !widget.healthAsync.hasError) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: EdgeInsets.only(top: tokens.spacing.cardItemSpacing),
+      child: DecoratedBox(
+        key: const ValueKey('goal-agent-read-card'),
+        decoration: aiCardDecoration(context),
+        child: ClipRRect(
+          borderRadius: aiCardRadius(context),
+          // The goal's status down the card's leading side, in the colour its
+          // card wears in the Goals list — and by that list's rule: only a
+          // resolved health carries a verdict, and "no data" beside a standing
+          // read carries none.
+          child: DsLeadingBand(
+            bandKey: const ValueKey('goal-agent-read-status-band'),
+            color: switch (widget.healthAsync.hasValue
+                ? unifiedGoalStatusChip(
+                    widget.healthAsync.value?.trackStatus,
+                    hasStandingAssessment: true,
+                  )
+                : null) {
+              final status? => unifiedGoalStatusColor(status, tokens.colors),
+              null => null,
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CompanionReportScaffold(
+                  companion: companionEnabled
+                      ? (framing) => CompanionSpeaker(
+                          key: const ValueKey('goalAgentCompanion'),
+                          sourceId: sourceId,
+                          framing: framing,
+                          mood: pose.mood,
+                          holding: pose.gesture,
                         )
-                      : meta,
-                ),
-                body: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: tokens.spacing.cardPadding,
+                      : null,
+                  // Her bust, or her card-sized figure, is too small to watch her
+                  // mouth: a tap stands her up large, reading this report.
+                  // …in the goal's pose, as the bust that was tapped wears it.
+                  onFigureTap: () => openCompanionStage(
+                    context,
+                    sourceId: sourceId,
+                    spokenText: spokenText,
+                    mood: pose.mood,
+                    holding: pose.gesture,
+                    cloudRoute: cloudRoute,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _GoalReportCard(
-                        report: report,
-                        fallback:
-                            oneLiner ??
-                            (widget.healthAsync.hasError
-                                ? messages.goalDetailHealthUnavailable
-                                : messages.goalDetailNoReport),
-                        fallbackMuted: oneLiner == null,
-                        expanded: _reportExpanded,
-                        onToggle: () =>
-                            setState(() => _reportExpanded = !_reportExpanded),
-                      ),
-                      if (updateFailure != null) ...[
-                        SizedBox(height: tokens.spacing.step3),
-                        Row(
-                          key: const ValueKey('goal-agent-update-failed'),
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              LottiIcons.error,
-                              size: tokens
-                                  .typography
-                                  .styles
-                                  .body
-                                  .bodySmall
-                                  .fontSize,
-                              color: tokens.colors.alert.error.ink,
-                            ),
-                            SizedBox(width: tokens.spacing.step1),
-                            Expanded(
-                              child: Text(
-                                switch (_failureReason(updateFailure)) {
-                                  '' => messages.goalDetailUpdateFailed,
-                                  final reason =>
-                                    messages.goalDetailUpdateFailedWithReason(
-                                      reason,
-                                    ),
-                                },
-                                style: tokens.typography.styles.others.caption
-                                    .copyWith(
-                                      color: tokens.colors.alert.error.ink,
-                                    ),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
+                  // The same header as the task agent section: the badge (or her),
+                  // the persona underneath, tap → internals. Titled for the coach.
+                  header: (slot) => TldrHeader(
+                    title: messages.goalCoachTitle,
+                    agentName: widget.identity.displayName,
+                    onAgentTap: _openInternals,
+                    figure: slot.figure,
+                    onFigureTap: slot.onFigureTap,
+                    figureLabel: messages.aiCardCompanionOpenFullScreen,
+                    badge: slot.badge,
+                    trailing: canReadAloud
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: tokens.spacing.step3,
+                            children: [
+                              Flexible(child: meta),
+                              SummaryReadAloudButton(
+                                sourceId: sourceId,
+                                text: spokenText,
+                                cloudRoute: cloudRoute,
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
+                            ],
+                          )
+                        : meta,
                   ),
-                ),
-                // The same reload affordances as the task agent section: freshness
-                // state, countdown, skip-once, Update now and the automatic-updates
-                // switch — the card's footer, on the summary's edge.
-                footer: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    tokens.spacing.cardPadding,
-                    widget.canRefresh ? tokens.spacing.step3 : 0,
-                    tokens.spacing.cardPadding,
-                    tokens.spacing.step3,
-                  ),
-                  child: widget.canRefresh
-                      ? AgentAutomationRow(
-                          compact: !isDesktopLayout(context),
-                          // "Updates on changes" restates the switch beside it:
-                          // automatic updates being ON *is* the promise. The
-                          // countdown, which says something the switch cannot,
-                          // still takes the slot whenever a run is pending.
-                          showsIdleScheduleLabel: false,
-                          automaticUpdatesEnabled: automaticUpdatesEnabled,
-                          automationBusy: _automationBusy,
-                          inferenceAvailable: true,
-                          isRunning: isRefreshing,
-                          // The agent-wide flag keeps the trigger busy while ANY
-                          // run holds the lock — a chat reply, a Phase A tick —
-                          // but only a report refresh replaces the read, so only
-                          // that one may call it out of date.
-                          isRefreshingReport: reportRefreshInFlight,
-                          showCountdown: showCountdown,
-                          nextWakeAt: nextWakeAt,
-                          hasReportContent: hasReadContent,
-                          isStale: widget.agentState?.isReportStale ?? false,
-                          onAutomaticUpdatesChanged: (enabled) =>
-                              unawaited(_updateAutomaticUpdates(enabled)),
-                          onRunNow: () => ref
-                              .read(goalHabitCompletionServiceProvider)
-                              .requestReportRefresh(widget.agentId),
-                          onSkipScheduledUpdate: () async {
-                            ref
-                                .read(goalAgentServiceProvider)
-                                .skipPendingReportRefresh(widget.agentId);
-                            setState(() => _cancelledManually = true);
-                            return true;
-                          },
-                          onCountdownExpired: () => ref.invalidate(
-                            agentStateProvider(widget.agentId),
+                  body: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: tokens.spacing.cardPadding,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _GoalReportCard(
+                          report: report,
+                          fallback:
+                              oneLiner ??
+                              (widget.healthAsync.hasError
+                                  ? messages.goalDetailHealthUnavailable
+                                  : messages.goalDetailNoReport),
+                          fallbackMuted: oneLiner == null,
+                          expanded: _reportExpanded,
+                          onToggle: () => setState(
+                            () => _reportExpanded = !_reportExpanded,
                           ),
-                        )
-                      : const SizedBox.shrink(),
+                        ),
+                        if (updateFailure != null) ...[
+                          SizedBox(height: tokens.spacing.step3),
+                          Row(
+                            key: const ValueKey('goal-agent-update-failed'),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                LottiIcons.error,
+                                size: tokens
+                                    .typography
+                                    .styles
+                                    .body
+                                    .bodySmall
+                                    .fontSize,
+                                color: tokens.colors.alert.error.ink,
+                              ),
+                              SizedBox(width: tokens.spacing.step1),
+                              Expanded(
+                                child: Text(
+                                  switch (_failureReason(updateFailure)) {
+                                    '' => messages.goalDetailUpdateFailed,
+                                    final reason =>
+                                      messages.goalDetailUpdateFailedWithReason(
+                                        reason,
+                                      ),
+                                  },
+                                  style: tokens.typography.styles.others.caption
+                                      .copyWith(
+                                        color: tokens.colors.alert.error.ink,
+                                      ),
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  // The same reload affordances as the task agent section: freshness
+                  // state, countdown, skip-once, Update now and the automatic-updates
+                  // switch — the card's footer, on the summary's edge.
+                  footer: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      tokens.spacing.cardPadding,
+                      widget.canRefresh ? tokens.spacing.step3 : 0,
+                      tokens.spacing.cardPadding,
+                      tokens.spacing.step3,
+                    ),
+                    child: widget.canRefresh
+                        ? AgentAutomationRow(
+                            compact: !isDesktopLayout(context),
+                            // "Updates on changes" restates the switch beside it:
+                            // automatic updates being ON *is* the promise. The
+                            // countdown, which says something the switch cannot,
+                            // still takes the slot whenever a run is pending.
+                            showsIdleScheduleLabel: false,
+                            automaticUpdatesEnabled: automaticUpdatesEnabled,
+                            automationBusy: _automationBusy,
+                            inferenceAvailable: true,
+                            isRunning: isRefreshing,
+                            // The agent-wide flag keeps the trigger busy while ANY
+                            // run holds the lock — a chat reply, a Phase A tick —
+                            // but only a report refresh replaces the read, so only
+                            // that one may call it out of date.
+                            isRefreshingReport: reportRefreshInFlight,
+                            showCountdown: showCountdown,
+                            nextWakeAt: nextWakeAt,
+                            hasReportContent: hasReadContent,
+                            isStale: widget.agentState?.isReportStale ?? false,
+                            onAutomaticUpdatesChanged: (enabled) =>
+                                unawaited(_updateAutomaticUpdates(enabled)),
+                            onRunNow: () => ref
+                                .read(goalHabitCompletionServiceProvider)
+                                .requestReportRefresh(widget.agentId),
+                            onSkipScheduledUpdate: () async {
+                              ref
+                                  .read(goalAgentServiceProvider)
+                                  .skipPendingReportRefresh(widget.agentId);
+                              setState(() => _cancelledManually = true);
+                              return true;
+                            },
+                            onCountdownExpired: () => ref.invalidate(
+                              agentStateProvider(widget.agentId),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ),
-              ),
-              // What the coach asks the user to decide — a habit check-off for
-              // a day they named (ADR 0201), a next step, a revision — in the
-              // task card's rows, under the read they come from; the history of
-              // what was decided shows with the full read, as on a task.
-              if (widget.canRefresh)
-                GoalSuggestionsBand(
-                  agentId: widget.agentId,
-                  showHistory: _reportExpanded,
-                ),
-            ],
+                // What the coach asks the user to decide — a habit check-off for
+                // a day they named (ADR 0201), a next step, a revision — in the
+                // task card's rows, under the read they come from; the history of
+                // what was decided shows with the full read, as on a task.
+                if (widget.canRefresh)
+                  GoalSuggestionsBand(
+                    agentId: widget.agentId,
+                    showHistory: _reportExpanded,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

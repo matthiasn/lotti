@@ -730,41 +730,13 @@ extension _GoalOutputPersistence on GoalAgentWorkflow {
         );
       }
 
-      // Habit check-offs for days the user named (ADR 0201): recorded only
-      // once the user accepts them. Not bound to the spec, as the next step
-      // is not: the habit and the day stand whatever the criteria become.
-      // Each was checked against the days this wake was shown, and is
-      // asked again here, as the next step is: a proposal for the day, or a
-      // refusal of one, may have synced in while the model ran.
-      final habitDone = await _habitProposalsStillOpen(
-        agentId,
-        strategy.habitDoneProposals,
+      await _persistHabitProposals(
+        strategy,
+        agentId: agentId,
+        threadId: threadId,
+        runKey: runKey,
+        now: now,
       );
-      if (habitDone.isNotEmpty) {
-        await _syncService.upsertEntity(
-          AgentDomainEntity.changeSet(
-            id: GoalAgentWorkflow._uuid.v4(),
-            agentId: agentId,
-            taskId: agentId,
-            threadId: threadId,
-            runKey: runKey,
-            status: ChangeSetStatus.pending,
-            items: buildDeferredChangeItems(
-              [
-                for (final proposal in habitDone)
-                  {
-                    'toolName': GoalAgentToolNames.proposeGoalHabitDone,
-                    'args': goalHabitDoneArgs(proposal),
-                  },
-              ],
-              (toolName, args) =>
-                  'Mark done: ${args['title']} on ${args['day']}',
-            ),
-            createdAt: now,
-            vectorClock: null,
-          ),
-        );
-      }
     });
     if (fenced) {
       logError(

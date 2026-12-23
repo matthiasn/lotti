@@ -96,6 +96,17 @@ String? localizedChangeSummary(
     _proposedDay(messages, args['day']),
   ),
 
+  'propose_goal_habit' => [
+    _string(args['title'], fallback: '?'),
+    ?switch (args['perWeek']) {
+      7 => messages.goalHabitEveryDay,
+      final int count => messages.goalSetupTimesPerWeek(count),
+      _ => null,
+    },
+    if (args['days'] case final List<dynamic> days when days.isNotEmpty)
+      messages.goalHabitDaysDone(days.length),
+  ].join(' · '),
+
   ProjectAgentToolNames.recommendNextSteps => _recommendNextSteps(
     messages,
     args,

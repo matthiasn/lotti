@@ -9,8 +9,7 @@ void main() {
 
   Future<void> open(
     WidgetTester tester, {
-    bool canReflect = true,
-    bool canLogToday = true,
+    Set<GoalCreateChoice>? offered,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -19,8 +18,7 @@ void main() {
             onPressed: () {
               final result = showGoalCreateMenu(
                 context: context,
-                canReflect: canReflect,
-                canLogToday: canLogToday,
+                offered: offered ?? GoalCreateChoice.values.toSet(),
               );
               chosen = () => result;
             },
@@ -41,14 +39,25 @@ void main() {
     await open(tester);
 
     expect(find.text('Add to this goal'), findsOneWidget);
-    expect(
-      tester.getTopLeft(row(GoalCreateChoice.logToday)).dy,
-      lessThan(tester.getTopLeft(row(GoalCreateChoice.reflectToday)).dy),
-    );
+    // What was done, then what the goal is made of.
+    final tops = [
+      for (final choice in GoalCreateChoice.values)
+        tester.getTopLeft(row(choice)).dy,
+    ];
+    expect(tops, [...tops]..sort());
     // Writing has its own button on the goal bar.
     expect(find.text('Write a check-in'), findsNothing);
-    expect(find.text('Log today'), findsOneWidget);
-    expect(find.text('Reflect on today'), findsOneWidget);
+    for (final title in [
+      'Log today',
+      'Earlier day',
+      'Reflect on today',
+      'Add next step',
+      'Add a promise',
+      'Write about this goal',
+      'Speak about this goal',
+    ]) {
+      expect(find.text(title), findsOneWidget);
+    }
   });
 
   for (final choice in GoalCreateChoice.values) {
@@ -57,6 +66,8 @@ void main() {
     ) async {
       await open(tester);
 
+      await tester.ensureVisible(row(choice));
+      await tester.pumpAndSettle();
       await tester.tap(row(choice));
       await tester.pumpAndSettle();
 
@@ -65,9 +76,9 @@ void main() {
     });
   }
 
-  testWidgets('a goal with no habit offers reflecting alone; dismissed, the '
+  testWidgets('offers only what the goal can take; dismissed, the '
       'menu chooses nothing', (tester) async {
-    await open(tester, canLogToday: false);
+    await open(tester, offered: {GoalCreateChoice.reflectToday});
 
     expect(row(GoalCreateChoice.logToday), findsNothing);
     expect(row(GoalCreateChoice.reflectToday), findsOneWidget);

@@ -97,7 +97,11 @@ class _HabitProgressRow extends StatefulWidget {
     this.successfulWeeks,
     this.scrollGroup,
     this.verdictsByDay = const {},
+    this.isNew = false,
   });
+
+  /// See [GoalProgressCard.isNew].
+  final bool isNew;
 
   final LinkedScrollGroup? scrollGroup;
   final Map<DateTime, DayVerdict> verdictsByDay;
@@ -156,7 +160,7 @@ class _HabitProgressRowState extends State<_HabitProgressRow> {
     // flattened by repetition. A habit that is AT its rate says nothing here:
     // the header already reads "On track", and the cryptic "at rate" beside
     // the reliability tail read as part of that figure.
-    final note = habit.deficit == 0 || habit.isMedicine
+    final note = habit.deficit == 0 || habit.isMedicine || widget.isNew
         ? null
         : context.messages.goalDaysToRecover(habit.deficit);
     // NO cadence line at all: the corner block now carries count, target AND

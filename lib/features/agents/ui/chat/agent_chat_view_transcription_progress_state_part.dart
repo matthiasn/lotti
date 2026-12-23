@@ -73,6 +73,7 @@ class AgentChatView extends ConsumerStatefulWidget {
     this.takeListenOnOpen,
     this.conversational = false,
     this.voiceFirst = false,
+    this.offersAutoSend = false,
     this.contentMaxWidth,
     this.replyBodyBuilder,
     this.threadOverlay,
@@ -101,6 +102,10 @@ class AgentChatView extends ConsumerStatefulWidget {
   /// out through [onSendSpoken] when given, so the host knows the turn was
   /// spoken.
   final bool voiceFirst;
+
+  /// Whether the switch that sends a dictated turn by itself
+  /// ([VoiceAutoSendToggle]) is offered under the field.
+  final bool offersAutoSend;
 
   /// The width of one reading column, centred, that the thread and the
   /// composer's controls share, so the field's edges line up with the
@@ -239,6 +244,7 @@ class _ChatComposer extends ConsumerWidget {
   const new({
     required this.controller,
     required this.review,
+    required this.offersAutoSend,
     required this.hintText,
     required this.isSending,
     required this.allowDraftWhileSending,
@@ -275,6 +281,7 @@ class _ChatComposer extends ConsumerWidget {
   final VoidCallback onSend;
   final VoidCallback? onStop;
   final VoidCallback onStartRecording;
+  final bool offersAutoSend;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -316,6 +323,7 @@ class _ChatComposer extends ConsumerWidget {
       children: [
         DictationReviewRows(review: review),
         field,
+        if (offersAutoSend) const VoiceAutoSendToggle(),
       ],
     );
     final maxWidth = contentMaxWidth;

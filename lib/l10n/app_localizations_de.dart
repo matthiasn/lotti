@@ -8316,10 +8316,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get goalCharterAdd => 'Über dieses Ziel schreiben';
 
   @override
-  String get goalCharterEmpty =>
-      'Sag deinem Coach, wofür dieses Ziel da ist und wie du gecoacht werden möchtest. Dein Coach liest das vor jeder Antwort.';
-
-  @override
   String get goalCharterHint =>
       'Wofür ist dieses Ziel da, was ist dir wichtig, und wie soll dein Coach mit dir arbeiten? Zum Beispiel: Stell mir jeden Morgen eine geführte Frage.';
 
@@ -9377,10 +9373,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get goalNextStepEmpty =>
-      'Noch kein nächster Schritt. Eine kleine Sache, die du diese Woche tun kannst, hält ein Ziel in Bewegung.';
-
-  @override
   String goalNextStepMoreOpen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9491,10 +9483,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get goalPromiseEdit => 'Versprechen ändern';
-
-  @override
-  String get goalPromiseEmpty =>
-      'Ein Versprechen ist das, was du tust, wenn es schwer wird. Es hält dich an den Tagen, an denen du lieber aufhören würdest.';
 
   @override
   String get goalPromiseKeep => 'Ich habe es heute gehalten';
@@ -9700,8 +9688,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get goalSetupByHand => 'Selbst ausfüllen';
 
   @override
-  String goalSetupCaption(int number, int total) {
-    return 'Neues Ziel. Frage $number von $total';
+  String goalSetupCaption(int number) {
+    return 'Neues Ziel. Frage $number';
   }
 
   @override
@@ -9749,20 +9737,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get goalSetupNotIncluded => 'Noch nicht dabei';
-
-  @override
-  String get goalSetupNotIncludedHelp =>
-      'Ich merke es mir, aber noch zählt es nirgends mit.';
-
-  @override
-  String get goalSetupNotSet => 'Nicht festgelegt';
-
-  @override
   String get goalSetupPartGoal => 'Ziel';
-
-  @override
-  String get goalSetupPartRoutine => 'Jede Woche';
 
   @override
   String get goalSetupPartsHint => 'Tippe auf einen Teil, um ihn zu ändern.';
@@ -9776,28 +9751,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get goalSetupQuestionBest => 'Was wäre das Beste daran?';
-
-  @override
-  String get goalSetupQuestionHard =>
-      'An manchen Tagen wird es schwer. Was tust du dann?';
-
-  @override
-  String get goalSetupQuestionHardHelp => 'Das wird dein Versprechen.';
-
-  @override
-  String get goalSetupQuestionStep =>
-      'Welchen kleinen Schritt kannst du diese Woche gehen?';
-
-  @override
   String get goalSetupQuestionWant => 'Was wünschst du dir für dieses Jahr?';
 
   @override
   String get goalSetupQuestionWantHelp =>
       'Sag oder schreib es so, wie du es guten Freunden erzählen würdest.';
-
-  @override
-  String get goalSetupRoutineName => 'Was du tust';
 
   @override
   String goalSetupSaved(String answer) {
@@ -9856,9 +9814,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get goalSetupWriteHere => 'Hier schreiben';
-
-  @override
-  String get goalSetupYouSaid => 'Hast du gesagt';
 
   @override
   String get goalsLoadFailed => 'Deine Ziele wurden nicht geladen.';
@@ -13780,11 +13735,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get projectsUnavailableCategory => 'Nicht verfügbare Kategorie';
 
   @override
-  String projectTimeTracked(String duration) {
-    return '$duration erfasst';
-  }
-
-  @override
   String get projectTargetDateLabel => 'Zieldatum';
 
   @override
@@ -13867,6 +13817,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get projectTimelineTitle => 'Zeitleiste';
+
+  @override
+  String projectTimeTracked(String duration) {
+    return '$duration erfasst';
+  }
 
   @override
   String get projectTitleLabel => 'Projekttitel';
@@ -19933,4 +19888,116 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Das Jahr im Weltraum braucht 3D-Grafik, die auf diesem Gerät nicht gestartet ist.';
+
+  @override
+  String get goalHabitAdd => 'Gewohnheit hinzufügen';
+
+  @override
+  String get goalHabitChecksOff => 'Wird abgehakt durch';
+
+  @override
+  String get goalHabitDays => 'Schon erledigte Tage';
+
+  @override
+  String goalHabitDaysDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage schon erledigt',
+      one: '1 Tag schon erledigt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalHabitDaysEarlier => 'Frühere Tage zeigen';
+
+  @override
+  String get goalHabitDaysHelp =>
+      'Tippe auf einen Tag, um ihn hinzuzufügen oder zu entfernen. Schon erfasste Tage bleiben, wie sie sind.';
+
+  @override
+  String goalHabitDaysSaid(String words) {
+    return 'Abgeleitet aus „$words“. Bitte prüf es.';
+  }
+
+  @override
+  String get goalHabitEveryDay => 'Jeden Tag';
+
+  @override
+  String get goalHabitExisting => 'Schon in deinen Gewohnheiten';
+
+  @override
+  String get goalHabitMakeNew => 'Neue Gewohnheit anlegen';
+
+  @override
+  String goalHabitMatchDone(int count) {
+    return 'An $count der letzten 28 Tage erledigt';
+  }
+
+  @override
+  String goalHabitMayBe(String name) {
+    return 'Vielleicht hast du sie schon: $name';
+  }
+
+  @override
+  String get goalHabitMayExist => 'Vielleicht hast du sie schon';
+
+  @override
+  String get goalHabitName => 'Was du machst';
+
+  @override
+  String get goalHabitPickSignals => 'Messgrößen wählen';
+
+  @override
+  String get goalHabitReview => 'Prüfen und ändern';
+
+  @override
+  String get goalHabitTitle => 'Gewohnheit';
+
+  @override
+  String get goalSetupAlsoRemember => 'Ich merke mir auch';
+
+  @override
+  String get goalSetupFinish => 'Das ist alles';
+
+  @override
+  String get goalSetupHabits => 'Das machst du';
+
+  @override
+  String get goalSetupMakeHabit => 'Zur Gewohnheit machen';
+
+  @override
+  String get goalSetupMeasurablesHelp =>
+      'Nur was du auswählst, wird gesendet, mit Name und Einheit. Deine erfassten Werte bleiben hier.';
+
+  @override
+  String get goalSetupNextThinking => 'Ich überlege mir die nächste Frage.';
+
+  @override
+  String get goalSetupShowMeasurables => 'Dem Coach meine Messgrößen zeigen';
+
+  @override
+  String get medicationChoose => 'In Apple Health auswählen';
+
+  @override
+  String get medicationDose => 'Übliche Tagesdosis';
+
+  @override
+  String get medicationFailed =>
+      'Die Medikamente konnten nicht gelesen werden. Bitte versuch es noch einmal.';
+
+  @override
+  String get medicationHelp =>
+      'Wähle die Medikamente für diese Gewohnheit und stell deine übliche Dosis ein. Sie wird abgehakt, sobald an dem Tag alle genommen wurden.';
+
+  @override
+  String get medicationNone =>
+      'Lotti sieht noch keine Medikamente. Wähle in Apple Health aus, welche es lesen darf.';
+
+  @override
+  String get medicationTitle => 'Medikamente aus Apple Health';
+
+  @override
+  String get voiceAutoSend => 'Senden, wenn ich fertig gesprochen habe';
 }

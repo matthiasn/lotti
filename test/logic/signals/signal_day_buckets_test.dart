@@ -74,6 +74,14 @@ void main() {
       expect(byDay, {day: 3});
     });
 
+    test('a medicine two devices stored a total of is not counted twice', () {
+      final byDay = bucketQuantitativeByDay([
+        dosesEntity(DateTime(2026, 8, 8), 1),
+        dosesEntity(DateTime(2026, 8, 8), 1),
+      ], 'Medication.krill');
+      expect(byDay, {day: 1});
+    });
+
     test('percentage types are scaled to whole percentages', () {
       expect(
         quantitativeDisplayMultiplier('HealthDataType.BODY_FAT_PERCENTAGE'),

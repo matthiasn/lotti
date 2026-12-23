@@ -212,6 +212,17 @@ Daily OS calls that service directly without depending on the agent recorder.
 The goal/relationship hosts retain ownership of sending and durable history;
 improvement conversations retain their own evolution workflow.
 
+# Sending when the user stops speaking
+
+A host that passes `offersAutoSend` (the goal chat) and the guided goal setup show
+*Send when I finish speaking* under the field (`VoiceAutoSendToggle`). The choice
+is one setting for all of them (`voice_auto_send`), off until someone turns it on,
+and kept on the device (`voiceAutoSendProvider`). With it on, the finished
+transcript of a take goes through the host's own send, once, since the recorder
+hands a transcript over once. A partial, failed or empty transcript is never sent.
+Words with a correction to decide on, and words finished while the last turn is
+still being answered, wait in the field. A tap on send works either way.
+
 # Recorder lifecycle
 
 ![Recorder lifecycle](diagrams/chat-input-and-reasoning-2.svg)
