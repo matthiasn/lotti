@@ -19725,6 +19725,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get timeTunnelModeMemory => 'Mémoire';
 
   @override
+  String get timeTunnelMonthBannerCta => 'Regarder en arrière';
+
+  @override
+  String timeTunnelMonthBannerHeadline(String month) {
+    return 'Ton mois de $month est prêt.';
+  }
+
+  @override
+  String timeTunnelMonthBannerSemanticLabel(String month) {
+    return 'Bannière sur ton mois de $month';
+  }
+
+  @override
   String get timeTunnelNextMemory => 'Souvenir suivant';
 
   @override

@@ -687,6 +687,32 @@ void main() {
     expect(summary('bare'), isNull);
   });
 
+  test('a month holds memories when something took place or was said in '
+      'it', () async {
+    Future<bool> holds(int month) => repository.holdsMemories(
+      DateTime(2026, month),
+      DateTime(2026, month + 1),
+    );
+    await save(_person('pebble'));
+    await save(_event('feast', DateTime(2026, 6, 30, 23)));
+    await save(
+      _event('off', DateTime(2026, 7, 4), status: EventStatus.cancelled),
+    );
+    await save(
+      _checkIn('call', 'pebble', DateTime(2026, 8, 15)).copyWith(
+        entryText: const EntryText(plainText: 'Pebble has a new sled.'),
+      ),
+    );
+    // Only ticked off, which says nothing.
+    await save(_checkIn('tick', 'pebble', DateTime(2026, 9, 15)));
+    expect(await holds(5), isFalse);
+    expect(await holds(6), isTrue);
+    // It was called off.
+    expect(await holds(7), isFalse);
+    expect(await holds(8), isTrue);
+    expect(await holds(9), isFalse);
+  });
+
   test('people carry how things are with them, as their agent keeps '
       'it', () async {
     await save(_person('pebble'));

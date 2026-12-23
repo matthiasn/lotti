@@ -373,6 +373,31 @@ class TimeTunnelRepository {
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
+  /// Whether the tunnel has a memory to show of the days from [from] up to
+  /// [to].
+  Future<bool> holdsMemories(DateTime from, DateTime to) async {
+    final events = await _entriesSince('JournalEvent', from);
+    if (events.whereType<JournalEvent>().any(
+      (event) =>
+          eventTookPlace(event) &&
+          !event.meta.dateFrom.isBefore(from) &&
+          event.meta.dateFrom.isBefore(to),
+    )) {
+      return true;
+    }
+    final (people, checkIns) = await (
+      _db.getRelationships(),
+      _entriesSince('CheckIn', from),
+    ).wait;
+    final said = await TunnelCheckInReader(db: _db, agents: _agents).read(
+      from: from,
+      to: to,
+      withPeople: checkIns.whereType<CheckInEntry>().toList(),
+      names: {for (final person in people) person.meta.id: person.data.title},
+    );
+    return said.isNotEmpty;
+  }
+
   /// Entries of [type] from [since] on, newest first, read page by page.
   Future<List<JournalEntity>> _entriesSince(String type, DateTime since) async {
     final showPrivate = _showPrivate();

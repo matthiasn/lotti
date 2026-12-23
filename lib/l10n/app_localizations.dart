@@ -32099,6 +32099,24 @@ abstract class AppLocalizations {
   /// **'Memory'**
   String get timeTunnelModeMemory;
 
+  /// Button on that banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Look back'**
+  String get timeTunnelMonthBannerCta;
+
+  /// Banner once a month is over; month is its name, such as November. It opens the time tunnel at the end of that month.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {month} is ready.'**
+  String timeTunnelMonthBannerHeadline(String month);
+
+  /// Accessibility label of that banner; month is the name of the month.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner about your {month}'**
+  String timeTunnelMonthBannerSemanticLabel(String month);
+
   /// No description provided for @timeTunnelNextMemory.
   ///
   /// In en, this message translates to:

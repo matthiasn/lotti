@@ -25,13 +25,16 @@ void main() {
     );
   });
 
-  test('new-model banners speak on exactly the surfaces goal banners do', () {
+  test('new-model and month banners speak on exactly the surfaces goal '
+      'banners do', () {
     for (final surface in NudgeBannerSurface.values) {
-      expect(
-        nudgeKindShowsOn(NudgeBannerKind.aiModels, surface),
-        nudgeKindShowsOn(NudgeBannerKind.goal, surface),
-        reason: '$surface',
-      );
+      for (final kind in [NudgeBannerKind.aiModels, NudgeBannerKind.month]) {
+        expect(
+          nudgeKindShowsOn(kind, surface),
+          nudgeKindShowsOn(NudgeBannerKind.goal, surface),
+          reason: '$kind on $surface',
+        );
+      }
     }
     expect(
       nudgeKindShowsOn(NudgeBannerKind.aiModels, NudgeBannerSurface.people),

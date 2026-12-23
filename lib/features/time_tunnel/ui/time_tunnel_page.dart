@@ -17,6 +17,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
@@ -40,7 +41,7 @@ import 'package:material_ui/material_ui.dart';
 /// whatever the app theme and fills any window.
 class TimeTunnelPage extends ConsumerStatefulWidget {
   const new({
-    this.view = (filter: null, eventId: null),
+    this.view = tunnelWholeYear,
     this.goTo,
     this.onClose,
     this.onShowAll,
@@ -49,7 +50,7 @@ class TimeTunnelPage extends ConsumerStatefulWidget {
   });
 
   /// What it is narrowed to, and the event it opens at.
-  final ({TunnelFilter? filter, String? eventId}) view;
+  final TunnelView view;
 
   /// Leads to the originals. Without it their cards have no way there.
   final TunnelGoTo? goTo;
@@ -131,6 +132,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   void initState() {
     super.initState();
     ref.read(tunnelYearControllerProvider.notifier).narrow(widget.view.filter);
+    _monthSeen();
     ref.listenManual(tunnelYearControllerProvider, (_, next) {
       final year = next.value;
       if (year == null || identical(year, _scene?.year)) return;
@@ -161,17 +163,29 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     _motion.addListener(_onMotion);
   }
 
+  /// Its banner has done its work, wherever the user came from.
+  void _monthSeen() {
+    if (widget.view.month case final month?) {
+      ref.read(tunnelMonthBannersProvider).opened(month).ignore();
+    }
+  }
+
   /// Whether the view asked for is still to be gone to, once its year is there.
   bool _arrives = true;
 
-  /// Goes to where the view starts: its event, the last week something came of
+  /// Goes to where the view starts: its event, the last day of its month, the
+  /// last week something came of
   /// a project or a category, and now for a person and for the whole year.
   void _arrive() {
-    final (:filter, :eventId) = widget.view;
+    final (:filter, :eventId, :month) = widget.view;
     final moments = _scene!.moments;
     if (moments.where((it) => it.moment.id == eventId).firstOrNull
         case final event?) {
       _motion.jumpTo(event);
+    } else if (month != null) {
+      _motion.jumpToWeek(
+        _scene!.year.weeksBack(DateTime(month.year, month.month + 1, 0, 12)),
+      );
     } else if (filter == null || filter.kind == TunnelFilterKind.person) {
       _motion.jumpTo(null);
     } else {
@@ -227,10 +241,13 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       final filter => [..._trail.takeWhile((it) => it != filter), filter],
     };
     // Narrowed or widened from here, the traveller stays at the same date. An
-    // event, and a view asked for elsewhere, is a place to go to.
+    // event, a month, and a view asked for elsewhere, is a place to go to.
     _arrives =
-        view.eventId != null || (view.filter != null && view.filter != _asked);
+        view.eventId != null ||
+        view.month != null ||
+        (view.filter != null && view.filter != _asked);
     _asked = null;
+    _monthSeen();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(tunnelYearControllerProvider.notifier).narrow(view.filter);
@@ -678,6 +695,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                       style: _style,
                       labels: labels,
                       mayJump: () => !_tookOver,
+                      month: widget.view.month,
                     ),
                   ),
                 ],

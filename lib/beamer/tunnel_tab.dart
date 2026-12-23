@@ -25,7 +25,7 @@ const _overTunnel = {
 class TunnelTab extends ConsumerStatefulWidget {
   const new({required this.view, super.key});
 
-  final ({TunnelFilter? filter, String? eventId}) view;
+  final TunnelView view;
 
   @override
   ConsumerState<TunnelTab> createState() => _TunnelTabState();

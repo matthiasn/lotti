@@ -74,6 +74,7 @@ import 'package:lotti/features/sync/repository/preference_resend.dart';
 import 'package:lotti/features/sync/sequence/sync_sequence_log_service.dart';
 import 'package:lotti/features/sync/state/matrix_service_provider.dart';
 import 'package:lotti/features/sync/sync_service.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -948,6 +949,7 @@ void main() {
         activeRelationshipNudgesProvider,
         activeEveningPlanNudgesProvider,
         activeAiModelWatchNudgesProvider,
+        activeTunnelMonthNudgesProvider,
       ]);
     });
 

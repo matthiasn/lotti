@@ -95,11 +95,13 @@ flowchart LR
     R["relationships:<br/>activeRelationshipNudgesProvider"]
     E["daily_os_next:<br/>activeEveningPlanNudgesProvider"]
     M["settings:<br/>activeAiModelWatchNudgesProvider"]
+    T["time_tunnel:<br/>activeTunnelMonthNudgesProvider"]
   end
   G --> REG
   R --> REG
   E --> REG
   M --> REG
+  T --> REG
   REG["nudgeBannerSourcesProvider<br/>(overridden in app_bootstrap)"] --> MERGE
   MERGE["activeNudgeBannersProvider<br/>merged, newest-first"] --> VIS
   VIS{"visibleNudgeBannerEntries<br/>surface · stale · snoozed ·<br/>dismissed-for-day · local suppression"}
@@ -116,9 +118,9 @@ that list simply never speaks**, which is what makes the registry testable: the
 default is empty, so headless containers need no override.
 
 A `NudgeBannerEntry` is the substrate's whole view of a tenant: the nudge, the
-subject's title (a goal title, a person's name, an AI provider's name), its
-`NudgeBannerKind` (`goal`, `relationship` or `aiModels`), and the route a tap
-opens. Nothing downstream knows the kind's domain.
+subject's title (a goal title, a person's name, an AI provider's name, the name
+of a month), its `NudgeBannerKind` (`goal`, `relationship`, `aiModels` or
+`month`), and the route a tap opens. Nothing downstream knows the kind's domain.
 
 The merge preserves a single source's order untouched and only re-sorts when
 more than one kind contributes — with goals and relationships both registered,
@@ -150,6 +152,9 @@ so neither source re-reads its rows on it:
   provider list — whose synced per-provider switch says which providers are
   watched at all — and writes its own rows — see
   [AI settings](ai/settings-ui.md#new-model-notices).
+- **A month that is over** watches the time tunnel's flag and the token of its
+  own owner id, and re-reads on resume and when the month turns — see
+  [Time tunnel](time_tunnel.md#a-month-that-is-over).
 
 Interaction writes notify nothing. The dock invalidates the sources itself
 (`invalidateNudgeBannerSources`), and the timed boundaries (stale, snoozed,
@@ -168,7 +173,7 @@ An entry is visible when **all** of these hold:
 
 | Gate | Rule |
 |------|------|
-| Surface | `nudgeKindShowsOn(kind, surface)` — goal and new-AI-model banners on Tasks / DailyOS / Habits, relationship banners everywhere including People. A `null` surface skips the gate, for subject-owned pages like a goal's detail page. |
+| Surface | `nudgeKindShowsOn(kind, surface)` — goal, new-AI-model and month banners on Tasks / DailyOS / Habits, relationship banners everywhere including People. A `null` surface skips the gate, for subject-owned pages like a goal's detail page. |
 | Staleness | `staleAt` is unset or still in the future. Stale copy never renders, even from retained data. |
 | Snooze | not inside a persisted quiet interval (`nudgeBannerIsSnoozed`). |
 | Day dismissal | not on the same **local calendar day** as `dismissedForDayAt` — component-based, so a DST day stays 23 or 25 hours. |
@@ -497,7 +502,8 @@ into it.
 - **The vocabulary is kind-agnostic, some copy is not.** The snooze and rating
   sheets read `nudgeBanner*` strings, which are deliberately kind-neutral. The
   semantic label is per kind (`goalBannerSemanticLabel`,
-  `relationshipBannerSemanticLabel`, `aiModelWatchBannerSemanticLabel`)
+  `relationshipBannerSemanticLabel`, `aiModelWatchBannerSemanticLabel`,
+  `timeTunnelMonthBannerSemanticLabel`)
   because it names the subject.
 - **The dock may mount on a surface with nothing to say.** It renders
   collapsed there: People shows only relationship banners, so it stays empty
@@ -517,10 +523,13 @@ into it.
   not an agent kind of its own: the "Plan tomorrow" `goalNudge` row owned by
   the Daily OS planner, shown as a goal-kind banner, whose tap opens
   tomorrow's planning chat.
-- [AI settings](ai/settings-ui.md#new-model-notices) — a fourth source, and
-  the only one with a kind but no entity variant of its own: a host-scoped
+- [AI settings](ai/settings-ui.md#new-model-notices) — a fourth source,
+  with a kind but no entity variant of its own: a host-scoped
   `goalNudge` row per watched provider with new models, shown as an
   `aiModels` banner whose tap opens that provider's settings page.
+- [Time tunnel](time_tunnel.md#a-month-that-is-over) — a fifth source, also a
+  kind over `goalNudge` rows: one row per month for all devices, shown as a
+  `month` banner whose tap opens the tunnel at the end of that month.
 - [Agents](agents/) — the runtime that writes these rows and the sync layer
   that replicates them.
 - [ADR 0060](../../docs/adr/0060-banner-dock-as-app-shell-structural-band.md) —

@@ -8,11 +8,13 @@ void main() {
       expect(tunnelViewOf(Uri.parse(tunnelFilterPath(filter))), (
         filter: filter,
         eventId: null,
+        month: null,
       ));
     }
     expect(tunnelViewOf(Uri.parse(tunnelEventPath('feast'))), (
       filter: null,
       eventId: 'feast',
+      month: null,
     ));
   });
 
@@ -25,9 +27,27 @@ void main() {
     expect(filters, hasLength(3));
   });
 
-  test('the tab itself, or a way in without an id, shows the whole year', () {
-    for (final route in [tunnelRootPath, '/tunnel?person=', '/tunnel?x=y']) {
-      expect(tunnelViewOf(Uri.parse(route)), (filter: null, eventId: null));
+  test('a way in at a month names it, whatever its number', () {
+    for (final month in [DateTime(2026, 11), DateTime(2027)]) {
+      expect(tunnelViewOf(Uri.parse(tunnelMonthPath(month))).month, month);
+    }
+    expect(tunnelMonthPath(DateTime(2027, 1, 20)), '/tunnel?month=2027-01');
+  });
+
+  test('the tab itself, or a way in that says nothing, shows the whole '
+      'year', () {
+    for (final route in [
+      tunnelRootPath,
+      '/tunnel?person=',
+      '/tunnel?x=y',
+      '/tunnel?month=2026-13',
+      '/tunnel?month=November',
+    ]) {
+      expect(tunnelViewOf(Uri.parse(route)), (
+        filter: null,
+        eventId: null,
+        month: null,
+      ));
     }
   });
 }

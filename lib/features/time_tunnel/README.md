@@ -26,6 +26,9 @@ its own once **Time tunnel** is on under Settings → Sections.
   back on.
 - **Ends a shared year in today.** *Our year* opens on how things are with that
   person, as their agent keeps it, and offers to plan the next meeting.
+- **Says when a month is ready.** Once a month is over, one banner invites to look
+  back on it, if it holds memories. It opens the tunnel on the last day of that
+  month, with the month marked on the year strip, and plays nothing by itself.
 - **Plays the year.** *Play my year* glides through it by itself in about three
   quarters of a minute. It stops at up to eight memories, spread over the
   year; everything else stays a point of light. It rests on the oldest and
@@ -137,6 +140,7 @@ lib/features/time_tunnel/
 ├── model/        the year as the screen needs it
 ├── logic/        depth, projection, threads, currents, cards, the ride, the builder
 ├── repository/   reads the year, the check-ins and the goal, saves a mark or a best moment
+├── service/      the banner of a month that is over
 ├── state/        the loaded year, travel through it, the Calm choice, the picked goal
 └── ui/           page, light painter, cards, photo, opened card, a check-in's words and voice,
     │             day panel, controls

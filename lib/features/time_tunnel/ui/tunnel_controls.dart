@@ -198,6 +198,7 @@ class TunnelYearStrip extends StatelessWidget {
     required this.style,
     required this.labels,
     this.mayJump = _always,
+    this.month,
     super.key,
   });
 
@@ -210,6 +211,9 @@ class TunnelYearStrip extends StatelessWidget {
   final bool Function() mayJump;
 
   static bool _always() => true;
+
+  /// The month the visit is about: it is marked.
+  final DateTime? month;
 
   @override
   Widget build(BuildContext context) {
@@ -257,6 +261,7 @@ class TunnelYearStrip extends StatelessWidget {
                 labels: labels,
                 barsHeight: tokens.spacing.step8,
                 labelGap: tokens.spacing.step2,
+                month: month,
               ),
             ),
           ),
@@ -278,6 +283,7 @@ class TunnelYearStripPainter extends CustomPainter {
     required this.labels,
     required this.barsHeight,
     required this.labelGap,
+    this.month,
   }) : super(repaint: motion);
 
   final TunnelScene scene;
@@ -286,6 +292,7 @@ class TunnelYearStripPainter extends CustomPainter {
   final TunnelLabels labels;
   final double barsHeight;
   final double labelGap;
+  final DateTime? month;
 
   /// How far from the playhead its light falls, as a share of the strip, and
   /// how much of a colour is gone beyond.
@@ -305,6 +312,27 @@ class TunnelYearStripPainter extends CustomPainter {
     final weeks = scene.year.weeks;
     final lit = scene.year.litWeeks;
     final paint = Paint();
+    if (month case final month?) {
+      double edge(DateTime at) => xOf(
+        depths.zOf(
+          scene.year.weeksBack(at).clamp(0.0, weeks.length.toDouble()),
+        ),
+      );
+      final left = edge(month);
+      final right = edge(DateTime(month.year, month.month + 1));
+      if (right > left) {
+        canvas.drawRRect(
+          RRect.fromLTRBR(
+            left,
+            -labelGap,
+            right,
+            barsHeight,
+            Radius.circular(labelGap),
+          ),
+          paint..color = style.light.withValues(alpha: 0.2),
+        );
+      }
+    }
     Color colorOf(TunnelCurrent? category) => category == null
         ? style.light.withValues(alpha: 0.4)
         : style.lifted(category.color, 0.12);
@@ -415,6 +443,7 @@ class TunnelYearStripPainter extends CustomPainter {
       oldDelegate.scene != scene ||
       oldDelegate.style != style ||
       oldDelegate.labels != labels ||
+      oldDelegate.month != month ||
       oldDelegate.motion != motion;
 }
 

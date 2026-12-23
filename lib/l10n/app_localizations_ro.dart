@@ -19800,6 +19800,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelModeMemory => 'Memorie';
 
   @override
+  String get timeTunnelMonthBannerCta => 'Priviți înapoi';
+
+  @override
+  String timeTunnelMonthBannerHeadline(String month) {
+    return 'Luna dumneavoastră $month este gata.';
+  }
+
+  @override
+  String timeTunnelMonthBannerSemanticLabel(String month) {
+    return 'Banner despre luna dumneavoastră $month';
+  }
+
+  @override
   String get timeTunnelNextMemory => 'Amintirea următoare';
 
   @override
