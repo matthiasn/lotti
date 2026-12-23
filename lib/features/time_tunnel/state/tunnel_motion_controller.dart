@@ -301,15 +301,22 @@ class TunnelMotionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Flies through the whole year to its oldest memory, slowing down for the
-  /// ones that mattered most. [onEnd] runs when it gets there, not when the
-  /// traveller takes over; the ride then rests there until something else
-  /// moves the camera.
+  /// Flies through the year from here to its oldest memory, slowing down for
+  /// the ones that mattered most; from now when the oldest is where it stands.
+  /// [onEnd] runs when it gets there, not when the traveller takes over; the
+  /// ride then rests there until something else moves the camera.
   void play({required VoidCallback onEnd}) {
     final limit = _target.zOf(maxTau);
-    final stops = tunnelRideStops(_moments, _target, limit: limit);
-    if (stops.isEmpty) return;
+    final all = tunnelRideStops(_moments, _target, limit: limit);
+    if (all.isEmpty) return;
     _halt();
+    // From here on, or once more from now when the oldest is behind.
+    final ahead = [
+      for (final placed in all)
+        if (_isAhead(placed, _target, limit)) placed,
+    ];
+    if (ahead.isEmpty) _tau = 0;
+    final stops = ahead.isEmpty ? all : ahead;
     _stops = {for (final placed in stops) placed.moment.id};
     _onRideEnd = onEnd;
     _ride = TunnelRide.throughYear(
@@ -341,14 +348,16 @@ class TunnelMotionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether [placed] is further back than the traveller, not right here.
+  bool _isAhead(TunnelPlacedMoment placed, TunnelDepths depths, double limit) =>
+      placed.depthIn(depths).clamp(0.0, limit) > depths.zOf(_tau) + 0.05;
+
   /// The next memory further back that [play] would stop at. Null past the
   /// last one.
   TunnelPlacedMoment? get nextStop {
     final limit = _depths.zOf(maxTau);
     for (final placed in tunnelRideStops(_moments, _depths, limit: limit)) {
-      if (placed.depthIn(_depths).clamp(0.0, limit) > cameraZ + 0.05) {
-        return placed;
-      }
+      if (_isAhead(placed, _depths, limit)) return placed;
     }
     return null;
   }

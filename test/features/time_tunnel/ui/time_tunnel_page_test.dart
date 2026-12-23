@@ -1065,7 +1065,7 @@ void main() {
       'the controls out of the way', (tester) async {
     await pump(tester);
     expect(controls(tester), 1);
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     await tester.pump();
     final motion = layer(tester).motion;
     expect(motion.isRiding, isTrue);
@@ -1104,13 +1104,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('This week'), findsOneWidget);
     expect(controls(tester), 1);
-    expect(find.text('Play my year').hitTestable(), findsOneWidget);
+    expect(find.bySemanticsLabel('Play my year').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a touch while the end of the ride fades keeps the traveller '
       'there', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     await tester.pump();
     final motion = layer(tester).motion;
     // The veil is the only thing that runs once the oldest is reached.
@@ -1129,7 +1129,7 @@ void main() {
     expect(motion.isRiding, isFalse);
     expect(motion.tau, closeTo(end, 1e-6));
     expect(controls(tester), 1);
-    expect(find.text('Back to today').hitTestable(), findsOneWidget);
+    expect(find.text('Today').hitTestable(), findsOneWidget);
     final veil = tester.widget<FadeTransition>(
       find.byWidgetPredicate(
         (widget) => widget is FadeTransition && widget.child is ColoredBox,
@@ -1152,7 +1152,7 @@ void main() {
       () => tester.sendKeyEvent(LogicalKeyboardKey.arrowUp),
     ]) {
       await pump(tester);
-      await tester.tap(find.text('Play my year'));
+      await tester.tap(find.bySemanticsLabel('Play my year'));
       await fly(tester, 6);
       final motion = layer(tester).motion;
       expect(motion.isRiding, isTrue);
@@ -1167,12 +1167,64 @@ void main() {
       expect(controls(tester), 1);
       expect(find.byType(TunnelOpenedCard), findsNothing);
 
-      await tester.tap(find.text('Back to today'));
+      await tester.tap(find.text('Today'));
       await tester.pumpAndSettle();
       expect(find.text('This week'), findsOneWidget);
-      expect(find.text('Back to today'), findsNothing);
+      expect(find.text('Today').hitTestable(), findsNothing);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('the touch that stops a ride does nothing else, and play goes on '
+      'from there', (tester) async {
+    await pump(tester);
+    final play = find.byKey(const ValueKey('timeTunnelPlay'));
+    final motion = layer(tester).motion;
+    for (final touched in [
+      () => tester.getCenter(play),
+      () => tester.getRect(find.byType(TunnelYearStrip)).centerLeft,
+      () => tester.getCenter(find.byKey(const ValueKey('timeTunnelShowDay'))),
+    ]) {
+      final from = motion.tau;
+      await tester.tap(play);
+      await fly(tester, 6);
+      expect(motion.isRiding, isTrue);
+      final at = motion.cameraZ;
+      expect(motion.tau, greaterThan(from));
+
+      await tester.tapAt(touched());
+      await tester.pumpAndSettle();
+      expect(motion.isRiding, isFalse);
+      expect(motion.cameraZ, closeTo(at, 0.7));
+      expect(
+        tester.widget<TunnelDayPanel>(find.byType(TunnelDayPanel)).detail,
+        TunnelDayDetail.line,
+      );
+    }
+    // The next touch of the strip is one again.
+    await tester.tapAt(
+      tester.getRect(find.byType(TunnelYearStrip)).centerRight -
+          const Offset(1, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(motion.tau, lessThan(1));
+  });
+
+  testWidgets('played at the oldest memory, the year starts over from today '
+      'through the dark', (tester) async {
+    await pump(tester);
+    final motion = layer(tester).motion..jumpToFraction(0);
+    await tester.pumpAndSettle();
+    expect(motion.nextStop, isNull);
+    await tester.tap(find.bySemanticsLabel('Play my year'));
+    await tester.pump(const Duration(milliseconds: 50));
+    // Not a jump in plain sight.
+    expect(motion.tau, greaterThan(40));
+    await fly(tester, 4);
+    expect(motion.isRiding, isTrue);
+    expect(motion.tau, lessThan(20));
+    await tester.tapAt(const Offset(195, 60));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('opening a memory stops the travel under it', (tester) async {
@@ -1189,7 +1241,7 @@ void main() {
     await pump(tester);
     final motion = layer(tester).motion;
     expect(motion.calm, isFalse);
-    await tester.tap(find.text('Calm'));
+    await tester.tap(find.bySemanticsLabel('Calm'));
     await tester.pumpAndSettle();
     expect(motion.calm, isTrue);
     expect(motion.sway, 0);
@@ -1216,17 +1268,17 @@ void main() {
           ),
     );
     // No flight, so nothing to calm either.
-    expect(find.text('Calm'), findsNothing);
+    expect(find.bySemanticsLabel('Calm'), findsNothing);
     final motion = layer(tester).motion;
 
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Next memory'));
     await tester.pumpAndSettle();
     expect(motion.isRiding, isFalse);
     final places = [motion.tau];
     expect(places.single, greaterThan(0));
 
-    while (find.text('Next memory').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Next memory'));
+    while (find.bySemanticsLabel('Next memory').evaluate().isNotEmpty) {
+      await tester.tap(find.bySemanticsLabel('Next memory'));
       await tester.pumpAndSettle();
       expect(motion.tau, greaterThan(places.last));
       places.add(motion.tau);
@@ -1235,7 +1287,7 @@ void main() {
     expect(spoken, hasLength(places.length));
     expect(spoken.first, 'The far shelf at sunrise, Nov 5');
 
-    await tester.tap(find.text('Back to today'));
+    await tester.tap(find.text('Today'));
     await tester.pumpAndSettle();
     expect(motion.tau, 0);
   });
@@ -1258,7 +1310,7 @@ void main() {
   testWidgets('holding on to a memory that flies by stops the ride and does '
       'not hide it', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     await fly(tester, 3);
     expect(layer(tester).motion.isRiding, isTrue);
     final card = find.byType(TunnelCard).hitTestable().first;
@@ -1350,20 +1402,20 @@ void main() {
         child: tunnel(),
       ),
     );
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     await fly(tester, 3);
     expect(controls(tester), 0);
     spoken.value = true;
     await tester.pumpAndSettle();
     expect(layer(tester).motion.isRiding, isFalse);
     expect(controls(tester), 1);
-    expect(find.text('Next memory'), findsOneWidget);
+    expect(find.bySemanticsLabel('Next memory'), findsOneWidget);
   });
 
   testWidgets('after a touch has ended a ride, the screen reader action still '
       'keeps a memory quiet', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     await fly(tester, 3);
     await tester.tapAt(const Offset(195, 60));
     await tester.pumpAndSettle();

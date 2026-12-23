@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -81,6 +82,11 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     vsync: this,
     value: 1,
     duration: MotionDurations.medium4,
+  );
+
+  /// What stays for a ride, dimmed: the strip, and the pause.
+  late final Animation<double> _riding = _controls.drive(
+    Tween(begin: 0.35, end: 1),
   );
 
   /// The dark between two places: how the year is left, and how it is walked
@@ -263,6 +269,13 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   }
 
   bool get _stepwise => _reduceMotion || _spoken;
+
+  /// Flies on from here, or once more from today when the oldest is reached.
+  Future<void> _play() async {
+    if (_tookOver) return;
+    if (_motion.nextStop == null) await _stepTo(null);
+    if (mounted) _motion.play(onEnd: _endRide);
+  }
 
   void _endRide() {
     _rideEnding = true;
@@ -457,7 +470,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
           _tookOver = _motion.isRiding;
           _motion.stopRide();
         },
-        onPointerUp: (_) => _tookOver = false,
+        // What the touch would still press hears of it after this, and is to
+        // know that it only took over.
+        onPointerUp: (_) => scheduleMicrotask(() => _tookOver = false),
         onPointerCancel: (_) => _tookOver = false,
         child: Stack(
           children: [
@@ -571,54 +586,54 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // The day takes their place while it is open.
+                  // The day takes the place of the controls while it is open.
                   if (_day == TunnelDayDetail.line)
                     _fading(
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          TunnelHint(motion: _motion),
-                          SizedBox(height: tokens.spacing.step3),
-                          TunnelActions(
-                            leading: _filterChip(context),
-                            motion: _motion,
-                            stepwise: _stepwise,
-                            onPlay: () => _motion.play(onEnd: _endRide),
-                            onNext: () => _stepTo(_motion.nextStop),
-                            onHome: () => _stepTo(null),
-                            onCalm: ref
-                                .read(tunnelCalmProvider.notifier)
-                                .toggle,
-                          ),
-                        ],
-                      ),
+                      switch (_filterChip(context)) {
+                        final scope? => Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: scope,
+                        ),
+                        null => TunnelHint(motion: _motion),
+                      },
                     ),
-                  FadeTransition(
+                  TunnelDayPanel(
                     // Kept while its neighbours come and go, so it can grow.
                     key: const ValueKey('timeTunnelDay'),
-                    // Open it stays, also while the chart is dragged.
-                    opacity: _day == TunnelDayDetail.line
-                        ? _words
-                        : kAlwaysCompleteAnimation,
-                    child: TunnelDayPanel(
-                      scene: scene,
-                      motion: _motion,
-                      detail: _day,
-                      onDetail: _showDay,
-                      fullHeight: fullHeight,
-                      onOpenMoment: _open,
-                      goTo: widget.goTo ?? (_) => null,
+                    scene: scene,
+                    motion: _motion,
+                    detail: _day,
+                    onDetail: _showDay,
+                    fullHeight: fullHeight,
+                    onOpenMoment: _open,
+                    goTo: widget.goTo ?? (_) => null,
+                    lineIn: (line) => Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: tokens.spacing.step3,
+                      ),
+                      child: TunnelActions(
+                        motion: _motion,
+                        stepwise: _stepwise,
+                        onPlay: _play,
+                        onNext: () => _stepTo(_motion.nextStop),
+                        onHome: () => _stepTo(null),
+                        onCalm: ref.read(tunnelCalmProvider.notifier).toggle,
+                        legend: line,
+                        playOpacity: _riding,
+                        around: _fading,
+                      ),
                     ),
                   ),
                   if (_day != TunnelDayDetail.line)
                     SizedBox(height: tokens.spacing.step4),
                   FadeTransition(
-                    opacity: _controls.drive(Tween(begin: 0.35, end: 1)),
+                    opacity: _riding,
                     child: TunnelYearStrip(
                       scene: scene,
                       motion: _motion,
                       style: _style,
                       labels: labels,
+                      mayJump: () => !_tookOver,
                     ),
                   ),
                 ],

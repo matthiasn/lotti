@@ -210,7 +210,7 @@ everything again keeps the date in focus.
 | Cue and full text | `oneLiner` and `tldr` of the current report of the entry's event or project agent |
 | Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
 | Colour of the walls | The date in focus alone: `TunnelStyle.season` blends the four `TunnelSceneHues.seasons` |
-| Bar of a week on the year strip | `TunnelScene.weekTimes`: `TunnelYear.daySeconds` added up per category, in the order of the threads (busiest of the year at the bottom), so bars compare. The seconds come from `bucketize`, as in the time analysis: parallel timers in one category count once. Time in no category, or in one that does not show, is neutral. A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
+| Bar of a week on the year strip | Full colour at the playhead, dimmer away from it. `TunnelScene.weekTimes`: `TunnelYear.daySeconds` added up per category, in the order of the threads (busiest of the year at the bottom), so bars compare. The seconds come from `bucketize`, as in the time analysis: parallel timers in one category count once. Time in no category, or in one that does not show, is neutral. A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
 | The day in focus above it | `TunnelDayPanel`, for `TunnelYear.dayAt(tau)`: `line`, `summary` (at most 0.2 of the height) or `full`. Times come from the loaded year; what they were tracked on is read per day by `tunnelDayEntriesProvider` after a short wait, so days only passed are not read. An entry goes to the task that gives it its category: the newest one that has any. What was done on a task comes from `dayTaskNotesProvider` ([Task lines of a day](daily_os_next/task-lines.md)) |
 | Scene warmth | The goal picked for the scene (`tunnelGoalProvider`), daily `cumulative_step_count` entries to begin with. See [The light of a goal](#the-light-of-a-goal) |
 | Colour | A project or trip takes its category colour; a person takes `PersonaAccentHues.forId` |
@@ -340,7 +340,7 @@ streaks. In fast manual travel the same holds for all but the memory a flick
 lands on. The others ease back in once it is over.
 
 The ride ends on the oldest memory and rests there. The page then fades to dark
-and jumps to now; *Back to today* does the same.
+and jumps to now; *Today* does the same.
 
 ![Travel](diagrams/time_tunnel-3.svg)
 
@@ -353,9 +353,9 @@ stateDiagram-v2
   Resting --> Gliding: flick
   Gliding --> Resting: on a memory
   Gliding --> Resting: touch
-  Resting --> Riding: Play my year
+  Resting --> Riding: play, from here on
   Riding --> Fading: rests on the oldest
-  Resting --> Fading: Back to today
+  Resting --> Fading: Today
   Fading --> Resting: at now
   Riding --> Gliding: touch or key
 ```
@@ -363,11 +363,24 @@ stateDiagram-v2
 </details>
 
 A ride that is taken over ends where it is, or glides to a memory right beside
-it.
+it. `play` goes on from there: only the stops further back are left. With none
+left it starts over from now, through the dark.
+
+**The touch that takes over does only that.** `_tookOver` is on from the pointer
+going down in a ride until just after it is up, because whatever lies under it
+hears of the tap last. The cards, the year strip (`mayJump`) and the pause
+button ask it, so a press on *Pause* does not set off again at once.
+
+**One row of controls** (`TunnelActions`) lies on the year strip, as wide as it.
+Play, calm, the legend and *Today* each keep their place in every state;
+*Today* is hidden at now, not taken out. The line above has either the
+narrowed view's chip or the hint, never both. For a ride only play stays, as the
+pause, dimmed like the strip. The legend names one category where two do not
+fit.
 
 **Words leave while travel is fast.** `isFast` goes on above one speed and off
 below a lower one, so words do not flicker. The page fades the words on photos
-and the line of tracked time with it. The controls, and the names and months
+and the line of tracked time with it. The other controls, and the names and months
 on the light, stay away for the whole of a ride. A hidden control takes no taps but stays in the semantics tree.
 
 **Calm** (`tunnelCalmProvider`, stored on the device) lowers the flick cap,
@@ -390,7 +403,7 @@ stays where it is until the traveller leaves it.
 
 With reduced motion the release velocity is dropped and a mode switch applies
 at once. With reduced motion or a screen reader the page does not fly:
-*Play my year* and *Next memory* go to `nextStop` behind a dark veil, and the
+the play button is *Next memory* and goes to `nextStop` behind a dark veil, and the
 memory is announced. The stops are the ones of the ride.
 
 # What is painted and what is a widget

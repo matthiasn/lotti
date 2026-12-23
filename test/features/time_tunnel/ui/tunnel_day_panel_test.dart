@@ -191,6 +191,12 @@ void main() {
       expect(texts(tester), ['Kitchen', 'Colony']);
     });
 
+    testWidgets('names only the largest where two do not fit', (tester) async {
+      await pump(tester, TunnelDayDetail.line, width: 140);
+      expect(texts(tester), ['Kitchen']);
+      expect(dots(tester), [_pink]);
+    });
+
     testWidgets('asks for the summary when tapped, and says so', (
       tester,
     ) async {

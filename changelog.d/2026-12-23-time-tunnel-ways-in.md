@@ -12,3 +12,7 @@
   Settings → Sections. If you had it on before, it stays on.
 - **Coming back from an event, project or check-in returns you to the same spot**
   in the time tunnel instead of starting over.
+- **The time tunnel's controls are one calm row on the year strip**, each always
+  in the same place. Play goes on from where you are, not only from today, and
+  the touch that stops it does nothing else. The strip is brightest where you
+  are, with a handle to drag.

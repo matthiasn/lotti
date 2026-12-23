@@ -37,6 +37,7 @@ class TunnelDayPanel extends StatelessWidget {
     required this.fullHeight,
     required this.onOpenMoment,
     required this.goTo,
+    this.lineIn = _alone,
     super.key,
   });
 
@@ -52,13 +53,19 @@ class TunnelDayPanel extends StatelessWidget {
   /// Leaves for the page at a path; null when there is no way there.
   final VoidCallback? Function(String path) goTo;
 
+  /// The row [TunnelDayDetail.line] is a part of. It has no line in a year
+  /// without any tracked time.
+  final Widget Function(Widget? line) lineIn;
+
+  static Widget _alone(Widget? line) => line ?? const SizedBox.shrink();
+
   /// The most of the screen the summary takes.
   static const double _summaryShare = 0.2;
 
   @override
   Widget build(BuildContext context) {
     // A year without any tracked time has nothing to add to its events.
-    if (scene.year.daySeconds.isEmpty) return const SizedBox.shrink();
+    if (scene.year.daySeconds.isEmpty) return lineIn(null);
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final panel = ListenableBuilder(
       listenable: motion,
@@ -66,9 +73,11 @@ class TunnelDayPanel extends StatelessWidget {
         final day = scene.year.dayAt(motion.tau);
         final times = scene.timeOn(day);
         if (detail == TunnelDayDetail.line) {
-          return _DayLine(
-            times: times,
-            onTap: () => onDetail(TunnelDayDetail.summary),
+          return lineIn(
+            _DayLine(
+              times: times,
+              onTap: () => onDetail(TunnelDayDetail.summary),
+            ),
           );
         }
         final full = detail == TunnelDayDetail.full;
@@ -118,8 +127,11 @@ class _DayLine extends StatelessWidget {
   final List<TunnelTime> times;
   final VoidCallback onTap;
 
-  /// More names than this do not fit on one line of a phone.
-  static const int _most = 2;
+  /// How many names there is room for beside the other controls. One that can
+  /// be read says more than two that cannot.
+  static int _most(BuildContext context, double width) =>
+      width < MediaQuery.textScalerOf(context).scale(_twoNames) ? 1 : 2;
+  static const double _twoNames = 160;
 
   @override
   Widget build(BuildContext context) {
@@ -139,40 +151,44 @@ class _DayLine extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(
               vertical: tokens.spacing.step4,
-              horizontal: tokens.spacing.step4,
+              horizontal: tokens.spacing.step3,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (times.isEmpty)
-                  Flexible(
-                    child: Text(
-                      context.messages.timeTunnelNothingTracked,
-                      style: style.copyWith(
-                        color: tokens.colors.text.mediumEmphasis,
+            child: LayoutBuilder(
+              builder: (context, constraints) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (times.isEmpty)
+                    Flexible(
+                      child: Text(
+                        context.messages.timeTunnelNothingTracked,
+                        style: style.copyWith(
+                          color: tokens.colors.text.mediumEmphasis,
+                        ),
                       ),
                     ),
-                  ),
-                for (final time in times.take(_most)) ...[
-                  _Dot(category: time.category),
-                  SizedBox(width: tokens.spacing.step2),
-                  Flexible(
-                    child: Text(
-                      _nameOf(context, time),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: style,
+                  for (final time in times.take(
+                    _most(context, constraints.maxWidth),
+                  )) ...[
+                    _Dot(category: time.category),
+                    SizedBox(width: tokens.spacing.step2),
+                    Flexible(
+                      child: Text(
+                        _nameOf(context, time),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: style,
+                      ),
                     ),
+                    SizedBox(width: tokens.spacing.step4),
+                  ],
+                  if (times.isEmpty) SizedBox(width: tokens.spacing.step4),
+                  Icon(
+                    LottiIcons.more,
+                    size: tokens.typography.lineHeight.caption,
+                    color: tokens.colors.text.highEmphasis,
                   ),
-                  SizedBox(width: tokens.spacing.step4),
                 ],
-                if (times.isEmpty) SizedBox(width: tokens.spacing.step4),
-                Icon(
-                  LottiIcons.more,
-                  size: tokens.typography.lineHeight.caption,
-                  color: tokens.colors.text.highEmphasis,
-                ),
-              ],
+              ),
             ),
           ),
         ),

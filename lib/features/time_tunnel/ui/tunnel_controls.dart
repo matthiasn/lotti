@@ -2,9 +2,10 @@ import 'dart:math' as math;
 
 import 'package:intl/intl.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/logic/goal_aggregate_rounding.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -189,6 +190,7 @@ class TunnelYearStrip extends StatelessWidget {
     required this.motion,
     required this.style,
     required this.labels,
+    this.mayJump = _always,
     super.key,
   });
 
@@ -197,14 +199,22 @@ class TunnelYearStrip extends StatelessWidget {
   final TunnelStyle style;
   final TunnelLabels labels;
 
+  /// Whether a touch on it jumps. The one that stops a ride does not.
+  final bool Function() mayJump;
+
+  static bool _always() => true;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final locale = Localizations.localeOf(context).toString();
     return LayoutBuilder(
       builder: (context, constraints) {
-        void jump(Offset local) =>
-            motion.jumpToFraction(local.dx / constraints.maxWidth);
+        void jump(Offset local) {
+          if (!mayJump()) return;
+          motion.jumpToFraction(local.dx / constraints.maxWidth);
+        }
+
         return ListenableBuilder(
           listenable: motion,
           builder: (context, child) {
@@ -266,6 +276,14 @@ class TunnelYearStripPainter extends CustomPainter {
   final double barsHeight;
   final double labelGap;
 
+  /// How far from the playhead its light falls, as a share of the strip, and
+  /// how much of a colour is gone beyond.
+  static const double _lightReach = 0.22;
+  static const double _dimmest = 0.45;
+
+  /// The handle on the playhead: there to be dragged.
+  static const double _handleRadius = 5;
+
   @override
   void paint(Canvas canvas, Size size) {
     final depths = motion.depths;
@@ -278,6 +296,20 @@ class TunnelYearStripPainter extends CustomPainter {
     Color colorOf(TunnelCurrent? category) => category == null
         ? style.light.withValues(alpha: 0.4)
         : style.lifted(category.color, 0.12);
+    // The strip is lit where the traveller is, and dims away from there.
+    final playhead = xOf(depths.zOf(motion.tau));
+    Color lit(Color color, double x) {
+      final away = ((x - playhead).abs() / (size.width * _lightReach)).clamp(
+        0.0,
+        1.0,
+      );
+      return Color.lerp(
+        color,
+        TunnelSceneHues.space,
+        _dimmest * tunnelSmoothStep(away),
+      )!;
+    }
+
     final hours = [
       for (final week in scene.weekTimes)
         week.fold(0, (sum, time) => sum + time.seconds),
@@ -287,6 +319,7 @@ class TunnelYearStripPainter extends CustomPainter {
       final left = xOf(depths.boundaries[i + 1]);
       final right = xOf(depths.boundaries[i]);
       final wide = math.max(0.5, right - left - 1);
+      final centre = left + wide / 2;
       // The time tracked in the week, or how much it holds in a year without
       // any. A week without either is a low bar in the colour of its season.
       final share = busiest > 0
@@ -303,12 +336,15 @@ class TunnelYearStripPainter extends CustomPainter {
           topRight: corner,
         ),
         paint
-          ..color = times.isEmpty
-              ? style
-                    .season(scene.year.dateAt(i + 0.5))
-                    .crest
-                    .withValues(alpha: 0.4)
-              : colorOf(times.last.category),
+          ..color = lit(
+            times.isEmpty
+                ? style
+                      .season(scene.year.dateAt(i + 0.5))
+                      .crest
+                      .withValues(alpha: 0.4)
+                : colorOf(times.last.category),
+            centre,
+          ),
       );
       var bottom = barsHeight;
       for (final (:category, :seconds) in times.take(
@@ -317,7 +353,7 @@ class TunnelYearStripPainter extends CustomPainter {
         final part = height * seconds / hours[i];
         canvas.drawRect(
           Rect.fromLTWH(left, bottom - part, wide, part),
-          paint..color = colorOf(category),
+          paint..color = lit(colorOf(category), centre),
         );
         bottom -= part;
       }
@@ -335,7 +371,7 @@ class TunnelYearStripPainter extends CustomPainter {
       free = x - half;
     }
 
-    final x = xOf(depths.zOf(motion.tau));
+    final x = playhead;
     canvas
       ..drawLine(
         Offset(x, -6),
@@ -352,7 +388,8 @@ class TunnelYearStripPainter extends CustomPainter {
           ..color = style.light
           ..strokeWidth = 2
           ..strokeCap = StrokeCap.round,
-      );
+      )
+      ..drawCircle(Offset(x, -6), _handleRadius, Paint()..color = style.light);
   }
 
   @override
@@ -363,8 +400,9 @@ class TunnelYearStripPainter extends CustomPainter {
       oldDelegate.motion != motion;
 }
 
-/// What to do from here: at now, set off on a ride through the year, calmly
-/// or not; anywhere else, go back to now.
+/// The row on the year strip, as wide as it. Every control has its own place in
+/// it, wherever the traveller is: play and pause, calm travel, what the colours
+/// of the strip mean, and today at the end where the strip has it.
 ///
 /// [stepwise] is for a traveller who is not to be flown: the ride becomes one
 /// memory after the other, each at a tap.
@@ -376,63 +414,109 @@ class TunnelActions extends StatelessWidget {
     required this.onNext,
     required this.onHome,
     required this.onCalm,
-    this.leading,
+    this.legend,
+    this.playOpacity = kAlwaysCompleteAnimation,
+    this.around = _asIs,
     super.key,
   });
 
-  /// Comes before the buttons, in the same row.
-  final Widget? leading;
-
   final TunnelMotionController motion;
   final bool stepwise;
+
+  /// Sets off from here. A press during a ride is the pause: it reaches the
+  /// page first, as every touch that takes over does.
   final VoidCallback onPlay;
   final VoidCallback onNext;
   final VoidCallback onHome;
   final VoidCallback onCalm;
+  final Widget? legend;
+
+  /// How much of the play button shows. It stays during a ride, as the pause.
+  final Animation<double> playOpacity;
+
+  /// Wraps each of the others, which leave for a ride.
+  final Widget Function(Widget child) around;
 
   /// Within this depth of now the traveller has arrived.
   static const double _atNow = 0.3;
+
+  static Widget _asIs(Widget child) => child;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
+    final interactive = tokens.colors.interactive;
     return ListenableBuilder(
       listenable: motion,
       builder: (context, _) {
         final atNow = motion.cameraZ < _atNow;
-        return Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: tokens.spacing.step3,
-          runSpacing: tokens.spacing.step2,
+        final plays = stepwise ? motion.nextStop != null : motion.canPlay;
+        return Row(
           children: [
-            ?leading,
-            if (atNow && motion.canPlay)
-              DesignSystemButton(
-                label: messages.timeTunnelPlay,
-                leadingIcon: LottiIcons.play,
-                onPressed: stepwise ? onNext : onPlay,
+            if (plays)
+              Padding(
+                padding: EdgeInsets.only(right: tokens.spacing.step3),
+                child: FadeTransition(
+                  opacity: playOpacity,
+                  child: DsGlassRoundButton(
+                    key: const ValueKey('timeTunnelPlay'),
+                    icon: motion.isRiding
+                        ? LottiIconsFilled.pause
+                        : LottiIconsFilled.play,
+                    semanticLabel: stepwise
+                        ? messages.timeTunnelNextMemory
+                        : motion.isRiding
+                        ? messages.audioRecordingPause
+                        : messages.timeTunnelPlay,
+                    backgroundColor: interactive.enabled,
+                    iconColor: tokens.colors.text.onInteractiveAlert,
+                    onPressed: stepwise ? onNext : onPlay,
+                  ),
+                ),
               ),
-            if (atNow && motion.canPlay && !stepwise)
-              DesignSystemChip(
-                label: messages.timeTunnelCalm,
-                leadingIcon: LottiIcons.eco,
-                selected: motion.calm,
-                size: DesignSystemChipSize.compactPillTouch,
-                onPressed: onCalm,
+            if (plays && !stepwise)
+              around(
+                MergeSemantics(
+                  child: Semantics(
+                    toggled: motion.calm,
+                    child: DsGlassRoundButton(
+                      key: const ValueKey('timeTunnelCalm'),
+                      icon: LottiIcons.eco,
+                      semanticLabel: messages.timeTunnelCalm,
+                      // A ring once it is on, bare beside play until then.
+                      backgroundColor: motion.calm ? null : Colors.transparent,
+                      iconColor: motion.calm ? interactive.enabled : null,
+                      outlineColor: motion.calm ? interactive.enabled : null,
+                      onPressed: onCalm,
+                    ),
+                  ),
+                ),
               ),
-            if (!atNow && stepwise && motion.nextStop != null)
-              DesignSystemButton(
-                label: messages.timeTunnelNextMemory,
-                onPressed: onNext,
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: legend == null ? null : around(legend!),
               ),
-            if (!atNow)
-              DesignSystemButton(
-                label: messages.timeTunnelBackToToday,
-                variant: DesignSystemButtonVariant.outlined,
-                onPressed: onHome,
+            ),
+            around(
+              // Its place is kept, so nothing moves when it comes.
+              Visibility(
+                visible: !atNow,
+                maintainState: true,
+                maintainAnimation: true,
+                maintainSize: true,
+                child: DesignSystemButton(
+                  label: messages.dailyOsTodayButton,
+                  semanticsLabel: messages.timeTunnelBackToToday,
+                  variant: DesignSystemButtonVariant.quiet,
+                  size: DesignSystemButtonSize.dense,
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                  alignsLabelToTrailingEdge: true,
+                  onPressed: onHome,
+                ),
               ),
+            ),
           ],
         );
       },
@@ -457,22 +541,11 @@ class TunnelHint extends StatelessWidget {
           duration: MotionDurations.long2,
           child: child,
         ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: tokens.colors.text.highEmphasis.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(tokens.radii.badgesPills),
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: tokens.spacing.step4,
-              vertical: tokens.spacing.step2,
-            ),
-            child: Text(
-              context.messages.timeTunnelHint,
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: tokens.colors.text.highEmphasis,
-              ),
-            ),
+        // Plain words: only what can be pressed looks like a button.
+        child: Text(
+          context.messages.timeTunnelHint,
+          style: tokens.typography.styles.others.caption.copyWith(
+            color: tokens.colors.text.highEmphasis,
           ),
         ),
       ),

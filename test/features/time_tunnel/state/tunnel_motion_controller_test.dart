@@ -604,6 +604,31 @@ void main() {
       expect(motion.isAnimating, isFalse);
     });
 
+    testWidgets('a ride goes on from where the traveller is, and starts over '
+        'only once the oldest is reached', (tester) async {
+      withMemories(tester)
+        ..jumpToWeek(10)
+        ..play(onEnd: () {});
+      var nearest = motion.tau;
+      for (var i = 0; i < 200; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+        if (motion.tau < nearest) nearest = motion.tau;
+      }
+      expect(motion.focus!.ids, {'middle', 'oldest'});
+      expect(nearest, closeTo(10, 1e-6));
+      expect(motion.tau, greaterThan(11));
+
+      motion
+        ..jumpToWeek(51)
+        ..play(onEnd: () {});
+      expect(motion.tau, 0);
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(motion.focus!.ids, {'near', 'middle', 'oldest'});
+      motion.stopRide();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('a ride can be taken over, and the other memories come back', (
       tester,
     ) async {

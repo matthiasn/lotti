@@ -22,8 +22,12 @@ its own once **Time tunnel** is on under Settings → Sections.
 - **Plays the year.** *Play my year* glides through it by itself in about three
   quarters of a minute. It stops at up to eight memories, spread over the
   year; everything else stays a point of light. It rests on the oldest and
-  fades back to today. Any touch or key takes over. *Calm* flies slower still,
-  and straight.
+  fades back to today. Any touch or key takes over, and does nothing else; play
+  then goes on from there. The leaf is *Calm*: it flies slower still, and
+  straight.
+- **Keeps its controls in one row** on the year strip, each in its own place
+  wherever the traveller is: play, calm, what the colours mean, and *Today* at
+  the end where the strip has it.
 - **Comes to rest on memories.** A flick ends on an event where there is one
   near, not between two. How new the event was, its stars and the user's mark
   decide which one, here and for the stops of the ride.
@@ -54,8 +58,9 @@ its own once **Time tunnel** is on under Settings → Sections.
   check-in* or *Open day* on the opened card opens its page; back returns to the
   same spot in the year. The summary comes first; the marks and close are small
   icons beside that button.
-- **Opens the day in focus.** The line above the year strip names the two
-  categories that took most of that day. Tapping it opens a dashboard of the day,
+- **Opens the day in focus.** The names above the year strip are the two
+  categories that took most of that day, or the largest where two do not fit.
+  Tapping them opens a dashboard of the day,
   a fifth of the screen at most: the total and every category with its time.
   It follows the traveller. Pulled up or expanded it lists all the day held:
   its events, the people met, and per category the tasks worked on, each a way

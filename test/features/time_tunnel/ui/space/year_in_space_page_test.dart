@@ -152,7 +152,7 @@ void main() {
     final motion = view(tester).motion;
     expect(controlsShow(tester), isTrue);
 
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(motion.isRiding, isTrue);
@@ -169,7 +169,7 @@ void main() {
   ) async {
     await pump(tester);
     final motion = view(tester).motion;
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Play my year'));
     for (var i = 0; i < 2400 && dark(tester) == 0; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
@@ -188,17 +188,17 @@ void main() {
   ) async {
     await pump(tester, reduceMotion: true);
     final motion = view(tester).motion;
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Next memory'));
     await tester.pumpAndSettle();
     expect(motion.isRiding, isFalse);
     final first = motion.cameraZ;
     expect(first, greaterThan(0));
 
-    await tester.tap(find.text('Next memory'));
+    await tester.tap(find.bySemanticsLabel('Next memory'));
     await tester.pumpAndSettle();
     expect(motion.cameraZ, greaterThan(first));
 
-    await tester.tap(find.text('Back to today'));
+    await tester.tap(find.text('Today'));
     await tester.pumpAndSettle();
     expect(motion.cameraZ, closeTo(0, 0.01));
   });
@@ -297,7 +297,7 @@ void main() {
     final motion = view(tester).motion;
     final next = motion.nextStop!.moment;
 
-    await tester.tap(find.text('Play my year'));
+    await tester.tap(find.bySemanticsLabel('Next memory'));
     await tester.pumpAndSettle();
     expect(said, [startsWith('${next.title}, ')]);
 
