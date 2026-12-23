@@ -1,11 +1,13 @@
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/audio_utils.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -131,6 +133,28 @@ void main() {
     final stored = File(await AudioUtils.getFullAudioPath(recording));
     expect(stored.readAsBytesSync(), [1, 2, 3, words.length]);
     expect(File(said.filePath).existsSync(), isFalse);
+  });
+
+  test('a take whose file is gone already is let go of all the same', () async {
+    final gone = take('The airlock held.');
+    File(gone.filePath).deleteSync();
+    final other = take('Then soup.');
+    await keeper.discard([gone, other]);
+    expect(File(other.filePath).existsSync(), isFalse);
+  });
+
+  test('in the app it stores through the persistence layer', () async {
+    final container = ProviderContainer(
+      overrides: [
+        persistenceLogicProvider.overrideWithValue(bench.persistenceLogic),
+        domainLoggerProvider.overrideWithValue(logger),
+      ],
+    );
+    addTearDown(container.dispose);
+    keeper = container.read(dayRecapKeeperProvider)
+      ..hold(agentId, [take('The airlock held.')]);
+    await keeper.keep(agentId: agentId, dayId: dayId, day: day, isRecap: true);
+    expect(await kept(), hasLength(1));
   });
 
   test('two takes of one minute are two recordings', () async {

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -8,11 +9,17 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_event.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/model/goal_checkin_summary.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/goals/service/goal_checkin_compactor.dart';
+import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/logic/repositories/speech_repository.dart';
+import 'package:lotti/providers/agent_repository_providers.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -130,7 +137,8 @@ void main() {
   Future<GoalCheckInSummary?> compact({
     String entryId = 'audio-1',
     GoalCheckInWeight weight = GoalCheckInWeight.context,
-  }) => compactor().compact(
+    GoalCheckInCompactor? by,
+  }) => (by ?? compactor()).compact(
     weight: weight,
     agentId: 'goal-1',
     entryId: entryId,
@@ -161,6 +169,27 @@ void main() {
     expect(payload.content, isNot(contains('bestMoment')));
     expect(systemMessages.single, contains('"bestMoment"'));
     expect(systemMessages.single, contains('copied word for word'));
+  });
+
+  test('in the app the best moment goes on the recording', () async {
+    final speech = MockSpeechRepository();
+    when(
+      () => speech.setBestMoment(any(), any()),
+    ).thenAnswer((_) async => true);
+    final container = ProviderContainer(
+      overrides: [
+        cloudInferenceRepositoryProvider.overrideWithValue(inference),
+        agentRepositoryProvider.overrideWithValue(repository),
+        agentSyncServiceProvider.overrideWithValue(sync),
+        domainLoggerProvider.overrideWithValue(logger),
+        speechRepositoryProvider.overrideWithValue(speech),
+      ],
+    );
+    addTearDown(container.dispose);
+    scripted = ['{"whatHappened": "No walk.", "bestMoment": "calls ran over"}'];
+
+    await compact(by: container.read(goalCheckInCompactorProvider));
+    verify(() => speech.setBestMoment('audio-1', 'calls ran over')).called(1);
   });
 
   test('a check-in in which nothing stands out has no best moment, and one '
