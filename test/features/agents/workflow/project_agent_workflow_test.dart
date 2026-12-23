@@ -11,7 +11,10 @@ import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
@@ -1109,8 +1112,9 @@ void main() {
             bool finished = true,
             bool readable = true,
             bool projectPrivate = false,
-            // What the log has from an entry that is not linked any more.
-            bool? unlinkedPrivate = false,
+            Metadata Function(Metadata meta)? unlinked = _asItIs,
+            bool eventPrivate = false,
+            bool guestPrivate = false,
           }) async {
             final project = _fakeProjectEntity() as ProjectEntry;
             when(
@@ -1139,20 +1143,78 @@ void main() {
                 project.copyWith(
                   meta: project.meta.copyWith(id: 'note', private: private),
                 ),
+                Task(
+                  meta: project.meta.copyWith(id: 'rocket'),
+                  data: TaskData(
+                    title: 'Rocket',
+                    status: TaskStatus.open(
+                      id: 's',
+                      createdAt: DateTime(2024, 6),
+                      utcOffset: 0,
+                    ),
+                    dateFrom: DateTime(2024, 6),
+                    dateTo: DateTime(2024, 6),
+                    statusHistory: const [],
+                  ),
+                ),
               ];
             });
+            // The log has it from an entry that is not linked any more.
+            Metadata meta(String id, {bool private = false}) =>
+                project.meta.copyWith(id: id, private: private);
+            final stored = <String, JournalEntity>{
+              if (unlinked != null)
+                'e1': project.copyWith(meta: unlinked(meta('e1'))),
+              'choir': JournalEntity.event(
+                meta: meta('choir', private: eventPrivate),
+                data: const EventData(
+                  title: 'Choir',
+                  status: EventStatus.completed,
+                  stars: 0,
+                ),
+              ),
+              // Notes of a task are not told to the agent.
+              'jotting': JournalEntity.journalEntry(
+                meta: meta('jotting', private: true),
+              ),
+              'pip': project.copyWith(meta: meta('pip', private: guestPrivate)),
+            };
             when(
-              () => mockJournalRepository.getJournalEntityById('e1'),
+              () => mockJournalRepository
+                  .getJournalEntitiesByIdsIncludingDeleted(any()),
             ).thenAnswer(
-              (_) async => unlinkedPrivate == null
-                  ? null
-                  : project.copyWith(
-                      meta: project.meta.copyWith(
-                        id: 'e1',
-                        private: unlinkedPrivate,
-                      ),
-                    ),
+              (it) async => [
+                for (final id in it.positionalArguments.single as Set<String>)
+                  ?stored[id],
+              ],
             );
+            EntryLink link(String from, String to) => EntryLink.basic(
+              id: '$from-$to',
+              fromId: from,
+              toId: to,
+              createdAt: DateTime(2024, 6),
+              updatedAt: DateTime(2024, 6),
+              vectorClock: null,
+            );
+            for (final (ids, type, links) in [
+              (
+                {'rocket'},
+                EntryLinkType.basic,
+                [link('choir', 'rocket'), link('rocket', 'jotting')],
+              ),
+              (
+                {'choir'},
+                EntryLinkType.relationship,
+                [if (!eventPrivate) link('pip', 'choir')],
+              ),
+            ]) {
+              when(
+                () => mockJournalRepository.getTypedLinksForTaskIds(
+                  ids,
+                  linkTypes: {entryLinkTypeDbName(type)},
+                ),
+              ).thenAnswer((_) async => links);
+            }
             sendCapturingRepo.maxDelegateCalls++;
             sentMessages.clear();
             final result = await compactedWorkflow.execute(
@@ -1183,9 +1245,20 @@ void main() {
           // To take one back would quote it.
           expect(retracts.last, (false, false));
           expect(await told(private: false, readable: false), nothing);
-          expect(await told(private: false, unlinkedPrivate: true), nothing);
-          // Deleted: nothing says any more what it was.
-          expect(await told(private: false, unlinkedPrivate: null), nothing);
+          for (final (unlinked, expected) in [
+            ((Metadata it) => it.copyWith(private: true), nothing),
+            ((Metadata it) => it.copyWith(deletedAt: DateTime(2024, 7)), past),
+            // Nothing says any more what it was.
+            (
+              (Metadata it) => it.copyWith(purgedAt: DateTime(2024, 7)),
+              nothing,
+            ),
+            (null, nothing),
+          ]) {
+            expect(await told(private: false, unlinked: unlinked), expected);
+          }
+          expect(await told(private: false, eventPrivate: true), nothing);
+          expect(await told(private: false, guestPrivate: true), nothing);
           expect(await told(private: true, projectPrivate: true), past);
           expect(await told(private: true, finished: false), past);
         },
@@ -1229,7 +1302,7 @@ void main() {
                 episode: 'A Friday in May.',
               ) as AgentReportEntity,
             );
-            final requests = <(String, int?)>[];
+            final requests = <(String, String)>[];
             mockConversationRepository
               ..maxDelegateCalls = 2
               ..sendMessageDelegate =
@@ -1244,7 +1317,10 @@ void main() {
                     temperature = 0.7,
                     strategy,
                   }) async {
-                    requests.add((message, tools?.length));
+                    requests.add((
+                      message,
+                      [for (final it in tools!) it.function.name].join(' '),
+                    ));
                     if (!reported || requests.length > 1 && !answered) {
                       throw StateError('provider away');
                     }
@@ -1285,22 +1361,27 @@ void main() {
             ).captured;
             final reports = saved.whereType<AgentReportEntity>();
             expect(
-              [for (final it in reports) it.content],
-              [if (reported) 'New.'],
+              [for (final it in reports) (it.content, it.episode)],
+              [if (reported) ('New.', null)],
             );
             // The request has a turn of its own and the report tool alone.
             expect(mockConversationRepository.turnBudgets, [
               null,
               if (reported) 1,
             ]);
-            if (reported) expect(requests.last, (episodeMissingPrompt, 1));
+            if (reported) {
+              expect(requests.last, (
+                episodeMissingPrompt,
+                ProjectAgentToolNames.updateProjectReport,
+              ));
+            }
             // What the report cost counts, whatever became of the request.
             expect(
               [
                 for (final it in saved.whereType<WakeTokenUsageEntity>())
-                  it.inputTokens,
+                  (it.inputTokens, it.outputTokens),
               ],
-              [if (reported && answered) 10 else if (reported) 5],
+              [if (reported && answered) (10, 4) else if (reported) (5, 2)],
             );
           },
         );
@@ -4826,6 +4907,8 @@ JournalEntity _fakeTaskEntity({
 }
 
 /// Creates a minimal fake project entity for testing.
+Metadata _asItIs(Metadata meta) => meta;
+
 JournalEntity _fakeProjectEntity() {
   return JournalEntity.project(
     meta: Metadata(

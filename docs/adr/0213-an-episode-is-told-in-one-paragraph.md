@@ -27,9 +27,9 @@ the way.
 4. **A finished project is described to its agent as a whole**: when it began and
    ended, the time tracked, and its events with the people who were there.
    Private entries stay out, unless the project is private. So does what an
-   agent said about an event with a private person. A project that has a private
-   entry is told without what its agent remembers of earlier runs, which may
-   hold it.
+   agent said about an event with a private person. A project with a private
+   entry, event or guest is told without what its agent remembers of earlier
+   runs, which may hold it.
 5. **The tunnel shows the episode, else the short recap.** Other pages keep the
    recap.
 6. **It is only about what happened.** An event that lies ahead or was called off

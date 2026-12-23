@@ -7,6 +7,7 @@ import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
@@ -311,30 +312,51 @@ class ProjectAgentWorkflow with AgentErrorLogging {
   }
 
   /// Whether what the agent remembers of [project], which others may read, can
-  /// hold something private: an entry that is linked now, shown or hidden, or
-  /// anything it captured before, the analysis of a photo included. What is
-  /// deleted counts too, as nothing says what it was. So does all of it when it
+  /// hold something private, shown right now or hidden: an entry that is linked,
+  /// an event of its tasks or somebody who was there, or anything it captured
+  /// before, the analysis of a photo included. What is deleted is what it was; once
+  /// it is purged nothing says so, and it counts too. So does all of it when it
   /// cannot be read.
   Future<bool> _mayRememberPrivate(
     String agentId,
     JournalEntity project,
   ) async {
     if (project.meta.private ?? false) return false;
-    bool isPrivate(JournalEntity? entry) =>
-        entry == null || (entry.meta.private ?? false);
+    bool isPrivate(JournalEntity entry) =>
+        (entry.meta.private ?? false) || entry.meta.purgedAt != null;
+    final read = journalRepository.getJournalEntitiesByIdsIncludingDeleted;
+    Future<Set<String>> linkedWith(Set<String> ids, EntryLinkType type) async =>
+        {
+          if (ids.isNotEmpty)
+            for (final link in await journalRepository.getTypedLinksForTaskIds(
+              ids,
+              linkTypes: {entryLinkTypeDbName(type)},
+            )) ...[link.fromId, link.toId],
+        };
     try {
       final linked = await journalRepository.getLinkedEntitiesIncludingPrivate(
         linkedTo: project.meta.id,
       );
       if (linked.any(isPrivate)) return true;
+
       final captured = {
         for (final link in await agentRepository.getLinksFrom(agentId))
           if (link is MessagePayloadLink) ?link.contentEntryId,
-      }.difference({for (final entry in linked) entry.meta.id});
-      final entries = await Future.wait(
-        captured.map(journalRepository.getJournalEntityById),
-      );
-      return entries.any(isPrivate);
+      };
+      final entries = await read(captured);
+      if (entries.length < captured.length || entries.any(isPrivate)) {
+        return true;
+      }
+
+      final onTasks = await linkedWith({
+        for (final task in linked.whereType<Task>()) task.meta.id,
+      }, EntryLinkType.basic);
+      final events = (await read(onTasks)).whereType<JournalEvent>().toList();
+      if (events.any(isPrivate)) return true;
+      final atEvents = await linkedWith({
+        for (final event in events) event.meta.id,
+      }, EntryLinkType.relationship);
+      return (await read(atEvents)).any(isPrivate);
     } catch (e) {
       logError('failed to look for private project entries', error: e);
       return true;
