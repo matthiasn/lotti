@@ -3,8 +3,9 @@
 The time tunnel shows the last year as a place to travel through instead of a
 list to scroll. Categories run through dark space as threads of light, with
 projects and trips branching off them and people alongside. The events that
-happened along them float past as cards, with their photo where they have one. The walls glow in the colours of the season. It is
-read-only, works offline, and sits behind the **Time tunnel** config flag.
+happened along them float past as cards, with their photo where they have one. The walls
+glow in the colours of the season. It is read-only, works offline, and is a tab of
+its own once **Time tunnel** is on under Settings → Sections.
 
 ## What it does for the user
 
@@ -13,6 +14,11 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   too. A readout says which date is in focus and how many weeks back it is.
   Left and right pick among the cards in view, and Enter or Space opens the
   pick, or the card in front.
+- **Opens from what it shows.** An event's menu leads to that event in the
+  tunnel. *Show in time tunnel* on a project or a category, and *Our year* on a
+  person, open the year narrowed to it: its events, the projects and people they
+  touch, and on a person what was said about them. A chip names what is shown, and a tap on it
+  brings back the whole year around the same date.
 - **Plays the year.** *Play my year* glides through it by itself in about three
   quarters of a minute. It stops at up to eight memories, spread over the
   year; everything else stays a point of light. It rests on the oldest and
@@ -44,9 +50,10 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
   or the whole recording. The best moment can be swapped for another passage or
   taken away. A talk that was strained or difficult stays a light until it is
   tapped.
-- **Leads to the thing itself.** *Open event*, *Open project*, *Open check-in*
-  or *Open day* on the opened card leaves the tunnel for its page. The summary comes first; the marks and
-  close are small icons beside that button.
+- **Leads to the thing itself, and back.** *Open event*, *Open project*, *Open
+  check-in* or *Open day* on the opened card opens its page; back returns to the
+  same spot in the year. The summary comes first; the marks and close are small
+  icons beside that button.
 - **Opens the day in focus.** The line above the year strip names the two
   categories that took most of that day. Tapping it opens a dashboard of the day,
   a fifth of the screen at most: the total and every category with its time.
@@ -68,9 +75,11 @@ read-only, works offline, and sits behind the **Time tunnel** config flag.
 - **Shows where the time went.** Each bar of the year strip is as high as the
   time tracked that week, in the colours of the categories it went to. They
   keep the same order in every bar, the busiest of the year at the bottom.
-- **Follows the steps of the week.** The readout gives the week's average a
-  day, without today. The light at the far end is warmer in weeks with more
-  walking and cooler in weeks with less.
+- **Follows a goal of the user's choice.** The light at the far end is warmer in
+  the good weeks of that goal and cooler in the others. It starts with steps;
+  a tap on the readout picks any goal that is measured, such as a habit, a
+  weight or hours in a category. The readout gives the week's average, without
+  today.
 
 With **reduce motion** on, travel stops when the finger lifts, the switch
 between memory and calendar time applies at once, and a card opens with a
@@ -84,7 +93,7 @@ the year strip is a slider whose value is a date.
 A second way to see the same year, as a 3D world: a ring of light for every
 month, the strongest memories on panes of glass, and the companion on a disc
 that flies along and points at what comes up. It is a prototype behind its own
-**Year in space** flag, with its own row in Settings beside the tunnel's.
+**Year in space** flag, with its own row in Settings.
 
 Dragging up or down travels, dragging across looks around her, a tap on a pane
 opens the memory and a tap on her makes her wave. *Play my year*, *Calm* and the
@@ -99,9 +108,9 @@ It needs 3D graphics. A device that cannot start them shows a line saying so.
 
 Reading one year from the local databases, turning it into the view model,
 the depth and projection math, the scene painter, the cards and the controls.
-It stores four values: the memory mark on an entry's metadata, the best moment
+It stores five values: the memory mark on an entry's metadata, the best moment
 the user chose on a recording, the place of a category's thread on the category,
-and the *Calm* choice, which stays on the device.
+and the *Calm* choice and the goal that lights the year, which stay on the device.
 
 It does not write summaries. The cue and the full text on a card come from the
 reports the event and project agents already keep; without one, an event shows what
@@ -115,12 +124,16 @@ or the day's planner.
 lib/features/time_tunnel/
 ├── model/        the year as the screen needs it
 ├── logic/        depth, projection, threads, currents, cards, the ride, the builder
-├── repository/   reads the year and the check-ins, saves a mark or a best moment
-├── state/        the loaded year, travel through it, the Calm choice
+├── repository/   reads the year, the check-ins and the goal, saves a mark or a best moment
+├── state/        the loaded year, travel through it, the Calm choice, the picked goal
 └── ui/           page, light painter, cards, photo, opened card, a check-in's words and voice,
     │             day panel, controls
     └── space/    the year in space: page, view, world, companion, meshes, card faces
 ```
+
+The tab and its routes are `lib/beamer/tunnel_tab.dart` and
+`lib/beamer/locations/tunnel_location.dart`. Pages that lead into the tunnel use
+`lib/classes/tunnel_view.dart` and `lib/services/tunnel_way_in.dart`.
 
 How it works at runtime is in the
 [time tunnel concept](../../../knowledge/features/time_tunnel.md).

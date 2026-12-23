@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 744 516" width="744" height="516" role="img" aria-labelledby="time-tunnel-6-title time-tunnel-6-desc" data-source-hash="e529b1447d800201">
-<title id="time-tunnel-6-title">The year in space</title>
-<desc id="time-tunnel-6-desc">Flowchart covering tunnelYearControllerProvider, TunnelScene, TimeTunnelPage — canvas and cards, YearInSpacePage, TunnelMotionController, one per page, YearSpaceView — gestures, SceneView and more.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 396" width="564" height="396" role="img" aria-labelledby="time-tunnel-6-title time-tunnel-6-desc" data-source-hash="1e9c20483941e4ed">
+<title id="time-tunnel-6-title">The day in focus</title>
+<desc id="time-tunnel-6-desc">State machine covering Line, Summary, Full.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,22 +83,22 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="744" height="516" rx="10"/>
-<path class="edge" d="M160,64 L160,121.3" marker-end="url(#ah)"/>
-<path class="edge" d="M139,161.3 L139,222" marker-end="url(#ah)"/>
-<path class="edge" d="M181,161.3 L181,194 Q181,202 189,202 L359,202 Q367,202 367,210 L367,228.7" marker-end="url(#ah)"/>
-<path class="edge" d="M317,168 L317,180 Q317,188 309,188 L221,188 Q213,188 213,196 L213,222" marker-end="url(#ah)"/>
-<path class="edge" d="M387,168 L387,180 Q387,188 395,188 L413,188 Q421,188 421,196 L421,228.7" marker-end="url(#ah)"/>
-<path class="edge" d="M394,268.7 L394,326" marker-end="url(#ah)"/>
-<path class="edge" d="M394,386 L394,398 Q394,406 402,406 L526,406 Q534,406 534,414 L534,430" marker-end="url(#ah)"/>
-<path class="edge" d="M604,282 L604,430" marker-end="url(#ah)"/>
-<rect class="mask" x="611" y="346" width="108" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="665" y="359.2" text-anchor="middle">WidgetTexture</text>
-<rect class="node" x="24" y="24" width="272" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="160" y="47.8" text-anchor="middle">tunnelYearControllerProvider</text>
-<rect class="node" x="96" y="121.3" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="160" y="145.1" text-anchor="middle">TunnelScene</text>
-<rect class="node" x="64" y="222" width="224" height="60" rx="6"/><text class="name" x="176" y="246.3" text-anchor="middle">TimeTunnelPage — canvas</text><text class="name" x="176" y="265.3" text-anchor="middle">and cards</text>
-<rect class="node" x="312" y="228.7" width="164" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="394" y="252.5" text-anchor="middle">YearInSpacePage</text>
-<rect class="node" x="248" y="108" width="208" height="60" rx="6"/><text class="name" x="352" y="132.3" text-anchor="middle">TunnelMotionController,</text><text class="name" x="352" y="151.3" text-anchor="middle">one per page</text>
-<rect class="node" x="300" y="326" width="188" height="60" rx="6"/><text class="name" x="394" y="350.3" text-anchor="middle">YearSpaceView —</text><text class="name" x="394" y="369.3" text-anchor="middle">gestures, SceneView</text>
-<rect class="node" x="463" y="430" width="212" height="60" rx="6"/><text class="name" x="569" y="454.3" text-anchor="middle">YearSpaceWorld — rings,</text><text class="name" x="569" y="473.3" text-anchor="middle">panes, camera</text>
-<rect class="node" x="500" y="222" width="208" height="60" rx="6"/><text class="name" x="604" y="246.3" text-anchor="middle">CompanionAnimator and</text><text class="name" x="604" y="265.3" text-anchor="middle">CompanionPainter</text>
+<rect class="bg" x="0" y="0" width="564" height="396" rx="10"/>
+<path class="edge" d="M418,276 L418,302 Q418,310 410,310 L403,310 Q395,310 395,318 L395,330" marker-end="url(#ah)"/>
+<path class="edge" d="M341,330 L341,318 Q341,310 333,310 L70,310 Q62,310 62,302 L62,240 Q62,232 70,232 L169,232 Q177,232 177,224 L177,212" marker-end="url(#ah)"/>
+<path class="edge" d="M186,172 L186,92 Q186,84 194,84 L196,84 Q204,84 204,76 L204,64" marker-end="url(#ah)"/>
+<path class="edge" d="M220,64 L220,172" marker-end="url(#ah)"/>
+<path class="edge" d="M203,212 L203,288 Q203,296 211,296 L347,296 Q355,296 355,304 L355,330" marker-end="url(#ah)"/>
+<path class="edge" d="M229,212 L229,224 Q229,232 237,232 L360,232 Q368,232 368,240 L368,330" marker-end="url(#ah)"/>
+<path class="edge" d="M236,64 L236,76 Q236,84 244,84 L381,84 Q389,84 389,92 L389,292 Q389,296 385,296 L385,296 Q381,296 381,300 L381,330" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="256" width="32" height="20" rx="3"/><text class="label" x="40" y="269.2" text-anchor="middle">tap</text>
+<rect class="mask" x="68" y="108" width="112" height="20" rx="3"/><text class="label" x="124" y="121.2" text-anchor="middle">expand or pull up</text>
+<rect class="mask" x="227" y="108" width="136" height="20" rx="3"/><text class="label" x="295" y="121.2" text-anchor="middle">collapse or pull down</text>
+<rect class="mask" x="77" y="256" width="120" height="20" rx="3"/><text class="label" x="137" y="269.2" text-anchor="middle">close or pull down</text>
+<rect class="mask" x="218" y="256" width="144" height="20" rx="3"/><text class="label" x="290" y="269.2" text-anchor="middle">Escape or a ride starts</text>
+<rect class="mask" x="396" y="182" width="144" height="20" rx="3"/><text class="label" x="468" y="195.2" text-anchor="middle">Escape or a ride starts</text>
+<circle class="dot" cx="418" cy="268" r="7"/>
+<rect class="node" x="328" y="330" width="80" height="40" rx="6"/><text class="name" x="368" y="353.8" text-anchor="middle">Line</text>
+<rect class="node" x="151" y="172" width="104" height="40" rx="6"/><text class="name" x="203" y="195.8" text-anchor="middle">Summary</text>
+<rect class="node" x="188" y="24" width="64" height="40" rx="6"/><text class="name" x="220" y="47.8" text-anchor="middle">Full</text>
 </svg>

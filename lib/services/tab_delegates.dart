@@ -10,6 +10,7 @@ final class TabDelegates {
     required this.tasks,
     required this.projects,
     required this.calendar,
+    required this.tunnel,
     required this.habits,
     required this.goals,
     required this.dashboards,
@@ -22,6 +23,7 @@ final class TabDelegates {
   final BeamerDelegate tasks;
   final BeamerDelegate projects;
   final BeamerDelegate calendar;
+  final BeamerDelegate tunnel;
   final BeamerDelegate habits;
   final BeamerDelegate goals;
   final BeamerDelegate dashboards;

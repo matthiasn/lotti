@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:beamer/beamer.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lotti/classes/config_flag_placement.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/get_it.dart';
@@ -27,6 +28,7 @@ class NavService with _DesktopTaskDocumentPane {
        projectsDelegate = tabDelegates.projects,
        tasksDelegate = tabDelegates.tasks,
        calendarDelegate = tabDelegates.calendar,
+       tunnelDelegate = tabDelegates.tunnel,
        settingsDelegate = tabDelegates.settings,
        goalsDelegate = tabDelegates.goals,
        relationshipsDelegate = tabDelegates.relationships {
@@ -218,6 +220,7 @@ class NavService with _DesktopTaskDocumentPane {
   bool _isUnifiedGoalsPageEnabled = false;
   bool _isDashboardsPageEnabled = false;
   bool _isDailyOsPageEnabled = false;
+  bool _isTimeTunnelEnabled = false;
   bool _isProjectsPageEnabled = false;
   bool _isEventsPageEnabled = false;
   bool _isRelationshipsPageEnabled = false;
@@ -273,6 +276,7 @@ class NavService with _DesktopTaskDocumentPane {
   @override
   final BeamerDelegate tasksDelegate;
   final BeamerDelegate calendarDelegate;
+  final BeamerDelegate tunnelDelegate;
   final BeamerDelegate settingsDelegate;
   final BeamerDelegate goalsDelegate;
   final BeamerDelegate relationshipsDelegate;
@@ -408,6 +412,7 @@ class NavService with _DesktopTaskDocumentPane {
   bool get isUnifiedGoalsPageEnabled => _isUnifiedGoalsPageEnabled;
   bool get isDashboardsPageEnabled => _isDashboardsPageEnabled;
   bool get isDailyOsPageEnabled => _isDailyOsPageEnabled;
+  bool get isTimeTunnelEnabled => _isTimeTunnelEnabled;
   bool get isProjectsPageEnabled => _isProjectsPageEnabled;
   bool get isEventsPageEnabled => _isEventsPageEnabled;
   bool get isRelationshipsPageEnabled => _isRelationshipsPageEnabled;
@@ -418,13 +423,18 @@ class NavService with _DesktopTaskDocumentPane {
   get _tabSpecs sync* {
     // Tab order is shared with the app shell's destination list (see
     // `_buildNavigationDestinations` in `beamer_app.dart`): Tasks and
-    // Daily OS lead as the most important pages, then Projects, then the
-    // rest, with Settings last.
+    // Daily OS lead as the most important pages, then the look back at them,
+    // then Projects, then the rest, with Settings last.
     yield (enabled: true, rootPath: '/tasks', delegate: tasksDelegate);
     yield (
       enabled: _isDailyOsPageEnabled,
       rootPath: '/calendar',
       delegate: calendarDelegate,
+    );
+    yield (
+      enabled: _isTimeTunnelEnabled,
+      rootPath: tunnelRootPath,
+      delegate: tunnelDelegate,
     );
     yield (
       enabled: _isProjectsPageEnabled,
@@ -467,7 +477,7 @@ class NavService with _DesktopTaskDocumentPane {
   get _enabledTabSpecs => _tabSpecs.where((spec) => spec.enabled);
 
   bool _matchesRootPath(String path, String rootPath) {
-    return path == rootPath || path.startsWith('$rootPath/');
+    return '${path.split('?').first}/'.startsWith('$rootPath/');
   }
 
   ({bool enabled, String rootPath, BeamerDelegate delegate})? _specForPath(
@@ -650,6 +660,7 @@ class NavService with _DesktopTaskDocumentPane {
     _isUnifiedGoalsPageEnabled = flags[enableUnifiedGoalsFlag] ?? false;
     _isDashboardsPageEnabled = flags[enableDashboardsPageFlag] ?? false;
     _isDailyOsPageEnabled = flags[enableDailyOsPageFlag] ?? false;
+    _isTimeTunnelEnabled = flags[enableTimeTunnelFlag] ?? false;
     _isProjectsPageEnabled = flags[enableProjectsFlag] ?? false;
     _isEventsPageEnabled = flags[enableEventsFlag] ?? false;
     _isRelationshipsPageEnabled = flags[enableRelationshipsFlag] ?? false;

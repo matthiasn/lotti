@@ -255,8 +255,8 @@ void main() {
         ];
         expect(ids(scope.tree), ids(shared));
         expect(
-          scope.index.findById('time-tunnel')?.action,
-          SettingsNodeAction.openTimeTunnel,
+          scope.index.findById('year-in-space')?.action,
+          SettingsNodeAction.openYearInSpace,
         );
         expect(scope.index.findById('preferences/companion'), isNotNull);
       },

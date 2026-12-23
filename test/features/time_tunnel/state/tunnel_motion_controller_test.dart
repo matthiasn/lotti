@@ -52,6 +52,15 @@ void main() {
     return motion;
   }
 
+  testWidgets('goes to a week at once, also while it flies', (tester) async {
+    create(tester, _even).play(onEnd: () {});
+    await tester.pump(const Duration(seconds: 1));
+    motion.jumpToWeek(12);
+    expect(motion.tau, 12);
+    await tester.pump(const Duration(seconds: 1));
+    expect(motion.tau, 12);
+  });
+
   testWidgets('starts at now with the year in place', (tester) async {
     final empty = TunnelMotionController(vsync: tester);
     addTearDown(empty.dispose);

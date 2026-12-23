@@ -134,6 +134,7 @@ void main() {
           },
           {
             enableDailyOsPageFlag: context.messages.navTabTitleCalendar,
+            enableTimeTunnelFlag: context.messages.timeTunnelTitle,
             enableProjectsFlag: context.messages.navTabTitleProjects,
             enableUnifiedGoalsFlag: context.messages.navTabTitleGoals,
             enableHabitsPageFlag: context.messages.navTabTitleHabits,

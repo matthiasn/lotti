@@ -360,6 +360,13 @@ class TunnelMotionController extends ChangeNotifier {
     _setTau(placed == null ? 0 : _depths.tauOf(placed.depthIn(_depths)));
   }
 
+  /// Goes to [weeks] back from now at once.
+  void jumpToWeek(double weeks) {
+    _halt();
+    _others = 1;
+    _setTau(weeks);
+  }
+
   void _halt() {
     _ride = null;
     _onRideEnd = null;

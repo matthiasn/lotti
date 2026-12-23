@@ -22,19 +22,28 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_check_in_reader.dart';
 import 'package:lotti/logic/event_cover.dart';
 import 'package:lotti/logic/persistence_logic.dart';
-import 'package:lotti/logic/signals/signal_day_buckets.dart';
 import 'package:lotti/utils/color.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/time_range_utils.dart';
-
-/// The stored key of the daily step count, the first scene goal.
-const String tunnelStepCountType = 'cumulative_step_count';
 
 const int _pageSize = 500;
 
 /// A year is far below this many events or check-ins; the bound stops a
 /// pathological database from being read whole.
 const int _maxPages = 20;
+
+/// The 52 weeks that end with [today].
+({DateTime from, DateTime to}) _yearOf(DateTime today) {
+  final to = DateTime(today.year, today.month, today.day + 1);
+  return (from: to.subtract(const Duration(days: 7 * tunnelWeekCount)), to: to);
+}
+
+/// Whether the tunnel opened on [today] shows [event].
+bool tunnelHolds(JournalEvent event, DateTime today) {
+  final (:from, :to) = _yearOf(today);
+  final at = event.meta.dateFrom;
+  return eventTookPlace(event) && !at.isBefore(from) && at.isBefore(to);
+}
 
 /// Something the time of a day was tracked on: a task, or an entry on none.
 typedef TunnelDayEntry = ({
@@ -62,10 +71,10 @@ class TimeTunnelRepository {
   final PersistenceLogic _persistence;
   final bool Function() _showPrivate;
 
-  /// Everything the tunnel draws for the 52 weeks ending with [today].
+  /// Everything the tunnel draws for the 52 weeks ending with [today], but for
+  /// the goal that lights them; see `TunnelGoalReader`.
   Future<TunnelSources> load(DateTime today) async {
-    final now = DateTime(today.year, today.month, today.day + 1);
-    final yearStart = now.subtract(const Duration(days: 7 * tunnelWeekCount));
+    final (from: yearStart, to: now) = _yearOf(today);
 
     final (
       categories,
@@ -74,7 +83,6 @@ class TimeTunnelRepository {
       eventEntries,
       checkInEntries,
       timeRows,
-      stepEntries,
     ) = await (
       _db.getAllCategories(),
       _db.getVisibleProjects(),
@@ -82,11 +90,6 @@ class TimeTunnelRepository {
       _entriesSince('JournalEvent', yearStart),
       _entriesSince('CheckIn', yearStart),
       _db.insightsTimeRows(start: yearStart, end: now),
-      _db.getQuantitativeByType(
-        type: tunnelStepCountType,
-        rangeStart: yearStart,
-        rangeEnd: now,
-      ),
     ).wait;
 
     final categoryById = {for (final c in categories) c.id: c};
@@ -94,10 +97,7 @@ class TimeTunnelRepository {
     final categorySeconds = _secondsByCategory(timeRows, now);
     final events = [
       for (final entry in eventEntries.whereType<JournalEvent>())
-        if (eventTookPlace(entry) &&
-            !entry.meta.dateFrom.isBefore(yearStart) &&
-            entry.meta.dateFrom.isBefore(now))
-          entry,
+        if (tunnelHolds(entry, today)) entry,
     ];
     final eventIds = {for (final event in events) event.meta.id};
 
@@ -135,7 +135,6 @@ class TimeTunnelRepository {
 
     return TunnelSources(
       now: now,
-      goalByDay: bucketQuantitativeByDay(stepEntries, tunnelStepCountType),
       daySeconds: _secondsByDay(timeRows, yearStart),
       marks: {
         for (final (id, mark) in [

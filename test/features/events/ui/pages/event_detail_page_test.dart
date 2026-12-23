@@ -12,6 +12,7 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
@@ -43,6 +44,7 @@ import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -857,6 +859,38 @@ void main() {
               ),
             );
           }
+        },
+      );
+    }
+
+    for (final (now, isHeld) in [
+      (DateTime(2026, 12, 21), true),
+      (DateTime(2027, 12, 21), false),
+    ]) {
+      testWidgets(
+        'the overflow menu ${isHeld ? 'leads' : 'does not lead'} into '
+        'the tunnel in ${now.year}',
+        (tester) async {
+          final went = <String>[];
+          beamToNamedOverride = went.add;
+          addTearDown(() => beamToNamedOverride = null);
+          await withClock(Clock.fixed(now), () async {
+            await pumpResolved(
+              tester,
+              linked: const [],
+              extraOverrides: [
+                configFlagProvider(enableTimeTunnelFlag)
+                    .overrideWith((ref) => Stream.value(true)),
+              ],
+            );
+            await tester.tap(find.byIcon(LottiIcons.more));
+            await tester.pumpAndSettle();
+            final show = find.text('Show in time tunnel');
+            expect(show, isHeld ? findsOneWidget : findsNothing);
+            if (isHeld) await tester.tap(show);
+            await tester.pumpAndSettle();
+          });
+          expect(went, [if (isHeld) '/tunnel?event=$_eventId']);
         },
       );
     }

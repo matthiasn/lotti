@@ -235,6 +235,8 @@ abstract final class ConfigFlagLabels {
     switch (flagName) {
       case enableDailyOsPageFlag:
         return m.navTabTitleCalendar;
+      case enableTimeTunnelFlag:
+        return m.timeTunnelTitle;
       case enableProjectsFlag:
         return m.navTabTitleProjects;
       case enableUnifiedGoalsFlag:

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/ai/state/consts.dart';
@@ -31,11 +32,13 @@ import 'package:lotti/features/journal/ui/widgets/entry_details/entry_datetime_m
 import 'package:lotti/features/relationships/repository/person_timeline_repository.dart';
 import 'package:lotti/features/relationships/state/entry_people_providers.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_picker_sheet.dart';
+import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/event_cover.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/services/tunnel_way_in.dart';
 import 'package:lotti/themes/theme.dart';
 import 'package:lotti/utils/color.dart';
 import 'package:lotti/utils/image_utils.dart';
@@ -380,6 +383,9 @@ class EventDetailPage extends ConsumerWidget {
       );
     }
 
+    final showInTunnel = watchTunnelWayIn(ref, tunnelEventPath(eventId));
+    final isInTunnel = tunnelHolds(entry, clock.now());
+
     return EventDetailView(
       data: data,
       people: [for (final person in people) eventPersonFor(person)],
@@ -406,6 +412,7 @@ class EventDetailPage extends ConsumerWidget {
       onChangeCover: data.card.coverImage == null ? null : changeCover,
       onSetCover: controller.updateEventCover,
       onDelete: confirmDelete,
+      onShowInTunnel: isInTunnel ? showInTunnel : null,
       onOpenTimelineEntry: openTimelineEntry,
       onOpenPhoto: openPhoto,
       onUnlinkTimelineEntry: confirmUnlink,

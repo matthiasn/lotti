@@ -284,6 +284,7 @@ void main() {
         '/tasks',
         '/projects',
         '/calendar',
+        '/tunnel',
         '/habits',
         '/dashboards',
         '/journal',
@@ -301,6 +302,7 @@ void main() {
       when(() => nav.tasksDelegate).thenReturn(delegates['/tasks']!);
       when(() => nav.projectsDelegate).thenReturn(delegates['/projects']!);
       when(() => nav.calendarDelegate).thenReturn(delegates['/calendar']!);
+      when(() => nav.tunnelDelegate).thenReturn(delegates['/tunnel']!);
       when(() => nav.habitsDelegate).thenReturn(delegates['/habits']!);
       when(() => nav.dashboardsDelegate).thenReturn(delegates['/dashboards']!);
       when(() => nav.journalDelegate).thenReturn(delegates['/journal']!);
@@ -312,6 +314,7 @@ void main() {
       ).thenReturn(delegates['/people']!);
       when(() => nav.isProjectsPageEnabled).thenReturn(false);
       when(() => nav.isDailyOsPageEnabled).thenReturn(false);
+      when(() => nav.isTimeTunnelEnabled).thenReturn(false);
       when(() => nav.isHabitsPageEnabled).thenReturn(false);
       when(() => nav.isDashboardsPageEnabled).thenReturn(false);
       when(() => nav.isEventsPageEnabled).thenReturn(false);

@@ -1,7 +1,7 @@
 ---
 type: Architecture
 title: Navigation and app shell
-description: Ten independent Beamer stacks behind one IndexedStack, how the active tab and every tab's route are persisted and restored, the rules that decide which chrome each route gets, and the one footer in that chrome that leaves the app entirely.
+description: Eleven independent Beamer stacks behind one IndexedStack, how the active tab and every tab's route are persisted and restored, the rules that decide which chrome each route gets, and the one footer in that chrome that leaves the app entirely.
 resource: ../../lib/beamer
 tags: [architecture, navigation, beamer, routing, app-shell]
 status: stable
@@ -88,13 +88,14 @@ sources:
 
 # One stack per tab
 
-Lotti does not have a single navigation stack. It has **ten**, one per
+Lotti does not have a single navigation stack. It has **eleven**, one per
 top-level destination, each a `BeamerDelegate` with its own history:
 
 | Destination | Root path | Enabled |
 |-------------|-----------|---------|
 | Tasks | `/tasks` | always |
 | Daily OS (calendar) | `/calendar` | `enable_daily_os_page` |
+| Time tunnel | `/tunnel` | `enable_time_tunnel` |
 | Projects | `/projects` | flag |
 | Goals (unified) | `/goals` | `enable_unified_goals` |
 | Habits | `/habits` | flag |
@@ -130,6 +131,7 @@ flowchart TD
   Screen --> Stack["IndexedStack (one child per enabled destination)"]
   Stack --> T["Beamer(tasksDelegate)"]
   Stack --> C["Beamer(calendarDelegate)"]
+  Stack --> U["Beamer(tunnelDelegate)"]
   Stack --> P["Beamer(projectsDelegate)"]
   Stack --> H["Beamer(habitsDelegate)"]
   Stack --> D["Beamer(dashboardsDelegate)"]
@@ -155,6 +157,10 @@ from root-route Hero discovery: Flutter visits the current route of every nested
 Navigator even when its IndexedStack child is offstage. Only the active tab may
 supply an image for a full-screen transition; otherwise opening or returning
 from a root overlay can throw a duplicate-Hero-tag assertion.
+
+The time tunnel is the exception: its tab is an empty box until its route is
+active, because it reads a whole year and opens at now
+([ways in and back](../features/time_tunnel.md#ways-in-and-back)).
 
 The desktop `Row` has up to four children: the sidebar, its `ResizableDivider`,
 the expanded content stack, and — while the **Tasks tab is active**, the Daily
@@ -456,6 +462,7 @@ Each delegate routes into one `BeamLocation` under
 | `JournalLocation` | `/journal`, `/journal/:entryId`, `/journal/fill_survey/:surveyType` |
 | `TasksLocation` | `/tasks`, `/tasks/:taskId`, `/tasks/:taskId/documents/:documentId` and task sub-surfaces |
 | `CalendarLocation` | `/calendar`, `/calendar/time`, `/calendar/plan/:date` |
+| `TunnelLocation` | `/tunnel`, `/tunnel/<route of an event, project, person, check-in, task or entry>` (opened from the scene, stacked over it) |
 | `ProjectsLocation` | `/projects`, `/projects/:projectId` |
 | `DashboardsLocation` | `/dashboards`, `/dashboards/impact`, `/dashboards/:dashboardId` |
 | `EventsLocation` | `/events`, `/events/:eventId`, `/events/:eventId/entries/:entryId` (an entry opened from the event's timeline, stacked over it) |
@@ -949,7 +956,7 @@ page floats a create button, and Daily OS, the one route-sensitive slot:
 | Habits | `habitsTabDockAction` | glyph |
 | Events | `eventsTabDockAction` | glyph — off on an event's page |
 | Daily OS | `dailyOsDockAction` | worded — "Plan", or "Set up Daily OS" without an inference route; only while the calendar route shows the Day (`calendarRouteShowsDay`), not on `/calendar/time` |
-| Dashboards, Settings | — | none |
+| Time tunnel, Dashboards, Settings | — | none |
 
 Nothing is registered from inside a page: the `IndexedStack` keeps every tab
 mounted, so a page-owned registry would keep its action docked on every other

@@ -8,9 +8,13 @@ import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
+import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -24,16 +28,24 @@ const _chosen = AudioHighlight(
   quote: 'I should go to bed earlier though.',
 );
 
+final _steps = {DateTime.utc(2026, 12, 20): 8000};
+final _runs = {DateTime.utc(2026, 12, 20): 1};
+
 class _MockRepository extends Mock implements TimeTunnelRepository;
+
+class _MockGoals extends Mock implements TunnelGoalReader;
 
 void main() {
   late _MockRepository repository;
   late MockLoggingService logging;
+  late _MockGoals goals;
+  late MockSettingsDb settings;
   late ProviderContainer container;
 
   setUpAll(() {
     registerFallbackValue(TunnelMark.none);
     registerFallbackValue(_chosen);
+    registerFallbackValue(DateTime(2026));
   });
 
   setUp(() {
@@ -43,10 +55,22 @@ void main() {
     ).thenAnswer((_) async => penguinTunnelSources());
     when(() => repository.setMark(any(), any())).thenAnswer((_) async => true);
     logging = MockLoggingService();
+    goals = _MockGoals();
+    when(
+      () => goals.read(any(), any()),
+    ).thenAnswer((_) async => (goal: const TunnelGoal(), byDay: _steps));
+    settings = MockSettingsDb();
+    when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
+    when(
+      () => settings.saveSettingsItem(any(), any()),
+    ).thenAnswer((_) async => 1);
     container = ProviderContainer(
       overrides: [
         timeTunnelRepositoryProvider.overrideWithValue(repository),
         loggingServiceProvider.overrideWithValue(logging),
+        tunnelGoalReaderProvider.overrideWithValue(goals),
+        settingsDbProvider.overrideWithValue(settings),
+        domainLoggerProvider.overrideWithValue(MockDomainLogger()),
       ],
     );
     addTearDown(container.dispose);
@@ -487,5 +511,115 @@ void main() {
       await eventIds(wire(withCache: false).read(timeTunnelRepositoryProvider)),
       ['shared'],
     );
+  });
+
+  group('the light', () {
+    TunnelYear year() => container.read(tunnelYearControllerProvider).value!;
+    Future<void> pick(String? id) =>
+        container.read(tunnelGoalProvider.notifier).pick(id);
+
+    setUp(
+      () => when(() => goals.read('run', any())).thenAnswer(
+        (_) async => (
+          goal: const TunnelGoal(id: 'run', title: 'Run on the ice'),
+          byDay: _runs,
+        ),
+      ),
+    );
+
+    test('changes in place with the goal that is picked', () async {
+      await load();
+      expect(year().goal.id, isNull);
+      expect(year().weeks[0].goalValue, 8000);
+      await container
+          .read(tunnelYearControllerProvider.notifier)
+          .setMark('liftoff', TunnelMark.mattered);
+
+      await pick('run');
+      await pumpEventQueue();
+      expect(year().goal.title, 'Run on the ice');
+      expect(year().weeks[0].goalValue, 1);
+      // The rest of the year is not read again, and marks stay.
+      verify(() => repository.load(any())).called(1);
+      expect(moment('liftoff').mark, TunnelMark.mattered);
+    });
+
+    test('is the goal picked while the year was still being read', () async {
+      final steps = Completer<TunnelGoalSource>();
+      when(
+        () => goals.read(any(that: isNull), any()),
+      ).thenAnswer((_) => steps.future);
+      final loaded = load();
+      await pumpEventQueue();
+      await pick('run');
+      await pumpEventQueue();
+      steps.complete((goal: const TunnelGoal(), byDay: _steps));
+      await loaded;
+      await pumpEventQueue();
+      expect(year().goal.id, 'run');
+      expect(year().weeks[0].goalValue, 1);
+    });
+
+    test('is the goal picked last, whichever is read first', () async {
+      await load();
+      final slow = Completer<TunnelGoalSource>();
+      when(() => goals.read('slow', any())).thenAnswer((_) => slow.future);
+      await pick('slow');
+      await pick('run');
+      await pumpEventQueue();
+      slow.complete((goal: const TunnelGoal(id: 'slow'), byDay: _steps));
+      await pumpEventQueue();
+      expect(year().goal.id, 'run');
+    });
+
+    test('stays as it was when the goal cannot be read, which is '
+        'logged', () async {
+      await load();
+      final error = StateError('no database');
+      when(() => goals.read('gone', any())).thenThrow(error);
+      await pick('gone');
+      await pumpEventQueue();
+      expect(year().goal.id, isNull);
+      verify(
+        () => logging.captureException(
+          error,
+          domain: 'TIME_TUNNEL',
+          subDomain: 'lightBy',
+          stackTrace: any<dynamic>(named: 'stackTrace', that: isNotNull),
+        ),
+      ).called(1);
+    });
+  });
+
+  test('narrows and widens without reading again, and keeps marks', () async {
+    await load();
+    final controller = container.read(tunnelYearControllerProvider.notifier);
+    Set<String> ids() => {
+      for (final it
+          in container.read(tunnelYearControllerProvider).value!.moments)
+        it.id,
+    };
+    final all = ids();
+    controller.narrow(const TunnelFilter(TunnelFilterKind.person, 'krill'));
+    expect(ids().length, lessThan(all.length));
+    await controller.setMark('snow', TunnelMark.quiet);
+    expect(ids(), isNot(contains('snow')));
+
+    controller.narrow(null);
+    expect(ids(), all);
+    expect(moment('snow').mark, TunnelMark.quiet);
+    verify(() => repository.load(any())).called(1);
+  });
+
+  test('knows the name of what it is narrowed to', () async {
+    final controller = container.read(tunnelYearControllerProvider.notifier);
+    String? name(TunnelFilterKind kind, String id) =>
+        controller.nameOf(TunnelFilter(kind, id));
+    expect(name(TunnelFilterKind.person, 'krill'), isNull);
+    await load();
+    expect(name(TunnelFilterKind.person, 'krill'), 'Captain Krill');
+    expect(name(TunnelFilterKind.project, 'waddle'), 'Project Waddle');
+    expect(name(TunnelFilterKind.category, 'colony'), 'Colony');
+    expect(name(TunnelFilterKind.category, 'waddle'), isNull);
   });
 }

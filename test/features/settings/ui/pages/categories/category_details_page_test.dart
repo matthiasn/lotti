@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/category_icon/category_icon.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/ui/query/query_ask_button.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
@@ -25,6 +26,7 @@ import 'package:lotti/features/keyboard/ui/app_command_host.dart';
 import 'package:lotti/features/settings/ui/pages/categories/category_details_page.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/color.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:lotti/widgets/modal/language_selection_modal_content.dart';
 import 'package:lotti/widgets/settings/settings_delete_row.dart';
@@ -128,6 +130,26 @@ void main() {
         await tester.pump(const Duration(milliseconds: 350));
       }
     }
+
+    testWidgets('leads to its year in the tunnel', (tester) async {
+      when(() => mockRepository.watchCategory(testCategoryId)).thenAnswer(
+        (_) => Stream.value(
+          CategoryTestUtils.createTestCategory(id: testCategoryId),
+        ),
+      );
+      final went = <String>[];
+      beamToNamedOverride = went.add;
+      await pumpCategoryDetailsPage(
+        tester,
+        settle: true,
+        extraOverrides: [
+          configFlagProvider(enableTimeTunnelFlag)
+              .overrideWith((ref) => Stream.value(true)),
+        ],
+      );
+      await tester.tap(find.byTooltip('Show in time tunnel'));
+      expect(went, ['/tunnel?category=$testCategoryId']);
+    });
 
     testWidgets(
       'the category page offers no chat, even with query chat enabled',

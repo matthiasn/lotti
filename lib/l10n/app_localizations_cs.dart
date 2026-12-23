@@ -4474,7 +4474,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelDescription =>
-      'Vrať se zpět svým posledním rokem: projekty, cesty a lidé plynou kolem jako proudy světla. Otevírá se z nastavení.';
+      'Vrať se zpět svým posledním rokem: projekty, cesty a lidé plynou kolem jako proudy světla. Má vlastní místo v navigaci.';
 
   @override
   String get configFlagEnableTooltip => 'Povolit nápovědy';
@@ -17259,9 +17259,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsThemingTitle => 'Vzhled';
 
   @override
-  String get settingsTimeTunnelSubtitle => 'Vrať se zpět svým posledním rokem';
-
-  @override
   String get settingsTreeCategoryEmptyBody => 'Vyber pod-nastavení vlevo.';
 
   @override
@@ -19652,10 +19649,35 @@ class AppLocalizationsCs extends AppLocalizations {
       'Tento rok je zatím otevřený temný prostor. Události, které zaznamenáš, čas, který věnuješ projektu, a check-iny s lidmi ho rozsvítí.';
 
   @override
+  String timeTunnelGoalAverage(String goal, String value) {
+    return '$goal: Ø $value';
+  }
+
+  @override
+  String timeTunnelGoalPerDay(String goal, String value) {
+    return '$goal: Ø $value denně';
+  }
+
+  @override
+  String timeTunnelGoalPerWeek(String goal, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '${count}krát za ten týden',
+      few: '${count}krát za ten týden',
+      one: 'jednou za ten týden',
+    );
+    return '$goal: $_temp0';
+  }
+
+  @override
   String get timeTunnelHint => 'Táhni dolů a vrať se v čase';
 
   @override
   String get timeTunnelKeepQuiet => 'Nechat v tichosti';
+
+  @override
+  String get timeTunnelLightTitle => 'Co rozsvěcuje rok';
 
   @override
   String get timeTunnelLoadError =>
@@ -19689,6 +19711,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelOpenProject => 'Otevřít projekt';
 
   @override
+  String get timeTunnelOurYear => 'Náš rok';
+
+  @override
   String get timeTunnelOwnWords => 'Tvými vlastními slovy';
 
   @override
@@ -19709,6 +19734,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelShowDay => 'Zobrazit den';
+
+  @override
+  String get timeTunnelShowIn => 'Zobrazit v tunelu času';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

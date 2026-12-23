@@ -53,12 +53,12 @@ const enableWhatsNewFlag = 'enable_whats_new';
 const dailyOsOnboardingEnabledFlag = 'daily_os_onboarding_enabled';
 const enableForkHealingFlag = 'enable_fork_healing';
 
-/// The time tunnel: a Settings row that opens a screen for drifting back
-/// through the last year. Off hides the row; marks already set on entries
-/// stay stored and keep syncing.
+/// The time tunnel: a tab for drifting back through the last year, and the
+/// entries that lead into it from events, projects, people and categories. Off
+/// hides them; marks already set on entries stay stored and keep syncing.
 const enableTimeTunnelFlag = 'enable_time_tunnel';
 
-/// Shows "Year in space" in Settings, beside the time tunnel: the same year,
+/// Shows "Year in space" in Settings: the same year as the time tunnel,
 /// drawn as a 3D world with the companion in it.
 const enableYearInSpaceFlag = 'enable_year_in_space';
 

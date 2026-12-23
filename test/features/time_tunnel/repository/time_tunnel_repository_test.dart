@@ -13,7 +13,6 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
-import 'package:lotti/classes/health.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/relationship_data.dart';
@@ -135,18 +134,6 @@ JournalEntity _checkIn(String id, String personId, DateTime at) =>
 
 JournalEntity _time(String id, DateTime from, DateTime to) =>
     JournalEntity.journalEntry(meta: _meta(id, from, to: to));
-
-JournalEntity _steps(String id, DateTime at, num value) =>
-    JournalEntity.quantitative(
-      meta: _meta(id, at),
-      data: QuantitativeData.cumulativeQuantityData(
-        dateFrom: at,
-        dateTo: at,
-        value: value,
-        dataType: tunnelStepCountType,
-        unit: 'count',
-      ),
-    );
 
 AgentReportEntity _report(String agentId, {String? oneLiner, String? tldr}) =>
     AgentDomainEntity.agentReport(
@@ -284,13 +271,25 @@ void main() {
   TunnelEventSource event(TunnelSources sources, String id) =>
       sources.events.singleWhere((e) => e.id == id);
 
+  test('holds what took place in the 52 weeks that end today', () {
+    bool holds(DateTime at, {EventStatus status = EventStatus.completed}) =>
+        tunnelHolds(_event('e', at, status: status) as JournalEvent, _today);
+    expect(holds(DateTime(2026, 12, 21, 23)), isTrue);
+    expect(holds(DateTime(2026, 12, 22)), isFalse);
+    expect(holds(DateTime(2025, 12, 23)), isTrue);
+    expect(holds(DateTime(2025, 12, 22, 23)), isFalse);
+    expect(
+      holds(DateTime(2026, 6), status: EventStatus.cancelled),
+      isFalse,
+    );
+  });
+
   test('an empty database gives an empty year ending tomorrow', () async {
     final sources = await repository.load(_today);
     expect(sources.now, _now);
     expect(sources.projects, isEmpty);
     expect(sources.people, isEmpty);
     expect(sources.events, isEmpty);
-    expect(sources.goalByDay, isEmpty);
     expect(sources.marks, isEmpty);
     // Nothing to look up, so the agent reports are never asked for.
     verifyNever(() => agents.getLatestReportsByAgentIds(any(), any()));
@@ -924,26 +923,6 @@ void main() {
       );
       expect(await repository.loadDay(DateTime(2026, 12, 19)), isEmpty);
     });
-  });
-
-  test('the scene goal is the steps of each day', () async {
-    await save(_steps('s1', DateTime(2026, 12, 20, 9), 3000));
-    await save(_steps('s2', DateTime(2026, 12, 20, 21), 9000));
-    await save(_steps('s3', DateTime(2026, 12, 19, 21), 7000));
-    await save(_steps('s4', DateTime(2025, 6), 12345));
-    // Today, which is not over.
-    await save(_steps('s5', _today, 400));
-
-    final sources = await repository.load(_today);
-
-    // Keyed by calendar day; the builder reads the day, not the instant.
-    expect(sources.goalByDay, {
-      DateTime.utc(2026, 12, 20): 9000,
-      DateTime.utc(2026, 12, 19): 7000,
-      DateTime.utc(_today.year, _today.month, _today.day): 400,
-    });
-    final year = buildTunnelYear(sources);
-    expect(year.weeks[0].goalValue, 8000);
   });
 
   test('an event brings how new and how liked it was', () async {

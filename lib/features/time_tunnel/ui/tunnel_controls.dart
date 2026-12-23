@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_aggregate_rounding.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
@@ -19,14 +21,23 @@ class TunnelReadout extends StatelessWidget {
     required this.scene,
     required this.motion,
     this.controls = kAlwaysCompleteAnimation,
+    this.onLight,
+    this.trailing,
     super.key,
   });
 
   final TunnelScene scene;
   final TunnelMotionController motion;
 
+  /// Sits beside the date, or under it when the text is too large for both on
+  /// one line. The goal's line below never moves it, however long it is.
+  final Widget? trailing;
+
   /// How much of the controls shows.
   final Animation<double> controls;
+
+  /// Picks the goal that lights the scene. Null without one to pick.
+  final VoidCallback? onLight;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +50,7 @@ class TunnelReadout extends StatelessWidget {
         final tau = motion.tau;
         final weeks = tau.round();
         final goal = scene.goalValueAt(tau);
-        return Column(
+        final date = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -53,40 +64,118 @@ class TunnelReadout extends StatelessWidget {
                 color: tokens.colors.text.highEmphasis,
               ),
             ),
-            FadeTransition(
-              opacity: controls,
-              alwaysIncludeSemantics: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    weeks < 1
-                        ? context.messages.timeTunnelThisWeek
-                        : context.messages.timeTunnelWeeksBack(weeks),
-                    style: styles.others.caption.copyWith(
-                      color: tokens.colors.text.mediumEmphasis,
-                    ),
-                  ),
-                  if (goal != null)
-                    Text(
-                      context.messages.timeTunnelStepsPerDay(
-                        NumberFormat.decimalPattern(
-                          locale,
-                        ).format((goal / 100).round() * 100),
-                      ),
-                      style: styles.others.caption.copyWith(
-                        color: TunnelSceneHues.warm,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                ],
+            _shown(
+              Text(
+                weeks < 1
+                    ? context.messages.timeTunnelThisWeek
+                    : context.messages.timeTunnelWeeksBack(weeks),
+                style: styles.others.caption.copyWith(
+                  color: tokens.colors.text.mediumEmphasis,
+                ),
               ),
             ),
           ],
         );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              runSpacing: tokens.spacing.step2,
+              children: [date, ?trailing],
+            ),
+            if (goal != null || onLight != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _shown(_light(context, goal)),
+              ),
+          ],
+        );
       },
     );
+  }
+
+  Widget _shown(Widget child) => FadeTransition(
+    opacity: controls,
+    alwaysIncludeSemantics: true,
+    child: child,
+  );
+
+  /// What lights the scene, and how much of it the week in focus had. A tap
+  /// picks something else.
+  Widget _light(BuildContext context, double? value) {
+    final tokens = context.designTokens;
+    final text = Text(
+      value == null
+          ? context.messages.timeTunnelLightTitle
+          : _goalLine(context, scene.year.goal, value),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: tokens.typography.styles.others.caption.copyWith(
+        color: TunnelSceneHues.warm,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+    if (onLight == null) return text;
+    return Semantics(
+      button: true,
+      hint: context.messages.timeTunnelLightTitle,
+      child: InkWell(
+        key: const ValueKey('timeTunnelLight'),
+        onTap: onLight,
+        borderRadius: BorderRadius.circular(tokens.radii.s),
+        child: Padding(
+          // Room for a finger, without moving the line above.
+          padding: EdgeInsets.only(bottom: tokens.spacing.step4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: text),
+              const Icon(
+                LottiIcons.expand,
+                size: IconSizes.xs,
+                color: TunnelSceneHues.warm,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static String _goalLine(
+    BuildContext context,
+    TunnelGoal goal,
+    double value,
+  ) {
+    final messages = context.messages;
+    final numbers = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toString(),
+    );
+    String withUnit(String? unit) =>
+        [numbers.format(roundGoalAggregate(value)), ?unit].join(' ');
+    return switch (goal.unit) {
+      TunnelGoalUnit.steps => messages.timeTunnelStepsPerDay(
+        numbers.format((value / 100).round() * 100),
+      ),
+      TunnelGoalUnit.reading => messages.timeTunnelGoalAverage(
+        goal.title,
+        withUnit(goal.unitName),
+      ),
+      TunnelGoalUnit.hoursADay => messages.timeTunnelGoalPerDay(
+        goal.title,
+        withUnit(messages.goalUnitHours),
+      ),
+      TunnelGoalUnit.minutesADay => messages.timeTunnelGoalPerDay(
+        goal.title,
+        withUnit(messages.goalUnitMinutes),
+      ),
+      TunnelGoalUnit.timesAWeek => messages.timeTunnelGoalPerWeek(
+        goal.title,
+        (value * 7).round(),
+      ),
+    };
   }
 }
 
@@ -287,8 +376,12 @@ class TunnelActions extends StatelessWidget {
     required this.onNext,
     required this.onHome,
     required this.onCalm,
+    this.leading,
     super.key,
   });
+
+  /// Comes before the buttons, in the same row.
+  final Widget? leading;
 
   final TunnelMotionController motion;
   final bool stepwise;
@@ -312,7 +405,9 @@ class TunnelActions extends StatelessWidget {
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: tokens.spacing.step3,
+          runSpacing: tokens.spacing.step2,
           children: [
+            ?leading,
             if (atNow && motion.canPlay)
               DesignSystemButton(
                 label: messages.timeTunnelPlay,

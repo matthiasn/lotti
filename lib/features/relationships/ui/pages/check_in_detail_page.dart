@@ -9,11 +9,15 @@ class CheckInDetailPage extends StatelessWidget {
   const new({
     required this.relationshipId,
     required this.checkInId,
+    this.onBack,
     super.key,
   });
 
   final String relationshipId;
   final String checkInId;
+
+  /// Where back leads when the page was not opened from the person.
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +27,7 @@ class CheckInDetailPage extends StatelessWidget {
         child: CheckInDetailView(
           relationshipId: relationshipId,
           checkInId: checkInId,
-          onBack: () => beamToNamed('/people/$relationshipId'),
+          onBack: onBack ?? () => beamToNamed('/people/$relationshipId'),
         ),
       ),
     );

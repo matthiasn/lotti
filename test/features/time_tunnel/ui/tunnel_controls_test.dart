@@ -5,6 +5,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
@@ -39,6 +40,90 @@ void main() {
   );
 
   group('TunnelReadout', () {
+    testWidgets('says how much of the goal the week had, in its unit', (
+      tester,
+    ) async {
+      for (final (unit, unitName, value, line) in [
+        (TunnelGoalUnit.reading, 'kg', 9.5, 'Chores: avg. 9.5 kg'),
+        (TunnelGoalUnit.reading, null, 9.5, 'Chores: avg. 9.5'),
+        (TunnelGoalUnit.hoursADay, null, 1.5, 'Chores: avg. 1.5 h a day'),
+        (TunnelGoalUnit.minutesADay, null, 4, 'Chores: avg. 4 min a day'),
+        (TunnelGoalUnit.timesAWeek, null, 1, 'Chores: 7 times that week'),
+      ]) {
+        build(
+          tester,
+          buildTunnelYear(
+            penguinTunnelSources().withGoal(
+              TunnelGoal(
+                id: 'g',
+                title: 'Chores',
+                unit: unit,
+                unitName: unitName,
+              ),
+              {
+                for (var back = 1; back <= 14; back++)
+                  DateTime.utc(2026, 12, 22 - back): value,
+              },
+            ),
+          ),
+        );
+        await pump(tester, TunnelReadout(scene: scene, motion: motion));
+        expect(find.text(line), findsOneWidget, reason: line);
+      }
+    });
+
+    testWidgets('the light can be picked, also where nothing lights it yet', (
+      tester,
+    ) async {
+      var picks = 0;
+      build(
+        tester,
+        buildTunnelYear(
+          penguinTunnelSources().withGoal(const TunnelGoal(), const {}),
+        ),
+      );
+      await pump(
+        tester,
+        TunnelReadout(scene: scene, motion: motion, onLight: () => picks++),
+      );
+      await tester.tap(find.text('What lights the year'));
+      expect(picks, 1);
+      await pump(tester, TunnelReadout(scene: scene, motion: motion));
+      expect(find.text('What lights the year'), findsNothing);
+    });
+
+    testWidgets('what sits beside the date stays there, however long the name '
+        'of the goal', (tester) async {
+      for (final title in ['Swim', 'Swim to the far floe and back ' * 3]) {
+        build(
+          tester,
+          buildTunnelYear(
+            penguinTunnelSources().withGoal(
+              TunnelGoal(
+                id: 'g',
+                title: title,
+                unit: TunnelGoalUnit.hoursADay,
+              ),
+              {DateTime.utc(2026, 12, 20): 7},
+            ),
+          ),
+        );
+        await pump(
+          tester,
+          TunnelReadout(
+            scene: scene,
+            motion: motion,
+            onLight: () {},
+            trailing: const Text('switch'),
+          ),
+        );
+        expect(
+          tester.getTopLeft(find.text('switch')).dy,
+          tester.getTopLeft(find.text('Dec 21, 2026')).dy,
+        );
+      }
+    });
+
     testWidgets('says the date in focus, how far back, and the steps', (
       tester,
     ) async {

@@ -4461,7 +4461,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelDescription =>
-      'Recua pelo teu último ano: projetos, viagens e pessoas passam como correntes de luz. Abre a partir das configurações.';
+      'Recua pelo teu último ano: projetos, viagens e pessoas passam como correntes de luz. Tem o seu próprio lugar na navegação.';
 
   @override
   String get configFlagEnableTooltip => 'Ativar dicas de ferramentas';
@@ -17176,9 +17176,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsThemingTitle => 'Tema';
 
   @override
-  String get settingsTimeTunnelSubtitle => 'Recua pelo teu último ano';
-
-  @override
   String get settingsTreeCategoryEmptyBody =>
       'Escolha uma subconfiguração à esquerda.';
 
@@ -19565,10 +19562,34 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este ano ainda é espaço escuro e aberto. Os eventos que registares, o tempo que dedicares a um projeto e os check-ins com pessoas vão iluminá-lo.';
 
   @override
+  String timeTunnelGoalAverage(String goal, String value) {
+    return '$goal: média de $value';
+  }
+
+  @override
+  String timeTunnelGoalPerDay(String goal, String value) {
+    return '$goal: média de $value por dia';
+  }
+
+  @override
+  String timeTunnelGoalPerWeek(String goal, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vezes nessa semana',
+      one: 'uma vez nessa semana',
+    );
+    return '$goal: $_temp0';
+  }
+
+  @override
   String get timeTunnelHint => 'Puxa para baixo para recuar no tempo';
 
   @override
   String get timeTunnelKeepQuiet => 'Manter em silêncio';
+
+  @override
+  String get timeTunnelLightTitle => 'O que ilumina o ano';
 
   @override
   String get timeTunnelLoadError =>
@@ -19602,6 +19623,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTunnelOpenProject => 'Abrir projeto';
 
   @override
+  String get timeTunnelOurYear => 'O nosso ano';
+
+  @override
   String get timeTunnelOwnWords => 'Pelas tuas palavras';
 
   @override
@@ -19622,6 +19646,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get timeTunnelShowDay => 'Mostrar o dia';
+
+  @override
+  String get timeTunnelShowIn => 'Mostrar no túnel do tempo';
 
   @override
   String timeTunnelStepsPerDay(String steps) {

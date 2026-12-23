@@ -6,7 +6,6 @@ import 'package:lotti/features/settings/ui/settings_node_action_handler.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/space/year_in_space_page.dart';
-import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
@@ -58,34 +57,12 @@ void main() {
     await tester.tap(find.text('row'));
     await tester.pumpAndSettle();
     expect(handled, [false]);
-    expect(find.byType(TimeTunnelPage), findsNothing);
+    expect(find.byType(YearInSpacePage), findsNothing);
   });
 
-  testWidgets('the time tunnel opens over the whole window', (tester) async {
-    await pump(tester, _node(SettingsNodeAction.openTimeTunnel));
-    await tester.tap(find.text('row'));
-    await tester.pumpAndSettle();
-
-    expect(handled, [true]);
-    expect(find.byType(TimeTunnelPage), findsOneWidget);
-    // On the root navigator, not inside the pane the row lives in.
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('pane')),
-        matching: find.byType(TimeTunnelPage),
-      ),
-      findsNothing,
-    );
-
-    // Its own close control leads back to the row.
-    await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TimeTunnelPage), findsNothing);
-    expect(find.text('row'), findsOneWidget);
-  });
-
-  testWidgets('the year in space opens over the whole window, and not the '
-      'tunnel', (tester) async {
+  testWidgets('the year in space opens over the whole window', (
+    tester,
+  ) async {
     await pump(tester, _node(SettingsNodeAction.openYearInSpace));
     await tester.tap(find.text('row'));
     await tester.pumpAndSettle();
@@ -94,7 +71,7 @@ void main() {
 
     expect(handled, [true]);
     expect(find.byType(YearInSpacePage), findsOneWidget);
-    expect(find.byType(TimeTunnelPage), findsNothing);
+    // On the root navigator, not inside the pane the row lives in.
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('pane')),
@@ -103,6 +80,7 @@ void main() {
       findsNothing,
     );
 
+    // Its own close control leads back to the row.
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(YearInSpacePage), findsNothing);

@@ -189,6 +189,7 @@ class _NavFlagBench {
         enableEventsFlag => events.stream,
         enableUnifiedGoalsFlag => unifiedGoals.stream,
         enableRelationshipsFlag => relationships.stream,
+        enableTimeTunnelFlag => timeTunnel.stream,
         _ => Stream<bool>.value(false),
       };
     });
@@ -214,13 +215,14 @@ class _NavFlagBench {
   final events = StreamController<bool>.broadcast(sync: true);
   final unifiedGoals = StreamController<bool>.broadcast(sync: true);
   final relationships = StreamController<bool>.broadcast(sync: true);
+  final timeTunnel = StreamController<bool>.broadcast(sync: true);
   late final NavService navService;
 
   /// Emits all optional-tab flags at once. Only [dailyOs], [projects],
-  /// [habits] and [dashboards] take `enabled`; [events], [unifiedGoals] and
-  /// [relationships] stay off so existing tab indices/delegates are
-  /// unaffected (toggle those three directly to exercise their
-  /// destinations).
+  /// [habits] and [dashboards] take `enabled`; [events], [unifiedGoals],
+  /// [relationships] and [timeTunnel] stay off so existing tab
+  /// indices/delegates are unaffected (toggle those four directly to
+  /// exercise their destinations).
   void emitAll({required bool enabled}) {
     dailyOs.add(enabled);
     projects.add(enabled);
@@ -229,6 +231,7 @@ class _NavFlagBench {
     events.add(false);
     unifiedGoals.add(false);
     relationships.add(false);
+    timeTunnel.add(false);
   }
 
   Future<void> dispose() async {
@@ -241,6 +244,7 @@ class _NavFlagBench {
       events.close(),
       unifiedGoals.close(),
       relationships.close(),
+      timeTunnel.close(),
     ]);
   }
 }
@@ -613,6 +617,7 @@ void main() {
         bench.dashboards.add(scenario.dashboards);
         bench.events.add(false);
         bench.relationships.add(false);
+        bench.timeTunnel.add(false);
         await pumpEventQueue();
 
         final expectedDelegates = [
@@ -1120,6 +1125,7 @@ void main() {
         bench.events.add(true);
         bench.unifiedGoals.add(false);
         bench.relationships.add(false);
+        bench.timeTunnel.add(false);
         await pumpEventQueue();
 
         expect(bench.navService.isEventsPageEnabled, isTrue);
@@ -1318,6 +1324,29 @@ void main() {
       });
     });
 
+    test('enable_time_tunnel shows the tunnel right after Daily OS, and '
+        'disabling it falls back to tasks', () {
+      final bench = _NavFlagBench();
+      final navService = bench.navService;
+      bench.emitAll(enabled: true);
+      expect(navService.canBeamTo('/tunnel'), isFalse);
+
+      bench.timeTunnel.add(true);
+      expect(
+        navService.beamerDelegates.indexOf(navService.tunnelDelegate),
+        navService.beamerDelegates.indexOf(navService.calendarDelegate) + 1,
+      );
+      navService.beamToNamed('/tunnel?category=choir');
+      expect(navService.currentPath, '/tunnel?category=choir');
+
+      bench.timeTunnel.add(false);
+      expect(
+        navService.beamerDelegates,
+        isNot(contains(navService.tunnelDelegate)),
+      );
+      expect(navService.currentPath, '/tasks');
+    });
+
     group('relationships tab flag', () {
       test('enable_relationships shows the People tab right before journal, '
           'and disabling it falls back to tasks', () async {
@@ -1373,6 +1402,9 @@ void main() {
           final relationshipsController = StreamController<bool>.broadcast(
             sync: true,
           );
+          final timeTunnelController = StreamController<bool>.broadcast(
+            sync: true,
+          );
 
           when(
             () => localJournalDb.watchConfigFlag(any()),
@@ -1386,6 +1418,7 @@ void main() {
               enableEventsFlag => eventsController.stream,
               enableUnifiedGoalsFlag => unifiedGoalsController.stream,
               enableRelationshipsFlag => relationshipsController.stream,
+              enableTimeTunnelFlag => timeTunnelController.stream,
               _ => Stream<bool>.value(false),
             };
           });
@@ -1405,6 +1438,7 @@ void main() {
               eventsController.close(),
               unifiedGoalsController.close(),
               relationshipsController.close(),
+              timeTunnelController.close(),
             ]);
           });
 
@@ -1416,6 +1450,7 @@ void main() {
           eventsController.add(false);
           unifiedGoalsController.add(false);
           relationshipsController.add(false);
+          timeTunnelController.add(false);
 
           navService.beamToNamed('/habits');
           expect(navService.currentPath, '/habits');

@@ -133,6 +133,7 @@ bool? debugIsRunningInFlatpakOverride;
 enum _AppNavigationDestinationKind {
   tasks,
   dailyOs,
+  tunnel,
   projects,
   goals,
   habits,
@@ -270,6 +271,7 @@ class _AppScreenState extends ConsumerState<AppScreen> {
     // So Daily OS docks its chat again when the time analysis pops; see
     // [calendarRouteShowsDay].
     navService.calendarDelegate,
+    navService.tunnelDelegate,
   ]);
 
   /// Identity for the tab content across the desktop/mobile breakpoint.
@@ -625,6 +627,7 @@ class _AppScreenState extends ConsumerState<AppScreen> {
         final rawIndex = snapshot.data ?? navService.index;
         final isProjectsPageEnabled = navService.isProjectsPageEnabled;
         final isDailyOsPageEnabled = navService.isDailyOsPageEnabled;
+        final isTimeTunnelEnabled = navService.isTimeTunnelEnabled;
         final isHabitsPageEnabled = navService.isHabitsPageEnabled;
         final isDashboardsPageEnabled = navService.isDashboardsPageEnabled;
         final isEventsPageEnabled = navService.isEventsPageEnabled;
@@ -636,6 +639,7 @@ class _AppScreenState extends ConsumerState<AppScreen> {
           context: context,
           isProjectsPageEnabled: isProjectsPageEnabled,
           isDailyOsPageEnabled: isDailyOsPageEnabled,
+          isTimeTunnelEnabled: isTimeTunnelEnabled,
           isUnifiedGoalsPageEnabled: isUnifiedGoalsPageEnabled,
           isHabitsPageEnabled: isHabitsPageEnabled,
           isDashboardsPageEnabled: isDashboardsPageEnabled,
@@ -662,6 +666,8 @@ class _AppScreenState extends ConsumerState<AppScreen> {
           Beamer(routerDelegate: navService.tasksDelegate),
           if (isDailyOsPageEnabled)
             Beamer(routerDelegate: navService.calendarDelegate),
+          if (isTimeTunnelEnabled)
+            Beamer(routerDelegate: navService.tunnelDelegate),
           if (isProjectsPageEnabled)
             Beamer(routerDelegate: navService.projectsDelegate),
           if (isUnifiedGoalsPageEnabled)
@@ -718,6 +724,7 @@ class _AppScreenState extends ConsumerState<AppScreen> {
 List<_AppNavigationDestinationKind> _enabledDestinationKinds({
   required bool isProjectsPageEnabled,
   required bool isDailyOsPageEnabled,
+  required bool isTimeTunnelEnabled,
   required bool isUnifiedGoalsPageEnabled,
   required bool isHabitsPageEnabled,
   required bool isDashboardsPageEnabled,
@@ -727,6 +734,7 @@ List<_AppNavigationDestinationKind> _enabledDestinationKinds({
   return [
     _AppNavigationDestinationKind.tasks,
     if (isDailyOsPageEnabled) _AppNavigationDestinationKind.dailyOs,
+    if (isTimeTunnelEnabled) _AppNavigationDestinationKind.tunnel,
     if (isProjectsPageEnabled) _AppNavigationDestinationKind.projects,
     if (isUnifiedGoalsPageEnabled) _AppNavigationDestinationKind.goals,
     if (isHabitsPageEnabled) _AppNavigationDestinationKind.habits,

@@ -66,9 +66,12 @@ import 'package:material_ui/material_ui.dart';
 /// reading column. Deleting cascades through the repository, the agent and
 /// the reminder (the same three legs as before).
 class RelationshipDetailsPage extends ConsumerStatefulWidget {
-  const new({required this.relationshipId, super.key});
+  const new({required this.relationshipId, this.onBack, super.key});
 
   final String relationshipId;
+
+  /// Where back leads when the page was not opened from the People tab.
+  final VoidCallback? onBack;
 
   @override
   ConsumerState<RelationshipDetailsPage> createState() =>
@@ -191,6 +194,7 @@ class _RelationshipDetailsPageState
   }
 
   void _back(BuildContext context) {
+    if (widget.onBack case final onBack?) return onBack();
     if (isDesktopLayout(context)) {
       beamToNamed('/people');
       return;

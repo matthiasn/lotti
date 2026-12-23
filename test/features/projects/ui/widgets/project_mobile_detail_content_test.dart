@@ -156,6 +156,28 @@ void main() {
       expect(editRequests, 1);
     });
 
+    testWidgets('its menu leads into the time tunnel', (tester) async {
+      var shown = 0;
+      await tester.pumpWidget(
+        wrap(
+          ProjectMobileDetailContent(
+            record: makeTestProjectRecord(),
+            currentTime: DateTime(2026, 3, 28, 1, 18),
+            onShowInTunnel: () => shown++,
+          ),
+          size: const Size(430, 1400),
+        ),
+      );
+      tester
+          .widget<DesignSystemContextMenuButton>(
+            find.byType(DesignSystemContextMenuButton),
+          )
+          .items
+          .singleWhere((item) => item.label == 'Show in time tunnel')
+          .onTap!();
+      expect(shown, 1);
+    });
+
     testWidgets('keeps project metadata close to the title with a menu', (
       tester,
     ) async {

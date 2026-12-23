@@ -38,6 +38,7 @@ import 'package:lotti/utils/consts.dart';
 /// side effect.
 const sectionFlags = <String>[
   enableDailyOsPageFlag,
+  enableTimeTunnelFlag,
   enableProjectsFlag,
   enableUnifiedGoalsFlag,
   enableHabitsPageFlag,
@@ -103,7 +104,6 @@ const Map<ConfigFlagGroup, List<String>> configFlagGroups = {
     enableTaskDocumentsFlag,
     dailyOsOnboardingEnabledFlag,
     enableForkHealingFlag,
-    enableTimeTunnelFlag,
     enableYearInSpaceFlag,
     enableLoggingFlag,
     resendAttachments,

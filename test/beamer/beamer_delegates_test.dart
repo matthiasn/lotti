@@ -11,6 +11,7 @@ import 'package:lotti/beamer/locations/projects_location.dart';
 import 'package:lotti/beamer/locations/relationships_location.dart';
 import 'package:lotti/beamer/locations/settings_location.dart';
 import 'package:lotti/beamer/locations/tasks_location.dart';
+import 'package:lotti/beamer/locations/tunnel_location.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -22,6 +23,18 @@ void main() {
         null,
       );
       expect(location, isA<HabitsLocation>());
+    });
+
+    test('tunnelBeamerDelegate has the tunnel and what is opened in it', () {
+      BeamLocation<RouteInformationSerializable<dynamic>> at(String path) =>
+          tunnelBeamerDelegate.locationBuilder(
+            RouteInformation(uri: Uri.parse(path)),
+            null,
+          );
+      for (final path in ['/tunnel', '/tunnel?person=p', '/tunnel/events/e']) {
+        expect(at(path), isA<TunnelLocation>(), reason: path);
+      }
+      expect(at('/tunnels'), isA<NotFound>());
     });
 
     test('dashboardsBeamerDelegate returns DashboardsLocation', () {

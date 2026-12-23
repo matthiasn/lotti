@@ -42,6 +42,7 @@ import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/ui/error_state_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -1501,6 +1502,30 @@ void main() {
 
         expect(tracking.updatedStatuses.single, isA<ProjectArchived>());
         expect(tracking.saveChangesCallCount, 1);
+      });
+
+      testWidgets('leads to its year in the tunnel', (tester) async {
+        final went = <String>[];
+        beamToNamedOverride = went.add;
+        addTearDown(() => beamToNamedOverride = null);
+        await pumpPageWithData(
+          tester,
+          controllerState: ProjectDetailState.initial().copyWith(
+            project: testProject,
+            isLoading: false,
+          ),
+          record: testRecord,
+          extraOverrides: [
+            configFlagProvider(enableTimeTunnelFlag)
+                .overrideWith((ref) => Stream.value(true)),
+          ],
+        );
+        tester
+            .widget<ProjectMobileDetailContent>(
+              find.byType(ProjectMobileDetailContent),
+            )
+            .onShowInTunnel!();
+        expect(went, ['/tunnel?project=test-project-id']);
       });
 
       testWidgets('edit stays on the project-owned editor route', (

@@ -471,7 +471,7 @@ class _DayRows extends ConsumerWidget {
   }
 
   bool _isOf(TunnelDayEntry entry, TunnelTime time) =>
-      scene.paths[entry.categoryId]?.current == time.category;
+      scene.categoryOf(entry.categoryId) == time.category;
 }
 
 class _DayRow extends StatelessWidget {

@@ -8,6 +8,7 @@ class _HeroSliver extends StatelessWidget {
     this.onBack,
     this.onDelete,
     this.onChangeCover,
+    this.onShowInTunnel,
     this.onRenameTitle,
     this.onTapCategory,
     this.onTapStatus,
@@ -24,6 +25,7 @@ class _HeroSliver extends StatelessWidget {
   final VoidCallback? onBack;
   final VoidCallback? onDelete;
   final VoidCallback? onChangeCover;
+  final VoidCallback? onShowInTunnel;
   final ValueChanged<String>? onRenameTitle;
   final VoidCallback? onTapCategory;
   final VoidCallback? onTapStatus;
@@ -49,8 +51,12 @@ class _HeroSliver extends StatelessWidget {
       backgroundColor: dsPageSurface(context),
       leading: _ScrimIconButton(icon: LottiIcons.back, onPressed: onBack),
       actions: [
-        if (onDelete != null || onChangeCover != null)
-          _HeroMenuButton(onDelete: onDelete, onChangeCover: onChangeCover),
+        if (onDelete != null || onChangeCover != null || onShowInTunnel != null)
+          _HeroMenuButton(
+            onDelete: onDelete,
+            onChangeCover: onChangeCover,
+            onShowInTunnel: onShowInTunnel,
+          ),
         SizedBox(width: tokens.spacing.step2),
       ],
       flexibleSpace: FlexibleSpaceBar(
@@ -513,10 +519,11 @@ class _ScrimIconButton extends StatelessWidget {
 /// Overflow menu over the hero. Currently a single destructive action; more
 /// (share, change cover) slot in here as they land.
 class _HeroMenuButton extends StatelessWidget {
-  const new({this.onDelete, this.onChangeCover});
+  const new({this.onDelete, this.onChangeCover, this.onShowInTunnel});
 
   final VoidCallback? onDelete;
   final VoidCallback? onChangeCover;
+  final VoidCallback? onShowInTunnel;
 
   @override
   Widget build(BuildContext context) {
@@ -534,6 +541,12 @@ class _HeroMenuButton extends StatelessWidget {
                 icon: LottiIcons.image,
                 label: context.messages.eventsChangeCover,
                 onTap: onChangeCover,
+              ),
+            if (onShowInTunnel != null)
+              DesignSystemContextMenuItem(
+                icon: LottiIcons.route,
+                label: context.messages.timeTunnelShowIn,
+                onTap: onShowInTunnel,
               ),
             if (onDelete != null)
               DesignSystemContextMenuItem(

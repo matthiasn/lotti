@@ -14,7 +14,6 @@ List<SettingsNode> _tree({
   bool enableWhatsNew = true,
   bool enableSpeechTts = false,
   bool enableCompanion = false,
-  bool enableTimeTunnel = false,
   bool enableYearInSpace = false,
   bool enableHealthImport = false,
   bool syncFeatureAvailable = true,
@@ -26,7 +25,6 @@ List<SettingsNode> _tree({
   enableWhatsNew: enableWhatsNew,
   enableSpeechTts: enableSpeechTts,
   enableCompanion: enableCompanion,
-  enableTimeTunnel: enableTimeTunnel,
   enableYearInSpace: enableYearInSpace,
   enableHealthImport: enableHealthImport,
   syncFeatureAvailable: syncFeatureAvailable,
@@ -89,52 +87,27 @@ void main() {
     });
   });
 
-  group('buildSettingsTree — enableTimeTunnel', () {
-    test('is left out while its flag is off', () {
-      expect(_ids(_tree()), isNot(contains('time-tunnel')));
-    });
+  group('buildSettingsTree — enableYearInSpace', () {
+    test('adds a root row that opens it instead of a page', () {
+      expect(_ids(_tree()), isNot(contains('year-in-space')));
 
-    test('adds a root row that opens the tunnel instead of a page', () {
-      final tree = _tree(enableTimeTunnel: true);
+      final tree = _tree(enableYearInSpace: true);
       // A place to visit, not a setting: near the top, after what's new.
       expect(tree.map((n) => n.id).take(3), [
         'whats-new',
-        'time-tunnel',
-        'onboarding',
-      ]);
-      final tunnel = tree.firstWhere((n) => n.id == 'time-tunnel');
-      expect(tunnel.action, SettingsNodeAction.openTimeTunnel);
-      expect(tunnel.hasChildren, isFalse);
-      expect(tunnel.title, 'title:time-tunnel');
-
-      // It leads the list when what's new is off.
-      expect(
-        _tree(enableTimeTunnel: true, enableWhatsNew: false).first.id,
-        'time-tunnel',
-      );
-    });
-  });
-
-  group('buildSettingsTree — enableYearInSpace', () {
-    test('adds its own row right after the tunnel, whichever is on', () {
-      expect(_ids(_tree()), isNot(contains('year-in-space')));
-      expect(
-        _ids(_tree(enableTimeTunnel: true)),
-        isNot(contains('year-in-space')),
-      );
-
-      final both = _tree(enableTimeTunnel: true, enableYearInSpace: true);
-      expect(both.map((n) => n.id).take(4), [
-        'whats-new',
-        'time-tunnel',
         'year-in-space',
         'onboarding',
       ]);
-      final alone = _tree(enableYearInSpace: true);
-      expect(_ids(alone), isNot(contains('time-tunnel')));
-      final space = alone.firstWhere((n) => n.id == 'year-in-space');
+      final space = tree.firstWhere((n) => n.id == 'year-in-space');
       expect(space.action, SettingsNodeAction.openYearInSpace);
       expect(space.hasChildren, isFalse);
+      expect(space.title, 'title:year-in-space');
+
+      // It leads the list when what's new is off.
+      expect(
+        _tree(enableYearInSpace: true, enableWhatsNew: false).first.id,
+        'year-in-space',
+      );
     });
   });
 

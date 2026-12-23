@@ -9,6 +9,8 @@ import 'package:lotti/beamer/locations/projects_location.dart';
 import 'package:lotti/beamer/locations/relationships_location.dart';
 import 'package:lotti/beamer/locations/settings_location.dart';
 import 'package:lotti/beamer/locations/tasks_location.dart';
+import 'package:lotti/beamer/locations/tunnel_location.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/services/tab_delegates.dart';
 
 final habitsBeamerDelegate = BeamerDelegate(
@@ -98,6 +100,19 @@ final calendarBeamerDelegate = BeamerDelegate(
   },
 );
 
+final tunnelBeamerDelegate = BeamerDelegate(
+  initialPath: tunnelRootPath,
+  updateParent: false,
+  updateFromParent: false,
+  locationBuilder: (routeInformation, _) {
+    final path = routeInformation.uri.path;
+    if (path == tunnelRootPath || path.startsWith('$tunnelRootPath/')) {
+      return TunnelLocation(routeInformation);
+    }
+    return NotFound(path: routeInformation.uri.path);
+  },
+);
+
 final settingsBeamerDelegate = BeamerDelegate(
   initialPath: '/settings',
   updateParent: false,
@@ -145,6 +160,7 @@ final appTabDelegates = TabDelegates(
   tasks: tasksBeamerDelegate,
   projects: projectsBeamerDelegate,
   calendar: calendarBeamerDelegate,
+  tunnel: tunnelBeamerDelegate,
   habits: habitsBeamerDelegate,
   goals: goalsBeamerDelegate,
   dashboards: dashboardsBeamerDelegate,
