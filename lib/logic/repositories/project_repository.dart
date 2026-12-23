@@ -125,8 +125,7 @@ class ProjectRepository {
   /// This includes:
   /// - project IDs that were updated directly
   /// - project IDs linked to any updated task IDs
-  /// - finished projects whose tasks are linked with an updated event: only
-  ///   those are told with their events
+  /// - finished projects with a task that is linked with an updated event
   ///
   /// The task lookup relies on the denormalized `project_id` column, so child
   /// entry updates that bubble up to their parent task IDs also mark the owning
