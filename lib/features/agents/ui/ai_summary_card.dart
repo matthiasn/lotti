@@ -6,42 +6,34 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
-import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/model/agent_report_provenance.dart';
-import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
-import 'package:lotti/features/agents/ui/agent_automation_row.dart';
 import 'package:lotti/features/agents/ui/agent_internals_body.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/agent_maintenance_section.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/ai_summary_load_error.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/assign_agent_cta_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/backfill_actions.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/companion_report_layout.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposals_section_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/unmet_request_callout.dart';
-import 'package:lotti/features/agents/ui/query/query_ask_button.dart';
 import 'package:lotti/features/agents/ui/task_agent_model_identity.dart';
-import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
-import 'package:lotti/features/companion/ui/companion_speaker.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_status_pill.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_collapse.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_entrance.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:lotti/features/agents/ui/ai_summary_card/proposal_kind_part.dart';
@@ -585,32 +577,12 @@ class _AiSummaryShellState extends ConsumerState<_AiSummaryShell> {
     // depends on what happens to be expanded: the TL;DR, then the rest — once,
     // where the report already opens with it.
     final spokenText = spokenSummary(tldr, additionalReport);
-    final playbackControl =
-        tldr.isNotEmpty && SummaryReadAloudButton.canSpeak(ref, cloudRoute)
-        ? SummaryReadAloudTransport(
-            key: const ValueKey('taskAgentReadAloud'),
-            sourceId: widget.taskId,
-            text: spokenText,
-            cloudRoute: cloudRoute,
-          )
-        : null;
-    // The companion is the face of the read-aloud control, so she comes and
-    // goes with it, and speaks the same utterance: this task's, in the words
-    // the voice was given when it was tapped.
-    final companionEnabled =
-        ref.watch(configFlagProvider(enableCompanionFlag)).value ?? false;
-    final showCompanion = companionEnabled && playbackControl != null;
-
-    // Surface a toast when playback fails for this card's summary.
-    listenForPlaybackFailure(ref, context, widget.taskId);
-
     final agentState = ref
         .watch(agentStateProvider(agentId))
         .value
         ?.mapOrNull(agentState: (state) => state);
 
-    // Without any report content there is nothing to be "out of date", so
-    // the strip omits the word entirely rather than showing a default.
+    // Without any report content there is nothing to be "out of date".
     final hasReportContent = tldr.isNotEmpty || additionalReport != null;
 
     // The agent's "I couldn't do what you asked" leads the body: its wakes
@@ -627,51 +599,7 @@ class _AiSummaryShellState extends ConsumerState<_AiSummaryShell> {
           )
         : null;
 
-    // The strip is always there: the freshness word and *Update now* are
-    // the one control a reader of the summary reaches for, and a trigger that
-    // appears only once the summary is behind cannot be found when it is
-    // wanted. The schedule, the automatic-updates switch and the model
-    // identity live in the agent internals panel.
-    final freshnessStrip = AgentAutomationRow.compact(
-      inferenceAvailable: inferenceAvailable,
-      isRunning: isRunning,
-      hasReportContent: hasReportContent,
-      // A change waiting out its throttle countdown already makes the
-      // summary out of date; the reader should not learn that only when the
-      // countdown fires.
-      isStale: agentState?.isReportBehindAt(clock.now()) ?? false,
-      // …and says when that countdown will refresh it.
-      nextWakeAt: agentState?.nextWakeAt,
-      reportUpdatedAt: report?.createdAt,
-      onRunNow: inferenceAvailable
-          ? () => ref.read(taskAgentServiceProvider).triggerReanalysis(agentId)
-          : null,
-      // The countdown is where a paid run is announced, so it is also where
-      // it can be declined — the same skip the agent internals panel offers.
-      onSkipScheduledUpdate: () => _skipScheduledUpdate(agentId),
-    );
-    // *Chat* leads the header's trailing rail, a disc beside the read-aloud
-    // disc. Null while query chat is off, so an invisible button never
-    // holds a gap in the rail.
-    final chatButton = ref.watch(queryChatEnabledProvider)
-        ? QueryAskButton(
-            scope: QueryScope(kind: QueryScopeKind.task, id: widget.taskId),
-            disc: true,
-          )
-        : null;
-    final headerControls = [?chatButton];
-    final reportBody = TldrBody(
-      disclosureKey: const ValueKey('taskAgentReportDisclosure'),
-      tldr: tldr,
-      expanded: _expanded,
-      additionalReport: additionalReport,
-      sections: report?.sections ?? const [],
-      openTodoAction: widget.reportTodoAction == null
-          ? null
-          : (item) => widget.reportTodoAction!(item.text),
-      onToggle: () => setState(() => _expanded = !_expanded),
-      onOpenInternals: () => _openInternals(agentName: subtitle),
-    );
+    final hasMore = additionalReport?.trim().isNotEmpty ?? false;
     // Nothing to propose, no section: an empty "Proposed changes" band cost a
     // divider and two paddings to say what the missing rows already said. A
     // row committed by the user stays in `open` until its collapse finishes;
@@ -757,11 +685,8 @@ class _AiSummaryShellState extends ConsumerState<_AiSummaryShell> {
     // A report with nothing further to read has no expanded state to gate on
     // — there the card is already showing everything it has, and hiding the
     // record behind a control that does not exist would strand it.
-    final reportIsExpandable = additionalReport?.trim().isNotEmpty ?? false;
     final wantHistory =
-        list != null &&
-        list.activity.isNotEmpty &&
-        (_expanded || !reportIsExpandable);
+        list != null && list.activity.isNotEmpty && (_expanded || !hasMore);
     // Latched while rows are collapsing — see [_showHistory].
     if (_exitingFingerprints.isEmpty && wantHistory != _showHistory) {
       _showHistory = wantHistory;
@@ -780,109 +705,69 @@ class _AiSummaryShellState extends ConsumerState<_AiSummaryShell> {
           )
         : null;
 
-    // Where she stands follows the room the card body has, not the window:
-    // a desktop pane can still give the card a phone's width.
-    // The freshness word sits with the summary it describes, on the same
-    // leading edge. The dense trigger is a 24-high box and the word beside it
-    // bare text, so the row brings no air of its own: the card pays the
-    // bottom inset, or the status sits four pixels off its edge. Nothing
-    // above it: the links' tap target already leaves the same air below
-    // their words as above them, so prose, links and status keep one rhythm.
-    final footer = Padding(
-      padding: EdgeInsets.only(
-        left: tokens.spacing.cardPadding,
-        right: tokens.spacing.cardPadding,
-        bottom: tokens.spacing.step4,
+    return AgentCardShell(
+      name: context.messages.aiCardTitle,
+      voice: AgentCardVoice(
+        sourceId: widget.taskId,
+        text: spokenText,
+        cloudRoute: cloudRoute,
       ),
-      child: freshnessStrip,
-    );
-    return AgentSummaryCardSurface(
-      children: [
-        // Reading order: the summary first, then the update CTA for the
-        // summary just read, then the proposals. She is the card's identity
-        // mark at either width: the bust inside the badge tile on a narrow
-        // card, the full figure in place of the badge beside a wide one.
-        CompanionReportScaffold(
-          companion: showCompanion
-              ? (framing) => CompanionSpeaker(
-                  key: const ValueKey('taskAgentCompanion'),
-                  sourceId: widget.taskId,
-                  framing: framing,
-                )
-              : null,
-          // Her bust, or her card-sized figure, is too small to watch her
-          // mouth: a tap stands her up large, still speaking this summary.
-          onFigureTap: () => openCompanionStage(
-            context,
-            sourceId: widget.taskId,
-            spokenText: spokenText,
-            cloudRoute: cloudRoute,
-          ),
-          header: (slot) => TldrHeader(
-            agentName: subtitle,
-            onAgentTap: () => _openInternals(agentName: subtitle),
-            figure: slot.figure,
-            onFigureTap: slot.onFigureTap,
-            figureLabel: context.messages.aiCardCompanionOpenFullScreen,
-            badge: slot.badge,
-            trailing: headerControls.isEmpty
-                ? null
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: tokens.spacing.step2,
-                    children: headerControls,
-                  ),
-          ),
-          // No bottom inset on the body: its own disclosure row carries the
-          // trailing optical gap inside its tap target, and supplies an
-          // explicit one when it renders no row at all.
-          body: hasReportContent || unmetRequestCallout != null
-              ? Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: tokens.spacing.cardPadding,
-                  ),
-                  // One parent shape whether or not the callout shows, and
-                  // the report keyed within it: a flag raised or cleared by
-                  // a background wake or sync inserts the callout above the
-                  // report without rebuilding it, so its selection and focus
-                  // survive.
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // The transport leads the body, under the header: a
-                      // header beside the title cannot hold it running, and
-                      // a control that moved on tap would move the target.
-                      if (playbackControl != null) ...[
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: playbackControl,
-                        ),
-                        SizedBox(height: tokens.spacing.step2),
-                      ],
-                      if (unmetRequestCallout != null) ...[
-                        unmetRequestCallout,
-                        // The callout is a framed surface, so it owns the
-                        // gap to whatever follows: the summary, or the
-                        // footer when there is no summary yet.
-                        SizedBox(
-                          key: const ValueKey('taskAgentUnmetRequestGap'),
-                          height: tokens.spacing.cardItemSpacing,
-                        ),
-                      ],
-                      if (hasReportContent)
-                        KeyedSubtree(
-                          key: const ValueKey('taskAgentReportBody'),
-                          child: reportBody,
-                        ),
-                    ],
-                  ),
-                )
-              : null,
-          footer: footer,
-        ),
+      freshness: AgentCardFreshness(
+        hasReport: hasReportContent,
+        isRunning: isRunning,
+        // A change waiting out its throttle countdown already makes the
+        // summary out of date; the reader should not learn that only when the
+        // countdown fires.
+        isStale: agentState?.isReportBehindAt(clock.now()) ?? false,
+        updatedAt: report?.createdAt,
+        nextWakeAt: inferenceAvailable ? agentState?.nextWakeAt : null,
+        onUpdate: inferenceAvailable
+            ? () =>
+                  ref.read(taskAgentServiceProvider).triggerReanalysis(agentId)
+            : null,
+        onSkip: () => _skipScheduledUpdate(agentId),
+      ),
+      askScope: QueryScope(kind: QueryScopeKind.task, id: widget.taskId),
+      onOpenDetails: () => _openInternals(agentName: subtitle),
+      // One parent shape whether or not the callout shows, and the report
+      // keyed within it: a flag raised or cleared by a background wake or
+      // sync inserts the callout above the report without rebuilding it, so
+      // its selection and focus survive.
+      summary: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (unmetRequestCallout != null) ...[
+            unmetRequestCallout,
+            if (hasReportContent)
+              SizedBox(
+                key: const ValueKey('taskAgentUnmetRequestGap'),
+                height: tokens.spacing.cardItemSpacing,
+              ),
+          ],
+          if (hasReportContent)
+            TldrBody(
+              key: const ValueKey('taskAgentReportBody'),
+              disclosureKey: const ValueKey('taskAgentReportDisclosure'),
+              tldr: tldr,
+              expanded: _expanded,
+              onToggle: hasMore
+                  ? () => setState(() => _expanded = !_expanded)
+                  : null,
+            ),
+        ],
+      ),
+      bands: [
         // Both hidden until the first value to avoid flashing empty state.
         ?proposalsBand,
+        if (_expanded && hasMore)
+          AgentReportDetail(
+            key: const ValueKey('taskAgentReportDetail'),
+            report: additionalReport,
+            sections: report?.sections ?? const [],
+            openTodoAction: widget.reportTodoAction == null
+                ? null
+                : (item) => widget.reportTodoAction!(item.text),
+          ),
         ?historySection,
       ],
     );

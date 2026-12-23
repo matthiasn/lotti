@@ -123,6 +123,22 @@ class AppLocalizationsSv extends AppLocalizations {
   String get agentBinaryChoiceYes => 'Ja';
 
   @override
+  String agentCardListenMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get agentCardSkipNextUpdate => 'Hoppa över nästa uppdatering';
+
+  @override
+  String agentCardSummaryAge(String age) {
+    return 'Sammanfattning uppdaterad $age';
+  }
+
+  @override
+  String get agentCardUpdate => 'Uppdatera';
+
+  @override
   String get agentCategoryRatingsScaleMax => 'Fixa först';
 
   @override
@@ -13182,11 +13198,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String projectBriefUpdated(String age) {
-    return 'uppdaterad $age';
-  }
-
-  @override
   String projectCountSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -14524,17 +14535,12 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String relationshipAgentAsOfBand(String age, String band) {
-    return '$band · uppdaterad $age';
-  }
-
-  @override
   String get relationshipAgentFailedBody =>
       'Leverantören svarade med ett fel innan briefingen skrevs. Dina avstämningar är oförändrade.';
 
   @override
   String get relationshipAgentFailedNoModel =>
-      'Ingen modell är inställd för briefingar. Välj en på modellraden nedan, eller lägg till en under AI-inställningar.';
+      'Ingen modell är inställd för briefingar. Välj en, eller lägg till en under AI-inställningar.';
 
   @override
   String get relationshipAgentFailedPlain => 'Senaste körningen misslyckades';
@@ -14561,15 +14567,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String relationshipAgentNotEnrolledBody(String name) {
     return 'Slå på påminnelser för $name för att få en chatt, en knuff när det gått ett tag och en briefing.';
   }
-
-  @override
-  String relationshipAgentOutOfDateNewCheckIn(String day) {
-    return 'Inaktuell · ny avstämning $day';
-  }
-
-  @override
-  String get relationshipAgentOutOfDateNewCheckInShort =>
-      'Inaktuell · ny avstämning';
 
   @override
   String get relationshipAgentPausedBody =>
@@ -14610,17 +14607,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get relationshipBirthdayLabel => 'Födelsedag';
-
-  @override
-  String relationshipBriefingAge(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days dagar gammal',
-      one: '1 dag gammal',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get relationshipBriefingRequestFailed =>
@@ -18378,11 +18364,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get taskAgentUpdateNow => 'Uppdatera nu';
-
-  @override
-  String taskAgentUpdateNowCountdown(String countdown) {
-    return 'Uppdatera nu · $countdown';
-  }
 
   @override
   String get taskAgentUpdatesOnChange => 'Uppdateras vid ändringar';

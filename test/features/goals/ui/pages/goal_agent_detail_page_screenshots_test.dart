@@ -723,7 +723,7 @@ Future<void> _capture(
   if (cards) {
     // Past the read: the next step, the promise and what the goal is for.
     await tester.drag(
-      find.text('Your coach'),
+      find.byKey(const ValueKey('goal-agent-read-card')),
       const Offset(0, -620),
       warnIfMissed: false,
     );
@@ -770,7 +770,7 @@ Future<void> _capture(
       subdir: _subdir,
     );
     await tester.drag(
-      find.text('Your coach'),
+      find.byKey(const ValueKey('goal-agent-read-card')),
       const Offset(0, -560),
       warnIfMissed: false,
     );
@@ -830,7 +830,7 @@ Future<void> _capture(
   }
   if (menuOpen) {
     // The overflow menu every agent surface shares with the person page.
-    await tester.tap(find.byIcon(LottiIcons.moreVertical));
+    await tester.tap(find.byKey(const ValueKey('goal-menu-trigger')));
     await settleFrames(tester, 20);
   }
 

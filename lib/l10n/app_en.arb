@@ -54,6 +54,33 @@
   },
   "agentBinaryChoiceNo": "No",
   "agentBinaryChoiceYes": "Yes",
+  "agentCardListenMinutes": "{minutes} min",
+  "@agentCardListenMinutes": {
+    "description": "Visible text of the Listen pill on an agent card: about how long the summary runs when read aloud",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "agentCardSkipNextUpdate": "Skip next update",
+  "@agentCardSkipNextUpdate": {
+    "description": "Row of an agent card's overflow menu that skips the one automatic update already scheduled"
+  },
+  "agentCardSummaryAge": "Summary updated {age}",
+  "@agentCardSummaryAge": {
+    "description": "Heading of an agent card's overflow menu: how old the summary is",
+    "placeholders": {
+      "age": {
+        "type": "String",
+        "example": "4 min ago"
+      }
+    }
+  },
+  "agentCardUpdate": "Update",
+  "@agentCardUpdate": {
+    "description": "Short label on the pill at the edge of an agent card that updates its summary now; one word where the language allows, since it shares a 320 px card edge with the Listen pill"
+  },
   "agentCategoryRatingsScaleMax": "Fix first",
   "agentCategoryRatingsScaleMin": "Leave it",
   "agentCategoryRatingsStarLabel": "{starIndex} of {totalStars} stars",
@@ -9468,14 +9495,6 @@
       }
     }
   },
-  "projectBriefUpdated": "updated {age}",
-  "@projectBriefUpdated": {
-    "placeholders": {
-      "age": {
-        "type": "String"
-      }
-    }
-  },
   "projectCountSummary": "{count, plural, one{{count} project} other{{count} projects}}",
   "@projectCountSummary": {
     "placeholders": {
@@ -10313,19 +10332,8 @@
       }
     }
   },
-  "relationshipAgentAsOfBand": "{band} · as of {age}",
-  "@relationshipAgentAsOfBand": {
-    "placeholders": {
-      "age": {
-        "type": "String"
-      },
-      "band": {
-        "type": "String"
-      }
-    }
-  },
   "relationshipAgentFailedBody": "The provider returned an error before the briefing was written. Your check-ins are unchanged.",
-  "relationshipAgentFailedNoModel": "No model is set up for briefings. Choose one in the model row below, or add one in AI Settings.",
+  "relationshipAgentFailedNoModel": "No model is set up for briefings. Choose one, or add one in AI Settings.",
   "relationshipAgentFailedPlain": "Last run failed",
   "relationshipAgentLastRunFailed": "Last run failed · {time}",
   "@relationshipAgentLastRunFailed": {
@@ -10350,18 +10358,6 @@
         "type": "String"
       }
     }
-  },
-  "relationshipAgentOutOfDateNewCheckIn": "Out of date · new check-in {day}",
-  "@relationshipAgentOutOfDateNewCheckIn": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "relationshipAgentOutOfDateNewCheckInShort": "Out of date · new check-in",
-  "@relationshipAgentOutOfDateNewCheckInShort": {
-    "description": "The out-of-date status line's middle tier when the day does not fit beside the age pill."
   },
   "relationshipAgentPausedBody": "Briefings pause while this person is dormant or archived.",
   "relationshipAgentSources": "Sources: {count, plural, =1{1 check-in} other{{count} check-ins}} · contact channels never sent",
@@ -10399,14 +10395,6 @@
   "relationshipBirthdayLabel": "Birthday",
   "@relationshipBirthdayLabel": {
     "description": "Label of the birthday row in the person editor, and the title of its calendar."
-  },
-  "relationshipBriefingAge": "{days, plural, =1{1 day old} other{{days} days old}}",
-  "@relationshipBriefingAge": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
   },
   "relationshipBriefingRequestFailed": "Could not request the briefing.",
   "relationshipBriefingTitle": "Briefing",
@@ -12672,16 +12660,6 @@
   "taskAgentUpdateNow": "Update now",
   "@taskAgentUpdateNow": {
     "description": "Manual trigger in the task-agent card footer. Always present: it runs the agent immediately whether or not an automatic update is scheduled."
-  },
-  "taskAgentUpdateNowCountdown": "Update now · {countdown}",
-  "@taskAgentUpdateNowCountdown": {
-    "description": "Manual update trigger on the task summary card while an automatic update is pending; the countdown is the time until it runs by itself",
-    "placeholders": {
-      "countdown": {
-        "type": "String",
-        "example": "1:30"
-      }
-    }
   },
   "taskAgentUpdatesOnChange": "Updates on changes",
   "@taskAgentUpdatesOnChange": {

@@ -321,6 +321,30 @@ abstract class AppLocalizations {
   /// **'Yes'**
   String get agentBinaryChoiceYes;
 
+  /// Visible text of the Listen pill on an agent card: about how long the summary runs when read aloud
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String agentCardListenMinutes(int minutes);
+
+  /// Row of an agent card's overflow menu that skips the one automatic update already scheduled
+  ///
+  /// In en, this message translates to:
+  /// **'Skip next update'**
+  String get agentCardSkipNextUpdate;
+
+  /// Heading of an agent card's overflow menu: how old the summary is
+  ///
+  /// In en, this message translates to:
+  /// **'Summary updated {age}'**
+  String agentCardSummaryAge(String age);
+
+  /// Short label on the pill at the edge of an agent card that updates its summary now; one word where the language allows, since it shares a 320 px card edge with the Listen pill
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get agentCardUpdate;
+
   /// No description provided for @agentCategoryRatingsScaleMax.
   ///
   /// In en, this message translates to:
@@ -21955,12 +21979,6 @@ abstract class AppLocalizations {
   /// **'+{count} more'**
   String projectBriefBlockedMore(int count);
 
-  /// No description provided for @projectBriefUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'updated {age}'**
-  String projectBriefUpdated(String age);
-
   /// No description provided for @projectCountSummary.
   ///
   /// In en, this message translates to:
@@ -24013,12 +24031,6 @@ abstract class AppLocalizations {
   /// **'Add to {name}\'s timeline'**
   String relationshipAddToTimeline(String name);
 
-  /// No description provided for @relationshipAgentAsOfBand.
-  ///
-  /// In en, this message translates to:
-  /// **'{band} · as of {age}'**
-  String relationshipAgentAsOfBand(String age, String band);
-
   /// No description provided for @relationshipAgentFailedBody.
   ///
   /// In en, this message translates to:
@@ -24028,7 +24040,7 @@ abstract class AppLocalizations {
   /// No description provided for @relationshipAgentFailedNoModel.
   ///
   /// In en, this message translates to:
-  /// **'No model is set up for briefings. Choose one in the model row below, or add one in AI Settings.'**
+  /// **'No model is set up for briefings. Choose one, or add one in AI Settings.'**
   String get relationshipAgentFailedNoModel;
 
   /// No description provided for @relationshipAgentFailedPlain.
@@ -24054,18 +24066,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on reminders for {name} to get a reminder when it has been a while, a briefing and a chat.'**
   String relationshipAgentNotEnrolledBody(String name);
-
-  /// No description provided for @relationshipAgentOutOfDateNewCheckIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Out of date · new check-in {day}'**
-  String relationshipAgentOutOfDateNewCheckIn(String day);
-
-  /// The out-of-date status line's middle tier when the day does not fit beside the age pill.
-  ///
-  /// In en, this message translates to:
-  /// **'Out of date · new check-in'**
-  String get relationshipAgentOutOfDateNewCheckInShort;
 
   /// No description provided for @relationshipAgentPausedBody.
   ///
@@ -24120,12 +24120,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Birthday'**
   String get relationshipBirthdayLabel;
-
-  /// No description provided for @relationshipBriefingAge.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, =1{1 day old} other{{days} days old}}'**
-  String relationshipBriefingAge(int days);
 
   /// No description provided for @relationshipBriefingRequestFailed.
   ///
@@ -30298,12 +30292,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update now'**
   String get taskAgentUpdateNow;
-
-  /// Manual update trigger on the task summary card while an automatic update is pending; the countdown is the time until it runs by itself
-  ///
-  /// In en, this message translates to:
-  /// **'Update now · {countdown}'**
-  String taskAgentUpdateNowCountdown(String countdown);
 
   /// Schedule line in the task-agent card footer when automatic updates are on but no wake is currently pending. Keeps the line reserved so toggling automation does not resize the card.
   ///

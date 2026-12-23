@@ -69,6 +69,11 @@ abstract final class ControlSizes {
   /// screen, and must not resize when the spacing scale is retuned.
   static const double companionCard = 168;
 
+  /// 72 — the companion's bust on the top edge of an agent card, at every
+  /// card width: she stands sunk into the edge by half a `DsPill`, level with
+  /// the pills beside her, so she costs the card no text width.
+  static const double companionEdge = 72;
+
   /// 1152 — the most width the companion's stage dialog takes on a wide
   /// window: her full figure in one half, the summary she speaks in the
   /// other at a comfortable measure. A smaller window shrinks it.

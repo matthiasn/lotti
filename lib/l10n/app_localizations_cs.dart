@@ -121,6 +121,22 @@ class AppLocalizationsCs extends AppLocalizations {
   String get agentBinaryChoiceYes => 'Ano';
 
   @override
+  String agentCardListenMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get agentCardSkipNextUpdate => 'Přeskočit další aktualizaci';
+
+  @override
+  String agentCardSummaryAge(String age) {
+    return 'Souhrn aktualizován $age';
+  }
+
+  @override
+  String get agentCardUpdate => 'Aktualizovat';
+
+  @override
   String get agentCategoryRatingsScaleMax => 'Opravit první';
 
   @override
@@ -13355,11 +13371,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String projectBriefUpdated(String age) {
-    return 'aktualizováno $age';
-  }
-
-  @override
   String projectCountSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -14736,17 +14747,12 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String relationshipAgentAsOfBand(String age, String band) {
-    return '$band · aktualizováno $age';
-  }
-
-  @override
   String get relationshipAgentFailedBody =>
       'Poskytovatel vrátil chybu dřív, než se briefing napsal. Tvoje check-iny zůstaly beze změny.';
 
   @override
   String get relationshipAgentFailedNoModel =>
-      'Pro briefingy není nastaven žádný model. Vyber ho v řádku s modelem dole, nebo ho přidej v Nastavení AI.';
+      'Pro briefingy není nastaven žádný model. Vyber ho, nebo ho přidej v Nastavení AI.';
 
   @override
   String get relationshipAgentFailedPlain => 'Poslední běh selhal';
@@ -14775,15 +14781,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String relationshipAgentNotEnrolledBody(String name) {
     return 'Zapni připomínky pro $name a získáš chat, pobídku po delší odmlce a briefing.';
   }
-
-  @override
-  String relationshipAgentOutOfDateNewCheckIn(String day) {
-    return 'Zastaralé · nový check-in $day';
-  }
-
-  @override
-  String get relationshipAgentOutOfDateNewCheckInShort =>
-      'Zastaralé · nový check-in';
 
   @override
   String get relationshipAgentPausedBody =>
@@ -14825,18 +14822,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get relationshipBirthdayLabel => 'Narozeniny';
-
-  @override
-  String relationshipBriefingAge(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days dní starý',
-      few: '$days dny starý',
-      one: '1 den starý',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get relationshipBriefingRequestFailed =>
@@ -18612,11 +18597,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get taskAgentUpdateNow => 'Aktualizovat nyní';
-
-  @override
-  String taskAgentUpdateNowCountdown(String countdown) {
-    return 'Aktualizovat nyní · $countdown';
-  }
 
   @override
   String get taskAgentUpdatesOnChange => 'Aktualizace při změnách';

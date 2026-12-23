@@ -507,15 +507,15 @@ Future<void> _capture(
     // dialog's barrier on a wide window.
     expect(find.byType(CompanionStagePage), findsOneWidget);
   } else {
-    // Expanded, the full report opens with the summary again.
-    expect(find.text(shown), expanded ? findsNWidgets(2) : findsOneWidget);
+    // Expanded, the full report opens with the summary again. The summary's
+    // own paragraph also holds its Read more, so match it by its words.
+    expect(
+      find.textContaining(shown),
+      expanded ? findsNWidgets(2) : findsOneWidget,
+    );
   }
   if (unmetRequest) {
     expect(find.text("I couldn't do what you asked"), findsOneWidget);
-  }
-  if (locale == null && !stage) {
-    expect(find.text('AI summary'), findsOneWidget);
-    expect(find.text(_agentName), findsOneWidget);
   }
 
   final theme = brightness == Brightness.dark ? 'dark' : 'light';

@@ -60,28 +60,13 @@ void main() {
     },
   );
 
-  // Codex review on #4346: a row that is the disclosure of where data goes
-  // must not shed the provider at its narrowest.
-  for (final (alwaysNameProvider, narrowest) in [
-    (false, 'Qwen 3.5 Plus'),
-    (true, 'Melious.ai · Qwen 3.5 Plus'),
-  ]) {
-    test('the narrowest tier is "$narrowest" when alwaysNameProvider is '
-        '$alwaysNameProvider', () {
-      expect(
-        inferenceRouteIdentityTiers(
-          route,
-          viaLabel: 'via',
-          alwaysNameProvider: alwaysNameProvider,
-        ),
-        [
-          'Qwen 3.5 Plus · Alibaba · via Melious.ai',
-          'Qwen 3.5 Plus · Melious.ai',
-          narrowest,
-        ],
-      );
-    });
-  }
+  test('width tiers shed the publisher, then the provider', () {
+    expect(inferenceRouteIdentityTiers(route, viaLabel: 'via'), [
+      'Qwen 3.5 Plus · Alibaba · via Melious.ai',
+      'Qwen 3.5 Plus · Melious.ai',
+      'Qwen 3.5 Plus',
+    ]);
+  });
 
   test('no report shows current setup only', () {
     final data = TaskAgentModelIdentityViewData.fromResolution(
@@ -94,13 +79,6 @@ void main() {
     expect(data.currentRoute, route);
     expect(data.reportRoute, isNull);
     expect(data.reportAttributionUnavailable, isFalse);
-  });
-
-  test('without alwaysNameProvider the narrowest tier is the model alone', () {
-    expect(
-      inferenceRouteIdentityTiers(route, viaLabel: 'via').last,
-      route.modelName,
-    );
   });
 
   test(

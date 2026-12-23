@@ -9,31 +9,24 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_window.dart';
-import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
-import 'package:lotti/features/agents/ui/agent_automation_row.dart';
 import 'package:lotti/features/agents/ui/agent_chat_button.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/companion_report_layout.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/agents/ui/wake_countdown_state.dart';
-import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_status_pill.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart'
     show WakeRunCompletion;
 import 'package:lotti/features/agents/workflow/wake_result.dart'
     show wakeFailureCause;
 import 'package:lotti/features/ai/util/ai_error_utils.dart';
 import 'package:lotti/features/categories/ui/widgets/category_crumb.dart';
-import 'package:lotti/features/companion/ui/companion_speaker.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
-import 'package:lotti/features/design_system/components/cards/ds_leading_band.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/layout/detail_split_view.dart';
@@ -89,11 +82,8 @@ import 'package:lotti/features/nudges/ui/nudge_banner_exposure_tracker.dart';
 import 'package:lotti/features/nudges/ui/nudge_banner_widgets.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
-import 'package:lotti/features/tts/state/tts_engine_provider.dart';
-import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/goal_routes.dart';
 import 'package:lotti/utils/relative_age_label.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
@@ -114,8 +104,7 @@ part 'goal_agent_detail_page_report_part.dart';
 /// trend), the hero stack (the timestamped Agent's-read card above the
 /// deterministic Goal-days card, each at the full content width), active
 /// banners and pending proposals, then the Habits and Signals evidence
-/// sections — with the cost pills and automation controls riding the read
-/// card itself.
+/// sections.
 /// Daily reflections live in the check-ins rail rather than the main
 /// column, and the retired-banner timeline is gone — the rail is the one
 /// place "what I've said about this goal" is read. Desktop hosts the

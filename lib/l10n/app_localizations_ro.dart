@@ -122,6 +122,22 @@ class AppLocalizationsRo extends AppLocalizations {
   String get agentBinaryChoiceYes => 'Da';
 
   @override
+  String agentCardListenMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get agentCardSkipNextUpdate => 'Omiteți următoarea actualizare';
+
+  @override
+  String agentCardSummaryAge(String age) {
+    return 'Rezumat actualizat $age';
+  }
+
+  @override
+  String get agentCardUpdate => 'Actualizați';
+
+  @override
   String get agentCategoryRatingsScaleMax => 'Corectați mai întâi';
 
   @override
@@ -13413,11 +13429,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String projectBriefUpdated(String age) {
-    return 'actualizat $age';
-  }
-
-  @override
   String projectCountSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -14786,17 +14797,12 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String relationshipAgentAsOfBand(String age, String band) {
-    return '$band · actualizat $age';
-  }
-
-  @override
   String get relationshipAgentFailedBody =>
       'Furnizorul a returnat o eroare înainte ca briefingul să fie scris. Check-in-urile dvs. sunt neschimbate.';
 
   @override
   String get relationshipAgentFailedNoModel =>
-      'Nu este configurat niciun model pentru briefinguri. Alegeți unul din rândul modelului de mai jos sau adăugați unul în Setări AI.';
+      'Nu este configurat niciun model pentru briefinguri. Alegeți unul sau adăugați unul în Setări AI.';
 
   @override
   String get relationshipAgentFailedPlain => 'Ultima rulare a eșuat';
@@ -14825,15 +14831,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String relationshipAgentNotEnrolledBody(String name) {
     return 'Activați memento-urile pentru $name pentru a primi un chat, un îndemn când a trecut ceva timp și un briefing.';
   }
-
-  @override
-  String relationshipAgentOutOfDateNewCheckIn(String day) {
-    return 'Depășit · check-in nou $day';
-  }
-
-  @override
-  String get relationshipAgentOutOfDateNewCheckInShort =>
-      'Depășit · check-in nou';
 
   @override
   String get relationshipAgentPausedBody =>
@@ -14875,18 +14872,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get relationshipBirthdayLabel => 'Zi de naștere';
-
-  @override
-  String relationshipBriefingAge(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'vechi de $days de zile',
-      few: 'vechi de $days zile',
-      one: 'vechi de 1 zi',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get relationshipBriefingRequestFailed =>
@@ -18712,11 +18697,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get taskAgentUpdateNow => 'Actualizați acum';
-
-  @override
-  String taskAgentUpdateNowCountdown(String countdown) {
-    return 'Actualizați acum · $countdown';
-  }
 
   @override
   String get taskAgentUpdatesOnChange => 'Se actualizează la modificări';

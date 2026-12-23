@@ -52,6 +52,29 @@ String unifiedGoalStatusLabel(
   UnifiedGoalStatus.achieved => messages.unifiedGoalStatusAchieved,
 };
 
+/// The glyph that says [status] without its word, in its ink; null for "no
+/// data", which has none.
+(IconData, Color)? unifiedGoalStatusGlyph(
+  UnifiedGoalStatus status,
+  DsColors colors,
+) => switch (status) {
+  UnifiedGoalStatus.behind => (LottiIcons.warning, colors.alert.warning.ink),
+  UnifiedGoalStatus.atRisk => (LottiIcons.schedule, colors.alert.warning.ink),
+  UnifiedGoalStatus.recovering => (
+    LottiIcons.trendingUp,
+    colors.alert.success.defaultColor,
+  ),
+  UnifiedGoalStatus.achieved => (
+    LottiIcons.flag,
+    colors.alert.success.defaultColor,
+  ),
+  UnifiedGoalStatus.onTrack => (
+    LottiIcons.confirmCircled,
+    colors.alert.success.defaultColor,
+  ),
+  UnifiedGoalStatus.noData => null,
+};
+
 /// The hue a goal's face — its monogram or the companion — is washed in, per
 /// status. Behind and At risk share the warning hue, never a red: the surface
 /// stays calm and every negative state carries a recovery door instead. The
@@ -172,29 +195,8 @@ class UnifiedGoalStatusMark extends StatelessWidget {
       recoveryHint: recoveryHint,
       readingHint: readingHint,
     );
-    final (glyph, glyphColor) = switch (status) {
-      UnifiedGoalStatus.behind => (
-        LottiIcons.warning,
-        colors.alert.warning.ink,
-      ),
-      UnifiedGoalStatus.atRisk => (
-        LottiIcons.schedule,
-        colors.alert.warning.ink,
-      ),
-      UnifiedGoalStatus.recovering => (
-        LottiIcons.trendingUp,
-        colors.alert.success.defaultColor,
-      ),
-      UnifiedGoalStatus.achieved => (
-        LottiIcons.flag,
-        colors.alert.success.defaultColor,
-      ),
-      UnifiedGoalStatus.onTrack => (
-        LottiIcons.confirmCircled,
-        colors.alert.success.defaultColor,
-      ),
-      UnifiedGoalStatus.noData => (null, null),
-    };
+    final (glyph, glyphColor) =
+        unifiedGoalStatusGlyph(status, colors) ?? (null, null);
     final behind = status == UnifiedGoalStatus.behind;
     final ink = switch (status) {
       UnifiedGoalStatus.behind => colors.alert.warning.ink,

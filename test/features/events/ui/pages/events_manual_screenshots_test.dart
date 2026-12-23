@@ -73,6 +73,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_utils.dart';
 import '../../../categories/test_utils.dart';
+import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
 import '../../../relationships/helpers/test_people.dart';
 
@@ -278,7 +279,7 @@ Widget _app({
   return RepaintBoundary(
     key: screenshotBoundaryKey,
     child: ProviderScope(
-      overrides: overrides,
+      overrides: [...companionVoiceOverrides(), ...overrides],
       child: MediaQuery(
         data: MediaQueryData(
           size: device.size,
@@ -966,7 +967,9 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(EventAiSummaryCard),
-            matching: find.text(_messages(tester).aiCardTitle),
+            matching: find.bySemanticsLabel(
+              _messages(tester).aiCardTitle,
+            ),
           ),
           findsOneWidget,
         );

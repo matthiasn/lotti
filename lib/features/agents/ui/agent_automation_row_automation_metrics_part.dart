@@ -60,83 +60,8 @@ class AgentAutomationRow extends StatefulWidget {
     required this.onRunNow,
     required this.onSkipScheduledUpdate,
     required this.onCountdownExpired,
-    this.compact = false,
-    this.showsIdleScheduleLabel = true,
-    this.isRefreshingReport,
     super.key,
-  }) : showsFreshConfirmation = true,
-       reportUpdatedAt = null,
-       leading = null;
-
-  /// The freshness word and the manual trigger alone, for a surface that
-  /// keeps no settings of its own — the task and project summary cards, whose
-  /// schedule, switch and model identity live in the agent internals panel.
-  ///
-  /// Everything the full band needs and this pair does not is fixed here
-  /// rather than left to each caller: a card that has no switch cannot
-  /// meaningfully answer "is the switch busy". Passing twelve arguments to use
-  /// four was how the previous callers of `compact: true` read.
-  ///
-  /// [nextWakeAt] is the one piece of the schedule the pair does carry: while
-  /// the summary reads out of date and an automatic update is pending, the
-  /// trigger reads "Update now · 1:30", so an out-of-date summary also says
-  /// that it is about to fix itself. It reports no expiry — the time simply
-  /// leaves the label once it reaches zero.
-  ///
-  /// [onSkipScheduledUpdate], when given, puts *Skip once* beside that
-  /// countdown, so the run can be skipped where it is announced rather than
-  /// only from the agent internals panel.
-  const new compact({
-    required this.inferenceAvailable,
-    required this.isRunning,
-    required this.hasReportContent,
-    required this.isStale,
-    required this.onRunNow,
-    this.nextWakeAt,
-    this.reportUpdatedAt,
-    this.isRefreshingReport,
-    this.showsFreshConfirmation = true,
-    this.onSkipScheduledUpdate,
-    this.leading,
-    super.key,
-  }) : compact = true,
-       automaticUpdatesEnabled = false,
-       automationBusy = false,
-       showCountdown = false,
-       showsIdleScheduleLabel = false,
-       onAutomaticUpdatesChanged = null,
-       onCountdownExpired = null;
-
-  /// Whether the row still renders while the report is current.
-  ///
-  /// False on a primary reading surface: a permanent "Up to date" line is a
-  /// row of chrome that says nothing changed, and the reader is there for the
-  /// summary. The row then appears only when it has something to report — the
-  /// summary is behind, or a run is rewriting it — and takes no height at all
-  /// otherwise. Only [AgentAutomationRow.compact] honours it; the full band
-  /// is a settings surface, where a state that vanishes is worse than a state
-  /// that reads "Up to date".
-  final bool showsFreshConfirmation;
-
-  /// Takes the freshness word's place on the leading edge, for a card whose
-  /// header already dates its report — the person briefing puts its model
-  /// row here, so the trigger and the provider it sends to share one line.
-  /// Only [AgentAutomationRow.compact] takes it.
-  final Widget? leading;
-
-  /// Renders only the first question — the freshness word and the manual
-  /// trigger on one line — for surfaces whose hero card cannot afford the
-  /// full band. The automatic-updates switch moves to that surface's overflow
-  /// menu; the next scheduled update remains available on wider layouts.
-  final bool compact;
-
-  /// Whether the settled state ("Updates on changes") takes the schedule slot
-  /// while automation is on with nothing pending.
-  ///
-  /// On a surface whose switch is visible in the same band the sentence only
-  /// restates it, so a denser card turns it off. A pending run's countdown is
-  /// unaffected: it says something the switch cannot.
-  final bool showsIdleScheduleLabel;
+  });
 
   final bool automaticUpdatesEnabled;
   final bool automationBusy;
@@ -147,24 +72,8 @@ class AgentAutomationRow extends StatefulWidget {
   /// one wake per agent at a time, whatever that wake is for.
   final bool isRunning;
 
-  /// Whether the run in flight is rewriting the report this row describes.
-  ///
-  /// `null` means "assume so", which is right for task agents: every one of
-  /// their completed wakes advances the fresh watermark. A surface whose
-  /// agent also runs for other reasons — a goal agent's chat replies and
-  /// subscription ticks hold the same lock without touching the read — passes
-  /// its report-scoped flag here, so the word does not declare a fresh read
-  /// out of date while an unrelated run keeps the trigger busy.
-  final bool? isRefreshingReport;
   final bool showCountdown;
   final DateTime? nextWakeAt;
-
-  /// When the summary on screen was written. While it is current, the
-  /// compact form says so by its age — "20 min ago", "2 days ago", or the
-  /// date once it is a week old — rather than a bare "Up to date", which
-  /// cannot tell a summary from this morning from one from last month. Only
-  /// [AgentAutomationRow.compact] takes it.
-  final DateTime? reportUpdatedAt;
 
   /// Whether the card has a summary whose freshness is worth describing. A
   /// blank task has nothing to be "out of date", so the status is omitted
@@ -172,15 +81,12 @@ class AgentAutomationRow extends StatefulWidget {
   final bool hasReportContent;
 
   /// Whether the current report is stale. Only meaningful when
-  /// [hasReportContent] is true. A pending countdown and a report refresh in
-  /// flight also count as stale — see [_AgentAutomationRowState._isOutdated]
-  /// and [isRefreshingReport] — so a caller that passes `false` here while a
+  /// [hasReportContent] is true. A pending countdown and a run in flight also
+  /// count as stale — see [_AgentAutomationRowState._isOutdated] — so a caller that passes `false` here while a
   /// wake is scheduled or running still gets an honest label.
   final bool isStale;
 
-  /// Null only on [AgentAutomationRow.compact], which renders no switch: a
-  /// no-op stand-in would have been a line of code that can never run.
-  final ValueChanged<bool>? onAutomaticUpdatesChanged;
+  final ValueChanged<bool> onAutomaticUpdatesChanged;
   final VoidCallback? onRunNow;
 
   /// Cancels the pending automatic update, leaving automatic updates on, and
@@ -193,9 +99,7 @@ class AgentAutomationRow extends StatefulWidget {
   /// nothing may be skipped: no action is offered.
   final Future<bool> Function()? onSkipScheduledUpdate;
 
-  /// Null on the compact form, whose deadline is never rendered and so never
-  /// expires.
-  final VoidCallback? onCountdownExpired;
+  final VoidCallback onCountdownExpired;
 
   @override
   State<AgentAutomationRow> createState() => _AgentAutomationRowState();
@@ -291,82 +195,6 @@ class _FreshnessCluster extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-/// The compact form's trigger while an automatic update is pending:
-/// "Update now · 1:30". The time says the summary will refresh itself; the
-/// label still says what a tap does, which is run it now.
-///
-/// **Ticking digits move nothing.** The label uses tabular figures, so equal
-/// digit counts are equal widths, and the button holds the widest width it
-/// has shown for this deadline, so `10:00` → `9:59` does not pull its edge in
-/// either. Callers key it by the deadline, which resets that width. Once the
-/// deadline passes it is the plain trigger again, and [onExpired] tells the
-/// row, whose *Skip once* beside it has nothing left to skip.
-class _CountdownUpdateNowButton extends StatefulWidget {
-  const new({
-    required this.nextWakeAt,
-    required this.onRunNow,
-    required this.onExpired,
-    super.key,
-  });
-
-  final DateTime nextWakeAt;
-  final VoidCallback? onRunNow;
-  final VoidCallback onExpired;
-
-  @override
-  State<_CountdownUpdateNowButton> createState() =>
-      _CountdownUpdateNowButtonState();
-}
-
-class _CountdownUpdateNowButtonState extends State<_CountdownUpdateNowButton>
-    with WakeCountdownState<_CountdownUpdateNowButton> {
-  @override
-  DateTime get nextWakeAt => widget.nextWakeAt;
-
-  @override
-  void onCountdownExpired() {
-    if (!mounted) return;
-    setState(() {});
-    widget.onExpired();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final seconds = countdownSeconds;
-    if (seconds <= 0) {
-      return _UpdateNowButton(isRunning: false, onRunNow: widget.onRunNow);
-    }
-    return _WidestSoFar(
-      child: _UpdateNowButton(
-        isRunning: false,
-        onRunNow: widget.onRunNow,
-        countdown: formatCountdown(seconds),
-      ),
-    );
-  }
-}
-
-/// Sizes to the widest width its child has had, so a label that only ever
-/// gets shorter never moves what is beside it. Height follows the child.
-class _WidestSoFar extends SingleChildRenderObjectWidget {
-  const new({required super.child});
-
-  @override
-  RenderObject createRenderObject(BuildContext context) => _RenderWidestSoFar();
-}
-
-class _RenderWidestSoFar extends RenderProxyBox {
-  double _widest = 0;
-
-  @override
-  void performLayout() {
-    final child = this.child!
-      ..layout(constraints.loosen(), parentUsesSize: true);
-    _widest = math.max(_widest, child.size.width);
-    size = constraints.constrain(Size(_widest, child.size.height));
   }
 }
 
@@ -569,14 +397,10 @@ class _UpdateNowButton extends StatelessWidget {
   const new({
     required this.isRunning,
     required this.onRunNow,
-    this.countdown,
   });
 
   final bool isRunning;
   final VoidCallback? onRunNow;
-
-  /// Time until the pending automatic update, shown after the label.
-  final String? countdown;
 
   @override
   Widget build(BuildContext context) {
@@ -585,15 +409,7 @@ class _UpdateNowButton extends StatelessWidget {
       key: const ValueKey('taskAgentWakeButton'),
       label: isRunning
           ? messages.aiSummaryThinkingLabel
-          : countdown == null
-          ? messages.taskAgentUpdateNow
-          : messages.taskAgentUpdateNowCountdown(countdown!),
-      // The separator glyph is not worth reading aloud; the full sentence is.
-      semanticsLabel: countdown == null || isRunning
-          ? null
-          : '${messages.taskAgentUpdateNow}, '
-                '${messages.taskAgentNextUpdateIn(countdown!)}',
-      tabularFigures: countdown != null,
+          : messages.taskAgentUpdateNow,
       leadingIcon: LottiIcons.refresh,
       isLoading: isRunning,
       // Caption tier: the footer must not field a string at the same size and

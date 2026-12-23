@@ -125,6 +125,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get agentBinaryChoiceYes => 'Sí';
 
   @override
+  String agentCardListenMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get agentCardSkipNextUpdate => 'Omitir la próxima actualización';
+
+  @override
+  String agentCardSummaryAge(String age) {
+    return 'Resumen actualizado $age';
+  }
+
+  @override
+  String get agentCardUpdate => 'Actualizar';
+
+  @override
   String get agentCategoryRatingsScaleMax => 'Arreglar primero';
 
   @override
@@ -13332,11 +13348,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String projectBriefUpdated(String age) {
-    return 'actualizado $age';
-  }
-
-  @override
   String projectCountSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -14689,17 +14700,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String relationshipAgentAsOfBand(String age, String band) {
-    return '$band · actualizado $age';
-  }
-
-  @override
   String get relationshipAgentFailedBody =>
       'El proveedor devolvió un error antes de que se escribiera el briefing. Tus check-ins no han cambiado.';
 
   @override
   String get relationshipAgentFailedNoModel =>
-      'No hay ningún modelo configurado para briefings. Elige uno en la fila del modelo, abajo, o añade uno en Ajustes de IA.';
+      'No hay ningún modelo configurado para briefings. Elige uno o añade uno en Ajustes de IA.';
 
   @override
   String get relationshipAgentFailedPlain => 'La última ejecución falló';
@@ -14726,15 +14732,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String relationshipAgentNotEnrolledBody(String name) {
     return 'Activa los recordatorios de $name para tener un chat, un aviso cuando pase tiempo sin contacto y un briefing.';
   }
-
-  @override
-  String relationshipAgentOutOfDateNewCheckIn(String day) {
-    return 'Desactualizado · nuevo check-in $day';
-  }
-
-  @override
-  String get relationshipAgentOutOfDateNewCheckInShort =>
-      'Desactualizado · nuevo check-in';
 
   @override
   String get relationshipAgentPausedBody =>
@@ -14775,17 +14772,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get relationshipBirthdayLabel => 'Cumpleaños';
-
-  @override
-  String relationshipBriefingAge(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days días',
-      one: '1 día',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get relationshipBriefingRequestFailed =>
@@ -18578,11 +18564,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get taskAgentUpdateNow => 'Actualizar ahora';
-
-  @override
-  String taskAgentUpdateNowCountdown(String countdown) {
-    return 'Actualizar ahora · $countdown';
-  }
 
   @override
   String get taskAgentUpdatesOnChange => 'Se actualiza con los cambios';

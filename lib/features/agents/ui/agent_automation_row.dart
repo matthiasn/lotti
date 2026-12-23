@@ -1,8 +1,4 @@
-import 'dart:async';
-import 'dart:math' as math;
-
 import 'package:clock/clock.dart';
-import 'package:flutter/rendering.dart';
 import 'package:lotti/features/agents/ui/wake_countdown_state.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
@@ -10,7 +6,6 @@ import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/utils/relative_age_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'agent_automation_row_automation_metrics_part.dart';
@@ -27,9 +22,6 @@ class _AgentAutomationRowState extends State<AgentAutomationRow> {
 
   /// Guards the deadline-already-passed report so a rebuild cannot repeat it.
   bool _expiryReported = false;
-
-  /// Rebuilds the age label when it would next read differently.
-  Timer? _ageTimer;
 
   /// The deadline *Skip once* was tapped against, so the countdown withdraws
   /// on the tap rather than on the round trip.
@@ -102,33 +94,7 @@ class _AgentAutomationRowState extends State<AgentAutomationRow> {
     if (_widthAnchorSeconds > 0 || _expiryReported) return;
     _expiryReported = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onCountdownExpired?.call();
-    });
-  }
-
-  @override
-  void dispose() {
-    _ageTimer?.cancel();
-    super.dispose();
-  }
-
-  /// One timer for the age label's next change — the next minute, hour or
-  /// day — rather than a tick per second. A dated label waits for the next
-  /// local midnight instead: "Dec 20" must gain its year the moment the
-  /// reader's calendar crosses New Year, and midnight is the only time a
-  /// date label can change. A row showing no age arms none.
-  void _scheduleAgeRefresh(DateTime? updatedAt, DateTime now) {
-    _ageTimer?.cancel();
-    _ageTimer = null;
-    if (updatedAt == null) return;
-    final age = now.difference(updatedAt);
-    final local = now.toLocal();
-    final wait = age < relativeAgeDateThreshold
-        ? untilNextAgeBucket(age)
-        : DateTime(local.year, local.month, local.day + 1).difference(local) +
-              const Duration(seconds: 1);
-    _ageTimer = Timer(wait, () {
-      if (mounted) setState(() {});
+      if (mounted) widget.onCountdownExpired();
     });
   }
 
@@ -158,16 +124,12 @@ class _AgentAutomationRowState extends State<AgentAutomationRow> {
   /// `false` — so without this term that frame read "Up to date" beside
   /// "Thinking…". The word flips only after the run has ended, and then
   /// follows the flag alone: a failed run advances nothing and must not read
-  /// as fresh. Which runs count is the caller's to say
-  /// ([AgentAutomationRow.isRefreshingReport]); by default every run does.
+  /// as fresh.
   ///
   /// A skipped countdown is the same proof until the caller's flag catches
   /// up: skipping saves the run, not the fact that the summary is behind.
   bool get _isOutdated =>
-      widget.isStale ||
-      _countdownVisible ||
-      _skipPending ||
-      (widget.isRefreshingReport ?? widget.isRunning);
+      widget.isStale || _countdownVisible || _skipPending || widget.isRunning;
 
   /// The schedule wording at each width tier, longest first, rendered against
   /// [seconds]. Empty when there is nothing to say about the next update.
@@ -187,9 +149,7 @@ class _AgentAutomationRowState extends State<AgentAutomationRow> {
     if (widget.isRunning) return const [];
     // Automation is on but nothing is pending — say so, rather than leaving a
     // hole that appears and disappears as the user flips the switch.
-    if (widget.showsIdleScheduleLabel &&
-        widget.automaticUpdatesEnabled &&
-        widget.inferenceAvailable) {
+    if (widget.automaticUpdatesEnabled && widget.inferenceAvailable) {
       return [messages.taskAgentUpdatesOnChange];
     }
     return const [];
@@ -200,161 +160,16 @@ class _AgentAutomationRowState extends State<AgentAutomationRow> {
     final tokens = context.designTokens;
     final messages = context.messages;
     final outdated = _isOutdated;
-    final updatedAt = widget.reportUpdatedAt;
-    final now = clock.now();
-    _scheduleAgeRefresh(
-      outdated || !widget.hasReportContent ? null : updatedAt,
-      now,
-    );
     final freshnessLabel = widget.hasReportContent
         ? (outdated
               ? messages.taskAgentStatusOutOfDate
-              : updatedAt == null
-              ? messages.taskAgentStatusUpToDate
-              : relativeAgeOrDateLabel(messages, at: updatedAt, now: now))
+              : messages.taskAgentStatusUpToDate)
         : null;
     final freshnessTooltip = widget.hasReportContent
         ? (outdated
               ? messages.taskAgentReportOutdatedTitle
               : messages.taskAgentReportUpToDate)
         : null;
-    if (widget.compact) {
-      // Nothing to report and not asked to confirm it: take no height at all,
-      // rather than reserving a row for a word the reader did not come for.
-      if (!widget.showsFreshConfirmation &&
-          !(outdated && freshnessLabel != null)) {
-        return const SizedBox.shrink(key: ValueKey('agentAutomationRowSilent'));
-      }
-      final pendingWakeAt = widget.nextWakeAt;
-      final freshness = _FreshnessCluster(
-        label: freshnessLabel,
-        tooltip: freshnessTooltip,
-        isStale: outdated,
-      );
-      // The countdown rides in the trigger only beside "Out of date": under a
-      // fresh summary, or in place of "Thinking…", it would promise an update
-      // that is not the point.
-      final counting =
-          outdated &&
-          freshnessLabel != null &&
-          !widget.isRunning &&
-          widget.inferenceAvailable &&
-          !_skipPending &&
-          pendingWakeAt != null &&
-          pendingWakeAt.isAfter(clock.now());
-      final trigger = counting
-          ? _CountdownUpdateNowButton(
-              key: ValueKey(pendingWakeAt),
-              nextWakeAt: pendingWakeAt,
-              onRunNow: widget.onRunNow,
-              onExpired: () {
-                if (mounted) setState(() {});
-              },
-            )
-          : _UpdateNowButton(
-              isRunning: widget.isRunning,
-              onRunNow: widget.inferenceAvailable ? widget.onRunNow : null,
-            );
-      // Skip once sits beside the countdown it cancels: a reader who sees a
-      // paid run announced can decline it there, without opening the panel.
-      final onSkip = widget.onSkipScheduledUpdate;
-      final skip = counting && onSkip != null
-          ? _SkipAction(
-              label: messages.taskAgentSkipScheduledUpdate,
-              tooltip: messages.taskAgentCancelTimerTooltip,
-              onSkip: () => _skipScheduledUpdate(onSkip),
-            )
-          : null;
-      final lead =
-          widget.leading ?? (freshnessLabel == null ? null : freshness);
-      Widget line(List<Widget> trailing) => Row(
-        key: const ValueKey('agentAutomationRowCompact'),
-        mainAxisAlignment: lead == null
-            ? MainAxisAlignment.end
-            : MainAxisAlignment.spaceBetween,
-        children: [
-          if (lead != null)
-            Flexible(
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: tokens.spacing.cardItemSpacing,
-                ),
-                child: lead,
-              ),
-            ),
-          // Alone on the line the trigger may shrink to it: at large text on
-          // a phone, its label is wider than the card.
-          if (lead == null)
-            for (final widget in trailing) Flexible(child: widget)
-          else
-            ...trailing,
-        ],
-      );
-      final Widget row;
-      if (skip == null) {
-        row = line([trigger]);
-      } else {
-        // Measured against the time the deadline was handed over with — the
-        // widest the label will be — so ticking never flips the layout.
-        final metrics = _AutomationMetrics.measure(
-          context,
-          freshnessLabel: freshnessLabel,
-          scheduleLabels: const [],
-          skipLabel: messages.taskAgentSkipScheduledUpdate,
-          triggerLabel: messages.taskAgentUpdateNowCountdown(
-            formatCountdown(_widthAnchorSeconds),
-          ),
-          settingLabel: '',
-        );
-        row = LayoutBuilder(
-          builder: (context, constraints) {
-            // Skip hugs the trigger it qualifies. When the three cannot share
-            // a line — German at 1.3x on a 320px phone — Skip takes its own
-            // line under the trigger rather than squeezing the state word or
-            // truncating the time.
-            if (metrics.freshnessWidth +
-                    metrics.skipWidth +
-                    metrics.triggerWidth <=
-                constraints.maxWidth) {
-              // One trailing group: `spaceBetween` would otherwise float
-              // Skip midway between the word and the trigger it qualifies.
-              return line([
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    skip,
-                    SizedBox(width: tokens.spacing.step3),
-                    trigger,
-                  ],
-                ),
-              ]);
-            }
-            return Column(
-              key: const ValueKey('agentAutomationRowCompactStacked'),
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                line([trigger]),
-                skip,
-              ],
-            );
-          },
-        );
-      }
-      // A band in a reading column pays for the air under it, and this pair
-      // brings none of its own: the dense trigger is a 24-high box and the
-      // word beside it is bare text, so without this the status sat four
-      // pixels off the card's bottom edge while every other edge paid the
-      // card inset. Only the silent-capable form pays it — a host that keeps
-      // the row permanently (the goal page's hero) already spaces it, and an
-      // inset there would be charged twice.
-      if (widget.showsFreshConfirmation) return row;
-      return Padding(
-        padding: EdgeInsets.only(bottom: tokens.spacing.step4),
-        child: row,
-      );
-    }
-
     final onSkip = widget.onSkipScheduledUpdate;
     final anchorLabels = _scheduleLabels(context, _widthAnchorSeconds);
     final metrics = _AutomationMetrics.measure(
@@ -448,7 +263,7 @@ class _AgentAutomationRowState extends State<AgentAutomationRow> {
                       : metrics.scheduleWidths[tier],
                   staticLabel: _countdownVisible ? null : anchorLabels[tier],
                   nextWakeAt: _countdownVisible ? widget.nextWakeAt : null,
-                  onExpired: widget.onCountdownExpired ?? () {},
+                  onExpired: widget.onCountdownExpired,
                 ),
                 skipLabel: metrics.skipLabel,
                 skipTooltip: messages.taskAgentCancelTimerTooltip,
@@ -459,10 +274,7 @@ class _AgentAutomationRowState extends State<AgentAutomationRow> {
               );
 
         final setting = _AutomationSetting(
-          enabled:
-              widget.inferenceAvailable &&
-              !widget.automationBusy &&
-              widget.onAutomaticUpdatesChanged != null,
+          enabled: widget.inferenceAvailable && !widget.automationBusy,
           value: widget.automaticUpdatesEnabled,
           onChanged: widget.onAutomaticUpdatesChanged,
           needsSetupHint: widget.inferenceAvailable
