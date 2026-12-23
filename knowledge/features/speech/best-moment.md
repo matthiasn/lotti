@@ -31,7 +31,7 @@ sources:
 `AudioData.highlight` holds one passage of a recording in the speaker's own
 words, with where it starts and ends in the audio when that is known. The
 [time tunnel](../time_tunnel.md) shows and plays it. The decision behind it is
-[ADR 0208](../../../docs/adr/0208-a-recording-keeps-its-best-moment.md).
+[ADR 0209](../../../docs/adr/0209-a-recording-keeps-its-best-moment.md).
 
 # Who chooses it
 

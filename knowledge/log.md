@@ -3,7 +3,7 @@
 ## 2026-12-23
 * **Creation**: [Best moment of a recording](features/speech/best-moment.md) —
   one passage in the user's own words, chosen in the call that summarizes the
-  recording (ADR 0208). [Time tunnel](features/time_tunnel.md) — check-ins on
+  recording (ADR 0209). [Time tunnel](features/time_tunnel.md) — check-ins on
   goals, with people and about the day.
   [Planning chat](features/daily_os_next/planning-chat.md) — what was said
   about the day keeps its audio.
