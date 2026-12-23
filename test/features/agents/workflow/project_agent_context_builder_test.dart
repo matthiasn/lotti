@@ -597,7 +597,9 @@ void main() {
         );
 
         final page = jsonDecode(directory.json) as Map<String, dynamic>;
-        expect(page['shown'], 1);
+        final row = (page['linked_tasks'] as List<dynamic>).single as Map;
+        expect(row['id'], 'task-001');
+        expect(row['status'], 'open');
         expect(page, isNot(contains('timeSpent')));
         expect(
           loggedErrors.single.message,
