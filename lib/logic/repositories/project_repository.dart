@@ -7,7 +7,6 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/projects_overview_models.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/classes/sync_sequence_payload_type.dart';
@@ -19,6 +18,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/entry_link_creation.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/project_agent_mutation_coordinator.dart';
+import 'package:lotti/logic/repositories/project_event_lookup.dart';
 import 'package:lotti/logic/repositories/task_progress_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
@@ -147,23 +147,11 @@ class ProjectRepository {
       // A link changes who was there, and which task the event belongs to.
       if (normalized.contains(eventNotification) ||
           normalized.contains(linkNotification))
-        ...await _finishedProjectsWithEvent(normalized),
-    };
-  }
-
-  /// The finished projects with a task that is linked with an event among
-  /// [ids], from either side.
-  Future<Set<String>> _finishedProjectsWithEvent(Set<String> ids) async {
-    final links = await _journalDb.typedLinksForTaskIds(
-      await _journalDb.getEventIdsAmong(ids),
-      types: {entryLinkTypeDbName(EntryLinkType.basic)},
-    );
-    final projectIds = await _journalDb.getProjectIdsForTaskIds({
-      for (final link in links) ...[link.fromId, link.toId],
-    });
-    return {
-      for (final id in projectIds)
-        if ((await getProjectById(id))?.data.end != null) id,
+        ...await finishedProjectsWithEvent(
+          normalized,
+          journalDb: _journalDb,
+          getProjectById: getProjectById,
+        ),
     };
   }
 
