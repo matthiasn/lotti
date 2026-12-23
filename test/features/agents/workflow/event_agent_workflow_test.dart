@@ -1192,6 +1192,8 @@ void main() {
             };
 
         expect((await run()).success, reported);
+        // Nothing is sent again after a provider that failed.
+        expect(mockConversationRepository.turnBudgets, [null]);
         final reports = verify(
           () => mockSyncService.upsertEntity(captureAny()),
         ).captured.whereType<AgentReportEntity>();
