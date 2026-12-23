@@ -16,6 +16,7 @@ import 'package:lotti/features/time_tunnel/service/tunnel_month_banners.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
+import 'package:lotti/providers/manual_language_controller.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/utils/consts.dart';
@@ -25,6 +26,15 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
 class _MockRepository extends Mock implements TimeTunnelRepository;
+
+class _Language extends ManualLanguageController {
+  new(this._chosen);
+
+  final ManualLanguage? _chosen;
+
+  @override
+  FutureOr<ManualLanguage?> build() => _chosen;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -49,6 +59,8 @@ void main() {
     body, {
     bool isOn = true,
     bool holdsAtFirst = true,
+    ManualLanguage? language,
+    Duration reading = Duration.zero,
   }) => fakeAsync((async) {
     rows = {};
     holds = holdsAtFirst;
@@ -63,8 +75,10 @@ void main() {
       rows[entity.id] = entity;
     });
     final tunnel = _MockRepository();
-    when(() => tunnel.holdsMemories(any(), any()))
-        .thenAnswer((_) async => holds);
+    when(() => tunnel.holdsMemories(any(), any())).thenAnswer((_) async {
+      if (reading > Duration.zero) await Future<void>.delayed(reading);
+      return holds;
+    });
     final updates = StreamController<Set<String>>.broadcast();
     final notifications = MockUpdateNotifications();
     when(() => notifications.updateStream).thenAnswer((_) => updates.stream);
@@ -80,13 +94,16 @@ void main() {
         agentSyncServiceProvider.overrideWithValue(sync),
         timeTunnelRepositoryProvider.overrideWithValue(tunnel),
         updateNotificationsProvider.overrideWithValue(notifications),
+        manualLanguageControllerProvider.overrideWith(
+          () => _Language(language),
+        ),
         configFlagProvider(
           enableTimeTunnelFlag,
         ).overrideWith((ref) => Stream.value(isOn)),
         configFlagProvider(privateFlag).overrideWith((ref) => private.stream),
       ],
     )..listen(activeTunnelMonthNudgesProvider, (_, _) {});
-    async.elapse(Duration.zero);
+    async.elapse(reading);
     body(
       async,
       container,
@@ -106,6 +123,34 @@ void main() {
       expect(entry.nudge.brief.headline, 'Your November is ready.');
       expect(entry.nudge.brief.cta, 'Look back');
       expect(entry.tapRoute, '/tunnel?month=2026-11');
+    });
+  });
+
+  test('speaks the language chosen for the app, not that of the device', () {
+    on(DateTime(2026, 12), language: ManualLanguage.czech, (
+      async,
+      container,
+      entries,
+    ) {
+      final entry = entries().single;
+      expect(entry.subjectTitle, 'listopad');
+      expect(
+        entry.nudge.brief.headline,
+        'Tvůj měsíc listopad je připravený.',
+      );
+      expect(entry.nudge.brief.cta, 'Ohlédnout se');
+    });
+  });
+
+  test('goes quiet on time, however long the reading took', () {
+    const reading = Duration(minutes: 1);
+    on(DateTime(2026, 12), reading: reading, (async, container, entries) {
+      expect(entries(), hasLength(1));
+      async.elapse(
+        DateTime(2026, 12, 8).difference(clock.now()) +
+            const Duration(seconds: 1),
+      );
+      expect(entries(), isEmpty);
     });
   });
 

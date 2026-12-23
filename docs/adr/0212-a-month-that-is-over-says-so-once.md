@@ -37,7 +37,7 @@ starts by itself would take the pace out of the user's hands.
 - Only the month that ended last is announced, and only in the first seven days
   after it. Whoever opens the app on January 20 after a break is not told about
   December. The month itself is in the tunnel all the same.
-- The words are stored in the language of the device that raised the banner.
+- The words are stored in the app language of the device that raised the banner.
 - The banner can be snoozed and rated like any other. A rating teaches no agent
   anything.
 - Narrowing the year from there leaves the month, and with it the mark.

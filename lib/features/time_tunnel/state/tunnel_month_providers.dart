@@ -11,8 +11,10 @@ import 'package:lotti/features/nudges/model/nudge_banner_entry.dart';
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/features/time_tunnel/service/tunnel_month_banners.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/device_messages.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
+import 'package:lotti/providers/manual_language_controller.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/utils/consts.dart';
@@ -29,28 +31,34 @@ const Set<String> _memoryTokens = {
   linkNotification,
 };
 
-String _nameOf(DateTime month) =>
-    DateFormat('LLLL', deviceMessages().localeName).format(month);
+/// In the language chosen for the app, or else that of the device.
+AppLocalizations _messages(Ref ref) =>
+    switch (ref.watch(manualLanguageControllerProvider).value) {
+      final chosen? => lookupAppLocalizations(chosen.locale),
+      null => deviceMessages(),
+    };
+
+String _nameOf(DateTime month, AppLocalizations messages) =>
+    DateFormat('LLLL', messages.localeName).format(month);
 
 /// Raises the banner of a month that is over, and takes it down.
-final tunnelMonthBannersProvider = Provider<TunnelMonthBanners>(
-  (ref) => TunnelMonthBanners(
+final tunnelMonthBannersProvider = Provider<TunnelMonthBanners>((ref) {
+  final messages = _messages(ref);
+  return TunnelMonthBanners(
     agents: ref.watch(agentRepositoryProvider),
     sync: ref.watch(agentSyncServiceProvider),
     holdsMemories: ref.watch(timeTunnelRepositoryProvider).holdsMemories,
-    words: (month) {
-      final messages = deviceMessages();
-      return (
-        headline: messages.timeTunnelMonthBannerHeadline(_nameOf(month)),
-        cta: messages.timeTunnelMonthBannerCta,
-      );
-    },
+    words: (month) => (
+      headline: messages.timeTunnelMonthBannerHeadline(
+        _nameOf(month, messages),
+      ),
+      cta: messages.timeTunnelMonthBannerCta,
+    ),
     onChanged: () => ref.read(updateNotificationsProvider).notifyUiOnly({
       tunnelMonthAgentId,
     }),
-  ),
-  name: 'tunnelMonthBannersProvider',
-);
+  );
+}, name: 'tunnelMonthBannersProvider');
 
 /// "Your November is ready." for the shared dock, once that month is over and
 /// while the tunnel is on. Registered in `app_bootstrap.dart`
@@ -76,6 +84,7 @@ final FutureProvider<List<NudgeBannerEntry>> activeTunnelMonthNudgesProvider =
         ..watch(agentUpdateStreamProvider(tunnelMonthAgentId))
         // What a month holds depends on it.
         ..watch(configFlagProvider(privateFlag));
+      final messages = _messages(ref);
       final now = clock.now();
       final month = tunnelLastMonth(now);
       final banner = await ref.watch(tunnelMonthBannersProvider).lastMonth(now);
@@ -95,7 +104,7 @@ final FutureProvider<List<NudgeBannerEntry>> activeTunnelMonthNudgesProvider =
         ]);
         entries.add((
           nudge: view,
-          subjectTitle: _nameOf(month),
+          subjectTitle: _nameOf(month, messages),
           kind: NudgeBannerKind.month,
           tapRoute: tunnelMonthPath(month),
         ));
@@ -103,7 +112,8 @@ final FutureProvider<List<NudgeBannerEntry>> activeTunnelMonthNudgesProvider =
       final next = deadlines
           .where((it) => it.isAfter(now))
           .reduce((a, b) => a.isBefore(b) ? a : b);
-      final timer = Timer(next.difference(now), ref.invalidateSelf);
+      // From here, as reading took its time. One that passed meanwhile is due now.
+      final timer = Timer(next.difference(clock.now()), ref.invalidateSelf);
       ref.onDispose(timer.cancel);
       return entries;
     }, name: 'activeTunnelMonthNudgesProvider');
