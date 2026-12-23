@@ -385,6 +385,30 @@ void main() {
       ]);
     });
 
+    testWidgets('one picked earlier stays when another is added', (
+      tester,
+    ) async {
+      const picked = (id: 'krill', name: 'Krill caught', unit: 'g');
+      await pumpPage(
+        tester,
+        measurables: [krill, measurableWater],
+        state: const GoalSetupState(measurables: [picked]),
+      );
+      await tester.tap(find.byKey(const ValueKey('goal-setup-measurables')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(measurableWater.displayName));
+      await tester.pump();
+
+      expect(setup.shown.single, [
+        picked,
+        (
+          id: measurableWater.id,
+          name: measurableWater.displayName,
+          unit: measurableWater.unitName,
+        ),
+      ]);
+    });
+
     testWidgets('a picked one is named on the page and taken back with a '
         'tap', (tester) async {
       await pumpPage(

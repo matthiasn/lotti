@@ -116,12 +116,12 @@ void main() {
   }
 
   group('linkHabit', () {
-    Future<GoalSpecRevisionOutcome?> link() => withClock(
+    Future<GoalSpecRevisionOutcome?> link({int perWeek = 7}) => withClock(
       fixedClock,
       () => service.linkHabit(
         agentId: agentId,
         habitId: 'pr',
-        perWeek: 7,
+        perWeek: perWeek,
         rationale: 'The user accepted a habit.',
       ),
     );
@@ -163,6 +163,37 @@ void main() {
       );
 
       expect(await link(), isNull);
+      expect(upserts, isEmpty);
+    });
+
+    test('a habit without a count, and a goal that asks for more than a week '
+        'holds, are refused with the reason and nothing written', () async {
+      stubSpec();
+      final uncounted = await link(perWeek: 0);
+      when(() => repository.getEntity('$agentId:spec-v1')).thenAnswer(
+        (_) async => AgentDomainEntity.goalSpecVersion(
+          id: '$agentId:spec-v1',
+          agentId: agentId,
+          version: 1,
+          status: GoalSpecVersionStatus.active,
+          authoredBy: 'user',
+          title: 'Ship',
+          statement: 'Ship more often.',
+          criteria: goalWeeklyHabit('other', 9),
+          createdAt: DateTime(2026, 8),
+          vectorClock: null,
+        ),
+      );
+      final impossible = await link();
+
+      expect(
+        (uncounted! as GoalSpecRevisionRefused).reason,
+        'the habit has no weekly count',
+      );
+      expect(
+        (impossible! as GoalSpecRevisionRefused).reason,
+        startsWith('the revised criteria fail validation: habit-other'),
+      );
       expect(upserts, isEmpty);
     });
 

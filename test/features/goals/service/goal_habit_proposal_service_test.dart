@@ -286,4 +286,49 @@ void main() {
 
     expect([for (final habit in told) habit.name], ['Daily PR']);
   });
+
+  test('a day counts as done by its newest outcome', () async {
+    await have(goalTestHabit('pr', 'Daily PR'));
+    // Saved one after the other: what was done last is what stands.
+    await withClock(
+      Clock.fixed(DateTime(2026, 12, 22, 10)),
+      () =>
+          record('pr', DateTime(2026, 12, 22, 9), HabitCompletionType.success),
+    );
+    await withClock(
+      Clock.fixed(DateTime(2026, 12, 22, 11)),
+      () => record('pr', DateTime(2026, 12, 22, 8), HabitCompletionType.fail),
+    );
+
+    final matches = await at(() => service.matches('Daily PR'));
+    expect(matches.single.doneLately, 0);
+  });
+
+  test('a day that could not be saved is not passed over', () async {
+    final completions = MockGoalHabitCompletionService();
+    when(
+      () => completions.canRecord(
+        habitId: any(named: 'habitId'),
+        day: any(named: 'day'),
+      ),
+    ).thenAnswer((_) async => true);
+    when(
+      () => completions.markDoneIfOpen(
+        agentId: any(named: 'agentId'),
+        habitId: any(named: 'habitId'),
+        day: any(named: 'day'),
+      ),
+    ).thenAnswer((_) async => GoalHabitWriteResult.failed);
+    final failing = GoalHabitProposalService(
+      journalDb: store.journalDb,
+      persistence: store.persistenceLogic,
+      revisions: revisions,
+      completions: completions,
+    );
+
+    await expectLater(
+      failing.backfill(agentId: agentId, habitId: 'pr', days: twoDays),
+      throwsStateError,
+    );
+  });
 }

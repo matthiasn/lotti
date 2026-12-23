@@ -1,6 +1,5 @@
 import 'package:clock/clock.dart';
 import 'package:lotti/classes/entity_definitions.dart';
-import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/goals/logic/goal_habit_matching.dart';
@@ -106,17 +105,9 @@ class GoalHabitProposalService {
           ),
           rangeEnd: now,
         );
-    // The newest entry of a day is its outcome, as the habits page reads it.
-    final outcomes = <DateTime, HabitCompletionEntry>{};
-    for (final entry in entries.whereType<HabitCompletionEntry>()) {
-      outcomes.update(
-        GoalWindow.dayUtc(entry.meta.dateFrom),
-        (other) =>
-            entry.meta.updatedAt.isAfter(other.meta.updatedAt) ? entry : other,
-        ifAbsent: () => entry,
-      );
-    }
-    return outcomes.values
+    // One entry a day: the read answers what each day settled on.
+    return entries
+        .whereType<HabitCompletionEntry>()
         .where(
           (entry) => entry.data.completionType == HabitCompletionType.success,
         )

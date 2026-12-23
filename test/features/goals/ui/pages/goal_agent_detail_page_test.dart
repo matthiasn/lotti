@@ -6060,6 +6060,12 @@ void main() {
 
       await choose('earlierDay');
       expect(find.byType(GoalEarlierDaysSheet), findsOneWidget);
+      Navigator.of(tester.element(find.byType(GoalEarlierDaysSheet))).pop();
+      await tester.pumpAndSettle();
+
+      // Without a journal the step cannot be made, and the tap says so.
+      await choose('nextStep');
+      expect(find.text('Could not add the next step.'), findsOneWidget);
     });
 
     testWidgets('a goal with a promise is not offered a second one', (

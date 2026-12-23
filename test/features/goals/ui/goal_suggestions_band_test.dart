@@ -198,6 +198,26 @@ void main() {
       expect(confirmed.single, containsPair('asNew', true));
     });
 
+    testWidgets('of the same name as one the user has says so, and is '
+        'accepted without a question', (tester) async {
+      tall(tester);
+      await pump(
+        tester,
+        makeTestSuggestionList([habit('Open a PR')]),
+        matches: [
+          GoalHabitMatch(
+            habit: goalTestHabit('pr', 'Open a PR'),
+            sameName: true,
+          ),
+        ],
+      );
+      expect(find.text('Already in your habits'), findsOneWidget);
+
+      await tester.tap(confirm());
+      await tester.pumpAndSettle();
+      expect(confirmed, [null]);
+    });
+
     testWidgets('much like one the user has names it, and ✓ asks which it is '
         'before anything is made', (tester) async {
       tall(tester);

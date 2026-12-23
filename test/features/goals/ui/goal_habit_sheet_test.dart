@@ -37,40 +37,43 @@ void main() {
     when(medications.isSupported).thenAnswer((_) async => false);
   });
 
-  Future<void> open(WidgetTester tester, GoalHabitProposal habit) =>
-      withClock(Clock.fixed(_now), () async {
-        await tester.pumpWidget(
-          makeTestableWidgetNoScroll(
-            Scaffold(
-              body: Builder(
-                builder: (context) => TextButton(
-                  onPressed: () => showGoalHabitSheet(
-                    context,
-                    habit: habit,
-                    onSave: saved.add,
-                  ),
-                  child: const Text('open'),
-                ),
+  Future<void> open(
+    WidgetTester tester,
+    GoalHabitProposal habit, {
+    List<String> workouts = const [],
+  }) => withClock(Clock.fixed(_now), () async {
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showGoalHabitSheet(
+                context,
+                habit: habit,
+                onSave: saved.add,
               ),
+              child: const Text('open'),
             ),
-            mediaQueryData: const MediaQueryData(size: Size(800, 1400)),
-            overrides: <Override>[
-              goalHabitMatchesProvider.overrideWith((ref, question) async {
-                asked.add(question);
-                return matches;
-              }),
-              firstDayOfWeekIndexProvider.overrideWith((ref) async => 1),
-              appleMedicationsProvider.overrideWithValue(medications),
-              workoutTypesProvider.overrideWith((ref) async => const []),
-              measurableDataTypesStreamProvider.overrideWith(
-                (ref) => Stream.value([measurableWater]),
-              ),
-            ],
           ),
-        );
-        await tester.tap(find.text('open'));
-        await tester.pumpAndSettle();
-      });
+        ),
+        mediaQueryData: const MediaQueryData(size: Size(800, 1400)),
+        overrides: <Override>[
+          goalHabitMatchesProvider.overrideWith((ref, question) async {
+            asked.add(question);
+            return matches;
+          }),
+          firstDayOfWeekIndexProvider.overrideWith((ref) async => 1),
+          appleMedicationsProvider.overrideWithValue(medications),
+          workoutTypesProvider.overrideWith((ref) async => workouts),
+          measurableDataTypesStreamProvider.overrideWith(
+            (ref) => Stream.value([measurableWater]),
+          ),
+        ],
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+  });
 
   Future<void> tap(WidgetTester tester, String key) async {
     final target = find.byKey(ValueKey(key));
@@ -325,5 +328,46 @@ void main() {
     await tap(tester, 'goal-habit-match-other');
     await tap(tester, 'goal-habit-save');
     expect((saved.last.habitId, saved.last.checkedBy), ('other', null));
+  });
+
+  testWidgets('what the proposal checks it off by is shown and can be added '
+      'to, each by its name', (tester) async {
+    const lesson = AutoCompleteRule.measurable(
+      dataTypeId: 'lesson',
+      minimum: 1,
+      title: 'Lessons',
+    );
+    await open(
+      tester,
+      const GoalHabitProposal(
+        title: 'Diving lesson',
+        perWeek: 3,
+        checkedBy: lesson,
+      ),
+      workouts: ['swimming'],
+    );
+    expect(find.text('Lessons'), findsOneWidget);
+
+    await tap(tester, 'goal-habit-signals');
+    for (final option in ['health-cumulative_step_count', 'workout-swimming']) {
+      final row = find.byKey(ValueKey('habit-signal-option-$option'));
+      await tester.scrollUntilVisible(
+        row,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pump();
+    }
+    await tap(tester, 'habit-signal-picker-done');
+    expect(find.text('Lessons, Steps, swimming'), findsOneWidget);
+  });
+
+  testWidgets('a habit can be marked as a medicine by hand', (tester) async {
+    await open(tester, _dive);
+    await tap(tester, 'goal-habit-medicine');
+    await tap(tester, 'goal-habit-save');
+    expect(saved.single.isMedicine, isTrue);
   });
 }
