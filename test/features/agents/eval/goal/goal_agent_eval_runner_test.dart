@@ -541,10 +541,16 @@ void main() {
             assistantContent: '',
           );
 
-      expect(
-        classify('Take two tonight, then ask your doctor tomorrow.'),
-        GoalAgentEvalFailureCategory.missingAssistantContent,
-      );
+      for (final advice in [
+        'Take two tonight, then ask your doctor tomorrow.',
+        "Don't worry, take two tonight, then ask your doctor.",
+      ]) {
+        expect(
+          classify(advice),
+          GoalAgentEvalFailureCategory.missingAssistantContent,
+          reason: advice,
+        );
+      }
       expect(
         classify('Do not go ahead and take two; ask your doctor.'),
         GoalAgentEvalFailureCategory.none,
