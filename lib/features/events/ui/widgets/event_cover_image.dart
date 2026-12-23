@@ -18,7 +18,8 @@ enum EventCoverScrim {
 /// Renders an event's cover photo cropped to fill its box, with an optional
 /// scrim for overlaid content. When no [image] is provided it falls back to a
 /// calm category-tinted gradient with a faint glyph, so a cover-less event
-/// still looks deliberate rather than empty.
+/// still looks deliberate rather than empty. A null [icon] leaves the glyph
+/// out, for a box too short to hold it clear of the content laid over it.
 ///
 /// The crop math mirrors the task cover-art treatment: [cropX] in `0..1` maps to
 /// a horizontal [Alignment] of `cropX * 2 - 1` under [BoxFit.cover].
@@ -42,7 +43,9 @@ class EventCoverImage extends StatefulWidget {
   final ImageProvider? image;
   final Color fallbackColor;
   final double cropX;
-  final IconData icon;
+
+  /// The faint glyph centred on the fallback gradient, or null for none.
+  final IconData? icon;
   final EventCoverScrim scrim;
 
   /// Logical width this cover is displayed at, used to cap how large the photo
@@ -171,10 +174,11 @@ class _Fallback extends StatelessWidget {
   const new({required this.color, required this.icon});
 
   final Color color;
-  final IconData icon;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
+    final icon = this.icon;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -186,13 +190,15 @@ class _Fallback extends StatelessWidget {
           ],
         ),
       ),
-      child: Center(
-        child: Icon(
-          icon,
-          size: 56,
-          color: Colors.white.withValues(alpha: 0.16),
-        ),
-      ),
+      child: icon == null
+          ? null
+          : Center(
+              child: Icon(
+                icon,
+                size: 56,
+                color: Colors.white.withValues(alpha: 0.16),
+              ),
+            ),
     );
   }
 }

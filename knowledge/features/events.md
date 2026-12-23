@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-21T18:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-23T14:12:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -106,6 +106,20 @@ chip leading the lane beneath it — and the page, header and card grid share on
 (`detailContentInsets`), so the title, the field and the first card start on
 the same edge. There is no events-only chip row: the category filter works the
 way the Tasks filter does.
+
+**A card is only as tall as what it has to show.** An event with a cover gets
+the photo: a fixed-height banner in the featured *Upcoming* section
+(`EventFeatureCard`), a 3:2 cover above the content block in the grid
+(`EventCard`). An event without one gets no cover area: the wide banner
+shrinks to its words over the category tint (`EventCoverImage` with a null
+`icon`, so no glyph sits behind the title), and `EventCard` is its content
+block alone, the category moving from the pill over the cover to
+`EventCardCategoryLine` above the title. The test is `EventCardData.coverImage`:
+a cover whose file has not synced yet still counts, so the card holds its size
+while the photo arrives, but one whose image *entry* has not synced is no cover
+yet, and the card grows when it lands. Reserving the room for it would bring
+the empty box back for every event whose chosen cover was deleted.
+Grid rows align their cards to the top, so a row can mix both heights.
 
 ![Finding an event](diagrams/events-2.svg)
 
