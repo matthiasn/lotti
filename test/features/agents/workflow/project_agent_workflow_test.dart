@@ -11,7 +11,10 @@ import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
@@ -1109,8 +1112,9 @@ void main() {
             bool finished = true,
             bool readable = true,
             bool projectPrivate = false,
-            // What the log has from an entry that is not linked any more.
-            bool? unlinkedPrivate = false,
+            Map<String, JournalEntity? Function(JournalEntity)> changed =
+                const {},
+            bool takenOff = false,
           }) async {
             final project = _fakeProjectEntity() as ProjectEntry;
             when(
@@ -1129,30 +1133,81 @@ void main() {
                 ),
               ),
             );
+            Metadata meta(String id, {bool private = false}) =>
+                project.meta.copyWith(id: id, private: private);
+            final stored = <String, JournalEntity>{
+              for (final entry in <JournalEntity>[
+                project.copyWith(meta: meta('note', private: private)),
+                // The log has it from an entry that is not linked any more.
+                project.copyWith(meta: meta('e1')),
+                Task(
+                  meta: meta('rocket'),
+                  data: TaskData(
+                    title: 'Rocket',
+                    status: TaskStatus.open(
+                      id: 's',
+                      createdAt: DateTime(2024, 6),
+                      utcOffset: 0,
+                    ),
+                    dateFrom: DateTime(2024, 6),
+                    dateTo: DateTime(2024, 6),
+                    statusHistory: const [],
+                  ),
+                ),
+                JournalEntity.event(
+                  meta: meta('choir'),
+                  data: const EventData(
+                    title: 'Choir',
+                    status: EventStatus.completed,
+                    stars: 0,
+                  ),
+                ),
+                // Notes of a task are not told to the agent.
+                JournalEntity.journalEntry(
+                  meta: meta('jotting', private: true),
+                ),
+                project.copyWith(meta: meta('pip')),
+              ])
+                entry.id: ?(changed[entry.id] ?? (it) => it)(entry),
+            };
             when(
-              () => mockJournalRepository.getLinkedEntitiesIncludingPrivate(
-                linkedTo: projectId,
-              ),
-            ).thenAnswer((_) async {
+              () => mockJournalRepository
+                  .getJournalEntitiesByIdsIncludingDeleted(any()),
+            ).thenAnswer((it) async {
               if (!readable) throw StateError('journal unavailable');
               return [
-                project.copyWith(
-                  meta: project.meta.copyWith(id: 'note', private: private),
-                ),
+                for (final id in it.positionalArguments.single as Set<String>)
+                  ?stored[id],
               ];
             });
+            final links = [
+              for (final (from, to, type) in [
+                (projectId, 'note', EntryLinkType.basic),
+                (projectId, 'rocket', EntryLinkType.project),
+                ('choir', 'rocket', EntryLinkType.basic),
+                ('rocket', 'jotting', EntryLinkType.basic),
+                ('pip', 'choir', EntryLinkType.relationship),
+              ])
+                type.buildLink(
+                  id: '$from-$to',
+                  fromId: from,
+                  toId: to,
+                  createdAt: DateTime(2024, 6),
+                  updatedAt: DateTime(2024, 6),
+                  vectorClock: null,
+                  deletedAt: takenOff ? DateTime(2024, 7) : null,
+                ),
+            ];
             when(
-              () => mockJournalRepository.getJournalEntityById('e1'),
-            ).thenAnswer(
-              (_) async => unlinkedPrivate == null
-                  ? null
-                  : project.copyWith(
-                      meta: project.meta.copyWith(
-                        id: 'e1',
-                        private: unlinkedPrivate,
-                      ),
-                    ),
-            );
+              () => mockJournalRepository.getLinksIncludingRemoved(any()),
+            ).thenAnswer((it) async {
+              final ids = it.positionalArguments.single as Set<String>;
+              return [
+                for (final link in links)
+                  if (ids.contains(link.fromId) || ids.contains(link.toId))
+                    link,
+              ];
+            });
             sendCapturingRepo.maxDelegateCalls++;
             sentMessages.clear();
             final result = await compactedWorkflow.execute(
@@ -1183,9 +1238,44 @@ void main() {
           // To take one back would quote it.
           expect(retracts.last, (false, false));
           expect(await told(private: false, readable: false), nothing);
-          expect(await told(private: false, unlinkedPrivate: true), nothing);
-          // Deleted: nothing says any more what it was.
-          expect(await told(private: false, unlinkedPrivate: null), nothing);
+          JournalEntity hidden(JournalEntity it) =>
+              it.copyWith(meta: it.meta.copyWith(private: true));
+          JournalEntity deleted(JournalEntity it) => it.copyWith(
+            meta: it.meta.copyWith(deletedAt: DateTime(2024, 7)),
+          );
+          for (final id in ['e1', 'note', 'rocket', 'choir', 'pip']) {
+            for (final takenOff in [false, true]) {
+              for (final (reason, change, expected) in [
+                ('private', hidden, nothing),
+                ('deleted', deleted, past),
+                // Nothing says any more what it was.
+                (
+                  'purged',
+                  (JournalEntity it) => it.toPurgedTombstone(DateTime(2024, 7)),
+                  nothing,
+                ),
+                ('missing', (JournalEntity it) => null, nothing),
+              ]) {
+                expect(
+                  await told(
+                    private: false,
+                    changed: {id: change},
+                    takenOff: takenOff,
+                  ),
+                  expected,
+                  reason: '$id is $reason, taken off: $takenOff',
+                );
+              }
+            }
+          }
+          // What is deleted still leads to those who were there.
+          expect(
+            await told(
+              private: false,
+              changed: {'rocket': deleted, 'choir': deleted, 'pip': hidden},
+            ),
+            nothing,
+          );
           expect(await told(private: true, projectPrivate: true), past);
           expect(await told(private: true, finished: false), past);
         },
@@ -1229,7 +1319,7 @@ void main() {
                 episode: 'A Friday in May.',
               ) as AgentReportEntity,
             );
-            final requests = <(String, int?)>[];
+            final requests = <(String, String)>[];
             mockConversationRepository
               ..maxDelegateCalls = 2
               ..sendMessageDelegate =
@@ -1244,7 +1334,10 @@ void main() {
                     temperature = 0.7,
                     strategy,
                   }) async {
-                    requests.add((message, tools?.length));
+                    requests.add((
+                      message,
+                      [for (final it in tools!) it.function.name].join(' '),
+                    ));
                     if (!reported || requests.length > 1 && !answered) {
                       throw StateError('provider away');
                     }
@@ -1285,22 +1378,27 @@ void main() {
             ).captured;
             final reports = saved.whereType<AgentReportEntity>();
             expect(
-              [for (final it in reports) it.content],
-              [if (reported) 'New.'],
+              [for (final it in reports) (it.content, it.episode)],
+              [if (reported) ('New.', null)],
             );
             // The request has a turn of its own and the report tool alone.
             expect(mockConversationRepository.turnBudgets, [
               null,
               if (reported) 1,
             ]);
-            if (reported) expect(requests.last, (episodeMissingPrompt, 1));
+            if (reported) {
+              expect(requests.last, (
+                episodeMissingPrompt,
+                ProjectAgentToolNames.updateProjectReport,
+              ));
+            }
             // What the report cost counts, whatever became of the request.
             expect(
               [
                 for (final it in saved.whereType<WakeTokenUsageEntity>())
-                  it.inputTokens,
+                  (it.inputTokens, it.outputTokens),
               ],
-              [if (reported && answered) 10 else if (reported) 5],
+              [if (reported && answered) (10, 4) else if (reported) (5, 2)],
             );
           },
         );

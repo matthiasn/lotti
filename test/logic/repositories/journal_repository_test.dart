@@ -1685,6 +1685,28 @@ void main() {
       });
     });
 
+    test(
+      'getLinksIncludingRemoved keeps the links that were removed',
+      () async {
+        final removed = EntryLink.basic(
+          id: 'link-1',
+          fromId: 'event',
+          toId: 'task',
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          vectorClock: null,
+          deletedAt: DateTime(2024, 2),
+        );
+        when(
+          () => mockJournalDb.linksForEntryIdsBidirectionalIncludingRemoved(
+            {'task'},
+          ),
+        ).thenAnswer((_) async => [removed]);
+
+        expect(await repository.getLinksIncludingRemoved({'task'}), [removed]);
+      },
+    );
+
     group('getJournalEntitiesByIdsIncludingDeleted', () {
       test(
         'returns empty list without hitting the DB for empty input',

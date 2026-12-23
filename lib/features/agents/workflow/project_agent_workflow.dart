@@ -7,6 +7,7 @@ import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
@@ -311,30 +312,58 @@ class ProjectAgentWorkflow with AgentErrorLogging {
   }
 
   /// Whether what the agent remembers of [project], which others may read, can
-  /// hold something private: an entry that is linked now, shown or hidden, or
-  /// anything it captured before, the analysis of a photo included. What is
-  /// deleted counts too, as nothing says what it was. So does all of it when it
-  /// cannot be read.
+  /// hold something private, shown right now or hidden: an entry that is linked,
+  /// an event of its tasks or somebody who was there, or anything it captured
+  /// before, the analysis of a photo included. What was taken off or deleted is
+  /// what it was; once it is purged nothing says so, and it counts too. So does
+  /// what cannot be read.
   Future<bool> _mayRememberPrivate(
     String agentId,
     JournalEntity project,
   ) async {
     if (project.meta.private ?? false) return false;
-    bool isPrivate(JournalEntity? entry) =>
-        entry == null || (entry.meta.private ?? false);
+    final read = journalRepository.getJournalEntitiesByIdsIncludingDeleted;
+    final links = journalRepository.getLinksIncludingRemoved;
+    bool isPrivate(JournalEntity entry) =>
+        (entry.meta.private ?? false) || entry.isPurgedTombstone;
+    bool anyPrivate(Set<String> ids, List<JournalEntity> entries) =>
+        entries.length < ids.length || entries.any(isPrivate);
     try {
-      final linked = await journalRepository.getLinkedEntitiesIncludingPrivate(
-        linkedTo: project.meta.id,
-      );
-      if (linked.any(isPrivate)) return true;
-      final captured = {
+      final told = {
+        for (final link in await links({project.meta.id}))
+          if (link.fromId == project.meta.id) link.toId,
         for (final link in await agentRepository.getLinksFrom(agentId))
           if (link is MessagePayloadLink) ?link.contentEntryId,
-      }.difference({for (final entry in linked) entry.meta.id});
-      final entries = await Future.wait(
-        captured.map(journalRepository.getJournalEntityById),
-      );
-      return entries.any(isPrivate);
+      };
+      final entries = await read(told);
+      if (anyPrivate(told, entries)) return true;
+
+      final onTasks = {
+        for (final link in await links({
+          for (final task in entries.whereType<Task>()) task.meta.id,
+        }))
+          if (link is BasicLink) ...[link.fromId, link.toId],
+      };
+      // A purged event is a plain entry. A note on a task is not told.
+      final onTasksRead = await read(onTasks);
+      final events = {
+        for (final entry in onTasksRead)
+          if (entry is JournalEvent) entry.meta.id,
+      };
+      if (onTasksRead.length < onTasks.length ||
+          onTasksRead.any(
+            (it) =>
+                it is JournalEvent && isPrivate(it) ||
+                it is JournalEntry && it.isPurgedTombstone,
+          )) {
+        return true;
+      }
+
+      final people = {
+        for (final link in await links(events))
+          if (link is RelationshipLink) link.fromId,
+      };
+      return anyPrivate(people, await read(people));
     } catch (e) {
       logError('failed to look for private project entries', error: e);
       return true;

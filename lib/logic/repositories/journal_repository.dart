@@ -932,6 +932,10 @@ class JournalRepository {
     return _journalDb.typedLinksForTaskIds(ids, types: linkTypes);
   }
 
+  /// Every link touching any of [ids], removed ones included.
+  Future<List<EntryLink>> getLinksIncludingRemoved(Set<String> ids) =>
+      _journalDb.linksForEntryIdsBidirectionalIncludingRemoved(ids);
+
   /// Bulk-fetch entities by id, including tombstoned (soft-deleted) ones.
   ///
   /// Unlike [getJournalEntitiesByIds], this does not filter `deleted = false`
@@ -944,10 +948,7 @@ class JournalRepository {
   ) async {
     final idSet = ids.toSet();
     if (idSet.isEmpty) return const <JournalEntity>[];
-    final rows = await _services
-        .journalDb()
-        .entriesForIds(idSet.toList())
-        .get();
+    final rows = await _journalDb.entriesForIds(idSet.toList()).get();
     return rows.map(fromDbEntity).toList();
   }
 

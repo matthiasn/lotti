@@ -1159,7 +1159,7 @@ void main() {
                 ) as AgentReportEntity,
               );
           stubReportPublishingRun();
-          final requests = <(String, int?)>[];
+          final requests = <(String, String)>[];
           mockConversationRepository
             ..maxDelegateCalls = 2
             ..sendMessageDelegate =
@@ -1174,7 +1174,10 @@ void main() {
                   temperature = 0.7,
                   strategy,
                 }) async {
-                  requests.add((message, tools?.length));
+                  requests.add((
+                    message,
+                    [for (final it in tools!) it.function.name].join(' '),
+                  ));
                   if (!reported || requests.length > 1 && !answered) {
                     throw StateError('provider away');
                   }
@@ -1204,22 +1207,27 @@ void main() {
               .captured;
           final reports = saved.whereType<AgentReportEntity>();
           expect(
-            [for (final it in reports) it.content],
-            [if (reported) 'New.'],
+            [for (final it in reports) (it.content, it.episode)],
+            [if (reported) ('New.', null)],
           );
           // The request has a turn of its own and the report tool alone.
           expect(mockConversationRepository.turnBudgets, [
             null,
             if (reported) 1,
           ]);
-          if (reported) expect(requests.last, (episodeMissingPrompt, 1));
+          if (reported) {
+            expect(requests.last, (
+              episodeMissingPrompt,
+              EventAgentToolNames.updateReport,
+            ));
+          }
           // What the report cost counts, whatever became of the request.
           expect(
             [
               for (final it in saved.whereType<WakeTokenUsageEntity>())
-                it.inputTokens,
+                (it.inputTokens, it.outputTokens),
             ],
-            [if (reported && answered) 10 else if (reported) 5],
+            [if (reported && answered) (10, 4) else if (reported) (5, 2)],
           );
         },
       );

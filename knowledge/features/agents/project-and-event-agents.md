@@ -624,12 +624,15 @@ shows it on the opened card; no other page does.
 - **Nothing private gets in**, unless the project itself is private. That goes for
   an event, a note, tracked time and a person: an event one of whose people is
   private is named without its one-liner, which could tell who was there.
-  What the agent captured, noted and reported earlier may hold a private entry
-  too. So a finished project that has one, shown or hidden, or had one that was
-  taken off or deleted since, is told without its log, its observations, its
-  previous report, its proposals and `search_memory` (`_mayRememberPrivate`): its
-  open entries are listed instead. Private entries that are hidden at the moment stay out of a
-  private project as well, as they do of everything a model reads.
+  What the agent captured, noted, reported and proposed earlier may hold something
+  private too (`_mayRememberPrivate`): an entry that is linked or was captured,
+  an event of its tasks, or somebody who was there. It counts while it is hidden,
+  and after it, or the task or event that led to it, was taken off or deleted; a
+  purged or missing one always counts, as nothing says what it was. The project is then told without its log, its observations,
+  its previous report, its proposals and `search_memory`, and the log is not
+  summarized in that run. Its open entries are listed instead. Private entries that
+  are hidden at the moment stay out of a private project as well, as they do of
+  everything a model reads.
 - **A finished project is told anew when one of its events changes**
   (`_finishedProjectsWithEvent`), or when an event is linked to it or taken off.
 - **An episode that would be lost is asked for once more.** When the last report

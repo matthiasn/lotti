@@ -139,12 +139,20 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
     final modelId = resolvedProfile.thinkingModelId;
     final provider = resolvedProfile.thinkingProvider;
 
+    // The log keeps whatever it once captured, and the agent's own notes, its
+    // last report and its proposals were written from it. A story that others
+    // may read is told without them, and nothing of the log is summarized.
+    final withholdsPast =
+        projectEntity is ProjectEntry &&
+        isFinishedProject(projectEntity.data.status) &&
+        await _mayRememberPrivate(agentId, projectEntity);
+
     // 6a2. Compaction (ADR 0017) — the shared per-wake memory pipeline: flag
     // read, fold past the trigger watermark with the wake's resolved model,
     // assemble the compacted log, evaluate the read-flip gates.
     final memoryView = await memory.compactAndAssemble(
       agentId: agentId,
-      captureSucceeded: captureSucceeded,
+      captureSucceeded: captureSucceeded && !withholdsPast,
       completionLimit: resolvedProfile.thinkingModel?.maxCompletionTokens,
       model: modelId,
       provider: provider,
@@ -162,15 +170,6 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
 
     // 6c2. What a finished project is remembered by.
     final howItWent = await _contextBuilder.buildFinishedContext(projectEntity);
-
-    // The log keeps whatever it once captured, and the agent's own notes, its
-    // last report and its proposals were written from it. A story that others
-    // may read is told without them.
-    final withholdsPast =
-        projectEntity is ProjectEntry &&
-        isFinishedProject(projectEntity.data.status) &&
-        await _mayRememberPrivate(agentId, projectEntity);
-    final useLog = memoryView.useCompactedLog && !withholdsPast;
 
     // 6d. Load the proposals the user has not decided yet. Wakes used to be
     // blind to them and re-proposed the same change every time, so the
@@ -196,8 +195,10 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       // Only attach the compacted log when the read actually flips; the
       // legacy sections render otherwise — the project's entries among them,
       // as a task agent's legacy context carries its log entries.
-      compactedLog: useLog ? memoryView.compactedLog : null,
-      projectEntries: useLog ? const [] : rendered?.sources ?? const [],
+      compactedLog: memoryView.useCompactedLog ? memoryView.compactedLog : null,
+      projectEntries: memoryView.useCompactedLog
+          ? const []
+          : rendered?.sources ?? const [],
     );
     final userMessage = builtMessage.text;
 
@@ -281,7 +282,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
 
       final tools = _buildToolDefinitions(
         hasOpenProposals: ledger.open.isNotEmpty && !withholdsPast,
-        hasFoldedHistory: memoryView.activeSummaryId != null && !withholdsPast,
+        hasFoldedHistory: memoryView.activeSummaryId != null,
       );
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: this.cloudInferenceRepository,
