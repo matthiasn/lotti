@@ -26,14 +26,17 @@ List<Override> companionLookOverrides({
 
 /// What the app ships with: the companion and Read aloud both on, a voice on
 /// the device, and her everyday look, with nothing read from storage.
-List<Override> companionVoiceOverrides({bool companion = true}) => [
+List<Override> companionVoiceOverrides({
+  bool companion = true,
+  bool ttsSupported = true,
+}) => [
   configFlagProvider(
     enableCompanionFlag,
   ).overrideWith((ref) => Stream.value(companion)),
   configFlagProvider(
     enableAiSummaryTtsFlag,
   ).overrideWith((ref) => Stream.value(true)),
-  ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+  ttsEngineProvider.overrideWithValue(FakeTtsEngine(supported: ttsSupported)),
   spokenTrackLoaderProvider.overrideWithValue(
     (clip, text) async => throw StateError('no voice in tests'),
   ),

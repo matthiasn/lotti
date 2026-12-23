@@ -166,10 +166,13 @@ class _TimeLeftState extends State<_TimeLeft>
   void onCountdownExpired() {}
 
   @override
-  Widget build(BuildContext context) => Text(
-    context.messages.taskAgentNextUpdateInShort(
-      formatCountdown(countdownSeconds),
-    ),
-    style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
-  );
+  Widget build(BuildContext context) => countdownSeconds <= 0
+      // Due: there is no time left to say.
+      ? const SizedBox.shrink()
+      : Text(
+          context.messages.taskAgentNextUpdateInShort(
+            formatCountdown(countdownSeconds),
+          ),
+          style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+        );
 }

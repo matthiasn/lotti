@@ -25,12 +25,10 @@ void main() {
     bool automationBusy = false,
     bool inferenceAvailable = true,
     bool isRunning = false,
-    bool? isRefreshingReport,
     bool showCountdown = false,
     DateTime? nextWakeAt,
     bool hasReportContent = false,
     bool isStale = false,
-    bool compact = false,
     ValueChanged<bool>? onAutomaticUpdatesChanged,
     VoidCallback? onRunNow,
     Future<bool> Function()? onSkipScheduledUpdate,
@@ -41,12 +39,10 @@ void main() {
       automationBusy: automationBusy,
       inferenceAvailable: inferenceAvailable,
       isRunning: isRunning,
-      isRefreshingReport: isRefreshingReport,
       showCountdown: showCountdown,
       nextWakeAt: nextWakeAt,
       hasReportContent: hasReportContent,
       isStale: isStale,
-      compact: compact,
       onAutomaticUpdatesChanged: onAutomaticUpdatesChanged ?? (_) {},
       onRunNow: onRunNow,
       onSkipScheduledUpdate: onSkipScheduledUpdate ?? () async => true,
@@ -88,308 +84,6 @@ void main() {
 
   DsTokens tokensOf(WidgetTester tester) =>
       tester.element(find.byType(AgentAutomationRow)).designTokens;
-
-  testWidgets('compact mode keeps freshness and the manual action only', (
-    tester,
-  ) async {
-    await pumpRow(
-      tester,
-      subject(
-        compact: true,
-        automaticUpdatesEnabled: true,
-        showCountdown: true,
-        nextWakeAt: now.add(const Duration(hours: 1)),
-        hasReportContent: true,
-      ),
-    );
-
-    expect(
-      find.byKey(const ValueKey('agentAutomationRowCompact')),
-      findsOneWidget,
-    );
-    expect(find.text('Up to date'), findsOneWidget);
-    expect(find.text('Update now'), findsOneWidget);
-    expect(toggle(), findsNothing);
-    expect(scheduleLabel(), findsNothing);
-  });
-
-  group('compact countdown', () {
-    Widget compactRow({
-      required DateTime? nextWakeAt,
-      bool isStale = true,
-      bool isRunning = false,
-    }) => AgentAutomationRow.compact(
-      inferenceAvailable: true,
-      isRunning: isRunning,
-      hasReportContent: true,
-      isStale: isStale,
-      nextWakeAt: nextWakeAt,
-      showsFreshConfirmation: false,
-      onRunNow: () {},
-    );
-
-    // The label, not the refresh glyph, which renders as a RichText too.
-    Finder triggerLabelFinder() => find.descendant(
-      of: trigger(),
-      matching: find.byWidgetPredicate(
-        (widget) => widget is RichText && widget.text.toPlainText().length > 1,
-      ),
-    );
-    RichText triggerText(WidgetTester tester) =>
-        tester.widget<RichText>(triggerLabelFinder());
-    String triggerLabel(WidgetTester tester) =>
-        triggerText(tester).text.toPlainText();
-
-    testWidgets(
-      'the trigger carries the time to the next update, ticking down and '
-      'dropping it at zero',
-      (tester) async {
-        var current = now;
-        await withClock(Clock(() => current), () async {
-          await pumpRow(
-            tester,
-            compactRow(nextWakeAt: now.add(const Duration(seconds: 90))),
-          );
-
-          // The word stays a word; the time is on the remedy.
-          expect(find.text('Out of date'), findsOneWidget);
-          expect(triggerLabel(tester), 'Update now · 1:30');
-          // Read as a sentence, not as "Update now dot one thirty".
-          expect(
-            find.bySemanticsLabel('Update now, Next update in 1:30'),
-            findsOneWidget,
-          );
-
-          current = current.add(const Duration(seconds: 1));
-          await tester.pump(const Duration(seconds: 1));
-          expect(triggerLabel(tester), 'Update now · 1:29');
-
-          current = now.add(const Duration(seconds: 90));
-          await tester.pump(const Duration(seconds: 1));
-          await tester.pump();
-          expect(triggerLabel(tester), 'Update now');
-          // The word stays until the caller learns the summary is current.
-          expect(find.text('Out of date'), findsOneWidget);
-        });
-      },
-    );
-
-    testWidgets('ticking digits never move the trigger', (tester) async {
-      var current = now;
-      await withClock(Clock(() => current), () async {
-        await pumpRow(
-          tester,
-          compactRow(nextWakeAt: now.add(const Duration(minutes: 10))),
-        );
-        final style = triggerText(tester).text.style;
-        expect(
-          style?.fontFeatures,
-          contains(const FontFeature.tabularFigures()),
-        );
-        final buttonAt1000 = tester.getTopLeft(trigger());
-        final labelAt1000 = tester.getTopLeft(triggerLabelFinder());
-        expect(triggerLabel(tester), 'Update now · 10:00');
-
-        // One digit fewer: tabular figures alone would still pull the
-        // trailing-aligned button's leading edge right by a digit's width.
-        // Held at its widest, the glyph and the words stay put and only the
-        // last digit's own ink goes.
-        current = current.add(const Duration(seconds: 1));
-        await tester.pump(const Duration(seconds: 1));
-        expect(triggerLabel(tester), 'Update now · 9:59');
-        expect(tester.getTopLeft(trigger()), buttonAt1000);
-        expect(tester.getTopLeft(triggerLabelFinder()), labelAt1000);
-      });
-    });
-
-    testWidgets('promises nothing beside a fresh summary or a running update', (
-      tester,
-    ) async {
-      await withClock(Clock.fixed(now), () async {
-        final pending = now.add(const Duration(minutes: 5));
-
-        await pumpRow(tester, compactRow(nextWakeAt: pending, isStale: false));
-        expect(
-          find.byKey(const ValueKey('agentAutomationRowSilent')),
-          findsOneWidget,
-        );
-
-        await pumpRow(tester, compactRow(nextWakeAt: pending, isRunning: true));
-        expect(find.text('Out of date'), findsOneWidget);
-        expect(triggerLabel(tester), 'Thinking…');
-      });
-    });
-
-    testWidgets('keeps the plain trigger without a future deadline', (
-      tester,
-    ) async {
-      await withClock(Clock.fixed(now), () async {
-        for (final wakeAt in [null, now.subtract(const Duration(seconds: 1))]) {
-          await pumpRow(tester, compactRow(nextWakeAt: wakeAt));
-          expect(triggerLabel(tester), 'Update now', reason: '$wakeAt');
-          expect(
-            triggerText(tester).text.style?.fontFeatures,
-            isNot(contains(const FontFeature.tabularFigures())),
-            reason: '$wakeAt',
-          );
-        }
-      });
-    });
-
-    testWidgets('fits a narrow German phone without truncating the time', (
-      tester,
-    ) async {
-      await withClock(Clock.fixed(now), () async {
-        await pumpRow(
-          tester,
-          compactRow(nextWakeAt: now.add(const Duration(seconds: 90))),
-          width: 320,
-          locale: const Locale('de'),
-          textScaler: const TextScaler.linear(1.3),
-        );
-
-        expect(tester.takeException(), isNull);
-        expect(triggerLabel(tester), 'Jetzt aktualisieren · 1:30');
-        final label = tester.renderObject<RenderParagraph>(
-          triggerLabelFinder(),
-        );
-        expect(label.didExceedMaxLines, isFalse);
-      });
-    });
-  });
-
-  group('compact age', () {
-    Widget compactRow({
-      required DateTime? reportUpdatedAt,
-      bool isStale = false,
-      bool hasReportContent = true,
-    }) => AgentAutomationRow.compact(
-      inferenceAvailable: true,
-      isRunning: false,
-      hasReportContent: hasReportContent,
-      isStale: isStale,
-      reportUpdatedAt: reportUpdatedAt,
-      onRunNow: () {},
-    );
-
-    testWidgets('a current summary reads as its age, in the state register', (
-      tester,
-    ) async {
-      await withClock(Clock.fixed(now), () async {
-        await pumpRow(
-          tester,
-          compactRow(
-            reportUpdatedAt: now.subtract(const Duration(days: 2, hours: 3)),
-          ),
-        );
-        expect(find.text('2 days ago'), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey('taskAgentFreshGlyph')),
-          findsOneWidget,
-        );
-        expect(find.text('Update now'), findsOneWidget);
-      });
-    });
-
-    testWidgets('a leading widget takes the word its place, on the trigger '
-        'line: leading edge left, trigger right', (tester) async {
-      await pumpRow(
-        tester,
-        AgentAutomationRow.compact(
-          leading: const Text('Model row'),
-          inferenceAvailable: true,
-          isRunning: false,
-          hasReportContent: false,
-          isStale: false,
-          onRunNow: () {},
-        ),
-      );
-      final lead = tester.getRect(find.text('Model row'));
-      final trigger = tester.getRect(
-        find.byKey(const ValueKey('taskAgentWakeButton')),
-      );
-      expect(
-        find.byKey(const ValueKey('taskAgentStatusCluster')),
-        findsNothing,
-      );
-      expect(lead.left, 0);
-      expect(trigger.right, 730);
-      expect(lead.center.dy, closeTo(trigger.center.dy, 1));
-    });
-
-    testWidgets('alone on its line, the trigger fits a phone at large text '
-        'rather than overflowing it', (tester) async {
-      await pumpRow(
-        tester,
-        AgentAutomationRow.compact(
-          inferenceAvailable: true,
-          isRunning: false,
-          hasReportContent: false,
-          isStale: false,
-          onRunNow: () {},
-        ),
-        width: 200,
-        textScaler: const TextScaler.linear(2.5),
-      );
-
-      expect(tester.takeException(), isNull);
-      expect(
-        tester.getRect(find.byKey(const ValueKey('taskAgentWakeButton'))).right,
-        lessThanOrEqualTo(200),
-      );
-    });
-
-    testWidgets('Out of date outranks the age, and no summary shows neither', (
-      tester,
-    ) async {
-      await withClock(Clock.fixed(now), () async {
-        final writtenAt = now.subtract(const Duration(minutes: 5));
-        await pumpRow(
-          tester,
-          compactRow(reportUpdatedAt: writtenAt, isStale: true),
-        );
-        expect(find.text('Out of date'), findsOneWidget);
-        expect(find.text('5 min ago'), findsNothing);
-
-        await pumpRow(
-          tester,
-          compactRow(reportUpdatedAt: writtenAt, hasReportContent: false),
-        );
-        expect(
-          find.byKey(const ValueKey('taskAgentFreshnessLabel')),
-          findsNothing,
-        );
-        expect(find.text('Update now'), findsOneWidget);
-      });
-    });
-
-    testWidgets('a dated label gains its year at New Year, unprompted', (
-      tester,
-    ) async {
-      var current = DateTime(2025, 12, 31, 23, 59, 30);
-      await withClock(Clock(() => current), () async {
-        await pumpRow(
-          tester,
-          compactRow(reportUpdatedAt: DateTime(2025, 12, 20, 9)),
-        );
-        expect(find.text('Dec 20'), findsOneWidget);
-
-        // Nothing rebuilds the row but its own timer.
-        current = DateTime(2026, 1, 1, 0, 0, 31);
-        await tester.pump(const Duration(minutes: 1));
-        expect(find.text('Dec 20, 2025'), findsOneWidget);
-      });
-    });
-
-    testWidgets('without a timestamp it still says Up to date', (
-      tester,
-    ) async {
-      await withClock(Clock.fixed(now), () async {
-        await pumpRow(tester, compactRow(reportUpdatedAt: null));
-        expect(find.text('Up to date'), findsOneWidget);
-      });
-    });
-  });
 
   group('manual trigger', () {
     testWidgets('is labelled, glyphed and fires the callback', (tester) async {
@@ -656,7 +350,6 @@ void main() {
                 automaticUpdatesEnabled: true,
                 showCountdown: true,
                 nextWakeAt: now.add(const Duration(minutes: 1, seconds: 30)),
-                compact: compact,
                 onRunNow: () {},
               ),
             );
@@ -710,7 +403,6 @@ void main() {
             subject(
               hasReportContent: true,
               isRunning: true,
-              compact: compact,
               onRunNow: () {},
             ),
           );
@@ -783,38 +475,6 @@ void main() {
         expect(find.text('Thinking…'), findsOneWidget);
         expect(find.text('Out of date'), findsOneWidget);
         expect(find.text('Up to date'), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'a caller can say the run in flight is not replacing the summary',
-      (tester) async {
-        // A goal agent also runs for chat replies and subscription ticks.
-        // The trigger is busy either way — one wake per agent — but only a
-        // report refresh may make the word "Out of date".
-        for (final (refreshing, label, glyphKey) in [
-          (false, 'Up to date', 'taskAgentFreshGlyph'),
-          (true, 'Out of date', 'taskAgentStaleGlyph'),
-        ]) {
-          await pumpRow(
-            tester,
-            subject(
-              hasReportContent: true,
-              isRunning: true,
-              isRefreshingReport: refreshing,
-              onRunNow: () {},
-            ),
-          );
-
-          final reason = 'refreshing=$refreshing';
-          expect(find.text('Thinking…'), findsOneWidget, reason: reason);
-          expect(find.text(label), findsOneWidget, reason: reason);
-          expect(
-            find.byKey(ValueKey(glyphKey)),
-            findsOneWidget,
-            reason: reason,
-          );
-        }
       },
     );
 
@@ -1514,349 +1174,60 @@ void main() {
         find.byKey(const ValueKey('taskAgentSkipScheduledUpdate'));
     final deadline = now.add(const Duration(minutes: 1, seconds: 30));
 
-    Widget compactRow({
-      DateTime? nextWakeAt,
-      bool isStale = true,
-      bool isRunning = false,
-      bool inferenceAvailable = true,
-      Future<bool> Function()? onSkip,
-    }) => AgentAutomationRow.compact(
-      inferenceAvailable: inferenceAvailable,
-      isRunning: isRunning,
-      hasReportContent: true,
-      isStale: isStale,
-      nextWakeAt: nextWakeAt,
-      showsFreshConfirmation: false,
-      onRunNow: () {},
-      onSkipScheduledUpdate: onSkip,
-    );
+    testWidgets('a skip keeps the summary out of date while the caller '
+        'catches up', (tester) async {
+      final pending = Completer<bool>();
+      await withClock(Clock.fixed(now), () async {
+        await pumpRow(
+          tester,
+          subject(
+            automaticUpdatesEnabled: true,
+            showCountdown: true,
+            nextWakeAt: deadline,
+            hasReportContent: true,
+            onRunNow: () {},
+            onSkipScheduledUpdate: () => pending.future,
+          ),
+        );
+        // The countdown alone makes it out of date — the caller's own flag
+        // has not caught up.
+        expect(find.text('Out of date'), findsOneWidget);
 
-    group('compact form', () {
-      testWidgets('offers Skip once beside the counting trigger', (
-        tester,
-      ) async {
-        await withClock(Clock.fixed(now), () async {
-          await pumpRow(
-            tester,
-            compactRow(nextWakeAt: deadline, onSkip: () async => true),
-          );
+        await tester.tap(skipAction());
+        await tester.pump();
 
-          expect(skipAction(), findsOneWidget);
-          expect(find.text('Skip once'), findsOneWidget);
-          expect(find.textContaining('1:30'), findsOneWidget);
-          expect(
-            find.byKey(const ValueKey('agentAutomationRowCompactStacked')),
-            findsNothing,
-          );
-          // Hugging the trigger it qualifies, on the same line — not floated
-          // midway along the row.
-          final gap =
-              tester.getTopLeft(trigger()).dx -
-              tester.getTopRight(skipAction()).dx;
-          expect(gap, tokensOf(tester).spacing.step3);
-          expect(
-            tester.getCenter(skipAction()).dy,
-            moreOrLessEquals(tester.getCenter(trigger()).dy, epsilon: 2),
-          );
-        });
-      });
-
-      testWidgets('offers no Skip once when the host gives no skip', (
-        tester,
-      ) async {
-        await withClock(Clock.fixed(now), () async {
-          await pumpRow(tester, compactRow(nextWakeAt: deadline));
-
-          expect(find.textContaining('1:30'), findsOneWidget);
-          expect(skipAction(), findsNothing);
-        });
-      });
-
-      testWidgets('offers no Skip once without a countdown to cancel', (
-        tester,
-      ) async {
-        await withClock(Clock.fixed(now), () async {
-          final cases = <String, Widget>{
-            'no deadline': compactRow(onSkip: () async => true),
-            'deadline passed': compactRow(
-              nextWakeAt: now.subtract(const Duration(seconds: 1)),
-              onSkip: () async => true,
-            ),
-            'running': compactRow(
-              nextWakeAt: deadline,
-              isRunning: true,
-              onSkip: () async => true,
-            ),
-            'no inference': compactRow(
-              nextWakeAt: deadline,
-              inferenceAvailable: false,
-              onSkip: () async => true,
-            ),
-          };
-          for (final MapEntry(key: reason, value: row) in cases.entries) {
-            await tester.pumpWidget(const SizedBox.shrink());
-            await pumpRow(tester, row);
-            expect(skipAction(), findsNothing, reason: reason);
-          }
-        });
-      });
-
-      testWidgets('a skip withdraws the countdown at once and keeps the '
-          'summary out of date', (tester) async {
-        var skips = 0;
-        final pending = Completer<bool>();
-        await withClock(Clock.fixed(now), () async {
-          await pumpRow(
-            tester,
-            compactRow(
-              nextWakeAt: deadline,
-              onSkip: () {
-                skips++;
-                return pending.future;
-              },
-            ),
-          );
-          await tester.tap(skipAction());
-          await tester.pump();
-
-          // Before the round trip: the time and the action are gone, the
-          // remedy stays, and nothing claims the summary is current.
-          expect(skips, 1);
-          expect(skipAction(), findsNothing);
-          expect(find.textContaining('1:30'), findsNothing);
-          expect(find.text('Update now'), findsOneWidget);
-          expect(find.text('Out of date'), findsOneWidget);
-
-          pending.complete(true);
-          await tester.pump();
-          expect(skipAction(), findsNothing);
-          expect(find.text('Out of date'), findsOneWidget);
-        });
-      });
-
-      testWidgets('a skip that failed gives the countdown and Skip back', (
-        tester,
-      ) async {
-        await withClock(Clock.fixed(now), () async {
-          await pumpRow(
-            tester,
-            compactRow(nextWakeAt: deadline, onSkip: () async => false),
-          );
-          await tester.tap(skipAction());
-          await tester.pump();
-          await tester.pump();
-
-          expect(skipAction(), findsOneWidget);
-          expect(find.textContaining('1:30'), findsOneWidget);
-        });
-      });
-
-      testWidgets('a skip that threw gives the countdown and Skip back, and '
-          'still reports the error', (tester) async {
-        await withClock(Clock.fixed(now), () async {
-          await pumpRow(
-            tester,
-            compactRow(
-              nextWakeAt: deadline,
-              onSkip: () async => throw StateError('cancel failed'),
-            ),
-          );
-          await tester.tap(skipAction());
-          await tester.pump();
-          await tester.pump();
-
-          // Not swallowed: reported like any widget callback's failure.
-          expect(tester.takeException(), isA<StateError>());
-          expect(skipAction(), findsOneWidget);
-          expect(find.textContaining('1:30'), findsOneWidget);
-        });
-      });
-
-      testWidgets('a new deadline after a skip counts down again', (
-        tester,
-      ) async {
-        await withClock(Clock.fixed(now), () async {
-          await pumpRow(
-            tester,
-            compactRow(nextWakeAt: deadline, onSkip: () async => true),
-          );
-          await tester.tap(skipAction());
-          await tester.pump();
-          expect(find.textContaining('1:30'), findsNothing);
-
-          // The latch is the skipped deadline, not a flag: the next change's
-          // countdown is a different run and must show.
-          await pumpRow(
-            tester,
-            compactRow(
-              nextWakeAt: now.add(const Duration(seconds: 45)),
-              onSkip: () async => true,
-            ),
-          );
-          expect(find.textContaining('0:45'), findsOneWidget);
-          expect(skipAction(), findsOneWidget);
-        });
-      });
-
-      testWidgets('a failure reported after a new deadline arrived leaves '
-          'the new countdown alone', (tester) async {
-        final pending = Completer<bool>();
-        await withClock(Clock.fixed(now), () async {
-          await pumpRow(
-            tester,
-            compactRow(nextWakeAt: deadline, onSkip: () => pending.future),
-          );
-          await tester.tap(skipAction());
-          await tester.pump();
-          await pumpRow(
-            tester,
-            compactRow(
-              nextWakeAt: now.add(const Duration(seconds: 45)),
-              onSkip: () => pending.future,
-            ),
-          );
-
-          pending.complete(false);
-          await tester.pump();
-          expect(find.textContaining('0:45'), findsOneWidget);
-          expect(skipAction(), findsOneWidget);
-        });
-      });
-
-      testWidgets('a skip resolving after the row is gone is ignored', (
-        tester,
-      ) async {
-        final pending = Completer<bool>();
-        await withClock(Clock.fixed(now), () async {
-          await pumpRow(
-            tester,
-            compactRow(nextWakeAt: deadline, onSkip: () => pending.future),
-          );
-          await tester.tap(skipAction());
-          await tester.pump();
-          await tester.pumpWidget(const SizedBox.shrink());
-
-          pending.complete(false);
-          await tester.pump();
-          expect(tester.takeException(), isNull);
-        });
-      });
-
-      testWidgets('Skip once leaves with the countdown when it runs out', (
-        tester,
-      ) async {
-        var current = now;
-        await withClock(Clock(() => current), () async {
-          await pumpRow(
-            tester,
-            compactRow(
-              nextWakeAt: now.add(const Duration(seconds: 2)),
-              onSkip: () async => true,
-            ),
-          );
-          expect(skipAction(), findsOneWidget);
-
-          current = now.add(const Duration(seconds: 2));
-          await tester.pump(const Duration(seconds: 1));
-          await tester.pump(const Duration(seconds: 1));
-          await tester.pump();
-
-          // Nothing is left to skip once the run is due.
-          expect(find.text('Update now'), findsOneWidget);
-          expect(skipAction(), findsNothing);
-        });
-      });
-
-      testWidgets('fits a narrow German phone beside the countdown', (
-        tester,
-      ) async {
-        await withClock(Clock.fixed(now), () async {
-          await pumpRow(
-            tester,
-            compactRow(nextWakeAt: deadline, onSkip: () async => true),
-            width: 320,
-            locale: const Locale('de'),
-            textScaler: const TextScaler.linear(1.3),
-          );
-
-          expect(tester.takeException(), isNull);
-          // Three cannot share 320px here: Skip takes its own line, under
-          // the trigger, and squeezes neither the word nor the time.
-          expect(
-            find.byKey(const ValueKey('agentAutomationRowCompactStacked')),
-            findsOneWidget,
-          );
-          expect(skipAction(), findsOneWidget);
-          expect(
-            tester.getTopLeft(skipAction()).dy,
-            greaterThanOrEqualTo(tester.getBottomLeft(trigger()).dy),
-          );
-          expect(find.text('Veraltet'), findsOneWidget);
-          expect(find.textContaining('1:30'), findsOneWidget);
-          final label = tester.renderObject<RenderParagraph>(
-            find.textContaining('Jetzt aktualisieren'),
-          );
-          expect(label.didExceedMaxLines, isFalse);
-        });
+        // The bug: with the countdown gone this read "Up to date".
+        expect(find.text('Out of date'), findsOneWidget);
+        expect(find.text('Up to date'), findsNothing);
+        expect(find.textContaining('1:30'), findsNothing);
+        expect(find.text('Updates on changes'), findsOneWidget);
+        expect(skipAction(), findsNothing);
+        pending.complete(true);
+        await tester.pump();
       });
     });
 
-    group('full band', () {
-      testWidgets('a skip keeps the summary out of date while the caller '
-          'catches up', (tester) async {
-        final pending = Completer<bool>();
-        await withClock(Clock.fixed(now), () async {
-          await pumpRow(
-            tester,
-            subject(
-              automaticUpdatesEnabled: true,
-              showCountdown: true,
-              nextWakeAt: deadline,
-              hasReportContent: true,
-              onRunNow: () {},
-              onSkipScheduledUpdate: () => pending.future,
-            ),
-          );
-          // The countdown alone makes it out of date — the caller's own flag
-          // has not caught up.
-          expect(find.text('Out of date'), findsOneWidget);
+    testWidgets('a skip that failed gives the countdown and Skip back', (
+      tester,
+    ) async {
+      await withClock(Clock.fixed(now), () async {
+        await pumpRow(
+          tester,
+          subject(
+            automaticUpdatesEnabled: true,
+            showCountdown: true,
+            nextWakeAt: deadline,
+            hasReportContent: true,
+            onRunNow: () {},
+            onSkipScheduledUpdate: () async => false,
+          ),
+        );
+        await tester.tap(skipAction());
+        await tester.pump();
+        await tester.pump();
 
-          await tester.tap(skipAction());
-          await tester.pump();
-
-          // The bug: with the countdown gone this read "Up to date".
-          expect(find.text('Out of date'), findsOneWidget);
-          expect(find.text('Up to date'), findsNothing);
-          expect(find.textContaining('1:30'), findsNothing);
-          expect(find.text('Updates on changes'), findsOneWidget);
-          expect(skipAction(), findsNothing);
-          pending.complete(true);
-          await tester.pump();
-        });
-      });
-
-      testWidgets('a skip that failed gives the countdown and Skip back', (
-        tester,
-      ) async {
-        await withClock(Clock.fixed(now), () async {
-          await pumpRow(
-            tester,
-            subject(
-              automaticUpdatesEnabled: true,
-              showCountdown: true,
-              nextWakeAt: deadline,
-              hasReportContent: true,
-              onRunNow: () {},
-              onSkipScheduledUpdate: () async => false,
-            ),
-          );
-          await tester.tap(skipAction());
-          await tester.pump();
-          await tester.pump();
-
-          expect(find.textContaining('1:30'), findsOneWidget);
-          expect(skipAction(), findsOneWidget);
-        });
+        expect(find.textContaining('1:30'), findsOneWidget);
+        expect(skipAction(), findsOneWidget);
       });
     });
   });

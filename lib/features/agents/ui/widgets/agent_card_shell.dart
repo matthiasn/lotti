@@ -323,6 +323,8 @@ class _AgentCardShellState extends ConsumerState<AgentCardShell> {
           // on the edge, then the menu.
           Semantics(
             sortKey: const OrdinalSortKey(0),
+            container: true,
+            explicitChildNodes: true,
             child: Padding(
               padding: EdgeInsets.only(top: lift),
               child: surface,

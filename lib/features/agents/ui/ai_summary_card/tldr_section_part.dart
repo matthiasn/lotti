@@ -174,6 +174,8 @@ class _ReadMoreLink extends StatelessWidget {
         ? context.messages.aiCardShowLess
         : context.messages.aiCardReadMore;
     return Semantics(
+      // A node of its own, or the whole paragraph would become the button.
+      container: true,
       button: true,
       expanded: expanded,
       label: label,
