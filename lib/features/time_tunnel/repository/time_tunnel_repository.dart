@@ -373,8 +373,9 @@ class TimeTunnelRepository {
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
-  /// Whether the tunnel has a memory to show of the days from [from] up to
-  /// [to].
+  /// Whether something can be looked back on in the days from [from] up to [to]:
+  /// an event that took place, or a check-in with words. The summary of a day
+  /// that the app wrote is none.
   Future<bool> holdsMemories(DateTime from, DateTime to) async {
     final events = await _entriesSince('JournalEvent', from);
     if (events.whereType<JournalEvent>().any(
@@ -395,7 +396,7 @@ class TimeTunnelRepository {
       withPeople: checkIns.whereType<CheckInEntry>().toList(),
       names: {for (final person in people) person.meta.id: person.data.title},
     );
-    return said.isNotEmpty;
+    return said.any((it) => it.checkIn.ownWords != null);
   }
 
   /// Entries of [type] from [since] on, newest first, read page by page.

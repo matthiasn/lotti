@@ -167,9 +167,10 @@ stateDiagram-v2
 - **The route says what the tunnel shows.** `tunnelViewOf` reads it:
   `/tunnel?person=<id>`, `?project=<id>` and `?category=<id>` narrow the year,
   `?event=<id>` opens it at that event and `?month=2026-11` at the end of that
-  month. `tunnelFilterPath`, `tunnelEventPath` and `tunnelMonthPath` write it, and `watchTunnelWayIn` gives a page its way in, or
-  null while the tunnel is off. An event offers one only when `tunnelHolds` says
-  that the year has it, and a private one only while private entries are shown.
+  month. `tunnelFilterPath`, `tunnelEventPath` and `tunnelMonthPath` write it,
+  and `watchTunnelWayIn` gives a page its way in, or null while the tunnel is
+  off. An event offers one only when `tunnelHolds` says that the year has it, and
+  a private one only while private entries are shown.
 - **An original opens over the scene, in this tab.** Its route is `/tunnel`
   followed by the route it has in its own tab, with the view kept:
   `/tunnel/events/<id>?person=<id>`. `TunnelLocation` stacks its page over the
@@ -254,7 +255,7 @@ Once a month has ended, one banner says so in the
 stateDiagram-v2
   [*] --> Speaking: month ended and holds a memory
   Speaking --> Dismissed: tunnel opened at that month
-  Speaking --> Quiet: seven days passed, or the next month ended
+  Speaking --> Quiet: seven days since the month ended
 ```
 
 </details>
@@ -262,13 +263,17 @@ stateDiagram-v2
 - **One row per month for all devices.** It is a synced `goalNudge` with the id
   `time_tunnel_month:2026-11`. A row in any state means that the month was
   announced. Two devices that raise it at once write the same row, and
-  *dismissed* wins the merge.
+  *dismissed* wins the merge. The later `staleAt` wins too, so it is derived from
+  the month (`tunnelMonthQuietAt`): a device opened late raises nothing any more.
 - **Only the month that ended last** is looked at, on start, on resume, when the
   month turns and on a change to the row. `TimeTunnelRepository.holdsMemories`
-  says whether it holds an event that took place or a check-in with words.
+  says whether it holds an event that took place or a check-in with words. It is
+  asked again while the banner speaks, and when private entries are hidden.
 - **The way in** jumps to the last day of the month, without playing, and marks
   the month behind the bars of the year strip. The mark belongs to the route:
-  narrowing the year leaves it.
+  narrowing the year leaves it, and so does leaving the tunnel. `TunnelTab` then
+  resets a route with a month or an event to the root, as those are where one
+  visit starts.
 - **`Quiet` is no stored status.** The row stays active with its `staleAt` in the
   past, and the source leaves it out.
 

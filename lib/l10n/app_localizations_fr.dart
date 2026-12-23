@@ -19729,12 +19729,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String timeTunnelMonthBannerHeadline(String month) {
-    return 'Ton mois de $month est prêt.';
+    return 'Ton mois est prêt : $month.';
   }
 
   @override
   String timeTunnelMonthBannerSemanticLabel(String month) {
-    return 'Bannière sur ton mois de $month';
+    return 'Bannière sur ton mois : $month';
   }
 
   @override

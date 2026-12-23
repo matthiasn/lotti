@@ -9,8 +9,11 @@ import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 /// it: the app raises them itself.
 const tunnelMonthAgentId = 'time_tunnel_month';
 
-/// How long a month's banner speaks before it goes quiet by itself.
-const tunnelMonthBannerLifetime = Duration(days: 7);
+/// When the banner of [month] goes quiet by itself: seven days after the month
+/// ended. Counted from the month, not from when the banner was raised, so a
+/// device that is opened late does not bring it back on the others.
+DateTime tunnelMonthQuietAt(DateTime month) =>
+    DateTime(month.year, month.month + 1, 8);
 
 /// One banner per month for all of the user's devices.
 String tunnelMonthNudgeId(DateTime month) =>
@@ -40,20 +43,27 @@ class TunnelMonthBanners {
   final ({String headline, String cta}) Function(DateTime month) _words;
   final void Function() _onChanged;
 
-  /// The banner of the month that ended last, as it is stored. Raised when no
-  /// device did so yet; null when that month holds nothing to look back on.
-  Future<GoalNudgeEntity?> lastMonth() async {
-    final month = tunnelLastMonth(clock.now());
+  /// The banner of the month that ended last at [now], while it speaks. Raised
+  /// when no device did so yet; null when that month holds nothing to look back
+  /// on.
+  Future<GoalNudgeEntity?> lastMonth(DateTime now) async {
+    final month = tunnelLastMonth(now);
+    final quietAt = tunnelMonthQuietAt(month);
+    if (!now.isBefore(quietAt)) return null;
     final id = tunnelMonthNudgeId(month);
     final stored = await _agents.getEntity(id);
     // Whatever became of it: a month is announced once.
-    if (stored is GoalNudgeEntity) {
-      return stored.deletedAt == null ? stored : null;
+    if (stored is GoalNudgeEntity &&
+        (stored.deletedAt != null || stored.status != NudgeStatus.active)) {
+      return null;
     }
+    // Also asked for a stored one: all it was raised for can be hidden by now,
+    // as private entries are.
     if (!await _holdsMemories(month, DateTime(month.year, month.month + 1))) {
       return null;
     }
-    final now = clock.now().toUtc();
+    if (stored is GoalNudgeEntity) return stored;
+    final raisedAt = now.toUtc();
     final (:headline, :cta) = _words(month);
     final banner = AgentDomainEntity.goalNudge(
       id: id,
@@ -66,11 +76,11 @@ class TunnelMonthBanners {
         animation: NudgeBannerAnimation.steady,
       ),
       briefDigest: id,
-      createdAt: now,
-      updatedAt: now,
+      createdAt: raisedAt,
+      updatedAt: raisedAt,
       vectorClock: null,
-      staleAt: now.add(tunnelMonthBannerLifetime),
-      activatedAt: now,
+      staleAt: quietAt.toUtc(),
+      activatedAt: raisedAt,
     ) as GoalNudgeEntity;
     await _sync.upsertEntity(banner);
     return banner;

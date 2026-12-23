@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
@@ -55,26 +54,26 @@ final FutureProvider<List<NudgeBannerEntry>> activeTunnelMonthNudgesProvider =
       final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
       ref
         ..onDispose(lifecycle.dispose)
-        ..watch(agentUpdateStreamProvider(tunnelMonthAgentId));
-      final banner = await ref.watch(tunnelMonthBannersProvider).lastMonth();
+        ..watch(agentUpdateStreamProvider(tunnelMonthAgentId))
+        // What a month holds depends on it.
+        ..watch(configFlagProvider(privateFlag));
+      final now = clock.now();
+      final month = tunnelLastMonth(now);
+      final banner = await ref.watch(tunnelMonthBannersProvider).lastMonth(now);
       if (!ref.mounted) return const [];
 
-      final now = clock.now();
       final deadlines = [DateTime(now.year, now.month + 1)];
       final entries = <NudgeBannerEntry>[];
-      if (banner != null &&
-          banner.status == NudgeStatus.active &&
-          now.isBefore(banner.staleAt!)) {
+      if (banner != null) {
         final view = NudgeEntityView.of(banner)!;
         // Snoozes and "not today" only quiet the dock, which applies them
         // itself; the deadlines refresh it when they pass.
         deadlines.addAll([
-          banner.staleAt!,
+          tunnelMonthQuietAt(month),
           ?nudgeBannerSnoozedUntil(view),
           if (nudgeBannerIsDismissedForDay(view, now))
             nudgeBannerNextLocalMidnight(now),
         ]);
-        final month = tunnelLastMonth(now);
         entries.add((
           nudge: view,
           subjectTitle: _nameOf(month),

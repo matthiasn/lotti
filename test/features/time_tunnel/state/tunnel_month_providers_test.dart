@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -33,6 +34,8 @@ void main() {
 
   late Map<String, AgentDomainEntity> rows;
   late MockAgentSyncService sync;
+  late bool holds;
+  late StreamController<bool> private;
 
   /// The source over the real banners, with [now] on the clock.
   void on(
@@ -46,6 +49,8 @@ void main() {
     bool isOn = true,
   }) => fakeAsync((async) {
     rows = {};
+    holds = true;
+    private = StreamController<bool>()..add(true);
     final agents = MockAgentRepository();
     when(() => agents.getEntity(any())).thenAnswer(
       (it) async => rows[it.positionalArguments.single],
@@ -57,7 +62,7 @@ void main() {
     });
     final tunnel = _MockRepository();
     when(() => tunnel.holdsMemories(any(), any()))
-        .thenAnswer((_) async => true);
+        .thenAnswer((_) async => holds);
     final updates = StreamController<Set<String>>.broadcast();
     final notifications = MockUpdateNotifications();
     when(() => notifications.updateStream).thenAnswer((_) => updates.stream);
@@ -76,6 +81,7 @@ void main() {
         configFlagProvider(
           enableTimeTunnelFlag,
         ).overrideWith((ref) => Stream.value(isOn)),
+        configFlagProvider(privateFlag).overrideWith((ref) => private.stream),
       ],
     )..listen(activeTunnelMonthNudgesProvider, (_, _) {});
     async.elapse(Duration.zero);
@@ -86,6 +92,7 @@ void main() {
     );
     container.dispose();
     updates.close();
+    private.close();
     async.elapse(Duration.zero);
   }, initialTime: now);
 
@@ -134,6 +141,72 @@ void main() {
         {'time_tunnel_month:2026-11', 'time_tunnel_month:2026-12'},
       );
     });
+  });
+
+  test('looks again when the app is resumed', () {
+    on(DateTime(2026, 12), (async, container, entries) {
+      final id = tunnelMonthNudgeId(DateTime(2026, 11));
+      rows[id] = (rows[id]! as GoalNudgeEntity).copyWith(
+        status: NudgeStatus.dismissed,
+      );
+      expect(entries(), hasLength(1));
+      [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ].forEach(
+        TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged,
+      );
+      async.elapse(Duration.zero);
+      expect(entries(), isEmpty);
+    });
+  });
+
+  test('looks again when private entries are hidden', () {
+    on(DateTime(2026, 12), (async, container, entries) {
+      holds = false;
+      private.add(false);
+      async.elapse(Duration.zero);
+      expect(entries(), isEmpty);
+    });
+  });
+
+  test('looks again when a snooze is over, and on the day after "not '
+      'today"', () {
+    final id = tunnelMonthNudgeId(DateTime(2026, 11));
+    for (final (quieted, until) in [
+      (
+        (GoalNudgeEntity it) =>
+            it.copyWith(snoozedUntil: DateTime(2026, 12, 1, 11).toUtc()),
+        DateTime(2026, 12, 1, 11),
+      ),
+      (
+        (GoalNudgeEntity it) =>
+            it.copyWith(dismissedForDayAt: DateTime(2026, 12, 1, 8).toUtc()),
+        DateTime(2026, 12, 2),
+      ),
+    ]) {
+      on(DateTime(2026, 12, 1, 8), (async, container, entries) {
+        rows[id] = quieted(rows[id]! as GoalNudgeEntity);
+        container.read(updateNotificationsProvider).notifyUiOnly({
+          tunnelMonthAgentId,
+        });
+        async.elapse(Duration.zero);
+        var reads = 0;
+        container.listen(activeTunnelMonthNudgesProvider, (_, next) {
+          if (!next.isLoading) reads++;
+        });
+        async.elapse(
+          until.difference(clock.now()) - const Duration(seconds: 1),
+        );
+        expect(reads, 0);
+        async.elapse(const Duration(seconds: 2));
+        expect(reads, 1);
+      });
+    }
   });
 
   test('a banner from another device shows as it is', () {
