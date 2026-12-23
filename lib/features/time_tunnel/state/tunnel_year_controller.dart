@@ -149,22 +149,22 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     _today = clock.now();
     // Waited for below; until then its failure is nobody's.
     final life = repository.life(_today)..ignore();
-    final year = await _readYear(0);
-    // There from here on, for a light picked while the rest is waited for.
+    final year = await _readYear(0, after: life);
+    final (:first, years: lifeYears) = await life;
     _years = [year];
     _stored = year.marks;
-    final (:first, years: lifeYears) = await life;
     _lifeWeeks = tunnelLifeWeeks(first, year.now);
     _lifeYears = lifeYears;
     return _build();
   }
 
   /// Reads the year that ends [yearsBack] times 52 weeks before today, with its
-  /// light.
-  Future<TunnelSources> _readYear(int yearsBack) async {
+  /// light: the one that is picked once [after] is there too.
+  Future<TunnelSources> _readYear(int yearsBack, {Future<void>? after}) async {
     final read = await ref
         .read(timeTunnelRepositoryProvider)
         .load(_today, yearsBack: yearsBack);
+    await after;
     // Another light can be picked while this one is read.
     while (true) {
       if (!ref.mounted) return read;

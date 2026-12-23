@@ -571,6 +571,8 @@ void main() {
       await pumpEventQueue();
       await pick('run');
       await pumpEventQueue();
+      // How far the tunnel goes is not known yet, so none is shown.
+      expect(container.read(tunnelYearControllerProvider).hasValue, isFalse);
       life.complete((first: null, years: const <int>[]));
       await loaded;
       await pumpEventQueue();

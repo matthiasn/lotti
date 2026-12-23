@@ -320,24 +320,35 @@ class EventAgentWorkflow with AgentErrorLogging {
       }
 
       // 6. Run the conversation.
-      var usage = await conversationRepository.sendMessage(
-        conversationId: conversationId,
-        message: userMessage,
-        model: modelId,
-        provider: provider,
-        inferenceRepo: inferenceRepo,
-        tools: tools,
-        temperature: 0.3,
-        strategy: strategy,
-        consumptionAgentId: recordConsumption ? agentId : null,
-        consumptionTaskId: recordConsumption ? eventId : null,
-        consumptionCategoryId: recordConsumption
-            ? eventEntity.meta.categoryId
-            : null,
-        consumptionWakeRunKey: recordConsumption ? runKey : null,
-        consumptionThreadId: recordConsumption ? threadId : null,
-        rethrowInferenceErrors: true,
-      );
+      InferenceUsage? usage;
+      try {
+        usage = await conversationRepository.sendMessage(
+          conversationId: conversationId,
+          message: userMessage,
+          model: modelId,
+          provider: provider,
+          inferenceRepo: inferenceRepo,
+          tools: tools,
+          temperature: 0.3,
+          strategy: strategy,
+          consumptionAgentId: recordConsumption ? agentId : null,
+          consumptionTaskId: recordConsumption ? eventId : null,
+          consumptionCategoryId: recordConsumption
+              ? eventEntity.meta.categoryId
+              : null,
+          consumptionWakeRunKey: recordConsumption ? runKey : null,
+          consumptionThreadId: recordConsumption ? threadId : null,
+          rethrowInferenceErrors: true,
+        );
+      } catch (e, stackTrace) {
+        // The report is there already; only its episode was still asked for.
+        if (!strategy.askedForEpisode) rethrow;
+        logError(
+          'the turn for a lost episode failed — keeping the report',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
 
       // 6b. Forced-report retry: if the model stopped without publishing a
       // recap, give it one more pass with `update_report` pinned. Without this,

@@ -163,8 +163,8 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
     // 6c2. What a finished project is remembered by.
     final howItWent = await _contextBuilder.buildFinishedContext(projectEntity);
 
-    // The log keeps whatever it once captured, and the agent's own notes were
-    // written from it. A story that others may read is told without them.
+    // The log keeps whatever it once captured, and the agent's own notes and
+    // its last report were written from it. A story that others may read is told without them.
     final withholdsPast =
         projectEntity is ProjectEntry &&
         isFinishedProject(projectEntity.data.status) &&
@@ -186,7 +186,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
     final systemPrompt = _buildSystemPrompt(templateCtx);
     final builtMessage = _buildUserMessage(
       projectEntity: projectEntity,
-      lastReport: lastReport,
+      lastReport: withholdsPast ? null : lastReport,
       observations: withholdsPast ? const [] : journalObservations,
       linkedTasksContext: directory.json,
       finishedContext: howItWent,
@@ -312,24 +312,35 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       // 9. Run the conversation.
       preparationTimer.stop();
       conversationTimer.start();
-      final usage = await conversationRepository.sendMessage(
-        conversationId: conversationId,
-        message: userMessage,
-        model: modelId,
-        provider: provider,
-        inferenceRepo: inferenceRepo,
-        tools: tools,
-        temperature: 0.3,
-        strategy: strategy,
-        consumptionAgentId: recordConsumption ? agentId : null,
-        consumptionTaskId: recordConsumption ? projectId : null,
-        consumptionCategoryId: recordConsumption
-            ? projectEntity.categoryId
-            : null,
-        consumptionWakeRunKey: recordConsumption ? runKey : null,
-        consumptionThreadId: recordConsumption ? threadId : null,
-        rethrowInferenceErrors: true,
-      );
+      InferenceUsage? usage;
+      try {
+        usage = await conversationRepository.sendMessage(
+          conversationId: conversationId,
+          message: userMessage,
+          model: modelId,
+          provider: provider,
+          inferenceRepo: inferenceRepo,
+          tools: tools,
+          temperature: 0.3,
+          strategy: strategy,
+          consumptionAgentId: recordConsumption ? agentId : null,
+          consumptionTaskId: recordConsumption ? projectId : null,
+          consumptionCategoryId: recordConsumption
+              ? projectEntity.categoryId
+              : null,
+          consumptionWakeRunKey: recordConsumption ? runKey : null,
+          consumptionThreadId: recordConsumption ? threadId : null,
+          rethrowInferenceErrors: true,
+        );
+      } catch (e, stackTrace) {
+        // The report is there already; only its episode was still asked for.
+        if (!strategy.askedForEpisode) rethrow;
+        logError(
+          'the turn for a lost episode failed — keeping the report',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
 
       conversationTimer.stop();
       persistenceTimer.start();

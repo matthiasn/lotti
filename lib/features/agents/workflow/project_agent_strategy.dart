@@ -101,6 +101,9 @@ class ProjectAgentStrategy extends ConversationStrategy
   String? _reportEpisode;
   bool _askedForEpisode = false;
 
+  /// Whether a turn was added after a valid report, only for its episode.
+  bool get askedForEpisode => _askedForEpisode;
+
   /// Whether the report at hand lacks one that the report before had.
   bool _lostEpisode = false;
   String? _reportHealthBand;

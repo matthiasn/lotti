@@ -17,6 +17,7 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/agents/service/soul_document_service.dart';
 import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
+import 'package:lotti/features/agents/workflow/episode_paragraph.dart';
 import 'package:lotti/features/agents/workflow/event_agent_context_builder.dart';
 import 'package:lotti/features/agents/workflow/event_agent_workflow.dart';
 import 'package:lotti/features/agents/workflow/event_people_directory.dart';
@@ -1133,6 +1134,73 @@ void main() {
       expect(reports, hasLength(1));
       expect(reports.single.content, '# Forced\nrecovered.');
     });
+
+    for (final reported in [true, false]) {
+      test('a turn that fails ${reported ? 'after' : 'before'} the recap '
+          '${reported ? 'keeps it' : 'fails the wake'}', () async {
+        when(() => mockAgentRepository.getLatestReport(any(), any()))
+            .thenAnswer(
+              (_) async => AgentDomainEntity.agentReport(
+                id: 'before',
+                agentId: agentId,
+                scope: AgentReportScopes.current,
+                createdAt: DateTime(2026, 5, 20),
+                vectorClock: null,
+                content: 'the report before',
+                episode: 'A Friday in May.',
+              ) as AgentReportEntity,
+            );
+        stubReportPublishingRun();
+
+        mockConversationRepository.sendMessageDelegate =
+            ({
+              required conversationId,
+              required message,
+              required model,
+              required provider,
+              required inferenceRepo,
+              tools,
+              toolChoice,
+              temperature = 0.7,
+              strategy,
+            }) async {
+              if (reported) {
+                await strategy!.processToolCalls(
+                  toolCalls: [
+                    ToolCall(
+                      id: 'report',
+                      type: 'function',
+                      function: FunctionCall(
+                        name: EventAgentToolNames.updateReport,
+                        arguments: jsonEncode(const {
+                          'oneLiner': 'a',
+                          'tldr': 'b',
+                          'content': 'New.',
+                        }),
+                      ),
+                    ),
+                  ],
+                  manager: mockConversationManager,
+                );
+                // Its one more turn, which does not get through.
+                expect(
+                  strategy.getContinuationPrompt(mockConversationManager),
+                  episodeMissingPrompt,
+                );
+              }
+              throw StateError('provider away');
+            };
+
+        expect((await run()).success, reported);
+        final reports = verify(
+          () => mockSyncService.upsertEntity(captureAny()),
+        ).captured.whereType<AgentReportEntity>();
+        expect(
+          [for (final it in reports) it.content],
+          [if (reported) 'New.'],
+        );
+      });
+    }
 
     test('leaves the forced recap a turn for an episode it lost', () async {
       stubForcedRetryPublishing();

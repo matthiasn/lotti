@@ -621,9 +621,9 @@ shows it on the opened card; no other page does.
 - **Nothing private gets in**, unless the project itself is private. That goes for
   an event, a note, tracked time and a person: an event one of whose people is
   private is named without its one-liner, which could tell who was there.
-  What the agent captured and noted earlier may hold a private entry too. So a
-  finished project that has one, shown or hidden, is told without its log, its
-  observations and `search_memory` (`_hasPrivateEntry`): its open entries are
+  What the agent captured, noted and reported earlier may hold a private entry
+  too. So a finished project that has one, shown or hidden, is told without its
+  log, its observations, its previous report and `search_memory` (`_hasPrivateEntry`): its open entries are
   listed instead. Private entries that are hidden at the moment stay out of a
   private project as well, as they do of everything a model reads.
 - **A finished project is told anew when one of its events changes**
@@ -631,7 +631,7 @@ shows it on the opened card; no other page does.
 - **An episode that would be lost is asked for once more.** When the last report
   had one and the new one leaves it out, `getContinuationPrompt` keeps the
   conversation open for one more turn (`episodeMissingPrompt`). What comes of
-  that stands either way. A forced recap has a second turn for it.
+  that stands either way: when the turn fails, the report is kept. A forced recap has a second turn for it.
 - **An event that lies ahead or was called off** has none.
 - **A report without one is accepted**, and nothing goes back to write the
   paragraph of an older event: it comes with the agent's next run.
