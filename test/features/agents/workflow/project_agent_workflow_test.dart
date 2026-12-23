@@ -1112,9 +1112,9 @@ void main() {
             bool finished = true,
             bool readable = true,
             bool projectPrivate = false,
-            Metadata Function(Metadata meta)? unlinked = _asItIs,
-            bool eventPrivate = false,
-            bool guestPrivate = false,
+            Map<String, JournalEntity? Function(JournalEntity)> changed =
+                const {},
+            bool takenOff = false,
           }) async {
             final project = _fakeProjectEntity() as ProjectEntry;
             when(
@@ -1133,18 +1133,15 @@ void main() {
                 ),
               ),
             );
-            when(
-              () => mockJournalRepository.getLinkedEntitiesIncludingPrivate(
-                linkedTo: projectId,
-              ),
-            ).thenAnswer((_) async {
-              if (!readable) throw StateError('journal unavailable');
-              return [
-                project.copyWith(
-                  meta: project.meta.copyWith(id: 'note', private: private),
-                ),
+            Metadata meta(String id, {bool private = false}) =>
+                project.meta.copyWith(id: id, private: private);
+            final stored = <String, JournalEntity>{
+              for (final entry in <JournalEntity>[
+                project.copyWith(meta: meta('note', private: private)),
+                // The log has it from an entry that is not linked any more.
+                project.copyWith(meta: meta('e1')),
                 Task(
-                  meta: project.meta.copyWith(id: 'rocket'),
+                  meta: meta('rocket'),
                   data: TaskData(
                     title: 'Rocket',
                     status: TaskStatus.open(
@@ -1157,64 +1154,60 @@ void main() {
                     statusHistory: const [],
                   ),
                 ),
-              ];
-            });
-            // The log has it from an entry that is not linked any more.
-            Metadata meta(String id, {bool private = false}) =>
-                project.meta.copyWith(id: id, private: private);
-            final stored = <String, JournalEntity>{
-              if (unlinked != null)
-                'e1': project.copyWith(meta: unlinked(meta('e1'))),
-              'choir': JournalEntity.event(
-                meta: meta('choir', private: eventPrivate),
-                data: const EventData(
-                  title: 'Choir',
-                  status: EventStatus.completed,
-                  stars: 0,
+                JournalEntity.event(
+                  meta: meta('choir'),
+                  data: const EventData(
+                    title: 'Choir',
+                    status: EventStatus.completed,
+                    stars: 0,
+                  ),
                 ),
-              ),
-              // Notes of a task are not told to the agent.
-              'jotting': JournalEntity.journalEntry(
-                meta: meta('jotting', private: true),
-              ),
-              'pip': project.copyWith(meta: meta('pip', private: guestPrivate)),
+                // Notes of a task are not told to the agent.
+                JournalEntity.journalEntry(
+                  meta: meta('jotting', private: true),
+                ),
+                project.copyWith(meta: meta('pip')),
+              ])
+                entry.id: ?(changed[entry.id] ?? (it) => it)(entry),
             };
             when(
               () => mockJournalRepository
                   .getJournalEntitiesByIdsIncludingDeleted(any()),
-            ).thenAnswer(
-              (it) async => [
+            ).thenAnswer((it) async {
+              if (!readable) throw StateError('journal unavailable');
+              return [
                 for (final id in it.positionalArguments.single as Set<String>)
                   ?stored[id],
-              ],
-            );
-            EntryLink link(String from, String to) => EntryLink.basic(
-              id: '$from-$to',
-              fromId: from,
-              toId: to,
-              createdAt: DateTime(2024, 6),
-              updatedAt: DateTime(2024, 6),
-              vectorClock: null,
-            );
-            for (final (ids, type, links) in [
-              (
-                {'rocket'},
-                EntryLinkType.basic,
-                [link('choir', 'rocket'), link('rocket', 'jotting')],
-              ),
-              (
-                {'choir'},
-                EntryLinkType.relationship,
-                [if (!eventPrivate) link('pip', 'choir')],
-              ),
-            ]) {
-              when(
-                () => mockJournalRepository.getTypedLinksForTaskIds(
-                  ids,
-                  linkTypes: {entryLinkTypeDbName(type)},
+              ];
+            });
+            final links = [
+              for (final (from, to, type) in [
+                (projectId, 'note', EntryLinkType.basic),
+                (projectId, 'rocket', EntryLinkType.project),
+                ('choir', 'rocket', EntryLinkType.basic),
+                ('rocket', 'jotting', EntryLinkType.basic),
+                ('pip', 'choir', EntryLinkType.relationship),
+              ])
+                type.buildLink(
+                  id: '$from-$to',
+                  fromId: from,
+                  toId: to,
+                  createdAt: DateTime(2024, 6),
+                  updatedAt: DateTime(2024, 6),
+                  vectorClock: null,
+                  deletedAt: takenOff ? DateTime(2024, 7) : null,
                 ),
-              ).thenAnswer((_) async => links);
-            }
+            ];
+            when(
+              () => mockJournalRepository.getLinksIncludingRemoved(any()),
+            ).thenAnswer((it) async {
+              final ids = it.positionalArguments.single as Set<String>;
+              return [
+                for (final link in links)
+                  if (ids.contains(link.fromId) || ids.contains(link.toId))
+                    link,
+              ];
+            });
             sendCapturingRepo.maxDelegateCalls++;
             sentMessages.clear();
             final result = await compactedWorkflow.execute(
@@ -1245,20 +1238,44 @@ void main() {
           // To take one back would quote it.
           expect(retracts.last, (false, false));
           expect(await told(private: false, readable: false), nothing);
-          for (final (unlinked, expected) in [
-            ((Metadata it) => it.copyWith(private: true), nothing),
-            ((Metadata it) => it.copyWith(deletedAt: DateTime(2024, 7)), past),
-            // Nothing says any more what it was.
-            (
-              (Metadata it) => it.copyWith(purgedAt: DateTime(2024, 7)),
-              nothing,
-            ),
-            (null, nothing),
-          ]) {
-            expect(await told(private: false, unlinked: unlinked), expected);
+          JournalEntity hidden(JournalEntity it) =>
+              it.copyWith(meta: it.meta.copyWith(private: true));
+          JournalEntity deleted(JournalEntity it) => it.copyWith(
+            meta: it.meta.copyWith(deletedAt: DateTime(2024, 7)),
+          );
+          for (final id in ['e1', 'note', 'rocket', 'choir', 'pip']) {
+            for (final takenOff in [false, true]) {
+              for (final (reason, change, expected) in [
+                ('private', hidden, nothing),
+                ('deleted', deleted, past),
+                // Nothing says any more what it was.
+                (
+                  'purged',
+                  (JournalEntity it) => it.toPurgedTombstone(DateTime(2024, 7)),
+                  nothing,
+                ),
+                ('missing', (JournalEntity it) => null, nothing),
+              ]) {
+                expect(
+                  await told(
+                    private: false,
+                    changed: {id: change},
+                    takenOff: takenOff,
+                  ),
+                  expected,
+                  reason: '$id is $reason, taken off: $takenOff',
+                );
+              }
+            }
           }
-          expect(await told(private: false, eventPrivate: true), nothing);
-          expect(await told(private: false, guestPrivate: true), nothing);
+          // What is deleted still leads to those who were there.
+          expect(
+            await told(
+              private: false,
+              changed: {'rocket': deleted, 'choir': deleted, 'pip': hidden},
+            ),
+            nothing,
+          );
           expect(await told(private: true, projectPrivate: true), past);
           expect(await told(private: true, finished: false), past);
         },
@@ -4907,8 +4924,6 @@ JournalEntity _fakeTaskEntity({
 }
 
 /// Creates a minimal fake project entity for testing.
-Metadata _asItIs(Metadata meta) => meta;
-
 JournalEntity _fakeProjectEntity() {
   return JournalEntity.project(
     meta: Metadata(

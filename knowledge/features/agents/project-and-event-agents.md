@@ -627,8 +627,8 @@ shows it on the opened card; no other page does.
   What the agent captured, noted, reported and proposed earlier may hold something
   private too (`_mayRememberPrivate`): an entry that is linked or was captured,
   an event of its tasks, or somebody who was there. It counts while it is hidden,
-  and after it was taken off or deleted; a purged one always counts, as nothing
-  says what it was. The project is then told without its log, its observations,
+  and after it, or the task or event that led to it, was taken off or deleted; a
+  purged or missing one always counts, as nothing says what it was. The project is then told without its log, its observations,
   its previous report, its proposals and `search_memory`, and the log is not
   summarized in that run. Its open entries are listed instead. Private entries that
   are hidden at the moment stay out of a private project as well, as they do of
