@@ -181,7 +181,8 @@ stateDiagram-v2
   widths, the brightness of a project, the light of the goal, the depth of
   memory time) come from its own 52 weeks, and `placeTunnelMoments` places it by
   itself. A line that is there already keeps its spot, since `_TunnelHomes.after`
-  starts from the lines placed before.
+  starts from the lines placed before. A person who joins a project in an older
+  block does so within that block (`_easedIn`).
 - **A day belongs to one block**, the one that holds its noon. Where the clocks
   change, a block ends an hour off midnight. Tracked time and check-ins follow
   the same rule, so none is lost or shown twice.
@@ -190,7 +191,9 @@ stateDiagram-v2
   year shorter than 13 weeks goes with its neighbour. `TunnelMotionController.year`
   is the one the traveller is in; the strip, `play` and `isYearOver` stay inside it,
   while *Next memory* goes on into the one before.
-- **`TunnelYearLabels`** are the years that hold something, below the strip. A tap
+- **`TunnelYearLabels`** are the years that hold something, below the strip. A
+  recording of January that is filed under a day of December counts for that
+  year. A tap
   goes through the dark to the last day of that year.
 - **A frame looks only at what is in sight.** `tunnelMomentsInSight` cuts the
   moments by depth before layout and painting, and `TunnelCardLayer` mounts the
