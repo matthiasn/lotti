@@ -93,13 +93,87 @@ void main() {
       expect(find.text('Planned'), findsNothing);
     });
 
-    testWidgets('falls back to a glyph cover when no image', (tester) async {
+    testWidgets('a card without a cover is its content block alone', (
+      tester,
+    ) async {
+      await pumpEventComponent(
+        tester,
+        EventCard(data: buildEventCardData(coverImage: testImage())),
+      );
+      final withCover = tester.getSize(find.byType(EventCard)).height;
+
       await pumpEventComponent(
         tester,
         EventCard(data: buildEventCardData()),
       );
-      expect(find.byType(Image), findsNothing);
-      expect(find.byIcon(LottiIcons.calendar), findsOneWidget);
+
+      // No cover area at all: neither the photo nor the tinted stand-in.
+      expect(find.byType(EventCoverImage), findsNothing);
+      expect(find.byType(AspectRatio), findsNothing);
+      expect(find.byIcon(LottiIcons.calendar), findsNothing);
+      // The card gives up exactly the room the 3:2 cover took, less the
+      // category line that moves into the content block.
+      final card = find.byType(EventCard);
+      final tokens = tester.element(card).designTokens;
+      final line = tester.getSize(find.byType(EventCardCategoryLine)).height;
+      expect(
+        tester.getSize(card).height,
+        withCover - 360 / (3 / 2) + line + tokens.spacing.step2,
+      );
+      // The content still reads in full.
+      expect(find.text("Anna's 30th Birthday"), findsOneWidget);
+      expect(find.text('A surprise rooftop party.'), findsOneWidget);
+    });
+
+    testWidgets('a card without a cover names its category in the content', (
+      tester,
+    ) async {
+      await pumpEventComponent(
+        tester,
+        EventCard(data: buildEventCardData()),
+      );
+
+      final line = find.byType(EventCardCategoryLine);
+      expect(
+        find.descendant(of: line, matching: find.text('Friends')),
+        findsOneWidget,
+      );
+      // The dot wears the category's own colour.
+      final dot = tester.widget<Container>(
+        find.descendant(of: line, matching: find.byType(Container)),
+      );
+      expect((dot.decoration! as BoxDecoration).color, eventPink);
+      // It heads the block, above the title.
+      expect(
+        tester.getTopLeft(line).dy,
+        lessThan(tester.getTopLeft(find.text("Anna's 30th Birthday")).dy),
+      );
+
+      await pumpEventComponent(
+        tester,
+        EventCard(data: buildEventCardData(categoryName: null)),
+      );
+      expect(find.byType(EventCardCategoryLine), findsNothing);
+      // With no category the title is the first thing in the card.
+      final card = find.byType(EventCard);
+      final tokens = tester.element(card).designTokens;
+      expect(
+        tester.getTopLeft(find.text("Anna's 30th Birthday")).dy -
+            tester.getTopLeft(card).dy,
+        tokens.spacing.step3,
+      );
+    });
+
+    testWidgets('a card with a cover keeps the pill and no category line', (
+      tester,
+    ) async {
+      await pumpEventComponent(
+        tester,
+        EventCard(data: buildEventCardData(coverImage: testImage())),
+      );
+      expect(find.byType(EventCoverImage), findsOneWidget);
+      expect(find.byType(EventCardCategoryLine), findsNothing);
+      expect(find.text('Friends'), findsOneWidget);
     });
 
     testWidgets('category name renders as an overlay pill', (tester) async {

@@ -36,6 +36,33 @@ void main() {
       expect(find.byIcon(LottiIcons.calendar), findsOneWidget);
     });
 
+    testWidgets('a null icon leaves the fallback gradient without a glyph', (
+      tester,
+    ) async {
+      await pumpEventComponent(
+        tester,
+        const EventCoverImage(
+          image: null,
+          fallbackColor: Colors.blue,
+          icon: null,
+        ),
+        height: 120,
+      );
+
+      expect(find.byType(Icon), findsNothing);
+      // The tinted gradient still fills the box.
+      final gradient = tester
+          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+          .map((box) => (box.decoration as BoxDecoration).gradient)
+          .whereType<LinearGradient>()
+          .where((g) => g.begin == Alignment.topLeft);
+      expect(gradient, hasLength(1));
+      expect(
+        gradient.single.colors.first,
+        Color.alphaBlend(Colors.blue.withValues(alpha: 0.55), Colors.black),
+      );
+    });
+
     testWidgets('maps cropX to the cover image alignment', (tester) async {
       await pumpEventComponent(
         tester,

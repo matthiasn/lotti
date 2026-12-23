@@ -17,6 +17,10 @@ import 'package:material_ui/material_ui.dart';
 /// signals (category, star rating, or — for upcoming events — the date). The
 /// textual identity (title, summary, counts) lives in a clean content block
 /// beneath the image so the layout stays legible at a glance.
+///
+/// An event without a cover gets no cover area at all: the card is the
+/// content block alone, led by its category, so no empty tinted box stands
+/// where a photo would be.
 class EventCard extends StatelessWidget {
   const new({
     required this.data,
@@ -37,6 +41,8 @@ class EventCard extends StatelessWidget {
     final tokens = context.designTokens;
     final cs = context.colorScheme;
     final styles = tokens.typography.styles;
+    final hasCover = data.coverImage != null;
+    final categoryName = data.categoryName;
 
     return Material(
       color: dsCardSurface(context),
@@ -48,21 +54,29 @@ class EventCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            AspectRatio(
-              aspectRatio: coverAspect,
-              child: EventCoverImage(
-                image: data.coverImage,
-                fallbackColor: data.categoryColor,
-                cropX: data.coverCropX,
-                child: EventCoverOverlay(data: data),
+            if (hasCover)
+              AspectRatio(
+                aspectRatio: coverAspect,
+                child: EventCoverImage(
+                  image: data.coverImage,
+                  fallbackColor: data.categoryColor,
+                  cropX: data.coverCropX,
+                  child: EventCoverOverlay(data: data),
+                ),
               ),
-            ),
             Padding(
               padding: EdgeInsets.all(tokens.spacing.step3),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (!hasCover && categoryName != null) ...[
+                    EventCardCategoryLine(
+                      name: categoryName,
+                      color: data.categoryColor,
+                    ),
+                    SizedBox(height: tokens.spacing.step2),
+                  ],
                   Text(
                     data.title,
                     maxLines: 2,
@@ -117,6 +131,40 @@ class EventCoverOverlay extends StatelessWidget {
           label: data.categoryName!,
         ),
       ),
+    );
+  }
+}
+
+/// The category as a coloured dot and its name, heading the content block of
+/// a card that has no cover to carry the [EventCoverOverlay] pill.
+class EventCardCategoryLine extends StatelessWidget {
+  const new({required this.name, required this.color, super.key});
+
+  final String name;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    return Row(
+      children: [
+        Container(
+          width: tokens.spacing.step3,
+          height: tokens.spacing.step3,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        SizedBox(width: tokens.spacing.step2),
+        Flexible(
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tokens.typography.styles.others.caption.copyWith(
+              color: context.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
