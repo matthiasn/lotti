@@ -7245,6 +7245,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsPhotosSection => 'Fotografie';
 
   @override
+  String get eventsPlacesNoneDuringEvent =>
+      'Nessun luogo registrato tra l\'inizio e la fine dell\'evento.';
+
+  @override
+  String get eventsPlacesSection => 'Luoghi';
+
+  @override
+  String get eventsPlacesShowAll => 'Mostra tutte le voci collegate';
+
+  @override
   String eventsRatingStarLabel(int starIndex, int totalStars) {
     return 'Assegna $starIndex stelle su $totalStars';
   }
@@ -12321,6 +12331,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get manageLinks => 'Gestire i collegamenti…';
+
+  @override
+  String get mapAttribution => '© contributori di OpenStreetMap';
 
   @override
   String markdownRemoteImageBlocked(String host) {

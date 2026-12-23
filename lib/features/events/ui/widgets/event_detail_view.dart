@@ -13,6 +13,7 @@ import 'package:lotti/features/events/ui/widgets/event_overlay_pill.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_people_row.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
+import 'package:lotti/features/events/ui/widgets/event_places_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/events/ui/widgets/event_status_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
@@ -295,6 +296,17 @@ class EventDetailView extends StatelessWidget {
       ] else if (onEditPeople != null) ...[
         SizedBox(height: context.designTokens.spacing.step4),
         EventPeopleRow(people: const [], onEditPeople: onEditPeople),
+      ],
+      // Where it was, once anything linked knows.
+      if (data.places.isNotEmpty) ...[
+        _SectionHeader(title: context.messages.eventsPlacesSection),
+        EventPlacesCard(
+          // Sections above come and go; the key keeps the toggle through
+          // that, and drops it when the page turns to another event.
+          key: ValueKey('event-places-${data.card.id}'),
+          duringEvent: data.placesDuringEvent,
+          all: data.places,
+        ),
       ],
       // A flat, scannable photo wall (distinct from the narrative timeline).
       if (data.photos.isNotEmpty) ...[

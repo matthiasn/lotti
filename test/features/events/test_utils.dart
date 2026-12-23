@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
@@ -93,12 +94,16 @@ EventDetailData buildEventDetailData({
   List<EventTimelineEntry>? timeline,
   List<Task>? tasks,
   List<EventPhoto> photos = const [],
+  List<Geolocation> places = const [],
+  List<Geolocation> placesDuringEvent = const [],
 }) {
   return EventDetailData(
     card: card ?? buildEventCardData(coverImage: testImage()),
     whenLabel: whenLabel,
     summary: summary,
     photos: photos,
+    places: places,
+    placesDuringEvent: placesDuringEvent,
     timeline:
         timeline ??
         [

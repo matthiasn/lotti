@@ -7164,6 +7164,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventsPhotosSection => 'Foton';
 
   @override
+  String get eventsPlacesNoneDuringEvent =>
+      'Ingen plats registrerades mellan händelsens start och slut.';
+
+  @override
+  String get eventsPlacesSection => 'Platser';
+
+  @override
+  String get eventsPlacesShowAll => 'Visa alla länkade poster';
+
+  @override
   String eventsRatingStarLabel(int starIndex, int totalStars) {
     return 'Ge $starIndex av $totalStars stjärnor';
   }
@@ -12186,6 +12196,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get manageLinks => 'Hantera länkar…';
+
+  @override
+  String get mapAttribution => '© OpenStreetMaps bidragsgivare';
 
   @override
   String markdownRemoteImageBlocked(String host) {

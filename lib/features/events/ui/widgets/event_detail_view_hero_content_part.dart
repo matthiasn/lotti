@@ -569,10 +569,10 @@ class _HeroMenuButton extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const new({required this.title, required this.count});
+  const new({required this.title, this.count});
 
   final String title;
-  final int count;
+  final int? count;
 
   @override
   Widget build(BuildContext context) {
@@ -591,13 +591,15 @@ class _SectionHeader extends StatelessWidget {
               color: cs.onSurface,
             ),
           ),
-          SizedBox(width: tokens.spacing.step2),
-          Text(
-            '$count',
-            style: tokens.typography.styles.subtitle.subtitle1.copyWith(
-              color: cs.outline,
+          if (count != null) ...[
+            SizedBox(width: tokens.spacing.step2),
+            Text(
+              '$count',
+              style: tokens.typography.styles.subtitle.subtitle1.copyWith(
+                color: cs.outline,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

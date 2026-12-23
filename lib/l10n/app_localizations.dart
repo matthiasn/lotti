@@ -12071,6 +12071,24 @@ abstract class AppLocalizations {
   /// **'Photos'**
   String get eventsPhotosSection;
 
+  /// No description provided for @eventsPlacesNoneDuringEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'No place was recorded between the event\'s start and end.'**
+  String get eventsPlacesNoneDuringEvent;
+
+  /// No description provided for @eventsPlacesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get eventsPlacesSection;
+
+  /// No description provided for @eventsPlacesShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all linked entries'**
+  String get eventsPlacesShowAll;
+
   /// Screen-reader label of one star in an event's rating: tapping it sets the rating to that many stars.
   ///
   /// In en, this message translates to:
@@ -20256,6 +20274,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage links…'**
   String get manageLinks;
+
+  /// No description provided for @mapAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'© OpenStreetMap contributors'**
+  String get mapAttribution;
 
   /// Shown in place of an image in AI or agent text: the app does not fetch remote images there, so a prompt-injected URL cannot leak data. host is where the image would have come from.
   ///

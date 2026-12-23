@@ -1,17 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
+import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_people_row.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
+import 'package:lotti/features/events/ui/widgets/event_places_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
 import 'package:lotti/features/journal/ui/widgets/time_span_bar.dart';
@@ -207,6 +210,64 @@ void main() {
         await tester.tap(find.text('Rocko'));
 
         expect(opened, ['rocko']);
+      });
+    });
+
+    group('places', () {
+      Geolocation place(double latitude) => Geolocation(
+        createdAt: DateTime(2026, 5, 12, 20),
+        latitude: latitude,
+        longitude: 13.4,
+        geohashString: '',
+      );
+
+      testWidgets('without a located entry there is no section', (
+        tester,
+      ) async {
+        await pumpEventScreen(
+          tester,
+          EventDetailView(data: buildEventDetailData()),
+          size: _tallMobile,
+        );
+
+        expect(find.text('Places'), findsNothing);
+        expect(find.byType(EventPlacesCard), findsNothing);
+      });
+
+      testWidgets('the toggle outlives a section appearing above it, and not '
+          'a turn to another event', (tester) async {
+        bool showsAll() => tester
+            .widget<DesignSystemToggle>(find.byType(DesignSystemToggle))
+            .value;
+        Future<void> pump({
+          String eventId = 'e1',
+          List<EventPerson> people = const [],
+        }) => pumpEventScreen(
+          tester,
+          EventDetailView(
+            data: buildEventDetailData(
+              card: buildEventCardData(id: eventId),
+              places: [place(52.5), place(52.4)],
+            ),
+            people: people,
+          ),
+          size: _tallMobile,
+        );
+
+        await pump();
+        expect(find.text('Places'), findsOneWidget);
+        expect(showsAll(), isFalse);
+        await tester.tap(find.byType(DesignSystemToggle));
+        await tester.pump();
+        expect(showsAll(), isTrue);
+
+        await pump(
+          people: const [EventPerson(id: 'pip', name: 'Pip')],
+        );
+        expect(showsAll(), isTrue);
+
+        await pump(eventId: 'e2');
+        expect(showsAll(), isFalse);
       });
     });
 
