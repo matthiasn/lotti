@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -705,6 +706,46 @@ void main() {
     expect(ids(), all);
     expect(moment('snow').mark, TunnelMark.quiet);
     verify(() => repository.load(any())).called(1);
+  });
+
+  test('knows where one can go, whatever it is narrowed to', () async {
+    final controller = container.read(tunnelYearControllerProvider.notifier);
+    expect(controller.places, isEmpty);
+    when(() => repository.load(any())).thenAnswer(
+      (_) async => penguinTunnelSources(checkIns: penguinCheckIns()),
+    );
+    await load();
+    List<(String, int)> places() => [
+      for (final (:about, :count) in controller.places) (about.name, count),
+    ];
+    final all = places();
+    final counts = [for (final (_, count) in all) count];
+    expect(counts, [...counts]..sort((a, b) => b.compareTo(a)));
+    expect(all.map((it) => it.$1).toSet(), hasLength(all.length));
+    expect(
+      controller.places.map((it) => it.about.filter.kind).toSet(),
+      {
+        TunnelFilterKind.person,
+        TunnelFilterKind.project,
+        TunnelFilterKind.category,
+      },
+    );
+
+    controller.narrow(const TunnelFilter(TunnelFilterKind.person, 'krill'));
+    expect(places(), all);
+    // As many as there are to fly through then, what was said included,
+    // besides the person.
+    final krill = container.read(tunnelYearControllerProvider).value!.moments;
+    expect(
+      all.firstWhere((it) => it.$1 == 'Captain Krill').$2,
+      krill.where((it) => !it.isPerson).length,
+    );
+    controller.narrow(null);
+    // What is quiet counts only while it is shown.
+    await controller.setMark('feast', TunnelMark.quiet);
+    expect(places().map((it) => it.$2).sum, lessThan(counts.sum));
+    controller.showQuiet(value: true);
+    expect(places().map((it) => it.$2).sum, counts.sum);
   });
 
   test('knows the name of what it is narrowed to', () async {

@@ -20,6 +20,14 @@ sources:
     resource: ../../lib/features/time_tunnel/logic/tunnel_close_limit.dart
     title: TunnelCloseLimit — at most three memories up close in any second
     last_modified: 2026-12-24
+  - id: rest
+    resource: ../../lib/features/time_tunnel/logic/tunnel_rest.dart
+    title: TunnelRestLayout — the large card and what stands around it
+    last_modified: 2026-12-24
+  - id: flight-view
+    resource: ../../lib/features/time_tunnel/ui/tunnel_flight_view.dart
+    title: TunnelFlightView — the words and controls over a flight
+    last_modified: 2026-12-24
   - id: years
     resource: ../../lib/features/time_tunnel/logic/tunnel_years.dart
     title: buildTunnelYears — one year behind the other, and where each begins
@@ -636,6 +644,15 @@ stateDiagram-v2
 - **An older year moves nothing.** Steps count from now, so those already there stay, and the
   memories in sight keep their level (`keepingLevels`). Any other change, such as a memory kept quiet, keeps the traveller at the same memory
   (`_rebase`), and a glide under way goes on to its own.
+- **`away` says how much of the flight shows**: 0 at rest on a memory, 1 on the way. The
+  resting view fades by it, and the photo in focus goes from the middle of the flight to
+  its place on the large card (`TunnelMotionController.rest`), so nothing jumps. It stays
+  1 while a memory is held back.
+- **`flyTo` and `flyToWeek` fly there** from a card beside, a dot of the rail or a year.
+  A year that has not been read is gone to through the dark, as before.
+- **`onPass` tells of each memory that comes up close in focus**, and not of what a jump
+  leads to. The light tick (`tunnelTickProvider`, stored per device) follows it.
+- **A view that is narrowed goes to the memory nearest in time**, newer or older.
 - **`_readAhead` keeps 48 steps ahead**, or all of it. One hard flick covers 24.
 - **The wheel has no end.** It counts as at rest after 0.17 seconds without a turn, and goes on
   to the memory it was turned toward, so one notch is enough.
@@ -663,6 +680,33 @@ Cards are dark glass in both app themes, because the scene is always dark.
 `TunnelPhoto` decodes a cover at 1080 px at most, and a card holds its photo
 only while it is within half the far depth, so a year of photos is never in
 memory at once.
+
+## Over a flight
+
+`TunnelFlightView` lies in the gesture detector of the scene, so a drag can start on a
+card. It holds everything that is read or pressed while travel goes by memory:
+
+| At rest | On the way | Always |
+|---|---|---|
+| `TunnelRestCard`, the large card | the month, with its year when it is an older one | the rail and the controls |
+| `TunnelNeighbourCard`, before and after | the title of the memory passing by | close and *View options* |
+| `TunnelWeekCard`, the hours of that week | | |
+| `TunnelBeginsCard`, at the first entry | | |
+
+- **`TunnelRestWords` measures its words before the layout is made**, with the styles they
+  are drawn in. `TunnelRestLayout` gives them their room first, then the photo, then the
+  rows around it. Change a style there and the measure follows.
+- **The scene's cards have no words, and the light no names.** The cards of what the
+  flight stops at are not in the semantics tree either: the resting view reads them out.
+- **A screen reader finds the large card, the memories around it by date, that week, then
+  the controls** (`OrdinalSortKey`). The rail is a slider that names a memory.
+- **Every word has a contrast of 4.5:1** to the frame behind it. A test measures that over
+  white photos, so the shades and the ground of the small cards cannot get lighter.
+- **The list behind the middle button** (`showTunnelPlaces`) has the years, the trail and
+  `TunnelYearController.places`: who and what there is, the memory in view first.
+
+The ride, the year strip, the readout, the legend and the line of the day are not there.
+`TunnelReadout`, `TunnelActions` and `TunnelRide` stay for the year in space.
 
 # Which memories are cards
 
@@ -828,6 +872,9 @@ year without tracked time has no line, so there is no way in.
 
 Only `full` reads the task lines, so opening it is what writes the missing ones
 of a day.
+
+In a flight the panel is not on the page. *All of that day* on an opened card opens the
+same rows as a sheet (`showTunnelDay`), of the day of that memory.
 
 # The year in space
 

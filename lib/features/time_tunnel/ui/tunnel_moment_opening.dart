@@ -41,6 +41,17 @@ String tunnelWhenLine(BuildContext context, TunnelMoment moment) {
       : messages.timeTunnelSummaryProjectWeeks(weeks);
 }
 
+/// How far back [tau] weeks are, in words.
+String tunnelDistance(BuildContext context, double tau) =>
+    switch (tau.round()) {
+      < 1 => context.messages.timeTunnelThisWeek,
+      final weeks when weeks < 2 * tunnelWeekCount =>
+        context.messages.timeTunnelWeeksBack(weeks),
+      final weeks => context.messages.timeTunnelYearsBack(
+        weeks ~/ tunnelWeekCount,
+      ),
+    };
+
 /// What a check-in is about: the goal, the person, or the day. Around an event,
 /// what it is.
 String _aboutLine(BuildContext context, TunnelCheckIn checkIn) =>
@@ -71,7 +82,8 @@ typedef TunnelGoTo = VoidCallback? Function(String path);
 /// Opens the card of [placed], which shows [mark] and can change it. [goTo]
 /// leads to the original; without one, over the whole window, it closes first.
 /// [onFilter] narrows the year to someone or something the memory is about,
-/// other than what it is narrowed to by [filter] already.
+/// other than what it is narrowed to by [filter] already. [onDay] shows all of
+/// its day.
 void openTunnelMoment(
   BuildContext context,
   WidgetRef ref,
@@ -80,6 +92,7 @@ void openTunnelMoment(
   TunnelGoTo? goTo,
   TunnelFilter? filter,
   ValueChanged<TunnelFilter>? onFilter,
+  VoidCallback? onDay,
 }) {
   final moment = placed.moment;
   final when = moment.isSummary
@@ -123,6 +136,12 @@ void openTunnelMoment(
         : (filter) {
             Navigator.of(context, rootNavigator: true).pop();
             onFilter(filter);
+          },
+    onDay: onDay == null
+        ? null
+        : () {
+            Navigator.of(context, rootNavigator: true).pop();
+            onDay();
           },
     onPlan: planner == null
         ? null

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -12,6 +13,7 @@ import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dar
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How much of the day in focus shows above the year strip.
@@ -240,15 +242,7 @@ class _DayBoard extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      total == 0
-                          ? context.messages.timeTunnelNothingTracked
-                          : context.messages.timeTunnelTracked(
-                              formatDurationCompact(total),
-                            ),
-                      style: tokens.typography.styles.subtitle.subtitle2
-                          .copyWith(color: tokens.colors.text.highEmphasis),
-                    ),
+                    child: _DayTotal(seconds: total),
                   ),
                   if (!full)
                     IconButton(
@@ -294,6 +288,67 @@ class _DayBoard extends StatelessWidget {
     );
   }
 }
+
+class _DayTotal extends StatelessWidget {
+  const new({required this.seconds});
+
+  final int seconds;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    return Text(
+      seconds == 0
+          ? context.messages.timeTunnelNothingTracked
+          : context.messages.timeTunnelTracked(formatDurationCompact(seconds)),
+      style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+        color: tokens.colors.text.highEmphasis,
+      ),
+    );
+  }
+}
+
+/// All that [day] held, in a sheet of its own.
+Future<void> showTunnelDay(
+  BuildContext context, {
+  required TunnelScene scene,
+  required DateTime day,
+  required ValueChanged<TunnelPlacedMoment> onOpenMoment,
+  required VoidCallback? Function(String path) goTo,
+}) => ModalUtils.showSinglePageModal<void>(
+  context: context,
+  title: DateFormat.yMMMMd(
+    Localizations.localeOf(context).toString(),
+  ).format(day),
+  builder: (sheetContext) {
+    void close() => Navigator.of(sheetContext).pop();
+    final times = scene.timeOn(day);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: sheetContext.designTokens.spacing.step3,
+      children: [
+        _DayTotal(seconds: times.fold(0, (sum, it) => sum + it.seconds)),
+        if (times.isNotEmpty) _DayBar(times: times),
+        _DayRows(
+          day: day,
+          times: times,
+          scene: scene,
+          onOpenMoment: (placed) {
+            close();
+            onOpenMoment(placed);
+          },
+          goTo: (path) => switch (goTo(path)) {
+            null => null,
+            final go => () {
+              close();
+              go();
+            },
+          },
+        ),
+      ],
+    );
+  },
+);
 
 /// The whole day as one bar, each category as wide as its share.
 class _DayBar extends StatelessWidget {

@@ -15,6 +15,34 @@ IconData tunnelFilterIcon(TunnelFilterKind kind) => switch (kind) {
 /// One step on the way to what the tunnel shows.
 typedef TunnelTrailStep = ({TunnelFilter filter, String name});
 
+/// What the tunnel shows, its icon, and what the next step out of it is called.
+typedef TunnelNarrowed = ({String name, IconData icon, String widen});
+
+/// What the tunnel is narrowed to at [step], or all of a week beside it.
+TunnelNarrowed tunnelNarrowed(
+  BuildContext context,
+  TunnelTrailStep step, {
+  required bool withWeek,
+}) {
+  final messages = context.messages;
+  final (:filter, :name) = step;
+  return withWeek
+      ? (
+          name: messages.timeTunnelThatWeek,
+          icon: LottiIcons.calendar,
+          widen: messages.timeTunnelShowEverything,
+        )
+      : (
+          name: switch (filter.kind) {
+            TunnelFilterKind.person => messages.timeTunnelWith(name),
+            TunnelFilterKind.event => messages.timeTunnelAround(name),
+            _ => name,
+          },
+          icon: tunnelFilterIcon(filter.kind),
+          widen: messages.timeTunnelShowThatWeek,
+        );
+}
+
 /// How the year was narrowed: all of it, then each step taken since. A tap on
 /// one goes back to it. The last is what shows now, as a chip: a tap widens it
 /// by one rung, first by all of the week in focus, then to the whole year.
@@ -41,17 +69,11 @@ class TunnelTrail extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final (:filter, :name) = steps.last;
-    final shown = withWeek
-        ? messages.timeTunnelThatWeek
-        : switch (filter.kind) {
-            TunnelFilterKind.person => messages.timeTunnelWith(name),
-            TunnelFilterKind.event => messages.timeTunnelAround(name),
-            _ => name,
-          };
-    final next = withWeek
-        ? messages.timeTunnelShowEverything
-        : messages.timeTunnelShowThatWeek;
+    final (name: shown, :icon, widen: next) = tunnelNarrowed(
+      context,
+      steps.last,
+      withWeek: withWeek,
+    );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       // A long way shows its end, which is where the user is.
@@ -68,9 +90,7 @@ class TunnelTrail extends StatelessWidget {
               key: const ValueKey('timeTunnelFilter'),
               label: shown,
               semanticsLabel: '$shown, $next',
-              leadingIcon: withWeek
-                  ? LottiIcons.calendar
-                  : tunnelFilterIcon(filter.kind),
+              leadingIcon: icon,
               trailing: ExcludeSemantics(
                 child: Icon(
                   LottiIcons.expandFull,

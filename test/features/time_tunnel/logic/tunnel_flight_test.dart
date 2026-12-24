@@ -53,16 +53,86 @@ void main() {
     for (var i = 0; i < 9; i++) _placed('p$i', i * 0.8, hasPhoto: true),
   ];
 
-  test('the memory in focus has the middle of the screen', () {
-    final at = layout(photos, 3)['p3']!;
-    final projection = TunnelProjection(size: size, cameraZ: 0);
-    expect(at.opacity, 1);
-    expect(at.takeover, 1);
-    expect(at.centre, tunnelTakeoverCentre(projection));
-    expect(
-      at.scale,
-      tunnelTakeoverScale(projection, photos[3].moment) * projection.unitX,
+  test('the memory in focus sits high, with room for the month below', () {
+    for (final (screen, width, top, words) in [
+      (const Size(390, 844), 366.6, 118.2, 450.0),
+      (const Size(960, 800), 560.0, 112.0, 585.0),
+    ]) {
+      final track = TunnelTrack.through(photos);
+      final at = tunnelFlightLayout(
+        photos,
+        TunnelProjection(size: screen, cameraZ: track.depthAt(3, depths)),
+        depths,
+        track: track,
+        step: 3,
+        closeness: (_) => 1,
+      )['p3']!;
+      expect((at.opacity, at.takeover), (1, 1));
+      expect(at.scale * tunnelPhotoCardSize.width, closeTo(width, 0.1));
+      final high = at.scale * tunnelPhotoCardSize.height;
+      expect(at.centre.dx, screen.width / 2);
+      expect(at.centre.dy - high / 2, closeTo(top, 0.1));
+      expect(tunnelFlightWordsTop(screen), closeTo(words, 1.5));
+    }
+  });
+
+  group('on the way to its resting place', () {
+    const rest = (
+      photo: (centre: Offset(195, 300), width: 342.0),
+      words: (centre: Offset(195, 390), width: 300.0),
     );
+    Map<String, TunnelPlacement> resting(
+      List<TunnelPlacedMoment> moments,
+      double away, {
+      double step = 3,
+    }) {
+      final track = TunnelTrack.through(moments);
+      return tunnelFlightLayout(
+        moments,
+        TunnelProjection(size: size, cameraZ: track.depthAt(step, depths)),
+        depths,
+        track: track,
+        step: step,
+        closeness: (_) => 1,
+        rest: rest,
+        away: away,
+      );
+    }
+
+    test('only the photo in focus stays, where the large card has it', () {
+      final at = resting(photos, 0);
+      expect(at['p3']!.opacity, 1);
+      expect(at['p3']!.centre, rest.photo.centre);
+      expect(
+        at['p3']!.scale * tunnelPhotoCardSize.width,
+        closeTo(rest.photo.width, 1e-9),
+      );
+      for (final MapEntry(:key, :value) in at.entries) {
+        if (key != 'p3') expect(value.opacity, 0, reason: key);
+      }
+      // Words are read on the large card, never twice.
+      expect(resting(words, 0)['w3']!.opacity, 0);
+    });
+
+    test('the flight takes over without a jump', () {
+      for (final moments in [photos, words]) {
+        var before = resting(moments, 0, step: 3.2);
+        for (var away = 0.01; away <= 1; away += 0.01) {
+          final now = resting(moments, away, step: 3.2);
+          for (final MapEntry(:key, value: at) in now.entries) {
+            final was = before[key]!;
+            expect((at.opacity - was.opacity).abs(), lessThan(0.08));
+            if (at.opacity < 0.05) continue;
+            expect((at.centre - was.centre).distance, lessThan(6));
+          }
+          before = now;
+        }
+      }
+      final all = resting(photos, 1, step: 3.2);
+      final free = layout(photos, 3.2);
+      expect(all['p3']!.centre, free['p3']!.centre);
+      expect(all['p4']!.opacity, free['p4']!.opacity);
+    });
   });
 
   test('one memory comes after the other, and words never cross words', () {

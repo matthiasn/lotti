@@ -19971,6 +19971,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timelineTranscriptMissing => 'Nepřepsáno';
 
   @override
+  String timeTunnelAfter(String memory) {
+    return 'Potom: $memory';
+  }
+
+  @override
+  String get timeTunnelAllOfDay => 'Vše z toho dne';
+
+  @override
   String timeTunnelAround(String title) {
     return 'Kolem: $title';
   }
@@ -19979,7 +19987,21 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelBackToToday => 'Zpět na dnešek';
 
   @override
+  String timeTunnelBefore(String memory) {
+    return 'Předtím: $memory';
+  }
+
+  @override
+  String get timeTunnelBegins => 'Kde to začíná';
+
+  @override
   String get timeTunnelCalm => 'Klidně';
+
+  @override
+  String get timeTunnelCalmFlight => 'Klidný let';
+
+  @override
+  String get timeTunnelCalmHint => 'Rovnou k další vzpomínce, beze spěchu';
 
   @override
   String get timeTunnelChooseQuote => 'Vybrat úryvek';
@@ -19989,11 +20011,27 @@ class AppLocalizationsCs extends AppLocalizations {
       'Klepni na slova, která chceš znovu slyšet.';
 
   @override
+  String timeTunnelChooseSpan(String shown) {
+    return '$shown, vyber, čím proletíš';
+  }
+
+  @override
   String get timeTunnelEmpty =>
       'Tento rok je zatím otevřený temný prostor. Události, které zaznamenáš, čas, který věnuješ projektu, a check-iny s lidmi ho rozsvítí.';
 
   @override
   String get timeTunnelEventAround => 'Všechno kolem';
+
+  @override
+  String get timeTunnelEverything => 'Vše';
+
+  @override
+  String timeTunnelFirstEntry(String date) {
+    return 'První záznam, $date';
+  }
+
+  @override
+  String get timeTunnelFlyThrough => 'Proletět';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -20018,10 +20056,23 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelGoTo => 'Přejít na';
+
+  @override
+  String timeTunnelGoToYear(String year) {
+    return 'Přejít na $year';
+  }
+
+  @override
   String get timeTunnelHint => 'Táhni dolů a vrať se v čase';
 
   @override
   String get timeTunnelKeepQuiet => 'Nechat v tichosti';
+
+  @override
+  String timeTunnelLightHint(String goal) {
+    return '$goal: teplejší v dobrých týdnech';
+  }
 
   @override
   String get timeTunnelLightTitle => 'Co rozsvěcuje rok';
@@ -20032,6 +20083,18 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelMattered => 'Tohle bylo důležité';
+
+  @override
+  String timeTunnelMemories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vzpomínek',
+      few: '$count vzpomínky',
+      one: 'Jedna vzpomínka',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get timeTunnelMonthBannerCta => 'Ohlédnout se';
@@ -20047,10 +20110,16 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelNewerMemory => 'Novější vzpomínka';
+
+  @override
   String get timeTunnelNextMemory => 'Další vzpomínka';
 
   @override
   String get timeTunnelNothingTracked => 'Žádný zaznamenaný čas';
+
+  @override
+  String get timeTunnelOlderMemory => 'Starší vzpomínka';
 
   @override
   String get timeTunnelOpenCheckIn => 'Otevřít check-in';
@@ -20090,6 +20159,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelQuietMemory => 'Tichá vzpomínka';
 
   @override
+  String timeTunnelRailLabel(String year) {
+    return 'Vzpomínky z roku $year';
+  }
+
+  @override
   String get timeTunnelRemoveQuote => 'Odebrat citát';
 
   @override
@@ -20108,7 +20182,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelShowQuiet => 'Zobrazit tiché vzpomínky';
 
   @override
+  String get timeTunnelShowQuietHint => 'Dokud tunel neopustíš';
+
+  @override
   String get timeTunnelShowThatWeek => 'Zobrazit celý ten týden';
+
+  @override
+  String get timeTunnelShowTime => 'Zobrazit zaznamenaný čas';
+
+  @override
+  String get timeTunnelShowTimeHint => 'Hodiny každého týdne u vzpomínek';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -20174,6 +20257,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelThisWeek => 'Tento týden';
 
   @override
+  String get timeTunnelTick => 'Lehké tiknutí';
+
+  @override
+  String get timeTunnelTickHint =>
+      'Krátké ťuknutí za každou vzpomínku, kterou mineš';
+
+  @override
   String get timeTunnelTitle => 'Tunel času';
 
   @override
@@ -20186,6 +20276,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelTrailAll => 'Vše';
+
+  @override
+  String get timeTunnelViewOptions => 'Možnosti zobrazení';
 
   @override
   String timeTunnelWeeksBack(int count) {

@@ -301,6 +301,23 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
           around: _aroundSources,
         );
 
+  /// Who and what the tunnel can be narrowed to, whatever it is narrowed to now:
+  /// the one with the most memories read so far first.
+  List<({TunnelAbout about, int count})> get places {
+    if (_years.isEmpty) return const [];
+    final counts = <TunnelFilter, ({TunnelAbout about, int count})>{};
+    final all = buildTunnelYears(_years, showQuiet: _showQuiet).moments;
+    for (final moment in all) {
+      if (moment.isPerson || moment.isHushed) continue;
+      for (final it in moment.about) {
+        if (it.filter.kind == TunnelFilterKind.event) continue;
+        final before = counts[it.filter]?.count ?? 0;
+        counts[it.filter] = (about: it, count: before + 1);
+      }
+    }
+    return counts.values.sorted((a, b) => b.count.compareTo(a.count));
+  }
+
   /// The name of the person, project, category or event the tunnel is narrowed to.
   /// Null for one it does not know.
   String? nameOf(TunnelFilter filter) {

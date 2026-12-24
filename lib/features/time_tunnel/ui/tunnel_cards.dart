@@ -461,16 +461,22 @@ class _TunnelCardLayerState extends State<TunnelCardLayer> {
             key: ValueKey(placed.moment.id),
             placed: placed,
             motion: motion,
-            builder: (near) => TunnelCard(
-              placed: placed,
-              order: _here.$1 + index,
-              loadPhoto: near,
-              chosen: placed.moment.id == chosenId,
-              whenLine: whenLineFor(placed.moment),
-              onTap: () => onOpen(placed),
-              onQuiet: () => onQuiet(placed),
-              words: words,
-            ),
+            builder: (near) {
+              final card = TunnelCard(
+                placed: placed,
+                order: _here.$1 + index,
+                loadPhoto: near,
+                chosen: placed.moment.id == chosenId,
+                whenLine: whenLineFor(placed.moment),
+                onTap: () => onOpen(placed),
+                onQuiet: () => onQuiet(placed),
+                words: words,
+              );
+              // What a flight stops at is read out where it comes to rest.
+              return motion.track?[placed.moment.id] == null
+                  ? card
+                  : ExcludeSemantics(child: card);
+            },
           ),
       ],
     );

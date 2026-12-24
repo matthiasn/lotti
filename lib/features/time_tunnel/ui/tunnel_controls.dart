@@ -10,6 +10,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,7 +52,6 @@ class TunnelReadout extends StatelessWidget {
       listenable: motion,
       builder: (context, _) {
         final tau = motion.tau;
-        final weeks = tau.round();
         final goal = scene.goalValueAt(tau);
         final date = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,15 +69,7 @@ class TunnelReadout extends StatelessWidget {
             ),
             _shown(
               Text(
-                switch (weeks) {
-                  < 1 => context.messages.timeTunnelThisWeek,
-                  < 2 * tunnelWeekCount => context.messages.timeTunnelWeeksBack(
-                    weeks,
-                  ),
-                  _ => context.messages.timeTunnelYearsBack(
-                    weeks ~/ tunnelWeekCount,
-                  ),
-                },
+                tunnelDistance(context, tau),
                 style: styles.others.caption.copyWith(
                   color: tokens.colors.text.mediumEmphasis,
                 ),

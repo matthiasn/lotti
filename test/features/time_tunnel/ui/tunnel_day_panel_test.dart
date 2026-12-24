@@ -441,5 +441,39 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('timeTunnelDayLess')));
       expect(asked, [TunnelDayDetail.summary]);
     });
+
+    testWidgets('as a sheet has all of it too, and closes before it leads '
+        'anywhere', (tester) async {
+      await pump(tester, TunnelDayDetail.line, entries: entries);
+      Future<void> open() async {
+        showTunnelDay(
+          tester.element(find.byType(TunnelDayPanel)),
+          scene: scene,
+          day: day,
+          onOpenMoment: (placed) => opened.add(placed.moment.id),
+          goTo: (path) =>
+              path.startsWith('/journal') ? null : () => went.add(path),
+        ).ignore();
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      expect(find.text('December 21, 2026'), findsOneWidget);
+      expect(find.text('3h 45m tracked'), findsOneWidget);
+      // Its tab is off.
+      await tester.tap(find.text('Soup for twelve'));
+      await tester.pumpAndSettle();
+      expect(find.text('December 21, 2026'), findsOneWidget);
+      await tester.tap(find.text('Plan the feast menu'));
+      await tester.pumpAndSettle();
+      expect(find.text('December 21, 2026'), findsNothing);
+      expect(went, ['/tasks/menu']);
+
+      await open();
+      await tester.tap(find.text('Event feast'));
+      await tester.pumpAndSettle();
+      expect(find.text('December 21, 2026'), findsNothing);
+      expect(opened, ['feast']);
+    });
   });
 }

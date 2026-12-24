@@ -167,6 +167,12 @@ class TunnelTrack {
   /// How many memories are nearer to now than [step].
   int indexFrom(double step) => _first((it) => it.step >= step);
 
+  /// The memory nearest in time to [tau] weeks back; of two as near, the older
+  /// one.
+  TunnelStep nearestToWeek(double tau) => steps.reduce(
+    (a, b) => (b.tau - tau).abs() <= (a.tau - tau).abs() ? b : a,
+  );
+
   /// How many memories are more recent than [tau] weeks back.
   int indexAtWeek(double tau) => _first((it) => it.tau >= tau);
 
@@ -290,6 +296,20 @@ class TunnelTrack {
 double tunnelUpClose(int level, double pace) => tunnelSmoothStep(
   level - math.log(math.max(pace, 0.01) / 2) / math.ln2 + 0.5,
 );
+
+/// A flight to the memory `to`: how far it was when that began, and how long it
+/// takes or how fast it slows down on the way there.
+typedef TunnelLeg = ({
+  TunnelStep to,
+  double distance,
+  double? decay,
+  double? seconds,
+});
+
+/// The share of the way that is left on [leg] after [time] seconds.
+double tunnelLegLeft(TunnelLeg leg, double time) => leg.decay == null
+    ? 1 - tunnelSmoothStep(time / leg.seconds!)
+    : math.exp(-leg.decay! * time);
 
 /// How long the flight to a memory [steps] away takes, in seconds.
 double tunnelFlightSeconds(double steps) =>
