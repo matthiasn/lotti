@@ -123,8 +123,8 @@ void main() {
     expect(scene(tester), isNot(same(first)));
   });
 
-  testWidgets('an event or a month is where one visit starts, what it is '
-      'narrowed to stays', (tester) async {
+  testWidgets('a month is where one visit starts, what it is narrowed to '
+      'stays', (tester) async {
     nav.go('/tunnel?month=2026-11');
     await pump(tester);
     expect(page(tester).view.month, DateTime(2026, 11));
@@ -136,7 +136,7 @@ void main() {
 
     for (final (left, next) in [
       ('/tunnel?month=2026-11', '/tunnel'),
-      ('/tunnel?event=feast', '/tunnel'),
+      ('/tunnel?event=feast', '/tunnel?event=feast'),
       ('/tunnel?person=pebble', '/tunnel?person=pebble'),
     ]) {
       await go(tester, left);

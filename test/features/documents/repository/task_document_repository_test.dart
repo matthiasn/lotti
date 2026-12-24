@@ -1,4 +1,6 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
@@ -24,6 +26,26 @@ class _RacingPersistenceLogic extends PersistenceLogic {
 
   /// When set, pointing a document at a version fails, as a full disk would.
   bool refuseDocumentUpdates = false;
+
+  /// When set, a link is not stored, as when a newer removal of it lands first.
+  bool refuseLinks = false;
+
+  @override
+  Future<bool> createLink({
+    required String fromId,
+    required String toId,
+    bool collapsed = false,
+    bool hidden = false,
+    EntryLinkType linkType = EntryLinkType.basic,
+  }) async =>
+      !refuseLinks &&
+      await super.createLink(
+        fromId: fromId,
+        toId: toId,
+        collapsed: collapsed,
+        hidden: hidden,
+        linkType: linkType,
+      );
 
   @override
   Future<bool?> updateDbEntity(
@@ -722,6 +744,30 @@ void main() {
       },
     );
 
+    test('of a text that rests on nothing recorded says so, whatever the one '
+        'it replaces rests on', () async {
+      final document = await created();
+      final v1 = await written(document, 'We rowed.');
+      final v2 = await repository.writeVersion(
+        documentId: document.id,
+        markdown: 'We rowed. We sang.',
+        author: TaskDocumentAuthor.agent,
+        baseVersionId: v1.id,
+        passages: const [
+          DocumentPassage(text: 'We sang.', sourceIds: ['memo']),
+        ],
+        sourceIds: ['memo'],
+      );
+
+      final restored = await repository.restore(
+        versionId: v1.id,
+        baseVersionId: v2.version!.id,
+      );
+
+      expect(restored.version?.data.sourceIds, isEmpty);
+      expect(restored.version?.data.passages, isEmpty);
+    });
+
     test('reports a version that does not exist as missing', () async {
       final result = await repository.restore(
         versionId: 'no-such-version',
@@ -1025,16 +1071,315 @@ void main() {
       final document = await created();
       final v1 = await written(document, 'one');
 
-      expect(await repository.rename(document.id, 'Meeting summary'), isTrue);
+      expect(
+        await repository.rename(document.id, 'Meeting summary'),
+        TaskDocumentWriteStatus.written,
+      );
 
       final stored = await repository.document(document.id);
       expect(stored?.data.title, 'Meeting summary');
       expect(stored?.data.current?.id, v1.id);
+      expect(await repository.versions(document.id), hasLength(1));
+    });
+
+    test('of a closed report is a version, so its history has it', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+      await repository.close(documentId: document.id, versionId: v1.id);
+
+      expect(
+        await repository.rename(document.id, 'The regatta'),
+        TaskDocumentWriteStatus.written,
+      );
+
+      final stored = (await repository.document(document.id))!;
+      final shown = (await repository.currentVersion(stored))!;
+      expect(stored.data.title, 'The regatta');
+      expect(stored.data.closing?.versionId, v1.id);
+      expect(stored.data.isClosed, isFalse);
+      expect(shown.data.number, 2);
+      expect(shown.data.title, 'The regatta');
+      expect(shown.data.markdown, 'one');
+    });
+
+    test('of a report that is closed meanwhile is a version too', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+
+      final (_, renamed) = await (
+        repository.close(documentId: document.id, versionId: v1.id),
+        repository.rename(document.id, 'The regatta'),
+      ).wait;
+
+      expect(renamed, TaskDocumentWriteStatus.written);
+      expect(await repository.versions(document.id), hasLength(2));
+      final stored = (await repository.document(document.id))!;
+      expect(stored.data.title, 'The regatta');
+      expect(stored.data.isClosed, isFalse);
     });
 
     test('renames nothing that does not exist', () async {
-      expect(await repository.rename('no-such-document', 'Notes'), isFalse);
+      expect(
+        await repository.rename('no-such-document', 'Notes'),
+        TaskDocumentWriteStatus.missing,
+      );
     });
+  });
+
+  group('a new title', () {
+    test('is on the document and on the version that brought it, and what was '
+        'said of the same text is said again without asking a model', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+      await repository.describe(
+        documentId: document.id,
+        versionId: v1.id,
+        oneLiner: 'About one.',
+      );
+      handWritten.clear();
+
+      final renamed = await repository.writeVersion(
+        documentId: document.id,
+        markdown: 'one',
+        author: TaskDocumentAuthor.user,
+        baseVersionId: v1.id,
+        title: 'Meeting summary',
+      );
+
+      final stored = await repository.document(document.id);
+      expect(stored?.data.title, 'Meeting summary');
+      expect(stored?.data.current?.id, renamed.version!.id);
+      expect(renamed.version!.data.title, 'Meeting summary');
+      expect(renamed.version!.data.oneLiner, 'About one.');
+      expect(handWritten, isEmpty);
+    });
+
+    test('that is the old one is no change', () async {
+      final document = await created();
+
+      final result = await repository.writeVersion(
+        documentId: document.id,
+        markdown: 'one',
+        author: TaskDocumentAuthor.user,
+        baseVersionId: null,
+        title: 'Client one-pager',
+      );
+
+      expect(result.version!.data.title, isNull);
+    });
+  });
+
+  group('a report (ADR 0217)', () {
+    const passages = [
+      DocumentPassage(text: 'We rowed out at six.', sourceIds: ['memo']),
+      DocumentPassage(text: 'It rained.'),
+    ];
+    const text = 'We rowed out at six. It rained.';
+    late TaskDocumentEntry report;
+    late TaskDocumentVersionEntry draft;
+
+    setUp(() async {
+      await persistence.createDbEntity(
+        testRehearsalEvent.copyWith(
+          meta: testRehearsalEvent.meta.copyWith(categoryId: 'colony'),
+        ),
+      );
+      report = (await repository.createReport(
+        eventId: testRehearsalEvent.meta.id,
+        title: 'The regatta',
+      ))!;
+      draft = (await repository.writeVersion(
+        documentId: report.id,
+        markdown: text,
+        author: TaskDocumentAuthor.agent,
+        baseVersionId: null,
+        passages: passages,
+        sourceIds: ['memo', 'note'],
+      )).version!;
+    });
+
+    Future<TaskDocumentWriteResult> edit(
+      String markdown, {
+      TaskDocumentAuthor author = TaskDocumentAuthor.user,
+      TaskDocumentClosing? overClosing,
+    }) async => repository.writeVersion(
+      overClosing: overClosing,
+      documentId: report.id,
+      markdown: markdown,
+      author: author,
+      baseVersionId: (await repository.document(report.id))!.data.current?.id,
+    );
+
+    Future<List<TaskDocumentClosing>?> closings() async =>
+        (await repository.document(report.id))?.data.closings;
+
+    Future<TaskDocumentWriteStatus> close(String versionId) =>
+        repository.close(documentId: report.id, versionId: versionId);
+
+    test('is held by its event, in its category', () async {
+      final held = await repository.forTask(testRehearsalEvent.meta.id);
+
+      expect(held.map((it) => it.id), [report.id]);
+      expect(report.meta.categoryId, 'colony');
+    });
+
+    test('keeps where a sentence comes from until the user changes it, and has '
+        'it back with the version that had it', () async {
+      final edited = await edit('We rowed out at six. It poured.');
+      expect(edited.version!.data.passages, [passages.first]);
+      expect(edited.version!.data.sourceIds, ['memo', 'note']);
+
+      final restored = await repository.restore(
+        versionId: draft.id,
+        baseVersionId: edited.version!.id,
+      );
+      expect(restored.version!.data.passages, passages);
+    });
+
+    test(
+      'is the only one of its event, and one that was deleted is followed by '
+      'another',
+      () async {
+        Future<String?> again() async => (await repository.createReport(
+          eventId: testRehearsalEvent.meta.id,
+          title: 'Again',
+        ))?.id;
+        expect(await again(), report.id);
+
+        await repository.delete(report.id);
+        final next = await again();
+        expect(next, isNotNull);
+        expect(next, isNot(report.id));
+        expect(await again(), next);
+      },
+    );
+
+    test(
+      'is linked to its event again when only storing it had worked',
+      () async {
+        final eventId = testRehearsalEvent.meta.id;
+        Future<void> unlinked() async {
+          for (final link in await harness.journalDb.linksBetween(
+            eventId,
+            (await repository.reportOf(eventId))!.id,
+          )) {
+            await harness.journalDb.upsertEntryLink(
+              link.copyWith(deletedAt: DateTime(2024, 7, 3), hidden: true),
+            );
+          }
+        }
+
+        await repository.delete(report.id);
+        await repository.createReport(eventId: eventId, title: 'Again');
+        await unlinked();
+        expect(await repository.forTask(eventId), isEmpty);
+
+        // While that fails there is none to write to, as nobody would find it.
+        persistence.refuseLinks = true;
+        expect(
+          await repository.createReport(eventId: eventId, title: 'Again'),
+          isNull,
+        );
+        persistence.refuseLinks = false;
+
+        final again = await repository.createReport(
+          eventId: eventId,
+          title: 'Again',
+        );
+        expect(
+          (await repository.forTask(eventId)).map((it) => it.id),
+          [again!.id],
+        );
+      },
+    );
+
+    test('is closed with the version the user confirmed, and once changed is '
+        'open until they confirm that', () async {
+      final at = DateTime.utc(2024, 7, 2, 21, 30);
+      final first = TaskDocumentClosing(
+        versionId: draft.id,
+        title: report.data.title,
+        closedAt: at,
+      );
+      await withClock(Clock.fixed(at), () async {
+        // The second tap changes nothing.
+        for (var i = 0; i < 2; i++) {
+          expect(await close(draft.id), TaskDocumentWriteStatus.written);
+        }
+      });
+      expect(await closings(), [first]);
+      expect((await repository.document(report.id))!.data.isClosed, isTrue);
+
+      final edited = await edit('We rowed out at seven.');
+      expect(edited.status, TaskDocumentWriteStatus.written);
+      expect((await repository.document(report.id))!.data.isClosed, isFalse);
+      expect((await repository.version(draft.id))!.data.markdown, text);
+
+      // This device's clock is behind the one it was first closed on.
+      await withClock(
+        Clock.fixed(at.subtract(const Duration(hours: 1))),
+        () => close(edited.version!.id),
+      );
+      expect(await closings(), [
+        first,
+        TaskDocumentClosing(
+          versionId: edited.version!.id,
+          title: report.data.title,
+          closedAt: at.add(const Duration(milliseconds: 1)),
+        ),
+      ]);
+      expect((await repository.document(report.id))!.data.isClosed, isTrue);
+    });
+
+    test('is not closed with a text nobody confirmed', () async {
+      await edit('We rowed out at seven.');
+
+      expect(await close(draft.id), TaskDocumentWriteStatus.stale);
+      expect(await closings(), isNull);
+      expect(
+        await repository.close(documentId: 'nobody', versionId: draft.id),
+        TaskDocumentWriteStatus.missing,
+      );
+      persistence.refuseDocumentUpdates = true;
+      final shown = (await repository.document(report.id))!.data.current!;
+      expect(await close(shown.id), TaskDocumentWriteStatus.failed);
+    });
+
+    test('takes nothing from the agent on its own once it is closed, also when '
+        'that happens while the agent writes', () async {
+      persistence.afterVersionCreated = () => close(draft.id);
+      for (var i = 0; i < 2; i++) {
+        final late = await edit('More.', author: TaskDocumentAuthor.agent);
+        expect(late.status, TaskDocumentWriteStatus.stale);
+      }
+      expect(
+        (await repository.document(report.id))!.data.current?.id,
+        draft.id,
+      );
+    });
+
+    test(
+      'takes what the user asked the agent to add to a closed one, unless it '
+      'was closed anew meanwhile',
+      () async {
+        await close(draft.id);
+        final closing = (await closings())!.single;
+        final added = await edit(
+          '$text More.',
+          author: TaskDocumentAuthor.agent,
+          overClosing: closing,
+        );
+        expect(added.status, TaskDocumentWriteStatus.written);
+
+        await close(added.version!.id);
+        final late = await edit(
+          'Even more.',
+          author: TaskDocumentAuthor.agent,
+          overClosing: closing,
+        );
+        expect(late.status, TaskDocumentWriteStatus.stale);
+      },
+    );
   });
 
   group('delete', () {

@@ -1,12 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:intl/intl.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_labels.dart';
+import 'package:lotti/features/documents/state/document_trail.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/l10n/app_localizations.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/utils/relative_age_label.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Who wrote [version], in words: the user by hand, the user restoring an
 /// older version, or the agent (ADR 0167) — named by its writing skill when a
@@ -31,6 +36,37 @@ String taskDocumentAuthorship(
   };
 }
 
+/// What a step of a document's history did, in words: the version it brought
+/// back, the agent's own line on it, else what can be told from the texts — a
+/// new title, how much changed, what was read for it.
+String documentTrailLabel(AppLocalizations messages, DocumentTrailStep step) {
+  final data = step.version.data;
+  if (step.restoredNumber case final number?) {
+    return messages.documentHistoryRestored(number);
+  }
+  if (step.isFirst) return messages.documentHistoryFirst;
+  final summary = data.changeSummary?.trim() ?? '';
+  final parts = [
+    if (data.title case final title?) messages.documentHistoryRenamed(title),
+    if (summary.isNotEmpty)
+      summary
+    else ...[
+      if (step.addedSources > 0)
+        messages.documentHistoryAddedSources(step.addedSources),
+      if (step.confirmed > 0) messages.documentHistoryConfirmed(step.confirmed),
+      if (step.stats case final stats?) ...[
+        if (stats.added > 0)
+          messages.documentHistoryParagraphsAdded(stats.added),
+        if (stats.removed > 0)
+          messages.documentHistoryParagraphsRemoved(stats.removed),
+        if (stats.rewritten > 0)
+          messages.documentHistoryParagraphsRewritten(stats.rewritten),
+      ],
+    ],
+  ];
+  return parts.isEmpty ? messages.documentHistoryUnchanged : parts.join(' · ');
+}
+
 /// Who wrote [version] and how long ago — "Written by you · 2 h ago" — for
 /// a line that stands beside the version's number rather than repeating it.
 String taskDocumentAuthorLine(
@@ -40,6 +76,14 @@ String taskDocumentAuthorLine(
 }) =>
     '${taskDocumentAuthorship(messages, version)} · '
     '${relativeAgeOrDateLabel(messages, at: version.meta.createdAt, now: now)}';
+
+/// Who wrote [version] and exactly when, in the device's own convention.
+String taskDocumentAuthorAndTime(
+  BuildContext context,
+  TaskDocumentVersionEntry version,
+) =>
+    '${taskDocumentAuthorship(context.messages, version)} · '
+    '${deviceTimestampLabel(context, version.meta.createdAt)}';
 
 /// One line about [version]: its number, who wrote it and how long ago —
 /// "v3 · Written by you · 2 h ago".
@@ -116,4 +160,20 @@ String? watchTaskDocumentOneLiner(
 }) {
   final shown = ref.watch(taskDocumentShownOneLinerProvider(key));
   return shown.hasValue ? shown.value : taskDocumentOneLiner(document, version);
+}
+
+/// When [document] was last closed, and whether it was changed since; null for a
+/// draft.
+String? documentClosedLabel(
+  AppLocalizations messages,
+  TaskDocumentData document,
+) {
+  final closing = document.closing;
+  if (closing == null) return null;
+  final date = DateFormat.yMMMd(
+    messages.localeName,
+  ).format(closing.closedAt.toLocal());
+  return document.isClosed
+      ? messages.eventReportClosedOn(date)
+      : messages.eventReportClosedOnChanged(date);
 }

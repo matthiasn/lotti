@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/audio_highlight.dart';
@@ -15,6 +17,7 @@ import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 
 final timeTunnelRepositoryProvider = Provider<TimeTunnelRepository>(
   (ref) => TimeTunnelRepository(
@@ -128,6 +131,19 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   Future<void>? _reaching;
 
   TunnelFilter? _filter;
+
+  /// What there is about the event the tunnel is narrowed to, once it is read.
+  TunnelAround? _around;
+
+  /// How long the tunnel was shown last. It gets no shorter on this visit, as
+  /// the traveller can be at the end of it.
+  int _shownWeeks = 0;
+
+  /// Where the tunnel ends on this visit, as the year before cannot be read.
+  int? _endsAt;
+
+  /// Counts the reads of [_around]: only the last one asked for is shown.
+  int _aroundReads = 0;
   int? _alsoWeek;
   bool _showQuiet = false;
 
@@ -146,6 +162,11 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     // What the visit before changed is stored before the year is read.
     await ref.watch(tunnelSavesProvider).last;
     ref.listen(tunnelGoalProvider, (_, id) => _lightBy(id));
+    final changes = ref
+        .read(updateNotificationsProvider)
+        .updateStream
+        .listen(_refreshAround);
+    ref.onDispose(changes.cancel);
     _today = clock.now();
     // Waited for below; until then its failure is nobody's.
     final life = repository.life(_today)..ignore();
@@ -155,6 +176,8 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     _stored = year.marks;
     _lifeWeeks = tunnelLifeWeeks(first, year.now);
     _lifeYears = lifeYears;
+    _endsAt = null;
+    _shownWeeks = 0;
     return _build();
   }
 
@@ -199,7 +222,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
       } on Object catch (error, stackTrace) {
         if (!ref.mounted || today != _today) return;
         _log('reach', error, stackTrace);
-        _lifeWeeks = built.weeks.length;
+        _endsAt = built.weeks.length;
       }
       _show(_years);
     }
@@ -211,8 +234,56 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     if (filter == _filter && alsoWeek == _alsoWeek) return;
     _filter = filter;
     _alsoWeek = alsoWeek;
+    if (filter?.kind == TunnelFilterKind.event &&
+        filter!.id != _around?.eventId) {
+      _readAround(filter.id).ignore();
+    }
     if (_years.isNotEmpty) _show(_years);
   }
+
+  /// Reads what there is about the event [id]. Without it the tunnel shows the
+  /// event alone.
+  Future<void> _readAround(String id) async {
+    final read = ++_aroundReads;
+    try {
+      final around = await ref
+          .read(timeTunnelRepositoryProvider)
+          .loadAround(id);
+      if (!ref.mounted ||
+          around == null ||
+          read != _aroundReads ||
+          _filter?.id != id) {
+        return;
+      }
+      _around = around;
+      if (_years.isNotEmpty) _show(_years);
+    } on Object catch (error, stackTrace) {
+      if (ref.mounted) _log('readAround', error, stackTrace);
+    }
+  }
+
+  /// Reads what there is about the event again when [ids] name some of it: a
+  /// report can be changed on the page over the tunnel. What is shown stays
+  /// until the answer is there.
+  void _refreshAround(Set<String> ids) {
+    final around = _around;
+    final shown = _filter?.kind == TunnelFilterKind.event ? _filter!.id : null;
+    final isAround =
+        around != null &&
+        (ids.contains(around.eventId) ||
+            around.sources.any((source) => ids.contains(source.id)));
+    if (shown != null &&
+        (ids.contains(shown) || isAround && around.eventId == shown)) {
+      _readAround(shown).ignore();
+    } else if (isAround) {
+      _around = null;
+    }
+  }
+
+  List<TunnelCheckInSource> get _aroundSources =>
+      _filter?.kind == TunnelFilterKind.event && _around?.eventId == _filter?.id
+      ? _around!.sources
+      : const [];
 
   /// Lets the memories the owner keeps quiet speak, for this visit.
   void showQuiet({required bool value}) {
@@ -222,10 +293,15 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   }
 
   /// The last year alone, however much more has been read.
-  TunnelYear? get lastYear =>
-      _years.isEmpty ? null : buildTunnelYears([_years.first], filter: _filter);
+  TunnelYear? get lastYear => _years.isEmpty
+      ? null
+      : buildTunnelYears(
+          [_years.first],
+          filter: _filter,
+          around: _aroundSources,
+        );
 
-  /// The name of the person, project or category the tunnel is narrowed to.
+  /// The name of the person, project, category or event the tunnel is narrowed to.
   /// Null for one it does not know.
   String? nameOf(TunnelFilter filter) {
     final sources = _years.firstOrNull;
@@ -238,6 +314,13 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
         sources.projects.where((it) => it.id == id).firstOrNull?.title,
       TunnelFilterKind.category =>
         sources.categories.where((it) => it.id == id).firstOrNull?.name,
+      TunnelFilterKind.event when _around?.eventId == id => _around!.title,
+      TunnelFilterKind.event =>
+        _years
+            .expand((year) => year.events)
+            .where((it) => it.id == id)
+            .firstOrNull
+            ?.title,
     };
   }
 
@@ -313,17 +396,25 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// Puts [highlight] on the recording of the check-in [id], and shows it.
   /// Returns whether it was saved.
   Future<bool> setHighlight(String id, AudioHighlight highlight) async {
-    final recording = _years
-        .expand((year) => year.checkIns)
-        .where((source) => source.id == id)
-        .firstOrNull
-        ?.checkIn
-        .recording;
+    final recording = [
+      ..._years.expand((year) => year.checkIns),
+      ..._aroundSources,
+    ].where((source) => source.id == id).firstOrNull?.checkIn.recording;
     if (recording == null) return false;
     final saved = await ref
         .read(tunnelSavesProvider)
         .highlight(recording.meta.id, highlight);
     if (saved && ref.mounted) {
+      if (_around case (:final eventId, :final title, :final sources)?) {
+        _around = (
+          eventId: eventId,
+          title: title,
+          sources: [
+            for (final it in sources)
+              if (it.id == id) it.withHighlight(highlight) else it,
+          ],
+        );
+      }
       _show([for (final year in _years) year.withHighlight(id, highlight)]);
     }
     return saved;
@@ -331,15 +422,31 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
 
   void _show(List<TunnelSources> years) {
     _years = years;
-    state = AsyncData(_build());
+    final built = _build();
+    _shownWeeks = built.weeks.length;
+    state = AsyncData(built);
   }
 
-  TunnelYear _build() => buildTunnelYears(
-    _years,
-    lifeWeeks: _lifeWeeks,
-    lifeYears: _lifeYears,
-    filter: _filter,
-    alsoWeek: _alsoWeek,
-    showQuiet: _showQuiet,
-  );
+  TunnelYear _build() {
+    final around = _aroundSources;
+    // A photo or a note does not count for the length of a life, but what led up
+    // to an event has to be reached.
+    final first = around.map((source) => source.at).minOrNull;
+    final lifeWeeks = [
+      [_lifeWeeks, _shownWeeks, tunnelLifeWeeks(first, _years.first.now)].max,
+      ?_endsAt,
+    ].min;
+    return buildTunnelYears(
+      _years.take((lifeWeeks / tunnelWeekCount).ceil()).toList(),
+      lifeWeeks: lifeWeeks,
+      lifeYears: {
+        ..._lifeYears,
+        for (final source in around) source.at.year,
+      }.sorted((a, b) => b.compareTo(a)),
+      filter: _filter,
+      alsoWeek: _alsoWeek,
+      showQuiet: _showQuiet,
+      around: around,
+    );
+  }
 }

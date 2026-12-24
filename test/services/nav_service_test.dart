@@ -815,8 +815,20 @@ void main() {
         'event', () {
       const event = '123e4567-e89b-12d3-a456-426614174000';
       const entry = '223e4567-e89b-12d3-a456-426614174000';
+      const report = '33333333-3333-4333-8333-333333333333';
       expect(creationContextIdForRoute('/events/$event/entries/$entry'), entry);
       expect(creationContextIdForRoute('/events/$event'), event);
+      // A report is the event's: what is created over it goes to the event.
+      expect(
+        creationContextIdForRoute('/events/$event/report/$report'),
+        event,
+      );
+      expect(
+        creationContextIdForRoute(
+          '/events/$event/report/$report/entries/$entry',
+        ),
+        entry,
+      );
     });
 
     group('a check-in opened inside its goal', () {

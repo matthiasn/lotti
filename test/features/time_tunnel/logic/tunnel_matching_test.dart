@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_matching.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -100,5 +101,33 @@ void main() {
     expect(kitchen.events, {'soup'});
     expect(kitchen.projects, {'menu'});
     expect(kitchen.checkInsOf, {'krill': 0});
+  });
+
+  test('around an event, it stands alone with what is told of it', () {
+    final it = kept(TunnelFilterKind.event, 'dive');
+    expect(it.events, {'dive'});
+    expect(it.projects, isEmpty);
+    expect(it.categories, isEmpty);
+    final told = TunnelCheckInSource(
+      id: 'memo',
+      at: at,
+      checkIn: const TunnelCheckIn(
+        kind: TunnelCheckInKind.recording,
+        name: 'dive',
+        path: '/events/dive/entries/memo',
+      ),
+    );
+    List<TunnelCheckInSource> checkInsOf(TunnelFilterKind kind, String id) =>
+        tunnelMatching(
+          sources,
+          sources.events,
+          const {},
+          TunnelFilter(kind, id),
+          [
+            told,
+          ],
+        ).checkIns;
+    expect(checkInsOf(TunnelFilterKind.event, 'dive'), [told]);
+    expect(checkInsOf(TunnelFilterKind.person, 'krill'), isEmpty);
   });
 }

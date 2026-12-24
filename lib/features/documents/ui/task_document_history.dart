@@ -1,4 +1,3 @@
-import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
@@ -8,12 +7,12 @@ import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
+import 'package:lotti/features/documents/state/document_trail.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/documents/ui/task_document_restore.dart';
 import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/utils/relative_age_label.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:lotti/widgets/markdown/markdown_title.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
@@ -26,23 +25,25 @@ abstract final class TaskDocumentHistoryKeys {
   static const restore = Key('task-document-version-restore');
   static const review = Key('task-document-version-review');
   static const current = Key('task-document-version-current');
+  static const closed = Key('task-document-version-closed');
   static const back = Key('task-document-history-back');
   static Key agentMark(String versionId) =>
       Key('task-document-version-agent-$versionId');
 }
 
 /// Opens the history of the document [key] names: every version, newest
-/// first, the current one marked. Opening one shows its text in the same
+/// first, the current one marked — or, with [versionId], that version. Opening one shows its text in the same
 /// sheet, with what can be done with it — Restore, Review changes — pinned
 /// in the sheet's action bar, in reach however long the version runs.
 Future<void> showTaskDocumentHistory(
   BuildContext context,
-  TaskDocumentKey key,
-) {
+  TaskDocumentKey key, {
+  String? versionId,
+}) {
   // Shared by the sheet's content and its action bar, which Wolt builds
   // apart. Not disposed: both keep building through the exit animation,
   // after the route's future has completed.
-  final open = ValueNotifier<String?>(null);
+  final open = ValueNotifier<String?>(versionId);
   final clearance = StickyActionBarClearance();
   return ModalUtils.showSinglePageModal<void>(
     context: context,
@@ -79,9 +80,11 @@ Future<void> showTaskDocumentHistory(
 /// stacked over the sheet. The way back to the list is in the sheet's own
 /// bar, and the system's back takes it too.
 ///
-/// The list is newest first: each version's number, who wrote it and how
-/// long ago, the agent's under its spark, the one the document shows marked
-/// as current. It follows the document, so a restore — or a version that
+/// The list is the document's audit trail, newest first: each version's number
+/// with what it changed ([documentTrailLabel]), who wrote it and exactly when,
+/// the agent's under its spark. The one the document shows is marked as
+/// current, and each one a report was closed with as closed.
+/// It follows the document, so a restore — or a version that
 /// lands by sync — joins it at the top without a reload, and a version that
 /// goes away while open gives its place back to the list.
 ///
@@ -106,7 +109,7 @@ class TaskDocumentHistory extends ConsumerStatefulWidget {
 
 class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
   /// Whether a version was open when [_followOpen] last ran.
-  bool _wasOpen = false;
+  late bool _wasOpen;
 
   /// How far the list was scrolled when a version was opened from it.
   double _listOffset = 0;
@@ -114,6 +117,7 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
   @override
   void initState() {
     super.initState();
+    _wasOpen = widget.open.value != null;
     widget.open.addListener(_followOpen);
   }
 
@@ -155,13 +159,18 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
   Widget build(BuildContext context) {
     final documentKey = widget.documentKey;
     final open = widget.open;
-    final messages = context.messages;
     final tokens = context.designTokens;
-    final versions =
-        ref.watch(taskDocumentVersionsProvider(documentKey)).value ?? const [];
+    final trail = ref.watch(documentTrailProvider(documentKey)).value;
+    final versions = [
+      for (final step in trail ?? const <DocumentTrailStep>[]) step.version,
+    ];
     final document = ref.watch(taskDocumentProvider(documentKey));
     final currentId = document?.data.current?.id;
-    final now = clock.now();
+    final closedIds = {
+      for (final closing
+          in document?.data.closings ?? const <TaskDocumentClosing>[])
+        closing.versionId,
+    };
 
     return ValueListenableBuilder<String?>(
       valueListenable: open,
@@ -169,7 +178,7 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
         final shown = versions
             .where((version) => version.id == openId)
             .firstOrNull;
-        if (shown == null && openId != null) {
+        if (shown == null && openId != null && trail != null) {
           // The open version went away: the list is back, so nothing is
           // open any more — for the sheet's bar and its actions too.
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -188,7 +197,7 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // The version's name and its text on one edge.
-                TaskDocumentVersionLine(version: shown),
+                TaskDocumentVersionLine(version: shown, exactTime: true),
                 SizedBox(height: tokens.spacing.step4),
                 AgentMarkdownView(
                   withoutRepeatedTitle(
@@ -207,60 +216,83 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final version in versions)
-              DesignSystemListItem(
-                key: TaskDocumentHistoryKeys.row(version.id),
-                // A first version that is also the current one opens onto
-                // nothing the page does not already show.
-                onTap: _opens(version, currentId)
-                    ? () => open.value = version.id
-                    : null,
-                borderRadius: BorderRadius.circular(tokens.radii.m),
-                // The agent's versions under its spark; the user's keep the
-                // same column, so every title starts on one edge.
-                leading: SizedBox(
-                  width: IconSizes.s,
-                  child: version.data.author == TaskDocumentAuthor.agent
-                      ? Icon(
-                          LottiIcons.aiSpark,
-                          key: TaskDocumentHistoryKeys.agentMark(version.id),
-                          size: IconSizes.s,
-                          color: tokens.colors.aiCard.accent,
-                        )
-                      : null,
-                ),
-                // Which and when lead; who wrote it is the line under them.
-                title:
-                    '${messages.taskDocumentsVersion(version.data.number)} · '
-                    '${relativeAgeOrDateLabel(messages, at: version.meta.createdAt, now: now)}',
-                // Both wrap rather than lose the date beside a pill.
-                titleMaxLines: 2,
-                subtitle: taskDocumentAuthorship(messages, version),
-                subtitleEmphasis: tokens.colors.text.mediumEmphasis,
-                subtitleMaxLines: 2,
-                size: DesignSystemListItemSize.small,
-                // The version on show is marked, not just named in the title.
-                trailing: version.id == currentId
-                    ? DsPill(
-                        key: TaskDocumentHistoryKeys.current,
-                        variant: DsPillVariant.outline,
-                        shape: DsPillShape.tag,
-                        color: tokens.colors.text.mediumEmphasis,
-                        label: messages.taskDocumentsCurrent,
-                      )
-                    : null,
-                // Last on every row that opens, so the chevrons line up.
-                trailingExtra: _opens(version, currentId)
-                    ? Icon(
-                        LottiIcons.chevronRight,
-                        size: IconSizes.m,
-                        color: tokens.colors.text.mediumEmphasis,
-                      )
-                    : null,
-              ),
+            for (final step in trail ?? const <DocumentTrailStep>[])
+              _row(context, step, currentId: currentId, closedIds: closedIds),
           ],
         );
       },
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    DocumentTrailStep step, {
+    required String? currentId,
+    required Set<String> closedIds,
+  }) {
+    final messages = context.messages;
+    final tokens = context.designTokens;
+    final version = step.version;
+    // The version on show, and the confirmed ones, are marked, not just named.
+    Widget mark(Key key, String label) => DsPill(
+      key: key,
+      variant: DsPillVariant.outline,
+      shape: DsPillShape.tag,
+      color: tokens.colors.text.mediumEmphasis,
+      label: label,
+    );
+    final marks = [
+      if (closedIds.contains(version.id))
+        mark(TaskDocumentHistoryKeys.closed, messages.documentHistoryClosed),
+      if (version.id == currentId)
+        mark(TaskDocumentHistoryKeys.current, messages.taskDocumentsCurrent),
+    ];
+    return DesignSystemListItem(
+      key: TaskDocumentHistoryKeys.row(version.id),
+      // A first version that is also the current one opens onto nothing the
+      // page does not already show.
+      onTap: _opens(version, currentId)
+          ? () => widget.open.value = version.id
+          : null,
+      borderRadius: BorderRadius.circular(tokens.radii.m),
+      // The agent's versions under its spark; the user's keep the same
+      // column, so every title starts on one edge.
+      leading: SizedBox(
+        width: IconSizes.s,
+        child: version.data.author == TaskDocumentAuthor.agent
+            ? Icon(
+                LottiIcons.aiSpark,
+                key: TaskDocumentHistoryKeys.agentMark(version.id),
+                size: IconSizes.s,
+                color: tokens.colors.aiCard.accent,
+              )
+            : null,
+      ),
+      // What happened leads; who did it, and when, is the line under it.
+      title:
+          '${messages.taskDocumentsVersion(version.data.number)} · '
+          '${documentTrailLabel(messages, step)}',
+      titleMaxLines: 3,
+      subtitle: taskDocumentAuthorAndTime(context, version),
+      subtitleEmphasis: tokens.colors.text.mediumEmphasis,
+      subtitleMaxLines: 2,
+      size: DesignSystemListItemSize.small,
+      trailing: marks.isEmpty
+          ? null
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: tokens.spacing.step1,
+              children: marks,
+            ),
+      // Last on every row that opens, so the chevrons line up.
+      trailingExtra: _opens(version, currentId)
+          ? Icon(
+              LottiIcons.chevronRight,
+              size: IconSizes.m,
+              color: tokens.colors.text.mediumEmphasis,
+            )
+          : null,
     );
   }
 }

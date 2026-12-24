@@ -11,8 +11,8 @@ one entry, without sending anything back:
 * `mergeConcurrentPullRequestVersions` (`lib/classes/github/pull_request_order.dart`).
 
 Each keeps the rest of the row from the version with the greater `Key`, and
-joins three fields on its own: the shown version (`current`), the deletion
-time and the clock. A device stores the merged row and merges the next
+joins four fields on its own: the shown version (`current`), the closings
+of a report, the deletion time and the clock. A device stores the merged row and merges the next
 version into it, so three devices that receive the same versions in
 different orders converge only if the merge is commutative *and*
 associative. `converges` proves that for every list of versions, in every
@@ -33,7 +33,7 @@ which is why `Key` can stand for the whole rest of the row. A string, an
 observation or a pair of them stands here as its position in its order, a
 `Nat`; any finite set
 of versions maps into `Nat` that way without changing which is greater.
-Version rows and pull requests leave `current` at `none`. A version row also
+Version rows and pull requests leave `current` at `none` and `closedAs` empty. A version row also
 leaves `deletedAt` at `none`: its deletion is part of what it keeps (the
 rank, and the deletion time inside the content key), not a joined field.
 -/
@@ -69,6 +69,19 @@ theorem keyMax_assoc (a b c : Key) : keyMax (keyMax a b) c = keyMax a (keyMax b 
 theorem keyMax_idem (a : Key) : keyMax a a = a := by
   unfold keyMax KeyLt; split <;> simp_all
 
+/-- The closings of both sides: for each version the earlier of the two. -/
+def earliest {N : Type} (a b : N → Option Nat) : N → Option Nat := fun v => optMin (a v) (b v)
+
+theorem earliest_comm {N : Type} (a b : N → Option Nat) : earliest a b = earliest b a :=
+  funext fun v => optMin_comm (a v) (b v)
+
+theorem earliest_assoc {N : Type} (a b c : N → Option Nat) :
+    earliest (earliest a b) c = earliest a (earliest b c) :=
+  funext fun v => optMin_assoc (a v) (b v) (c v)
+
+theorem earliest_idem {N : Type} (a : N → Option Nat) : earliest a a = a :=
+  funext fun v => optMin_idem (a v)
+
 /-- One stored version of a row. -/
 structure Row (N : Type) where
   /-- The rest of the row, standing for itself through its key. -/
@@ -76,6 +89,10 @@ structure Row (N : Type) where
   /-- The shown version's position in `compareTaskDocumentVersionRefs`;
   `none`, no version, is older than any. -/
   current : Option Nat
+  /-- For each version, when the user confirmed it as the final report, if they
+  did: every closing stays, and of two for one version the first. The `Nat` is the position of
+  the pair of its time and the title it confirmed. `N` names the versions as well as the devices. -/
+  closedAs : N → Option Nat
   /-- When the row was deleted (unlinked), if it was. -/
   deletedAt : Option Nat
   clock : Clock N
@@ -87,18 +104,19 @@ so the key of the merged row is the key of the version it kept. -/
 def merge (a b : Row N) : Row N where
   key := keyMax a.key b.key
   current := optMax a.current b.current
+  closedAs := earliest a.closedAs b.closedAs
   deletedAt := optMin a.deletedAt b.deletedAt
   clock := join a.clock b.clock
 
 theorem merge_comm (a b : Row N) : merge a b = merge b a := by
   simp only [merge, keyMax_comm a.key, optMax_comm a.current,
-    optMin_comm a.deletedAt, join_comm a.clock]
+    earliest_comm a.closedAs, optMin_comm a.deletedAt, join_comm a.clock]
 
 theorem merge_assoc (a b c : Row N) : merge (merge a b) c = merge a (merge b c) := by
-  simp only [merge, keyMax_assoc, optMax_assoc, optMin_assoc, join_assoc]
+  simp only [merge, keyMax_assoc, optMax_assoc, earliest_assoc, optMin_assoc, join_assoc]
 
 theorem merge_idem (a : Row N) : merge a a = a := by
-  simp only [merge, keyMax_idem, optMax_idem, optMin_idem, join_idem]
+  simp only [merge, keyMax_idem, optMax_idem, earliest_idem, optMin_idem, join_idem]
 
 /-- Merging the same version again changes nothing: a repeated or replayed
 delivery is harmless. -/
@@ -156,6 +174,7 @@ def tieMergeBy (older : Clock (Fin 3) → Clock (Fin 3) → Bool)
     else a
   { kept with
     current := optMax a.current b.current
+    closedAs := earliest a.closedAs b.closedAs
     deletedAt := optMin a.deletedAt b.deletedAt
     clock := join a.clock b.clock }
 
@@ -163,11 +182,11 @@ def tieMergeBy (older : Clock (Fin 3) → Clock (Fin 3) → Bool)
 def clockKeyTieMerge := tieMergeBy fun a b => charsLt (canonicalKey a) (canonicalKey b)
 
 def versionA : Row (Fin 3) :=
-  ⟨(0, 10, 1), none, none, fun n => if n = 0 ∨ n = 1 then some 1 else none⟩
+  ⟨(0, 10, 1), none, fun _ => none, none, fun n => if n = 0 ∨ n = 1 then some 1 else none⟩
 def versionB : Row (Fin 3) :=
-  ⟨(0, 5, 2), none, none, fun n => if n = 0 then some 5 else none⟩
+  ⟨(0, 5, 2), none, fun _ => none, none, fun n => if n = 0 then some 5 else none⟩
 def versionC : Row (Fin 3) :=
-  ⟨(0, 10, 3), none, none, fun n => if n = 0 ∨ n = 2 then some 1 else none⟩
+  ⟨(0, 10, 3), none, fun _ => none, none, fun n => if n = 0 ∨ n = 2 then some 1 else none⟩
 
 /-- Two devices end with different content: `B` then `C` keeps `A`'s (the
 joined `A:5,B:1` outranks `A:1,C:1`), while `C` then `B` keeps `C`'s

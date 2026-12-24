@@ -7,6 +7,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_matching.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -55,13 +56,20 @@ List<int> tunnelWeekSeconds(
 }
 
 /// The room an event gives its week in memory time: how new it was. One the
-/// owner has not rated counts as slightly less than a bit different.
-double tunnelEventWeight(EventNovelty? novelty) => switch (novelty) {
-  EventNovelty.routine => 0.2,
-  EventNovelty.different => 0.6,
-  EventNovelty.firstTime => 1.0,
-  null => 0.5,
-};
+/// owner has not rated counts as slightly less than a bit different. What went
+/// deep has more room than how new it was gives it.
+double tunnelEventWeight(EventNovelty? novelty, [EventIntensity? intensity]) =>
+    switch (novelty) {
+      EventNovelty.routine => 0.2,
+      EventNovelty.different => 0.6,
+      EventNovelty.firstTime => 1.0,
+      null => 0.5,
+    } +
+    switch (intensity) {
+      null || EventIntensity.light => 0,
+      EventIntensity.clear => 0.2,
+      EventIntensity.deep => 0.4,
+    };
 
 /// The light of an event: how much the owner liked it, by its [stars].
 double tunnelEventGlow(double stars) =>
@@ -76,7 +84,8 @@ double tunnelEventEdge({int peopleCount = 0, int mediaCount = 0}) =>
 /// every device.
 ///
 /// With [filter] only what matches it is in the scene, and memory time counts
-/// nothing else. The chart keeps the whole year. [alsoWeek] brings back all
+/// nothing else; [around] is what there is about the event it is narrowed to. The
+/// chart keeps the whole year. [alsoWeek] brings back all
 /// that happened in that one week. [showQuiet] lets the memories the owner keeps
 /// quiet speak.
 ///
@@ -90,6 +99,7 @@ TunnelYear buildTunnelYear(
   int? alsoWeek,
   bool showQuiet = false,
   TunnelYear? after,
+  List<TunnelCheckInSource> around = const [],
 }) {
   final now = sources.now;
   final yearStart = now.subtract(Duration(days: 7 * weekCount));
@@ -127,7 +137,13 @@ TunnelYear buildTunnelYear(
     if (trip != null) eventProject[event.id] = trip.id;
   }
 
-  final matching = tunnelMatching(sources, events, eventProject, filter);
+  final matching = tunnelMatching(
+    sources,
+    events,
+    eventProject,
+    filter,
+    around,
+  );
   final ownCheckIns = matching.checkIns.toSet();
   bool isAlso(DateTime at) =>
       alsoWeek != null && weeksBack(at).floor() == alsoWeek;
@@ -359,7 +375,9 @@ TunnelYear buildTunnelYear(
         title: event.title,
         cue: event.oneLiner ?? '',
         body: event.summary,
-        weight: tunnelEventWeight(event.novelty),
+        weight: tunnelEventWeight(event.novelty, event.intensity),
+        report: event.report,
+        isBodyByAgent: event.isSummaryByAgent,
         glow: tunnelEventGlow(event.stars),
         edge: tunnelEventEdge(
           peopleCount: event.personIds.length,
@@ -369,11 +387,19 @@ TunnelYear buildTunnelYear(
         photoPath: event.photoPath,
         mark: sources.marks[event.id] ?? TunnelMark.none,
         showsQuiet: showQuiet,
-        about: about(
-          personIds: event.personIds,
-          projectId: host,
-          categoryId: event.categoryId ?? projectById[host]?.categoryId,
-        ),
+        about: [
+          if (event.hasAround)
+            (
+              filter: TunnelFilter(TunnelFilterKind.event, event.id),
+              name: event.title,
+              color: event.color,
+            ),
+          ...about(
+            personIds: event.personIds,
+            projectId: host,
+            categoryId: event.categoryId ?? projectById[host]?.categoryId,
+          ),
+        ],
       ),
     );
   }
@@ -428,7 +454,7 @@ TunnelYear buildTunnelYear(
   moments.addAll(
     _checkIns(
       [
-        for (final checkIn in sources.checkIns)
+        for (final checkIn in {...matching.checkIns, ...sources.checkIns})
           if (inYear(checkIn.at) &&
               (ownCheckIns.contains(checkIn) || isAlso(checkIn.at)))
             checkIn,
@@ -437,7 +463,12 @@ TunnelYear buildTunnelYear(
       eventDays: {for (final event in events) _dayOf(event.at)},
       shownPersonIds: shownPersonIds,
       weekOf: (at) => weeksBack(at).floor(),
-      fills: filter == null ? const {} : ownCheckIns,
+      fills: {
+        if (filter != null)
+          for (final checkIn in ownCheckIns)
+            // An event can have a hundred photos: two of a week show, as ever.
+            if (checkIn.checkIn.kind != TunnelCheckInKind.photo) checkIn,
+      },
       showQuiet: showQuiet,
       aboutPerson: (id) => about(personIds: [?id]),
     ),
@@ -600,7 +631,10 @@ List<TunnelMoment> _checkIns(
   for (final it in ranked) {
     final isFull = fills.contains(it);
     final mark = marks[it.id] ?? TunnelMark.none;
-    final isHeldBack = it.checkIn.words == null || it.wasHard || it.staysLight;
+    final isHeldBack =
+        (it.checkIn.words == null && it.photoPath == null) ||
+        it.wasHard ||
+        it.staysLight;
     final week = weekOf(it.at);
     // Its place among those of its week that show their words.
     final place = isHeldBack || mark == TunnelMark.quiet
@@ -619,6 +653,7 @@ List<TunnelMoment> _checkIns(
         mark: mark,
         showsQuiet: showQuiet,
         checkIn: it.checkIn,
+        photoPath: it.photoPath,
         isLight: isHeldBack || !isFull && (place ?? 0) >= tunnelCheckInsPerWeek,
         leadsWeek: place == 0,
         about: aboutPerson(it.personId),

@@ -12,6 +12,13 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 /// newest first.
 typedef TunnelLife = ({DateTime? first, List<int> years});
 
+/// All there is about one event, each at its own date; see `TunnelAroundReader`.
+typedef TunnelAround = ({
+  String eventId,
+  String title,
+  List<TunnelCheckInSource> sources,
+});
+
 /// A category, with all the time tracked in it.
 @immutable
 class TunnelCategorySource {
@@ -107,8 +114,12 @@ class TunnelEventSource {
     this.mediaCount = 0,
     this.stars = 0,
     this.novelty,
+    this.intensity,
     this.color,
     this.photoPath,
+    this.report,
+    this.isSummaryByAgent = false,
+    this.hasAround = false,
   });
 
   final String id;
@@ -134,6 +145,19 @@ class TunnelEventSource {
   /// How new it was, in the owner's word.
   final EventNovelty? novelty;
 
+  /// How strongly the owner felt it, in their word.
+  final EventIntensity? intensity;
+
+  /// Its report, once the owner has closed it.
+  final TunnelReport? report;
+
+  /// Whether [summary] is the agent's and not the owner's own words.
+  final bool isSummaryByAgent;
+
+  /// Whether there is anything around it to go to: a report, a recording, a note or
+  /// a photo.
+  final bool hasAround;
+
   /// The event's cover photo on this device.
   final String? photoPath;
 }
@@ -149,6 +173,7 @@ class TunnelCheckInSource {
     this.sentiment,
     this.mark = TunnelMark.none,
     this.staysLight = false,
+    this.photoPath,
   });
 
   final String id;
@@ -156,6 +181,9 @@ class TunnelCheckInSource {
   /// The day it is about, whenever it was said.
   final DateTime at;
   final TunnelCheckIn checkIn;
+
+  /// The photo it is, on this device.
+  final String? photoPath;
 
   /// The person it is about, whose line it sits beside.
   final String? personId;
@@ -188,6 +216,7 @@ class TunnelCheckInSource {
       sentiment: sentiment,
       mark: mark,
       staysLight: staysLight,
+      photoPath: photoPath,
     );
   }
 }

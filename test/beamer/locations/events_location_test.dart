@@ -2,6 +2,7 @@ import 'package:beamer/beamer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/beamer/locations/events_location.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
+import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +31,8 @@ void main() {
         '/events',
         '/events/:eventId',
         '/events/:eventId/entries/:entryId',
+        '/events/:eventId/report/:reportId',
+        '/events/:eventId/report/:reportId/entries/:entryId',
       ]);
     });
 
@@ -65,6 +68,27 @@ void main() {
       expect(entry.linkedFromId, eventId);
       expect(entry.route, '/events/$eventId/entries/$entryId');
       expect(pages[2].popToNamed, '/events/$eventId');
+    });
+
+    test('stacks a report over its event, and an entry a sentence rests on '
+        'over the report', () {
+      const eventId = '11111111-1111-4111-8111-111111111111';
+      const eventReportId = '33333333-3333-4333-8333-333333333333';
+      const entryId = '22222222-2222-4222-8222-222222222222';
+      const route = '/events/$eventId/report/$eventReportId';
+
+      final pages = pagesFor(route);
+      expect(pages, hasLength(3));
+      final report = pages.last.child as EventReportPage;
+      expect((report.eventId, report.documentId), (eventId, eventReportId));
+      expect(pages.last.popToNamed, '/events/$eventId');
+
+      final deeper = pagesFor('$route/entries/$entryId');
+      expect(deeper, hasLength(4));
+      final entry = deeper.last.child as EntryDetailsPage;
+      expect((entry.itemId, entry.linkedFromId), (entryId, eventId));
+      expect(entry.route, '$route/entries/$entryId');
+      expect(deeper.last.popToNamed, route);
     });
 
     test('ignores a non-uuid entry id (event page on top)', () {

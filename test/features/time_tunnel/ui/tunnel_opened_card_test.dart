@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
@@ -12,6 +13,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/test_app.dart';
 import '../../../test_utils/screenshot_harness.dart';
 
@@ -25,6 +27,8 @@ TunnelPlacedMoment _placed({
   bool isSummary = false,
   TunnelCurrentKind? summaryKind,
   TunnelCheckIn? checkIn,
+  TunnelReport? report,
+  bool isBodyByAgent = false,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: 'seals',
@@ -38,6 +42,8 @@ TunnelPlacedMoment _placed({
     isSummary: isSummary,
     summaryKind: summaryKind,
     checkIn: checkIn,
+    report: report,
+    isBodyByAgent: isBodyByAgent,
   ),
   tau: 6,
   anchor: Offset.zero,
@@ -167,6 +173,128 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await open(tester, _placed(), about: about);
     expect(find.text('Pebble'), findsNothing);
+  });
+
+  testWidgets('leads to everything around an event', (tester) async {
+    const around = TunnelFilter(TunnelFilterKind.event, 'seals');
+    final asked = <TunnelFilter>[];
+    await open(
+      tester,
+      _placed(),
+      about: const [(filter: around, name: 'The far shelf', color: null)],
+      onFilter: asked.add,
+    );
+    await tester.tap(find.text('Everything around it'));
+    expect(asked, [around]);
+  });
+
+  testWidgets('shows the report before what the agent wrote', (tester) async {
+    await open(
+      tester,
+      _placed(
+        isBodyByAgent: true,
+        report: (
+          document: taskDocumentEntry(
+            title: 'Not confirmed yet',
+            clock: const {'a': 1},
+            // Changed since: what shows is the text that was confirmed.
+            current: taskDocumentRef(2, id: 'now'),
+            closings: [
+              TaskDocumentClosing(
+                versionId: 'then',
+                title: 'What the light did',
+                closedAt: DateTime(2026, 11, 6),
+              ),
+            ],
+          ),
+          title: 'What the light did',
+          text: 'The light came up behind the seals.',
+        ),
+      ),
+    );
+    final inOrder = [
+      'Report · Closed on Nov 6, 2026',
+      'What the light did',
+      'The light came up behind the seals.',
+      'Written by the agent',
+      'Four hours at the far shelf from first light.',
+    ];
+    final tops = [
+      for (final text in inOrder)
+        tester
+            .getTopLeft(find.textContaining(text, findRichText: true).first)
+            .dy,
+    ];
+    expect(tops, [...tops]..sort());
+    // The report has the room: of the agent's text the first lines show.
+    expect(
+      tester
+          .widget<Text>(
+            find.text('Four hours at the far shelf from first light.'),
+          )
+          .maxLines,
+      2,
+    );
+  });
+
+  testWidgets('a report with the title of its event does not repeat it', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      _placed(
+        report: (
+          document: taskDocumentEntry(
+            title: 'The far shelf at sunrise',
+            clock: const {'a': 1},
+            closings: [
+              TaskDocumentClosing(
+                versionId: 'then',
+                title: 'What the light did',
+                closedAt: DateTime(2026, 11, 6),
+              ),
+            ],
+          ),
+          title: 'The far shelf at sunrise',
+          text: 'The light came up behind the seals.',
+        ),
+      ),
+    );
+    expect(find.text('The far shelf at sunrise'), findsOneWidget);
+  });
+
+  testWidgets('what the owner wrote is not said to be by the agent', (
+    tester,
+  ) async {
+    await open(tester, _placed());
+    expect(find.text('Written by the agent'), findsNothing);
+  });
+
+  testWidgets('a report in the tunnel of its event shows its text and leads to '
+      'it', (tester) async {
+    var gone = 0;
+    await open(
+      tester,
+      _placed(
+        checkIn: const TunnelCheckIn(
+          kind: TunnelCheckInKind.report,
+          name: 'The far shelf',
+          path: '/events/seals/report/later',
+          summary: 'A year on',
+          ownWords: 'It meant more than I knew.',
+          canMark: false,
+        ),
+      ),
+      onGo: () => gone++,
+    );
+    expect(find.text('A year on'), findsOneWidget);
+    expect(
+      find.textContaining('It meant more than I knew.', findRichText: true),
+      findsOneWidget,
+    );
+    expect(_mattered, findsNothing);
+    await tester.tap(find.text('Open the report'));
+    expect(gone, 1);
   });
 
   testWidgets('of a person leads on to the next time with them, and has '
@@ -323,6 +451,9 @@ void main() {
       (TunnelCheckInKind.goal, 'Open check-in', true),
       (TunnelCheckInKind.person, 'Open check-in', true),
       (TunnelCheckInKind.day, 'Open day', false),
+      (TunnelCheckInKind.recording, 'Open entry', false),
+      (TunnelCheckInKind.note, 'Open entry', false),
+      (TunnelCheckInKind.photo, 'Open entry', false),
     ]) {
       var gone = 0;
       await open(

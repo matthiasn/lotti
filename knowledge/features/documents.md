@@ -5,7 +5,7 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-12-21T12:45:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-24T03:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: skill-sheet
@@ -229,6 +229,10 @@ the document's text at once, with no confirmation: every earlier version is
 kept, and going back is one action. The user can also edit by hand, and
 copies the markdown out.
 
+An event holds a document too, its [report](events.md#the-report). It is the
+same entity behind the same repository; what is said below of a task's agent,
+its chat and the writing skills does not reach it.
+
 ## Entities
 
 Both are `JournalEntity` variants
@@ -258,7 +262,9 @@ flowchart LR
   `current`, a `TaskDocumentVersionRef` naming the version it shows (null
   until the first one). The ref repeats the version's `number` and
   `createdAt` so the merge never has to read version rows. The document is
-  linked to exactly one task. Its `description`, a
+  linked to exactly one task or event. A report's `closings` name each version
+  the user confirmed, under what title, and when; it is closed (`isClosed`) while it shows one of
+  them ([ADR 0217](../../docs/adr/0217-an-event-has-one-closed-report.md)). Its `description`, a
   `TaskDocumentDescription`, holds the one-liner and summary of a version
   the user wrote by hand, with that version's id: it is said after the
   version is stored, and a version row never changes
@@ -274,7 +280,10 @@ flowchart LR
   the `sources` the call read besides the task (`DocumentSource` names). A
   version written over it keeps the `skillId` and drops the rest
   (ADR 0185, ADR 0188); a restore repeats the older text, so it also
-  repeats that version's `summary` and `oneLiner`.
+  repeats that version's `summary` and `oneLiner`. One that gave the document
+  another `title` carries it. A report's version also carries its `passages`,
+  the sentences the agent wrote and the entries each rests on, and the
+  `sourceIds` of every entry the agent read for it.
 - **A document's versions are an indexed lookup.**
   [`toDbEntity`](../../lib/database/conversions.dart) writes a version's
   `documentId` into the `subtype` column (the goal snapshot precedent), and
@@ -324,8 +333,17 @@ recorded as such.
 - **`describe`** records a version's one-liner and summary on the document
   row, through `writeOnStored`, only while the document still shows that
   version. **`taskIdOf`** names the live task that links to a document.
+- **`createReport`** gives an event its one report. The id comes from the event's,
+  so two devices that write it make the same one; after a deletion the next id in
+  the row is taken, on every device alike.
+- **`close`** adds a closing for the version the report shows. It is
+  refused as `stale` when the report shows another one by now, and changes nothing
+  on one that is closed. The agent's `writeVersion` on a report that was ever closed
+  is `stale`, unless it names the report's `closing` (`overClosing`), as the user's
+  own request to add something does: that of the version it shows, or else the last.
 - **`rename`** is built on the stored row, so a version written meanwhile
-  is kept.
+  is kept. On a report that was closed it writes a version with the new title instead,
+  as its history has to hold every change.
 - **`delete`** deletes the document and every version of it, like the pull
   request feature deletes an entry's summaries: nothing reaches a version
   once its document is gone.
@@ -583,7 +601,7 @@ without a user-facing conflict, like the pull request pair already is, by
   device. The other version keeps its row and stays in history.
 - **The title and the rest of the row** come from the later edit by
   `meta.updatedAt`, ties broken by `concurrentContentKey`: the row's JSON
-  without the clock, the deletion, `current` and the `description`. Never by the clock: the
+  without the clock, the deletion, `current`, the `description` and the `closings`. Never by the clock: the
   merged row carries the joined clock, so a clock tie-break compared a key
   neither version had, and three devices receiving the same versions in
   different orders kept different titles under one clock.
@@ -592,6 +610,8 @@ without a user-facing conflict, like the pull request pair already is, by
   when it names another version. `describe` does not move `updatedAt`, so a
   rename made on one device while another was describing its edit keeps
   both the new title and the line.
+- **Every closing of either side stays**, in the order of their times, whatever
+  version the merged row shows. Of two for one version the earlier one does.
 - **A deletion on either side survives**, at the earlier time. Against a
   purge's tombstone the deletion wins under the joined clock, as for pull
   requests.
@@ -686,7 +706,7 @@ A device on an older build skips both variants as undeserializable.
   [`TaskDocumentEditor`](../../lib/features/documents/ui/task_document_editor.dart),
   a modal with the title and a plain markdown text box. It opens on the
   current version, read again rather than taken from the row. Save writes
-  only what changed: a new title renames, new text is `writeVersion` over
+  only what changed: a new title alone renames, new text is `writeVersion` over
   the version it opened on, by the user. A `stale` result keeps the modal
   open with the typed text and says the document changed meanwhile; the
   form then takes the version that landed as its base, so saving again is
@@ -755,9 +775,14 @@ A device on an older build skips both variants as undeserializable.
   the document with its versions and leaves the page.
 - **History.**
   [`TaskDocumentHistory`](../../lib/features/documents/ui/task_document_history.dart)
-  lists the versions newest first, each row titled with its number and age
-  ("v2 · 2 h ago") over who wrote it, the agent's under its spark, the
-  current one marked by a "Current" pill, a chevron last on every row that
+  is the document's audit trail. It lists the versions newest first, each row
+  titled with its number and what it did ("v2 · 1 paragraph added"), over who
+  wrote it and exactly when, the agent's under its spark. What it did comes from
+  comparing it with the version it was written over
+  ([`documentTrail`](../../lib/features/documents/state/document_trail.dart)):
+  the first version, a new title, one brought back, sentences confirmed,
+  recordings taken in, or paragraphs added, removed and rewritten. The one on
+  show is marked "Current" and each one the user confirmed "Closed", a chevron last on every row that
   opens — a first version that is still the current one does not: there
   is nothing to restore or compare. Opening one shows its text in the same
   sheet, in place of the list, under its version line, both on one edge —
@@ -1128,7 +1153,7 @@ flowchart TD
 
 ## Invariants
 
-- A document belongs to exactly one task.
+- A document belongs to exactly one task or event.
 - A version is never edited after it is written. What is said of a
   hand-written version afterwards is stored on its document, and counts
   only for the version it names.

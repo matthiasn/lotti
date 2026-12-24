@@ -6670,6 +6670,80 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String documentHistoryAddedSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count poster',
+      one: '1 post',
+    );
+    return 'Tilføjet fra $_temp0';
+  }
+
+  @override
+  String get documentHistoryClosed => 'Afsluttet';
+
+  @override
+  String documentHistoryConfirmed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sætninger bekræftet',
+      one: '1 sætning bekræftet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentHistoryFirst => 'Første version';
+
+  @override
+  String documentHistoryParagraphsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count afsnit tilføjet',
+      one: '1 afsnit tilføjet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryParagraphsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count afsnit fjernet',
+      one: '1 afsnit fjernet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryParagraphsRewritten(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count afsnit omskrevet',
+      one: '1 afsnit omskrevet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryRenamed(String title) {
+    return 'Omdøbt til “$title”';
+  }
+
+  @override
+  String documentHistoryRestored(int number) {
+    return 'Tilbage til v$number';
+  }
+
+  @override
+  String get documentHistoryUnchanged => 'Ingen ændringer';
+
+  @override
   String get documentProposalChooseModel => 'Vælg en model';
 
   @override
@@ -7079,6 +7153,159 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventNameLabel => 'Begivenhed:';
 
   @override
+  String get eventReportAdd => 'Tilføj';
+
+  @override
+  String get eventReportAdding => 'Føjes til rapporten…';
+
+  @override
+  String get eventReportChange => 'Ret';
+
+  @override
+  String get eventReportChanged =>
+      'Rapporten er ændret i mellemtiden. Prøv igen.';
+
+  @override
+  String get eventReportClose => 'Afslut rapporten';
+
+  @override
+  String eventReportClosedOn(String date) {
+    return 'Afsluttet $date';
+  }
+
+  @override
+  String eventReportClosedOnChanged(String date) {
+    return 'Afsluttet $date, ændret siden';
+  }
+
+  @override
+  String get eventReportCloseHint =>
+      'Du siger, at rapporten er færdig. Du kan stadig ændre den senere: Hver ændring bliver i historikken, og så bekræfter du den igen.';
+
+  @override
+  String get eventReportConfirmClose => 'Bekræft og afslut';
+
+  @override
+  String get eventReportConfirmedByYou => 'Du har sagt, at det passer.';
+
+  @override
+  String get eventReportDeleteMessage =>
+      'Rapporten og dens historik fjernes på alle enheder. Dine optagelser bliver.';
+
+  @override
+  String get eventReportDeleteTitle => 'Slet denne rapport?';
+
+  @override
+  String get eventReportDraft => 'Kladde';
+
+  @override
+  String get eventReportEdit => 'Rediger rapporten';
+
+  @override
+  String get eventReportFailed => 'Det virkede ikke. Prøv igen.';
+
+  @override
+  String get eventReportFromEvent => 'Selve begivenheden';
+
+  @override
+  String get eventReportGone => 'Denne rapport er slettet.';
+
+  @override
+  String get eventReportKeep => 'Behold';
+
+  @override
+  String get eventReportNoModel =>
+      'Der er ikke sat en AI-model op for denne begivenheds kategori. Du kan skrive det selv.';
+
+  @override
+  String get eventReportNoSource => 'Det står ikke i noget, du har optaget.';
+
+  @override
+  String get eventReportNothingNew => 'Der er intet nyt at skrive ud fra.';
+
+  @override
+  String get eventReportNothingYet =>
+      'Optag et talememo om det, så kan rapporten skrives ud fra det.';
+
+  @override
+  String get eventReportOffer =>
+      'Få det, du har optaget, skrevet som en rapport med dine egne ord.';
+
+  @override
+  String eventReportPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count poster er ikke med endnu.',
+      one: '1 post er ikke med endnu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventReportRemove => 'Fjern';
+
+  @override
+  String get eventReportSentenceTitle => 'Hvor det kommer fra';
+
+  @override
+  String get eventReportShowClosed => 'Læs den afsluttede version';
+
+  @override
+  String get eventReportSourceGone => 'Findes ikke længere';
+
+  @override
+  String get eventReportTapSentence =>
+      'Tryk på en sætning for at se, hvor den kommer fra.';
+
+  @override
+  String get eventReportTitle => 'Rapport';
+
+  @override
+  String eventReportToCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sætninger at tjekke',
+      one: '1 sætning at tjekke',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventReportUnsourced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count sætninger kommer ikke fra noget, du har optaget. Tryk på en for at beholde, ændre eller fjerne den.',
+      one: '1 sætning kommer ikke fra noget, du har optaget. Tryk på den for at beholde, ændre eller fjerne den.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventReportWithheld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count private poster holdes ude, fordi rapporten ikke er privat.',
+      one: '1 privat post holdes ude, fordi rapporten ikke er privat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventReportWrite => 'Skriv rapporten';
+
+  @override
+  String get eventReportWriteByHand => 'Skriv det selv';
+
+  @override
+  String get eventReportWriting => 'Rapporten skrives…';
+
+  @override
   String get eventsAddCoverPhoto => 'Tilføj forsidefoto';
 
   @override
@@ -7097,6 +7324,18 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get eventsFilterTooltip => 'Filtrer begivenheder';
+
+  @override
+  String get eventsIntensityClear => 'Tydeligt';
+
+  @override
+  String get eventsIntensityDeep => 'Dybt';
+
+  @override
+  String get eventsIntensityLight => 'Let';
+
+  @override
+  String get eventsIntensityQuestion => 'Hvor stærkt mærkede du det?';
 
   @override
   String get eventsLanguageLabel => 'Sprog';
@@ -19437,6 +19676,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timelineTranscriptMissing => 'Ikke transskriberet';
 
   @override
+  String timeTunnelAround(String title) {
+    return 'Omkring $title';
+  }
+
+  @override
   String get timeTunnelBackToToday => 'Tilbage til i dag';
 
   @override
@@ -19451,6 +19695,9 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get timeTunnelEmpty =>
       'Dette år er stadig åbent, mørkt rum. Begivenheder, du gemmer, tid, du bruger på et projekt, og check-ins med mennesker får det til at lyse.';
+
+  @override
+  String get timeTunnelEventAround => 'Alt omkring det';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -19529,6 +19776,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelOpenProject => 'Åbn projekt';
 
   @override
+  String get timeTunnelOpenReport => 'Åbn rapporten';
+
+  @override
   String get timeTunnelOurTime => 'Vores tid';
 
   @override
@@ -19549,6 +19799,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelRemoveQuote => 'Fjern citatet';
+
+  @override
+  String get timeTunnelReport => 'Rapport';
 
   @override
   String get timeTunnelShowDay => 'Vis dagen';

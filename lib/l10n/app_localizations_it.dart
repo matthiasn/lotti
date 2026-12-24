@@ -6766,6 +6766,80 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String documentHistoryAddedSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voci',
+      one: '1 voce',
+    );
+    return 'Aggiunto da $_temp0';
+  }
+
+  @override
+  String get documentHistoryClosed => 'Chiuso';
+
+  @override
+  String documentHistoryConfirmed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frasi confermate',
+      one: '1 frase confermata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentHistoryFirst => 'Prima versione';
+
+  @override
+  String documentHistoryParagraphsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paragrafi aggiunti',
+      one: '1 paragrafo aggiunto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryParagraphsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paragrafi rimossi',
+      one: '1 paragrafo rimosso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryParagraphsRewritten(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paragrafi riscritti',
+      one: '1 paragrafo riscritto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryRenamed(String title) {
+    return 'Rinominato in “$title”';
+  }
+
+  @override
+  String documentHistoryRestored(int number) {
+    return 'Di nuovo v$number';
+  }
+
+  @override
+  String get documentHistoryUnchanged => 'Nessuna modifica';
+
+  @override
   String get documentProposalChooseModel => 'Scegli un modello';
 
   @override
@@ -7175,6 +7249,159 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventNameLabel => 'Evento:';
 
   @override
+  String get eventReportAdd => 'Aggiungi';
+
+  @override
+  String get eventReportAdding => 'Lo aggiungo al resoconto…';
+
+  @override
+  String get eventReportChange => 'Modifica';
+
+  @override
+  String get eventReportChanged =>
+      'Il resoconto è cambiato nel frattempo. Riprova.';
+
+  @override
+  String get eventReportClose => 'Chiudi il resoconto';
+
+  @override
+  String eventReportClosedOn(String date) {
+    return 'Chiuso il $date';
+  }
+
+  @override
+  String eventReportClosedOnChanged(String date) {
+    return 'Chiuso il $date, modificato da allora';
+  }
+
+  @override
+  String get eventReportCloseHint =>
+      'Così dici che il resoconto è definitivo. Puoi ancora modificarlo in seguito: ogni modifica resta nella cronologia e lo confermi di nuovo.';
+
+  @override
+  String get eventReportConfirmClose => 'Conferma e chiudi';
+
+  @override
+  String get eventReportConfirmedByYou => 'Hai detto che è così.';
+
+  @override
+  String get eventReportDeleteMessage =>
+      'Il resoconto e la sua cronologia vengono rimossi su tutti i dispositivi. Le tue registrazioni restano.';
+
+  @override
+  String get eventReportDeleteTitle => 'Eliminare questo resoconto?';
+
+  @override
+  String get eventReportDraft => 'Bozza';
+
+  @override
+  String get eventReportEdit => 'Modifica il resoconto';
+
+  @override
+  String get eventReportFailed => 'Non ha funzionato. Riprova.';
+
+  @override
+  String get eventReportFromEvent => 'L’evento stesso';
+
+  @override
+  String get eventReportGone => 'Questo resoconto è stato eliminato.';
+
+  @override
+  String get eventReportKeep => 'Tieni';
+
+  @override
+  String get eventReportNoModel =>
+      'Nessun modello di IA è configurato per la categoria di questo evento. Puoi scriverlo tu.';
+
+  @override
+  String get eventReportNoSource => 'Nulla di ciò che hai registrato lo dice.';
+
+  @override
+  String get eventReportNothingNew => 'Non c’è nulla di nuovo da cui scrivere.';
+
+  @override
+  String get eventReportNothingYet =>
+      'Registra un memo vocale su questo e il resoconto potrà essere scritto da lì.';
+
+  @override
+  String get eventReportOffer =>
+      'Trasforma quello che hai registrato in un resoconto, con le tue parole.';
+
+  @override
+  String eventReportPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voci non sono ancora qui.',
+      one: '1 voce non è ancora qui.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventReportRemove => 'Rimuovi';
+
+  @override
+  String get eventReportSentenceTitle => 'Da dove viene';
+
+  @override
+  String get eventReportShowClosed => 'Leggi la versione chiusa';
+
+  @override
+  String get eventReportSourceGone => 'Non esiste più';
+
+  @override
+  String get eventReportTapSentence =>
+      'Tocca una frase per vedere da dove viene.';
+
+  @override
+  String get eventReportTitle => 'Resoconto';
+
+  @override
+  String eventReportToCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frasi da controllare',
+      one: '1 frase da controllare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventReportUnsourced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count frasi non vengono da nulla che hai registrato. Toccane una per tenerla, modificarla o rimuoverla.',
+      one: '1 frase non viene da nulla che hai registrato. Toccala per tenerla, modificarla o rimuoverla.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventReportWithheld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count voci private restano fuori, perché il resoconto non è privato.',
+      one: '1 voce privata resta fuori, perché il resoconto non è privato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventReportWrite => 'Scrivi il resoconto';
+
+  @override
+  String get eventReportWriteByHand => 'Scrivilo tu';
+
+  @override
+  String get eventReportWriting => 'Scrivo il resoconto…';
+
+  @override
   String get eventsAddCoverPhoto => 'Aggiungi foto di copertina';
 
   @override
@@ -7193,6 +7420,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get eventsFilterTooltip => 'Filtra eventi';
+
+  @override
+  String get eventsIntensityClear => 'Chiaramente';
+
+  @override
+  String get eventsIntensityDeep => 'Profondamente';
+
+  @override
+  String get eventsIntensityLight => 'Leggermente';
+
+  @override
+  String get eventsIntensityQuestion => 'Quanto forte l’hai sentito?';
 
   @override
   String get eventsLanguageLabel => 'Lingua';
@@ -19679,6 +19918,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get timelineTranscriptMissing => 'Non trascritto';
 
   @override
+  String timeTunnelAround(String title) {
+    return 'Intorno a $title';
+  }
+
+  @override
   String get timeTunnelBackToToday => 'Torna a oggi';
 
   @override
@@ -19694,6 +19938,9 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get timeTunnelEmpty =>
       'Quest’anno è ancora spazio buio e aperto. Gli eventi che registri, il tempo che dedichi a un progetto e i check-in con le persone lo illumineranno.';
+
+  @override
+  String get timeTunnelEventAround => 'Tutto quello che c’è intorno';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -19773,6 +20020,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get timeTunnelOpenProject => 'Apri progetto';
 
   @override
+  String get timeTunnelOpenReport => 'Apri il resoconto';
+
+  @override
   String get timeTunnelOurTime => 'Il nostro tempo';
 
   @override
@@ -19793,6 +20043,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get timeTunnelRemoveQuote => 'Rimuovi la citazione';
+
+  @override
+  String get timeTunnelReport => 'Resoconto';
 
   @override
   String get timeTunnelShowDay => 'Mostra il giorno';

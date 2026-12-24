@@ -61,6 +61,17 @@ void main() {
     expect(asked, ['all', pebble]);
   });
 
+  testWidgets('what is around an event says which', (tester) async {
+    await pump(tester, const [
+      (
+        filter: TunnelFilter(TunnelFilterKind.event, 'liftoff'),
+        name: 'Liftoff',
+      ),
+    ]);
+    expect(find.text('Around Liftoff'), findsOneWidget);
+    expect(find.byIcon(LottiIcons.calendar), findsOneWidget);
+  });
+
   testWidgets('every step before leads back to it', (tester) async {
     await pump(tester, const [
       (filter: pebble, name: 'Pebble'),

@@ -66,6 +66,7 @@ class EventDetailView extends StatelessWidget {
     this.onUnlinkTimelineEntry,
     this.onOpenTask,
     this.aiSummaryCard,
+    this.report,
     this.bottomBar,
     super.key,
   });
@@ -141,6 +142,10 @@ class EventDetailView extends StatelessWidget {
   /// living recap). When provided it replaces the passive [EventDetailData.summary]
   /// card; when null the view falls back to the passive summary.
   final Widget? aiSummaryCard;
+
+  /// The report on the event, the user's own word on it, above what the
+  /// agent made of it. Null for an event that is not over.
+  final Widget? report;
 
   /// The sticky action bar for the bottom edge — the page docks the shared
   /// `EntryActionBar` here (add a linked task, record, the Add sheet). It sits
@@ -276,6 +281,7 @@ class EventDetailView extends StatelessWidget {
         EventNoveltyQuestion(onAnswer: answer),
         SizedBox(height: context.designTokens.spacing.step4),
       ],
+      ?report,
       if (aiSummaryCard != null)
         aiSummaryCard!
       else if (data.summary != null)

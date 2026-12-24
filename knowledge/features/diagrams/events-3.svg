@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 644 952" width="644" height="952" role="img" aria-labelledby="events-3-title events-3-desc" data-source-hash="e7c06845e9c264fd">
-<title id="events-3-title">What a photo shows</title>
-<desc id="events-3-desc">Flowchart covering Photo added to the event, Automatic image analysis, frameImageAnalysis, Task-context skill, Plain image skill, Plain image skill and more.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 536" width="704" height="536" role="img" aria-labelledby="events-3-title events-3-desc" data-source-hash="0e59ee595f945a14">
+<title id="events-3-title">The report</title>
+<desc id="events-3-desc">State machine covering Draft, Closed, Changed.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,31 +83,28 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="644" height="952" rx="10"/>
-<path class="edge" d="M346,64 L346,108" marker-end="url(#ah)"/>
-<path class="edge" d="M346,164 L346,208" marker-end="url(#ah)"/>
-<path class="edge" d="M293,252 L293,264 Q293,272 285,272 L150,272 Q142,272 142,280 L142,360" marker-end="url(#ah)"/>
-<path class="edge" d="M346,252 L346,360" marker-end="url(#ah)"/>
-<path class="edge" d="M399,252 L399,264 Q399,272 407,272 L536,272 Q544,272 544,280 L544,360" marker-end="url(#ah)"/>
-<path class="edge" d="M346,416 L346,460" marker-end="url(#ah)"/>
-<path class="edge" d="M315,516 L315,568" marker-end="url(#ah)"/>
-<path class="edge" d="M377,516 L377,528 Q377,536 385,536 L489,536 Q497,536 497,544 L497,560" marker-end="url(#ah)"/>
-<path class="edge" d="M315,608 L315,724" marker-end="url(#ah)"/>
-<path class="edge" d="M315,780 L315,888" marker-end="url(#ah)"/>
-<rect class="mask" x="24" y="296" width="112" height="20" rx="3"/><text class="label" x="80" y="309.2" text-anchor="middle">subject is a task</text>
-<rect class="mask" x="216" y="296" width="124" height="20" rx="3"/><text class="label" x="278" y="309.2" text-anchor="middle">subject is an event</text>
-<rect class="mask" x="446" y="296" width="92" height="20" rx="3"/><text class="label" x="492" y="309.2" text-anchor="middle">anything else</text>
-<rect class="mask" x="221" y="660" width="88" height="20" rx="3"/><text class="label" x="265" y="673.2" text-anchor="middle">tap the photo</text>
-<rect class="mask" x="233" y="824" width="76" height="20" rx="3"/><text class="label" x="271" y="837.2" text-anchor="middle">Open photo</text>
-<rect class="node" x="240" y="24" width="212" height="40" rx="6"/><text class="name" x="346" y="47.8" text-anchor="middle">Photo added to the event</text>
-<rect class="node" x="236" y="108" width="220" height="56" rx="6"/><text class="name" x="346" y="131.8" text-anchor="middle">Automatic image analysis</text><text class="sub" x="346" y="148.7" text-anchor="middle">subject = event</text>
-<path class="node focal" d="M260,208 L432,208 L452,230 L432,252 L260,252 L240,230 z"/><text class="name mono" style="font-size:13px" x="346" y="233.8" text-anchor="middle">frameImageAnalysis</text>
-<rect class="node" x="60" y="360" width="164" height="56" rx="6"/><text class="name" x="142" y="383.8" text-anchor="middle">Task-context skill</text><text class="sub" x="142" y="400.7" text-anchor="middle">+ task JSON</text>
-<rect class="node" x="248" y="360" width="196" height="56" rx="6"/><text class="name" x="346" y="383.8" text-anchor="middle">Plain image skill</text><text class="sub" x="346" y="400.7" text-anchor="middle">+ Event Context + language</text>
-<rect class="node" x="468" y="360" width="152" height="40" rx="6"/><text class="name" x="544" y="383.8" text-anchor="middle">Plain image skill</text>
-<rect class="node" x="252" y="460" width="188" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="346" y="483.8" text-anchor="middle">AiResponseEntry</text><text class="sub" x="346" y="500.7" text-anchor="middle">oneLiner · tldr · response</text>
-<rect class="node" x="239" y="568" width="152" height="40" rx="6"/><text class="name" x="315" y="591.8" text-anchor="middle">Timeline caption</text>
-<rect class="node" x="415" y="560" width="164" height="56" rx="6"/><text class="name" x="497" y="583.8" text-anchor="middle">Event agent wake</text><text class="sub" x="497" y="600.7" text-anchor="middle">photo digest</text>
-<rect class="node" x="217" y="724" width="196" height="56" rx="6"/><text class="name" x="315" y="747.8" text-anchor="middle">What the photo shows</text><text class="sub" x="315" y="764.7" text-anchor="middle">the whole analysis</text>
-<rect class="node" x="183" y="888" width="264" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="315" y="911.8" text-anchor="middle">events/:eventId/entries/:id</text>
+<rect class="bg" x="0" y="0" width="704" height="536" rx="10"/>
+<path class="edge" d="M220,40 L220,164" marker-end="url(#ah)"/>
+<path class="edge" d="M184,177.3 L172.7,177.3 Q166,177.3 166,184 L166,184 Q166,190.7 172.7,190.7 L184,190.7" marker-end="url(#ah)"/>
+<path class="edge" d="M232,204 L232,216 Q232,224 240,224 L307,224 Q315,224 315,232 L315,312 Q315,320 323,320 L429,320 Q437,320 437,328 L437,344" marker-end="url(#ah)"/>
+<path class="edge" d="M458,344 L458,323 Q458,320 461,320 L461,320 Q464,320 464,317 L464,204" marker-end="url(#ah)"/>
+<path class="edge" d="M440,177.3 L428.7,177.3 Q422,177.3 422,184 L422,184 Q422,190.7 428.7,190.7 L440,190.7" marker-end="url(#ah)"/>
+<path class="edge" d="M488,204 L488,219.5 Q488,224 483.5,224 L483.5,224 Q479,224 479,228.5 L479,344" marker-end="url(#ah)"/>
+<path class="edge" d="M208,204 L208,216 Q208,224 200,224 L156,224 Q148,224 148,232 L148,460 Q148,468 156,468 L445,468 Q453,468 453,476 L453,492" marker-end="url(#ah)"/>
+<path class="edge" d="M458,384 L458,492" marker-end="url(#ah)"/>
+<path class="edge" d="M512,204 L512,216 Q512,224 520,224 L606,224 Q614,224 614,232 L614,460 Q614,468 606,468 L471,468 Q463,468 463,476 L463,492" marker-end="url(#ah)"/>
+<rect class="mask" x="54" y="84" width="160" height="36" rx="3"/><text class="label" x="134" y="97.2" text-anchor="middle">Write the report, or Write</text><text class="label" x="134" y="113.2" text-anchor="middle">it yourself</text>
+<rect class="mask" x="24" y="166" width="136" height="36" rx="3"/><text class="label" x="92" y="179.2" text-anchor="middle">edited, or later</text><text class="label" x="92" y="195.2" text-anchor="middle">recordings worked in</text>
+<rect class="mask" x="169" y="264" width="140" height="20" rx="3"/><text class="label" x="239" y="277.2" text-anchor="middle">confirmed by the user</text>
+<rect class="mask" x="330" y="248" width="128" height="52" rx="3"/><text class="label" x="394" y="261.2" text-anchor="middle">edited, or later</text><text class="label" x="394" y="277.2" text-anchor="middle">recordings added on</text><text class="label" x="394" y="293.2" text-anchor="middle">request</text>
+<rect class="mask" x="280" y="166" width="136" height="36" rx="3"/><text class="label" x="348" y="179.2" text-anchor="middle">edited, or later</text><text class="label" x="348" y="195.2" text-anchor="middle">recordings worked in</text>
+<rect class="mask" x="486" y="264" width="108" height="20" rx="3"/><text class="label" x="540" y="277.2" text-anchor="middle">confirmed again</text>
+<rect class="mask" x="86" y="354" width="56" height="20" rx="3"/><text class="label" x="114" y="367.2" text-anchor="middle">deleted</text>
+<rect class="mask" x="396" y="428" width="56" height="20" rx="3"/><text class="label" x="424" y="441.2" text-anchor="middle">deleted</text>
+<rect class="mask" x="621" y="354" width="56" height="20" rx="3"/><text class="label" x="649" y="367.2" text-anchor="middle">deleted</text>
+<circle class="dot" cx="220" cy="32" r="7"/>
+<rect class="node" x="184" y="164" width="72" height="40" rx="6"/><text class="name" x="220" y="187.8" text-anchor="middle">Draft</text>
+<rect class="node" x="416" y="344" width="84" height="40" rx="6"/><text class="name" x="458" y="367.8" text-anchor="middle">Closed</text>
+<rect class="node" x="440" y="164" width="96" height="40" rx="6"/><text class="name" x="488" y="187.8" text-anchor="middle">Changed</text>
+<circle class="ring" cx="458" cy="502" r="9"/><circle class="dot" cx="458" cy="502" r="5"/>
 </svg>

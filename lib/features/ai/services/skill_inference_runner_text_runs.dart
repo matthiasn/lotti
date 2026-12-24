@@ -80,26 +80,94 @@ extension _SkillTextRuns on SkillInferenceRunner {
       throw StateError('Task $taskId not found for a document summary');
     }
     final skill = documentSummarySkill;
-    final provider = profile.thinkingProvider;
-    final modelId = profile.thinkingModelId;
-    final systemMessage = skill.systemInstructions;
-    final userMessage =
-        '${skill.userInstructions}\n\nTitle: $title\n\n'
-        '<document>\n$markdown\n</document>';
+    final response = await _attributedTextCall(
+      skill: skill,
+      profile: profile,
+      provider: profile.thinkingProvider,
+      modelId: profile.thinkingModelId,
+      model: profile.thinkingModel,
+      source: task,
+      taskId: taskId,
+      userMessage:
+          '${skill.userInstructions}\n\nTitle: $title\n\n'
+          '<document>\n$markdown\n</document>',
+      output: output,
+      // Nobody asked for this call: it follows a save, so it is recorded as
+      // automation's, not as the user's request.
+      automatic: true,
+      errorCode: 'document_summary_failed',
+      errorSummary: 'Describing a hand-written document failed.',
+      subDomain: 'summarizeTaskDocument',
+    );
+    final summary = generatedPromptSummarySection
+        .firstMatch(response)
+        ?.group(1)
+        ?.trim();
+    return (
+      oneLiner: generatedDocumentOneLiner(response),
+      summary: summary == null || summary.isEmpty ? null : summary,
+    );
+  }
 
+  /// See [SkillInferenceRunner.writeEventReport].
+  Future<String> _writeEventReport({
+    required ResolvedProfile profile,
+    required JournalEvent event,
+    required String sources,
+    required AiArtifactReference output,
+  }) {
+    final highEndProvider = profile.thinkingHighEndProvider;
+    final highEndModelId = profile.thinkingHighEndModelId;
+    final hasHighEnd = highEndProvider != null && highEndModelId != null;
+    return _attributedTextCall(
+      skill: eventReportSkill,
+      profile: profile,
+      provider: hasHighEnd ? highEndProvider : profile.thinkingProvider,
+      modelId: hasHighEnd ? highEndModelId : profile.thinkingModelId,
+      model: hasHighEnd ? profile.thinkingHighEndModel : profile.thinkingModel,
+      source: event,
+      taskId: null,
+      userMessage: '${eventReportSkill.userInstructions}\n\n$sources',
+      output: output,
+      automatic: false,
+      errorCode: 'event_report_failed',
+      errorSummary: 'Writing the report on an event failed.',
+      subDomain: 'writeEventReport',
+    );
+  }
+
+  /// One call of [modelId] at [provider] with [skill]'s instructions and [userMessage]:
+  /// its trimmed answer, the usage attributed to [output] and accounted to
+  /// [source], also when the call fails.
+  Future<String> _attributedTextCall({
+    required AiConfigSkill skill,
+    required ResolvedProfile profile,
+    required AiConfigInferenceProvider provider,
+    required String modelId,
+    required AiConfigModel? model,
+    required JournalEntity source,
+    required String? taskId,
+    required String userMessage,
+    required AiArtifactReference output,
+    required bool automatic,
+    required String errorCode,
+    required String errorSummary,
+    required String subDomain,
+  }) async {
+    final systemMessage = skill.systemInstructions;
     final start = DateTime.now();
     final attribution = await _beginAttribution(
       workType: AiWorkType.textGeneration,
-      source: task,
+      source: source,
       output: output,
       skill: skill,
-      // Nobody asked for this call: it follows a save, so it is recorded as
-      // automation's, not as the user's request.
       automationResult: AutomationResult(
         handled: true,
         resolvedProfile: profile,
         skill: skill,
-        skillAssignment: SkillAssignment(skillId: skill.id, automate: true),
+        skillAssignment: automatic
+            ? SkillAssignment(skillId: skill.id, automate: true)
+            : null,
       ),
       taskId: taskId,
     );
@@ -113,9 +181,9 @@ extension _SkillTextRuns on SkillInferenceRunner {
     }) async => _finalizeAttribution(
       await _recordAttributedConsumption(
         attribution: attribution,
-        entryId: task.id,
+        entryId: source.id,
         taskId: taskId,
-        categoryId: task.meta.categoryId,
+        categoryId: source.meta.categoryId,
         skillId: skill.id,
         provider: provider,
         modelId: modelId,
@@ -142,11 +210,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
             provider: provider,
             systemMessage: systemMessage,
             geminiThinkingMode: _thinkingModeForTarget(
-              (
-                provider: provider,
-                modelId: modelId,
-                model: profile.thinkingModel,
-              ),
+              (provider: provider, modelId: modelId, model: model),
               null,
             ),
             impactCollector: impactCollector,
@@ -159,29 +223,21 @@ extension _SkillTextRuns on SkillInferenceRunner {
             await account(
               responseText: '',
               status: AiWorkStatus.failed,
-              errorCode: 'document_summary_failed',
-              errorSummary: 'Describing a hand-written document failed.',
+              errorCode: errorCode,
+              errorSummary: errorSummary,
             );
           } catch (accountingError, accountingStackTrace) {
             _loggingService.error(
               LogDomain.ai,
               accountingError,
               stackTrace: accountingStackTrace,
-              subDomain: 'summarizeTaskDocument.accounting',
+              subDomain: '$subDomain.accounting',
             );
           }
           Error.throwWithStackTrace(error, stackTrace);
         });
     await account(responseText: collected.content, usage: collected.usage);
-    final response = collected.content.trim();
-    final summary = generatedPromptSummarySection
-        .firstMatch(response)
-        ?.group(1)
-        ?.trim();
-    return (
-      oneLiner: generatedDocumentOneLiner(response),
-      summary: summary == null || summary.isEmpty ? null : summary,
-    );
+    return collected.content.trim();
   }
 
   /// The model [skill] writes with: its own where it names one, else

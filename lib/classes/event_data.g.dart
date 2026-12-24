@@ -25,6 +25,11 @@ _EventData _$EventDataFromJson(Map<String, dynamic> json) => _EventData(
     json['novelty'],
     unknownValue: JsonKey.nullForUndefinedEnumValue,
   ),
+  intensity: $enumDecodeNullable(
+    _$EventIntensityEnumMap,
+    json['intensity'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
+  ),
 );
 
 Map<String, dynamic> _$EventDataToJson(_EventData instance) =>
@@ -37,6 +42,7 @@ Map<String, dynamic> _$EventDataToJson(_EventData instance) =>
       'languageCode': instance.languageCode,
       'languageSource': _$ChangeSourceEnumMap[instance.languageSource]!,
       'novelty': ?_$EventNoveltyEnumMap[instance.novelty],
+      'intensity': ?_$EventIntensityEnumMap[instance.intensity],
     };
 
 const _$EventStatusEnumMap = {
@@ -59,4 +65,10 @@ const _$EventNoveltyEnumMap = {
   EventNovelty.routine: 'routine',
   EventNovelty.different: 'different',
   EventNovelty.firstTime: 'firstTime',
+};
+
+const _$EventIntensityEnumMap = {
+  EventIntensity.light: 'light',
+  EventIntensity.clear: 'clear',
+  EventIntensity.deep: 'deep',
 };

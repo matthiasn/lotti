@@ -55,6 +55,14 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   so and offers **Edit category** — nothing runs until that changes.
   While anything on the event is being analysed or transcribed, the bar at
   the bottom shows the same AI running animation as a task's.
+- **Has one report, which the user closes.** Once an event has happened, its page
+  offers to write up what was recorded there, in the user's own voice, or they
+  write it themselves. A tap on a sentence shows the recordings it comes from; one
+  that comes from nothing is underlined until it is kept, changed or removed. What
+  is said into the report's record button is worked in. *Confirm and close* makes
+  it final, and asks how new the event was and how strongly it was felt. A closed
+  report can still be edited, and what was recorded later can be added; the user
+  then confirms it again. Its history always leads back to what they confirmed.
 - **Describes a photo for what it shows.** A photo added to an event is
   analysed in the light of the event — its title, time and note — never as
   if it belonged to a task, and a tap on it in the timeline opens the whole
@@ -100,6 +108,8 @@ infrastructure without inheriting task behaviour.
 
 ```text
 lib/features/events/
+├── logic/      a report's draft: numbered sources in, sentences with sources out
+├── service/    writes the report
 ├── state/
 └── ui/{model,pages,widgets}
 ```

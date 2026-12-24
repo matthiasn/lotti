@@ -52,6 +52,9 @@ int compareTaskDocumentVersionRefs(
 ///   written after the version it describes without moving the row's edit
 ///   instant, so it neither outranks a rename made meanwhile on another
 ///   device nor is dropped by one.
+/// - Every closing ([TaskDocumentData.closings]) of either side stays, in the
+///   order of their times. Of two for one version the earlier one does: it was
+///   confirmed then.
 /// - A deletion on either side survives, at the earlier time: deleting is
 ///   the user's explicit act, and the versions remain as rows.
 /// - The clock is the join of both.
@@ -82,7 +85,11 @@ TaskDocumentEntry mergeConcurrentTaskDocumentVersions(
       ),
       vectorClock: VectorClock.merge(a.meta.vectorClock, b.meta.vectorClock),
     ),
-    data: later.data.copyWith(current: current, description: description),
+    data: later.data.copyWith(
+      current: current,
+      description: description,
+      closings: _allClosings(a.data.closings, b.data.closings),
+    ),
   );
 }
 
@@ -136,11 +143,37 @@ TaskDocumentDescription? _laterDescription(
   return sortedJsonEncode(a).compareTo(sortedJsonEncode(b)) >= 0 ? a : b;
 }
 
+/// The closings of both sides, one for each version, ordered by their time and
+/// then by the version.
+List<TaskDocumentClosing>? _allClosings(
+  List<TaskDocumentClosing>? a,
+  List<TaskDocumentClosing>? b,
+) {
+  if (a == null || b == null) return a ?? b;
+  final byVersion = <String, TaskDocumentClosing>{};
+  for (final closing in [...a, ...b]) {
+    final other = byVersion[closing.versionId];
+    if (other == null || _isBefore(closing, other)) {
+      byVersion[closing.versionId] = closing;
+    }
+  }
+  return byVersion.values.toList()..sort((a, b) {
+    final byTime = a.closedAt.compareTo(b.closedAt);
+    return byTime != 0 ? byTime : a.versionId.compareTo(b.versionId);
+  });
+}
+
+/// By their time, and then by the title, so that every device keeps the same one.
+bool _isBefore(TaskDocumentClosing a, TaskDocumentClosing b) {
+  final byTime = a.closedAt.compareTo(b.closedAt);
+  return byTime != 0 ? byTime < 0 : a.title.compareTo(b.title) < 0;
+}
+
 /// Leaves out what [mergeConcurrentTaskDocumentVersions] joins separately.
 String _documentContentKey(TaskDocumentEntry e) => concurrentContentKey(
   e,
   metaFields: const {'vectorClock', 'deletedAt'},
-  dataFields: const {'current', 'description'},
+  dataFields: const {'current', 'description', 'closings'},
 );
 
 String _versionContentKey(TaskDocumentVersionEntry e) =>

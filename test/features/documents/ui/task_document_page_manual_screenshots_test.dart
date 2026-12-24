@@ -183,9 +183,8 @@ void main() {
           findsOneWidget,
         );
         expect(find.byKey(TaskDocumentHistoryKeys.current), findsOneWidget);
-        // Ages, not the date the harness happens to run on.
-        expect(find.text('v2 · 30 min ago'), findsOneWidget);
-        expect(find.text('v1 · 2 h ago'), findsOneWidget);
+        expect(find.text('v2 · $_changeSummary'), findsOneWidget);
+        expect(find.text('v1 · First version'), findsOneWidget);
         await capture(tester, 'history');
       });
 

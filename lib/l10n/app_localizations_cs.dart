@@ -6780,6 +6780,84 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String documentHistoryAddedSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count záznamů',
+      one: '1 záznamu',
+    );
+    return 'Doplněno z $_temp0';
+  }
+
+  @override
+  String get documentHistoryClosed => 'Uzavřeno';
+
+  @override
+  String documentHistoryConfirmed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vět potvrzeno',
+      few: '$count věty potvrzeny',
+      one: '1 věta potvrzena',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentHistoryFirst => 'První verze';
+
+  @override
+  String documentHistoryParagraphsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count odstavců přidáno',
+      few: '$count odstavce přidány',
+      one: '1 odstavec přidán',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryParagraphsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count odstavců odebráno',
+      few: '$count odstavce odebrány',
+      one: '1 odstavec odebrán',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryParagraphsRewritten(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count odstavců přepsáno',
+      few: '$count odstavce přepsány',
+      one: '1 odstavec přepsán',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryRenamed(String title) {
+    return 'Přejmenováno na „$title“';
+  }
+
+  @override
+  String documentHistoryRestored(int number) {
+    return 'Zpět na v$number';
+  }
+
+  @override
+  String get documentHistoryUnchanged => 'Beze změn';
+
+  @override
   String get documentProposalChooseModel => 'Vyber model';
 
   @override
@@ -7187,6 +7265,163 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventNameLabel => 'Událost:';
 
   @override
+  String get eventReportAdd => 'Doplnit';
+
+  @override
+  String get eventReportAdding => 'Doplňuje se do zprávy…';
+
+  @override
+  String get eventReportChange => 'Změnit';
+
+  @override
+  String get eventReportChanged => 'Zpráva se mezitím změnila. Zkus to znovu.';
+
+  @override
+  String get eventReportClose => 'Uzavřít zprávu';
+
+  @override
+  String eventReportClosedOn(String date) {
+    return 'Uzavřeno $date';
+  }
+
+  @override
+  String eventReportClosedOnChanged(String date) {
+    return 'Uzavřeno $date, od té doby změněno';
+  }
+
+  @override
+  String get eventReportCloseHint =>
+      'Říkáš tím, že je zpráva hotová. Později ji ještě můžeš změnit: každá změna zůstane v historii a zprávu pak potvrdíš znovu.';
+
+  @override
+  String get eventReportConfirmClose => 'Potvrdit a uzavřít';
+
+  @override
+  String get eventReportConfirmedByYou => 'Potvrzeno tebou.';
+
+  @override
+  String get eventReportDeleteMessage =>
+      'Zpráva i její historie se odstraní na všech zařízeních. Tvoje nahrávky zůstanou.';
+
+  @override
+  String get eventReportDeleteTitle => 'Smazat tuto zprávu?';
+
+  @override
+  String get eventReportDraft => 'Koncept';
+
+  @override
+  String get eventReportEdit => 'Upravit zprávu';
+
+  @override
+  String get eventReportFailed => 'To se nepovedlo. Zkus to znovu.';
+
+  @override
+  String get eventReportFromEvent => 'Samotná událost';
+
+  @override
+  String get eventReportGone => 'Tato zpráva byla smazána.';
+
+  @override
+  String get eventReportKeep => 'Ponechat';
+
+  @override
+  String get eventReportNoModel =>
+      'Pro kategorii této události není nastaven žádný model AI. Můžeš to napsat vlastními slovy.';
+
+  @override
+  String get eventReportNoSource => 'V tvých záznamech to není.';
+
+  @override
+  String get eventReportNothingNew => 'Není nic nového, z čeho psát.';
+
+  @override
+  String get eventReportNothingYet =>
+      'Nahraj k tomu hlasovou poznámku a zpráva se z ní může napsat.';
+
+  @override
+  String get eventReportOffer =>
+      'Nech si z toho, co máš zaznamenané, napsat zprávu vlastními slovy.';
+
+  @override
+  String eventReportPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count záznamů tu ještě není.',
+      few: '$count záznamy tu ještě nejsou.',
+      one: '1 záznam tu ještě není.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventReportRemove => 'Odebrat';
+
+  @override
+  String get eventReportSentenceTitle => 'Odkud to je';
+
+  @override
+  String get eventReportShowClosed => 'Přečíst uzavřenou verzi';
+
+  @override
+  String get eventReportSourceGone => 'Už neexistuje';
+
+  @override
+  String get eventReportTapSentence => 'Klepni na větu a uvidíš, odkud je.';
+
+  @override
+  String get eventReportTitle => 'Zpráva';
+
+  @override
+  String eventReportToCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vět ke kontrole',
+      few: '$count věty ke kontrole',
+      one: '1 věta ke kontrole',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventReportUnsourced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count vět nevychází z tvých záznamů. Klepni na některou a ponech ji, změň nebo odeber.',
+      few:
+          '$count věty nevycházejí z tvých záznamů. Klepni na některou a ponech ji, změň nebo odeber.',
+      one: '1 věta nevychází z tvých záznamů. Klepni na ni a ponech ji, změň nebo odeber.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventReportWithheld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count soukromých záznamů zůstává stranou, protože zpráva není soukromá.',
+      few:
+          '$count soukromé záznamy zůstávají stranou, protože zpráva není soukromá.',
+      one: '1 soukromý záznam zůstává stranou, protože zpráva není soukromá.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventReportWrite => 'Napsat zprávu';
+
+  @override
+  String get eventReportWriteByHand => 'Napsat vlastními slovy';
+
+  @override
+  String get eventReportWriting => 'Zpráva se píše…';
+
+  @override
   String get eventsAddCoverPhoto => 'Přidat titulní fotku';
 
   @override
@@ -7205,6 +7440,18 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventsFilterTooltip => 'Filtrovat události';
+
+  @override
+  String get eventsIntensityClear => 'Zřetelně';
+
+  @override
+  String get eventsIntensityDeep => 'Hluboce';
+
+  @override
+  String get eventsIntensityLight => 'Lehce';
+
+  @override
+  String get eventsIntensityQuestion => 'Jak silně to na tebe zapůsobilo?';
 
   @override
   String get eventsLanguageLabel => 'Jazyk';
@@ -19706,6 +19953,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timelineTranscriptMissing => 'Nepřepsáno';
 
   @override
+  String timeTunnelAround(String title) {
+    return 'Kolem: $title';
+  }
+
+  @override
   String get timeTunnelBackToToday => 'Zpět na dnešek';
 
   @override
@@ -19721,6 +19973,9 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get timeTunnelEmpty =>
       'Tento rok je zatím otevřený temný prostor. Události, které zaznamenáš, čas, který věnuješ projektu, a check-iny s lidmi ho rozsvítí.';
+
+  @override
+  String get timeTunnelEventAround => 'Všechno kolem';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -19801,6 +20056,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelOpenProject => 'Otevřít projekt';
 
   @override
+  String get timeTunnelOpenReport => 'Otevřít zprávu';
+
+  @override
   String get timeTunnelOurTime => 'Náš čas';
 
   @override
@@ -19821,6 +20079,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelRemoveQuote => 'Odebrat citát';
+
+  @override
+  String get timeTunnelReport => 'Zpráva';
 
   @override
   String get timeTunnelShowDay => 'Zobrazit den';

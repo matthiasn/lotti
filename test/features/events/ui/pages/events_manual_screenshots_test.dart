@@ -29,6 +29,8 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
@@ -41,14 +43,21 @@ import 'package:lotti/features/design_system/components/chips/active_filter_chip
 import 'package:lotti/features/design_system/components/task_filters/design_system_filter_selection_modal.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
+import 'package:lotti/features/documents/ui/task_document_history.dart';
+import 'package:lotti/features/documents/ui/task_document_page.dart';
+import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
 import 'package:lotti/features/events/state/events_overview_controller.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
+import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_closing_sheet.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_sentence_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
 import 'package:lotti/features/events/ui/widgets/events_overview_view.dart';
 import 'package:lotti/features/journal/state/linked_ai_responses_controller.dart';
@@ -57,6 +66,7 @@ import 'package:lotti/features/relationships/state/entry_people_providers.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
@@ -591,13 +601,13 @@ void main() {
     ),
   ];
 
-  List<Override> detailOverrides() => [
+  List<Override> detailOverrides({List<JournalEntity>? linked}) => [
     entryControllerProvider(
       _detailEventId,
     ).overrideWith(() => FakeEntryController(detailEvent)),
     resolvedOutgoingLinkedEntriesProvider(
       _detailEventId,
-    ).overrideWithValue(detailLinkedEntries),
+    ).overrideWithValue(linked ?? detailLinkedEntries),
     // Resolve the event agent synchronously so the hero shows its recap
     // on the first frame.
     eventAgentProvider(_detailEventId).overrideWith(
@@ -736,6 +746,189 @@ void main() {
       StubAudioRecorderController.new,
     ),
   ];
+
+  /// The gala's draft, its sentences and the memo two of them rest on.
+  final memo = JournalAudio(
+    meta: Metadata(
+      id: demoUuid('event-gala-memo'),
+      createdAt: DateTime(2026, 7, 16, 20, 40),
+      updatedAt: DateTime(2026, 7, 16, 20, 40),
+      dateFrom: DateTime(2026, 7, 16, 20, 40),
+      dateTo: DateTime(2026, 7, 16, 20, 44),
+    ),
+    data: AudioData(
+      dateFrom: DateTime(2026, 7, 16, 20, 40),
+      dateTo: DateTime(2026, 7, 16, 20, 44),
+      audioFile: 'gala.m4a',
+      audioDirectory: '/audio/2026-07-16/',
+      duration: const Duration(minutes: 4),
+    ),
+  );
+  final passages = [
+    DocumentPassage(
+      text: _t(
+        'We opened the habitat at half past six, and all 37 emperor penguins '
+            'saluted, roughly in the same direction.',
+        'Um halb sieben haben wir das Habitat eröffnet, und alle 37 '
+            'Kaiserpinguine haben salutiert, grob in dieselbe Richtung.',
+      ),
+      sourceIds: [_detailEventId, memo.meta.id],
+    ),
+    DocumentPassage(
+      text: _t(
+        'Nobody had slept much the night before.',
+        'In der Nacht davor hatte niemand viel geschlafen.',
+      ),
+    ),
+    DocumentPassage(
+      text: _t(
+        'Oona counted the oxygen packs twice, and I counted them again when '
+            'she was not looking.',
+        'Oona hat die Sauerstoffpacks zweimal gezählt, und ich noch einmal, '
+            'als sie nicht hinsah.',
+      ),
+      sourceIds: [memo.meta.id],
+    ),
+    DocumentPassage(
+      text: _t(
+        'Then the cargo pods from Europa docked, the sardines were still '
+            'cold, and for a moment it was completely quiet. I want to '
+            'remember that.',
+        'Dann dockten die Frachtkapseln von Europa an, die Sardinen waren '
+            'noch kalt, und einen Moment lang war es ganz still. Das will '
+            'ich behalten.',
+      ),
+      sourceIds: [memo.meta.id, manualSardineCargoCoverImageId],
+    ),
+  ];
+  final draftId = demoUuid('event-gala-report');
+
+  TaskDocumentVersionEntry eventReportText(
+    String documentId,
+    int number, {
+    required TaskDocumentAuthor author,
+    List<DocumentPassage> passages = const [],
+    String? text,
+  }) => TaskDocumentVersionEntry(
+    meta: Metadata(
+      id: '$documentId-$number',
+      createdAt: DateTime(2026, 7, 16, 21, number),
+      updatedAt: DateTime(2026, 7, 16, 21, number),
+      dateFrom: DateTime(2026, 7, 16, 21, number),
+      dateTo: DateTime(2026, 7, 16, 21, number),
+    ),
+    data: TaskDocumentVersionData(
+      documentId: documentId,
+      number: number,
+      markdown:
+          text ??
+          '${passages[0].text} ${passages[1].text} ${passages[2].text}\n\n'
+              '${passages[3].text}',
+      author: author,
+      baseVersionId: number == 1 ? null : '$documentId-${number - 1}',
+      passages: passages.isEmpty ? null : passages,
+      sourceIds: passages.isEmpty
+          ? null
+          : [_detailEventId, memo.meta.id, manualSardineCargoCoverImageId],
+    ),
+  );
+
+  TaskDocumentEntry report(
+    TaskDocumentVersionEntry current, {
+    String? closedWith,
+  }) => TaskDocumentEntry(
+    meta: Metadata(
+      id: current.data.documentId,
+      createdAt: DateTime(2026, 7, 16, 21),
+      updatedAt: DateTime(2026, 7, 16, 21),
+      dateFrom: DateTime(2026, 7, 16, 21),
+      dateTo: DateTime(2026, 7, 16, 21),
+    ),
+    data: TaskDocumentData(
+      title: detailEvent.data.title,
+      current: current.ref,
+      closings: closedWith == null
+          ? null
+          : [
+              TaskDocumentClosing(
+                versionId: closedWith,
+                title: detailEvent.data.title,
+                closedAt: DateTime(2026, 7, 16, 22, 5),
+              ),
+            ],
+    ),
+  );
+
+  /// The gala with its report: a draft, with [closed] one that was closed, or with
+  /// [changed] one that had a word changed since.
+  List<Override> eventReportOverrides({
+    bool closed = false,
+    bool changed = false,
+    bool none = false,
+  }) {
+    final draft = eventReportText(
+      draftId,
+      1,
+      author: TaskDocumentAuthor.agent,
+      passages: passages,
+    );
+    final edited = eventReportText(
+      draftId,
+      2,
+      author: TaskDocumentAuthor.user,
+      passages: [
+        passages[0],
+        passages[1].copyWith(confirmed: true),
+        passages[2],
+        passages[3],
+      ],
+      text: draft.data.markdown.replaceFirst('37', '36'),
+    );
+    final versions = changed ? [edited, draft] : [draft];
+    final documents = [
+      if (!none)
+        report(
+          versions.first,
+          closedWith: closed || changed ? draft.id : null,
+        ),
+    ];
+    return [
+      ...detailOverrides(linked: [...detailLinkedEntries, memo]),
+      entryControllerProvider(memo.meta.id).overrideWith(
+        () => FakeEntryController(memo),
+      ),
+      taskDocumentRepositoryProvider.overrideWithValue(
+        MockTaskDocumentRepository(),
+      ),
+      taskDocumentsProvider(_detailEventId).overrideWith((ref) => documents),
+      for (final document in documents) ...[
+        taskDocumentGoneProvider((
+          taskId: _detailEventId,
+          documentId: document.id,
+        )).overrideWith((ref) => false),
+        taskDocumentCurrentVersionProvider((
+          taskId: _detailEventId,
+          documentId: document.id,
+        )).overrideWith(
+          (ref) async => versions.first,
+        ),
+        taskDocumentVersionsProvider((
+          taskId: _detailEventId,
+          documentId: document.id,
+        )).overrideWith((ref) async => versions),
+      ],
+      eventMaterialProvider(_detailEventId).overrideWith(
+        (ref) async => (
+          entries: [
+            for (final id in [memo.meta.id, manualSardineCargoCoverImageId])
+              (id: id, at: DateTime(2026, 7, 16, 20), text: 'said'),
+          ],
+          withheld: 0,
+          hasReport: !none,
+        ),
+      ),
+    ];
+  }
 
   Future<void> pumpSurface(
     WidgetTester tester, {
@@ -1062,6 +1255,113 @@ void main() {
         await captureScreenshot(
           tester,
           'events_timeline_${viewport}_$theme',
+          subdir: _subdir,
+        );
+      });
+
+      for (final (name, overrides) in [
+        ('offer', () => eventReportOverrides(none: true)),
+        ('report', () => eventReportOverrides(closed: true)),
+      ]) {
+        pinnedTestWidgets('$viewport event $name — $theme', (tester) async {
+          await pumpSurface(
+            tester,
+            device: device,
+            brightness: brightness,
+            home: EventDetailPage(eventId: _detailEventId),
+            overrides: overrides(),
+          );
+          final messages = _messages(tester);
+          expect(
+            find.text(
+              name == 'offer'
+                  ? messages.eventReportWrite
+                  : messages.eventReportTitle,
+            ),
+            findsOneWidget,
+          );
+          await captureScreenshot(
+            tester,
+            'events_${name}_${viewport}_$theme',
+            subdir: _subdir,
+          );
+        });
+      }
+
+      Future<void> openReport(
+        WidgetTester tester, {
+        bool closed = false,
+        bool changed = false,
+      }) => pumpSurface(
+        tester,
+        device: device,
+        brightness: brightness,
+        home: EventReportPage(eventId: _detailEventId, documentId: draftId),
+        overrides: eventReportOverrides(closed: closed, changed: changed),
+      );
+
+      for (final (name, open) in <(String, Finder?)>[
+        ('draft', null),
+        ('closing', find.byKey(EventReportPage.closeKey)),
+        ('closed', null),
+        ('changed', null),
+        ('history', find.byKey(TaskDocumentPageKeys.history)),
+      ]) {
+        pinnedTestWidgets('$viewport report $name — $theme', (tester) async {
+          await openReport(
+            tester,
+            closed: name == 'closed',
+            changed: name == 'changed' || name == 'history',
+          );
+          if (open != null) {
+            await tester.tap(open);
+            await settleFrames(tester, 12);
+          }
+          final messages = tester
+              .element(find.byType(EventReportPage))
+              .messages;
+          expect(
+            switch (name) {
+              'closing' => find.byType(EventReportClosing),
+              'history' => find.byType(TaskDocumentHistory),
+              'draft' => find.textContaining(messages.eventReportDraft),
+              _ => find.textContaining(messages.eventReportTitle),
+            },
+            findsWidgets,
+          );
+          expect(find.byKey(EventReportPage.closeKey), switch (name) {
+            'closed' => findsNothing,
+            _ => findsOneWidget,
+          });
+          await captureScreenshot(
+            tester,
+            'events_report_${name}_${viewport}_$theme',
+            subdir: _subdir,
+          );
+        });
+      }
+
+      pinnedTestWidgets('$viewport report sentence — $theme', (tester) async {
+        await openReport(tester);
+        await tester.tapOnText(
+          find.textRange.ofSubstring(passages[2].text.substring(0, 20)),
+        );
+        await settleFrames(tester, 12);
+        expect(
+          find.descendant(
+            of: find.byType(EventReportSentence),
+            matching: find.text(
+              tester
+                  .element(find.byType(EventReportSentence))
+                  .messages
+                  .eventsVoiceNote,
+            ),
+          ),
+          findsOneWidget,
+        );
+        await captureScreenshot(
+          tester,
+          'events_report_sentence_${viewport}_$theme',
           subdir: _subdir,
         );
       });

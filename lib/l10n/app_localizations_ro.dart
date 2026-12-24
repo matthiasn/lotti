@@ -6797,6 +6797,85 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String documentHistoryAddedSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de înregistrări',
+      few: '$count înregistrări',
+      one: '1 înregistrare',
+    );
+    return 'Adăugat din $_temp0';
+  }
+
+  @override
+  String get documentHistoryClosed => 'Închis';
+
+  @override
+  String documentHistoryConfirmed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de propoziții confirmate',
+      few: '$count propoziții confirmate',
+      one: '1 propoziție confirmată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentHistoryFirst => 'Prima versiune';
+
+  @override
+  String documentHistoryParagraphsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de paragrafe adăugate',
+      few: '$count paragrafe adăugate',
+      one: '1 paragraf adăugat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryParagraphsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de paragrafe eliminate',
+      few: '$count paragrafe eliminate',
+      one: '1 paragraf eliminat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryParagraphsRewritten(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de paragrafe rescrise',
+      few: '$count paragrafe rescrise',
+      one: '1 paragraf rescris',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryRenamed(String title) {
+    return 'Redenumit în „$title”';
+  }
+
+  @override
+  String documentHistoryRestored(int number) {
+    return 'Înapoi la v$number';
+  }
+
+  @override
+  String get documentHistoryUnchanged => 'Fără modificări';
+
+  @override
   String get documentProposalChooseModel => 'Alegeți un model';
 
   @override
@@ -7207,6 +7286,167 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventNameLabel => 'Eveniment:';
 
   @override
+  String get eventReportAdd => 'Adăugați';
+
+  @override
+  String get eventReportAdding => 'Se adaugă în raport…';
+
+  @override
+  String get eventReportChange => 'Modificați';
+
+  @override
+  String get eventReportChanged =>
+      'Raportul s-a modificat între timp. Încercați din nou.';
+
+  @override
+  String get eventReportClose => 'Închideți raportul';
+
+  @override
+  String eventReportClosedOn(String date) {
+    return 'Închis la $date';
+  }
+
+  @override
+  String eventReportClosedOnChanged(String date) {
+    return 'Închis la $date, modificat de atunci';
+  }
+
+  @override
+  String get eventReportCloseHint =>
+      'Spuneți astfel că raportul este definitiv. Îl puteți modifica și mai târziu: fiecare modificare rămâne în istoric, iar apoi îl confirmați din nou.';
+
+  @override
+  String get eventReportConfirmClose => 'Confirmați și închideți';
+
+  @override
+  String get eventReportConfirmedByYou => 'Ați spus că este corect.';
+
+  @override
+  String get eventReportDeleteMessage =>
+      'Raportul și istoricul său sunt eliminate de pe toate dispozitivele. Înregistrările dumneavoastră rămân.';
+
+  @override
+  String get eventReportDeleteTitle => 'Ștergeți acest raport?';
+
+  @override
+  String get eventReportDraft => 'Ciornă';
+
+  @override
+  String get eventReportEdit => 'Editați raportul';
+
+  @override
+  String get eventReportFailed => 'Nu a funcționat. Încercați din nou.';
+
+  @override
+  String get eventReportFromEvent => 'Evenimentul însuși';
+
+  @override
+  String get eventReportGone => 'Acest raport a fost șters.';
+
+  @override
+  String get eventReportKeep => 'Păstrați';
+
+  @override
+  String get eventReportNoModel =>
+      'Niciun model AI nu este configurat pentru categoria acestui eveniment. Îl puteți scrie dumneavoastră.';
+
+  @override
+  String get eventReportNoSource =>
+      'Nimic din ce ați înregistrat nu spune acest lucru.';
+
+  @override
+  String get eventReportNothingNew =>
+      'Nu există nimic nou din care să se scrie.';
+
+  @override
+  String get eventReportNothingYet =>
+      'Înregistrați o notă vocală despre acesta, iar raportul poate fi scris pe baza ei.';
+
+  @override
+  String get eventReportOffer =>
+      'Transformați ce ați înregistrat într-un raport, cu propriile cuvinte.';
+
+  @override
+  String eventReportPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de înregistrări nu sunt încă aici.',
+      few: '$count înregistrări nu sunt încă aici.',
+      one: '1 înregistrare nu este încă aici.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventReportRemove => 'Eliminați';
+
+  @override
+  String get eventReportSentenceTitle => 'De unde provine';
+
+  @override
+  String get eventReportShowClosed => 'Citiți versiunea închisă';
+
+  @override
+  String get eventReportSourceGone => 'Nu mai există';
+
+  @override
+  String get eventReportTapSentence =>
+      'Atingeți o propoziție pentru a vedea de unde provine.';
+
+  @override
+  String get eventReportTitle => 'Raport';
+
+  @override
+  String eventReportToCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de propoziții de verificat',
+      few: '$count propoziții de verificat',
+      one: '1 propoziție de verificat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventReportUnsourced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count de propoziții nu provin din nimic înregistrat. Atingeți una pentru a o păstra, modifica sau elimina.',
+      few:
+          '$count propoziții nu provin din nimic înregistrat. Atingeți una pentru a o păstra, modifica sau elimina.',
+      one: '1 propoziție nu provine din nimic înregistrat. Atingeți-o pentru a o păstra, modifica sau elimina.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventReportWithheld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count de înregistrări private rămân în afară, deoarece raportul nu este privat.',
+      few:
+          '$count înregistrări private rămân în afară, deoarece raportul nu este privat.',
+      one: '1 înregistrare privată rămâne în afară, deoarece raportul nu este privat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventReportWrite => 'Scrieți raportul';
+
+  @override
+  String get eventReportWriteByHand => 'Scrieți dumneavoastră';
+
+  @override
+  String get eventReportWriting => 'Se scrie raportul…';
+
+  @override
   String get eventsAddCoverPhoto => 'Adăugați o fotografie de copertă';
 
   @override
@@ -7225,6 +7465,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get eventsFilterTooltip => 'Filtrați evenimentele';
+
+  @override
+  String get eventsIntensityClear => 'Clar';
+
+  @override
+  String get eventsIntensityDeep => 'Profund';
+
+  @override
+  String get eventsIntensityLight => 'Ușor';
+
+  @override
+  String get eventsIntensityQuestion => 'Cât de puternic ați simțit?';
 
   @override
   String get eventsLanguageLabel => 'Limbă';
@@ -19812,6 +20064,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timelineTranscriptMissing => 'Netranscris';
 
   @override
+  String timeTunnelAround(String title) {
+    return 'În jurul: $title';
+  }
+
+  @override
   String get timeTunnelBackToToday => 'Înapoi la astăzi';
 
   @override
@@ -19827,6 +20084,9 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get timeTunnelEmpty =>
       'Acest an este încă un spațiu întunecat și deschis. Evenimentele pe care le înregistrați, timpul dedicat unui proiect și check-in-urile cu oamenii îl vor lumina.';
+
+  @override
+  String get timeTunnelEventAround => 'Tot ce ține de acesta';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -19907,6 +20167,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelOpenProject => 'Deschideți proiectul';
 
   @override
+  String get timeTunnelOpenReport => 'Deschideți raportul';
+
+  @override
   String get timeTunnelOurTime => 'Timpul nostru';
 
   @override
@@ -19927,6 +20190,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelRemoveQuote => 'Eliminați citatul';
+
+  @override
+  String get timeTunnelReport => 'Raport';
 
   @override
   String get timeTunnelShowDay => 'Afișați ziua';

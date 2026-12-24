@@ -4,9 +4,13 @@ import 'package:lotti/features/agents/ui/widgets/agent_card_status_pill.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
 
 void main() {
+  // What fits is measured with the letters of the app, not with those of a test.
+  setUpAll(loadAppFonts);
+
   const tag = AgentCardTag(
     key: ValueKey('tag'),
     icon: LottiIcons.schedule,
@@ -54,7 +58,7 @@ void main() {
     });
 
     testWidgets('first "Out of date"', (tester) async {
-      await pump(tester, width: 420);
+      await pump(tester, width: 356);
       expect(find.text('Update'), findsOneWidget);
       expect(find.byIcon(LottiIcons.warning), findsOneWidget);
       expect(find.text('At risk'), findsOneWidget);
@@ -64,7 +68,7 @@ void main() {
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
-      await pump(tester, width: 320);
+      await pump(tester, width: 280);
       expect(find.text('Update'), findsOneWidget);
       expect(find.text('At risk'), findsNothing);
       expect(find.byIcon(LottiIcons.schedule), findsOneWidget);

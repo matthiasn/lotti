@@ -4,6 +4,7 @@ import 'package:lotti/beamer/locations/tunnel_location.dart';
 import 'package:lotti/beamer/tunnel_tab.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
+import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:lotti/features/projects/ui/pages/project_details_page.dart';
 import 'package:lotti/features/relationships/ui/pages/check_in_detail_page.dart';
@@ -29,7 +30,6 @@ void main() {
     expect(page.key, const ValueKey('tunnel'));
     expect((page.child as TunnelTab).view, (
       filter: const TunnelFilter(TunnelFilterKind.person, _id),
-      eventId: null,
       month: null,
     ));
   });
@@ -47,6 +47,21 @@ void main() {
       (
         'events/$_other',
         (page) => expect((page as EventDetailPage).eventId, _other),
+      ),
+      (
+        'events/$_id/report/$_other',
+        (page) {
+          expect((page as EventReportPage).eventId, _id);
+          expect(page.documentId, _other);
+          expect(page.route, '/tunnel/events/$_id/report/$_other');
+        },
+      ),
+      (
+        'events/$_id/entries/$_other',
+        (page) {
+          expect((page as EntryDetailsPage).itemId, _other);
+          expect(page.route, '/tunnel/events/$_id/entries/$_other');
+        },
       ),
       (
         'projects/$_other',

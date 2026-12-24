@@ -378,6 +378,70 @@ void main() {
       },
     );
 
+    test('every closing of either side stays, in the order they were made, and '
+        'of two for one version the earlier', () {
+      TaskDocumentClosing at(
+        int second,
+        String id, [
+        String title = 'Brief',
+      ]) => TaskDocumentClosing(
+        versionId: id,
+        title: title,
+        closedAt: taskDocFixtureEpoch.add(Duration(seconds: second)),
+      );
+      for (final (one, other, kept) in [
+        ([at(3, 'v1')], null, [at(3, 'v1')]),
+        ([at(5, 'v2')], [at(3, 'v1')], [at(3, 'v1'), at(5, 'v2')]),
+        ([at(3, 'v2')], [at(3, 'v1')], [at(3, 'v1'), at(3, 'v2')]),
+        ([at(3, 'v1', 'B')], [at(3, 'v1', 'A')], [at(3, 'v1', 'A')]),
+        (
+          [at(3, 'v1'), at(9, 'v3')],
+          [at(4, 'v1'), at(5, 'v2')],
+          [at(3, 'v1'), at(5, 'v2'), at(9, 'v3')],
+        ),
+      ]) {
+        final a = taskDocumentEntry(clock: {'a': 1}, closings: one);
+        final b = taskDocumentEntry(
+          clock: {'b': 1},
+          current: taskDocumentRef(2),
+          editedSecond: 60,
+          closings: other,
+        );
+        for (final merged in [
+          mergeConcurrentTaskDocumentVersions(a, b),
+          mergeConcurrentTaskDocumentVersions(b, a),
+        ]) {
+          expect(merged.data.closings, kept);
+          expect(merged.data.closing, kept.last);
+          expect(merged.data.current?.number, 2);
+        }
+      }
+    });
+
+    test('a report stays closed when the version it shows was confirmed, also '
+        'where another one was confirmed later', () {
+      TaskDocumentClosing at(int second, int version) => TaskDocumentClosing(
+        versionId: taskDocumentRef(version).id,
+        title: 'Brief',
+        closedAt: taskDocFixtureEpoch.add(Duration(seconds: second)),
+      );
+      final a = taskDocumentEntry(clock: {'a': 1}, closings: [at(20, 1)]);
+      final b = taskDocumentEntry(
+        clock: {'b': 1},
+        current: taskDocumentRef(2),
+        editedSecond: 9,
+        closings: [at(10, 2)],
+      );
+      final merged = mergeConcurrentTaskDocumentVersions(a, b);
+      expect(merged.data.isClosed, isTrue);
+      expect(merged.data.closing, at(10, 2));
+
+      // Changed since: the one confirmed last is what was closed.
+      final changed = merged.data.copyWith(current: taskDocumentRef(3));
+      expect(changed.isClosed, isFalse);
+      expect(changed.closing, at(20, 1));
+    });
+
     test('two deletions keep the earlier time, in either order', () {
       final early = taskDocumentEntry(clock: {'a': 1}, deleted: true);
       final late = taskDocumentEntry(
@@ -455,6 +519,18 @@ void main() {
               ? null
               : taskDocumentRef(1 + seed % 3, id: 'v${seed % 6}'),
           editedSecond: seed % 2,
+          closings: seed % 3 == 0
+              ? null
+              : [
+                  for (final (order, id) in [seed % 6, 6 + seed % 2].indexed)
+                    TaskDocumentClosing(
+                      versionId: 'v$id',
+                      title: 'Title ${seed % 5}',
+                      closedAt: taskDocFixtureEpoch.add(
+                        Duration(seconds: seed ~/ 4 % 3 + order),
+                      ),
+                    ),
+                ],
         );
         final a = version(first, 'a');
         final b = version(second, 'b');

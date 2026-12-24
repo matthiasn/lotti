@@ -19,4 +19,7 @@ class StubAudioRecorderController extends AudioRecorderController {
 
   @override
   AudioRecorderState build() => _state;
+
+  /// A take that ends as the entry [id].
+  void endTake(String? id) => reportTakeEnded(id);
 }

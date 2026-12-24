@@ -6695,6 +6695,80 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String documentHistoryAddedSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return 'Toegevoegd uit $_temp0';
+  }
+
+  @override
+  String get documentHistoryClosed => 'Afgesloten';
+
+  @override
+  String documentHistoryConfirmed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zinnen bevestigd',
+      one: '1 zin bevestigd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentHistoryFirst => 'Eerste versie';
+
+  @override
+  String documentHistoryParagraphsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alinea\'s toegevoegd',
+      one: '1 alinea toegevoegd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryParagraphsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alinea\'s verwijderd',
+      one: '1 alinea verwijderd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryParagraphsRewritten(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alinea\'s herschreven',
+      one: '1 alinea herschreven',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentHistoryRenamed(String title) {
+    return 'Hernoemd naar “$title”';
+  }
+
+  @override
+  String documentHistoryRestored(int number) {
+    return 'Terug naar v$number';
+  }
+
+  @override
+  String get documentHistoryUnchanged => 'Geen wijzigingen';
+
+  @override
   String get documentProposalChooseModel => 'Kies een model';
 
   @override
@@ -7106,6 +7180,159 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventNameLabel => 'Gebeurtenis:';
 
   @override
+  String get eventReportAdd => 'Toevoegen';
+
+  @override
+  String get eventReportAdding => 'Wordt aan het verslag toegevoegd…';
+
+  @override
+  String get eventReportChange => 'Wijzigen';
+
+  @override
+  String get eventReportChanged =>
+      'Het verslag is intussen gewijzigd. Probeer het opnieuw.';
+
+  @override
+  String get eventReportClose => 'Verslag afsluiten';
+
+  @override
+  String eventReportClosedOn(String date) {
+    return 'Afgesloten op $date';
+  }
+
+  @override
+  String eventReportClosedOnChanged(String date) {
+    return 'Afgesloten op $date, sindsdien gewijzigd';
+  }
+
+  @override
+  String get eventReportCloseHint =>
+      'Je zegt hiermee dat het verslag af is. Je kunt het later nog wijzigen: elke wijziging blijft in de geschiedenis, en je bevestigt het dan opnieuw.';
+
+  @override
+  String get eventReportConfirmClose => 'Bevestigen en afsluiten';
+
+  @override
+  String get eventReportConfirmedByYou => 'Jij hebt gezegd dat dit klopt.';
+
+  @override
+  String get eventReportDeleteMessage =>
+      'Het verslag en de geschiedenis ervan worden op elk apparaat verwijderd. Je opnames blijven.';
+
+  @override
+  String get eventReportDeleteTitle => 'Dit verslag verwijderen?';
+
+  @override
+  String get eventReportDraft => 'Concept';
+
+  @override
+  String get eventReportEdit => 'Verslag bewerken';
+
+  @override
+  String get eventReportFailed => 'Dat lukte niet. Probeer het opnieuw.';
+
+  @override
+  String get eventReportFromEvent => 'De gebeurtenis zelf';
+
+  @override
+  String get eventReportGone => 'Dit verslag is verwijderd.';
+
+  @override
+  String get eventReportKeep => 'Behouden';
+
+  @override
+  String get eventReportNoModel =>
+      'Er is geen AI-model ingesteld voor de categorie van deze gebeurtenis. Je kunt het zelf schrijven.';
+
+  @override
+  String get eventReportNoSource => 'Niets wat je hebt opgenomen zegt dit.';
+
+  @override
+  String get eventReportNothingNew => 'Er is niets nieuws om uit te schrijven.';
+
+  @override
+  String get eventReportNothingYet =>
+      'Neem er een spraakmemo over op, dan kan het verslag daaruit worden geschreven.';
+
+  @override
+  String get eventReportOffer =>
+      'Laat van wat je hebt opgenomen een verslag maken, in je eigen woorden.';
+
+  @override
+  String eventReportPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items staan hier nog niet in.',
+      one: '1 item staat hier nog niet in.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventReportRemove => 'Verwijderen';
+
+  @override
+  String get eventReportSentenceTitle => 'Waar dit vandaan komt';
+
+  @override
+  String get eventReportShowClosed => 'Lees de afgesloten versie';
+
+  @override
+  String get eventReportSourceGone => 'Bestaat niet meer';
+
+  @override
+  String get eventReportTapSentence =>
+      'Tik op een zin om te zien waar die vandaan komt.';
+
+  @override
+  String get eventReportTitle => 'Verslag';
+
+  @override
+  String eventReportToCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zinnen om na te kijken',
+      one: '1 zin om na te kijken',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventReportUnsourced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count zinnen komen niet uit iets wat je hebt opgenomen. Tik op een zin om die te behouden, te wijzigen of te verwijderen.',
+      one: '1 zin komt niet uit iets wat je hebt opgenomen. Tik erop om die te behouden, te wijzigen of te verwijderen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventReportWithheld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count privé-items blijven erbuiten, omdat het verslag niet privé is.',
+      one: '1 privé-item blijft erbuiten, omdat het verslag niet privé is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventReportWrite => 'Schrijf het verslag';
+
+  @override
+  String get eventReportWriteByHand => 'Zelf schrijven';
+
+  @override
+  String get eventReportWriting => 'Het verslag wordt geschreven…';
+
+  @override
   String get eventsAddCoverPhoto => 'Hoesfoto toevoegen';
 
   @override
@@ -7124,6 +7351,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get eventsFilterTooltip => 'Gebeurtenissen filteren';
+
+  @override
+  String get eventsIntensityClear => 'Duidelijk';
+
+  @override
+  String get eventsIntensityDeep => 'Diep';
+
+  @override
+  String get eventsIntensityLight => 'Licht';
+
+  @override
+  String get eventsIntensityQuestion => 'Hoe sterk voelde je het?';
 
   @override
   String get eventsLanguageLabel => 'Taal';
@@ -19506,6 +19745,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timelineTranscriptMissing => 'Niet getranscribeerd';
 
   @override
+  String timeTunnelAround(String title) {
+    return 'Rond $title';
+  }
+
+  @override
   String get timeTunnelBackToToday => 'Terug naar vandaag';
 
   @override
@@ -19521,6 +19765,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get timeTunnelEmpty =>
       'Dit jaar is nog open, donkere ruimte. Gebeurtenissen die je vastlegt, tijd die je aan een project besteedt en check-ins met mensen laten het oplichten.';
+
+  @override
+  String get timeTunnelEventAround => 'Alles eromheen';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -19600,6 +19847,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelOpenProject => 'Project openen';
 
   @override
+  String get timeTunnelOpenReport => 'Verslag openen';
+
+  @override
   String get timeTunnelOurTime => 'Onze tijd';
 
   @override
@@ -19619,6 +19869,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get timeTunnelRemoveQuote => 'Citaat verwijderen';
+
+  @override
+  String get timeTunnelReport => 'Verslag';
 
   @override
   String get timeTunnelShowDay => 'Dag tonen';

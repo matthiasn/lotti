@@ -20,8 +20,9 @@ its own once **Time tunnel** is on under Settings → Sections.
   the year around the date in focus; below it stand the other years, and a tap
   goes to the last day of one. Narrowed to a person, a project or a category it
   goes all the way back too.
-- **Opens from what it shows.** The menu of an event, however long ago,
-  leads to it in the tunnel. *Show in time tunnel* on a project or a category, and *Our time* on a
+- **Opens from what it shows.** The menu of an event, however long ago, leads to
+  everything around it: what led up to it, the event, what was recorded about it
+  since, and its report on the day it was closed. *Show in time tunnel* on a project or a category, and *Our time* on a
   person, open the tunnel narrowed to it: its events, the projects and people they
   touch, and on a person what was said about them. In the year strip only their
   weeks stay lit.
@@ -49,7 +50,7 @@ its own once **Time tunnel** is on under Settings → Sections.
   near, not between two. How new the event was, its stars and the user's mark
   decide which one, here and for the stops of the ride.
 - **Gives new things more room.** A week that held a first time is longer than
-  one full of routine. The more an event was liked, the brighter it glows.
+  one full of routine, and what went deep adds to that. The more an event was liked, the brighter it glows.
 - **Shows what ran through the year.** A category is a soft band that is there
   all year. It is as wide as the time tracked in it that week, on a project or
   not, and always runs in the same place. A project or a trip is a brighter
@@ -59,7 +60,9 @@ its own once **Time tunnel** is on under Settings → Sections.
 - **Lets a memory be read.** A card carries a title and one cue line, or the
   event's cover photo and its date; tapping it opens the full text under
   the photo: one paragraph on when it was, who was there, how long it took,
-  where, and what went wrong on the way. One memory at a time grows to fill the screen, and its words step
+  where, and what went wrong on the way. An event with a closed
+  [report](../events/README.md) shows that first, then the start of the agent's
+  text, which says whose it is. *Everything around it* leads to the rest. One memory at a time grows to fill the screen, and its words step
   aside while the travel is too fast to read. Cards never lie over each
   other: a memory behind another waits as a point of light until its turn. In
   days that hold more than fits, the strongest get the cards and the rest stay

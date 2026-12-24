@@ -19,6 +19,7 @@ import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
@@ -41,6 +42,7 @@ void main() {
   late MockLoggingService logging;
   late _MockGoals goals;
   late MockSettingsDb settings;
+  late StreamController<Set<String>> changes;
   late ProviderContainer container;
 
   setUpAll(() {
@@ -68,8 +70,13 @@ void main() {
     when(
       () => settings.saveSettingsItem(any(), any()),
     ).thenAnswer((_) async => 1);
+    changes = StreamController.broadcast();
+    addTearDown(changes.close);
+    final notifications = MockUpdateNotifications();
+    when(() => notifications.updateStream).thenAnswer((_) => changes.stream);
     container = ProviderContainer(
       overrides: [
+        updateNotificationsProvider.overrideWithValue(notifications),
         timeTunnelRepositoryProvider.overrideWithValue(repository),
         loggingServiceProvider.overrideWithValue(logging),
         tunnelGoalReaderProvider.overrideWithValue(goals),
@@ -710,6 +717,202 @@ void main() {
     expect(name(TunnelFilterKind.project, 'waddle'), 'Project Waddle');
     expect(name(TunnelFilterKind.category, 'colony'), 'Colony');
     expect(name(TunnelFilterKind.category, 'waddle'), isNull);
+    expect(name(TunnelFilterKind.event, 'liftoff'), isNotEmpty);
+    expect(name(TunnelFilterKind.event, 'waddle'), isNull);
+  });
+
+  group('what is around an event', () {
+    const liftoff = TunnelFilter(TunnelFilterKind.event, 'liftoff');
+    Set<String> ids() => {
+      for (final moment
+          in container.read(tunnelYearControllerProvider).value!.moments)
+        moment.id,
+    };
+    TunnelYearController controller() =>
+        container.read(tunnelYearControllerProvider.notifier);
+
+    test('is read once it is asked for, and leaves with it', () async {
+      final reading = Completer<TunnelAround?>();
+      when(
+        () => repository.loadAround('liftoff'),
+      ).thenAnswer((_) => reading.future);
+      await load();
+      final all = ids();
+      controller().narrow(liftoff);
+      // The event is there before what is told of it.
+      expect(ids(), {'liftoff'});
+      reading.complete(penguinAround());
+      await pumpEventQueue();
+      expect(ids(), {'liftoff', 'plan', 'report', 'memo'});
+      expect(controller().nameOf(liftoff), 'Liftoff');
+      expect(moment('report').at, DateTime(2026, 5, 14, 21));
+
+      controller().narrow(null);
+      expect(ids(), all);
+      controller().narrow(liftoff);
+      expect(ids(), contains('report'));
+      verify(() => repository.loadAround('liftoff')).called(1);
+    });
+
+    test('that comes when something else is asked for already stays '
+        'away', () async {
+      final reading = Completer<TunnelAround?>();
+      when(
+        () => repository.loadAround('liftoff'),
+      ).thenAnswer((_) => reading.future);
+      await load();
+      controller()
+        ..narrow(liftoff)
+        ..narrow(const TunnelFilter(TunnelFilterKind.person, 'krill'));
+      final before = ids();
+      reading.complete(penguinAround());
+      await pumpEventQueue();
+      expect(ids(), before);
+    });
+
+    test('asked for twice shows the last answer, not the older one that came '
+        'later', () async {
+      final readings = [Completer<TunnelAround?>(), Completer<TunnelAround?>()];
+      var asked = 0;
+      when(
+        () => repository.loadAround('liftoff'),
+      ).thenAnswer((_) => readings[asked++].future);
+      when(
+        () => repository.setHighlight('memo', _chosen),
+      ).thenAnswer((_) async => true);
+      await load();
+      controller()
+        ..narrow(liftoff)
+        ..narrow(null)
+        ..narrow(liftoff);
+      readings[1].complete(penguinAround());
+      await pumpEventQueue();
+      await controller().setHighlight('memo', _chosen);
+      readings[0].complete(penguinAround());
+      await pumpEventQueue();
+
+      expect(moment('memo').title, _chosen.quote);
+    });
+
+    test('is read again when some of it changes, and stays until '
+        'then', () async {
+      final again = Completer<TunnelAround?>();
+      final readings = [
+        Future.syncValue(penguinAround()),
+        again.future,
+        Future.syncValue(penguinAround()),
+      ];
+      var asked = 0;
+      when(
+        () => repository.loadAround('liftoff'),
+      ).thenAnswer((_) => readings[asked++]);
+      await load();
+      controller().narrow(liftoff);
+      await pumpEventQueue();
+
+      changes.add({'elsewhere'});
+      await pumpEventQueue();
+      expect(asked, 1);
+
+      changes.add({'report'});
+      await pumpEventQueue();
+      expect(asked, 2);
+      expect(ids(), {'liftoff', 'plan', 'report', 'memo'});
+      final around = penguinAround();
+      again.complete((
+        eventId: around.eventId,
+        title: around.title,
+        sources: around.sources.where((it) => it.id != 'memo').toList(),
+      ));
+      await pumpEventQueue();
+      expect(ids(), {'liftoff', 'plan', 'report'});
+
+      // Something else is shown: it is read when it is asked for again.
+      controller().narrow(null);
+      changes.add({'liftoff'});
+      await pumpEventQueue();
+      expect(asked, 2);
+      controller().narrow(liftoff);
+      await pumpEventQueue();
+      expect(asked, 3);
+    });
+
+    test('is reached also where it is older than all that counts for the '
+        'length of the tunnel', () async {
+      final sketch = penguinAround().sources.first;
+      when(() => repository.loadAround('liftoff')).thenAnswer(
+        (_) async => (
+          eventId: 'liftoff',
+          title: 'Liftoff',
+          sources: [
+            TunnelCheckInSource(
+              id: 'sketch',
+              at: penguinTunnelNow.subtract(const Duration(days: 700)),
+              checkIn: sketch.checkIn,
+            ),
+          ],
+        ),
+      );
+      when(
+        () => repository.load(any(), yearsBack: 1),
+      ).thenAnswer(
+        (_) async => TunnelSources(
+          now: penguinTunnelNow.subtract(const Duration(days: 364)),
+        ),
+      );
+      await load();
+      TunnelYear shown() => container.read(tunnelYearControllerProvider).value!;
+      expect(shown().hasOlder, isFalse);
+
+      controller().narrow(liftoff);
+      await pumpEventQueue();
+      expect(shown().hasOlder, isTrue);
+      await controller().reach(999);
+      expect(shown().weeks, hasLength(102));
+      expect(ids(), {'liftoff', 'sketch'});
+      expect(
+        shown().lifeYears,
+        contains(moment('sketch').at.year),
+      );
+
+      // The traveller, who can be back there, stays at the same date.
+      controller().narrow(null);
+      expect(shown().weeks, hasLength(102));
+      expect(shown().hasOlder, isFalse);
+    });
+
+    test('that cannot be read leaves the event, and says so', () async {
+      final error = StateError('damaged');
+      when(
+        () => repository.loadAround('liftoff'),
+      ).thenAnswer((_) async => throw error);
+      await load();
+      controller().narrow(liftoff);
+      await pumpEventQueue();
+      expect(ids(), {'liftoff'});
+      verify(
+        () => logging.captureException(
+          error,
+          domain: 'TIME_TUNNEL',
+          subDomain: 'readAround',
+          stackTrace: any<dynamic>(named: 'stackTrace', that: isNotNull),
+        ),
+      ).called(1);
+    });
+
+    test('takes another best moment of its recording', () async {
+      when(
+        () => repository.loadAround('liftoff'),
+      ).thenAnswer((_) async => penguinAround());
+      when(
+        () => repository.setHighlight('memo', _chosen),
+      ).thenAnswer((_) async => true);
+      await load();
+      controller().narrow(liftoff);
+      await pumpEventQueue();
+      expect(await controller().setHighlight('memo', _chosen), isTrue);
+      expect(moment('memo').title, _chosen.quote);
+    });
   });
 
   group('older years', () {

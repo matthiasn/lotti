@@ -4439,6 +4439,81 @@
       }
     }
   },
+  "documentHistoryAddedSources": "Added from {count, plural, =1{1 entry} other{{count} entries}}",
+  "@documentHistoryAddedSources": {
+    "description": "History row of a report: how many recordings, notes or photos this version took in.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistoryClosed": "Closed",
+  "@documentHistoryClosed": {
+    "description": "Mark on the version of the report that the user closed: approved as it was then."
+  },
+  "documentHistoryConfirmed": "{count, plural, =1{1 sentence confirmed} other{{count} sentences confirmed}}",
+  "@documentHistoryConfirmed": {
+    "description": "History row of a report: sentences without a source that the user said are right.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistoryFirst": "First version",
+  "@documentHistoryFirst": {
+    "description": "History row: the version a document began with."
+  },
+  "documentHistoryParagraphsAdded": "{count, plural, =1{1 paragraph added} other{{count} paragraphs added}}",
+  "@documentHistoryParagraphsAdded": {
+    "description": "History row: how many paragraphs this version added.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistoryParagraphsRemoved": "{count, plural, =1{1 paragraph removed} other{{count} paragraphs removed}}",
+  "@documentHistoryParagraphsRemoved": {
+    "description": "History row: how many paragraphs this version removed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistoryParagraphsRewritten": "{count, plural, =1{1 paragraph rewritten} other{{count} paragraphs rewritten}}",
+  "@documentHistoryParagraphsRewritten": {
+    "description": "History row: how many paragraphs this version rewritten.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistoryRenamed": "Renamed to “{title}”",
+  "@documentHistoryRenamed": {
+    "description": "History row: this version gave the document a new title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentHistoryRestored": "Back to v{number}",
+  "@documentHistoryRestored": {
+    "description": "History row: this version has the text of an earlier one again.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistoryUnchanged": "No changes",
+  "@documentHistoryUnchanged": {
+    "description": "History row: this version has the same text as the one before it."
+  },
   "documentProposalChooseModel": "Choose a model",
   "@documentProposalChooseModel": {
     "description": "Shown when no model resolves for a proposed document"
@@ -4862,6 +4937,180 @@
     "description": "Subtitle of the Assign Agent row on an event without an agent: what an event agent does."
   },
   "eventNameLabel": "Event:",
+  "eventReportAdd": "Add it",
+  "@eventReportAdd": {
+    "description": "Button beside the number of new entries: works them into the open report."
+  },
+  "eventReportAdding": "Adding it to the report…",
+  "@eventReportAdding": {
+    "description": "While new recordings are worked into the open report."
+  },
+  "eventReportChange": "Change",
+  "@eventReportChange": {
+    "description": "Button under a sentence of the report: edit it."
+  },
+  "eventReportChanged": "The report changed in the meantime. Try again.",
+  "@eventReportChanged": {
+    "description": "Nothing was written because the report was edited or closed while the agent wrote."
+  },
+  "eventReportClose": "Close the report",
+  "@eventReportClose": {
+    "description": "Button and sheet title: the user confirms the report's text, which the agent then no longer changes by itself. The user still can."
+  },
+  "eventReportClosedOn": "Closed on {date}",
+  "@eventReportClosedOn": {
+    "description": "The report's status: when the user approved it.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "eventReportClosedOnChanged": "Closed on {date}, changed since",
+  "@eventReportClosedOnChanged": {
+    "description": "The report's status: the user approved it on that date and edited it later.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "eventReportCloseHint": "You say that the report is final. You can still change it later: every change stays in its history, and you confirm it again.",
+  "@eventReportCloseHint": {
+    "description": "What closing the report means."
+  },
+  "eventReportConfirmClose": "Confirm and close",
+  "@eventReportConfirmClose": {
+    "description": "Button that closes the report."
+  },
+  "eventReportConfirmedByYou": "You said this is right.",
+  "@eventReportConfirmedByYou": {
+    "description": "Under a sentence of the report that no recording holds but the user confirmed."
+  },
+  "eventReportDeleteMessage": "The report and its history are removed on every device. Your recordings stay.",
+  "@eventReportDeleteMessage": {
+    "description": "Asks before the report about an event is deleted."
+  },
+  "eventReportDeleteTitle": "Delete this report?",
+  "@eventReportDeleteTitle": {
+    "description": "Title of the question before the report is deleted."
+  },
+  "eventReportDraft": "Draft",
+  "@eventReportDraft": {
+    "description": "The report about an event that is not closed yet."
+  },
+  "eventReportEdit": "Edit the report",
+  "@eventReportEdit": {
+    "description": "Title of the sheet with the report's title and text."
+  },
+  "eventReportFailed": "That didn't work. Try again.",
+  "@eventReportFailed": {
+    "description": "Writing the report failed."
+  },
+  "eventReportFromEvent": "The event itself",
+  "@eventReportFromEvent": {
+    "description": "A source of a sentence: the event's own time and people."
+  },
+  "eventReportGone": "This report was deleted.",
+  "@eventReportGone": {
+    "description": "Shown in place of the report that was deleted while open."
+  },
+  "eventReportKeep": "Keep it",
+  "@eventReportKeep": {
+    "description": "Button under a sentence no recording holds: the user says it is right."
+  },
+  "eventReportNoModel": "No AI model is set up for this event's category. You can write it yourself.",
+  "@eventReportNoModel": {
+    "description": "Nothing was written because no model is configured."
+  },
+  "eventReportNoSource": "Nothing you recorded says this.",
+  "@eventReportNoSource": {
+    "description": "Under a sentence of the report that has no source."
+  },
+  "eventReportNothingNew": "There is nothing new to write from.",
+  "@eventReportNothingNew": {
+    "description": "Nothing was written because every recording is in the report already."
+  },
+  "eventReportNothingYet": "Record a voice memo about it, and the report can be written from it.",
+  "@eventReportNothingYet": {
+    "description": "Offer on an event without any recording or note."
+  },
+  "eventReportOffer": "Have what you recorded written up as a report, in your own words.",
+  "@eventReportOffer": {
+    "description": "Offer on an event that has recordings but no report yet."
+  },
+  "eventReportPending": "{count, plural, =1{1 entry isn't in here yet.} other{{count} entries aren't in here yet.}}",
+  "@eventReportPending": {
+    "description": "On an open report: recordings, notes and photos it was not written from.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventReportRemove": "Remove",
+  "@eventReportRemove": {
+    "description": "Button under a sentence of the report: takes it out."
+  },
+  "eventReportSentenceTitle": "Where this comes from",
+  "@eventReportSentenceTitle": {
+    "description": "Title of the sheet on one sentence of the report."
+  },
+  "eventReportShowClosed": "Read the closed version",
+  "@eventReportShowClosed": {
+    "description": "Button on the report that was changed after it was closed."
+  },
+  "eventReportSourceGone": "No longer there",
+  "@eventReportSourceGone": {
+    "description": "A source of a sentence that was deleted."
+  },
+  "eventReportTapSentence": "Tap a sentence to see where it comes from.",
+  "@eventReportTapSentence": {
+    "description": "Hint under the head of the report the agent wrote."
+  },
+  "eventReportTitle": "Report",
+  "@eventReportTitle": {
+    "description": "Section on an event's page: the report about it."
+  },
+  "eventReportToCheck": "{count, plural, =1{1 sentence to check} other{{count} sentences to check}}",
+  "@eventReportToCheck": {
+    "description": "On an open report: sentences that no recording holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventReportUnsourced": "{count, plural, =1{1 sentence doesn't come from anything you recorded. Tap it to keep, change or remove it.} other{{count} sentences don't come from anything you recorded. Tap one to keep, change or remove it.}}",
+  "@eventReportUnsourced": {
+    "description": "On an open report, above its text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventReportWithheld": "{count, plural, =1{1 private entry stays out, because the report isn't private.} other{{count} private entries stay out, because the report isn't private.}}",
+  "@eventReportWithheld": {
+    "description": "Under the offer to write the report, and on its page while it is open.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventReportWrite": "Write the report",
+  "@eventReportWrite": {
+    "description": "Button: the agent drafts the report from what was recorded at the event."
+  },
+  "eventReportWriteByHand": "Write it yourself",
+  "@eventReportWriteByHand": {
+    "description": "Button: starts an empty report."
+  },
+  "eventReportWriting": "Writing the report…",
+  "@eventReportWriting": {
+    "description": "While the agent drafts the report."
+  },
   "eventsAddCoverPhoto": "Add cover photo",
   "eventsAutomaticInferenceNoProfile": "This event's category has no AI profile that analyzes photos or transcribes voice memos automatically, so its photos and voice memos aren't processed on their own.",
   "@eventsAutomaticInferenceNoProfile": {
@@ -4874,6 +5123,22 @@
   "eventsChangeCover": "Change cover",
   "eventsDeleteEvent": "Delete event",
   "eventsFilterTooltip": "Filter events",
+  "eventsIntensityClear": "Clearly",
+  "@eventsIntensityClear": {
+    "description": "Answer to how strongly an event was felt: the middle one."
+  },
+  "eventsIntensityDeep": "Deeply",
+  "@eventsIntensityDeep": {
+    "description": "Answer to how strongly an event was felt: the strongest."
+  },
+  "eventsIntensityLight": "Lightly",
+  "@eventsIntensityLight": {
+    "description": "Answer to how strongly an event was felt: the weakest."
+  },
+  "eventsIntensityQuestion": "How strongly did you feel it?",
+  "@eventsIntensityQuestion": {
+    "description": "Asked when the report on an event is closed; good or bad."
+  },
   "eventsLanguageLabel": "Language",
   "@eventsLanguageLabel": {
     "description": "Placeholder chip on an event's header for picking the language its AI-written record is kept in."
@@ -13347,11 +13612,24 @@
   "@timelineTranscriptMissing": {
     "description": "Timeline label for a recording that was never picked up for transcription — no job ran and none failed"
   },
+  "timeTunnelAround": "Around {title}",
+  "@timeTunnelAround": {
+    "description": "What the time tunnel is narrowed to: one event, its lead-up and its report.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "timeTunnelBackToToday": "Back to today",
   "timeTunnelCalm": "Calm",
   "timeTunnelChooseQuote": "Choose a passage",
   "timeTunnelChooseQuoteHint": "Tap the words worth hearing again.",
   "timeTunnelEmpty": "This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.",
+  "timeTunnelEventAround": "Everything around it",
+  "@timeTunnelEventAround": {
+    "description": "Button on an event's card in the time tunnel: narrows the tunnel to this event, its report and its recordings."
+  },
   "timeTunnelGoalAverage": "{goal}: avg. {value}",
   "@timeTunnelGoalAverage": {
     "description": "The average of a goal's readings in one week, e.g. 'Weight: avg. 72.4 kg'.",
@@ -13427,6 +13705,10 @@
   "timeTunnelOpenEvent": "Open event",
   "timeTunnelOpenPerson": "Open person",
   "timeTunnelOpenProject": "Open project",
+  "timeTunnelOpenReport": "Open the report",
+  "@timeTunnelOpenReport": {
+    "description": "Button on the card of the report in the time tunnel."
+  },
   "timeTunnelOurTime": "Our time",
   "@timeTunnelOurTime": {
     "description": "Menu item of a person: opens the time tunnel with only what was shared with them."
@@ -13437,6 +13719,10 @@
   "timeTunnelQuieted": "Kept quiet. It stays a point of light until you tap it.",
   "timeTunnelQuietMemory": "Quiet memory",
   "timeTunnelRemoveQuote": "Remove this quote",
+  "timeTunnelReport": "Report",
+  "@timeTunnelReport": {
+    "description": "What a memory in an event's own tunnel is: the report the user closed about it."
+  },
   "timeTunnelShowDay": "Show the day",
   "timeTunnelShowEverything": "Show everything",
   "timeTunnelShowIn": "Show in time tunnel",

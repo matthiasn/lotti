@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 404" width="736" height="404" role="img" aria-labelledby="events-4-title events-4-desc" data-source-hash="24124264519d1089">
-<title id="events-4-title">Who it was with</title>
-<desc id="events-4-desc">Flowchart covering RelationshipEntry Pip, JournalEvent, RelationshipEntry Rocko, EventPeopleRow on the event page, Pip's timeline, Event agent: ### People.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 644 952" width="644" height="952" role="img" aria-labelledby="events-4-title events-4-desc" data-source-hash="e7c06845e9c264fd">
+<title id="events-4-title">What a photo shows</title>
+<desc id="events-4-desc">Flowchart covering Photo added to the event, Automatic image analysis, frameImageAnalysis, Task-context skill, Plain image skill, Plain image skill and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,21 +83,31 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="736" height="404" rx="10"/>
-<path class="edge" d="M331,64 L331,76 Q331,84 339,84 L367,84 Q375,84 375,92 L375,172" marker-end="url(#ah)"/>
-<path class="edge" d="M524,64 L524,140 Q524,148 516,148 L429,148 Q421,148 421,156 L421,172" marker-end="url(#ah)"/>
-<path class="edge" d="M375,212 L375,320" marker-end="url(#ah)"/>
-<path class="edge" d="M269,64 L269,76 Q269,84 261,84 L234,84 Q226,84 226,92 L226,172" marker-end="url(#ah)"/>
-<path class="edge" d="M421,212 L421,288 Q421,296 429,296 L597,296 Q605,296 605,304 L605,320" marker-end="url(#ah)"/>
-<rect class="mask" x="241" y="108" width="128" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="305" y="121.2" text-anchor="middle">RelationshipLink</text>
-<rect class="mask" x="390" y="108" width="128" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="454" y="121.2" text-anchor="middle">RelationshipLink</text>
-<rect class="mask" x="189" y="256" width="180" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="279" y="269.2" text-anchor="middle">relationshipLinkSources</text>
-<rect class="mask" x="24" y="108" width="196" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="122" y="121.2" text-anchor="middle">personTimelineLinkTargets</text>
-<rect class="mask" x="428" y="256" width="180" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="518" y="269.2" text-anchor="middle">getTypedLinksForTaskIds</text>
-<rect class="node" x="206" y="24" width="188" height="40" rx="6"/><text class="name" x="300" y="47.8" text-anchor="middle">RelationshipEntry Pip</text>
-<rect class="node focal" x="330" y="172" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="398" y="195.8" text-anchor="middle">JournalEvent</text>
-<rect class="node" x="418" y="24" width="212" height="40" rx="6"/><text class="name" x="524" y="47.8" text-anchor="middle">RelationshipEntry Rocko</text>
-<rect class="node" x="273" y="320" width="204" height="60" rx="6"/><text class="name" x="375" y="344.3" text-anchor="middle">EventPeopleRow on the</text><text class="name" x="375" y="363.3" text-anchor="middle">event page</text>
-<rect class="node" x="160" y="172" width="132" height="40" rx="6"/><text class="name" x="226" y="195.8" text-anchor="middle">Pip's timeline</text>
-<rect class="node" x="501" y="320" width="208" height="40" rx="6"/><text class="name" x="605" y="343.8" text-anchor="middle">Event agent: ### People</text>
+<rect class="bg" x="0" y="0" width="644" height="952" rx="10"/>
+<path class="edge" d="M346,64 L346,108" marker-end="url(#ah)"/>
+<path class="edge" d="M346,164 L346,208" marker-end="url(#ah)"/>
+<path class="edge" d="M293,252 L293,264 Q293,272 285,272 L150,272 Q142,272 142,280 L142,360" marker-end="url(#ah)"/>
+<path class="edge" d="M346,252 L346,360" marker-end="url(#ah)"/>
+<path class="edge" d="M399,252 L399,264 Q399,272 407,272 L536,272 Q544,272 544,280 L544,360" marker-end="url(#ah)"/>
+<path class="edge" d="M346,416 L346,460" marker-end="url(#ah)"/>
+<path class="edge" d="M315,516 L315,568" marker-end="url(#ah)"/>
+<path class="edge" d="M377,516 L377,528 Q377,536 385,536 L489,536 Q497,536 497,544 L497,560" marker-end="url(#ah)"/>
+<path class="edge" d="M315,608 L315,724" marker-end="url(#ah)"/>
+<path class="edge" d="M315,780 L315,888" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="296" width="112" height="20" rx="3"/><text class="label" x="80" y="309.2" text-anchor="middle">subject is a task</text>
+<rect class="mask" x="216" y="296" width="124" height="20" rx="3"/><text class="label" x="278" y="309.2" text-anchor="middle">subject is an event</text>
+<rect class="mask" x="446" y="296" width="92" height="20" rx="3"/><text class="label" x="492" y="309.2" text-anchor="middle">anything else</text>
+<rect class="mask" x="221" y="660" width="88" height="20" rx="3"/><text class="label" x="265" y="673.2" text-anchor="middle">tap the photo</text>
+<rect class="mask" x="233" y="824" width="76" height="20" rx="3"/><text class="label" x="271" y="837.2" text-anchor="middle">Open photo</text>
+<rect class="node" x="240" y="24" width="212" height="40" rx="6"/><text class="name" x="346" y="47.8" text-anchor="middle">Photo added to the event</text>
+<rect class="node" x="236" y="108" width="220" height="56" rx="6"/><text class="name" x="346" y="131.8" text-anchor="middle">Automatic image analysis</text><text class="sub" x="346" y="148.7" text-anchor="middle">subject = event</text>
+<path class="node focal" d="M260,208 L432,208 L452,230 L432,252 L260,252 L240,230 z"/><text class="name mono" style="font-size:13px" x="346" y="233.8" text-anchor="middle">frameImageAnalysis</text>
+<rect class="node" x="60" y="360" width="164" height="56" rx="6"/><text class="name" x="142" y="383.8" text-anchor="middle">Task-context skill</text><text class="sub" x="142" y="400.7" text-anchor="middle">+ task JSON</text>
+<rect class="node" x="248" y="360" width="196" height="56" rx="6"/><text class="name" x="346" y="383.8" text-anchor="middle">Plain image skill</text><text class="sub" x="346" y="400.7" text-anchor="middle">+ Event Context + language</text>
+<rect class="node" x="468" y="360" width="152" height="40" rx="6"/><text class="name" x="544" y="383.8" text-anchor="middle">Plain image skill</text>
+<rect class="node" x="252" y="460" width="188" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="346" y="483.8" text-anchor="middle">AiResponseEntry</text><text class="sub" x="346" y="500.7" text-anchor="middle">oneLiner · tldr · response</text>
+<rect class="node" x="239" y="568" width="152" height="40" rx="6"/><text class="name" x="315" y="591.8" text-anchor="middle">Timeline caption</text>
+<rect class="node" x="415" y="560" width="164" height="56" rx="6"/><text class="name" x="497" y="583.8" text-anchor="middle">Event agent wake</text><text class="sub" x="497" y="600.7" text-anchor="middle">photo digest</text>
+<rect class="node" x="217" y="724" width="196" height="56" rx="6"/><text class="name" x="315" y="747.8" text-anchor="middle">What the photo shows</text><text class="sub" x="315" y="764.7" text-anchor="middle">the whole analysis</text>
+<rect class="node" x="183" y="888" width="264" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="315" y="911.8" text-anchor="middle">events/:eventId/entries/:id</text>
 </svg>

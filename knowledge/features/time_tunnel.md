@@ -5,7 +5,7 @@ description: The journal back to its first entry as a scene to travel through. W
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-23T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-24T03:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -64,6 +64,10 @@ sources:
     resource: ../../lib/features/time_tunnel/ui/time_tunnel_page.dart
     title: TimeTunnelPage — the layers of the screen
     last_modified: 2026-12-22
+  - id: around
+    resource: ../../lib/features/time_tunnel/repository/tunnel_around_reader.dart
+    title: TunnelAroundReader — all there is about one event, and its closed report
+    last_modified: 2026-12-24
   - id: painter
     resource: ../../lib/features/time_tunnel/ui/tunnel_light_painter.dart
     title: TunnelLightPainter — everything made of light
@@ -222,9 +226,9 @@ stateDiagram-v2
 </details>
 
 - **The route says what the tunnel shows.** `tunnelViewOf` reads it:
-  `/tunnel?person=<id>`, `?project=<id>` and `?category=<id>` narrow the year,
-  `?event=<id>` opens it at that event and `?month=2026-11` at the end of that
-  month. `tunnelFilterPath`, `tunnelEventPath` and `tunnelMonthPath` write it,
+  `/tunnel?person=<id>`, `?project=<id>`, `?category=<id>` and `?event=<id>`
+  narrow the year, and `?month=2026-11` opens it at the end of that
+  month. `tunnelFilterPath` and `tunnelMonthPath` write it,
   and `watchTunnelWayIn` gives a page its way in, or null while the tunnel is
   off. An event offers one only when `tunnelHolds` says that it took place, and
   a private one only while private entries are shown.
@@ -233,7 +237,8 @@ stateDiagram-v2
 - **An original opens over the scene, in this tab.** Its route is `/tunnel`
   followed by the route it has in its own tab, with the view kept:
   `/tunnel/events/<id>?person=<id>`. `TunnelLocation` stacks its page over the
-  scene, so back uncovers the same spot. That is so for events, projects, people,
+  scene, so back uncovers the same spot. That is so for events, their report and
+  entries, projects, people,
   check-ins, tasks and entries, each while its own tab is on.
 - **A day and a chat open in their own tab.** `TunnelTab` then keeps the scene
   waiting while the user stays there, and drops it once they go elsewhere.
@@ -248,6 +253,7 @@ stateDiagram-v2
 | Person | events they were at, check-ins about them | the projects and trips of those events, with their categories |
 | Project or trip | its events and its end | its category; its people as beads where they took part |
 | Category | its events and the ends of its projects | its projects; people as beads |
+| Around an event | the event, all that is linked to it, its closed report | who was there, as beads |
 
 `tunnelMatching` decides what belongs. On a person every check-in has the room of
 an unrated event and shows its words, since they are what the view is about; hard
@@ -265,6 +271,19 @@ fills while People is on. The page listens to it all along: it is only read when
 the card opens, and would not know yet whether People is on. A project or a category opens where something last came
 of it: the newest memory that is not kept quiet, or the last week with tracked time. So nobody
 lands in an empty scene.
+
+**What is around an event** opens at the event
+([ADR 0217](../../docs/adr/0217-an-event-has-one-closed-report.md)). What is told of it
+can lie years before or after it, so it is not read with the years:
+`TunnelAroundReader` reads all of it at once when the view is asked for
+(`TunnelYearController._readAround`), and the event stands alone until it is there.
+It is read again when some of it changes, as a report can be on the page over the
+tunnel. What is older than the tunnel makes this view of it longer.
+Recordings, notes and photos sit at their own dates and the report at its
+last `closedAt`. They are `TunnelCheckInSource`s of kinds of their own, which take the
+place of the year's check-ins, so they show and open like those. Of the photos two
+a week are cards. The event's project stays away: memory time counts the event
+alone.
 
 **It widens in steps** ([ADR 0211](../../docs/adr/0211-a-narrowed-year-widens-in-steps.md)).
 The date in focus stays put through all of them. A view asked for from elsewhere,
@@ -350,6 +369,7 @@ stateDiagram-v2
 | Moment | A `JournalEvent` that took place in the year |
 | Moment on a current | The event is linked to a task of the project. For a trip, the event shares the trip's category while the trip is under way. An event with neither sits on the thread of its category, and one without a category beside a person who was there |
 | Check-in | What the user said on a goal, with a person or about the day. See [Check-ins](#check-ins) |
+| The report on an event | `readTunnelReports`: the document linked from the event that was closed, with the text that was confirmed last, also where it was changed since. In full, then two lines of the agent's text |
 | Summary | The end of a project or trip inside the year |
 | Cue and full text | `oneLiner` and [`episode`](agents/project-and-event-agents.md#the-episode), else `tldr`, of the current report of the entry's event or project agent |
 | Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
@@ -420,7 +440,8 @@ per week.
 
 - **Calendar time** gives every week `tunnelCalendarWeekDepth`.
 - **An event weighs how new it was** (`tunnelEventWeight`), in the user's own
-  word: a routine little, a first time the most, an unrated one in between. A
+  word: a routine little, a first time the most, an unrated one in between. How
+  strongly it was felt, asked when its report is closed, adds to that. A
   finished project or trip weighs nearly as much as a first time.
 - **Its stars are its light** (`tunnelEventGlow`), not its room. The two are
   independent: a loved habit is bright and short, a dull first time long and

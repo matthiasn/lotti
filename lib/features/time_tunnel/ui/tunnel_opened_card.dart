@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 import 'package:lotti/classes/audio_highlight.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
@@ -14,6 +16,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_check_in_words.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Turns the card of [placed] to face the reader: its full text, and the
@@ -187,7 +190,23 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                             ),
                           ),
                           SizedBox(height: tokens.spacing.step2),
-                          if (moment.checkIn != null)
+                          if (moment.checkIn case final checkIn?
+                              when checkIn.kind ==
+                                  TunnelCheckInKind.report) ...[
+                            Text(
+                              checkIn.summary ?? checkIn.name,
+                              style: styles.heading.heading3.copyWith(
+                                color: tokens.colors.text.highEmphasis,
+                              ),
+                            ),
+                            SizedBox(height: tokens.spacing.step4),
+                            AgentMarkdownView(
+                              checkIn.ownWords ?? '',
+                              style: styles.body.bodyMedium.copyWith(
+                                color: tokens.colors.text.highEmphasis,
+                              ),
+                            ),
+                          ] else if (moment.checkIn != null)
                             TunnelCheckInWords(
                               moment: moment,
                               onHighlight:
@@ -200,10 +219,30 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                                 color: tokens.colors.text.highEmphasis,
                               ),
                             ),
+                          if (moment.report case final report?)
+                            _TunnelReport(
+                              report: report,
+                              eventTitle: moment.title,
+                            ),
                           if (body != null) ...[
                             SizedBox(height: tokens.spacing.step4),
+                            // Beside the owner's own account, and without one,
+                            // it is clear whose this is.
+                            if (moment.isBodyByAgent)
+                              Text(
+                                context.messages.taskDocumentsWrittenByAgent,
+                                style: styles.others.caption.copyWith(
+                                  color: tokens.colors.text.mediumEmphasis,
+                                ),
+                              ),
                             Text(
                               body,
+                              maxLines: moment.report == null
+                                  ? null
+                                  : _foldedLines,
+                              overflow: moment.report == null
+                                  ? null
+                                  : TextOverflow.ellipsis,
                               style: styles.body.bodyMedium.copyWith(
                                 color: tokens.colors.text.highEmphasis,
                               ),
@@ -219,9 +258,15 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                                 for (final (:filter, :name, :color)
                                     in widget.about)
                                   DesignSystemChip(
-                                    label: name,
+                                    label: filter.kind == TunnelFilterKind.event
+                                        ? context.messages.timeTunnelEventAround
+                                        : name,
                                     semanticsLabel:
-                                        '$name, ${context.messages.timeTunnelShowIn}',
+                                        filter.kind == TunnelFilterKind.event
+                                        ? context.messages.timeTunnelAround(
+                                            name,
+                                          )
+                                        : '$name, ${context.messages.timeTunnelShowIn}',
                                     avatar: Icon(
                                       tunnelFilterIcon(filter.kind),
                                       size: IconSizes.xs,
@@ -310,7 +355,10 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
       null when moment.isSummary => messages.timeTunnelOpenProject,
       null => messages.timeTunnelOpenEvent,
       TunnelCheckInKind.day => messages.timeTunnelOpenDay,
-      _ => messages.timeTunnelOpenCheckIn,
+      TunnelCheckInKind.goal ||
+      TunnelCheckInKind.person => messages.timeTunnelOpenCheckIn,
+      TunnelCheckInKind.report => messages.timeTunnelOpenReport,
+      _ => messages.queryOpenEntry,
     };
   }
 
@@ -338,4 +386,72 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
       );
     },
   );
+}
+
+/// How much shows of the agent's account below the report. The rest is on the
+/// event's page.
+const int _foldedLines = 2;
+
+/// The report on the event: when the owner closed it, and its text.
+class _TunnelReport extends StatelessWidget {
+  const new({required this.report, required this.eventTitle});
+
+  final TunnelReport report;
+  final String eventTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final styles = tokens.typography.styles;
+    final data = report.document.data;
+    final title = report.title;
+    return Padding(
+      padding: EdgeInsets.only(top: tokens.spacing.step4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: tokens.spacing.step1,
+        children: [
+          Row(
+            spacing: tokens.spacing.step2,
+            children: [
+              Icon(
+                LottiIcons.verified,
+                size: IconSizes.xs,
+                color: tokens.colors.interactive.enabled,
+              ),
+              Expanded(
+                child: Text(
+                  // The date of the text below it, also where that was changed since.
+                  [
+                    context.messages.timeTunnelReport,
+                    context.messages.eventReportClosedOn(
+                      DateFormat.yMMMd(
+                        context.messages.localeName,
+                      ).format(data.closing!.closedAt.toLocal()),
+                    ),
+                  ].join(' · '),
+                  style: styles.others.caption.copyWith(
+                    color: tokens.colors.text.mediumEmphasis,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (title.isNotEmpty && title != eventTitle.trim())
+            Text(
+              title,
+              style: styles.subtitle.subtitle1.copyWith(
+                color: tokens.colors.text.highEmphasis,
+              ),
+            ),
+          AgentMarkdownView(
+            report.text,
+            style: styles.body.bodyMedium.copyWith(
+              color: tokens.colors.text.highEmphasis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

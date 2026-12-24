@@ -19,6 +19,9 @@ _TaskDocumentData _$TaskDocumentDataFromJson(Map<String, dynamic> json) =>
           : TaskDocumentDescription.fromJson(
               json['description'] as Map<String, dynamic>,
             ),
+      closings: (json['closings'] as List<dynamic>?)
+          ?.map((e) => TaskDocumentClosing.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$TaskDocumentDataToJson(_TaskDocumentData instance) =>
@@ -26,6 +29,40 @@ Map<String, dynamic> _$TaskDocumentDataToJson(_TaskDocumentData instance) =>
       'title': instance.title,
       'current': instance.current,
       'description': instance.description,
+      'closings': ?instance.closings,
+    };
+
+_TaskDocumentClosing _$TaskDocumentClosingFromJson(Map<String, dynamic> json) =>
+    _TaskDocumentClosing(
+      versionId: json['versionId'] as String,
+      title: json['title'] as String,
+      closedAt: DateTime.parse(json['closedAt'] as String),
+    );
+
+Map<String, dynamic> _$TaskDocumentClosingToJson(
+  _TaskDocumentClosing instance,
+) => <String, dynamic>{
+  'versionId': instance.versionId,
+  'title': instance.title,
+  'closedAt': instance.closedAt.toIso8601String(),
+};
+
+_DocumentPassage _$DocumentPassageFromJson(Map<String, dynamic> json) =>
+    _DocumentPassage(
+      text: json['text'] as String,
+      sourceIds:
+          (json['sourceIds'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
+      confirmed: json['confirmed'] as bool? ?? false,
+    );
+
+Map<String, dynamic> _$DocumentPassageToJson(_DocumentPassage instance) =>
+    <String, dynamic>{
+      'text': instance.text,
+      'sourceIds': instance.sourceIds,
+      'confirmed': instance.confirmed,
     };
 
 _TaskDocumentDescription _$TaskDocumentDescriptionFromJson(
@@ -82,6 +119,13 @@ _TaskDocumentVersionData _$TaskDocumentVersionDataFromJson(
   sources: (json['sources'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
+  title: json['title'] as String?,
+  passages: (json['passages'] as List<dynamic>?)
+      ?.map((e) => DocumentPassage.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  sourceIds: (json['sourceIds'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
 );
 
 Map<String, dynamic> _$TaskDocumentVersionDataToJson(
@@ -100,6 +144,9 @@ Map<String, dynamic> _$TaskDocumentVersionDataToJson(
   'oneLiner': instance.oneLiner,
   'skillRevision': instance.skillRevision,
   'sources': instance.sources,
+  'title': ?instance.title,
+  'passages': ?instance.passages,
+  'sourceIds': ?instance.sourceIds,
 };
 
 const _$TaskDocumentAuthorEnumMap = {

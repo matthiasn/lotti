@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-23T14:12:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-24T03:00:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -32,6 +32,14 @@ sources:
     resource: ../../lib/features/events/ui/widgets/event_places_section.dart
     title: EventPlacesSection — the map of where the event was, and the sheet that widens it
     last_modified: 2026-12-23
+  - id: report-writer
+    resource: ../../lib/features/events/service/event_report_writer.dart
+    title: EventReportWriter — the report from what was recorded, and later recordings worked in
+    last_modified: 2026-12-24
+  - id: report-page
+    resource: ../../lib/features/events/ui/pages/event_report_page.dart
+    title: EventReportPage — reading, checking, closing and editing the report
+    last_modified: 2026-12-24
   - id: plan
     resource: ../../docs/implementation_plans/2026-11-01_event_agent_record.md
     title: Event agent record plan — image analysis, on-device search, person links
@@ -426,6 +434,70 @@ decides which is which, and leans towards hiding:
 The page scrolls over the map; how the map itself is moved is
 [the same everywhere](../architecture/shared-widgets.md#scrolling-is-the-pages).
 
+# The report
+
+The report is the user's own account of an event, confirmed and closed by them
+([ADR 0217](../../docs/adr/0217-an-event-has-one-closed-report.md)). It is stored as a
+[document](documents.md) linked from the event, so it has versions, a history and a
+merge without a user-facing conflict. An event has one. The section
+(`EventReportSection`) shows on an event that can be rated, above the agent's recap;
+`eventReportProvider` is the document.
+
+![The report](diagrams/events-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draft: Write the report, or Write it yourself
+  Draft --> Draft: edited, or later recordings worked in
+  Draft --> Closed: confirmed by the user
+  Closed --> Changed: edited, or later recordings added on request
+  Changed --> Changed: edited, or later recordings worked in
+  Changed --> Closed: confirmed again
+  Draft --> [*]: deleted
+  Closed --> [*]: deleted
+  Changed --> [*]: deleted
+```
+
+</details>
+
+- **Only the user starts a draft.** `EventReportWriter.write` reads the voice memos,
+  notes and photo analyses on the event, numbers them, and asks the model of the
+  category's profile once. The event's own time and people are source 1. A report
+  written by hand is stored with its first text, not before.
+- **Every sentence names its sources.** The answer is JSON (`parseEventReport`). A
+  number the model was not given is dropped, and a sentence left without one is an
+  unsourced `DocumentPassage`: underlined on the page (`EventReportProse`) and listed
+  as something to check, until the user keeps it (`confirmed`), changes it or takes
+  it out. A sentence the user typed or changed is no passage any more.
+- **What is recorded later is worked in** (`EventReportWriter.addTo`). The model
+  answers with changes to numbered sentences only, so the rest stays word for word,
+  and it may not touch what the user wrote, nor say it a second time. While the
+  report is open, a recording made on its page (`takeEnded` of the recorder) goes in
+  by itself, and only that one; others are offered. On a closed one all are offered,
+  and an answer that changes nothing leaves it closed.
+- **A private entry stays out of a report that is not private** (`materialOf`), also
+  when the event became private later, and the page says how many were left out while
+  it is open. While private entries are hidden in the app it says nothing of them. A
+  report that is hidden itself is not written over (`hasReport`). When an entry is
+  made private or deleted, or the event opened to others, while the model writes, the
+  answer is dropped (`_mayStillShow`).
+- **Confirming and closing** (`showEventReportClosing`) names what is still open and
+  asks how new the event was and how strongly it was felt (`EventData.intensity`).
+  Both can stay open. The closing goes on the version on show; when the report
+  changed meanwhile, nothing is closed or rated.
+- **The agent does not write to a closed report by itself.** The user can edit it, or
+  ask for later recordings to be added. The page then says "changed since", leads to
+  the version that was closed, and has *Confirm and close* back for the new one. When
+  the user closes it while the model writes, the answer is dropped.
+- **Its page** is `/events/:eventId/report/:reportId`, on the document page's own
+  bar, editor and history. A source opens over it.
+
+The [time tunnel](time_tunnel.md) shows the text confirmed last on the event's card
+and in the event's own tunnel.
+
 # What a photo shows
 
 A photo added to an event is analysed automatically, through the event's
@@ -443,7 +515,7 @@ publish tool and the tier rules are worded for an image
 what it shows, never a remark about relevance. The analysis then wakes the
 events that hold the photo, deliberately, as it wakes their tasks.
 
-![What a photo shows](diagrams/events-3.svg)
+![What a photo shows](diagrams/events-4.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -548,7 +620,7 @@ one fact. Once the event has begun and took place it is contact with each of
 them: their check-in cadence counts from it as from a check-in
 ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)).
 
-![Who it was with](diagrams/events-4.svg)
+![Who it was with](diagrams/events-5.svg)
 
 <details>
 <summary>Mermaid source</summary>

@@ -1,7 +1,8 @@
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 
-/// What [filter] leaves of [sources]: all of it without one.
+/// What [filter] leaves of [sources]: all of it without one. What there is
+/// [around] an event takes the place of the check-ins while it is narrowed to that.
 ({
   Set<TunnelEventSource> events,
   List<TunnelProjectSource> projects,
@@ -13,8 +14,9 @@ tunnelMatching(
   TunnelSources sources,
   List<TunnelEventSource> events,
   Map<String, String> eventProject,
-  TunnelFilter? filter,
-) {
+  TunnelFilter? filter, [
+  List<TunnelCheckInSource> around = const [],
+]) {
   if (filter == null) {
     return (
       events: events.toSet(),
@@ -33,6 +35,7 @@ tunnelMatching(
         TunnelFilterKind.project => eventProject[event.id] == id,
         TunnelFilterKind.category =>
           event.categoryId == id || categoryOf[eventProject[event.id]] == id,
+        TunnelFilterKind.event => event.id == id,
       })
         event,
   };
@@ -41,6 +44,8 @@ tunnelMatching(
     for (final project in sources.projects)
       if (switch (filter.kind) {
         TunnelFilterKind.person => hosts.contains(project.id),
+        // Around an event is only its own: the rest of its project stays away.
+        TunnelFilterKind.event => false,
         TunnelFilterKind.project => project.id == id,
         TunnelFilterKind.category => project.categoryId == id,
       })
@@ -69,9 +74,11 @@ tunnelMatching(
       for (final category in sources.categories)
         if (category.id == id || threads.contains(category.id)) category,
     ],
-    checkIns: [
-      for (final checkIn in sources.checkIns)
-        if (isPerson && checkIn.personId == id) checkIn,
-    ],
+    checkIns: filter.kind == TunnelFilterKind.event
+        ? around
+        : [
+            for (final checkIn in sources.checkIns)
+              if (isPerson && checkIn.personId == id) checkIn,
+          ],
   );
 }

@@ -175,6 +175,32 @@
       "status": "documented"
     },
     {
+      "id": "event-report",
+      "title": "Report on an event",
+      "kind": "route-page",
+      "source": "lib/beamer/locations/events_location.dart",
+      "sourcePattern": "'/events/:eventId/report/:reportId'",
+      "locator": "/events/:eventId/report/:reportId",
+      "routes": [
+        "/events/:eventId/report/:reportId"
+      ],
+      "page": "organize-and-reflect/events",
+      "status": "planned"
+    },
+    {
+      "id": "event-report-entry",
+      "title": "Entry a report's sentence comes from",
+      "kind": "route-page",
+      "source": "lib/beamer/locations/events_location.dart",
+      "sourcePattern": "'/events/:eventId/report/:reportId/entries/:entryId'",
+      "locator": "/events/:eventId/report/:reportId/entries/:entryId",
+      "routes": [
+        "/events/:eventId/report/:reportId/entries/:entryId"
+      ],
+      "page": "organize-and-reflect/events",
+      "status": "planned"
+    },
+    {
       "id": "habits-today",
       "title": "Habits today",
       "kind": "route-page",

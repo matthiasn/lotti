@@ -1,7 +1,9 @@
+import 'package:clock/clock.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/documents/logic/document_passages.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
@@ -42,8 +44,9 @@ typedef TaskDocumentWriteResult = ({
   TaskDocumentVersionEntry? version,
 });
 
-/// The documents of tasks (ADR 0167): creating them, writing their
-/// versions, restoring, renaming and deleting.
+/// The documents of tasks (ADR 0167), and the reports about an event
+/// (ADR 0217): creating them, writing their versions, closing, restoring and
+/// deleting.
 ///
 /// A document is a [TaskDocumentEntry] linked from its task; its text lives
 /// in append-only [TaskDocumentVersionEntry] rows, and the document only
@@ -116,12 +119,12 @@ class TaskDocumentRepository {
     return entry is TaskDocumentVersionEntry ? entry : null;
   }
 
-  /// Creates a document titled [title] on task [taskId], with no version
-  /// yet, and returns it; null when the task does not exist or storing
+  /// Creates a document titled [title] on [taskId], a task or an event, with no
+  /// version yet, and returns it; null when neither exists by that id or storing
   /// failed.
   ///
-  /// The document takes the task's category and private flag, so it syncs,
-  /// filters and hides with the task that holds it.
+  /// The document takes its holder's category and private flag, so it syncs,
+  /// filters and hides with it.
   ///
   /// [uuidV5Input] derives the document's id, for a creation that must
   /// happen once however often it is applied — a write from task chat
@@ -140,11 +143,11 @@ class TaskDocumentRepository {
             : null;
       }
     }
-    final task = await _db.journalEntityById(taskId);
-    if (task is! Task) return null;
+    final holder = await _db.journalEntityById(taskId);
+    if (holder is! Task && holder is! JournalEvent) return null;
     final meta = await _persistence.createMetadata(
-      categoryId: task.meta.categoryId,
-      private: task.meta.private,
+      categoryId: holder?.meta.categoryId,
+      private: holder?.meta.private,
       uuidV5Input: uuidV5Input,
     );
     final document = TaskDocumentEntry(
@@ -157,6 +160,58 @@ class TaskDocumentRepository {
       shouldAddGeolocation: false,
     );
     return (created ?? false) ? document : null;
+  }
+
+  /// The one report of event [eventId] (ADR 0217), created without a text when
+  /// there is none; null when that failed.
+  ///
+  /// Its id comes from the event's, so two devices that write it before they
+  /// synced write the same report. One that was deleted is not brought back: the
+  /// next one has an id of its own, the same on every device again.
+  Future<TaskDocumentEntry?> createReport({
+    required String eventId,
+    required String title,
+  }) async {
+    final (existing, input) = await _reportOf(eventId);
+    if (existing?.data.current != null) return existing;
+    final report =
+        existing ??
+        await create(taskId: eventId, title: title, uuidV5Input: input);
+    if (report == null) return null;
+    // Without a link no page finds it, and storing that can fail on its own. It
+    // gets no text then, so the next try starts here again.
+    if (!await _isLinked(eventId, report.id)) {
+      try {
+        await _persistence.createLink(fromId: eventId, toId: report.id);
+      } on Object {
+        return null;
+      }
+      if (!await _isLinked(eventId, report.id)) return null;
+    }
+    return report;
+  }
+
+  Future<bool> _isLinked(String eventId, String documentId) async =>
+      (await _db.linksBetween(
+        eventId,
+        documentId,
+      )).any((link) => link.deletedAt == null && !(link.hidden ?? false));
+
+  /// The report about event [eventId], or null when there is none. Also one
+  /// that is hidden as private, so not for showing it.
+  Future<TaskDocumentEntry?> reportOf(String eventId) async =>
+      (await _reportOf(eventId)).$1;
+
+  /// The report about event [eventId] that was not deleted, and what its id is
+  /// derived from, or would be.
+  Future<(TaskDocumentEntry?, String)> _reportOf(String eventId) async {
+    for (var number = 1; ; number++) {
+      final input = 'event-report|$eventId|$number';
+      final existing = await _byDerivedId(input);
+      if (existing == null || !existing.isDeleted) {
+        return (existing is TaskDocumentEntry ? existing : null, input);
+      }
+    }
   }
 
   /// Writes [markdown] as the next version of document [documentId] and
@@ -182,6 +237,14 @@ class TaskDocumentRepository {
   /// comes without a one-liner is handed to [onHandWritten] once the
   /// document shows it.
   ///
+  /// [title] is the document's title from this version on; a new title alone is
+  /// [rename]'s. [passages] and [sourceIds] say what a report rests on;
+  /// without them the version keeps those of its base, less the sentences that
+  /// [markdown] no longer holds. The agent never writes over a closed
+  /// report on its own: [overClosing] is the closing the user asked it to go
+  /// past, and one that is not the report's `closing` comes back
+  /// [TaskDocumentWriteStatus.stale].
+  ///
   /// [uuidV5Input] derives the version's id, so a write from task chat applied
   /// twice — on two devices, or again after a crash — writes one version
   /// (ADR 0075). When the version that id names is there already and the
@@ -205,6 +268,10 @@ class TaskDocumentRepository {
     String? oneLiner,
     String? skillRevision,
     List<String>? sources,
+    String? title,
+    List<DocumentPassage>? passages,
+    List<String>? sourceIds,
+    TaskDocumentClosing? overClosing,
     String? uuidV5Input,
   }) async {
     TaskDocumentVersionEntry? existing;
@@ -223,15 +290,22 @@ class TaskDocumentRepository {
     // A stored row was drafted over its own base, whatever base a retry
     // passes: a new document's retry passes what the document shows now.
     final base = existing == null ? baseVersionId : existing.data.baseVersionId;
-    if (stored.data.current?.id != base) {
+    bool isClosed(TaskDocumentEntry document) =>
+        author == TaskDocumentAuthor.agent &&
+        document.data.closing != overClosing;
+    if (stored.data.current?.id != base || isClosed(stored)) {
       return _result(TaskDocumentWriteStatus.stale);
     }
 
-    final inheritedSkillId =
-        skillId ??
-        (existing != null || base == null
-            ? null
-            : (await this.version(base))?.data.skillId);
+    final baseVersion = existing != null || base == null
+        ? null
+        : await this.version(base);
+    final written = baseVersion?.data;
+    final kept = passages ?? written?.passages;
+    // A new title over the same text.
+    final said = baseVersion != null && markdown == written?.markdown
+        ? _saidOf(baseVersion, stored)
+        : null;
     final version =
         existing ??
         TaskDocumentVersionEntry(
@@ -249,11 +323,14 @@ class TaskDocumentRepository {
             changeSummary: changeSummary,
             changeEffectKey: changeEffectKey,
             restoredFromVersionId: restoredFromVersionId,
-            summary: summary,
-            skillId: inheritedSkillId,
-            oneLiner: oneLiner,
+            summary: summary ?? said?.summary,
+            skillId: skillId ?? written?.skillId,
+            oneLiner: oneLiner ?? said?.oneLiner,
             skillRevision: skillRevision,
             sources: sources,
+            title: title == stored.data.title ? null : title,
+            passages: kept == null ? null : passagesStillIn(markdown, kept),
+            sourceIds: sourceIds ?? written?.sourceIds,
           ),
         );
     if (existing == null) {
@@ -278,11 +355,14 @@ class TaskDocumentRepository {
         }
         final shown = current.data.current?.id;
         // A peer that applied the same write may have shown it already.
-        movedOn = shown != base && shown != version.id;
+        movedOn = shown != base && shown != version.id || isClosed(current);
         if (movedOn || shown == version.id) return null;
         return current.copyWith(
           meta: await _persistence.updateMetadata(current.meta),
-          data: current.data.copyWith(current: version.ref),
+          data: current.data.copyWith(
+            current: version.ref,
+            title: version.data.title ?? current.data.title,
+          ),
         );
       },
     );
@@ -329,20 +409,88 @@ class TaskDocumentRepository {
     if (older is! TaskDocumentVersionEntry) {
       return _result(TaskDocumentWriteStatus.missing);
     }
-    // The same text, so what was said of it still holds: by the skill that
-    // wrote it, on the version, or of a hand-written one afterwards, on the
-    // document while no later version was described in its place.
-    final said = (await document(older.data.documentId))?.data.description;
-    final described = said?.versionId == older.id ? said : null;
+    final said = _saidOf(older, await document(older.data.documentId));
     return writeVersion(
       documentId: older.data.documentId,
       markdown: older.data.markdown,
       author: TaskDocumentAuthor.user,
       baseVersionId: baseVersionId,
       restoredFromVersionId: older.id,
-      summary: older.data.summary ?? described?.summary,
-      oneLiner: older.data.oneLiner ?? described?.oneLiner,
+      summary: said.summary,
+      oneLiner: said.oneLiner,
+      // What it does not say is said as such, as null keeps what the text it
+      // replaces rests on.
+      passages: older.data.passages ?? const [],
+      sourceIds: older.data.sourceIds ?? const [],
     );
+  }
+
+  /// What was said of the text of [version], which holds for the same text in
+  /// another one too: by the skill that wrote it, on the version, or of a
+  /// hand-written one afterwards, on its [document] while no later version was
+  /// described in its place.
+  static ({String? summary, String? oneLiner}) _saidOf(
+    TaskDocumentVersionEntry version,
+    TaskDocumentEntry? document,
+  ) {
+    final said = document?.data.description;
+    final described = said?.versionId == version.id ? said : null;
+    return (
+      summary: version.data.summary ?? described?.summary,
+      oneLiner: version.data.oneLiner ?? described?.oneLiner,
+    );
+  }
+
+  /// Closes report [documentId] with the version [versionId], the text the user
+  /// confirmed: that one can be read as it was from then on, whatever is written
+  /// after it. [TaskDocumentWriteStatus.stale] when the report shows another
+  /// version by now, as nobody confirmed that one. A report that was changed is
+  /// closed again the same way; one that is closed stays as it is.
+  Future<TaskDocumentWriteStatus> close({
+    required String documentId,
+    required String versionId,
+  }) async {
+    var status = TaskDocumentWriteStatus.missing;
+    final stored = await writeOnStored(
+      journalDb: _db,
+      persistenceLogic: _persistence,
+      id: documentId,
+      build: (current) async {
+        status = switch (current) {
+          TaskDocumentEntry() when current.data.current?.id == versionId =>
+            TaskDocumentWriteStatus.written,
+          TaskDocumentEntry() => TaskDocumentWriteStatus.stale,
+          _ => TaskDocumentWriteStatus.missing,
+        };
+        if (current is! TaskDocumentEntry ||
+            current.data.isClosed ||
+            status != TaskDocumentWriteStatus.written) {
+          return null;
+        }
+        final now = clock.now().toUtc();
+        final last = current.data.closing?.closedAt;
+        return current.copyWith(
+          meta: await _persistence.updateMetadata(current.meta),
+          data: current.data.copyWith(
+            closings: [
+              ...?current.data.closings,
+              TaskDocumentClosing(
+                versionId: versionId,
+                title: current.data.title,
+                // The last one has to stay the last, also where another
+                // device's clock is ahead of this one's.
+                closedAt: last == null || now.isAfter(last)
+                    ? now
+                    : last.add(const Duration(milliseconds: 1)),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    return stored || status != TaskDocumentWriteStatus.written
+        ? status
+        : TaskDocumentWriteStatus.failed;
   }
 
   /// Records what the text of version [versionId] is — [oneLiner] for the
@@ -393,18 +541,30 @@ class TaskDocumentRepository {
     return stored && shown;
   }
 
-  /// Renames document [documentId] to [title]; returns whether the document
-  /// is stored under that title afterwards. Built on the stored row, so a
-  /// version written meanwhile is kept.
-  Future<bool> rename(String documentId, String title) async {
-    var found = true;
+  /// Renames document [documentId] to [title]. The title is on the document's own
+  /// row, built on the stored one, so a version written meanwhile here or on
+  /// another device is kept. A report that was closed gets a version for it
+  /// instead: there
+  /// the history has to hold every change.
+  Future<TaskDocumentWriteStatus> rename(
+    String documentId,
+    String title,
+  ) async {
+    var found = false;
+    // Of the stored row, as a closing can arrive while this one is written.
+    TaskDocumentEntry? closed;
     final stored = await writeOnStored(
       journalDb: _db,
       persistenceLogic: _persistence,
       id: documentId,
       build: (current) async {
         found = current is TaskDocumentEntry;
+        closed = null;
         if (current is! TaskDocumentEntry || current.data.title == title) {
+          return null;
+        }
+        if (current.data.closings != null) {
+          closed = current;
           return null;
         }
         return current.copyWith(
@@ -413,7 +573,21 @@ class TaskDocumentRepository {
         );
       },
     );
-    return stored && found;
+    if (!found) return TaskDocumentWriteStatus.missing;
+    if (closed case final document?) {
+      final shown = await currentVersion(document);
+      if (shown == null) return TaskDocumentWriteStatus.failed;
+      return (await writeVersion(
+        documentId: documentId,
+        markdown: shown.data.markdown,
+        author: TaskDocumentAuthor.user,
+        baseVersionId: shown.id,
+        title: title,
+      )).status;
+    }
+    return stored
+        ? TaskDocumentWriteStatus.written
+        : TaskDocumentWriteStatus.failed;
   }
 
   /// Deletes document [documentId] and every version of it, like any other

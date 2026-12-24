@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 
-/// What a check-in is about: a goal, a person, or the day itself.
-enum TunnelCheckInKind { goal, person, day }
+/// What a check-in is about: a goal, a person, or the day itself. Around an event
+/// it is what there is about that: its report, a recording, a note or a photo.
+enum TunnelCheckInKind { goal, person, day, report, recording, note, photo }
 
 /// Something the owner said, and the way back to the original.
 @immutable
@@ -19,7 +20,7 @@ class TunnelCheckIn {
 
   final TunnelCheckInKind kind;
 
-  /// The goal's title or the person's name. Empty for a day.
+  /// The goal's title, the person's name, or the event's title. Empty for a day.
   final String name;
 
   /// The page of the original.

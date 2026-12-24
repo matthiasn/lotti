@@ -41,11 +41,17 @@ String tunnelWhenLine(BuildContext context, TunnelMoment moment) {
       : messages.timeTunnelSummaryProjectWeeks(weeks);
 }
 
-/// What a check-in is about: the goal, the person, or the day.
+/// What a check-in is about: the goal, the person, or the day. Around an event,
+/// what it is.
 String _aboutLine(BuildContext context, TunnelCheckIn checkIn) =>
-    checkIn.kind == TunnelCheckInKind.day
-    ? context.messages.timeTunnelYourDay
-    : checkIn.name;
+    switch (checkIn.kind) {
+      TunnelCheckInKind.goal || TunnelCheckInKind.person => checkIn.name,
+      TunnelCheckInKind.day => context.messages.timeTunnelYourDay,
+      TunnelCheckInKind.report => context.messages.timeTunnelReport,
+      TunnelCheckInKind.recording => context.messages.eventsVoiceNote,
+      TunnelCheckInKind.note => context.messages.eventsTimelineNote,
+      TunnelCheckInKind.photo => context.messages.eventsTimelinePhoto,
+    };
 
 /// What a screen reader says for [moment].
 String tunnelMomentLabel(BuildContext context, TunnelMoment moment) =>

@@ -37,6 +37,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_year_labels.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -144,7 +145,6 @@ void main() {
   Widget tunnel({
     TunnelView view = (
       filter: null,
-      eventId: null,
       month: null,
     ),
     VoidCallback? onShowAll,
@@ -1518,6 +1518,7 @@ void main() {
         () => repository.life(any()),
       ).thenAnswer((_) async => const (first: null, years: <int>[]));
       when(() => repository.loadDay(any())).thenAnswer((_) async => const []);
+      when(() => repository.loadAround(any())).thenAnswer((_) async => null);
       final goals = _MockGoals();
       when(() => goals.read(any(), any())).thenAnswer(
         (_) async => (goal: const TunnelGoal(), byDay: const <DateTime, num>{}),
@@ -1530,8 +1531,13 @@ void main() {
       when(
         () => settings.saveSettingsItem(any(), any()),
       ).thenAnswer((_) async => 1);
+      final notifications = MockUpdateNotifications();
+      when(
+        () => notifications.updateStream,
+      ).thenAnswer((_) => const Stream.empty());
       providers = ProviderContainer(
         overrides: [
+          updateNotificationsProvider.overrideWithValue(notifications),
           timeTunnelRepositoryProvider.overrideWithValue(repository),
           loggingServiceProvider.overrideWithValue(MockLoggingService()),
           tunnelMonthBannersProvider.overrideWithValue(month),
@@ -1564,7 +1570,7 @@ void main() {
     TunnelView narrowed(
       TunnelFilterKind kind,
       String id,
-    ) => (filter: TunnelFilter(kind, id), eventId: null, month: null);
+    ) => (filter: TunnelFilter(kind, id), month: null);
 
     Set<String> memories(WidgetTester tester) => {
       for (final placed in layer(tester).scene.moments) placed.moment.id,
@@ -1573,7 +1579,12 @@ void main() {
     testWidgets('opens at its event', (tester) async {
       await show(
         tester,
-        tunnel(view: (filter: null, eventId: 'summit', month: null)),
+        tunnel(
+          view: (
+            filter: const TunnelFilter(TunnelFilterKind.event, 'summit'),
+            month: null,
+          ),
+        ),
       );
       final cards = layer(tester);
       final event = cards.scene.moments.singleWhere(
@@ -1681,7 +1692,12 @@ void main() {
       livedLonger();
       await show(
         tester,
-        tunnel(view: (filter: null, eventId: 'choir-3', month: null)),
+        tunnel(
+          view: (
+            filter: const TunnelFilter(TunnelFilterKind.event, 'choir-3'),
+            month: null,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       final it = layer(tester);
@@ -1693,13 +1709,18 @@ void main() {
       expect(find.text('choir 3'), findsWidgets);
     });
 
-    testWidgets('that looks for an event it cannot find opens at now', (
+    testWidgets('that looks for a month it cannot get to opens at now', (
       tester,
     ) async {
       livedLonger(fails: [2]);
       await show(
         tester,
-        tunnel(view: (filter: null, eventId: 'choir-3', month: null)),
+        tunnel(
+          view: (
+            filter: null,
+            month: DateTime(2023, 11),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       expect(layer(tester).motion.tau, 0);
@@ -1723,7 +1744,14 @@ void main() {
       await tester.tap(find.text('2025'));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpWidget(
-        app(tunnel(view: (filter: null, eventId: 'liftoff', month: null))),
+        app(
+          tunnel(
+            view: (
+              filter: const TunnelFilter(TunnelFilterKind.event, 'liftoff'),
+              month: null,
+            ),
+          ),
+        ),
       );
       await tester.pump();
       older.complete(
@@ -1875,7 +1903,7 @@ void main() {
       await show(
         tester,
         tunnel(
-          view: (filter: null, eventId: null, month: DateTime(2026, 11)),
+          view: (filter: null, month: DateTime(2026, 11)),
         ),
       );
       final it = layer(tester);
@@ -1898,7 +1926,7 @@ void main() {
       await show(
         tester,
         tunnel(
-          view: (filter: null, eventId: null, month: DateTime(2026, 10)),
+          view: (filter: null, month: DateTime(2026, 10)),
         ),
       );
       expect(it.scene.year.dayAt(it.motion.tau), DateTime(2026, 10, 31));
@@ -1996,7 +2024,7 @@ void main() {
       TunnelFilter? asked;
       final all = <void>[];
       Widget page(TunnelFilter? filter) => tunnel(
-        view: (filter: filter, eventId: null, month: null),
+        view: (filter: filter, month: null),
         onFilter: (it) => asked = it,
         onShowAll: () => all.add(null),
       );
@@ -2077,9 +2105,45 @@ void main() {
       expect(layer(tester).motion.tau, 0);
       await show(
         tester,
-        tunnel(view: (filter: null, eventId: 'summit', month: null)),
+        tunnel(
+          view: (
+            filter: const TunnelFilter(TunnelFilterKind.event, 'summit'),
+            month: null,
+          ),
+        ),
       );
       expect(layer(tester).motion.tau, greaterThan(5));
+    });
+
+    testWidgets('of an event shows all that is told of it, and leads to '
+        'each', (tester) async {
+      when(
+        () => year.loadAround('liftoff'),
+      ).thenAnswer((_) async => penguinAround());
+      await show(
+        tester,
+        tunnel(view: narrowed(TunnelFilterKind.event, 'liftoff')),
+      );
+      expect(memories(tester), {
+        'liftoff',
+        'plan',
+        'report',
+        'memo',
+      });
+      expect(find.text('Around Liftoff'), findsOneWidget);
+      final cards = layer(tester);
+      final event = cards.scene.moments.singleWhere(
+        (placed) => placed.moment.id == 'liftoff',
+      );
+      expect(cards.motion.tau, closeTo(event.tau, 0.5));
+      final report = cards.scene.moments.singleWhere(
+        (placed) => placed.moment.id == 'report',
+      );
+      cards.onOpen(report);
+      await tester.pumpAndSettle();
+      expect(find.text('Report · May 14, 2026'), findsOneWidget);
+      await tester.tap(find.text('Open the report'));
+      expect(went, ['/events/liftoff/report/report']);
     });
 
     testWidgets('of a category says which one, with its sign', (tester) async {

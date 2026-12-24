@@ -2,6 +2,7 @@ import 'package:beamer/beamer.dart';
 import 'package:lotti/beamer/tunnel_tab.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
+import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:lotti/features/projects/ui/pages/project_details_page.dart';
 import 'package:lotti/features/relationships/ui/pages/check_in_detail_page.dart';
@@ -51,6 +52,9 @@ class TunnelLocation extends BeamLocation<BeamState> {
     VoidCallback onBack,
   ) => switch (route) {
     ['events', final id] when isUuid(id) => EventDetailPage(eventId: id),
+    ['events', final id, 'report', final reportId]
+        when isUuid(id) && isUuid(reportId) =>
+      EventReportPage(eventId: id, documentId: reportId, route: path),
     ['projects', final id] when isUuid(id) => ProjectDetailsPage(
       projectId: id,
     ),
@@ -66,9 +70,15 @@ class TunnelLocation extends BeamLocation<BeamState> {
         onBack: onBack,
       ),
     ['tasks', final id] when isUuid(id) => TaskDetailsPage(taskId: id),
-    ['journal', final id] || ['goals', 'details', _, 'entries', final id]
-        when isUuid(id) =>
-      EntryDetailsPage(itemId: id, route: path),
+    ['journal', final id] ||
+    ['events', _, 'entries', final id] ||
+    [
+      'goals',
+      'details',
+      _,
+      'entries',
+      final id,
+    ] when isUuid(id) => EntryDetailsPage(itemId: id, route: path),
     _ => null,
   };
 }
