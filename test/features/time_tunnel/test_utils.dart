@@ -612,6 +612,64 @@ JournalAudio penguinRecording(
   entryText: EntryText(plainText: words),
 ) as JournalAudio;
 
+/// What there is about the launch of the penguin year: a plan on the way to it, a
+/// chapter sealed the day after, a recording and another chapter months later.
+TunnelStory penguinStory() {
+  TunnelCheckInSource told(
+    TunnelCheckInKind kind,
+    String id,
+    DateTime at,
+    String words, {
+    String? summary,
+    JournalAudio? recording,
+  }) => TunnelCheckInSource(
+    id: id,
+    at: at,
+    checkIn: TunnelCheckIn(
+      kind: kind,
+      name: 'Liftoff',
+      path: '/events/liftoff/entries/$id',
+      summary: summary,
+      ownWords: words,
+      recording: recording,
+      canMark: false,
+    ),
+  );
+  const years = 'Half a year on, I still hear Pebble count.';
+  return (
+    eventId: 'liftoff',
+    title: 'Liftoff',
+    sources: [
+      told(
+        TunnelCheckInKind.note,
+        'plan',
+        _d(2026, 4, 2),
+        'Pack the good fish, and a flag for Pebble.',
+      ),
+      told(
+        TunnelCheckInKind.chapter,
+        'chapter-1',
+        _d(2026, 5, 14, 21),
+        'We lined up on the ice pad at nine, all 37 of us. Nobody waddled.',
+      ),
+      told(
+        TunnelCheckInKind.recording,
+        'memo',
+        _d(2026, 11, 13, 21),
+        years,
+        recording: penguinRecording('memo', _d(2026, 11, 13, 21), years),
+      ),
+      told(
+        TunnelCheckInKind.chapter,
+        'chapter-2',
+        _d(2026, 11, 15, 21),
+        'It was the day we became a crew. I only see that now.',
+        summary: 'Half a year on',
+      ),
+    ],
+  );
+}
+
 /// Check-ins of the penguin year: on a goal, with people and about the day.
 List<TunnelCheckInSource> penguinCheckIns() {
   TunnelCheckInSource goal(

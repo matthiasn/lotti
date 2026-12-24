@@ -61,6 +61,17 @@ void main() {
     expect(asked, ['all', pebble]);
   });
 
+  testWidgets('a story says whose it is', (tester) async {
+    await pump(tester, const [
+      (
+        filter: TunnelFilter(TunnelFilterKind.story, 'liftoff'),
+        name: 'Liftoff',
+      ),
+    ]);
+    expect(find.text('The story of Liftoff'), findsOneWidget);
+    expect(find.byIcon(LottiIcons.book), findsOneWidget);
+  });
+
   testWidgets('every step before leads back to it', (tester) async {
     await pump(tester, const [
       (filter: pebble, name: 'Pebble'),

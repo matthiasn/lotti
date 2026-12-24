@@ -6784,10 +6784,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries',
-      one: '1 entry',
+      other: '$count záznamů',
+      one: '1 záznamu',
     );
-    return 'Added from $_temp0';
+    return 'Doplněno z $_temp0';
   }
 
   @override
@@ -6795,22 +6795,24 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sentences confirmed',
-      one: '1 sentence confirmed',
+      other: '$count vět potvrzeno',
+      few: '$count věty potvrzeny',
+      one: '1 věta potvrzena',
     );
     return '$_temp0';
   }
 
   @override
-  String get documentHistoryFirst => 'First version';
+  String get documentHistoryFirst => 'První verze';
 
   @override
   String documentHistoryParagraphsAdded(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paragraphs added',
-      one: '1 paragraph added',
+      other: '$count odstavců přidáno',
+      few: '$count odstavce přidány',
+      one: '1 odstavec přidán',
     );
     return '$_temp0';
   }
@@ -6820,8 +6822,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paragraphs removed',
-      one: '1 paragraph removed',
+      other: '$count odstavců odebráno',
+      few: '$count odstavce odebrány',
+      one: '1 odstavec odebrán',
     );
     return '$_temp0';
   }
@@ -6831,27 +6834,28 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paragraphs rewritten',
-      one: '1 paragraph rewritten',
+      other: '$count odstavců přepsáno',
+      few: '$count odstavce přepsány',
+      one: '1 odstavec přepsán',
     );
     return '$_temp0';
   }
 
   @override
   String documentHistoryRenamed(String title) {
-    return 'Renamed to “$title”';
+    return 'Přejmenováno na „$title“';
   }
 
   @override
   String documentHistoryRestored(int number) {
-    return 'Back to v$number';
+    return 'Zpět na v$number';
   }
 
   @override
-  String get documentHistorySealed => 'Sealed';
+  String get documentHistorySealed => 'Zpečetěno';
 
   @override
-  String get documentHistoryUnchanged => 'No changes';
+  String get documentHistoryUnchanged => 'Beze změn';
 
   @override
   String get documentProposalChooseModel => 'Vyber model';
@@ -7258,141 +7262,143 @@ class AppLocalizationsCs extends AppLocalizations {
       'Sepíše shrnutí z fotek a poznámek události pomocí vestavěné AI.';
 
   @override
-  String get eventChaptersAdd => 'Add it';
+  String get eventChaptersAdd => 'Doplnit';
 
   @override
-  String get eventChaptersAdding => 'Adding it to the chapter…';
+  String get eventChaptersAdding => 'Doplňuje se do kapitoly…';
 
   @override
-  String get eventChaptersChange => 'Change';
+  String get eventChaptersChange => 'Změnit';
 
   @override
   String get eventChaptersChanged =>
-      'The chapter changed in the meantime. Try again.';
+      'Kapitola se mezitím změnila. Zkus to znovu.';
 
   @override
-  String get eventChaptersConfirmedByYou => 'You said this is right.';
+  String get eventChaptersConfirmedByYou => 'Potvrzeno tebou.';
 
   @override
   String get eventChaptersDeleteMessage =>
-      'The chapter and its history are removed on every device. Your recordings stay.';
+      'Kapitola i její historie se odstraní na všech zařízeních. Tvé nahrávky zůstanou.';
 
   @override
-  String get eventChaptersDeleteTitle => 'Delete this chapter?';
+  String get eventChaptersDeleteTitle => 'Smazat tuto kapitolu?';
 
   @override
-  String get eventChaptersDraft => 'Draft';
+  String get eventChaptersDraft => 'Koncept';
 
   @override
-  String get eventChaptersEdit => 'Edit chapter';
+  String get eventChaptersEdit => 'Upravit kapitolu';
 
   @override
-  String get eventChaptersFailed => 'That didn\'t work. Try again.';
+  String get eventChaptersFailed => 'To se nepovedlo. Zkus to znovu.';
 
   @override
-  String get eventChaptersFromEvent => 'The event itself';
+  String get eventChaptersFromEvent => 'Samotná událost';
 
   @override
-  String get eventChaptersGone => 'This chapter was deleted.';
+  String get eventChaptersGone => 'Tato kapitola byla smazána.';
 
   @override
-  String get eventChaptersKeep => 'Keep it';
+  String get eventChaptersKeep => 'Ponechat';
 
   @override
-  String get eventChaptersNew => 'Write another chapter';
+  String get eventChaptersNew => 'Napsat další kapitolu';
 
   @override
   String get eventChaptersNoModel =>
-      'No AI model is set up for this event\'s category. You can write it yourself.';
+      'Pro kategorii této události není nastaven žádný model AI. Můžeš to napsat vlastními slovy.';
 
   @override
-  String get eventChaptersNoSource => 'Nothing you recorded says this.';
+  String get eventChaptersNoSource => 'V tvých záznamech to není.';
 
   @override
-  String get eventChaptersNothingNew => 'There is nothing new to write from.';
+  String get eventChaptersNothingNew => 'Není nic nového, z čeho psát.';
 
   @override
   String get eventChaptersNothingYet =>
-      'Record a voice memo about it, and a chapter can be written from it.';
+      'Nahraj k tomu hlasovou poznámku a může z ní vzniknout kapitola.';
 
   @override
   String get eventChaptersOffer =>
-      'Turn what you recorded into a chapter, in your own words.';
+      'Udělej ze svých záznamů kapitolu, vlastními slovy.';
 
   @override
   String eventChaptersPending(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new entries aren\'t in here yet.',
-      one: '1 new entry isn\'t in here yet.',
+      other: '$count nových záznamů tu ještě není.',
+      few: '$count nové záznamy tu ještě nejsou.',
+      one: '1 nový záznam tu ještě není.',
     );
     return '$_temp0';
   }
 
   @override
-  String get eventChaptersRemove => 'Remove';
+  String get eventChaptersRemove => 'Odebrat';
 
   @override
-  String get eventChaptersSeal => 'Seal this chapter';
+  String get eventChaptersSeal => 'Zpečetit tuto kapitolu';
 
   @override
-  String get eventChaptersSealAction => 'Seal it';
+  String get eventChaptersSealAction => 'Zpečetit';
 
   @override
-  String get eventChaptersSealComplete => 'Nothing is missing';
+  String get eventChaptersSealComplete => 'Nic nechybí';
 
   @override
   String eventChaptersSealedOn(String date) {
-    return 'Sealed on $date';
+    return 'Zpečetěno $date';
   }
 
   @override
   String eventChaptersSealedOnChanged(String date) {
-    return 'Sealed on $date, changed since';
+    return 'Zpečetěno $date, od té doby změněno';
   }
 
   @override
   String get eventChaptersSealHint =>
-      'This version is kept for good. You can still change the chapter later; every change stays in its history.';
+      'Tato verze zůstane navždy uchována. Kapitolu můžeš později měnit dál; každá změna zůstane v historii.';
 
   @override
-  String get eventChaptersSealRight => 'This is how it was';
+  String get eventChaptersSealRight => 'Takhle to bylo';
 
   @override
-  String get eventChaptersSentenceTitle => 'Where this comes from';
+  String get eventChaptersSentenceTitle => 'Odkud to je';
 
   @override
-  String get eventChaptersShowSealed => 'Read the sealed version';
+  String get eventChaptersShowSealed => 'Přečíst zpečetěnou verzi';
 
   @override
   String eventChaptersSinceSealed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new entries since your last chapter.',
-      one: '1 new entry since your last chapter.',
+      other: '$count nových záznamů od tvé poslední kapitoly.',
+      few: '$count nové záznamy od tvé poslední kapitoly.',
+      one: '1 nový záznam od tvé poslední kapitoly.',
     );
     return '$_temp0';
   }
 
   @override
-  String get eventChaptersSourceGone => 'No longer on this event';
+  String get eventChaptersSourceGone => 'Už není u této události';
 
   @override
-  String get eventChaptersTapSentence =>
-      'Tap a sentence to see where it comes from.';
+  String get eventChaptersTapSentence => 'Klepni na větu a uvidíš, odkud je.';
 
   @override
-  String get eventChaptersTitle => 'Chapters';
+  String get eventChaptersTitle => 'Kapitoly';
 
   @override
   String eventChaptersToCheck(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sentences to check',
-      one: '1 sentence to check',
+      other: '$count vět ke kontrole',
+      few: '$count věty ke kontrole',
+      one: '1 věta ke kontrole',
     );
     return '$_temp0';
   }
@@ -7403,8 +7409,10 @@ class AppLocalizationsCs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count sentences don\'t come from anything you recorded. Tap one to keep, change or remove it.',
-      one: '1 sentence doesn\'t come from anything you recorded. Tap it to keep, change or remove it.',
+          '$count vět nevychází z tvých záznamů. Klepni na některou a ponech ji, změň nebo odeber.',
+      few:
+          '$count věty nevycházejí z tvých záznamů. Klepni na některou a ponech ji, změň nebo odeber.',
+      one: '1 věta nevychází z tvých záznamů. Klepni na ni a ponech ji, změň nebo odeber.',
     );
     return '$_temp0';
   }
@@ -7415,20 +7423,22 @@ class AppLocalizationsCs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count private entries stay out, because this event isn\'t private.',
-      one: '1 private entry stays out, because this event isn\'t private.',
+          '$count soukromých záznamů zůstává stranou, protože tato událost není soukromá.',
+      few:
+          '$count soukromé záznamy zůstávají stranou, protože tato událost není soukromá.',
+      one: '1 soukromý záznam zůstává stranou, protože tato událost není soukromá.',
     );
     return '$_temp0';
   }
 
   @override
-  String get eventChaptersWrite => 'Write a chapter';
+  String get eventChaptersWrite => 'Napsat kapitolu';
 
   @override
-  String get eventChaptersWriteByHand => 'Write it yourself';
+  String get eventChaptersWriteByHand => 'Napsat vlastními slovy';
 
   @override
-  String get eventChaptersWriting => 'Writing the chapter…';
+  String get eventChaptersWriting => 'Kapitola se píše…';
 
   @override
   String get eventNameLabel => 'Událost:';
@@ -7454,16 +7464,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsFilterTooltip => 'Filtrovat události';
 
   @override
-  String get eventsIntensityClear => 'Clearly';
+  String get eventsIntensityClear => 'Zřetelně';
 
   @override
-  String get eventsIntensityDeep => 'Deeply';
+  String get eventsIntensityDeep => 'Hluboce';
 
   @override
-  String get eventsIntensityLight => 'Lightly';
+  String get eventsIntensityLight => 'Lehce';
 
   @override
-  String get eventsIntensityQuestion => 'How strongly did you feel it?';
+  String get eventsIntensityQuestion => 'Jak silně to na tebe zapůsobilo?';
 
   @override
   String get eventsLanguageLabel => 'Jazyk';
@@ -19971,7 +19981,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelCalm => 'Klidně';
 
   @override
-  String get timeTunnelChapter => 'Chapter';
+  String get timeTunnelChapter => 'Kapitola';
 
   @override
   String get timeTunnelChooseQuote => 'Vybrat úryvek';
@@ -19985,7 +19995,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Tento rok je zatím otevřený temný prostor. Události, které zaznamenáš, čas, který věnuješ projektu, a check-iny s lidmi ho rozsvítí.';
 
   @override
-  String get timeTunnelEventStory => 'Its whole story';
+  String get timeTunnelEventStory => 'Celý příběh';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -20051,7 +20061,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelNothingTracked => 'Žádný zaznamenaný čas';
 
   @override
-  String get timeTunnelOpenChapter => 'Open chapter';
+  String get timeTunnelOpenChapter => 'Otevřít kapitolu';
 
   @override
   String get timeTunnelOpenCheckIn => 'Otevřít check-in';
@@ -20112,7 +20122,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String timeTunnelStoryOf(String title) {
-    return 'The story of $title';
+    return 'Příběh: $title';
   }
 
   @override

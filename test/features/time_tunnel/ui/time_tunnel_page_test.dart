@@ -1517,6 +1517,7 @@ void main() {
         () => repository.life(any()),
       ).thenAnswer((_) async => const (first: null, years: <int>[]));
       when(() => repository.loadDay(any())).thenAnswer((_) async => const []);
+      when(() => repository.loadStory(any())).thenAnswer((_) async => null);
       final goals = _MockGoals();
       when(() => goals.read(any(), any())).thenAnswer(
         (_) async => (goal: const TunnelGoal(), byDay: const <DateTime, num>{}),
@@ -1702,7 +1703,7 @@ void main() {
       expect(find.text('choir 3'), findsWidgets);
     });
 
-    testWidgets('that looks for an event it cannot find opens at now', (
+    testWidgets('that looks for a month it cannot get to opens at now', (
       tester,
     ) async {
       livedLonger(fails: [2]);
@@ -1710,8 +1711,8 @@ void main() {
         tester,
         tunnel(
           view: (
-            filter: const TunnelFilter(TunnelFilterKind.story, 'choir-3'),
-            month: null,
+            filter: null,
+            month: DateTime(2023, 11),
           ),
         ),
       );
@@ -2106,6 +2107,38 @@ void main() {
         ),
       );
       expect(layer(tester).motion.tau, greaterThan(5));
+    });
+
+    testWidgets('of a story shows all that is told of the event, and leads to '
+        'each', (tester) async {
+      when(
+        () => year.loadStory('liftoff'),
+      ).thenAnswer((_) async => penguinStory());
+      await show(
+        tester,
+        tunnel(view: narrowed(TunnelFilterKind.story, 'liftoff')),
+      );
+      expect(memories(tester), {
+        'liftoff',
+        'plan',
+        'chapter-1',
+        'memo',
+        'chapter-2',
+      });
+      expect(find.text('The story of Liftoff'), findsOneWidget);
+      final cards = layer(tester);
+      final event = cards.scene.moments.singleWhere(
+        (placed) => placed.moment.id == 'liftoff',
+      );
+      expect(cards.motion.tau, closeTo(event.tau, 0.5));
+      final chapter = cards.scene.moments.singleWhere(
+        (placed) => placed.moment.id == 'chapter-1',
+      );
+      cards.onOpen(chapter);
+      await tester.pumpAndSettle();
+      expect(find.text('Chapter · May 14, 2026'), findsOneWidget);
+      await tester.tap(find.text('Open chapter'));
+      expect(went, ['/events/liftoff/entries/chapter-1']);
     });
 
     testWidgets('of a category says which one, with its sign', (tester) async {

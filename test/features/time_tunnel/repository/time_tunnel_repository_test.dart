@@ -17,6 +17,8 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
 import 'package:lotti/features/goals/model/goal_checkin_day.dart';
@@ -30,6 +32,7 @@ import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/real_journal_persistence.dart';
 import '../../../mocks/mocks.dart';
@@ -621,6 +624,7 @@ void main() {
       expect(liftoff.oneLiner, 'Every pod reached the cold ring.');
       // The paragraph written to be read again, before the short recap.
       expect(liftoff.summary, 'A Wednesday in May. The hatch stuck twice.');
+      expect(liftoff.isSummaryByAgent, isTrue);
       final quiet = event(sources, 'quiet');
       expect(quiet.projectId, isNull);
       expect(quiet.color, isNull);
@@ -714,6 +718,7 @@ void main() {
     String? summary(String id) =>
         sources.events.singleWhere((event) => event.id == id).summary;
     expect(summary('noted'), 'We danced until the ice sang.');
+    expect(sources.events.any((event) => event.isSummaryByAgent), isFalse);
     expect(summary('bare'), isNull);
   });
 
@@ -1088,6 +1093,53 @@ void main() {
       );
       expect(await repository.loadDay(DateTime(2026, 12, 19)), isEmpty);
     });
+  });
+
+  test('an event brings its sealed chapters, how deep it went, and whose words '
+      'its summary is', () async {
+    final bare = _event('bare', DateTime(2026, 4, 13));
+    final deep = _event('deep', DateTime(2026, 5, 13)) as JournalEvent;
+    await save(bare);
+    await save(
+      deep.copyWith(data: deep.data.copyWith(intensity: EventIntensity.deep)),
+    );
+    await save(
+      taskDocumentVersionEntry(
+        id: 'v1',
+        documentId: 'chapter',
+        markdown: 'We lined up on the ice.',
+      ),
+    );
+    await save(
+      taskDocumentEntry(
+        id: 'chapter',
+        clock: const {'a': 1},
+        current: taskDocumentRef(1, id: 'v1'),
+        seal: TaskDocumentSeal(
+          versionId: 'v1',
+          sealedAt: DateTime(2026, 5, 14),
+        ),
+      ),
+    );
+    await link('deep', 'chapter');
+    final moments = {
+      for (final moment in buildTunnelYear(
+        await repository.load(_today),
+      ).moments)
+        moment.id: moment,
+    };
+    expect(moments['deep']!.weight, closeTo(0.9, 1e-12));
+    expect(moments['deep']!.chapters.single.text, 'We lined up on the ice.');
+    expect(
+      moments['deep']!.about.first.filter,
+      const TunnelFilter(TunnelFilterKind.story, 'deep'),
+    );
+    // Nothing was ever told about this one, so it has no story to go to.
+    expect(moments['bare']!.chapters, isEmpty);
+    expect(moments['bare']!.about, isEmpty);
+
+    final story = await repository.loadStory('deep');
+    expect(story!.sources.single.id, 'chapter');
   });
 
   test('an event brings how new and how liked it was', () async {

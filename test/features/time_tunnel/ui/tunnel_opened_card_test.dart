@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
@@ -10,8 +11,10 @@ import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
+import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/test_app.dart';
 import '../../../test_utils/screenshot_harness.dart';
 
@@ -25,6 +28,8 @@ TunnelPlacedMoment _placed({
   bool isSummary = false,
   TunnelCurrentKind? summaryKind,
   TunnelCheckIn? checkIn,
+  List<TunnelChapter> chapters = const [],
+  bool isBodyByAgent = false,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: 'seals',
@@ -38,6 +43,8 @@ TunnelPlacedMoment _placed({
     isSummary: isSummary,
     summaryKind: summaryKind,
     checkIn: checkIn,
+    chapters: chapters,
+    isBodyByAgent: isBodyByAgent,
   ),
   tau: 6,
   anchor: Offset.zero,
@@ -167,6 +174,133 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await open(tester, _placed(), about: about);
     expect(find.text('Pebble'), findsNothing);
+  });
+
+  testWidgets('leads to the whole story of an event', (tester) async {
+    const story = TunnelFilter(TunnelFilterKind.story, 'seals');
+    final asked = <TunnelFilter>[];
+    await open(
+      tester,
+      _placed(),
+      about: const [(filter: story, name: 'The far shelf', color: null)],
+      onFilter: asked.add,
+    );
+    await tester.tap(find.text('Its whole story'));
+    expect(asked, [story]);
+  });
+
+  testWidgets('shows what was sealed, newest first, before what the agent '
+      'wrote', (tester) async {
+    TunnelChapter chapter(
+      String id,
+      String title,
+      String text,
+      DateTime sealedAt, {
+      bool isChanged = false,
+    }) => (
+      document: taskDocumentEntry(
+        id: id,
+        title: title,
+        clock: const {'a': 1},
+        current: taskDocumentRef(2, id: '$id-now'),
+        seal: TaskDocumentSeal(
+          versionId: isChanged ? '$id-then' : '$id-now',
+          sealedAt: sealedAt,
+        ),
+      ),
+      text: text,
+    );
+    await open(
+      tester,
+      _placed(
+        isBodyByAgent: true,
+        chapters: [
+          chapter(
+            'later',
+            'A year on',
+            'It meant more than I knew.',
+            DateTime(2027, 11, 5),
+            isChanged: true,
+          ),
+          chapter(
+            'first',
+            'The far shelf at sunrise',
+            'The light came up behind the seals.',
+            DateTime(2026, 11, 6),
+          ),
+        ],
+      ),
+    );
+    final inOrder = [
+      'Sealed on Nov 5, 2027, changed since',
+      'A year on',
+      'It meant more than I knew.',
+      'Sealed on Nov 6, 2026',
+      'The light came up behind the seals.',
+      'Written by the agent',
+      'Four hours at the far shelf from first light.',
+    ];
+    final tops = [
+      for (final text in inOrder)
+        tester
+            .getTopLeft(find.textContaining(text, findRichText: true).first)
+            .dy,
+    ];
+    expect(tops, [...tops]..sort());
+    // The newest has the room: of the others the first lines show.
+    int? linesOf(String text) => tester
+        .widget<AgentMarkdownView>(
+          find.byWidgetPredicate(
+            (it) => it is AgentMarkdownView && it.text == text,
+          ),
+        )
+        .maxLines;
+    expect(linesOf('It meant more than I knew.'), isNull);
+    expect(linesOf('The light came up behind the seals.'), 2);
+    expect(
+      tester
+          .widget<Text>(
+            find.text('Four hours at the far shelf from first light.'),
+          )
+          .maxLines,
+      2,
+    );
+    // A chapter with the title of its event does not repeat it.
+    expect(find.text('The far shelf at sunrise'), findsOneWidget);
+  });
+
+  testWidgets('what the owner wrote is not said to be by the agent', (
+    tester,
+  ) async {
+    await open(tester, _placed());
+    expect(find.text('Written by the agent'), findsNothing);
+  });
+
+  testWidgets('a chapter in the story of its event shows its text and leads to '
+      'it', (tester) async {
+    var gone = 0;
+    await open(
+      tester,
+      _placed(
+        checkIn: const TunnelCheckIn(
+          kind: TunnelCheckInKind.chapter,
+          name: 'The far shelf',
+          path: '/events/seals/chapters/later',
+          summary: 'A year on',
+          ownWords: 'It meant more than I knew.',
+          canMark: false,
+        ),
+      ),
+      onGo: () => gone++,
+    );
+    expect(find.text('A year on'), findsOneWidget);
+    expect(
+      find.textContaining('It meant more than I knew.', findRichText: true),
+      findsOneWidget,
+    );
+    expect(_mattered, findsNothing);
+    await tester.tap(find.text('Open chapter'));
+    expect(gone, 1);
   });
 
   testWidgets('of a person leads on to the next time with them, and has '

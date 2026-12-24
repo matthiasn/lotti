@@ -6770,10 +6770,10 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries',
-      one: '1 entry',
+      other: '$count voci',
+      one: '1 voce',
     );
-    return 'Added from $_temp0';
+    return 'Aggiunto da $_temp0';
   }
 
   @override
@@ -6781,22 +6781,22 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sentences confirmed',
-      one: '1 sentence confirmed',
+      other: '$count frasi confermate',
+      one: '1 frase confermata',
     );
     return '$_temp0';
   }
 
   @override
-  String get documentHistoryFirst => 'First version';
+  String get documentHistoryFirst => 'Prima versione';
 
   @override
   String documentHistoryParagraphsAdded(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paragraphs added',
-      one: '1 paragraph added',
+      other: '$count paragrafi aggiunti',
+      one: '1 paragrafo aggiunto',
     );
     return '$_temp0';
   }
@@ -6806,8 +6806,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paragraphs removed',
-      one: '1 paragraph removed',
+      other: '$count paragrafi rimossi',
+      one: '1 paragrafo rimosso',
     );
     return '$_temp0';
   }
@@ -6817,27 +6817,27 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paragraphs rewritten',
-      one: '1 paragraph rewritten',
+      other: '$count paragrafi riscritti',
+      one: '1 paragrafo riscritto',
     );
     return '$_temp0';
   }
 
   @override
   String documentHistoryRenamed(String title) {
-    return 'Renamed to “$title”';
+    return 'Rinominato in “$title”';
   }
 
   @override
   String documentHistoryRestored(int number) {
-    return 'Back to v$number';
+    return 'Di nuovo v$number';
   }
 
   @override
-  String get documentHistorySealed => 'Sealed';
+  String get documentHistorySealed => 'Sigillato';
 
   @override
-  String get documentHistoryUnchanged => 'No changes';
+  String get documentHistoryUnchanged => 'Nessuna modifica';
 
   @override
   String get documentProposalChooseModel => 'Scegli un modello';
@@ -7246,141 +7246,143 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scrive un recap dalle foto e dalle note dell\'evento con l\'IA integrata.';
 
   @override
-  String get eventChaptersAdd => 'Add it';
+  String get eventChaptersAdd => 'Aggiungi';
 
   @override
-  String get eventChaptersAdding => 'Adding it to the chapter…';
+  String get eventChaptersAdding => 'Lo aggiungo al capitolo…';
 
   @override
-  String get eventChaptersChange => 'Change';
+  String get eventChaptersChange => 'Modifica';
 
   @override
   String get eventChaptersChanged =>
-      'The chapter changed in the meantime. Try again.';
+      'Il capitolo è cambiato nel frattempo. Riprova.';
 
   @override
-  String get eventChaptersConfirmedByYou => 'You said this is right.';
+  String get eventChaptersConfirmedByYou => 'Hai detto che è così.';
 
   @override
   String get eventChaptersDeleteMessage =>
-      'The chapter and its history are removed on every device. Your recordings stay.';
+      'Il capitolo e la sua cronologia vengono rimossi da tutti i dispositivi. Le tue registrazioni restano.';
 
   @override
-  String get eventChaptersDeleteTitle => 'Delete this chapter?';
+  String get eventChaptersDeleteTitle => 'Eliminare questo capitolo?';
 
   @override
-  String get eventChaptersDraft => 'Draft';
+  String get eventChaptersDraft => 'Bozza';
 
   @override
-  String get eventChaptersEdit => 'Edit chapter';
+  String get eventChaptersEdit => 'Modifica capitolo';
 
   @override
-  String get eventChaptersFailed => 'That didn\'t work. Try again.';
+  String get eventChaptersFailed => 'Non ha funzionato. Riprova.';
 
   @override
-  String get eventChaptersFromEvent => 'The event itself';
+  String get eventChaptersFromEvent => 'L’evento stesso';
 
   @override
-  String get eventChaptersGone => 'This chapter was deleted.';
+  String get eventChaptersGone => 'Questo capitolo è stato eliminato.';
 
   @override
-  String get eventChaptersKeep => 'Keep it';
+  String get eventChaptersKeep => 'Tieni';
 
   @override
-  String get eventChaptersNew => 'Write another chapter';
+  String get eventChaptersNew => 'Scrivi un altro capitolo';
 
   @override
   String get eventChaptersNoModel =>
-      'No AI model is set up for this event\'s category. You can write it yourself.';
+      'Nessun modello di IA è configurato per la categoria di questo evento. Puoi scriverlo tu.';
 
   @override
-  String get eventChaptersNoSource => 'Nothing you recorded says this.';
+  String get eventChaptersNoSource =>
+      'Nulla di ciò che hai registrato lo dice.';
 
   @override
-  String get eventChaptersNothingNew => 'There is nothing new to write from.';
+  String get eventChaptersNothingNew =>
+      'Non c’è nulla di nuovo da cui scrivere.';
 
   @override
   String get eventChaptersNothingYet =>
-      'Record a voice memo about it, and a chapter can be written from it.';
+      'Registra una nota vocale e potrà diventare un capitolo.';
 
   @override
   String get eventChaptersOffer =>
-      'Turn what you recorded into a chapter, in your own words.';
+      'Trasforma ciò che hai registrato in un capitolo, con parole tue.';
 
   @override
   String eventChaptersPending(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new entries aren\'t in here yet.',
-      one: '1 new entry isn\'t in here yet.',
+      other: '$count nuove voci non sono ancora qui.',
+      one: '1 nuova voce non è ancora qui.',
     );
     return '$_temp0';
   }
 
   @override
-  String get eventChaptersRemove => 'Remove';
+  String get eventChaptersRemove => 'Rimuovi';
 
   @override
-  String get eventChaptersSeal => 'Seal this chapter';
+  String get eventChaptersSeal => 'Sigilla questo capitolo';
 
   @override
-  String get eventChaptersSealAction => 'Seal it';
+  String get eventChaptersSealAction => 'Sigilla';
 
   @override
-  String get eventChaptersSealComplete => 'Nothing is missing';
+  String get eventChaptersSealComplete => 'Non manca nulla';
 
   @override
   String eventChaptersSealedOn(String date) {
-    return 'Sealed on $date';
+    return 'Sigillato il $date';
   }
 
   @override
   String eventChaptersSealedOnChanged(String date) {
-    return 'Sealed on $date, changed since';
+    return 'Sigillato il $date, modificato in seguito';
   }
 
   @override
   String get eventChaptersSealHint =>
-      'This version is kept for good. You can still change the chapter later; every change stays in its history.';
+      'Questa versione viene conservata per sempre. Puoi ancora modificare il capitolo in seguito; ogni modifica resta nella cronologia.';
 
   @override
-  String get eventChaptersSealRight => 'This is how it was';
+  String get eventChaptersSealRight => 'È andata così';
 
   @override
-  String get eventChaptersSentenceTitle => 'Where this comes from';
+  String get eventChaptersSentenceTitle => 'Da dove viene';
 
   @override
-  String get eventChaptersShowSealed => 'Read the sealed version';
+  String get eventChaptersShowSealed => 'Leggi la versione sigillata';
 
   @override
   String eventChaptersSinceSealed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new entries since your last chapter.',
-      one: '1 new entry since your last chapter.',
+      other: '$count nuove voci dal tuo ultimo capitolo.',
+      one: '1 nuova voce dal tuo ultimo capitolo.',
     );
     return '$_temp0';
   }
 
   @override
-  String get eventChaptersSourceGone => 'No longer on this event';
+  String get eventChaptersSourceGone => 'Non è più in questo evento';
 
   @override
   String get eventChaptersTapSentence =>
-      'Tap a sentence to see where it comes from.';
+      'Tocca una frase per vedere da dove viene.';
 
   @override
-  String get eventChaptersTitle => 'Chapters';
+  String get eventChaptersTitle => 'Capitoli';
 
   @override
   String eventChaptersToCheck(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sentences to check',
-      one: '1 sentence to check',
+      other: '$count frasi da controllare',
+      one: '1 frase da controllare',
     );
     return '$_temp0';
   }
@@ -7391,8 +7393,8 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count sentences don\'t come from anything you recorded. Tap one to keep, change or remove it.',
-      one: '1 sentence doesn\'t come from anything you recorded. Tap it to keep, change or remove it.',
+          '$count frasi non vengono da nulla che hai registrato. Toccane una per tenerla, modificarla o rimuoverla.',
+      one: '1 frase non viene da nulla che hai registrato. Toccala per tenerla, modificarla o rimuoverla.',
     );
     return '$_temp0';
   }
@@ -7403,20 +7405,20 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count private entries stay out, because this event isn\'t private.',
-      one: '1 private entry stays out, because this event isn\'t private.',
+          '$count voci private restano fuori, perché questo evento non è privato.',
+      one: '1 voce privata resta fuori, perché questo evento non è privato.',
     );
     return '$_temp0';
   }
 
   @override
-  String get eventChaptersWrite => 'Write a chapter';
+  String get eventChaptersWrite => 'Scrivi un capitolo';
 
   @override
-  String get eventChaptersWriteByHand => 'Write it yourself';
+  String get eventChaptersWriteByHand => 'Scrivilo tu';
 
   @override
-  String get eventChaptersWriting => 'Writing the chapter…';
+  String get eventChaptersWriting => 'Sto scrivendo il capitolo…';
 
   @override
   String get eventNameLabel => 'Evento:';
@@ -7442,16 +7444,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsFilterTooltip => 'Filtra eventi';
 
   @override
-  String get eventsIntensityClear => 'Clearly';
+  String get eventsIntensityClear => 'Chiaramente';
 
   @override
-  String get eventsIntensityDeep => 'Deeply';
+  String get eventsIntensityDeep => 'Profondamente';
 
   @override
-  String get eventsIntensityLight => 'Lightly';
+  String get eventsIntensityLight => 'Leggermente';
 
   @override
-  String get eventsIntensityQuestion => 'How strongly did you feel it?';
+  String get eventsIntensityQuestion => 'Quanto forte l’hai sentito?';
 
   @override
   String get eventsLanguageLabel => 'Lingua';
@@ -19944,7 +19946,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get timeTunnelCalm => 'Calmo';
 
   @override
-  String get timeTunnelChapter => 'Chapter';
+  String get timeTunnelChapter => 'Capitolo';
 
   @override
   String get timeTunnelChooseQuote => 'Scegli un passaggio';
@@ -19958,7 +19960,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Quest’anno è ancora spazio buio e aperto. Gli eventi che registri, il tempo che dedichi a un progetto e i check-in con le persone lo illumineranno.';
 
   @override
-  String get timeTunnelEventStory => 'Its whole story';
+  String get timeTunnelEventStory => 'Tutta la sua storia';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -20023,7 +20025,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get timeTunnelNothingTracked => 'Nessun tempo registrato';
 
   @override
-  String get timeTunnelOpenChapter => 'Open chapter';
+  String get timeTunnelOpenChapter => 'Apri capitolo';
 
   @override
   String get timeTunnelOpenCheckIn => 'Apri check-in';
@@ -20084,7 +20086,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String timeTunnelStoryOf(String title) {
-    return 'The story of $title';
+    return 'La storia di $title';
   }
 
   @override

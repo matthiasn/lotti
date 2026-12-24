@@ -6801,10 +6801,11 @@ class AppLocalizationsRo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries',
-      one: '1 entry',
+      other: '$count de înregistrări',
+      few: '$count înregistrări',
+      one: '1 înregistrare',
     );
-    return 'Added from $_temp0';
+    return 'Adăugat din $_temp0';
   }
 
   @override
@@ -6812,22 +6813,24 @@ class AppLocalizationsRo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sentences confirmed',
-      one: '1 sentence confirmed',
+      other: '$count de propoziții confirmate',
+      few: '$count propoziții confirmate',
+      one: '1 propoziție confirmată',
     );
     return '$_temp0';
   }
 
   @override
-  String get documentHistoryFirst => 'First version';
+  String get documentHistoryFirst => 'Prima versiune';
 
   @override
   String documentHistoryParagraphsAdded(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paragraphs added',
-      one: '1 paragraph added',
+      other: '$count de paragrafe adăugate',
+      few: '$count paragrafe adăugate',
+      one: '1 paragraf adăugat',
     );
     return '$_temp0';
   }
@@ -6837,8 +6840,9 @@ class AppLocalizationsRo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paragraphs removed',
-      one: '1 paragraph removed',
+      other: '$count de paragrafe eliminate',
+      few: '$count paragrafe eliminate',
+      one: '1 paragraf eliminat',
     );
     return '$_temp0';
   }
@@ -6848,27 +6852,28 @@ class AppLocalizationsRo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count paragraphs rewritten',
-      one: '1 paragraph rewritten',
+      other: '$count de paragrafe rescrise',
+      few: '$count paragrafe rescrise',
+      one: '1 paragraf rescris',
     );
     return '$_temp0';
   }
 
   @override
   String documentHistoryRenamed(String title) {
-    return 'Renamed to “$title”';
+    return 'Redenumit în „$title”';
   }
 
   @override
   String documentHistoryRestored(int number) {
-    return 'Back to v$number';
+    return 'Înapoi la v$number';
   }
 
   @override
-  String get documentHistorySealed => 'Sealed';
+  String get documentHistorySealed => 'Sigilat';
 
   @override
-  String get documentHistoryUnchanged => 'No changes';
+  String get documentHistoryUnchanged => 'Fără modificări';
 
   @override
   String get documentProposalChooseModel => 'Alegeți un model';
@@ -7278,141 +7283,146 @@ class AppLocalizationsRo extends AppLocalizations {
       'Redactează un rezumat din fotografiile și notițele evenimentului cu IA încorporată.';
 
   @override
-  String get eventChaptersAdd => 'Add it';
+  String get eventChaptersAdd => 'Adăugați';
 
   @override
-  String get eventChaptersAdding => 'Adding it to the chapter…';
+  String get eventChaptersAdding => 'Se adaugă în capitol…';
 
   @override
-  String get eventChaptersChange => 'Change';
+  String get eventChaptersChange => 'Modificați';
 
   @override
   String get eventChaptersChanged =>
-      'The chapter changed in the meantime. Try again.';
+      'Capitolul s-a modificat între timp. Încercați din nou.';
 
   @override
-  String get eventChaptersConfirmedByYou => 'You said this is right.';
+  String get eventChaptersConfirmedByYou => 'Ați spus că este corect.';
 
   @override
   String get eventChaptersDeleteMessage =>
-      'The chapter and its history are removed on every device. Your recordings stay.';
+      'Capitolul și istoricul său se elimină de pe toate dispozitivele. Înregistrările dumneavoastră rămân.';
 
   @override
-  String get eventChaptersDeleteTitle => 'Delete this chapter?';
+  String get eventChaptersDeleteTitle => 'Ștergeți acest capitol?';
 
   @override
-  String get eventChaptersDraft => 'Draft';
+  String get eventChaptersDraft => 'Ciornă';
 
   @override
-  String get eventChaptersEdit => 'Edit chapter';
+  String get eventChaptersEdit => 'Editați capitolul';
 
   @override
-  String get eventChaptersFailed => 'That didn\'t work. Try again.';
+  String get eventChaptersFailed => 'Nu a funcționat. Încercați din nou.';
 
   @override
-  String get eventChaptersFromEvent => 'The event itself';
+  String get eventChaptersFromEvent => 'Evenimentul însuși';
 
   @override
-  String get eventChaptersGone => 'This chapter was deleted.';
+  String get eventChaptersGone => 'Acest capitol a fost șters.';
 
   @override
-  String get eventChaptersKeep => 'Keep it';
+  String get eventChaptersKeep => 'Păstrați';
 
   @override
-  String get eventChaptersNew => 'Write another chapter';
+  String get eventChaptersNew => 'Scrieți încă un capitol';
 
   @override
   String get eventChaptersNoModel =>
-      'No AI model is set up for this event\'s category. You can write it yourself.';
+      'Niciun model AI nu este configurat pentru categoria acestui eveniment. Îl puteți scrie dumneavoastră.';
 
   @override
-  String get eventChaptersNoSource => 'Nothing you recorded says this.';
+  String get eventChaptersNoSource =>
+      'Nimic din ce ați înregistrat nu spune acest lucru.';
 
   @override
-  String get eventChaptersNothingNew => 'There is nothing new to write from.';
+  String get eventChaptersNothingNew =>
+      'Nu există nimic nou din care să se scrie.';
 
   @override
   String get eventChaptersNothingYet =>
-      'Record a voice memo about it, and a chapter can be written from it.';
+      'Înregistrați o notă vocală despre asta și din ea se poate scrie un capitol.';
 
   @override
   String get eventChaptersOffer =>
-      'Turn what you recorded into a chapter, in your own words.';
+      'Transformați ce ați înregistrat într-un capitol, cu propriile cuvinte.';
 
   @override
   String eventChaptersPending(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new entries aren\'t in here yet.',
-      one: '1 new entry isn\'t in here yet.',
+      other: '$count de înregistrări noi nu sunt încă aici.',
+      few: '$count înregistrări noi nu sunt încă aici.',
+      one: '1 înregistrare nouă nu este încă aici.',
     );
     return '$_temp0';
   }
 
   @override
-  String get eventChaptersRemove => 'Remove';
+  String get eventChaptersRemove => 'Eliminați';
 
   @override
-  String get eventChaptersSeal => 'Seal this chapter';
+  String get eventChaptersSeal => 'Sigilați acest capitol';
 
   @override
-  String get eventChaptersSealAction => 'Seal it';
+  String get eventChaptersSealAction => 'Sigilați';
 
   @override
-  String get eventChaptersSealComplete => 'Nothing is missing';
+  String get eventChaptersSealComplete => 'Nu lipsește nimic';
 
   @override
   String eventChaptersSealedOn(String date) {
-    return 'Sealed on $date';
+    return 'Sigilat pe $date';
   }
 
   @override
   String eventChaptersSealedOnChanged(String date) {
-    return 'Sealed on $date, changed since';
+    return 'Sigilat pe $date, modificat ulterior';
   }
 
   @override
   String get eventChaptersSealHint =>
-      'This version is kept for good. You can still change the chapter later; every change stays in its history.';
+      'Această versiune se păstrează pentru totdeauna. Puteți modifica în continuare capitolul; fiecare modificare rămâne în istoric.';
 
   @override
-  String get eventChaptersSealRight => 'This is how it was';
+  String get eventChaptersSealRight => 'Așa a fost';
 
   @override
-  String get eventChaptersSentenceTitle => 'Where this comes from';
+  String get eventChaptersSentenceTitle => 'De unde provine';
 
   @override
-  String get eventChaptersShowSealed => 'Read the sealed version';
+  String get eventChaptersShowSealed => 'Citiți versiunea sigilată';
 
   @override
   String eventChaptersSinceSealed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new entries since your last chapter.',
-      one: '1 new entry since your last chapter.',
+      other: '$count de înregistrări noi de la ultimul capitol.',
+      few: '$count înregistrări noi de la ultimul capitol.',
+      one: '1 înregistrare nouă de la ultimul capitol.',
     );
     return '$_temp0';
   }
 
   @override
-  String get eventChaptersSourceGone => 'No longer on this event';
+  String get eventChaptersSourceGone => 'Nu mai este la acest eveniment';
 
   @override
   String get eventChaptersTapSentence =>
-      'Tap a sentence to see where it comes from.';
+      'Atingeți o propoziție pentru a vedea de unde provine.';
 
   @override
-  String get eventChaptersTitle => 'Chapters';
+  String get eventChaptersTitle => 'Capitole';
 
   @override
   String eventChaptersToCheck(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sentences to check',
-      one: '1 sentence to check',
+      other: '$count de propoziții de verificat',
+      few: '$count propoziții de verificat',
+      one: '1 propoziție de verificat',
     );
     return '$_temp0';
   }
@@ -7423,8 +7433,10 @@ class AppLocalizationsRo extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count sentences don\'t come from anything you recorded. Tap one to keep, change or remove it.',
-      one: '1 sentence doesn\'t come from anything you recorded. Tap it to keep, change or remove it.',
+          '$count de propoziții nu provin din nimic înregistrat. Atingeți una pentru a o păstra, modifica sau elimina.',
+      few:
+          '$count propoziții nu provin din nimic înregistrat. Atingeți una pentru a o păstra, modifica sau elimina.',
+      one: '1 propoziție nu provine din nimic înregistrat. Atingeți-o pentru a o păstra, modifica sau elimina.',
     );
     return '$_temp0';
   }
@@ -7435,20 +7447,22 @@ class AppLocalizationsRo extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count private entries stay out, because this event isn\'t private.',
-      one: '1 private entry stays out, because this event isn\'t private.',
+          '$count de înregistrări private rămân în afară, deoarece acest eveniment nu este privat.',
+      few:
+          '$count înregistrări private rămân în afară, deoarece acest eveniment nu este privat.',
+      one: '1 înregistrare privată rămâne în afară, deoarece acest eveniment nu este privat.',
     );
     return '$_temp0';
   }
 
   @override
-  String get eventChaptersWrite => 'Write a chapter';
+  String get eventChaptersWrite => 'Scrieți un capitol';
 
   @override
-  String get eventChaptersWriteByHand => 'Write it yourself';
+  String get eventChaptersWriteByHand => 'Scrieți dumneavoastră';
 
   @override
-  String get eventChaptersWriting => 'Writing the chapter…';
+  String get eventChaptersWriting => 'Se scrie capitolul…';
 
   @override
   String get eventNameLabel => 'Eveniment:';
@@ -7474,16 +7488,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsFilterTooltip => 'Filtrați evenimentele';
 
   @override
-  String get eventsIntensityClear => 'Clearly';
+  String get eventsIntensityClear => 'Clar';
 
   @override
-  String get eventsIntensityDeep => 'Deeply';
+  String get eventsIntensityDeep => 'Profund';
 
   @override
-  String get eventsIntensityLight => 'Lightly';
+  String get eventsIntensityLight => 'Ușor';
 
   @override
-  String get eventsIntensityQuestion => 'How strongly did you feel it?';
+  String get eventsIntensityQuestion => 'Cât de puternic ați simțit?';
 
   @override
   String get eventsLanguageLabel => 'Limbă';
@@ -20077,7 +20091,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelCalm => 'Calm';
 
   @override
-  String get timeTunnelChapter => 'Chapter';
+  String get timeTunnelChapter => 'Capitol';
 
   @override
   String get timeTunnelChooseQuote => 'Alegeți un pasaj';
@@ -20091,7 +20105,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Acest an este încă un spațiu întunecat și deschis. Evenimentele pe care le înregistrați, timpul dedicat unui proiect și check-in-urile cu oamenii îl vor lumina.';
 
   @override
-  String get timeTunnelEventStory => 'Its whole story';
+  String get timeTunnelEventStory => 'Întreaga poveste';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -20157,7 +20171,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelNothingTracked => 'Niciun timp înregistrat';
 
   @override
-  String get timeTunnelOpenChapter => 'Open chapter';
+  String get timeTunnelOpenChapter => 'Deschideți capitolul';
 
   @override
   String get timeTunnelOpenCheckIn => 'Deschideți raportarea';
@@ -20218,7 +20232,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String timeTunnelStoryOf(String title) {
-    return 'The story of $title';
+    return 'Povestea: $title';
   }
 
   @override

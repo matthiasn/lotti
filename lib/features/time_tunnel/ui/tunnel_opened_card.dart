@@ -222,6 +222,7 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                             _TunnelChapter(
                               chapter: chapter,
                               eventTitle: moment.title,
+                              isFolded: chapter != moment.chapters.first,
                             ),
                           if (body != null) ...[
                             SizedBox(height: tokens.spacing.step4),
@@ -236,6 +237,12 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                               ),
                             Text(
                               body,
+                              maxLines: moment.chapters.isEmpty
+                                  ? null
+                                  : _foldedLines,
+                              overflow: moment.chapters.isEmpty
+                                  ? null
+                                  : TextOverflow.ellipsis,
                               style: styles.body.bodyMedium.copyWith(
                                 color: tokens.colors.text.highEmphasis,
                               ),
@@ -381,12 +388,23 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
   );
 }
 
+/// How much shows of what comes after the newest chapter. The rest is on the
+/// event's page and in its story.
+const int _foldedLines = 2;
+
 /// A chapter the owner sealed about the event: when, and its text.
 class _TunnelChapter extends StatelessWidget {
-  const new({required this.chapter, required this.eventTitle});
+  const new({
+    required this.chapter,
+    required this.eventTitle,
+    required this.isFolded,
+  });
 
   final TunnelChapter chapter;
   final String eventTitle;
+
+  /// Whether only its first lines show: a newer one has the room.
+  final bool isFolded;
 
   @override
   Widget build(BuildContext context) {
@@ -427,6 +445,8 @@ class _TunnelChapter extends StatelessWidget {
             ),
           AgentMarkdownView(
             chapter.text,
+            maxLines: isFolded ? _foldedLines : null,
+            overflow: isFolded ? TextOverflow.ellipsis : null,
             style: styles.body.bodyMedium.copyWith(
               color: tokens.colors.text.highEmphasis,
             ),
