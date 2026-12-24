@@ -38,6 +38,7 @@ import 'package:lotti/features/ai/repository/tool_call_accumulator.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/services/profile_automation_service.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/skills/chapter_skill.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/skills/entry_summary_tool.dart';
 import 'package:lotti/features/ai/skills/recording_summary_tool.dart';
@@ -470,6 +471,22 @@ class SkillInferenceRunner {
     taskId: taskId,
     title: title,
     markdown: markdown,
+    output: output,
+  );
+
+  /// Writes the chapter about [event] from [sources] — what was recorded there,
+  /// numbered — and returns the model's answer as it came, its usage attributed
+  /// to [output], the version it will be. With [profile]'s high-end thinking
+  /// model, or its thinking model where it names none.
+  Future<String> writeEventChapter({
+    required ResolvedProfile profile,
+    required JournalEvent event,
+    required String sources,
+    required AiArtifactReference output,
+  }) => _writeEventChapter(
+    profile: profile,
+    event: event,
+    sources: sources,
     output: output,
   );
 

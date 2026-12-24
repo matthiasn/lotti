@@ -386,6 +386,7 @@ void registerAllFallbackValues() {
   registerFallbackValue(fallbackJournalEntity);
   registerFallbackValue(fallbackProjectEntry);
   registerFallbackValue(fallbackRelationshipEntry);
+  registerFallbackValue(testRehearsalEvent);
   registerFallbackValue(
     const NudgeBrief(
       headline: '',

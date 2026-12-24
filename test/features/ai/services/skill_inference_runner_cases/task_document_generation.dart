@@ -1021,5 +1021,62 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
         );
       });
     });
+
+    group('writeEventChapter', () {
+      final event = testRehearsalEvent;
+
+      test("reads the sources with the profile's high-end model, or its "
+          "thinking model where it has none, as the user's own request on the "
+          'event', () async {
+        final attribution = _registerInteractionCapture();
+        stubLoggingEvent();
+        stubResponse(' {"paragraphs": []} ');
+        final highEnd = profileWithHighEnd();
+        final plain = makePromptGenerationResult().resolvedProfile!;
+        for (final (profile, model, provider) in [
+          (highEnd, 'models/high-end', highEndProvider),
+          (plain, plain.thinkingModelId, plain.thinkingProvider),
+        ]) {
+          expect(
+            await runner.writeEventChapter(
+              profile: profile,
+              event: event,
+              sources: '<source number="1">We rowed.</source>',
+              output: output,
+            ),
+            '{"paragraphs": []}',
+          );
+          final captured = verify(
+            () => mockCloudRepo.generate(
+              captureAny(),
+              model: captureAny(named: 'model'),
+              temperature: any(named: 'temperature'),
+              baseUrl: any(named: 'baseUrl'),
+              apiKey: any(named: 'apiKey'),
+              provider: captureAny(named: 'provider'),
+              systemMessage: captureAny(named: 'systemMessage'),
+              impactCollector: any(named: 'impactCollector'),
+            ),
+          ).captured;
+          expect(captured[0], endsWith('We rowed.</source>'));
+          expect(captured.sublist(1), [
+            model,
+            provider,
+            eventChapterSkill.systemInstructions,
+          ]);
+        }
+
+        final start =
+            verify(
+                  () => attribution.service.begin(captureAny()),
+                ).captured.first
+                as AiAttributionStart;
+        expect(start.intendedOutputs, [output]);
+        expect(start.taskId, isNull);
+        expect(start.trigger.skillId, eventChapterSkillId);
+        expect(start.trigger.type, isNot(AiTriggerType.automatic));
+        expect(start.initiator.type, isNot(AiActorType.automation));
+      });
+    });
   }
 }

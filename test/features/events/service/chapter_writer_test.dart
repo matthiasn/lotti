@@ -1,0 +1,405 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai_attribution.dart';
+import 'package:lotti/classes/ai_response_type.dart';
+import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/entry_link.dart';
+import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/ai/repository/inference_http_exception.dart';
+import 'package:lotti/features/documents/repository/task_document_repository.dart';
+import 'package:lotti/features/events/service/chapter_writer.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/fallbacks.dart';
+import '../../../helpers/real_journal_persistence.dart';
+import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
+import '../../agents/test_data/ai_config_factories.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(registerAllFallbackValues);
+
+  final harness = RealJournalPersistence();
+  late JournalRepository journal;
+  late TaskDocumentRepository documents;
+  late MockSkillInferenceRunner runner;
+  late ChapterWriter writer;
+  ResolvedProfile? profile;
+
+  final day = DateTime(2024, 7, 6);
+  final event = testRehearsalEvent.copyWith(
+    meta: testRehearsalEvent.meta.copyWith(
+      dateFrom: day.add(const Duration(hours: 14)),
+      dateTo: day.add(const Duration(hours: 18)),
+    ),
+    data: testRehearsalEvent.data.copyWith(languageCode: 'de'),
+  );
+  final eventId = event.meta.id;
+
+  const firstDraft =
+      '{"paragraphs": [[{"text": "We rowed out at two.", "sources": [1, 2]}, '
+      '{"text": "It rained.", "sources": []}]]}';
+
+  Future<void> store(JournalEntity entry, {String? on}) =>
+      harness.persistenceLogic.createDbEntity(
+        entry,
+        linkedId: on ?? eventId,
+        shouldAddGeolocation: false,
+      );
+
+  JournalAudio memo(String id, int hour, {String? text, bool? private}) =>
+      testAudioEntryWithTranscripts.copyWith(
+        meta: testAudioEntryWithTranscripts.meta.copyWith(
+          id: id,
+          private: private,
+        ),
+        data: testAudioEntryWithTranscripts.data.copyWith(
+          dateFrom: day.add(Duration(hours: hour)),
+        ),
+        entryText: text == null ? null : EntryText(plainText: text),
+      );
+
+  void answer(String text) => when(
+    () => runner.writeEventChapter(
+      profile: any(named: 'profile'),
+      event: any(named: 'event'),
+      sources: any(named: 'sources'),
+      output: any(named: 'output'),
+    ),
+  ).thenAnswer((_) async => text);
+
+  /// What the model was sent last, and the version it was attributed to.
+  (String, AiArtifactReference) sent() {
+    final captured = verify(
+      () => runner.writeEventChapter(
+        profile: profile!,
+        event: any(named: 'event'),
+        sources: captureAny(named: 'sources'),
+        output: captureAny(named: 'output'),
+      ),
+    ).captured;
+    return (
+      captured[captured.length - 2] as String,
+      captured.last as AiArtifactReference,
+    );
+  }
+
+  void verifyNothingSent() => verifyNever(
+    () => runner.writeEventChapter(
+      profile: any(named: 'profile'),
+      event: any(named: 'event'),
+      sources: any(named: 'sources'),
+      output: any(named: 'output'),
+    ),
+  );
+
+  setUp(() async {
+    await harness.setUp();
+    journal = harness.journalRepository();
+    documents = TaskDocumentRepository(
+      journalDb: harness.journalDb,
+      persistenceLogic: harness.persistenceLogic,
+      journalRepository: journal,
+    );
+    runner = MockSkillInferenceRunner();
+    profile = ResolvedProfile(
+      thinkingModelId: 'models/thinking',
+      thinkingProvider: testInferenceProvider(),
+    );
+    writer = ChapterWriter(
+      runner: runner,
+      documents: documents,
+      journal: journal,
+      resolveProfile: (_) async => profile,
+      logger: MockDomainLogger(),
+    );
+    answer(firstDraft);
+    await harness.persistenceLogic.createDbEntity(event);
+  });
+
+  tearDown(harness.tearDown);
+
+  Future<(TaskDocumentEntry, TaskDocumentVersionEntry)> drafted() async {
+    await store(memo('memo', 20, text: 'So we rowed out at two.'));
+    final result = await writer.write(eventId);
+    final document = (await documents.document(result.documentId!))!;
+    return (document, (await documents.currentVersion(document))!);
+  }
+
+  group('a new chapter', () {
+    test('is written from the memos, notes and photos in the order they '
+        'happened, after the facts of the event', () async {
+      final photo = testImageEntry.copyWith(
+        meta: testImageEntry.meta.copyWith(id: 'photo'),
+        data: testImageEntry.data.copyWith(
+          capturedAt: day.add(const Duration(hours: 15)),
+        ),
+        entryText: const EntryText(plainText: 'The jetty'),
+      );
+      await store(photo);
+      await store(
+        AiResponseEntry(
+          meta: testTextEntry.meta.copyWith(id: 'analysis'),
+          data: const AiResponseData(
+            model: 'm',
+            systemMessage: '',
+            prompt: '',
+            thoughts: '',
+            response: 'A long description.',
+            tldr: 'A boat at a jetty.',
+            type: AiResponseType.imageAnalysis,
+          ),
+        ),
+        on: 'photo',
+      );
+      // Only a transcript, no text of its own yet.
+      await store(memo('late', 21));
+      await store(memo('memo', 20, text: 'So we rowed out at two.'));
+      // Nothing to read in it.
+      final silent = memo('silent', 22, text: '  ');
+      await store(
+        silent.copyWith(data: silent.data.copyWith(transcripts: const [])),
+      );
+      await store(testTask);
+      await harness.persistenceLogic.createDbEntity(testRelationship);
+      await harness.journalDb.upsertEntryLink(
+        EntryLinkType.relationship.buildLink(
+          id: 'with',
+          fromId: testRelationship.meta.id,
+          toId: eventId,
+          createdAt: day,
+          updatedAt: day,
+          vectorClock: null,
+        ),
+      );
+
+      final result = await writer.write(eventId);
+
+      final (message, output) = sent();
+      expect(message, startsWith('Language: German'));
+      final parts = [
+        '''
+<source number="1">
+The event itself: ${event.data.title}
+From Saturday 2024-07-06 14:00 to Saturday 2024-07-06 18:00
+With: ${testRelationship.data.title}''',
+        '''
+<source number="2">
+Photo, Saturday 2024-07-06 15:00:
+Caption: The jetty
+It shows: A boat at a jetty.
+</source>''',
+        '''
+<source number="3">
+Voice memo, Saturday 2024-07-06 20:00:
+So we rowed out at two.
+</source>''',
+        '''
+<source number="4">
+Voice memo, Saturday 2024-07-06 21:00:
+transcript
+</source>''',
+      ];
+      final order = parts.map(message.indexOf).toList();
+      expect(order, everyElement(isNonNegative));
+      expect(order, [...order]..sort());
+      expect(message, isNot(contains('number="5"')));
+
+      final document = (await documents.document(result.documentId!))!;
+      final version = (await documents.currentVersion(document))!;
+      expect(document.data.title, event.data.title);
+      expect(output.id, version.id);
+      expect(version.data.author, TaskDocumentAuthor.agent);
+      expect(version.data.markdown, 'We rowed out at two. It rained.');
+      expect(version.data.sourceIds, ['photo', 'memo', 'late']);
+      expect(version.data.passages, [
+        DocumentPassage(
+          text: 'We rowed out at two.',
+          sourceIds: [eventId, 'photo'],
+        ),
+        const DocumentPassage(text: 'It rained.'),
+      ]);
+      expect(await documents.forTask(eventId), hasLength(1));
+    });
+
+    test('leaves what is private out of an event that is not', () async {
+      await store(memo('memo', 20, text: 'So we rowed out at two.'));
+      await store(memo('secret', 21, text: 'My secret.', private: true));
+
+      final material = await writer.materialOf(event);
+      expect(material.entries.map((it) => it.id), ['memo']);
+      expect(material.withheld, 1);
+      await writer.write(eventId);
+      expect(sent().$1, isNot(contains('My secret.')));
+
+      final hidden = await writer.materialOf(
+        event.copyWith(meta: event.meta.copyWith(private: true)),
+      );
+      expect(hidden.entries.map((it) => it.id), ['memo', 'secret']);
+      expect(hidden.withheld, 0);
+    });
+
+    test(
+      'tells what the sealed ones before it were not written from',
+      () async {
+        final (first, version) = await drafted();
+        await documents.seal(documentId: first.id, versionId: version.id);
+        final sealed = (await documents.document(first.id))!;
+        expect(
+          (await writer.write(eventId, earlier: [sealed])).problem,
+          ChapterWriteProblem.nothingNew,
+        );
+        await store(memo('later', 23, text: 'And I still think of it.'));
+
+        final result = await writer.write(eventId, earlier: [sealed]);
+
+        expect(result.problem, isNull);
+        final (message, _) = sent();
+        expect(message, contains('already told'));
+        expect(message, contains('We rowed out at two. It rained.'));
+        expect(message, contains('And I still think of it.'));
+        expect(message, isNot(contains('So we rowed out at two.')));
+        expect(await documents.forTask(eventId), hasLength(2));
+      },
+    );
+
+    test('is not written without a model, without anything recorded or for an '
+        'event that is gone, and then nothing is sent', () async {
+      expect(
+        (await writer.write(eventId)).problem,
+        ChapterWriteProblem.nothingNew,
+      );
+      expect((await writer.write('gone')).problem, ChapterWriteProblem.failed);
+      profile = null;
+      expect(
+        (await writer.write(eventId)).problem,
+        ChapterWriteProblem.noModel,
+      );
+      verifyNothingSent();
+    });
+
+    test('leaves no document behind when the call fails or its answer holds no '
+        "sentence, and passes on the provider's words", () async {
+      await store(memo('memo', 20, text: 'So we rowed out at two.'));
+      answer('Sorry.');
+      expect(
+        (await writer.write(eventId)).problem,
+        ChapterWriteProblem.failed,
+      );
+      when(
+        () => runner.writeEventChapter(
+          profile: any(named: 'profile'),
+          event: any(named: 'event'),
+          sources: any(named: 'sources'),
+          output: any(named: 'output'),
+        ),
+      ).thenThrow(
+        const InferenceHttpException(
+          'Insufficient credits.',
+          provider: 'Penguin AI',
+          statusCode: 402,
+        ),
+      );
+      final failed = await writer.write(eventId);
+      expect(failed.problem, ChapterWriteProblem.failed);
+      expect(failed.detail, contains('Insufficient credits.'));
+      expect(await documents.forTask(eventId), isEmpty);
+    });
+  });
+
+  group('what was recorded since', () {
+    const addition =
+        '{"changes": [{"after": 1, "sentences": [{"text": "Skipper lost an '
+        'oar.", "sources": [2]}]}]}';
+
+    test(
+      'goes into the open chapter, over the version it was read from',
+      () async {
+        final (document, first) = await drafted();
+        expect(
+          (await writer.addTo(eventId, document.id)).problem,
+          ChapterWriteProblem.nothingNew,
+        );
+        await store(memo('later', 23, text: 'Skipper lost an oar!'));
+        answer(addition);
+
+        final result = await writer.addTo(eventId, document.id);
+
+        expect(result.problem, isNull);
+        final (message, _) = sent();
+        expect(message, contains('1. We rowed out at two.\n2. It rained.'));
+        expect(message, isNot(contains('So we rowed out at two.')));
+        final version = (await documents.currentVersion(
+          (await documents.document(document.id))!,
+        ))!;
+        expect(
+          version.data.markdown,
+          'We rowed out at two. Skipper lost an oar. It rained.',
+        );
+        expect(version.data.baseVersionId, first.id);
+        expect(version.data.sourceIds, ['memo', 'later']);
+        expect(
+          version.data.passages?.map((it) => it.sourceIds),
+          [
+            [eventId, 'memo'],
+            isEmpty,
+            ['later'],
+          ],
+        );
+      },
+    );
+
+    test('never goes into a sealed one, also when it is sealed while the model '
+        'writes', () async {
+      final (document, first) = await drafted();
+      await store(memo('later', 23, text: 'Skipper lost an oar!'));
+      when(
+        () => runner.writeEventChapter(
+          profile: any(named: 'profile'),
+          event: any(named: 'event'),
+          sources: any(named: 'sources'),
+          output: any(named: 'output'),
+        ),
+      ).thenAnswer((_) async {
+        await documents.seal(documentId: document.id, versionId: first.id);
+        return addition;
+      });
+
+      for (var i = 0; i < 2; i++) {
+        expect(
+          (await writer.addTo(eventId, document.id)).problem,
+          ChapterWriteProblem.changed,
+        );
+      }
+      expect(await documents.versions(document.id), hasLength(1));
+      // One call for the draft, one for the addition; none once it was sealed.
+      verify(
+        () => runner.writeEventChapter(
+          profile: any(named: 'profile'),
+          event: any(named: 'event'),
+          sources: any(named: 'sources'),
+          output: any(named: 'output'),
+        ),
+      ).called(2);
+    });
+
+    test('changes nothing when the answer cannot be read', () async {
+      final (document, first) = await drafted();
+      await store(memo('later', 23, text: 'Skipper lost an oar!'));
+      answer('No.');
+
+      expect(
+        (await writer.addTo(eventId, document.id)).problem,
+        ChapterWriteProblem.failed,
+      );
+      expect(
+        (await documents.document(document.id))!.data.current?.id,
+        first.id,
+      );
+    });
+  });
+}
