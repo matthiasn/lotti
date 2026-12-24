@@ -79,6 +79,34 @@ final FutureProviderFamily<EventMaterial, String> eventMaterialProvider =
       return ref.watch(chapterWriterProvider).materialOf(event);
     }, name: 'eventMaterialProvider');
 
+/// What of an event's material none of its chapters was written from: what the
+/// open one can still take in, or the next one tells. Null until the material and
+/// every chapter are read, as nothing is known to be missing before.
+final ProviderFamily<List<ChapterMaterial>?, String> eventUntoldProvider =
+    Provider.autoDispose.family<List<ChapterMaterial>?, String>((
+      ref,
+      eventId,
+    ) {
+      final told = <String>{};
+      var isRead = true;
+      for (final chapter in ref.watch(eventChaptersProvider(eventId))) {
+        final version = ref.watch(
+          taskDocumentCurrentVersionProvider((
+            taskId: eventId,
+            documentId: chapter.id,
+          )),
+        );
+        isRead &= version.hasValue;
+        told.addAll([...?version.value?.data.sourceIds]);
+      }
+      final material = ref.watch(eventMaterialProvider(eventId)).value;
+      if (material == null || !isRead) return null;
+      return [
+        for (final entry in material.entries)
+          if (!told.contains(entry.id)) entry,
+      ];
+    }, name: 'eventUntoldProvider');
+
 /// Whether a chapter about the event is being written, and what came of the
 /// last try.
 typedef ChapterWriting = ({

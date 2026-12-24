@@ -11,7 +11,6 @@ import 'package:lotti/features/documents/logic/document_passages.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
-import 'package:lotti/features/events/service/chapter_writer.dart';
 import 'package:lotti/features/events/state/event_chapters.dart';
 import 'package:lotti/features/events/ui/pages/chapter_page.dart';
 import 'package:lotti/features/events/ui/widgets/chapter_labels.dart';
@@ -45,26 +44,13 @@ class EventChaptersSection extends ConsumerWidget {
     final writing = ref.watch(chapterWritingProvider(_eventId));
     final hasDraft = chapters.any((it) => it.data.seal == null);
 
-    final told = <String>{};
-    for (final chapter in chapters) {
-      final version = ref
-          .watch(
-            taskDocumentCurrentVersionProvider((
-              taskId: _eventId,
-              documentId: chapter.id,
-            )),
-          )
-          .value;
-      told.addAll([...?version?.data.sourceIds]);
-    }
-    final fresh = [
-      for (final entry in material?.entries ?? const <ChapterMaterial>[])
-        if (!told.contains(entry.id)) entry,
-    ].length;
+    final untold = ref.watch(eventUntoldProvider(_eventId));
+    final fresh = untold?.length ?? 0;
     // Not before the event's entries are read: an offer that turns into
     // another one a frame later is noise.
     final offers =
         material != null &&
+        untold != null &&
         !hasDraft &&
         (chapters.isEmpty || fresh > 0 || writing.isWriting);
 

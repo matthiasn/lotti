@@ -394,6 +394,38 @@ transcript
       );
     });
 
+    test('takes in nothing that a sealed one before it tells', () async {
+      final (first, version) = await drafted();
+      await documents.seal(documentId: first.id, versionId: version.id);
+      await store(memo('later', 23, text: 'And I still think of it.'));
+      final second = await writer.write(
+        eventId,
+        earlier: [(await documents.document(first.id))!],
+      );
+      sent();
+
+      expect(
+        (await writer.addTo(eventId, second.documentId!)).problem,
+        ChapterWriteProblem.nothingNew,
+      );
+      verifyNothingSent();
+      await store(memo('last', 24, text: 'One more thing.'));
+      answer(addition);
+      expect(
+        (await writer.addTo(eventId, second.documentId!)).problem,
+        isNull,
+      );
+
+      final (message, _) = sent();
+      expect(message, contains('One more thing.'));
+      expect(message, isNot(contains('So we rowed out at two.')));
+      final document = (await documents.document(second.documentId!))!;
+      expect(
+        (await documents.currentVersion(document))!.data.sourceIds,
+        ['later', 'last'],
+      );
+    });
+
     test('stays unread when none of its changes can be made', () async {
       final (document, first) = await drafted();
       await store(memo('later', 23, text: 'Skipper lost an oar!'));

@@ -95,22 +95,6 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
   TaskDocumentKey get _key =>
       (taskId: widget.eventId, documentId: widget.documentId);
 
-  /// What the event holds that the open draft was not written from.
-  List<ChapterMaterial> _pending(
-    TaskDocumentEntry? document,
-    TaskDocumentVersionEntry? version,
-    EventMaterial? material,
-  ) {
-    if (document == null || version == null || document.data.seal != null) {
-      return const [];
-    }
-    final read = {...?version.data.sourceIds};
-    return [
-      for (final entry in material?.entries ?? const <ChapterMaterial>[])
-        if (!read.contains(entry.id)) entry,
-    ];
-  }
-
   /// Puts what was said while the page is open into the draft.
   void _takeIn(List<ChapterMaterial> pending) {
     final said = [
@@ -230,7 +214,7 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
     final document = ref.watch(taskDocumentProvider(_key));
     final gone = ref.watch(taskDocumentGoneProvider(_key));
     final version = ref.watch(taskDocumentCurrentVersionProvider(_key)).value;
-    final material = ref.watch(eventMaterialProvider(_eventId)).value;
+    final untold = ref.watch(eventUntoldProvider(_eventId));
     final event = ref.watch(entryControllerProvider(_eventId)).value?.entry;
     final writing = ref.watch(chapterWritingProvider(_eventId));
     final review = ref.read(documentReviewOpenProvider(_eventId).notifier);
@@ -239,7 +223,9 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
         ? open
         : null;
     final isDraft = document != null && document.data.seal == null;
-    final pending = _pending(document, version, material);
+    final pending = isDraft && version != null
+        ? untold ?? const <ChapterMaterial>[]
+        : const <ChapterMaterial>[];
     _takeIn(pending);
     final unsourced = [
       for (final passage in version?.data.passages ?? const <DocumentPassage>[])

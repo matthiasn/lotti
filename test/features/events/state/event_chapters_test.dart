@@ -100,6 +100,55 @@ void main() {
     verify(() => writer.materialOf(event)).called(1);
   });
 
+  test('what no chapter tells is known once all of them are read', () async {
+    ChapterMaterial entry(String id) => (
+      id: id,
+      at: taskDocFixtureEpoch,
+      createdAt: taskDocFixtureEpoch,
+      isSpoken: true,
+      text: id,
+    );
+    TaskDocumentVersionEntry version(String id, List<String> sourceIds) {
+      final version = taskDocumentVersionEntry(id: '$id-1', documentId: id);
+      return version.copyWith(
+        data: version.data.copyWith(sourceIds: sourceIds),
+      );
+    }
+
+    final draft = Completer<TaskDocumentVersionEntry?>();
+    final container = ProviderContainer(
+      overrides: [
+        taskDocumentsProvider(eventId).overrideWith(
+          (ref) => [chapter('sealed', sealedSecond: 1), chapter('draft')],
+        ),
+        taskDocumentCurrentVersionProvider((
+          taskId: eventId,
+          documentId: 'sealed',
+        )).overrideWith((ref) async => version('sealed', ['a'])),
+        taskDocumentCurrentVersionProvider((
+          taskId: eventId,
+          documentId: 'draft',
+        )).overrideWith((ref) => draft.future),
+        eventMaterialProvider(eventId).overrideWith(
+          (ref) async =>
+              (entries: [entry('a'), entry('b'), entry('c')], withheld: 0),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(eventUntoldProvider(eventId), (_, _) {});
+    await pumpEventQueue();
+    expect(container.read(eventUntoldProvider(eventId)), isNull);
+
+    draft.complete(version('draft', ['b']));
+    await pumpEventQueue();
+
+    expect(
+      container.read(eventUntoldProvider(eventId))?.map((it) => it.id),
+      ['c'],
+    );
+  });
+
   group('writing', () {
     late MockChapterWriter writer;
     late ProviderContainer container;

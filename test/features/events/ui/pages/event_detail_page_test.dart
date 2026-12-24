@@ -902,7 +902,7 @@ void main() {
             if (isHeld) await tester.tap(show);
             await tester.pumpAndSettle();
           });
-          expect(went, [if (isHeld) '/tunnel?event=$_eventId']);
+          expect(went, [if (isHeld) '/tunnel?story=$_eventId']);
         },
       );
     }

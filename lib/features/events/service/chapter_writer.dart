@@ -170,7 +170,13 @@ class ChapterWriter {
           ),
         );
         final read = version.data.sourceIds ?? const <String>[];
-        final fresh = await _unread(event, read.toSet());
+        final fresh = await _unread(event, {
+          ...read,
+          // What another chapter tells is not told again in this one.
+          for (final other in await _documents.forTask(eventId))
+            if (other.id != documentId)
+              ...?(await _documents.currentVersion(other))?.data.sourceIds,
+        });
         if (fresh.isEmpty) return _problem(ChapterWriteProblem.nothingNew);
         final sources = await _sources(event, fresh);
         final input = _versionInput();
