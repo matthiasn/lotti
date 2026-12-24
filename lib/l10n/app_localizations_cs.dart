@@ -4498,7 +4498,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelFlightDescription =>
-      'V tunelu času je jeden krok palcem jedna vzpomínka a švihnutí tě nese dál všemi tvými roky až k prvnímu záznamu.';
+      'V tunelu času je jeden krok palcem jedna vzpomínka. Švihnutím letíš přes několik najednou, dalšími přes všechny své roky až k prvnímu záznamu.';
 
   @override
   String get configFlagEnableTooltip => 'Povolit nápovědy';

@@ -4498,7 +4498,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelFlightDescription =>
-      'Dans le tunnel du temps, un pas de ton pouce est un souvenir, et un geste vif t’emporte à travers toutes tes années, jusqu’à ta première entrée.';
+      'Dans le tunnel du temps, un pas de ton pouce est un souvenir. Un geste vif en survole plusieurs, et d’autres gestes te font traverser toutes tes années, jusqu’à ta première entrée.';
 
   @override
   String get configFlagEnableTooltip => 'Activer les info-bulles';

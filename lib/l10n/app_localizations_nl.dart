@@ -4463,7 +4463,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelFlightDescription =>
-      'In de tijdtunnel is één stap van je duim één herinnering, en een veeg draagt je verder door al je jaren, terug tot je eerste notitie.';
+      'In de tijdtunnel is één stap van je duim één herinnering. Een veeg vliegt langs meerdere, en met meer vegen ga je door al je jaren, terug tot je eerste notitie.';
 
   @override
   String get configFlagEnableTooltip => 'Hulpballonnen inschakelen';

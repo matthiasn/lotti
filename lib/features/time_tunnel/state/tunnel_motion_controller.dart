@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_close_limit.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_flight.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
@@ -146,6 +147,16 @@ class TunnelMotionController extends ChangeNotifier {
   /// How many memories pass in a second, evened out. 0 without a [track].
   double get pace => _pace;
 
+  final TunnelCloseLimit _closeLimit = TunnelCloseLimit();
+
+  /// How far [it] comes up close right now, 0 to 1.
+  double closenessOf(TunnelStep it) => _closeLimit.closeness(
+    it,
+    isFocused: it.id == _track?.nearest(_step).id,
+    step: _step,
+    pace: _pace,
+  );
+
   /// How much of the [track] read so far is further back than the traveller.
   double get stepsAhead => switch (_track) {
     final track? => track.end - _step,
@@ -254,7 +265,7 @@ class TunnelMotionController extends ChangeNotifier {
       _depths,
       track: track,
       step: _step,
-      pace: _pace,
+      closeness: closenessOf,
     ),
     null => tunnelLayout(moments, projection, _depths, focus: focus),
   };
@@ -307,6 +318,7 @@ class TunnelMotionController extends ChangeNotifier {
         _others != 1 ||
         speed > 0 ||
         _flight != null ||
+        _wheel != 0 ||
         !identical(_depths, _target) ||
         _sway != _swayTarget;
     _ride = null;
@@ -370,6 +382,7 @@ class TunnelMotionController extends ChangeNotifier {
       null => _atWeek(track, _tau).step,
     };
     _stepBefore += _step - was;
+    if (before != null) _track = track.keepingLevels(before, _step);
     final flight = _flight;
     if (flight == null) return;
     final to = track[flight.to.id];
@@ -404,8 +417,19 @@ class TunnelMotionController extends ChangeNotifier {
     _flight = null;
     _wheel = 0;
     if (at.step != _step) _hasTravelled = true;
-    _step = _stepBefore = at.step;
     _pace = _trackSpeed = 0;
+    // Nobody sees what a jump leaves out.
+    final from = _track!.nearestIndex(_step);
+    final to = _track!.nearestIndex(at.step);
+    _closeLimit.advance(
+      _track!,
+      from: to - (to - from).sign,
+      to: to,
+      pace: 0,
+      seconds: 0,
+    );
+    _step = _stepBefore = at.step;
+    _start();
     _updateFast();
     _followTrack();
   }
@@ -421,7 +445,9 @@ class TunnelMotionController extends ChangeNotifier {
   void _flyTo(TunnelStep to, {double? decay}) {
     final distance = to.step - _step;
     if (_reduceMotion || _calm || distance == 0) {
-      _jumpToStep(to);
+      // A key that is held down must not make the memories flash either: it
+      // stays where it is.
+      _jumpToStep(_closeLimit.isFull ? _track!.nearest(_step) : to);
       return;
     }
     _wheel = 0;
@@ -757,7 +783,6 @@ class TunnelMotionController extends ChangeNotifier {
   /// Jumps to a place along the strip of the year the traveller is in: 1 is its
   /// last day, 0 its first. It stays in that year.
   void jumpToFraction(double fraction) {
-    _halt();
     final (:near, :far) = year;
     final from = _depths.zOf(near);
     final deep = _depths.zOf(far) - from;
@@ -774,6 +799,7 @@ class TunnelMotionController extends ChangeNotifier {
       }
       return;
     }
+    _halt();
     _setTau(tau.clamp(near, math.max(near, far - 0.01)));
   }
 
@@ -807,6 +833,7 @@ class TunnelMotionController extends ChangeNotifier {
   void _stopIfIdle() {
     final moving = _ride != null || _velocity != 0 || _push != 0;
     if (_flight != null || _wheel != 0 || _pace != 0) return;
+    if (_track != null && _closeLimit.isBusy) return;
     if (moving || _sway != _swayTarget || !identical(_depths, _target)) return;
     if (_others != _othersTarget) return;
     _ticker.stop();
@@ -913,11 +940,20 @@ class TunnelMotionController extends ChangeNotifier {
         : (track.depthAt(_step, _depths) - track.depthAt(_stepBefore, _depths))
                   .abs() /
               seconds;
+    final from = track.nearestIndex(_stepBefore);
     _stepBefore = _step;
     final wasMoving = _pace != 0;
     _pace += (speed - _pace) * math.min(1, _paceEase * seconds);
     if (speed == 0 && _pace < _restPace) _pace = 0;
-    return wasMoving || _pace != 0 || cameraZ != before;
+    final wasHolding = _closeLimit.isHolding;
+    _closeLimit.advance(
+      track,
+      from: from,
+      to: track.nearestIndex(_step),
+      pace: _pace,
+      seconds: seconds,
+    );
+    return wasMoving || wasHolding || _pace != 0 || cameraZ != before;
   }
 
   @override

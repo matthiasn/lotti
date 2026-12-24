@@ -4488,7 +4488,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelFlightDescription =>
-      'En el túnel del tiempo, un paso de tu pulgar es un recuerdo, y un gesto rápido te lleva por todos tus años, hasta tu primera entrada.';
+      'En el túnel del tiempo, un paso de tu pulgar es un recuerdo. Un gesto rápido pasa volando por varios, y con más gestos recorres todos tus años, hasta tu primera entrada.';
 
   @override
   String get configFlagEnableTooltip =>

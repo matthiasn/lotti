@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_close_limit.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
@@ -1107,15 +1108,27 @@ void main() {
           ..dragBy(30)
           ..dragEnd(-5000);
         expect(motion.step, 0);
+        await tester.pumpAndSettle();
         motion
           ..dragBy(60)
           ..dragEnd(10);
         expect(motion.step, 1);
         motion.press(4);
         expect(motion.step, 5);
+        await tester.pumpAndSettle();
         motion.scrollBy(60);
         await tester.pumpAndSettle();
         expectAt('m7');
+
+        // Three in one second are enough: the next one has to wait, and nobody
+        // is left between two memories.
+        motion
+          ..press(1)
+          ..press(1)
+          ..press(1)
+          ..scrollBy(60);
+        await tester.pumpAndSettle();
+        expectAt('m10');
       }
     });
 
@@ -1153,42 +1166,92 @@ void main() {
       expect(notifications, before);
     });
 
-    testWidgets('at a hard flick at most three memories come up close in any '
-        'second', (tester) async {
-      // Of every rank, so the levels differ.
-      final moments = [
-        for (var i = 1; i <= 300; i++)
-          _memory('m$i', i * 0.34, weight: (i * 37 % 101) / 101),
-      ];
-      for (final pixels in [600.0, 1500.0, 3000.0, 9000.0]) {
-        flight(tester, moments: moments, years: 2);
-        final passed = <double>[];
-        // Thrown again before it has slowed down.
-        for (var i = 0; i < 6; i++) {
-          motion
-            ..dragStart()
-            ..dragEnd(pixels);
-          for (var frame = 0; frame < 30; frame++) {
-            final from = motion.step;
-            await tester.pump(const Duration(milliseconds: 16));
-            for (final it in motion.track!.steps) {
-              if (it.step > from &&
-                  it.step <= motion.step &&
-                  tunnelUpClose(it.level, motion.pace) > 0.5) {
-                passed.add((i * 30 + frame) * 0.016);
-              }
+    /// Lives of 60 to 460 memories of every rank, thrown and dragged both ways,
+    /// again before they have slowed down.
+    testWidgets(
+      'at most three memories come up close in any second, however it '
+      'is flown',
+      (tester) async {
+        var held = 0;
+        for (var seed = 0; seed < 120; seed++) {
+          final random = math.Random(seed);
+          final count = 60 + random.nextInt(400);
+          flight(
+            tester,
+            moments: [
+              for (var i = 0; i < count; i++)
+                _memory('m$i', i * 0.2, weight: random.nextDouble()),
+            ],
+            years: 2,
+          ).jumpToWeek(random.nextInt(count) * 0.2);
+          // The jump shows the first one.
+          final passed = <double>[0];
+          String? shown = motion.track!.nearest(motion.step).id;
+          var time = 0.0;
+          void frame() {
+            motion.advance(0.016);
+            time += 0.016;
+            final at = motion.track!.nearest(motion.step);
+            final isClose = motion.closenessOf(at) > 0.5;
+            if (!isClose && tunnelUpClose(at.level, motion.pace) > 0.5) held++;
+            if (isClose && at.id != shown) passed.add(time);
+            shown = isClose ? at.id : null;
+          }
+
+          for (var flick = 0; flick < 6; flick++) {
+            final pace =
+                (random.nextBool() ? 1 : -1) *
+                math.pow(60, random.nextDouble()).toDouble();
+            motion.dragStart();
+            for (var i = random.nextInt(9); i > 0; i--) {
+              motion.dragBy(
+                pace * 0.016 * TunnelMotionController.dragPixelsPerStep,
+              );
+              frame();
+            }
+            motion.dragEnd(pace * TunnelMotionController.dragPixelsPerStep);
+            for (var i = 5 + random.nextInt(150); i > 0; i--) {
+              frame();
             }
           }
+          for (var i = tunnelMostClose; i < passed.length; i++) {
+            expect(
+              passed[i] - passed[i - tunnelMostClose],
+              greaterThan(1),
+              reason: 'seed $seed',
+            );
+          }
+          await tester.pumpAndSettle();
         }
-        for (var i = 3; i < passed.length; i++) {
-          expect(
-            passed[i] - passed[i - 3],
-            greaterThanOrEqualTo(0.95),
-            reason: '$pixels: $passed',
-          );
-        }
-        await tester.pumpAndSettle();
+        expect(held, greaterThan(0), reason: 'the limit was never reached');
+      },
+    );
+
+    testWidgets('a key held down with calm flight does not make memories '
+        'flash', (tester) async {
+      flight(
+        tester,
+        moments: [for (var i = 0; i < 40; i++) _memory('m$i', i * 1.0)],
+      ).calm = true;
+      await tester.pumpAndSettle();
+      final seen = <double>[];
+      for (var i = 0; i < 90; i++) {
+        final before = motion.step;
+        motion.press(1);
+        if (motion.step != before) seen.add(i / 30);
+        await tester.pump(const Duration(microseconds: 33333));
       }
+      expect(seen.length, inInclusiveRange(8, 10));
+      for (var i = tunnelMostClose; i < seen.length; i++) {
+        expect(seen[i] - seen[i - tunnelMostClose], greaterThanOrEqualTo(1));
+      }
+      // At rest again, a press goes on at once.
+      await tester.pumpAndSettle();
+      final before = motion.step;
+      motion.press(-1);
+      expect(motion.step, lessThan(before));
+      expect(motion.closenessOf(motion.track!.nearest(motion.step)), 1);
+      await tester.pumpAndSettle();
     });
 
     testWidgets('travel counts as fast by its memories, not by its depth', (
@@ -1224,6 +1287,89 @@ void main() {
       expectAt('m14');
     });
 
+    testWidgets('a memory up close stays there when an older year arrives', (
+      tester,
+    ) async {
+      final near = [
+        _memory('weak', 0.2, weight: 0.1),
+        _memory('weaker', 0.6, weight: 0.05),
+        _memory('here', 1, weight: 0.2),
+      ];
+      final old = _memory('old', 100, weight: 1);
+      final demoted = TunnelTrack.through([...near, old])['here']!.level;
+      flight(tester, moments: near)
+        ..dragStart()
+        ..dragEnd(9000);
+      // Until it is too fast for all but the strongest.
+      while (tunnelUpClose(demoted, motion.pace) > 0.2) {
+        motion.advance(0.016);
+        expect(motion.step, lessThan(1.9));
+      }
+      final before = motion.closenessOf(motion.track!['here']!);
+      expect(before, 1);
+      setMemories([...near, old], years: 2);
+      expect(motion.closenessOf(motion.track!['here']!), before);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a jump shows its memory whole, however far it goes', (
+      tester,
+    ) async {
+      flight(tester).jumpToWeek(20);
+      expect(motion.closenessOf(motion.track!.nearest(motion.step)), 1);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('what is held back is drawn that way', (tester) async {
+      final all = memories(9);
+      flight(tester, moments: all).calm = true;
+      await tester.pumpAndSettle();
+      all.skip(1).take(4).forEach(motion.jumpTo);
+      final layout = motion.layoutOf(
+        all,
+        TunnelProjection(size: const Size(390, 844), cameraZ: motion.cameraZ),
+      );
+      final at = motion.track!.nearest(motion.step);
+      expect(motion.closenessOf(at), 0.5);
+      expect(layout[at.id]!.takeover, closeTo(0.5, 1e-9));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('reduced motion shows where a turned wheel comes to rest', (
+      tester,
+    ) async {
+      // Already at the end, where a further notch moves nothing.
+      flight(tester)
+        ..dragStart()
+        ..dragBy(-9000);
+      await tester.pump(const Duration(seconds: 1));
+      final step = motion.step;
+      expect(step, lessThan(0));
+      motion.scrollBy(-60);
+      expect(motion.step, step);
+      notifications = 0;
+      motion.setReduceMotion(value: true);
+      expect(notifications, greaterThan(0));
+      expect(motion.step, 0);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('an empty year on the strip does not end a flight', (
+      tester,
+    ) async {
+      flight(
+        tester,
+        moments: [_memory('near', 1), _memory('old', 115)],
+        years: 3,
+      ).press(1);
+      while (motion.year.near != 52) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      motion.jumpToFraction(0.5);
+      await tester.pumpAndSettle();
+      expectAt('old');
+    });
+
     testWidgets('flicks go through all years to the first entry, however late '
         'they are read', (tester) async {
       flight(tester, moments: memories(48));
@@ -1254,7 +1400,7 @@ void main() {
         'go', (tester) async {
       final all = memories(20);
       flight(tester, moments: all).jumpTo(all[9]);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expectAt('m10');
       setMemories([
         for (final it in all)
@@ -1333,15 +1479,19 @@ void main() {
         'the newest', (tester) async {
       final all = memories(40);
       flight(tester, moments: all).jumpToWeek(6.5);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expectAt('m7');
       motion.jumpToWeek(51);
+      await tester.pumpAndSettle();
       expectAt('m40');
       motion.jumpToFraction(1 - 10.2 / 52);
+      await tester.pumpAndSettle();
       expectAt('m10');
       motion.jumpTo(null);
+      await tester.pumpAndSettle();
       expectAt('m1');
       motion.jumpTo(_memory('unknown', 3.4));
+      await tester.pumpAndSettle();
       expectAt('m4');
 
       // The strip stays in its year, also where that holds nothing.
@@ -1363,6 +1513,7 @@ void main() {
       expect(motion.nextStop?.moment.id, 'm2');
       motion.jumpTo(all.last);
       expect(motion.nextStop, isNull);
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a ride goes along, and leaves the traveller on a memory', (
@@ -1398,6 +1549,7 @@ void main() {
       motion.jumpTo(all.last);
       expect(motion.inSight(all).$2, 5);
       expect(motion.inSight(const []), (0, 0));
+      await tester.pumpAndSettle();
     });
   });
 }

@@ -35,18 +35,17 @@ const List<double> _heights = [-215, -150, -190, -120];
 /// Where every moment is drawn while flying from memory to memory, by id: the
 /// counterpart of [tunnelLayout].
 ///
-/// The traveller is at [step] of [track] and moves at [pace] memories per
-/// second. A memory is small and far first, then up close, then past. When it
-/// goes fast only the strongest come up close; see [tunnelUpClose]. The others
-/// stream past at the sides. What the flight does not stop at stays a point of
-/// light.
+/// The traveller is at [step] of [track]. A memory is small and far first, then
+/// up close, then past. When it goes fast only the strongest come up close, as
+/// far as [closeness] says. The others stream past at the sides. What the
+/// flight does not stop at stays a point of light.
 Map<String, TunnelPlacement> tunnelFlightLayout(
   List<TunnelPlacedMoment> moments,
   TunnelProjection projection,
   TunnelDepths depths, {
   required TunnelTrack track,
   required double step,
-  required double pace,
+  required double Function(TunnelStep it) closeness,
 }) {
   final layout = <String, TunnelPlacement>{};
   for (final placed in moments) {
@@ -59,7 +58,7 @@ Map<String, TunnelPlacement> tunnelFlightLayout(
         isLeft: track.nearestIndex(it.step).isEven,
         height: _heights[track.nearestIndex(it.step) % _heights.length],
         u: step - it.step,
-        near: tunnelUpClose(it.level, pace),
+        near: closeness(it),
       ),
       null => far,
     };

@@ -216,6 +216,8 @@ void main() {
       expect(track.landing(1, -30).at.tau, 0.5);
       // Slowly it can be reached.
       expect(track.landing(0.3, -0.2).at.tau, 0);
+      // Nothing newer is left, so not one that is older either.
+      expect(track.landing(0, -10).at.tau, 0);
       expect(
         TunnelTrack([_memory(0, 5, isNow: true)]).landing(0, -30).at.tau,
         0,

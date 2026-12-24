@@ -4438,7 +4438,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelFlightDescription =>
-      'I tidstunnelen er ét skridt med tommelfingeren ét minde, og et svirp fører dig videre gennem alle dine år, tilbage til din første post.';
+      'I tidstunnelen er ét skridt med tommelfingeren ét minde. Et svirp flyver forbi flere, og med flere svirp når du gennem alle dine år, tilbage til din første post.';
 
   @override
   String get configFlagEnableTooltip => 'Aktivér tooltips';

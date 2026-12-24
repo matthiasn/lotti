@@ -4496,7 +4496,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelFlightDescription =>
-      'Nel tunnel del tempo un passo del pollice è un ricordo, e un colpo rapido ti porta attraverso tutti i tuoi anni, fino alla tua prima voce.';
+      'Nel tunnel del tempo un passo del pollice è un ricordo. Un colpo rapido ne sorvola diversi, e con altri colpi attraversi tutti i tuoi anni, fino alla tua prima voce.';
 
   @override
   String get configFlagEnableTooltip => 'Abilitare i tooltip';

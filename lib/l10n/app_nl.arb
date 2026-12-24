@@ -2026,7 +2026,7 @@
   "configFlagEnableTimeTunnel": "Tijdtunnel",
   "configFlagEnableTimeTunnelDescription": "Drijf terug door je afgelopen jaar: projecten, reizen en mensen stromen voorbij als lichtstromen. Heeft een eigen plek in de navigatie.",
   "configFlagEnableTimeTunnelFlight": "Van herinnering naar herinnering vliegen",
-  "configFlagEnableTimeTunnelFlightDescription": "In de tijdtunnel is één stap van je duim één herinnering, en een veeg draagt je verder door al je jaren, terug tot je eerste notitie.",
+  "configFlagEnableTimeTunnelFlightDescription": "In de tijdtunnel is één stap van je duim één herinnering. Een veeg vliegt langs meerdere, en met meer vegen ga je door al je jaren, terug tot je eerste notitie.",
   "configFlagEnableTooltip": "Hulpballonnen inschakelen",
   "configFlagEnableTooltipDescription": "Toon handige tooltips in de hele app om u door functies te leiden.",
   "configFlagEnableUnifiedGoals": "Uniforme doelenpagina inschakelen",

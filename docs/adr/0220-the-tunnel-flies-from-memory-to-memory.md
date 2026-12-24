@@ -24,8 +24,9 @@ only so many cards. Going back ten years took more patience than anyone has.
    goes, the more freely it chooses the strongest one near its target.
 4. **When it goes fast, only the strongest come up close.** The others stream past at
    the sides. At most three memories come more than half of the way up close in any
-   second, at every speed. This is a limit for people sensitive to flashing. It is not
-   a matter of taste, and a test holds it.
+   second, at every speed and while it changes: one too many waits half of the way.
+   This is a limit for people sensitive to flashing. It is not a matter of taste, and
+   a test holds it.
 5. **There is one way through all years, back to the first entry.** Older years are
    read while the traveller is still two hard flicks away. When one arrives, nothing moves.
 6. **It stays behind a flag**, `enable_time_tunnel_flight`, until the user has tried it on

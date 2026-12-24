@@ -7491,7 +7491,7 @@ abstract class AppLocalizations {
   /// No description provided for @configFlagEnableTimeTunnelFlightDescription.
   ///
   /// In en, this message translates to:
-  /// **'In the time tunnel, one step of your thumb is one memory, and a flick carries you on through all your years, back to your first entry.'**
+  /// **'In the time tunnel, one step of your thumb is one memory. A flick flies past several, and more flicks take you through all your years, back to your first entry.'**
   String get configFlagEnableTimeTunnelFlightDescription;
 
   /// No description provided for @configFlagEnableTooltip.

@@ -16,6 +16,10 @@ sources:
     resource: ../../lib/features/time_tunnel/logic/tunnel_track.dart
     title: TunnelTrack — the way from memory to memory
     last_modified: 2026-12-24
+  - id: close-limit
+    resource: ../../lib/features/time_tunnel/logic/tunnel_close_limit.dart
+    title: TunnelCloseLimit — at most three memories up close in any second
+    last_modified: 2026-12-24
   - id: years
     resource: ../../lib/features/time_tunnel/logic/tunnel_years.dart
     title: buildTunnelYears — one year behind the other, and where each begins
@@ -617,15 +621,18 @@ stateDiagram-v2
 - **`landing` chooses the memory a flick rests on**, and the decay that ends there. How
   things are with someone now is never chosen by a long flick.
 - **Each memory has a level**, 0 to 7: the strongest of every 2, 4, 8 … steps. `tunnelUpClose`
-  compares it with the pace. Of each level there is at most one memory in a block, which is
-  why at most three come up close in a second. **Do not loosen this**: it is a limit for people
-  sensitive to flashing.
+  compares it with the pace. Of each level there is at most one memory in a block, so at a
+  steady pace at most three come up close in a second.
+- **`TunnelCloseLimit` holds that limit while the pace changes.** It counts the memories that
+  came up close in the last second, and holds one too many back at half of the way until there
+  is room. A key held down with calm flight waits in the same way. **Do not loosen this**: it is a
+  limit for people sensitive to flashing. `TunnelMotionController.closenessOf` is what is drawn.
 - **`tunnelFlightLayout` stands in for `tunnelLayout`.** `TunnelMotionController.layoutOf`
   picks one of the two, and `inSight` what it has to look at. A memory comes
   out of its point of light, then goes up close through the middle, or past at the side.
   Threads to the points are not drawn, since a card is not where its thread ends.
-- **An older year moves nothing.** Steps count from now, so those already there stay. Any
-  other change, such as a memory kept quiet, keeps the traveller at the same memory
+- **An older year moves nothing.** Steps count from now, so those already there stay, and the
+  memories in sight keep their level (`keepingLevels`). Any other change, such as a memory kept quiet, keeps the traveller at the same memory
   (`_rebase`), and a glide under way goes on to its own.
 - **`_readAhead` keeps 48 steps ahead**, or all of it. One hard flick covers 24.
 - **The wheel has no end.** It counts as at rest after 0.17 seconds without a turn, and goes on

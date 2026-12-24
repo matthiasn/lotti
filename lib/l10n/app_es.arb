@@ -1805,7 +1805,7 @@
   "configFlagEnableTimeTunnel": "Túnel del tiempo",
   "configFlagEnableTimeTunnelDescription": "Retrocede por tu último año: proyectos, viajes y personas pasan como corrientes de luz. Tiene su propio lugar en la navegación.",
   "configFlagEnableTimeTunnelFlight": "Volar de recuerdo en recuerdo",
-  "configFlagEnableTimeTunnelFlightDescription": "En el túnel del tiempo, un paso de tu pulgar es un recuerdo, y un gesto rápido te lleva por todos tus años, hasta tu primera entrada.",
+  "configFlagEnableTimeTunnelFlightDescription": "En el túnel del tiempo, un paso de tu pulgar es un recuerdo. Un gesto rápido pasa volando por varios, y con más gestos recorres todos tus años, hasta tu primera entrada.",
   "configFlagEnableTooltip": "Habilitar información sobre herramientas",
   "configFlagEnableTooltipDescription": "Mostrar información sobre herramientas útil en toda la aplicación para guiarte a través de las funciones.",
   "configFlagEnableUnifiedGoals": "Activar la página unificada de Objetivos",

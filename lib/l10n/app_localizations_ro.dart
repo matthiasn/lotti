@@ -4509,7 +4509,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelFlightDescription =>
-      'În tunelul timpului, un pas al degetului mare este o amintire, iar o glisare rapidă vă poartă prin toți anii dvs., până la prima înregistrare.';
+      'În tunelul timpului, un pas al degetului mare este o amintire. O glisare rapidă trece în zbor pe lângă mai multe, iar cu altele parcurgeți toți anii dvs., până la prima înregistrare.';
 
   @override
   String get configFlagEnableTooltip => 'Activați sfaturile';

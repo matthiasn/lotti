@@ -115,6 +115,26 @@ class TunnelTrack {
     null => null,
   };
 
+  /// The same way, on which the memories in sight of [step] keep the level they
+  /// had on [before]: a card must not jump aside because an older year arrived.
+  TunnelTrack keepingLevels(TunnelTrack before, double step) => TunnelTrack._([
+    for (final it in steps)
+      switch ((it.step - step).abs() < _inSight ? before[it.id] : null) {
+        final was? => (
+          id: it.id,
+          tau: it.tau,
+          rank: it.rank,
+          isNow: it.isNow,
+          step: it.step,
+          level: was.level,
+        ),
+        null => it,
+      },
+  ]);
+
+  /// Further away than this many steps, no memory shows.
+  static const double _inSight = 4;
+
   /// The last step, which is the oldest memory.
   double get end => steps.last.step;
 
@@ -248,7 +268,10 @@ class TunnelTrack {
         closest ??
         (way > 0
             ? steps.last
-            : steps.firstWhere((it) => !it.isNow, orElse: () => steps.first));
+            : steps.firstWhere(
+                (it) => !it.isNow && it.step - step <= _leastWay,
+                orElse: () => steps.first,
+              ));
     final distance = at.step - step;
     return (
       at: at,
@@ -262,8 +285,8 @@ class TunnelTrack {
 /// How far a memory of [level] comes up close, 0 to 1, at a [pace] of so many
 /// memories per second. The others stream past at the sides.
 ///
-/// More than half of the way come at most three in any second, whatever the
-/// pace. This is a limit for people sensitive to flashing: do not raise it.
+/// At a steady pace more than half of the way come at most three in any second.
+/// `TunnelCloseLimit` sees to it while the pace changes.
 double tunnelUpClose(int level, double pace) => tunnelSmoothStep(
   level - math.log(math.max(pace, 0.01) / 2) / math.ln2 + 0.5,
 );

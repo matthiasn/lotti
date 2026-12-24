@@ -4476,7 +4476,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelFlightDescription =>
-      'Im Zeittunnel ist ein Schritt deines Daumens eine Erinnerung, und ein Wisch trägt dich weiter durch alle deine Jahre, bis zu deinem ersten Eintrag.';
+      'Im Zeittunnel ist ein Schritt deines Daumens eine Erinnerung. Ein Wisch fliegt an mehreren vorbei, und mit weiteren kommst du durch alle deine Jahre, bis zu deinem ersten Eintrag.';
 
   @override
   String get configFlagEnableTooltip => 'Tooltips aktivieren';

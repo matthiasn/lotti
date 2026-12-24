@@ -44,7 +44,7 @@ void main() {
       depths,
       track: track,
       step: step,
-      pace: pace,
+      closeness: (it) => tunnelUpClose(it.level, pace),
     );
   }
 

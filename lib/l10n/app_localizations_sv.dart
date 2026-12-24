@@ -4444,7 +4444,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get configFlagEnableTimeTunnelFlightDescription =>
-      'I tidstunneln är ett steg med tummen ett minne, och en snärt bär dig vidare genom alla dina år, tillbaka till ditt första inlägg.';
+      'I tidstunneln är ett steg med tummen ett minne. En snärt flyger förbi flera, och med fler snärtar kommer du genom alla dina år, tillbaka till ditt första inlägg.';
 
   @override
   String get configFlagEnableTooltip => 'Aktivera verktygstips';
