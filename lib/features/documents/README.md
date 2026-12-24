@@ -7,7 +7,8 @@ after the user checks its proposal card when the task's agent, its chat or
 the companion suggests it. The agent revises a document at once, with no
 confirmation; every earlier version is kept, and going back is one action.
 The user can also edit by hand, restore an older version, and copy the
-markdown out.
+markdown out. An event holds documents too: its
+[chapters](../events/README.md), with a page of their own.
 
 The feature is being built in steps (ADR 0167). Today a user can write a
 document by hand, read it, edit it, look back through its versions, restore
@@ -47,7 +48,8 @@ documents already written stay stored and keep syncing.
   Tapping a document opens its page.
 - **Shows a document on its own page**: one bar with Delete, Copy, History
   and Edit, then its title, which version is on show and who wrote it, and
-  its text. History lists the versions and opens one in the same sheet,
+  its text. History lists the versions, each with what it changed, who wrote it
+  and when, and opens one in the same sheet,
   with Restore pinned under it; a restore over a version the document
   showed can be undone from its toast. While the version on show is the
   agent's, the page shows the agent's own summary of it when it left one,

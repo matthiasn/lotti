@@ -46,7 +46,7 @@ Models `mergeConcurrentTaskDocumentVersions`,
 `mergeConcurrentTaskDocumentVersionRows`, `mergeConcurrentPullRequestVersions`
 and the journal's merge of two deletions (`_mergeDeletions`): the rest of the row from the version
 with the greater key `(rank, time, content)`, and the shown version, the
-deletion time and the clock joined field by field.
+seal, the deletion time and the clock joined field by field.
 
 | Theorem | Claim |
 |---|---|

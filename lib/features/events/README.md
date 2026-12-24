@@ -55,6 +55,15 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   so and offers **Edit category** — nothing runs until that changes.
   While anything on the event is being analysed or transcribed, the bar at
   the bottom shows the same AI running animation as a task's.
+- **Holds what happened as chapters.** Once an event has happened, its page
+  offers to turn what was recorded there into a chapter, in the user's own
+  voice. A tap on a sentence shows the recordings it comes from; one that comes
+  from nothing is underlined until it is kept, changed or removed. What is said
+  into the chapter's record button is worked in. The user seals it once it is
+  right and nothing is missing, and says how new the event was and how strongly
+  they felt it. A sealed chapter can still be edited, and its history always
+  leads back to the version that was sealed. What is recorded later goes into
+  the next chapter.
 - **Describes a photo for what it shows.** A photo added to an event is
   analysed in the light of the event — its title, time and note — never as
   if it belonged to a task, and a tap on it in the timeline opens the whole
@@ -100,6 +109,8 @@ infrastructure without inheriting task behaviour.
 
 ```text
 lib/features/events/
+├── logic/      a chapter's draft: numbered sources in, sentences with sources out
+├── service/    writes the chapters
 ├── state/
 └── ui/{model,pages,widgets}
 ```

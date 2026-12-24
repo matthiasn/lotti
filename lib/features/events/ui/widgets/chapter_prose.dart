@@ -77,7 +77,7 @@ class _ChapterProseState extends State<ChapterProse> {
     final style = tokens.typography.styles.body.bodyLarge.copyWith(
       color: tokens.colors.text.highEmphasis,
     );
-    final unsourced = TextStyle(
+    final unsourced = style.copyWith(
       backgroundColor: tokens.colors.aiCard.accentSoft,
       // Not by its colour alone.
       decoration: TextDecoration.underline,

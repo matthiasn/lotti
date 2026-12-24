@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-23T14:12:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-24T03:00:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -32,6 +32,14 @@ sources:
     resource: ../../lib/features/events/ui/widgets/event_places_section.dart
     title: EventPlacesSection — the map of where the event was, and the sheet that widens it
     last_modified: 2026-12-23
+  - id: chapter-writer
+    resource: ../../lib/features/events/service/chapter_writer.dart
+    title: ChapterWriter — a chapter from what was recorded, and later recordings worked in
+    last_modified: 2026-12-24
+  - id: chapter-page
+    resource: ../../lib/features/events/ui/pages/chapter_page.dart
+    title: ChapterPage — reading, checking, sealing and editing a chapter
+    last_modified: 2026-12-24
   - id: plan
     resource: ../../docs/implementation_plans/2026-11-01_event_agent_record.md
     title: Event agent record plan — image analysis, on-device search, person links
@@ -426,6 +434,62 @@ decides which is which, and leans towards hiding:
 The page scrolls over the map; how the map itself is moved is
 [the same everywhere](../architecture/shared-widgets.md#scrolling-is-the-pages).
 
+# Chapters
+
+A chapter is the user's own account of an event
+([ADR 0217](../../docs/adr/0217-an-event-holds-sealed-chapters.md)). It is stored as a
+[document](documents.md) linked from the event, so it has versions, a history and a
+merge without a user-facing conflict. The section (`EventChaptersSection`) shows on
+an event that can be rated, above the agent's recap; `eventChaptersProvider` lists
+its chapters, sealed ones by their seal and drafts last (`inChapterOrder`).
+
+![Chapters](diagrams/events-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draft: Write a chapter, or Write it yourself
+  Draft --> Draft: edited, or later recordings worked in
+  Draft --> Sealed: right and complete, by the user
+  Sealed --> Changed: edited
+  Changed --> Changed: edited
+  Draft --> [*]: deleted
+  Sealed --> [*]: deleted
+  Changed --> [*]: deleted
+```
+
+</details>
+
+- **Only the user starts a draft.** `ChapterWriter.write` reads the voice memos,
+  notes and photo analyses on the event that no earlier chapter was written from,
+  numbers them, and asks the model of the category's profile once. The event's own
+  time and people are source 1.
+- **Every sentence names its sources.** The answer is JSON (`parseChapter`). A
+  number the model was not given is dropped, and a sentence left without one is an
+  unsourced `DocumentPassage`: underlined on the page (`ChapterProse`) and listed as
+  something to check, until the user keeps it (`confirmed`), changes it or takes it
+  out. A sentence the user typed or changed is no passage any more.
+- **What is recorded later is worked in** while the chapter is a draft
+  (`ChapterWriter.addTo`). The model answers with changes to numbered sentences
+  only, so the rest stays word for word, and it may not touch what the user wrote.
+  A recording made on the chapter's page goes in by itself; others are offered.
+- **A private entry stays out of a chapter of an event that is not private**
+  (`materialOf`), and the page says how many were left out.
+- **Sealing** (`showChapterSeal`) waits for two confirmations: this is how it was,
+  and nothing is missing. It also asks how new the event was and how strongly it
+  was felt (`EventData.intensity`). The seal goes on the version on show; when the
+  chapter changed meanwhile, nothing is sealed or rated.
+- **After the seal the agent does not write to it.** The user still can. The page
+  then says "changed since" and leads to the version that was sealed. New
+  recordings are offered as the next chapter.
+- **Its page** is `/events/:eventId/chapters/:chapterId`, on the document page's own
+  bar, editor and history. A source opens over it.
+
+The [time tunnel](time_tunnel.md) shows the sealed ones on the event's card and in
+the event's own story.
+
 # What a photo shows
 
 A photo added to an event is analysed automatically, through the event's
@@ -443,7 +507,7 @@ publish tool and the tier rules are worded for an image
 what it shows, never a remark about relevance. The analysis then wakes the
 events that hold the photo, deliberately, as it wakes their tasks.
 
-![What a photo shows](diagrams/events-3.svg)
+![What a photo shows](diagrams/events-4.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -548,7 +612,7 @@ one fact. Once the event has begun and took place it is contact with each of
 them: their check-in cadence counts from it as from a check-in
 ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)).
 
-![Who it was with](diagrams/events-4.svg)
+![Who it was with](diagrams/events-5.svg)
 
 <details>
 <summary>Mermaid source</summary>
