@@ -317,7 +317,10 @@ void main() {
         // `service.createTaskAgent(...)` and the subsequent invalidate.
         harness.attachAgent();
         await tester.tap(find.text('Solo'));
-        await tester.pumpAndSettle();
+        // Fixed frames: the companion on the new card never settles.
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
 
         // The category-scoped lookup ran (categoryId != null branch); the
         // global fallback was never needed.

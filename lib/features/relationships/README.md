@@ -26,8 +26,7 @@ changes or turns off. *Before you talk* follows as one card whose headline
 is the note the user left themselves to bring up, with what to avoid under it,
 a way into the check-in they came from, and the next meeting; then the
 agent's briefing and what the user pinned *About* the person — on a phone,
-when the user's own notes lead, the briefing and *About* fold to a line each
-and open in place. Then the timeline, newest first under *Upcoming*, *Today*, *This week* and each month,
+when the user's own notes lead, *About* folds to a line and opens in place. Then the timeline, newest first under *Upcoming*, *Today*, *This week* and each month,
 filterable by kind; a day's photos share one row. On a wide window *Before
 you talk* sits in a rail beside the timeline. The header opens the agent
 conversation, and its menu — the same menu, over the same dimmed page, as a
@@ -70,19 +69,18 @@ overdue person's warning pill opens the same meeting sheet.
 
 The agent card has six states: not enrolled, no briefing, running, failed,
 current and out of date — the last not reached today, since nothing yet
-marks a relationship briefing stale. One status line under the title says which, its colour on
-its glyph. Every face closes the way the task agent's card does, on one line:
-the model row naming the model and provider, and *Update now* — *Thinking…*
-while a briefing is written, waiting while no model is set up. Tapping the
-header, or *Agent details* beside *Read more*, opens the agent's
-activity; the model row opens the model setup. Without reminders the card is an offer:
-how often, and *Turn on reminders*. An out-of-date briefing says its age
-on the status line; open task proposals are counted by their own band
-under the footer. A current briefing names its sources, and why its band says
-what it does, with its full text. The model and provider are named before
-anything is sent, so *Update now*
-starts at once, with no confirmation; while a new briefing is written the
-previous one stays readable under the spinner, and after a failed run it
+marks a relationship briefing stale. It is the card every agent shares: the
+briefing, with *Read more* at its end, and a pill on the border that offers the
+one thing to do — *Update*, or *Thinking…* while a briefing is written. A line
+above the briefing says what the pill cannot: that the agent is watching, or
+that the last run failed and why, with *Choose a model* when none is set up.
+Its menu opens *Agent details*, which name and change the model and provider.
+**Listen** reads the briefing with the device's own voice only. Without
+reminders the card is an offer: how often, and *Turn on reminders*. Open task
+proposals sit under the briefing. A current briefing names its sources, and
+why its band says what it does, with its full text. *Update* starts at once, with no
+confirmation; while a new briefing is written the previous one stays readable,
+and after a failed run it
 stays readable under the failure, with its age. The agent keeps private notes
 between briefings — a corrected name, a complaint about its briefing, how
 things feel — shown under *Agent details*, and reads them back the next

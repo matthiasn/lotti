@@ -16,9 +16,9 @@ Advanced Settings › Config Flags; off, the app has no voice.
 
 ## What it does for the user
 
-- **Reads the summary aloud.** "Listen" under the task card's header reads
+- **Reads the summary aloud.** "Listen" on the border of every agent's card reads
   the whole report — the TL;DR and the rest, without its Markdown — and says
-  about how long it runs. Once it plays, the same row pauses and continues,
+  about how long it runs. Once it plays, the same pill pauses and continues,
   jumps back or forward 15 seconds, changes the speed and shows the time.
   The companion's stage adds a scrub bar and the text to read along. The
   on-device voice starts speaking after its first sentences, not after the

@@ -20,6 +20,7 @@ import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart'
 import 'package:lotti/features/agents/ui/ai_summary_card/proposals_section_part.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_collapse.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_entrance.dart';
@@ -899,7 +900,7 @@ void main() {
         await tester.pump();
 
         expect(find.textContaining('TASK-ONE-GROOMED'), findsNothing);
-        expect(find.text('Task Agent Two'), findsOneWidget);
+        expect(find.byType(AgentCardShell), findsOneWidget);
       },
     );
 

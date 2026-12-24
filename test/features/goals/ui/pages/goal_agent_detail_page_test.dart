@@ -240,12 +240,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // App bar + detail header + the read card's persona subtitle.
+    // App bar + detail header.
     expect(find.text('Move more'), findsNWidgets(2));
     // The SAME four-pill vocabulary as the unified Goals list: runtime
     // atRisk reads "At risk" here exactly as it does on the list row — and
     // the detail surface never displays a percentage.
-    expect(find.text('At risk'), findsOneWidget);
+    expect(find.text('At risk'), findsNWidgets(2));
     expect(find.text('Trending up'), findsOneWidget);
     expect(find.byIcon(LottiIcons.trendingUp), findsOneWidget);
     expect(find.textContaining('% of target'), findsNothing);

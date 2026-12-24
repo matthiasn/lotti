@@ -580,8 +580,8 @@ void main() {
     );
   });
 
-  testWidgets('a standing briefing shows the band on the card that can date '
-      'it, and nowhere else', (tester) async {
+  testWidgets('a standing briefing names the band in its opened reading, and '
+      'nowhere else', (tester) async {
     final agentId = relationshipAgentIdFor('rel-1');
     final report = AgentDomainEntity.agentReport(
       id: 'report-1',
@@ -610,13 +610,18 @@ void main() {
       ],
     );
 
-    // The header used to carry an undated copy of the same word. The card
-    // states it as "Thriving · as of …", which is the only honest form: a
-    // band keeps reading as current long after the briefing it came from
-    // stopped being so.
+    // A band keeps reading as current long after the briefing it came from
+    // stopped being so, so the header carries no undated copy of it and the
+    // card names it only beside the check-ins it was read from.
     expect(find.byKey(const ValueKey('person-pill-health')), findsNothing);
     expect(find.byType(RelationshipBriefingCard), findsOneWidget);
-    expect(find.text('Anna is in good spirits.'), findsOneWidget);
+    expect(find.textContaining('Anna is in good spirits.'), findsOneWidget);
+    expect(find.textContaining('Thriving'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey('relationship-briefing-expand')),
+    );
+    await tester.pump();
     expect(find.textContaining('Thriving'), findsOneWidget);
   });
 

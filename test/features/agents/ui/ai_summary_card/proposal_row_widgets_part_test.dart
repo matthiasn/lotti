@@ -282,8 +282,11 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
 
-        Finder body() => find.byWidgetPredicate(
-          (w) => w is Text && w.textSpan != null,
+        Finder body() => find.descendant(
+          of: find.byType(ProposalRowContent),
+          matching: find.byWidgetPredicate(
+            (w) => w is Text && w.textSpan != null,
+          ),
         );
         final pendingWidth = tester.getSize(body()).width;
         final buttonsWidth = tester.getSize(find.byType(RowActions)).width;

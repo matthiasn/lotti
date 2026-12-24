@@ -53,8 +53,8 @@ class ProjectHealthIndicator extends StatelessWidget {
 /// Maps a [ProjectHealthBand] to its display triple of (label, color, icon).
 ///
 /// Colors are brightness-aware (darker variants in light mode for contrast).
-/// Shared by [ProjectHealthIndicator] and the `ProjectHealthBandTag` pill so the
-/// band reads identically across surfaces.
+/// Shared by [ProjectHealthIndicator] and the project card's verdict pill so
+/// the band reads identically across surfaces.
 (String, Color, IconData) projectHealthBandAttributes(
   BuildContext context,
   ProjectHealthBand band,

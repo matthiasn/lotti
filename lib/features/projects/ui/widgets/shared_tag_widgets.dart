@@ -3,37 +3,11 @@ import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/projects/state/project_health_metrics.dart';
-import 'package:lotti/features/projects/ui/widgets/project_health_indicator.dart';
 import 'package:lotti/features/projects/ui/widgets/showcase/showcase_palette.dart';
 import 'package:lotti/features/projects/ui/widgets/showcase/showcase_status_helpers.dart';
 import 'package:lotti/themes/theme.dart' show numericBadgeFontFeatures;
 import 'package:lotti/widgets/tags/meta_tag.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// Compact meta-tag pill showing a project's health [band] (icon + label) in
-/// the band's accent color, for the detail header's meta-tag row.
-class ProjectHealthBandTag extends StatelessWidget {
-  const new({
-    required this.band,
-    super.key,
-  });
-
-  final ProjectHealthBand band;
-
-  @override
-  Widget build(BuildContext context) {
-    final (label, color, icon) = projectHealthBandAttributes(context, band);
-
-    return MetaTag(
-      label: label,
-      icon: icon,
-      backgroundColor: color.withValues(alpha: 0.24),
-      foregroundColor: color,
-      borderColor: color.withValues(alpha: 0.42),
-    );
-  }
-}
 
 /// A pill showing the project status icon and label, optionally larger with
 /// an expand chevron.
