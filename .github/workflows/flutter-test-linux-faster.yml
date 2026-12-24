@@ -183,6 +183,34 @@ jobs:
           name: glados-shard-${{ matrix.shard_label }}
           files: coverage/lcov.info
 
+  # The manual capture tests skip themselves in the shards above, and the
+  # Manual workflow only runs them nightly and on release tags. Without this
+  # job a UI change breaks them unnoticed until a release.
+  manual-captures:
+    name: Manual Screenshot Captures (en)
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: kuhnroyal/flutter-fvm-config-action@4155f8ca4c30a4f2f50df69caa0e4259f6cd1142 # v2
+        id: fvm-config-action
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ steps.fvm-config-action.outputs.FLUTTER_VERSION }}
+          channel: ${{ steps.fvm-config-action.outputs.FLUTTER_CHANNEL }}
+          cache: true
+      - name: Install FVM
+        run: dart pub global activate fvm
+      - name: Get dependencies
+        run: fvm flutter pub get --enforce-lockfile
+      - name: Capture the English manual screenshots
+        run: >-
+          make manual_screenshots_locale
+          MANUAL_LOCALE=en
+          MANUAL_CAPTURE_DIR="${{ runner.temp }}/manual-capture"
+
   performance:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     name: Performance Budgets (Linux)

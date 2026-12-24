@@ -253,6 +253,11 @@ loop, and keep only the pumping inside the test.
 
 ## Screenshot capture tests
 
+The manual capture tests (`make manual_screenshots_locale`) skip themselves
+unless `LOTTI_SCREENSHOT_DIR` is set. CI runs them in English on every push
+(`Manual Screenshot Captures (en)`), so a finder broken by a UI change fails the
+pull request; the other locales still run only nightly and on release tags.
+
 Use `ScreenshotHost` to control OS commands, portal responses and window calls
 in `test/utils/screenshots_test.dart`. Registering a `WindowManager` in GetIt
 cannot intercept capture's global `windowManager`, and filesystem overrides do
