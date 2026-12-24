@@ -13635,6 +13635,10 @@
   },
   "timeTunnelBackToToday": "Back to today",
   "timeTunnelCalm": "Calm",
+  "timeTunnelChapter": "Chapter",
+  "@timeTunnelChapter": {
+    "description": "What a memory in an event's own tunnel is: a chapter the user sealed about it."
+  },
   "timeTunnelChooseQuote": "Choose a passage",
   "timeTunnelChooseQuoteHint": "Tap the words worth hearing again.",
   "timeTunnelEmpty": "This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.",
@@ -13712,6 +13716,10 @@
   },
   "timeTunnelNextMemory": "Next memory",
   "timeTunnelNothingTracked": "No time tracked",
+  "timeTunnelOpenChapter": "Open chapter",
+  "@timeTunnelOpenChapter": {
+    "description": "Button on the card of a chapter in the time tunnel."
+  },
   "timeTunnelOpenCheckIn": "Open check-in",
   "timeTunnelOpenDay": "Open day",
   "timeTunnelOpenEvent": "Open event",

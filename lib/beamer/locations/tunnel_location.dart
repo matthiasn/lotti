@@ -70,9 +70,15 @@ class TunnelLocation extends BeamLocation<BeamState> {
         onBack: onBack,
       ),
     ['tasks', final id] when isUuid(id) => TaskDetailsPage(taskId: id),
-    ['journal', final id] || ['goals', 'details', _, 'entries', final id]
-        when isUuid(id) =>
-      EntryDetailsPage(itemId: id, route: path),
+    ['journal', final id] ||
+    ['events', _, 'entries', final id] ||
+    [
+      'goals',
+      'details',
+      _,
+      'entries',
+      final id,
+    ] when isUuid(id) => EntryDetailsPage(itemId: id, route: path),
     _ => null,
   };
 }

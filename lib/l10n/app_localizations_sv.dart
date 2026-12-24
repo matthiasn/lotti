@@ -19732,6 +19732,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelCalm => 'Lugnt';
 
   @override
+  String get timeTunnelChapter => 'Chapter';
+
+  @override
   String get timeTunnelChooseQuote => 'Välj ett avsnitt';
 
   @override
@@ -19804,6 +19807,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelNothingTracked => 'Ingen tid registrerad';
+
+  @override
+  String get timeTunnelOpenChapter => 'Open chapter';
 
   @override
   String get timeTunnelOpenCheckIn => 'Öppna avstämning';

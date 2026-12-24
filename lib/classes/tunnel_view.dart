@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
 
-/// What the time tunnel can be narrowed to.
-enum TunnelFilterKind { person, project, category }
+/// What the time tunnel can be narrowed to. A story is that of one event: the way
+/// to it, the event, and what was said and written about it since.
+enum TunnelFilterKind { person, project, category, story }
 
-/// Narrows the time tunnel to one person, one project or trip, or one
-/// category.
+/// Narrows the time tunnel to one person, one project or trip, one category, or
+/// the story of one event.
 @immutable
 class TunnelFilter {
   const new(this.kind, this.id);
@@ -21,16 +22,15 @@ class TunnelFilter {
 }
 
 /// What the time tunnel shows: all of the year or what `filter` leaves of it,
-/// and where it starts, at `eventId` or at the end of `month`.
-typedef TunnelView = ({TunnelFilter? filter, String? eventId, DateTime? month});
+/// and where it starts, at the end of `month` if there is one.
+typedef TunnelView = ({TunnelFilter? filter, DateTime? month});
 
 /// All of the year, from now.
-const TunnelView tunnelWholeYear = (filter: null, eventId: null, month: null);
+const TunnelView tunnelWholeYear = (filter: null, month: null);
 
 /// The root of the time tunnel's tab.
 const String tunnelRootPath = '/tunnel';
 
-const _eventParam = 'event';
 const _monthParam = 'month';
 final _month = RegExp(r'^(\d{4})-(0[1-9]|1[0-2])$');
 
@@ -38,12 +38,6 @@ final _month = RegExp(r'^(\d{4})-(0[1-9]|1[0-2])$');
 String tunnelFilterPath(TunnelFilter filter) => Uri(
   path: tunnelRootPath,
   queryParameters: {filter.kind.name: filter.id},
-).toString();
-
-/// The way into the time tunnel at the event [eventId].
-String tunnelEventPath(String eventId) => Uri(
-  path: tunnelRootPath,
-  queryParameters: {_eventParam: eventId},
 ).toString();
 
 /// [month] as year and month, `2026-11`.
@@ -68,7 +62,6 @@ TunnelView tunnelViewOf(Uri uri) {
   final month = _month.firstMatch(asked[_monthParam] ?? '');
   return (
     filter: filter,
-    eventId: asked[_eventParam],
     month: month == null
         ? null
         : DateTime(int.parse(month[1]!), int.parse(month[2]!)),

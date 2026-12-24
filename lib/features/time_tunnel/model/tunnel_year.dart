@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
@@ -199,9 +200,12 @@ enum TunnelMark { none, mattered, quiet }
 /// The light of a moment the owner has not rated.
 const double tunnelUnratedGlow = 0.7;
 
-/// A person, project or category a memory is about, which the tunnel can be
-/// narrowed to.
-typedef TunnelAbout = ({TunnelFilter filter, String name, Color color});
+/// A person, project or category a memory is about, or its own story, which the
+/// tunnel can be narrowed to.
+typedef TunnelAbout = ({TunnelFilter filter, String name, Color? color});
+
+/// A sealed chapter about an event, and the text it shows now.
+typedef TunnelChapter = ({TaskDocumentEntry document, String text});
 
 /// One thing worth remembering: an event, the summary of a finished project
 /// or trip, or something the owner said.
@@ -228,6 +232,8 @@ class TunnelMoment {
     this.leadsWeek = false,
     this.about = const [],
     this.showsQuiet = false,
+    this.chapters = const [],
+    this.isBodyByAgent = false,
   });
 
   final String id;
@@ -242,6 +248,13 @@ class TunnelMoment {
 
   /// Full text, shown on the opened card.
   final String? body;
+
+  /// Events only: whether [body] is the agent's account and not the owner's own
+  /// words, which the opened card says.
+  final bool isBodyByAgent;
+
+  /// Events only: what the owner sealed about it, the newest first.
+  final List<TunnelChapter> chapters;
   final bool isSummary;
 
   /// Summaries only: whether a project or a trip ended here, and how long
@@ -257,8 +270,8 @@ class TunnelMoment {
   /// The event's cover photo on this device. Null without one.
   final String? photoPath;
 
-  /// The room it gives its week before the owner's mark, 0.2 to 1: how new
-  /// it was.
+  /// The room it gives its week before the owner's mark, 0.2 to 1.4: how new
+  /// it was, and how strongly the owner felt it.
   final double weight;
 
   /// How bright it is far away, 0.5 to 1: how much the owner liked it.

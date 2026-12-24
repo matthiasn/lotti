@@ -32483,6 +32483,12 @@ abstract class AppLocalizations {
   /// **'Calm'**
   String get timeTunnelCalm;
 
+  /// What a memory in an event's own tunnel is: a chapter the user sealed about it.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter'**
+  String get timeTunnelChapter;
+
   /// No description provided for @timeTunnelChooseQuote.
   ///
   /// In en, this message translates to:
@@ -32596,6 +32602,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No time tracked'**
   String get timeTunnelNothingTracked;
+
+  /// Button on the card of a chapter in the time tunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chapter'**
+  String get timeTunnelOpenChapter;
 
   /// No description provided for @timeTunnelOpenCheckIn.
   ///

@@ -9,6 +9,7 @@ IconData tunnelFilterIcon(TunnelFilterKind kind) => switch (kind) {
   TunnelFilterKind.person => LottiIcons.person,
   TunnelFilterKind.project => LottiIcons.folder,
   TunnelFilterKind.category => LottiIcons.category,
+  TunnelFilterKind.story => LottiIcons.book,
 };
 
 /// One step on the way to what the tunnel shows.
@@ -43,9 +44,11 @@ class TunnelTrail extends StatelessWidget {
     final (:filter, :name) = steps.last;
     final shown = withWeek
         ? messages.timeTunnelThatWeek
-        : filter.kind == TunnelFilterKind.person
-        ? messages.timeTunnelWith(name)
-        : name;
+        : switch (filter.kind) {
+            TunnelFilterKind.person => messages.timeTunnelWith(name),
+            TunnelFilterKind.story => messages.timeTunnelStoryOf(name),
+            _ => name,
+          };
     final next = withWeek
         ? messages.timeTunnelShowEverything
         : messages.timeTunnelShowThatWeek;

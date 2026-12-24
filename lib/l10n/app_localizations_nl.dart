@@ -19771,6 +19771,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelCalm => 'Rustig';
 
   @override
+  String get timeTunnelChapter => 'Chapter';
+
+  @override
   String get timeTunnelChooseQuote => 'Fragment kiezen';
 
   @override
@@ -19845,6 +19848,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get timeTunnelNothingTracked => 'Geen tijd bijgehouden';
+
+  @override
+  String get timeTunnelOpenChapter => 'Open chapter';
 
   @override
   String get timeTunnelOpenCheckIn => 'Check-in openen';

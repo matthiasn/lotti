@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:intl/intl.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
@@ -159,4 +160,24 @@ String? watchTaskDocumentOneLiner(
 }) {
   final shown = ref.watch(taskDocumentShownOneLinerProvider(key));
   return shown.hasValue ? shown.value : taskDocumentOneLiner(document, version);
+}
+
+/// Whether [document] was changed after the user sealed it.
+bool isChangedSinceSealed(TaskDocumentData document) =>
+    document.seal != null && document.seal!.versionId != document.current?.id;
+
+/// When [document] was sealed, and whether it was changed since; null for a
+/// draft.
+String? documentSealLabel(
+  AppLocalizations messages,
+  TaskDocumentData document,
+) {
+  final seal = document.seal;
+  if (seal == null) return null;
+  final date = DateFormat.yMMMd(
+    messages.localeName,
+  ).format(seal.sealedAt.toLocal());
+  return isChangedSinceSealed(document)
+      ? messages.eventChaptersSealedOnChanged(date)
+      : messages.eventChaptersSealedOn(date);
 }

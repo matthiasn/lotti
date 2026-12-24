@@ -19,6 +19,7 @@ import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_copy.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
+import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
 import 'package:lotti/features/documents/ui/widgets/document_toolbar.dart';
@@ -463,7 +464,7 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
           color: tokens.colors.interactive.enabled,
         ),
         Text(
-          chapterSealLabel(messages, document.data)!,
+          documentSealLabel(messages, document.data)!,
           style: tokens.typography.styles.body.bodyMedium.copyWith(
             color: tokens.colors.text.highEmphasis,
           ),

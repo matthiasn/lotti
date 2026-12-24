@@ -73,9 +73,8 @@ class _TunnelTabState extends ConsumerState<TunnelTab> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       setState(() {});
-      // An event and a month are where one visit starts, not the next.
-      final (filter: _, :eventId, :month) = widget.view;
-      if (!_isShown && (eventId != null || month != null)) {
+      // A month is where one visit starts, not the next.
+      if (!_isShown && widget.view.month != null) {
         _nav.tunnelDelegate.beamToReplacementNamed(tunnelRootPath);
       }
     });

@@ -8,6 +8,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/document_passages.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
+import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/events/service/chapter_writer.dart';
 import 'package:lotti/features/events/state/event_chapters.dart';
 import 'package:lotti/features/events/ui/pages/chapter_page.dart';
@@ -165,7 +166,7 @@ class _ChapterCard extends ConsumerWidget {
           )),
         )
         .value;
-    final sealed = chapterSealLabel(messages, chapter.data);
+    final sealed = documentSealLabel(messages, chapter.data);
     final toCheck = [
       for (final passage in version?.data.passages ?? const <DocumentPassage>[])
         if (isUnsourced(passage)) passage,

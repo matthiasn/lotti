@@ -19598,6 +19598,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelCalm => 'Calm';
 
   @override
+  String get timeTunnelChapter => 'Chapter';
+
+  @override
   String get timeTunnelChooseQuote => 'Choose a passage';
 
   @override
@@ -19671,6 +19674,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeTunnelNothingTracked => 'No time tracked';
+
+  @override
+  String get timeTunnelOpenChapter => 'Open chapter';
 
   @override
   String get timeTunnelOpenCheckIn => 'Open check-in';

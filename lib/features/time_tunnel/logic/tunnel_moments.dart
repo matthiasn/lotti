@@ -104,12 +104,12 @@ class TunnelPlacedMoment {
   );
 }
 
-Size _cardSize(TunnelMoment moment) => moment.checkIn != null
+Size _cardSize(TunnelMoment moment) => moment.photoPath != null
+    ? tunnelPhotoCardSize
+    : moment.checkIn != null
     ? tunnelCheckInCardSize
     : moment.isSummary
     ? tunnelSummaryCardSize
-    : moment.photoPath != null
-    ? tunnelPhotoCardSize
     : tunnelCardSize;
 
 /// Places every moment of [year] that falls inside it, newest first. Where

@@ -7,15 +7,9 @@ void main() {
       final filter = TunnelFilter(kind, 'a b&c=d');
       expect(tunnelViewOf(Uri.parse(tunnelFilterPath(filter))), (
         filter: filter,
-        eventId: null,
         month: null,
       ));
     }
-    expect(tunnelViewOf(Uri.parse(tunnelEventPath('feast'))), (
-      filter: null,
-      eventId: 'feast',
-      month: null,
-    ));
   });
 
   test('two filters for the same thing are one', () {
@@ -45,7 +39,6 @@ void main() {
     ]) {
       expect(tunnelViewOf(Uri.parse(route)), (
         filter: null,
-        eventId: null,
         month: null,
       ));
     }

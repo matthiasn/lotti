@@ -128,6 +128,9 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   Future<void>? _reaching;
 
   TunnelFilter? _filter;
+
+  /// What there is about the event the tunnel is narrowed to, once it is read.
+  TunnelStory? _story;
   int? _alsoWeek;
   bool _showQuiet = false;
 
@@ -211,8 +214,30 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     if (filter == _filter && alsoWeek == _alsoWeek) return;
     _filter = filter;
     _alsoWeek = alsoWeek;
+    if (filter?.kind == TunnelFilterKind.story &&
+        filter!.id != _story?.eventId) {
+      _readStory(filter.id).ignore();
+    }
     if (_years.isNotEmpty) _show(_years);
   }
+
+  /// Reads what there is about the event [id]. Without it the tunnel shows the
+  /// event alone.
+  Future<void> _readStory(String id) async {
+    try {
+      final story = await ref.read(timeTunnelRepositoryProvider).loadStory(id);
+      if (!ref.mounted || story == null || _filter?.id != id) return;
+      _story = story;
+      if (_years.isNotEmpty) _show(_years);
+    } on Object catch (error, stackTrace) {
+      if (ref.mounted) _log('readStory', error, stackTrace);
+    }
+  }
+
+  List<TunnelCheckInSource> get _storySources =>
+      _filter?.kind == TunnelFilterKind.story && _story?.eventId == _filter?.id
+      ? _story!.sources
+      : const [];
 
   /// Lets the memories the owner keeps quiet speak, for this visit.
   void showQuiet({required bool value}) {
@@ -222,10 +247,15 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   }
 
   /// The last year alone, however much more has been read.
-  TunnelYear? get lastYear =>
-      _years.isEmpty ? null : buildTunnelYears([_years.first], filter: _filter);
+  TunnelYear? get lastYear => _years.isEmpty
+      ? null
+      : buildTunnelYears(
+          [_years.first],
+          filter: _filter,
+          story: _storySources,
+        );
 
-  /// The name of the person, project or category the tunnel is narrowed to.
+  /// The name of the person, project, category or event the tunnel is narrowed to.
   /// Null for one it does not know.
   String? nameOf(TunnelFilter filter) {
     final sources = _years.firstOrNull;
@@ -238,6 +268,13 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
         sources.projects.where((it) => it.id == id).firstOrNull?.title,
       TunnelFilterKind.category =>
         sources.categories.where((it) => it.id == id).firstOrNull?.name,
+      TunnelFilterKind.story when _story?.eventId == id => _story!.title,
+      TunnelFilterKind.story =>
+        _years
+            .expand((year) => year.events)
+            .where((it) => it.id == id)
+            .firstOrNull
+            ?.title,
     };
   }
 
@@ -313,17 +350,25 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// Puts [highlight] on the recording of the check-in [id], and shows it.
   /// Returns whether it was saved.
   Future<bool> setHighlight(String id, AudioHighlight highlight) async {
-    final recording = _years
-        .expand((year) => year.checkIns)
-        .where((source) => source.id == id)
-        .firstOrNull
-        ?.checkIn
-        .recording;
+    final recording = [
+      ..._years.expand((year) => year.checkIns),
+      ..._storySources,
+    ].where((source) => source.id == id).firstOrNull?.checkIn.recording;
     if (recording == null) return false;
     final saved = await ref
         .read(tunnelSavesProvider)
         .highlight(recording.meta.id, highlight);
     if (saved && ref.mounted) {
+      if (_story case (:final eventId, :final title, :final sources)?) {
+        _story = (
+          eventId: eventId,
+          title: title,
+          sources: [
+            for (final it in sources)
+              if (it.id == id) it.withHighlight(highlight) else it,
+          ],
+        );
+      }
       _show([for (final year in _years) year.withHighlight(id, highlight)]);
     }
     return saved;
@@ -341,5 +386,6 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     filter: _filter,
     alsoWeek: _alsoWeek,
     showQuiet: _showQuiet,
+    story: _storySources,
   );
 }

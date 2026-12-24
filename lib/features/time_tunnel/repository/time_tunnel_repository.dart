@@ -22,6 +22,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_check_in_reader.dart';
+import 'package:lotti/features/time_tunnel/repository/tunnel_story_reader.dart';
 import 'package:lotti/logic/event_cover.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/utils/color.dart';
@@ -144,9 +145,10 @@ class TimeTunnelRepository {
         for (final task in entries.whereType<Task>()) task.meta.id,
     };
     final checkIns = checkInEntries.whereType<CheckInEntry>().toList();
-    final (projectByTask, photoLinks, spoken) = await (
+    final (projectByTask, photoLinks, chapters, spoken) = await (
       _db.getProjectIdMapForTasks(taskIds),
       _photoLinkTimes(linked),
+      readTunnelChapters(_db, linked),
       TunnelCheckInReader(db: _db, agents: _agents).read(
         from: yearStart,
         to: now,
@@ -215,11 +217,17 @@ class TimeTunnelRepository {
             peopleByEvent[event.meta.id] ?? const [],
             eventReports[event.meta.id],
             photoLinks[event.meta.id] ?? const {},
+            chapters[event.meta.id] ?? const [],
           ),
       ],
       checkIns: spoken,
     );
   }
+
+  /// The story of the event [eventId], from as long ago and as lately as there is
+  /// anything about it. Null when there is no such event to see.
+  Future<TunnelStory?> loadStory(String eventId) =>
+      TunnelStoryReader(db: _db, photoOnDevice: _photoOnDevice).read(eventId);
 
   /// The place of every category in the tunnel, hidden ones included, so that
   /// showing private entries moves nothing. A new place goes on the category as
@@ -315,6 +323,7 @@ class TimeTunnelRepository {
     List<String> personIds,
     AgentReportEntity? report,
     Map<String, DateTime> photoLinkedAt,
+    List<TunnelChapter> chapters,
   ) {
     final images = linked.whereType<JournalImage>();
     // The cover the Events pages show: the owner's pick, or the photo linked
@@ -331,6 +340,7 @@ class TimeTunnelRepository {
       if (entry is Task) projectId ??= projectByTask[entry.meta.id];
     }
     final oneLiner = _text(report?.oneLiner);
+    final story = _story(report);
     return TunnelEventSource(
       id: event.meta.id,
       at: event.meta.dateFrom,
@@ -341,11 +351,21 @@ class TimeTunnelRepository {
       oneLiner: oneLiner,
       // Without a word of its agent, what the user wrote on it themselves.
       summary:
-          _story(report) ??
+          story ??
           (oneLiner == null ? _text(event.entryText?.plainText) : null),
+      isSummaryByAgent: story != null,
+      chapters: chapters,
+      hasStory:
+          media > 0 ||
+          chapters.isNotEmpty ||
+          linked.any(
+            (it) =>
+                it is JournalEntry && _text(it.entryText?.plainText) != null,
+          ),
       mediaCount: media,
       stars: event.data.stars,
       novelty: event.data.novelty,
+      intensity: event.data.intensity,
       color: category?.color == null ? null : colorFromCssHex(category!.color),
       photoPath: cover == null ? null : _photoOnDevice(cover),
     );

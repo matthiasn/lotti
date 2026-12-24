@@ -19971,6 +19971,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelCalm => 'Klidně';
 
   @override
+  String get timeTunnelChapter => 'Chapter';
+
+  @override
   String get timeTunnelChooseQuote => 'Vybrat úryvek';
 
   @override
@@ -20046,6 +20049,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelNothingTracked => 'Žádný zaznamenaný čas';
+
+  @override
+  String get timeTunnelOpenChapter => 'Open chapter';
 
   @override
   String get timeTunnelOpenCheckIn => 'Otevřít check-in';

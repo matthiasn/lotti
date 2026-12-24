@@ -197,6 +197,18 @@ void main() {
     expect(tunnelEventWeight(null), 0.5);
   });
 
+  test('what went deep has more room, and a light one no less', () {
+    expect(
+      [
+        for (final intensity in [null, ...EventIntensity.values])
+          tunnelEventWeight(EventNovelty.different, intensity),
+      ],
+      [
+        for (final weight in [0.6, 0.6, 0.8, 1.0]) closeTo(weight, 1e-12),
+      ],
+    );
+  });
+
   test('how much it was liked decides its light', () {
     expect(tunnelEventGlow(0), 0.7);
     expect(

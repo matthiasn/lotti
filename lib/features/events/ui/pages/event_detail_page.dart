@@ -379,7 +379,10 @@ class EventDetailPage extends ConsumerWidget {
       );
     }
 
-    final showInTunnel = watchTunnelWayIn(ref, tunnelEventPath(eventId));
+    final showInTunnel = watchTunnelWayIn(
+      ref,
+      tunnelFilterPath(TunnelFilter(TunnelFilterKind.story, eventId)),
+    );
     final isInTunnel =
         tunnelHolds(entry, clock.now()) &&
         (!(entry.meta.private ?? false) ||

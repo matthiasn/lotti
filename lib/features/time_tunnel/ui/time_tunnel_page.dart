@@ -193,9 +193,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   /// Whether the view asked for is still to be gone to, once its year is there.
   bool _arrives = true;
 
-  /// Goes to where the view starts: its event, the last day of its month, the
-  /// last week something came of a project or a category, and now for a person
-  /// and for the whole of it.
+  /// Goes to where the view starts: the event whose story it is, the last day of
+  /// its month, the last week something came of a project or a category, and now
+  /// for a person and for the whole of it.
   ///
   /// Further back than what has been read, it is dark until it is there.
   Future<void> _arrive() async {
@@ -219,11 +219,11 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   /// How many weeks back [view] starts, or null when that has not been read.
   double? _startOf(TunnelView view) {
-    final (:filter, :eventId, :month) = view;
+    final (:filter, :month) = view;
     final year = _scene!.year;
     final moments = _scene!.moments;
-    if (eventId != null) {
-      return moments.where((it) => it.moment.id == eventId).firstOrNull?.tau;
+    if (filter?.kind == TunnelFilterKind.story) {
+      return moments.where((it) => it.moment.id == filter!.id).firstOrNull?.tau;
     } else if (month != null) {
       final end = year.weeksBack(DateTime(month.year, month.month + 1, 0, 12));
       return end < year.weeks.length ? end : null;
@@ -281,12 +281,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       null => [],
       final filter => [..._trail.takeWhile((it) => it != filter), filter],
     };
-    // Narrowed or widened from here, the traveller stays at the same date. An
-    // event, a month, and a view asked for elsewhere, is a place to go to.
+    // Narrowed or widened from here, the traveller stays at the same date. A
+    // month, and a view asked for elsewhere, is a place to go to.
     _arrives =
-        view.eventId != null ||
-        view.month != null ||
-        (view.filter != null && view.filter != _asked);
+        view.month != null || (view.filter != null && view.filter != _asked);
     _asked = null;
     _monthSeen();
     WidgetsBinding.instance.addPostFrameCallback((_) {

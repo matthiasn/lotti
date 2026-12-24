@@ -20077,6 +20077,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelCalm => 'Calm';
 
   @override
+  String get timeTunnelChapter => 'Chapter';
+
+  @override
   String get timeTunnelChooseQuote => 'Alegeți un pasaj';
 
   @override
@@ -20152,6 +20155,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelNothingTracked => 'Niciun timp înregistrat';
+
+  @override
+  String get timeTunnelOpenChapter => 'Open chapter';
 
   @override
   String get timeTunnelOpenCheckIn => 'Deschideți raportarea';

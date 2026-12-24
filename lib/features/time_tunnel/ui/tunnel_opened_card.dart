@@ -7,6 +7,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -14,6 +15,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_check_in_words.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Turns the card of [placed] to face the reader: its full text, and the
@@ -187,7 +189,23 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                             ),
                           ),
                           SizedBox(height: tokens.spacing.step2),
-                          if (moment.checkIn != null)
+                          if (moment.checkIn case final checkIn?
+                              when checkIn.kind ==
+                                  TunnelCheckInKind.chapter) ...[
+                            Text(
+                              checkIn.summary ?? checkIn.name,
+                              style: styles.heading.heading3.copyWith(
+                                color: tokens.colors.text.highEmphasis,
+                              ),
+                            ),
+                            SizedBox(height: tokens.spacing.step4),
+                            AgentMarkdownView(
+                              checkIn.ownWords ?? '',
+                              style: styles.body.bodyMedium.copyWith(
+                                color: tokens.colors.text.highEmphasis,
+                              ),
+                            ),
+                          ] else if (moment.checkIn != null)
                             TunnelCheckInWords(
                               moment: moment,
                               onHighlight:
@@ -200,8 +218,22 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                                 color: tokens.colors.text.highEmphasis,
                               ),
                             ),
+                          for (final chapter in moment.chapters)
+                            _TunnelChapter(
+                              chapter: chapter,
+                              eventTitle: moment.title,
+                            ),
                           if (body != null) ...[
                             SizedBox(height: tokens.spacing.step4),
+                            // Beside the owner's own account, and without one,
+                            // it is clear whose this is.
+                            if (moment.isBodyByAgent)
+                              Text(
+                                context.messages.taskDocumentsWrittenByAgent,
+                                style: styles.others.caption.copyWith(
+                                  color: tokens.colors.text.mediumEmphasis,
+                                ),
+                              ),
                             Text(
                               body,
                               style: styles.body.bodyMedium.copyWith(
@@ -219,9 +251,15 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                                 for (final (:filter, :name, :color)
                                     in widget.about)
                                   DesignSystemChip(
-                                    label: name,
+                                    label: filter.kind == TunnelFilterKind.story
+                                        ? context.messages.timeTunnelEventStory
+                                        : name,
                                     semanticsLabel:
-                                        '$name, ${context.messages.timeTunnelShowIn}',
+                                        filter.kind == TunnelFilterKind.story
+                                        ? context.messages.timeTunnelStoryOf(
+                                            name,
+                                          )
+                                        : '$name, ${context.messages.timeTunnelShowIn}',
                                     avatar: Icon(
                                       tunnelFilterIcon(filter.kind),
                                       size: IconSizes.xs,
@@ -310,7 +348,10 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
       null when moment.isSummary => messages.timeTunnelOpenProject,
       null => messages.timeTunnelOpenEvent,
       TunnelCheckInKind.day => messages.timeTunnelOpenDay,
-      _ => messages.timeTunnelOpenCheckIn,
+      TunnelCheckInKind.goal ||
+      TunnelCheckInKind.person => messages.timeTunnelOpenCheckIn,
+      TunnelCheckInKind.chapter => messages.timeTunnelOpenChapter,
+      _ => messages.queryOpenEntry,
     };
   }
 
@@ -338,4 +379,60 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
       );
     },
   );
+}
+
+/// A chapter the owner sealed about the event: when, and its text.
+class _TunnelChapter extends StatelessWidget {
+  const new({required this.chapter, required this.eventTitle});
+
+  final TunnelChapter chapter;
+  final String eventTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final styles = tokens.typography.styles;
+    final data = chapter.document.data;
+    final title = data.title.trim();
+    return Padding(
+      padding: EdgeInsets.only(top: tokens.spacing.step4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: tokens.spacing.step1,
+        children: [
+          Row(
+            spacing: tokens.spacing.step2,
+            children: [
+              Icon(
+                LottiIcons.verified,
+                size: IconSizes.xs,
+                color: tokens.colors.interactive.enabled,
+              ),
+              Expanded(
+                child: Text(
+                  documentSealLabel(context.messages, data) ?? '',
+                  style: styles.others.caption.copyWith(
+                    color: tokens.colors.text.mediumEmphasis,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (title.isNotEmpty && title != eventTitle.trim())
+            Text(
+              title,
+              style: styles.subtitle.subtitle1.copyWith(
+                color: tokens.colors.text.highEmphasis,
+              ),
+            ),
+          AgentMarkdownView(
+            chapter.text,
+            style: styles.body.bodyMedium.copyWith(
+              color: tokens.colors.text.highEmphasis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
