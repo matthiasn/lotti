@@ -642,6 +642,85 @@ void main() {
       expect(quiet.oneLiner, isNull);
     });
 
+    group('project', () {
+      final day = DateTime(2026, 5, 13);
+
+      Future<String?> projectOf() async =>
+          event(await repository.load(_today), 'liftoff').projectId;
+
+      setUp(() async {
+        await save(_project('waddle', DateTime(2026, 2, 2)));
+        await save(_project('ice-shelf', DateTime(2026, 12)));
+        await save(_event('liftoff', day));
+      });
+
+      test('is the one it is linked with, from either side', () async {
+        await link('ice-shelf', 'liftoff');
+        expect(await projectOf(), 'ice-shelf');
+      });
+
+      test('begins with the first of its events that took place, in any '
+          'year', () async {
+        await save(
+          _event('off', DateTime(2020), status: EventStatus.cancelled),
+        );
+        await save(_event('summit', DateTime(2024, 7, 13)));
+        for (final id in ['off', 'liftoff', 'summit']) {
+          await link('ice-shelf', id);
+        }
+        final sources = await repository.load(_today);
+        expect(project(sources, 'ice-shelf').start, DateTime(2024, 7, 13));
+        expect(project(sources, 'waddle').start, DateTime(2026, 2, 2));
+      });
+
+      test('its own wins over the one of a task', () async {
+        await save(_task('task-a'));
+        await link('waddle', 'task-a', type: 'project');
+        await link('liftoff', 'task-a');
+        expect(await projectOf(), 'waddle');
+        await link('liftoff', 'ice-shelf');
+        expect(await projectOf(), 'ice-shelf');
+      });
+
+      for (final (first, second) in [
+        ('waddle', 'ice-shelf'),
+        ('ice-shelf', 'waddle'),
+      ]) {
+        test('of two the link updated last counts, $first linked first, '
+            'then the greatest id', () async {
+          await link(first, 'liftoff', linkedAt: DateTime(2026, 6, 2));
+          await link(second, 'liftoff', linkedAt: DateTime(2026, 6));
+          expect(await projectOf(), first);
+          // The same moment: `link-1` is greater than `link-0`.
+          final tied = (await bench.journalDb.entryLinkById('link-1'))!;
+          await bench.journalDb.upsertEntryLink(
+            tied.copyWith(updatedAt: DateTime(2026, 6, 2)),
+          );
+          expect(await projectOf(), second);
+        });
+      }
+
+      test('one that is private falls back to the one of a task while private '
+          'entries are hidden', () async {
+        final secret = _project('secret', DateTime(2026, 2, 2));
+        await save(
+          secret.copyWith(meta: secret.meta.copyWith(private: true)),
+        );
+        await link('secret', 'liftoff');
+        await bench.journalDb.upsertConfigFlag(
+          const ConfigFlag(name: privateFlag, description: '', status: false),
+        );
+        expect(await projectOf(), isNull);
+        await save(_task('task-a'));
+        await link('waddle', 'task-a', type: 'project');
+        await link('liftoff', 'task-a');
+        expect(await projectOf(), 'waddle');
+        // Another device put it into one that can be seen, before.
+        await link('ice-shelf', 'liftoff', linkedAt: DateTime(2026, 5, 20));
+        expect(await projectOf(), 'waddle');
+      });
+    });
+
     group('photo', () {
       final day = DateTime(2026, 5, 13);
 

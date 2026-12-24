@@ -668,6 +668,46 @@ flowchart LR
   and a link write notifies the event id, so the event agent wakes to name
   who was there.
 
+# What it was part of
+
+An event belongs to at most one project, and needs no task in between
+([ADR 0219](../../docs/adr/0219-an-event-belongs-to-a-project-directly.md)). The
+link is the `BasicLink` from the project to the event which the plus button on a
+project page writes, so an event created there belongs to the project already.
+
+![What it was part of](diagrams/events-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+flowchart LR
+    PLUS[Plus button on a project page] -->|BasicLink project → event| L[(linked_entries)]
+    PICK[showEventProjectPicker] -->|EventProjectRepository.setProjectOf| L
+    L -->|projectsOfEvents| ROW[EventProjectRow on the event page]
+    L -->|projectsOfEvents| TUN[Time tunnel: the line the event hangs on]
+    L -->|projectsOfEvents| EP[ProjectEpisodeFacts: the closing paragraph]
+    L -->|finishedProjectsWithEvent| RE[A finished project is told again]
+```
+
+</details>
+
+- **Read.** `projectsOfEvents` is the one reader. It takes the link from either
+  side. Of several live ones the latest `updatedAt` counts, then the greatest id,
+  so every device shows the same project. It does not look at privacy: whoever
+  names the project does. `EventProjectRepository.getProjectOf` gives null for a
+  private one while private entries are hidden.
+- **Show.** Under the people, a *Project* section with a chip that opens
+  `/projects/<id>` and a *Change project* chip. Without a project there is only
+  an *Add to project* chip beside *Add people*. While the Projects tab cannot be
+  reached (`watchProjectsReachable`) the name opens nothing and the add chip is
+  gone, but the event can still be taken out.
+- **Change.** The picker is the one tasks have (`ProjectSelectionModalBody`),
+  over every project the user may see, finished ones included, those of the
+  event's category first. `setProjectOf` writes the new link first and then
+  removes every other one between the event and a project. When the new link is
+  not stored, the event keeps the project it had and the picker says so.
+
 # Adding to an event
 
 An event is a `JournalEntity`, so its page ends in the very same

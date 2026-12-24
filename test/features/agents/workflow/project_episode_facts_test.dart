@@ -115,6 +115,8 @@ void main() {
   late Map<String, String> lines;
   late Map<String, List<JournalEntity>> onEvents;
   late bool eventFromTask;
+  late List<EntryLink> onProject;
+  late Map<String, String> projectOfEvent;
 
   setUp(() {
     journal = MockJournalRepository();
@@ -128,6 +130,11 @@ void main() {
     lines = {};
     onEvents = {};
     eventFromTask = false;
+    onProject = [];
+    projectOfEvent = {};
+    when(
+      () => journal.getProjectsOfEvents(any()),
+    ).thenAnswer((_) async => projectOfEvent);
     when(
       () => journal.getBulkLinkedEntitiesIncludingPrivate(any()),
     ).thenAnswer((_) async => onEvents);
@@ -149,13 +156,21 @@ void main() {
       (it) async =>
           (it.namedArguments[#linkTypes] as Set<String>).contains('BasicLink')
           ? [
-              for (final event in events)
-                if (eventFromTask)
-                  _link('rocket', event.meta.id)
-                else
-                  _link(event.meta.id, 'rocket'),
-              // The task's own links come along.
-              _link('rocket', 'note'),
+              if ((it.positionalArguments.single as Set<String>).contains(
+                'rocket',
+              )) ...[
+                for (final event in events)
+                  if (eventFromTask)
+                    _link('rocket', event.meta.id)
+                  else
+                    _link(event.meta.id, 'rocket'),
+                // The task's own links come along.
+                _link('rocket', 'note'),
+              ],
+              if ((it.positionalArguments.single as Set<String>).contains(
+                'waddle',
+              ))
+                ...onProject,
             ]
           : withPeople,
     );
@@ -274,6 +289,56 @@ $_ask''');
     expect(
       await render(_project(_completed(DateTime(2026, 5, 20)))),
       contains('**Started**: Friday 2026-02-27'),
+    );
+  });
+
+  test('one without tasks tells the events it is linked with, and starts with '
+      'the first when that was before', () async {
+    tasks = [];
+    events = [
+      _event('summit', DateTime(2025, 7, 13)),
+      _event('elsewhere', DateTime(2025, 7, 14)),
+    ];
+    onProject = [_link('waddle', 'summit')];
+    projectOfEvent = {'summit': 'waddle'};
+    expect(await render(_project(_completed(DateTime(2026, 5, 20)))), '''
+### How it went
+
+- **Started**: Sunday 2025-07-13
+- **Ended**: Wednesday 2026-05-20
+- **Events**:
+  - Sunday 2025-07-13: Event summit
+
+$_ask''');
+  });
+
+  test('an event linked with the project and a task of it is told once, and '
+      'one that is in another project not at all', () async {
+    events = [
+      _event('both', DateTime(2026, 5, 13)),
+      _event('other', DateTime(2026, 5, 14)),
+    ];
+    onProject = [_link('waddle', 'both')];
+    projectOfEvent = {'both': 'waddle', 'other': 'ice-shelf'};
+    final text = await render(_project(_completed(DateTime(2026, 5, 20))));
+    expect('Event both'.allMatches(text), hasLength(1));
+    expect(text, isNot(contains('Event other')));
+  });
+
+  test('a private event stays out of a project that is not', () async {
+    tasks = [];
+    events = [_event('secret', DateTime(2025, 7, 13), private: true)];
+    onProject = [_link('waddle', 'secret')];
+    projectOfEvent = {'secret': 'waddle'};
+    final open = await render(_project(_completed(DateTime(2026, 5, 20))));
+    expect(open, isNot(contains('Event secret')));
+    // Nor does its date show.
+    expect(open, contains('**Started**: Monday 2026-03-02'));
+    expect(
+      await render(
+        _project(_completed(DateTime(2026, 5, 20)), private: true),
+      ),
+      contains('Event secret'),
     );
   });
 

@@ -7539,6 +7539,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsPlacesShowAll => 'Zobrazit všechny propojené záznamy';
 
   @override
+  String get eventsProjectAdd => 'Přidat do projektu';
+
+  @override
+  String get eventsProjectEdit => 'Změnit projekt';
+
+  @override
+  String get eventsProjectSaveFailed =>
+      'Projekt této události se nepodařilo změnit.';
+
+  @override
   String eventsRatingStarLabel(int starIndex, int totalStars) {
     return 'Ohodnoť $starIndex z $totalStars hvězdiček';
   }

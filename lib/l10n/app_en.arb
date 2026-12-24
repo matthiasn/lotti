@@ -5202,6 +5202,18 @@
   "eventsPlacesNoneDuringEvent": "No place was recorded between the event's start and end.",
   "eventsPlacesSection": "Places",
   "eventsPlacesShowAll": "Show all linked entries",
+  "eventsProjectAdd": "Add to project",
+  "@eventsProjectAdd": {
+    "description": "Chip on an event that belongs to no project; opens the project picker"
+  },
+  "eventsProjectEdit": "Change project",
+  "@eventsProjectEdit": {
+    "description": "Chip beside the project of an event; opens the project picker"
+  },
+  "eventsProjectSaveFailed": "Could not change the project of this event.",
+  "@eventsProjectSaveFailed": {
+    "description": "Shown in the project picker of an event when the change could not be saved"
+  },
   "eventsRatingStarLabel": "Rate {starIndex} of {totalStars} stars",
   "@eventsRatingStarLabel": {
     "description": "Screen-reader label of one star in an event's rating: tapping it sets the rating to that many stars.",

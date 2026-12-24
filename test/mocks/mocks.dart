@@ -270,6 +270,7 @@ import 'package:lotti/logic/health_import.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/logic/repositories/entry_category_move.dart';
+import 'package:lotti/logic/repositories/event_project_repository.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/logic/repositories/onboarding_metrics_repository.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
@@ -1643,6 +1644,8 @@ class MockRelationshipRepository extends Mock implements RelationshipRepository;
 
 class MockPersonRecordingSummarizer extends Mock
     implements PersonRecordingSummarizer;
+
+class MockEventProjectRepository extends Mock implements EventProjectRepository;
 
 class MockPersonTimelineRepository extends Mock
     implements PersonTimelineRepository;

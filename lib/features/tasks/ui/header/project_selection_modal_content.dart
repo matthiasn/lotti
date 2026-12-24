@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/service/project_creation.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
@@ -9,7 +8,6 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/project_lookup_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/picker/entity_picker_sheet.dart';
 import 'package:lotti/widgets/projects/project_status_attributes.dart';
 import 'package:lotti/widgets/projects/project_status_chip.dart';
@@ -24,10 +22,8 @@ const String _kProjectPickerNoneSentinel = '__project_picker_none__';
 /// Watches the category's projects and keeps only those whose privacy matches
 /// the task's, so the picker never offers a link
 /// `ProjectRepository.linkTaskToProject` would refuse. While the Projects tab
-/// can be reached — its page flag is on and wide lockdown does not hide it —
-/// every project row also offers to open that project's page. Otherwise a beam
-/// to it would land on another tab or be refused, so the action is not
-/// offered.
+/// can be reached ([watchProjectsReachable]) every project row also offers to
+/// open that project's page.
 ///
 /// A typed title no project in the category carries offers to create one:
 /// the new project takes the category and the privacy of the task, gets its
@@ -73,9 +69,6 @@ class ProjectSelectionModalContent extends ConsumerWidget {
           loading: AsyncLoading.new,
         );
     final navService = ref.watch(navServiceProvider);
-    final projectsReachable =
-        (ref.watch(configFlagProvider(enableProjectsFlag)).value ?? false) &&
-        navService.isDelegateAllowed(navService.projectsDelegate);
     return ProjectSelectionModalBody(
       projectsAsync: projectsAsync,
       onProjectSelected: onProjectSelected,
@@ -87,7 +80,7 @@ class ProjectSelectionModalContent extends ConsumerWidget {
         categoryId: categoryId,
         isPrivate: taskIsPrivate,
       ),
-      onOpenProject: projectsReachable
+      onOpenProject: watchProjectsReachable(ref)
           ? (project) => navService.beamToNamed('/projects/${project.meta.id}')
           : null,
     );
@@ -122,6 +115,7 @@ class ProjectSelectionModalBody extends StatefulWidget {
     this.currentProjectId,
     this.onOpenProject,
     this.onCreateProject,
+    this.updateFailedText,
     super.key,
   });
 
@@ -148,6 +142,10 @@ class ProjectSelectionModalBody extends StatefulWidget {
   /// Creates a project titled as typed, in the task's category and privacy.
   /// Resolves to `null` when it was refused. Null hides the create row.
   final Future<ProjectEntry?> Function(String title)? onCreateProject;
+
+  /// What the callout says when a pick was refused, for something other than a
+  /// task.
+  final String? updateFailedText;
 
   @override
   State<ProjectSelectionModalBody> createState() =>
@@ -408,7 +406,8 @@ class _ProjectSelectionModalBodyState extends State<ProjectSelectionModalBody> {
               tone: tokens.colors.alert.error.defaultColor,
               text: _createRejected
                   ? messages.projectErrorCreateFailed
-                  : messages.projectPickerUpdateFailed,
+                  : widget.updateFailedText ??
+                        messages.projectPickerUpdateFailed,
               announce: true,
             ),
           ),

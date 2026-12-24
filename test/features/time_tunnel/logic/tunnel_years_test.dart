@@ -25,6 +25,7 @@ List<int> _seconds(Map<int, int> byWeek) => [
 TunnelProjectSource _project(
   String id, {
   required DateTime createdAt,
+  DateTime? firstEventAt,
   Map<int, int> seconds = const {},
   DateTime? endedAt,
   String? categoryId,
@@ -33,6 +34,7 @@ TunnelProjectSource _project(
   title: id,
   color: _blue,
   createdAt: createdAt,
+  firstEventAt: firstEventAt,
   endedAt: endedAt,
   completed: endedAt != null,
   categoryId: categoryId,
@@ -282,6 +284,42 @@ void main() {
     expect(older.weekSeconds[56], 3600);
     expect(older.weekSeconds.take(52).toSet(), {0});
     expect(older.home, isNot(long.home));
+  });
+
+  test('a line whose first event is older than the project runs on to it, '
+      'through a year with nothing on it', () {
+    final at = _endOf(2).subtract(const Duration(days: 70));
+    TunnelProjectSource trip([Map<int, int> seconds = const {}]) => _project(
+      'trip',
+      createdAt: DateTime(2026, 12),
+      firstEventAt: at,
+      seconds: seconds,
+    );
+    final year = buildTunnelYears([
+      TunnelSources(
+        now: _now,
+        projects: [
+          trip({1: 3600}),
+        ],
+      ),
+      TunnelSources(now: _endOf(1), projects: [trip()]),
+      TunnelSources(
+        now: _endOf(2),
+        projects: [
+          trip(),
+          // A year full of others that took time does not push it out.
+          for (var i = 0; i < tunnelMaxProjectCurrents; i++)
+            _project('p$i', createdAt: DateTime(2020), seconds: {1: 3600}),
+        ],
+        events: [_event('summit', at, projectId: 'trip')],
+      ),
+    ], lifeWeeks: 156);
+    expect(year.moments.single.currentId, 'trip');
+    expect(_current(year, 'trip').start, at);
+    expect(_current(year, 'trip').end, isNull);
+    final path = TunnelCurrentPath.forYear(year)['trip']!;
+    expect(path.presenceAt(80), 1);
+    expect(path.presenceAt(year.weeksBack(at) - 1), greaterThan(0));
   });
 
   test('a category is dark in a year it has nothing in, and faint in one where '

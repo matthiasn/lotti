@@ -7565,6 +7565,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsPlacesShowAll => 'Afișați toate intrările asociate';
 
   @override
+  String get eventsProjectAdd => 'Adăugați la un proiect';
+
+  @override
+  String get eventsProjectEdit => 'Schimbați proiectul';
+
+  @override
+  String get eventsProjectSaveFailed =>
+      'Nu s-a putut schimba proiectul acestui eveniment.';
+
+  @override
   String eventsRatingStarLabel(int starIndex, int totalStars) {
     return 'Acordați $starIndex din $totalStars stele';
   }

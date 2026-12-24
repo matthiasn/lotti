@@ -40,6 +40,7 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/event_project_repository.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/editor_state_service.dart';
@@ -59,6 +60,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_utils.dart';
+import '../../../projects/test_utils.dart';
 import '../../../relationships/helpers/test_people.dart';
 
 const _eventId = 'event-1';
@@ -195,6 +197,8 @@ CategoryDefinition _category(String id, String name, String color) =>
 
 void main() {
   late MockPersistenceLogic persistence;
+  late MockNavService nav;
+  late MockEventProjectRepository projects;
 
   setUpAll(() {
     registerFallbackValue(FakeTaskData());
@@ -205,6 +209,16 @@ void main() {
   // time, so even the loading/error fakes need them registered.
   setUp(() async {
     persistence = MockPersistenceLogic();
+    nav = MockNavService();
+    final projectsTab = MockBeamerDelegate();
+    when(() => nav.projectsDelegate).thenReturn(projectsTab);
+    final route = ValueNotifier('/events/$_eventId');
+    addTearDown(route.dispose);
+    when(() => nav.activeRouteChanges).thenReturn(route);
+    when(() => nav.activeRoute).thenReturn(route.value);
+    when(() => nav.isDelegateAllowed(projectsTab)).thenReturn(true);
+    projects = MockEventProjectRepository();
+    when(() => projects.getProjectOf(any())).thenAnswer((_) async => null);
     await setUpTestGetIt(
       additionalSetup: () {
         final cache = MockEntitiesCacheService();
@@ -312,6 +326,8 @@ void main() {
             audioRecorderControllerProvider.overrideWith(
               StubAudioRecorderController.new,
             ),
+            eventProjectRepositoryProvider.overrideWithValue(projects),
+            navServiceProvider.overrideWithValue(nav),
             ...extraOverrides,
           ]),
           child: makeTestableWidget2(
@@ -1361,6 +1377,116 @@ void main() {
             personIds: any(named: 'personIds'),
           ),
         );
+      });
+    });
+
+    group('project', () {
+      final waddle = makeTestProject(id: 'waddle', title: 'Project Waddle');
+      final shelf = makeTestProject(id: 'shelf', title: 'Ice Shelf Trip');
+      late List<String?> saved;
+      late bool stored;
+
+      setUp(() {
+        saved = [];
+        stored = true;
+        when(
+          () => projects.getChoices(any()),
+        ).thenAnswer((_) async => [waddle, shelf]);
+        when(() => projects.setProjectOf(_eventId, any())).thenAnswer((
+          it,
+        ) async {
+          saved.add(it.positionalArguments[1] as String?);
+          return stored;
+        });
+      });
+
+      Future<void> pumpWith(
+        WidgetTester tester, {
+        ProjectEntry? project,
+        bool tab = true,
+      }) {
+        when(
+          () => projects.getProjectOf(_eventId),
+        ).thenAnswer((_) async => project);
+        return pumpResolved(
+          tester,
+          linked: const [],
+          extraOverrides: [
+            configFlagProvider(
+              enableProjectsFlag,
+            ).overrideWith((ref) => Stream.value(tab)),
+          ],
+        );
+      }
+
+      testWidgets('a chip adds the event to one, offering those of its '
+          'category first', (tester) async {
+        await pumpWith(tester);
+        await tester.tap(find.text('Add to project'));
+        await tester.pumpAndSettle();
+        // Nothing to take it out of yet.
+        expect(find.text('No project'), findsNothing);
+        verify(() => projects.getChoices('cat-1')).called(1);
+
+        await tester.tap(find.text('Ice Shelf Trip'));
+        await tester.pumpAndSettle();
+        expect(saved, ['shelf']);
+        expect(find.text('Project Waddle'), findsNothing);
+      });
+
+      testWidgets('its name opens it', (tester) async {
+        final beamed = <String>[];
+        beamToNamedOverride = beamed.add;
+        await pumpWith(tester, project: waddle);
+        expect(find.text('Add to project'), findsNothing);
+        await tester.tap(find.text('Project Waddle'));
+        await tester.pump();
+        expect(beamed, ['/projects/waddle']);
+      });
+
+      for (final (pick, id) in [
+        ('Ice Shelf Trip', 'shelf'),
+        ('No project', null),
+      ]) {
+        testWidgets('it can be changed: $pick', (tester) async {
+          await pumpWith(tester, project: waddle);
+          await tester.tap(find.text('Change project'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(pick));
+          await tester.pumpAndSettle();
+          expect(saved, [id]);
+        });
+      }
+
+      testWidgets('a pick that was not saved keeps the picker open and says '
+          'so', (tester) async {
+        stored = false;
+        await pumpWith(tester);
+        await tester.tap(find.text('Add to project'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ice Shelf Trip'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Could not change the project of this event.'),
+          findsOneWidget,
+        );
+        expect(find.text('Project Waddle'), findsOneWidget);
+      });
+
+      testWidgets('without the Projects tab there is no way in, but one out', (
+        tester,
+      ) async {
+        await pumpWith(tester, tab: false);
+        expect(find.text('Add to project'), findsNothing);
+
+        await tester.pumpWidget(const SizedBox());
+        await pumpWith(tester, project: waddle, tab: false);
+        final beamed = <String>[];
+        beamToNamedOverride = beamed.add;
+        await tester.tap(find.text('Project Waddle'));
+        await tester.pump();
+        expect(beamed, isEmpty);
+        expect(find.text('Change project'), findsOneWidget);
       });
     });
 

@@ -12425,6 +12425,24 @@ abstract class AppLocalizations {
   /// **'Show all linked entries'**
   String get eventsPlacesShowAll;
 
+  /// Chip on an event that belongs to no project; opens the project picker
+  ///
+  /// In en, this message translates to:
+  /// **'Add to project'**
+  String get eventsProjectAdd;
+
+  /// Chip beside the project of an event; opens the project picker
+  ///
+  /// In en, this message translates to:
+  /// **'Change project'**
+  String get eventsProjectEdit;
+
+  /// Shown in the project picker of an event when the change could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the project of this event.'**
+  String get eventsProjectSaveFailed;
+
   /// Screen-reader label of one star in an event's rating: tapping it sets the rating to that many stars.
   ///
   /// In en, this message translates to:

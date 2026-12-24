@@ -14,6 +14,7 @@ import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart
 import 'package:lotti/features/events/ui/widgets/event_people_row.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
 import 'package:lotti/features/events/ui/widgets/event_places_section.dart';
+import 'package:lotti/features/events/ui/widgets/event_project_row.dart';
 import 'package:lotti/features/events/ui/widgets/event_section_header.dart';
 import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/events/ui/widgets/event_status_picker.dart';
@@ -47,6 +48,9 @@ class EventDetailView extends StatelessWidget {
     this.people = const [],
     this.onOpenPerson,
     this.onEditPeople,
+    this.project,
+    this.onOpenProject,
+    this.onEditProject,
     this.recapOneLiner,
     this.onBack,
     this.onRenameTitle,
@@ -81,6 +85,15 @@ class EventDetailView extends StatelessWidget {
 
   /// Opens the picker for who was there. Null leaves the people read-only.
   final VoidCallback? onEditPeople;
+
+  /// The project the event belongs to.
+  final EventProject? project;
+
+  /// Opens the page of [project]. Null while that cannot be reached.
+  final VoidCallback? onOpenProject;
+
+  /// Opens the picker for the project. Null leaves it read-only.
+  final VoidCallback? onEditProject;
 
   /// The event agent's one-line recap of what happened, carried in the hero
   /// under the title. The whole recap is a tap away, through [aiSummaryCard].
@@ -272,6 +285,13 @@ class EventDetailView extends StatelessWidget {
   }
 
   List<Widget> _mainColumn(BuildContext context) {
+    final spacing = context.designTokens.spacing;
+    final invites = [
+      if (people.isEmpty && onEditPeople != null)
+        EventPeopleRow(people: const [], onEditPeople: onEditPeople),
+      if (project == null && onEditProject != null)
+        EventProjectRow(project: null, onEdit: onEditProject),
+    ];
     return [
       // The date/time lives in the hero now (single source); the body opens
       // into the summary + sections, after at most one question. The page injects the agent-backed
@@ -286,8 +306,9 @@ class EventDetailView extends StatelessWidget {
         aiSummaryCard!
       else if (data.summary != null)
         EventPassiveSummaryCard(summary: data.summary!),
-      // Who it was with, under what happened: a section once anyone is
-      // linked, and until then only the chip that adds them.
+      // Who it was with and what it was part of, under what happened: a
+      // section each once there is anything, and until then only the chip that
+      // adds it.
       if (people.isNotEmpty) ...[
         EventSectionHeader(
           title: context.messages.eventsPeopleSection,
@@ -298,9 +319,22 @@ class EventDetailView extends StatelessWidget {
           onOpenPerson: onOpenPerson,
           onEditPeople: onEditPeople,
         ),
-      ] else if (onEditPeople != null) ...[
-        SizedBox(height: context.designTokens.spacing.step4),
-        EventPeopleRow(people: const [], onEditPeople: onEditPeople),
+      ],
+      if (project != null) ...[
+        EventSectionHeader(title: context.messages.projectPickerLabel),
+        EventProjectRow(
+          project: project,
+          onOpen: onOpenProject,
+          onEdit: onEditProject,
+        ),
+      ],
+      if (invites.isNotEmpty) ...[
+        SizedBox(height: spacing.step4),
+        Wrap(
+          spacing: spacing.step2,
+          runSpacing: spacing.step2,
+          children: invites,
+        ),
       ],
       // Where it was, once anything linked knows.
       if (data.places.isNotEmpty)

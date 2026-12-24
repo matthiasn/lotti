@@ -50,6 +50,7 @@ class TunnelProjectSource {
     required this.color,
     required this.createdAt,
     required this.weekSeconds,
+    this.firstEventAt,
     this.isTrip = false,
     this.categoryId,
     this.endedAt,
@@ -64,6 +65,15 @@ class TunnelProjectSource {
   final bool isTrip;
   final String? categoryId;
   final DateTime createdAt;
+
+  /// When the first event that is linked with it took place, in any year.
+  final DateTime? firstEventAt;
+
+  /// Where it begins: one added afterwards, with its first event.
+  DateTime get start => switch (firstEventAt) {
+    final first? when first.isBefore(createdAt) => first,
+    _ => createdAt,
+  };
 
   /// When the project was completed or archived. Null while it is open.
   final DateTime? endedAt;
@@ -129,7 +139,7 @@ class TunnelEventSource {
   /// The colour of the event's category, for when it hangs on no current.
   final Color? color;
 
-  /// The project one of the event's tasks belongs to.
+  /// The project the event is linked with, or else the one a task of it is in.
   final String? projectId;
   final String? categoryId;
   final List<String> personIds;

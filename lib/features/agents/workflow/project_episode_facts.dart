@@ -57,9 +57,9 @@ class ProjectEpisodeFacts {
       for (final task in linked.whereType<Task>())
         if (mayShow(task)) task.meta.id,
     };
-    final (ranges, events) = await (
+    final (ranges, (:lines, :first)) = await (
       _worked(taskIds, mayShow),
-      _events(taskIds, mayShow),
+      _events(project.meta.id, taskIds, mayShow),
     ).wait;
     final hours = calculateUnionDuration(ranges).inMinutes / 60;
     final days = [
@@ -67,11 +67,13 @@ class ProjectEpisodeFacts {
       for (final range in ranges) range.end,
     ]..sort();
 
-    // A project can be created long after the work on it began.
-    final created = project.meta.dateFrom;
-    final started = days.isNotEmpty && days.first.isBefore(created)
-        ? days.first
-        : created;
+    // A project can be created long after the work on it began, and a trip
+    // after it is over.
+    final started = [
+      project.meta.dateFrom,
+      ?days.firstOrNull,
+      ?first,
+    ].reduce((a, b) => b.isBefore(a) ? b : a);
 
     final buf = StringBuffer()
       ..writeln('### How it went')
@@ -84,9 +86,9 @@ class ProjectEpisodeFacts {
         '${_day(days.first)} and ${_day(days.last)}',
       );
     }
-    if (events.isNotEmpty) {
+    if (lines.isNotEmpty) {
       buf.writeln('- **Events**:');
-      for (final event in events) {
+      for (final event in lines) {
         buf.writeln('  - $event');
       }
     }
@@ -116,20 +118,21 @@ class ProjectEpisodeFacts {
     ];
   }
 
-  /// The events that are linked with a task of the project, from either side,
-  /// and took place, one line each, oldest first.
-  Future<List<String>> _events(
+  /// The events that are linked with the project or a task of it, from either
+  /// side, and took place: one line each, oldest first, and when the first
+  /// was. One that is linked with another project directly belongs there.
+  Future<({List<String> lines, DateTime? first})> _events(
+    String projectId,
     Set<String> taskIds,
     bool Function(JournalEntity) mayShow,
   ) async {
-    if (taskIds.isEmpty) return const [];
-    final toTasks = await _journal.getTypedLinksForTaskIds(
-      taskIds,
+    final links = await _journal.getTypedLinksForTaskIds(
+      {projectId, ...taskIds},
       linkTypes: {entryLinkTypeDbName(EntryLinkType.basic)},
     );
-    final events =
+    final found =
         (await _journal.getJournalEntitiesByIds({
-              for (final link in toTasks) ...[link.fromId, link.toId],
+              for (final link in links) ...[link.fromId, link.toId],
             }))
             .whereType<JournalEvent>()
             .where(mayShow)
@@ -140,25 +143,33 @@ class ProjectEpisodeFacts {
             )
             .toList()
           ..sort((a, b) => a.meta.dateFrom.compareTo(b.meta.dateFrom));
+    final projects = await _journal.getProjectsOfEvents({
+      for (final event in found) event.meta.id,
+    });
+    final events = [
+      for (final event in found)
+        if ((projects[event.meta.id] ?? projectId) == projectId) event,
+    ];
     final shown = events.take(_maxEvents).toList();
-    if (shown.isEmpty) return const [];
+    if (shown.isEmpty) return (lines: const <String>[], first: null);
     final ids = {for (final event in shown) event.meta.id};
-    final ((:people, :withHidden), lines) = await (
+    final ((:people, :withHidden), oneLiners) = await (
       _people(ids, mayShow),
       _lines(ids, mayShow),
     ).wait;
-    return [
+    final lines = [
       for (final event in shown)
         [
           '${_span(event)}: ${event.data.title}',
           if (people[event.meta.id] case final names?)
             'with ${names.join(', ')}',
           // Its agent may have named the one who is left out here.
-          if (!withHidden.contains(event.meta.id)) ?lines[event.meta.id],
+          if (!withHidden.contains(event.meta.id)) ?oneLiners[event.meta.id],
         ].join(' — '),
       if (events.length > shown.length)
         'and ${events.length - shown.length} more',
     ];
+    return (lines: lines, first: shown.first.meta.dateFrom);
   }
 
   /// Who was at each event, and the events somebody was at who may not be named.

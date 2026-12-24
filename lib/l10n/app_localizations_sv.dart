@@ -7437,6 +7437,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventsPlacesShowAll => 'Visa alla länkade poster';
 
   @override
+  String get eventsProjectAdd => 'Lägg till i projekt';
+
+  @override
+  String get eventsProjectEdit => 'Byt projekt';
+
+  @override
+  String get eventsProjectSaveFailed =>
+      'Kunde inte byta projekt för den här händelsen.';
+
+  @override
   String eventsRatingStarLabel(int starIndex, int totalStars) {
     return 'Ge $starIndex av $totalStars stjärnor';
   }

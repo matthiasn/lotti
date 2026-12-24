@@ -27,19 +27,19 @@ mixin _JournalDbProjectQueries
   }
 
   /// Returns the subset of [projectIds] that still resolve to live projects.
-  Future<Set<String>> getExistingProjectIds(Set<String> projectIds) async {
-    if (projectIds.isEmpty) return {};
-    final rows =
-        await (selectOnly(journal)
-              ..addColumns([journal.id])
-              ..where(
-                journal.id.isIn(projectIds.toList()) &
-                    journal.type.equals('Project') &
-                    journal.deleted.equals(false),
-              ))
-            .get();
-    return rows.map((row) => row.read(journal.id)).whereType<String>().toSet();
-  }
+  Future<Set<String>> getExistingProjectIds(Set<String> projectIds) async => {
+    for (final chunk in projectIds.slices(_sqliteInListChunk))
+      for (final row
+          in await (selectOnly(journal)
+                ..addColumns([journal.id])
+                ..where(
+                  journal.id.isIn(chunk) &
+                      journal.type.equals('Project') &
+                      journal.deleted.equals(false),
+                ))
+              .get())
+        row.read(journal.id)!,
+  };
 
   /// Returns project IDs for any live task in [taskIds] that is linked to a
   /// project via the denormalized `project_id` column.

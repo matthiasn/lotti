@@ -364,10 +364,11 @@ stateDiagram-v2
 | Thread | A `CategoryDefinition` with tracked time, a project or an event in the block. Its width per week is **all** the time tracked in the category, on a project or not |
 | Project current | A `ProjectEntry` that was open at some point in the year. It ends at the `createdAt` of its completed or archived status. Its brightness per week is the time logged on the project's tasks that week. Only a live task the owner may see right now counts, so time on a hidden private task lights up nothing |
 | Trip current | A project whose category carries the travel or the airplane icon. A trip has no dates of its own, so it runs from its first to its last event |
+| Start of a project or trip | The day it was created, or its first event that is linked with it directly, in any year, when that was before (`TunnelProjectSource.start`). A trip added after it was over begins with its first event |
 | Person current | A `RelationshipEntry` with at least one contact in the year |
 | Contact | A `CheckInEntry` for the person, or an event linked to the person that took place ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)) |
 | Moment | A `JournalEvent` that took place in the year |
-| Moment on a current | The event is linked to a task of the project. For a trip, the event shares the trip's category while the trip is under way. An event with neither sits on the thread of its category, and one without a category beside a person who was there |
+| Moment on a current | In this order: the project the event is linked with directly, the project of a task it is linked with, then for a trip the event that shares its category while the trip is open ([ADR 0219](../../docs/adr/0219-an-event-belongs-to-a-project-directly.md)). A project that is hidden right now is as good as none. An event with none of them sits on the thread of its category, and one without a category beside a person who was there |
 | Check-in | What the user said on a goal, with a person or about the day. See [Check-ins](#check-ins) |
 | The report on an event | `readTunnelReports`: the document linked from the event that was closed, with the text that was confirmed last, also where it was changed since. In full, then two lines of the agent's text |
 | Summary | The end of a project or trip inside the year |
@@ -381,7 +382,8 @@ stateDiagram-v2
 
 Private entries are read only while the private switch is on. In each block at
 most ten project and trip currents and six people are drawn: the ones with the most
-time and the most contacts. A project outside the ten leaves no summary card
+time and the most contacts. One event is enough for a project to be among them,
+without any time tracked. A project outside the ten leaves no summary card
 either: a summary sits where its current ends.
 
 ## The light of a goal

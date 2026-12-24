@@ -25,6 +25,7 @@ import 'package:lotti/features/time_tunnel/repository/tunnel_around_reader.dart'
 import 'package:lotti/features/time_tunnel/repository/tunnel_check_in_reader.dart';
 import 'package:lotti/logic/event_cover.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/project_event_lookup.dart';
 import 'package:lotti/utils/color.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/time_range_utils.dart';
@@ -127,6 +128,7 @@ class TimeTunnelRepository {
       eventReports,
       projectReports,
       personReports,
+      (:projectByEvent, :firstEvents),
     ) = await (
       _rowsByProject(timeRows),
       _linkedEntries(eventIds),
@@ -138,6 +140,7 @@ class TimeTunnelRepository {
       _latestReports({
         for (final person in people) relationshipAgentIdFor(person.meta.id),
       }),
+      _eventsOfProjects({for (final project in projects) project.meta.id}),
     ).wait;
 
     final taskIds = {
@@ -186,6 +189,7 @@ class TimeTunnelRepository {
             projectReports[project.meta.id],
             projectRows[project.meta.id] ?? const [],
             now,
+            firstEvents[project.meta.id],
           ),
       ],
       people: [
@@ -213,6 +217,7 @@ class TimeTunnelRepository {
             event,
             categoryById[event.meta.categoryId],
             linked[event.meta.id] ?? const [],
+            projectByEvent[event.meta.id],
             projectByTask,
             peopleByEvent[event.meta.id] ?? const [],
             eventReports[event.meta.id],
@@ -222,6 +227,40 @@ class TimeTunnelRepository {
       ],
       checkIns: spoken,
     );
+  }
+
+  /// Which of [projectIds] each event is linked with directly, and when the
+  /// first event of each took place. All of them are read whatever the year, so
+  /// a line begins in the same place before and after an older one is read. An
+  /// event of a project that is not among [projectIds], such as one the user
+  /// may not see right now, is as good as in none.
+  Future<
+    ({Map<String, String> projectByEvent, Map<String, DateTime> firstEvents})
+  >
+  _eventsOfProjects(Set<String> projectIds) async {
+    final links = await _db.typedLinksForTaskIds(
+      projectIds,
+      types: const {'BasicLink'},
+    );
+    final projectByEvent =
+        await projectsOfEvents({
+            for (final link in links) ...[link.fromId, link.toId],
+          }, journalDb: _db)
+          ..removeWhere((_, projectId) => !projectIds.contains(projectId));
+    final firstEvents = <String, DateTime>{};
+    for (final event in await _db.getLiveEntitiesOfTypesByIds(
+      projectByEvent.keys.toSet(),
+      types: const {'JournalEvent'},
+    )) {
+      if (event is! JournalEvent || !eventTookPlace(event)) continue;
+      final at = event.meta.dateFrom;
+      firstEvents.update(
+        projectByEvent[event.meta.id]!,
+        (first) => at.isBefore(first) ? at : first,
+        ifAbsent: () => at,
+      );
+    }
+    return (projectByEvent: projectByEvent, firstEvents: firstEvents);
   }
 
   /// Everything around the event [eventId], from as long ago and as lately as there is
@@ -296,6 +335,7 @@ class TimeTunnelRepository {
     AgentReportEntity? report,
     List<InsightsTimeRowRecord> timeRows,
     DateTime now,
+    DateTime? firstEventAt,
   ) {
     final end = project.data.end;
     return TunnelProjectSource(
@@ -307,6 +347,7 @@ class TimeTunnelRepository {
           category?.icon == CategoryIcon.airplane,
       categoryId: project.meta.categoryId,
       createdAt: project.meta.dateFrom,
+      firstEventAt: firstEventAt,
       endedAt: end?.createdAt,
       completed: end is ProjectCompleted,
       weekSeconds: _weekSeconds(timeRows, now),
@@ -319,6 +360,7 @@ class TimeTunnelRepository {
     JournalEvent event,
     CategoryDefinition? category,
     List<JournalEntity> linked,
+    String? ownProjectId,
     Map<String, String> projectByTask,
     List<String> personIds,
     AgentReportEntity? report,
@@ -333,7 +375,7 @@ class TimeTunnelRepository {
             .where((image) => image.meta.id == event.data.coverArtId)
             .firstOrNull ??
         defaultEventCover(images, linkedAt: photoLinkedAt);
-    String? projectId;
+    var projectId = ownProjectId;
     var media = 0;
     for (final entry in linked) {
       if (entry is JournalAudio || entry is JournalImage) media++;
