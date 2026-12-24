@@ -109,8 +109,8 @@ extension _SkillTextRuns on SkillInferenceRunner {
     );
   }
 
-  /// See [SkillInferenceRunner.writeEventChapter].
-  Future<String> _writeEventChapter({
+  /// See [SkillInferenceRunner.writeEventReport].
+  Future<String> _writeEventReport({
     required ResolvedProfile profile,
     required JournalEvent event,
     required String sources,
@@ -120,19 +120,19 @@ extension _SkillTextRuns on SkillInferenceRunner {
     final highEndModelId = profile.thinkingHighEndModelId;
     final hasHighEnd = highEndProvider != null && highEndModelId != null;
     return _attributedTextCall(
-      skill: eventChapterSkill,
+      skill: eventReportSkill,
       profile: profile,
       provider: hasHighEnd ? highEndProvider : profile.thinkingProvider,
       modelId: hasHighEnd ? highEndModelId : profile.thinkingModelId,
       model: hasHighEnd ? profile.thinkingHighEndModel : profile.thinkingModel,
       source: event,
       taskId: null,
-      userMessage: '${eventChapterSkill.userInstructions}\n\n$sources',
+      userMessage: '${eventReportSkill.userInstructions}\n\n$sources',
       output: output,
       automatic: false,
-      errorCode: 'event_chapter_failed',
-      errorSummary: 'Writing the chapter about an event failed.',
-      subDomain: 'writeEventChapter',
+      errorCode: 'event_report_failed',
+      errorSummary: 'Writing the report on an event failed.',
+      subDomain: 'writeEventReport',
     );
   }
 

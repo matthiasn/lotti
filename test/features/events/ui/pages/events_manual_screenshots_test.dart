@@ -45,18 +45,18 @@ import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
-import 'package:lotti/features/events/state/event_chapters.dart';
+import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
 import 'package:lotti/features/events/state/events_overview_controller.dart';
-import 'package:lotti/features/events/ui/pages/chapter_page.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
+import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
-import 'package:lotti/features/events/ui/widgets/chapter_sentence_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
-import 'package:lotti/features/events/ui/widgets/event_chapters_section.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_section.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_sentence_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
 import 'package:lotti/features/events/ui/widgets/events_overview_view.dart';
 import 'package:lotti/features/journal/state/linked_ai_responses_controller.dart';
@@ -799,10 +799,9 @@ void main() {
       sourceIds: [memo.meta.id, manualSardineCargoCoverImageId],
     ),
   ];
-  final draftId = demoUuid('event-gala-chapter');
-  final firstId = demoUuid('event-gala-first-chapter');
+  final draftId = demoUuid('event-gala-report');
 
-  TaskDocumentVersionEntry chapterText(
+  TaskDocumentVersionEntry eventReportText(
     String documentId,
     int number, {
     required TaskDocumentAuthor author,
@@ -832,10 +831,9 @@ void main() {
     ),
   );
 
-  TaskDocumentEntry chapter(
+  TaskDocumentEntry report(
     TaskDocumentVersionEntry current, {
-    String? title,
-    String? sealed,
+    String? closedWith,
   }) => TaskDocumentEntry(
     meta: Metadata(
       id: current.data.documentId,
@@ -845,31 +843,33 @@ void main() {
       dateTo: DateTime(2026, 7, 16, 21),
     ),
     data: TaskDocumentData(
-      title: title ?? detailEvent.data.title,
+      title: detailEvent.data.title,
       current: current.ref,
-      seal: sealed == null
+      closings: closedWith == null
           ? null
-          : TaskDocumentSeal(
-              versionId: sealed,
-              sealedAt: DateTime(2026, 7, 16, 22, 5),
-            ),
+          : [
+              TaskDocumentClosing(
+                versionId: closedWith,
+                closedAt: DateTime(2026, 7, 16, 22, 5),
+              ),
+            ],
     ),
   );
 
-  /// The gala with its chapters: a draft, or with [sealed] one that was
-  /// sealed and had a word changed since.
-  List<Override> chapterOverrides({
-    bool sealed = false,
-    bool withFirst = false,
+  /// The gala with its report: a draft, with [closed] one that was closed, or with
+  /// [changed] one that had a word changed since.
+  List<Override> eventReportOverrides({
+    bool closed = false,
+    bool changed = false,
     bool none = false,
   }) {
-    final draft = chapterText(
+    final draft = eventReportText(
       draftId,
       1,
       author: TaskDocumentAuthor.agent,
       passages: passages,
     );
-    final edited = chapterText(
+    final edited = eventReportText(
       draftId,
       2,
       author: TaskDocumentAuthor.user,
@@ -881,26 +881,13 @@ void main() {
       ],
       text: draft.data.markdown.replaceFirst('37', '36'),
     );
-    final first = chapterText(
-      firstId,
-      1,
-      author: TaskDocumentAuthor.user,
-      text: _t(
-        'The ribbon is up, the sardines are on their way and I am more '
-            'nervous than the penguins.',
-        'Das Band hängt, die Sardinen sind unterwegs, und ich bin nervöser '
-            'als die Pinguine.',
-      ),
-    );
-    final versions = sealed ? [edited, draft] : [draft];
+    final versions = changed ? [edited, draft] : [draft];
     final documents = [
-      if (withFirst)
-        chapter(
-          first,
-          title: _t('The evening before', 'Der Abend davor'),
-          sealed: first.id,
+      if (!none)
+        report(
+          versions.first,
+          closedWith: closed || changed ? draft.id : null,
         ),
-      if (!none) chapter(versions.first, sealed: sealed ? draft.id : null),
     ];
     return [
       ...detailOverrides(linked: [...detailLinkedEntries, memo]),
@@ -917,7 +904,7 @@ void main() {
           taskId: _detailEventId,
           documentId: document.id,
         )).overrideWith(
-          (ref) async => document.id == firstId ? first : versions.first,
+          (ref) async => versions.first,
         ),
         taskDocumentVersionsProvider((
           taskId: _detailEventId,
@@ -1275,8 +1262,8 @@ void main() {
       });
 
       for (final (name, overrides) in [
-        ('offer', () => chapterOverrides(none: true)),
-        ('chapters', () => chapterOverrides(withFirst: true)),
+        ('offer', () => eventReportOverrides(none: true)),
+        ('report', () => eventReportOverrides(closed: true)),
       ]) {
         pinnedTestWidgets('$viewport event $name — $theme', (tester) async {
           await pumpSurface(
@@ -1286,7 +1273,7 @@ void main() {
             home: EventDetailPage(eventId: _detailEventId),
             overrides: overrides(),
           );
-          expect(find.byType(EventChaptersSection), findsOneWidget);
+          expect(find.byType(EventReportSection), findsOneWidget);
           await captureScreenshot(
             tester,
             'events_${name}_${viewport}_$theme',
@@ -1295,46 +1282,54 @@ void main() {
         });
       }
 
-      Future<void> openChapter(WidgetTester tester, {bool sealed = false}) =>
-          pumpSurface(
-            tester,
-            device: device,
-            brightness: brightness,
-            home: ChapterPage(eventId: _detailEventId, documentId: draftId),
-            overrides: chapterOverrides(sealed: sealed),
-          );
+      Future<void> openReport(
+        WidgetTester tester, {
+        bool closed = false,
+        bool changed = false,
+      }) => pumpSurface(
+        tester,
+        device: device,
+        brightness: brightness,
+        home: EventReportPage(eventId: _detailEventId, documentId: draftId),
+        overrides: eventReportOverrides(closed: closed, changed: changed),
+      );
 
-      for (final (name, sealed, open) in <(String, bool, Finder?)>[
-        ('draft', false, null),
-        ('seal', false, find.byKey(ChapterPage.sealKey)),
-        ('sealed', true, null),
-        ('history', true, find.byKey(TaskDocumentPageKeys.history)),
+      for (final (name, open) in <(String, Finder?)>[
+        ('draft', null),
+        ('closing', find.byKey(EventReportPage.closeKey)),
+        ('closed', null),
+        ('changed', null),
+        ('history', find.byKey(TaskDocumentPageKeys.history)),
       ]) {
-        pinnedTestWidgets('$viewport chapter $name — $theme', (tester) async {
-          await openChapter(tester, sealed: sealed);
+        pinnedTestWidgets('$viewport report $name — $theme', (tester) async {
+          await openReport(
+            tester,
+            closed: name == 'closed',
+            changed: name == 'changed' || name == 'history',
+          );
           if (open != null) {
             await tester.tap(open);
             await settleFrames(tester, 12);
           }
-          expect(find.byType(ChapterPage), findsOneWidget);
+          expect(find.byType(EventReportPage), findsOneWidget);
           await captureScreenshot(
             tester,
-            'events_chapter_${name}_${viewport}_$theme',
+            'events_report_${name}_${viewport}_$theme',
             subdir: _subdir,
           );
         });
       }
 
-      pinnedTestWidgets('$viewport chapter sentence — $theme', (tester) async {
-        await openChapter(tester);
+      pinnedTestWidgets('$viewport report sentence — $theme', (tester) async {
+        await openReport(tester);
         await tester.tapOnText(
           find.textRange.ofSubstring(passages[2].text.substring(0, 20)),
         );
         await settleFrames(tester, 12);
-        expect(find.byType(ChapterSentence), findsOneWidget);
+        expect(find.byType(EventReportSentence), findsOneWidget);
         await captureScreenshot(
           tester,
-          'events_chapter_sentence_${viewport}_$theme',
+          'events_report_sentence_${viewport}_$theme',
           subdir: _subdir,
         );
       });

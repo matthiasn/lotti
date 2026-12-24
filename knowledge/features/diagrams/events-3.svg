@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 680" width="412" height="680" role="img" aria-labelledby="events-3-title events-3-desc" data-source-hash="9cfee003e2fc46dc">
-<title id="events-3-title">Chapters</title>
-<desc id="events-3-desc">State machine covering Draft, Sealed, Changed.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 536" width="704" height="536" role="img" aria-labelledby="events-3-title events-3-desc" data-source-hash="0e59ee595f945a14">
+<title id="events-3-title">The report</title>
+<desc id="events-3-desc">State machine covering Draft, Closed, Changed.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,26 +83,28 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="412" height="680" rx="10"/>
-<path class="edge" d="M349,40 L349,164" marker-end="url(#ah)"/>
-<path class="edge" d="M313,177.3 L301.7,177.3 Q295,177.3 295,184 L295,184 Q295,190.7 301.7,190.7 L313,190.7" marker-end="url(#ah)"/>
-<path class="edge" d="M337,204 L337,216 Q337,224 329,224 L272,224 Q264,224 264,232 L264,328" marker-end="url(#ah)"/>
-<path class="edge" d="M250,368 L250,380 Q250,388 242,388 L152,388 Q144,388 144,396 L144,476" marker-end="url(#ah)"/>
-<path class="edge" d="M96,489.3 L84.7,489.3 Q78,489.3 78,496 L78,496 Q78,502.7 84.7,502.7 L96,502.7" marker-end="url(#ah)"/>
-<path class="edge" d="M361,204 L361,606 Q361,614 353,614 L162,614 Q154,614 154,622 L154,634" marker-end="url(#ah)"/>
-<path class="edge" d="M278,368 L278,592 Q278,600 270,600 L157,600 Q149,600 149,608 L149,634" marker-end="url(#ah)"/>
-<path class="edge" d="M144,516 L144,634" marker-end="url(#ah)"/>
-<rect class="mask" x="187" y="84" width="156" height="36" rx="3"/><text class="label" x="265" y="97.2" text-anchor="middle">Write a chapter, or Write</text><text class="label" x="265" y="113.2" text-anchor="middle">it yourself</text>
-<rect class="mask" x="153" y="166" width="136" height="36" rx="3"/><text class="label" x="221" y="179.2" text-anchor="middle">edited, or later</text><text class="label" x="221" y="195.2" text-anchor="middle">recordings worked in</text>
-<rect class="mask" x="114" y="248" width="144" height="36" rx="3"/><text class="label" x="186" y="261.2" text-anchor="middle">right and complete, by</text><text class="label" x="186" y="277.2" text-anchor="middle">the user</text>
-<rect class="mask" x="90" y="412" width="48" height="20" rx="3"/><text class="label" x="114" y="425.2" text-anchor="middle">edited</text>
-<rect class="mask" x="24" y="486" width="48" height="20" rx="3"/><text class="label" x="48" y="499.2" text-anchor="middle">edited</text>
-<rect class="mask" x="299" y="412" width="56" height="20" rx="3"/><text class="label" x="327" y="425.2" text-anchor="middle">deleted</text>
-<rect class="mask" x="216" y="486" width="56" height="20" rx="3"/><text class="label" x="244" y="499.2" text-anchor="middle">deleted</text>
-<rect class="mask" x="82" y="560" width="56" height="20" rx="3"/><text class="label" x="110" y="573.2" text-anchor="middle">deleted</text>
-<circle class="dot" cx="349" cy="32" r="7"/>
-<rect class="node" x="313" y="164" width="72" height="40" rx="6"/><text class="name" x="349" y="187.8" text-anchor="middle">Draft</text>
-<rect class="node" x="222" y="328" width="84" height="40" rx="6"/><text class="name" x="264" y="351.8" text-anchor="middle">Sealed</text>
-<rect class="node" x="96" y="476" width="96" height="40" rx="6"/><text class="name" x="144" y="499.8" text-anchor="middle">Changed</text>
-<circle class="ring" cx="149" cy="644" r="9"/><circle class="dot" cx="149" cy="644" r="5"/>
+<rect class="bg" x="0" y="0" width="704" height="536" rx="10"/>
+<path class="edge" d="M220,40 L220,164" marker-end="url(#ah)"/>
+<path class="edge" d="M184,177.3 L172.7,177.3 Q166,177.3 166,184 L166,184 Q166,190.7 172.7,190.7 L184,190.7" marker-end="url(#ah)"/>
+<path class="edge" d="M232,204 L232,216 Q232,224 240,224 L307,224 Q315,224 315,232 L315,312 Q315,320 323,320 L429,320 Q437,320 437,328 L437,344" marker-end="url(#ah)"/>
+<path class="edge" d="M458,344 L458,323 Q458,320 461,320 L461,320 Q464,320 464,317 L464,204" marker-end="url(#ah)"/>
+<path class="edge" d="M440,177.3 L428.7,177.3 Q422,177.3 422,184 L422,184 Q422,190.7 428.7,190.7 L440,190.7" marker-end="url(#ah)"/>
+<path class="edge" d="M488,204 L488,219.5 Q488,224 483.5,224 L483.5,224 Q479,224 479,228.5 L479,344" marker-end="url(#ah)"/>
+<path class="edge" d="M208,204 L208,216 Q208,224 200,224 L156,224 Q148,224 148,232 L148,460 Q148,468 156,468 L445,468 Q453,468 453,476 L453,492" marker-end="url(#ah)"/>
+<path class="edge" d="M458,384 L458,492" marker-end="url(#ah)"/>
+<path class="edge" d="M512,204 L512,216 Q512,224 520,224 L606,224 Q614,224 614,232 L614,460 Q614,468 606,468 L471,468 Q463,468 463,476 L463,492" marker-end="url(#ah)"/>
+<rect class="mask" x="54" y="84" width="160" height="36" rx="3"/><text class="label" x="134" y="97.2" text-anchor="middle">Write the report, or Write</text><text class="label" x="134" y="113.2" text-anchor="middle">it yourself</text>
+<rect class="mask" x="24" y="166" width="136" height="36" rx="3"/><text class="label" x="92" y="179.2" text-anchor="middle">edited, or later</text><text class="label" x="92" y="195.2" text-anchor="middle">recordings worked in</text>
+<rect class="mask" x="169" y="264" width="140" height="20" rx="3"/><text class="label" x="239" y="277.2" text-anchor="middle">confirmed by the user</text>
+<rect class="mask" x="330" y="248" width="128" height="52" rx="3"/><text class="label" x="394" y="261.2" text-anchor="middle">edited, or later</text><text class="label" x="394" y="277.2" text-anchor="middle">recordings added on</text><text class="label" x="394" y="293.2" text-anchor="middle">request</text>
+<rect class="mask" x="280" y="166" width="136" height="36" rx="3"/><text class="label" x="348" y="179.2" text-anchor="middle">edited, or later</text><text class="label" x="348" y="195.2" text-anchor="middle">recordings worked in</text>
+<rect class="mask" x="486" y="264" width="108" height="20" rx="3"/><text class="label" x="540" y="277.2" text-anchor="middle">confirmed again</text>
+<rect class="mask" x="86" y="354" width="56" height="20" rx="3"/><text class="label" x="114" y="367.2" text-anchor="middle">deleted</text>
+<rect class="mask" x="396" y="428" width="56" height="20" rx="3"/><text class="label" x="424" y="441.2" text-anchor="middle">deleted</text>
+<rect class="mask" x="621" y="354" width="56" height="20" rx="3"/><text class="label" x="649" y="367.2" text-anchor="middle">deleted</text>
+<circle class="dot" cx="220" cy="32" r="7"/>
+<rect class="node" x="184" y="164" width="72" height="40" rx="6"/><text class="name" x="220" y="187.8" text-anchor="middle">Draft</text>
+<rect class="node" x="416" y="344" width="84" height="40" rx="6"/><text class="name" x="458" y="367.8" text-anchor="middle">Closed</text>
+<rect class="node" x="440" y="164" width="96" height="40" rx="6"/><text class="name" x="488" y="187.8" text-anchor="middle">Changed</text>
+<circle class="ring" cx="458" cy="502" r="9"/><circle class="dot" cx="458" cy="502" r="5"/>
 </svg>

@@ -8,7 +8,8 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
-import 'package:lotti/features/time_tunnel/repository/tunnel_story_reader.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/repository/tunnel_around_reader.dart';
 
 import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/entity_factories.dart';
@@ -40,7 +41,7 @@ void main() {
 
   final bench = RealJournalPersistence();
   var links = 0;
-  late TunnelStoryReader reader;
+  late TunnelAroundReader reader;
 
   Future<void> save(JournalEntity entity, {String? under}) async {
     await bench.journalDb.updateJournalEntity(entity);
@@ -57,26 +58,37 @@ void main() {
     );
   }
 
-  /// A chapter that shows [text], sealed at [sealedAt] or still a draft.
-  Future<void> chapter(
+  /// A report that shows [text], closed at [closedAt] or still a draft.
+  Future<void> saveReport(
     String id,
     String text, {
-    DateTime? sealedAt,
+    DateTime? closedAt,
     String title = 'Launch day',
+    bool isChanged = false,
+    int createdSecond = 0,
   }) async {
     final version = '$id-v1';
     await save(
       taskDocumentVersionEntry(id: version, documentId: id, markdown: text),
     );
+    final report = taskDocumentEntry(
+      id: id,
+      title: title,
+      clock: const {'a': 1},
+      current: isChanged
+          ? taskDocumentRef(2, id: '$id-v2')
+          : taskDocumentRef(1, id: version),
+      closings: closedAt == null
+          ? null
+          : [TaskDocumentClosing(versionId: version, closedAt: closedAt)],
+    );
     await save(
-      taskDocumentEntry(
-        id: id,
-        title: title,
-        clock: const {'a': 1},
-        current: taskDocumentRef(1, id: version),
-        seal: sealedAt == null
-            ? null
-            : TaskDocumentSeal(versionId: version, sealedAt: sealedAt),
+      report.copyWith(
+        meta: report.meta.copyWith(
+          createdAt: report.meta.createdAt.add(
+            Duration(seconds: createdSecond),
+          ),
+        ),
       ),
       under: _event,
     );
@@ -84,7 +96,7 @@ void main() {
 
   setUp(() async {
     await bench.setUp();
-    reader = TunnelStoryReader(
+    reader = TunnelAroundReader(
       db: bench.journalDb,
       photoOnDevice: (image) => '/on/device/${image.data.imageFile}',
     );
@@ -107,8 +119,8 @@ void main() {
     expect(await reader.read('elsewhere'), isNull);
   });
 
-  test('holds what led up to it, what came since, and each sealed chapter at '
-      'the date it was sealed', () async {
+  test('holds what led up to it, what came since, and its report at the '
+      'date it was closed', () async {
     final before = DateTime(2026, 4, 2, 20);
     final after = DateTime(2028, 5, 13, 21);
     final taken = DateTime(2026, 5, 13, 10, 30);
@@ -131,37 +143,32 @@ void main() {
       TestImageFactory.create(id: 'photo', dateFrom: taken),
       under: _event,
     );
-    await chapter('first', 'We lined up.', sealedAt: DateTime(2026, 5, 14, 22));
-    await chapter(
-      'later',
-      'It meant more than I knew.',
-      sealedAt: DateTime(2028, 5, 14, 8),
-      title: 'Two years on',
+    await saveReport(
+      'report',
+      'We lined up.',
+      closedAt: DateTime(2026, 5, 14, 22),
     );
-    await chapter('draft', 'Not finished.');
 
-    final story = (await reader.read(_event))!;
-    expect(story.eventId, _event);
-    expect(story.title, 'Launch day');
-    final byId = {for (final it in story.sources) it.id: it};
+    final around = (await reader.read(_event))!;
+    expect(around.eventId, _event);
+    expect(around.title, 'Launch day');
+    final byId = {for (final it in around.sources) it.id: it};
     expect(
-      {for (final it in story.sources) it.id: it.at},
+      {for (final it in around.sources) it.id: it.at},
       {
         'plan': before,
         'memo': after,
         'photo': taken,
-        'first': DateTime(2026, 5, 14, 22),
-        'later': DateTime(2028, 5, 14, 8),
+        'report': DateTime(2026, 5, 14, 22),
       },
     );
     expect(
-      {for (final it in story.sources) it.id: it.checkIn.kind},
+      {for (final it in around.sources) it.id: it.checkIn.kind},
       {
         'plan': TunnelCheckInKind.note,
         'memo': TunnelCheckInKind.recording,
         'photo': TunnelCheckInKind.photo,
-        'first': TunnelCheckInKind.chapter,
-        'later': TunnelCheckInKind.chapter,
+        'report': TunnelCheckInKind.report,
       },
     );
     expect(byId['plan']!.checkIn.ownWords, 'Pack the good fish.');
@@ -169,13 +176,12 @@ void main() {
     expect(byId['memo']!.checkIn.summary, 'Still hearing it.');
     expect(byId['memo']!.checkIn.recording?.meta.id, 'memo');
     expect(byId['photo']!.photoPath, startsWith('/on/device/'));
-    // A chapter with the title of its event is not named twice.
-    expect(byId['first']!.checkIn.summary, isNull);
-    expect(byId['first']!.checkIn.ownWords, 'We lined up.');
-    expect(byId['first']!.checkIn.path, '/events/$_event/chapters/first');
-    expect(byId['later']!.checkIn.summary, 'Two years on');
+    // A report with the title of its event is not named twice.
+    expect(byId['report']!.checkIn.summary, isNull);
+    expect(byId['report']!.checkIn.ownWords, 'We lined up.');
+    expect(byId['report']!.checkIn.path, '/events/$_event/report/report');
     // Nothing here can be marked: the event is what counts.
-    expect(story.sources.any((it) => it.checkIn.canMark), isFalse);
+    expect(around.sources.any((it) => it.checkIn.canMark), isFalse);
   });
 
   test('says nothing of what is private while that is hidden', () async {
@@ -197,19 +203,43 @@ void main() {
     expect(await ids(), {'open', 'secret'});
   });
 
-  test('chapters come newest seal first, drafts and empty ones not at '
-      'all', () async {
-    await chapter('old', 'Then.', sealedAt: DateTime(2026, 5, 14));
-    await chapter('new', 'Now.', sealedAt: DateTime(2027, 5, 14));
-    await chapter('blank', ' ', sealedAt: DateTime(2027, 6));
-    await chapter('draft', 'Not finished.');
-    final chapters = await readTunnelChapters(
+  test('the report is the text the user confirmed, by its own title, and none '
+      'while it is a draft or empty', () async {
+    Future<TunnelReport?> read() async => (await readTunnelReports(
       bench.journalDb,
       await bench.journalDb.getBulkLinkedEntities({_event}),
+    ))[_event];
+    await saveReport('draft', 'Not finished.');
+    expect(await read(), isNull);
+
+    await saveReport(
+      'report',
+      'We lined up.',
+      closedAt: DateTime(2026, 5, 14),
+      title: 'The countdown',
+      isChanged: true,
     );
+    expect((await read())!.text, 'We lined up.');
     expect(
-      [for (final it in chapters[_event]!) (it.document.meta.id, it.text)],
-      [('new', 'Now.'), ('old', 'Then.')],
+      (await reader.read(_event))!.sources.single.checkIn.summary,
+      'The countdown',
     );
+
+    // Two for a moment, as after a deletion on another device.
+    await saveReport(
+      'newer',
+      'We lined up again.',
+      closedAt: DateTime(2026, 5, 13),
+      createdSecond: 9,
+    );
+    expect((await read())!.document.meta.id, 'newer');
+
+    await saveReport(
+      'blank',
+      ' ',
+      closedAt: DateTime(2026, 6),
+      createdSecond: 20,
+    );
+    expect(await read(), isNull);
   });
 }

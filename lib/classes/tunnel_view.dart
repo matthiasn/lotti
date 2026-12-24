@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 
-/// What the time tunnel can be narrowed to. A story is that of one event: the way
-/// to it, the event, and what was said and written about it since.
-enum TunnelFilterKind { person, project, category, story }
+/// What the time tunnel can be narrowed to. For an event it is everything around
+/// it: the way there, the event, and what was said and written about it since.
+enum TunnelFilterKind { person, project, category, event }
 
 /// Narrows the time tunnel to one person, one project or trip, one category, or
-/// the story of one event.
+/// one event.
 @immutable
 class TunnelFilter {
   const new(this.kind, this.id);

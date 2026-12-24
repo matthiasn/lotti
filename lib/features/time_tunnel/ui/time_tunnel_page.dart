@@ -193,7 +193,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   /// Whether the view asked for is still to be gone to, once its year is there.
   bool _arrives = true;
 
-  /// Goes to where the view starts: the event whose story it is, the last day of
+  /// Goes to where the view starts: the event it is around, the last day of
   /// its month, the last week something came of a project or a category, and now
   /// for a person and for the whole of it.
   ///
@@ -222,7 +222,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     final (:filter, :month) = view;
     final year = _scene!.year;
     final moments = _scene!.moments;
-    if (filter?.kind == TunnelFilterKind.story) {
+    if (filter?.kind == TunnelFilterKind.event) {
       return moments.where((it) => it.moment.id == filter!.id).firstOrNull?.tau;
     } else if (month != null) {
       final end = year.weeksBack(DateTime(month.year, month.month + 1, 0, 12));

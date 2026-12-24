@@ -9,7 +9,7 @@ IconData tunnelFilterIcon(TunnelFilterKind kind) => switch (kind) {
   TunnelFilterKind.person => LottiIcons.person,
   TunnelFilterKind.project => LottiIcons.folder,
   TunnelFilterKind.category => LottiIcons.category,
-  TunnelFilterKind.story => LottiIcons.book,
+  TunnelFilterKind.event => LottiIcons.calendar,
 };
 
 /// One step on the way to what the tunnel shows.
@@ -46,7 +46,7 @@ class TunnelTrail extends StatelessWidget {
         ? messages.timeTunnelThatWeek
         : switch (filter.kind) {
             TunnelFilterKind.person => messages.timeTunnelWith(name),
-            TunnelFilterKind.story => messages.timeTunnelStoryOf(name),
+            TunnelFilterKind.event => messages.timeTunnelAround(name),
             _ => name,
           };
     final next = withWeek

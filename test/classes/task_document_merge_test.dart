@@ -378,29 +378,35 @@ void main() {
       },
     );
 
-    test('a seal stays with the version it was given to: over none, and the '
-        'earlier of two, whatever was edited later', () {
-      TaskDocumentSeal at(int second, String id) => TaskDocumentSeal(
+    test('every closing of either side stays, in the order they were made, and '
+        'of two for one version the earlier', () {
+      TaskDocumentClosing at(int second, String id) => TaskDocumentClosing(
         versionId: id,
-        sealedAt: taskDocFixtureEpoch.add(Duration(seconds: second)),
+        closedAt: taskDocFixtureEpoch.add(Duration(seconds: second)),
       );
       for (final (one, other, kept) in [
-        (at(3, 'v1'), null, at(3, 'v1')),
-        (at(3, 'v1'), at(5, 'v2'), at(3, 'v1')),
-        (at(3, 'v2'), at(3, 'v1'), at(3, 'v1')),
+        ([at(3, 'v1')], null, [at(3, 'v1')]),
+        ([at(5, 'v2')], [at(3, 'v1')], [at(3, 'v1'), at(5, 'v2')]),
+        ([at(3, 'v2')], [at(3, 'v1')], [at(3, 'v1'), at(3, 'v2')]),
+        (
+          [at(3, 'v1'), at(9, 'v3')],
+          [at(4, 'v1'), at(5, 'v2')],
+          [at(3, 'v1'), at(5, 'v2'), at(9, 'v3')],
+        ),
       ]) {
-        final a = taskDocumentEntry(clock: {'a': 1}, seal: one);
+        final a = taskDocumentEntry(clock: {'a': 1}, closings: one);
         final b = taskDocumentEntry(
           clock: {'b': 1},
           current: taskDocumentRef(2),
           editedSecond: 60,
-          seal: other,
+          closings: other,
         );
         for (final merged in [
           mergeConcurrentTaskDocumentVersions(a, b),
           mergeConcurrentTaskDocumentVersions(b, a),
         ]) {
-          expect(merged.data.seal, kept);
+          expect(merged.data.closings, kept);
+          expect(merged.data.closing, kept.last);
           expect(merged.data.current?.number, 2);
         }
       }
@@ -483,14 +489,17 @@ void main() {
               ? null
               : taskDocumentRef(1 + seed % 3, id: 'v${seed % 6}'),
           editedSecond: seed % 2,
-          seal: seed % 3 == 0
+          closings: seed % 3 == 0
               ? null
-              : TaskDocumentSeal(
-                  versionId: 'v${seed % 6}',
-                  sealedAt: taskDocFixtureEpoch.add(
-                    Duration(seconds: seed ~/ 4 % 3),
-                  ),
-                ),
+              : [
+                  for (final (order, id) in [seed % 6, 6 + seed % 2].indexed)
+                    TaskDocumentClosing(
+                      versionId: 'v$id',
+                      closedAt: taskDocFixtureEpoch.add(
+                        Duration(seconds: seed ~/ 4 % 3 + order),
+                      ),
+                    ),
+                ],
         );
         final a = version(first, 'a');
         final b = version(second, 'b');

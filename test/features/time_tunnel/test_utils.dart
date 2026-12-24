@@ -612,9 +612,9 @@ JournalAudio penguinRecording(
   entryText: EntryText(plainText: words),
 ) as JournalAudio;
 
-/// What there is about the launch of the penguin year: a plan on the way to it, a
-/// chapter sealed the day after, a recording and another chapter months later.
-TunnelStory penguinStory() {
+/// What there is about the launch of the penguin year: a plan on the way to it, its
+/// report the day after, and a recording months later.
+TunnelAround penguinAround() {
   TunnelCheckInSource told(
     TunnelCheckInKind kind,
     String id,
@@ -647,8 +647,8 @@ TunnelStory penguinStory() {
         'Pack the good fish, and a flag for Pebble.',
       ),
       told(
-        TunnelCheckInKind.chapter,
-        'chapter-1',
+        TunnelCheckInKind.report,
+        'report',
         _d(2026, 5, 14, 21),
         'We lined up on the ice pad at nine, all 37 of us. Nobody waddled.',
       ),
@@ -658,13 +658,6 @@ TunnelStory penguinStory() {
         _d(2026, 11, 13, 21),
         years,
         recording: penguinRecording('memo', _d(2026, 11, 13, 21), years),
-      ),
-      told(
-        TunnelCheckInKind.chapter,
-        'chapter-2',
-        _d(2026, 11, 15, 21),
-        'It was the day we became a crew. I only see that now.',
-        summary: 'Half a year on',
       ),
     ],
   );

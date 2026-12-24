@@ -1022,7 +1022,7 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
       });
     });
 
-    group('writeEventChapter', () {
+    group('writeEventReport', () {
       final event = testRehearsalEvent;
 
       test("reads the sources with the profile's high-end model, or its "
@@ -1038,7 +1038,7 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
           (plain, plain.thinkingModelId, plain.thinkingProvider),
         ]) {
           expect(
-            await runner.writeEventChapter(
+            await runner.writeEventReport(
               profile: profile,
               event: event,
               sources: '<source number="1">We rowed.</source>',
@@ -1062,7 +1062,7 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
           expect(captured.sublist(1), [
             model,
             provider,
-            eventChapterSkill.systemInstructions,
+            eventReportSkill.systemInstructions,
           ]);
         }
 
@@ -1073,7 +1073,7 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
                 as AiAttributionStart;
         expect(start.intendedOutputs, [output]);
         expect(start.taskId, isNull);
-        expect(start.trigger.skillId, eventChapterSkillId);
+        expect(start.trigger.skillId, eventReportSkillId);
         expect(start.trigger.type, isNot(AiTriggerType.automatic));
         expect(start.initiator.type, isNot(AiActorType.automation));
       });

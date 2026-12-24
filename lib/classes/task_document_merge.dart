@@ -52,9 +52,9 @@ int compareTaskDocumentVersionRefs(
 ///   written after the version it describes without moving the row's edit
 ///   instant, so it neither outranks a rename made meanwhile on another
 ///   device nor is dropped by one.
-/// - Of two seals ([TaskDocumentData.seal]) the earlier one stays, ties by the
-///   version's id, and one is kept over none: the user sealed that version,
-///   whatever the row shows by now.
+/// - Every closing ([TaskDocumentData.closings]) of either side stays, in the
+///   order of their times. Of two for one version the earlier one does: it was
+///   confirmed then.
 /// - A deletion on either side survives, at the earlier time: deleting is
 ///   the user's explicit act, and the versions remain as rows.
 /// - The clock is the join of both.
@@ -88,7 +88,7 @@ TaskDocumentEntry mergeConcurrentTaskDocumentVersions(
     data: later.data.copyWith(
       current: current,
       description: description,
-      seal: _earlierSeal(a.data.seal, b.data.seal),
+      closings: _allClosings(a.data.closings, b.data.closings),
     ),
   );
 }
@@ -143,19 +143,31 @@ TaskDocumentDescription? _laterDescription(
   return sortedJsonEncode(a).compareTo(sortedJsonEncode(b)) >= 0 ? a : b;
 }
 
-/// The seal of the two that was given first, and either over none.
-TaskDocumentSeal? _earlierSeal(TaskDocumentSeal? a, TaskDocumentSeal? b) {
+/// The closings of both sides, one for each version, ordered by their time and
+/// then by the version.
+List<TaskDocumentClosing>? _allClosings(
+  List<TaskDocumentClosing>? a,
+  List<TaskDocumentClosing>? b,
+) {
   if (a == null || b == null) return a ?? b;
-  final byTime = a.sealedAt.compareTo(b.sealedAt);
-  final order = byTime != 0 ? byTime : a.versionId.compareTo(b.versionId);
-  return order <= 0 ? a : b;
+  final byVersion = <String, TaskDocumentClosing>{};
+  for (final closing in [...a, ...b]) {
+    final other = byVersion[closing.versionId];
+    if (other == null || closing.closedAt.isBefore(other.closedAt)) {
+      byVersion[closing.versionId] = closing;
+    }
+  }
+  return byVersion.values.toList()..sort((a, b) {
+    final byTime = a.closedAt.compareTo(b.closedAt);
+    return byTime != 0 ? byTime : a.versionId.compareTo(b.versionId);
+  });
 }
 
 /// Leaves out what [mergeConcurrentTaskDocumentVersions] joins separately.
 String _documentContentKey(TaskDocumentEntry e) => concurrentContentKey(
   e,
   metaFields: const {'vectorClock', 'deletedAt'},
-  dataFields: const {'current', 'description', 'seal'},
+  dataFields: const {'current', 'description', 'closings'},
 );
 
 String _versionContentKey(TaskDocumentVersionEntry e) =>

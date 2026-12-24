@@ -44,6 +44,7 @@ class TaskDocumentVersionLine extends StatelessWidget {
     final messages = context.messages;
     final ink = tokens.colors.text.mediumEmphasis;
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         DsPill(
           key: TaskDocumentVersionLineKeys.tag,

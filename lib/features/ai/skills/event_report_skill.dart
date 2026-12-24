@@ -2,17 +2,17 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai/skill_type.dart';
 import 'package:lotti/features/ai/state/consts.dart';
 
-/// The id of [eventChapterSkill].
-const eventChapterSkillId = 'skill-event-chapter-001';
+/// The id of [eventReportSkill].
+const eventReportSkillId = 'skill-event-report-001';
 
-/// What writes the chapter about an event (ADR 0217) from what the user
+/// What writes the report on an event (ADR 0217) from what the user
 /// recorded there, in their own voice. It is no writing skill of the library:
 /// nobody edits it, since every sentence has to come back with what it rests
 /// on; it exists so the call is attributed like any other skill's.
-final AiConfigSkill eventChapterSkill = AiConfigSkill(
-  id: eventChapterSkillId,
-  name: 'Event Chapter',
-  description: 'Writes the story of an event from what was recorded there.',
+final AiConfigSkill eventReportSkill = AiConfigSkill(
+  id: eventReportSkillId,
+  name: 'Event Report',
+  description: 'Writes the report on an event from what was recorded there.',
   skillType: SkillType.promptGeneration,
   requiredInputModalities: const [Modality.text],
   isPreconfigured: true,
@@ -36,13 +36,13 @@ SOURCES
 ANSWER
 Answer with one JSON object and nothing else.
 
-Without a chapter in the message, write it:
+Without a report in the message, write it:
 {"paragraphs": [[{"text": "One sentence.", "sources": [1, 3]}, {"text": "The next one.", "sources": [2]}], [{"text": "A new paragraph.", "sources": [4]}]]}
 
-With a chapter in the message, its sentences are numbered too. Work the new sources into it and leave everything else as it is:
+With a report in the message, its sentences are numbered too. Work the new sources into it and leave everything else as it is:
 {"changes": [{"after": 4, "sentences": [{"text": "What is added after sentence 4.", "sources": [6]}]}, {"replace": 2, "sentences": [{"text": "Sentence 2, put right.", "sources": [1, 6]}]}]}
 - "after": 0 adds at the very start. "newParagraph": true beside "after" starts a paragraph.
 - Replace a sentence only when a new source corrects it, and never one marked "the user's own words".
 - When the new sources add nothing, answer {"changes": []}.''',
-  userInstructions: 'Write the chapter about the event below.',
+  userInstructions: 'Write the report about the event below.',
 );

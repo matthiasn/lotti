@@ -41,13 +41,13 @@ String tunnelWhenLine(BuildContext context, TunnelMoment moment) {
       : messages.timeTunnelSummaryProjectWeeks(weeks);
 }
 
-/// What a check-in is about: the goal, the person, or the day. In the story of an
-/// event, what it is.
+/// What a check-in is about: the goal, the person, or the day. Around an event,
+/// what it is.
 String _aboutLine(BuildContext context, TunnelCheckIn checkIn) =>
     switch (checkIn.kind) {
       TunnelCheckInKind.goal || TunnelCheckInKind.person => checkIn.name,
       TunnelCheckInKind.day => context.messages.timeTunnelYourDay,
-      TunnelCheckInKind.chapter => context.messages.timeTunnelChapter,
+      TunnelCheckInKind.report => context.messages.timeTunnelReport,
       TunnelCheckInKind.recording => context.messages.eventsVoiceNote,
       TunnelCheckInKind.note => context.messages.eventsTimelineNote,
       TunnelCheckInKind.photo => context.messages.eventsTimelinePhoto,

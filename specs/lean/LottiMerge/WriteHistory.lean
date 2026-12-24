@@ -80,10 +80,10 @@ theorem succeeds_of_rle {a b : Row N} (h : RLe a b) : Succeeds a b := by
   have hk := congrArg Row.key h
   have hc := congrArg Row.clock h
   have hcur := congrArg Row.current h
-  have hseal := congrArg Row.sealedAs h
+  have hclosed := congrArg Row.closedAs h
   have hdel := congrArg Row.deletedAt h
-  simp only [merge] at hk hc hcur hseal hdel
-  refine ⟨fun n => ?_, fun hlt => ?_, hcur, hseal, hdel⟩
+  simp only [merge] at hk hc hcur hclosed hdel
+  refine ⟨fun n => ?_, fun hlt => ?_, hcur, hclosed, hdel⟩
   · have := congrFun hc n
     simp only [join] at this
     rw [← this, rank_optMax]
@@ -103,8 +103,8 @@ structure WriteFrom (r x : Row N) (h : N) (c : Nat) : Prop where
   /-- Stamped no earlier than what it edits: the clamp on `editInstant`. -/
   key : ¬KeyLt x.key r.key
   current : optMax r.current x.current = x.current
-  /-- A sealed chapter keeps its seal through every later write. -/
-  sealed : optMin r.sealedAs x.sealedAs = x.sealedAs
+  /-- A report keeps every closing through every later write. -/
+  closed : earliest r.closedAs x.closedAs = x.closedAs
   deleted : optMin r.deletedAt x.deletedAt = x.deletedAt
 
 /-- A first version, written by host `h` with counter `c`. -/
@@ -261,7 +261,7 @@ theorem write_rle {r x : Row N} {h : N} {c : Nat} (hw : WriteFrom r x h c)
   obtain ⟨k, cur, sl, del, cl⟩ := x
   unfold RLe merge
   simp only [Row.mk.injEq]
-  refine ⟨keyMax_of_not_lt hw.key, hw.current, hw.sealed, hw.deleted, funext fun n => ?_⟩
+  refine ⟨keyMax_of_not_lt hw.key, hw.current, hw.closed, hw.deleted, funext fun n => ?_⟩
   simp only [join]
   by_cases hn : n = h
   · subst hn

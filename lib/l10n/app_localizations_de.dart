@@ -6726,6 +6726,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get documentHistoryClosed => 'Abgeschlossen';
+
+  @override
   String documentHistoryConfirmed(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6781,9 +6784,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String documentHistoryRestored(int number) {
     return 'Zurück zu v$number';
   }
-
-  @override
-  String get documentHistorySealed => 'Besiegelt';
 
   @override
   String get documentHistoryUnchanged => 'Keine Änderungen';
@@ -7196,71 +7196,91 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schreibt mit eingebauter KI eine Zusammenfassung aus den Fotos und Notizen des Ereignisses.';
 
   @override
-  String get eventChaptersAdd => 'Ergänzen';
+  String get eventNameLabel => 'Ereignis:';
 
   @override
-  String get eventChaptersAdding => 'Wird im Kapitel ergänzt…';
+  String get eventReportAdd => 'Ergänzen';
 
   @override
-  String get eventChaptersChange => 'Ändern';
+  String get eventReportAdding => 'Wird im Bericht ergänzt…';
 
   @override
-  String get eventChaptersChanged =>
-      'Das Kapitel hat sich inzwischen geändert. Versuch es noch einmal.';
+  String get eventReportChange => 'Ändern';
 
   @override
-  String get eventChaptersConfirmedByYou => 'Du hast gesagt, dass das stimmt.';
+  String get eventReportChanged =>
+      'Der Bericht hat sich inzwischen geändert. Versuch es noch einmal.';
 
   @override
-  String get eventChaptersDeleteMessage =>
-      'Das Kapitel und sein Verlauf werden auf allen Geräten entfernt. Deine Aufnahmen bleiben.';
+  String get eventReportClose => 'Bericht abschließen';
 
   @override
-  String get eventChaptersDeleteTitle => 'Dieses Kapitel löschen?';
+  String eventReportClosedOn(String date) {
+    return 'Abgeschlossen am $date';
+  }
 
   @override
-  String get eventChaptersDraft => 'Entwurf';
+  String eventReportClosedOnChanged(String date) {
+    return 'Abgeschlossen am $date, seitdem geändert';
+  }
 
   @override
-  String get eventChaptersEdit => 'Kapitel bearbeiten';
+  String get eventReportCloseHint =>
+      'Du sagst damit, dass der Bericht fertig ist. Du kannst ihn später noch ändern: Jede Änderung bleibt im Verlauf, und du bestätigst ihn dann erneut.';
 
   @override
-  String get eventChaptersFailed =>
+  String get eventReportConfirmClose => 'Bestätigen und abschließen';
+
+  @override
+  String get eventReportConfirmedByYou => 'Du hast gesagt, dass das stimmt.';
+
+  @override
+  String get eventReportDeleteMessage =>
+      'Der Bericht und sein Verlauf werden auf allen Geräten entfernt. Deine Aufnahmen bleiben.';
+
+  @override
+  String get eventReportDeleteTitle => 'Diesen Bericht löschen?';
+
+  @override
+  String get eventReportDraft => 'Entwurf';
+
+  @override
+  String get eventReportEdit => 'Bericht bearbeiten';
+
+  @override
+  String get eventReportFailed =>
       'Das hat nicht geklappt. Versuch es noch einmal.';
 
   @override
-  String get eventChaptersFromEvent => 'Das Ereignis selbst';
+  String get eventReportFromEvent => 'Das Ereignis selbst';
 
   @override
-  String get eventChaptersGone => 'Dieses Kapitel wurde gelöscht.';
+  String get eventReportGone => 'Dieser Bericht wurde gelöscht.';
 
   @override
-  String get eventChaptersKeep => 'Behalten';
+  String get eventReportKeep => 'Behalten';
 
   @override
-  String get eventChaptersNew => 'Noch ein Kapitel schreiben';
-
-  @override
-  String get eventChaptersNoModel =>
+  String get eventReportNoModel =>
       'Für die Kategorie dieses Ereignisses ist kein KI-Modell eingerichtet. Du kannst es selbst schreiben.';
 
   @override
-  String get eventChaptersNoSource => 'Das steht in keiner deiner Aufnahmen.';
+  String get eventReportNoSource => 'Das steht in keiner deiner Aufnahmen.';
 
   @override
-  String get eventChaptersNothingNew =>
+  String get eventReportNothingNew =>
       'Es gibt nichts Neues, woraus sich etwas schreiben ließe.';
 
   @override
-  String get eventChaptersNothingYet =>
-      'Nimm eine Sprachnotiz dazu auf, dann kann daraus ein Kapitel werden.';
+  String get eventReportNothingYet =>
+      'Nimm eine Sprachnotiz dazu auf, dann kann daraus der Bericht geschrieben werden.';
 
   @override
-  String get eventChaptersOffer =>
-      'Mach aus deinen Aufnahmen ein Kapitel, in deinen eigenen Worten.';
+  String get eventReportOffer =>
+      'Lass aus dem, was du aufgenommen hast, einen Bericht in deinen eigenen Worten schreiben.';
 
   @override
-  String eventChaptersPending(int count) {
+  String eventReportPending(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -7271,63 +7291,26 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get eventChaptersRemove => 'Entfernen';
+  String get eventReportRemove => 'Entfernen';
 
   @override
-  String get eventChaptersSeal => 'Dieses Kapitel besiegeln';
+  String get eventReportSentenceTitle => 'Woher das kommt';
 
   @override
-  String get eventChaptersSealAction => 'Besiegeln';
+  String get eventReportShowClosed => 'Abgeschlossene Fassung lesen';
 
   @override
-  String get eventChaptersSealComplete => 'Es fehlt nichts';
+  String get eventReportSourceGone => 'Nicht mehr bei diesem Ereignis';
 
   @override
-  String eventChaptersSealedOn(String date) {
-    return 'Besiegelt am $date';
-  }
-
-  @override
-  String eventChaptersSealedOnChanged(String date) {
-    return 'Besiegelt am $date, seitdem geändert';
-  }
-
-  @override
-  String get eventChaptersSealHint =>
-      'Diese Version bleibt für immer erhalten. Du kannst das Kapitel später trotzdem ändern; jede Änderung bleibt im Verlauf.';
-
-  @override
-  String get eventChaptersSealRight => 'So war es';
-
-  @override
-  String get eventChaptersSentenceTitle => 'Woher das kommt';
-
-  @override
-  String get eventChaptersShowSealed => 'Die besiegelte Version lesen';
-
-  @override
-  String eventChaptersSinceSealed(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count neue Einträge seit deinem letzten Kapitel.',
-      one: '1 neuer Eintrag seit deinem letzten Kapitel.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get eventChaptersSourceGone => 'Nicht mehr bei diesem Ereignis';
-
-  @override
-  String get eventChaptersTapSentence =>
+  String get eventReportTapSentence =>
       'Tippe auf einen Satz, um zu sehen, woher er kommt.';
 
   @override
-  String get eventChaptersTitle => 'Kapitel';
+  String get eventReportTitle => 'Bericht';
 
   @override
-  String eventChaptersToCheck(int count) {
+  String eventReportToCheck(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -7338,7 +7321,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String eventChaptersUnsourced(int count) {
+  String eventReportUnsourced(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -7350,7 +7333,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String eventChaptersWithheld(int count) {
+  String eventReportWithheld(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -7362,16 +7345,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get eventChaptersWrite => 'Kapitel schreiben';
+  String get eventReportWrite => 'Bericht schreiben';
 
   @override
-  String get eventChaptersWriteByHand => 'Selbst schreiben';
+  String get eventReportWriteByHand => 'Selbst schreiben';
 
   @override
-  String get eventChaptersWriting => 'Das Kapitel wird geschrieben…';
-
-  @override
-  String get eventNameLabel => 'Ereignis:';
+  String get eventReportWriting => 'Der Bericht wird geschrieben…';
 
   @override
   String get eventsAddCoverPhoto => 'Titelbild hinzufügen';
@@ -19844,13 +19824,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timelineTranscriptMissing => 'Nicht transkribiert';
 
   @override
+  String timeTunnelAround(String title) {
+    return 'Rund um $title';
+  }
+
+  @override
   String get timeTunnelBackToToday => 'Zurück zu heute';
 
   @override
   String get timeTunnelCalm => 'Ruhig';
-
-  @override
-  String get timeTunnelChapter => 'Kapitel';
 
   @override
   String get timeTunnelChooseQuote => 'Stelle auswählen';
@@ -19864,7 +19846,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Jahr ist noch offener, dunkler Raum. Ereignisse, die du festhältst, Zeit, die du für ein Projekt erfasst, und Check-ins mit Menschen bringen es zum Leuchten.';
 
   @override
-  String get timeTunnelEventStory => 'Die ganze Geschichte';
+  String get timeTunnelEventAround => 'Alles drumherum';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -19929,9 +19911,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeTunnelNothingTracked => 'Keine Zeit erfasst';
 
   @override
-  String get timeTunnelOpenChapter => 'Kapitel öffnen';
-
-  @override
   String get timeTunnelOpenCheckIn => 'Check-in öffnen';
 
   @override
@@ -19945,6 +19924,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timeTunnelOpenProject => 'Projekt öffnen';
+
+  @override
+  String get timeTunnelOpenReport => 'Bericht öffnen';
 
   @override
   String get timeTunnelOurTime => 'Unsere Zeit';
@@ -19969,6 +19951,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeTunnelRemoveQuote => 'Zitat entfernen';
 
   @override
+  String get timeTunnelReport => 'Bericht';
+
+  @override
   String get timeTunnelShowDay => 'Tag anzeigen';
 
   @override
@@ -19986,11 +19971,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String timeTunnelStepsPerDay(String steps) {
     return 'Ø $steps Schritte am Tag';
-  }
-
-  @override
-  String timeTunnelStoryOf(String title) {
-    return 'Die Geschichte von $title';
   }
 
   @override

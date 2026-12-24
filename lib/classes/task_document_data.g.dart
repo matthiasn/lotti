@@ -19,9 +19,9 @@ _TaskDocumentData _$TaskDocumentDataFromJson(Map<String, dynamic> json) =>
           : TaskDocumentDescription.fromJson(
               json['description'] as Map<String, dynamic>,
             ),
-      seal: json['seal'] == null
-          ? null
-          : TaskDocumentSeal.fromJson(json['seal'] as Map<String, dynamic>),
+      closings: (json['closings'] as List<dynamic>?)
+          ?.map((e) => TaskDocumentClosing.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$TaskDocumentDataToJson(_TaskDocumentData instance) =>
@@ -29,20 +29,21 @@ Map<String, dynamic> _$TaskDocumentDataToJson(_TaskDocumentData instance) =>
       'title': instance.title,
       'current': instance.current,
       'description': instance.description,
-      'seal': ?instance.seal,
+      'closings': ?instance.closings,
     };
 
-_TaskDocumentSeal _$TaskDocumentSealFromJson(Map<String, dynamic> json) =>
-    _TaskDocumentSeal(
+_TaskDocumentClosing _$TaskDocumentClosingFromJson(Map<String, dynamic> json) =>
+    _TaskDocumentClosing(
       versionId: json['versionId'] as String,
-      sealedAt: DateTime.parse(json['sealedAt'] as String),
+      closedAt: DateTime.parse(json['closedAt'] as String),
     );
 
-Map<String, dynamic> _$TaskDocumentSealToJson(_TaskDocumentSeal instance) =>
-    <String, dynamic>{
-      'versionId': instance.versionId,
-      'sealedAt': instance.sealedAt.toIso8601String(),
-    };
+Map<String, dynamic> _$TaskDocumentClosingToJson(
+  _TaskDocumentClosing instance,
+) => <String, dynamic>{
+  'versionId': instance.versionId,
+  'closedAt': instance.closedAt.toIso8601String(),
+};
 
 _DocumentPassage _$DocumentPassageFromJson(Map<String, dynamic> json) =>
     _DocumentPassage(

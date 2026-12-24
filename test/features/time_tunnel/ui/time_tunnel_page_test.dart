@@ -1517,7 +1517,7 @@ void main() {
         () => repository.life(any()),
       ).thenAnswer((_) async => const (first: null, years: <int>[]));
       when(() => repository.loadDay(any())).thenAnswer((_) async => const []);
-      when(() => repository.loadStory(any())).thenAnswer((_) async => null);
+      when(() => repository.loadAround(any())).thenAnswer((_) async => null);
       final goals = _MockGoals();
       when(() => goals.read(any(), any())).thenAnswer(
         (_) async => (goal: const TunnelGoal(), byDay: const <DateTime, num>{}),
@@ -1575,7 +1575,7 @@ void main() {
         tester,
         tunnel(
           view: (
-            filter: const TunnelFilter(TunnelFilterKind.story, 'summit'),
+            filter: const TunnelFilter(TunnelFilterKind.event, 'summit'),
             month: null,
           ),
         ),
@@ -1688,7 +1688,7 @@ void main() {
         tester,
         tunnel(
           view: (
-            filter: const TunnelFilter(TunnelFilterKind.story, 'choir-3'),
+            filter: const TunnelFilter(TunnelFilterKind.event, 'choir-3'),
             month: null,
           ),
         ),
@@ -1741,7 +1741,7 @@ void main() {
         app(
           tunnel(
             view: (
-              filter: const TunnelFilter(TunnelFilterKind.story, 'liftoff'),
+              filter: const TunnelFilter(TunnelFilterKind.event, 'liftoff'),
               month: null,
             ),
           ),
@@ -2101,7 +2101,7 @@ void main() {
         tester,
         tunnel(
           view: (
-            filter: const TunnelFilter(TunnelFilterKind.story, 'summit'),
+            filter: const TunnelFilter(TunnelFilterKind.event, 'summit'),
             month: null,
           ),
         ),
@@ -2109,36 +2109,35 @@ void main() {
       expect(layer(tester).motion.tau, greaterThan(5));
     });
 
-    testWidgets('of a story shows all that is told of the event, and leads to '
+    testWidgets('of an event shows all that is told of it, and leads to '
         'each', (tester) async {
       when(
-        () => year.loadStory('liftoff'),
-      ).thenAnswer((_) async => penguinStory());
+        () => year.loadAround('liftoff'),
+      ).thenAnswer((_) async => penguinAround());
       await show(
         tester,
-        tunnel(view: narrowed(TunnelFilterKind.story, 'liftoff')),
+        tunnel(view: narrowed(TunnelFilterKind.event, 'liftoff')),
       );
       expect(memories(tester), {
         'liftoff',
         'plan',
-        'chapter-1',
+        'report',
         'memo',
-        'chapter-2',
       });
-      expect(find.text('The story of Liftoff'), findsOneWidget);
+      expect(find.text('Around Liftoff'), findsOneWidget);
       final cards = layer(tester);
       final event = cards.scene.moments.singleWhere(
         (placed) => placed.moment.id == 'liftoff',
       );
       expect(cards.motion.tau, closeTo(event.tau, 0.5));
-      final chapter = cards.scene.moments.singleWhere(
-        (placed) => placed.moment.id == 'chapter-1',
+      final report = cards.scene.moments.singleWhere(
+        (placed) => placed.moment.id == 'report',
       );
-      cards.onOpen(chapter);
+      cards.onOpen(report);
       await tester.pumpAndSettle();
-      expect(find.text('Chapter · May 14, 2026'), findsOneWidget);
-      await tester.tap(find.text('Open chapter'));
-      expect(went, ['/events/liftoff/entries/chapter-1']);
+      expect(find.text('Report · May 14, 2026'), findsOneWidget);
+      await tester.tap(find.text('Open the report'));
+      expect(went, ['/events/liftoff/entries/report']);
     });
 
     testWidgets('of a category says which one, with its sign', (tester) async {

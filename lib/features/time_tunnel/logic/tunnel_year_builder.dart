@@ -84,7 +84,7 @@ double tunnelEventEdge({int peopleCount = 0, int mediaCount = 0}) =>
 /// every device.
 ///
 /// With [filter] only what matches it is in the scene, and memory time counts
-/// nothing else; [story] is what there is about the event it is narrowed to. The
+/// nothing else; [around] is what there is about the event it is narrowed to. The
 /// chart keeps the whole year. [alsoWeek] brings back all
 /// that happened in that one week. [showQuiet] lets the memories the owner keeps
 /// quiet speak.
@@ -99,7 +99,7 @@ TunnelYear buildTunnelYear(
   int? alsoWeek,
   bool showQuiet = false,
   TunnelYear? after,
-  List<TunnelCheckInSource> story = const [],
+  List<TunnelCheckInSource> around = const [],
 }) {
   final now = sources.now;
   final yearStart = now.subtract(Duration(days: 7 * weekCount));
@@ -137,7 +137,13 @@ TunnelYear buildTunnelYear(
     if (trip != null) eventProject[event.id] = trip.id;
   }
 
-  final matching = tunnelMatching(sources, events, eventProject, filter, story);
+  final matching = tunnelMatching(
+    sources,
+    events,
+    eventProject,
+    filter,
+    around,
+  );
   final ownCheckIns = matching.checkIns.toSet();
   bool isAlso(DateTime at) =>
       alsoWeek != null && weeksBack(at).floor() == alsoWeek;
@@ -370,7 +376,7 @@ TunnelYear buildTunnelYear(
         cue: event.oneLiner ?? '',
         body: event.summary,
         weight: tunnelEventWeight(event.novelty, event.intensity),
-        chapters: event.chapters,
+        report: event.report,
         isBodyByAgent: event.isSummaryByAgent,
         glow: tunnelEventGlow(event.stars),
         edge: tunnelEventEdge(
@@ -382,9 +388,9 @@ TunnelYear buildTunnelYear(
         mark: sources.marks[event.id] ?? TunnelMark.none,
         showsQuiet: showQuiet,
         about: [
-          if (event.hasStory)
+          if (event.hasAround)
             (
-              filter: TunnelFilter(TunnelFilterKind.story, event.id),
+              filter: TunnelFilter(TunnelFilterKind.event, event.id),
               name: event.title,
               color: event.color,
             ),

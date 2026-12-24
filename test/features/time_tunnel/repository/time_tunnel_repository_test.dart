@@ -1104,7 +1104,7 @@ void main() {
     });
   });
 
-  test('an event brings its sealed chapters, how deep it went, and whose words '
+  test('an event brings its closed report, how deep it went, and whose words '
       'its summary is', () async {
     final bare = _event('bare', DateTime(2026, 4, 13));
     final deep = _event('deep', DateTime(2026, 5, 13)) as JournalEvent;
@@ -1115,22 +1115,24 @@ void main() {
     await save(
       taskDocumentVersionEntry(
         id: 'v1',
-        documentId: 'chapter',
+        documentId: 'report',
         markdown: 'We lined up on the ice.',
       ),
     );
     await save(
       taskDocumentEntry(
-        id: 'chapter',
+        id: 'report',
         clock: const {'a': 1},
         current: taskDocumentRef(1, id: 'v1'),
-        seal: TaskDocumentSeal(
-          versionId: 'v1',
-          sealedAt: DateTime(2026, 5, 14),
-        ),
+        closings: [
+          TaskDocumentClosing(
+            versionId: 'v1',
+            closedAt: DateTime(2026, 5, 14),
+          ),
+        ],
       ),
     );
-    await link('deep', 'chapter');
+    await link('deep', 'report');
     final moments = {
       for (final moment in buildTunnelYear(
         await repository.load(_today),
@@ -1138,17 +1140,17 @@ void main() {
         moment.id: moment,
     };
     expect(moments['deep']!.weight, closeTo(0.9, 1e-12));
-    expect(moments['deep']!.chapters.single.text, 'We lined up on the ice.');
+    expect(moments['deep']!.report?.text, 'We lined up on the ice.');
     expect(
       moments['deep']!.about.first.filter,
-      const TunnelFilter(TunnelFilterKind.story, 'deep'),
+      const TunnelFilter(TunnelFilterKind.event, 'deep'),
     );
-    // Nothing was ever told about this one, so it has no story to go to.
-    expect(moments['bare']!.chapters, isEmpty);
+    // Nothing was ever told about this one, so there is nothing around it to go to.
+    expect(moments['bare']!.report, isNull);
     expect(moments['bare']!.about, isEmpty);
 
-    final story = await repository.loadStory('deep');
-    expect(story!.sources.single.id, 'chapter');
+    final around = await repository.loadAround('deep');
+    expect(around!.sources.single.id, 'report');
   });
 
   test('an event brings how new and how liked it was', () async {

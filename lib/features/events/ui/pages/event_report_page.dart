@@ -24,13 +24,13 @@ import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
 import 'package:lotti/features/documents/ui/widgets/document_toolbar.dart';
 import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
-import 'package:lotti/features/events/service/chapter_writer.dart';
-import 'package:lotti/features/events/state/event_chapters.dart';
-import 'package:lotti/features/events/ui/widgets/chapter_labels.dart';
-import 'package:lotti/features/events/ui/widgets/chapter_prose.dart';
-import 'package:lotti/features/events/ui/widgets/chapter_seal_sheet.dart';
-import 'package:lotti/features/events/ui/widgets/chapter_sentence_sheet.dart';
+import 'package:lotti/features/events/service/event_report_writer.dart';
+import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_running.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_closing_sheet.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_labels.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_prose.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_sentence_sheet.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
@@ -41,23 +41,23 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The route of chapter [documentId] of event [eventId].
-String chapterRoute(String eventId, String documentId) =>
-    '/events/$eventId/chapters/$documentId';
+/// The route of report [documentId] of event [eventId].
+String eventReportRoute(String eventId, String documentId) =>
+    '/events/$eventId/report/$documentId';
 
-/// One chapter about an event (ADR 0217): a document the event holds, for
-/// reading, for putting right and for sealing.
+/// The report on an event (ADR 0217): a document the event holds, for reading, for
+/// putting right, and for confirming as final, which closes it.
 ///
-/// Until it is sealed it is a draft. Each sentence the agent wrote opens the
-/// recordings it rests on; one that rests on none is tinted until the user
-/// keeps, changes or removes it. What is recorded from this page's bar goes
-/// into the draft as soon as it has a transcript; anything else recorded since
-/// is offered. The bar ends in the way to seal it.
+/// Each sentence the agent wrote opens the recordings it rests on. While the
+/// report is open, one that rests on none is tinted until the user keeps, changes
+/// or removes it, and what is recorded from this page's bar goes in as soon as it
+/// has a transcript. The bar ends in the way to close it. Anything else recorded
+/// since is offered, also on a closed report.
 ///
-/// Sealing marks the version on show for good. The chapter can still be edited:
-/// every change is a version in its history, and the page says that it was
-/// changed and leads to the sealed text. The agent and the bar are gone then.
-class ChapterPage extends ConsumerStatefulWidget {
+/// A closed report can still be edited: every change is a version in its history,
+/// the page says that it was changed and leads to the text that was confirmed,
+/// and the bar is back to confirm the new one.
+class EventReportPage extends ConsumerStatefulWidget {
   const new({
     required this.eventId,
     required this.documentId,
@@ -68,21 +68,21 @@ class ChapterPage extends ConsumerStatefulWidget {
   final String eventId;
   final String documentId;
 
-  /// The page's own route, where it holds a take; [chapterRoute] unless it is
+  /// The page's own route, where it holds a take; [eventReportRoute] unless it is
   /// opened over another tab.
   final String? route;
 
-  static const sealKey = Key('chapter-page-seal');
-  static const recordKey = Key('chapter-page-record');
-  static const showSealedKey = Key('chapter-page-show-sealed');
-  static const unsourcedKey = Key('chapter-unsourced');
-  static const addKey = Key('chapter-page-add');
+  static const closeKey = Key('report-page-close');
+  static const recordKey = Key('report-page-record');
+  static const showClosedKey = Key('report-page-show-closed');
+  static const unsourcedKey = Key('report-unsourced');
+  static const addKey = Key('report-page-add');
 
   @override
-  ConsumerState<ChapterPage> createState() => _ChapterPageState();
+  ConsumerState<EventReportPage> createState() => _EventReportPageState();
 }
 
-class _ChapterPageState extends ConsumerState<ChapterPage> {
+class _EventReportPageState extends ConsumerState<EventReportPage> {
   final DateTime _openedAt = clock.now();
 
   /// Under the page's own messenger, so a toast lands above its bar.
@@ -96,7 +96,7 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
       (taskId: widget.eventId, documentId: widget.documentId);
 
   /// Puts what was said while the page is open into the draft.
-  void _takeIn(List<ChapterMaterial> pending) {
+  void _takeIn(List<EventReportMaterial> pending) {
     final said = [
       for (final entry in pending)
         if (entry.isSpoken &&
@@ -104,7 +104,8 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
             !_takenIn.contains(entry.id))
           entry.id,
     ];
-    if (said.isEmpty || ref.read(chapterWritingProvider(_eventId)).isWriting) {
+    if (said.isEmpty ||
+        ref.read(eventReportWritingProvider(_eventId)).isWriting) {
       return;
     }
     _takenIn.addAll(said);
@@ -114,7 +115,7 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
   }
 
   Future<void> _add() => ref
-      .read(chapterWritingProvider(_eventId).notifier)
+      .read(eventReportWritingProvider(_eventId).notifier)
       .addTo(widget.documentId);
 
   /// Stores [markdown] over [version], which it was made from.
@@ -140,7 +141,7 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
     _scaffold.currentContext?.showToast(
       tone: DesignSystemToastTone.error,
       title: status == TaskDocumentWriteStatus.stale
-          ? context.messages.eventChaptersChanged
+          ? context.messages.eventReportChanged
           : context.messages.saveFailedRetry,
     );
   }
@@ -148,12 +149,12 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
   void _openSentence(TaskDocumentVersionEntry version, int index) {
     final text = version.data.markdown;
     final passages = version.data.passages ?? const <DocumentPassage>[];
-    showChapterSentence(
+    showEventReportSentence(
       context,
       eventId: _eventId,
       passage: documentPieces(text, passages)[index].passage!,
       onOpenEntry: (id) => beamToNamed(
-        '${chapterRoute(_eventId, widget.documentId)}/entries/$id',
+        '${eventReportRoute(_eventId, widget.documentId)}/entries/$id',
       ),
       onOpenEvent: () => beamToNamed('/events/$_eventId'),
       onKeep: () => _write(version, text, confirmPiece(text, passages, index)),
@@ -164,7 +165,7 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
     );
   }
 
-  Future<void> _seal(
+  Future<void> _close(
     JournalEvent event,
     TaskDocumentVersionEntry version, {
     required List<String> reminders,
@@ -173,17 +174,17 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
       novelty: event.data.novelty,
       intensity: event.data.intensity,
     );
-    final rating = await showChapterSeal(
+    final rating = await showEventReportClosing(
       context,
       rating: before,
       reminders: reminders,
     );
     if (rating == null || !mounted) return;
-    // The page may be left while the seal is stored.
+    // The page may be left while the closing is stored.
     final entry = ref.read(entryControllerProvider(_eventId).notifier);
     var status = await ref
         .read(taskDocumentRepositoryProvider)
-        .seal(documentId: widget.documentId, versionId: version.id);
+        .close(documentId: widget.documentId, versionId: version.id);
     if (status == TaskDocumentWriteStatus.written &&
         rating != before &&
         !await entry.updateEventRatings(
@@ -199,8 +200,8 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
     final messages = context.messages;
     final confirmed = await showConfirmationModal(
       context: context,
-      title: messages.eventChaptersDeleteTitle,
-      message: messages.eventChaptersDeleteMessage,
+      title: messages.eventReportDeleteTitle,
+      message: messages.eventReportDeleteMessage,
       confirmLabel: messages.deleteButton,
     );
     if (!confirmed) return;
@@ -216,17 +217,17 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
     final version = ref.watch(taskDocumentCurrentVersionProvider(_key)).value;
     final untold = ref.watch(eventUntoldProvider(_eventId));
     final event = ref.watch(entryControllerProvider(_eventId)).value?.entry;
-    final writing = ref.watch(chapterWritingProvider(_eventId));
+    final writing = ref.watch(eventReportWritingProvider(_eventId));
     final review = ref.read(documentReviewOpenProvider(_eventId).notifier);
     final open = ref.watch(documentReviewOpenProvider(_eventId));
     final reviewing = document != null && open?.documentId == widget.documentId
         ? open
         : null;
-    final isDraft = document != null && document.data.seal == null;
-    final pending = isDraft && version != null
-        ? untold ?? const <ChapterMaterial>[]
-        : const <ChapterMaterial>[];
-    _takeIn(pending);
+    final isOpen = document != null && !document.data.isClosed;
+    final pending = document != null && version != null
+        ? untold ?? const <EventReportMaterial>[]
+        : const <EventReportMaterial>[];
+    if (isOpen) _takeIn(pending);
     final unsourced = [
       for (final passage in version?.data.passages ?? const <DocumentPassage>[])
         if (isUnsourced(passage)) passage,
@@ -243,14 +244,14 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
           backgroundColor: dsPageSurface(context),
           extendBody: true,
           bottomNavigationBar:
-              isDraft && version != null && event != null && reviewing == null
+              isOpen && version != null && event != null && reviewing == null
               ? _bar(
                   event as JournalEvent,
                   version,
                   reminders: [
-                    if (unsourced > 0) messages.eventChaptersToCheck(unsourced),
+                    if (unsourced > 0) messages.eventReportToCheck(unsourced),
                     if (pending.isNotEmpty)
-                      messages.eventChaptersPending(pending.length),
+                      messages.eventReportPending(pending.length),
                   ],
                 )
               : null,
@@ -275,14 +276,14 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
                       ? null
                       : ({required compact}) => DocumentActions(
                           compact: compact,
-                          // A draft has one thing to be done with it, and that
-                          // is not here.
-                          isEditPrimary: !isDraft,
+                          // An open one has one thing to be done with it, and
+                          // that is not here.
+                          isEditPrimary: !isOpen,
                           onEdit: () => showTaskDocumentEditor(
                             context,
                             taskId: _eventId,
                             document: document,
-                            title: messages.eventChaptersEdit,
+                            title: messages.eventReportEdit,
                           ),
                           onCopy: version == null
                               ? null
@@ -307,7 +308,7 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
                         )
                       : document == null
                       ? Center(
-                          child: gone ? Text(messages.eventChaptersGone) : null,
+                          child: gone ? Text(messages.eventReportGone) : null,
                         )
                       : Builder(
                           builder: (context) => _body(
@@ -332,15 +333,15 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
     BuildContext context,
     TaskDocumentEntry document,
     TaskDocumentVersionEntry? version, {
-    required ChapterWriting writing,
+    required EventReportWriting writing,
     required int pending,
     required int unsourced,
   }) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final isDraft = document.data.seal == null;
+    final isOpen = !document.data.isClosed;
     final passages = version?.data.passages ?? const <DocumentPassage>[];
-    final problem = isDraft ? chapterProblemLabel(messages, writing) : null;
+    final problem = eventReportProblemLabel(messages, writing);
     final caption = tokens.typography.styles.body.bodySmall.copyWith(
       color: tokens.colors.text.mediumEmphasis,
     );
@@ -366,18 +367,18 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
                 ),
                 SizedBox(height: tokens.spacing.step3),
                 _status(context, document, version),
-                if (isDraft && writing.isWriting) ...[
+                if (writing.isWriting) ...[
                   SizedBox(height: tokens.spacing.step4),
-                  Text(messages.eventChaptersAdding, style: caption),
-                ] else if (isDraft && pending > 0) ...[
+                  Text(messages.eventReportAdding, style: caption),
+                ] else if (pending > 0) ...[
                   SizedBox(height: tokens.spacing.step4),
                   DesignSystemInlineCallout(
                     icon: LottiIcons.mic,
                     tone: tokens.colors.interactive.enabled,
-                    text: messages.eventChaptersPending(pending),
+                    text: messages.eventReportPending(pending),
                     trailing: DesignSystemButton(
-                      key: ChapterPage.addKey,
-                      label: messages.eventChaptersAdd,
+                      key: EventReportPage.addKey,
+                      label: messages.eventReportAdd,
                       variant: DesignSystemButtonVariant.tertiary,
                       onPressed: _add,
                     ),
@@ -394,12 +395,12 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
                 ],
                 if (passages.isNotEmpty) ...[
                   SizedBox(height: tokens.spacing.step4),
-                  if (isDraft && unsourced > 0 && version != null)
+                  if (isOpen && unsourced > 0 && version != null)
                     // Leads to the first of them, also from a keyboard.
                     Semantics(
                       button: true,
                       child: InkWell(
-                        key: ChapterPage.unsourcedKey,
+                        key: EventReportPage.unsourcedKey,
                         borderRadius: BorderRadius.circular(tokens.radii.s),
                         onTap: () => _openSentence(
                           version,
@@ -413,21 +414,21 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
                           ),
                         ),
                         child: Text(
-                          messages.eventChaptersUnsourced(unsourced),
+                          messages.eventReportUnsourced(unsourced),
                           style: caption,
                         ),
                       ),
                     )
                   else
-                    Text(messages.eventChaptersTapSentence, style: caption),
+                    Text(messages.eventReportTapSentence, style: caption),
                 ],
                 SizedBox(height: tokens.spacing.step6),
                 if (version != null)
-                  ChapterProse(
-                    key: ValueKey('chapter-prose-${version.id}'),
+                  EventReportProse(
+                    key: ValueKey('report-prose-${version.id}'),
                     markdown: version.data.markdown,
                     passages: passages,
-                    isDraft: isDraft,
+                    isDraft: isOpen,
                     onOpenSentence: (index) => _openSentence(version, index),
                   ),
               ],
@@ -438,8 +439,8 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
     );
   }
 
-  /// A draft with who wrote it last; a sealed chapter with the date, and the
-  /// way to its sealed text once that is not the one on show.
+  /// A draft with who wrote it last; one that was closed with the date, and the
+  /// way to the confirmed text once that is not the one on show.
   Widget _status(
     BuildContext context,
     TaskDocumentEntry document,
@@ -447,19 +448,20 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
   ) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final seal = document.data.seal;
-    if (seal == null) {
-      return Row(
+    final closing = document.data.closing;
+    if (closing == null) {
+      return Wrap(
         spacing: tokens.spacing.step3,
+        runSpacing: tokens.spacing.step2,
         children: [
           DsPill(
             variant: DsPillVariant.outline,
             shape: DsPillShape.tag,
             color: tokens.colors.text.mediumEmphasis,
-            label: messages.eventChaptersDraft,
+            label:
+                '${messages.eventReportTitle} · ${messages.eventReportDraft}',
           ),
-          if (version != null)
-            Expanded(child: TaskDocumentVersionLine(version: version)),
+          if (version != null) TaskDocumentVersionLine(version: version),
         ],
       );
     }
@@ -467,33 +469,43 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: tokens.spacing.step3,
       children: [
-        Icon(
-          LottiIcons.verified,
-          size: IconSizes.m,
-          color: tokens.colors.interactive.enabled,
+        Row(
+          spacing: tokens.spacing.step3,
+          children: [
+            Icon(
+              LottiIcons.verified,
+              size: IconSizes.m,
+              color: document.data.isClosed
+                  ? tokens.colors.interactive.enabled
+                  : tokens.colors.text.mediumEmphasis,
+            ),
+            Expanded(
+              child: Text(
+                '${messages.eventReportTitle} · '
+                '${documentClosedLabel(messages, document.data)}',
+                style: tokens.typography.styles.body.bodyMedium.copyWith(
+                  color: tokens.colors.text.highEmphasis,
+                ),
+              ),
+            ),
+          ],
         ),
-        Text(
-          documentSealLabel(messages, document.data)!,
-          style: tokens.typography.styles.body.bodyMedium.copyWith(
-            color: tokens.colors.text.highEmphasis,
-          ),
-        ),
-        if (isChangedSinceSealed(document.data))
+        if (!document.data.isClosed)
           DesignSystemButton(
-            key: ChapterPage.showSealedKey,
-            label: messages.eventChaptersShowSealed,
+            key: EventReportPage.showClosedKey,
+            label: messages.eventReportShowClosed,
             variant: DesignSystemButtonVariant.tertiary,
             onPressed: () => showTaskDocumentHistory(
               context,
               _key,
-              versionId: seal.versionId,
+              versionId: closing.versionId,
             ),
           ),
       ],
     );
   }
 
-  /// The mic, as on the event's own bar, and the way to seal the chapter.
+  /// The mic, as on the event's own bar, and the way to close the report.
   Widget _bar(
     JournalEvent event,
     TaskDocumentVersionEntry version, {
@@ -519,9 +531,10 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
             ),
             child: ActionBarRecording(
               linkedId: _eventId,
-              route: widget.route ?? chapterRoute(_eventId, widget.documentId),
+              route:
+                  widget.route ?? eventReportRoute(_eventId, widget.documentId),
               mic: GlassRecordButton(
-                key: ChapterPage.recordKey,
+                key: EventReportPage.recordKey,
                 linkedId: _eventId,
                 onPressed: () => ref
                     .read(entryCreationServiceProvider)
@@ -543,13 +556,13 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
                 runSpacing: spacing.step4,
                 children: [
                   DsGlassPill(
-                    key: ChapterPage.sealKey,
+                    key: EventReportPage.closeKey,
                     icon: LottiIcons.verified,
-                    label: context.messages.eventChaptersSeal,
-                    semanticLabel: context.messages.eventChaptersSeal,
+                    label: context.messages.eventReportConfirmClose,
+                    semanticLabel: context.messages.eventReportConfirmClose,
                     fillColor: tokens.colors.interactive.enabled,
                     foregroundColor: tokens.colors.text.onInteractiveAlert,
-                    onTap: () => _seal(event, version, reminders: reminders),
+                    onTap: () => _close(event, version, reminders: reminders),
                   ),
                   ?mic,
                 ],

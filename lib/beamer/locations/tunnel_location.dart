@@ -1,8 +1,8 @@
 import 'package:beamer/beamer.dart';
 import 'package:lotti/beamer/tunnel_tab.dart';
 import 'package:lotti/classes/tunnel_view.dart';
-import 'package:lotti/features/events/ui/pages/chapter_page.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
+import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:lotti/features/projects/ui/pages/project_details_page.dart';
 import 'package:lotti/features/relationships/ui/pages/check_in_detail_page.dart';
@@ -52,9 +52,9 @@ class TunnelLocation extends BeamLocation<BeamState> {
     VoidCallback onBack,
   ) => switch (route) {
     ['events', final id] when isUuid(id) => EventDetailPage(eventId: id),
-    ['events', final id, 'chapters', final chapterId]
-        when isUuid(id) && isUuid(chapterId) =>
-      ChapterPage(eventId: id, documentId: chapterId, route: path),
+    ['events', final id, 'report', final reportId]
+        when isUuid(id) && isUuid(reportId) =>
+      EventReportPage(eventId: id, documentId: reportId, route: path),
     ['projects', final id] when isUuid(id) => ProjectDetailsPage(
       projectId: id,
     ),

@@ -32,13 +32,13 @@ sources:
     resource: ../../lib/features/events/ui/widgets/event_places_section.dart
     title: EventPlacesSection — the map of where the event was, and the sheet that widens it
     last_modified: 2026-12-23
-  - id: chapter-writer
-    resource: ../../lib/features/events/service/chapter_writer.dart
-    title: ChapterWriter — a chapter from what was recorded, and later recordings worked in
+  - id: report-writer
+    resource: ../../lib/features/events/service/event_report_writer.dart
+    title: EventReportWriter — the report from what was recorded, and later recordings worked in
     last_modified: 2026-12-24
-  - id: chapter-page
-    resource: ../../lib/features/events/ui/pages/chapter_page.dart
-    title: ChapterPage — reading, checking, sealing and editing a chapter
+  - id: report-page
+    resource: ../../lib/features/events/ui/pages/event_report_page.dart
+    title: EventReportPage — reading, checking, closing and editing the report
     last_modified: 2026-12-24
   - id: plan
     resource: ../../docs/implementation_plans/2026-11-01_event_agent_record.md
@@ -434,63 +434,65 @@ decides which is which, and leans towards hiding:
 The page scrolls over the map; how the map itself is moved is
 [the same everywhere](../architecture/shared-widgets.md#scrolling-is-the-pages).
 
-# Chapters
+# The report
 
-A chapter is the user's own account of an event
-([ADR 0217](../../docs/adr/0217-an-event-holds-sealed-chapters.md)). It is stored as a
+The report is the user's own account of an event, confirmed and closed by them
+([ADR 0217](../../docs/adr/0217-an-event-has-one-closed-report.md)). It is stored as a
 [document](documents.md) linked from the event, so it has versions, a history and a
-merge without a user-facing conflict. The section (`EventChaptersSection`) shows on
-an event that can be rated, above the agent's recap; `eventChaptersProvider` lists
-its chapters, sealed ones by their seal and drafts last (`inChapterOrder`).
+merge without a user-facing conflict. An event has one. The section
+(`EventReportSection`) shows on an event that can be rated, above the agent's recap;
+`eventReportProvider` is the document.
 
-![Chapters](diagrams/events-3.svg)
+![The report](diagrams/events-3.svg)
 
 <details>
 <summary>Mermaid source</summary>
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Draft: Write a chapter, or Write it yourself
+  [*] --> Draft: Write the report, or Write it yourself
   Draft --> Draft: edited, or later recordings worked in
-  Draft --> Sealed: right and complete, by the user
-  Sealed --> Changed: edited
-  Changed --> Changed: edited
+  Draft --> Closed: confirmed by the user
+  Closed --> Changed: edited, or later recordings added on request
+  Changed --> Changed: edited, or later recordings worked in
+  Changed --> Closed: confirmed again
   Draft --> [*]: deleted
-  Sealed --> [*]: deleted
+  Closed --> [*]: deleted
   Changed --> [*]: deleted
 ```
 
 </details>
 
-- **Only the user starts a draft.** `ChapterWriter.write` reads the voice memos,
-  notes and photo analyses on the event that no earlier chapter was written from,
-  numbers them, and asks the model of the category's profile once. The event's own
-  time and people are source 1.
-- **Every sentence names its sources.** The answer is JSON (`parseChapter`). A
+- **Only the user starts a draft.** `EventReportWriter.write` reads the voice memos,
+  notes and photo analyses on the event, numbers them, and asks the model of the
+  category's profile once. The event's own time and people are source 1. A report
+  written by hand is stored with its first text, not before.
+- **Every sentence names its sources.** The answer is JSON (`parseEventReport`). A
   number the model was not given is dropped, and a sentence left without one is an
-  unsourced `DocumentPassage`: underlined on the page (`ChapterProse`) and listed as
-  something to check, until the user keeps it (`confirmed`), changes it or takes it
-  out. A sentence the user typed or changed is no passage any more.
-- **What is recorded later is worked in** while the chapter is a draft
-  (`ChapterWriter.addTo`). The model answers with changes to numbered sentences
-  only, so the rest stays word for word, and it may not touch what the user wrote.
-  A recording made on the chapter's page goes in by itself; others are offered.
-- **A private entry stays out of a chapter of an event that is not private**
-  (`materialOf`), and the page says how many were left out. The same holds for what an
-  earlier chapter said while the event was private, and for a chapter that is itself
-  not private in an event that became so.
-- **Sealing** (`showChapterSeal`) waits for two confirmations: this is how it was,
-  and nothing is missing. It also asks how new the event was and how strongly it
-  was felt (`EventData.intensity`). The seal goes on the version on show; when the
-  chapter changed meanwhile, nothing is sealed or rated.
-- **After the seal the agent does not write to it.** The user still can. The page
-  then says "changed since" and leads to the version that was sealed. New
-  recordings are offered as the next chapter.
-- **Its page** is `/events/:eventId/chapters/:chapterId`, on the document page's own
+  unsourced `DocumentPassage`: underlined on the page (`EventReportProse`) and listed
+  as something to check, until the user keeps it (`confirmed`), changes it or takes
+  it out. A sentence the user typed or changed is no passage any more.
+- **What is recorded later is worked in** (`EventReportWriter.addTo`). The model
+  answers with changes to numbered sentences only, so the rest stays word for word,
+  and it may not touch what the user wrote. While the report is open, a recording
+  made on its page goes in by itself; others are offered. On a closed one all are
+  offered.
+- **A private entry stays out of the report on an event that is not private**
+  (`materialOf`), and the page says how many were left out. The same holds for a
+  report that is itself not private in an event that became so.
+- **Confirming and closing** (`showEventReportClosing`) names what is still open and
+  asks how new the event was and how strongly it was felt (`EventData.intensity`).
+  Both can stay open. The closing goes on the version on show; when the report
+  changed meanwhile, nothing is closed or rated.
+- **The agent does not write to a closed report by itself.** The user can edit it, or
+  ask for later recordings to be added. The page then says "changed since", leads to
+  the version that was closed, and has *Confirm and close* back for the new one. When
+  the user closes it while the model writes, the answer is dropped.
+- **Its page** is `/events/:eventId/report/:reportId`, on the document page's own
   bar, editor and history. A source opens over it.
 
-The [time tunnel](time_tunnel.md) shows the sealed ones on the event's card and in
-the event's own story.
+The [time tunnel](time_tunnel.md) shows the text confirmed last on the event's card
+and in the event's own tunnel.
 
 # What a photo shows
 

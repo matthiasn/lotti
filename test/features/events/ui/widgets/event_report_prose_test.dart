@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/task_document_data.dart';
-import 'package:lotti/features/events/ui/widgets/chapter_prose.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_prose.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +20,7 @@ void main() {
     opened = [];
     await tester.pumpWidget(
       makeTestableWidget(
-        ChapterProse(
+        EventReportProse(
           markdown: 'We lined up. It was cold.\n\n**Mine alone.**',
           passages: const [sourced, invented],
           isDraft: isDraft,
@@ -31,7 +31,7 @@ void main() {
     final spans = <String, TextSpan>{};
     for (final text in tester.widgetList<RichText>(
       find.descendant(
-        of: find.byType(ChapterProse),
+        of: find.byType(EventReportProse),
         matching: find.byType(RichText),
       ),
     )) {

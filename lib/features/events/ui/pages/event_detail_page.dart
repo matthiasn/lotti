@@ -16,10 +16,10 @@ import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_running.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
-import 'package:lotti/features/events/ui/widgets/event_chapters_section.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_section.dart';
 import 'package:lotti/features/events/ui/widgets/event_status_picker.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/entry_summary_providers.dart';
@@ -381,7 +381,7 @@ class EventDetailPage extends ConsumerWidget {
 
     final showInTunnel = watchTunnelWayIn(
       ref,
-      tunnelFilterPath(TunnelFilter(TunnelFilterKind.story, eventId)),
+      tunnelFilterPath(TunnelFilter(TunnelFilterKind.event, eventId)),
     );
     final isInTunnel =
         tunnelHolds(entry, clock.now()) &&
@@ -402,10 +402,8 @@ class EventDetailPage extends ConsumerWidget {
         categoryId: entry.meta.categoryId,
         fallbackSummary: data.summary,
       ),
-      // Once it is over: a chapter tells what happened.
-      chapters: data.card.canBeRated
-          ? EventChaptersSection(event: entry)
-          : null,
+      // Once it is over: a report tells what happened.
+      report: data.card.canBeRated ? EventReportSection(event: entry) : null,
       onBack: () => Navigator.of(context).maybePop(),
       onRenameTitle: controller.updateEventTitle,
       onTapCategory: pickCategory,

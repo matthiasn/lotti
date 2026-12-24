@@ -130,7 +130,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   TunnelFilter? _filter;
 
   /// What there is about the event the tunnel is narrowed to, once it is read.
-  TunnelStory? _story;
+  TunnelAround? _around;
   int? _alsoWeek;
   bool _showQuiet = false;
 
@@ -214,29 +214,31 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     if (filter == _filter && alsoWeek == _alsoWeek) return;
     _filter = filter;
     _alsoWeek = alsoWeek;
-    if (filter?.kind == TunnelFilterKind.story &&
-        filter!.id != _story?.eventId) {
-      _readStory(filter.id).ignore();
+    if (filter?.kind == TunnelFilterKind.event &&
+        filter!.id != _around?.eventId) {
+      _readAround(filter.id).ignore();
     }
     if (_years.isNotEmpty) _show(_years);
   }
 
   /// Reads what there is about the event [id]. Without it the tunnel shows the
   /// event alone.
-  Future<void> _readStory(String id) async {
+  Future<void> _readAround(String id) async {
     try {
-      final story = await ref.read(timeTunnelRepositoryProvider).loadStory(id);
-      if (!ref.mounted || story == null || _filter?.id != id) return;
-      _story = story;
+      final around = await ref
+          .read(timeTunnelRepositoryProvider)
+          .loadAround(id);
+      if (!ref.mounted || around == null || _filter?.id != id) return;
+      _around = around;
       if (_years.isNotEmpty) _show(_years);
     } on Object catch (error, stackTrace) {
-      if (ref.mounted) _log('readStory', error, stackTrace);
+      if (ref.mounted) _log('readAround', error, stackTrace);
     }
   }
 
-  List<TunnelCheckInSource> get _storySources =>
-      _filter?.kind == TunnelFilterKind.story && _story?.eventId == _filter?.id
-      ? _story!.sources
+  List<TunnelCheckInSource> get _aroundSources =>
+      _filter?.kind == TunnelFilterKind.event && _around?.eventId == _filter?.id
+      ? _around!.sources
       : const [];
 
   /// Lets the memories the owner keeps quiet speak, for this visit.
@@ -252,7 +254,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
       : buildTunnelYears(
           [_years.first],
           filter: _filter,
-          story: _storySources,
+          around: _aroundSources,
         );
 
   /// The name of the person, project, category or event the tunnel is narrowed to.
@@ -268,8 +270,8 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
         sources.projects.where((it) => it.id == id).firstOrNull?.title,
       TunnelFilterKind.category =>
         sources.categories.where((it) => it.id == id).firstOrNull?.name,
-      TunnelFilterKind.story when _story?.eventId == id => _story!.title,
-      TunnelFilterKind.story =>
+      TunnelFilterKind.event when _around?.eventId == id => _around!.title,
+      TunnelFilterKind.event =>
         _years
             .expand((year) => year.events)
             .where((it) => it.id == id)
@@ -352,15 +354,15 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   Future<bool> setHighlight(String id, AudioHighlight highlight) async {
     final recording = [
       ..._years.expand((year) => year.checkIns),
-      ..._storySources,
+      ..._aroundSources,
     ].where((source) => source.id == id).firstOrNull?.checkIn.recording;
     if (recording == null) return false;
     final saved = await ref
         .read(tunnelSavesProvider)
         .highlight(recording.meta.id, highlight);
     if (saved && ref.mounted) {
-      if (_story case (:final eventId, :final title, :final sources)?) {
-        _story = (
+      if (_around case (:final eventId, :final title, :final sources)?) {
+        _around = (
           eventId: eventId,
           title: title,
           sources: [
@@ -386,6 +388,6 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     filter: _filter,
     alsoWeek: _alsoWeek,
     showQuiet: _showQuiet,
-    story: _storySources,
+    around: _aroundSources,
   );
 }

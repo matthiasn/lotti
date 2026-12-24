@@ -632,7 +632,7 @@ class EntryController extends AsyncNotifier<EntryState?> {
       _updateEventData((data) => data.copyWith(novelty: novelty));
 
   /// Sets how new an event was and how strongly it was felt, as answered
-  /// together when its chapter is sealed.
+  /// together when its report is closed.
   Future<bool> updateEventRatings({
     required EventNovelty? novelty,
     required EventIntensity? intensity,

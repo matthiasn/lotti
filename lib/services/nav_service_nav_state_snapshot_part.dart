@@ -97,14 +97,14 @@ String? creationContextIdForRoute(String? route) {
   if (route.startsWith('/goals') || route.startsWith('/people')) return null;
   final regExp = RegExp(uuid, caseSensitive: false);
   // `/events/<event>/entries/<entry>` shows the entry: it is the context, as
-  // `/journal/<entry>` would be. A chapter is the event's: what is created over
+  // `/journal/<entry>` would be. A report is the event's: what is created over
   // it belongs to the event.
   if (route.startsWith('/events/')) {
-    final isChapter = RegExp(
-      '^/events/$uuid/chapters/[^/]+\$',
+    final isReport = RegExp(
+      '^/events/$uuid/report/[^/]+\$',
       caseSensitive: false,
     ).hasMatch(route);
-    if (isChapter) return regExp.firstMatch(route)?.group(0);
+    if (isReport) return regExp.firstMatch(route)?.group(0);
     return regExp.allMatches(route).lastOrNull?.group(0);
   }
   return regExp.firstMatch(route)?.group(0);

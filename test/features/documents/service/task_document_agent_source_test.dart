@@ -388,6 +388,7 @@ class _WritesWith extends TaskDocumentRepository {
     String? title,
     List<DocumentPassage>? passages,
     List<String>? sourceIds,
+    TaskDocumentClosing? overClosing,
     String? uuidV5Input,
   }) async => (status: status, version: null);
 }

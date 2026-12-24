@@ -710,12 +710,12 @@ void main() {
     expect(name(TunnelFilterKind.project, 'waddle'), 'Project Waddle');
     expect(name(TunnelFilterKind.category, 'colony'), 'Colony');
     expect(name(TunnelFilterKind.category, 'waddle'), isNull);
-    expect(name(TunnelFilterKind.story, 'liftoff'), isNotEmpty);
-    expect(name(TunnelFilterKind.story, 'waddle'), isNull);
+    expect(name(TunnelFilterKind.event, 'liftoff'), isNotEmpty);
+    expect(name(TunnelFilterKind.event, 'waddle'), isNull);
   });
 
-  group('the story of an event', () {
-    const liftoff = TunnelFilter(TunnelFilterKind.story, 'liftoff');
+  group('what is around an event', () {
+    const liftoff = TunnelFilter(TunnelFilterKind.event, 'liftoff');
     Set<String> ids() => {
       for (final moment
           in container.read(tunnelYearControllerProvider).value!.moments)
@@ -725,47 +725,47 @@ void main() {
         container.read(tunnelYearControllerProvider.notifier);
 
     test('is read once it is asked for, and leaves with it', () async {
-      final reading = Completer<TunnelStory?>();
+      final reading = Completer<TunnelAround?>();
       when(
-        () => repository.loadStory('liftoff'),
+        () => repository.loadAround('liftoff'),
       ).thenAnswer((_) => reading.future);
       await load();
       final all = ids();
       controller().narrow(liftoff);
       // The event is there before what is told of it.
       expect(ids(), {'liftoff'});
-      reading.complete(penguinStory());
+      reading.complete(penguinAround());
       await pumpEventQueue();
-      expect(ids(), {'liftoff', 'plan', 'chapter-1', 'memo', 'chapter-2'});
+      expect(ids(), {'liftoff', 'plan', 'report', 'memo'});
       expect(controller().nameOf(liftoff), 'Liftoff');
-      expect(moment('chapter-2').at, DateTime(2026, 11, 15, 21));
+      expect(moment('report').at, DateTime(2026, 5, 14, 21));
 
       controller().narrow(null);
       expect(ids(), all);
       controller().narrow(liftoff);
-      expect(ids(), contains('chapter-1'));
-      verify(() => repository.loadStory('liftoff')).called(1);
+      expect(ids(), contains('report'));
+      verify(() => repository.loadAround('liftoff')).called(1);
     });
 
     test('that comes when something else is asked for already stays '
         'away', () async {
-      final reading = Completer<TunnelStory?>();
+      final reading = Completer<TunnelAround?>();
       when(
-        () => repository.loadStory('liftoff'),
+        () => repository.loadAround('liftoff'),
       ).thenAnswer((_) => reading.future);
       await load();
       controller()
         ..narrow(liftoff)
         ..narrow(const TunnelFilter(TunnelFilterKind.person, 'krill'));
       final before = ids();
-      reading.complete(penguinStory());
+      reading.complete(penguinAround());
       await pumpEventQueue();
       expect(ids(), before);
     });
 
     test('that cannot be read leaves the event, and says so', () async {
       final error = StateError('damaged');
-      when(() => repository.loadStory('liftoff')).thenThrow(error);
+      when(() => repository.loadAround('liftoff')).thenThrow(error);
       await load();
       controller().narrow(liftoff);
       await pumpEventQueue();
@@ -774,7 +774,7 @@ void main() {
         () => logging.captureException(
           error,
           domain: 'TIME_TUNNEL',
-          subDomain: 'readStory',
+          subDomain: 'readAround',
           stackTrace: any<dynamic>(named: 'stackTrace', that: isNotNull),
         ),
       ).called(1);
@@ -782,8 +782,8 @@ void main() {
 
     test('takes another best moment of its recording', () async {
       when(
-        () => repository.loadStory('liftoff'),
-      ).thenAnswer((_) async => penguinStory());
+        () => repository.loadAround('liftoff'),
+      ).thenAnswer((_) async => penguinAround());
       when(
         () => repository.setHighlight('memo', _chosen),
       ).thenAnswer((_) async => true);

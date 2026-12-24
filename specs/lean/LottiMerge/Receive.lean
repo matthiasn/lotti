@@ -29,13 +29,13 @@ theorem join_of_le {a b : Clock N} (h : Le a b) : join a b = b := by
   cases ha : a n <;> cases hb : b n <;> simp_all [optMax, rank] <;> omega
 
 /-- `b` is a successor of `a` that the merge ranks no lower in any field: a
-later or equal key, a shown version no older, a seal and a deletion kept (at no
+later or equal key, a shown version no older, closings and a deletion kept (at no
 later time), and a clock that holds `a`'s. -/
 structure Succeeds (a b : Row N) : Prop where
   clock : Le a.clock b.clock
   key : ¬ KeyLt b.key a.key
   current : optMax a.current b.current = b.current
-  sealed : optMin a.sealedAs b.sealedAs = b.sealedAs
+  closed : earliest a.closedAs b.closedAs = b.closedAs
   deleted : optMin a.deletedAt b.deletedAt = b.deletedAt
 
 theorem keyMax_of_not_lt {a b : Key} (h : ¬ KeyLt b a) : keyMax a b = b := by
@@ -51,7 +51,7 @@ theorem keyMax_of_not_lt {a b : Key} (h : ¬ KeyLt b a) : keyMax a b = b := by
 
 theorem merge_of_succeeds {a b : Row N} (h : Succeeds a b) : merge a b = b := by
   obtain ⟨k, c, s, d, cl⟩ := b
-  simp only [merge, keyMax_of_not_lt h.key, h.current, h.sealed, h.deleted, join_of_le h.clock]
+  simp only [merge, keyMax_of_not_lt h.key, h.current, h.closed, h.deleted, join_of_le h.clock]
 
 /-- The receive path, given a test `dom a b` that holds only when `b`'s clock
 holds `a`'s (`VectorClock.compare`). -/
@@ -117,9 +117,9 @@ def clockOf (a b c : Option Nat) : Clock (Fin 3)
   | 1 => b
   | 2 => c
 
-def w0 : Row (Fin 3) := ⟨(0, 2, 0), none, none, none, clockOf (some 3) none none⟩
-def w1 : Row (Fin 3) := ⟨(0, 1, 1), none, none, none, clockOf (some 3) none (some 1)⟩
-def w2 : Row (Fin 3) := ⟨(0, 1, 2), none, none, none, clockOf (some 1) (some 1) none⟩
+def w0 : Row (Fin 3) := ⟨(0, 2, 0), none, fun _ => none, none, clockOf (some 3) none none⟩
+def w1 : Row (Fin 3) := ⟨(0, 1, 1), none, fun _ => none, none, clockOf (some 3) none (some 1)⟩
+def w2 : Row (Fin 3) := ⟨(0, 1, 2), none, fun _ => none, none, clockOf (some 1) (some 1) none⟩
 
 /-- One device keeps `w0`, the other `w2`: `w1` dominates `w0` but ranks
 below it, so these rows lie outside any `adm` the theorems accept. -/
@@ -134,28 +134,28 @@ The same history with `w1` stamped after `w0`, as `updateMetadata` stamps
 it. Its versions and every merge of them form an `adm` that meets both
 premises, checked by `decide`, so the theorems above are not vacuous. -/
 
-def w1Stamped : Row (Fin 3) := ⟨(0, 3, 1), none, none, none, clockOf (some 3) none (some 1)⟩
+def w1Stamped : Row (Fin 3) := ⟨(0, 3, 1), none, fun _ => none, none, clockOf (some 3) none (some 1)⟩
 
 /-- The versions and every merge of them. -/
 def stampedRows : List (Row (Fin 3)) :=
   [w0, w1Stamped, w2, merge w0 w1Stamped, merge w0 w2, merge w1Stamped w2,
     merge (merge w0 w1Stamped) w2]
 
-/-- Equal fields, clocks compared node by node: decidable, unlike `=` on rows
+/-- Equal fields, closings and clocks compared one by one: decidable, unlike `=` on rows
 that hold functions. -/
 def SameRow (x r : Row (Fin 3)) : Prop :=
-  x.key = r.key ∧ x.current = r.current ∧ x.sealedAs = r.sealedAs ∧
-    x.deletedAt = r.deletedAt ∧ ∀ n, x.clock n = r.clock n
+  x.key = r.key ∧ x.current = r.current ∧ x.deletedAt = r.deletedAt ∧
+    (∀ n, x.closedAs n = r.closedAs n) ∧ ∀ n, x.clock n = r.clock n
 
 instance (x r : Row (Fin 3)) : Decidable (SameRow x r) := by
   unfold SameRow; infer_instance
 
 theorem SameRow.eq {x r : Row (Fin 3)} (h : SameRow x r) : x = r := by
   obtain ⟨k, c, s, d, cl⟩ := x; obtain ⟨k', c', s', d', cl'⟩ := r
-  obtain ⟨hk, hc, hs, hd, hcl⟩ := h
-  simp only at hk hc hs hd hcl
-  subst hk hc hs hd
-  rw [funext hcl]
+  obtain ⟨hk, hc, hd, hs, hcl⟩ := h
+  simp only at hk hc hd hs hcl
+  subst hk hc hd
+  rw [funext hs, funext hcl]
 
 instance (a b : Clock (Fin 3)) : Decidable (Le a b) := by
   unfold Le; infer_instance
@@ -164,10 +164,10 @@ instance (a b : Row (Fin 3)) : Decidable (Succeeds a b) :=
   decidable_of_iff
     (Le a.clock b.clock ∧ ¬ KeyLt b.key a.key ∧
       optMax a.current b.current = b.current ∧
-      optMin a.sealedAs b.sealedAs = b.sealedAs ∧
+      (∀ n, earliest a.closedAs b.closedAs n = b.closedAs n) ∧
       optMin a.deletedAt b.deletedAt = b.deletedAt)
-    ⟨fun ⟨h1, h2, h3, h4, h5⟩ => ⟨h1, h2, h3, h4, h5⟩,
-      fun h => ⟨h.1, h.2, h.3, h.4, h.5⟩⟩
+    ⟨fun ⟨h1, h2, h3, h4, h5⟩ => ⟨h1, h2, h3, funext h4, h5⟩,
+      fun h => ⟨h.1, h.2, h.3, congrFun h.4, h.5⟩⟩
 
 /-- A row of the stamped history. -/
 def Stamped (r : Row (Fin 3)) : Prop := ∃ x ∈ stampedRows, SameRow x r

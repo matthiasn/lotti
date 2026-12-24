@@ -1,6 +1,6 @@
 import 'package:lotti/classes/task_document_data.dart';
 
-/// A piece of a chapter's text: a sentence the agent wrote, or, without a
+/// A piece of a report's text: a sentence the agent wrote, or, without a
 /// `passage`, the user's own words.
 typedef DocumentTextPiece = ({String text, DocumentPassage? passage});
 

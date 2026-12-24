@@ -3,10 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
-import 'package:lotti/features/events/service/chapter_writer.dart';
-import 'package:lotti/features/events/state/event_chapters.dart';
+import 'package:lotti/features/events/service/event_report_writer.dart';
+import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -23,33 +22,26 @@ import '../../../widget_test_utils.dart';
 void main() {
   const eventId = 'event';
 
-  TaskDocumentEntry chapter(String id, {int? sealedSecond, bool text = true}) =>
-      taskDocumentEntry(
-        clock: const {'a': 1},
-        id: id,
-        current: text ? taskDocumentRef(1, id: '$id-1') : null,
-        seal: sealedSecond == null
-            ? null
-            : TaskDocumentSeal(
-                versionId: '$id-1',
-                sealedAt: taskDocFixtureEpoch.add(
-                  Duration(seconds: sealedSecond),
-                ),
-              ),
-      );
+  TaskDocumentEntry report(String id, {bool text = true}) => taskDocumentEntry(
+    clock: const {'a': 1},
+    id: id,
+    current: text ? taskDocumentRef(1, id: '$id-1') : null,
+  );
 
-  test('chapters come in the order they were sealed, the draft last, and an '
-      'empty one is none', () {
-    expect(
-      inChapterOrder([
-        chapter('draft'),
-        chapter('later', sealedSecond: 20),
-        chapter('empty', text: false),
-        chapter('b', sealedSecond: 10),
-        chapter('a', sealedSecond: 10),
-      ]).map((it) => it.id),
-      ['a', 'b', 'later', 'draft'],
-    );
+  test('the report of an event is its newest document with a text', () {
+    for (final (documents, expected) in [
+      ([report('empty', text: false)], null),
+      ([report('one'), report('empty', text: false)], 'one'),
+      ([report('one'), report('two')], 'two'),
+    ]) {
+      final container = ProviderContainer(
+        overrides: [
+          taskDocumentsProvider(eventId).overrideWith((ref) => documents),
+        ],
+      );
+      addTearDown(container.dispose);
+      expect(container.read(eventReportProvider(eventId))?.id, expected);
+    }
   });
 
   test('what there is to write from is read again when an analysis of one of '
@@ -60,7 +52,7 @@ void main() {
         ..registerSingleton<EditorStateService>(MockEditorStateService()),
     );
     addTearDown(tearDownTestGetIt);
-    final writer = MockChapterWriter();
+    final writer = MockEventReportWriter();
     final updates = StreamController<Set<String>>.broadcast();
     addTearDown(updates.close);
     final notifications = MockUpdateNotifications();
@@ -71,11 +63,11 @@ void main() {
     when(
       () => writer.materialOf(any()),
     ).thenAnswer(
-      (_) async => (entries: const <ChapterMaterial>[], withheld: 0),
+      (_) async => (entries: const <EventReportMaterial>[], withheld: 0),
     );
     final container = ProviderContainer(
       overrides: [
-        chapterWriterProvider.overrideWithValue(writer),
+        eventReportWriterProvider.overrideWithValue(writer),
         updateNotificationsProvider.overrideWithValue(notifications),
         entryControllerProvider(
           id,
@@ -100,8 +92,8 @@ void main() {
     verify(() => writer.materialOf(event)).called(1);
   });
 
-  test('what no chapter tells is known once all of them are read', () async {
-    ChapterMaterial entry(String id) => (
+  test('what the report does not tell is known once it is read', () async {
+    EventReportMaterial entry(String id) => (
       id: id,
       at: taskDocFixtureEpoch,
       createdAt: taskDocFixtureEpoch,
@@ -119,12 +111,8 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         taskDocumentsProvider(eventId).overrideWith(
-          (ref) => [chapter('sealed', sealedSecond: 1), chapter('draft')],
+          (ref) => [report('draft')],
         ),
-        taskDocumentCurrentVersionProvider((
-          taskId: eventId,
-          documentId: 'sealed',
-        )).overrideWith((ref) async => version('sealed', ['a'])),
         taskDocumentCurrentVersionProvider((
           taskId: eventId,
           documentId: 'draft',
@@ -140,7 +128,7 @@ void main() {
     await pumpEventQueue();
     expect(container.read(eventUntoldProvider(eventId)), isNull);
 
-    draft.complete(version('draft', ['b']));
+    draft.complete(version('draft', ['a', 'b']));
     await pumpEventQueue();
 
     expect(
@@ -150,33 +138,28 @@ void main() {
   });
 
   group('writing', () {
-    late MockChapterWriter writer;
+    late MockEventReportWriter writer;
     late ProviderContainer container;
 
     setUp(() {
-      writer = MockChapterWriter();
+      writer = MockEventReportWriter();
       container = ProviderContainer(
         overrides: [
-          chapterWriterProvider.overrideWithValue(writer),
-          taskDocumentsProvider(
-            eventId,
-          ).overrideWith((ref) => [chapter('one', sealedSecond: 1)]),
+          eventReportWriterProvider.overrideWithValue(writer),
         ],
       );
       addTearDown(container.dispose);
     });
 
-    ChapterWriting state() => container.read(chapterWritingProvider(eventId));
-    ChapterWritingController controller() =>
-        container.read(chapterWritingProvider(eventId).notifier);
+    EventReportWriting state() =>
+        container.read(eventReportWritingProvider(eventId));
+    EventReportWritingController controller() =>
+        container.read(eventReportWritingProvider(eventId).notifier);
 
-    test('hands the earlier chapters over, once at a time, and returns the '
-        'new one', () async {
-      container.listen(chapterWritingProvider(eventId), (_, _) {});
-      final written = Completer<ChapterWriteResult>();
-      when(
-        () => writer.write(eventId, earlier: any(named: 'earlier')),
-      ).thenAnswer((_) => written.future);
+    test('happens once at a time, and returns the report', () async {
+      container.listen(eventReportWritingProvider(eventId), (_, _) {});
+      final written = Completer<EventReportWriteResult>();
+      when(() => writer.write(eventId)).thenAnswer((_) => written.future);
 
       final first = controller().write();
       expect(state().isWriting, isTrue);
@@ -185,40 +168,35 @@ void main() {
 
       expect(await first, 'two');
       expect(state(), (isWriting: false, problem: null, detail: null));
-      final earlier =
-          verify(
-                () => writer.write(
-                  eventId,
-                  earlier: captureAny(named: 'earlier'),
-                ),
-              ).captured.single
-              as List<TaskDocumentEntry>;
-      expect(earlier.map((it) => it.id), ['one']);
+      verify(() => writer.write(eventId)).called(1);
     });
 
     test('goes on when its page is left, and tells the next one what went '
         'wrong', () async {
-      final written = Completer<ChapterWriteResult>();
+      final written = Completer<EventReportWriteResult>();
       when(
         () => writer.addTo(eventId, 'one'),
       ).thenAnswer((_) => written.future);
-      final page = container.listen(chapterWritingProvider(eventId), (_, _) {});
+      final page = container.listen(
+        eventReportWritingProvider(eventId),
+        (_, _) {},
+      );
       final adding = controller().addTo('one');
       page.close();
       await container.pump();
       expect(state().isWriting, isTrue);
 
-      container.listen(chapterWritingProvider(eventId), (_, _) {});
+      container.listen(eventReportWritingProvider(eventId), (_, _) {});
       written.complete((
         documentId: null,
-        problem: ChapterWriteProblem.failed,
+        problem: EventReportWriteProblem.failed,
         detail: 'Out of credit',
       ));
       await adding;
 
       expect(state(), (
         isWriting: false,
-        problem: ChapterWriteProblem.failed,
+        problem: EventReportWriteProblem.failed,
         detail: 'Out of credit',
       ));
     });

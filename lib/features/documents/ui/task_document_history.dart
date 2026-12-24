@@ -25,7 +25,7 @@ abstract final class TaskDocumentHistoryKeys {
   static const restore = Key('task-document-version-restore');
   static const review = Key('task-document-version-review');
   static const current = Key('task-document-version-current');
-  static const sealed = Key('task-document-version-sealed');
+  static const closed = Key('task-document-version-closed');
   static const back = Key('task-document-history-back');
   static Key agentMark(String versionId) =>
       Key('task-document-version-agent-$versionId');
@@ -83,7 +83,8 @@ Future<void> showTaskDocumentHistory(
 /// The list is the document's audit trail, newest first: each version's number
 /// with what it changed ([documentTrailLabel]), who wrote it and exactly when,
 /// the agent's under its spark. The one the document shows is marked as
-/// current, and the one a chapter was sealed with as sealed. It follows the document, so a restore — or a version that
+/// current, and each one a report was closed with as closed.
+/// It follows the document, so a restore — or a version that
 /// lands by sync — joins it at the top without a reload, and a version that
 /// goes away while open gives its place back to the list.
 ///
@@ -165,7 +166,11 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
     ];
     final document = ref.watch(taskDocumentProvider(documentKey));
     final currentId = document?.data.current?.id;
-    final sealedId = document?.data.seal?.versionId;
+    final closedIds = {
+      for (final closing
+          in document?.data.closings ?? const <TaskDocumentClosing>[])
+        closing.versionId,
+    };
 
     return ValueListenableBuilder<String?>(
       valueListenable: open,
@@ -212,7 +217,7 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final step in trail ?? const <DocumentTrailStep>[])
-              _row(context, step, currentId: currentId, sealedId: sealedId),
+              _row(context, step, currentId: currentId, closedIds: closedIds),
           ],
         );
       },
@@ -223,12 +228,12 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
     BuildContext context,
     DocumentTrailStep step, {
     required String? currentId,
-    required String? sealedId,
+    required Set<String> closedIds,
   }) {
     final messages = context.messages;
     final tokens = context.designTokens;
     final version = step.version;
-    // The version on show, and the sealed one, are marked, not just named.
+    // The version on show, and the confirmed ones, are marked, not just named.
     Widget mark(Key key, String label) => DsPill(
       key: key,
       variant: DsPillVariant.outline,
@@ -237,8 +242,8 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
       label: label,
     );
     final marks = [
-      if (version.id == sealedId)
-        mark(TaskDocumentHistoryKeys.sealed, messages.documentHistorySealed),
+      if (closedIds.contains(version.id))
+        mark(TaskDocumentHistoryKeys.closed, messages.documentHistoryClosed),
       if (version.id == currentId)
         mark(TaskDocumentHistoryKeys.current, messages.taskDocumentsCurrent),
     ];

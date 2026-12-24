@@ -18,21 +18,31 @@ abstract final class TaskDocumentEditorKeys {
   static const save = Key('task-document-editor-save');
 }
 
-/// Opens the editor for [document] of task [taskId], or of an event, whose
-/// chapter names the sheet with [title]. A task's new document is added through
-/// `showNewDocumentSheet`.
+/// Opens the editor for [document] of task [taskId], or for the report of an
+/// event, which names the sheet with [title]. A task's new document is added
+/// through `showNewDocumentSheet`.
+///
+/// Without a [document] the form opens empty under [newTitle], and [create] makes
+/// the document once there is a text to save.
 Future<void> showTaskDocumentEditor(
   BuildContext context, {
   required String taskId,
-  required TaskDocumentEntry document,
+  required TaskDocumentEntry? document,
   String? title,
+  Future<TaskDocumentEntry?> Function()? create,
+  String newTitle = '',
 }) => ModalUtils.showSinglePageModal<void>(
   context: context,
   title: title ?? context.messages.taskDocumentsEdit,
   // The Save button is part of the form, not a sticky bar: the sheet's
   // default bottom inset would add a second gap below it.
   padding: EdgeInsets.all(context.designTokens.spacing.step5),
-  builder: (_) => TaskDocumentEditor(taskId: taskId, document: document),
+  builder: (_) => TaskDocumentEditor(
+    taskId: taskId,
+    document: document,
+    create: create,
+    newTitle: newTitle,
+  ),
 );
 
 /// A document's title and its markdown text, saved as the user's own
@@ -47,12 +57,25 @@ Future<void> showTaskDocumentEditor(
 /// Nothing is written when nothing changed. A new title is a version too, so
 /// the history has it.
 class TaskDocumentEditor extends ConsumerStatefulWidget {
-  const new({required this.taskId, required this.document, super.key});
+  const new({
+    required this.taskId,
+    required this.document,
+    this.create,
+    this.newTitle = '',
+    super.key,
+  }) : assert(
+         document != null || create != null,
+         'a new document needs a way to be created',
+       );
 
   final String taskId;
 
-  /// The document to edit.
-  final TaskDocumentEntry document;
+  /// The document to edit; null for one that is not there yet.
+  final TaskDocumentEntry? document;
+
+  /// Makes the document of a first text, called [newTitle] in the form.
+  final Future<TaskDocumentEntry?> Function()? create;
+  final String newTitle;
 
   @override
   ConsumerState<TaskDocumentEditor> createState() => _TaskDocumentEditorState();
@@ -60,7 +83,7 @@ class TaskDocumentEditor extends ConsumerStatefulWidget {
 
 class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
   late final TextEditingController _title = TextEditingController(
-    text: widget.document.data.title,
+    text: widget.document?.data.title ?? widget.newTitle,
   );
   final TextEditingController _text = TextEditingController();
 
@@ -74,14 +97,19 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
   @override
   void initState() {
     super.initState();
-    _title.addListener(_onTitleChanged);
+    _title.addListener(_onChanged);
+    if (widget.document == null) _text.addListener(_onChanged);
     _load();
   }
 
-  void _onTitleChanged() => setState(() {});
+  void _onChanged() => setState(() {});
 
   Future<void> _load() async {
     final document = widget.document;
+    if (document == null) {
+      _loaded = true;
+      return;
+    }
     final repository = ref.read(taskDocumentRepositoryProvider);
     // Read again rather than trusting the row the list handed over: the
     // version the form opens on is the one a save must be written over.
@@ -96,7 +124,7 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
   @override
   void dispose() {
     _title
-      ..removeListener(_onTitleChanged)
+      ..removeListener(_onChanged)
       ..dispose();
     _text.dispose();
     super.dispose();
@@ -113,9 +141,11 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
     });
 
     String? error;
-    final document = widget.document;
-    final newTitle = title == document.data.title ? null : title;
-    if (newTitle != null || text != _loadedText) {
+    final document = widget.document ?? await widget.create!();
+    final newTitle = title == document?.data.title ? null : title;
+    if (document == null) {
+      error = messages.saveFailedRetry;
+    } else if (newTitle != null || text != _loadedText) {
       final status = text == _loadedText
           ? await repository.rename(document.id, title)
           : (await repository.writeVersion(
@@ -157,7 +187,12 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final canSave = _loaded && !_saving && _title.text.trim().isNotEmpty;
+    final canSave =
+        _loaded &&
+        !_saving &&
+        _title.text.trim().isNotEmpty &&
+        // A document that is not there yet needs something to say.
+        (widget.document != null || _text.text.trim().isNotEmpty);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

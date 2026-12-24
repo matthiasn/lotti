@@ -4441,16 +4441,20 @@
   },
   "documentHistoryAddedSources": "Added from {count, plural, =1{1 entry} other{{count} entries}}",
   "@documentHistoryAddedSources": {
-    "description": "History row of a chapter: how many recordings, notes or photos this version took in.",
+    "description": "History row of a report: how many recordings, notes or photos this version took in.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
+  "documentHistoryClosed": "Closed",
+  "@documentHistoryClosed": {
+    "description": "Mark on the version of the report that the user closed: approved as it was then."
+  },
   "documentHistoryConfirmed": "{count, plural, =1{1 sentence confirmed} other{{count} sentences confirmed}}",
   "@documentHistoryConfirmed": {
-    "description": "History row of a chapter: sentences without a source that the user said are right.",
+    "description": "History row of a report: sentences without a source that the user said are right.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -4505,10 +4509,6 @@
         "type": "int"
       }
     }
-  },
-  "documentHistorySealed": "Sealed",
-  "@documentHistorySealed": {
-    "description": "Mark on the version of a chapter that the user sealed: approved as it was then."
   },
   "documentHistoryUnchanged": "No changes",
   "@documentHistoryUnchanged": {
@@ -4936,202 +4936,181 @@
   "@eventAgentAssignHint": {
     "description": "Subtitle of the Assign Agent row on an event without an agent: what an event agent does."
   },
-  "eventChaptersAdd": "Add it",
-  "@eventChaptersAdd": {
-    "description": "Button beside the number of new entries: works them into the open chapter."
+  "eventNameLabel": "Event:",
+  "eventReportAdd": "Add it",
+  "@eventReportAdd": {
+    "description": "Button beside the number of new entries: works them into the open report."
   },
-  "eventChaptersAdding": "Adding it to the chapter…",
-  "@eventChaptersAdding": {
-    "description": "While new recordings are worked into the open chapter."
+  "eventReportAdding": "Adding it to the report…",
+  "@eventReportAdding": {
+    "description": "While new recordings are worked into the open report."
   },
-  "eventChaptersChange": "Change",
-  "@eventChaptersChange": {
-    "description": "Button under a sentence of a chapter: edit it."
+  "eventReportChange": "Change",
+  "@eventReportChange": {
+    "description": "Button under a sentence of the report: edit it."
   },
-  "eventChaptersChanged": "The chapter changed in the meantime. Try again.",
-  "@eventChaptersChanged": {
-    "description": "Nothing was written because the chapter was edited or sealed while the agent wrote."
+  "eventReportChanged": "The report changed in the meantime. Try again.",
+  "@eventReportChanged": {
+    "description": "Nothing was written because the report was edited or closed while the agent wrote."
   },
-  "eventChaptersConfirmedByYou": "You said this is right.",
-  "@eventChaptersConfirmedByYou": {
-    "description": "Under a sentence of a chapter that no recording holds but the user confirmed."
+  "eventReportClose": "Close the report",
+  "@eventReportClose": {
+    "description": "Button and sheet title: the user approves the report's text, which is then kept as it is for good."
   },
-  "eventChaptersDeleteMessage": "The chapter and its history are removed on every device. Your recordings stay.",
-  "@eventChaptersDeleteMessage": {
-    "description": "Asks before a chapter about an event is deleted."
+  "eventReportClosedOn": "Closed on {date}",
+  "@eventReportClosedOn": {
+    "description": "The report's status: when the user approved it.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
-  "eventChaptersDeleteTitle": "Delete this chapter?",
-  "@eventChaptersDeleteTitle": {
-    "description": "Title of the question before a chapter is deleted."
+  "eventReportClosedOnChanged": "Closed on {date}, changed since",
+  "@eventReportClosedOnChanged": {
+    "description": "The report's status: the user approved it on that date and edited it later.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
-  "eventChaptersDraft": "Draft",
-  "@eventChaptersDraft": {
-    "description": "A chapter about an event that is not sealed yet."
+  "eventReportCloseHint": "You say that the report is final. You can still change it later: every change stays in its history, and you confirm it again.",
+  "@eventReportCloseHint": {
+    "description": "What closing the report means."
   },
-  "eventChaptersEdit": "Edit chapter",
-  "@eventChaptersEdit": {
-    "description": "Title of the sheet with a chapter's title and text."
+  "eventReportConfirmClose": "Confirm and close",
+  "@eventReportConfirmClose": {
+    "description": "Button that closes the report."
   },
-  "eventChaptersFailed": "That didn't work. Try again.",
-  "@eventChaptersFailed": {
-    "description": "Writing a chapter failed."
+  "eventReportConfirmedByYou": "You said this is right.",
+  "@eventReportConfirmedByYou": {
+    "description": "Under a sentence of the report that no recording holds but the user confirmed."
   },
-  "eventChaptersFromEvent": "The event itself",
-  "@eventChaptersFromEvent": {
+  "eventReportDeleteMessage": "The report and its history are removed on every device. Your recordings stay.",
+  "@eventReportDeleteMessage": {
+    "description": "Asks before the report about an event is deleted."
+  },
+  "eventReportDeleteTitle": "Delete this report?",
+  "@eventReportDeleteTitle": {
+    "description": "Title of the question before the report is deleted."
+  },
+  "eventReportDraft": "Draft",
+  "@eventReportDraft": {
+    "description": "The report about an event that is not closed yet."
+  },
+  "eventReportEdit": "Edit the report",
+  "@eventReportEdit": {
+    "description": "Title of the sheet with the report's title and text."
+  },
+  "eventReportFailed": "That didn't work. Try again.",
+  "@eventReportFailed": {
+    "description": "Writing the report failed."
+  },
+  "eventReportFromEvent": "The event itself",
+  "@eventReportFromEvent": {
     "description": "A source of a sentence: the event's own time and people."
   },
-  "eventChaptersGone": "This chapter was deleted.",
-  "@eventChaptersGone": {
-    "description": "Shown in place of a chapter that was deleted while open."
+  "eventReportGone": "This report was deleted.",
+  "@eventReportGone": {
+    "description": "Shown in place of the report that was deleted while open."
   },
-  "eventChaptersKeep": "Keep it",
-  "@eventChaptersKeep": {
+  "eventReportKeep": "Keep it",
+  "@eventReportKeep": {
     "description": "Button under a sentence no recording holds: the user says it is right."
   },
-  "eventChaptersNew": "Write another chapter",
-  "@eventChaptersNew": {
-    "description": "Button in the head of the chapters section: starts an empty chapter to write by hand."
-  },
-  "eventChaptersNoModel": "No AI model is set up for this event's category. You can write it yourself.",
-  "@eventChaptersNoModel": {
+  "eventReportNoModel": "No AI model is set up for this event's category. You can write it yourself.",
+  "@eventReportNoModel": {
     "description": "Nothing was written because no model is configured."
   },
-  "eventChaptersNoSource": "Nothing you recorded says this.",
-  "@eventChaptersNoSource": {
-    "description": "Under a sentence of a chapter that has no source."
+  "eventReportNoSource": "Nothing you recorded says this.",
+  "@eventReportNoSource": {
+    "description": "Under a sentence of the report that has no source."
   },
-  "eventChaptersNothingNew": "There is nothing new to write from.",
-  "@eventChaptersNothingNew": {
-    "description": "Nothing was written because every recording is in a chapter already."
+  "eventReportNothingNew": "There is nothing new to write from.",
+  "@eventReportNothingNew": {
+    "description": "Nothing was written because every recording is in the report already."
   },
-  "eventChaptersNothingYet": "Record a voice memo about it, and a chapter can be written from it.",
-  "@eventChaptersNothingYet": {
+  "eventReportNothingYet": "Record a voice memo about it, and the report can be written from it.",
+  "@eventReportNothingYet": {
     "description": "Offer on an event without any recording or note."
   },
-  "eventChaptersOffer": "Turn what you recorded into a chapter, in your own words.",
-  "@eventChaptersOffer": {
-    "description": "Offer on an event that has recordings but no chapter yet."
+  "eventReportOffer": "Have what you recorded written up as a report, in your own words.",
+  "@eventReportOffer": {
+    "description": "Offer on an event that has recordings but no report yet."
   },
-  "eventChaptersPending": "{count, plural, =1{1 new entry isn't in here yet.} other{{count} new entries aren't in here yet.}}",
-  "@eventChaptersPending": {
-    "description": "On an open chapter: recordings, notes and photos it was not written from.",
+  "eventReportPending": "{count, plural, =1{1 new entry isn't in here yet.} other{{count} new entries aren't in here yet.}}",
+  "@eventReportPending": {
+    "description": "On an open report: recordings, notes and photos it was not written from.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "eventChaptersRemove": "Remove",
-  "@eventChaptersRemove": {
-    "description": "Button under a sentence of a chapter: takes it out."
+  "eventReportRemove": "Remove",
+  "@eventReportRemove": {
+    "description": "Button under a sentence of the report: takes it out."
   },
-  "eventChaptersSeal": "Seal this chapter",
-  "@eventChaptersSeal": {
-    "description": "Button and sheet title: the user approves the chapter's text, which is then kept as it is for good."
+  "eventReportSentenceTitle": "Where this comes from",
+  "@eventReportSentenceTitle": {
+    "description": "Title of the sheet on one sentence of the report."
   },
-  "eventChaptersSealAction": "Seal it",
-  "@eventChaptersSealAction": {
-    "description": "Button that seals the chapter."
+  "eventReportShowClosed": "Read the closed version",
+  "@eventReportShowClosed": {
+    "description": "Button on the report that was changed after it was closed."
   },
-  "eventChaptersSealComplete": "Nothing is missing",
-  "@eventChaptersSealComplete": {
-    "description": "First-person check before sealing a chapter."
-  },
-  "eventChaptersSealedOn": "Sealed on {date}",
-  "@eventChaptersSealedOn": {
-    "description": "A chapter's status: when the user approved it.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "eventChaptersSealedOnChanged": "Sealed on {date}, changed since",
-  "@eventChaptersSealedOnChanged": {
-    "description": "A chapter's status: the user approved it on that date and edited it later.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "eventChaptersSealHint": "This version is kept for good. You can still change the chapter later; every change stays in its history.",
-  "@eventChaptersSealHint": {
-    "description": "What sealing a chapter means."
-  },
-  "eventChaptersSealRight": "This is how it was",
-  "@eventChaptersSealRight": {
-    "description": "Check before sealing a chapter: the text is right."
-  },
-  "eventChaptersSentenceTitle": "Where this comes from",
-  "@eventChaptersSentenceTitle": {
-    "description": "Title of the sheet on one sentence of a chapter."
-  },
-  "eventChaptersShowSealed": "Read the sealed version",
-  "@eventChaptersShowSealed": {
-    "description": "Button on a chapter that was changed after it was sealed."
-  },
-  "eventChaptersSinceSealed": "{count, plural, =1{1 new entry since your last chapter.} other{{count} new entries since your last chapter.}}",
-  "@eventChaptersSinceSealed": {
-    "description": "Offer to write a further chapter about an event.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "eventChaptersSourceGone": "No longer on this event",
-  "@eventChaptersSourceGone": {
+  "eventReportSourceGone": "No longer on this event",
+  "@eventReportSourceGone": {
     "description": "A source of a sentence that was deleted or taken off the event."
   },
-  "eventChaptersTapSentence": "Tap a sentence to see where it comes from.",
-  "@eventChaptersTapSentence": {
-    "description": "Hint under the head of a chapter the agent wrote."
+  "eventReportTapSentence": "Tap a sentence to see where it comes from.",
+  "@eventReportTapSentence": {
+    "description": "Hint under the head of the report the agent wrote."
   },
-  "eventChaptersTitle": "Chapters",
-  "@eventChaptersTitle": {
+  "eventReportTitle": "Report",
+  "@eventReportTitle": {
     "description": "Section on an event's page: the stories the user approved about it."
   },
-  "eventChaptersToCheck": "{count, plural, =1{1 sentence to check} other{{count} sentences to check}}",
-  "@eventChaptersToCheck": {
-    "description": "On an open chapter: sentences that no recording holds.",
+  "eventReportToCheck": "{count, plural, =1{1 sentence to check} other{{count} sentences to check}}",
+  "@eventReportToCheck": {
+    "description": "On an open report: sentences that no recording holds.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "eventChaptersUnsourced": "{count, plural, =1{1 sentence doesn't come from anything you recorded. Tap it to keep, change or remove it.} other{{count} sentences don't come from anything you recorded. Tap one to keep, change or remove it.}}",
-  "@eventChaptersUnsourced": {
-    "description": "On an open chapter, above its text.",
+  "eventReportUnsourced": "{count, plural, =1{1 sentence doesn't come from anything you recorded. Tap it to keep, change or remove it.} other{{count} sentences don't come from anything you recorded. Tap one to keep, change or remove it.}}",
+  "@eventReportUnsourced": {
+    "description": "On an open report, above its text.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "eventChaptersWithheld": "{count, plural, =1{1 private entry stays out, because this event isn't private.} other{{count} private entries stay out, because this event isn't private.}}",
-  "@eventChaptersWithheld": {
-    "description": "Under the offer to write a chapter.",
+  "eventReportWithheld": "{count, plural, =1{1 private entry stays out, because this event isn't private.} other{{count} private entries stay out, because this event isn't private.}}",
+  "@eventReportWithheld": {
+    "description": "Under the offer to write the report.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "eventChaptersWrite": "Write a chapter",
-  "@eventChaptersWrite": {
-    "description": "Button: the agent drafts a chapter from what was recorded at the event."
+  "eventReportWrite": "Write the report",
+  "@eventReportWrite": {
+    "description": "Button: the agent drafts the report from what was recorded at the event."
   },
-  "eventChaptersWriteByHand": "Write it yourself",
-  "@eventChaptersWriteByHand": {
-    "description": "Button: starts an empty chapter."
+  "eventReportWriteByHand": "Write it yourself",
+  "@eventReportWriteByHand": {
+    "description": "Button: starts an empty report."
   },
-  "eventChaptersWriting": "Writing the chapter…",
-  "@eventChaptersWriting": {
-    "description": "While the agent drafts a chapter."
+  "eventReportWriting": "Writing the report…",
+  "@eventReportWriting": {
+    "description": "While the agent drafts the report."
   },
-  "eventNameLabel": "Event:",
   "eventsAddCoverPhoto": "Add cover photo",
   "eventsAutomaticInferenceNoProfile": "This event's category has no AI profile that analyzes photos or transcribes voice memos automatically, so its photos and voice memos aren't processed on their own.",
   "@eventsAutomaticInferenceNoProfile": {
@@ -5158,7 +5137,7 @@
   },
   "eventsIntensityQuestion": "How strongly did you feel it?",
   "@eventsIntensityQuestion": {
-    "description": "Asked once when a chapter about an event is sealed; good or bad."
+    "description": "Asked when the report on an event is closed; good or bad."
   },
   "eventsLanguageLabel": "Language",
   "@eventsLanguageLabel": {
@@ -13633,18 +13612,23 @@
   "@timelineTranscriptMissing": {
     "description": "Timeline label for a recording that was never picked up for transcription — no job ran and none failed"
   },
+  "timeTunnelAround": "Around {title}",
+  "@timeTunnelAround": {
+    "description": "What the time tunnel is narrowed to: one event, its lead-up and its report.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "timeTunnelBackToToday": "Back to today",
   "timeTunnelCalm": "Calm",
-  "timeTunnelChapter": "Chapter",
-  "@timeTunnelChapter": {
-    "description": "What a memory in an event's own tunnel is: a chapter the user sealed about it."
-  },
   "timeTunnelChooseQuote": "Choose a passage",
   "timeTunnelChooseQuoteHint": "Tap the words worth hearing again.",
   "timeTunnelEmpty": "This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.",
-  "timeTunnelEventStory": "Its whole story",
-  "@timeTunnelEventStory": {
-    "description": "Button on an event's card in the time tunnel: narrows the tunnel to this event, its chapters and its recordings."
+  "timeTunnelEventAround": "Everything around it",
+  "@timeTunnelEventAround": {
+    "description": "Button on an event's card in the time tunnel: narrows the tunnel to this event, its report and its recordings."
   },
   "timeTunnelGoalAverage": "{goal}: avg. {value}",
   "@timeTunnelGoalAverage": {
@@ -13716,15 +13700,15 @@
   },
   "timeTunnelNextMemory": "Next memory",
   "timeTunnelNothingTracked": "No time tracked",
-  "timeTunnelOpenChapter": "Open chapter",
-  "@timeTunnelOpenChapter": {
-    "description": "Button on the card of a chapter in the time tunnel."
-  },
   "timeTunnelOpenCheckIn": "Open check-in",
   "timeTunnelOpenDay": "Open day",
   "timeTunnelOpenEvent": "Open event",
   "timeTunnelOpenPerson": "Open person",
   "timeTunnelOpenProject": "Open project",
+  "timeTunnelOpenReport": "Open the report",
+  "@timeTunnelOpenReport": {
+    "description": "Button on the card of the report in the time tunnel."
+  },
   "timeTunnelOurTime": "Our time",
   "@timeTunnelOurTime": {
     "description": "Menu item of a person: opens the time tunnel with only what was shared with them."
@@ -13735,6 +13719,10 @@
   "timeTunnelQuieted": "Kept quiet. It stays a point of light until you tap it.",
   "timeTunnelQuietMemory": "Quiet memory",
   "timeTunnelRemoveQuote": "Remove this quote",
+  "timeTunnelReport": "Report",
+  "@timeTunnelReport": {
+    "description": "What a memory in an event's own tunnel is: the report the user closed about it."
+  },
   "timeTunnelShowDay": "Show the day",
   "timeTunnelShowEverything": "Show everything",
   "timeTunnelShowIn": "Show in time tunnel",
@@ -13747,15 +13735,6 @@
   "@timeTunnelStepsPerDay": {
     "placeholders": {
       "steps": {
-        "type": "String"
-      }
-    }
-  },
-  "timeTunnelStoryOf": "The story of {title}",
-  "@timeTunnelStoryOf": {
-    "description": "What the time tunnel is narrowed to: one event, its lead-up and its chapters.",
-    "placeholders": {
-      "title": {
         "type": "String"
       }
     }

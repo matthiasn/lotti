@@ -200,12 +200,12 @@ enum TunnelMark { none, mattered, quiet }
 /// The light of a moment the owner has not rated.
 const double tunnelUnratedGlow = 0.7;
 
-/// A person, project or category a memory is about, or its own story, which the
-/// tunnel can be narrowed to.
+/// A person, project or category a memory is about, or itself, which the tunnel
+/// can be narrowed to.
 typedef TunnelAbout = ({TunnelFilter filter, String name, Color? color});
 
-/// A sealed chapter about an event, and the text it shows now.
-typedef TunnelChapter = ({TaskDocumentEntry document, String text});
+/// The report on an event, and its text as the user confirmed it last.
+typedef TunnelReport = ({TaskDocumentEntry document, String text});
 
 /// One thing worth remembering: an event, the summary of a finished project
 /// or trip, or something the owner said.
@@ -232,7 +232,7 @@ class TunnelMoment {
     this.leadsWeek = false,
     this.about = const [],
     this.showsQuiet = false,
-    this.chapters = const [],
+    this.report,
     this.isBodyByAgent = false,
   });
 
@@ -253,8 +253,8 @@ class TunnelMoment {
   /// words, which the opened card says.
   final bool isBodyByAgent;
 
-  /// Events only: what the owner sealed about it, the newest first.
-  final List<TunnelChapter> chapters;
+  /// Events only: its report, once the owner has closed it.
+  final TunnelReport? report;
   final bool isSummary;
 
   /// Summaries only: whether a project or a trip ended here, and how long

@@ -1037,10 +1037,10 @@ void main() {
       expect(await repository.versions(document.id), hasLength(1));
     });
 
-    test('of a sealed chapter is a version, so its history has it', () async {
+    test('of a closed report is a version, so its history has it', () async {
       final document = await created();
       final v1 = await written(document, 'one');
-      await repository.seal(documentId: document.id, versionId: v1.id);
+      await repository.close(documentId: document.id, versionId: v1.id);
 
       expect(
         await repository.rename(document.id, 'The regatta'),
@@ -1050,7 +1050,8 @@ void main() {
       final stored = (await repository.document(document.id))!;
       final shown = (await repository.currentVersion(stored))!;
       expect(stored.data.title, 'The regatta');
-      expect(stored.data.seal?.versionId, v1.id);
+      expect(stored.data.closing?.versionId, v1.id);
+      expect(stored.data.isClosed, isFalse);
       expect(shown.data.number, 2);
       expect(shown.data.title, 'The regatta');
       expect(shown.data.markdown, 'one');
@@ -1107,13 +1108,13 @@ void main() {
     });
   });
 
-  group('a chapter (ADR 0217)', () {
+  group('a report (ADR 0217)', () {
     const passages = [
       DocumentPassage(text: 'We rowed out at six.', sourceIds: ['memo']),
       DocumentPassage(text: 'It rained.'),
     ];
     const text = 'We rowed out at six. It rained.';
-    late TaskDocumentEntry chapter;
+    late TaskDocumentEntry report;
     late TaskDocumentVersionEntry draft;
 
     setUp(() async {
@@ -1122,12 +1123,12 @@ void main() {
           meta: testRehearsalEvent.meta.copyWith(categoryId: 'colony'),
         ),
       );
-      chapter = (await repository.create(
-        taskId: testRehearsalEvent.meta.id,
+      report = (await repository.createReport(
+        eventId: testRehearsalEvent.meta.id,
         title: 'The regatta',
       ))!;
       draft = (await repository.writeVersion(
-        documentId: chapter.id,
+        documentId: report.id,
         markdown: text,
         author: TaskDocumentAuthor.agent,
         baseVersionId: null,
@@ -1139,21 +1140,26 @@ void main() {
     Future<TaskDocumentWriteResult> edit(
       String markdown, {
       TaskDocumentAuthor author = TaskDocumentAuthor.user,
+      TaskDocumentClosing? overClosing,
     }) async => repository.writeVersion(
-      documentId: chapter.id,
+      overClosing: overClosing,
+      documentId: report.id,
       markdown: markdown,
       author: author,
-      baseVersionId: (await repository.document(chapter.id))!.data.current?.id,
+      baseVersionId: (await repository.document(report.id))!.data.current?.id,
     );
 
-    Future<TaskDocumentSeal?> sealOf() async =>
-        (await repository.document(chapter.id))?.data.seal;
+    Future<List<TaskDocumentClosing>?> closings() async =>
+        (await repository.document(report.id))?.data.closings;
+
+    Future<TaskDocumentWriteStatus> close(String versionId) =>
+        repository.close(documentId: report.id, versionId: versionId);
 
     test('is held by its event, in its category', () async {
       final held = await repository.forTask(testRehearsalEvent.meta.id);
 
-      expect(held.map((it) => it.id), [chapter.id]);
-      expect(chapter.meta.categoryId, 'colony');
+      expect(held.map((it) => it.id), [report.id]);
+      expect(report.meta.categoryId, 'colony');
     });
 
     test('keeps where a sentence comes from until the user changes it, and has '
@@ -1169,66 +1175,106 @@ void main() {
       expect(restored.version!.data.passages, passages);
     });
 
-    test('is sealed with the version the user approved, once', () async {
-      final at = DateTime.utc(2024, 7, 2, 21, 30);
-      await withClock(Clock.fixed(at), () async {
-        expect(
-          await repository.seal(documentId: chapter.id, versionId: draft.id),
-          TaskDocumentWriteStatus.written,
-        );
-      });
-      final sealed = TaskDocumentSeal(versionId: draft.id, sealedAt: at);
-      expect(await sealOf(), sealed);
+    test(
+      'is the only one of its event, and one that was deleted is followed by '
+      'another',
+      () async {
+        Future<String?> again() async => (await repository.createReport(
+          eventId: testRehearsalEvent.meta.id,
+          title: 'Again',
+        ))?.id;
+        expect(await again(), report.id);
 
-      // Still the user's to change, and the sealed text stays readable.
+        await repository.delete(report.id);
+        final next = await again();
+        expect(next, isNotNull);
+        expect(next, isNot(report.id));
+        expect(await again(), next);
+      },
+    );
+
+    test('is closed with the version the user confirmed, and once changed is '
+        'open until they confirm that', () async {
+      final at = DateTime.utc(2024, 7, 2, 21, 30);
+      final first = TaskDocumentClosing(versionId: draft.id, closedAt: at);
+      await withClock(Clock.fixed(at), () async {
+        // The second tap changes nothing.
+        for (var i = 0; i < 2; i++) {
+          expect(await close(draft.id), TaskDocumentWriteStatus.written);
+        }
+      });
+      expect(await closings(), [first]);
+      expect((await repository.document(report.id))!.data.isClosed, isTrue);
+
       final edited = await edit('We rowed out at seven.');
       expect(edited.status, TaskDocumentWriteStatus.written);
-      expect(
-        await repository.seal(
-          documentId: chapter.id,
-          versionId: edited.version!.id,
-        ),
-        TaskDocumentWriteStatus.written,
-      );
-      expect(await sealOf(), sealed);
+      expect((await repository.document(report.id))!.data.isClosed, isFalse);
       expect((await repository.version(draft.id))!.data.markdown, text);
+
+      // This device's clock is behind the one it was first closed on.
+      await withClock(
+        Clock.fixed(at.subtract(const Duration(hours: 1))),
+        () => close(edited.version!.id),
+      );
+      expect(await closings(), [
+        first,
+        TaskDocumentClosing(
+          versionId: edited.version!.id,
+          closedAt: at.add(const Duration(milliseconds: 1)),
+        ),
+      ]);
+      expect((await repository.document(report.id))!.data.isClosed, isTrue);
     });
 
-    test('is not sealed with a text nobody approved', () async {
+    test('is not closed with a text nobody confirmed', () async {
       await edit('We rowed out at seven.');
 
+      expect(await close(draft.id), TaskDocumentWriteStatus.stale);
+      expect(await closings(), isNull);
       expect(
-        await repository.seal(documentId: chapter.id, versionId: draft.id),
-        TaskDocumentWriteStatus.stale,
-      );
-      expect(await sealOf(), isNull);
-      expect(
-        await repository.seal(documentId: 'nobody', versionId: draft.id),
+        await repository.close(documentId: 'nobody', versionId: draft.id),
         TaskDocumentWriteStatus.missing,
       );
       persistence.refuseDocumentUpdates = true;
-      final shown = (await repository.document(chapter.id))!.data.current!;
-      expect(
-        await repository.seal(documentId: chapter.id, versionId: shown.id),
-        TaskDocumentWriteStatus.failed,
-      );
+      final shown = (await repository.document(report.id))!.data.current!;
+      expect(await close(shown.id), TaskDocumentWriteStatus.failed);
     });
 
-    test('takes nothing more from the agent once it is sealed, also when that '
-        'happens while the agent writes', () async {
-      persistence.afterVersionCreated = () => repository.seal(
-        documentId: chapter.id,
-        versionId: draft.id,
-      );
+    test('takes nothing from the agent on its own once it is closed, also when '
+        'that happens while the agent writes', () async {
+      persistence.afterVersionCreated = () => close(draft.id);
       for (var i = 0; i < 2; i++) {
         final late = await edit('More.', author: TaskDocumentAuthor.agent);
         expect(late.status, TaskDocumentWriteStatus.stale);
       }
       expect(
-        (await repository.document(chapter.id))!.data.current?.id,
+        (await repository.document(report.id))!.data.current?.id,
         draft.id,
       );
     });
+
+    test(
+      'takes what the user asked the agent to add to a closed one, unless it '
+      'was closed anew meanwhile',
+      () async {
+        await close(draft.id);
+        final closing = (await closings())!.single;
+        final added = await edit(
+          '$text More.',
+          author: TaskDocumentAuthor.agent,
+          overClosing: closing,
+        );
+        expect(added.status, TaskDocumentWriteStatus.written);
+
+        await close(added.version!.id);
+        final late = await edit(
+          'Even more.',
+          author: TaskDocumentAuthor.agent,
+          overClosing: closing,
+        );
+        expect(late.status, TaskDocumentWriteStatus.stale);
+      },
+    );
   });
 
   group('delete', () {

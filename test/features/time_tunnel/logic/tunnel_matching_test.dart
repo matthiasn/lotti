@@ -103,8 +103,8 @@ void main() {
     expect(kitchen.checkInsOf, {'krill': 0});
   });
 
-  test('of a story, the event stands alone with what is told of it', () {
-    final it = kept(TunnelFilterKind.story, 'dive');
+  test('around an event, it stands alone with what is told of it', () {
+    final it = kept(TunnelFilterKind.event, 'dive');
     expect(it.events, {'dive'});
     expect(it.projects, isEmpty);
     expect(it.categories, isEmpty);
@@ -127,7 +127,7 @@ void main() {
             told,
           ],
         ).checkIns;
-    expect(checkInsOf(TunnelFilterKind.story, 'dive'), [told]);
+    expect(checkInsOf(TunnelFilterKind.event, 'dive'), [told]);
     expect(checkInsOf(TunnelFilterKind.person, 'krill'), isEmpty);
   });
 }

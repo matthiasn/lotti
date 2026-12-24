@@ -2,36 +2,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
-import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
-import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/document_passages.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
-import 'package:lotti/features/events/state/event_chapters.dart';
-import 'package:lotti/features/events/ui/pages/chapter_page.dart';
-import 'package:lotti/features/events/ui/widgets/chapter_labels.dart';
+import 'package:lotti/features/events/state/event_report.dart';
+import 'package:lotti/features/events/ui/pages/event_report_page.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_labels.dart';
 import 'package:lotti/features/events/ui/widgets/event_section_header.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The chapters about an event, on its page (ADR 0217): each with the date it
-/// was sealed and its first lines, one that is still a draft last. Before the
-/// first, and again once something was recorded that no sealed chapter tells,
-/// it offers to write one. There is one draft at a time.
-class EventChaptersSection extends ConsumerWidget {
+/// The report on an event, on its page (ADR 0217): whether it is closed, its first
+/// lines, and what was recorded that is not in it. Before there is one, it offers
+/// to write it.
+class EventReportSection extends ConsumerWidget {
   const new({required this.event, super.key});
 
   final JournalEvent event;
 
-  static const writeKey = Key('event-chapters-write');
-  static const writeByHandKey = Key('event-chapters-write-by-hand');
-  static const newKey = Key('event-chapters-new');
+  static const writeKey = Key('event-report-write');
+  static const writeByHandKey = Key('event-report-write-by-hand');
 
   String get _eventId => event.meta.id;
 
@@ -39,57 +34,27 @@ class EventChaptersSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final messages = context.messages;
     final tokens = context.designTokens;
-    final chapters = ref.watch(eventChaptersProvider(_eventId));
+    final report = ref.watch(eventReportProvider(_eventId));
     final material = ref.watch(eventMaterialProvider(_eventId)).value;
-    final writing = ref.watch(chapterWritingProvider(_eventId));
-    final hasDraft = chapters.any((it) => it.data.seal == null);
-
-    final untold = ref.watch(eventUntoldProvider(_eventId));
-    final fresh = untold?.length ?? 0;
     // Not before the event's entries are read: an offer that turns into
     // another one a frame later is noise.
-    final offers =
-        material != null &&
-        untold != null &&
-        !hasDraft &&
-        (chapters.isEmpty || fresh > 0 || writing.isWriting);
-
-    if (chapters.isEmpty && !offers) return const SizedBox.shrink();
+    if (report == null && material == null) return const SizedBox.shrink();
+    final untold = ref.watch(eventUntoldProvider(_eventId))?.length ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (chapters.isNotEmpty)
-          EventSectionHeader(
-            title: messages.eventChaptersTitle,
-            count: chapters.length,
-            trailing: hasDraft
-                ? null
-                : DesignSystemIconAction(
-                    key: newKey,
-                    icon: LottiIcons.add,
-                    tooltip: messages.eventChaptersNew,
-                    onPressed: () => _writeByHand(context, ref),
-                  ),
-          ),
-        for (final chapter in chapters)
-          Padding(
-            key: ValueKey('event-chapter-${chapter.id}'),
-            padding: EdgeInsets.only(bottom: tokens.spacing.step3),
-            child: _ChapterCard(event: event, chapter: chapter),
-          ),
-        if (offers)
-          _ChapterOffer(
-            text: chapters.isNotEmpty
-                ? messages.eventChaptersSinceSealed(fresh)
-                : fresh > 0
-                ? messages.eventChaptersOffer
-                : messages.eventChaptersNothingYet,
-            withheld: material.withheld,
-            writing: writing,
-            onWrite: fresh > 0 ? () => _write(ref) : null,
-            onWriteByHand: chapters.isEmpty
-                ? () => _writeByHand(context, ref)
-                : null,
+        if (report != null) ...[
+          EventSectionHeader(title: messages.eventReportTitle),
+          _EventReportCard(event: event, report: report, untold: untold),
+        ] else
+          _EventReportOffer(
+            text: untold > 0
+                ? messages.eventReportOffer
+                : messages.eventReportNothingYet,
+            withheld: material!.withheld,
+            writing: ref.watch(eventReportWritingProvider(_eventId)),
+            onWrite: untold > 0 ? () => _write(ref) : null,
+            onWriteByHand: () => _writeByHand(context, ref),
           ),
         SizedBox(height: tokens.spacing.step4),
       ],
@@ -100,55 +65,48 @@ class EventChaptersSection extends ConsumerWidget {
     final navigation = ref.read(navServiceProvider);
     final route = navigation.currentPath;
     final id = await ref
-        .read(chapterWritingProvider(_eventId).notifier)
+        .read(eventReportWritingProvider(_eventId).notifier)
         .write();
     // Onto the draft, unless the user went somewhere else meanwhile.
     if (id != null && navigation.currentPath == route) {
-      beamToNamed(chapterRoute(_eventId, id));
+      beamToNamed(eventReportRoute(_eventId, id));
     }
   }
 
-  /// Opens an empty chapter in the editor. One that is left without a text is
-  /// taken away again.
+  /// Opens an empty report in the editor. It is stored with its first text.
   Future<void> _writeByHand(BuildContext context, WidgetRef ref) async {
     final documents = ref.read(taskDocumentRepositoryProvider);
-    final title = context.messages.eventChaptersEdit;
-    final document = await documents.create(
-      taskId: _eventId,
-      title: event.data.title,
-    );
-    if (!context.mounted) {
-      if (document != null) await documents.delete(document.id);
-      return;
-    }
-    if (document == null) {
-      context.showToast(
-        tone: DesignSystemToastTone.error,
-        title: context.messages.saveFailedRetry,
-      );
-      return;
-    }
+    String? id;
     await showTaskDocumentEditor(
       context,
       taskId: _eventId,
-      document: document,
-      title: title,
+      document: null,
+      title: context.messages.eventReportEdit,
+      newTitle: event.data.title,
+      create: () async {
+        final document = await documents.createReport(
+          eventId: _eventId,
+          title: event.data.title,
+        );
+        id = document?.id;
+        return document;
+      },
     );
-    final stored = await documents.document(document.id);
-    if (stored == null) return;
-    if (stored.data.current == null) {
-      await documents.delete(document.id);
-    } else {
-      beamToNamed(chapterRoute(_eventId, document.id));
+    if (id == null) return;
+    if ((await documents.document(id!))?.data.current != null) {
+      beamToNamed(eventReportRoute(_eventId, id!));
     }
   }
 }
 
-class _ChapterCard extends ConsumerWidget {
-  const new({required this.event, required this.chapter});
+class _EventReportCard extends ConsumerWidget {
+  const new({required this.event, required this.report, required this.untold});
 
   final JournalEvent event;
-  final TaskDocumentEntry chapter;
+  final TaskDocumentEntry report;
+
+  /// How many entries are not in it yet.
+  final int untold;
 
   static const _previewLines = 4;
 
@@ -160,18 +118,21 @@ class _ChapterCard extends ConsumerWidget {
         .watch(
           taskDocumentCurrentVersionProvider((
             taskId: event.meta.id,
-            documentId: chapter.id,
+            documentId: report.id,
           )),
         )
         .value;
-    final sealed = documentSealLabel(messages, chapter.data);
+    final closed = documentClosedLabel(messages, report.data);
     final toCheck = [
       for (final passage in version?.data.passages ?? const <DocumentPassage>[])
         if (isUnsourced(passage)) passage,
     ].length;
-    final title = chapter.data.title.trim();
+    final title = report.data.title.trim();
+    final caption = tokens.typography.styles.others.caption.copyWith(
+      color: tokens.colors.text.mediumEmphasis,
+    );
     return DesignSystemSectionCard(
-      onTap: () => beamToNamed(chapterRoute(event.meta.id, chapter.id)),
+      onTap: () => beamToNamed(eventReportRoute(event.meta.id, report.id)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: tokens.spacing.step3,
@@ -180,22 +141,20 @@ class _ChapterCard extends ConsumerWidget {
             spacing: tokens.spacing.step2,
             children: [
               Icon(
-                sealed == null ? LottiIcons.edit : LottiIcons.verified,
+                report.data.isClosed ? LottiIcons.verified : LottiIcons.edit,
                 size: IconSizes.s,
-                color: sealed == null
-                    ? tokens.colors.text.mediumEmphasis
-                    : tokens.colors.interactive.enabled,
+                color: report.data.isClosed
+                    ? tokens.colors.interactive.enabled
+                    : tokens.colors.text.mediumEmphasis,
               ),
               Expanded(
                 child: Text(
-                  sealed ??
-                      [
-                        messages.eventChaptersDraft,
-                        if (toCheck > 0) messages.eventChaptersToCheck(toCheck),
-                      ].join(' · '),
-                  style: tokens.typography.styles.others.caption.copyWith(
-                    color: tokens.colors.text.mediumEmphasis,
-                  ),
+                  [
+                    closed ?? messages.eventReportDraft,
+                    if (!report.data.isClosed && toCheck > 0)
+                      messages.eventReportToCheck(toCheck),
+                  ].join(' · '),
+                  style: caption,
                 ),
               ),
             ],
@@ -217,13 +176,15 @@ class _ChapterCard extends ConsumerWidget {
                 color: tokens.colors.text.highEmphasis,
               ),
             ),
+          if (untold > 0)
+            Text(messages.eventReportPending(untold), style: caption),
         ],
       ),
     );
   }
 }
 
-class _ChapterOffer extends StatelessWidget {
+class _EventReportOffer extends StatelessWidget {
   const new({
     required this.text,
     required this.withheld,
@@ -234,11 +195,11 @@ class _ChapterOffer extends StatelessWidget {
 
   final String text;
   final int withheld;
-  final ChapterWriting writing;
+  final EventReportWriting writing;
 
   /// Null when nothing was recorded to write from.
   final VoidCallback? onWrite;
-  final VoidCallback? onWriteByHand;
+  final VoidCallback onWriteByHand;
 
   @override
   Widget build(BuildContext context) {
@@ -247,20 +208,20 @@ class _ChapterOffer extends StatelessWidget {
     final quiet = tokens.typography.styles.body.bodySmall.copyWith(
       color: tokens.colors.text.mediumEmphasis,
     );
-    final problem = chapterProblemLabel(messages, writing);
+    final problem = eventReportProblemLabel(messages, writing);
     return DesignSystemSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: tokens.spacing.step3,
         children: [
           Text(
-            writing.isWriting ? messages.eventChaptersWriting : text,
+            writing.isWriting ? messages.eventReportWriting : text,
             style: tokens.typography.styles.body.bodyMedium.copyWith(
               color: tokens.colors.text.highEmphasis,
             ),
           ),
           if (withheld > 0)
-            Text(messages.eventChaptersWithheld(withheld), style: quiet),
+            Text(messages.eventReportWithheld(withheld), style: quiet),
           if (problem != null)
             Semantics(
               liveRegion: true,
@@ -274,19 +235,18 @@ class _ChapterOffer extends StatelessWidget {
             spacing: tokens.spacing.step3,
             runSpacing: tokens.spacing.step3,
             children: [
-              if (onWriteByHand != null)
-                DesignSystemButton(
-                  key: EventChaptersSection.writeByHandKey,
-                  label: messages.eventChaptersWriteByHand,
-                  variant: onWrite == null
-                      ? DesignSystemButtonVariant.secondary
-                      : DesignSystemButtonVariant.quiet,
-                  onPressed: writing.isWriting ? null : onWriteByHand,
-                ),
+              DesignSystemButton(
+                key: EventReportSection.writeByHandKey,
+                label: messages.eventReportWriteByHand,
+                variant: onWrite == null
+                    ? DesignSystemButtonVariant.secondary
+                    : DesignSystemButtonVariant.quiet,
+                onPressed: writing.isWriting ? null : onWriteByHand,
+              ),
               if (onWrite != null)
                 DesignSystemButton(
-                  key: EventChaptersSection.writeKey,
-                  label: messages.eventChaptersWrite,
+                  key: EventReportSection.writeKey,
+                  label: messages.eventReportWrite,
                   leadingIcon: LottiIcons.aiSpark,
                   variant: DesignSystemButtonVariant.secondary,
                   isLoading: writing.isWriting,

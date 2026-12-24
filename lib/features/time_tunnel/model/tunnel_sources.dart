@@ -12,8 +12,8 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 /// newest first.
 typedef TunnelLife = ({DateTime? first, List<int> years});
 
-/// All there is about one event, each at its own date; see `TunnelStoryReader`.
-typedef TunnelStory = ({
+/// All there is about one event, each at its own date; see `TunnelAroundReader`.
+typedef TunnelAround = ({
   String eventId,
   String title,
   List<TunnelCheckInSource> sources,
@@ -117,9 +117,9 @@ class TunnelEventSource {
     this.intensity,
     this.color,
     this.photoPath,
-    this.chapters = const [],
+    this.report,
     this.isSummaryByAgent = false,
-    this.hasStory = false,
+    this.hasAround = false,
   });
 
   final String id;
@@ -148,15 +148,15 @@ class TunnelEventSource {
   /// How strongly the owner felt it, in their word.
   final EventIntensity? intensity;
 
-  /// What the owner sealed about it, the newest first.
-  final List<TunnelChapter> chapters;
+  /// Its report, once the owner has closed it.
+  final TunnelReport? report;
 
   /// Whether [summary] is the agent's and not the owner's own words.
   final bool isSummaryByAgent;
 
-  /// Whether something was recorded or sealed about it, so that it has a story of
-  /// its own to go to.
-  final bool hasStory;
+  /// Whether there is anything around it to go to: a report, a recording, a note or
+  /// a photo.
+  final bool hasAround;
 
   /// The event's cover photo on this device.
   final String? photoPath;

@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 import 'package:lotti/classes/audio_highlight.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -191,7 +192,7 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                           SizedBox(height: tokens.spacing.step2),
                           if (moment.checkIn case final checkIn?
                               when checkIn.kind ==
-                                  TunnelCheckInKind.chapter) ...[
+                                  TunnelCheckInKind.report) ...[
                             Text(
                               checkIn.summary ?? checkIn.name,
                               style: styles.heading.heading3.copyWith(
@@ -218,11 +219,10 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                                 color: tokens.colors.text.highEmphasis,
                               ),
                             ),
-                          for (final chapter in moment.chapters)
-                            _TunnelChapter(
-                              chapter: chapter,
+                          if (moment.report case final report?)
+                            _TunnelReport(
+                              report: report,
                               eventTitle: moment.title,
-                              isFolded: chapter != moment.chapters.first,
                             ),
                           if (body != null) ...[
                             SizedBox(height: tokens.spacing.step4),
@@ -237,10 +237,10 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                               ),
                             Text(
                               body,
-                              maxLines: moment.chapters.isEmpty
+                              maxLines: moment.report == null
                                   ? null
                                   : _foldedLines,
-                              overflow: moment.chapters.isEmpty
+                              overflow: moment.report == null
                                   ? null
                                   : TextOverflow.ellipsis,
                               style: styles.body.bodyMedium.copyWith(
@@ -258,12 +258,12 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                                 for (final (:filter, :name, :color)
                                     in widget.about)
                                   DesignSystemChip(
-                                    label: filter.kind == TunnelFilterKind.story
-                                        ? context.messages.timeTunnelEventStory
+                                    label: filter.kind == TunnelFilterKind.event
+                                        ? context.messages.timeTunnelEventAround
                                         : name,
                                     semanticsLabel:
-                                        filter.kind == TunnelFilterKind.story
-                                        ? context.messages.timeTunnelStoryOf(
+                                        filter.kind == TunnelFilterKind.event
+                                        ? context.messages.timeTunnelAround(
                                             name,
                                           )
                                         : '$name, ${context.messages.timeTunnelShowIn}',
@@ -357,7 +357,7 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
       TunnelCheckInKind.day => messages.timeTunnelOpenDay,
       TunnelCheckInKind.goal ||
       TunnelCheckInKind.person => messages.timeTunnelOpenCheckIn,
-      TunnelCheckInKind.chapter => messages.timeTunnelOpenChapter,
+      TunnelCheckInKind.report => messages.timeTunnelOpenReport,
       _ => messages.queryOpenEntry,
     };
   }
@@ -388,29 +388,22 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
   );
 }
 
-/// How much shows of what comes after the newest chapter. The rest is on the
-/// event's page and in its story.
+/// How much shows of the agent's account below the report. The rest is on the
+/// event's page.
 const int _foldedLines = 2;
 
-/// A chapter the owner sealed about the event: when, and its text.
-class _TunnelChapter extends StatelessWidget {
-  const new({
-    required this.chapter,
-    required this.eventTitle,
-    required this.isFolded,
-  });
+/// The report on the event: when the owner closed it, and its text.
+class _TunnelReport extends StatelessWidget {
+  const new({required this.report, required this.eventTitle});
 
-  final TunnelChapter chapter;
+  final TunnelReport report;
   final String eventTitle;
-
-  /// Whether only its first lines show: a newer one has the room.
-  final bool isFolded;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final styles = tokens.typography.styles;
-    final data = chapter.document.data;
+    final data = report.document.data;
     final title = data.title.trim();
     return Padding(
       padding: EdgeInsets.only(top: tokens.spacing.step4),
@@ -428,7 +421,15 @@ class _TunnelChapter extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  documentSealLabel(context.messages, data) ?? '',
+                  // The date of the text below it, also where that was changed since.
+                  [
+                    context.messages.timeTunnelReport,
+                    context.messages.eventReportClosedOn(
+                      DateFormat.yMMMd(
+                        context.messages.localeName,
+                      ).format(data.closing!.closedAt.toLocal()),
+                    ),
+                  ].join(' · '),
                   style: styles.others.caption.copyWith(
                     color: tokens.colors.text.mediumEmphasis,
                   ),
@@ -444,9 +445,7 @@ class _TunnelChapter extends StatelessWidget {
               ),
             ),
           AgentMarkdownView(
-            chapter.text,
-            maxLines: isFolded ? _foldedLines : null,
-            overflow: isFolded ? TextOverflow.ellipsis : null,
+            report.text,
             style: styles.body.bodyMedium.copyWith(
               color: tokens.colors.text.highEmphasis,
             ),

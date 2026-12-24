@@ -5,7 +5,7 @@ part 'task_document_data.g.dart';
 
 /// Payload of a `JournalEntity.taskDocument`: a markdown document a task
 /// holds, linked to that task by an `EntryLink` (ADR 0167). One an event
-/// holds is a chapter about it (ADR 0217).
+/// holds is its report (ADR 0217).
 ///
 /// The text is not stored here. It lives in append-only
 /// [TaskDocumentVersionData] rows, and this row only names the [title] and
@@ -26,29 +26,38 @@ abstract class TaskDocumentData with _$TaskDocumentData {
     /// is the version it names.
     TaskDocumentDescription? description,
 
-    /// Chapters: the version the user approved, and when. Set once; what is
-    /// written afterwards is a version of its own.
-    @JsonKey(includeIfNull: false) TaskDocumentSeal? seal,
+    /// An event's report: every version the user confirmed, in the order they
+    /// did. The last one counts: the report is closed while it shows that one.
+    @JsonKey(includeIfNull: false) List<TaskDocumentClosing>? closings,
   }) = _TaskDocumentData;
 
   factory fromJson(Map<String, dynamic> json) =>
       _$TaskDocumentDataFromJson(json);
 }
 
-/// The user's word on a chapter: this text is right, and nothing is missing.
-@freezed
-abstract class TaskDocumentSeal with _$TaskDocumentSeal {
-  const factory({
-    /// The version that was sealed.
-    required String versionId,
-    required DateTime sealedAt,
-  }) = _TaskDocumentSeal;
+/// Whether a document is closed. Only an event's report ever is.
+extension TaskDocumentClosed on TaskDocumentData {
+  /// The last version the user confirmed, and when; null before the first.
+  TaskDocumentClosing? get closing => closings?.lastOrNull;
 
-  factory fromJson(Map<String, dynamic> json) =>
-      _$TaskDocumentSealFromJson(json);
+  /// Whether the version on show is the one confirmed last.
+  bool get isClosed => closing != null && closing!.versionId == current?.id;
 }
 
-/// A sentence of a chapter that its writer did not take from the user's own
+/// The user's word on an event's report: this version is final.
+@freezed
+abstract class TaskDocumentClosing with _$TaskDocumentClosing {
+  const factory({
+    /// The version that was confirmed.
+    required String versionId,
+    required DateTime closedAt,
+  }) = _TaskDocumentClosing;
+
+  factory fromJson(Map<String, dynamic> json) =>
+      _$TaskDocumentClosingFromJson(json);
+}
+
+/// A sentence of a report that its writer did not take from the user's own
 /// typing, and the entries it rests on. One without any is to be looked at by
 /// the user, until they say that it is right ([confirmed]).
 @freezed
@@ -183,11 +192,11 @@ abstract class TaskDocumentVersionData with _$TaskDocumentVersionData {
     /// The document's title from this version on, on one that changed it.
     @JsonKey(includeIfNull: false) String? title,
 
-    /// Chapters: the sentences the agent wrote that are still in the text,
+    /// An event's report: the sentences the agent wrote that are still in the text,
     /// with what each rests on. Everything else is the user's own.
     @JsonKey(includeIfNull: false) List<DocumentPassage>? passages,
 
-    /// Chapters: every entry the agent read for the text, used or not.
+    /// An event's report: every entry the agent read for the text, used or not.
     @JsonKey(includeIfNull: false) List<String>? sourceIds,
   }) = _TaskDocumentVersionData;
 

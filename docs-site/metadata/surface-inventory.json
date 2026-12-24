@@ -175,27 +175,27 @@
       "status": "documented"
     },
     {
-      "id": "event-chapter",
-      "title": "Chapter of an event",
+      "id": "event-report",
+      "title": "Report on an event",
       "kind": "route-page",
       "source": "lib/beamer/locations/events_location.dart",
-      "sourcePattern": "'/events/:eventId/chapters/:chapterId'",
-      "locator": "/events/:eventId/chapters/:chapterId",
+      "sourcePattern": "'/events/:eventId/report/:reportId'",
+      "locator": "/events/:eventId/report/:reportId",
       "routes": [
-        "/events/:eventId/chapters/:chapterId"
+        "/events/:eventId/report/:reportId"
       ],
       "page": "organize-and-reflect/events",
       "status": "planned"
     },
     {
-      "id": "event-chapter-entry",
-      "title": "Entry a chapter's sentence comes from",
+      "id": "event-report-entry",
+      "title": "Entry a report's sentence comes from",
       "kind": "route-page",
       "source": "lib/beamer/locations/events_location.dart",
-      "sourcePattern": "'/events/:eventId/chapters/:chapterId/entries/:entryId'",
-      "locator": "/events/:eventId/chapters/:chapterId/entries/:entryId",
+      "sourcePattern": "'/events/:eventId/report/:reportId/entries/:entryId'",
+      "locator": "/events/:eventId/report/:reportId/entries/:entryId",
       "routes": [
-        "/events/:eventId/chapters/:chapterId/entries/:entryId"
+        "/events/:eventId/report/:reportId/entries/:entryId"
       ],
       "page": "organize-and-reflect/events",
       "status": "planned"

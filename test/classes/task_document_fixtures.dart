@@ -26,7 +26,7 @@ TaskDocumentEntry taskDocumentEntry({
   int editedSecond = 0,
   bool deleted = false,
   String id = 'task-document',
-  TaskDocumentSeal? seal,
+  List<TaskDocumentClosing>? closings,
 }) {
   final edited = taskDocFixtureEpoch.add(Duration(seconds: editedSecond));
   return TaskDocumentEntry(
@@ -39,7 +39,7 @@ TaskDocumentEntry taskDocumentEntry({
       vectorClock: VectorClock(clock),
       deletedAt: deleted ? edited : null,
     ),
-    data: TaskDocumentData(title: title, current: current, seal: seal),
+    data: TaskDocumentData(title: title, current: current, closings: closings),
   );
 }
 

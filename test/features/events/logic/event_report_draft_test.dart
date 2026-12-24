@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/task_document_data.dart';
-import 'package:lotti/features/events/logic/chapter_draft.dart';
+import 'package:lotti/features/events/logic/event_report_draft.dart';
 
 void main() {
   const sources = [
@@ -9,10 +9,10 @@ void main() {
     (id: 'photo', text: 'Photo'),
   ];
 
-  group('parseChapter', () {
+  group('parseEventReport', () {
     test('reads paragraphs of sentences with the entries they rest on, past '
         'whatever stands around the answer', () {
-      final text = parseChapter(r'''
+      final text = parseEventReport(r'''
 Here you go:
 ```json
 {"paragraphs": [
@@ -43,7 +43,7 @@ Here you go:
         '{"paragraphs": "none"}',
         '{"text": }',
       ]) {
-        expect(parseChapter(answer, sources), isNull, reason: answer);
+        expect(parseEventReport(answer, sources), isNull, reason: answer);
       }
     });
   });
@@ -51,17 +51,17 @@ Here you go:
   const rowed = DocumentPassage(text: 'We rowed out.', sourceIds: ['old']);
   const rained = DocumentPassage(text: 'It rained.', confirmed: true);
   const home = DocumentPassage(text: 'We went home.', sourceIds: ['old']);
-  const chapter = (
+  const report = (
     markdown:
         'We rowed out. It rained. Best day ever!\n\nMy own paragraph.\n\n'
         'We went home.',
     passages: [rowed, rained, home],
   );
 
-  test('a chapter is numbered by what a change can stand after, and says which '
+  test('a report is numbered by what a change can stand after, and says which '
       'parts the user wrote', () {
     expect(
-      numberedChapter(chapter),
+      numberedEventReport(report),
       '1. We rowed out.\n'
       "2. It rained. [the user's own words]\n"
       "3. Best day ever! [the user's own words]\n"
@@ -70,9 +70,9 @@ Here you go:
     );
   });
 
-  group('reviseChapter', () {
-    ChapterText? revise(String changes) =>
-        reviseChapter(chapter, '{"changes": $changes}', sources);
+  group('reviseEventReport', () {
+    EventReportText? revise(String changes) =>
+        reviseEventReport(report, '{"changes": $changes}', sources);
 
     test('adds sentences where they belong and keeps every other word', () {
       final text = revise('''
@@ -146,7 +146,7 @@ Here you go:
         markdown: 'It poured.',
         passages: [DocumentPassage(text: 'It poured.')],
       );
-      final text = reviseChapter(
+      final text = reviseEventReport(
         alone,
         '{"changes": [{"replace": 1, "sentences": '
         '[{"text": "It poured.", "sources": [2]}]}]}',
@@ -159,7 +159,7 @@ Here you go:
       ]);
     });
 
-    test('leaves the chapter as it is when no change is asked for, and is null '
+    test('leaves the report as it is when no change is asked for, and is null '
         'when none of those asked for can be made or the answer cannot be '
         'read', () {
       for (final changes in [
@@ -169,9 +169,9 @@ Here you go:
         expect(revise(changes), isNull, reason: changes);
       }
       final text = revise('[]')!;
-      expect(text.markdown, chapter.markdown);
-      expect(text.passages, chapter.passages);
-      expect(reviseChapter(chapter, 'Nothing to add.', sources), isNull);
+      expect(text.markdown, report.markdown);
+      expect(text.passages, report.passages);
+      expect(reviseEventReport(report, 'Nothing to add.', sources), isNull);
     });
   });
 }

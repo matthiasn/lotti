@@ -6,10 +6,10 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A chapter's text for reading. A sentence the agent wrote opens where it
+/// A report's text for reading. A sentence the agent wrote opens where it
 /// comes from; one that comes from nowhere is tinted while [isDraft], as it is
 /// still to be looked at. A paragraph that is the user's own is plain markdown.
-class ChapterProse extends StatefulWidget {
+class EventReportProse extends StatefulWidget {
   const new({
     required this.markdown,
     required this.passages,
@@ -26,12 +26,12 @@ class ChapterProse extends StatefulWidget {
   final ValueChanged<int> onOpenSentence;
 
   @override
-  State<ChapterProse> createState() => _ChapterProseState();
+  State<EventReportProse> createState() => _EventReportProseState();
 }
 
 typedef _Run = ({String text, int piece, DocumentPassage? passage});
 
-class _ChapterProseState extends State<ChapterProse> {
+class _EventReportProseState extends State<EventReportProse> {
   final Map<int, TapGestureRecognizer> _taps = {};
 
   /// The one recognizer of a piece, so a rebuild does not drop a tap under way.
@@ -107,7 +107,7 @@ class _ChapterProseState extends State<ChapterProse> {
                               run.passage != null &&
                               isUnsourced(run.passage!)
                           ? '${run.text} '
-                                '(${context.messages.eventChaptersNoSource})'
+                                '(${context.messages.eventReportNoSource})'
                           : null,
                       recognizer: run.passage == null
                           ? null

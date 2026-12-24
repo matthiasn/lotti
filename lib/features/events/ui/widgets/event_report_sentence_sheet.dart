@@ -12,9 +12,9 @@ import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Opens one sentence of a chapter: what it rests on, each entry a tap away,
+/// Opens one sentence of a report: what it rests on, each entry a tap away,
 /// and what can be done with it.
-Future<void> showChapterSentence(
+Future<void> showEventReportSentence(
   BuildContext context, {
   required String eventId,
   required DocumentPassage passage,
@@ -24,7 +24,7 @@ Future<void> showChapterSentence(
   required ValueChanged<String> onChange,
 }) => ModalUtils.showSinglePageModal<void>(
   context: context,
-  title: context.messages.eventChaptersSentenceTitle,
+  title: context.messages.eventReportSentenceTitle,
   padding: EdgeInsets.all(context.designTokens.spacing.step5),
   builder: (context) {
     void close(VoidCallback then) {
@@ -32,7 +32,7 @@ Future<void> showChapterSentence(
       then();
     }
 
-    return ChapterSentence(
+    return EventReportSentence(
       eventId: eventId,
       passage: passage,
       onOpenEntry: (id) => close(() => onOpenEntry(id)),
@@ -43,8 +43,8 @@ Future<void> showChapterSentence(
   },
 );
 
-/// The body of [showChapterSentence].
-class ChapterSentence extends ConsumerStatefulWidget {
+/// The body of [showEventReportSentence].
+class EventReportSentence extends ConsumerStatefulWidget {
   const new({
     required this.eventId,
     required this.passage,
@@ -64,13 +64,14 @@ class ChapterSentence extends ConsumerStatefulWidget {
   /// Receives the sentence as the user wants it, empty to take it out.
   final ValueChanged<String> onChange;
 
-  static const fieldKey = Key('chapter-sentence-field');
+  static const fieldKey = Key('report-sentence-field');
 
   @override
-  ConsumerState<ChapterSentence> createState() => _ChapterSentenceState();
+  ConsumerState<EventReportSentence> createState() =>
+      _EventReportSentenceState();
 }
 
-class _ChapterSentenceState extends ConsumerState<ChapterSentence> {
+class _EventReportSentenceState extends ConsumerState<EventReportSentence> {
   late final _text = TextEditingController(text: widget.passage.text);
   bool _isEditing = false;
 
@@ -100,7 +101,7 @@ class _ChapterSentenceState extends ConsumerState<ChapterSentence> {
       children: [
         if (_isEditing)
           DesignSystemTextarea(
-            fieldKey: ChapterSentence.fieldKey,
+            fieldKey: EventReportSentence.fieldKey,
             controller: _text,
           )
         else
@@ -114,8 +115,8 @@ class _ChapterSentenceState extends ConsumerState<ChapterSentence> {
         if (passage.sourceIds.isEmpty)
           Text(
             passage.confirmed
-                ? messages.eventChaptersConfirmedByYou
-                : messages.eventChaptersNoSource,
+                ? messages.eventReportConfirmedByYou
+                : messages.eventReportNoSource,
             style: quiet,
           ),
         for (final id in passage.sourceIds) _source(context, id, linked[id]),
@@ -143,13 +144,13 @@ class _ChapterSentenceState extends ConsumerState<ChapterSentence> {
                 ]
               : [
                   DesignSystemButton(
-                    label: messages.eventChaptersRemove,
+                    label: messages.eventReportRemove,
                     variant: DesignSystemButtonVariant.quiet,
                     size: DesignSystemButtonSize.medium,
                     onPressed: () => widget.onChange(''),
                   ),
                   DesignSystemButton(
-                    label: messages.eventChaptersChange,
+                    label: messages.eventReportChange,
                     variant: isUnsourced(passage)
                         ? DesignSystemButtonVariant.tertiary
                         : DesignSystemButtonVariant.secondary,
@@ -158,7 +159,7 @@ class _ChapterSentenceState extends ConsumerState<ChapterSentence> {
                   ),
                   if (isUnsourced(passage))
                     DesignSystemButton(
-                      label: messages.eventChaptersKeep,
+                      label: messages.eventReportKeep,
                       size: DesignSystemButtonSize.medium,
                       onPressed: widget.onKeep,
                     ),
@@ -175,7 +176,7 @@ class _ChapterSentenceState extends ConsumerState<ChapterSentence> {
     final (icon, title, at) = switch (entry) {
       _ when isEvent => (
         LottiIcons.eventConfirmed,
-        messages.eventChaptersFromEvent,
+        messages.eventReportFromEvent,
         null,
       ),
       JournalAudio(:final data) => (
@@ -193,11 +194,11 @@ class _ChapterSentenceState extends ConsumerState<ChapterSentence> {
         messages.eventsTimelineNote,
         it.meta.dateFrom,
       ),
-      null => (LottiIcons.linkOff, messages.eventChaptersSourceGone, null),
+      null => (LottiIcons.linkOff, messages.eventReportSourceGone, null),
     };
     final opens = isEvent || entry != null;
     return DesignSystemListItem(
-      key: ValueKey('chapter-source-$id'),
+      key: ValueKey('report-source-$id'),
       size: DesignSystemListItemSize.small,
       borderRadius: BorderRadius.circular(tokens.radii.m),
       leading: Icon(

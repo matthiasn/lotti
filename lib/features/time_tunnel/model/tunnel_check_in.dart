@@ -1,10 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 
-/// What a check-in is about: a goal, a person, or the day itself. In the story
-/// of an event it is a part of that: a sealed chapter, a recording, a note or a
-/// photo.
-enum TunnelCheckInKind { goal, person, day, chapter, recording, note, photo }
+/// What a check-in is about: a goal, a person, or the day itself. Around an event
+/// it is what there is about that: its report, a recording, a note or a photo.
+enum TunnelCheckInKind { goal, person, day, report, recording, note, photo }
 
 /// Something the owner said, and the way back to the original.
 @immutable

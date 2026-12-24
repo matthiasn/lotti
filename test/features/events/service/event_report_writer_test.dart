@@ -9,7 +9,7 @@ import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/inference_http_exception.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
-import 'package:lotti/features/events/service/chapter_writer.dart';
+import 'package:lotti/features/events/service/event_report_writer.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -27,7 +27,7 @@ void main() {
   late JournalRepository journal;
   late TaskDocumentRepository documents;
   late MockSkillInferenceRunner runner;
-  late ChapterWriter writer;
+  late EventReportWriter writer;
   ResolvedProfile? profile;
 
   final day = DateTime(2024, 7, 6);
@@ -64,7 +64,7 @@ void main() {
       );
 
   void answer(String text) => when(
-    () => runner.writeEventChapter(
+    () => runner.writeEventReport(
       profile: any(named: 'profile'),
       event: any(named: 'event'),
       sources: any(named: 'sources'),
@@ -75,7 +75,7 @@ void main() {
   /// What the model was sent last, and the version it was attributed to.
   (String, AiArtifactReference) sent() {
     final captured = verify(
-      () => runner.writeEventChapter(
+      () => runner.writeEventReport(
         profile: profile!,
         event: any(named: 'event'),
         sources: captureAny(named: 'sources'),
@@ -89,7 +89,7 @@ void main() {
   }
 
   void verifyNothingSent() => verifyNever(
-    () => runner.writeEventChapter(
+    () => runner.writeEventReport(
       profile: any(named: 'profile'),
       event: any(named: 'event'),
       sources: any(named: 'sources'),
@@ -110,7 +110,7 @@ void main() {
       thinkingModelId: 'models/thinking',
       thinkingProvider: testInferenceProvider(),
     );
-    writer = ChapterWriter(
+    writer = EventReportWriter(
       runner: runner,
       documents: documents,
       journal: journal,
@@ -138,7 +138,7 @@ void main() {
     );
   }
 
-  group('a new chapter', () {
+  group('a new report', () {
     test('is written from the memos, notes and photos in the order they '
         'happened, after the facts of the event', () async {
       final photo = testImageEntry.copyWith(
@@ -251,48 +251,18 @@ transcript
       expect(hidden.withheld, 0);
     });
 
-    test('does not hand on what an earlier one said while the event was '
-        'private', () async {
-      await setPrivate(true);
-      final (first, version) = await drafted();
-      expect(first.meta.private, isTrue);
-      await documents.seal(documentId: first.id, versionId: version.id);
-      await setPrivate(false);
-      await store(memo('later', 23, text: 'And I still think of it.'));
-      final sealed = (await documents.document(first.id))!;
-
-      expect(
-        (await writer.write(eventId, earlier: [sealed])).problem,
-        isNull,
-      );
-
-      final (message, _) = sent();
-      expect(message, contains('And I still think of it.'));
-      expect(message, isNot(contains('It rained.')));
-      expect(message, isNot(contains('So we rowed out at two.')));
-    });
-
     test(
-      'tells what the sealed ones before it were not written from',
+      'is one for each event: a second one is not written over it',
       () async {
-        final (first, version) = await drafted();
-        await documents.seal(documentId: first.id, versionId: version.id);
-        final sealed = (await documents.document(first.id))!;
+        final (document, version) = await drafted();
+
         expect(
-          (await writer.write(eventId, earlier: [sealed])).problem,
-          ChapterWriteProblem.nothingNew,
+          (await writer.write(eventId)).problem,
+          EventReportWriteProblem.changed,
         );
-        await store(memo('later', 23, text: 'And I still think of it.'));
-
-        final result = await writer.write(eventId, earlier: [sealed]);
-
-        expect(result.problem, isNull);
-        final (message, _) = sent();
-        expect(message, contains('already told'));
-        expect(message, contains('We rowed out at two. It rained.'));
-        expect(message, contains('And I still think of it.'));
-        expect(message, isNot(contains('So we rowed out at two.')));
-        expect(await documents.forTask(eventId), hasLength(2));
+        final held = await documents.forTask(eventId);
+        expect(held.map((it) => it.id), [document.id]);
+        expect(held.single.data.current?.id, version.id);
       },
     );
 
@@ -300,13 +270,16 @@ transcript
         'event that is gone, and then nothing is sent', () async {
       expect(
         (await writer.write(eventId)).problem,
-        ChapterWriteProblem.nothingNew,
+        EventReportWriteProblem.nothingNew,
       );
-      expect((await writer.write('gone')).problem, ChapterWriteProblem.failed);
+      expect(
+        (await writer.write('gone')).problem,
+        EventReportWriteProblem.failed,
+      );
       profile = null;
       expect(
         (await writer.write(eventId)).problem,
-        ChapterWriteProblem.noModel,
+        EventReportWriteProblem.noModel,
       );
       verifyNothingSent();
     });
@@ -317,10 +290,10 @@ transcript
       answer('Sorry.');
       expect(
         (await writer.write(eventId)).problem,
-        ChapterWriteProblem.failed,
+        EventReportWriteProblem.failed,
       );
       when(
-        () => runner.writeEventChapter(
+        () => runner.writeEventReport(
           profile: any(named: 'profile'),
           event: any(named: 'event'),
           sources: any(named: 'sources'),
@@ -334,7 +307,7 @@ transcript
         ),
       );
       final failed = await writer.write(eventId);
-      expect(failed.problem, ChapterWriteProblem.failed);
+      expect(failed.problem, EventReportWriteProblem.failed);
       expect(failed.detail, contains('Insufficient credits.'));
       expect(await documents.forTask(eventId), isEmpty);
     });
@@ -346,12 +319,12 @@ transcript
         'oar.", "sources": [2]}]}]}';
 
     test(
-      'goes into the open chapter, over the version it was read from',
+      'goes into the open report, over the version it was read from',
       () async {
         final (document, first) = await drafted();
         expect(
           (await writer.addTo(eventId, document.id)).problem,
-          ChapterWriteProblem.nothingNew,
+          EventReportWriteProblem.nothingNew,
         );
         await store(memo('later', 23, text: 'Skipper lost an oar!'));
         answer(addition);
@@ -382,7 +355,7 @@ transcript
       },
     );
 
-    test('keeps what is private out of a chapter from before the event was '
+    test('keeps what is private out of a report from before the event was '
         'private', () async {
       final (document, _) = await drafted();
       await setPrivate(true);
@@ -390,41 +363,30 @@ transcript
 
       expect(
         (await writer.addTo(eventId, document.id)).problem,
-        ChapterWriteProblem.nothingNew,
+        EventReportWriteProblem.nothingNew,
       );
     });
 
-    test('takes in nothing that a sealed one before it tells', () async {
-      final (first, version) = await drafted();
-      await documents.seal(documentId: first.id, versionId: version.id);
-      await store(memo('later', 23, text: 'And I still think of it.'));
-      final second = await writer.write(
-        eventId,
-        earlier: [(await documents.document(first.id))!],
-      );
-      sent();
+    test(
+      'goes into a closed one when the user asks for it, which is then theirs '
+      'to confirm again',
+      () async {
+        final (document, first) = await drafted();
+        await documents.close(documentId: document.id, versionId: first.id);
+        await store(memo('later', 23, text: 'Skipper lost an oar!'));
+        answer(addition);
 
-      expect(
-        (await writer.addTo(eventId, second.documentId!)).problem,
-        ChapterWriteProblem.nothingNew,
-      );
-      verifyNothingSent();
-      await store(memo('last', 24, text: 'One more thing.'));
-      answer(addition);
-      expect(
-        (await writer.addTo(eventId, second.documentId!)).problem,
-        isNull,
-      );
+        expect((await writer.addTo(eventId, document.id)).problem, isNull);
 
-      final (message, _) = sent();
-      expect(message, contains('One more thing.'));
-      expect(message, isNot(contains('So we rowed out at two.')));
-      final document = (await documents.document(second.documentId!))!;
-      expect(
-        (await documents.currentVersion(document))!.data.sourceIds,
-        ['later', 'last'],
-      );
-    });
+        final stored = (await documents.document(document.id))!;
+        expect(stored.data.closing?.versionId, first.id);
+        expect(stored.data.isClosed, isFalse);
+        expect(
+          (await documents.currentVersion(stored))!.data.sourceIds,
+          contains('later'),
+        );
+      },
+    );
 
     test('stays unread when none of its changes can be made', () async {
       final (document, first) = await drafted();
@@ -433,45 +395,36 @@ transcript
 
       expect(
         (await writer.addTo(eventId, document.id)).problem,
-        ChapterWriteProblem.failed,
+        EventReportWriteProblem.failed,
       );
       final stored = (await documents.document(document.id))!;
       expect(stored.data.current?.id, first.id);
     });
 
-    test('never goes into a sealed one, also when it is sealed while the model '
-        'writes', () async {
-      final (document, first) = await drafted();
-      await store(memo('later', 23, text: 'Skipper lost an oar!'));
-      when(
-        () => runner.writeEventChapter(
-          profile: any(named: 'profile'),
-          event: any(named: 'event'),
-          sources: any(named: 'sources'),
-          output: any(named: 'output'),
-        ),
-      ).thenAnswer((_) async {
-        await documents.seal(documentId: document.id, versionId: first.id);
-        return addition;
-      });
+    test(
+      'does not go into one the user closed while the model writes',
+      () async {
+        final (document, first) = await drafted();
+        await store(memo('later', 23, text: 'Skipper lost an oar!'));
+        when(
+          () => runner.writeEventReport(
+            profile: any(named: 'profile'),
+            event: any(named: 'event'),
+            sources: any(named: 'sources'),
+            output: any(named: 'output'),
+          ),
+        ).thenAnswer((_) async {
+          await documents.close(documentId: document.id, versionId: first.id);
+          return addition;
+        });
 
-      for (var i = 0; i < 2; i++) {
         expect(
           (await writer.addTo(eventId, document.id)).problem,
-          ChapterWriteProblem.changed,
+          EventReportWriteProblem.changed,
         );
-      }
-      expect(await documents.versions(document.id), hasLength(1));
-      // One call for the draft, one for the addition; none once it was sealed.
-      verify(
-        () => runner.writeEventChapter(
-          profile: any(named: 'profile'),
-          event: any(named: 'event'),
-          sources: any(named: 'sources'),
-          output: any(named: 'output'),
-        ),
-      ).called(2);
-    });
+        expect(await documents.versions(document.id), hasLength(1));
+      },
+    );
 
     test('changes nothing when the answer cannot be read', () async {
       final (document, first) = await drafted();
@@ -480,7 +433,7 @@ transcript
 
       expect(
         (await writer.addTo(eventId, document.id)).problem,
-        ChapterWriteProblem.failed,
+        EventReportWriteProblem.failed,
       );
       expect(
         (await documents.document(document.id))!.data.current?.id,

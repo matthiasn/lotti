@@ -11249,13 +11249,19 @@ abstract class AppLocalizations {
   /// **'Remove {deviceName} from your sync account? It will be signed out and will need to be paired again before it can sync.'**
   String deviceDeleteQuestion(String deviceName);
 
-  /// History row of a chapter: how many recordings, notes or photos this version took in.
+  /// History row of a report: how many recordings, notes or photos this version took in.
   ///
   /// In en, this message translates to:
   /// **'Added from {count, plural, =1{1 entry} other{{count} entries}}'**
   String documentHistoryAddedSources(int count);
 
-  /// History row of a chapter: sentences without a source that the user said are right.
+  /// Mark on the version of the report that the user closed: approved as it was then.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get documentHistoryClosed;
+
+  /// History row of a report: sentences without a source that the user said are right.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 sentence confirmed} other{{count} sentences confirmed}}'**
@@ -11296,12 +11302,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to v{number}'**
   String documentHistoryRestored(int number);
-
-  /// Mark on the version of a chapter that the user sealed: approved as it was then.
-  ///
-  /// In en, this message translates to:
-  /// **'Sealed'**
-  String get documentHistorySealed;
 
   /// History row: this version has the same text as the one before it.
   ///
@@ -12011,251 +12011,227 @@ abstract class AppLocalizations {
   /// **'Writes a recap from the event\'s photos and notes with built-in AI.'**
   String get eventAgentAssignHint;
 
-  /// Button beside the number of new entries: works them into the open chapter.
-  ///
-  /// In en, this message translates to:
-  /// **'Add it'**
-  String get eventChaptersAdd;
-
-  /// While new recordings are worked into the open chapter.
-  ///
-  /// In en, this message translates to:
-  /// **'Adding it to the chapter…'**
-  String get eventChaptersAdding;
-
-  /// Button under a sentence of a chapter: edit it.
-  ///
-  /// In en, this message translates to:
-  /// **'Change'**
-  String get eventChaptersChange;
-
-  /// Nothing was written because the chapter was edited or sealed while the agent wrote.
-  ///
-  /// In en, this message translates to:
-  /// **'The chapter changed in the meantime. Try again.'**
-  String get eventChaptersChanged;
-
-  /// Under a sentence of a chapter that no recording holds but the user confirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'You said this is right.'**
-  String get eventChaptersConfirmedByYou;
-
-  /// Asks before a chapter about an event is deleted.
-  ///
-  /// In en, this message translates to:
-  /// **'The chapter and its history are removed on every device. Your recordings stay.'**
-  String get eventChaptersDeleteMessage;
-
-  /// Title of the question before a chapter is deleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete this chapter?'**
-  String get eventChaptersDeleteTitle;
-
-  /// A chapter about an event that is not sealed yet.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft'**
-  String get eventChaptersDraft;
-
-  /// Title of the sheet with a chapter's title and text.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit chapter'**
-  String get eventChaptersEdit;
-
-  /// Writing a chapter failed.
-  ///
-  /// In en, this message translates to:
-  /// **'That didn\'t work. Try again.'**
-  String get eventChaptersFailed;
-
-  /// A source of a sentence: the event's own time and people.
-  ///
-  /// In en, this message translates to:
-  /// **'The event itself'**
-  String get eventChaptersFromEvent;
-
-  /// Shown in place of a chapter that was deleted while open.
-  ///
-  /// In en, this message translates to:
-  /// **'This chapter was deleted.'**
-  String get eventChaptersGone;
-
-  /// Button under a sentence no recording holds: the user says it is right.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep it'**
-  String get eventChaptersKeep;
-
-  /// Button in the head of the chapters section: starts an empty chapter to write by hand.
-  ///
-  /// In en, this message translates to:
-  /// **'Write another chapter'**
-  String get eventChaptersNew;
-
-  /// Nothing was written because no model is configured.
-  ///
-  /// In en, this message translates to:
-  /// **'No AI model is set up for this event\'s category. You can write it yourself.'**
-  String get eventChaptersNoModel;
-
-  /// Under a sentence of a chapter that has no source.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing you recorded says this.'**
-  String get eventChaptersNoSource;
-
-  /// Nothing was written because every recording is in a chapter already.
-  ///
-  /// In en, this message translates to:
-  /// **'There is nothing new to write from.'**
-  String get eventChaptersNothingNew;
-
-  /// Offer on an event without any recording or note.
-  ///
-  /// In en, this message translates to:
-  /// **'Record a voice memo about it, and a chapter can be written from it.'**
-  String get eventChaptersNothingYet;
-
-  /// Offer on an event that has recordings but no chapter yet.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn what you recorded into a chapter, in your own words.'**
-  String get eventChaptersOffer;
-
-  /// On an open chapter: recordings, notes and photos it was not written from.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 new entry isn\'t in here yet.} other{{count} new entries aren\'t in here yet.}}'**
-  String eventChaptersPending(int count);
-
-  /// Button under a sentence of a chapter: takes it out.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get eventChaptersRemove;
-
-  /// Button and sheet title: the user approves the chapter's text, which is then kept as it is for good.
-  ///
-  /// In en, this message translates to:
-  /// **'Seal this chapter'**
-  String get eventChaptersSeal;
-
-  /// Button that seals the chapter.
-  ///
-  /// In en, this message translates to:
-  /// **'Seal it'**
-  String get eventChaptersSealAction;
-
-  /// First-person check before sealing a chapter.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing is missing'**
-  String get eventChaptersSealComplete;
-
-  /// A chapter's status: when the user approved it.
-  ///
-  /// In en, this message translates to:
-  /// **'Sealed on {date}'**
-  String eventChaptersSealedOn(String date);
-
-  /// A chapter's status: the user approved it on that date and edited it later.
-  ///
-  /// In en, this message translates to:
-  /// **'Sealed on {date}, changed since'**
-  String eventChaptersSealedOnChanged(String date);
-
-  /// What sealing a chapter means.
-  ///
-  /// In en, this message translates to:
-  /// **'This version is kept for good. You can still change the chapter later; every change stays in its history.'**
-  String get eventChaptersSealHint;
-
-  /// Check before sealing a chapter: the text is right.
-  ///
-  /// In en, this message translates to:
-  /// **'This is how it was'**
-  String get eventChaptersSealRight;
-
-  /// Title of the sheet on one sentence of a chapter.
-  ///
-  /// In en, this message translates to:
-  /// **'Where this comes from'**
-  String get eventChaptersSentenceTitle;
-
-  /// Button on a chapter that was changed after it was sealed.
-  ///
-  /// In en, this message translates to:
-  /// **'Read the sealed version'**
-  String get eventChaptersShowSealed;
-
-  /// Offer to write a further chapter about an event.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 new entry since your last chapter.} other{{count} new entries since your last chapter.}}'**
-  String eventChaptersSinceSealed(int count);
-
-  /// A source of a sentence that was deleted or taken off the event.
-  ///
-  /// In en, this message translates to:
-  /// **'No longer on this event'**
-  String get eventChaptersSourceGone;
-
-  /// Hint under the head of a chapter the agent wrote.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap a sentence to see where it comes from.'**
-  String get eventChaptersTapSentence;
-
-  /// Section on an event's page: the stories the user approved about it.
-  ///
-  /// In en, this message translates to:
-  /// **'Chapters'**
-  String get eventChaptersTitle;
-
-  /// On an open chapter: sentences that no recording holds.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 sentence to check} other{{count} sentences to check}}'**
-  String eventChaptersToCheck(int count);
-
-  /// On an open chapter, above its text.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 sentence doesn\'t come from anything you recorded. Tap it to keep, change or remove it.} other{{count} sentences don\'t come from anything you recorded. Tap one to keep, change or remove it.}}'**
-  String eventChaptersUnsourced(int count);
-
-  /// Under the offer to write a chapter.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 private entry stays out, because this event isn\'t private.} other{{count} private entries stay out, because this event isn\'t private.}}'**
-  String eventChaptersWithheld(int count);
-
-  /// Button: the agent drafts a chapter from what was recorded at the event.
-  ///
-  /// In en, this message translates to:
-  /// **'Write a chapter'**
-  String get eventChaptersWrite;
-
-  /// Button: starts an empty chapter.
-  ///
-  /// In en, this message translates to:
-  /// **'Write it yourself'**
-  String get eventChaptersWriteByHand;
-
-  /// While the agent drafts a chapter.
-  ///
-  /// In en, this message translates to:
-  /// **'Writing the chapter…'**
-  String get eventChaptersWriting;
-
   /// No description provided for @eventNameLabel.
   ///
   /// In en, this message translates to:
   /// **'Event:'**
   String get eventNameLabel;
+
+  /// Button beside the number of new entries: works them into the open report.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it'**
+  String get eventReportAdd;
+
+  /// While new recordings are worked into the open report.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding it to the report…'**
+  String get eventReportAdding;
+
+  /// Button under a sentence of the report: edit it.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get eventReportChange;
+
+  /// Nothing was written because the report was edited or closed while the agent wrote.
+  ///
+  /// In en, this message translates to:
+  /// **'The report changed in the meantime. Try again.'**
+  String get eventReportChanged;
+
+  /// Button and sheet title: the user approves the report's text, which is then kept as it is for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the report'**
+  String get eventReportClose;
+
+  /// The report's status: when the user approved it.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed on {date}'**
+  String eventReportClosedOn(String date);
+
+  /// The report's status: the user approved it on that date and edited it later.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed on {date}, changed since'**
+  String eventReportClosedOnChanged(String date);
+
+  /// What closing the report means.
+  ///
+  /// In en, this message translates to:
+  /// **'You say that the report is final. You can still change it later: every change stays in its history, and you confirm it again.'**
+  String get eventReportCloseHint;
+
+  /// Button that closes the report.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and close'**
+  String get eventReportConfirmClose;
+
+  /// Under a sentence of the report that no recording holds but the user confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'You said this is right.'**
+  String get eventReportConfirmedByYou;
+
+  /// Asks before the report about an event is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The report and its history are removed on every device. Your recordings stay.'**
+  String get eventReportDeleteMessage;
+
+  /// Title of the question before the report is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this report?'**
+  String get eventReportDeleteTitle;
+
+  /// The report about an event that is not closed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get eventReportDraft;
+
+  /// Title of the sheet with the report's title and text.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the report'**
+  String get eventReportEdit;
+
+  /// Writing the report failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Try again.'**
+  String get eventReportFailed;
+
+  /// A source of a sentence: the event's own time and people.
+  ///
+  /// In en, this message translates to:
+  /// **'The event itself'**
+  String get eventReportFromEvent;
+
+  /// Shown in place of the report that was deleted while open.
+  ///
+  /// In en, this message translates to:
+  /// **'This report was deleted.'**
+  String get eventReportGone;
+
+  /// Button under a sentence no recording holds: the user says it is right.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get eventReportKeep;
+
+  /// Nothing was written because no model is configured.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI model is set up for this event\'s category. You can write it yourself.'**
+  String get eventReportNoModel;
+
+  /// Under a sentence of the report that has no source.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing you recorded says this.'**
+  String get eventReportNoSource;
+
+  /// Nothing was written because every recording is in the report already.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing new to write from.'**
+  String get eventReportNothingNew;
+
+  /// Offer on an event without any recording or note.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice memo about it, and the report can be written from it.'**
+  String get eventReportNothingYet;
+
+  /// Offer on an event that has recordings but no report yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Have what you recorded written up as a report, in your own words.'**
+  String get eventReportOffer;
+
+  /// On an open report: recordings, notes and photos it was not written from.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new entry isn\'t in here yet.} other{{count} new entries aren\'t in here yet.}}'**
+  String eventReportPending(int count);
+
+  /// Button under a sentence of the report: takes it out.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get eventReportRemove;
+
+  /// Title of the sheet on one sentence of the report.
+  ///
+  /// In en, this message translates to:
+  /// **'Where this comes from'**
+  String get eventReportSentenceTitle;
+
+  /// Button on the report that was changed after it was closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the closed version'**
+  String get eventReportShowClosed;
+
+  /// A source of a sentence that was deleted or taken off the event.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer on this event'**
+  String get eventReportSourceGone;
+
+  /// Hint under the head of the report the agent wrote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a sentence to see where it comes from.'**
+  String get eventReportTapSentence;
+
+  /// Section on an event's page: the stories the user approved about it.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get eventReportTitle;
+
+  /// On an open report: sentences that no recording holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 sentence to check} other{{count} sentences to check}}'**
+  String eventReportToCheck(int count);
+
+  /// On an open report, above its text.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 sentence doesn\'t come from anything you recorded. Tap it to keep, change or remove it.} other{{count} sentences don\'t come from anything you recorded. Tap one to keep, change or remove it.}}'**
+  String eventReportUnsourced(int count);
+
+  /// Under the offer to write the report.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 private entry stays out, because this event isn\'t private.} other{{count} private entries stay out, because this event isn\'t private.}}'**
+  String eventReportWithheld(int count);
+
+  /// Button: the agent drafts the report from what was recorded at the event.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the report'**
+  String get eventReportWrite;
+
+  /// Button: starts an empty report.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it yourself'**
+  String get eventReportWriteByHand;
+
+  /// While the agent drafts the report.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the report…'**
+  String get eventReportWriting;
 
   /// No description provided for @eventsAddCoverPhoto.
   ///
@@ -12311,7 +12287,7 @@ abstract class AppLocalizations {
   /// **'Lightly'**
   String get eventsIntensityLight;
 
-  /// Asked once when a chapter about an event is sealed; good or bad.
+  /// Asked when the report on an event is closed; good or bad.
   ///
   /// In en, this message translates to:
   /// **'How strongly did you feel it?'**
@@ -32471,6 +32447,12 @@ abstract class AppLocalizations {
   /// **'Not transcribed'**
   String get timelineTranscriptMissing;
 
+  /// What the time tunnel is narrowed to: one event, its lead-up and its report.
+  ///
+  /// In en, this message translates to:
+  /// **'Around {title}'**
+  String timeTunnelAround(String title);
+
   /// No description provided for @timeTunnelBackToToday.
   ///
   /// In en, this message translates to:
@@ -32482,12 +32464,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calm'**
   String get timeTunnelCalm;
-
-  /// What a memory in an event's own tunnel is: a chapter the user sealed about it.
-  ///
-  /// In en, this message translates to:
-  /// **'Chapter'**
-  String get timeTunnelChapter;
 
   /// No description provided for @timeTunnelChooseQuote.
   ///
@@ -32507,11 +32483,11 @@ abstract class AppLocalizations {
   /// **'This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.'**
   String get timeTunnelEmpty;
 
-  /// Button on an event's card in the time tunnel: narrows the tunnel to this event, its chapters and its recordings.
+  /// Button on an event's card in the time tunnel: narrows the tunnel to this event, its report and its recordings.
   ///
   /// In en, this message translates to:
-  /// **'Its whole story'**
-  String get timeTunnelEventStory;
+  /// **'Everything around it'**
+  String get timeTunnelEventAround;
 
   /// The average of a goal's readings in one week, e.g. 'Weight: avg. 72.4 kg'.
   ///
@@ -32603,12 +32579,6 @@ abstract class AppLocalizations {
   /// **'No time tracked'**
   String get timeTunnelNothingTracked;
 
-  /// Button on the card of a chapter in the time tunnel.
-  ///
-  /// In en, this message translates to:
-  /// **'Open chapter'**
-  String get timeTunnelOpenChapter;
-
   /// No description provided for @timeTunnelOpenCheckIn.
   ///
   /// In en, this message translates to:
@@ -32638,6 +32608,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open project'**
   String get timeTunnelOpenProject;
+
+  /// Button on the card of the report in the time tunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the report'**
+  String get timeTunnelOpenReport;
 
   /// Menu item of a person: opens the time tunnel with only what was shared with them.
   ///
@@ -32681,6 +32657,12 @@ abstract class AppLocalizations {
   /// **'Remove this quote'**
   String get timeTunnelRemoveQuote;
 
+  /// What a memory in an event's own tunnel is: the report the user closed about it.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get timeTunnelReport;
+
   /// No description provided for @timeTunnelShowDay.
   ///
   /// In en, this message translates to:
@@ -32716,12 +32698,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Avg. {steps} steps a day'**
   String timeTunnelStepsPerDay(String steps);
-
-  /// What the time tunnel is narrowed to: one event, its lead-up and its chapters.
-  ///
-  /// In en, this message translates to:
-  /// **'The story of {title}'**
-  String timeTunnelStoryOf(String title);
 
   /// No description provided for @timeTunnelSummaryProjectDays.
   ///

@@ -3,12 +3,12 @@
 ## 2026-12-24
 * **Update**: [Shared widgets](architecture/shared-widgets.md) — how a map in a
   scrolling page is moved with a mouse, a trackpad and fingers.
-* **Update**: [Events](features/events.md) — chapters: the user's own account of an
-  event, drafted from what was recorded with a source for every sentence, and
-  sealed (ADR 0217). [Task documents](features/documents.md) — an event holds
-  documents too, and the history says what each version changed.
-  [Time tunnel](features/time_tunnel.md) — sealed chapters on an event's card, and
-  a story of its own for every event.
+* **Update**: [Events](features/events.md) — the report: the user's own account of
+  an event, drafted from what was recorded with a source for every sentence, and
+  confirmed and closed by them (ADR 0217). [Task documents](features/documents.md) —
+  an event holds one too, and the history says what each version changed.
+  [Time tunnel](features/time_tunnel.md) — the closed report on an event's card, and
+  a tunnel of its own for every event.
 
 ## 2026-12-23
 * **Update**: [Time tunnel](features/time_tunnel.md) — it goes back to the first

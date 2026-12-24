@@ -5,16 +5,19 @@ import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/ai/repository/ai_tool_call_processor.dart';
 import 'package:lotti/features/documents/logic/document_passages.dart';
 
-/// A chapter's text and the sentences in it that a model wrote.
-typedef ChapterText = ({String markdown, List<DocumentPassage> passages});
+/// A report's text and the sentences in it that a model wrote.
+typedef EventReportText = ({String markdown, List<DocumentPassage> passages});
 
-/// One entry a chapter can be written from: what the model reads of it, under
+/// One entry a report can be written from: what the model reads of it, under
 /// the number its sentences name.
-typedef ChapterSource = ({String id, String text});
+typedef EventReportSource = ({String id, String text});
 
 /// Reads a first draft out of the model's [answer], with [sources] by their
 /// numbers; null when it holds no sentence.
-ChapterText? parseChapter(String answer, List<ChapterSource> sources) {
+EventReportText? parseEventReport(
+  String answer,
+  List<EventReportSource> sources,
+) {
   final json = _answerObject(answer, 'paragraphs');
   if (json == null) return null;
   final passages = <DocumentPassage>[];
@@ -33,15 +36,15 @@ ChapterText? parseChapter(String answer, List<ChapterSource> sources) {
 /// The parts of [text] a model can place a change at, in the order of their
 /// numbers: each sentence it wrote itself, and each paragraph's stretch of the
 /// user's own words.
-List<DocumentTextPiece> chapterParts(ChapterText text) => [
+List<DocumentTextPiece> eventReportParts(EventReportText text) => [
   for (final piece in _split(text))
     if (piece.text.trim().isNotEmpty) piece,
 ];
 
 /// [text] as a revising model reads it: every part with its number, and
 /// whether it may replace it.
-String numberedChapter(ChapterText text) =>
-    chapterParts(text).indexed
+String numberedEventReport(EventReportText text) =>
+    eventReportParts(text).indexed
         .map((it) {
           final (index, part) = it;
           final own = part.passage?.confirmed ?? true;
@@ -54,10 +57,10 @@ String numberedChapter(ChapterText text) =>
 /// cannot be read, or asks for changes of which none can be made. Only sentences are added, and only a sentence the model
 /// wrote is ever replaced: the user's own words and the sentences they
 /// confirmed stay, whatever the answer says.
-ChapterText? reviseChapter(
-  ChapterText text,
+EventReportText? reviseEventReport(
+  EventReportText text,
   String answer,
-  List<ChapterSource> sources,
+  List<EventReportSource> sources,
 ) {
   final json = _answerObject(answer, 'changes');
   if (json == null) return null;
@@ -65,7 +68,7 @@ ChapterText? reviseChapter(
   final replaced = <int, String>{};
   final added = <DocumentPassage>[];
   final kept = [...text.passages];
-  final parts = chapterParts(text);
+  final parts = eventReportParts(text);
   final changes = _list(json['changes']);
   for (final change in changes) {
     if (change is! Map) continue;
@@ -121,7 +124,7 @@ ChapterText? reviseChapter(
 
 /// [text] in its pieces, the user's own words cut at each paragraph so that a
 /// change can go between two of them.
-Iterable<DocumentTextPiece> _split(ChapterText text) sync* {
+Iterable<DocumentTextPiece> _split(EventReportText text) sync* {
   for (final piece in documentPieces(text.markdown, text.passages)) {
     if (piece.passage != null) {
       yield piece;
@@ -153,7 +156,10 @@ Map<String, dynamic>? _answerObject(String answer, String key) {
   return null;
 }
 
-List<DocumentPassage> _sentences(Object? json, List<ChapterSource> sources) => [
+List<DocumentPassage> _sentences(
+  Object? json,
+  List<EventReportSource> sources,
+) => [
   for (final sentence in _list(json))
     if (sentence case {'text': final String text})
       if (text.replaceAll(RegExp(r'\s+'), ' ').trim() case final prose

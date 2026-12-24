@@ -162,22 +162,18 @@ String? watchTaskDocumentOneLiner(
   return shown.hasValue ? shown.value : taskDocumentOneLiner(document, version);
 }
 
-/// Whether [document] was changed after the user sealed it.
-bool isChangedSinceSealed(TaskDocumentData document) =>
-    document.seal != null && document.seal!.versionId != document.current?.id;
-
-/// When [document] was sealed, and whether it was changed since; null for a
+/// When [document] was last closed, and whether it was changed since; null for a
 /// draft.
-String? documentSealLabel(
+String? documentClosedLabel(
   AppLocalizations messages,
   TaskDocumentData document,
 ) {
-  final seal = document.seal;
-  if (seal == null) return null;
+  final closing = document.closing;
+  if (closing == null) return null;
   final date = DateFormat.yMMMd(
     messages.localeName,
-  ).format(seal.sealedAt.toLocal());
-  return isChangedSinceSealed(document)
-      ? messages.eventChaptersSealedOnChanged(date)
-      : messages.eventChaptersSealedOn(date);
+  ).format(closing.closedAt.toLocal());
+  return document.isClosed
+      ? messages.eventReportClosedOn(date)
+      : messages.eventReportClosedOnChanged(date);
 }

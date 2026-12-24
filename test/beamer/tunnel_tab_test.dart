@@ -136,7 +136,7 @@ void main() {
 
     for (final (left, next) in [
       ('/tunnel?month=2026-11', '/tunnel'),
-      ('/tunnel?story=feast', '/tunnel?story=feast'),
+      ('/tunnel?event=feast', '/tunnel?event=feast'),
       ('/tunnel?person=pebble', '/tunnel?person=pebble'),
     ]) {
       await go(tester, left);

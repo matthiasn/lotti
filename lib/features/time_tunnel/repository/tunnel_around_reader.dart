@@ -1,57 +1,48 @@
 import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
-/// The sealed chapters among the entries [linked] to each event, the newest
-/// seal first, with the text each shows now.
-Future<Map<String, List<TunnelChapter>>> readTunnelChapters(
+/// The closed report among the entries [linked] to each event, with the text the
+/// user confirmed last. What was written after that is theirs to confirm first.
+Future<Map<String, TunnelReport>> readTunnelReports(
   JournalDb db,
   Map<String, List<JournalEntity>> linked,
 ) async {
-  final sealed = {
+  final closed = {
     for (final MapEntry(:key, :value) in linked.entries)
-      if ([
-            for (final entry in value)
-              if (entry is TaskDocumentEntry && entry.data.seal != null) entry,
-          ]
-          case final chapters when chapters.isNotEmpty)
-        key: chapters,
+      // Of two, which a device can hold for a moment, the newer one.
+      key:
+          ?([
+                for (final entry in value)
+                  if (entry is TaskDocumentEntry && entry.data.closing != null)
+                    entry,
+              ]..sort((a, b) => b.meta.createdAt.compareTo(a.meta.createdAt)))
+              .firstOrNull,
   };
-  if (sealed.isEmpty) return const {};
+  if (closed.isEmpty) return const {};
   final texts = {
     for (final entry in await db.getJournalEntitiesForIdsUnordered({
-      for (final chapters in sealed.values)
-        for (final chapter in chapters) ?chapter.data.current?.id,
+      for (final report in closed.values) report.data.closing!.versionId,
     }))
       if (entry is TaskDocumentVersionEntry)
         entry.meta.id: entry.data.markdown.trim(),
   };
   return {
-    for (final MapEntry(:key, :value) in sealed.entries)
-      key:
-          [
-            for (final chapter in value)
-              if (texts[chapter.data.current?.id] case final text?
-                  when text.isNotEmpty)
-                (document: chapter, text: text),
-          ]..sort((a, b) {
-            final byDate = b.document.data.seal!.sealedAt.compareTo(
-              a.document.data.seal!.sealedAt,
-            );
-            return byDate != 0
-                ? byDate
-                : a.document.meta.id.compareTo(b.document.meta.id);
-          }),
+    for (final MapEntry(:key, value: report) in closed.entries)
+      if (texts[report.data.closing!.versionId] case final text?
+          when text.isNotEmpty)
+        key: (document: report, text: text),
   };
 }
 
 /// Reads all there is about one event, whenever it was: what was recorded on the
-/// way to it, there, and since, each at its own date, and every sealed chapter
-/// at the date it was sealed (ADR 0217).
-class TunnelStoryReader {
+/// way to it, there, and since, each at its own date, and its report at the date it
+/// was closed (ADR 0217).
+class TunnelAroundReader {
   const new({required this._db, required this._photoOnDevice});
 
   final JournalDb _db;
@@ -59,15 +50,15 @@ class TunnelStoryReader {
   /// Where a photo is on this device, or null.
   final String? Function(JournalImage image) _photoOnDevice;
 
-  /// The story of the event [eventId], or null when there is none to see.
-  Future<TunnelStory?> read(String eventId) async {
+  /// What there is about the event [eventId], or null when there is none to see.
+  Future<TunnelAround?> read(String eventId) async {
     final event = (await _db.getJournalEntitiesForIdsUnordered({
       eventId,
     })).whereType<JournalEvent>().firstOrNull;
     if (event == null) return null;
     final linked = await _db.getBulkLinkedEntities({eventId});
     final entries = linked[eventId] ?? const <JournalEntity>[];
-    final chapters = await readTunnelChapters(_db, linked);
+    final report = (await readTunnelReports(_db, linked))[eventId];
     final lines = await _oneLiners({
       for (final entry in entries)
         if (entry is JournalAudio || entry is JournalImage) entry.meta.id,
@@ -88,8 +79,8 @@ class TunnelStoryReader {
       checkIn: TunnelCheckIn(
         kind: kind,
         name: title,
-        path: kind == TunnelCheckInKind.chapter
-            ? '/events/$eventId/chapters/${entry.meta.id}'
+        path: kind == TunnelCheckInKind.report
+            ? '/events/$eventId/report/${entry.meta.id}'
             : '/events/$eventId/entries/${entry.meta.id}',
         summary: summary,
         ownWords: words,
@@ -102,12 +93,11 @@ class TunnelStoryReader {
       eventId: eventId,
       title: title,
       sources: [
-        for (final (:document, :text)
-            in chapters[eventId] ?? const <TunnelChapter>[])
+        if (report case (:final document, :final text))
           source(
             document,
-            kind: TunnelCheckInKind.chapter,
-            at: document.data.seal!.sealedAt.toLocal(),
+            kind: TunnelCheckInKind.report,
+            at: document.data.closing!.closedAt.toLocal(),
             // Named only where that says more than the event does.
             summary: _text(document.data.title) == title.trim()
                 ? null

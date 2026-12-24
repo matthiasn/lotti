@@ -254,7 +254,7 @@ class _EntryCardContent extends StatelessWidget {
         iconColor: _categoryColor(context, item),
         title: _titleText(context, pr.data.snapshot?.title ?? pr.data.key),
       ),
-      // A document and its versions live with their task, or as a chapter
+      // A document and its versions live with their task, or as a report
       // with their event. Like a pull request, they are rendered here only so the
       // switch stays exhaustive; a version shows its first line of text.
       final TaskDocumentEntry document => _scaffold(

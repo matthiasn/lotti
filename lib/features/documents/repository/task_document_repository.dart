@@ -44,8 +44,8 @@ typedef TaskDocumentWriteResult = ({
   TaskDocumentVersionEntry? version,
 });
 
-/// The documents of tasks (ADR 0167), and the chapters about an event
-/// (ADR 0217): creating them, writing their versions, sealing, restoring and
+/// The documents of tasks (ADR 0167), and the reports about an event
+/// (ADR 0217): creating them, writing their versions, closing, restoring and
 /// deleting.
 ///
 /// A document is a [TaskDocumentEntry] linked from its task; its text lives
@@ -162,6 +162,25 @@ class TaskDocumentRepository {
     return (created ?? false) ? document : null;
   }
 
+  /// The one report of event [eventId] (ADR 0217), created without a text when
+  /// there is none; null when that failed.
+  ///
+  /// Its id comes from the event's, so two devices that write it before they
+  /// synced write the same report. One that was deleted is not brought back: the
+  /// next one has an id of its own, the same on every device again.
+  Future<TaskDocumentEntry?> createReport({
+    required String eventId,
+    required String title,
+  }) async {
+    for (var number = 1; ; number++) {
+      final input = 'event-report|$eventId|$number';
+      final existing = await _byDerivedId(input);
+      if (existing == null || !existing.isDeleted) {
+        return create(taskId: eventId, title: title, uuidV5Input: input);
+      }
+    }
+  }
+
   /// Writes [markdown] as the next version of document [documentId] and
   /// makes the document show it — but only while the document still shows
   /// [baseVersionId], the version the text was written over (null for a
@@ -186,10 +205,12 @@ class TaskDocumentRepository {
   /// document shows it.
   ///
   /// [title] is the document's title from this version on; a new title alone is
-  /// [rename]'s. [passages] and [sourceIds] say what a chapter rests on;
+  /// [rename]'s. [passages] and [sourceIds] say what a report rests on;
   /// without them the version keeps those of its base, less the sentences that
-  /// [markdown] no longer holds. The agent never writes over a sealed chapter:
-  /// that comes back [TaskDocumentWriteStatus.stale].
+  /// [markdown] no longer holds. The agent never writes over a closed
+  /// report on its own: [overClosing] is the closing the user asked it to go
+  /// past, and one that is not the report's last comes back
+  /// [TaskDocumentWriteStatus.stale].
   ///
   /// [uuidV5Input] derives the version's id, so a write from task chat applied
   /// twice — on two devices, or again after a crash — writes one version
@@ -217,6 +238,7 @@ class TaskDocumentRepository {
     String? title,
     List<DocumentPassage>? passages,
     List<String>? sourceIds,
+    TaskDocumentClosing? overClosing,
     String? uuidV5Input,
   }) async {
     TaskDocumentVersionEntry? existing;
@@ -236,7 +258,8 @@ class TaskDocumentRepository {
     // passes: a new document's retry passes what the document shows now.
     final base = existing == null ? baseVersionId : existing.data.baseVersionId;
     bool isClosed(TaskDocumentEntry document) =>
-        author == TaskDocumentAuthor.agent && document.data.seal != null;
+        author == TaskDocumentAuthor.agent &&
+        document.data.closing != overClosing;
     if (stored.data.current?.id != base || isClosed(stored)) {
       return _result(TaskDocumentWriteStatus.stale);
     }
@@ -383,12 +406,12 @@ class TaskDocumentRepository {
     );
   }
 
-  /// Seals chapter [documentId] with the version [versionId], the text the user
-  /// approved: that one can be read as it was from then on, whatever is written
-  /// after it. [TaskDocumentWriteStatus.stale] when the chapter shows another
-  /// version by now, as nobody approved that one. A chapter is sealed once; one
-  /// that is sealed already stays as it is.
-  Future<TaskDocumentWriteStatus> seal({
+  /// Closes report [documentId] with the version [versionId], the text the user
+  /// confirmed: that one can be read as it was from then on, whatever is written
+  /// after it. [TaskDocumentWriteStatus.stale] when the report shows another
+  /// version by now, as nobody confirmed that one. A report that was changed is
+  /// closed again the same way; one that is closed stays as it is.
+  Future<TaskDocumentWriteStatus> close({
     required String documentId,
     required String versionId,
   }) async {
@@ -399,25 +422,32 @@ class TaskDocumentRepository {
       id: documentId,
       build: (current) async {
         status = switch (current) {
-          TaskDocumentEntry(data: TaskDocumentData(seal: _?)) =>
-            TaskDocumentWriteStatus.written,
           TaskDocumentEntry() when current.data.current?.id == versionId =>
             TaskDocumentWriteStatus.written,
           TaskDocumentEntry() => TaskDocumentWriteStatus.stale,
           _ => TaskDocumentWriteStatus.missing,
         };
         if (current is! TaskDocumentEntry ||
-            current.data.seal != null ||
+            current.data.isClosed ||
             status != TaskDocumentWriteStatus.written) {
           return null;
         }
+        final now = clock.now().toUtc();
+        final last = current.data.closing?.closedAt;
         return current.copyWith(
           meta: await _persistence.updateMetadata(current.meta),
           data: current.data.copyWith(
-            seal: TaskDocumentSeal(
-              versionId: versionId,
-              sealedAt: clock.now().toUtc(),
-            ),
+            closings: [
+              ...?current.data.closings,
+              TaskDocumentClosing(
+                versionId: versionId,
+                // The last one has to stay the last, also where another
+                // device's clock is ahead of this one's.
+                closedAt: last == null || now.isAfter(last)
+                    ? now
+                    : last.add(const Duration(milliseconds: 1)),
+              ),
+            ],
           ),
         );
       },
@@ -477,7 +507,8 @@ class TaskDocumentRepository {
 
   /// Renames document [documentId] to [title]. The title is on the document's own
   /// row, built on the stored one, so a version written meanwhile here or on
-  /// another device is kept. A sealed chapter gets a version for it instead: there
+  /// another device is kept. A report that was closed gets a version for it
+  /// instead: there
   /// the history has to hold every change.
   Future<TaskDocumentWriteStatus> rename(
     String documentId,
@@ -485,7 +516,7 @@ class TaskDocumentRepository {
   ) async {
     final document = await this.document(documentId);
     if (document == null) return TaskDocumentWriteStatus.missing;
-    if (document.data.seal != null) {
+    if (document.data.closings != null) {
       final shown = await currentVersion(document);
       if (shown == null) return TaskDocumentWriteStatus.failed;
       return (await writeVersion(

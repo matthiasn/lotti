@@ -1,6 +1,5 @@
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/widgets/event_novelty_question.dart';
@@ -8,52 +7,52 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// How the user rated the event in the step that seals its chapter. Null where
+/// How the user rated the event in the step that closes its report. Null where
 /// they left it open.
-typedef ChapterRating = ({EventNovelty? novelty, EventIntensity? intensity});
+typedef EventReportRating = ({
+  EventNovelty? novelty,
+  EventIntensity? intensity,
+});
 
-/// Asks for the user's word on a chapter; their ratings, or null when they did
-/// not seal it. [reminders] name what is still open: sentences without a
-/// source, recordings that are not in it.
-Future<ChapterRating?> showChapterSeal(
+/// Asks for the user's word that the report is final; their ratings, or null when
+/// they did not close it. [reminders] name what is still open: sentences without
+/// a source, recordings that are not in it.
+Future<EventReportRating?> showEventReportClosing(
   BuildContext context, {
-  required ChapterRating rating,
+  required EventReportRating rating,
   List<String> reminders = const [],
-}) => ModalUtils.showSinglePageModal<ChapterRating>(
+}) => ModalUtils.showSinglePageModal<EventReportRating>(
   context: context,
-  title: context.messages.eventChaptersSeal,
+  title: context.messages.eventReportClose,
   padding: EdgeInsets.all(context.designTokens.spacing.step5),
-  builder: (context) => ChapterSeal(
+  builder: (context) => EventReportClosing(
     rating: rating,
     reminders: reminders,
-    onSeal: Navigator.of(context).pop,
+    onClose: Navigator.of(context).pop,
   ),
 );
 
-/// The body of [showChapterSeal]: two things to confirm, how new the event was
-/// and how strongly it was felt. Sealing waits for both confirmations; the
-/// ratings are optional.
-class ChapterSeal extends StatefulWidget {
+/// The body of [showEventReportClosing]: what closing means, what is still open,
+/// how new the event was and how strongly it was felt. The ratings are optional.
+class EventReportClosing extends StatefulWidget {
   const new({
     required this.rating,
-    required this.onSeal,
+    required this.onClose,
     this.reminders = const [],
     super.key,
   });
 
-  final ChapterRating rating;
+  final EventReportRating rating;
   final List<String> reminders;
-  final ValueChanged<ChapterRating> onSeal;
+  final ValueChanged<EventReportRating> onClose;
 
-  static const sealKey = Key('chapter-seal-confirm');
+  static const closeKey = Key('report-closing-confirm');
 
   @override
-  State<ChapterSeal> createState() => _ChapterSealState();
+  State<EventReportClosing> createState() => _EventReportClosingState();
 }
 
-class _ChapterSealState extends State<ChapterSeal> {
-  bool _isRight = false;
-  bool _isComplete = false;
+class _EventReportClosingState extends State<EventReportClosing> {
   late EventNovelty? _novelty = widget.rating.novelty;
   late EventIntensity? _intensity = widget.rating.intensity;
 
@@ -69,7 +68,7 @@ class _ChapterSealState extends State<ChapterSeal> {
       mainAxisSize: MainAxisSize.min,
       spacing: tokens.spacing.step4,
       children: [
-        Text(messages.eventChaptersSealHint, style: quiet),
+        Text(messages.eventReportCloseHint, style: quiet),
         for (final reminder in widget.reminders)
           Text(
             reminder,
@@ -77,18 +76,6 @@ class _ChapterSealState extends State<ChapterSeal> {
               color: tokens.colors.alert.warning.ink,
             ),
           ),
-        DesignSystemCheckbox(
-          value: _isRight,
-          label: messages.eventChaptersSealRight,
-          labelMaxLines: 2,
-          onChanged: (value) => setState(() => _isRight = value ?? false),
-        ),
-        DesignSystemCheckbox(
-          value: _isComplete,
-          label: messages.eventChaptersSealComplete,
-          labelMaxLines: 2,
-          onChanged: (value) => setState(() => _isComplete = value ?? false),
-        ),
         _question(context, messages.eventsNoveltyQuestion, [
           for (final it in EventNovelty.values)
             DesignSystemChip(
@@ -112,14 +99,12 @@ class _ChapterSealState extends State<ChapterSeal> {
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: DesignSystemButton(
-            key: ChapterSeal.sealKey,
-            label: messages.eventChaptersSealAction,
+            key: EventReportClosing.closeKey,
+            label: messages.eventReportConfirmClose,
             leadingIcon: LottiIcons.verified,
             size: DesignSystemButtonSize.medium,
-            onPressed: _isRight && _isComplete
-                ? () =>
-                      widget.onSeal((novelty: _novelty, intensity: _intensity))
-                : null,
+            onPressed: () =>
+                widget.onClose((novelty: _novelty, intensity: _intensity)),
           ),
         ),
       ],

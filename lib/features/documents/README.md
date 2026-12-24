@@ -7,8 +7,8 @@ after the user checks its proposal card when the task's agent, its chat or
 the companion suggests it. The agent revises a document at once, with no
 confirmation; every earlier version is kept, and going back is one action.
 The user can also edit by hand, restore an older version, and copy the
-markdown out. An event holds documents too: its
-[chapters](../events/README.md), with a page of their own.
+markdown out. An event holds one too: its
+[report](../events/README.md), with a page of its own.
 
 The feature is being built in steps (ADR 0167). Today a user can write a
 document by hand, read it, edit it, look back through its versions, restore

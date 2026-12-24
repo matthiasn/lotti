@@ -2,13 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
-import 'package:lotti/features/events/ui/widgets/chapter_sentence_sheet.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_sentence_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/entity_factories.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
-import '../../chapter_fixtures.dart';
+import '../../event_report_fixtures.dart';
 
 void main() {
   late List<String> done;
@@ -19,8 +19,8 @@ void main() {
     await tester.pumpWidget(
       makeTestableWidget(
         Material(
-          child: ChapterSentence(
-            eventId: chapterEventId,
+          child: EventReportSentence(
+            eventId: eventReportEventId,
             passage: passage,
             onOpenEntry: (id) => done.add('entry $id'),
             onOpenEvent: () => done.add('event'),
@@ -28,13 +28,13 @@ void main() {
             onChange: (text) => done.add('change $text'),
           ),
         ),
-        overrides: chapterOverrides(
+        overrides: eventReportOverrides(
           repository: MockTaskDocumentRepository(),
-          writer: MockChapterWriter(),
+          writer: MockEventReportWriter(),
           documents: const [],
           versions: const [],
           linked: [
-            chapterMemo,
+            eventReportMemo,
             TestImageFactory.create(id: 'photo', dateFrom: at),
             JournalEntity.journalEntry(
               meta: Metadata(
@@ -58,19 +58,25 @@ void main() {
       tester,
       DocumentPassage(
         text: 'We lined up.',
-        sourceIds: [chapterEventId, chapterMemo.meta.id, 'photo', 'note', 'x'],
+        sourceIds: [
+          eventReportEventId,
+          eventReportMemo.meta.id,
+          'photo',
+          'note',
+          'x',
+        ],
       ),
     );
     for (final (label, opens) in [
       ('The event itself', 'event'),
-      ('Voice note', 'entry ${chapterMemo.meta.id}'),
+      ('Voice note', 'entry ${eventReportMemo.meta.id}'),
       ('Photo', 'entry photo'),
       ('Note', 'entry note'),
     ]) {
       await tester.tap(find.text(label));
       expect(done.removeLast(), opens);
     }
-    await tester.tap(find.byKey(const ValueKey('chapter-source-x')));
+    await tester.tap(find.byKey(const ValueKey('report-source-x')));
     expect(done, isEmpty);
     // It rests on something, so there is nothing to vouch for.
     expect(find.text('Keep it'), findsNothing);
@@ -95,7 +101,7 @@ void main() {
     await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.byKey(ChapterSentence.fieldKey),
+      find.byKey(EventReportSentence.fieldKey),
       'It was mild.',
     );
     await tester.tap(find.text('Cancel'));
@@ -104,7 +110,10 @@ void main() {
     await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
     expect(find.text('It was mild.'), findsNothing);
-    await tester.enterText(find.byKey(ChapterSentence.fieldKey), 'It was icy.');
+    await tester.enterText(
+      find.byKey(EventReportSentence.fieldKey),
+      'It was icy.',
+    );
     await tester.tap(find.text('Save'));
     expect(done, ['change It was icy.']);
   });

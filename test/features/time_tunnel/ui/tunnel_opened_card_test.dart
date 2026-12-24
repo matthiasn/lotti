@@ -11,7 +11,6 @@ import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
-import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../classes/task_document_fixtures.dart';
@@ -28,7 +27,7 @@ TunnelPlacedMoment _placed({
   bool isSummary = false,
   TunnelCurrentKind? summaryKind,
   TunnelCheckIn? checkIn,
-  List<TunnelChapter> chapters = const [],
+  TunnelReport? report,
   bool isBodyByAgent = false,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
@@ -43,7 +42,7 @@ TunnelPlacedMoment _placed({
     isSummary: isSummary,
     summaryKind: summaryKind,
     checkIn: checkIn,
-    chapters: chapters,
+    report: report,
     isBodyByAgent: isBodyByAgent,
   ),
   tau: 6,
@@ -176,66 +175,44 @@ void main() {
     expect(find.text('Pebble'), findsNothing);
   });
 
-  testWidgets('leads to the whole story of an event', (tester) async {
-    const story = TunnelFilter(TunnelFilterKind.story, 'seals');
+  testWidgets('leads to everything around an event', (tester) async {
+    const around = TunnelFilter(TunnelFilterKind.event, 'seals');
     final asked = <TunnelFilter>[];
     await open(
       tester,
       _placed(),
-      about: const [(filter: story, name: 'The far shelf', color: null)],
+      about: const [(filter: around, name: 'The far shelf', color: null)],
       onFilter: asked.add,
     );
-    await tester.tap(find.text('Its whole story'));
-    expect(asked, [story]);
+    await tester.tap(find.text('Everything around it'));
+    expect(asked, [around]);
   });
 
-  testWidgets('shows what was sealed, newest first, before what the agent '
-      'wrote', (tester) async {
-    TunnelChapter chapter(
-      String id,
-      String title,
-      String text,
-      DateTime sealedAt, {
-      bool isChanged = false,
-    }) => (
-      document: taskDocumentEntry(
-        id: id,
-        title: title,
-        clock: const {'a': 1},
-        current: taskDocumentRef(2, id: '$id-now'),
-        seal: TaskDocumentSeal(
-          versionId: isChanged ? '$id-then' : '$id-now',
-          sealedAt: sealedAt,
-        ),
-      ),
-      text: text,
-    );
+  testWidgets('shows the report before what the agent wrote', (tester) async {
     await open(
       tester,
       _placed(
         isBodyByAgent: true,
-        chapters: [
-          chapter(
-            'later',
-            'A year on',
-            'It meant more than I knew.',
-            DateTime(2027, 11, 5),
-            isChanged: true,
+        report: (
+          document: taskDocumentEntry(
+            title: 'What the light did',
+            clock: const {'a': 1},
+            // Changed since: what shows is the text that was confirmed.
+            current: taskDocumentRef(2, id: 'now'),
+            closings: [
+              TaskDocumentClosing(
+                versionId: 'then',
+                closedAt: DateTime(2026, 11, 6),
+              ),
+            ],
           ),
-          chapter(
-            'first',
-            'The far shelf at sunrise',
-            'The light came up behind the seals.',
-            DateTime(2026, 11, 6),
-          ),
-        ],
+          text: 'The light came up behind the seals.',
+        ),
       ),
     );
     final inOrder = [
-      'Sealed on Nov 5, 2027, changed since',
-      'A year on',
-      'It meant more than I knew.',
-      'Sealed on Nov 6, 2026',
+      'Report · Closed on Nov 6, 2026',
+      'What the light did',
       'The light came up behind the seals.',
       'Written by the agent',
       'Four hours at the far shelf from first light.',
@@ -247,16 +224,7 @@ void main() {
             .dy,
     ];
     expect(tops, [...tops]..sort());
-    // The newest has the room: of the others the first lines show.
-    int? linesOf(String text) => tester
-        .widget<AgentMarkdownView>(
-          find.byWidgetPredicate(
-            (it) => it is AgentMarkdownView && it.text == text,
-          ),
-        )
-        .maxLines;
-    expect(linesOf('It meant more than I knew.'), isNull);
-    expect(linesOf('The light came up behind the seals.'), 2);
+    // The report has the room: of the agent's text the first lines show.
     expect(
       tester
           .widget<Text>(
@@ -265,7 +233,29 @@ void main() {
           .maxLines,
       2,
     );
-    // A chapter with the title of its event does not repeat it.
+  });
+
+  testWidgets('a report with the title of its event does not repeat it', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      _placed(
+        report: (
+          document: taskDocumentEntry(
+            title: 'The far shelf at sunrise',
+            clock: const {'a': 1},
+            closings: [
+              TaskDocumentClosing(
+                versionId: 'then',
+                closedAt: DateTime(2026, 11, 6),
+              ),
+            ],
+          ),
+          text: 'The light came up behind the seals.',
+        ),
+      ),
+    );
     expect(find.text('The far shelf at sunrise'), findsOneWidget);
   });
 
@@ -276,16 +266,16 @@ void main() {
     expect(find.text('Written by the agent'), findsNothing);
   });
 
-  testWidgets('a chapter in the story of its event shows its text and leads to '
+  testWidgets('a report in the tunnel of its event shows its text and leads to '
       'it', (tester) async {
     var gone = 0;
     await open(
       tester,
       _placed(
         checkIn: const TunnelCheckIn(
-          kind: TunnelCheckInKind.chapter,
+          kind: TunnelCheckInKind.report,
           name: 'The far shelf',
-          path: '/events/seals/chapters/later',
+          path: '/events/seals/report/later',
           summary: 'A year on',
           ownWords: 'It meant more than I knew.',
           canMark: false,
@@ -299,7 +289,7 @@ void main() {
       findsOneWidget,
     );
     expect(_mattered, findsNothing);
-    await tester.tap(find.text('Open chapter'));
+    await tester.tap(find.text('Open the report'));
     expect(gone, 1);
   });
 
