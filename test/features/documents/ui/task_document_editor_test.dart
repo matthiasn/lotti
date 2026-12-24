@@ -149,8 +149,27 @@ void main() {
       ),
     ).called(1);
 
+    // Made now, but its text cannot be written: made once all the same.
+    final writes = <Future<TaskDocumentWriteResult> Function()>[
+      () async => throw error,
+      () async => result(TaskDocumentWriteStatus.written, version: version3),
+    ];
+    when(
+      () => repository.writeVersion(
+        documentId: 'doc-brief',
+        markdown: 'My text',
+        author: TaskDocumentAuthor.user,
+        baseVersionId: null,
+        title: 'Brief',
+      ),
+    ).thenAnswer((_) => writes.removeAt(0)());
+    await save(tester);
+    expect(find.text('My text'), findsOneWidget);
+    expect(find.text("That didn't save — please try again."), findsOneWidget);
+
     await save(tester);
     expect(tries, 2);
+    expect(writes, isEmpty);
     expect(find.byType(TaskDocumentEditor), findsNothing);
   });
 

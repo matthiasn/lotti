@@ -106,6 +106,9 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
 
   void _onChanged() => setState(() {});
 
+  /// What `create` made, so that saving again does not make another.
+  TaskDocumentEntry? _created;
+
   Future<void> _load() async {
     final document = widget.document;
     if (document == null) {
@@ -142,51 +145,49 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
       _error = null;
     });
 
+    final logger = ref.read(domainLoggerProvider);
     String? error;
-    var document = widget.document;
-    if (document == null) {
-      final logger = ref.read(domainLoggerProvider);
-      try {
-        document = await widget.create!();
-      } catch (exception, stackTrace) {
-        // The text stays in the form, to be saved again.
-        logger.error(
-          LogDomain.persistence,
-          exception,
-          stackTrace: stackTrace,
-          subDomain: 'TaskDocumentEditor',
-          message: 'Making a document for a written text failed',
-        );
+    try {
+      final document = widget.document ?? (_created ??= await widget.create!());
+      final newTitle = title == document?.data.title ? null : title;
+      if (document == null) {
+        error = messages.saveFailedRetry;
+      } else if (newTitle != null || text != _loadedText) {
+        final status = text == _loadedText
+            ? await repository.rename(document.id, title)
+            : (await repository.writeVersion(
+                documentId: document.id,
+                markdown: text,
+                author: TaskDocumentAuthor.user,
+                baseVersionId: _baseVersionId,
+                title: newTitle,
+              )).status;
+        switch (status) {
+          case TaskDocumentWriteStatus.written:
+            break;
+          case TaskDocumentWriteStatus.stale:
+            // The text stays in the form, and the next save is written over
+            // the version that landed meanwhile — which stays in the history —
+            // rather than refused for good.
+            _baseVersionId = (await repository.document(
+              document.id,
+            ))?.data.current?.id;
+            error = messages.taskDocumentsStale;
+          case TaskDocumentWriteStatus.missing:
+          case TaskDocumentWriteStatus.failed:
+            error = messages.saveFailedRetry;
+        }
       }
-    }
-    final newTitle = title == document?.data.title ? null : title;
-    if (document == null) {
+    } catch (exception, stackTrace) {
+      // The text stays in the form, to be saved again.
+      logger.error(
+        LogDomain.persistence,
+        exception,
+        stackTrace: stackTrace,
+        subDomain: 'TaskDocumentEditor',
+        message: 'Saving a document failed',
+      );
       error = messages.saveFailedRetry;
-    } else if (newTitle != null || text != _loadedText) {
-      final status = text == _loadedText
-          ? await repository.rename(document.id, title)
-          : (await repository.writeVersion(
-              documentId: document.id,
-              markdown: text,
-              author: TaskDocumentAuthor.user,
-              baseVersionId: _baseVersionId,
-              title: newTitle,
-            )).status;
-      switch (status) {
-        case TaskDocumentWriteStatus.written:
-          break;
-        case TaskDocumentWriteStatus.stale:
-          // The text stays in the form, and the next save is written over
-          // the version that landed meanwhile — which stays in the history —
-          // rather than refused for good.
-          _baseVersionId = (await repository.document(
-            document.id,
-          ))?.data.current?.id;
-          error = messages.taskDocumentsStale;
-        case TaskDocumentWriteStatus.missing:
-        case TaskDocumentWriteStatus.failed:
-          error = messages.saveFailedRetry;
-      }
     }
 
     if (!mounted) return;

@@ -339,8 +339,8 @@ recorded as such.
 - **`close`** adds a closing for the version the report shows. It is
   refused as `stale` when the report shows another one by now, and changes nothing
   on one that is closed. The agent's `writeVersion` on a report that was ever closed
-  is `stale`, unless it names the last closing (`overClosing`), as the user's own
-  request to add something does.
+  is `stale`, unless it names the report's `closing` (`overClosing`), as the user's
+  own request to add something does: that of the version it shows, or else the last.
 - **`rename`** is built on the stored row, so a version written meanwhile
   is kept. On a report that was closed it writes a version with the new title instead,
   as its history has to hold every change.

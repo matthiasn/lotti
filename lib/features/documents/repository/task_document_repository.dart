@@ -242,7 +242,7 @@ class TaskDocumentRepository {
   /// without them the version keeps those of its base, less the sentences that
   /// [markdown] no longer holds. The agent never writes over a closed
   /// report on its own: [overClosing] is the closing the user asked it to go
-  /// past, and one that is not the report's last comes back
+  /// past, and one that is not the report's `closing` comes back
   /// [TaskDocumentWriteStatus.stale].
   ///
   /// [uuidV5Input] derives the version's id, so a write from task chat applied

@@ -73,6 +73,25 @@ void main() {
         shouldAddGeolocation: false,
       );
 
+  /// Someone who was at the event.
+  Future<void> storePerson() async {
+    await harness.persistenceLogic.createDbEntity(
+      testRelationship.copyWith(
+        data: testRelationship.data.copyWith(nickname: 'Skipper'),
+      ),
+    );
+    await harness.journalDb.upsertEntryLink(
+      EntryLinkType.relationship.buildLink(
+        id: 'with',
+        fromId: testRelationship.meta.id,
+        toId: eventId,
+        createdAt: day,
+        updatedAt: day,
+        vectorClock: null,
+      ),
+    );
+  }
+
   JournalAudio memo(String id, int hour, {String? text, bool? private}) =>
       testAudioEntryWithTranscripts.copyWith(
         meta: testAudioEntryWithTranscripts.meta.copyWith(
@@ -221,21 +240,7 @@ void main() {
           entryText: const EntryText(plainText: 'Sore arms.'),
         ),
       );
-      await harness.persistenceLogic.createDbEntity(
-        testRelationship.copyWith(
-          data: testRelationship.data.copyWith(nickname: 'Skipper'),
-        ),
-      );
-      await harness.journalDb.upsertEntryLink(
-        EntryLinkType.relationship.buildLink(
-          id: 'with',
-          fromId: testRelationship.meta.id,
-          toId: eventId,
-          createdAt: day,
-          updatedAt: day,
-          vectorClock: null,
-        ),
-      );
+      await storePerson();
 
       final result = await writer.write(eventId);
 
@@ -346,6 +351,31 @@ Sore arms.
         expect(await documents.forTask(eventId), isEmpty);
       });
     }
+
+    test('is dropped when someone it may name was made private while the model '
+        'wrote, and then names them no more', () async {
+      await store(memo('memo', 20, text: 'So we rowed out at two.'));
+      await storePerson();
+      answerAfter(() async {
+        final person = (await harness.journalDb.journalEntityById(
+          testRelationship.meta.id,
+        ))!;
+        await harness.persistenceLogic.updateJournalEntity(
+          person,
+          person.meta.copyWith(private: true),
+        );
+      }, firstDraft);
+
+      expect(
+        (await writer.write(eventId)).problem,
+        EventReportWriteProblem.changed,
+      );
+      expect(await documents.forTask(eventId), isEmpty);
+      expect(sent().$1, contains('Skipper'));
+
+      expect((await writer.write(eventId)).problem, isNull);
+      expect(sent().$1, isNot(contains('Skipper')));
+    });
 
     test('is dropped when the event is opened to others just before it is '
         'stored, and then rests only on what all may read', () async {

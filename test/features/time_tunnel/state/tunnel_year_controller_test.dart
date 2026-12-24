@@ -875,8 +875,9 @@ void main() {
         contains(moment('sketch').at.year),
       );
 
+      // The traveller, who can be back there, stays at the same date.
       controller().narrow(null);
-      expect(shown().weeks, hasLength(52));
+      expect(shown().weeks, hasLength(102));
       expect(shown().hasOlder, isFalse);
     });
 

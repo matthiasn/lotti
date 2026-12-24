@@ -127,7 +127,8 @@ class EventReportWriter {
     if (held.hasReport) return _problem(EventReportWriteProblem.changed);
     final material = held.entries;
     if (material.isEmpty) return _problem(EventReportWriteProblem.nothingNew);
-    final sources = await _sources(event, material);
+    final people = await _people(event);
+    final sources = _sources(event, people, material);
     final input = _versionInput();
     final answer = await _runner.writeEventReport(
       profile: profile,
@@ -140,7 +141,7 @@ class EventReportWriter {
     );
     final text = parseEventReport(answer, sources);
     if (text == null) return _problem(EventReportWriteProblem.failed);
-    if (!await _mayStillShow(event, material)) {
+    if (!await _mayStillShow(event, people, material)) {
       return _problem(EventReportWriteProblem.changed);
     }
     final document = await _documents.createReport(
@@ -187,7 +188,8 @@ class EventReportWriter {
           entry,
     ];
     if (fresh.isEmpty) return _problem(EventReportWriteProblem.nothingNew);
-    final sources = await _sources(event, fresh);
+    final people = await _people(event);
+    final sources = _sources(event, people, fresh);
     final input = _versionInput();
     final current = (
       markdown: version.data.markdown,
@@ -209,7 +211,7 @@ class EventReportWriter {
     if (document.data.isClosed && text.markdown == current.markdown) {
       return _problem(EventReportWriteProblem.nothingNew);
     }
-    if (!await _mayStillShow(event, fresh, document.id)) {
+    if (!await _mayStillShow(event, people, fresh, document.id)) {
       return _problem(EventReportWriteProblem.changed);
     }
     return _store(
@@ -235,10 +237,11 @@ class EventReportWriter {
   );
 
   /// Whether what the model read of [event] may still stand in its report
-  /// [documentId]: the call takes a while, and an entry can be made private or
+  /// [documentId]: the call takes a while, and an entry or a person can be made private or
   /// deleted, or the event be opened to others, before the answer is there.
   Future<bool> _mayStillShow(
     JournalEvent event,
+    Map<String, String> people,
     List<EventReportMaterial> material, [
     String? documentId,
   ]) async {
@@ -255,8 +258,12 @@ class EventReportWriter {
     }
     final readable = {
       for (final entry in (await materialOf(now)).entries) entry.id,
+      ...(await _people(now)).keys,
     };
-    return material.every((entry) => readable.contains(entry.id));
+    return readable.containsAll([
+      for (final entry in material) entry.id,
+      ...people.keys,
+    ]);
   }
 
   Future<EventReportWriteResult> _guarded(
@@ -322,29 +329,36 @@ class EventReportWriter {
 
   /// The numbered sources of a call: the event's own facts first, so that a
   /// sentence on when it was and who was there names them.
-  Future<List<EventReportSource>> _sources(
+  List<EventReportSource> _sources(
     JournalEvent event,
+    Map<String, String> people,
     List<EventReportMaterial> material,
-  ) async => [
-    (id: event.meta.id, text: await _facts(event)),
+  ) => [
+    (id: event.meta.id, text: _facts(event, people)),
     for (final entry in material) (id: entry.id, text: entry.text),
   ];
 
-  Future<String> _facts(JournalEvent event) async {
-    final personIds = await eventPersonLinkSources(_journal, event.meta.id);
+  /// The names of who was at [event], by their ids, without those who are
+  /// private where it is not.
+  Future<Map<String, String>> _people(JournalEvent event) async {
+    final ids = await eventPersonLinkSources(_journal, event.meta.id);
     final withheld = !(event.meta.private ?? false);
-    final names = [
-      if (personIds.isNotEmpty)
-        for (final person in await _journal.getJournalEntitiesByIds(personIds))
+    return {
+      if (ids.isNotEmpty)
+        for (final person in await _journal.getJournalEntitiesByIds(ids))
           if (person is RelationshipEntry &&
               person.meta.deletedAt == null &&
               !(withheld && (person.meta.private ?? false)))
-            if (person.data.nickname?.trim() case final nickname?
-                when nickname.isNotEmpty)
-              '${person.data.title} ($nickname)'
-            else
-              person.data.title,
-    ]..sort();
+            person.meta.id: switch (person.data.nickname?.trim()) {
+              final nickname? when nickname.isNotEmpty =>
+                '${person.data.title} ($nickname)',
+              _ => person.data.title,
+            },
+    };
+  }
+
+  String _facts(JournalEvent event, Map<String, String> people) {
+    final names = people.values.toList()..sort();
     return [
       'The event itself: ${event.data.title}',
       'From ${_time(event.meta.dateFrom)} to ${_time(event.meta.dateTo)}',

@@ -135,6 +135,10 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// What there is about the event the tunnel is narrowed to, once it is read.
   TunnelAround? _around;
 
+  /// How long the tunnel was shown last. It gets no shorter on this visit, as
+  /// the traveller can be at the end of it.
+  int _shownWeeks = 0;
+
   /// Where the tunnel ends on this visit, as the year before cannot be read.
   int? _endsAt;
 
@@ -173,6 +177,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     _lifeWeeks = tunnelLifeWeeks(first, year.now);
     _lifeYears = lifeYears;
     _endsAt = null;
+    _shownWeeks = 0;
     return _build();
   }
 
@@ -417,7 +422,9 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
 
   void _show(List<TunnelSources> years) {
     _years = years;
-    state = AsyncData(_build());
+    final built = _build();
+    _shownWeeks = built.weeks.length;
+    state = AsyncData(built);
   }
 
   TunnelYear _build() {
@@ -426,7 +433,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     // to an event has to be reached.
     final first = around.map((source) => source.at).minOrNull;
     final lifeWeeks = [
-      math.max(_lifeWeeks, tunnelLifeWeeks(first, _years.first.now)),
+      [_lifeWeeks, _shownWeeks, tunnelLifeWeeks(first, _years.first.now)].max,
       ?_endsAt,
     ].min;
     return buildTunnelYears(
