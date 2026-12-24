@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {createServer} from 'node:http';
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, resolve} from 'node:path';
@@ -273,5 +274,53 @@ test('a published release manifest is never rebuilt over', async () => {
         return true;
       },
     );
+  });
+});
+
+test('a missing capture falls back to the published image and is listed', async () => {
+  await withWorkspace(async ({root, registryPath, captureDirectory}) => {
+    const published = await sharp({
+      create: {width: 4, height: 4, channels: 3, background: '#123456'},
+    })
+      .webp()
+      .toBuffer();
+    const server = createServer((request, response) => {
+      response.statusCode = request.url.endsWith('/mobile-dark.webp') ? 200 : 404;
+      response.end(published);
+    });
+    await new Promise((done) => server.listen(0, '127.0.0.1', done));
+    try {
+      const mediaRoot = resolve(root, 'media');
+      const report = resolve(root, 'stale.txt');
+      const convert = () =>
+        buildManifest(registryPath, [
+          '--capture-dir', captureDirectory,
+          '--output-root', mediaRoot,
+          '--version', 'development',
+          '--locales', 'en',
+          '--skip-manifest',
+          '--fallback-url', `http://127.0.0.1:${server.address().port}`,
+          '--stale-report', report,
+        ]);
+
+      await rm(resolve(captureDirectory, 'en/usage_mobile_dark.png'));
+      await convert();
+      assert.equal(await readFile(report, 'utf8'), 'ai/usage/mobile-dark.webp\n');
+      assert.deepEqual(
+        await readFile(resolve(mediaRoot, 'development/ai/usage/mobile-dark.webp')),
+        published,
+      );
+
+      // Nothing published to fall back on: still a failure.
+      await rm(resolve(captureDirectory, 'en/usage_mobile_light.png'));
+      await assert.rejects(convert(), /No capture and no fallback/);
+
+      // Nothing captured at all: a broken build, never published.
+      await rm(resolve(captureDirectory, 'en'), {recursive: true});
+      await mkdir(resolve(captureDirectory, 'en'));
+      await assert.rejects(convert());
+    } finally {
+      server.close();
+    }
   });
 });

@@ -120,12 +120,18 @@ directory (`build/manual_capture/`), converts them to canonical WebP paths,
 and writes a checksum/dimension manifest under
 `build/manual_media/development/`.
 
-CI runs the same pipeline **nightly at 02:23 UTC and on demand — not on
-push** — as **one job per locale**, because a locale takes about twelve
-minutes and the whole catalog does not fit in a single job. Eleven runners for
-twenty minutes is too much to spend on every merge when almost nothing that
-lands changes a screenshot, so the catalog refreshes once a day and is at most
-a day behind the UI. Need it sooner after a UI change? Dispatch the workflow.
+CI runs the same pipeline **on a release tag and on demand — not on push or on
+a schedule** — as **one job per locale**, because a locale takes about twelve
+minutes and the whole catalog does not fit in a single job. A captured tag also
+refreshes the `development` catalog. Need it sooner after a UI change? Dispatch
+the workflow.
+
+On a **release tag** a broken capture does not sink the manual: the other
+captures still run, the missing image is taken from the `development` catalog,
+and `CI red: Manual (release tag)` lists what is stale. Release media is
+immutable, so it stays stale for that version. The tag still fails when
+`development` has no such image, or when nothing was captured.
+
 Each shard runs the two targets the loop above is made of:
 
 ```bash

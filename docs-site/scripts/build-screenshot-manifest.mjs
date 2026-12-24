@@ -80,6 +80,11 @@ const generatedAt =
         encoding: 'utf8',
       }).trim();
 const manifestCases = [];
+// A release tag publishes even when a capture is broken: the missing image
+// comes from an already published catalog and is listed as stale.
+const fallbackUrl = options['fallback-url'];
+const stale = [];
+let captured = 0;
 
 if (!manifestOnly) {
   for (const screenshotCase of registry.cases) {
@@ -99,12 +104,38 @@ if (!manifestOnly) {
         );
         const outputPath = resolve(outputDirectory, relativeOutputPath);
         await mkdir(resolve(outputPath, '..'), {recursive: true});
-        const input = await readFile(inputPath);
+        let input;
+        try {
+          input = await readFile(inputPath);
+        } catch (error) {
+          if (error.code !== 'ENOENT' || !fallbackUrl) throw error;
+          const response = await fetch(`${fallbackUrl}/${relativeOutputPath}`);
+          if (!response.ok) {
+            throw new Error(
+              `No capture and no fallback for ${relativeOutputPath} (HTTP ${response.status}).`,
+            );
+          }
+          await writeFile(outputPath, Buffer.from(await response.arrayBuffer()));
+          stale.push(relativeOutputPath);
+          continue;
+        }
+        captured += 1;
         await sharp(input)
           .webp({quality: 88, effort: 5, smartSubsample: true})
           .toFile(outputPath);
       }
     }
+  }
+}
+
+if (stale.length > 0) {
+  // Nothing captured at all is a broken build, not a few broken tests.
+  if (captured === 0) {
+    throw new Error('Every screenshot is missing; refusing to publish fallbacks only.');
+  }
+  console.log(`::warning::${stale.length} stale screenshot(s): ${stale.join(', ')}`);
+  if (options['stale-report']) {
+    await writeFile(String(options['stale-report']), `${stale.join('\n')}\n`);
   }
 }
 

@@ -40,8 +40,6 @@ on:
       - 'test/helpers/manual_demo_world.dart'
       - 'test/helpers/manual_screenshot_locale.dart'
       - 'test/pages/create/create_measurement_dialog_screenshots_test.dart'
-  schedule:
-    - cron: '23 2 * * *'
   workflow_dispatch:
     inputs:
       manual_version:
@@ -459,17 +457,13 @@ jobs:
   # than a runner should hold, and the reason this job used to be killed at
   # its timeout without ever publishing. Each shard converts its own locale to
   # WebP and leaves the manifest to `screenshot_catalog`, which sees them all.
-  # Deliberately NOT on push. A capture costs eleven runners for around twenty
-  # minutes each, and almost nothing that lands on main changes a screenshot —
-  # the path filter admits prose edits under docs-site/, which cannot change
-  # one at all. Refreshing nightly keeps the catalog at most a day behind the
-  # UI for a fraction of the runner budget; a UI change that needs its media
-  # immediately can dispatch the workflow.
+  # Only on a release tag (or a dispatch). A capture costs eleven runners for
+  # around twenty minutes each, and almost nothing that lands on main changes a
+  # screenshot.
   screenshots:
     name: Capture ${{ matrix.locale }} screenshots
     needs: metadata
     if: >-
-      github.event_name == 'schedule' ||
       (github.event_name == 'workflow_dispatch' && inputs.capture_screenshots) ||
       (github.ref_type == 'tag' && needs.metadata.outputs.mode == 'full')
     runs-on: ubuntu-latest
@@ -479,7 +473,7 @@ jobs:
       # say, German is exactly the kind of defect a cancelled matrix hides.
       fail-fast: false
       # Leave room for the ten-way test shards and everything else that shares
-      # this account's runner pool; the nightly has all night to finish.
+      # this account's runner pool; no one is waiting on a release manual.
       max-parallel: 4
       matrix:
         locale: ${{ fromJSON(needs.metadata.outputs.locales) }}
@@ -532,6 +526,17 @@ jobs:
           MANUAL_VERSION="${{ needs.metadata.outputs.version }}"
           MANUAL_MEDIA_DIR="${{ runner.temp }}/lotti-manual-media"
           MANUAL_CAPTURE_DIR="${{ runner.temp }}/lotti-manual-capture/${{ needs.metadata.outputs.version }}"
+          MANUAL_FALLBACK_URL="${{ github.ref_type == 'tag' && 'https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots/development' || '' }}"
+          MANUAL_STALE_REPORT="${{ runner.temp }}/stale-${{ matrix.locale }}.txt"
+
+      # Only written on a release tag that had to fall back; `report` reads it.
+      - name: Upload the ${{ matrix.locale }} stale screenshot list
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lotti-manual-stale-${{ matrix.locale }}
+          path: ${{ runner.temp }}/stale-${{ matrix.locale }}.txt
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload the ${{ matrix.locale }} media slice
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -609,7 +614,6 @@ jobs:
       # to overwrite an existing manifest.
       - name: Publish media to R2
         if: >-
-          github.event_name == 'schedule' ||
           (github.event_name == 'workflow_dispatch' && inputs.publish_media) ||
           github.ref_type == 'tag'
         env:
@@ -648,6 +652,15 @@ jobs:
             --exclude 'manifest.json' --delete --no-progress
           aws s3 cp "$SRC/manifest.json" "$DEST/manifest.json" \
             --endpoint-url "$ENDPOINT"
+          # `development` serves the dev site and the app README, and is what a
+          # later tag falls back on, so a captured release refreshes it too.
+          if [[ "$GITHUB_REF_TYPE" == 'tag' ]]; then
+            DEV="s3://${R2_BUCKET_NAME}/manual/screenshots/development"
+            aws s3 sync "$SRC" "$DEV" --endpoint-url "$ENDPOINT" \
+              --exclude 'manifest.json' --delete --no-progress
+            jq '.version = "development"' "$SRC/manifest.json" \
+              | aws s3 cp - "$DEV/manifest.json" --endpoint-url "$ENDPOINT"
+          fi
 
   # Two deploy jobs share the same steps but different prerequisites, so an
   # ordinary development push never waits behind the capture job's dependency
@@ -978,7 +991,7 @@ jobs:
             "the Pages deploy was dispatched."
           exit 1
 
-  # Nobody watches a nightly or a release-tag run, and a red one used to go
+  # Nobody watches a release-tag run, and a red one used to go
   # unseen for weeks (the screenshot capture failed every night from
   # 2026-09-23 to 2026-11-08). An unattended run that fails opens one issue per
   # kind — or comments on the one already open — and the next green run of
@@ -996,15 +1009,20 @@ jobs:
       - publish_alias
       - deploy_release
       - deploy_release_tag
-    if: >-
-      always() &&
-      (github.event_name == 'schedule' || github.ref_type == 'tag')
+    if: always() && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       actions: read
       issues: write
     steps:
+      - name: Collect stale screenshot lists
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          pattern: lotti-manual-stale-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/stale
+
       - name: Open, update or close the failure issue
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1014,7 +1032,7 @@ jobs:
           FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
           # A skipped release (already published) proves nothing either way.
           DID_WORK: ${{ needs.build.result == 'success' || needs.publish_alias.result == 'success' }}
-          KIND: ${{ github.event_name == 'schedule' && 'nightly' || 'release tag' }}
+          KIND: release tag
           REF_NAME: ${{ github.ref_name }}
           COMMIT: ${{ github.sha }}
         run: |
@@ -1024,6 +1042,11 @@ jobs:
           OPEN=$(gh issue list --repo "$REPO" --state open --label "$LABEL" \
             --json number,title \
             --jq "map(select(.title == \"${TITLE}\")) | .[0].number // empty")
+          # A release that published fallbacks is green but still broken.
+          STALE=$(cat "$RUNNER_TEMP"/stale/*.txt 2>/dev/null || true)
+          if [[ -n "$STALE" ]]; then
+            FAILED=true
+          fi
           if [[ "$FAILED" != "true" ]]; then
             if [[ -z "$OPEN" || "$DID_WORK" != "true" ]]; then
               exit 0
@@ -1048,6 +1071,10 @@ jobs:
             --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | "- \(.name): \(.conclusion)"')
           BODY=$(printf 'Run: %s\nRef: %s at %s\nrun-id: %s\n\nFailed jobs:\n%s\n' \
             "$RUN_URL" "$REF_NAME" "${COMMIT:0:10}" "$RUN_ID" "${JOBS:-- see the run}")
+          if [[ -n "$STALE" ]]; then
+            BODY+=$(printf '\n\nPublished with %s stale screenshot(s) from the development catalog (first 40):\n%s\n' \
+              "$(wc -l <<< "$STALE")" "$(sed -n '1,40s/^/- /p' <<< "$STALE")")
+          fi
           if [[ -n "$OPEN" ]]; then
             gh issue comment "$OPEN" --repo "$REPO" --body "$BODY"
           else
