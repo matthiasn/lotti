@@ -3043,6 +3043,7 @@
   "eventsSectionUpcoming": "À venir",
   "eventsStatusCancelled": "Annulé",
   "eventsStatusCompleted": "Terminé",
+  "eventsStatusCompletedByReport": "Un événement est terminé quand tu clos son compte rendu.",
   "eventsStatusMissed": "Manqué",
   "eventsStatusOngoing": "En cours",
   "eventsStatusPickerTitle": "Statut",

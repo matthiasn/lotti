@@ -19,13 +19,18 @@ import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
+import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_image.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_section.dart';
+import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/image_paste_controller.dart';
@@ -62,6 +67,7 @@ import '../../../../widget_test_utils.dart';
 import '../../../agents/test_utils.dart';
 import '../../../projects/test_utils.dart';
 import '../../../relationships/helpers/test_people.dart';
+import '../../event_report_fixtures.dart';
 
 const _eventId = 'event-1';
 
@@ -163,7 +169,10 @@ class _FixedAiResponses extends LinkedAiResponsesController {
   Future<List<AiResponseEntry>> build() async => responses;
 }
 
-JournalEvent _event() {
+JournalEvent _event([
+  EventStatus status = EventStatus.completed,
+  double stars = 5,
+]) {
   final now = DateTime(2026, 5, 12);
   return JournalEvent(
     meta: Metadata(
@@ -174,11 +183,7 @@ JournalEvent _event() {
       dateTo: now,
       categoryId: 'cat-1',
     ),
-    data: const EventData(
-      title: 'Launch Party',
-      stars: 5,
-      status: EventStatus.completed,
-    ),
+    data: EventData(title: 'Launch Party', stars: stars, status: status),
     entryText: const EntryText(plainText: 'What a night.'),
   );
 }
@@ -816,6 +821,95 @@ void main() {
 
       expect(rec.statuses, [EventStatus.cancelled]);
     });
+
+    group('completing an event', () {
+      late List<String> routes;
+
+      setUp(() {
+        routes = [];
+        beamToNamedOverride = routes.add;
+      });
+
+      Future<_RecordingEntryController> pickCompleted(
+        WidgetTester tester,
+        TaskDocumentEntry? report,
+      ) async {
+        final rec = _RecordingEntryController(_event(EventStatus.planned));
+        await pumpResolved(
+          tester,
+          linked: const [],
+          controllerBuilder: () => rec,
+          extraOverrides: [
+            eventReportProvider(_eventId).overrideWithValue(report),
+          ],
+        );
+        await tester.tap(find.text('Planned'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Completed'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        return rec;
+      }
+
+      testWidgets('without a report says what does', (tester) async {
+        final rec = await pickCompleted(tester, null);
+
+        expect(rec.statuses, isEmpty);
+        expect(routes, isEmpty);
+        expect(
+          find.descendant(
+            of: find.byType(DesignSystemToast),
+            matching: find.text('An event is completed by closing its report.'),
+          ),
+          findsOneWidget,
+        );
+        await tester.pump(const Duration(seconds: 10));
+      });
+
+      testWidgets('with an open report goes there', (tester) async {
+        final report = eventReportDocument(eventReportVersion());
+        final rec = await pickCompleted(tester, report);
+        await tester.pumpAndSettle();
+
+        expect(rec.statuses, isEmpty);
+        expect(routes, [eventReportRoute(_eventId, report.id)]);
+      });
+
+      testWidgets('with a closed report is a matter of picking it', (
+        tester,
+      ) async {
+        final rec = await pickCompleted(
+          tester,
+          eventReportDocument(eventReportVersion(), closedNumber: 1),
+        );
+        await tester.pumpAndSettle();
+
+        expect(rec.statuses, [EventStatus.completed]);
+        expect(routes, isEmpty);
+      });
+    });
+
+    for (final (what, status, now, offered) in [
+      ('once it started', EventStatus.planned, DateTime(2026, 5, 12), true),
+      ('not before', EventStatus.planned, DateTime(2026, 5, 11), false),
+      ('not when called off', EventStatus.missed, DateTime(2026, 6), false),
+    ]) {
+      testWidgets('offers the report $what', (tester) async {
+        await withClock(Clock.fixed(now), () async {
+          await pumpResolved(
+            tester,
+            linked: const [],
+            controllerBuilder: () => FakeEntryController(_event(status, 0)),
+          );
+          expect(
+            find.byType(EventReportSection),
+            offered ? findsOneWidget : findsNothing,
+          );
+          // How it was is asked when the report is closed.
+          expect(find.byType(EventStarRating), findsNothing);
+        });
+      });
+    }
 
     testWidgets('re-picking the current status writes nothing', (
       tester,

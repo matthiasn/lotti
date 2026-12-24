@@ -12497,6 +12497,12 @@ abstract class AppLocalizations {
   /// **'Completed'**
   String get eventsStatusCompleted;
 
+  /// Under the status Completed in the event status picker, and said when it is picked while the event's report is not closed: closing the report is what completes the event.
+  ///
+  /// In en, this message translates to:
+  /// **'An event is completed by closing its report.'**
+  String get eventsStatusCompletedByReport;
+
   /// No description provided for @eventsStatusMissed.
   ///
   /// In en, this message translates to:

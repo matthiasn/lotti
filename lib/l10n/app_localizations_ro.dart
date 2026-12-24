@@ -7607,6 +7607,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsStatusCompleted => 'Finalizat';
 
   @override
+  String get eventsStatusCompletedByReport =>
+      'Un eveniment este finalizat când închideți raportul lui.';
+
+  @override
   String get eventsStatusMissed => 'Ratat';
 
   @override

@@ -7490,6 +7490,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventsStatusCompleted => 'Voltooid';
 
   @override
+  String get eventsStatusCompletedByReport =>
+      'Een gebeurtenis is voltooid zodra je het verslag afsluit.';
+
+  @override
   String get eventsStatusMissed => 'Gemiste';
 
   @override

@@ -38,7 +38,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../event_report_fixtures.dart';
 
-/// Records the ratings that closing stores on the event.
+/// Records the ratings an event is completed with when its report is closed.
 class _RatedEventController extends FakeEntryController {
   // ignore: use_super_parameters, parent uses a private `_entity` field
   new(JournalEvent event, this.ratings, {this.stores = true}) : super(event);
@@ -48,7 +48,7 @@ class _RatedEventController extends FakeEntryController {
   final List<(EventNovelty?, EventIntensity?)> ratings;
 
   @override
-  Future<bool> updateEventRatings({
+  Future<bool> completeEvent({
     required EventNovelty? novelty,
     required EventIntensity? intensity,
   }) async {
@@ -505,8 +505,20 @@ void main() {
       expect(ratings, [(EventNovelty.firstTime, EventIntensity.deep)]);
     });
 
+    testWidgets('completes the event also with no question answered', (
+      tester,
+    ) async {
+      await pump(tester, versions: [eventReportVersion()]);
+      await tester.tap(find.byKey(EventReportPage.closeKey));
+      await settle(tester);
+      await tester.tap(find.byKey(EventReportClosing.closeKey));
+      await settle(tester);
+
+      expect(ratings, [(null, null)]);
+    });
+
     testWidgets('a report that changed meanwhile is not closed, and the '
-        'event keeps its ratings', (tester) async {
+        'event is not completed', (tester) async {
       when(
         () => repository.close(
           documentId: any(named: 'documentId'),

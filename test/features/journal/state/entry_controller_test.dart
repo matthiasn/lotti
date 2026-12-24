@@ -2958,41 +2958,45 @@ void main() {
       ]);
     });
 
-    test('stores how new and how deep an event was in one write', () async {
-      final container = makeProviderContainer();
-      final entryId = testEventEntry.meta.id;
-      final testEntryProvider = entryControllerProvider(entryId);
-      await container.read(testEntryProvider.future);
-      when(
-        () => mockPersistenceLogic.updateEvent(
-          entryText: any(named: 'entryText'),
-          journalEntityId: entryId,
-          data: any(named: 'data'),
-        ),
-      ).thenAnswer((_) async => true);
+    test(
+      'completes an event with how new and how deep it was in one write',
+      () async {
+        final container = makeProviderContainer();
+        final entryId = testEventEntry.meta.id;
+        final testEntryProvider = entryControllerProvider(entryId);
+        await container.read(testEntryProvider.future);
+        when(
+          () => mockPersistenceLogic.updateEvent(
+            entryText: any(named: 'entryText'),
+            journalEntityId: entryId,
+            data: any(named: 'data'),
+          ),
+        ).thenAnswer((_) async => true);
 
-      final saved = await container
-          .read(testEntryProvider.notifier)
-          .updateEventRatings(
+        final saved = await container
+            .read(testEntryProvider.notifier)
+            .completeEvent(
+              novelty: EventNovelty.different,
+              intensity: EventIntensity.deep,
+            );
+
+        expect(saved, isTrue);
+        final stored = verify(
+          () => mockPersistenceLogic.updateEvent(
+            entryText: any(named: 'entryText'),
+            journalEntityId: entryId,
+            data: captureAny(named: 'data'),
+          ),
+        ).captured;
+        expect(stored, [
+          testEventEntry.data.copyWith(
+            status: EventStatus.completed,
             novelty: EventNovelty.different,
             intensity: EventIntensity.deep,
-          );
-
-      expect(saved, isTrue);
-      final stored = verify(
-        () => mockPersistenceLogic.updateEvent(
-          entryText: any(named: 'entryText'),
-          journalEntityId: entryId,
-          data: captureAny(named: 'data'),
-        ),
-      ).captured;
-      expect(stored, [
-        testEventEntry.data.copyWith(
-          novelty: EventNovelty.different,
-          intensity: EventIntensity.deep,
-        ),
-      ]);
-    });
+          ),
+        ]);
+      },
+    );
 
     test('does nothing when entry is not a JournalEvent', () async {
       final container = makeProviderContainer();

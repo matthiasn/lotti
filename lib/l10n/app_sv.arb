@@ -3337,6 +3337,7 @@
   "eventsSectionUpcoming": "Kommande",
   "eventsStatusCancelled": "Nedlagd",
   "eventsStatusCompleted": "Färdigställd",
+  "eventsStatusCompletedByReport": "Ett evenemang färdigställs när du avslutar dess rapport.",
   "eventsStatusMissed": "Missade",
   "eventsStatusOngoing": "Pågående",
   "eventsStatusPickerTitle": "Status",

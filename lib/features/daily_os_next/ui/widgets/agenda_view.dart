@@ -8,6 +8,7 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_coach_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_events_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_goals_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
@@ -33,10 +34,12 @@ import 'package:material_ui/material_ui.dart';
 /// With no plan ([hasPlan] false) the body is a "No plan yet" row.
 ///
 /// The day's focus has no card of its own: its plan and due rows wear
-/// "Focus", and the readout names it. Under the plan, on every day: the tasks due that day from every category ([DayDueTasksSection])
-/// and the active goals as they stand on it ([DayGoalsSection]), each with
-/// its done part folded, and the day's recorded time as a total per task
-/// ([DayTaskTotalsCard]) — the Activity tab lists it session by session.
+/// "Focus", and the readout names it. Around the plan, on every day: the tasks
+/// due that day from every category ([DayDueTasksSection]) and the active goals
+/// as they stand on it ([DayGoalsSection]), each with its done part folded, the
+/// day's events with their status ([DayEventsSection]), and the day's recorded
+/// time as a total per task ([DayTaskTotalsCard]) — the Activity tab lists it
+/// session by session.
 class AgendaView extends StatefulWidget {
   const new({
     required this.draft,
@@ -181,6 +184,8 @@ class _AgendaViewState extends State<AgendaView> {
                   ),
                   _AgendaEmptyState(onTap: widget.onStartCheckIn),
                 ],
+                // The day's events, and which are still to be completed.
+                DayEventsSection(date: draft.dayDate),
                 // The active goals as they stand on the day.
                 DayGoalsSection(date: draft.dayDate),
                 // Where the day's time went, a total per task; the Activity

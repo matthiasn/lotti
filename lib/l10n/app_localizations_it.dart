@@ -7558,6 +7558,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsStatusCompleted => 'Completo';
 
   @override
+  String get eventsStatusCompletedByReport =>
+      'Un evento si completa chiudendo il suo resoconto.';
+
+  @override
   String get eventsStatusMissed => 'Mancato';
 
   @override

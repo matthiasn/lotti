@@ -207,13 +207,20 @@ lane. The
 query, the flag gate and the status rule live with the lane, in
 [Daily OS UI surfaces](daily_os_next/ui-surfaces.md#tracked-time).
 
+The Agenda lists the events of the day with their status, and today also those of the
+two days before that still wait to be completed (`DayEventsSection`).
+
 # The hero is the interaction surface
 
 Title is tap-to-edit; category and status pills open shared pickers (the
 status picker in `event_status_picker.dart` is the titled, icon-led
 `DesignSystemSelectionRow` list the task and project status pickers use, and
-re-picking the current status resolves to `null` so nothing is written). Every
-status surface takes its colour from `EventStatusColors.colorForBrightness` in
+re-picking the current status resolves to `null` so nothing is written).
+**Closing its report is what completes an event**
+([ADR 0218](../../docs/adr/0218-an-event-is-completed-by-closing-its-report.md)):
+the row for *Completed* says so until the report is closed. Picked before that, it
+opens the report that is still open, or, with none, says it again; it writes
+nothing. Every status surface takes its icon and colour from `EventStatusColors` in
 `lib/themes/event_status_colors.dart` — the task icon palette, deeper on light
 surfaces; the hero pill always asks for the dark shade because it sits on a
 black chip over the cover photo. The date
@@ -231,7 +238,7 @@ through `EntryController.updateEventLanguage` as the user's
 (`languageSource: user`), which the agent never overrides; clearing hands it
 back to the agent.
 
-**Rating stars only appear once the event has happened** or already carries a
+**Rating stars only appear once the event is completed** or already carries a
 rating, so a fresh or tentative event is not pushed gold stars. When they do,
 they sit **in the state row** — category, status, stars — a `Wrap` that
 reflows on a phone rather than overflowing. `EventStarRating` makes each star
@@ -463,6 +470,8 @@ stateDiagram-v2
 
 </details>
 
+- **It is offered once the event has started**, unless that was cancelled, missed or
+  postponed: it cannot wait for the event to be completed, as it is what completes it.
 - **Only the user starts a draft.** `EventReportWriter.write` reads the voice memos,
   notes and photo analyses on the event, numbers them, and asks the model of the
   category's profile once. The event's own time and people are source 1. A report
@@ -486,8 +495,10 @@ stateDiagram-v2
   answer is dropped (`_mayStillShow`).
 - **Confirming and closing** (`showEventReportClosing`) names what is still open and
   asks how new the event was and how strongly it was felt (`EventData.intensity`).
-  Both can stay open. The closing goes on the version on show; when the report
-  changed meanwhile, nothing is closed or rated.
+  Both can stay open. The closing goes on the version on show and completes the event
+  (`EntryController.completeEvent`); when the report changed meanwhile, nothing is
+  closed, rated or completed. An event stays completed while its report is changed or
+  deleted later.
 - **The agent does not write to a closed report by itself.** The user can edit it, or
   ask for later recordings to be added. The page then says "changed since", leads to
   the version that was closed, and has *Confirm and close* back for the new one. When

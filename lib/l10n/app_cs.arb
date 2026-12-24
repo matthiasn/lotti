@@ -3050,6 +3050,7 @@
   "eventsSectionUpcoming": "Nadcházející",
   "eventsStatusCancelled": "Zrušeno",
   "eventsStatusCompleted": "Dokončeno",
+  "eventsStatusCompletedByReport": "Událost dokončíš tím, že uzavřeš její zprávu.",
   "eventsStatusMissed": "Zmeškáno",
   "eventsStatusOngoing": "Probíhá",
   "eventsStatusPickerTitle": "Stav",

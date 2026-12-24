@@ -9,6 +9,8 @@ import 'package:lotti/classes/day_audio_context.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
@@ -112,6 +114,50 @@ void main() {
         interactionType: CheckInInteractionType.call,
       ),
     );
+
+    test('of events are those that touch the range, the first to start '
+        'first', () async {
+      final start = DateTime(2025, 3, 5);
+      final end = DateTime(2025, 3, 6);
+      JournalEntity event(Metadata meta) => JournalEntity.event(
+        meta: meta,
+        data: const EventData(
+          title: 'Rehearsal',
+          stars: 0,
+          status: EventStatus.planned,
+        ),
+      );
+      await initConfigFlags(db, inMemoryDatabase: true);
+      for (final it in [
+        event(meta('evening', DateTime(2025, 3, 5, 19))),
+        event(meta('trip', DateTime(2025, 3), to: DateTime(2025, 3, 9))),
+        event(meta('at start', start)),
+        event(meta('ended', DateTime(2025, 3, 4, 20), to: start)),
+        event(meta('next day', end)),
+        event(meta('hidden', DateTime(2025, 3, 5, 12), private: true)),
+        event(meta('gone', DateTime(2025, 3, 5, 13), deleted: true)),
+        checkIn(meta('call', DateTime(2025, 3, 5, 14))),
+      ]) {
+        await db.updateJournalEntity(it);
+      }
+      Future<List<String>> read() async => [
+        for (final it in await db.getEventsBetween(start, end)) it.meta.id,
+      ];
+      Future<void> showPrivate({required bool show}) async {
+        await db.upsertConfigFlag(
+          ConfigFlag(
+            name: privateFlag,
+            description: 'Show private entries?',
+            status: show,
+          ),
+        );
+      }
+
+      await showPrivate(show: false);
+      expect(await read(), ['trip', 'at start', 'evening']);
+      await showPrivate(show: true);
+      expect(await read(), ['trip', 'at start', 'hidden', 'evening']);
+    });
 
     test('are those that began in the range, newest first', () async {
       final from = DateTime(2025, 3);

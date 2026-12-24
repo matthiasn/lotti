@@ -7478,6 +7478,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventsStatusCompleted => 'Färdigställd';
 
   @override
+  String get eventsStatusCompletedByReport =>
+      'Ett evenemang färdigställs när du avslutar dess rapport.';
+
+  @override
   String get eventsStatusMissed => 'Missade';
 
   @override

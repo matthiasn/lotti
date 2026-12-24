@@ -3336,6 +3336,7 @@
   "eventsSectionUpcoming": "Próximos",
   "eventsStatusCancelled": "Cancelado",
   "eventsStatusCompleted": "Concluído",
+  "eventsStatusCompletedByReport": "Um evento fica concluído quando fechas o seu relato.",
   "eventsStatusMissed": "Perdido",
   "eventsStatusOngoing": "Em andamento",
   "eventsStatusPickerTitle": "Estado",

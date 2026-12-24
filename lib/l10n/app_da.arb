@@ -3337,6 +3337,7 @@
   "eventsSectionUpcoming": "Kommende",
   "eventsStatusCancelled": "Aflyst",
   "eventsStatusCompleted": "Færdiggjort",
+  "eventsStatusCompletedByReport": "En begivenhed færdiggøres, når du afslutter dens rapport.",
   "eventsStatusMissed": "Missede",
   "eventsStatusOngoing": "Løbende",
   "eventsStatusPickerTitle": "Status",

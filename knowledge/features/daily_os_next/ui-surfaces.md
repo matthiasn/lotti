@@ -52,6 +52,10 @@ sources:
     resource: ../../../lib/features/daily_os_next/state/day_goals_provider.dart
     title: The active goals as they stand on one day
     last_modified: 2026-12-13
+  - id: day-events
+    resource: ../../../lib/features/daily_os_next/state/day_events_provider.dart
+    title: The events of a day, and today the ones still to be completed
+    last_modified: 2026-12-24
   - id: day-tally
     resource: ../../../lib/features/daily_os_next/state/day_tally_provider.dart
     title: The day's readout tally
@@ -738,7 +742,21 @@ keyed by item id.
   [goals](../goals.md#a-due-next-step-is-one-item)). A future day shows what falls due on it. The
   provider reloads on any task change or private flip and keeps the shown
   rows meanwhile; with nothing due, the section is absent.
-- **The goals follow.** `DayGoalsSection`
+- **The day's events follow the plan.** `DayEventsSection`
+  ([day_events_section.dart](../../../lib/features/daily_os_next/ui/widgets/day_events_section.dart))
+  reads `dayEventsProvider(day)`
+  ([day_events_provider.dart](../../../lib/features/daily_os_next/state/day_events_provider.dart)):
+  every event that touches that local day (`JournalDb.getEventsBetween`), whatever its
+  status, by start. Today they are followed by the events of the two days before that
+  took place and are not completed, which closing their report does
+  ([events](../events.md#the-report)), so one that is never written up is gone
+  from the page after two days. A row has the start, the status as icon and word, the
+  title and a chevron to the event's page; one that started on another day names the
+  weekday. None are folded, as their status is what the group is there to say. The
+  "N of M done" leaves out those that were called off. With the Events feature off, or
+  without events, the section is absent. It reloads on any event change or private flip
+  and keeps the shown rows meanwhile.
+- **Then the goals.** `DayGoalsSection`
   ([day_goals_section.dart](../../../lib/features/daily_os_next/ui/widgets/day_goals_section.dart))
   reads `dayGoalsProvider(day)`
   ([day_goals_provider.dart](../../../lib/features/daily_os_next/state/day_goals_provider.dart)):

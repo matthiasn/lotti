@@ -7462,6 +7462,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsStatusCompleted => 'Færdiggjort';
 
   @override
+  String get eventsStatusCompletedByReport =>
+      'En begivenhed færdiggøres, når du afslutter dens rapport.';
+
+  @override
   String get eventsStatusMissed => 'Missede';
 
   @override

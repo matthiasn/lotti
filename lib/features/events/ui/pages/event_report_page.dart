@@ -213,8 +213,7 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
         .read(taskDocumentRepositoryProvider)
         .close(documentId: widget.documentId, versionId: version.id);
     if (status == TaskDocumentWriteStatus.written &&
-        rating != before &&
-        !await entry.updateEventRatings(
+        !await entry.completeEvent(
           novelty: rating.novelty,
           intensity: rating.intensity,
         )) {

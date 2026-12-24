@@ -3337,6 +3337,7 @@
   "eventsSectionUpcoming": "Prossimo",
   "eventsStatusCancelled": "Annullamento",
   "eventsStatusCompleted": "Completo",
+  "eventsStatusCompletedByReport": "Un evento si completa chiudendo il suo resoconto.",
   "eventsStatusMissed": "Mancato",
   "eventsStatusOngoing": "In corso",
   "eventsStatusPickerTitle": "Stato",

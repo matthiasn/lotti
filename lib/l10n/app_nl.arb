@@ -3336,6 +3336,7 @@
   "eventsSectionUpcoming": "Binnenkort",
   "eventsStatusCancelled": "Geannuleerd",
   "eventsStatusCompleted": "Voltooid",
+  "eventsStatusCompletedByReport": "Een gebeurtenis is voltooid zodra je het verslag afsluit.",
   "eventsStatusMissed": "Gemiste",
   "eventsStatusOngoing": "Lopende",
   "eventsStatusPickerTitle": "Status",

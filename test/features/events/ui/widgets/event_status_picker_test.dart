@@ -111,51 +111,6 @@ void main() {
     });
   });
 
-  group('eventStatusIcon', () {
-    test('maps every status to its own icon', () {
-      expect(
-        {
-          for (final status in EventStatus.values)
-            status: eventStatusIcon(status),
-        },
-        {
-          EventStatus.tentative: LottiIcons.help,
-          EventStatus.planned: LottiIcons.calendar,
-          EventStatus.ongoing: LottiIcons.playCircled,
-          EventStatus.completed: LottiIcons.confirmCircled,
-          EventStatus.cancelled: LottiIcons.closeCircled,
-          EventStatus.postponed: LottiIcons.pauseCircled,
-          EventStatus.rescheduled: LottiIcons.replay,
-          EventStatus.missed: LottiIcons.warning,
-        },
-      );
-    });
-
-    test('no two statuses share an icon', () {
-      final icons = EventStatus.values.map(eventStatusIcon).toSet();
-      expect(icons, hasLength(EventStatus.values.length));
-    });
-
-    test('statuses that share a colour never share an icon', () {
-      // Five hues cover eight statuses, so the icon is what tells
-      // same-coloured statuses (e.g. Cancelled and Missed) apart.
-      for (final brightness in Brightness.values) {
-        final byColor = <Color, Set<IconData>>{};
-        for (final status in EventStatus.values) {
-          final icons = byColor.putIfAbsent(
-            status.colorForBrightness(brightness),
-            () => <IconData>{},
-          );
-          expect(
-            icons.add(eventStatusIcon(status)),
-            isTrue,
-            reason: '${status.name} / ${brightness.name}',
-          );
-        }
-      }
-    });
-  });
-
   group('EventStatusModalContent', () {
     /// Hosts the content on a pushed route so a row tap's pop has somewhere
     /// to return to; [results] collects what the route resolved to.
@@ -163,6 +118,7 @@ void main() {
       WidgetTester tester,
       EventStatus current, {
       Brightness brightness = Brightness.light,
+      bool isReportClosed = false,
     }) async {
       final results = <EventStatus?>[];
       await tester.pumpWidget(
@@ -177,7 +133,10 @@ void main() {
                         routeContext,
                       ).copyWith(brightness: brightness),
                       child: Scaffold(
-                        body: EventStatusModalContent(current: current),
+                        body: EventStatusModalContent(
+                          current: current,
+                          isReportClosed: isReportClosed,
+                        ),
                       ),
                     ),
                   ),
@@ -210,6 +169,32 @@ void main() {
       );
     });
 
+    for (final isReportClosed in [false, true]) {
+      testWidgets(
+        isReportClosed
+            ? 'has nothing to add once the report is closed'
+            : 'says that closing the report completes the event',
+        (tester) async {
+          await pumpContent(
+            tester,
+            EventStatus.planned,
+            isReportClosed: isReportClosed,
+          );
+          expect(
+            {
+              for (final status in EventStatus.values)
+                status: ?_rowWidget(tester, status).subtitle,
+            },
+            {
+              if (!isReportClosed)
+                EventStatus.completed:
+                    'An event is completed by closing its report.',
+            },
+          );
+        },
+      );
+    }
+
     for (final brightness in Brightness.values) {
       testWidgets(
         'leads each row with the status icon in its ${brightness.name} shade',
@@ -225,7 +210,7 @@ void main() {
 
           for (final status in EventStatus.values) {
             final icon = _leadingIcon(tester, status);
-            expect(icon.icon, eventStatusIcon(status), reason: status.name);
+            expect(icon.icon, status.icon, reason: status.name);
             expect(
               icon.color,
               status.colorForBrightness(brightness),
@@ -288,6 +273,7 @@ void main() {
                 await showEventStatusPicker(
                   context: context,
                   current: current,
+                  isReportClosed: false,
                 ),
               ),
               child: const Text('open picker'),

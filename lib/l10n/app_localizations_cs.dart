@@ -7581,6 +7581,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsStatusCompleted => 'Dokončeno';
 
   @override
+  String get eventsStatusCompletedByReport =>
+      'Událost dokončíš tím, že uzavřeš její zprávu.';
+
+  @override
   String get eventsStatusMissed => 'Zmeškáno';
 
   @override

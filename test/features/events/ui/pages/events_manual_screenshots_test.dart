@@ -60,6 +60,7 @@ import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_closing_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_sentence_sheet.dart';
+import 'package:lotti/features/events/ui/widgets/event_status_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
 import 'package:lotti/features/events/ui/widgets/events_overview_view.dart';
 import 'package:lotti/features/journal/state/linked_ai_responses_controller.dart';
@@ -1287,6 +1288,15 @@ void main() {
         ('report', () => eventReportOverrides(closed: true)),
       ]) {
         pinnedTestWidgets('$viewport event $name — $theme', (tester) async {
+          // Over, and still as it was planned: its report completes it.
+          if (name == 'offer') {
+            detailEvent = detailEvent.copyWith(
+              data: detailEvent.data.copyWith(
+                status: EventStatus.planned,
+                stars: 0,
+              ),
+            );
+          }
           await pumpSurface(
             tester,
             device: device,
@@ -1310,6 +1320,30 @@ void main() {
           );
         });
       }
+
+      pinnedTestWidgets('$viewport event status — $theme', (tester) async {
+        detailEvent = detailEvent.copyWith(
+          data: detailEvent.data.copyWith(
+            status: EventStatus.planned,
+            stars: 0,
+          ),
+        );
+        await pumpSurface(
+          tester,
+          device: device,
+          brightness: brightness,
+          home: EventDetailPage(eventId: _detailEventId),
+          overrides: eventReportOverrides(none: true),
+        );
+        await tester.tap(find.text(_messages(tester).eventsStatusPlanned));
+        await settleFrames(tester, 12);
+        expect(find.byType(EventStatusModalContent), findsOneWidget);
+        await captureScreenshot(
+          tester,
+          'events_status_${viewport}_$theme',
+          subdir: _subdir,
+        );
+      });
 
       Future<void> openReport(
         WidgetTester tester, {

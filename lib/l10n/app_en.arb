@@ -5234,6 +5234,10 @@
   "eventsSectionUpcoming": "Upcoming",
   "eventsStatusCancelled": "Cancelled",
   "eventsStatusCompleted": "Completed",
+  "eventsStatusCompletedByReport": "An event is completed by closing its report.",
+  "@eventsStatusCompletedByReport": {
+    "description": "Under the status Completed in the event status picker, and said when it is picked while the event's report is not closed: closing the report is what completes the event."
+  },
   "eventsStatusMissed": "Missed",
   "eventsStatusOngoing": "Ongoing",
   "eventsStatusPickerTitle": "Status",

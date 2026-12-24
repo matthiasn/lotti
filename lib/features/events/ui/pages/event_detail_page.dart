@@ -4,7 +4,9 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/entry_link.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
@@ -14,7 +16,9 @@ import 'package:lotti/features/design_system/components/toasts/toast_messenger.d
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/events/state/event_project_providers.dart';
+import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
+import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_running.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_picker.dart';
@@ -98,6 +102,7 @@ class EventDetailPage extends ConsumerWidget {
     }
 
     final linked = ref.watch(resolvedOutgoingLinkedEntriesProvider(eventId));
+    final report = ref.watch(eventReportProvider(eventId));
     // When each entry was linked to the event — what orders the default
     // cover, since a photo's own entry can be older than its link here.
     final linkedAt = earliestLinkTimes([
@@ -156,6 +161,7 @@ class EventDetailPage extends ConsumerWidget {
           people: people,
           project: project,
           projectsReachable: projectsReachable,
+          report: report,
         ),
       ),
     );
@@ -192,6 +198,7 @@ class EventDetailPage extends ConsumerWidget {
     required List<RelationshipEntry> people,
     required ProjectEntry? project,
     required bool projectsReachable,
+    required TaskDocumentEntry? report,
   }) {
     final category = getIt<EntitiesCacheService>().getCategoryById(
       entry.meta.categoryId,
@@ -237,8 +244,22 @@ class EventDetailPage extends ConsumerWidget {
       final status = await showEventStatusPicker(
         context: context,
         current: entry.data.status,
+        isReportClosed: report?.data.isClosed ?? false,
       );
-      if (status != null) await controller.updateEventStatus(status);
+      if (status == null || !context.mounted) return;
+      // Closing the report is what completes an event (ADR 0218).
+      final current = ref.read(eventReportProvider(eventId));
+      if (status != EventStatus.completed ||
+          (current?.data.isClosed ?? false)) {
+        await controller.updateEventStatus(status);
+      } else if (current != null) {
+        beamToNamed(eventReportRoute(eventId, current.id));
+      } else {
+        context.showToast(
+          tone: DesignSystemToastTone.warning,
+          title: context.messages.eventsStatusCompletedByReport,
+        );
+      }
     }
 
     // The language every AI-written word about the event is kept in. The
@@ -429,8 +450,13 @@ class EventDetailPage extends ConsumerWidget {
         categoryId: entry.meta.categoryId,
         fallbackSummary: data.summary,
       ),
-      // Once it is over: a report tells what happened.
-      report: data.card.canBeRated ? EventReportSection(event: entry) : null,
+      // Once it has started: a report tells what happened, and completes it.
+      report:
+          data.card.canBeRated ||
+              (entry.data.status.tookPlace &&
+                  !entry.meta.dateFrom.isAfter(clock.now()))
+          ? EventReportSection(event: entry)
+          : null,
       onBack: () => Navigator.of(context).maybePop(),
       onRenameTitle: controller.updateEventTitle,
       onTapCategory: pickCategory,

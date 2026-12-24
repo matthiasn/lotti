@@ -31,6 +31,8 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/evening_plan.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -1238,6 +1240,10 @@ Future<void> _pumpDayPage(
               ],
             ),
           ),
+          if (!companion && chat == null)
+            configFlagProvider(
+              enableEventsFlag,
+            ).overrideWith((ref) => Stream.value(true)),
           dayActivityProvider.overrideWith(
             (ref, date) async => activityEntries,
           ),
@@ -1524,6 +1530,42 @@ void main() {
                       ),
               ),
             ),
+      ],
+    );
+    // The day's events, one of them completed, and one of the day before that
+    // still waits for its report.
+    when(() => mocks.journalDb.getEventsBetween(any(), any())).thenAnswer(
+      (_) async => [
+        for (final (id, title, from, status) in [
+          (
+            'rehearsal',
+            _t('Launch-day rehearsal', 'Generalprobe für den Start'),
+            _day.subtract(const Duration(hours: 6)),
+            EventStatus.planned,
+          ),
+          (
+            'breakfast',
+            _t('Sardine breakfast', 'Sardinenfrühstück'),
+            _at(8),
+            EventStatus.completed,
+          ),
+          (
+            'walk',
+            _t('Walk along the ice shelf', 'Spaziergang am Schelfeis'),
+            _at(18),
+            EventStatus.planned,
+          ),
+        ])
+          JournalEvent(
+            meta: Metadata(
+              id: id,
+              createdAt: from,
+              updatedAt: from,
+              dateFrom: from,
+              dateTo: from.add(const Duration(hours: 1)),
+            ),
+            data: EventData(title: title, stars: 0, status: status),
+          ),
       ],
     );
     final humanMaintenance = _manualWorld.category.copyWith(
@@ -1818,6 +1860,36 @@ void main() {
     _expectAgendaRows(tester);
     await captureScreenshot(tester, 'day_desktop_03_agenda_light');
   });
+
+  for (final device in [proDevice, desktopDevice]) {
+    for (final brightness in Brightness.values) {
+      testWidgets('${device.name} agenda events — ${brightness.name}', (
+        tester,
+      ) async {
+        await _pumpDayPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          showPlannerReview: false,
+        );
+        await _switchToAgendaView(tester);
+        // Down to what follows the plan, with the goals at the bottom.
+        await Scrollable.ensureVisible(
+          tester.element(find.byKey(const ValueKey('daily_os_agenda_goals'))),
+          alignment: 0.8,
+        );
+        await settleFrames(tester);
+        expect(
+          find.byKey(const ValueKey('daily_os_agenda_events')),
+          findsOneWidget,
+        );
+        await captureScreenshot(
+          tester,
+          'day_${device.name}_09_agenda_events_${brightness.name}',
+        );
+      });
+    }
+  }
 
   testWidgets('mini timeline — light', (tester) async {
     await _pumpDayPage(
