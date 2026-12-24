@@ -19990,12 +19990,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get timeTunnelMattered => 'Questo ha contato';
 
   @override
-  String get timeTunnelModeCalendar => 'Calendario';
-
-  @override
-  String get timeTunnelModeMemory => 'Memoria';
-
-  @override
   String get timeTunnelMonthBannerCta => 'Guarda indietro';
 
   @override

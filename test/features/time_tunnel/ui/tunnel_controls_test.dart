@@ -105,38 +105,6 @@ void main() {
       expect(find.text('What lights the year'), findsNothing);
     });
 
-    testWidgets('what sits beside the date stays there, however long the name '
-        'of the goal', (tester) async {
-      for (final title in ['Swim', 'Swim to the far floe and back ' * 3]) {
-        build(
-          tester,
-          buildTunnelYear(
-            penguinTunnelSources().withGoal(
-              TunnelGoal(
-                id: 'g',
-                title: title,
-                unit: TunnelGoalUnit.hoursADay,
-              ),
-              {DateTime.utc(2026, 12, 20): 7},
-            ),
-          ),
-        );
-        await pump(
-          tester,
-          TunnelReadout(
-            scene: scene,
-            motion: motion,
-            onLight: () {},
-            trailing: const Text('switch'),
-          ),
-        );
-        expect(
-          tester.getTopLeft(find.text('switch')).dy,
-          tester.getTopLeft(find.text('Dec 21, 2026')).dy,
-        );
-      }
-    });
-
     testWidgets('says the date in focus, how far back, and the steps', (
       tester,
     ) async {
@@ -589,13 +557,23 @@ void main() {
         expect(light(1), greaterThan(farThere * 1.6));
       });
 
-      testWidgets('in calendar time every bar is as wide as the next', (
+      testWidgets('bars of weeks that weigh the same are equally wide', (
         tester,
       ) async {
         build(tester, penguinTunnelYear());
         motion
           ..setReduceMotion(value: true)
-          ..mode = TunnelTimeMode.calendar;
+          ..setWeeks(
+            List.filled(
+              52,
+              const TunnelWeek(
+                weight: 1,
+                unmarkedWeight: 1,
+                goalLevel: 0.5,
+                goalValue: null,
+              ),
+            ),
+          );
         final bars = paint(const Size(520, 64)).rects;
         expect({for (final bar in bars) bar.rect.left}, hasLength(52));
         for (final bar in bars) {

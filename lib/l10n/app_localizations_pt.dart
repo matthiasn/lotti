@@ -19930,12 +19930,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTunnelMattered => 'Isto foi importante';
 
   @override
-  String get timeTunnelModeCalendar => 'Calendário';
-
-  @override
-  String get timeTunnelModeMemory => 'Memória';
-
-  @override
   String get timeTunnelMonthBannerCta => 'Olhar para trás';
 
   @override

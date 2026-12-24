@@ -25,16 +25,11 @@ class TunnelReadout extends StatelessWidget {
     this.onLight,
     this.onQuiet,
     this.showsQuiet = false,
-    this.trailing,
     super.key,
   });
 
   final TunnelScene scene;
   final TunnelMotionController motion;
-
-  /// Sits beside the date, or under it when the text is too large for both on
-  /// one line. The goal's line below never moves it, however long it is.
-  final Widget? trailing;
 
   /// How much of the controls shows.
   final Animation<double> controls;
@@ -94,11 +89,7 @@ class TunnelReadout extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              runSpacing: tokens.spacing.step2,
-              children: [date, ?trailing],
-            ),
+            date,
             if (goal != null || onLight != null || onQuiet != null)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -8018,8 +8018,6 @@
   "timeTunnelLightTitle": "Vad som lyser upp året",
   "timeTunnelLoadError": "Året kunde inte läsas på den här enheten.",
   "timeTunnelMattered": "Det här betydde något",
-  "timeTunnelModeCalendar": "Kalender",
-  "timeTunnelModeMemory": "Minne",
   "timeTunnelMonthBannerCta": "Se tillbaka",
   "timeTunnelMonthBannerHeadline": "Din {month} är klar.",
   "timeTunnelMonthBannerSemanticLabel": "Banner om din {month}",

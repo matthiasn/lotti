@@ -19985,12 +19985,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timeTunnelMattered => 'Esto importó';
 
   @override
-  String get timeTunnelModeCalendar => 'Calendario';
-
-  @override
-  String get timeTunnelModeMemory => 'Memoria';
-
-  @override
   String get timeTunnelMonthBannerCta => 'Mirar atrás';
 
   @override

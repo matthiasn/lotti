@@ -32555,18 +32555,6 @@ abstract class AppLocalizations {
   /// **'This one mattered'**
   String get timeTunnelMattered;
 
-  /// No description provided for @timeTunnelModeCalendar.
-  ///
-  /// In en, this message translates to:
-  /// **'Calendar'**
-  String get timeTunnelModeCalendar;
-
-  /// No description provided for @timeTunnelModeMemory.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory'**
-  String get timeTunnelModeMemory;
-
   /// Button on that banner.
   ///
   /// In en, this message translates to:
