@@ -104,6 +104,7 @@ TaskDocumentEntry eventReportDocument(
       : [
           TaskDocumentClosing(
             versionId: 'report-version-$closedNumber',
+            title: title ?? eventReportEvent.data.title,
             closedAt: DateTime(2026, 3, 16, 20),
           ),
         ],

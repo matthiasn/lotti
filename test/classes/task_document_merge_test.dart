@@ -380,14 +380,20 @@ void main() {
 
     test('every closing of either side stays, in the order they were made, and '
         'of two for one version the earlier', () {
-      TaskDocumentClosing at(int second, String id) => TaskDocumentClosing(
+      TaskDocumentClosing at(
+        int second,
+        String id, [
+        String title = 'Brief',
+      ]) => TaskDocumentClosing(
         versionId: id,
+        title: title,
         closedAt: taskDocFixtureEpoch.add(Duration(seconds: second)),
       );
       for (final (one, other, kept) in [
         ([at(3, 'v1')], null, [at(3, 'v1')]),
         ([at(5, 'v2')], [at(3, 'v1')], [at(3, 'v1'), at(5, 'v2')]),
         ([at(3, 'v2')], [at(3, 'v1')], [at(3, 'v1'), at(3, 'v2')]),
+        ([at(3, 'v1', 'B')], [at(3, 'v1', 'A')], [at(3, 'v1', 'A')]),
         (
           [at(3, 'v1'), at(9, 'v3')],
           [at(4, 'v1'), at(5, 'v2')],
@@ -416,6 +422,7 @@ void main() {
         'where another one was confirmed later', () {
       TaskDocumentClosing at(int second, int version) => TaskDocumentClosing(
         versionId: taskDocumentRef(version).id,
+        title: 'Brief',
         closedAt: taskDocFixtureEpoch.add(Duration(seconds: second)),
       );
       final a = taskDocumentEntry(clock: {'a': 1}, closings: [at(20, 1)]);
@@ -518,6 +525,7 @@ void main() {
                   for (final (order, id) in [seed % 6, 6 + seed % 2].indexed)
                     TaskDocumentClosing(
                       versionId: 'v$id',
+                      title: 'Title ${seed % 5}',
                       closedAt: taskDocFixtureEpoch.add(
                         Duration(seconds: seed ~/ 4 % 3 + order),
                       ),

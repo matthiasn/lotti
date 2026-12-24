@@ -23,7 +23,7 @@ mixin _$TaskDocumentData {
 /// the version row itself never changes. It counts only while [current]
 /// is the version it names.
  TaskDocumentDescription? get description;/// An event's report: every version the user confirmed, in the order they
-/// did. The last one counts: the report is closed while it shows that one.
+/// did. The report is closed while it shows one of them.
 @JsonKey(includeIfNull: false) List<TaskDocumentClosing>? get closings;
 /// Create a copy of TaskDocumentData
 /// with the given fields replaced by the non-null parameter values.
@@ -263,10 +263,10 @@ class _TaskDocumentData implements TaskDocumentData {
 /// is the version it names.
 @override final  TaskDocumentDescription? description;
 /// An event's report: every version the user confirmed, in the order they
-/// did. The last one counts: the report is closed while it shows that one.
+/// did. The report is closed while it shows one of them.
  final  List<TaskDocumentClosing>? _closings;
 /// An event's report: every version the user confirmed, in the order they
-/// did. The last one counts: the report is closed while it shows that one.
+/// did. The report is closed while it shows one of them.
 @override@JsonKey(includeIfNull: false) List<TaskDocumentClosing>? get closings {
   final value = _closings;
   if (value == null) return null;
@@ -370,7 +370,9 @@ $TaskDocumentDescriptionCopyWith<$Res>? get description {
 mixin _$TaskDocumentClosing {
 
 /// The version that was confirmed.
- String get versionId; DateTime get closedAt;
+ String get versionId;/// What the report was called then. A version names a title only when it
+/// brought it.
+ String get title; DateTime get closedAt;
 /// Create a copy of TaskDocumentClosing
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -384,20 +386,20 @@ $TaskDocumentClosingCopyWith<TaskDocumentClosing> get copyWith => _$TaskDocument
 @override
 bool operator ==(Object other) {
   final _this = this as TaskDocumentClosing;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentClosing&&(identical(other.versionId, _this.versionId) || other.versionId == _this.versionId)&&(identical(other.closedAt, _this.closedAt) || other.closedAt == _this.closedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentClosing&&(identical(other.versionId, _this.versionId) || other.versionId == _this.versionId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.closedAt, _this.closedAt) || other.closedAt == _this.closedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TaskDocumentClosing;
-  return Object.hash(runtimeType,_this.versionId,_this.closedAt);
+  return Object.hash(runtimeType,_this.versionId,_this.title,_this.closedAt);
 }
 
 @override
 String toString() {
   final _this = this as TaskDocumentClosing;
-  return 'TaskDocumentClosing(versionId: ${_this.versionId}, closedAt: ${_this.closedAt})';
+  return 'TaskDocumentClosing(versionId: ${_this.versionId}, title: ${_this.title}, closedAt: ${_this.closedAt})';
 }
 
 
@@ -408,7 +410,7 @@ abstract mixin class $TaskDocumentClosingCopyWith<$Res>  {
   factory $TaskDocumentClosingCopyWith(TaskDocumentClosing value, $Res Function(TaskDocumentClosing) _then) = _$TaskDocumentClosingCopyWithImpl;
 @useResult
 $Res call({
- String versionId, DateTime closedAt
+ String versionId, String title, DateTime closedAt
 });
 
 
@@ -425,9 +427,10 @@ class _$TaskDocumentClosingCopyWithImpl<$Res>
 
 /// Create a copy of TaskDocumentClosing
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? versionId = null,Object? closedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? versionId = null,Object? title = null,Object? closedAt = null,}) {
   return _then(TaskDocumentClosing(
 versionId: null == versionId ? _self.versionId : versionId // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,closedAt: null == closedAt ? _self.closedAt : closedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
@@ -514,10 +517,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String versionId,  DateTime closedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String versionId,  String title,  DateTime closedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TaskDocumentClosing() when $default != null:
-return $default(_that.versionId,_that.closedAt);case _:
+return $default(_that.versionId,_that.title,_that.closedAt);case _:
   return orElse();
 
 }
@@ -535,10 +538,10 @@ return $default(_that.versionId,_that.closedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String versionId,  DateTime closedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String versionId,  String title,  DateTime closedAt)  $default,) {final _that = this;
 switch (_that) {
 case _TaskDocumentClosing():
-return $default(_that.versionId,_that.closedAt);case _:
+return $default(_that.versionId,_that.title,_that.closedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -555,10 +558,10 @@ return $default(_that.versionId,_that.closedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String versionId,  DateTime closedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String versionId,  String title,  DateTime closedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _TaskDocumentClosing() when $default != null:
-return $default(_that.versionId,_that.closedAt);case _:
+return $default(_that.versionId,_that.title,_that.closedAt);case _:
   return null;
 
 }
@@ -570,11 +573,14 @@ return $default(_that.versionId,_that.closedAt);case _:
 @JsonSerializable()
 
 class _TaskDocumentClosing implements TaskDocumentClosing {
-  const _TaskDocumentClosing({required this.versionId, required this.closedAt});
+  const _TaskDocumentClosing({required this.versionId, required this.title, required this.closedAt});
   factory _TaskDocumentClosing.fromJson(Map<String, dynamic> json) => _$TaskDocumentClosingFromJson(json);
 
 /// The version that was confirmed.
 @override final  String versionId;
+/// What the report was called then. A version names a title only when it
+/// brought it.
+@override final  String title;
 @override final  DateTime closedAt;
 
 /// Create a copy of TaskDocumentClosing
@@ -590,18 +596,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentClosing&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.closedAt, closedAt) || other.closedAt == closedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentClosing&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.title, title) || other.title == title)&&(identical(other.closedAt, closedAt) || other.closedAt == closedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,versionId,closedAt);
+    return Object.hash(runtimeType,versionId,title,closedAt);
 }
 
 @override
 String toString() {
-    return 'TaskDocumentClosing(versionId: $versionId, closedAt: $closedAt)';
+    return 'TaskDocumentClosing(versionId: $versionId, title: $title, closedAt: $closedAt)';
 }
 
 
@@ -612,7 +618,7 @@ abstract mixin class _$TaskDocumentClosingCopyWith<$Res> implements $TaskDocumen
   factory _$TaskDocumentClosingCopyWith(_TaskDocumentClosing value, $Res Function(_TaskDocumentClosing) _then) = __$TaskDocumentClosingCopyWithImpl;
 @override @useResult
 $Res call({
- String versionId, DateTime closedAt
+ String versionId, String title, DateTime closedAt
 });
 
 
@@ -629,9 +635,10 @@ class __$TaskDocumentClosingCopyWithImpl<$Res>
 
 /// Create a copy of TaskDocumentClosing
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? versionId = null,Object? closedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? versionId = null,Object? title = null,Object? closedAt = null,}) {
   return _then(_TaskDocumentClosing(
 versionId: null == versionId ? _self.versionId : versionId // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,closedAt: null == closedAt ? _self.closedAt : closedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));

@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
@@ -25,6 +26,26 @@ class _RacingPersistenceLogic extends PersistenceLogic {
 
   /// When set, pointing a document at a version fails, as a full disk would.
   bool refuseDocumentUpdates = false;
+
+  /// When set, a link is not stored, as when a newer removal of it lands first.
+  bool refuseLinks = false;
+
+  @override
+  Future<bool> createLink({
+    required String fromId,
+    required String toId,
+    bool collapsed = false,
+    bool hidden = false,
+    EntryLinkType linkType = EntryLinkType.basic,
+  }) async =>
+      !refuseLinks &&
+      await super.createLink(
+        fromId: fromId,
+        toId: toId,
+        collapsed: collapsed,
+        hidden: hidden,
+        linkType: linkType,
+      );
 
   @override
   Future<bool?> updateDbEntity(
@@ -1253,6 +1274,14 @@ void main() {
         await unlinked();
         expect(await repository.forTask(eventId), isEmpty);
 
+        // While that fails there is none to write to, as nobody would find it.
+        persistence.refuseLinks = true;
+        expect(
+          await repository.createReport(eventId: eventId, title: 'Again'),
+          isNull,
+        );
+        persistence.refuseLinks = false;
+
         final again = await repository.createReport(
           eventId: eventId,
           title: 'Again',
@@ -1267,7 +1296,11 @@ void main() {
     test('is closed with the version the user confirmed, and once changed is '
         'open until they confirm that', () async {
       final at = DateTime.utc(2024, 7, 2, 21, 30);
-      final first = TaskDocumentClosing(versionId: draft.id, closedAt: at);
+      final first = TaskDocumentClosing(
+        versionId: draft.id,
+        title: report.data.title,
+        closedAt: at,
+      );
       await withClock(Clock.fixed(at), () async {
         // The second tap changes nothing.
         for (var i = 0; i < 2; i++) {
@@ -1291,6 +1324,7 @@ void main() {
         first,
         TaskDocumentClosing(
           versionId: edited.version!.id,
+          title: report.data.title,
           closedAt: at.add(const Duration(milliseconds: 1)),
         ),
       ]);

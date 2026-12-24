@@ -35,6 +35,7 @@ Map<String, dynamic> _$TaskDocumentDataToJson(_TaskDocumentData instance) =>
 _TaskDocumentClosing _$TaskDocumentClosingFromJson(Map<String, dynamic> json) =>
     _TaskDocumentClosing(
       versionId: json['versionId'] as String,
+      title: json['title'] as String,
       closedAt: DateTime.parse(json['closedAt'] as String),
     );
 
@@ -42,6 +43,7 @@ Map<String, dynamic> _$TaskDocumentClosingToJson(
   _TaskDocumentClosing instance,
 ) => <String, dynamic>{
   'versionId': instance.versionId,
+  'title': instance.title,
   'closedAt': instance.closedAt.toIso8601String(),
 };
 

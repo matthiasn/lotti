@@ -37,32 +37,10 @@ Future<Map<String, TunnelReport>> readTunnelReports(
           when text.isNotEmpty)
         key: (
           document: report,
-          title: await _confirmedTitle(db, report),
+          title: report.data.closing!.title.trim(),
           text: text,
         ),
   };
-}
-
-/// The title of [report] as it was closed: a version names one only when it
-/// brought it.
-Future<String> _confirmedTitle(JournalDb db, TaskDocumentEntry report) async {
-  final shown = report.data.title.trim();
-  if (report.data.isClosed) return shown;
-  final versions = await db.getTaskDocumentVersions(report.meta.id);
-  final closed = versions.indexWhere(
-    (version) => version.meta.id == report.data.closing!.versionId,
-  );
-  if (closed < 0 ||
-      versions.take(closed).every((it) => it.data.title == null)) {
-    return shown;
-  }
-  return versions
-          .skip(closed)
-          .map((it) => it.data.title)
-          .nonNulls
-          .firstOrNull
-          ?.trim() ??
-      '';
 }
 
 /// Reads all there is about one event, whenever it was: what was recorded on the

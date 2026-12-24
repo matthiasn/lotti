@@ -90,7 +90,8 @@ structure Row (N : Type) where
   `none`, no version, is older than any. -/
   current : Option Nat
   /-- For each version, when the user confirmed it as the final report, if they
-  did: every closing stays, and of two for one version the first. `N` names the versions as well as the devices. -/
+  did: every closing stays, and of two for one version the first. The `Nat` is the position of
+  the pair of its time and the title it confirmed. `N` names the versions as well as the devices. -/
   closedAs : N → Option Nat
   /-- When the row was deleted (unlinked), if it was. -/
   deletedAt : Option Nat

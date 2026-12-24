@@ -69,13 +69,8 @@ void main() {
     int createdSecond = 0,
   }) async {
     final version = '$id-v1';
-    final first = taskDocumentVersionEntry(
-      id: version,
-      documentId: id,
-      markdown: text,
-    );
     await save(
-      first.copyWith(data: first.data.copyWith(title: confirmedTitle)),
+      taskDocumentVersionEntry(id: version, documentId: id, markdown: text),
     );
     final report = taskDocumentEntry(
       id: id,
@@ -86,7 +81,13 @@ void main() {
           : taskDocumentRef(1, id: version),
       closings: closedAt == null
           ? null
-          : [TaskDocumentClosing(versionId: version, closedAt: closedAt)],
+          : [
+              TaskDocumentClosing(
+                versionId: version,
+                title: confirmedTitle ?? title,
+                closedAt: closedAt,
+              ),
+            ],
     );
     await save(
       report.copyWith(
@@ -232,15 +233,6 @@ void main() {
     );
 
     // A new title is the user's to confirm first, like a new text.
-    final second = taskDocumentVersionEntry(
-      number: 2,
-      id: 'report-v2',
-      documentId: 'report',
-    );
-    await save(
-      second.copyWith(data: second.data.copyWith(title: 'The countdown')),
-    );
-    expect((await read())!.title, isEmpty);
     await saveReport(
       'report-named',
       'We lined up.',
@@ -249,15 +241,6 @@ void main() {
       confirmedTitle: 'Launch log',
       isChanged: true,
       createdSecond: 5,
-    );
-    await save(
-      second.copyWith(
-        meta: second.meta.copyWith(id: 'report-named-v2'),
-        data: second.data.copyWith(
-          documentId: 'report-named',
-          title: 'The countdown',
-        ),
-      ),
     );
     expect((await read())!.title, 'Launch log');
 

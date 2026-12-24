@@ -202,6 +202,7 @@ void main() {
             closings: [
               TaskDocumentClosing(
                 versionId: 'then',
+                title: 'What the light did',
                 closedAt: DateTime(2026, 11, 6),
               ),
             ],
@@ -249,6 +250,7 @@ void main() {
             closings: [
               TaskDocumentClosing(
                 versionId: 'then',
+                title: 'What the light did',
                 closedAt: DateTime(2026, 11, 6),
               ),
             ],

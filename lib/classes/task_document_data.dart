@@ -54,6 +54,10 @@ abstract class TaskDocumentClosing with _$TaskDocumentClosing {
   const factory({
     /// The version that was confirmed.
     required String versionId,
+
+    /// What the report was called then. A version names a title only when it
+    /// brought it.
+    required String title,
     required DateTime closedAt,
   }) = _TaskDocumentClosing;
 

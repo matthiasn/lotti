@@ -1127,6 +1127,7 @@ void main() {
         closings: [
           TaskDocumentClosing(
             versionId: 'v1',
+            title: 'Launch log',
             closedAt: DateTime(2026, 5, 14),
           ),
         ],

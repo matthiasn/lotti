@@ -146,6 +146,22 @@ Here you go:
       expect(same.passages, report.passages);
     });
 
+    test("takes out its own sentence where the user's words already say it "
+        'right', () {
+      final text = revise(
+        '[{"replace": 1, "sentences": [{"text": "$own", "sources": [2]}]}, '
+        '{"replace": 5, "sentences": [{"text": "$own", "sources": [2]}]}]',
+      )!;
+      expect(text.markdown, 'It rained. $own\n\nMy own paragraph.');
+      expect(text.passages, [rained]);
+
+      // What the user confirmed stays also then.
+      final kept = revise(
+        '[{"replace": 2, "sentences": [{"text": "$own", "sources": [2]}]}]',
+      )!;
+      expect(kept.markdown, report.markdown);
+    });
+
     test('puts what is asked for past the end at the end', () {
       for (final place in ['"after": 99', '"after": 1, "replace": 99']) {
         final text = revise(

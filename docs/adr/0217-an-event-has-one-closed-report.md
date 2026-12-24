@@ -29,7 +29,7 @@ ten years, nobody could tell what they had said themselves.
 4. **Private recordings stay out of a report that is not private**, and the page
    says how many, while private entries are shown in the app. A report is as private
    as its event was when it was first written.
-5. **The user confirms and closes it.** A closing names one version and a date. The
+5. **The user confirms and closes it.** A closing names one version, its title and a date. The
    report is closed while it shows a version that was confirmed. The agent never writes to a closed
    report by itself.
 6. **A closed report can still be changed**, by the user, or by the agent when they

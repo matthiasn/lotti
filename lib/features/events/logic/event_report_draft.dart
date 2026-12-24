@@ -85,8 +85,11 @@ EventReportText? reviseEventReport(
         if (!own.any((words) => words.contains(sentence.text))) sentence,
     ];
     isRepeating |= sentences.length < asked.length;
-    if (sentences.isEmpty) continue;
-    final prose = sentences.map((it) => it.text).join(' ');
+    if (asked.isEmpty) continue;
+    // What the user already says takes the place of the model's sentence.
+    final prose = sentences.isEmpty
+        ? _nothing
+        : sentences.map((it) => it.text).join(' ');
     final replace = _number(change['replace']);
     final place = _number(change['after']) ?? replace;
     if (place == null || place < 0) continue;
@@ -99,7 +102,7 @@ EventReportText? reviseEventReport(
         when !passage.confirmed && !replaced.containsKey(replace)) {
       replaced[replace!] = prose;
       kept.remove(passage);
-    } else {
+    } else if (sentences.isNotEmpty) {
       final breaks = change['newParagraph'] == true;
       before
           .putIfAbsent(after, StringBuffer.new)
@@ -127,12 +130,22 @@ EventReportText? reviseEventReport(
       ..write(before[number] ?? '')
       ..write(piece.text.substring(end));
   }
-  final markdown = result.toString();
+  final markdown = _withoutNothing(result.toString());
   return (
     markdown: markdown,
     passages: passagesStillIn(markdown, [...kept, ...added]),
   );
 }
+
+/// Stands where a sentence was taken out, until the space around it is too.
+const _nothing = '\u0000';
+
+String _withoutNothing(String markdown) => !markdown.contains(_nothing)
+    ? markdown
+    : markdown
+          .replaceAll(RegExp('[ \\t]*$_nothing'), '')
+          .replaceAll(RegExp(r'\n[ \t]*\n\s*\n'), '\n\n')
+          .trim();
 
 /// [text] in its pieces, the user's own words cut at each paragraph so that a
 /// change can go between two of them.

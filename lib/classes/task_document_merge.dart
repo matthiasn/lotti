@@ -153,7 +153,7 @@ List<TaskDocumentClosing>? _allClosings(
   final byVersion = <String, TaskDocumentClosing>{};
   for (final closing in [...a, ...b]) {
     final other = byVersion[closing.versionId];
-    if (other == null || closing.closedAt.isBefore(other.closedAt)) {
+    if (other == null || _isBefore(closing, other)) {
       byVersion[closing.versionId] = closing;
     }
   }
@@ -161,6 +161,12 @@ List<TaskDocumentClosing>? _allClosings(
     final byTime = a.closedAt.compareTo(b.closedAt);
     return byTime != 0 ? byTime : a.versionId.compareTo(b.versionId);
   });
+}
+
+/// By their time, and then by the title, so that every device keeps the same one.
+bool _isBefore(TaskDocumentClosing a, TaskDocumentClosing b) {
+  final byTime = a.closedAt.compareTo(b.closedAt);
+  return byTime != 0 ? byTime < 0 : a.title.compareTo(b.title) < 0;
 }
 
 /// Leaves out what [mergeConcurrentTaskDocumentVersions] joins separately.

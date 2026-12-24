@@ -173,20 +173,29 @@ class TaskDocumentRepository {
     required String title,
   }) async {
     final (existing, input) = await _reportOf(eventId);
-    if (existing == null) {
-      return create(taskId: eventId, title: title, uuidV5Input: input);
-    }
-    if (existing.data.current == null) {
-      // Storing it may have ended before its link was: without one no page
-      // finds it. A link that is there stays as it is.
+    if (existing?.data.current != null) return existing;
+    final report =
+        existing ??
+        await create(taskId: eventId, title: title, uuidV5Input: input);
+    if (report == null) return null;
+    // Without a link no page finds it, and storing that can fail on its own. It
+    // gets no text then, so the next try starts here again.
+    if (!await _isLinked(eventId, report.id)) {
       try {
-        await _persistence.createLink(fromId: eventId, toId: existing.id);
+        await _persistence.createLink(fromId: eventId, toId: report.id);
       } on Object {
         return null;
       }
+      if (!await _isLinked(eventId, report.id)) return null;
     }
-    return existing;
+    return report;
   }
+
+  Future<bool> _isLinked(String eventId, String documentId) async =>
+      (await _db.linksBetween(
+        eventId,
+        documentId,
+      )).any((link) => link.deletedAt == null && !(link.hidden ?? false));
 
   /// The report about event [eventId], or null when there is none. Also one
   /// that is hidden as private, so not for showing it.
@@ -467,6 +476,7 @@ class TaskDocumentRepository {
               ...?current.data.closings,
               TaskDocumentClosing(
                 versionId: versionId,
+                title: current.data.title,
                 // The last one has to stay the last, also where another
                 // device's clock is ahead of this one's.
                 closedAt: last == null || now.isAfter(last)

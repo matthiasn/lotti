@@ -852,6 +852,7 @@ void main() {
           : [
               TaskDocumentClosing(
                 versionId: closedWith,
+                title: detailEvent.data.title,
                 closedAt: DateTime(2026, 7, 16, 22, 5),
               ),
             ],
