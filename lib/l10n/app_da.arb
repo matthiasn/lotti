@@ -2026,6 +2026,8 @@
   "configFlagEnableTaskDocumentsDescription": "Opgaver kan indeholde Markdown-dokumenter; opgavens agent og chat skriver og reviderer dem, når du beder om det. Eksperimentelt.",
   "configFlagEnableTimeTunnel": "Tidstunnel",
   "configFlagEnableTimeTunnelDescription": "Driv tilbage gennem dit seneste år: projekter, rejser og mennesker flyder forbi som lysstrømme. Har sin egen plads i navigationen.",
+  "configFlagEnableTimeTunnelFlight": "Flyv fra minde til minde",
+  "configFlagEnableTimeTunnelFlightDescription": "I tidstunnelen er ét skridt med tommelfingeren ét minde, og et svirp fører dig videre gennem alle dine år, tilbage til din første post.",
   "configFlagEnableTooltip": "Aktivér tooltips",
   "configFlagEnableTooltipDescription": "Vis nyttige værktøjstips gennem hele appen, der guider dig gennem funktionerne.",
   "configFlagEnableUnifiedGoals": "Aktivér den samlede målside",

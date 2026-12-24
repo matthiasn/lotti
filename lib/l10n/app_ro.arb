@@ -1804,6 +1804,8 @@
   "configFlagEnableTaskDocumentsDescription": "Sarcinile pot conține documente Markdown; agentul sarcinii și chatul acesteia le scriu și le revizuiesc atunci când cereți. Experimental.",
   "configFlagEnableTimeTunnel": "Tunelul timpului",
   "configFlagEnableTimeTunnelDescription": "Parcurgeți înapoi ultimul dvs. an: proiectele, călătoriile și oamenii trec ca niște curenți de lumină. Are propriul loc în navigare.",
+  "configFlagEnableTimeTunnelFlight": "Zbor din amintire în amintire",
+  "configFlagEnableTimeTunnelFlightDescription": "În tunelul timpului, un pas al degetului mare este o amintire, iar o glisare rapidă vă poartă prin toți anii dvs., până la prima înregistrare.",
   "configFlagEnableTooltip": "Activați sfaturile",
   "configFlagEnableTooltipDescription": "Afișează sfaturi utile în întreaga aplicație pentru a vă ghida prin funcții.",
   "configFlagEnableUnifiedGoals": "Activați pagina unificată de Obiective",

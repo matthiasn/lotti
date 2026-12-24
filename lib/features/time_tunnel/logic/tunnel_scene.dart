@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
@@ -58,9 +59,19 @@ typedef TunnelTime = ({TunnelCurrent? category, int seconds});
 /// Built once per [TunnelYear]; the painter and the card layer read it every
 /// frame.
 class TunnelScene {
-  new(this.year, {required Color freeMomentColor})
-    : paths = TunnelCurrentPath.forYear(year) {
-    moments = placeTunnelMoments(year, paths, freeColor: freeMomentColor);
+  /// With [isFlight] the memories take their places for a flight from one to
+  /// the next, also through a tunnel that [isNarrowed]; see
+  /// [tunnelFlightMoments].
+  new(
+    this.year, {
+    required Color freeMomentColor,
+    bool isFlight = false,
+    bool isNarrowed = false,
+  }) : paths = TunnelCurrentPath.forYear(year) {
+    final placed = placeTunnelMoments(year, paths, freeColor: freeMomentColor);
+    moments = isFlight
+        ? tunnelFlightMoments(placed, isNarrowed: isNarrowed)
+        : placed;
     monthStarts = _monthStarts(year);
     weekTimes = _weekTimes();
   }
@@ -70,12 +81,6 @@ class TunnelScene {
 
   /// Newest first.
   late final List<TunnelPlacedMoment> moments;
-
-  /// Those of [moments] a frame has to look at with the camera at [cameraZ].
-  List<TunnelPlacedMoment> momentsInSight(TunnelDepths depths, double cameraZ) {
-    final (from, to) = tunnelMomentsInSight(moments, depths, cameraZ);
-    return moments.sublist(from, to);
-  }
 
   /// The first day of each month inside the year, as weeks back from now.
   late final List<({double tau, DateTime date})> monthStarts;

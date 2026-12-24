@@ -4418,6 +4418,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drift back through your last year: projects, trips and people flow past as currents of light. Has its own place in the navigation.';
 
   @override
+  String get configFlagEnableTimeTunnelFlight => 'Fly from memory to memory';
+
+  @override
+  String get configFlagEnableTimeTunnelFlightDescription =>
+      'In the time tunnel, one step of your thumb is one memory, and a flick carries you on through all your years, back to your first entry.';
+
+  @override
   String get configFlagEnableTooltip => 'Enable tooltips';
 
   @override

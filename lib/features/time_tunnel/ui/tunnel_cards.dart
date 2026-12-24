@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/semantics.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_flight.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
@@ -387,18 +388,12 @@ class _TunnelCardLayerState extends State<TunnelCardLayer> {
   late (int, int) _here;
   late List<TunnelPlacedMoment> _moments;
 
-  (int, int) _inSight() => tunnelMomentsInSight(
-    widget.scene.moments,
-    widget.motion.depths,
-    widget.motion.cameraZ,
-  );
-
   /// The memories of the years in sight.
   (int, int) _around() {
     final moments = widget.scene.moments;
     final edges = widget.scene.yearEdges;
     final tau = widget.motion.tau;
-    final (from, to) = _inSight();
+    final (from, to) = widget.motion.inSight(moments);
     // The year the traveller is in, also where nothing of it is in sight.
     final near = from == to ? tau : math.min(tau, moments[from].tau);
     final far = from == to ? tau : math.max(tau, moments[to - 1].tau);
@@ -507,6 +502,14 @@ class _NearCardState extends State<_NearCard> {
   bool _isNear() {
     if (widget.placed.moment.photoPath == null) return false;
     final motion = widget.motion;
+    if (motion.track case final track?) {
+      final at = track[widget.placed.moment.id];
+      if (at == null) return false;
+      final ahead = (at.step - motion.step) * motion.heading;
+      // Half a second before its card appears.
+      final early = 1 + math.min(6, motion.pace / 2);
+      return ahead > -tunnelFlightAhead && ahead < tunnelFlightAhead + early;
+    }
     final r = widget.placed.depthIn(motion.depths) - motion.cameraZ;
     // Further ahead the faster it goes, so a photo is there in time.
     final early = math.min(tunnelFarDepth / 2, motion.speed);
@@ -566,19 +569,15 @@ class TunnelCardFlowDelegate extends FlowDelegate {
 
   @override
   void paintChildren(FlowPaintingContext context) {
-    final depths = motion.depths;
-    final cameraZ = depths.zOf(motion.tau);
-    final (from, to) = tunnelMomentsInSight(moments, depths, cameraZ);
+    final (from, to) = motion.inSight(moments);
     final inSight = moments.sublist(from, to);
-    final layout = tunnelLayout(
+    final layout = motion.layoutOf(
       inSight,
       TunnelProjection(
         size: context.size,
-        cameraZ: cameraZ,
+        cameraZ: motion.cameraZ,
         sway: motion.sway,
       ),
-      depths,
-      focus: motion.focus,
     );
     for (final (i, placed) in inSight.indexed) {
       final index = from + i;
@@ -591,12 +590,18 @@ class TunnelCardFlowDelegate extends FlowDelegate {
         transform: Matrix4.translationValues(corner.dx, corner.dy, 0),
       );
     }
-    final visible = [
-      for (final (i, placed) in inSight.indexed)
-        if (layout[placed.moment.id] case final at? when tunnelIsCard(at))
-          (index: from + i, at: at),
-      // Far cards first, so the nearest lies on top and takes the tap.
-    ]..sort((a, b) => b.at.depth.compareTo(a.at.depth));
+    final visible =
+        [
+          for (final (i, placed) in inSight.indexed)
+            if (layout[placed.moment.id] case final at? when tunnelIsCard(at))
+              (index: from + i, at: at),
+          // Far cards first, so the nearest lies on top and takes the tap. On a
+          // track they come in the order of their dates.
+        ]..sort(
+          (a, b) => motion.track == null
+              ? b.at.depth.compareTo(a.at.depth)
+              : b.index.compareTo(a.index),
+        );
     for (final (:index, :at) in visible) {
       final size = context.getChildSize(index)!;
       context.paintChild(

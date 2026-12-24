@@ -3140,6 +3140,8 @@
   "configFlagEnableTaskDocumentsDescription": "Tasks can hold markdown documents, and the task agent and the task's chat write and revise them when you ask. Experimental.",
   "configFlagEnableTimeTunnel": "Time tunnel",
   "configFlagEnableTimeTunnelDescription": "Drift back through your last year: projects, trips and people flow past as currents of light. Has its own place in the navigation.",
+  "configFlagEnableTimeTunnelFlight": "Fly from memory to memory",
+  "configFlagEnableTimeTunnelFlightDescription": "In the time tunnel, one step of your thumb is one memory, and a flick carries you on through all your years, back to your first entry.",
   "configFlagEnableTooltip": "Enable tooltips",
   "configFlagEnableTooltipDescription": "Show helpful tooltips throughout the app to guide you through features.",
   "configFlagEnableUnifiedGoals": "Enable unified Goals page",

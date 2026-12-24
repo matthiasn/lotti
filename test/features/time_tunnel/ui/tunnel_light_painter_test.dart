@@ -7,6 +7,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
@@ -313,6 +314,45 @@ void main() {
       ..travel(1)
       ..stop();
     expect(bench.paint().circles, isEmpty);
+  });
+
+  // A card on the way from memory to memory is not at the end of its thread.
+  testWidgets('from memory to memory no thread ties a card', (tester) async {
+    final bench = _Bench(
+      tester,
+      buildTunnelYear(
+        TunnelSources(
+          now: _now,
+          projects: [_project()],
+          events: [
+            TunnelEventSource(
+              id: 'liftoff',
+              at: _back(8),
+              title: 'Lift-off',
+              projectId: 'waddle',
+            ),
+          ],
+        ),
+      ),
+    );
+    final placed = bench.scene.moments.single;
+
+    bench.motion.setWeeks(
+      bench.scene.year.weeks,
+      moments: bench.scene.moments,
+      track: TunnelTrack.through(bench.scene.moments),
+    );
+    await tester.pumpAndSettle();
+    expect(bench.motion.tau, closeTo(placed.tau, 1e-9));
+    final flying = bench.motion.layoutOf(
+      bench.scene.moments,
+      bench.projection,
+    )[placed.moment.id]!;
+    expect(flying.opacity, 1);
+    expect(
+      bench.paint().lines.where((l) => _near(l.from, flying.centre)),
+      isEmpty,
+    );
   });
 
   testWidgets('the more an event was liked, the brighter its point', (

@@ -4434,6 +4434,13 @@ class AppLocalizationsDa extends AppLocalizations {
       'Driv tilbage gennem dit seneste år: projekter, rejser og mennesker flyder forbi som lysstrømme. Har sin egen plads i navigationen.';
 
   @override
+  String get configFlagEnableTimeTunnelFlight => 'Flyv fra minde til minde';
+
+  @override
+  String get configFlagEnableTimeTunnelFlightDescription =>
+      'I tidstunnelen er ét skridt med tommelfingeren ét minde, og et svirp fører dig videre gennem alle dine år, tilbage til din første post.';
+
+  @override
   String get configFlagEnableTooltip => 'Aktivér tooltips';
 
   @override

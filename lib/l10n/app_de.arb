@@ -1804,6 +1804,8 @@
   "configFlagEnableTaskDocumentsDescription": "Aufgaben können Markdown-Dokumente enthalten; der Aufgaben-Agent und der Chat der Aufgabe schreiben und überarbeiten sie, wenn du darum bittest. Experimentell.",
   "configFlagEnableTimeTunnel": "Zeittunnel",
   "configFlagEnableTimeTunnelDescription": "Treibe durch dein letztes Jahr zurück: Projekte, Reisen und Menschen ziehen als Lichtströme vorbei. Hat einen eigenen Platz in der Navigation.",
+  "configFlagEnableTimeTunnelFlight": "Von Erinnerung zu Erinnerung fliegen",
+  "configFlagEnableTimeTunnelFlightDescription": "Im Zeittunnel ist ein Schritt deines Daumens eine Erinnerung, und ein Wisch trägt dich weiter durch alle deine Jahre, bis zu deinem ersten Eintrag.",
   "configFlagEnableTooltip": "Tooltips aktivieren",
   "configFlagEnableTooltipDescription": "Zeigt hilfreiche Tooltips in der gesamten App an, um dich durch die Funktionen zu führen.",
   "configFlagEnableUnifiedGoals": "Einheitliche Zielseite aktivieren",

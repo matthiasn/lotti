@@ -105,6 +105,7 @@ const Map<ConfigFlagGroup, List<String>> configFlagGroups = {
     enableTaskDocumentsFlag,
     dailyOsOnboardingEnabledFlag,
     enableForkHealingFlag,
+    enableTimeTunnelFlightFlag,
     enableYearInSpaceFlag,
     enableLoggingFlag,
     resendAttachments,

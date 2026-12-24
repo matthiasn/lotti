@@ -4504,6 +4504,14 @@ class AppLocalizationsRo extends AppLocalizations {
       'Parcurgeți înapoi ultimul dvs. an: proiectele, călătoriile și oamenii trec ca niște curenți de lumină. Are propriul loc în navigare.';
 
   @override
+  String get configFlagEnableTimeTunnelFlight =>
+      'Zbor din amintire în amintire';
+
+  @override
+  String get configFlagEnableTimeTunnelFlightDescription =>
+      'În tunelul timpului, un pas al degetului mare este o amintire, iar o glisare rapidă vă poartă prin toți anii dvs., până la prima înregistrare.';
+
+  @override
   String get configFlagEnableTooltip => 'Activați sfaturile';
 
   @override

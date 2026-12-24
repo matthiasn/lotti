@@ -4,6 +4,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
@@ -679,6 +680,83 @@ void main() {
         ..stop();
       await tester.pump();
       expect(held(), ['/a/old.jpg']);
+    });
+
+    testWidgets('on a track a photo is there before its card, and earlier the '
+        'faster it goes', (tester) async {
+      final scene = TunnelScene(
+        buildTunnelYear(
+          TunnelSources(
+            now: penguinTunnelNow,
+            events: [
+              for (var i = 0; i < 24; i++)
+                TunnelEventSource(
+                  id: '$i',
+                  at: penguinTunnelNow.subtract(Duration(days: 14 * i + 1)),
+                  title: '$i',
+                  photoPath: '/a/$i.jpg',
+                ),
+            ],
+            checkIns: [
+              // Of the day of an event: no stop, so no photo either.
+              TunnelCheckInSource(
+                id: 'said',
+                at: penguinTunnelNow.subtract(const Duration(days: 15)),
+                photoPath: '/a/said.jpg',
+                checkIn: const TunnelCheckIn(
+                  kind: TunnelCheckInKind.day,
+                  name: '',
+                  path: '',
+                  ownWords: 'words',
+                ),
+              ),
+            ],
+          ),
+        ),
+        freeMomentColor: _pink,
+        isFlight: true,
+      );
+      final motion = TunnelMotionController(vsync: tester)
+        ..setWeeks(
+          scene.year.weeks,
+          moments: scene.moments,
+          track: TunnelTrack.through(scene.moments),
+        );
+      addTearDown(motion.dispose);
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Scaffold(
+            body: TunnelCardLayer(
+              scene: scene,
+              motion: motion,
+              whenLineFor: (moment) => '',
+              onOpen: (_) {},
+              onQuiet: (_) {},
+            ),
+          ),
+        ),
+      );
+      Set<String> held() => {
+        for (final photo in tester.widgetList<TunnelPhoto>(
+          find.byType(TunnelPhoto),
+        ))
+          photo.path.split(RegExp('[/.]'))[2],
+      };
+      await tester.pumpAndSettle();
+      expect(held(), {'0', '1', '2', '3'});
+      motion.jumpTo(
+        scene.moments.singleWhere((it) => it.moment.id == '10'),
+      );
+      await tester.pumpAndSettle();
+      expect(held(), {'8', '9', '10', '11', '12', '13'});
+
+      motion.dragEnd(2500);
+      await tester.pump();
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(held().length, greaterThan(7));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('only a card in view takes a tap', (tester) async {

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/audio_player_state.dart';
 import 'package:lotti/classes/tunnel_view.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
@@ -23,6 +24,7 @@ import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
 import 'package:lotti/features/time_tunnel/service/tunnel_month_banners.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
@@ -36,6 +38,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_year_labels.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -346,6 +349,124 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
     await tester.pump();
     expect(date(), now);
+  });
+
+  group('from memory to memory', () {
+    Future<TunnelMotionController> pumpFlight(
+      WidgetTester tester, {
+      Stream<bool>? flag,
+      bool reduceMotion = false,
+    }) async {
+      await pump(
+        tester,
+        reduceMotion: reduceMotion,
+        overrides: [
+          configFlagProvider(
+            enableTimeTunnelFlightFlag,
+          ).overrideWith((_) => flag ?? Stream.value(true)),
+        ],
+      );
+      await tester.pumpAndSettle();
+      return layer(tester).motion;
+    }
+
+    testWidgets('opens at the newest one, large', (tester) async {
+      final motion = await pumpFlight(tester);
+      expect(motion.track!.nearest(motion.step).id, 'market');
+      final card = tester.getRect(find.text('Winter market with Pebble'));
+      expect(card.height, greaterThan(24));
+      expect(
+        find.text('Winter market with Pebble').hitTestable(),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the finger, a trackpad, the wheel and the keys go from one to '
+        'the next', (tester) async {
+      final motion = await pumpFlight(tester);
+      int at() => motion.track!.nearestIndex(motion.step);
+      final page = find.byType(TimeTunnelPage);
+
+      await tester.timedDrag(
+        page,
+        const Offset(0, 104 * 3.0),
+        const Duration(seconds: 3),
+      );
+      await tester.pumpAndSettle();
+      expect(at(), 3);
+      await tester.trackpadFling(page, const Offset(0, -208), 60);
+      await tester.pumpAndSettle();
+      expect(at(), 2);
+
+      await tester.sendEventToBinding(
+        PointerScrollEvent(
+          position: tester.getCenter(page),
+          scrollDelta: const Offset(0, 100),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(at(), 3);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pumpAndSettle();
+      expect(at(), 4);
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+      await tester.pumpAndSettle();
+      expect(at(), 8);
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(at(), 3);
+
+      // Enter opens the one in focus.
+      final id = motion.track!.steps[3].id;
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TunnelOpenedCard>(find.byType(TunnelOpenedCard))
+            .placed
+            .moment
+            .id,
+        id,
+      );
+    });
+
+    testWidgets('with reduced motion a flick is there at once', (tester) async {
+      final motion = await pumpFlight(tester, reduceMotion: true);
+      await tester.fling(
+        find.byType(TimeTunnelPage),
+        const Offset(0, 60),
+        3000,
+      );
+      final step = motion.step;
+      expect(step, motion.track!.nearest(step).step);
+      expect(step, greaterThan(0));
+      await tester.pump(const Duration(seconds: 1));
+      expect(motion.step, step);
+    });
+
+    testWidgets('a flag that is known late, or turned off, keeps the date', (
+      tester,
+    ) async {
+      final flag = StreamController<bool>();
+      addTearDown(flag.close);
+      final motion = await pumpFlight(tester, flag: flag.stream);
+      expect(motion.track, isNull);
+      expect(motion.tau, 0);
+
+      flag.add(true);
+      await tester.pumpAndSettle();
+      expect(motion.track!.nearest(motion.step).id, 'market');
+      motion.press(3);
+      await tester.pumpAndSettle();
+      final tau = motion.tau;
+
+      flag.add(false);
+      await tester.pumpAndSettle();
+      expect(motion.track, isNull);
+      expect(motion.tau, tau);
+    });
   });
 
   testWidgets('a card opens to its full text, and a mark is saved', (
@@ -1446,6 +1567,9 @@ void main() {
     late _MockMonth month;
     late List<String> planned;
 
+    /// Whether travel goes from memory to memory.
+    var flies = false;
+
     /// The page over the real controller, which is what narrows the year.
     Widget app(Widget page, {bool still = false}) => UncontrolledProviderScope(
       container: providers,
@@ -1459,6 +1583,7 @@ void main() {
       registerFallbackValue(DateTime(2026));
       registerFallbackValue(TunnelMark.none);
       planned = [];
+      flies = false;
       month = _MockMonth();
       when(() => month.opened(any())).thenAnswer((_) async {});
       final repository = year = _MockRepository();
@@ -1501,6 +1626,9 @@ void main() {
           tunnelGoalReaderProvider.overrideWithValue(goals),
           settingsDbProvider.overrideWithValue(settings),
           domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+          configFlagProvider(
+            enableTimeTunnelFlightFlag,
+          ).overrideWith((_) => Stream.value(flies)),
           dayTaskNotesProvider.overrideWith((ref, day) => const {}),
         ],
       );
@@ -1573,6 +1701,100 @@ void main() {
         });
       }
     }
+
+    testWidgets('flies through years that are not read yet, back to the first '
+        'entry', (tester) async {
+      flies = true;
+      livedLonger();
+      await show(tester, tunnel());
+      await tester.pumpAndSettle();
+      // Fewer than two hard flicks away, so all of it is there.
+      verify(() => year.load(any(), yearsBack: 3)).called(1);
+      final motion = layer(tester).motion;
+      final newest = motion.track!.steps.first;
+      expect(motion.tau, newest.tau);
+      expect(motion.track!.steps.last.id, 'choir-3');
+      expect(motion.track!['quiet-3'], isNull);
+
+      final rests = <double>[];
+      for (var i = 0; i < 4; i++) {
+        await tester.fling(
+          find.byType(TimeTunnelPage),
+          const Offset(0, 300),
+          6000,
+        );
+        await tester.pumpAndSettle();
+        rests.add(motion.step);
+      }
+      expect(rests.first, greaterThan(15));
+      expect(motion.step, motion.track!.end);
+      expect(find.text('choir 3').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('reads no further than the flight can get soon', (
+      tester,
+    ) async {
+      flies = true;
+      livedLonger();
+      final now = penguinTunnelNow;
+      when(() => year.load(any())).thenAnswer(
+        (_) async => TunnelSources(
+          now: now,
+          events: [
+            for (var i = 0; i < 60; i++)
+              TunnelEventSource(
+                id: 'day-$i',
+                at: now.subtract(Duration(days: 6 * i, hours: 1)),
+                title: 'Day $i',
+              ),
+          ],
+        ),
+      );
+      await show(tester, tunnel());
+      await tester.pumpAndSettle();
+      final motion = layer(tester).motion;
+      expect(motion.track!.steps, hasLength(60));
+      verifyNever(() => year.load(any(), yearsBack: 1));
+
+      final stop = motion.track!.steps[15];
+      motion.jumpToWeek(stop.tau);
+      await tester.pumpAndSettle();
+      verify(() => year.load(any(), yearsBack: 1)).called(1);
+      // It moved nothing.
+      expect(motion.step, stop.step);
+      expect(motion.track!.nearest(motion.step).id, stop.id);
+    });
+
+    testWidgets(
+      'has a stop for what was said on the day of an event only while '
+      'it is narrowed',
+      (tester) async {
+        flies = true;
+        when(() => year.load(any())).thenAnswer(
+          (_) async => penguinTunnelSources(checkIns: penguinCheckIns()),
+        );
+        Set<String> stops() => {
+          for (final it in layer(tester).motion.track!.steps) it.id,
+        };
+        await show(tester, tunnel());
+        final whole = stops();
+        final points = {
+          for (final it in layer(tester).scene.moments)
+            if (it.isPoint && !it.moment.staysLight) it.moment.id,
+        };
+        expect(points, isNotEmpty);
+        expect(whole.intersection(points), isEmpty);
+
+        await tester.pumpWidget(
+          app(tunnel(view: narrowed(TunnelFilterKind.person, 'pebble'))),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          layer(tester).scene.moments.where((it) => it.isCrowded),
+          isEmpty,
+        );
+      },
+    );
 
     testWidgets('that was before the last one is read half a year ahead', (
       tester,
